@@ -5,7 +5,7 @@ namespace Pit.Sim.Combat
 {
     /// <summary>
     /// Breaks off what a unit is doing, a swing or a charge, whose cooldown and mana stay spent: a stun (ApplyEffectSystem), a
-    /// push (ApplyPushSystem) and a stop order (ManualCommandSystem) whatever it is, a move or follow order only a basic attack.
+    /// push (ApplyPushSystem), a stop order (ManualCommandSystem) and a passage (UsePassageSystem) whatever it is, a move or follow order only a basic attack.
     /// Made in OnUpdate from up-to-date lookups.
     /// </summary>
     public struct ActionBreaker

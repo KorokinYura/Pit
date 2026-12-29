@@ -169,6 +169,8 @@ namespace Pit.Sim.AI
                 LootSafeRadius = config.LootSafeRadius,
                 Npcs = SystemAPI.GetComponentLookup<Npc>(true),
                 TalkRule = new TalkRule(config),
+                Passages = SystemAPI.GetComponentLookup<Passage>(true),
+                PassageRule = new PassageRule(config),
                 ObservedGroup = SystemAPI.GetSingleton<ObservedGroup>().Group,
                 Content = content,
                 Sensor = sensor,

@@ -17,6 +17,9 @@ namespace Pit.Tests.Content
 {
     public sealed class ContentBlobTests
     {
+        /// <summary>Where a passage is drawn, for one that isn't about it.</summary>
+        private readonly PassageArea _cell = new PassageArea { Min = new float2(1f, 1f), Size = new float2(1f, 1f) };
+
         [Test]
         public void ContentId_SameKeySameValue()
         {
@@ -2364,6 +2367,62 @@ namespace Pit.Tests.Content
                 spoil?.Invoke(definition);
 
                 Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.ArgumentException.With.Message.Contains($"'{location}'").And.Message.Contains("NPC"));
+            }
+        }
+
+        [Test]
+        public void Build_Passages_InContentOrder()
+        {
+            var definitions = new TestContent().Create();
+            var definition = Location(definitions, "field");
+            // Partly past the map's edge.
+            var stairs = new PassageArea { Min = new float2(-2f, 3f), Size = new float2(3f, 1.5f) };
+            definition.Passages.Add(new PassageDefinition { Position = new float2(8.5f, 3f), Area = stairs, Target = "cellar", IsFoundByWalking = true });
+            definition.Passages.Add(new PassageDefinition { Position = new float2(2f, 9.5f), Area = _cell, Target = "hub" });
+
+            using var blob = new ContentBlobBuilder().Build(definitions);
+
+            ref var passages = ref blob.Value.Locations[blob.Value.FindLocation(new ContentId("field"))].Passages;
+            Assert.That(passages.Length, Is.EqualTo(2));
+            Assert.That((passages[0].Position, passages[0].Area.Min, passages[0].Area.Size, passages[0].Target, passages[0].IsFoundByWalking), Is.EqualTo((new float2(8.5f, 3f), stairs.Min, stairs.Size, new ContentId("cellar"), true)));
+            Assert.That((passages[1].Position, passages[1].Target, passages[1].IsFoundByWalking), Is.EqualTo((new float2(2f, 9.5f), new ContentId("hub"), false)));
+        }
+
+        /// <summary>A passage leads somewhere else from ground a group can walk to from the entry, and nobody finds the hub by walking.</summary>
+        [Test]
+        public void Build_BadPassage_Throws()
+        {
+            var cellar = new PassageDefinition { Position = new float2(8.5f, 3f), Area = _cell, Target = "cellar", IsFoundByWalking = true };
+            foreach (var (location, passage, block) in new (string, PassageDefinition, int2[])[]
+            {
+                ("hub", new PassageDefinition { Position = new float2(4.5f, 4.5f), Area = _cell, Target = "field" }, new int2[0]),
+                ("field", new PassageDefinition { Position = cellar.Position, Area = _cell, Target = "" }, new int2[0]),
+                ("field", new PassageDefinition { Position = cellar.Position, Area = _cell, Target = "nowhere" }, new int2[0]),
+                ("field", new PassageDefinition { Position = cellar.Position, Area = _cell, Target = "field" }, new int2[0]),
+                ("field", new PassageDefinition { Position = cellar.Position, Area = _cell, Target = "hub", IsFoundByWalking = true }, new int2[0]),
+                ("field", new PassageDefinition { Position = new float2(float.NaN, 3f), Area = _cell, Target = "cellar" }, new int2[0]),
+                ("field", new PassageDefinition { Position = new float2(20f, 3f), Area = _cell, Target = "cellar" }, new int2[0]),
+                ("field", WithArea(default, default), new int2[0]),
+                ("field", WithArea(default, new float2(1f, 0f)), new int2[0]),
+                ("field", WithArea(default, new float2(-1f, 1f)), new int2[0]),
+                ("field", WithArea(new float2(float.NaN, 0f), 1f), new int2[0]),
+                ("field", WithArea(default, new float2(1f, float.PositiveInfinity)), new int2[0]),
+                ("field", cellar, new[] { new int2(8, 3) }),
+                // Free ground with walls all round it.
+                ("field", cellar, new[] { new int2(7, 3), new int2(9, 3), new int2(8, 2), new int2(8, 4) }),
+            })
+            {
+                var definitions = new TestContent().Create();
+                var definition = Location(definitions, location);
+                definition.Passages.Add(passage);
+                definition.BlockedCells.AddRange(block);
+
+                Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.ArgumentException.With.Message.Contains($"'{location}'").And.Message.Contains("Passage"), $"{location} to '{passage.Target}' at {passage.Position}, {passage.Area.Size} at {passage.Area.Min}");
+            }
+
+            PassageDefinition WithArea(float2 min, float2 size)
+            {
+                return new PassageDefinition { Position = cellar.Position, Area = new PassageArea { Min = min, Size = size }, Target = "cellar" };
             }
         }
 

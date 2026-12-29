@@ -10,7 +10,7 @@
   - **hit on autobattle**: a character on autobattle hits any enemy;
   - **wear** an item: some character wears it now;
   - **learn a skill**: some character knows one its class didn't start with.
-- Worn items, learned skills, levels and brought items count as they are now, also from before the quest was taken, and are checked again at the claim. Kills, talks and hits count from the take on.
+- Worn items, learned skills, levels and brought items count as they are now, also from before the quest was taken, and are checked again at the claim. Kills, talks and hits count from the take on; but a training quest that names an enemy's location starts with those of them that lie dead there and haven't come back, so nobody waits for a king killed too early.
 - Only kills credited to the player count, by the same rule as kill rewards (a character in a group; see characters).
 - Progress is visible live per objective. The reward is given only when the player claims it. The progress is counted again on every tick something it depends on changed (a kill, a talk or a hit it asks for, the stash, a character's level, gear or skills, the quests taken) and kept as it was otherwise, so a quiet tick touches neither the quest log nor the stash; a refused take, claim or abandon changes nothing either.
 - A quest's name and description, and the enemy names its objectives show, are fields of the content (`QuestAsset.DisplayName`, `QuestAsset.Description`, `EnemyAsset.DisplayName`), shown as written; the rules never read them. **[builder]**

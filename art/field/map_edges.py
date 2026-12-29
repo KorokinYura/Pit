@@ -1,4 +1,4 @@
-"""What ends a map: the young trees of its forest, a hall's stone walls and its floor (the visual pass, M3).
+"""What ends a map: the young trees of its forest, a hall's stone walls, its floor and its way out, and the mark over a passage.
 
 Usage: python3 -I map_edges.py <art root>   (writes into <art root>/Placeholders/ with map_edges.manifest.json;
 art/build.py runs every set)
@@ -19,10 +19,12 @@ from gen import Canvas, crown, hexc, outline_soft, pick, ramp, shadow, trunk, TW
 
 STONE = ramp("#17140f", "#221e18", "#2f2a22", "#3d362c", "#4b4337", "#5a5143", "#6a5f50", "#7b6f5e", "#8c7f6c")
 WALL_FOOT = 18  # a wall's pivot above its sprite's bottom
+MARK_TIP = 3       # the passage mark's pivot, its lowest pixel's foot
 HALF = 16          # half a cell, in the props' pixel units (32 to a cell)
 THICK = 11         # how deep a wall is
 TALL, LOW = 62, 7  # a far wall, a near wall cut low
 COURSE = 8.0       # a course of stones
+DAYLIGHT = np.array([176, 178, 150], np.float32)      # at the head of the way out's stairs
 
 
 def young_tree(seed, birch=False):
@@ -127,6 +129,90 @@ def torch(p, side):
             p.add(np.array([u]), np.array([v]), np.array([z]), pick(flame, heat))
 
 
+ARCH_WIDE, ARCH_SPRING = 22.0, 33.0     # the opening of the way out: its width and where its arch begins
+FRAME = 5.0                             # the dressed stones round it
+
+
+def _arch(v, z, by=0.0):
+    """Whether a place of the wall's face is in the way out's opening, grown by `by`."""
+    half = ARCH_WIDE / 2 + by
+    return (np.abs(v) < half) & np.where(z > ARCH_SPRING, np.hypot(v, z - ARCH_SPRING) < half, z > -1)
+
+
+def stairs_up(seed=1):
+    """The way out of a hall: a far right wall's strip with an arch in it, and behind it steps that climb toward daylight."""
+    p = wall_strip("top_right", seed)
+    face = p.pts[0]
+    v, z = face[:, 1], face[:, 2]
+    frame = _arch(v, z, FRAME)
+    turn = np.where(z > ARCH_SPRING, ARCH_WIDE / 2 * np.arctan2(z - ARCH_SPRING, v), np.where(v > 0, z - ARCH_SPRING, ARCH_SPRING - z + ARCH_WIDE * 1.5))
+    joint = (turn % 8.5) < 1.1
+    rim = ~_arch(v, z, FRAME - 1.2)
+    tone = 0.74 + 0.09 * np.sin(np.floor(turn / 8.5) * 2.4)
+    pal = np.array(STONE, np.float32)
+    dressed = pal[np.clip(np.round(np.where(joint | rim, 0.3, tone) * (len(pal) - 1)), 0, len(pal) - 1).astype(int)]
+    face[:, 3:6] = np.where(frame[:, None], dressed, face[:, 3:6])
+    p.pts[0] = face[~_arch(v, z)]
+
+    def inside(deep, v, z, shade, warmth):
+        """Points behind the face, those seen through the arch; the daylight tints what stands high and deep."""
+        deep, v, z, shade, warmth = (np.ravel(a).astype(np.float32) for a in np.broadcast_arrays(deep, v, z, shade, warmth))
+        seen = _arch(v - deep, z + deep) & (z + deep < ARCH_SPRING + ARCH_WIDE / 2)
+        rgb = pal[np.clip(np.round(shade * (len(pal) - 1)), 0, len(pal) - 1).astype(int)] * (1 - warmth[:, None]) + DAYLIGHT * warmth[:, None]
+        p.add(-HALF + deep[seen], v[seen], z[seen], rgb[seen])
+
+    tread, rise, steps, half = 4.4, 4.2, 6, ARCH_WIDE / 2
+    for k in range(steps):
+        bright, warmth = 0.32 + 0.08 * k, 0.03 * k * k
+        a, b = np.meshgrid(np.arange(0, tread, .25), np.arange(-half, half, .25))
+        worn = 0.05 * np.sin(b * 0.8 + k * 2)
+        inside(k * tread + a, b, (k + 1) * rise, bright + 0.16 + worn + 0.1 * (a < 0.9), warmth)
+        b, c = np.meshgrid(np.arange(-half, half, .25), np.arange(0, rise, .25))
+        inside(k * tread, b, k * rise + c, bright - 0.08 + 0.04 * np.sin(b * 0.8 + k * 2), warmth * 0.6)
+    a, c = np.meshgrid(np.arange(0, steps * tread + 8, .25), np.arange(0, 60, .25))
+    courses = ((c % COURSE) < 1.1) | (((a + 5 * (np.floor(c / COURSE) % 2)) % 10) < 1.0)
+    inside(a, half, c, np.where(courses, 0.1, 0.24) + 0.05 * (a > 12), 0.02 * np.clip(a - 10, 0, 15))
+    b, c = np.meshgrid(np.arange(-half - 1, half + 1, .25), np.arange(0, 60, .25))
+    inside(steps * tread + 8, b, c, 0.8, 0.75)
+    return p
+
+
+def rat_bones(seed=5):
+    """Gnawed bones on a handful of dirty straw, flat on a floor."""
+    p, rng = va.Prop3D(), np.random.default_rng(seed)
+    straw, bone = ramp("#261f12", "#372d19", "#493c22", "#5b4b2c", "#6b5a36"), ramp("#3a3326", "#5b523e", "#7b715a", "#968b70", "#aca083")
+    for _ in range(60):
+        turn, far = rng.uniform(0, 2 * np.pi), rng.uniform(0, 1) ** 0.6
+        u, v, way, long = 15 * far * np.cos(turn), 13 * far * np.sin(turn), rng.uniform(0, np.pi), rng.uniform(3, 7)
+        va.rod(p, (u, v, 0.3), (u + long * np.cos(way), v + long * np.sin(way), 0.5), 0.35, straw)
+    for u, v, way, long in ((-13, 2, 0.4, 10), (6, -13, 1.9, 9), (8, 5, 0.9, 8), (-6, -9, 2.6, 7), (-2, 10, 0.1, 7)):
+        end = (u + long * np.cos(way), v + long * np.sin(way), 1.6)
+        va.rod(p, (u, v, 1.6), end, 0.6, bone)
+        for knob in ((u, v, 1.6), end):
+            points, normals, _ = va.ellipsoid_pts(np.array(knob, np.float32), (1.1, 1.1, 1.0), n=400, rng=rng)
+            p.solid(points, normals, None, bone, 0.05)
+    points, normals, way = va.ellipsoid_pts(np.array([2, -2, 2.2], np.float32), (3.7, 2.8, 2.5), n=2400, rng=rng)
+    eyes = (np.hypot(np.abs((way[:, 0] - way[:, 1]) * .707) - .38, way[:, 2] - .15) < .25) & (way[:, 0] + way[:, 1] < 0)
+    p.solid(points[~eyes], normals[~eyes], None, bone, 0.06)
+    p.add(*points[eyes].T, np.array((24, 18, 14), np.float32))
+    return p
+
+
+def passage_mark():
+    """An arrow that points down at an open passage, light gold, lit from the left, in a dark outline."""
+    gold, cv = ramp("#7a5320", "#a87a30", "#cf9f45", "#ecc668", "#f8e29c"), Canvas(20, 22)
+    for y in range(2, 20):
+        half = 3 if y < 10 else 19 - y + 0.0
+        half = min(half, 8)
+        for x in range(20):
+            off = x + 0.5 - 10
+            if abs(off) < half:
+                rim = half - abs(off) < 1.1
+                cv.put(x, y, pick(gold, 0.62 - 0.045 * off + (0.2 if y == 2 or (y == 11 and abs(off) > 3) else 0) - (0.22 if rim and off > 0 else 0)))
+    outline_soft(cv, col=hexc("#100b07"))
+    return cv
+
+
 def flagstones(seed, base):
     """A floor of big square flags, four to a cell, cut to the ground diamond."""
     rng = np.random.default_rng(seed)
@@ -165,6 +251,9 @@ def sprites():
     for side in ("top_right", "top_left"):
         for name, seed, extra in (("a", 1, None), ("b", 2, None), ("torch", 4, torch)):
             out[f"hall_wall_{side}_{name}"] = va.fit(wall_strip(side, seed, extra).render(outline=False), 64, 112, WALL_FOOT)
+    out["hall_stairs_up"] = va.fit(stairs_up().render(outline=False), 64, 112, WALL_FOOT)
+    out["passage_mark"] = passage_mark()
+    out["rat_bones"] = va.fit(rat_bones().render(), 64, 40)
     for side in ("bottom_left", "bottom_right"):
         out[f"hall_wall_{side}"] = va.fit(wall_strip(side, 1).render(outline=False), 64, 48, WALL_FOOT)
     for which in ("top", "left", "right", "bottom"):
@@ -178,7 +267,7 @@ def write(art_root):
     manifest = {}
     for name, sprite in sprites().items():
         sprite.image().save(f"{out}/{name}.png")
-        manifest[name] = {"w": sprite.w, "h": sprite.h, "pivot_x": sprite.w / 2, "pivot_y": WALL_FOOT if name.startswith("hall") else 16}
+        manifest[name] = {"w": sprite.w, "h": sprite.h, "pivot_x": sprite.w / 2, "pivot_y": WALL_FOOT if name.startswith("hall") else MARK_TIP if name == "passage_mark" else 16}
     with open(f"{out}/map_edges.manifest.json", "w", newline="\n") as f:
         json.dump(manifest, f, indent=1)
 

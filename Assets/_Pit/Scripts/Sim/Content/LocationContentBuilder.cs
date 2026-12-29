@@ -7,7 +7,7 @@ using Unity.Mathematics;
 namespace Pit.Sim.Content
 {
     /// <summary>
-    /// Bakes the locations: their walkable cells, connected regions and spawn zones, with the checks that keep a wide
+    /// Bakes the locations: their walkable cells, connected regions, spawn zones, NPCs and passages, with the checks that keep a wide
     /// enemy out of tight space.
     /// </summary>
     internal sealed class LocationContentBuilder
@@ -79,6 +79,51 @@ namespace Pit.Sim.Content
             for (int z = 0; z < definition.SpawnZones.Count; z++)
             {
                 BuildSpawnZone(ref builder, ref zones[z], definition.SpawnZones[z], z, definition, walkable, regions, ids);
+            }
+
+            BuildPassages(ref builder, ref entry.Passages, definition, walkable, regions, ids);
+        }
+
+        /// <summary>
+        /// A passage leads to another known location from walkable ground of the entry's region. The hub has none, and one to the
+        /// hub isn't found by walking: only quests open the hub. The place it is drawn over may lie anywhere.
+        /// </summary>
+        private void BuildPassages(ref BlobBuilder builder, ref BlobArray<PassageBlob> target, LocationDefinition definition, BlobBuilderArray<bool> walkable, int[] regions, KnownIds ids)
+        {
+            var passages = builder.Allocate(ref target, definition.Passages.Count);
+            var entryCell = (int2)math.floor(definition.EntryPosition);
+            for (int p = 0; p < definition.Passages.Count; p++)
+            {
+                var passage = definition.Passages[p];
+                string name = $"Passage {p} of location '{definition.Key}'";
+                if (definition.IsHub)
+                {
+                    throw new ArgumentException($"{name}: groups leave the hub by a send, not through a passage.");
+                }
+
+                var targetId = string.IsNullOrEmpty(passage.Target) ? default : new ContentId(passage.Target);
+                if (!ids.Locations.Contains(targetId) || targetId == new ContentId(definition.Key))
+                {
+                    throw new ArgumentException($"{name} leads to '{passage.Target}', which is not another known location.");
+                }
+
+                if (passage.IsFoundByWalking && ids.Hubs.Contains(targetId))
+                {
+                    throw new ArgumentException($"{name} leads to the hub, which is never found by walking; clear its IsFoundByWalking.");
+                }
+
+                var cell = (int2)math.floor(passage.Position);
+                if (!IsOnWalkableCell(passage.Position, walkable, definition.Size) || regions[cell.y * definition.Size.x + cell.x] != regions[entryCell.y * definition.Size.x + entryCell.x])
+                {
+                    throw new ArgumentException($"{name} is at {passage.Position}, which can't be walked to from the entry.");
+                }
+
+                if (!math.all(math.isfinite(passage.Area.Min)) || !math.all(math.isfinite(passage.Area.Size)) || !math.all(passage.Area.Size > 0f))
+                {
+                    throw new ArgumentException($"{name} is drawn over {passage.Area.Size} cells from {passage.Area.Min}; the area must be finite and not empty.");
+                }
+
+                passages[p] = new PassageBlob { Position = passage.Position, Area = passage.Area, Target = targetId, IsFoundByWalking = passage.IsFoundByWalking };
             }
         }
 

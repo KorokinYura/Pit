@@ -20,9 +20,10 @@ namespace Pit.Tests.AI
         private const float Near = 1.8f;
         /// <summary>Longer than any walk in the arena.</summary>
         private const int Ticks = 120;
-        private const string NoOneToTalkTo = "Only an NPC that gives quests, in the character's location, can be walked up to.";
+        private const string NoOneToTalkTo = "Only an NPC that gives quests or a passage, in the character's location, can be walked up to.";
 
         private readonly NpcContent _npcs = new NpcContent();
+        private readonly PassageContent _passages = new PassageContent();
 
         [Test]
         public void Approach_WalksUpAndTalksOnce()
@@ -219,6 +220,52 @@ namespace Pit.Tests.AI
 
             Assert.That(sim.RejectionReasons(), Is.EqualTo(new[] { NoOneToTalkTo }));
             Assert.That(OrderOf(sim, crew[0]).Kind, Is.EqualTo(ManualOrderKind.None));
+        }
+
+        [TestCase(PassageContent.Cellar, LocationRefusals.LocationClosed)]
+        [TestCase(PassageContent.Hub, LocationRefusals.HubClosed)]
+        public void ClosedPassage_IsRefused(string target, string words)
+        {
+            using var sim = new SimTestWorld(_passages.Create(), startLocation: NpcContent.Arena);
+            var hero = _npcs.Crew(sim).Single();
+
+            sim.OrderManualApproach(hero, _passages.Find(sim, target));
+
+            Assert.That(sim.RejectionReasons(), Is.EqualTo(new[] { words }));
+            Assert.That(OrderOf(sim, hero).Kind, Is.EqualTo(ManualOrderKind.None));
+        }
+
+        [Test]
+        public void PassageElsewhere_IsRefused()
+        {
+            using var sim = new SimTestWorld(_passages.Create());
+            var hero = _npcs.Crew(sim).Single();
+
+            sim.OrderManualApproach(hero, _passages.Find(sim, PassageContent.Arena));
+
+            Assert.That(sim.RejectionReasons(), Is.EqualTo(new[] { NoOneToTalkTo }));
+        }
+
+        /// <summary>Of an NPC and a passage ordered in one tick the passage stays, whichever was sent first.</summary>
+        [Test]
+        public void NpcAndPassageInOneTick_ThePassageStays([Values(false, true)] bool isReversed)
+        {
+            // Nearer the map's corner than the guard, so that the place alone would keep the guard.
+            var content = _passages.Add(_npcs.Create());
+            content.Locations.Find(location => location.Key == NpcContent.Arena).Passages[1].Position = new float2(3.5f, 1.5f);
+            using var sim = new SimTestWorld(content);
+            var hero = _npcs.Crew(sim).Single();
+            var door = _passages.Find(sim, PassageContent.Cellar);
+            var targets = new[] { _npcs.Find(sim), door };
+
+            foreach (var target in isReversed ? targets.Reverse() : targets)
+            {
+                sim.Queue(new ManualApproachRequest { Character = hero, Target = target });
+            }
+
+            sim.Tick();
+
+            Assert.That(OrderOf(sim, hero).Target, Is.EqualTo(door));
         }
 
         [Test]

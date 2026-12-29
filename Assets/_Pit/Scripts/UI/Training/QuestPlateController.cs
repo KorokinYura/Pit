@@ -19,7 +19,7 @@ namespace Pit.UI.Training
     /// The quest plate, there while the game has a character and the training isn't finished: the taken quest with its counters
     /// and the step's controls; once its objectives are met, or while none is taken, whom to talk to. Controls that do nothing
     /// give way to the one that helps: on autobattle those that need manual control (<see cref="StepControls"/>), and all of them once
-    /// nobody in the watched group lives. The keys are those bound to the input actions. It writes only what changed. The
+    /// nobody in the watched group lives; one that leads to where the group is already is left out. The keys are those bound to the input actions. It writes only what changed. The
     /// statistics stand beside it.
     /// </summary>
     public sealed class QuestPlateController
@@ -45,7 +45,7 @@ namespace Pit.UI.Training
         private readonly TrainingControl[] _rejoin;
         private readonly StringBuilder _text = new StringBuilder(64);
         // As last looked at; none before the first frame.
-        private (uint Version, bool HasCharacter, bool IsAuto, bool IsWipedOut)? _seen;
+        private (uint Version, bool HasCharacter, bool IsAuto, bool IsWipedOut, ContentId Location)? _seen;
         // As last drawn, its counters aside; no quest while it is hidden.
         private (QuestFacts? Quest, bool IsTaken, TrainingControl[] Controls) _drawn = (null, false, Array.Empty<TrainingControl>());
         private int4 _progress;
@@ -80,7 +80,7 @@ namespace Pit.UI.Training
                 return;
             }
 
-            var now = (_training.Version, HasCharacter: _roster.Snapshot.Value.CharacterCount > 0, _bar.Snapshot.Value.IsAuto, IsWipedOut: IsWipedOut());
+            var now = (_training.Version, HasCharacter: _roster.Snapshot.Value.CharacterCount > 0, _bar.Snapshot.Value.IsAuto, IsWipedOut: IsWipedOut(), Location: _watched.Id);
             if (now == _seen)
             {
                 return;
@@ -90,7 +90,7 @@ namespace Pit.UI.Training
             if (now.HasCharacter && _training.TryFindCurrent(out var quest, out var row))
             {
                 bool isTaken = row.State == QuestState.Taken;
-                Draw(quest, isTaken, now.IsWipedOut ? _rejoin : ControlsOf(quest.Id, isTaken).While(now.IsAuto), row.Progress);
+                Draw(quest, isTaken, now.IsWipedOut ? _rejoin : ControlsOf(quest.Id, isTaken).While(now.IsAuto, HasObjectiveIn(quest, now.Location)), row.Progress);
                 _statistics.StandBeside(_view.WidthFromEdge);
             }
             else
@@ -119,6 +119,20 @@ namespace Pit.UI.Training
             }
 
             return group.MemberCount > 0;
+        }
+
+        private bool HasObjectiveIn(QuestFacts quest, ContentId location)
+        {
+            for (int o = 0; o < quest.Objectives.Count; o++)
+            {
+                // None is an objective of any location, and no location watched.
+                if (location != default && quest.Objectives[o].LocationId == location)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>The step's; to talk once it is met or while it isn't taken.</summary>

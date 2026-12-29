@@ -24,6 +24,10 @@ namespace Pit.Tests.Presentation
         private const string Bruna = "sergeant_bruna";
         private const string Soldier = "soldier";
         private const string Hunt = "rat_hunt";
+        /// <summary>Of the field's passage to the arena.</summary>
+        private readonly float2 _doorPlace = new float2(10.5f, 12.5f);
+        /// <summary>Where that passage is drawn, half of it past the map's edge.</summary>
+        private readonly PassageArea _doorArea = new PassageArea { Min = new float2(18f, 12f), Size = new float2(4f, 2f) };
 
         private SimTestWorld _sim = null!;
         private PresentationRig _rig = null!;
@@ -39,6 +43,8 @@ namespace Pit.Tests.Presentation
         private WorldPointer _pointer = null!;
         private PlayerOrders _orders = null!;
         private NpcViews _npcs = null!;
+        private PassageMarks _passages = null!;
+        private HoveredPassage _hoveredPassage = null!;
         private QuestsReader _quests = null!;
         private NpcQuests _npcQuests = null!;
         private Entity _a;
@@ -52,6 +58,7 @@ namespace Pit.Tests.Presentation
             var field = content.Locations.Find(location => location.Key == "field");
             field.Npcs.Add(new NpcDefinition { Key = Bruna, Cell = new int2(10, 2), Faces = new float2(-1f, 0f) });
             field.Npcs.Add(new NpcDefinition { Key = Soldier, Cell = new int2(13, 2), Faces = new float2(-1f, 0f) });
+            field.Passages.Add(new PassageDefinition { Position = _doorPlace, Area = _doorArea, Target = "arena", IsFoundByWalking = true });
             var hunt = content.Quests.Find(quest => quest.Key == Hunt);
             (hunt.Giver, hunt.IsRepeatable) = (Bruna, false);
             _sim = new SimTestWorld(content);
@@ -64,6 +71,8 @@ namespace Pit.Tests.Presentation
             _projection = new IsoProjection(_rig.Scene);
             _units = _rig.CreateUnitViews(_sim, _watched, _clock, _projection, out _bodies);
             _npcs = _rig.CreateNpcViews(_sim, _watched, _projection);
+            _passages = _rig.CreatePassageMarks(_sim, _watched, _projection);
+            _hoveredPassage = new HoveredPassage();
             _quests = new QuestsReader(_sim.World, _rig.Assets);
             _npcQuests = new NpcQuests(_quests, _rig.Assets);
             _selection = new Selection(_sim.World, _watched, new CharacterPlace(_sim.World), new CharacterHealth(_sim.World));
@@ -71,7 +80,7 @@ namespace Pit.Tests.Presentation
             _pointer = new WorldPointer(_rig.Scene, _projection, _watched, _units);
             var characterOrders = new CharacterOrders(_sim.World, _commands, _watched);
             var aiming = new Aiming(_sim.World, _watched, _selection, characterOrders, new Controls(), _pointer, _rig.Config);
-            _orders = new PlayerOrders(_pointer, _rig.CreateHubPointer(_sim, _watched, _clock, _projection), _rig.CreateNpcPointer(_sim, _watched, _projection, _npcs, _npcQuests), _ui, _selection, characterOrders, _camera, new BuildingOpeners(), new HoveredBuilding(), aiming, CreateStrike(aiming, _pointer, characterOrders));
+            _orders = new PlayerOrders(_pointer, _rig.CreateHubPointer(_sim, _watched, _clock, _projection), _rig.CreateNpcPointer(_sim, _watched, _projection, _npcs, _npcQuests), _rig.CreatePassagePointer(_sim, _watched, _projection, _passages), _ui, _selection, characterOrders, _camera, new BuildingOpeners(), new HoveredBuilding(), _hoveredPassage, aiming, CreateStrike(aiming, _pointer, characterOrders));
 
             _a = _sim.Hire("a", "warrior");
             _b = _sim.Hire("b", "warrior");
@@ -93,6 +102,7 @@ namespace Pit.Tests.Presentation
         public void DisposeWorld()
         {
             _npcs.Dispose();
+            _passages.Dispose();
             _bodies.Dispose();
             _rig.Dispose();
             _sim.Dispose();
@@ -302,6 +312,131 @@ namespace Pit.Tests.Presentation
             _orders.Order(point);
 
             Assert.That(_commands.Sent.Select(sent => (sent.Kind, sent.Target)), Is.EqualTo(new[] { hasEnemy ? (SentCommandKind.Attack, rat) : (SentCommandKind.Approach, bruna.Entity) }));
+        }
+
+        [Test]
+        public void RightClickPassage_WalksUpToIt()
+        {
+            _orders.Order(GroundOnScreen(_doorPlace));
+
+            Assert.That(_commands.Sent.Select(sent => (sent.Kind, sent.Character, sent.Target)), Is.EqualTo(new[] { (SentCommandKind.Approach, _a, Door) }));
+        }
+
+        /// <summary>A member who stands in the door takes no click meant for it; an enemy does.</summary>
+        [Test]
+        public void RightClickPassage_BeforeAMember_AfterAnEnemy([Values] bool hasEnemy)
+        {
+            _sim.Teleport(_b, _doorPlace);
+            _sim.Tick();
+            Draw();
+            var rat = hasEnemy ? _sim.SpawnEnemy("rat", "field", _doorPlace) : Entity.Null;
+            // No tick: physics would push the bodies away.
+            Draw();
+            // On the figure, just above its feet.
+            var point = _rig.ToScreen(_projection.ToView(_doorPlace) + new Vector3(0f, 0.15f, 0f));
+            Assert.That(_pointer.Pick(point).Kind, Is.Not.EqualTo(PointerHitKind.Ground), "precondition");
+
+            _orders.Order(point);
+
+            Assert.That(_commands.Sent.Select(sent => (sent.Kind, sent.Target)), Is.EqualTo(new[] { hasEnemy ? (SentCommandKind.Attack, rat) : (SentCommandKind.Approach, Door) }));
+        }
+
+        [TestCase(19f, 13f)]
+        [TestCase(21f, 13f)]
+        public void RightClickEntrance_WalksUpToItsPassage(float x, float y)
+        {
+            _orders.Order(GroundOnScreen(new float2(x, y)));
+
+            Assert.That(_commands.Sent.Select(sent => (sent.Kind, sent.Character, sent.Target)), Is.EqualTo(new[] { (SentCommandKind.Approach, _a, Door) }));
+        }
+
+        /// <summary>Nothing says that it is one: the character walks there and finds it by arriving.</summary>
+        [TestCase(19f, 13f)]
+        [TestCase(21f, 13f)]
+        public void RightClickEntrance_NotFoundYet_WalksToItsPlace(float x, float y)
+        {
+            _sim.CloseLocation("arena");
+            Draw();
+            var point = GroundOnScreen(new float2(x, y));
+
+            _orders.Hover(point);
+            _orders.Order(point);
+
+            Assert.That(_hoveredPassage.IsAny, Is.False);
+            Assert.That(_commands.Sent.Select(sent => (sent.Kind, sent.Character)), Is.EqualTo(new[] { (SentCommandKind.Move, _a) }));
+            Assert.That(math.distance(_commands.Sent[0].Position, _watched.Origin + _doorPlace), Is.LessThan(1e-3f));
+        }
+
+        /// <summary>As on any ground: a passage that took the click would give itself away.</summary>
+        [Test]
+        public void RightClickMember_InAnUnfoundEntrance_Follows()
+        {
+            _sim.CloseLocation("arena");
+            _sim.Teleport(_b, new float2(18.7f, 13f));
+            _sim.Tick();
+            Draw();
+
+            _orders.Order(BodyCenterOnScreen(_b));
+
+            Assert.That(_commands.Sent.Select(sent => (sent.Kind, sent.Target)), Is.EqualTo(new[] { (SentCommandKind.Follow, _b) }));
+        }
+
+        [Test]
+        public void RightClickItself_BesideAPassage_DoesNothing()
+        {
+            var point = StandInTheDoor(_a);
+
+            _orders.Order(point);
+            _orders.Hover(point);
+
+            Assert.That(_commands.Sent, Is.Empty);
+            Assert.That(_hoveredPassage.IsAny, Is.False);
+        }
+
+        [Test]
+        public void LeftClickPassage_DoesNothing()
+        {
+            _orders.Click(GroundOnScreen(_doorPlace));
+
+            Assert.That(_commands.Sent, Is.Empty);
+            Assert.That(_selection.Selected, Is.EqualTo(_a));
+        }
+
+        [Test]
+        public void Hover_Passage_NamedOffTheUiOnly()
+        {
+            var door = GroundOnScreen(_doorPlace);
+
+            _orders.Hover(door);
+            Assert.That((_hoveredPassage.Target, _hoveredPassage.Point), Is.EqualTo((new ContentId("arena"), door)));
+
+            _orders.Hover(GroundOnScreen(new float2(5.5f, 6.5f)));
+            Assert.That(_hoveredPassage.IsAny, Is.False, "off it");
+
+            _ui.IsOver = true;
+            _orders.Hover(door);
+            Assert.That(_hoveredPassage.IsAny, Is.False, "over the UI");
+        }
+
+        /// <summary>The name says what a right click there would do.</summary>
+        [Test]
+        public void Hover_PassageTheClickWouldNotTake_NotNamed()
+        {
+            var door = StandInTheDoor(_b);
+            _orders.Hover(door);
+            Assert.That(_hoveredPassage.IsAny, Is.True, "precondition: a member doesn't take the click");
+
+            var rat = _sim.SpawnEnemy("rat", "field", _doorPlace);
+            Draw();
+            _orders.Hover(door);
+            Assert.That(_hoveredPassage.IsAny, Is.False, "an enemy does");
+
+            _sim.EntityManager.DestroyEntity(rat);
+            _sim.SetControlMode(_a, ControlMode.Auto);
+            _sim.Tick();
+            Draw();
+            _orders.Hover(door);
+            Assert.That(_hoveredPassage.IsAny, Is.False, "autobattle takes no orders");
         }
 
         [Test]
@@ -656,12 +791,23 @@ namespace Pit.Tests.Presentation
             var characterOrders = new CharacterOrders(_sim.World, _commands, _watched);
             var camera = new CameraRig(_rig.Scene, _rig.Config, selection, _units, _watched, _projection, _rig.Assets);
             var aiming = new Aiming(_sim.World, _watched, selection, characterOrders, new Controls(), pointer, _rig.Config);
-            return new PlayerOrders(pointer, _rig.CreateHubPointer(_sim, _watched, _clock, _projection), _rig.CreateNpcPointer(_sim, _watched, _projection, _npcs, _npcQuests), _ui, selection, characterOrders, camera, new BuildingOpeners(), new HoveredBuilding(), aiming, CreateStrike(aiming, pointer, characterOrders));
+            return new PlayerOrders(pointer, _rig.CreateHubPointer(_sim, _watched, _clock, _projection), _rig.CreateNpcPointer(_sim, _watched, _projection, _npcs, _npcQuests), _rig.CreatePassagePointer(_sim, _watched, _projection, _passages), _ui, selection, characterOrders, camera, new BuildingOpeners(), new HoveredBuilding(), _hoveredPassage, aiming, CreateStrike(aiming, pointer, characterOrders));
         }
 
         private AimedStrike CreateStrike(Aiming aiming, WorldPointer pointer, CharacterOrders characterOrders)
         {
             return new AimedStrike(aiming, new AimedPlaceReader(_sim.World, _watched, _units, _projection, pointer, aiming), new AimedUnitReader(_sim.World, _watched, pointer, aiming), characterOrders, new Rejections(_sim.World, _clock));
+        }
+
+        /// <summary>Puts a character on the passage's place and gives a point on its figure, just above its feet.</summary>
+        private Vector2 StandInTheDoor(Entity character)
+        {
+            _sim.Teleport(character, _doorPlace);
+            _sim.Tick();
+            Draw();
+            var point = _rig.ToScreen(_projection.ToView(_doorPlace) + new Vector3(0f, 0.15f, 0f));
+            Assert.That(_pointer.Pick(point).Unit, Is.EqualTo(character), "precondition");
+            return point;
         }
 
         /// <summary>One frame of the loop's order.</summary>
@@ -672,10 +818,13 @@ namespace Pit.Tests.Presentation
             _clock.Observe(_now);
             _units.Sync(_now);
             _npcs.Sync(_now);
+            _passages.Sync();
             _selection.Sync();
             _camera.Sync();
             _quests.Read();
         }
+
+        private Entity Door => new PassageContent().Find(_sim, "arena");
 
         private SentCommand[] Sent(SentCommandKind kind)
         {

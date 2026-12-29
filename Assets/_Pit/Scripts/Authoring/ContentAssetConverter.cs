@@ -453,6 +453,17 @@ namespace Pit.Authoring
                 definition.Npcs.Add(new NpcDefinition { Key = place.Npc!.name, Cell = place.Cell, Faces = place.Faces });
             }
 
+            foreach (var place in asset.Passages)
+            {
+                definition.Passages.Add(new PassageDefinition
+                {
+                    Position = place.Position,
+                    Area = new PassageArea { Min = place.AreaMin, Size = place.AreaSize },
+                    Target = KeyOf(place.Target),
+                    IsFoundByWalking = place.IsFoundByWalking,
+                });
+            }
+
             // A zone is the walkable cells painted with its tile on the map's Zones tilemap.
             for (int i = 0; i < asset.SpawnZones.Count; i++)
             {

@@ -214,6 +214,41 @@ namespace Pit.Tests.UI.Training
             Assert.That(ShownWords(), Is.EqualTo(Config.TrainingSteps[6].Controls.Select(control => control.Text)));
         }
 
+        /// <summary>The way into the cellar is said until the watched group is there, the objective all along; a wiped-out group is told of Rejoin there too.</summary>
+        [Test]
+        public void InTheObjectivesLocation_TheWayThereIsLeftOut()
+        {
+            HireByHand();
+            var outside = Panel.Sim.EntityManager.GetComponentData<GroupMember>(_hero).Group;
+            var inside = Panel.CreateGroup(1, "cellar");
+            Begin(8);
+            Frame();
+            var objectives = _stage.ShownObjectives();
+            Assert.That(ShownWords(), Is.EqualTo(new[] { "Enter the ruins' cellar" }));
+            float height = View.Rect.sizeDelta.y;
+
+            foreach (var mode in new[] { ControlMode.Auto, ControlMode.Manual })
+            {
+                Panel.Sim.SetControlMode(Panel.Member(inside, 0), mode);
+                Panel.Sim.Observe(inside);
+                Frame();
+                Assert.That(ShownWords(), Is.Empty, mode.ToString());
+                Assert.That(View.Rule.gameObject.activeSelf, Is.False);
+                Assert.That(View.Rect.sizeDelta.y, Is.LessThan(height), "no empty room for them");
+                Assert.That(_stage.ShownObjectives(), Is.EqualTo(objectives));
+
+                Panel.Sim.Observe(outside);
+                Frame();
+                Assert.That(ShownWords(), Is.EqualTo(new[] { "Enter the ruins' cellar" }));
+                Assert.That(View.Rect.sizeDelta.y, Is.EqualTo(height));
+            }
+
+            Kill(Panel.Member(inside, 0));
+            Panel.Sim.Observe(inside);
+            Frame();
+            Assert.That(ShownWords(), Is.EqualTo(new[] { "Groups: Rejoin" }));
+        }
+
         /// <summary>A load goes on with the plate as it was.</summary>
         [Test]
         public void LoadedInEveryStep_SaysTheSame([NUnit.Framework.Range(0, 8)] int step)

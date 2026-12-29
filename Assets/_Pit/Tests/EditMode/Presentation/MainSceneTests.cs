@@ -254,6 +254,8 @@ namespace Pit.Tests.Presentation
             Assert.That(config.HealthBarOffset, Is.GreaterThanOrEqualTo(0f));
             Assert.That(config.MarkOffset, Is.GreaterThan(0f), "an effect's sign stands clear of the bar");
             Assert.That(config.MarkOrder, Is.GreaterThan(0), "and over the bars, in an order of its own");
+            Assert.That(config.PassageMarkSprite, Is.EqualTo(AssetDatabase.LoadAssetAtPath<Sprite>(PresentationRig.PassageMarkPath)));
+            Assert.That(config.PassageMarkOrder, Is.LessThan(config.HitEffectOrder).And.LessThan(0), "below the hits and the health bars");
             Assert.That(config.SnapDistance, Is.GreaterThan(0f));
             Assert.That(config.HitHoldSeconds, Is.GreaterThan(0f), "a hit past its clip's last blow holds the hit frame before it winds up again");
             Assert.That(config.ReadySeconds, Is.GreaterThan(SecondsBetweenShots()), "an archer stands ready between its shots");

@@ -93,6 +93,7 @@ namespace Pit.Presentation
             builder.Register<OverheadShots>(Lifetime.Singleton);
             builder.Register<UnitViews>(Lifetime.Singleton);
             builder.Register<NpcViews>(Lifetime.Singleton);
+            builder.Register<PassageMarks>(Lifetime.Singleton);
             builder.Register<ProjectileViews>(Lifetime.Singleton);
             builder.Register<FallingSpells>(Lifetime.Singleton);
             builder.Register<FlashMaterials>(Lifetime.Singleton);
@@ -141,9 +142,11 @@ namespace Pit.Presentation
             builder.Register<TrainingProgress>(Lifetime.Singleton);
             builder.Register<NpcQuests>(Lifetime.Singleton);
             builder.Register<NpcPointer>(Lifetime.Singleton);
+            builder.Register<PassagePointer>(Lifetime.Singleton);
             // What a click on a building opens; a later UI adds its own opener to it.
             builder.Register<BuildingOpeners>(Lifetime.Singleton);
             builder.Register<HoveredBuilding>(Lifetime.Singleton);
+            builder.Register<HoveredPassage>(Lifetime.Singleton);
             builder.Register<CharacterOrders>(Lifetime.Singleton);
             builder.Register<Aiming>(Lifetime.Singleton);
             builder.Register<AimedPlaceReader>(Lifetime.Singleton);

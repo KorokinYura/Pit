@@ -37,7 +37,10 @@ namespace Pit.Tests.Content
             Assert.That(edges.SideRadius, Is.GreaterThan(edges.EndRadius), "a wide arc at the left and the right, a small one at the top and the bottom");
         }
 
-        /// <summary>The cellar's walls: tall ones with a torch now and then on the far sides, low ones on the near sides, darkness behind them.</summary>
+        /// <summary>
+        /// The cellar's walls: tall ones with a torch now and then on the far sides, low ones on the near sides, darkness behind them. The
+        /// far right row has the stairs up in it, so it is as long as the side and nothing of it comes twice.
+        /// </summary>
         [Test]
         public void Cellar_WallsOnEverySide()
         {
@@ -56,7 +59,15 @@ namespace Pit.Tests.Content
                 Assert.That(edge != null, Is.True, wall);
                 Assert.That(edge!.Depth, Is.EqualTo(1), wall);
                 Assert.That(edge.Ground == null, Is.True, $"{wall}: no ground");
-                var row = isFar ? new[] { wall + "_a", wall + "_b", wall + "_a", wall + "_torch", wall + "_a", wall + "_b" } : new[] { wall };
+                var pattern = isFar ? new[] { wall + "_a", wall + "_b", wall + "_a", wall + "_torch", wall + "_a", wall + "_b" } : new[] { wall };
+                bool hasStairs = edge == edges.TopRight;
+                int length = hasStairs ? Location("cellar").Map!.Ground.cellBounds.size.y : pattern.Length;
+                var row = Enumerable.Range(0, length).Select(i => pattern[i % pattern.Length]).ToArray();
+                if (hasStairs)
+                {
+                    row[(int)Location("cellar").Passages.Single().Position.y] = "hall_stairs_up";
+                }
+
                 Assert.That(edge.Row.ConvertAll(tile => tile.sprite.texture.name), Is.EqualTo(row));
                 Assert.That(edge.Corner != null, Is.True, wall);
                 Assert.That(edge.Corner!.sprite.texture.name, Is.EqualTo(corner));

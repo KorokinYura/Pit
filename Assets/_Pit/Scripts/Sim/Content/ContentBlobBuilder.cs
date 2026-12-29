@@ -94,6 +94,7 @@ namespace Pit.Sim.Content
                 Items = _keys.CollectIds(definitions.Items, item => item.Key, "item"),
                 LootTables = _keys.CollectIds(definitions.LootTables, table => table.Key, "loot table"),
                 Locations = _keys.CollectIds(definitions.Locations, location => location.Key, "location"),
+                Hubs = new HashSet<ContentId>(definitions.Locations.FindAll(location => location.IsHub).ConvertAll(location => new ContentId(location.Key))),
                 Quests = _keys.CollectIds(definitions.Quests, quest => quest.Key, "quest"),
                 PassiveSkills = new HashSet<ContentId>(definitions.Skills.FindAll(skill => skill.IsPassive).ConvertAll(skill => new ContentId(skill.Key))),
                 SkillBooks = new HashSet<ContentId>(definitions.Items.FindAll(item => item.Kind == ItemKind.SkillBook).ConvertAll(item => new ContentId(item.Key))),

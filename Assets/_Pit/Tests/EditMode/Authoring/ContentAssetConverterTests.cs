@@ -1045,6 +1045,20 @@ namespace Pit.Tests.Authoring
         }
 
         [Test]
+        public void Convert_Passages()
+        {
+            var assets = CreateFieldContent();
+            var field = (LocationAsset)System.Array.Find(assets, asset => asset.name == "field");
+            var cellar = Create<LocationAsset>("cellar");
+            field.Passages.Add(new LocationAsset.PassagePlace { Position = new float2(4.5f, 5f), AreaMin = new float2(3f, 5f), AreaSize = new float2(1.5f, 2f), Target = cellar, IsFoundByWalking = true });
+            field.Passages.Add(new LocationAsset.PassagePlace { Position = new float2(6f, 5.5f) });
+
+            var passages = new ContentAssetConverter(new MapReader()).Convert(assets).Locations.Single().Passages;
+
+            Assert.That(passages.Select(passage => (passage.Position, passage.Area.Min, passage.Area.Size, passage.Target, passage.IsFoundByWalking)), Is.EqualTo(new[] { (new float2(4.5f, 5f), new float2(3f, 5f), new float2(1.5f, 2f), "cellar", true), (new float2(6f, 5.5f), default, new float2(1f, 1f), "", false) }));
+        }
+
+        [Test]
         public void Convert_Npcs()
         {
             var sprite = Sprite.Create(Texture2D.whiteTexture, new Rect(0f, 0f, 1f, 1f), Vector2.zero);

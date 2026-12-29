@@ -557,6 +557,8 @@ namespace Pit.Sim.Content
         public bool IsHub;
         /// <summary>Who stands here without being a unit, each on a free cell of its own; the bake makes that cell blocked and low.</summary>
         public List<NpcDefinition> Npcs = new List<NpcDefinition>();
+        /// <summary>The ways to other locations; none in the hub.</summary>
+        public List<PassageDefinition> Passages = new List<PassageDefinition>();
     }
 
     public sealed class NpcDefinition
@@ -565,5 +567,16 @@ namespace Pit.Sim.Content
         public int2 Cell;
         /// <summary>Which way it looks, on the ground; any length but zero.</summary>
         public float2 Faces;
+    }
+
+    public sealed class PassageDefinition
+    {
+        /// <summary>Local to the location, on ground that can be walked to from its entry.</summary>
+        public float2 Position;
+        public PassageArea Area;
+        /// <summary>The location it leads to; the hub's is the way home.</summary>
+        public string Target = string.Empty;
+        /// <summary>Whoever comes near opens the target; never the hub.</summary>
+        public bool IsFoundByWalking;
     }
 }

@@ -16,8 +16,8 @@ namespace Pit.Sim.AI
     /// Orders ignore the character's SearchRadius.
     /// An attack order on an enemy that cannot be reached keeps trying until the target dies or leaves; a move order
     /// ends on arrival or when no path leads to the point; a follow order goes on until the ally dies or
-    /// leaves; an approach order ends beside its NPC, where the character talks to it (Arrivals), or where a move order would; a use
-    /// ends when no path leads to its target.
+    /// leaves; an approach order ends beside its NPC, where the character talks to it, at its passage, which its group then
+    /// goes through (both Arrivals), or where a move order would; a use ends when no path leads to its target.
     /// </summary>
     internal struct ManualOrders
     {
@@ -435,19 +435,29 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// Walks to the place beside the NPC until the character is near enough to talk (TalkRule), which it may be at once. A walk that
-        /// ends too far away, since no way leads nearer, ends the order without a talk.
+        /// Walks to the place beside the NPC until the character is near enough to talk (TalkRule), or to the passage until it is at
+        /// it (PassageRule), which it may be at once. A walk that ends too far away, since no way leads nearer, ends the order
+        /// without either.
         /// </summary>
         private void WalkUpTo(Entity character, in ManualOrder order, ref DecisionContext context)
         {
-            if (!context.CanTalkTo(character, order.Target))
+            var group = context.GroupMembers[character].Group;
+            if (context.CanTalkTo(character, order.Target))
+            {
+                context.Arrivals.AddTalk(character, context.PersistentIds[character].Value, group == context.ObservedGroup, order.Target);
+            }
+            else if (context.IsAtPassage(character, order.Target))
+            {
+                ref var content = ref context.Content.Value;
+                bool isWayHome = content.Locations[content.FindLocation(context.Passages[order.Target].Target)].IsHub;
+                context.Arrivals.AddPassage(group, order.Target, isWayHome);
+            }
+            else
             {
                 WalkToPlace(character, order.Position, ref context);
                 return;
             }
 
-            bool isWatched = context.GroupMembers[character].Group == context.ObservedGroup;
-            context.Arrivals.Add(character, context.PersistentIds[character].Value, isWatched, order.Target);
             context.EndOrder(character);
             context.MoveIntents.SetComponentEnabled(character, false);
         }

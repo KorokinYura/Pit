@@ -1,9 +1,13 @@
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
+using Pit.Save;
+using Pit.Save.Records;
 using Pit.Sim.Content;
 using Pit.Sim.Locations;
 using Pit.Sim.Quests;
 using Pit.Sim.Roster;
+using Pit.Sim.Units;
 using Pit.Tests.Support;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -17,6 +21,8 @@ namespace Pit.Tests.Quests
     public sealed class TrainingQuestTests
     {
         private const string Cap = "leather_cap";
+        private const string King = "training_king";
+        private const int RespawnTicks = 300;
         private static readonly string[] Everything = { "field", "cellar", "arena", "hub" };
 
         private readonly TrainingContent _training = new TrainingContent();
@@ -168,6 +174,115 @@ namespace Pit.Tests.Quests
 
             Assert.That(OpenedCount(sim), Is.EqualTo(sim.GetSingleton<ContentDatabase>().Blob.Value.Locations.Length));
             Assert.That(sim.CompletedQuests, Has.Length.EqualTo(3));
+        }
+
+        /// <summary>His door is found by walking, so he can be dead before the step that asks for him: nobody waits for the next one.</summary>
+        [TestCase(1, 1)]
+        [TestCase(3, 2)]
+        public void Take_ItsEnemiesDeadThere_CountAtMostWhatItAsks(int count, int expected)
+        {
+            using var sim = Begun(WithKings(count, "cellar", isTraining: true), out var hero);
+            KillKings(sim, hero);
+            Complete(sim, TrainingContent.Last);
+
+            sim.TakeQuest(King, hero);
+
+            Assert.That(ProgressOf(sim, King), Is.EqualTo(expected));
+        }
+
+        [Test]
+        public void Take_DeadKingMet_ClaimedAtOnce()
+        {
+            using var sim = Begun(WithKings(1, "cellar", isTraining: true), out var hero);
+            KillKings(sim, hero);
+            Complete(sim, TrainingContent.Last);
+
+            sim.TakeQuest(King, hero);
+            sim.TurnInQuest(King, hero);
+
+            Assert.That(sim.RejectionReasons(), Is.Empty);
+            Assert.That(sim.CompletedQuests, Has.Member(new ContentId(King)));
+        }
+
+        /// <summary>A load brings the king back to life, and the step met by his death stays met.</summary>
+        [Test]
+        public void Take_DeadKingMet_StaysMetAfterALoad()
+        {
+            var content = WithKings(1, "cellar", isTraining: true);
+            SaveGame save;
+            using (var original = Begun(content, out var hero))
+            {
+                KillKings(original, hero);
+                Complete(original, TrainingContent.Last);
+                original.TakeQuest(King, hero);
+                save = new SaveWriter().Write(original.World);
+            }
+
+            using var sim = new SimTestWorld(content, decisions: false, ticks: 1, startLocation: NpcContent.Arena);
+            new SaveLoader().Load(sim.World, save);
+            sim.TickUntilEnemyIn("cellar");
+            sim.Tick(2);
+
+            Assert.That(ProgressOf(sim, King), Is.EqualTo(1));
+        }
+
+        [Test]
+        public void Take_TheyLiveAgain_StartsAtZero([Values] bool wereKilled)
+        {
+            using var sim = Begun(WithKings(1, "cellar", isTraining: true), out var hero);
+            Complete(sim, TrainingContent.Last);
+            if (wereKilled)
+            {
+                KillKings(sim, hero);
+                sim.Tick(RespawnTicks);
+            }
+
+            sim.TakeQuest(King, hero);
+
+            Assert.That(ProgressOf(sim, King), Is.Zero);
+        }
+
+        /// <summary>Every other kill counts from the take on.</summary>
+        [TestCase(null, true)]
+        [TestCase("cellar", false)]
+        public void Take_NoPlaceNamedOrNoTraining_StartsAtZero(string? location, bool isTraining)
+        {
+            using var sim = Begun(WithKings(1, location, isTraining), out var hero);
+            KillKings(sim, hero);
+            Complete(sim, TrainingContent.Last);
+
+            sim.TakeQuest(King, hero);
+
+            Assert.That(ProgressOf(sim, King), Is.Zero);
+        }
+
+        /// <summary>The training with two kings in the cellar and a quest of the guard for them after its last.</summary>
+        private ContentDefinitions WithKings(int count, string? location, bool isTraining)
+        {
+            var content = _training.Create();
+            content.Locations.Find(candidate => candidate.Key == "cellar").SpawnZones = new List<SpawnZoneDefinition>
+            {
+                new TestContent().Zone("rat_king", RespawnTicks, new int2(6, 6)),
+                new TestContent().Zone("rat_king", RespawnTicks, new int2(9, 9)),
+            };
+            _training.AddQuest(content, King, TrainingContent.Last, new QuestObjectiveDefinition { Kind = QuestObjectiveKind.Kill, Enemy = "rat_king", Location = location, Count = count }).IsTraining = isTraining;
+            return content;
+        }
+
+        private void KillKings(SimTestWorld sim, Entity hero)
+        {
+            for (int i = 0; i < 2; i++)
+            {
+                sim.RequestDamage(sim.TickUntilEnemyIn("cellar"), 100_000, source: hero);
+                sim.Tick(2);
+            }
+
+            Assert.That(sim.CountEntitiesWith<EnemyUnit>(), Is.EqualTo(1), "precondition: the field's rat alone is left");
+        }
+
+        private int ProgressOf(SimTestWorld sim, string quest)
+        {
+            return sim.ActiveQuests.Single(active => active.QuestId == new ContentId(quest)).Progress.x;
         }
 
         private int OpenedCount(SimTestWorld sim)

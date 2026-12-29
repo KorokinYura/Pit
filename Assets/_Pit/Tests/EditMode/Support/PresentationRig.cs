@@ -60,6 +60,7 @@ namespace Pit.Tests.Support
 
         /// <summary>The shipped goal ring of the path line.</summary>
         public const string PathGoalPath = "Assets/_Pit/Art/Paths/path_goal.png";
+        public const string PassageMarkPath = "Assets/_Pit/Art/Placeholders/passage_mark.png";
 
         /// <summary>The shipped health bar's frame.</summary>
         public const string HealthBarFramePath = "Assets/_Pit/Art/Placeholders/health_bar_frame.png";
@@ -204,6 +205,8 @@ namespace Pit.Tests.Support
             Config.HealthBarOffset = 0.15f;
             Config.MarkOffset = 0.05f;
             Config.MarkOrder = 1;
+            Config.PassageMarkSprite = AssetDatabase.LoadAssetAtPath<Sprite>(PassageMarkPath);
+            Config.PassageMarkOrder = -4;
             Config.OverlayLayer = "Overlay";
             Config.LootSprite = CreateSprite(Color.white, new Vector2(0.5f, 0.5f));
             Config.LootSize = 0.4f;
@@ -494,6 +497,21 @@ namespace Pit.Tests.Support
         public NpcPointer CreateNpcPointer(SimTestWorld sim, WatchedLocation watched, IsoProjection projection, NpcViews? npcs = null, NpcQuests? quests = null)
         {
             return new NpcPointer(Scene, npcs ?? CreateNpcViews(sim, watched, projection), Looks, quests ?? new NpcQuests(new QuestsReader(sim.World, Assets), Assets));
+        }
+
+        /// <summary>
+        /// The marks over the watched location's passages on this rig's scene, the one place their constructor is called from in
+        /// tests; the caller disposes them (before the rig).
+        /// </summary>
+        public PassageMarks CreatePassageMarks(SimTestWorld sim, WatchedLocation watched, IsoProjection projection)
+        {
+            return new PassageMarks(sim.World, watched, projection, Scene, Config, Destroyer);
+        }
+
+        /// <summary>Finds a marked passage under the pointer; by default the marks are never synced, so it finds none.</summary>
+        public PassagePointer CreatePassagePointer(SimTestWorld sim, WatchedLocation watched, IsoProjection projection, PassageMarks? marks = null)
+        {
+            return new PassagePointer(Scene, projection, marks ?? CreatePassageMarks(sim, watched, projection));
         }
 
         /// <summary>Who is on its feet among these units, NPCs and walkers; the caller syncs it once they are drawn.</summary>

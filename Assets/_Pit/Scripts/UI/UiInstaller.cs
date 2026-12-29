@@ -185,13 +185,13 @@ namespace Pit.UI
             return panel;
         }
 
-        /// <summary>The building's name at the pointer, owned by an empty rect of its own on the canvas (it takes no pointer).</summary>
+        /// <summary>The building's or the passage's name at the pointer, owned by an empty rect of its own on the canvas (it takes no pointer).</summary>
         private BuildingTip CreateBuildingTip(IObjectResolver resolver)
         {
             var owner = new GameObject("BuildingTip", typeof(RectTransform));
             owner.layer = _canvas.gameObject.layer;
             owner.transform.SetParent(_canvas.transform, false);
-            return new BuildingTip(resolver.Resolve<HoveredBuilding>(), resolver.Resolve<Tooltip>(), _config, (RectTransform)owner.transform);
+            return new BuildingTip(resolver.Resolve<HoveredBuilding>(), resolver.Resolve<HoveredPassage>(), resolver.Resolve<ContentAssetIndex>(), resolver.Resolve<Tooltip>(), _config, (RectTransform)owner.transform);
         }
 
         private StatisticsView CreateStatistics(IObjectResolver resolver)

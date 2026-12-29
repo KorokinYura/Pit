@@ -6,6 +6,7 @@ using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Items;
+using Pit.Sim.Locations;
 using Pit.Sim.Quests;
 using Pit.Sim.Roster;
 using Pit.Sim.Units;
@@ -17,12 +18,16 @@ using Unity.Mathematics;
 namespace Pit.Tests.Integration
 {
     /// <summary>
-    /// The shipped training played on the shipped outpost with the shipped config, from a new game: every starter class finishes the steps
-    /// before the king, a group wiped out with nothing left does too, and a load anywhere goes on from there.
+    /// The shipped training played on the shipped outpost and in its cellar with the shipped config, from a new game: every starter class
+    /// finishes it alone, a group wiped out with nothing left comes back wherever it fell, and a load anywhere goes on from there.
     /// </summary>
     public sealed class TrainingTests
     {
         private const string Outpost = "outpost";
+        private const string Cellar = "cellar";
+        private const string King = "rat_king";
+        /// <summary>The king's step, the last one.</summary>
+        private const int KingStep = 8;
         private const string Bruna = "sergeant_bruna";
         private const string Cloak = "cloth_cloak";
         /// <summary>Far more ticks than any step needs: only a class that can't finish one reaches it.</summary>
@@ -32,6 +37,7 @@ namespace Pit.Tests.Integration
 
         private readonly ContentDefinitions _content = new ShippedContent().Create();
         private readonly NpcContent _npcs = new NpcContent();
+        private readonly PassageContent _passages = new PassageContent();
         private SimulationSubscene _subscene = null!;
 
         [OneTimeSetUp]
@@ -48,16 +54,16 @@ namespace Pit.Tests.Integration
 
         /// <summary>
         /// On autobattle, set beside what it is to hunt, a skill learned at each level the gold is for, and the quests' potions on the bar.
-        /// How long it takes and how much it is hurt is printed, not pinned.
+        /// How long it takes, how much it is hurt and how many potions it drinks is printed, not pinned.
         /// </summary>
         [Test]
-        public void EveryStarterClass_FinishesTheStepsBeforeTheKing([Values("warrior", "archer", "elemental_mage")] string classKey)
+        public void EveryStarterClass_FinishesTheTraining([Values("warrior", "archer", "elemental_mage")] string classKey)
         {
             using var sim = NewSim();
             var run = new Run(this, sim, sim.StartGame("Bran", classKey), true);
             sim.Tick(2);
 
-            for (int step = 0; step < 8; step++)
+            for (int step = 0; step < KingStep; step++)
             {
                 run.Play(step);
                 TestContext.Out.WriteLine($"{classKey} step {step + 1}: {run.Describe()}");
@@ -66,6 +72,67 @@ namespace Pit.Tests.Integration
             Assert.That(sim.EntityManager.GetComponentData<Character>(run.Hero).Level, Is.GreaterThanOrEqualTo(5));
             Assert.That(run.GoldGiven, Is.EqualTo(1400));
             Assert.That(sim.OpenOf("hub", "field"), Is.Empty, "only the king opens them");
+
+            run.Play(KingStep);
+            TestContext.Out.WriteLine($"{classKey} step {KingStep + 1}: {run.Describe()}");
+            Assert.That(sim.OpenOf("hub", "field", Cellar), Is.EqualTo(new[] { "hub", "field", Cellar }));
+            Assert.That(sim.CountOf(run.Hero, "kings_fang") + sim.CountOf(sim.Stash, "kings_fang"), Is.Positive);
+        }
+
+        /// <summary>Dead in the cellar while the village is closed: Rejoin brings the group back at the foot of the stairs, and they lead up.</summary>
+        [Test]
+        public void WipedOutInTheCellar_RejoinsThere()
+        {
+            using var sim = NewSim();
+            var hero = sim.StartGame("Bran", "warrior");
+            sim.Tick(2);
+            Begin(sim, KingStep, true);
+            var run = new Run(this, sim, hero, false);
+            run.GoThroughTo(Cellar);
+            sim.RequestDamage(hero, 100_000);
+            sim.Tick(2);
+            Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(hero), Is.True, "precondition");
+            Assert.That(sim.OpenOf("hub"), Is.Empty, "precondition");
+
+            sim.Rejoin(sim.EntityManager.GetComponentData<GroupMember>(hero).Group);
+            sim.Tick(100);
+
+            Assert.That(sim.RejectionReasons(), Is.Empty);
+            Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(hero), Is.False);
+            Assert.That(IsIn(sim, hero, Cellar), Is.True);
+            run.GoThroughTo(Outpost);
+        }
+
+        /// <summary>Loaded in the cellar with the king dead: the kill is counted, the door is still found, and the claim opens the village.</summary>
+        [Test]
+        public void LoadedAfterTheKingsDeath_ClaimsUpstairs()
+        {
+            string json;
+            using (var original = NewSim())
+            {
+                var before = original.StartGame("Bran", "warrior");
+                original.Tick(2);
+                Begin(original, KingStep, true);
+                new Run(this, original, before, false).GoThroughTo(Cellar);
+                original.Tick(20);
+                original.RequestDamage(Enemy(original, King), 100_000, source: before);
+                original.Tick(2);
+                Assert.That(original.ActiveQuests.Single().Progress.x, Is.EqualTo(1), "precondition");
+                json = Saved(original);
+            }
+
+            using var sim = Loaded(json);
+            var hero = sim.FindCharacter("Bran");
+            Assert.That(IsIn(sim, hero, Cellar), Is.True);
+            Assert.That(sim.ActiveQuests.Single().Progress.x, Is.EqualTo(1));
+            Assert.That(sim.OpenOf(Cellar, "hub"), Is.EqualTo(new[] { Cellar }), "found stays found");
+
+            new Run(this, sim, hero, false).GoThroughTo(Outpost);
+            StandByBruna(sim, hero);
+            sim.TurnInQuest(Quest(KingStep).Key, hero);
+
+            Assert.That(sim.RejectionReasons(), Is.Empty);
+            Assert.That(sim.OpenOf("hub", "field"), Is.EqualTo(new[] { "hub", "field" }));
         }
 
         /// <summary>Dead with no gold and no potion, and buying none: Rejoin brings the group back, and nothing of the training needs either.</summary>
@@ -133,7 +200,7 @@ namespace Pit.Tests.Integration
             sim.TurnInQuest(quest.Key, hero);
             Assert.That(sim.RejectionReasons(), Is.Empty);
             Assert.That(sim.CompletedQuests, Has.Member(new ContentId(quest.Key)));
-            Assert.That(sim.OpenOf("hub", "field"), Is.EqualTo(step == 8 ? new[] { "hub", "field" } : new string[0]));
+            Assert.That(sim.OpenOf("hub", "field"), Is.EqualTo(step == KingStep ? new[] { "hub", "field" } : new string[0]));
         }
 
         /// <summary>With one quest claimed and the next not taken, the load takes nothing by itself, and the sergeant has the next one.</summary>
@@ -248,11 +315,27 @@ namespace Pit.Tests.Integration
             sim.Teleport(hero, sim.LocalPosition(_npcs.Find(sim, Bruna)) - new float2(1f, 0f));
         }
 
+        private bool IsIn(SimTestWorld sim, Entity unit, string location)
+        {
+            return sim.EntityManager.GetSharedComponent<LocationId>(unit).Index == sim.EntityManager.GetComponentData<Location>(sim.GetLocation(location)).Index;
+        }
+
+        private Entity Enemy(SimTestWorld sim, string key)
+        {
+            using var query = sim.EntityManager.CreateEntityQuery(typeof(EnemyUnit));
+            using var enemies = query.ToEntityArray(Allocator.Temp);
+            return enemies.ToArray().Single(enemy => sim.EntityManager.GetComponentData<EnemyUnit>(enemy).DefinitionId == new ContentId(key));
+        }
+
         /// <summary>One character playing the training as its texts say.</summary>
         private sealed class Run
         {
             /// <summary>Without a hit for this long it is set beside its prey again: 20 seconds.</summary>
             private const int IdleTicks = 200;
+            /// <summary>For the walk to a passage it is set near instead: ten seconds, which the shipped outpost's takes at least.</summary>
+            private const int WalkTicks = 100;
+            /// <summary>In cells: from the king to where it is set, out of his reach.</summary>
+            private const float KingDistance = 3f;
 
             private readonly TrainingTests _tests;
             private readonly SimTestWorld _sim;
@@ -277,6 +360,25 @@ namespace Pit.Tests.Integration
             public long GoldGiven { get; private set; }
 
             private bool IsDead => _sim.EntityManager.IsComponentEnabled<Fallen>(Hero);
+
+            /// <summary>Finds the passage on foot if nobody has yet, and goes through it, both by hand.</summary>
+            public void GoThroughTo(string target)
+            {
+                _sim.SetControlMode(Hero, ControlMode.Manual);
+                var passage = _tests._passages.Find(_sim, target);
+                _sim.Teleport(Hero, Before(_sim.LocalPosition(passage)));
+                _sim.OrderManualStop(Hero);
+                for (int i = 0; i < WalkTicks; i++)
+                {
+                    Tick();
+                }
+
+                _sim.OrderManualMove(Hero, _sim.LocalPosition(passage));
+                TickUntil(() => _sim.OpenOf(target).Length == 1, $"{target} is found");
+                _sim.OrderManualApproach(Hero, passage);
+                TickUntil(() => _tests.IsIn(_sim, Hero, target), $"through to {target}");
+                Assert.That(_sim.RejectionReasons(), Is.Empty);
+            }
 
             /// <summary>Takes the step's quest unless it is taken, does what it asks and claims it.</summary>
             public void Play(int step)
@@ -346,6 +448,11 @@ namespace Pit.Tests.Integration
 
             private void Hunt(QuestDefinition quest, QuestObjectiveDefinition objective)
             {
+                if (objective.Location != null && !_tests.IsIn(_sim, Hero, objective.Location))
+                {
+                    GoThroughTo(objective.Location);
+                }
+
                 _sim.SetControlMode(Hero, ControlMode.Auto);
                 TickUntil(quest, objective, objective.Enemy ?? "rat");
             }
@@ -366,6 +473,15 @@ namespace Pit.Tests.Integration
                     }
 
                     idle = Tick() ? 0 : idle + 1;
+                }
+            }
+
+            private void TickUntil(System.Func<bool> isDone, string what)
+            {
+                for (int i = 0; !isDone(); i++)
+                {
+                    Assert.That(i, Is.LessThan(IdleTicks), what);
+                    Tick();
                 }
             }
 
@@ -410,6 +526,11 @@ namespace Pit.Tests.Integration
 
             private void GoToBruna()
             {
+                if (!_tests.IsIn(_sim, Hero, Outpost))
+                {
+                    GoThroughTo(Outpost);
+                }
+
                 _tests.StandByBruna(_sim, Hero);
             }
 
@@ -426,27 +547,58 @@ namespace Pit.Tests.Integration
                 return dummies[0];
             }
 
-            /// <summary>The cell of its zone nearest to the entry: where whoever comes from the camp meets the first of them.</summary>
+            /// <summary>
+            /// The cell of its zone nearest to the entry: where whoever comes from the camp meets the first of them. The king's zone is his
+            /// one cell, so it is set some way before it.
+            /// </summary>
             private float2 EdgeOf(string enemy)
             {
-                ref var content = ref _sim.GetSingleton<ContentDatabase>().Blob.Value;
-                ref var outpost = ref content.Locations[content.FindLocation(new ContentId(Outpost))];
+                ref var location = ref Here();
                 var nearest = new float2(float.MaxValue);
-                for (int z = 0; z < outpost.SpawnZones.Length; z++)
+                for (int z = 0; z < location.SpawnZones.Length; z++)
                 {
-                    if (outpost.SpawnZones[z].EnemyId != new ContentId(enemy))
+                    if (location.SpawnZones[z].EnemyId != new ContentId(enemy))
                     {
                         continue;
                     }
 
-                    for (int c = 0; c < outpost.SpawnZones[z].Cells.Length; c++)
+                    for (int c = 0; c < location.SpawnZones[z].Cells.Length; c++)
                     {
-                        var place = (float2)outpost.SpawnZones[z].Cells[c] + 0.5f;
-                        nearest = math.distancesq(place, outpost.EntryPosition) < math.distancesq(nearest, outpost.EntryPosition) ? place : nearest;
+                        var place = (float2)location.SpawnZones[z].Cells[c] + 0.5f;
+                        nearest = math.distancesq(place, location.EntryPosition) < math.distancesq(nearest, location.EntryPosition) ? place : nearest;
                     }
                 }
 
-                return nearest;
+                return enemy == King ? nearest + math.normalize(location.EntryPosition - nearest) * KingDistance : nearest;
+            }
+
+            /// <summary>A place on the way to a passage from which it is not found yet.</summary>
+            private float2 Before(float2 passage)
+            {
+                ref var location = ref Here();
+                int region = location.Regions[CellAt(ref location, location.EntryPosition)];
+                for (int i = 0; i < location.Regions.Length; i++)
+                {
+                    var place = new float2(i % location.Size.x, i / location.Size.x) + 0.5f;
+                    if (location.Regions[i] == region && math.distance(place, passage) is > 2f and < 3f)
+                    {
+                        return place;
+                    }
+                }
+
+                throw new AssertionException($"No way leads to the passage at {passage}.");
+            }
+
+            private int CellAt(ref LocationBlob location, float2 place)
+            {
+                var cell = (int2)math.floor(place);
+                return cell.y * location.Size.x + cell.x;
+            }
+
+            private ref LocationBlob Here()
+            {
+                ref var content = ref _sim.GetSingleton<ContentDatabase>().Blob.Value;
+                return ref content.Locations[content.FindLocation(new ContentId(_tests.IsIn(_sim, Hero, Outpost) ? Outpost : Cellar))];
             }
 
             /// <summary>The cheapest skill it can learn now, if there is one it can pay for; looped in the first free slot unless it is passive.</summary>

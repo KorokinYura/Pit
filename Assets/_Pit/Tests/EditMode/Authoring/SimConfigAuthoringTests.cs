@@ -79,6 +79,14 @@ namespace Pit.Tests.Authoring
         }
 
         [Test]
+        public void CreateSimConfig_PassageRangeNotAboveZero_Throws([Values(0f, -1f, float.NaN, float.PositiveInfinity)] float range)
+        {
+            _authoring.PassageRange = range;
+
+            Assert.That(() => _authoring.CreateSimConfig(), Throws.ArgumentException.With.Message.Contains("PassageRange"));
+        }
+
+        [Test]
         public void CreateSimConfig_RiseTicksBelowOne_Throws()
         {
             _authoring.RiseTicks = 0;

@@ -89,6 +89,29 @@ MonoBehaviour:
     Faces:
       x: 1
       y: 0
+  Passages:
+  - Position:
+      x: 12.5
+      y: 67
+    AreaMin:
+      x: 12
+      y: 66
+    AreaSize:
+      x: 5
+      y: 2
+    Target: {fileID: 11400000, guid: 7537ed7df613e0149b082ec011dd54da, type: 2}
+    IsFoundByWalking: 1
+  - Position:
+      x: 5.5
+      y: 18
+    AreaMin:
+      x: 5
+      y: 17
+    AreaSize:
+      x: 1
+      y: 2
+    Target: {fileID: 11400000, guid: f501c13edb8bd7a45ac9f19691aea425, type: 2}
+    IsFoundByWalking: 0
   Villagers: []
   Shop: {fileID: 0}
   Edges:

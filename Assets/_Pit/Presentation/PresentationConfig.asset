@@ -291,6 +291,8 @@ MonoBehaviour:
   HealthBarOffset: 0.15
   MarkOffset: 0.03125
   MarkOrder: 1
+  PassageMarkSprite: {fileID: 21300000, guid: f3e2528f41e04a98b761f9e2322a72ef, type: 3}
+  PassageMarkOrder: -4
   OverlayLayer: Overlay
   LootSprite: {fileID: 21300000, guid: e6dd3fc8df359b945b0ef0f39fef8faa, type: 3}
   LootSize: 0.25

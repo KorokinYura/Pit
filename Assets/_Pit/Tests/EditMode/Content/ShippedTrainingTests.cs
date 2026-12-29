@@ -53,6 +53,7 @@ namespace Pit.Tests.Content
         public void Rewards_TheCloakInTime_TheKingOpensTheVillage()
         {
             Assert.That(Quest(2).RewardItems.Select(reward => reward.Item), Is.EqualTo(new[] { "cloth_cloak" }));
+            Assert.That(Quest(8).RewardItems.Select(reward => (reward.Item, reward.Count)), Is.EqualTo(new[] { ("kings_fang", 1) }));
             Assert.That(Quest(8).OpensLocations, Is.EquivalentTo(new[] { "hub", "field" }));
             Assert.That(Training().Take(8).SelectMany(quest => quest.OpensLocations), Is.Empty);
         }
@@ -117,7 +118,7 @@ namespace Pit.Tests.Content
         public void Steps_OnePerQuest_InTheChainsOrder()
         {
             Assert.That(_config.TrainingSteps.Select(step => step.Quest.name), Is.EqualTo(Chain));
-            Assert.That(_config.TrainingSteps.Take(8).Select(step => step.Controls.Length), Has.All.Positive);
+            Assert.That(_config.TrainingSteps.Select(step => step.Controls.Length), Has.All.Positive);
         }
 
         /// <summary>Inventory and Stats (its Auto-attack box) on the first rats, Skills when one is to be learned; the others, above all Groups with its Rejoin, from the start.</summary>

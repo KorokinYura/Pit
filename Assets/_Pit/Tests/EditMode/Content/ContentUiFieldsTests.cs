@@ -220,7 +220,7 @@ namespace Pit.Tests.Content
             var locations = assets.OfType<LocationAsset>().Select(location => (location.name, location.DisplayName)).ToList();
             var classes = assets.OfType<ClassAsset>().Select(characterClass => (characterClass.name, characterClass.DisplayName)).ToList();
 
-            Assert.That(locations, Is.EquivalentTo(new[] { ("hub", "Village"), ("field", "Field"), ("cellar", "Cellar"), ("outpost", "Outpost") }));
+            Assert.That(locations, Is.EquivalentTo(new[] { ("hub", "Village"), ("field", "Field"), ("cellar", "Rat cellar"), ("outpost", "Outpost") }));
             Assert.That(classes, Is.EquivalentTo(new[] { ("warrior", "Warrior"), ("archer", "Archer"), ("arcane_archer", "Arcane archer"), ("elemental_mage", "Elemental mage"), ("healer", "Healer") }));
         }
 

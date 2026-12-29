@@ -278,6 +278,10 @@ namespace Pit.Presentation
         public float MarkOffset;
         [Tooltip("Order of those signs within the overlay layer: over the health bars, which are at order 0, and below LootLabelOrder.")]
         public int MarkOrder;
+        [Tooltip("The mark over a passage a group can go through; its pivot is the tip, which stands on the passage's place.")]
+        public Sprite PassageMarkSprite = null!;
+        [Tooltip("Order of that mark within the overlay layer: over the units and walls, below the hit effects (HitEffectOrder) and the health bars, so it hides no bar of somebody in front of the door.")]
+        public int PassageMarkOrder;
         [Tooltip("Sorting layer of health bars, above the units.")]
         public string OverlayLayer = null!;
 

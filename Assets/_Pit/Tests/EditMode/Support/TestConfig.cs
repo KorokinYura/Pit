@@ -39,6 +39,7 @@ namespace Pit.Tests.Support
                 RiseTicks = 10,
                 HandOverDistance = 2f,
                 TalkRange = 1.5f,
+                PassageRange = 1f,
             };
         }
 

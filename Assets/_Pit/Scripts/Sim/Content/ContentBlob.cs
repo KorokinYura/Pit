@@ -885,6 +885,8 @@ namespace Pit.Sim.Content
         public bool IsHub;
         /// <summary>In content order; each stands in the middle of its cell, which is not walkable and low.</summary>
         public BlobArray<NpcBlob> Npcs;
+        /// <summary>In content order; none in the hub.</summary>
+        public BlobArray<PassageBlob> Passages;
 
         ContentId IContentEntry.Id => Id;
     }
@@ -895,5 +897,15 @@ namespace Pit.Sim.Content
         public int2 Cell;
         /// <summary>Which way it looks, on the ground; not zero.</summary>
         public float2 Faces;
+    }
+
+    public struct PassageBlob
+    {
+        /// <summary>Local to the location, on walkable ground of the entry's region.</summary>
+        public float2 Position;
+        public PassageArea Area;
+        /// <summary>Another location of the content, the hub too.</summary>
+        public ContentId Target;
+        public bool IsFoundByWalking;
     }
 }

@@ -97,7 +97,7 @@ namespace Pit.Sim.Roster
         Move = 10,
         Attack = 20,
         Follow = 30,
-        /// <summary>Walk up to an NPC and talk; the order ends when the character is there, or can get no nearer.</summary>
+        /// <summary>Walk up to an NPC and talk, or to a passage and take the group through; the order ends when the character is there, or can get no nearer.</summary>
         Approach = 40,
     }
 
@@ -128,7 +128,7 @@ namespace Pit.Sim.Roster
     {
         public ManualOrderKind Kind;
         public float2 Position;
-        /// <summary>The enemy to attack, the ally to follow or the NPC to walk up to, beside which Position is then.</summary>
+        /// <summary>The enemy to attack, the ally to follow or the NPC or passage to walk up to; Position is then the place at it.</summary>
         public Entity Target;
         /// <summary>The waiting use's skill; none for an item's use or with no use waiting.</summary>
         public ContentId UseSkillId;

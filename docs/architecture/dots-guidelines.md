@@ -85,7 +85,7 @@ Everything else (lifecycle, update order, queries, storage, structural changes, 
 FixedStepSimulationSystemGroup
   SimCommandGroup    one [UpdateAfter] chain: state bootstrap (first) → clock → location bootstrap → player state bootstrap → complete training (a test tool) →
                      hire → start game → create group →
-                     move member → reorder group → disband → send → recall → rejoin → heal group → revive → observe → give item →
+                     move member → reorder group → disband → send → recall → use passage → rejoin → heal group → revive → observe → give item →
                      give gold → give experience → kill enemies (completing the training, the heal, the gives and the kill are the debug panel's
                      test tools; editor and development builds only) → manual commands (modes, then slot uses by hand,
                      then orders) → item moves → locks → unload → skill bar → skill bar swap → sell →
@@ -100,7 +100,7 @@ FixedStepSimulationSystemGroup
                      an effect sends by itself) → projectile flight → effect ticks → regeneration, with toggle upkeep between skill impact and effect ticks; loot pickup last
   PhysicsSystemGroup Unity Physics step
   SimResolveGroup    apply effects (first) → permanent stats (equipment, passives) and pushes → stat recalculation →
-                     mana restores → damage (heals first) → calls for help → death → health of enemies led out
+                     mana restores → damage (heals first) → calls for help → death → health of enemies led out → finding passages
   SimRewardGroup     kill rewards (first) → loot drops → enemy death → character death → level-ups → reentering a location;
                      quest progress after rewards, before enemy death; despawn last
 PresentationSystemGroup

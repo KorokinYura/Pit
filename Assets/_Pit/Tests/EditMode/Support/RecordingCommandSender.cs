@@ -79,9 +79,9 @@ namespace Pit.Tests.Support
             Sent.Add(new SentCommand(SentCommandKind.Follow, character, target: ally));
         }
 
-        public void OrderApproach(Entity character, Entity npc)
+        public void OrderApproach(Entity character, Entity target)
         {
-            Sent.Add(new SentCommand(SentCommandKind.Approach, character, target: npc));
+            Sent.Add(new SentCommand(SentCommandKind.Approach, character, target: target));
         }
 
         public void OrderStop(Entity character)

@@ -961,7 +961,7 @@ namespace Pit.Tests.Content
                 .Where(tile => tile.Flat != null)
                 .ToList();
 
-            Assert.That(flats.Select(tile => tile.name), Is.EquivalentTo(_placeholders.Lilies.Concat(_placeholders.Bridge).Concat(_placeholders.Jetty).Append("ruins_floor_tile")));
+            Assert.That(flats.Select(tile => tile.name), Is.EquivalentTo(_placeholders.Lilies.Concat(_placeholders.Bridge).Concat(_placeholders.Jetty).Append("ruins_floor_tile").Append("rat_bones_tile")));
             Assert.That(flats.Select(tile => tile.Flat), Is.Unique);
             foreach (var tile in flats)
             {

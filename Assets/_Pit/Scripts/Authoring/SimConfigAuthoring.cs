@@ -69,6 +69,9 @@ namespace Pit.Authoring
         [Min(1.4143f)]
         [Tooltip("How far a living character's body may stand from an NPC to talk to it, to take its quests and to claim them. At least the square root of 2: from the middle of every cell beside it.")]
         public float TalkRange = 1.5f;
+        [Min(0.001f)]
+        [Tooltip("How near a living character's body comes to a passage between locations to find it and to go through it. Above 0.")]
+        public float PassageRange = 1f;
 
         [Header("Loot")]
         [Min(1)]
@@ -285,7 +288,7 @@ namespace Pit.Authoring
             }
         }
 
-        /// <summary>Throws ArgumentException unless HandOverDistance &gt; 0, TalkRange is finite and ≥ √2, 0 ≤ DefaultManaThresholdPercent ≤ 100 and RiseTicks ≥ 1.</summary>
+        /// <summary>Throws ArgumentException unless HandOverDistance &gt; 0, TalkRange is finite and ≥ √2, PassageRange is finite and &gt; 0, 0 ≤ DefaultManaThresholdPercent ≤ 100 and RiseTicks ≥ 1.</summary>
         public SimConfig CreateSimConfig()
         {
             if (!(HandOverDistance > 0f))
@@ -296,6 +299,11 @@ namespace Pit.Authoring
             if (!(TalkRange >= math.SQRT2) || math.isinf(TalkRange))
             {
                 throw new ArgumentException($"SimConfigAuthoring needs a finite TalkRange ({TalkRange}) >= the square root of 2.");
+            }
+
+            if (!(PassageRange > 0f) || math.isinf(PassageRange))
+            {
+                throw new ArgumentException($"SimConfigAuthoring needs a finite PassageRange ({PassageRange}) > 0.");
             }
 
             if (DefaultManaThresholdPercent < 0 || DefaultManaThresholdPercent > 100)
@@ -328,6 +336,7 @@ namespace Pit.Authoring
                 RiseTicks = RiseTicks,
                 HandOverDistance = HandOverDistance,
                 TalkRange = TalkRange,
+                PassageRange = PassageRange,
             };
         }
 

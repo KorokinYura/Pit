@@ -11,9 +11,9 @@ using Unity.Transforms;
 namespace Pit.Sim.Quests
 {
     /// <summary>
-    /// Takes quests into the quest log with zero progress when QuestTakeRule allows it (the interface asks the same rule): from
-    /// anywhere, or beside the NPC that gives the quest (QuestGivers). A refusal says QuestRefusals' words. Requests are applied in
-    /// the order of OrderedQuestRequest.
+    /// Takes quests into the quest log with the progress of EarlierKills, nearly always zero, when QuestTakeRule allows it (the
+    /// interface asks the same rule): from anywhere, or beside the NPC that gives the quest (QuestGivers). A refusal says
+    /// QuestRefusals' words. Requests are applied in the order of OrderedQuestRequest.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
     [UpdateAfter(typeof(BuybackItemSystem))]
@@ -31,6 +31,8 @@ namespace Pit.Sim.Quests
             state.RequireForUpdate<ContentDatabase>();
             state.RequireForUpdate<SimConfig>();
             state.RequireForUpdate<QuestLog>();
+            state.RequireForUpdate<SimClock>();
+            state.RequireForUpdate<LocationRegistry>();
         }
 
         [BurstCompile]
@@ -47,6 +49,8 @@ namespace Pit.Sim.Quests
             var living = new LivingUnits(SystemAPI.GetComponentLookup<Team>(true), SystemAPI.GetComponentLookup<Dead>(true), state.EntityManager);
             var givers = new QuestGivers(new TalkRule(config), living, _npcs, SystemAPI.GetComponentLookup<Npc>(true), SystemAPI.GetComponentLookup<LocalTransform>(true), SystemAPI.GetComponentLookup<BodyRadius>(true));
             var persistentIds = SystemAPI.GetComponentLookup<PersistentId>(true);
+            var registry = new LocationLookup(SystemAPI.GetSingletonBuffer<LocationEntry>(true));
+            var earlier = new EarlierKills(registry, SystemAPI.GetComponentLookup<Location>(true), SystemAPI.GetBufferLookup<SpawnSlotState>(true), SystemAPI.GetSingleton<SimClock>().Tick);
             var logs = SystemAPI.GetBufferLookup<ActiveQuest>();
             var commands = new EntityCommandBuffer(Allocator.Temp);
             var rejections = new CommandRejections(commands);
@@ -62,8 +66,9 @@ namespace Pit.Sim.Quests
             for (int i = 0; i < ordered.Length; i++)
             {
                 var questId = ordered[i].QuestId;
+                int index = content.Value.FindQuest(questId);
                 var answer = rule.Check(questId, ref content.Value);
-                if (answer == QuestTake.Allowed && givers.IsFarFromGiver(ordered[i].Character, ref content.Value.Quests[content.Value.FindQuest(questId)]))
+                if (answer == QuestTake.Allowed && givers.IsFarFromGiver(ordered[i].Character, ref content.Value.Quests[index]))
                 {
                     answer = QuestTake.FarFromGiver;
                 }
@@ -74,7 +79,7 @@ namespace Pit.Sim.Quests
                     continue;
                 }
 
-                logs[log].Add(new ActiveQuest { QuestId = questId });
+                logs[log].Add(new ActiveQuest { QuestId = questId, Progress = earlier.Count(ref content.Value.Quests[index], ref content.Value) });
             }
 
             requests.Dispose();

@@ -17,7 +17,7 @@ namespace Pit.Tests.Performance
 {
     /// <summary>
     /// The simulation tick on the shipped maps with every spawn zone full, measured as <see cref="StressTests"/> measures its crowds
-    /// and under the same ceilings: with groups in the outpost alone, while the enemies of the others stand there and decide, and with
+    /// and under the same ceilings: with groups in the outpost alone, the cellar still to be found, while the enemies of the others stand there and decide, and with
     /// groups in every location. Nobody dies while it is measured, so the zones stay full; what a death costs is in the crowds' rows.
     /// </summary>
     [Category("Performance")]
@@ -31,6 +31,8 @@ namespace Pit.Tests.Performance
         private const int SplitTicks = 100;
         /// <summary>So that nobody dies while it is measured.</summary>
         private const int SturdyMaxHp = 100_000;
+        /// <summary>Found by walking from the outpost.</summary>
+        private const string HiddenLocation = "cellar";
 
         [OneTimeSetUp]
         public void RequireSynchronousBurstAndWarmUp()
@@ -77,6 +79,12 @@ namespace Pit.Tests.Performance
             foreach (var location in locations)
             {
                 Assert.That(EnemiesIn(sim, location.Key), Is.EqualTo(PlacesIn(location)), $"every zone of {location.Key} filled on the first tick");
+            }
+
+            if (only != null)
+            {
+                // Closed, as in the training: its door is looked for in every tick.
+                sim.CloseLocation(HiddenLocation);
             }
 
             sim.Gold = 1_000_000_000L;
@@ -127,6 +135,7 @@ namespace Pit.Tests.Performance
                 Assert.That(living[location.Key].Min(), Is.EqualTo(PlacesIn(location)), $"the zones of {location.Key} stayed full");
             }
 
+            Assert.That(sim.OpenOf(HiddenLocation).Length, Is.EqualTo(only != null ? 0 : 1), "nobody found the hidden door");
             Assert.That(fighters.Where(fighter => sim.EntityManager.IsComponentEnabled<Dead>(fighter)), Is.Empty, "nobody died");
             // Not everybody: one behind a mate at an enemy that never dies waits its turn, as three of the four at the rat king do.
             Assert.That(fighters.Count(struck.Contains), Is.AtLeast(fighters.Count - GroupSize), "nearly everybody hit an enemy in the measured ticks");

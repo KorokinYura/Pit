@@ -27,9 +27,10 @@ namespace Pit.Tests.Core
     {
         /// <summary>
         /// Rejoin places its members before every later command of the tick, so hub-only commands see them out in the
-        /// location (the same slot Send and Recall have).
+        /// location (the same slot Send and Recall have); a group that goes through a passage has them rise at its new entry.
         /// </summary>
-        [TestCase(typeof(RejoinGroupSystem), typeof(RecallGroupSystem))]
+        [TestCase(typeof(UsePassageSystem), typeof(RecallGroupSystem))]
+        [TestCase(typeof(RejoinGroupSystem), typeof(UsePassageSystem))]
         [TestCase(typeof(ObserveGroupSystem), typeof(RejoinGroupSystem))]
         [TestCase(typeof(ManualCommandSystem), typeof(RejoinGroupSystem))]
         [TestCase(typeof(ItemCommandSystem), typeof(RejoinGroupSystem))]
@@ -260,6 +261,14 @@ namespace Pit.Tests.Core
         public void ResolveGroup_LedOutHealsAfterTheDeaths(Type later, Type earlier)
         {
             Assert.That(IsDeclaredAfter(later, earlier), Is.True, $"{later.Name} is not declared to run after {earlier.Name}");
+        }
+
+        /// <summary>Only who lives through the tick finds a passage.</summary>
+        [Test]
+        public void ResolveGroup_PassagesFoundAfterTheDeaths()
+        {
+            Assert.That(GroupOf(typeof(FindPassageSystem)), Is.EqualTo(typeof(SimResolveGroup)));
+            Assert.That(IsDeclaredAfter(typeof(FindPassageSystem), typeof(HealLedOutSystem)), Is.True);
         }
 
         /// <summary>

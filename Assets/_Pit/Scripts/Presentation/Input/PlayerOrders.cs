@@ -1,5 +1,6 @@
 using Pit.ContentAssets;
 using Pit.Presentation.Follow;
+using Pit.Presentation.Map;
 using Pit.Presentation.Village;
 using Pit.Sim.Physics;
 using Unity.Entities;
@@ -17,35 +18,40 @@ namespace Pit.Presentation.Input
         private readonly WorldPointer _pointer;
         private readonly HubPointer _hub;
         private readonly NpcPointer _npcs;
+        private readonly PassagePointer _passages;
         private readonly IPointerOverUi _ui;
         private readonly Selection _selection;
         private readonly CharacterOrders _orders;
         private readonly CameraRig _camera;
         private readonly BuildingOpeners _openers;
         private readonly HoveredBuilding _hovered;
+        private readonly HoveredPassage _hoveredPassage;
         private readonly Aiming _aiming;
         private readonly AimedStrike _strike;
         private bool _isPanning;
 
-        public PlayerOrders(WorldPointer pointer, HubPointer hub, NpcPointer npcs, IPointerOverUi ui, Selection selection, CharacterOrders orders, CameraRig camera, BuildingOpeners openers, HoveredBuilding hovered, Aiming aiming, AimedStrike strike)
+        public PlayerOrders(WorldPointer pointer, HubPointer hub, NpcPointer npcs, PassagePointer passages, IPointerOverUi ui, Selection selection, CharacterOrders orders, CameraRig camera, BuildingOpeners openers, HoveredBuilding hovered, HoveredPassage hoveredPassage, Aiming aiming, AimedStrike strike)
         {
             _pointer = pointer;
             _hub = hub;
             _npcs = npcs;
+            _passages = passages;
             _ui = ui;
             _selection = selection;
             _orders = orders;
             _camera = camera;
             _openers = openers;
             _hovered = hovered;
+            _hoveredPassage = hoveredPassage;
             _aiming = aiming;
             _strike = strike;
         }
 
         /// <summary>
         /// The pointer rests at a screen point this frame, sampled in Update, where "over the UI" is valid: in the hub view the
-        /// building with a window under it becomes the <see cref="HoveredBuilding"/> (none over the UI). A skill is aimed there, at
-        /// the ground or at whom it names.
+        /// building with a window under it becomes the <see cref="HoveredBuilding"/>, in a location the marked passage a right click
+        /// there would order to becomes the <see cref="HoveredPassage"/> (none over the UI). A skill is aimed there, at the ground or
+        /// at whom it names.
         /// </summary>
         public void Hover(Vector2 screenPosition)
         {
@@ -54,6 +60,9 @@ namespace Pit.Presentation.Input
             var hit = _hub.Pick(screenPosition);
             var building = hit.Kind == PointerHitKind.Building && !isOverUi ? hit.Building : BuildingKind.None;
             _hovered.Set(building, screenPosition);
+            var passage = default(VisiblePassage);
+            bool isOnPassage = !isOverUi && _passages.TryPick(screenPosition, out passage) && IsFreeForPassage(screenPosition);
+            _hoveredPassage.Set(isOnPassage ? passage.Target : default, screenPosition);
         }
 
         /// <summary>
@@ -99,10 +108,12 @@ namespace Pit.Presentation.Input
 
         /// <summary>
         /// A right click ends the aiming and orders the selected character: it attacks the enemy there, whoever is drawn in front
-        /// of it, walks up to the NPC there that has a quest at hand (<see cref="NpcPointer"/>), follows the other character of the watched group there or walks to the ground there, unless it takes no orders
-        /// (<see cref="CharacterOrders"/>). It is never held back after an aiming, as a left one is.
-        /// On the selected character itself, off the map, in the hub view or with nothing selected it orders nothing; over the
-        /// UI it is the UI's (a skill-bar slot ends the aiming too).
+        /// of it, walks up to the NPC there that has a quest at hand (<see cref="NpcPointer"/>), goes to the marked passage
+        /// there and through it with its group (<see cref="PassagePointer"/>), follows the other character of the watched group
+        /// there or walks to the ground there, at the entrance of a passage not found yet to that passage's place, unless it takes
+        /// no orders (<see cref="CharacterOrders"/>). It is never held back after an aiming, as a left one is.
+        /// On the selected character itself, off the map but for an entrance drawn there, in the hub view or with nothing selected
+        /// it orders nothing; over the UI it is the UI's (a skill-bar slot ends the aiming too).
         /// </summary>
         public void Order(Vector2 screenPosition)
         {
@@ -132,14 +143,37 @@ namespace Pit.Presentation.Input
             }
 
             var hit = _pointer.Pick(screenPosition);
-            if (hit.Kind == PointerHitKind.Ground)
+            if (hit.Unit == character)
             {
-                _orders.MoveTo(character, hit.LocalPosition);
+                return;
             }
-            else if (hit.Kind == PointerHitKind.OwnCharacter && hit.Unit != character)
+
+            if (_passages.TryPick(screenPosition, out var passage))
+            {
+                _orders.Approach(character, passage.Entity);
+            }
+            else if (hit.Kind == PointerHitKind.OwnCharacter)
             {
                 _orders.Follow(character, hit.Unit);
             }
+            else if (_passages.TryPickUnfound(screenPosition, out var place))
+            {
+                _orders.MoveTo(character, place);
+            }
+            else if (hit.Kind == PointerHitKind.Ground)
+            {
+                _orders.MoveTo(character, hit.LocalPosition);
+            }
+        }
+
+        /// <summary>Whether a right click at a marked passage would be the passage's: the selected character takes orders and nobody <see cref="Order"/> asks first is there.</summary>
+        private bool IsFreeForPassage(Vector2 screenPosition)
+        {
+            var character = _selection.Selected;
+            return _orders.TakesOrders(character)
+                && !_pointer.TryPickUnit(screenPosition, TeamKind.Enemies, out _)
+                && !_npcs.TryPick(screenPosition, out _)
+                && _pointer.Pick(screenPosition).Unit != character;
         }
 
         /// <summary>Ends the aiming and stops the selected character, unless it takes no orders (<see cref="CharacterOrders"/>).</summary>

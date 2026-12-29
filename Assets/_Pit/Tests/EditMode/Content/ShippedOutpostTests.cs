@@ -135,6 +135,49 @@ namespace Pit.Tests.Content
             }
         }
 
+        /// <summary>
+        /// The door in the ruins leads to the cellar and has to be found, which nobody does from the entry; the road leads to the village
+        /// and lies on the camp's side of the soldiers who bar it.
+        /// </summary>
+        [Test]
+        public void Passages_TheDoorIsFound_TheRoadIsKnown()
+        {
+            ref var outpost = ref Outpost();
+            var passages = _asset.Passages;
+            Assert.That(passages.Select(passage => (passage.Target!.name, passage.IsFoundByWalking)), Is.EqualTo(new[] { ("cellar", true), ("hub", false) }));
+
+            Assert.That(DoorCells(), Has.Member((int2)math.floor(passages[0].Position)));
+            Assert.That(math.distance(passages[0].Position, outpost.EntryPosition), Is.GreaterThan(_rules.DefaultSearchRadius * 2f), "far from the entry");
+            var guards = _asset.Npcs.Where(place => place.Npc!.AlwaysRemarks).Select(place => (float2)place.Cell + 0.5f).ToList();
+            Assert.That(guards, Has.Count.EqualTo(2), "precondition: two bar the road");
+            foreach (var guard in guards)
+            {
+                Assert.That(math.distance(guard, passages[1].Position), Is.LessThan(RoadEndLength), "at the soldiers");
+                Assert.That(math.distance(passages[1].Position, outpost.EntryPosition), Is.LessThan(math.distance(guard, outpost.EntryPosition)), "on the camp's side of them");
+            }
+
+            int entry = outpost.Regions[IndexOf(ref outpost, (int2)math.floor(outpost.EntryPosition))];
+            foreach (var passage in passages)
+            {
+                Assert.That(outpost.Regions[IndexOf(ref outpost, (int2)math.floor(passage.Position))], Is.EqualTo(entry), $"to {passage.Target!.name}");
+            }
+        }
+
+        /// <summary>A click on the stairs drawn in the ruins' floor is one on the door.</summary>
+        [Test]
+        public void DoorsArea_CoversTheDrawnStairs()
+        {
+            var decor = _asset.Map!.Decor;
+            var floor = CellsOf(decor).Single(cell => decor.GetTile(cell) != null && decor.GetTile(cell).name == "ruins_floor_tile");
+            var picture = decor.GetSprite(floor);
+            // The pit's corners in the picture: left, near, right, far.
+            foreach (var corner in new[] { new int2(66, 42), new int2(108, 62), new int2(171, 30), new int2(131, 10) })
+            {
+                var ground = new DrawnGround().Of(picture, new int2(floor.x, floor.y), corner);
+                Assert.That(Outpost().Passages[0].Area.Contains(ground), Is.True, $"{corner} is over {ground}");
+            }
+        }
+
         /// <summary>From nowhere in its zone does an enemy that attacks first see anybody inside the palisade.</summary>
         [Test]
         public void Camp_NothingAttacksFirst()

@@ -372,12 +372,12 @@ namespace Pit.Tests.Support
             return new NewGameScreen(Load, Roster, Watched, Locations, Controls, Parts.Notices, Windows, Fade, factory, new ViewDestroyer());
         }
 
-        /// <summary>The name at the pointer of a building, with nothing hovered, on this stage's canvas.</summary>
+        /// <summary>The name at the pointer of a building or a passage, with nothing hovered, on this stage's canvas.</summary>
         private BuildingTip CreateBuildingTip()
         {
             var owner = new GameObject("BuildingTip", typeof(RectTransform));
             owner.transform.SetParent(Ui.Canvas.transform, false);
-            return new BuildingTip(new HoveredBuilding(), Parts.Tooltip, Ui.Config, (RectTransform)owner.transform);
+            return new BuildingTip(new HoveredBuilding(), new HoveredPassage(), Assets, Parts.Tooltip, Ui.Config, (RectTransform)owner.transform);
         }
 
         /// <summary>The groups window's factory over this world, for a UI's windows.</summary>

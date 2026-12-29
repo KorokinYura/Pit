@@ -1061,7 +1061,7 @@ namespace Pit.Tests.UI
             _stage.Refresh();
             LayOut();
             var entry = _stage.Shown[0];
-            foreach (string value in new[] { "Village", "i", "Group 11", "Cellar" })
+            foreach (string value in new[] { "Village", "i", "Group 11", "Rat cellar" })
             {
                 foreach (var text in new[] { entry.Name, entry.Place, _stage.MembersOf(entry)[0].Name })
                 {

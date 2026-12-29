@@ -1488,11 +1488,13 @@ namespace Pit.Tests.Presentation
             return content;
         }
 
-        /// <summary>The test content with a shipped NPC on the field, beside the entry, who speaks to everyone near.</summary>
+        /// <summary>The test content with a shipped NPC on the field, beside the entry, who speaks to everyone near, and an open passage.</summary>
         private ContentDefinitions WithSoldier()
         {
             var content = new TestContent().Create();
-            content.Locations.Find(location => location.Key == "field").Npcs.Add(new NpcDefinition { Key = "soldier_road", Cell = new int2(4, 1), Faces = new float2(-1f, 0f) });
+            var field = content.Locations.Find(location => location.Key == "field");
+            field.Npcs.Add(new NpcDefinition { Key = "soldier_road", Cell = new int2(4, 1), Faces = new float2(-1f, 0f) });
+            field.Passages.Add(new PassageDefinition { Position = new float2(6.5f, 1.5f), Area = new PassageArea { Min = new float2(6f, 1f), Size = new float2(1f, 1f) }, Target = "arena" });
             return content;
         }
 

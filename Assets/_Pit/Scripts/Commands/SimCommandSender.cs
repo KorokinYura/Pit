@@ -74,9 +74,9 @@ namespace Pit.Commands
             _writer.Write(new ManualAttackRequest { Character = character, Target = target });
         }
 
-        public void OrderApproach(Entity character, Entity npc)
+        public void OrderApproach(Entity character, Entity target)
         {
-            _writer.Write(new ManualApproachRequest { Character = character, Target = npc });
+            _writer.Write(new ManualApproachRequest { Character = character, Target = target });
         }
 
         public void OrderFollow(Entity character, Entity ally)

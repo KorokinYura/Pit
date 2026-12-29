@@ -364,13 +364,16 @@ namespace Pit.Sim.AI
             state.CompleteDependency();
             ref var content = ref SystemAPI.GetSingleton<ContentDatabase>().Blob.Value;
             var npcs = SystemAPI.GetComponentLookup<Npc>(true);
+            var passages = SystemAPI.GetComponentLookup<Passage>(true);
+            var opened = new OpenedLocationLookup(SystemAPI.GetSingletonBuffer<OpenedLocation>(true));
             var transforms = SystemAPI.GetComponentLookup<LocalTransform>(true);
             var approaches = _approachRequests.ToComponentDataArray<ManualApproachRequest>(Allocator.Temp);
             var keys = new NativeList<OrderKey>(approaches.Length, Allocator.Temp);
             for (int i = 0; i < approaches.Length; i++)
             {
-                var place = npcs.HasComponent(approaches[i].Target) ? transforms[approaches[i].Target].Position.xy : default;
-                keys.Add(new OrderKey(approaches[i].Character, 0, place, i, persistentIds));
+                bool isPassage = passages.HasComponent(approaches[i].Target);
+                var place = isPassage || npcs.HasComponent(approaches[i].Target) ? transforms[approaches[i].Target].Position.xy : default;
+                keys.Add(new OrderKey(approaches[i].Character, isPassage ? 1ul : 0ul, place, i, persistentIds));
             }
 
             keys.Sort();
@@ -382,11 +385,26 @@ namespace Pit.Sim.AI
                     continue;
                 }
 
-                bool isHere = npcs.TryGetComponent(request.Target, out var npc)
-                    && state.EntityManager.GetSharedComponent<LocationId>(request.Target).Index == state.EntityManager.GetSharedComponent<LocationId>(request.Character).Index;
-                if (!isHere || !content.GivesQuest(npc.DefinitionId))
+                bool isPassage = passages.TryGetComponent(request.Target, out var passage);
+                bool isGiver = npcs.TryGetComponent(request.Target, out var npc) && content.GivesQuest(npc.DefinitionId);
+                if (!(isPassage || isGiver)
+                    || state.EntityManager.GetSharedComponent<LocationId>(request.Target).Index != state.EntityManager.GetSharedComponent<LocationId>(request.Character).Index)
                 {
-                    rejections.Reject("Only an NPC that gives quests, in the character's location, can be walked up to.");
+                    rejections.Reject("Only an NPC that gives quests or a passage, in the character's location, can be walked up to.");
+                    continue;
+                }
+
+                if (isPassage && !opened.IsOpen(passage.Target))
+                {
+                    if (content.Locations[content.FindLocation(passage.Target)].IsHub)
+                    {
+                        rejections.Reject(LocationRefusals.HubClosed);
+                    }
+                    else
+                    {
+                        rejections.Reject(LocationRefusals.LocationClosed);
+                    }
+
                     continue;
                 }
 

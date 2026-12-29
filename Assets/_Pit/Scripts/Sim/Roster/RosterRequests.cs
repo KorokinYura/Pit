@@ -91,6 +91,16 @@ namespace Pit.Sim.Roster
         public Entity Group;
     }
 
+    /// <summary>
+    /// Takes a group through a passage of its location that leads to another one (UsePassageSystem); made when a member ordered
+    /// there arrives. The hub's passage makes a RecallGroupRequest instead.
+    /// </summary>
+    public struct UsePassageRequest : IComponentData
+    {
+        public Entity Group;
+        public Entity Passage;
+    }
+
     /// <summary>Entity.Null switches to the hub view.</summary>
     public struct ObserveGroupRequest : IComponentData
     {
@@ -129,8 +139,8 @@ namespace Pit.Sim.Roster
     }
 
     /// <summary>
-    /// Walk up to an NPC of the character's location that gives quests, and talk to it. Applies only to a manually controlled
-    /// character of the observed group.
+    /// Walk up to an NPC of the character's location that gives quests, and talk to it, or to an open passage of it, and take the
+    /// group through (UsePassageRequest). Applies only to a manually controlled character of the observed group.
     /// </summary>
     public struct ManualApproachRequest : IComponentData
     {

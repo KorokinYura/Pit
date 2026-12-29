@@ -105,7 +105,10 @@ namespace Pit.Sim.AI
         /// <summary>Whom an approach order leads to.</summary>
         public ComponentLookup<Npc> Npcs;
         public TalkRule TalkRule;
-        /// <summary>This tick's talks, played back at the end of OnUpdate.</summary>
+        /// <summary>Where an approach order leads to, if to no NPC.</summary>
+        public ComponentLookup<Passage> Passages;
+        public PassageRule PassageRule;
+        /// <summary>This tick's talks and uses of passages, played back at the end of OnUpdate.</summary>
         public Arrivals Arrivals;
         /// <summary>The leaders of the location being decided, and what their groups share this tick.</summary>
         public GroupLeaders Leaders;
@@ -155,6 +158,13 @@ namespace Pit.Sim.AI
         {
             return Npcs.HasComponent(npc)
                 && TalkRule.CanTalk(Entities.GetSharedComponent<LocationId>(npc).Index == LocationIndex, Body(character), Transforms[npc].Position.xy);
+        }
+
+        /// <summary>Whether the passage is in the location being decided and the character near enough to go through.</summary>
+        public bool IsAtPassage(Entity character, Entity passage)
+        {
+            return Passages.HasComponent(passage)
+                && PassageRule.IsAt(Entities.GetSharedComponent<LocationId>(passage).Index == LocationIndex, Body(character), Transforms[passage].Position.xy);
         }
 
         /// <summary>The members a Group or Ally skill reaches, from this context's lookups.</summary>

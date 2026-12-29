@@ -177,6 +177,7 @@ MonoBehaviour:
   RiseTicks: 10
   HandOverDistance: 2
   TalkRange: 1.5
+  PassageRange: 1
   GroundItemDespawnTicks: 600
   LootSafeRadius: 5
   PickupRadius: 0.3

@@ -127,7 +127,7 @@ namespace Pit.Save.Load
             {
                 // A pending send to the hub is written as is; a reentry there would be refused and leave the dead
                 // members fallen in a hub group, so it is repaired like an unknown location.
-                _context.Warn($"Group {record.Id} was saved going into the village location {record.LocationId}; it stays in the village.{TakeFallenAsLiving(members)}");
+                _context.Warn($"Group {record.Id} was saved going into the village {record.LocationId}; it stays in the village.{TakeFallenAsLiving(members)}");
                 return;
             }
 

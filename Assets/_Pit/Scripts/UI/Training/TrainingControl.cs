@@ -13,5 +13,7 @@ namespace Pit.UI.Training
         public string Text = "";
         [Tooltip("It does nothing while the character is on autobattle: an order, or a skill used by hand. The plate then says how to end autobattle instead.")]
         public bool NeedsManual;
+        [Tooltip("It only leads to the location of the quest's objective: the plate leaves it out while the watched group is there.")]
+        public bool LeadsToObjective;
     }
 }
