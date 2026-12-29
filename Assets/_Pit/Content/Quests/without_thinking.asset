@@ -42,5 +42,5 @@ MonoBehaviour:
   - Item: {fileID: 11400000, guid: cdaf9611520d1f14292ac78599211318, type: 2}
     Count: 3
   - Item: {fileID: 11400000, guid: e4ac18cad1844b688cac5e2833393563, type: 2}
-    Count: 8
+    Count: 3
   OpensLocations: []

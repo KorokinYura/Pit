@@ -32,7 +32,7 @@ A chain of quests. An NPC of the camp explains each step in a few lines and give
 | 2 | Hit a training dummy | attacking |
 | 3 | Kill a few rats | picking up loot, the inventory, the auto-attack, holding a place |
 | 4 | Put on the reward of step 3, reach level 2 and learn a skill | wearing gear, learning a skill, putting it on the skill bar |
-| 5 | Kill more rats | autobattle, a potion on the skill bar, looping |
+| 5 | Kill more rats | autobattle, looping skills |
 | 6 | Kill vipers | poison, potions |
 | 7 | Kill foxes | enemies that help their own |
 | 8 | Kill big rats | enemies that attack first |
@@ -47,7 +47,7 @@ A chain of quests. An NPC of the camp explains each step in a few lines and give
 - A first character that is a mage keeps the auto-attack off, as every mage does, and learns to cast on the dummy. **[Yura]**
 - Every starter class has a skill to learn at the level of step 4, and none it can learn there needs other gear than its starting one. The training's quests give the gold for one skill at each of the levels 2, 3 and 4: the first by step 3, the others at the claim of the step in which the level is reached.
 - The quest of step 10 counts a weapon made before it was taken.
-- Step 8 gives ten health and ten mana potions, more than the rat king takes, so that some are left for later. **[Yura]** Step 4 gives mana potions, without which a mage waits for its mana among the rats, and step 5 health and mana potions for the vipers. The big rats also drop a potion now and then, so that a character that has used up its own can go on without the shop.
+- Step 5 gives a few potions for the vipers. Step 8 gives ten health and ten mana potions, more than the rat king takes, so that some are left for later. **[Yura]** The big rats also drop a potion now and then, so that a character that has used up its own can go on without the shop.
 - The other ingredients of that recipe drop from the rats, or the quest gives them, so the first craft never needs farming elsewhere.
 - **Buttons appear step by step:** a window's button and key come with the quest that teaches it, but the groups window is there from the start, since only it has Rejoin. After the training all are there. **[Yura]** The inventory and the stats come with step 3, where the auto-attack's box is taught, the skills with step 4 (`UiConfig.TrainingSteps`). A character that has no quest left in the training sees them all, so a save never locks a window.
 - The group reaches the rat cellar by a passage in the ruins, which it finds by walking up to the door, and leaves it by one back ([world](world-and-locations.md#opening-locations)). Claiming the king's quest opens the village: from then on Recall and sending work. The quest of step 10 opens the fields and gives the free hire; until it is built, the king's quest opens the field.

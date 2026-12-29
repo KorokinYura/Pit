@@ -163,7 +163,7 @@ namespace Pit.Tests.UI.Training
         [TestCase(1, new[] { "Autobattle off" })]
         [TestCase(2, new[] { "Autobattle off", "Inventory: what you took", "Stats: the Auto-attack box" })]
         [TestCase(3, new[] { "Inventory: wear the cloak", "Open the padlock on the bar", "Skills: learn, drag to bar" })]
-        [TestCase(4, new[] { "Autobattle on and off", "Drag a potion to the bar", "Skill slot: loop on or off" })]
+        [TestCase(4, new[] { "Autobattle on and off", "Skill slot: loop on or off" })]
         [TestCase(5, new[] { "Inventory: the potions", "Open the padlock on the bar", "Drag a potion to the bar" })]
         [TestCase(6, new[] { "Autobattle off" })]
         [TestCase(7, new[] { "Autobattle off" })]
