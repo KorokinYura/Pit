@@ -53,6 +53,15 @@ class MotionsTests(unittest.TestCase):
         for name in motions.SETS:
             self.assertEqual(set(motions.CLIPS[name]) - set(motions.HIT_FRAMES[name]), {"idle", "ready", "walk", "die"})
 
+    def test_a_cast_rises_evenly_until_just_before_its_blow(self):
+        for name in motions.SETS:
+            for hit in motions.HIT_FRAMES[name].get("cast", ()):
+                heights = [motions.pose(name, "cast", i).main_hand[1] for i in range(hit - 1)]
+                steps = np.diff(heights)
+                self.assertGreater(steps.min(), 0, name)
+                self.assertLess(steps.max(), 1, name)
+                self.assertLess(steps.max() - steps.min(), .01, name)
+
     def test_no_arm_is_stretched_past_its_reach(self):
         for frame in motions.frames():
             figure = Figure(motions.pose(*frame))

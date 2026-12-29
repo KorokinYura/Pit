@@ -42,6 +42,22 @@ MonoBehaviour:
   - {fileID: -466367922, guid: a9079a7169fc30044b020a0ac034cd7a, type: 3}
   - {fileID: 220176011, guid: a9079a7169fc30044b020a0ac034cd7a, type: 3}
   - {fileID: 1014396223, guid: a9079a7169fc30044b020a0ac034cd7a, type: 3}
+  - {fileID: -958554598, guid: a9079a7169fc30044b020a0ac034cd7a, type: 3}
+  - {fileID: 1525653373, guid: a9079a7169fc30044b020a0ac034cd7a, type: 3}
+  - {fileID: -287860322, guid: a9079a7169fc30044b020a0ac034cd7a, type: 3}
+  - {fileID: 203373927, guid: a9079a7169fc30044b020a0ac034cd7a, type: 3}
+  - {fileID: -1314200469, guid: a9079a7169fc30044b020a0ac034cd7a, type: 3}
+  - {fileID: 1408643197, guid: a9079a7169fc30044b020a0ac034cd7a, type: 3}
+  - {fileID: 1025386102, guid: a9079a7169fc30044b020a0ac034cd7a, type: 3}
+  - {fileID: -1855235473, guid: a9079a7169fc30044b020a0ac034cd7a, type: 3}
+  - {fileID: -1842301910, guid: a9079a7169fc30044b020a0ac034cd7a, type: 3}
+  - {fileID: 871207370, guid: a9079a7169fc30044b020a0ac034cd7a, type: 3}
+  - {fileID: -316980611, guid: a9079a7169fc30044b020a0ac034cd7a, type: 3}
+  - {fileID: -2137905740, guid: a9079a7169fc30044b020a0ac034cd7a, type: 3}
+  - {fileID: 1818127486, guid: a9079a7169fc30044b020a0ac034cd7a, type: 3}
+  - {fileID: 1988304815, guid: a9079a7169fc30044b020a0ac034cd7a, type: 3}
+  - {fileID: 196327682, guid: a9079a7169fc30044b020a0ac034cd7a, type: 3}
+  - {fileID: -1102603104, guid: a9079a7169fc30044b020a0ac034cd7a, type: 3}
   CastCircle:
   - {fileID: -862362762, guid: 9ca71efd5fa632f48a1384dea9108e2b, type: 3}
   - {fileID: -1369722550, guid: 9ca71efd5fa632f48a1384dea9108e2b, type: 3}
@@ -59,6 +75,17 @@ MonoBehaviour:
   - {fileID: -719130958, guid: 9ca71efd5fa632f48a1384dea9108e2b, type: 3}
   - {fileID: 809867765, guid: 9ca71efd5fa632f48a1384dea9108e2b, type: 3}
   - {fileID: -906124166, guid: 9ca71efd5fa632f48a1384dea9108e2b, type: 3}
+  - {fileID: 585595540, guid: 9ca71efd5fa632f48a1384dea9108e2b, type: 3}
+  - {fileID: 551469100, guid: 9ca71efd5fa632f48a1384dea9108e2b, type: 3}
+  - {fileID: -88318893, guid: 9ca71efd5fa632f48a1384dea9108e2b, type: 3}
+  - {fileID: 880624074, guid: 9ca71efd5fa632f48a1384dea9108e2b, type: 3}
+  - {fileID: -1699894741, guid: 9ca71efd5fa632f48a1384dea9108e2b, type: 3}
+  - {fileID: -1189662974, guid: 9ca71efd5fa632f48a1384dea9108e2b, type: 3}
+  - {fileID: -213600111, guid: 9ca71efd5fa632f48a1384dea9108e2b, type: 3}
+  - {fileID: -1848732746, guid: 9ca71efd5fa632f48a1384dea9108e2b, type: 3}
+  - {fileID: -1367158418, guid: 9ca71efd5fa632f48a1384dea9108e2b, type: 3}
+  - {fileID: 2023337416, guid: 9ca71efd5fa632f48a1384dea9108e2b, type: 3}
+  - {fileID: -1938585244, guid: 9ca71efd5fa632f48a1384dea9108e2b, type: 3}
   FallClip:
     Frames:
     - {fileID: -145493057, guid: 23c3d64011025a04ca39616eaaa30d41, type: 3}
@@ -77,11 +104,11 @@ MonoBehaviour:
   Range: 7
   MinRange: 0
   CooldownTicks: 200
-  ManaCost: 50
+  ManaCost: 100
   DamagePercent: 0
-  MagicDamagePercent: 800
+  MagicDamagePercent: 1600
   Kind: 10
-  ImpactTicks: 30
+  ImpactTicks: 50
   HitCount: 1
   HitIntervalTicks: 0
   ProjectileSpeed: 0
@@ -368,10 +395,10 @@ MonoBehaviour:
     Book: {fileID: 0}
     Range: 0
     CooldownTicks: 200
-    ManaCost: 50
+    ManaCost: 100
     ManaDrain: 0
     DamagePercent: 0
-    MagicDamagePercent: 920
+    MagicDamagePercent: 1840
     HealPercent: 0
     HealAmount: 0
     HealMagicPercent: 0
@@ -384,10 +411,10 @@ MonoBehaviour:
     Book: {fileID: 0}
     Range: 0
     CooldownTicks: 200
-    ManaCost: 50
+    ManaCost: 100
     ManaDrain: 0
     DamagePercent: 0
-    MagicDamagePercent: 1040
+    MagicDamagePercent: 2080
     HealPercent: 0
     HealAmount: 0
     HealMagicPercent: 0

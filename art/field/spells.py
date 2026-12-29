@@ -250,12 +250,13 @@ def ring_of_frost():
 
 def meteor_circle():
     """Where the meteor will fall, by the share of the cast: the circle's edge glows up, a shadow gathers in the middle."""
-    sheet = Sheet(16, 188, 96, (94, 48))
+    count = 27
+    sheet = Sheet(count, 188, 96, (94, 48))
     x, y = sheet.ground()
     dx, dy = (x + .5) / TILE[0], (y + .5) / TILE[1]
     r, turn = np.hypot(dx, dy), np.arctan2(dy, dx)
-    for i in range(16):
-        b, g = Brush(sheet, i, GROUND), (i + 1) / 16
+    for i in range(count):
+        b, g = Brush(sheet, i, GROUND), (i + 1) / count
         b.paint(r < .35 + 1.0 * g, ROCK[3], .12 + .24 * g)
         b.paint(r < .2 + .55 * g, ROCK[3], .1 + .18 * g)
         dashes = np.sin(turn * 14 + i * .5) > -.25
@@ -394,8 +395,8 @@ def areas():
 
 def clips():
     """What stays in one piece."""
-    return {"cast_spark": born(12, 60, born_spark), "cast_fireball": born(20, 60, born_fireball), "cast_ice": born(14, 60, born_ice),
-            "cast_meteor": born(24, 72, born_meteor), "cast_force": born(4, 48, born_force), "meteor_circle": meteor_circle(),
+    return {"cast_spark": born(36, 60, born_spark), "cast_fireball": born(40, 60, born_fireball), "cast_ice": born(42, 60, born_ice),
+            "cast_meteor": born(40, 72, born_meteor), "cast_force": born(4, 48, born_force), "meteor_circle": meteor_circle(),
             "meteor_fall": meteor_fall(), **{f"ice_spike_{k}": spike_grows(lean) for k, lean in enumerate(LEANS)},
             "ice_spike_hit": spike_breaks(), "spark_hit": spark_strikes(), "burning": burning()}
 

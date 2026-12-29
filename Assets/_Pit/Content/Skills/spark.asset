@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: spark
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.SkillAsset
   DisplayName: Spark
-  Description: A quick spell at one enemy, to fill the time between stronger ones.
+  Description: A spell at one enemy, to fill the time between stronger ones.
   Icon: {fileID: 21300000, guid: 917f3a1db324e924d818fcd1cb33e3d7, type: 3}
   Category: 20
   Motion: 20
@@ -30,6 +30,30 @@ MonoBehaviour:
   - {fileID: -1159360889, guid: 2b280d011f996b046ac223596807ff6f, type: 3}
   - {fileID: 1776365584, guid: 2b280d011f996b046ac223596807ff6f, type: 3}
   - {fileID: -1719450165, guid: 2b280d011f996b046ac223596807ff6f, type: 3}
+  - {fileID: -1187195442, guid: 2b280d011f996b046ac223596807ff6f, type: 3}
+  - {fileID: 730587221, guid: 2b280d011f996b046ac223596807ff6f, type: 3}
+  - {fileID: -1820973233, guid: 2b280d011f996b046ac223596807ff6f, type: 3}
+  - {fileID: 375901244, guid: 2b280d011f996b046ac223596807ff6f, type: 3}
+  - {fileID: 1631529650, guid: 2b280d011f996b046ac223596807ff6f, type: 3}
+  - {fileID: -937093132, guid: 2b280d011f996b046ac223596807ff6f, type: 3}
+  - {fileID: 1264546031, guid: 2b280d011f996b046ac223596807ff6f, type: 3}
+  - {fileID: -2130738120, guid: 2b280d011f996b046ac223596807ff6f, type: 3}
+  - {fileID: 1290908293, guid: 2b280d011f996b046ac223596807ff6f, type: 3}
+  - {fileID: 1799808217, guid: 2b280d011f996b046ac223596807ff6f, type: 3}
+  - {fileID: 1472303442, guid: 2b280d011f996b046ac223596807ff6f, type: 3}
+  - {fileID: 1436060241, guid: 2b280d011f996b046ac223596807ff6f, type: 3}
+  - {fileID: -1311405064, guid: 2b280d011f996b046ac223596807ff6f, type: 3}
+  - {fileID: -1395622369, guid: 2b280d011f996b046ac223596807ff6f, type: 3}
+  - {fileID: 737165654, guid: 2b280d011f996b046ac223596807ff6f, type: 3}
+  - {fileID: -182585009, guid: 2b280d011f996b046ac223596807ff6f, type: 3}
+  - {fileID: 1834705440, guid: 2b280d011f996b046ac223596807ff6f, type: 3}
+  - {fileID: -1431904104, guid: 2b280d011f996b046ac223596807ff6f, type: 3}
+  - {fileID: 298503311, guid: 2b280d011f996b046ac223596807ff6f, type: 3}
+  - {fileID: -743421891, guid: 2b280d011f996b046ac223596807ff6f, type: 3}
+  - {fileID: 2029822354, guid: 2b280d011f996b046ac223596807ff6f, type: 3}
+  - {fileID: 770275746, guid: 2b280d011f996b046ac223596807ff6f, type: 3}
+  - {fileID: 2066710939, guid: 2b280d011f996b046ac223596807ff6f, type: 3}
+  - {fileID: 341199429, guid: 2b280d011f996b046ac223596807ff6f, type: 3}
   CastCircle: []
   FallClip:
     Frames: []
@@ -38,11 +62,11 @@ MonoBehaviour:
   Range: 5
   MinRange: 0
   CooldownTicks: 5
-  ManaCost: 5
+  ManaCost: 10
   DamagePercent: 0
-  MagicDamagePercent: 130
+  MagicDamagePercent: 260
   Kind: 10
-  ImpactTicks: 10
+  ImpactTicks: 30
   HitCount: 1
   HitIntervalTicks: 0
   ProjectileSpeed: 10
@@ -101,10 +125,10 @@ MonoBehaviour:
     Book: {fileID: 0}
     Range: 0
     CooldownTicks: 5
-    ManaCost: 5
+    ManaCost: 10
     ManaDrain: 0
     DamagePercent: 0
-    MagicDamagePercent: 150
+    MagicDamagePercent: 300
     HealPercent: 0
     HealAmount: 0
     HealMagicPercent: 0
@@ -117,10 +141,10 @@ MonoBehaviour:
     Book: {fileID: 0}
     Range: 0
     CooldownTicks: 5
-    ManaCost: 5
+    ManaCost: 10
     ManaDrain: 0
     DamagePercent: 0
-    MagicDamagePercent: 169
+    MagicDamagePercent: 338
     HealPercent: 0
     HealAmount: 0
     HealMagicPercent: 0

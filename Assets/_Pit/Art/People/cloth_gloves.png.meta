@@ -928,8 +928,8 @@ TextureImporter:
       name: cloth_gloves_one_handed_idle_0
       rect:
         serializedVersion: 2
-        x: 73
-        y: 12
+        x: 840
+        y: 15
         width: 31
         height: 12
       alignment: 9
@@ -950,8 +950,8 @@ TextureImporter:
       name: cloth_gloves_one_handed_idle_1
       rect:
         serializedVersion: 2
-        x: 538
-        y: 27
+        x: 241
+        y: 14
         width: 31
         height: 13
       alignment: 9
@@ -972,8 +972,8 @@ TextureImporter:
       name: cloth_gloves_one_handed_idle_2
       rect:
         serializedVersion: 2
-        x: 106
-        y: 12
+        x: 873
+        y: 15
         width: 31
         height: 12
       alignment: 9
@@ -994,8 +994,8 @@ TextureImporter:
       name: cloth_gloves_one_handed_ready_0
       rect:
         serializedVersion: 2
-        x: 402
-        y: 27
+        x: 105
+        y: 14
         width: 32
         height: 13
       alignment: 9
@@ -1016,8 +1016,8 @@ TextureImporter:
       name: cloth_gloves_one_handed_ready_1
       rect:
         serializedVersion: 2
-        x: 329
-        y: 43
+        x: 0
+        y: 29
         width: 32
         height: 14
       alignment: 9
@@ -1038,8 +1038,8 @@ TextureImporter:
       name: cloth_gloves_one_handed_ready_2
       rect:
         serializedVersion: 2
-        x: 363
-        y: 43
+        x: 34
+        y: 29
         width: 32
         height: 14
       alignment: 9
@@ -1060,8 +1060,8 @@ TextureImporter:
       name: cloth_gloves_one_handed_walk_0
       rect:
         serializedVersion: 2
-        x: 397
-        y: 43
+        x: 68
+        y: 29
         width: 32
         height: 14
       alignment: 9
@@ -1082,8 +1082,8 @@ TextureImporter:
       name: cloth_gloves_one_handed_walk_1
       rect:
         serializedVersion: 2
-        x: 259
-        y: 43
+        x: 923
+        y: 47
         width: 33
         height: 14
       alignment: 9
@@ -1104,8 +1104,8 @@ TextureImporter:
       name: cloth_gloves_one_handed_walk_3
       rect:
         serializedVersion: 2
-        x: 431
-        y: 43
+        x: 102
+        y: 29
         width: 32
         height: 14
       alignment: 9
@@ -1126,8 +1126,8 @@ TextureImporter:
       name: cloth_gloves_one_handed_walk_4
       rect:
         serializedVersion: 2
-        x: 769
-        y: 43
+        x: 440
+        y: 29
         width: 29
         height: 14
       alignment: 9
@@ -1148,8 +1148,8 @@ TextureImporter:
       name: cloth_gloves_one_handed_walk_5
       rect:
         serializedVersion: 2
-        x: 800
-        y: 43
+        x: 471
+        y: 29
         width: 29
         height: 14
       alignment: 9
@@ -1170,8 +1170,8 @@ TextureImporter:
       name: cloth_gloves_one_handed_die_0
       rect:
         serializedVersion: 2
-        x: 139
-        y: 12
+        x: 906
+        y: 15
         width: 30
         height: 12
       alignment: 9
@@ -1193,7 +1193,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 417
-        y: 86
+        y: 92
         width: 28
         height: 26
       alignment: 9
@@ -1215,7 +1215,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 209
-        y: 81
+        y: 87
         width: 15
         height: 31
       alignment: 9
@@ -1237,7 +1237,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 226
-        y: 81
+        y: 87
         width: 13
         height: 31
       alignment: 9
@@ -1259,7 +1259,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 382
-        y: 86
+        y: 92
         width: 33
         height: 26
       alignment: 9
@@ -1281,7 +1281,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 276
-        y: 83
+        y: 89
         width: 32
         height: 29
       alignment: 9
@@ -1302,8 +1302,8 @@ TextureImporter:
       name: cloth_gloves_one_handed_attack_2
       rect:
         serializedVersion: 2
-        x: 0
-        y: 59
+        x: 237
+        y: 65
         width: 39
         height: 17
       alignment: 9
@@ -1324,8 +1324,8 @@ TextureImporter:
       name: cloth_gloves_one_handed_attack_3
       rect:
         serializedVersion: 2
-        x: 606
-        y: 13
+        x: 378
+        y: 1
         width: 37
         height: 11
       alignment: 9
@@ -1346,8 +1346,8 @@ TextureImporter:
       name: cloth_gloves_one_handed_attack_4
       rect:
         serializedVersion: 2
-        x: 262
-        y: 27
+        x: 985
+        y: 30
         width: 33
         height: 13
       alignment: 9
@@ -1368,8 +1368,8 @@ TextureImporter:
       name: cloth_gloves_one_handed_cast_0
       rect:
         serializedVersion: 2
-        x: 819
-        y: 27
+        x: 522
+        y: 14
         width: 19
         height: 13
       alignment: 9
@@ -1390,12 +1390,12 @@ TextureImporter:
       name: cloth_gloves_one_handed_cast_1
       rect:
         serializedVersion: 2
-        x: 667
-        y: 90
-        width: 21
-        height: 22
+        x: 71
+        y: 0
+        width: 19
+        height: 12
       alignment: 9
-      pivot: {x: 0.0952381, y: -0.54545456}
+      pivot: {x: 0.10526316, y: -0.6666667}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1412,12 +1412,12 @@ TextureImporter:
       name: cloth_gloves_one_handed_cast_2
       rect:
         serializedVersion: 2
-        x: 540
-        y: 87
+        x: 543
+        y: 14
         width: 19
-        height: 25
+        height: 13
       alignment: 9
-      pivot: {x: 0.05263158, y: -0.56}
+      pivot: {x: 0.10526316, y: -0.61538464}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1434,12 +1434,12 @@ TextureImporter:
       name: cloth_gloves_one_handed_cast_3
       rect:
         serializedVersion: 2
-        x: 518
-        y: 87
-        width: 20
-        height: 25
+        x: 588
+        y: 29
+        width: 19
+        height: 14
       alignment: 9
-      pivot: {x: 0.1, y: -0.6}
+      pivot: {x: 0.10526316, y: -0.5714286}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1456,12 +1456,12 @@ TextureImporter:
       name: cloth_gloves_one_handed_cast_4
       rect:
         serializedVersion: 2
-        x: 701
-        y: 61
-        width: 40
-        height: 15
+        x: 564
+        y: 14
+        width: 19
+        height: 13
       alignment: 9
-      pivot: {x: 0.3, y: -0.8}
+      pivot: {x: 0.10526316, y: -0.6923077}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1478,12 +1478,12 @@ TextureImporter:
       name: cloth_gloves_one_handed_cast_5
       rect:
         serializedVersion: 2
-        x: 186
-        y: 43
-        width: 35
+        x: 609
+        y: 29
+        width: 19
         height: 14
       alignment: 9
-      pivot: {x: 0.37142858, y: -0.64285713}
+      pivot: {x: 0.10526316, y: -0.64285713}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1500,8 +1500,8 @@ TextureImporter:
       name: cloth_gloves_one_handed_sweep_0
       rect:
         serializedVersion: 2
-        x: 703
-        y: 27
+        x: 406
+        y: 14
         width: 30
         height: 13
       alignment: 9
@@ -1522,8 +1522,8 @@ TextureImporter:
       name: cloth_gloves_one_handed_sweep_1
       rect:
         serializedVersion: 2
-        x: 831
-        y: 43
+        x: 502
+        y: 29
         width: 27
         height: 14
       alignment: 9
@@ -1544,8 +1544,8 @@ TextureImporter:
       name: cloth_gloves_one_handed_sweep_2
       rect:
         serializedVersion: 2
-        x: 889
-        y: 43
+        x: 560
+        y: 29
         width: 26
         height: 14
       alignment: 9
@@ -1566,8 +1566,8 @@ TextureImporter:
       name: cloth_gloves_one_handed_sweep_3
       rect:
         serializedVersion: 2
-        x: 735
-        y: 27
+        x: 438
+        y: 14
         width: 30
         height: 13
       alignment: 9
@@ -1588,8 +1588,8 @@ TextureImporter:
       name: cloth_gloves_one_handed_sweep_4
       rect:
         serializedVersion: 2
-        x: 0
-        y: 12
+        x: 767
+        y: 15
         width: 35
         height: 12
       alignment: 9
@@ -1610,8 +1610,8 @@ TextureImporter:
       name: cloth_gloves_one_handed_sweep_5
       rect:
         serializedVersion: 2
-        x: 70
-        y: 43
+        x: 734
+        y: 47
         width: 37
         height: 14
       alignment: 9
@@ -1632,8 +1632,8 @@ TextureImporter:
       name: cloth_gloves_one_handed_sweep_6
       rect:
         serializedVersion: 2
-        x: 922
-        y: 95
+        x: 152
+        y: 65
         width: 41
         height: 17
       alignment: 9
@@ -1654,8 +1654,8 @@ TextureImporter:
       name: cloth_gloves_one_handed_sweep_7
       rect:
         serializedVersion: 2
-        x: 465
-        y: 43
+        x: 136
+        y: 29
         width: 32
         height: 14
       alignment: 9
@@ -1676,8 +1676,8 @@ TextureImporter:
       name: cloth_gloves_one_handed_spin_0
       rect:
         serializedVersion: 2
-        x: 103
-        y: 27
+        x: 826
+        y: 30
         width: 38
         height: 13
       alignment: 9
@@ -1698,8 +1698,8 @@ TextureImporter:
       name: cloth_gloves_one_handed_spin_1
       rect:
         serializedVersion: 2
-        x: 638
-        y: 89
+        x: 661
+        y: 95
         width: 27
         height: 23
       alignment: 9
@@ -1720,8 +1720,8 @@ TextureImporter:
       name: cloth_gloves_one_handed_spin_2
       rect:
         serializedVersion: 2
-        x: 816
-        y: 92
+        x: 956
+        y: 98
         width: 30
         height: 20
       alignment: 9
@@ -1742,8 +1742,8 @@ TextureImporter:
       name: cloth_gloves_one_handed_spin_3
       rect:
         serializedVersion: 2
-        x: 182
-        y: 2
+        x: 971
+        y: 4
         width: 34
         height: 8
       alignment: 9
@@ -1764,8 +1764,8 @@ TextureImporter:
       name: cloth_gloves_one_handed_spin_4
       rect:
         serializedVersion: 2
-        x: 767
-        y: 27
+        x: 470
+        y: 14
         width: 24
         height: 13
       alignment: 9
@@ -1786,8 +1786,8 @@ TextureImporter:
       name: cloth_gloves_one_handed_spin_5
       rect:
         serializedVersion: 2
-        x: 743
-        y: 61
+        x: 297
+        y: 46
         width: 40
         height: 15
       alignment: 9
@@ -1808,8 +1808,8 @@ TextureImporter:
       name: cloth_gloves_one_handed_spin_6
       rect:
         serializedVersion: 2
-        x: 965
-        y: 95
+        x: 195
+        y: 65
         width: 40
         height: 17
       alignment: 9
@@ -1830,8 +1830,8 @@ TextureImporter:
       name: cloth_gloves_one_handed_heavy_0
       rect:
         serializedVersion: 2
-        x: 690
-        y: 91
+        x: 786
+        y: 97
         width: 33
         height: 21
       alignment: 9
@@ -1853,7 +1853,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 78
+        y: 84
         width: 31
         height: 34
       alignment: 9
@@ -1875,7 +1875,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 33
-        y: 78
+        y: 84
         width: 31
         height: 34
       alignment: 9
@@ -1896,8 +1896,8 @@ TextureImporter:
       name: cloth_gloves_one_handed_heavy_3
       rect:
         serializedVersion: 2
-        x: 785
-        y: 61
+        x: 339
+        y: 46
         width: 39
         height: 15
       alignment: 9
@@ -1918,8 +1918,8 @@ TextureImporter:
       name: cloth_gloves_one_handed_heavy_4
       rect:
         serializedVersion: 2
-        x: 645
-        y: 13
+        x: 417
+        y: 1
         width: 36
         height: 11
       alignment: 9
@@ -1940,8 +1940,8 @@ TextureImporter:
       name: cloth_gloves_one_handed_heavy_5
       rect:
         serializedVersion: 2
-        x: 297
-        y: 27
+        x: 0
+        y: 14
         width: 33
         height: 13
       alignment: 9
@@ -1962,8 +1962,8 @@ TextureImporter:
       name: cloth_gloves_one_handed_double_4
       rect:
         serializedVersion: 2
-        x: 877
-        y: 14
+        x: 649
+        y: 2
         width: 29
         height: 10
       alignment: 9
@@ -1984,8 +1984,8 @@ TextureImporter:
       name: cloth_gloves_one_handed_double_5
       rect:
         serializedVersion: 2
-        x: 848
-        y: 94
+        x: 43
+        y: 64
         width: 40
         height: 18
       alignment: 9
@@ -2006,8 +2006,8 @@ TextureImporter:
       name: cloth_gloves_one_handed_double_6
       rect:
         serializedVersion: 2
-        x: 561
-        y: 89
+        x: 584
+        y: 95
         width: 37
         height: 23
       alignment: 9
@@ -2028,8 +2028,8 @@ TextureImporter:
       name: cloth_gloves_one_handed_double_7
       rect:
         serializedVersion: 2
-        x: 499
-        y: 43
+        x: 170
+        y: 29
         width: 32
         height: 14
       alignment: 9
@@ -2050,8 +2050,8 @@ TextureImporter:
       name: cloth_gloves_one_handed_shout_0
       rect:
         serializedVersion: 2
-        x: 533
-        y: 43
+        x: 204
+        y: 29
         width: 32
         height: 14
       alignment: 9
@@ -2073,7 +2073,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 483
-        y: 87
+        y: 93
         width: 33
         height: 25
       alignment: 9
@@ -2095,7 +2095,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 138
-        y: 80
+        y: 86
         width: 33
         height: 32
       alignment: 9
@@ -2117,7 +2117,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 173
-        y: 81
+        y: 87
         width: 34
         height: 31
       alignment: 9
@@ -2139,7 +2139,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 447
-        y: 87
+        y: 93
         width: 34
         height: 25
       alignment: 9
@@ -2160,8 +2160,8 @@ TextureImporter:
       name: cloth_gloves_dual_idle_0
       rect:
         serializedVersion: 2
-        x: 436
-        y: 27
+        x: 139
+        y: 14
         width: 32
         height: 13
       alignment: 9
@@ -2182,8 +2182,8 @@ TextureImporter:
       name: cloth_gloves_dual_idle_1
       rect:
         serializedVersion: 2
-        x: 470
-        y: 27
+        x: 173
+        y: 14
         width: 32
         height: 13
       alignment: 9
@@ -2204,8 +2204,8 @@ TextureImporter:
       name: cloth_gloves_dual_idle_2
       rect:
         serializedVersion: 2
-        x: 504
-        y: 27
+        x: 207
+        y: 14
         width: 32
         height: 13
       alignment: 9
@@ -2226,8 +2226,8 @@ TextureImporter:
       name: cloth_gloves_dual_ready_0
       rect:
         serializedVersion: 2
-        x: 567
-        y: 43
+        x: 238
+        y: 29
         width: 32
         height: 14
       alignment: 9
@@ -2248,8 +2248,8 @@ TextureImporter:
       name: cloth_gloves_dual_ready_1
       rect:
         serializedVersion: 2
-        x: 601
-        y: 43
+        x: 272
+        y: 29
         width: 32
         height: 14
       alignment: 9
@@ -2270,8 +2270,8 @@ TextureImporter:
       name: cloth_gloves_dual_ready_2
       rect:
         serializedVersion: 2
-        x: 635
-        y: 43
+        x: 306
+        y: 29
         width: 32
         height: 14
       alignment: 9
@@ -2292,8 +2292,8 @@ TextureImporter:
       name: cloth_gloves_dual_walk_0
       rect:
         serializedVersion: 2
-        x: 669
-        y: 43
+        x: 340
+        y: 29
         width: 32
         height: 14
       alignment: 9
@@ -2314,8 +2314,8 @@ TextureImporter:
       name: cloth_gloves_dual_walk_1
       rect:
         serializedVersion: 2
-        x: 223
-        y: 43
+        x: 887
+        y: 47
         width: 34
         height: 14
       alignment: 9
@@ -2336,8 +2336,8 @@ TextureImporter:
       name: cloth_gloves_dual_walk_4
       rect:
         serializedVersion: 2
-        x: 737
-        y: 43
+        x: 408
+        y: 29
         width: 30
         height: 14
       alignment: 9
@@ -2358,8 +2358,8 @@ TextureImporter:
       name: cloth_gloves_dual_die_0
       rect:
         serializedVersion: 2
-        x: 332
-        y: 27
+        x: 35
+        y: 14
         width: 33
         height: 13
       alignment: 9
@@ -2381,7 +2381,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 241
-        y: 83
+        y: 89
         width: 33
         height: 29
       alignment: 9
@@ -2402,8 +2402,8 @@ TextureImporter:
       name: cloth_gloves_dual_attack_1
       rect:
         serializedVersion: 2
-        x: 26
-        y: 43
+        x: 690
+        y: 47
         width: 42
         height: 14
       alignment: 9
@@ -2424,8 +2424,8 @@ TextureImporter:
       name: cloth_gloves_dual_attack_2
       rect:
         serializedVersion: 2
-        x: 739
-        y: 92
+        x: 879
+        y: 98
         width: 40
         height: 20
       alignment: 9
@@ -2446,8 +2446,8 @@ TextureImporter:
       name: cloth_gloves_dual_attack_3
       rect:
         serializedVersion: 2
-        x: 781
-        y: 92
+        x: 921
+        y: 98
         width: 33
         height: 20
       alignment: 9
@@ -2468,8 +2468,8 @@ TextureImporter:
       name: cloth_gloves_dual_attack_4
       rect:
         serializedVersion: 2
-        x: 361
-        y: 12
+        x: 133
+        y: 0
         width: 17
         height: 12
       alignment: 9
@@ -2490,8 +2490,8 @@ TextureImporter:
       name: cloth_gloves_dual_attack_5
       rect:
         serializedVersion: 2
-        x: 890
-        y: 94
+        x: 106
+        y: 64
         width: 15
         height: 18
       alignment: 9
@@ -2512,8 +2512,8 @@ TextureImporter:
       name: cloth_gloves_dual_attack_6
       rect:
         serializedVersion: 2
-        x: 414
-        y: 60
+        x: 735
+        y: 66
         width: 27
         height: 16
       alignment: 9
@@ -2534,8 +2534,8 @@ TextureImporter:
       name: cloth_gloves_dual_spin_0
       rect:
         serializedVersion: 2
-        x: 897
-        y: 61
+        x: 490
+        y: 46
         width: 24
         height: 15
       alignment: 9
@@ -2556,8 +2556,8 @@ TextureImporter:
       name: cloth_gloves_dual_spin_1
       rect:
         serializedVersion: 2
-        x: 320
-        y: 59
+        x: 628
+        y: 65
         width: 11
         height: 17
       alignment: 9
@@ -2578,8 +2578,8 @@ TextureImporter:
       name: cloth_gloves_dual_spin_2
       rect:
         serializedVersion: 2
-        x: 218
-        y: 2
+        x: 1007
+        y: 4
         width: 8
         height: 8
       alignment: 9
@@ -2600,8 +2600,8 @@ TextureImporter:
       name: cloth_gloves_dual_spin_3
       rect:
         serializedVersion: 2
-        x: 167
-        y: 1
+        x: 956
+        y: 3
         width: 13
         height: 9
       alignment: 9
@@ -2622,8 +2622,8 @@ TextureImporter:
       name: cloth_gloves_dual_spin_4
       rect:
         serializedVersion: 2
-        x: 275
-        y: 12
+        x: 26
+        y: 0
         width: 21
         height: 12
       alignment: 9
@@ -2644,8 +2644,8 @@ TextureImporter:
       name: cloth_gloves_dual_spin_5
       rect:
         serializedVersion: 2
-        x: 443
-        y: 60
+        x: 764
+        y: 66
         width: 24
         height: 16
       alignment: 9
@@ -2666,8 +2666,8 @@ TextureImporter:
       name: cloth_gloves_dual_spin_6
       rect:
         serializedVersion: 2
-        x: 469
-        y: 60
+        x: 790
+        y: 66
         width: 21
         height: 16
       alignment: 9
@@ -2688,8 +2688,8 @@ TextureImporter:
       name: cloth_gloves_dual_heavy_0
       rect:
         serializedVersion: 2
-        x: 826
-        y: 61
+        x: 419
+        y: 46
         width: 37
         height: 15
       alignment: 9
@@ -2710,8 +2710,8 @@ TextureImporter:
       name: cloth_gloves_dual_heavy_1
       rect:
         serializedVersion: 2
-        x: 109
-        y: 43
+        x: 773
+        y: 47
         width: 37
         height: 14
       alignment: 9
@@ -2732,8 +2732,8 @@ TextureImporter:
       name: cloth_gloves_dual_heavy_2
       rect:
         serializedVersion: 2
-        x: 148
-        y: 43
+        x: 812
+        y: 47
         width: 36
         height: 14
       alignment: 9
@@ -2754,8 +2754,8 @@ TextureImporter:
       name: cloth_gloves_dual_heavy_3
       rect:
         serializedVersion: 2
-        x: 109
-        y: 59
+        x: 346
+        y: 65
         width: 21
         height: 17
       alignment: 9
@@ -2776,8 +2776,8 @@ TextureImporter:
       name: cloth_gloves_dual_heavy_4
       rect:
         serializedVersion: 2
-        x: 923
-        y: 61
+        x: 516
+        y: 46
         width: 21
         height: 15
       alignment: 9
@@ -2798,8 +2798,8 @@ TextureImporter:
       name: cloth_gloves_dual_heavy_5
       rect:
         serializedVersion: 2
-        x: 865
-        y: 61
+        x: 458
+        y: 46
         width: 30
         height: 15
       alignment: 9
@@ -2820,8 +2820,8 @@ TextureImporter:
       name: cloth_gloves_dual_shout_0
       rect:
         serializedVersion: 2
-        x: 703
-        y: 43
+        x: 374
+        y: 29
         width: 32
         height: 14
       alignment: 9
@@ -2843,7 +2843,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 310
-        y: 86
+        y: 92
         width: 34
         height: 26
       alignment: 9
@@ -2865,7 +2865,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 66
-        y: 80
+        y: 86
         width: 34
         height: 32
       alignment: 9
@@ -2887,7 +2887,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 102
-        y: 80
+        y: 86
         width: 34
         height: 32
       alignment: 9
@@ -2909,7 +2909,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 346
-        y: 86
+        y: 92
         width: 34
         height: 26
       alignment: 9
@@ -2930,8 +2930,8 @@ TextureImporter:
       name: cloth_gloves_two_handed_idle_0
       rect:
         serializedVersion: 2
-        x: 511
-        y: 60
+        x: 871
+        y: 66
         width: 14
         height: 16
       alignment: 9
@@ -2952,8 +2952,8 @@ TextureImporter:
       name: cloth_gloves_two_handed_idle_1
       rect:
         serializedVersion: 2
-        x: 132
-        y: 59
+        x: 411
+        y: 65
         width: 14
         height: 17
       alignment: 9
@@ -2974,8 +2974,8 @@ TextureImporter:
       name: cloth_gloves_two_handed_idle_2
       rect:
         serializedVersion: 2
-        x: 527
-        y: 60
+        x: 887
+        y: 66
         width: 14
         height: 16
       alignment: 9
@@ -2996,8 +2996,8 @@ TextureImporter:
       name: cloth_gloves_two_handed_ready_0
       rect:
         serializedVersion: 2
-        x: 938
-        y: 43
+        x: 651
+        y: 29
         width: 16
         height: 14
       alignment: 9
@@ -3018,8 +3018,8 @@ TextureImporter:
       name: cloth_gloves_two_handed_ready_1
       rect:
         serializedVersion: 2
-        x: 956
-        y: 43
+        x: 669
+        y: 29
         width: 16
         height: 14
       alignment: 9
@@ -3040,8 +3040,8 @@ TextureImporter:
       name: cloth_gloves_two_handed_ready_2
       rect:
         serializedVersion: 2
-        x: 974
-        y: 43
+        x: 687
+        y: 29
         width: 16
         height: 14
       alignment: 9
@@ -3062,8 +3062,8 @@ TextureImporter:
       name: cloth_gloves_two_handed_walk_0
       rect:
         serializedVersion: 2
-        x: 148
-        y: 59
+        x: 427
+        y: 65
         width: 14
         height: 17
       alignment: 9
@@ -3084,8 +3084,8 @@ TextureImporter:
       name: cloth_gloves_two_handed_walk_1
       rect:
         serializedVersion: 2
-        x: 543
-        y: 60
+        x: 903
+        y: 66
         width: 14
         height: 16
       alignment: 9
@@ -3106,8 +3106,8 @@ TextureImporter:
       name: cloth_gloves_two_handed_walk_2
       rect:
         serializedVersion: 2
-        x: 559
-        y: 60
+        x: 919
+        y: 66
         width: 14
         height: 16
       alignment: 9
@@ -3128,8 +3128,8 @@ TextureImporter:
       name: cloth_gloves_two_handed_walk_3
       rect:
         serializedVersion: 2
-        x: 164
-        y: 59
+        x: 443
+        y: 65
         width: 14
         height: 17
       alignment: 9
@@ -3150,8 +3150,8 @@ TextureImporter:
       name: cloth_gloves_two_handed_walk_4
       rect:
         serializedVersion: 2
-        x: 180
-        y: 59
+        x: 459
+        y: 65
         width: 14
         height: 17
       alignment: 9
@@ -3172,8 +3172,8 @@ TextureImporter:
       name: cloth_gloves_two_handed_walk_5
       rect:
         serializedVersion: 2
-        x: 196
-        y: 59
+        x: 475
+        y: 65
         width: 14
         height: 17
       alignment: 9
@@ -3194,8 +3194,8 @@ TextureImporter:
       name: cloth_gloves_two_handed_die_0
       rect:
         serializedVersion: 2
-        x: 683
-        y: 13
+        x: 455
+        y: 1
         width: 27
         height: 11
       alignment: 9
@@ -3216,8 +3216,8 @@ TextureImporter:
       name: cloth_gloves_two_handed_attack_0
       rect:
         serializedVersion: 2
-        x: 915
-        y: 27
+        x: 660
+        y: 14
         width: 13
         height: 13
       alignment: 9
@@ -3238,8 +3238,8 @@ TextureImporter:
       name: cloth_gloves_two_handed_attack_1
       rect:
         serializedVersion: 2
-        x: 90
-        y: 26
+        x: 813
+        y: 29
         width: 11
         height: 14
       alignment: 9
@@ -3260,8 +3260,8 @@ TextureImporter:
       name: cloth_gloves_two_handed_attack_2
       rect:
         serializedVersion: 2
-        x: 957
-        y: 14
+        x: 729
+        y: 2
         width: 18
         height: 10
       alignment: 9
@@ -3282,8 +3282,8 @@ TextureImporter:
       name: cloth_gloves_two_handed_attack_3
       rect:
         serializedVersion: 2
-        x: 380
-        y: 12
+        x: 152
+        y: 0
         width: 17
         height: 12
       alignment: 9
@@ -3304,8 +3304,8 @@ TextureImporter:
       name: cloth_gloves_two_handed_attack_4
       rect:
         serializedVersion: 2
-        x: 399
-        y: 12
+        x: 171
+        y: 0
         width: 17
         height: 12
       alignment: 9
@@ -3326,8 +3326,8 @@ TextureImporter:
       name: cloth_gloves_two_handed_cast_0
       rect:
         serializedVersion: 2
-        x: 907
-        y: 94
+        x: 123
+        y: 64
         width: 13
         height: 18
       alignment: 9
@@ -3348,12 +3348,12 @@ TextureImporter:
       name: cloth_gloves_two_handed_cast_1
       rect:
         serializedVersion: 2
-        x: 306
-        y: 59
+        x: 138
+        y: 64
         width: 12
-        height: 17
+        height: 18
       alignment: 9
-      pivot: {x: -0.25, y: -0.8235294}
+      pivot: {x: -0.33333334, y: -0.16666667}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -3370,12 +3370,12 @@ TextureImporter:
       name: cloth_gloves_two_handed_cast_2
       rect:
         serializedVersion: 2
-        x: 650
-        y: 60
-        width: 11
-        height: 16
+        x: 555
+        y: 65
+        width: 13
+        height: 17
       alignment: 9
-      pivot: {x: -0.36363637, y: -1.1875}
+      pivot: {x: -0.23076923, y: -0.23529412}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -3392,12 +3392,12 @@ TextureImporter:
       name: cloth_gloves_two_handed_cast_3
       rect:
         serializedVersion: 2
-        x: 333
-        y: 59
-        width: 11
+        x: 600
+        y: 65
+        width: 12
         height: 17
       alignment: 9
-      pivot: {x: -0.36363637, y: -1.117647}
+      pivot: {x: -0.33333334, y: -0.29411766}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -3414,12 +3414,12 @@ TextureImporter:
       name: cloth_gloves_two_handed_cast_4
       rect:
         serializedVersion: 2
-        x: 917
-        y: 43
-        width: 19
-        height: 14
+        x: 967
+        y: 66
+        width: 13
+        height: 16
       alignment: 9
-      pivot: {x: -0.21052632, y: -0.78571427}
+      pivot: {x: -0.23076923, y: -0.375}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -3436,12 +3436,12 @@ TextureImporter:
       name: cloth_gloves_two_handed_cast_5
       rect:
         serializedVersion: 2
-        x: 840
-        y: 27
-        width: 18
-        height: 13
+        x: 614
+        y: 65
+        width: 12
+        height: 17
       alignment: 9
-      pivot: {x: -0.22222222, y: -0.84615386}
+      pivot: {x: -0.33333334, y: -0.3529412}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -3458,12 +3458,12 @@ TextureImporter:
       name: cloth_gloves_two_handed_cast_6
       rect:
         serializedVersion: 2
-        x: 575
-        y: 60
-        width: 14
+        x: 982
+        y: 66
+        width: 13
         height: 16
       alignment: 9
-      pivot: {x: -0.14285715, y: -0.375}
+      pivot: {x: -0.23076923, y: -0.4375}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -3480,8 +3480,8 @@ TextureImporter:
       name: cloth_gloves_two_handed_sweep_0
       rect:
         serializedVersion: 2
-        x: 34
-        y: 26
+        x: 757
+        y: 29
         width: 12
         height: 14
       alignment: 9
@@ -3502,8 +3502,8 @@ TextureImporter:
       name: cloth_gloves_two_handed_sweep_1
       rect:
         serializedVersion: 2
-        x: 98
-        y: 0
+        x: 887
+        y: 2
         width: 13
         height: 10
       alignment: 9
@@ -3524,8 +3524,8 @@ TextureImporter:
       name: cloth_gloves_two_handed_sweep_2
       rect:
         serializedVersion: 2
-        x: 848
-        y: 13
+        x: 620
+        y: 1
         width: 13
         height: 11
       alignment: 9
@@ -3546,8 +3546,8 @@ TextureImporter:
       name: cloth_gloves_two_handed_sweep_3
       rect:
         serializedVersion: 2
-        x: 930
-        y: 27
+        x: 675
+        y: 14
         width: 11
         height: 13
       alignment: 9
@@ -3568,8 +3568,8 @@ TextureImporter:
       name: cloth_gloves_two_handed_sweep_4
       rect:
         serializedVersion: 2
-        x: 456
-        y: 12
+        x: 228
+        y: 0
         width: 16
         height: 12
       alignment: 9
@@ -3590,8 +3590,8 @@ TextureImporter:
       name: cloth_gloves_two_handed_sweep_5
       rect:
         serializedVersion: 2
-        x: 977
-        y: 14
+        x: 749
+        y: 2
         width: 18
         height: 10
       alignment: 9
@@ -3612,8 +3612,8 @@ TextureImporter:
       name: cloth_gloves_two_handed_sweep_6
       rect:
         serializedVersion: 2
-        x: 418
-        y: 12
+        x: 190
+        y: 0
         width: 17
         height: 12
       alignment: 9
@@ -3634,8 +3634,8 @@ TextureImporter:
       name: cloth_gloves_two_handed_sweep_7
       rect:
         serializedVersion: 2
-        x: 17
-        y: 26
+        x: 740
+        y: 29
         width: 15
         height: 14
       alignment: 9
@@ -3656,8 +3656,8 @@ TextureImporter:
       name: cloth_gloves_two_handed_spin_0
       rect:
         serializedVersion: 2
-        x: 113
-        y: 1
+        x: 902
+        y: 3
         width: 17
         height: 9
       alignment: 9
@@ -3678,8 +3678,8 @@ TextureImporter:
       name: cloth_gloves_two_handed_spin_1
       rect:
         serializedVersion: 2
-        x: 831
-        y: 13
+        x: 603
+        y: 1
         width: 15
         height: 11
       alignment: 9
@@ -3700,8 +3700,8 @@ TextureImporter:
       name: cloth_gloves_two_handed_spin_2
       rect:
         serializedVersion: 2
-        x: 228
-        y: 8
+        x: 1017
+        y: 10
         width: 3
         height: 2
       alignment: 9
@@ -3722,8 +3722,8 @@ TextureImporter:
       name: cloth_gloves_two_handed_spin_3
       rect:
         serializedVersion: 2
-        x: 151
-        y: 1
+        x: 940
+        y: 3
         width: 14
         height: 9
       alignment: 9
@@ -3744,8 +3744,8 @@ TextureImporter:
       name: cloth_gloves_two_handed_spin_4
       rect:
         serializedVersion: 2
-        x: 863
-        y: 13
+        x: 635
+        y: 1
         width: 12
         height: 11
       alignment: 9
@@ -3766,8 +3766,8 @@ TextureImporter:
       name: cloth_gloves_two_handed_spin_5
       rect:
         serializedVersion: 2
-        x: 60
-        y: 0
+        x: 849
+        y: 2
         width: 17
         height: 10
       alignment: 9
@@ -3788,8 +3788,8 @@ TextureImporter:
       name: cloth_gloves_two_handed_spin_6
       rect:
         serializedVersion: 2
-        x: 793
-        y: 13
+        x: 565
+        y: 1
         width: 17
         height: 11
       alignment: 9
@@ -3810,8 +3810,8 @@ TextureImporter:
       name: cloth_gloves_two_handed_heavy_0
       rect:
         serializedVersion: 2
-        x: 946
-        y: 61
+        x: 581
+        y: 46
         width: 13
         height: 15
       alignment: 9
@@ -3832,8 +3832,8 @@ TextureImporter:
       name: cloth_gloves_two_handed_heavy_1
       rect:
         serializedVersion: 2
-        x: 689
-        y: 60
+        x: 243
+        y: 45
         width: 10
         height: 16
       alignment: 9
@@ -3854,8 +3854,8 @@ TextureImporter:
       name: cloth_gloves_two_handed_heavy_2
       rect:
         serializedVersion: 2
-        x: 990
-        y: 61
+        x: 638
+        y: 46
         width: 11
         height: 15
       alignment: 9
@@ -3876,8 +3876,8 @@ TextureImporter:
       name: cloth_gloves_two_handed_heavy_3
       rect:
         serializedVersion: 2
-        x: 997
-        y: 14
+        x: 769
+        y: 2
         width: 18
         height: 10
       alignment: 9
@@ -3898,8 +3898,8 @@ TextureImporter:
       name: cloth_gloves_two_handed_heavy_4
       rect:
         serializedVersion: 2
-        x: 320
-        y: 12
+        x: 92
+        y: 0
         width: 19
         height: 12
       alignment: 9
@@ -3920,8 +3920,8 @@ TextureImporter:
       name: cloth_gloves_two_handed_heavy_5
       rect:
         serializedVersion: 2
-        x: 712
-        y: 13
+        x: 484
+        y: 1
         width: 19
         height: 11
       alignment: 9
@@ -3942,8 +3942,8 @@ TextureImporter:
       name: cloth_gloves_two_handed_heavy_6
       rect:
         serializedVersion: 2
-        x: 437
-        y: 12
+        x: 209
+        y: 0
         width: 17
         height: 12
       alignment: 9
@@ -3964,8 +3964,8 @@ TextureImporter:
       name: cloth_gloves_two_handed_double_0
       rect:
         serializedVersion: 2
-        x: 48
-        y: 26
+        x: 771
+        y: 29
         width: 12
         height: 14
       alignment: 9
@@ -3986,8 +3986,8 @@ TextureImporter:
       name: cloth_gloves_two_handed_double_1
       rect:
         serializedVersion: 2
-        x: 663
-        y: 60
+        x: 205
+        y: 45
         width: 11
         height: 16
       alignment: 9
@@ -4008,8 +4008,8 @@ TextureImporter:
       name: cloth_gloves_two_handed_double_2
       rect:
         serializedVersion: 2
-        x: 898
-        y: 27
+        x: 643
+        y: 14
         width: 15
         height: 13
       alignment: 9
@@ -4030,8 +4030,8 @@ TextureImporter:
       name: cloth_gloves_two_handed_double_3
       rect:
         serializedVersion: 2
-        x: 754
-        y: 13
+        x: 526
+        y: 1
         width: 18
         height: 11
       alignment: 9
@@ -4052,8 +4052,8 @@ TextureImporter:
       name: cloth_gloves_two_handed_double_4
       rect:
         serializedVersion: 2
-        x: 860
-        y: 27
+        x: 605
+        y: 14
         width: 18
         height: 13
       alignment: 9
@@ -4074,8 +4074,8 @@ TextureImporter:
       name: cloth_gloves_two_handed_double_5
       rect:
         serializedVersion: 2
-        x: 812
-        y: 13
+        x: 584
+        y: 1
         width: 17
         height: 11
       alignment: 9
@@ -4096,8 +4096,8 @@ TextureImporter:
       name: cloth_gloves_two_handed_double_6
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
+        x: 789
+        y: 2
         width: 18
         height: 10
       alignment: 9
@@ -4118,8 +4118,8 @@ TextureImporter:
       name: cloth_gloves_two_handed_double_7
       rect:
         serializedVersion: 2
-        x: 20
-        y: 0
+        x: 809
+        y: 2
         width: 18
         height: 10
       alignment: 9
@@ -4140,8 +4140,8 @@ TextureImporter:
       name: cloth_gloves_two_handed_double_8
       rect:
         serializedVersion: 2
-        x: 132
-        y: 1
+        x: 921
+        y: 3
         width: 17
         height: 9
       alignment: 9
@@ -4162,8 +4162,8 @@ TextureImporter:
       name: cloth_gloves_two_handed_double_9
       rect:
         serializedVersion: 2
-        x: 79
-        y: 0
+        x: 868
+        y: 2
         width: 17
         height: 10
       alignment: 9
@@ -4184,8 +4184,8 @@ TextureImporter:
       name: cloth_gloves_two_handed_double_10
       rect:
         serializedVersion: 2
-        x: 40
-        y: 0
+        x: 829
+        y: 2
         width: 18
         height: 10
       alignment: 9
@@ -4206,8 +4206,8 @@ TextureImporter:
       name: cloth_gloves_two_handed_double_11
       rect:
         serializedVersion: 2
-        x: 936
-        y: 14
+        x: 708
+        y: 2
         width: 19
         height: 10
       alignment: 9
@@ -4228,8 +4228,8 @@ TextureImporter:
       name: cloth_gloves_two_handed_double_12
       rect:
         serializedVersion: 2
-        x: 341
-        y: 12
+        x: 113
+        y: 0
         width: 18
         height: 12
       alignment: 9
@@ -4250,8 +4250,8 @@ TextureImporter:
       name: cloth_gloves_two_handed_double_13
       rect:
         serializedVersion: 2
-        x: 880
-        y: 27
+        x: 625
+        y: 14
         width: 16
         height: 13
       alignment: 9
@@ -4272,8 +4272,8 @@ TextureImporter:
       name: cloth_gloves_two_handed_shout_0
       rect:
         serializedVersion: 2
-        x: 992
-        y: 43
+        x: 705
+        y: 29
         width: 16
         height: 14
       alignment: 9
@@ -4294,8 +4294,8 @@ TextureImporter:
       name: cloth_gloves_two_handed_shout_1
       rect:
         serializedVersion: 2
-        x: 62
-        y: 26
+        x: 785
+        y: 29
         width: 12
         height: 14
       alignment: 9
@@ -4316,8 +4316,8 @@ TextureImporter:
       name: cloth_gloves_two_handed_shout_2
       rect:
         serializedVersion: 2
-        x: 1003
-        y: 61
+        x: 651
+        y: 46
         width: 11
         height: 15
       alignment: 9
@@ -4338,8 +4338,8 @@ TextureImporter:
       name: cloth_gloves_two_handed_shout_3
       rect:
         serializedVersion: 2
-        x: 0
-        y: 42
+        x: 664
+        y: 46
         width: 11
         height: 15
       alignment: 9
@@ -4360,8 +4360,8 @@ TextureImporter:
       name: cloth_gloves_two_handed_shout_4
       rect:
         serializedVersion: 2
-        x: 76
-        y: 26
+        x: 799
+        y: 29
         width: 12
         height: 14
       alignment: 9
@@ -4382,8 +4382,8 @@ TextureImporter:
       name: cloth_gloves_bow_idle_0
       rect:
         serializedVersion: 2
-        x: 571
-        y: 27
+        x: 274
+        y: 14
         width: 31
         height: 13
       alignment: 9
@@ -4404,8 +4404,8 @@ TextureImporter:
       name: cloth_gloves_bow_idle_1
       rect:
         serializedVersion: 2
-        x: 604
-        y: 27
+        x: 307
+        y: 14
         width: 31
         height: 13
       alignment: 9
@@ -4426,8 +4426,8 @@ TextureImporter:
       name: cloth_gloves_bow_idle_2
       rect:
         serializedVersion: 2
-        x: 637
-        y: 27
+        x: 340
+        y: 14
         width: 31
         height: 13
       alignment: 9
@@ -4448,8 +4448,8 @@ TextureImporter:
       name: cloth_gloves_bow_die_0
       rect:
         serializedVersion: 2
-        x: 670
-        y: 27
+        x: 373
+        y: 14
         width: 31
         height: 13
       alignment: 9
@@ -4470,8 +4470,8 @@ TextureImporter:
       name: cloth_gloves_bow_attack_0
       rect:
         serializedVersion: 2
-        x: 249
-        y: 12
+        x: 0
+        y: 0
         width: 24
         height: 12
       alignment: 9
@@ -4492,8 +4492,8 @@ TextureImporter:
       name: cloth_gloves_bow_attack_1
       rect:
         serializedVersion: 2
-        x: 37
-        y: 12
+        x: 804
+        y: 15
         width: 34
         height: 12
       alignment: 9
@@ -4514,8 +4514,8 @@ TextureImporter:
       name: cloth_gloves_bow_attack_2
       rect:
         serializedVersion: 2
-        x: 564
-        y: 13
+        x: 336
+        y: 1
         width: 40
         height: 11
       alignment: 9
@@ -4536,8 +4536,8 @@ TextureImporter:
       name: cloth_gloves_bow_attack_3
       rect:
         serializedVersion: 2
-        x: 943
-        y: 28
+        x: 688
+        y: 15
         width: 39
         height: 12
       alignment: 9
@@ -4558,8 +4558,8 @@ TextureImporter:
       name: cloth_gloves_bow_attack_4
       rect:
         serializedVersion: 2
-        x: 294
-        y: 43
+        x: 958
+        y: 47
         width: 33
         height: 14
       alignment: 9
@@ -4580,8 +4580,8 @@ TextureImporter:
       name: cloth_gloves_bow_power_shot_0
       rect:
         serializedVersion: 2
-        x: 793
-        y: 27
+        x: 496
+        y: 14
         width: 24
         height: 13
       alignment: 9
@@ -4602,8 +4602,8 @@ TextureImporter:
       name: cloth_gloves_bow_power_shot_1
       rect:
         serializedVersion: 2
-        x: 367
-        y: 27
+        x: 70
+        y: 14
         width: 33
         height: 13
       alignment: 9
@@ -4624,8 +4624,8 @@ TextureImporter:
       name: cloth_gloves_bow_power_shot_2
       rect:
         serializedVersion: 2
-        x: 143
-        y: 27
+        x: 866
+        y: 30
         width: 38
         height: 13
       alignment: 9
@@ -4646,8 +4646,8 @@ TextureImporter:
       name: cloth_gloves_bow_power_shot_3
       rect:
         serializedVersion: 2
-        x: 183
-        y: 27
+        x: 906
+        y: 30
         width: 38
         height: 13
       alignment: 9
@@ -4668,8 +4668,8 @@ TextureImporter:
       name: cloth_gloves_bow_power_shot_4
       rect:
         serializedVersion: 2
-        x: 474
-        y: 13
+        x: 246
+        y: 1
         width: 45
         height: 11
       alignment: 9
@@ -4690,8 +4690,8 @@ TextureImporter:
       name: cloth_gloves_bow_power_shot_5
       rect:
         serializedVersion: 2
-        x: 223
-        y: 27
+        x: 946
+        y: 30
         width: 37
         height: 13
       alignment: 9
@@ -4712,8 +4712,8 @@ TextureImporter:
       name: cloth_gloves_dual_double_0
       rect:
         serializedVersion: 2
-        x: 908
-        y: 14
+        x: 680
+        y: 2
         width: 26
         height: 10
       alignment: 9
@@ -4734,8 +4734,8 @@ TextureImporter:
       name: cloth_gloves_dual_double_1
       rect:
         serializedVersion: 2
-        x: 984
-        y: 28
+        x: 729
+        y: 15
         width: 36
         height: 12
       alignment: 9
@@ -4756,8 +4756,8 @@ TextureImporter:
       name: cloth_gloves_dual_double_2
       rect:
         serializedVersion: 2
-        x: 521
-        y: 13
+        x: 293
+        y: 1
         width: 41
         height: 11
       alignment: 9
@@ -4778,8 +4778,8 @@ TextureImporter:
       name: cloth_gloves_dual_double_3
       rect:
         serializedVersion: 2
-        x: 600
-        y: 89
+        x: 623
+        y: 95
         width: 36
         height: 23
       alignment: 9
@@ -4800,8 +4800,8 @@ TextureImporter:
       name: cloth_gloves_dual_double_4
       rect:
         serializedVersion: 2
-        x: 725
-        y: 91
+        x: 865
+        y: 97
         width: 12
         height: 21
       alignment: 9
@@ -4822,8 +4822,8 @@ TextureImporter:
       name: cloth_gloves_dual_double_5
       rect:
         serializedVersion: 2
-        x: 774
-        y: 13
+        x: 546
+        y: 1
         width: 17
         height: 11
       alignment: 9
@@ -4844,8 +4844,8 @@ TextureImporter:
       name: cloth_gloves_dual_double_6
       rect:
         serializedVersion: 2
-        x: 0
-        y: 26
+        x: 723
+        y: 29
         width: 15
         height: 14
       alignment: 9
@@ -4866,8 +4866,8 @@ TextureImporter:
       name: cloth_gloves_dual_double_7
       rect:
         serializedVersion: 2
-        x: 860
-        y: 43
+        x: 531
+        y: 29
         width: 27
         height: 14
       alignment: 9
@@ -4888,8 +4888,8 @@ TextureImporter:
       name: cloth_gloves_bow_ready_0
       rect:
         serializedVersion: 2
-        x: 171
-        y: 12
+        x: 938
+        y: 15
         width: 24
         height: 12
       alignment: 9
@@ -4910,8 +4910,8 @@ TextureImporter:
       name: cloth_gloves_bow_ready_1
       rect:
         serializedVersion: 2
-        x: 197
-        y: 12
+        x: 964
+        y: 15
         width: 24
         height: 12
       alignment: 9
@@ -4932,8 +4932,8 @@ TextureImporter:
       name: cloth_gloves_bow_ready_2
       rect:
         serializedVersion: 2
-        x: 223
-        y: 12
+        x: 990
+        y: 15
         width: 24
         height: 12
       alignment: 9
@@ -4954,8 +4954,8 @@ TextureImporter:
       name: cloth_gloves_staff_idle_0
       rect:
         serializedVersion: 2
-        x: 41
-        y: 59
+        x: 278
+        y: 65
         width: 32
         height: 17
       alignment: 9
@@ -4976,8 +4976,8 @@ TextureImporter:
       name: cloth_gloves_staff_idle_1
       rect:
         serializedVersion: 2
-        x: 346
-        y: 60
+        x: 667
+        y: 66
         width: 32
         height: 16
       alignment: 9
@@ -4998,8 +4998,8 @@ TextureImporter:
       name: cloth_gloves_staff_idle_2
       rect:
         serializedVersion: 2
-        x: 75
-        y: 59
+        x: 312
+        y: 65
         width: 32
         height: 17
       alignment: 9
@@ -5020,8 +5020,8 @@ TextureImporter:
       name: cloth_gloves_staff_ready_0
       rect:
         serializedVersion: 2
-        x: 591
-        y: 60
+        x: 0
+        y: 45
         width: 13
         height: 16
       alignment: 9
@@ -5042,8 +5042,8 @@ TextureImporter:
       name: cloth_gloves_staff_ready_1
       rect:
         serializedVersion: 2
-        x: 606
-        y: 60
+        x: 15
+        y: 45
         width: 13
         height: 16
       alignment: 9
@@ -5064,8 +5064,8 @@ TextureImporter:
       name: cloth_gloves_staff_ready_2
       rect:
         serializedVersion: 2
-        x: 276
-        y: 59
+        x: 570
+        y: 65
         width: 13
         height: 17
       alignment: 9
@@ -5086,8 +5086,8 @@ TextureImporter:
       name: cloth_gloves_staff_walk_0
       rect:
         serializedVersion: 2
-        x: 212
-        y: 59
+        x: 491
+        y: 65
         width: 14
         height: 17
       alignment: 9
@@ -5108,8 +5108,8 @@ TextureImporter:
       name: cloth_gloves_staff_walk_1
       rect:
         serializedVersion: 2
-        x: 228
-        y: 59
+        x: 507
+        y: 65
         width: 14
         height: 17
       alignment: 9
@@ -5130,8 +5130,8 @@ TextureImporter:
       name: cloth_gloves_staff_walk_3
       rect:
         serializedVersion: 2
-        x: 244
-        y: 59
+        x: 523
+        y: 65
         width: 14
         height: 17
       alignment: 9
@@ -5152,8 +5152,8 @@ TextureImporter:
       name: cloth_gloves_staff_walk_4
       rect:
         serializedVersion: 2
-        x: 260
-        y: 59
+        x: 539
+        y: 65
         width: 14
         height: 17
       alignment: 9
@@ -5174,8 +5174,8 @@ TextureImporter:
       name: cloth_gloves_staff_die_0
       rect:
         serializedVersion: 2
-        x: 380
-        y: 60
+        x: 701
+        y: 66
         width: 32
         height: 16
       alignment: 9
@@ -5196,8 +5196,8 @@ TextureImporter:
       name: cloth_gloves_staff_attack_0
       rect:
         serializedVersion: 2
-        x: 291
-        y: 59
+        x: 585
+        y: 65
         width: 13
         height: 17
       alignment: 9
@@ -5218,8 +5218,8 @@ TextureImporter:
       name: cloth_gloves_staff_attack_1
       rect:
         serializedVersion: 2
-        x: 636
-        y: 60
+        x: 87
+        y: 45
         width: 12
         height: 16
       alignment: 9
@@ -5240,8 +5240,8 @@ TextureImporter:
       name: cloth_gloves_staff_attack_2
       rect:
         serializedVersion: 2
-        x: 298
-        y: 12
+        x: 49
+        y: 0
         width: 20
         height: 12
       alignment: 9
@@ -5262,8 +5262,8 @@ TextureImporter:
       name: cloth_gloves_staff_attack_3
       rect:
         serializedVersion: 2
-        x: 733
-        y: 13
+        x: 505
+        y: 1
         width: 19
         height: 11
       alignment: 9
@@ -5284,8 +5284,8 @@ TextureImporter:
       name: cloth_gloves_staff_attack_4
       rect:
         serializedVersion: 2
-        x: 492
-        y: 60
+        x: 834
+        y: 66
         width: 17
         height: 16
       alignment: 9
@@ -5306,8 +5306,8 @@ TextureImporter:
       name: cloth_gloves_staff_shout_0
       rect:
         serializedVersion: 2
-        x: 621
-        y: 60
+        x: 30
+        y: 45
         width: 13
         height: 16
       alignment: 9
@@ -5328,8 +5328,8 @@ TextureImporter:
       name: cloth_gloves_staff_shout_1
       rect:
         serializedVersion: 2
-        x: 976
-        y: 61
+        x: 611
+        y: 46
         width: 12
         height: 15
       alignment: 9
@@ -5350,8 +5350,8 @@ TextureImporter:
       name: cloth_gloves_staff_shout_2
       rect:
         serializedVersion: 2
-        x: 13
-        y: 42
+        x: 677
+        y: 46
         width: 11
         height: 15
       alignment: 9
@@ -5372,8 +5372,8 @@ TextureImporter:
       name: cloth_gloves_staff_shout_3
       rect:
         serializedVersion: 2
-        x: 676
-        y: 60
+        x: 218
+        y: 45
         width: 11
         height: 16
       alignment: 9
@@ -5394,8 +5394,8 @@ TextureImporter:
       name: cloth_gloves_staff_shout_4
       rect:
         serializedVersion: 2
-        x: 961
-        y: 61
+        x: 596
+        y: 46
         width: 13
         height: 15
       alignment: 9
@@ -5408,6 +5408,930 @@ TextureImporter:
       bones: []
       spriteID: 87af03bcff6f47e4982a96004da8e2d7
       internalID: 1268411614
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_cast_6
+      rect:
+        serializedVersion: 2
+        x: 539
+        y: 46
+        width: 19
+        height: 15
+      alignment: 9
+      pivot: {x: 0.10526316, y: -0.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2c66e8cf76d00b545ac64a68561f8599
+      internalID: 1647484649
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_cast_7
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 46
+        width: 19
+        height: 15
+      alignment: 9
+      pivot: {x: 0.10526316, y: -0.6666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b142e9ba335ac634e93bb59c596f59f8
+      internalID: 2110456687
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_cast_8
+      rect:
+        serializedVersion: 2
+        x: 813
+        y: 66
+        width: 19
+        height: 16
+      alignment: 9
+      pivot: {x: 0.10526316, y: -0.625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 671f1717f086a0d4cb1dbc0f144e79da
+      internalID: -84236596
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_cast_9
+      rect:
+        serializedVersion: 2
+        x: 369
+        y: 65
+        width: 19
+        height: 17
+      alignment: 9
+      pivot: {x: 0.10526316, y: -0.5882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3a2950493d471a244891d9845b17d3f5
+      internalID: -882579659
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_cast_10
+      rect:
+        serializedVersion: 2
+        x: 390
+        y: 65
+        width: 19
+        height: 17
+      alignment: 9
+      pivot: {x: 0.10526316, y: -0.64705884}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f7d106b39e7faec45a410b10b3c4df5a
+      internalID: -1535563472
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_cast_11
+      rect:
+        serializedVersion: 2
+        x: 85
+        y: 64
+        width: 19
+        height: 18
+      alignment: 9
+      pivot: {x: 0.10526316, y: -0.6111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b12ff3db4bdb7694c9656b5155b880db
+      internalID: 25399298
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_cast_12
+      rect:
+        serializedVersion: 2
+        x: 22
+        y: 63
+        width: 19
+        height: 19
+      alignment: 9
+      pivot: {x: 0.10526316, y: -0.57894737}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 254e9da9282cff346a483c27feafabfd
+      internalID: -736308551
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_cast_13
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 63
+        width: 20
+        height: 19
+      alignment: 9
+      pivot: {x: 0.1, y: -0.6315789}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: caeeaff056d993e4bac3f8254e329cbe
+      internalID: 1578974130
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_cast_14
+      rect:
+        serializedVersion: 2
+        x: 988
+        y: 98
+        width: 20
+        height: 20
+      alignment: 9
+      pivot: {x: 0.1, y: -0.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2f41a57fb0b23bb4f88ac3924eda3f2b
+      internalID: 259342270
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_cast_15
+      rect:
+        serializedVersion: 2
+        x: 821
+        y: 97
+        width: 20
+        height: 21
+      alignment: 9
+      pivot: {x: 0.1, y: -0.5714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 71fe599e5de482a4d82acdc844ea0e34
+      internalID: 1588973355
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_cast_16
+      rect:
+        serializedVersion: 2
+        x: 843
+        y: 97
+        width: 20
+        height: 21
+      alignment: 9
+      pivot: {x: 0.1, y: -0.61904764}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c800fd84638382148b84302d8e60ce83
+      internalID: -1008854470
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_cast_17
+      rect:
+        serializedVersion: 2
+        x: 764
+        y: 96
+        width: 20
+        height: 22
+      alignment: 9
+      pivot: {x: 0.1, y: -0.59090906}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2038ee3326df23e4a947594bdce29fcb
+      internalID: 800540759
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_cast_18
+      rect:
+        serializedVersion: 2
+        x: 690
+        y: 95
+        width: 20
+        height: 23
+      alignment: 9
+      pivot: {x: 0.1, y: -0.5652174}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9b705b601abacee4380ef86df8769457
+      internalID: 1610264964
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_cast_19
+      rect:
+        serializedVersion: 2
+        x: 712
+        y: 95
+        width: 20
+        height: 23
+      alignment: 9
+      pivot: {x: 0.1, y: -0.6086956}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 51fac0e96d2064d41ab28beaeef32982
+      internalID: -1824518244
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_cast_20
+      rect:
+        serializedVersion: 2
+        x: 562
+        y: 94
+        width: 20
+        height: 24
+      alignment: 9
+      pivot: {x: 0.1, y: -0.5833333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9f488238f3087e1499677c17118cbd14
+      internalID: 326222558
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_cast_21
+      rect:
+        serializedVersion: 2
+        x: 518
+        y: 93
+        width: 20
+        height: 25
+      alignment: 9
+      pivot: {x: 0.1, y: -0.56}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e487d2469a533e54ca5c7c21a4fffa37
+      internalID: -601819335
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_cast_22
+      rect:
+        serializedVersion: 2
+        x: 540
+        y: 93
+        width: 20
+        height: 25
+      alignment: 9
+      pivot: {x: 0.1, y: -0.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e14d6ac7890de034bab99fff1e64301d
+      internalID: 1243666984
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_cast_23
+      rect:
+        serializedVersion: 2
+        x: 734
+        y: 96
+        width: 28
+        height: 22
+      alignment: 9
+      pivot: {x: 0.21428572, y: -0.59090906}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 662ec057a4e56ad43a9609f51d0c2e41
+      internalID: -1296000230
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_cast_24
+      rect:
+        serializedVersion: 2
+        x: 255
+        y: 46
+        width: 40
+        height: 15
+      alignment: 9
+      pivot: {x: 0.3, y: -0.8}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3da60c8e7b46952459edda17365cc913
+      internalID: 678861042
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_cast_25
+      rect:
+        serializedVersion: 2
+        x: 380
+        y: 46
+        width: 37
+        height: 15
+      alignment: 9
+      pivot: {x: 0.3243243, y: -0.6666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f00c0b5e689767e43907d3219242ea14
+      internalID: -631930173
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_one_handed_cast_26
+      rect:
+        serializedVersion: 2
+        x: 850
+        y: 47
+        width: 35
+        height: 14
+      alignment: 9
+      pivot: {x: 0.37142858, y: -0.64285713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5ec1a1d90da64244e8fe114c1e22194b
+      internalID: 724047606
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_cast_7
+      rect:
+        serializedVersion: 2
+        x: 997
+        y: 66
+        width: 13
+        height: 16
+      alignment: 9
+      pivot: {x: -0.23076923, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e929bbb8cfe1fb540906b0d3b6b7d6f7
+      internalID: -442245167
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_cast_8
+      rect:
+        serializedVersion: 2
+        x: 625
+        y: 46
+        width: 11
+        height: 15
+      alignment: 9
+      pivot: {x: -0.36363637, y: -0.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eb5ac0d5869e1e144ba12b5fd98b1012
+      internalID: 118888263
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_cast_9
+      rect:
+        serializedVersion: 2
+        x: 45
+        y: 45
+        width: 12
+        height: 16
+      alignment: 9
+      pivot: {x: -0.25, y: -0.5625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 224e71f92a6c91743af4eb81d386074f
+      internalID: 1097735266
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_cast_10
+      rect:
+        serializedVersion: 2
+        x: 101
+        y: 45
+        width: 11
+        height: 16
+      alignment: 9
+      pivot: {x: -0.36363637, y: -0.625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 06609593ac93a4d458c776dd56fe22b3
+      internalID: -1523580514
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_cast_11
+      rect:
+        serializedVersion: 2
+        x: 59
+        y: 45
+        width: 12
+        height: 16
+      alignment: 9
+      pivot: {x: -0.25, y: -0.6875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 668142cc31b1a48498ea5a58e997fcac
+      internalID: -707390386
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_cast_12
+      rect:
+        serializedVersion: 2
+        x: 114
+        y: 45
+        width: 11
+        height: 16
+      alignment: 9
+      pivot: {x: -0.36363637, y: -0.75}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bba4b975bd7bfac418effdab7ea1abb1
+      internalID: -1556554186
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_cast_13
+      rect:
+        serializedVersion: 2
+        x: 73
+        y: 45
+        width: 12
+        height: 16
+      alignment: 9
+      pivot: {x: -0.25, y: -0.8125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c388612d10333424686f69373c530640
+      internalID: -382888288
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_cast_14
+      rect:
+        serializedVersion: 2
+        x: 127
+        y: 45
+        width: 11
+        height: 16
+      alignment: 9
+      pivot: {x: -0.36363637, y: -0.8125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e18c0511ad0452b469de5a3873075103
+      internalID: 873748165
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_cast_15
+      rect:
+        serializedVersion: 2
+        x: 140
+        y: 45
+        width: 11
+        height: 16
+      alignment: 9
+      pivot: {x: -0.36363637, y: -0.875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 61c0fc7812010fc46abff69ddd83e2da
+      internalID: -2142092212
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_cast_16
+      rect:
+        serializedVersion: 2
+        x: 231
+        y: 45
+        width: 10
+        height: 16
+      alignment: 9
+      pivot: {x: -0.5, y: -0.9375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 96340bf761bccac41889b9cd93250c54
+      internalID: 669673111
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_cast_17
+      rect:
+        serializedVersion: 2
+        x: 153
+        y: 45
+        width: 11
+        height: 16
+      alignment: 9
+      pivot: {x: -0.36363637, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 651e3ceeda3fe1d479c5e29bf1f3bb34
+      internalID: 1744492383
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_cast_18
+      rect:
+        serializedVersion: 2
+        x: 166
+        y: 45
+        width: 11
+        height: 16
+      alignment: 9
+      pivot: {x: -0.36363637, y: -1.0625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1d23682d16fb02a4abbeea7484f58fa6
+      internalID: 1212990518
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_cast_19
+      rect:
+        serializedVersion: 2
+        x: 641
+        y: 65
+        width: 11
+        height: 17
+      alignment: 9
+      pivot: {x: -0.36363637, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fbc9f7738ab825247bf597714b745df4
+      internalID: 629527676
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_cast_20
+      rect:
+        serializedVersion: 2
+        x: 179
+        y: 45
+        width: 11
+        height: 16
+      alignment: 9
+      pivot: {x: -0.36363637, y: -1.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ccd2cd41362fe09468e497fc48bfb687
+      internalID: -1492518987
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_cast_21
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 45
+        width: 11
+        height: 16
+      alignment: 9
+      pivot: {x: -0.36363637, y: -1.1875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 242901b248bbb3d42af6bc759812b563
+      internalID: 754010141
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_cast_22
+      rect:
+        serializedVersion: 2
+        x: 654
+        y: 65
+        width: 11
+        height: 17
+      alignment: 9
+      pivot: {x: -0.36363637, y: -1.117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 29511ee3d261486419124a2360f27b48
+      internalID: 2020606724
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_cast_23
+      rect:
+        serializedVersion: 2
+        x: 935
+        y: 66
+        width: 14
+        height: 16
+      alignment: 9
+      pivot: {x: -0.2857143, y: -0.9375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d7324833cb21f9640a8d131b7bf7c631
+      internalID: 562085946
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_cast_24
+      rect:
+        serializedVersion: 2
+        x: 630
+        y: 29
+        width: 19
+        height: 14
+      alignment: 9
+      pivot: {x: -0.21052632, y: -0.78571427}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7d9005d4238bc3c4881eca519ecba2a9
+      internalID: 1010315072
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_cast_25
+      rect:
+        serializedVersion: 2
+        x: 585
+        y: 14
+        width: 18
+        height: 13
+      alignment: 9
+      pivot: {x: -0.22222222, y: -0.84615386}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8a8fbd89c6fae654e9c4d3b4803aa161
+      internalID: 924127370
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_cast_26
+      rect:
+        serializedVersion: 2
+        x: 853
+        y: 66
+        width: 16
+        height: 16
+      alignment: 9
+      pivot: {x: -0.1875, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 13a4aa12c8c879443a03e35811ad671c
+      internalID: -386872553
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_two_handed_cast_27
+      rect:
+        serializedVersion: 2
+        x: 951
+        y: 66
+        width: 14
+        height: 16
+      alignment: 9
+      pivot: {x: -0.14285715, y: -0.375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 876ef6c69450bb34388acfa866b184b6
+      internalID: -1222926368
       vertices: []
       indices: 
       edges: []
@@ -5494,10 +6418,31 @@ TextureImporter:
       cloth_gloves_one_handed_attack_4: -1312650233
       cloth_gloves_one_handed_cast_0: 110546152
       cloth_gloves_one_handed_cast_1: -1199424128
+      cloth_gloves_one_handed_cast_10: -1535563472
+      cloth_gloves_one_handed_cast_11: 25399298
+      cloth_gloves_one_handed_cast_12: -736308551
+      cloth_gloves_one_handed_cast_13: 1578974130
+      cloth_gloves_one_handed_cast_14: 259342270
+      cloth_gloves_one_handed_cast_15: 1588973355
+      cloth_gloves_one_handed_cast_16: -1008854470
+      cloth_gloves_one_handed_cast_17: 800540759
+      cloth_gloves_one_handed_cast_18: 1610264964
+      cloth_gloves_one_handed_cast_19: -1824518244
       cloth_gloves_one_handed_cast_2: 2018500955
+      cloth_gloves_one_handed_cast_20: 326222558
+      cloth_gloves_one_handed_cast_21: -601819335
+      cloth_gloves_one_handed_cast_22: 1243666984
+      cloth_gloves_one_handed_cast_23: -1296000230
+      cloth_gloves_one_handed_cast_24: 678861042
+      cloth_gloves_one_handed_cast_25: -631930173
+      cloth_gloves_one_handed_cast_26: 724047606
       cloth_gloves_one_handed_cast_3: -1724754107
       cloth_gloves_one_handed_cast_4: -2005559324
       cloth_gloves_one_handed_cast_5: 2038311267
+      cloth_gloves_one_handed_cast_6: 1647484649
+      cloth_gloves_one_handed_cast_7: 2110456687
+      cloth_gloves_one_handed_cast_8: -84236596
+      cloth_gloves_one_handed_cast_9: -882579659
       cloth_gloves_one_handed_die_0: -1214208516
       cloth_gloves_one_handed_die_1: 1353465176
       cloth_gloves_one_handed_die_2: 2073393085
@@ -5571,11 +6516,32 @@ TextureImporter:
       cloth_gloves_two_handed_attack_4: -214673842
       cloth_gloves_two_handed_cast_0: -382506212
       cloth_gloves_two_handed_cast_1: 283289764
+      cloth_gloves_two_handed_cast_10: -1523580514
+      cloth_gloves_two_handed_cast_11: -707390386
+      cloth_gloves_two_handed_cast_12: -1556554186
+      cloth_gloves_two_handed_cast_13: -382888288
+      cloth_gloves_two_handed_cast_14: 873748165
+      cloth_gloves_two_handed_cast_15: -2142092212
+      cloth_gloves_two_handed_cast_16: 669673111
+      cloth_gloves_two_handed_cast_17: 1744492383
+      cloth_gloves_two_handed_cast_18: 1212990518
+      cloth_gloves_two_handed_cast_19: 629527676
       cloth_gloves_two_handed_cast_2: -1838177973
+      cloth_gloves_two_handed_cast_20: -1492518987
+      cloth_gloves_two_handed_cast_21: 754010141
+      cloth_gloves_two_handed_cast_22: 2020606724
+      cloth_gloves_two_handed_cast_23: 562085946
+      cloth_gloves_two_handed_cast_24: 1010315072
+      cloth_gloves_two_handed_cast_25: 924127370
+      cloth_gloves_two_handed_cast_26: -386872553
+      cloth_gloves_two_handed_cast_27: -1222926368
       cloth_gloves_two_handed_cast_3: -1194662033
       cloth_gloves_two_handed_cast_4: -764377084
       cloth_gloves_two_handed_cast_5: -1035299837
       cloth_gloves_two_handed_cast_6: -1095090227
+      cloth_gloves_two_handed_cast_7: -442245167
+      cloth_gloves_two_handed_cast_8: 118888263
+      cloth_gloves_two_handed_cast_9: 1097735266
       cloth_gloves_two_handed_die_0: 2103758268
       cloth_gloves_two_handed_double_0: -596489585
       cloth_gloves_two_handed_double_1: 1641166646

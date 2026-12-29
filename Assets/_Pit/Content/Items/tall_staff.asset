@@ -15,6 +15,7 @@ MonoBehaviour:
   DisplayName: Tall staff
   Description: 'A tall two-handed staff, made for spells: more magic than a one-handed one, a slow blow.'
   Icon: {fileID: 21300000, guid: 9d241647fcceae048aa5fef439dd9264, type: 3}
+  FormerKeys: []
   Kind: 10
   MaxStack: 1
   Price: 300
@@ -91,6 +92,27 @@ MonoBehaviour:
               - {fileID: -130117961, guid: 07a4dc3c7ff019a409986b9a387e68b3, type: 3}
               - {fileID: -713937837, guid: 07a4dc3c7ff019a409986b9a387e68b3, type: 3}
               - {fileID: 787649230, guid: 07a4dc3c7ff019a409986b9a387e68b3, type: 3}
+              - {fileID: 77809008, guid: 07a4dc3c7ff019a409986b9a387e68b3, type: 3}
+              - {fileID: 1683613798, guid: 07a4dc3c7ff019a409986b9a387e68b3, type: 3}
+              - {fileID: -1012887171, guid: 07a4dc3c7ff019a409986b9a387e68b3, type: 3}
+              - {fileID: 1510298641, guid: 07a4dc3c7ff019a409986b9a387e68b3, type: 3}
+              - {fileID: 1845691434, guid: 07a4dc3c7ff019a409986b9a387e68b3, type: 3}
+              - {fileID: 818682514, guid: 07a4dc3c7ff019a409986b9a387e68b3, type: 3}
+              - {fileID: -948718514, guid: 07a4dc3c7ff019a409986b9a387e68b3, type: 3}
+              - {fileID: 698715487, guid: 07a4dc3c7ff019a409986b9a387e68b3, type: 3}
+              - {fileID: -156620077, guid: 07a4dc3c7ff019a409986b9a387e68b3, type: 3}
+              - {fileID: -1274451329, guid: 07a4dc3c7ff019a409986b9a387e68b3, type: 3}
+              - {fileID: -1312066791, guid: 07a4dc3c7ff019a409986b9a387e68b3, type: 3}
+              - {fileID: -1115030681, guid: 07a4dc3c7ff019a409986b9a387e68b3, type: 3}
+              - {fileID: -2098497530, guid: 07a4dc3c7ff019a409986b9a387e68b3, type: 3}
+              - {fileID: -986071041, guid: 07a4dc3c7ff019a409986b9a387e68b3, type: 3}
+              - {fileID: 1063219081, guid: 07a4dc3c7ff019a409986b9a387e68b3, type: 3}
+              - {fileID: -164333463, guid: 07a4dc3c7ff019a409986b9a387e68b3, type: 3}
+              - {fileID: 1073698686, guid: 07a4dc3c7ff019a409986b9a387e68b3, type: 3}
+              - {fileID: 942461355, guid: 07a4dc3c7ff019a409986b9a387e68b3, type: 3}
+              - {fileID: 1809841241, guid: 07a4dc3c7ff019a409986b9a387e68b3, type: 3}
+              - {fileID: 149523843, guid: 07a4dc3c7ff019a409986b9a387e68b3, type: 3}
+              - {fileID: 1358952669, guid: 07a4dc3c7ff019a409986b9a387e68b3, type: 3}
               FramesPerSecond: 10
             HitFrames: 
           - Motion: 80

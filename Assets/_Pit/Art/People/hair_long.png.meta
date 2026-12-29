@@ -577,7 +577,7 @@ TextureImporter:
       name: hair_long_one_handed_idle_0
       rect:
         serializedVersion: 2
-        x: 332
+        x: 166
         y: 71
         width: 26
         height: 33
@@ -599,7 +599,7 @@ TextureImporter:
       name: hair_long_one_handed_idle_1
       rect:
         serializedVersion: 2
-        x: 360
+        x: 194
         y: 71
         width: 26
         height: 33
@@ -621,7 +621,7 @@ TextureImporter:
       name: hair_long_one_handed_idle_2
       rect:
         serializedVersion: 2
-        x: 388
+        x: 222
         y: 71
         width: 26
         height: 33
@@ -644,7 +644,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 84
-        y: 143
+        y: 179
         width: 26
         height: 34
       alignment: 9
@@ -665,7 +665,7 @@ TextureImporter:
       name: hair_long_one_handed_ready_1
       rect:
         serializedVersion: 2
-        x: 416
+        x: 250
         y: 71
         width: 26
         height: 33
@@ -688,7 +688,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 112
-        y: 143
+        y: 179
         width: 26
         height: 34
       alignment: 9
@@ -709,7 +709,7 @@ TextureImporter:
       name: hair_long_one_handed_walk_0
       rect:
         serializedVersion: 2
-        x: 444
+        x: 278
         y: 71
         width: 26
         height: 33
@@ -731,7 +731,7 @@ TextureImporter:
       name: hair_long_one_handed_walk_1
       rect:
         serializedVersion: 2
-        x: 472
+        x: 306
         y: 71
         width: 26
         height: 33
@@ -753,7 +753,7 @@ TextureImporter:
       name: hair_long_one_handed_walk_4
       rect:
         serializedVersion: 2
-        x: 500
+        x: 334
         y: 71
         width: 26
         height: 33
@@ -775,7 +775,7 @@ TextureImporter:
       name: hair_long_one_handed_die_0
       rect:
         serializedVersion: 2
-        x: 528
+        x: 362
         y: 71
         width: 26
         height: 33
@@ -797,7 +797,7 @@ TextureImporter:
       name: hair_long_one_handed_die_1
       rect:
         serializedVersion: 2
-        x: 278
+        x: 138
         y: 1
         width: 30
         height: 32
@@ -819,7 +819,7 @@ TextureImporter:
       name: hair_long_one_handed_die_2
       rect:
         serializedVersion: 2
-        x: 800
+        x: 688
         y: 5
         width: 30
         height: 28
@@ -841,7 +841,7 @@ TextureImporter:
       name: hair_long_one_handed_die_3
       rect:
         serializedVersion: 2
-        x: 767
+        x: 655
         y: 5
         width: 31
         height: 28
@@ -863,7 +863,7 @@ TextureImporter:
       name: hair_long_one_handed_attack_0
       rect:
         serializedVersion: 2
-        x: 556
+        x: 390
         y: 71
         width: 26
         height: 33
@@ -885,7 +885,7 @@ TextureImporter:
       name: hair_long_one_handed_attack_1
       rect:
         serializedVersion: 2
-        x: 584
+        x: 418
         y: 71
         width: 26
         height: 33
@@ -907,7 +907,7 @@ TextureImporter:
       name: hair_long_one_handed_attack_2
       rect:
         serializedVersion: 2
-        x: 612
+        x: 446
         y: 71
         width: 26
         height: 33
@@ -929,7 +929,7 @@ TextureImporter:
       name: hair_long_one_handed_attack_3
       rect:
         serializedVersion: 2
-        x: 640
+        x: 474
         y: 71
         width: 26
         height: 33
@@ -952,7 +952,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 140
-        y: 143
+        y: 179
         width: 26
         height: 34
       alignment: 9
@@ -974,7 +974,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 168
-        y: 143
+        y: 179
         width: 26
         height: 34
       alignment: 9
@@ -996,11 +996,11 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 196
-        y: 143
+        y: 179
         width: 26
         height: 34
       alignment: 9
-      pivot: {x: 0.53846157, y: -0.47058824}
+      pivot: {x: 0.5, y: -0.44117647}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1014,59 +1014,15 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: hair_long_one_handed_cast_2
-      rect:
-        serializedVersion: 2
-        x: 224
-        y: 143
-        width: 26
-        height: 34
-      alignment: 9
-      pivot: {x: 0.53846157, y: -0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 79add92e60590904fb7852630ae94c81
-      internalID: -1595166370
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hair_long_one_handed_cast_3
-      rect:
-        serializedVersion: 2
-        x: 252
-        y: 143
-        width: 26
-        height: 34
-      alignment: 9
-      pivot: {x: 0.5769231, y: -0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: e1011d9063be1cb4884840b5b3437698
-      internalID: 1377840931
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: hair_long_one_handed_cast_4
       rect:
         serializedVersion: 2
-        x: 668
-        y: 71
+        x: 224
+        y: 179
         width: 26
-        height: 33
+        height: 34
       alignment: 9
-      pivot: {x: 0.34615386, y: -0.5151515}
+      pivot: {x: 0.5, y: -0.44117647}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1083,12 +1039,12 @@ TextureImporter:
       name: hair_long_one_handed_cast_5
       rect:
         serializedVersion: 2
-        x: 280
-        y: 143
+        x: 252
+        y: 179
         width: 26
         height: 34
       alignment: 9
-      pivot: {x: 0.42307693, y: -0.47058824}
+      pivot: {x: 0.5, y: -0.47058824}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1105,8 +1061,8 @@ TextureImporter:
       name: hair_long_one_handed_sweep_0
       rect:
         serializedVersion: 2
-        x: 308
-        y: 143
+        x: 672
+        y: 179
         width: 26
         height: 34
       alignment: 9
@@ -1127,8 +1083,8 @@ TextureImporter:
       name: hair_long_one_handed_sweep_1
       rect:
         serializedVersion: 2
-        x: 336
-        y: 143
+        x: 700
+        y: 179
         width: 26
         height: 34
       alignment: 9
@@ -1149,8 +1105,8 @@ TextureImporter:
       name: hair_long_one_handed_sweep_2
       rect:
         serializedVersion: 2
-        x: 364
-        y: 143
+        x: 728
+        y: 179
         width: 26
         height: 34
       alignment: 9
@@ -1171,8 +1127,8 @@ TextureImporter:
       name: hair_long_one_handed_sweep_3
       rect:
         serializedVersion: 2
-        x: 392
-        y: 143
+        x: 756
+        y: 179
         width: 26
         height: 34
       alignment: 9
@@ -1193,7 +1149,7 @@ TextureImporter:
       name: hair_long_one_handed_sweep_4
       rect:
         serializedVersion: 2
-        x: 696
+        x: 558
         y: 71
         width: 26
         height: 33
@@ -1215,7 +1171,7 @@ TextureImporter:
       name: hair_long_one_handed_sweep_5
       rect:
         serializedVersion: 2
-        x: 724
+        x: 586
         y: 71
         width: 26
         height: 33
@@ -1237,7 +1193,7 @@ TextureImporter:
       name: hair_long_one_handed_sweep_6
       rect:
         serializedVersion: 2
-        x: 752
+        x: 614
         y: 71
         width: 26
         height: 33
@@ -1259,7 +1215,7 @@ TextureImporter:
       name: hair_long_one_handed_sweep_7
       rect:
         serializedVersion: 2
-        x: 780
+        x: 642
         y: 71
         width: 26
         height: 33
@@ -1281,7 +1237,7 @@ TextureImporter:
       name: hair_long_one_handed_spin_0
       rect:
         serializedVersion: 2
-        x: 597
+        x: 485
         y: 3
         width: 28
         height: 30
@@ -1303,7 +1259,7 @@ TextureImporter:
       name: hair_long_one_handed_spin_1
       rect:
         serializedVersion: 2
-        x: 274
+        x: 108
         y: 71
         width: 27
         height: 33
@@ -1326,7 +1282,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 142
+        y: 178
         width: 26
         height: 35
       alignment: 9
@@ -1347,7 +1303,7 @@ TextureImporter:
       name: hair_long_one_handed_spin_3
       rect:
         serializedVersion: 2
-        x: 808
+        x: 670
         y: 71
         width: 26
         height: 33
@@ -1369,7 +1325,7 @@ TextureImporter:
       name: hair_long_one_handed_spin_4
       rect:
         serializedVersion: 2
-        x: 627
+        x: 515
         y: 3
         width: 26
         height: 30
@@ -1391,7 +1347,7 @@ TextureImporter:
       name: hair_long_one_handed_spin_5
       rect:
         serializedVersion: 2
-        x: 568
+        x: 456
         y: 2
         width: 27
         height: 31
@@ -1413,7 +1369,7 @@ TextureImporter:
       name: hair_long_one_handed_spin_6
       rect:
         serializedVersion: 2
-        x: 836
+        x: 698
         y: 71
         width: 26
         height: 33
@@ -1435,7 +1391,7 @@ TextureImporter:
       name: hair_long_one_handed_heavy_0
       rect:
         serializedVersion: 2
-        x: 864
+        x: 726
         y: 71
         width: 26
         height: 33
@@ -1457,7 +1413,7 @@ TextureImporter:
       name: hair_long_one_handed_heavy_1
       rect:
         serializedVersion: 2
-        x: 224
+        x: 84
         y: 0
         width: 25
         height: 33
@@ -1479,7 +1435,7 @@ TextureImporter:
       name: hair_long_one_handed_heavy_2
       rect:
         serializedVersion: 2
-        x: 251
+        x: 111
         y: 0
         width: 25
         height: 33
@@ -1501,7 +1457,7 @@ TextureImporter:
       name: hair_long_one_handed_heavy_3
       rect:
         serializedVersion: 2
-        x: 892
+        x: 754
         y: 71
         width: 26
         height: 33
@@ -1523,7 +1479,7 @@ TextureImporter:
       name: hair_long_one_handed_heavy_4
       rect:
         serializedVersion: 2
-        x: 920
+        x: 782
         y: 71
         width: 26
         height: 33
@@ -1545,7 +1501,7 @@ TextureImporter:
       name: hair_long_one_handed_heavy_5
       rect:
         serializedVersion: 2
-        x: 948
+        x: 810
         y: 71
         width: 26
         height: 33
@@ -1567,7 +1523,7 @@ TextureImporter:
       name: hair_long_one_handed_double_4
       rect:
         serializedVersion: 2
-        x: 976
+        x: 838
         y: 71
         width: 26
         height: 33
@@ -1589,8 +1545,8 @@ TextureImporter:
       name: hair_long_one_handed_double_5
       rect:
         serializedVersion: 2
-        x: 0
-        y: 35
+        x: 866
+        y: 71
         width: 26
         height: 33
       alignment: 9
@@ -1611,8 +1567,8 @@ TextureImporter:
       name: hair_long_one_handed_double_6
       rect:
         serializedVersion: 2
-        x: 420
-        y: 143
+        x: 784
+        y: 179
         width: 26
         height: 34
       alignment: 9
@@ -1633,8 +1589,8 @@ TextureImporter:
       name: hair_long_one_handed_double_7
       rect:
         serializedVersion: 2
-        x: 28
-        y: 35
+        x: 894
+        y: 71
         width: 26
         height: 33
       alignment: 9
@@ -1655,8 +1611,8 @@ TextureImporter:
       name: hair_long_one_handed_shout_0
       rect:
         serializedVersion: 2
-        x: 56
-        y: 35
+        x: 922
+        y: 71
         width: 26
         height: 33
       alignment: 9
@@ -1677,8 +1633,8 @@ TextureImporter:
       name: hair_long_one_handed_shout_1
       rect:
         serializedVersion: 2
-        x: 84
-        y: 35
+        x: 950
+        y: 71
         width: 26
         height: 33
       alignment: 9
@@ -1699,8 +1655,8 @@ TextureImporter:
       name: hair_long_one_handed_shout_2
       rect:
         serializedVersion: 2
-        x: 112
-        y: 35
+        x: 978
+        y: 71
         width: 26
         height: 33
       alignment: 9
@@ -1721,7 +1677,7 @@ TextureImporter:
       name: hair_long_one_handed_shout_3
       rect:
         serializedVersion: 2
-        x: 140
+        x: 0
         y: 35
         width: 26
         height: 33
@@ -1743,8 +1699,8 @@ TextureImporter:
       name: hair_long_one_handed_shout_4
       rect:
         serializedVersion: 2
-        x: 448
-        y: 143
+        x: 812
+        y: 179
         width: 26
         height: 34
       alignment: 9
@@ -1765,7 +1721,7 @@ TextureImporter:
       name: hair_long_dual_idle_1
       rect:
         serializedVersion: 2
-        x: 168
+        x: 28
         y: 35
         width: 26
         height: 33
@@ -1787,7 +1743,7 @@ TextureImporter:
       name: hair_long_dual_ready_1
       rect:
         serializedVersion: 2
-        x: 196
+        x: 56
         y: 35
         width: 26
         height: 33
@@ -1809,7 +1765,7 @@ TextureImporter:
       name: hair_long_dual_ready_2
       rect:
         serializedVersion: 2
-        x: 224
+        x: 84
         y: 35
         width: 26
         height: 33
@@ -1831,7 +1787,7 @@ TextureImporter:
       name: hair_long_dual_walk_1
       rect:
         serializedVersion: 2
-        x: 252
+        x: 112
         y: 35
         width: 26
         height: 33
@@ -1853,7 +1809,7 @@ TextureImporter:
       name: hair_long_dual_walk_4
       rect:
         serializedVersion: 2
-        x: 280
+        x: 140
         y: 35
         width: 26
         height: 33
@@ -1875,7 +1831,7 @@ TextureImporter:
       name: hair_long_dual_attack_0
       rect:
         serializedVersion: 2
-        x: 308
+        x: 168
         y: 35
         width: 26
         height: 33
@@ -1897,7 +1853,7 @@ TextureImporter:
       name: hair_long_dual_attack_1
       rect:
         serializedVersion: 2
-        x: 336
+        x: 196
         y: 35
         width: 26
         height: 33
@@ -1919,8 +1875,8 @@ TextureImporter:
       name: hair_long_dual_attack_2
       rect:
         serializedVersion: 2
-        x: 476
-        y: 143
+        x: 840
+        y: 179
         width: 26
         height: 34
       alignment: 9
@@ -1941,8 +1897,8 @@ TextureImporter:
       name: hair_long_dual_attack_3
       rect:
         serializedVersion: 2
-        x: 112
-        y: 70
+        x: 952
+        y: 106
         width: 25
         height: 34
       alignment: 9
@@ -1963,7 +1919,7 @@ TextureImporter:
       name: hair_long_dual_attack_4
       rect:
         serializedVersion: 2
-        x: 364
+        x: 224
         y: 35
         width: 26
         height: 33
@@ -1985,7 +1941,7 @@ TextureImporter:
       name: hair_long_dual_attack_5
       rect:
         serializedVersion: 2
-        x: 392
+        x: 252
         y: 35
         width: 26
         height: 33
@@ -2007,7 +1963,7 @@ TextureImporter:
       name: hair_long_dual_attack_6
       rect:
         serializedVersion: 2
-        x: 368
+        x: 256
         y: 1
         width: 26
         height: 32
@@ -2029,7 +1985,7 @@ TextureImporter:
       name: hair_long_dual_spin_0
       rect:
         serializedVersion: 2
-        x: 508
+        x: 396
         y: 2
         width: 28
         height: 31
@@ -2051,7 +2007,7 @@ TextureImporter:
       name: hair_long_dual_spin_1
       rect:
         serializedVersion: 2
-        x: 303
+        x: 137
         y: 71
         width: 27
         height: 33
@@ -2074,7 +2030,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 28
-        y: 142
+        y: 178
         width: 26
         height: 35
       alignment: 9
@@ -2095,8 +2051,8 @@ TextureImporter:
       name: hair_long_dual_spin_3
       rect:
         serializedVersion: 2
-        x: 504
-        y: 143
+        x: 868
+        y: 179
         width: 26
         height: 34
       alignment: 9
@@ -2117,7 +2073,7 @@ TextureImporter:
       name: hair_long_dual_spin_4
       rect:
         serializedVersion: 2
-        x: 655
+        x: 543
         y: 3
         width: 26
         height: 30
@@ -2139,7 +2095,7 @@ TextureImporter:
       name: hair_long_dual_spin_5
       rect:
         serializedVersion: 2
-        x: 310
+        x: 170
         y: 1
         width: 27
         height: 32
@@ -2161,8 +2117,8 @@ TextureImporter:
       name: hair_long_dual_spin_6
       rect:
         serializedVersion: 2
-        x: 532
-        y: 143
+        x: 896
+        y: 179
         width: 26
         height: 34
       alignment: 9
@@ -2183,8 +2139,8 @@ TextureImporter:
       name: hair_long_dual_heavy_0
       rect:
         serializedVersion: 2
-        x: 560
-        y: 143
+        x: 924
+        y: 179
         width: 26
         height: 34
       alignment: 9
@@ -2205,8 +2161,8 @@ TextureImporter:
       name: hair_long_dual_heavy_1
       rect:
         serializedVersion: 2
-        x: 139
-        y: 70
+        x: 979
+        y: 106
         width: 25
         height: 34
       alignment: 9
@@ -2227,7 +2183,7 @@ TextureImporter:
       name: hair_long_dual_heavy_2
       rect:
         serializedVersion: 2
-        x: 166
+        x: 0
         y: 70
         width: 25
         height: 34
@@ -2249,7 +2205,7 @@ TextureImporter:
       name: hair_long_dual_heavy_3
       rect:
         serializedVersion: 2
-        x: 420
+        x: 280
         y: 35
         width: 26
         height: 33
@@ -2271,7 +2227,7 @@ TextureImporter:
       name: hair_long_dual_heavy_4
       rect:
         serializedVersion: 2
-        x: 448
+        x: 308
         y: 35
         width: 26
         height: 33
@@ -2293,7 +2249,7 @@ TextureImporter:
       name: hair_long_dual_heavy_5
       rect:
         serializedVersion: 2
-        x: 476
+        x: 336
         y: 35
         width: 26
         height: 33
@@ -2315,7 +2271,7 @@ TextureImporter:
       name: hair_long_dual_shout_0
       rect:
         serializedVersion: 2
-        x: 588
+        x: 448
         y: 35
         width: 26
         height: 33
@@ -2337,7 +2293,7 @@ TextureImporter:
       name: hair_long_dual_shout_1
       rect:
         serializedVersion: 2
-        x: 616
+        x: 476
         y: 35
         width: 26
         height: 33
@@ -2359,7 +2315,7 @@ TextureImporter:
       name: hair_long_dual_shout_2
       rect:
         serializedVersion: 2
-        x: 644
+        x: 504
         y: 35
         width: 26
         height: 33
@@ -2381,7 +2337,7 @@ TextureImporter:
       name: hair_long_dual_shout_3
       rect:
         serializedVersion: 2
-        x: 672
+        x: 532
         y: 35
         width: 26
         height: 33
@@ -2403,7 +2359,7 @@ TextureImporter:
       name: hair_long_dual_shout_4
       rect:
         serializedVersion: 2
-        x: 700
+        x: 560
         y: 35
         width: 26
         height: 33
@@ -2425,8 +2381,8 @@ TextureImporter:
       name: hair_long_two_handed_idle_0
       rect:
         serializedVersion: 2
-        x: 616
-        y: 143
+        x: 980
+        y: 179
         width: 26
         height: 34
       alignment: 9
@@ -2447,8 +2403,8 @@ TextureImporter:
       name: hair_long_two_handed_idle_1
       rect:
         serializedVersion: 2
-        x: 644
-        y: 143
+        x: 0
+        y: 142
         width: 26
         height: 34
       alignment: 9
@@ -2469,8 +2425,8 @@ TextureImporter:
       name: hair_long_two_handed_idle_2
       rect:
         serializedVersion: 2
-        x: 672
-        y: 143
+        x: 28
+        y: 142
         width: 26
         height: 34
       alignment: 9
@@ -2491,8 +2447,8 @@ TextureImporter:
       name: hair_long_two_handed_ready_2
       rect:
         serializedVersion: 2
-        x: 700
-        y: 143
+        x: 56
+        y: 142
         width: 26
         height: 34
       alignment: 9
@@ -2513,8 +2469,8 @@ TextureImporter:
       name: hair_long_two_handed_walk_0
       rect:
         serializedVersion: 2
-        x: 728
-        y: 143
+        x: 84
+        y: 142
         width: 26
         height: 34
       alignment: 9
@@ -2535,8 +2491,8 @@ TextureImporter:
       name: hair_long_two_handed_walk_1
       rect:
         serializedVersion: 2
-        x: 756
-        y: 143
+        x: 112
+        y: 142
         width: 26
         height: 34
       alignment: 9
@@ -2557,8 +2513,8 @@ TextureImporter:
       name: hair_long_two_handed_walk_4
       rect:
         serializedVersion: 2
-        x: 784
-        y: 143
+        x: 140
+        y: 142
         width: 26
         height: 34
       alignment: 9
@@ -2579,8 +2535,8 @@ TextureImporter:
       name: hair_long_two_handed_attack_0
       rect:
         serializedVersion: 2
-        x: 812
-        y: 143
+        x: 168
+        y: 142
         width: 26
         height: 34
       alignment: 9
@@ -2601,8 +2557,8 @@ TextureImporter:
       name: hair_long_two_handed_attack_1
       rect:
         serializedVersion: 2
-        x: 840
-        y: 143
+        x: 196
+        y: 142
         width: 26
         height: 34
       alignment: 9
@@ -2623,7 +2579,7 @@ TextureImporter:
       name: hair_long_two_handed_attack_2
       rect:
         serializedVersion: 2
-        x: 728
+        x: 588
         y: 35
         width: 26
         height: 33
@@ -2645,7 +2601,7 @@ TextureImporter:
       name: hair_long_two_handed_attack_3
       rect:
         serializedVersion: 2
-        x: 756
+        x: 616
         y: 35
         width: 26
         height: 33
@@ -2667,8 +2623,8 @@ TextureImporter:
       name: hair_long_two_handed_attack_4
       rect:
         serializedVersion: 2
-        x: 868
-        y: 143
+        x: 224
+        y: 142
         width: 26
         height: 34
       alignment: 9
@@ -2689,8 +2645,8 @@ TextureImporter:
       name: hair_long_two_handed_cast_0
       rect:
         serializedVersion: 2
-        x: 896
-        y: 143
+        x: 252
+        y: 142
         width: 26
         height: 34
       alignment: 9
@@ -2711,12 +2667,12 @@ TextureImporter:
       name: hair_long_two_handed_cast_1
       rect:
         serializedVersion: 2
-        x: 924
-        y: 143
+        x: 280
+        y: 142
         width: 26
         height: 34
       alignment: 9
-      pivot: {x: 0.53846157, y: -0.5}
+      pivot: {x: 0.5, y: -0.44117647}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2733,12 +2689,12 @@ TextureImporter:
       name: hair_long_two_handed_cast_2
       rect:
         serializedVersion: 2
-        x: 952
-        y: 143
+        x: 308
+        y: 142
         width: 26
         height: 34
       alignment: 9
-      pivot: {x: 0.53846157, y: -0.5}
+      pivot: {x: 0.5, y: -0.44117647}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2752,37 +2708,15 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: hair_long_two_handed_cast_3
-      rect:
-        serializedVersion: 2
-        x: 980
-        y: 143
-        width: 26
-        height: 34
-      alignment: 9
-      pivot: {x: 0.5769231, y: -0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: c8ffdf4cca28e324e9b2e0aec49ab62b
-      internalID: 2084723418
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: hair_long_two_handed_cast_4
       rect:
         serializedVersion: 2
-        x: 784
-        y: 35
+        x: 336
+        y: 142
         width: 26
-        height: 33
+        height: 34
       alignment: 9
-      pivot: {x: 0.34615386, y: -0.5151515}
+      pivot: {x: 0.5, y: -0.44117647}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2796,37 +2730,15 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: hair_long_two_handed_cast_5
-      rect:
-        serializedVersion: 2
-        x: 812
-        y: 35
-        width: 26
-        height: 33
-      alignment: 9
-      pivot: {x: 0.34615386, y: -0.5151515}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: d63258682ae009a47b272de49e2b5ac9
-      internalID: -1355098543
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: hair_long_two_handed_cast_6
       rect:
         serializedVersion: 2
-        x: 0
-        y: 106
+        x: 364
+        y: 142
         width: 26
         height: 34
       alignment: 9
-      pivot: {x: 0.46153846, y: -0.47058824}
+      pivot: {x: 0.5, y: -0.47058824}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2843,8 +2755,8 @@ TextureImporter:
       name: hair_long_two_handed_sweep_0
       rect:
         serializedVersion: 2
-        x: 28
-        y: 106
+        x: 868
+        y: 142
         width: 26
         height: 34
       alignment: 9
@@ -2865,8 +2777,8 @@ TextureImporter:
       name: hair_long_two_handed_sweep_1
       rect:
         serializedVersion: 2
-        x: 56
-        y: 106
+        x: 896
+        y: 142
         width: 26
         height: 34
       alignment: 9
@@ -2887,8 +2799,8 @@ TextureImporter:
       name: hair_long_two_handed_sweep_2
       rect:
         serializedVersion: 2
-        x: 84
-        y: 106
+        x: 924
+        y: 142
         width: 26
         height: 34
       alignment: 9
@@ -2909,8 +2821,8 @@ TextureImporter:
       name: hair_long_two_handed_sweep_3
       rect:
         serializedVersion: 2
-        x: 112
-        y: 106
+        x: 952
+        y: 142
         width: 26
         height: 34
       alignment: 9
@@ -2931,8 +2843,8 @@ TextureImporter:
       name: hair_long_two_handed_sweep_4
       rect:
         serializedVersion: 2
-        x: 140
-        y: 106
+        x: 980
+        y: 142
         width: 26
         height: 34
       alignment: 9
@@ -2953,7 +2865,7 @@ TextureImporter:
       name: hair_long_two_handed_sweep_5
       rect:
         serializedVersion: 2
-        x: 840
+        x: 700
         y: 35
         width: 26
         height: 33
@@ -2975,7 +2887,7 @@ TextureImporter:
       name: hair_long_two_handed_sweep_6
       rect:
         serializedVersion: 2
-        x: 868
+        x: 728
         y: 35
         width: 26
         height: 33
@@ -2997,7 +2909,7 @@ TextureImporter:
       name: hair_long_two_handed_sweep_7
       rect:
         serializedVersion: 2
-        x: 168
+        x: 0
         y: 106
         width: 26
         height: 34
@@ -3019,7 +2931,7 @@ TextureImporter:
       name: hair_long_two_handed_spin_0
       rect:
         serializedVersion: 2
-        x: 538
+        x: 426
         y: 2
         width: 28
         height: 31
@@ -3042,7 +2954,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 56
-        y: 142
+        y: 178
         width: 26
         height: 35
       alignment: 9
@@ -3063,7 +2975,7 @@ TextureImporter:
       name: hair_long_two_handed_spin_3
       rect:
         serializedVersion: 2
-        x: 196
+        x: 28
         y: 106
         width: 26
         height: 34
@@ -3085,7 +2997,7 @@ TextureImporter:
       name: hair_long_two_handed_spin_4
       rect:
         serializedVersion: 2
-        x: 683
+        x: 571
         y: 3
         width: 26
         height: 30
@@ -3107,7 +3019,7 @@ TextureImporter:
       name: hair_long_two_handed_spin_5
       rect:
         serializedVersion: 2
-        x: 339
+        x: 199
         y: 1
         width: 27
         height: 32
@@ -3129,7 +3041,7 @@ TextureImporter:
       name: hair_long_two_handed_spin_6
       rect:
         serializedVersion: 2
-        x: 224
+        x: 56
         y: 106
         width: 26
         height: 34
@@ -3151,7 +3063,7 @@ TextureImporter:
       name: hair_long_two_handed_heavy_0
       rect:
         serializedVersion: 2
-        x: 252
+        x: 84
         y: 106
         width: 26
         height: 34
@@ -3173,7 +3085,7 @@ TextureImporter:
       name: hair_long_two_handed_heavy_1
       rect:
         serializedVersion: 2
-        x: 193
+        x: 27
         y: 70
         width: 25
         height: 34
@@ -3195,7 +3107,7 @@ TextureImporter:
       name: hair_long_two_handed_heavy_2
       rect:
         serializedVersion: 2
-        x: 220
+        x: 54
         y: 70
         width: 25
         height: 34
@@ -3217,7 +3129,7 @@ TextureImporter:
       name: hair_long_two_handed_heavy_3
       rect:
         serializedVersion: 2
-        x: 896
+        x: 756
         y: 35
         width: 26
         height: 33
@@ -3239,7 +3151,7 @@ TextureImporter:
       name: hair_long_two_handed_heavy_4
       rect:
         serializedVersion: 2
-        x: 924
+        x: 784
         y: 35
         width: 26
         height: 33
@@ -3261,7 +3173,7 @@ TextureImporter:
       name: hair_long_two_handed_heavy_5
       rect:
         serializedVersion: 2
-        x: 952
+        x: 812
         y: 35
         width: 26
         height: 33
@@ -3283,7 +3195,7 @@ TextureImporter:
       name: hair_long_two_handed_heavy_6
       rect:
         serializedVersion: 2
-        x: 280
+        x: 112
         y: 106
         width: 26
         height: 34
@@ -3305,7 +3217,7 @@ TextureImporter:
       name: hair_long_two_handed_double_0
       rect:
         serializedVersion: 2
-        x: 308
+        x: 140
         y: 106
         width: 26
         height: 34
@@ -3327,7 +3239,7 @@ TextureImporter:
       name: hair_long_two_handed_double_1
       rect:
         serializedVersion: 2
-        x: 247
+        x: 81
         y: 70
         width: 25
         height: 34
@@ -3349,7 +3261,7 @@ TextureImporter:
       name: hair_long_two_handed_double_2
       rect:
         serializedVersion: 2
-        x: 336
+        x: 168
         y: 106
         width: 26
         height: 34
@@ -3371,7 +3283,7 @@ TextureImporter:
       name: hair_long_two_handed_double_3
       rect:
         serializedVersion: 2
-        x: 980
+        x: 840
         y: 35
         width: 26
         height: 33
@@ -3393,8 +3305,8 @@ TextureImporter:
       name: hair_long_two_handed_double_4
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
+        x: 868
+        y: 35
         width: 26
         height: 33
       alignment: 9
@@ -3415,7 +3327,7 @@ TextureImporter:
       name: hair_long_two_handed_double_5
       rect:
         serializedVersion: 2
-        x: 364
+        x: 196
         y: 106
         width: 26
         height: 34
@@ -3437,7 +3349,7 @@ TextureImporter:
       name: hair_long_two_handed_double_6
       rect:
         serializedVersion: 2
-        x: 452
+        x: 340
         y: 1
         width: 26
         height: 32
@@ -3459,8 +3371,8 @@ TextureImporter:
       name: hair_long_two_handed_double_7
       rect:
         serializedVersion: 2
-        x: 28
-        y: 0
+        x: 896
+        y: 35
         width: 26
         height: 33
       alignment: 9
@@ -3481,8 +3393,8 @@ TextureImporter:
       name: hair_long_two_handed_double_8
       rect:
         serializedVersion: 2
-        x: 56
-        y: 0
+        x: 924
+        y: 35
         width: 26
         height: 33
       alignment: 9
@@ -3503,7 +3415,7 @@ TextureImporter:
       name: hair_long_two_handed_double_9
       rect:
         serializedVersion: 2
-        x: 392
+        x: 224
         y: 106
         width: 26
         height: 34
@@ -3525,8 +3437,8 @@ TextureImporter:
       name: hair_long_two_handed_double_10
       rect:
         serializedVersion: 2
-        x: 84
-        y: 0
+        x: 952
+        y: 35
         width: 26
         height: 33
       alignment: 9
@@ -3547,8 +3459,8 @@ TextureImporter:
       name: hair_long_two_handed_double_11
       rect:
         serializedVersion: 2
-        x: 112
-        y: 0
+        x: 980
+        y: 35
         width: 26
         height: 33
       alignment: 9
@@ -3569,7 +3481,7 @@ TextureImporter:
       name: hair_long_two_handed_double_12
       rect:
         serializedVersion: 2
-        x: 420
+        x: 252
         y: 106
         width: 26
         height: 34
@@ -3591,7 +3503,7 @@ TextureImporter:
       name: hair_long_two_handed_double_13
       rect:
         serializedVersion: 2
-        x: 448
+        x: 280
         y: 106
         width: 26
         height: 34
@@ -3613,7 +3525,7 @@ TextureImporter:
       name: hair_long_two_handed_shout_0
       rect:
         serializedVersion: 2
-        x: 476
+        x: 308
         y: 106
         width: 26
         height: 34
@@ -3635,7 +3547,7 @@ TextureImporter:
       name: hair_long_two_handed_shout_1
       rect:
         serializedVersion: 2
-        x: 504
+        x: 336
         y: 106
         width: 26
         height: 34
@@ -3657,7 +3569,7 @@ TextureImporter:
       name: hair_long_two_handed_shout_2
       rect:
         serializedVersion: 2
-        x: 532
+        x: 364
         y: 106
         width: 26
         height: 34
@@ -3679,7 +3591,7 @@ TextureImporter:
       name: hair_long_two_handed_shout_3
       rect:
         serializedVersion: 2
-        x: 560
+        x: 392
         y: 106
         width: 26
         height: 34
@@ -3701,7 +3613,7 @@ TextureImporter:
       name: hair_long_two_handed_shout_4
       rect:
         serializedVersion: 2
-        x: 588
+        x: 420
         y: 106
         width: 26
         height: 34
@@ -3723,7 +3635,7 @@ TextureImporter:
       name: hair_long_bow_attack_0
       rect:
         serializedVersion: 2
-        x: 700
+        x: 532
         y: 106
         width: 26
         height: 34
@@ -3745,7 +3657,7 @@ TextureImporter:
       name: hair_long_bow_attack_1
       rect:
         serializedVersion: 2
-        x: 480
+        x: 368
         y: 1
         width: 26
         height: 32
@@ -3767,7 +3679,7 @@ TextureImporter:
       name: hair_long_bow_attack_2
       rect:
         serializedVersion: 2
-        x: 728
+        x: 560
         y: 106
         width: 26
         height: 34
@@ -3789,7 +3701,7 @@ TextureImporter:
       name: hair_long_bow_attack_3
       rect:
         serializedVersion: 2
-        x: 756
+        x: 588
         y: 106
         width: 26
         height: 34
@@ -3811,7 +3723,7 @@ TextureImporter:
       name: hair_long_bow_attack_4
       rect:
         serializedVersion: 2
-        x: 784
+        x: 616
         y: 106
         width: 26
         height: 34
@@ -3833,7 +3745,7 @@ TextureImporter:
       name: hair_long_bow_power_shot_0
       rect:
         serializedVersion: 2
-        x: 812
+        x: 644
         y: 106
         width: 26
         height: 34
@@ -3855,7 +3767,7 @@ TextureImporter:
       name: hair_long_bow_power_shot_1
       rect:
         serializedVersion: 2
-        x: 140
+        x: 0
         y: 0
         width: 26
         height: 33
@@ -3877,7 +3789,7 @@ TextureImporter:
       name: hair_long_bow_power_shot_2
       rect:
         serializedVersion: 2
-        x: 711
+        x: 599
         y: 3
         width: 26
         height: 30
@@ -3899,7 +3811,7 @@ TextureImporter:
       name: hair_long_bow_power_shot_3
       rect:
         serializedVersion: 2
-        x: 739
+        x: 627
         y: 3
         width: 26
         height: 30
@@ -3921,7 +3833,7 @@ TextureImporter:
       name: hair_long_bow_power_shot_4
       rect:
         serializedVersion: 2
-        x: 840
+        x: 672
         y: 106
         width: 26
         height: 34
@@ -3943,7 +3855,7 @@ TextureImporter:
       name: hair_long_bow_power_shot_5
       rect:
         serializedVersion: 2
-        x: 868
+        x: 700
         y: 106
         width: 26
         height: 34
@@ -3965,7 +3877,7 @@ TextureImporter:
       name: hair_long_dual_double_1
       rect:
         serializedVersion: 2
-        x: 504
+        x: 364
         y: 35
         width: 26
         height: 33
@@ -3987,7 +3899,7 @@ TextureImporter:
       name: hair_long_dual_double_2
       rect:
         serializedVersion: 2
-        x: 532
+        x: 392
         y: 35
         width: 26
         height: 33
@@ -4009,7 +3921,7 @@ TextureImporter:
       name: hair_long_dual_double_3
       rect:
         serializedVersion: 2
-        x: 396
+        x: 284
         y: 1
         width: 26
         height: 32
@@ -4031,7 +3943,7 @@ TextureImporter:
       name: hair_long_dual_double_4
       rect:
         serializedVersion: 2
-        x: 560
+        x: 420
         y: 35
         width: 26
         height: 33
@@ -4053,8 +3965,8 @@ TextureImporter:
       name: hair_long_dual_double_6
       rect:
         serializedVersion: 2
-        x: 588
-        y: 143
+        x: 952
+        y: 179
         width: 26
         height: 34
       alignment: 9
@@ -4075,7 +3987,7 @@ TextureImporter:
       name: hair_long_dual_double_7
       rect:
         serializedVersion: 2
-        x: 424
+        x: 312
         y: 1
         width: 26
         height: 32
@@ -4097,7 +4009,7 @@ TextureImporter:
       name: hair_long_bow_ready_0
       rect:
         serializedVersion: 2
-        x: 616
+        x: 448
         y: 106
         width: 26
         height: 34
@@ -4119,7 +4031,7 @@ TextureImporter:
       name: hair_long_bow_ready_1
       rect:
         serializedVersion: 2
-        x: 644
+        x: 476
         y: 106
         width: 26
         height: 34
@@ -4141,7 +4053,7 @@ TextureImporter:
       name: hair_long_bow_ready_2
       rect:
         serializedVersion: 2
-        x: 672
+        x: 504
         y: 106
         width: 26
         height: 34
@@ -4163,7 +4075,7 @@ TextureImporter:
       name: hair_long_staff_idle_0
       rect:
         serializedVersion: 2
-        x: 168
+        x: 28
         y: 0
         width: 26
         height: 33
@@ -4185,7 +4097,7 @@ TextureImporter:
       name: hair_long_staff_ready_0
       rect:
         serializedVersion: 2
-        x: 896
+        x: 728
         y: 106
         width: 26
         height: 34
@@ -4207,7 +4119,7 @@ TextureImporter:
       name: hair_long_staff_ready_1
       rect:
         serializedVersion: 2
-        x: 924
+        x: 756
         y: 106
         width: 26
         height: 34
@@ -4229,7 +4141,7 @@ TextureImporter:
       name: hair_long_staff_ready_2
       rect:
         serializedVersion: 2
-        x: 952
+        x: 784
         y: 106
         width: 26
         height: 34
@@ -4251,7 +4163,7 @@ TextureImporter:
       name: hair_long_staff_walk_0
       rect:
         serializedVersion: 2
-        x: 980
+        x: 812
         y: 106
         width: 26
         height: 34
@@ -4273,8 +4185,8 @@ TextureImporter:
       name: hair_long_staff_walk_1
       rect:
         serializedVersion: 2
-        x: 0
-        y: 70
+        x: 840
+        y: 106
         width: 26
         height: 34
       alignment: 9
@@ -4295,8 +4207,8 @@ TextureImporter:
       name: hair_long_staff_attack_0
       rect:
         serializedVersion: 2
-        x: 28
-        y: 70
+        x: 868
+        y: 106
         width: 26
         height: 34
       alignment: 9
@@ -4317,8 +4229,8 @@ TextureImporter:
       name: hair_long_staff_attack_1
       rect:
         serializedVersion: 2
-        x: 56
-        y: 70
+        x: 896
+        y: 106
         width: 26
         height: 34
       alignment: 9
@@ -4339,7 +4251,7 @@ TextureImporter:
       name: hair_long_staff_attack_3
       rect:
         serializedVersion: 2
-        x: 196
+        x: 56
         y: 0
         width: 26
         height: 33
@@ -4361,8 +4273,8 @@ TextureImporter:
       name: hair_long_staff_attack_4
       rect:
         serializedVersion: 2
-        x: 84
-        y: 70
+        x: 924
+        y: 106
         width: 26
         height: 34
       alignment: 9
@@ -4375,6 +4287,798 @@ TextureImporter:
       bones: []
       spriteID: 05da12becb9406649810f996cbeb654c
       internalID: -114658419
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_cast_7
+      rect:
+        serializedVersion: 2
+        x: 280
+        y: 179
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.5, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 60c6610f40dde124485d0f37885f70fa
+      internalID: -1748309498
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_cast_9
+      rect:
+        serializedVersion: 2
+        x: 308
+        y: 179
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.5, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 64fe8ffbb4eaefc418bb3a6c84d2366b
+      internalID: -1658352568
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_cast_11
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 179
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f5a5745cbd751644ea9e1ec8ef1685a0
+      internalID: -1574716304
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_cast_13
+      rect:
+        serializedVersion: 2
+        x: 364
+        y: 179
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3c861194ee0c79c45aae089cebce5d57
+      internalID: -1805830610
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_cast_14
+      rect:
+        serializedVersion: 2
+        x: 392
+        y: 179
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7decc493269445e469cc0cd8e0ac144c
+      internalID: -694891895
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_cast_15
+      rect:
+        serializedVersion: 2
+        x: 420
+        y: 179
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c61ec2285babdf94891e315a8a5dc3bc
+      internalID: -1407839135
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_cast_16
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 179
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cdbede4f970d1fb49afe16e7344c9932
+      internalID: -610744741
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_cast_17
+      rect:
+        serializedVersion: 2
+        x: 476
+        y: 179
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 09c9ac1311520294292beedfad4dd67b
+      internalID: 133721993
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_cast_18
+      rect:
+        serializedVersion: 2
+        x: 504
+        y: 179
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6adf865ef45d07c42bd19a74c02f5972
+      internalID: -836659297
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_cast_19
+      rect:
+        serializedVersion: 2
+        x: 532
+        y: 179
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 05d65c5c546047a4d836b63468fd0204
+      internalID: -1463116758
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_cast_20
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 179
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.5769231, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e50c3aeb39d6d204ba1e216e5d9faeb1
+      internalID: 2027989735
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_cast_21
+      rect:
+        serializedVersion: 2
+        x: 588
+        y: 179
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.5769231, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a897fc4e25656234daaca9e2ff83548d
+      internalID: 612290790
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_cast_22
+      rect:
+        serializedVersion: 2
+        x: 616
+        y: 179
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.5769231, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3fd7faaf2198efb42911673fc734bdaa
+      internalID: -1264077301
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_cast_23
+      rect:
+        serializedVersion: 2
+        x: 228
+        y: 1
+        width: 26
+        height: 32
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.59375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b811f598a5fbcaf4698c536633fdad56
+      internalID: 1118588584
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_cast_24
+      rect:
+        serializedVersion: 2
+        x: 502
+        y: 71
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.34615386, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a9958a60ef41539428464a6815fa2e81
+      internalID: 2026810103
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_cast_25
+      rect:
+        serializedVersion: 2
+        x: 530
+        y: 71
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.3846154, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3a2c9e53a27914c428031a228fc9b8ee
+      internalID: 1208300023
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_one_handed_cast_26
+      rect:
+        serializedVersion: 2
+        x: 644
+        y: 179
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.42307693, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 98530356e79a408428bc58d6ac6e2f14
+      internalID: 1331220067
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_cast_9
+      rect:
+        serializedVersion: 2
+        x: 392
+        y: 142
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.5, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 888869bb7a0d19547b3a7025af68184d
+      internalID: -991050402
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_cast_10
+      rect:
+        serializedVersion: 2
+        x: 420
+        y: 142
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.5, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 705966d362d611a4b8a36cc5355169ad
+      internalID: -2066692871
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_cast_11
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 142
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0392b6fdfb6133843a321ccaaa092190
+      internalID: -647374454
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_cast_12
+      rect:
+        serializedVersion: 2
+        x: 476
+        y: 142
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fb0b81b0ba99a7f49b6b6303f0db2cd2
+      internalID: 1391217282
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_cast_13
+      rect:
+        serializedVersion: 2
+        x: 504
+        y: 142
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f1a95acf142e502499e400bcc4cb36d0
+      internalID: -1057075493
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_cast_14
+      rect:
+        serializedVersion: 2
+        x: 532
+        y: 142
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f2ee5c2b62db78145b42c72a4b500ff2
+      internalID: -118376176
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_cast_15
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 142
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5ed401002fb518f449b1f0e9d91f09fc
+      internalID: -1214898086
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_cast_16
+      rect:
+        serializedVersion: 2
+        x: 588
+        y: 142
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7498a1ac509076c46b8680f8801805f5
+      internalID: -1099242632
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_cast_17
+      rect:
+        serializedVersion: 2
+        x: 616
+        y: 142
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 32dfe1e1393489c4e8857dfe3341f013
+      internalID: -919852303
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_cast_18
+      rect:
+        serializedVersion: 2
+        x: 644
+        y: 142
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 196ed3340b9294e41aca2297fe63f106
+      internalID: -1491707289
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_cast_19
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 142
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2bb55ce89df1114448b99533ec78463a
+      internalID: 1156893273
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_cast_20
+      rect:
+        serializedVersion: 2
+        x: 700
+        y: 142
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.5769231, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2252bf12d8f938f4697d88e658525d1f
+      internalID: -757435588
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_cast_21
+      rect:
+        serializedVersion: 2
+        x: 728
+        y: 142
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.5769231, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2ed4259e70150e94dafd66268e8a7b32
+      internalID: -140535028
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_cast_22
+      rect:
+        serializedVersion: 2
+        x: 756
+        y: 142
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.5769231, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dbd713d9f4450ad4fa2a74802f0fe31a
+      internalID: 1296385615
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_cast_23
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 142
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cc86ff80cfd3b024ca47346c0a13bace
+      internalID: 2015354812
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_cast_24
+      rect:
+        serializedVersion: 2
+        x: 644
+        y: 35
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.34615386, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3ff9349cfa8b4204bb77c42b1bf0cd6a
+      internalID: -153295498
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_cast_25
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 35
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.34615386, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a3858e2f2b4f58c4eac3ec724a489418
+      internalID: -1799385678
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_cast_26
+      rect:
+        serializedVersion: 2
+        x: 812
+        y: 142
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.3846154, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b66f6efe259980140bf0c625b2110aeb
+      internalID: 1183952702
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_long_two_handed_cast_27
+      rect:
+        serializedVersion: 2
+        x: 840
+        y: 142
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 49bb27a9fd1cae94a983aa36fdeea938
+      internalID: -863026530
       vertices: []
       indices: 
       edges: []
@@ -4450,10 +5154,25 @@ TextureImporter:
       hair_long_one_handed_attack_4: -1707285708
       hair_long_one_handed_cast_0: -1832139679
       hair_long_one_handed_cast_1: 449140895
-      hair_long_one_handed_cast_2: -1595166370
-      hair_long_one_handed_cast_3: 1377840931
+      hair_long_one_handed_cast_11: -1574716304
+      hair_long_one_handed_cast_13: -1805830610
+      hair_long_one_handed_cast_14: -694891895
+      hair_long_one_handed_cast_15: -1407839135
+      hair_long_one_handed_cast_16: -610744741
+      hair_long_one_handed_cast_17: 133721993
+      hair_long_one_handed_cast_18: -836659297
+      hair_long_one_handed_cast_19: -1463116758
+      hair_long_one_handed_cast_20: 2027989735
+      hair_long_one_handed_cast_21: 612290790
+      hair_long_one_handed_cast_22: -1264077301
+      hair_long_one_handed_cast_23: 1118588584
+      hair_long_one_handed_cast_24: 2026810103
+      hair_long_one_handed_cast_25: 1208300023
+      hair_long_one_handed_cast_26: 1331220067
       hair_long_one_handed_cast_4: -338153649
       hair_long_one_handed_cast_5: 359790227
+      hair_long_one_handed_cast_7: -1748309498
+      hair_long_one_handed_cast_9: -1658352568
       hair_long_one_handed_die_0: -1788093326
       hair_long_one_handed_die_1: 85600439
       hair_long_one_handed_die_2: 150621675
@@ -4514,11 +5233,28 @@ TextureImporter:
       hair_long_two_handed_attack_4: 1702933735
       hair_long_two_handed_cast_0: -1584856154
       hair_long_two_handed_cast_1: 882274794
+      hair_long_two_handed_cast_10: -2066692871
+      hair_long_two_handed_cast_11: -647374454
+      hair_long_two_handed_cast_12: 1391217282
+      hair_long_two_handed_cast_13: -1057075493
+      hair_long_two_handed_cast_14: -118376176
+      hair_long_two_handed_cast_15: -1214898086
+      hair_long_two_handed_cast_16: -1099242632
+      hair_long_two_handed_cast_17: -919852303
+      hair_long_two_handed_cast_18: -1491707289
+      hair_long_two_handed_cast_19: 1156893273
       hair_long_two_handed_cast_2: 510593121
-      hair_long_two_handed_cast_3: 2084723418
+      hair_long_two_handed_cast_20: -757435588
+      hair_long_two_handed_cast_21: -140535028
+      hair_long_two_handed_cast_22: 1296385615
+      hair_long_two_handed_cast_23: 2015354812
+      hair_long_two_handed_cast_24: -153295498
+      hair_long_two_handed_cast_25: -1799385678
+      hair_long_two_handed_cast_26: 1183952702
+      hair_long_two_handed_cast_27: -863026530
       hair_long_two_handed_cast_4: -2068639157
-      hair_long_two_handed_cast_5: -1355098543
       hair_long_two_handed_cast_6: 860076696
+      hair_long_two_handed_cast_9: -991050402
       hair_long_two_handed_double_0: -128403682
       hair_long_two_handed_double_1: 208737782
       hair_long_two_handed_double_10: 929647486

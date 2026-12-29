@@ -24,8 +24,8 @@ using Unity.Transforms;
 namespace Pit.Tests.Integration
 {
     /// <summary>
-    /// The elemental mage from the hire to the field, on the shipped content: Fireball (a cast of 2 seconds, reach 6, a burst of
-    /// 1.5) every 6 seconds and Spark (a cast of 1, reach 5) one after another between them. In the arena it stands at the
+    /// The elemental mage from the hire to the field, on the shipped content: Fireball (a cast of 4 seconds, reach 6, a burst of
+    /// 1.5), ready every 6 seconds, and Spark (a cast of 3, reach 5) between them. In the arena it stands at the
     /// entry (1.5, 1.5), bodies are 0.3 in radius, and the rats have 100 000 health and stand still.
     /// </summary>
     public sealed class MageTests
@@ -105,7 +105,7 @@ namespace Pit.Tests.Integration
 
         /// <summary>The rat is 6.4 from its edge: it walks no nearer than Spark needs, and never strikes with the staff.</summary>
         [Test]
-        public void Autobattle_Mage_FireballThenSparks_KeepsDistance()
+        public void Autobattle_Mage_FireballAndSparkInTurn_KeepsDistance()
         {
             using var sim = NewSim(decisions: true);
             var mage = SendMage(sim);
@@ -113,9 +113,7 @@ namespace Pit.Tests.Integration
 
             var swings = sim.SkillsSwung(mage, 200);
 
-            Assert.That(swings[0], Is.EqualTo(Id(MageContent.Fireball)));
-            Assert.That(swings.Skip(1).TakeWhile(skill => skill == Id(MageContent.Spark)).Count(), Is.InRange(3, 5), "a second each in the 4 left of the 6");
-            Assert.That(swings.Count(skill => skill == Id(MageContent.Fireball)), Is.GreaterThan(1), "again when it is ready");
+            Assert.That(swings.Take(4), Is.EqualTo(new[] { Id(MageContent.Fireball), Id(MageContent.Spark), Id(MageContent.Fireball), Id(MageContent.Spark) }), "the ball is ready again during the spark of three seconds");
             Assert.That(swings.Distinct(), Is.EquivalentTo(new[] { Id(MageContent.Fireball), Id(MageContent.Spark) }), "no basic attack");
             Assert.That(EdgeDistance(sim, mage, rat), Is.InRange(4.5f, 5f), "it stands where both reach");
             Assert.That(HealthOf(sim, rat), Is.LessThan(PointReads.Hundredths(RatHealth)));
@@ -133,8 +131,8 @@ namespace Pit.Tests.Integration
             var far = sim.SpawnEnemy("rat", Arena, new float2(8.5f, 1.5f));
 
             sim.OrderSkill(mage, MageContent.Fireball, target);
-            sim.Tick(20);
-            Assert.That(HealthOf(sim, target), Is.EqualTo(PointReads.Hundredths(RatHealth)), "it casts for 2 seconds");
+            sim.Tick(40);
+            Assert.That(HealthOf(sim, target), Is.EqualTo(PointReads.Hundredths(RatHealth)), "it casts for 4 seconds");
             sim.Tick(15);
 
             foreach (var hurt in new[] { target, beside, behind })
@@ -169,7 +167,7 @@ namespace Pit.Tests.Integration
             Assert.That(rats.Select(rat => HealthOf(sim, rat)), Is.All.EqualTo(PointReads.Hundredths(RatHealth)));
         }
 
-        /// <summary>Learned at level 2 for its gold: after a second it hurts and slows everyone within 2 tiles, whoever stands there by then.</summary>
+        /// <summary>Learned at level 2 for its gold: after three seconds it hurts and slows everyone within 2 tiles, whoever stands there by then.</summary>
         [Test]
         public void RingOfFrost_Learned_HurtsAndSlowsAround()
         {
@@ -186,8 +184,8 @@ namespace Pit.Tests.Integration
             int speed = StatsOf(sim, near[0]).MoveSpeed;
 
             sim.OrderSkill(mage, MageContent.RingOfFrost, near[0]);
-            sim.Tick(9);
-            Assert.That(near.Select(rat => HealthOf(sim, rat)), Is.All.EqualTo(PointReads.Hundredths(RatHealth)), "it casts for a second");
+            sim.Tick(29);
+            Assert.That(near.Select(rat => HealthOf(sim, rat)), Is.All.EqualTo(PointReads.Hundredths(RatHealth)), "it casts for three seconds");
             sim.Tick(4);
 
             foreach (var rat in near)
@@ -248,7 +246,7 @@ namespace Pit.Tests.Integration
             var target = sim.SpawnEnemy("rat", Arena, new float2(5.5f, 1.5f));
             var beside = sim.SpawnEnemy("rat", Arena, new float2(5.5f, 2.5f));
             sim.OrderSkill(mage, MageContent.Spark, target);
-            sim.Tick(30);
+            sim.Tick(50);
             Assert.That(HealthOf(sim, target), Is.LessThan(PointReads.Hundredths(RatHealth)), "precondition: it hit");
             Assert.That(EffectsOn(sim, target), Is.Empty);
 
@@ -274,7 +272,7 @@ namespace Pit.Tests.Integration
             sim.Tick(10);
             sim.Learn(mage, MageContent.Ignite);
             Assert.That(sim.KnownLevel(mage, MageContent.Ignite), Is.EqualTo(1));
-            sim.Tick(25);
+            sim.Tick(45);
             Assert.That(HealthOf(sim, rat), Is.LessThan(PointReads.Hundredths(RatHealth)), "precondition: it hit");
             Assert.That(EffectsOn(sim, rat), Is.Empty);
             sim.Tick(40);
@@ -330,8 +328,10 @@ namespace Pit.Tests.Integration
             int hit = StatsOf(sim, strong).MagicAttack / 5;
             Assert.That(hit, Is.GreaterThan(StatsOf(sim, weak).MagicAttack / 5), "precondition");
 
-            CastFireball(sim, isStrongerFirst ? strong : weak, rat);
-            CastFireball(sim, isStrongerFirst ? weak : strong, rat);
+            // Their casts overlap, so that both balls burst within one fire.
+            sim.OrderSkill(isStrongerFirst ? strong : weak, MageContent.Fireball, rat);
+            sim.Tick(20);
+            CastFireball(sim, isStrongerFirst ? weak : strong, rat, bursts: 2);
 
             var burns = BurnsOver(sim, 10);
             Assert.That(burns.Select(burn => (burn.Source, burn.Amount)), Is.EqualTo(new[] { (strong, hit) }));
@@ -353,12 +353,12 @@ namespace Pit.Tests.Integration
 
             CastFireball(sim, mage, king);
             sim.OrderSkill(mage, MageContent.RingOfFrost, king);
-            sim.Tick(13);
+            sim.Tick(33);
 
             Assert.That(EffectsOn(sim, king), Is.EquivalentTo(new[] { Id(MageContent.Burning), Id(MageContent.Chilled) }));
         }
 
-        /// <summary>Learned at level 6 for its gold: three seconds after the order it hurts everyone within 2 tiles of its target.</summary>
+        /// <summary>Learned at level 6 for its gold: five seconds after the order it hurts everyone within 2 tiles of its target.</summary>
         [Test]
         public void Meteor_Learned_FallsOnAPack()
         {
@@ -374,8 +374,8 @@ namespace Pit.Tests.Integration
             sim.Tick();
 
             sim.OrderSkill(mage, MageContent.Meteor, pack[0]);
-            sim.Tick(29);
-            Assert.That(pack.Select(rat => HealthOf(sim, rat)), Is.All.EqualTo(PointReads.Hundredths(RatHealth)), "it casts for three seconds");
+            sim.Tick(49);
+            Assert.That(pack.Select(rat => HealthOf(sim, rat)), Is.All.EqualTo(PointReads.Hundredths(RatHealth)), "it casts for five seconds");
             sim.Tick(4);
 
             Assert.That(pack.Select(rat => HealthOf(sim, rat)), Is.All.LessThan(PointReads.Hundredths(RatHealth)));
@@ -458,7 +458,7 @@ namespace Pit.Tests.Integration
                 sim.RequestDamage(target, 10 * RatHealth);
             }
 
-            var areas = AreasOver(sim, 25);
+            var areas = AreasOver(sim, 45);
 
             Assert.That(sim.EntityManager.Exists(target), Is.EqualTo(!isDead), "precondition");
             Assert.That(areas.Select(area => (area.Source, area.SkillId)), Is.EqualTo(new[] { (mage, Id(MageContent.Meteor)) }));
@@ -499,7 +499,7 @@ namespace Pit.Tests.Integration
             int mana = ManaOf(sim, mage);
 
             sim.OrderSkill(mage, MageContent.Meteor, rat);
-            sim.Tick(28);
+            sim.Tick(48);
             sim.LandEffect(mage, "stunned");
             Assert.That(sim.EntityManager.IsComponentEnabled<Swing>(mage), Is.False, "precondition: broken off");
 
@@ -533,13 +533,13 @@ namespace Pit.Tests.Integration
             sim.Queue(new UseSkillBarSlotRequest { Character = mage, Slot = Slot, SkillId = Id(MageContent.Meteor), Aim = new SkillAim { Kind = AimKind.Place, Place = sim.ToWorld(Arena, sim.LocalPosition(rat)) } });
             sim.Tick();
             int spent = ManaOf(sim, mage);
-            Assert.That((sim.EntityManager.IsComponentEnabled<Swing>(mage), spent), Is.EqualTo((true, mana - 50)), "precondition: it casts");
+            Assert.That((sim.EntityManager.IsComponentEnabled<Swing>(mage), spent), Is.EqualTo((true, mana - 100)), "precondition: it casts");
             sim.Tick(10);
             sim.OrderManualMove(mage, new float2(8.5f, 8.5f));
             sim.OrderManualMove(mage, goal);
 
             int waited = 0;
-            for (; waited < 40 && sim.EntityManager.IsComponentEnabled<Swing>(mage); waited++)
+            for (; waited < 60 && sim.EntityManager.IsComponentEnabled<Swing>(mage); waited++)
             {
                 Assert.That(math.distance(sim.LocalPosition(mage), place), Is.LessThan(0.01f), "it stands");
                 sim.Tick();
@@ -585,7 +585,7 @@ namespace Pit.Tests.Integration
 
             Assert.That(sim.EntityManager.GetComponentData<ManualOrder>(mage).HasUse, Is.False, "nothing waits");
             Assert.That(sim.EntityManager.IsComponentEnabled<Swing>(mage), Is.True, "it casts on");
-            for (int i = 0; i < 60; i++)
+            for (int i = 0; i < 80; i++)
             {
                 sim.Tick();
                 Assert.That(sim.Events<AreaHitEvent>().Where(area => area.SkillId == Id(MageContent.Meteor)), Is.Empty);
@@ -617,7 +617,7 @@ namespace Pit.Tests.Integration
             sim.Queue(new UseSkillBarSlotRequest { Character = mage, Slot = Slot, SkillId = Id(MageContent.Meteor), Aim = new SkillAim { Kind = AimKind.Place, Place = sim.ToWorld(Arena, sim.LocalPosition(rat)) } });
             sim.Tick();
             int spent = ManaOf(sim, mage);
-            Assert.That((sim.EntityManager.IsComponentEnabled<Swing>(mage), spent), Is.EqualTo((true, mana - 50)), "precondition: it casts");
+            Assert.That((sim.EntityManager.IsComponentEnabled<Swing>(mage), spent), Is.EqualTo((true, mana - 100)), "precondition: it casts");
             sim.Tick(10);
 
             sim.OrderManualStop(mage);
@@ -661,7 +661,8 @@ namespace Pit.Tests.Integration
             sim.PutOnBar(mage, 2, MageContent.Spark, isLooped: true);
             var rat = sim.SpawnEnemy("rat", Arena, new float2(8.5f, 1.5f));
 
-            var swings = sim.SkillsSwung(mage, 190);
+            // Its own mana would pay for the meteor and no ball after it, which is not what this checks.
+            var swings = SwungWithMana(sim, mage, 100, 190);
 
             Assert.That(swings[0], Is.EqualTo(Id(MageContent.Meteor)));
             Assert.That(swings.Skip(1).Distinct(), Is.EquivalentTo(new[] { Id(MageContent.Fireball), Id(MageContent.Spark) }));
@@ -693,7 +694,7 @@ namespace Pit.Tests.Integration
                 };
                 sim.Queue(new UseSkillBarSlotRequest { Character = mage, Slot = slot, SkillId = Id(spell), Aim = aim });
 
-                Assert.That(TicksUntilLanded(sim, mage, spell, 45), Is.LessThan(45), spell);
+                Assert.That(TicksUntilLanded(sim, mage, spell, 65), Is.LessThan(65), spell);
                 sim.Tick(2);
             }
         }
@@ -708,7 +709,8 @@ namespace Pit.Tests.Integration
             KnowSpells(sim, mage, isLooped: true);
             sim.SpawnEnemy("rat", Arena, new float2(3f, 1.5f));
 
-            var swings = sim.SkillsSwung(mage, 90);
+            // One round costs more than its mana, which is not what this checks.
+            var swings = SwungWithMana(sim, mage, 100, 230);
 
             Assert.That(swings.Distinct(), Is.EquivalentTo(_spells.Select(Id)));
         }
@@ -740,8 +742,8 @@ namespace Pit.Tests.Integration
             Assert.That(SwungWithoutMana(sim, mage, 50), Is.Empty);
             Assert.That(math.distance(sim.LocalPosition(mage), stand), Is.LessThan(0.05f), "it doesn't step away either");
 
-            sim.SetMana(mage, 50);
-            Assert.That(sim.SkillsSwung(mage, 50), Has.Member(Id(MageContent.Fireball)).And.Member(Id(MageContent.Spark)));
+            sim.SetMana(mage, 100);
+            Assert.That(sim.SkillsSwung(mage, 60), Has.Member(Id(MageContent.Fireball)).And.Member(Id(MageContent.Spark)));
         }
 
         /// <summary>
@@ -900,7 +902,7 @@ namespace Pit.Tests.Integration
 
             sim.RequestDamage(target, 10 * RatHealth);
             var landed = new AreaHitEvent[0];
-            for (int i = 0; i < 40 && landed.Length == 0; i++)
+            for (int i = 0; i < 60 && landed.Length == 0; i++)
             {
                 sim.Tick();
                 landed = sim.Events<AreaHitEvent>();
@@ -913,7 +915,7 @@ namespace Pit.Tests.Integration
             Assert.That(HealthOf(sim, beside), Is.LessThan(PointReads.Hundredths(RatHealth)));
         }
 
-        /// <summary>The rat walks out of Spark's reach within its second: the spark still leaves and hits it.</summary>
+        /// <summary>The rat walks out of Spark's reach within its three seconds: the spark still leaves and hits it.</summary>
         [Test]
         public void SparksTargetWalksOutOfReach_StillHit([Values] bool isByHand)
         {
@@ -931,7 +933,7 @@ namespace Pit.Tests.Integration
 
             sim.TickUntilSwung(mage, MageContent.Spark, rat);
             sim.Teleport(rat, new float2(9.5f, 9.5f));
-            sim.Tick(9);
+            sim.Tick(29);
             Assert.That(HealthOf(sim, rat), Is.EqualTo(PointReads.Hundredths(RatHealth)), "precondition: still casting");
             sim.Tick(15);
 
@@ -976,7 +978,7 @@ namespace Pit.Tests.Integration
             Assert.That((StatsOf(sim, mage).MagicAttack, StatsOf(sim, mage).CastSpeed), Is.EqualTo((magicAttack, castSpeed)));
         }
 
-        /// <summary>Cast speed shortens the cast: with the robe's fifth and the one-handed staff's a cast of 2 seconds takes 14 ticks.</summary>
+        /// <summary>Cast speed shortens the cast: with the robe's fifth and the one-handed staff's a cast of 4 seconds takes 28 ticks.</summary>
         [Test]
         public void CastSpeed_ShortensFireball()
         {
@@ -991,7 +993,7 @@ namespace Pit.Tests.Integration
             sim.Tick();
 
             var swing = sim.EntityManager.GetComponentData<Swing>(mage);
-            Assert.That(swing.ImpactTick - swing.StartTick, Is.EqualTo(14), "20 at 140%, rounded down");
+            Assert.That(swing.ImpactTick - swing.StartTick, Is.EqualTo(28), "40 at 140%, rounded down");
         }
 
         /// <summary>A mage saved before it had its passives and while Spark was free: its bar and its skills come back as they were.</summary>
@@ -1099,12 +1101,15 @@ namespace Pit.Tests.Integration
         }
 
         /// <summary>SimTestWorld.SkillsSwung while the unit never has any mana at the start of a tick.</summary>
-        private List<ContentId> SwungWithoutMana(SimTestWorld sim, Entity unit, int ticks)
+        private List<ContentId> SwungWithoutMana(SimTestWorld sim, Entity unit, int ticks) => SwungWithMana(sim, unit, 0, ticks);
+
+        /// <summary>SimTestWorld.SkillsSwung while the unit has this much mana at the start of every tick.</summary>
+        private List<ContentId> SwungWithMana(SimTestWorld sim, Entity unit, int mana, int ticks)
         {
             var swings = new List<ContentId>();
             for (int tick = 0; tick < ticks; tick++)
             {
-                sim.SetMana(unit, 0);
+                sim.SetMana(unit, mana);
                 swings.AddRange(sim.SkillsSwung(unit, 1));
             }
 
@@ -1230,14 +1235,15 @@ namespace Pit.Tests.Integration
             sim.PutOnBar(mage, 2, MageContent.Spark, isLooped: true);
         }
 
-        /// <summary>Orders a ball and runs until it has burst and its hits' effects have landed.</summary>
-        private void CastFireball(SimTestWorld sim, Entity mage, Entity target)
+        /// <summary>Orders a ball and runs until it, or as many balls as are on their way with it, has burst and its hits' effects have landed.</summary>
+        private void CastFireball(SimTestWorld sim, Entity mage, Entity target, int bursts = 1)
         {
             sim.OrderSkill(mage, MageContent.Fireball, target);
-            for (int i = 0; i < 40; i++)
+            for (int i = 0; i < 60; i++)
             {
                 sim.Tick();
-                if (sim.Events<AreaHitEvent>().Any(area => area.Source == mage))
+                bursts -= sim.Events<AreaHitEvent>().Count(area => area.SkillId == Id(MageContent.Fireball));
+                if (bursts <= 0)
                 {
                     sim.Tick();
                     return;
@@ -1264,7 +1270,7 @@ namespace Pit.Tests.Integration
                 sim.Equip(mage, MageContent.WoodenStaff, MainHand);
             }
 
-            for (int ticks = 5; ticks < 60; ticks++)
+            for (int ticks = 5; ticks < 80; ticks++)
             {
                 int lost = PointReads.Hundredths(RatHealth) - HealthOf(sim, rat);
                 if (lost > 0)

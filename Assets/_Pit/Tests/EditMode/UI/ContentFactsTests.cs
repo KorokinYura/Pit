@@ -424,7 +424,19 @@ namespace Pit.Tests.UI
             AssertLines(_facts.Skill(Id(PushContent.Shove)), "Physical damage 100%", "Pushes 1 away", "Range 1", "Cooldown 1 s");
         }
 
-        /// <summary>A charge (Plan 06 M8): its range from and to; its levels only reach farther.</summary>
+        /// <summary>
+        /// How long a skill is cast at a speed of 100, before the cooldown (Yura, 2026-12-29); an instant one, and the shot on a bow's
+        /// card (<see cref="BasicAttack_Bow_RangeOnly"/>), say nothing.
+        /// </summary>
+        [Test]
+        public void Cast_Tooltip()
+        {
+            AssertLines(_facts.Skill(Id("long_spell")), "Magic damage 100%", "Range 5", "Costs 10 mana", "Cast 4 s", "Cooldown 6 s");
+            AssertLines(_facts.Skill(Id("long_blow")), "Physical damage 100%", "Range 1", "Cast 0.5 s", "Cooldown 6 s");
+            AssertLines(_facts.Use(Id("slow_potion")), "Restores 5 health", "Cooldown 1 s");
+        }
+
+        /// <summary>A charge (Plan 06 M8): its range from and to; its levels only reach farther. No cast time: that of its blow would hide the run before it.</summary>
         [Test]
         public void Charge_Tooltip()
         {
@@ -438,8 +450,8 @@ namespace Pit.Tests.UI
         public void Resurrection_Tooltip()
         {
             var resurrection = Id(ReviveContent.Resurrection);
-            AssertLines(_facts.Skill(resurrection), "Raises a dead member of the group with 30% of health and mana", "Range 5", "Costs 40 mana", "Cooldown 60 s");
-            AssertLines(_facts.Skill(resurrection, 2), "Raises a dead member of the group with 45% of health and mana", "Range 5", "Costs 40 mana", "Cooldown 60 s");
+            AssertLines(_facts.Skill(resurrection), "Raises a dead member of the group with 30% of health and mana", "Range 5", "Costs 40 mana", "Cast 2 s", "Cooldown 60 s");
+            AssertLines(_facts.Skill(resurrection, 2), "Raises a dead member of the group with 45% of health and mana", "Range 5", "Costs 40 mana", "Cast 2 s", "Cooldown 60 s");
         }
 
         /// <summary>
@@ -550,6 +562,7 @@ namespace Pit.Tests.UI
             {
                 $"{gain}Physical attack +25%</color>", $"{mana}Drains 0.5 mana per second</color>",
             }));
+            Assert.That(_facts.Skill(Id("long_blow")).Split('\n').Skip(2), Is.EqualTo(new[] { $"{cooldown}Cast 0.5 s</color>", $"{cooldown}Cooldown 6 s</color>" }), "both are times");
             Assert.That(_facts.AsleepToggle, Is.EqualTo($"{mana}Asleep: wakes at 30% mana</color>"));
             Assert.That(_facts.Skill(Id("toughness")), Is.EqualTo($"{gain}Max health +10%</color>"), "a passive's bonus");
             Assert.That(_facts.Skill(Id("pack_mule")), Is.EqualTo($"{gain}Inventory +10 slots</color>"));
@@ -1044,6 +1057,10 @@ namespace Pit.Tests.UI
             content.Effects.Add(new EffectDefinition { Key = "weakened_twin", IsDebuff = true, DurationTicks = 40, Modifiers = { new StatModifier { Stat = StatType.Defense, Flat = -2 } } });
             content.Skills.Add(new SkillDefinition { Key = "weakening_shot", Target = SkillTarget.Enemy, Range = 6f, ProjectileSpeed = 12f, CooldownTicks = 80, DamagePercent = 100, Effect = "weakened_twin" });
             content.Skills.Add(new SkillDefinition { Key = "far_sight", IsPassive = true, PassiveModifiers = new List<StatModifier> { new StatModifier { Stat = StatType.ShotRange, Flat = 10 } } });
+            content.Skills.Add(new SkillDefinition { Key = "long_spell", Target = SkillTarget.Enemy, Range = 5f, ImpactTicks = 40, CooldownTicks = 60, ManaCost = 10, MagicDamagePercent = 100, Kind = SkillKind.Magic });
+            content.Skills.Add(new SkillDefinition { Key = "long_blow", Target = SkillTarget.Enemy, Range = 1f, ImpactTicks = 5, CooldownTicks = 60, DamagePercent = 100 });
+            content.Skills.Add(new SkillDefinition { Key = "drink_slowly", Target = SkillTarget.Self, ImpactTicks = 5, CooldownTicks = 10, HealAmount = 5 });
+            content.Items.Add(new ItemDefinition { Key = "slow_potion", Kind = ItemKind.Consumable, MaxStack = 20, UseSkill = "drink_slowly", UseTrigger = ConsumableTrigger.LowHealth });
             content.Skills.Add(new SkillDefinition { Key = "bolt", Target = SkillTarget.Enemy, Range = 0.5f, CooldownTicks = 20, MagicDamagePercent = 100, Kind = SkillKind.Magic });
             content.Skills.Add(new SkillDefinition { Key = "hybrid_strike", Target = SkillTarget.Enemy, Range = 0.5f, CooldownTicks = 20, DamagePercent = 100, MagicDamagePercent = 50, Kind = SkillKind.Magic });
             content.Skills.Add(new SkillDefinition

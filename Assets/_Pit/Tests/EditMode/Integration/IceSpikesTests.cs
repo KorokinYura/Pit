@@ -41,7 +41,7 @@ namespace Pit.Tests.Integration
             int mana = sim.EntityManager.GetComponentData<Mana>(mage).Current;
 
             sim.OrderSkill(mage, MageContent.IceSpikes, mage);
-            Assert.That(LaunchesOver(sim, 10), Is.Empty, "it is cast for a second");
+            Assert.That(LaunchesOver(sim, 30), Is.Empty, "it is cast for three seconds");
 
             Assert.That(mana - sim.EntityManager.GetComponentData<Mana>(mage).Current, Is.GreaterThan(0));
             Assert.That(LaunchesOver(sim, 20).Select(launch => (launch.Source, launch.Target)), Is.EqualTo(new[] { (mage, rat), (mage, rat), (mage, rat) }));
@@ -75,7 +75,7 @@ namespace Pit.Tests.Integration
             sim.SetKnownLevel(mage, MageContent.IceSpikes, level);
             sim.OrderSkill(mage, MageContent.IceSpikes, mage);
 
-            var hits = HitsOver(sim, 25);
+            var hits = HitsOver(sim, 45);
 
             int magicAttack = sim.EntityManager.GetComponentData<FinalStats>(mage).Value.MagicAttack;
             int magicDefense = sim.EntityManager.GetComponentData<FinalStats>(rat).Value.MagicDefense;
@@ -115,7 +115,7 @@ namespace Pit.Tests.Integration
             var near = SpawnFighting(sim, mage, new float2(3f, 1.5f));
             var chosen = sim.SpawnEnemy("rat", Arena, new float2(1.5f, 5.5f));
             sim.OrderSkill(mage, MageContent.Spark, chosen);
-            sim.Tick(12);
+            sim.Tick(32);
             Follow(sim, chosen, mage);
             sim.LandEffect(mage, MageContent.IceSpikesEffect);
             Assert.That(LaunchesOver(sim, 20).Select(launch => launch.Target), Is.EqualTo(new[] { chosen, chosen, chosen }));
@@ -139,7 +139,7 @@ namespace Pit.Tests.Integration
             var mage = SendMage(sim);
             var struck = sim.SpawnEnemy("rat", Arena, _near);
             sim.OrderSkill(mage, MageContent.Spark, struck);
-            sim.Tick(12);
+            sim.Tick(32);
             Assert.That(sim.EntityManager.GetComponentData<Swing>(mage).Target, Is.EqualTo(struck), "precondition");
             Follow(sim, struck, Entity.Null);
             sim.LandEffect(mage, MageContent.IceSpikesEffect);
@@ -158,12 +158,12 @@ namespace Pit.Tests.Integration
             var near = SpawnFighting(sim, mage, new float2(3f, 1.5f));
             var struck = SpawnFighting(sim, mage, new float2(1.5f, 5.5f));
             sim.OrderSkill(mage, MageContent.Spark, struck);
-            sim.Tick(12);
+            sim.Tick(32);
             Assert.That(sim.EntityManager.GetComponentData<Swing>(mage).Target, Is.EqualTo(struck), "precondition");
 
             sim.OrderSkill(mage, MageContent.IceSpikes, mage);
 
-            Assert.That(LaunchesOver(sim, 30).Select(launch => launch.Target), Is.EqualTo(new[] { near, near, near }));
+            Assert.That(LaunchesOver(sim, 50).Select(launch => launch.Target), Is.EqualTo(new[] { near, near, near }));
         }
 
         /// <summary>A use aimed at a place names nobody: the calm rat it burst beside is left alone.</summary>
@@ -178,7 +178,7 @@ namespace Pit.Tests.Integration
             var fighter = SpawnFighting(sim, mage, new float2(5.5f, 1.5f));
             sim.PutOnBar(mage, 0, MageContent.Fireball);
             sim.Queue(new UseSkillBarSlotRequest { Character = mage, Slot = 0, SkillId = Id(MageContent.Fireball), Aim = new SkillAim { Kind = AimKind.Place, Place = sim.ToWorld(Arena, new float2(1.5f, 5f)) } });
-            sim.Tick(35);
+            sim.Tick(55);
             Assert.That(sim.EntityManager.GetComponentData<Swing>(mage).SkillId, Is.EqualTo(Id(MageContent.Fireball)), "precondition");
             sim.LandEffect(mage, MageContent.IceSpikesEffect);
 
