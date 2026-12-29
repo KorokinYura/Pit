@@ -10,6 +10,7 @@ using Pit.Sim.Skills;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Pit.Tests.Support;
+using Pit.Tests.Timing;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Transforms;
@@ -96,10 +97,12 @@ namespace Pit.Tests.Integration
 
             sim.Tick(100);
             var xpBefore = heroes.Select(hero => TotalXp(sim, hero)).ToArray();
+            using var measured = new MeasuredTime();
             var stopwatch = Stopwatch.StartNew();
             const int measuredTicks = 600;
             sim.Tick(measuredTicks);
             stopwatch.Stop();
+            measured.Add(stopwatch.Elapsed.TotalMilliseconds);
 
             double millisecondsPerTick = stopwatch.Elapsed.TotalMilliseconds / measuredTicks;
             TestContext.WriteLine($"{millisecondsPerTick:F3} ms per tick");

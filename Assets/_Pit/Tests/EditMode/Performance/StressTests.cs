@@ -34,6 +34,7 @@ using Pit.Sim.Skills;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Pit.Tests.Support;
+using Pit.Tests.Timing;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -170,6 +171,14 @@ namespace Pit.Tests.Performance
 
         private readonly int2 _locationSize = new int2(30, 30);
         private readonly EquipmentLayout _layout = default;
+        // Of the view syncs (ElapsedMs); a crowd of ticks keeps its own.
+        private readonly MeasuredTime _measured = new MeasuredTime();
+
+        [TearDown]
+        public void TearDown()
+        {
+            _measured.Dispose();
+        }
 
         [OneTimeSetUp]
         public void RequireSynchronousBurstAndWarmUp()
@@ -3304,7 +3313,9 @@ namespace Pit.Tests.Performance
 
         private double ElapsedMs(long start)
         {
-            return (Stopwatch.GetTimestamp() - start) * 1000.0 / Stopwatch.Frequency;
+            double ms = (Stopwatch.GetTimestamp() - start) * 1000.0 / Stopwatch.Frequency;
+            _measured.Add(ms);
+            return ms;
         }
 
         /// <summary>
@@ -4005,6 +4016,7 @@ namespace Pit.Tests.Performance
                     BesideWall = OpenSideOfAWall(field);
                     _zoneNames = zones.Select(zone => zone.Enemy).ToArray();
 
+                    using var measured = new MeasuredTime();
                     var stopwatch = Stopwatch.StartNew();
                     if (splitSpawnTick)
                     {
@@ -4016,6 +4028,7 @@ namespace Pit.Tests.Performance
                     }
 
                     SpawnTickMs = stopwatch.Elapsed.TotalMilliseconds;
+                    measured.Add(SpawnTickMs);
                     SpawnedEnemies = CountInField(ComponentType.ReadOnly<EnemyUnit>());
 
                     _sim.Gold = 1_000_000_000L;
@@ -4259,6 +4272,7 @@ namespace Pit.Tests.Performance
                 var searches = new PathSearchCounts[ticks];
                 var livingEnemies = new int[ticks];
                 var mana = _fighters.Select(ManaOf).ToArray();
+                using var measured = new MeasuredTime();
                 var stopwatch = new Stopwatch();
                 for (int i = 0; i < ticks; i++)
                 {
@@ -4276,6 +4290,7 @@ namespace Pit.Tests.Performance
 
                     stopwatch.Stop();
                     tickMs[i] = stopwatch.Elapsed.TotalMilliseconds;
+                    measured.Add(tickMs[i]);
                     searches[i] = _sim.LastPathSearches();
                     if (_reasons != null)
                     {

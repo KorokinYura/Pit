@@ -5,6 +5,7 @@ using System.Diagnostics;
 using System.Linq;
 using NUnit.Framework;
 using Pit.Sim.Core;
+using Pit.Tests.Timing;
 using Unity.Entities;
 using Unity.Profiling;
 using Unity.Profiling.LowLevel;
@@ -45,6 +46,7 @@ namespace Pit.Tests.PlayMode
         private const string RenderPhase = "PostLateUpdate.FinishFrameRendering";
 
         private readonly GameScenes _game;
+        private readonly MeasuredTime _measured = new MeasuredTime();
         private readonly EntityQuery _clock;
         private readonly Camera _camera;
         // What a frame is drawn into; null in a player, which draws to its window.
@@ -214,6 +216,7 @@ namespace Pit.Tests.PlayMode
             IsTickFrame.Add(isTick);
             TickFrameCount += isTick ? 1 : 0;
             FrameMs.Add(Time.unscaledDeltaTime * 1000.0);
+            _measured.Add(FrameMs[^1]);
             Batches.Add(_batches.LastValue);
             DrawCalls.Add(_drawCalls.LastValue);
             SetPassCalls.Add(_setPassCalls.LastValue);
@@ -393,6 +396,7 @@ namespace Pit.Tests.PlayMode
 
         public void Dispose()
         {
+            _measured.Dispose();
             _clock.Dispose();
             foreach (var marker in _markers)
             {

@@ -2,6 +2,7 @@
   "name": "Pit.Tests.PlayMode",
   "rootNamespace": "Pit.Tests",
   "references": [
+    "Pit.Tests.Timing",
     "Pit.Sim",
     "Pit.ContentAssets",
     "Pit.App",
