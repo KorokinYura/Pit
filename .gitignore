@@ -158,5 +158,10 @@ docs/.trash/
 /tools/analyzers/**/bin/
 /tools/analyzers/**/obj/
 
+# The measure of foreign load in timed runs (tools/foreign-load.ps1): the same
+!/tools/foreign-load/**/*.csproj
+/tools/foreign-load/**/bin/
+/tools/foreign-load/**/obj/
+
 # Python bytecode of the art scripts (art/)
 __pycache__/

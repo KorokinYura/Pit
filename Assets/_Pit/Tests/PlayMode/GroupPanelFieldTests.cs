@@ -272,7 +272,7 @@ namespace Pit.Tests.PlayMode
             yield return Picture(container);
             yield return WindowPictures(container);
             // Every ceiling is checked before the test fails, so a red run shows each one it broke (Unity's NUnit has no
-            // Assert.Multiple).
+            // Assert.Multiple). tools/foreign-load/TimedTests.cs knows a broken ceiling by this message.
             var broken = new List<string>();
             Under(broken, "the average of the tick frames", tickMs.Average(), FrameCeilingMs);
             Under(broken, "the p99 of the tick frames", tickP99, TickFrameP99CeilingMs);

@@ -6,6 +6,7 @@ using Pit.Sim.AI;
 using Pit.Sim.Movement;
 using Pit.Sim.Roster;
 using Pit.Tests.Support;
+using Pit.Tests.Timing;
 using Unity.Entities;
 using Unity.Mathematics;
 
@@ -96,6 +97,7 @@ namespace Pit.Tests.Performance
             var tickMs = new List<double>();
             var searches = new List<PathSearchCounts>();
             int lastAnswer = 0;
+            using var measured = new MeasuredTime();
             var stopwatch = new Stopwatch();
             for (int tick = 0; tick < (rounds + 1) * roundTicks; tick++)
             {
@@ -117,6 +119,7 @@ namespace Pit.Tests.Performance
                 if (isCounted)
                 {
                     tickMs.Add(stopwatch.Elapsed.TotalMilliseconds);
+                    measured.Add(tickMs[^1]);
                     searches.Add(sim.LastPathSearches());
                 }
             }

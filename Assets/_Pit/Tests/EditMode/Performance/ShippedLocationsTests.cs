@@ -9,6 +9,7 @@ using Pit.Sim.Locations;
 using Pit.Sim.Roster;
 using Pit.Sim.Units;
 using Pit.Tests.Support;
+using Pit.Tests.Timing;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -73,9 +74,11 @@ namespace Pit.Tests.Performance
             var fought = locations.Where(location => only == null || location.Key == only).ToList();
             Assert.That(fought, Is.Not.Empty, "precondition");
             using var sim = new SimTestWorld(content, 1, subscene.Find<SimConfigAuthoring>());
+            using var measured = new MeasuredTime();
             var stopwatch = Stopwatch.StartNew();
             sim.Tick();
             double spawnTickMs = stopwatch.Elapsed.TotalMilliseconds;
+            measured.Add(spawnTickMs);
             foreach (var location in locations)
             {
                 Assert.That(EnemiesIn(sim, location.Key), Is.EqualTo(PlacesIn(location)), $"every zone of {location.Key} filled on the first tick");
@@ -111,6 +114,7 @@ namespace Pit.Tests.Performance
                 stopwatch.Restart();
                 sim.Tick();
                 ms[i] = stopwatch.Elapsed.TotalMilliseconds;
+                measured.Add(ms[i]);
                 struck.UnionWith(sim.Events<HitEvent>().Where(hit => hit.Amount > 0).Select(hit => hit.Source));
                 foreach (var location in locations)
                 {
