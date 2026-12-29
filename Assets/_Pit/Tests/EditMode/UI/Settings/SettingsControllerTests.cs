@@ -308,7 +308,7 @@ namespace Pit.Tests.UI.Settings
             }
 
             Assert.That(_stage.SettingsStore.Saved, Has.Count.EqualTo(steps.Length));
-            Assert.That(view.LinesOf(2).Single(other => other.Line.Kind == SettingsLineKind.Note).Label.text, Is.EqualTo("The game also saves when it closes."));
+            Assert.That(view.LinesOf(2).Single(other => other.Line.Kind == SettingsLineKind.Note).Label.text, Is.EqualTo("The game also saves when you leave it."));
         }
 
         /// <summary>The test tab: the wind's four values, Changing first and by default, and a note that says what the tab is for.</summary>
@@ -373,7 +373,7 @@ namespace Pit.Tests.UI.Settings
             Assert.That(new SettingsCatalog(_stage.Settings, new SettingsDefaults(TestSettings.Make()), _stage.Screen).Categories[1].Sections[0].Lines[0].IsEnabled, Is.True, "in the built game");
 
             _stage.Windows.TryCloseFocused();
-            var factory = new SettingsWindowFactory(catalog, new SettingsPage { Category = 1 }, _stage.Settings, _stage.SettingsStore, _stage.Exit, _stage.Load, _stage.Ui.Config, _stage.Tooltip);
+            var factory = new SettingsWindowFactory(catalog, new SettingsPage { Category = 1 }, _stage.Settings, _stage.SettingsStore, _stage.Exit, _stage.Load, _stage.Roster, _stage.Ui.Config, _stage.Tooltip);
             using var windows = _stage.Ui.CreateStack(factory);
             windows.Open(WindowId.Settings);
             windows.Refresh(1f);
@@ -496,9 +496,10 @@ namespace Pit.Tests.UI.Settings
         [Test]
         public void SaveAndQuit_CallsExitOnce_QuitWhenCantSave()
         {
+            _stage.Sim.Hire("Mira", "warrior");
             var view = Open();
             Assert.That(view.Quit.Label.text, Is.EqualTo("Quit"), "before the load");
-            _stage.Load.Finish(hasFailed: false, canSave: true);
+            _stage.Load.Finish(canSave: true);
             _stage.Refresh();
             Assert.That(view.Quit.Label.text, Is.EqualTo("Save and quit"));
 
@@ -509,13 +510,46 @@ namespace Pit.Tests.UI.Settings
             view.Quit.onClick.Invoke();
             Assert.That(_stage.Exit.SaveAndQuits, Is.EqualTo(2));
 
-            _stage.Load.Finish(hasFailed: false, canSave: false);
+            _stage.Load.Finish(canSave: false);
             _stage.Refresh();
             Assert.That(view.Quit.Label.text, Is.EqualTo("Quit"), "the repaired save's copy failed: the load didn't fail, the session won't save");
             view.Quit.onClick.Invoke();
             Assert.That(_stage.Exit.SaveAndQuits, Is.EqualTo(3));
             Assert.That(_stage.Exit.QuitsWithoutSaving, Is.Zero);
             Assert.That(_stage.SettingsStore.Saved, Is.Empty);
+        }
+
+        /// <summary>Beside Save and quit, and with it once a frame.</summary>
+        [Test]
+        public void SaveAndLeave_CallsExitOnce_LeaveWhenCantSave()
+        {
+            _stage.Sim.Hire("Mira", "warrior");
+            var view = Open();
+            Assert.That(view.Leave.Label.text, Is.EqualTo("Leave to menu"), "before the load");
+            _stage.Load.Finish(canSave: true);
+            _stage.Refresh();
+            Assert.That(view.Leave.Label.text, Is.EqualTo("Save and leave to menu"));
+
+            view.Leave.onClick.Invoke();
+            view.Leave.onClick.Invoke();
+            view.Quit.onClick.Invoke();
+            Assert.That((_stage.Exit.SaveAndLeaves, _stage.Exit.SaveAndQuits), Is.EqualTo((1, 0)), "one way out a frame");
+            _stage.Refresh();
+            view.Leave.onClick.Invoke();
+            Assert.That(_stage.Exit.SaveAndLeaves, Is.EqualTo(2));
+        }
+
+        /// <summary>A game without a character is never written, so the ways out don't speak of saving over the creation screen.</summary>
+        [Test]
+        public void Exits_NoCharacter_DontSpeakOfSaving()
+        {
+            _stage.Load.Finish(canSave: true);
+            var view = Open();
+            Assert.That((view.Quit.Label.text, view.Leave.Label.text), Is.EqualTo(("Quit", "Leave to menu")));
+
+            _stage.Sim.Hire("Mira", "warrior");
+            _stage.Refresh();
+            Assert.That((view.Quit.Label.text, view.Leave.Label.text), Is.EqualTo(("Save and quit", "Save and leave to menu")));
         }
 
         /// <summary>Review Focus 5: a frame that changes nothing writes nothing and allocates nothing.</summary>

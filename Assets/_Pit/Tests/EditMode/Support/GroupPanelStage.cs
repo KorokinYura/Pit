@@ -23,6 +23,8 @@ using Pit.UI.Forge;
 using Pit.UI.GroupPanel;
 using Pit.UI.Groups;
 using Pit.UI.Inventory;
+using Pit.UI.NewGame;
+using Pit.UI.Npc;
 using Pit.UI.Quests;
 using Pit.UI.Settings;
 using Pit.UI.Shop;
@@ -32,6 +34,7 @@ using Pit.UI.Statistics;
 using Pit.UI.Stats;
 using Pit.UI.Tavern;
 using Pit.UI.TopBar;
+using Pit.UI.Training;
 using Pit.UI.Village;
 using Pit.UI.Windowing;
 using Unity.Entities;
@@ -52,6 +55,8 @@ namespace Pit.Tests.Support
         private readonly Bodies? _bodies;
         // The roster's own: the tests write the world between ticks.
         private readonly WrittenWorldClock _rosterClock = null!;
+        private FieldCurtain? _curtain;
+        private SwitchFade? _fade;
         private float _now;
         private int _hired;
 
@@ -74,6 +79,8 @@ namespace Pit.Tests.Support
                 _rosterClock = new WrittenWorldClock(Sim);
                 Roster = new CharacterReads(Sim.World).CreateRoster(Assets, _rosterClock.Clock, new ShippedPresentation().LoadConfig(), Load);
                 Quests = new QuestsReader(Sim.World, Assets);
+                NpcQuests = new NpcQuests(Quests, Assets);
+                Talk = new NpcTalk(Sim.World, Watched, new TalkReach(Sim.World));
                 _rig = new PresentationRig(Settings);
                 var projection = new IsoProjection(_rig.Scene);
                 var units = _rig.CreateUnitViews(Sim, Watched, Clock, projection, out _bodies);
@@ -101,7 +108,7 @@ namespace Pit.Tests.Support
                 {
                     Ui.UseShippedWindows();
                     // The enhancement window last: without it the others are shipped.
-                    var shipped = new IWindowFactory[] { CreateGroupsFactory(Ui), CreateInventoryFactory(), CreateSkillsFactory(), CreateStatsFactory(), CreateStashFactory(), CreateShopFactory(), CreateQuestsFactory(), CreateForgeFactory(), CreateTavernFactory(), CreateSettingsFactory(), CreateEnhancementFactory() };
+                    var shipped = new IWindowFactory[] { CreateGroupsFactory(Ui), CreateInventoryFactory(), CreateSkillsFactory(), CreateStatsFactory(), CreateStashFactory(), CreateShopFactory(), CreateQuestsFactory(), CreateNpcFactory(), CreateForgeFactory(), CreateTavernFactory(), CreateSettingsFactory(), CreateEnhancementFactory() };
                     Windows = Ui.CreateStack(shipped.Take(hasEnhancement ? shipped.Length : shipped.Length - 1).ToArray());
                 }
                 else
@@ -109,12 +116,13 @@ namespace Pit.Tests.Support
                     Windows = Ui.CreateStack();
                 }
 
+                Talks = new NpcTalks(Talk, NpcQuests, Windows);
                 TopBarController = new TopBarController(TopBar, Roster, Windows, Controls, Keys);
                 Units = units;
                 Statistics = Object.Instantiate(Ui.Config.StatisticsPrefab, Ui.Canvas.transform, false);
                 Statistics.Attach(Ui.Config);
                 StatisticsController = new StatisticsController(Statistics, Ui.Config, Settings, Counters, Watched, units, Screen, Load, new ViewDestroyer());
-                Controller = new GroupPanelController(View, Roster, Quests, Watched, Focus, Orders, Windows, Controls, Keys, Aiming, strike);
+                Controller = new GroupPanelController(View, Roster, Quests, Watched, Locations, Focus, Orders, Windows, Controls, Keys, Aiming, strike);
             }
             catch
             {
@@ -151,6 +159,13 @@ namespace Pit.Tests.Support
         /// <summary>The quest log's one read, which the quests window and the panel's mark share.</summary>
         public QuestsReader Quests { get; } = null!;
 
+        public NpcQuests NpcQuests { get; } = null!;
+
+        /// <summary>The newest talk with an NPC, which opens its window (<see cref="Talks"/>).</summary>
+        public NpcTalk Talk { get; } = null!;
+
+        public NpcTalks Talks { get; } = null!;
+
         public TickClock Clock { get; } = null!;
 
         public GroupReorders Reorders { get; } = null!;
@@ -175,6 +190,9 @@ namespace Pit.Tests.Support
         /// <summary>Refreshed by the tests of it and by <see cref="CreateLoop"/>'s frames only.</summary>
         public StatisticsController StatisticsController { get; } = null!;
 
+        /// <summary>Of the last <see cref="CreatePlate"/>.</summary>
+        public QuestPlateView Plate { get; private set; } = null!;
+
         public FakeCounters Counters { get; } = new FakeCounters();
 
         public KeyNames Keys { get; } = new KeyNames();
@@ -187,6 +205,9 @@ namespace Pit.Tests.Support
         public Controls Controls { get; } = new Controls();
 
         public RecordingCommandSender Orders { get; } = new RecordingCommandSender();
+
+        /// <summary>What a creation screen of <see cref="CreateNewGame"/> sent.</summary>
+        public RecordingNewGameSender NewGames { get; } = new RecordingNewGameSender();
 
         public RecordingGroupSender GroupOrders { get; } = new RecordingGroupSender();
 
@@ -309,30 +330,54 @@ namespace Pit.Tests.Support
             Roster.Read();
             Quests.Read();
             Reorders.Sync();
+            Talks.Sync();
             Windows.Refresh(_now);
             Controller.Refresh();
             TopBarController.Refresh();
             Parts.Sync();
         }
 
+        /// <summary>The shipped quest plate, attached and hidden, with its steps.</summary>
+        /// <param name="bar">Says whether the character is on autobattle.</param>
+        public QuestPlateController CreatePlate(BottomBarReader bar)
+        {
+            Plate = Object.Instantiate(Ui.Config.QuestPlatePrefab, Ui.Canvas.transform, false);
+            Plate.Attach(Ui.Config);
+            return new QuestPlateController(Plate, Statistics, new TrainingProgress(Quests), Roster, Watched, bar, Controls, Keys, Assets, Ui.Config);
+        }
+
         /// <summary>The UI's frames, over this stage's windows, a bar and its aiming.</summary>
         public UiLoop CreateLoop(BottomBarController bar, Aiming aiming)
         {
-            return new UiLoop(new UiScale(Ui.Config, Ui.Scaler), Controls, Reorders, Quests, Windows, Controller, TopBarController, bar, Parts.Drag, Parts.Confirm, aiming, Parts.Card, new CharacterWindowKeys(Controls, Selection, Windows), Parts.Facts, CreateBuildingTip(), CreateNewGame(), Parts.Message, Parts.Messages, Parts.SelectedSets, Parts.ItemTooltip, StatisticsController);
+            return new UiLoop(new UiScale(Ui.Config, Ui.Scaler), Controls, Reorders, Quests, Windows, Controller, TopBarController, bar, Parts.Drag, Parts.Confirm, aiming, Parts.Card, new CharacterWindowKeys(Controls, Selection, Windows), Parts.Facts, CreateBuildingTip(), CreateNewGame(), new LoadCurtain(Load, Ui.Canvas), Talks, Parts.Message, Parts.Messages, Parts.SelectedSets, Parts.ItemTooltip, StatisticsController, CreatePlate(new CharacterReads(Sim.World).CreateBar(Selection, Parts.Looks, Assets, Roster)));
         }
 
-        /// <summary>The tavern opened by a new game, over this stage's load, roster, view, windows and save notices.</summary>
-        public TavernOnNewGame CreateNewGame()
+        /// <summary>The fade between places, which the creation screen waits for; it runs only while a test syncs it.</summary>
+        public SwitchFade Fade
         {
-            return new TavernOnNewGame(Load, Roster, Watched, Controls, Windows, Parts.Notices);
+            get
+            {
+                _curtain ??= new FieldCurtain(_rig!.Scene, _rig.Destroyer, new FakeCameraRenderer());
+                return _fade ??= new SwitchFade(Sim.World, Watched, _curtain, _rig!.Config);
+            }
         }
 
-        /// <summary>The name at the pointer of a building, with nothing hovered, on this stage's canvas.</summary>
+        /// <summary>The field's config, a copy of this stage's own.</summary>
+        public PresentationConfig FieldConfig => _rig!.Config;
+
+        /// <summary>A new game's creation screen, over this stage's load, roster, view, windows and save notices; what it sends goes to <see cref="NewGames"/>.</summary>
+        public NewGameScreen CreateNewGame()
+        {
+            var factory = new NewGameFactory(Sim.World, Roster, Clock, NewGames, Exit, Rejections, Assets, Ui.Config, _rig!.Config, CreateStyler(), Parts.Looks, Tooltip, Parts.SkillTooltip, Windows);
+            return new NewGameScreen(Load, Roster, Watched, Locations, Controls, Parts.Notices, Windows, Fade, factory, new ViewDestroyer());
+        }
+
+        /// <summary>The name at the pointer of a building or a passage, with nothing hovered, on this stage's canvas.</summary>
         private BuildingTip CreateBuildingTip()
         {
             var owner = new GameObject("BuildingTip", typeof(RectTransform));
             owner.transform.SetParent(Ui.Canvas.transform, false);
-            return new BuildingTip(new HoveredBuilding(), Parts.Tooltip, Ui.Config, (RectTransform)owner.transform);
+            return new BuildingTip(new HoveredBuilding(), new HoveredPassage(), Assets, Parts.Tooltip, Ui.Config, (RectTransform)owner.transform);
         }
 
         /// <summary>The groups window's factory over this world, for a UI's windows.</summary>
@@ -344,21 +389,22 @@ namespace Pit.Tests.Support
         private SettingsWindowFactory CreateSettingsFactory()
         {
             Catalog = new SettingsCatalog(Settings, new SettingsDefaults(TestSettings.Make()), Screen);
-            return new SettingsWindowFactory(Catalog, Page, Settings, SettingsStore, Exit, Load, Ui.Config, Tooltip);
+            return new SettingsWindowFactory(Catalog, Page, Settings, SettingsStore, Exit, Load, Roster, Ui.Config, Tooltip);
+        }
+
+        private UnitStyler CreateStyler()
+        {
+            return new UnitStyler(Assets, _rig!.CreateUnitViewFactory(), _rig.Looks, _rig.Layers, new HeldSet(Assets));
         }
 
         private TavernWindowFactory CreateTavernFactory()
         {
-            var views = _rig!.CreateUnitViewFactory();
-            var styler = new UnitStyler(Assets, views, _rig.Looks, _rig.Layers, new HeldSet(Assets));
-            return new TavernWindowFactory(Sim.World, Roster, Clock, Orders, CharacterOrders, Rejections, Assets, Watched, Ui.Config, _rig.Config, styler, Tooltip);
+            return new TavernWindowFactory(Sim.World, Roster, Clock, Orders, CharacterOrders, Rejections, Assets, Watched, Ui.Config, _rig!.Config, CreateStyler(), Tooltip);
         }
 
         private InventoryWindowFactory CreateInventoryFactory()
         {
-            var views = _rig!.CreateUnitViewFactory();
-            var styler = new UnitStyler(Assets, views, _rig.Looks, _rig.Layers, new HeldSet(Assets));
-            return new InventoryWindowFactory(Sim.World, Roster, new HandOverReach(Sim.World, new CharacterPlace(Sim.World), new CharacterHealth(Sim.World)), Clock, styler, _rig.Config, Ui.Config, Assets, Parts.Looks, Tooltip, Parts.ItemTooltip, Parts.Drag, Parts.Card, ItemOrders, Choice, Stash, Rejections, Controls);
+            return new InventoryWindowFactory(Sim.World, Roster, new HandOverReach(Sim.World, new CharacterPlace(Sim.World), new CharacterHealth(Sim.World)), Clock, CreateStyler(), _rig!.Config, Ui.Config, Assets, Parts.Looks, Tooltip, Parts.ItemTooltip, Parts.Drag, Parts.Card, ItemOrders, Choice, Stash, Rejections, Controls);
         }
 
         private EnhancementWindowFactory CreateEnhancementFactory()
@@ -379,6 +425,11 @@ namespace Pit.Tests.Support
         private QuestsWindowFactory CreateQuestsFactory()
         {
             return new QuestsWindowFactory(Quests, Clock, QuestOrders, Rejections, Ui.Config, Assets, Parts.Looks, Tooltip, Parts.ItemTooltip, Parts.Card, Parts.Confirm);
+        }
+
+        private NpcWindowFactory CreateNpcFactory()
+        {
+            return new NpcWindowFactory(Talk, NpcQuests, Clock, QuestOrders, Rejections, Ui.Config, Assets, Parts.Looks, Tooltip, Parts.ItemTooltip, Parts.Card);
         }
 
         private ForgeWindowFactory CreateForgeFactory()
@@ -440,6 +491,7 @@ namespace Pit.Tests.Support
             StashOrder?.Dispose();
             Ui?.Dispose();
             _bodies?.Dispose();
+            _curtain?.Dispose();
             _rig?.Dispose();
             Sim.Dispose();
         }

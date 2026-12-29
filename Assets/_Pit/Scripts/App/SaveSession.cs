@@ -6,6 +6,7 @@ using Pit.Presentation.Settings;
 using Pit.Save;
 using Pit.Sim.Core;
 using Pit.Sim.Items;
+using Pit.Sim.Roster;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Profiling;
@@ -22,6 +23,8 @@ namespace Pit.App
     /// - A save the load had to repair (warnings) is copied first, since the next save writes the repaired state over it.
     /// - Every write keeps the replaced save as a backup (FileSaveStore).
     /// - If the save can be neither loaded nor moved aside, or the copy fails, it is never overwritten this session.
+    /// - A new game loads nothing, and leaves the slot's old save alone until its own first save makes that the backup, so
+    ///   whoever turns back before it has lost nothing. A game without a character is never written.
     /// - What the load did is posted to <see cref="SaveNotices"/> (at most one notice) before the held commands are let
     ///   through, so the UI's save message is up on the frame <see cref="LoadStatus.IsDone"/> turns true (decision 67).
     /// - Player commands sent before the load (a click in the first frames) wait for it (SimRequestWriter.Hold), so the
@@ -34,7 +37,7 @@ namespace Pit.App
     ///   one waits for a frame without a tick, so its write and a tick don't share a frame, but at most one frame (a frame
     ///   rate below the tick rate ticks in every frame). No save is written twice in one simulation tick (the quit right
     ///   after an autosave, or Save and quit's save then the quit's): nothing changed between them.
-    /// - A failed autosave is posted once a session (later ones only go to the log); a failed Save and quit is always
+    /// - A failed autosave is posted once a session (later ones only go to the log); a failed save on the way out is always
     ///   posted. The save's time is the "Pit.Save" profiler marker.
     /// Saving only at quit and on a timer misses what happened since the last autosave in a crash.
     /// </summary>
@@ -60,6 +63,7 @@ namespace Pit.App
         private readonly GameSettings _settings;
         private readonly ISaveClock _clock;
         private readonly string _folder;
+        private readonly bool _isNewGame;
         // Made at the first save: the world has the player state by then.
         private EntityQuery _simClock;
         private bool _hasClockQuery;
@@ -71,6 +75,8 @@ namespace Pit.App
         // The simulation tick of the last save written; none before the first.
         private uint _savedTick;
         private bool _hasSaved;
+        // The slot's files hold this game: it was loaded or saved.
+        private bool _hasSave;
         private bool _hasToldWriteFailure;
         // The simulation tick seen at the last LateTick: another one means this frame ticked.
         private uint _seenTick;
@@ -78,7 +84,8 @@ namespace Pit.App
         private bool _hasWaited;
 
         /// <param name="folder">The save's folder, which the save message's Open folder opens.</param>
-        public SaveSession(World world, ISaveService saves, SimRequestWriter requests, LoadStatus status, SaveNotices notices, GameSettings settings, ISaveClock clock, string folder)
+        /// <param name="isNewGame">The slot's save, if any, is not loaded: the first save of this game replaces it.</param>
+        public SaveSession(World world, ISaveService saves, SimRequestWriter requests, LoadStatus status, SaveNotices notices, GameSettings settings, ISaveClock clock, string folder, bool isNewGame)
         {
             _world = world;
             _saves = saves;
@@ -88,6 +95,7 @@ namespace Pit.App
             _settings = settings;
             _clock = clock;
             _folder = folder;
+            _isNewGame = isNewGame;
         }
 
         public void Initialize()
@@ -104,11 +112,17 @@ namespace Pit.App
             }
 
             _hasTriedLoad = true;
-            bool isUnread = true;
             SaveNotice? notice = null;
             try
             {
-                _canSave = Load(out isUnread, out notice);
+                if (_isNewGame)
+                {
+                    _canSave = true;
+                }
+                else
+                {
+                    _canSave = Load(out notice);
+                }
             }
             finally
             {
@@ -121,7 +135,7 @@ namespace Pit.App
                     _notices.Post(notice);
                 }
 
-                _status.Finish(isUnread, _canSave);
+                _status.Finish(_canSave);
                 _requests.Release();
             }
         }
@@ -152,21 +166,23 @@ namespace Pit.App
         }
 
         /// <summary>
-        /// Save and quit's save (decision 69): true when it wrote, when nothing changed since the last save (no tick passed),
-        /// or when this session never saves (nothing is lost by quitting); false when the write failed, which is posted.
+        /// The save on the way out, to the desktop or the menu (decision 69): true when it wrote, when nothing changed since
+        /// the last save (no tick passed), or when this session never saves (nothing is lost by leaving); false when the
+        /// write failed, which is posted.
         /// </summary>
-        public bool TrySave()
+        /// <param name="exit">What the message of a failed save offers to do without saving.</param>
+        public bool TrySave(SaveNoticeExit exit)
         {
             if (TryWrite(out string reason))
             {
                 return true;
             }
 
-            _notices.Post(new SaveNotice(SaveNoticeKind.WriteFailed, _folder, reason: reason, isQuit: true));
+            _notices.Post(new SaveNotice(SaveNoticeKind.WriteFailed, _folder, reason: reason, exit: exit, hasSave: _hasSave));
             return false;
         }
 
-        /// <summary>Quit without saving: no save from now on, the quit's included.</summary>
+        /// <summary>Out without saving: no save from now on, the quit's included.</summary>
         public void StopSaving()
         {
             _canSave = false;
@@ -201,11 +217,11 @@ namespace Pit.App
             if (!TryWrite(out string reason) && !_hasToldWriteFailure)
             {
                 _hasToldWriteFailure = true;
-                _notices.Post(new SaveNotice(SaveNoticeKind.WriteFailed, _folder, reason: reason));
+                _notices.Post(new SaveNotice(SaveNoticeKind.WriteFailed, _folder, reason: reason, hasSave: _hasSave));
             }
         }
 
-        /// <summary>Writes the save; true also when there is nothing to write (the session never saves, or no tick since the last save).</summary>
+        /// <summary>Writes the save; true also when there is nothing to write (the session never saves, no character yet, or no tick since the last save).</summary>
         /// <param name="reason">Why the write failed; empty when it did not.</param>
         private bool TryWrite(out string reason)
         {
@@ -223,29 +239,50 @@ namespace Pit.App
             }
 
             uint tick = CurrentTick();
-            if (_hasSaved && tick == _savedTick)
+            if (!HasCharacter() || (_hasSaved && tick == _savedTick))
             {
                 return true;
             }
 
             try
             {
+                if (_isNewGame && !_hasSaved)
+                {
+                    SetAsideOldSave();
+                }
+
                 using (_saveMarker.Auto())
                 {
                     _saves.Save();
                 }
 
                 _hasSaved = true;
+                _hasSave = true;
                 _savedTick = tick;
                 _timerStart = _clock.Now;
                 return true;
             }
             catch (Exception exception)
             {
-                Debug.LogError($"Save: saving failed; the last save is still on disk, as the save or its .bak backup. {exception}");
+                Debug.LogError($"Save: saving failed; what was saved before is still on disk, as the save or its .bak backup. {exception}");
                 reason = exception.Message;
                 return false;
             }
+        }
+
+        /// <summary>Before a new game's first save: what a load would not take would replace a good backup, or be lost as one.</summary>
+        private void SetAsideOldSave()
+        {
+            foreach (string asidePath in _saves.SetAsideBeforeNewGame())
+            {
+                Debug.LogWarning($"Save: an old save of the slot could not be read or has no character; it was moved to {asidePath} before the new game's first save.");
+            }
+        }
+
+        private bool HasCharacter()
+        {
+            using var query = new EntityQueryBuilder(Allocator.Temp).WithAll<Character>().Build(_world.EntityManager);
+            return !query.IsEmpty;
         }
 
         private uint CurrentTick()
@@ -260,9 +297,8 @@ namespace Pit.App
         }
 
         /// <summary>Loads the save, or its backup; returns whether the session may write the save.</summary>
-        /// <param name="isUnread">The save is left on disk unread: neither loaded nor set aside.</param>
         /// <param name="notice">What to tell the player; null for a clean load, and for one that leaves the session not saving (told as such by the caller).</param>
-        private bool Load(out bool isUnread, out SaveNotice? notice)
+        private bool Load(out SaveNotice? notice)
         {
             notice = null;
             var files = new List<string>();
@@ -274,7 +310,6 @@ namespace Pit.App
                 outcome = TryLoad(out report, files);
             }
 
-            isUnread = outcome == LoadOutcome.Failed;
             if (outcome == LoadOutcome.SetAside)
             {
                 // The backup was set aside too: a new save starts.
@@ -288,6 +323,7 @@ namespace Pit.App
                 return false;
             }
 
+            _hasSave = report != null;
             var warnings = report != null ? report.Warnings : Array.Empty<string>();
             if (warnings.Count > 0)
             {

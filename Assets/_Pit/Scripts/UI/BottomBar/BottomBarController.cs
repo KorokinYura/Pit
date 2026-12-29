@@ -124,7 +124,7 @@ namespace Pit.UI.BottomBar
             StopLostAim();
             _view.Draw(_reader.Snapshot, Page, PageCount);
             _view.ShowAimed(FindAimed());
-            _view.ShowWindowButtons(CanOpen(WindowId.Inventory), CanOpen(WindowId.Stats), CanOpen(WindowId.Skills));
+            _view.ShowWindowButtons(!Shown.IsEmpty, _windows.CanOpen(WindowId.Inventory), _windows.CanOpen(WindowId.Stats), _windows.CanOpen(WindowId.Skills));
             _view.Animate(unscaledTime);
             ShowRejection();
             HideOldCooldown();
@@ -469,11 +469,6 @@ namespace Pit.UI.BottomBar
                 _cooling = Entity.Null;
                 _view.HideCooldown();
             }
-        }
-
-        private bool CanOpen(WindowId id)
-        {
-            return !Shown.IsEmpty && _windows.CanOpen(id);
         }
 
         private bool TryGetFilled(int place, out int index, out BottomBarSlot slot)

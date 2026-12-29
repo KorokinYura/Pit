@@ -13,6 +13,18 @@ namespace Pit.ContentAssets
         [TextArea]
         [Tooltip("Shown as written, without markup; no numbers (the objectives and rewards say them).")]
         public string Description = "";
+        [Header("Who gives it")]
+        [Tooltip("The NPC who gives the quest and takes it back: it is taken and claimed only beside that NPC, and the reward goes into the bag. It has to stand in a location. Empty: the quest board.")]
+        public NpcAsset? Giver;
+        [TextArea]
+        [Tooltip("What the giver says one after another before the quest is taken; empty while the talk doesn't offer it. No markup.")]
+        public List<string> OfferLines = new List<string>();
+        [TextArea]
+        [Tooltip("What the giver says while the quest is taken and not finished; empty: the offer's lines.")]
+        public List<string> MetLines = new List<string>();
+        [TextArea]
+        [Tooltip("What the giver says when the quest is claimed; at least one with a Giver.")]
+        public List<string> DoneLines = new List<string>();
         [Header("Rules")]
         [Tooltip("One to four objectives, all required.")]
         public List<QuestObjectiveEntry> Objectives = new List<QuestObjectiveEntry>();
@@ -20,10 +32,14 @@ namespace Pit.ContentAssets
         public QuestAsset? Requires;
         [Tooltip("Can be taken again after it is claimed. A repeatable quest can't raise the active character limit.")]
         public bool IsRepeatable;
+        [Tooltip("A step of the training: it can't be abandoned or repeated and needs a Giver. All of them are one chain; the one without Requires is taken when a game begins.")]
+        public bool IsTraining;
         [Min(0)]
         public int RewardGold;
         [Min(0)]
         public int RewardActiveCharacterSlots;
         public List<QuestRewardEntry> RewardItems = new List<QuestRewardEntry>();
+        [Tooltip("The locations its claim opens; the hub opens the village and Recall.")]
+        public List<LocationAsset> OpensLocations = new List<LocationAsset>();
     }
 }

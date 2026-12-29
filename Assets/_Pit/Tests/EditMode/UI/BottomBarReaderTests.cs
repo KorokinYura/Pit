@@ -523,7 +523,7 @@ namespace Pit.Tests.UI
             Read(stage);
 
             stage.SetSlot(stage.Hero, 0, skillKey: "battle_cry");
-            stage.Load.Finish(false, true);
+            stage.Load.Finish(true);
             ReadOnRealTicks(stage);
 
             Assert.That(stage.Snapshot.Slots[0].SkillId, Is.EqualTo(new ContentId("battle_cry")), "the loaded state on the next frame");

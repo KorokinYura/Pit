@@ -15,7 +15,8 @@ namespace Pit.Sim.Roster
     /// formation around the location's entry point (its home), with full health. Sending a group and raising its
     /// fallen members (RejoinRaise) both place characters through it; a group sent with dead members (only right after a
     /// load) gets their body spots in the same formation. One character a skill raised is placed alone where it lay
-    /// (<see cref="PlaceOne"/>).
+    /// (<see cref="PlaceOne"/>). A group that comes through a passage stays the units it is and takes only the spots
+    /// (<see cref="PickSpots"/>).
     /// </summary>
     public struct EntryFormation
     {
@@ -54,18 +55,33 @@ namespace Pit.Sim.Roster
         /// </summary>
         public void Place(NativeArray<Entity> arriving, in Location location, NativeArray<Entity> lying, NativeList<float2> lyingSpots)
         {
-            var map = new NavGridView(_content, location.ContentIndex, location.Origin);
-            var entry = EntryOf(location);
-            float spacing = 2f * math.max(LargestRadius(arriving), LargestRadius(lying)) + _formationGap;
-            // Spots on walls or off the map are skipped; eight spots per ring and as many rings as characters leave room
-            // for everyone unless the entry is boxed in.
-            int lastSpot = 8 * (arriving.Length + lying.Length);
-            int spot = 0;
+            var arrivingSpots = new NativeList<float2>(arriving.Length, Allocator.Temp);
+            PickSpots(arriving, arrivingSpots, lying, lyingSpots, location);
             for (int i = 0; i < arriving.Length; i++)
             {
-                var character = arriving[i];
-                var stats = _finalStats[character].Value;
-                PlaceOne(character, location, NextFormationSpot(map, entry, spacing, ref spot, lastSpot), stats.MaxHp, stats.MaxMana);
+                var stats = _finalStats[arriving[i]].Value;
+                PlaceOne(arriving[i], location, arrivingSpots[i], stats.MaxHp, stats.MaxMana);
+            }
+
+            arrivingSpots.Dispose();
+        }
+
+        /// <summary>
+        /// The world positions of a formation around the location's entry, appended to the lists: a spot for each of the living in
+        /// order, then one for each who lies.
+        /// </summary>
+        public void PickSpots(NativeArray<Entity> living, NativeList<float2> livingSpots, NativeArray<Entity> lying, NativeList<float2> lyingSpots, in Location location)
+        {
+            var map = new NavGridView(_content, location.ContentIndex, location.Origin);
+            var entry = EntryOf(location);
+            float spacing = 2f * math.max(LargestRadius(living), LargestRadius(lying)) + _formationGap;
+            // Spots on walls or off the map are skipped; eight spots per ring and as many rings as characters leave room
+            // for everyone unless the entry is boxed in.
+            int lastSpot = 8 * (living.Length + lying.Length);
+            int spot = 0;
+            for (int i = 0; i < living.Length; i++)
+            {
+                livingSpots.Add(NextFormationSpot(map, entry, spacing, ref spot, lastSpot));
             }
 
             for (int i = 0; i < lying.Length; i++)
@@ -86,7 +102,7 @@ namespace Pit.Sim.Roster
         }
 
         /// <summary>The location's entry point in the world.</summary>
-        private float2 EntryOf(in Location location)
+        public float2 EntryOf(in Location location)
         {
             return location.Origin + _content.Value.Locations[location.ContentIndex].EntryPosition;
         }

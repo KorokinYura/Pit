@@ -252,7 +252,7 @@ namespace Pit.Tests.App
         public void SettingsFile_InTheSaveDirectory_NotTheSave()
         {
             var location = new SaveLocation();
-            string savePath = location.SaveFile(_directory);
+            string savePath = location.SaveFile(_directory, 1);
             new FileSaveStore(savePath, new AtomicFile()).Write("{\"Version\":1}");
 
             new SettingsStore(location.SettingsFile(_directory), new AtomicFile()).Save(Settings(s => s.ShowDamageNumbers = false));

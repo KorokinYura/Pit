@@ -164,12 +164,131 @@ def settings_block():
                      "note": "a dim line of text (UiConfig.DisabledTextColor)"},
         },
         "bottom": {"y": ch - 20, "h": 20,
-                   "reset": {"x": px, "w": 112, "label": "Reset to defaults",
+                   "reset": {"x": 0, "w": 112, "label": "Reset to defaults",
                              "note": "off while the open category equals its defaults"},
+                   "leave": {"x": cw - 96 - 4 - 144, "w": 144, "label": "Save and leave to menu", "cantSave": "Leave to menu",
+                             "note": "left of quit; neither in the main menu"},
                    "quit": {"right": 0, "w": 96, "label": "Save and quit", "cantSave": "Quit",
                             "note": "right aligned to the content's right"},
                    "sprites": ["button", "button_hover", "button_pressed", "button_disabled"]},
     }
+
+
+def menu_block():
+    states = ["button", "button_hover", "button_pressed", "button_disabled"]
+    return {
+        "coords": "x and y in a frame's rect, or in a row's for a row's parts; the frames in the middle of the screen",
+        "title": {"label": "Pit", "scale": 4, "up": 130, "w": 200, "h": 56,
+                  "note": "the game's name over the main frame, its middle this far over the screen's; colors.text.title"},
+        "main": {"w": 180, "h": 180, "sprite": "window", "title": "Main menu",
+                 "buttons": {"x": 14, "y": 34, "w": 152, "h": 22, "pitch": 27,
+                             "labels": ["Continue", "New game", "Settings", "Credits", "Exit"], "sprites": states}},
+        "slots": {"w": 454, "h": 254, "sprite": "window", "title": "New game",
+                  "row": {"x": 7, "y": 25, "w": 440, "h": 34, "pitch": 38, "sprite": "row", "count": 5,
+                          "number": {"x": 8, "color": "hotkey"},
+                          "name": {"x": 28, "w": 152, "color": "text"},
+                          "details": {"x": 28, "w": 152, "color": "hotkey"},
+                          "date": {"x": 184, "w": 108, "color": "hotkey"},
+                          "continue": {"x": 296, "y": 7, "w": 64, "h": 20, "label": "Continue"},
+                          "newGame": {"x": 366, "y": 7, "w": 68, "h": 20, "label": "New game"}},
+                  "back": {"x": 179, "y": 224, "w": 96, "h": 20, "label": "Back"}},
+        "credits": {"w": 454, "h": 254, "sprite": "window", "title": "Credits",
+                    "list": {"x": 7, "y": 25, "w": 424, "h": 190},
+                    "scrollBar": {"x": 435, "y": 25, "w": 12, "h": 190},
+                    "row": {"w": 424, "h": 34, "gap": 4, "sprite": "row",
+                            "title": {"x": 8, "y": 2, "w": 188, "h": 16, "color": "text"},
+                            "author": {"x": 8, "y": 16, "w": 188, "h": 16, "color": "hotkey"},
+                            "license": {"x": 200, "y": 7, "w": 160, "h": 20},
+                            "source": {"x": 364, "y": 7, "w": 54, "h": 20, "label": "Source"},
+                            "changes": {"x": 8, "y": 32, "w": 408, "bottom": 4, "color": "hotkey"},
+                            "note": "changes wrapped, the row as high as they need; without them h"},
+                    "back": {"x": 179, "y": 224, "w": 96, "h": 20, "label": "Back"}},
+        "settings": "the settings window without its ways out",
+    }
+
+
+def new_game_block():
+    return {
+        "coords": "x and y in the frame's rect, or in a card's or the drawing's for their parts; the frame in the middle of the screen, over the menu's background",
+        "w": 706,
+        "h": 470,
+        "sprite": "window",
+        "title": "New game",
+        "classes": {
+            "header": {"x": 7, "y": 25, "w": 414, "h": 18, "sprite": "row", "text": "Class"},
+            "card": {
+                "x": 7,
+                "y": 45,
+                "w": 414,
+                "h": 94,
+                "pitch": 97,
+                "count": 3,
+                "sprites": ["row", "row_hover", "row_selected"],
+                "icon": {"x": 8, "y": 6, "w": 16, "h": 16},
+                "name": {"x": 32, "y": 4, "w": 374, "h": 16},
+                "lines": {"x": 32, "y": 20, "w": 374, "h": 16, "pitch": 13, "count": 2},
+                "skills": {"x": 32, "y": 54, "w": 36, "h": 36, "pitch": 40},
+                "note": "one per starter class; the lines are ClassAsset.Lines; a slot per skill the class starts with, without the basic attack"},
+            "statsHeader": {"x": 7, "y": 336, "w": 414, "h": 18, "sprite": "row", "format": "<class>, level 1"},
+            "stats": {
+                "x": 13,
+                "secondX": 220,
+                "y": 356,
+                "w": 195,
+                "h": 16,
+                "pitch": 12,
+                "parts": ["Strength", "Dexterity", "Vitality", "Intelligence", "Wisdom", "Willpower", "MaxHealth", "PhysicalAttack", "MagicAttack", "PhysicalDefense", "MagicDefense"],
+                "baseStats": 6,
+                "note": "the tavern's numbers (tavern.classes.stats) in two columns: the first baseStats of the parts at x, the rest at secondX"}},
+        "portrait": {
+            "x": 427,
+            "y": 25,
+            "w": 272,
+            "h": 262,
+            "sprite": "panel",
+            "scale": 2,
+            "frame": {"x": 46, "y": -10, "w": 164, "h": 232},
+            "note": "the 82x116 unit frame at scale 2, 8 left of the middle, so that every starter class's weapon fits whole",
+            "plate": {"x": 32, "y": 243, "w": 208, "h": 16, "sprite": "row"}},
+        "editor": {
+            "x": 145,
+            "y": 274,
+            "note": "the tavern's name row and its rows of the look (tavern.editor, rowsHire), moved by this"},
+        "bottom": {
+            "back": {"x": 7, "y": 443, "w": 110, "h": 20, "label": "Back to the menu"},
+            "message": {
+                "x": 125,
+                "y": 445,
+                "w": 470,
+                "h": 16,
+                "note": "why the game was not begun, in the warning color, cut with an ellipsis and whole in its tooltip"},
+            "begin": {"x": 603, "y": 443, "w": 96, "h": 20, "label": "Begin"}}}
+
+
+def npc_block():
+    """What an NPC says about a quest: the quests window's details, alone in a window."""
+    return {
+        "w": 274,
+        "h": 256,
+        "coords": "x and y in the content rect (window.content), the parts of the panel in the panel's; w and h of the whole window; opens where quests.firstPlace says",
+        "title": "the NPC's name",
+        "panel": {
+            "x": 0,
+            "y": 0,
+            "w": 260,
+            "h": 224,
+            "sprite": "panel",
+            "scroll": {
+                "x": 6,
+                "y": 6,
+                "w": 234,
+                "h": 168,
+                "step": 12,
+                "scrollBar": {"x": 242, "y": 6, "w": 12, "h": 168},
+                "note": "whole 12 px lines from its top: the quest's name (title), the words from line 1 (text, wrapped, no markup), a line between, 'Reward' (hotkey) and the reward rows (quests.details.rewardRow), these only under the last line of an offer or a claim"},
+            "message": {"x": 6, "y": 184, "w": 248, "h": 12, "color": "warning", "claimed": "success"},
+            "next": {"x": 104, "y": 200, "w": 72, "h": 18, "label": "Next"},
+            "order": {"x": 182, "y": 200, "w": 72, "h": 18, "labels": ["Take", "Claim"], "note": "one of them, on the last line; beside Next, so a double click on Next orders nothing"}}}
 
 
 def message_block():

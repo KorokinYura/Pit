@@ -11,15 +11,16 @@ using Unity.Mathematics;
 namespace Pit.Sim.AI
 {
     /// <summary>
-    /// The looped skill-bar slots of a character on autobattle: the first one worth using now, in slot order, and the target
-    /// its skill is used on; for one that raises the dead, the body to walk to; and, for a character whose auto-attack
-    /// is off, the reach it waits for them at.
+    /// The looped skill-bar slots of a character on autobattle: the first one worth using now, in slot order after any needed
+    /// consumable that restores health or mana, and the target its skill is used on; for one that raises the dead, the body
+    /// to walk to; and, for a character whose auto-attack is off, the reach it waits for them at.
     /// </summary>
     internal struct LoopedSkills
     {
         /// <summary>
-        /// The first looped skill-bar slot that is worth using now: a usable skill (a Self buff the character lacks, a Self
-        /// heal or mana restore when the character is below its heal or mana threshold, a Group skill of these when any
+        /// Uses the looped skill-bar slot worth using now: a consumable that restores what the character is low on, whatever its
+        /// slot (TryUseNeededRestorative), else the first in slot order that is one of these: a usable skill (a Self buff the
+        /// character lacks, a Self heal or mana restore when the character is below its heal or mana threshold, a Group skill of these when any
         /// living member of the group lacks the effect or is below its threshold, an Ally one for a group member in range
         /// that needs it (for a heal, the most wounded), a FallenAlly one for a dead member it can raise from here
         /// (RaiseTargets), one that pushes around its user when it would hit anybody now, the target or not
@@ -32,6 +33,11 @@ namespace Pit.Sim.AI
         /// </summary>
         public bool TryUseLoopedSkill(Entity character, Entity target, ref DecisionContext context)
         {
+            if (TryUseNeededRestorative(character, ref context))
+            {
+                return true;
+            }
+
             var bar = context.SkillBars[character];
             for (int slot = 0; slot < bar.Length; slot++)
             {
@@ -173,6 +179,47 @@ namespace Pit.Sim.AI
 
             ref var level = ref skill.AtLevel(context.Levels.LevelOf(character, ref skill));
             return level.ManaCost == 0 || !default(ExclusiveEffects).IsBuffOnly(ref skill, ref level, ref context.Content.Value);
+        }
+
+        /// <summary>
+        /// Uses the first looped consumable, in slot order, that restores what the character is low on. A character at or above
+        /// both its thresholds pays only for asking them here.
+        /// </summary>
+        private bool TryUseNeededRestorative(Entity character, ref DecisionContext context)
+        {
+            bool isHealthLow = context.IsBelowHealThreshold(character);
+            bool isManaLow = context.IsBelowManaThreshold(character);
+            if (!isHealthLow && !isManaLow)
+            {
+                return false;
+            }
+
+            var bar = context.SkillBars[character];
+            for (int slot = 0; slot < bar.Length; slot++)
+            {
+                if (bar[slot].IsLooped && Restores(bar[slot].ItemId, isHealthLow, isManaLow, ref context) && TryUseConsumable(character, bar[slot].ItemId, ref context))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Whether the item is a consumable that autobattle uses for what is low; false for none and for one not in the content.
+        /// Asked before TryUseConsumable, which looks through the inventory.
+        /// </summary>
+        private bool Restores(ContentId itemId, bool isHealthLow, bool isManaLow, ref DecisionContext context)
+        {
+            int item = itemId.IsNone ? -1 : context.Content.Value.FindItem(itemId);
+            if (item < 0)
+            {
+                return false;
+            }
+
+            var trigger = context.Content.Value.Items[item].UseTrigger;
+            return (isHealthLow && trigger == ConsumableTrigger.LowHealth) || (isManaLow && trigger == ConsumableTrigger.LowMana);
         }
 
         /// <summary>
@@ -325,8 +372,8 @@ namespace Pit.Sim.AI
 
         /// <summary>
         /// Fills HitTargets with whom a skill that strikes all around its user would hit if it started now, as the swing start
-        /// asks it later in the tick (SkillHits.CollectStartTargets), but for those its own shots are sure to kill (SureKills); false
-        /// for nobody, and for a skill that reaches only calm ones the character spares (DecisionContext.SparesCalm).
+        /// asks it later in the tick (SkillHits.CollectStartTargets), but for those its own shots are sure to kill (SureKills) and
+        /// a Dummy; false for nobody, and for a skill that reaches only calm ones the character spares (DecisionContext.SparesCalm).
         /// </summary>
         private bool TryCollectAround(Entity character, Entity target, ref SkillBlob skill, ref DecisionContext context)
         {
@@ -341,9 +388,9 @@ namespace Pit.Sim.AI
             }
 
             var sureKills = context.SureKills.Of(character);
-            for (int i = context.HitTargets.Length - 1; i >= 0 && sureKills.Length > 0; i--)
+            for (int i = context.HitTargets.Length - 1; i >= 0; i--)
             {
-                if (sureKills.Contains(context.HitTargets[i]))
+                if (sureKills.Contains(context.HitTargets[i]) || context.Dummies.HasComponent(context.HitTargets[i]))
                 {
                     context.HitTargets.RemoveAt(i);
                 }

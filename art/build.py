@@ -23,6 +23,7 @@ import field_art  # noqa: E402
 import hit_effects  # noqa: E402
 import map_edges  # noqa: E402
 import meadow  # noqa: E402
+import outpost_art  # noqa: E402
 import people_art  # noqa: E402
 import projectiles  # noqa: E402
 import spells  # noqa: E402
@@ -32,7 +33,7 @@ import visual_pass  # noqa: E402
 import water  # noqa: E402
 import wind  # noqa: E402
 
-SETS = (field_art, visual_pass, hit_effects, spells, map_edges, village_art, people_art, enemies_art, projectiles, ui_art,
+SETS = (field_art, visual_pass, hit_effects, spells, map_edges, village_art, outpost_art, people_art, enemies_art, projectiles, ui_art,
         wind, meadow, water)
 # The first plain-color placeholders (Plan 03) and the zone painter's tiles: drawn once, no script.
 UNSCRIPTED = ("Placeholders/Units/generic.png", "Placeholders/loot.png",

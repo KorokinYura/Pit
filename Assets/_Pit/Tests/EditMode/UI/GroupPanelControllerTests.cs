@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
+using Pit.Sim.Locations;
+using Pit.Sim.Quests;
 using Pit.Sim.Roster;
 using Pit.Tests.Support;
 using Pit.UI.GroupPanel;
@@ -199,6 +201,27 @@ namespace Pit.Tests.UI
             Assert.That(_stage.Selection.Selected, Is.EqualTo(_stage.Member(_home, 0)), "a click on the group");
         }
 
+        /// <summary>While the hub is closed its button is dimmed and says why; it comes back with the hub.</summary>
+        [Test]
+        public void HubButton_HubClosed_DimmedWithReason()
+        {
+            var button = _stage.View.HubButton;
+            Assert.That(button.interactable, Is.True, "precondition: open");
+
+            _stage.Sim.CloseLocation("hub");
+            _stage.Refresh();
+            _stage.Hover(button);
+
+            Assert.That(button.interactable, Is.False);
+            Assert.That((_stage.Tooltip.Name.text, _stage.Tooltip.Description.text), Is.EqualTo(("Village", LocationRefusals.HubClosed)));
+
+            _stage.Sim.Queue(new CompleteTrainingRequest());
+            _stage.Sim.Tick();
+            _stage.Refresh();
+            Assert.That(button.interactable, Is.True);
+            Assert.That(_stage.Tooltip.Description.text, Is.Not.EqualTo(LocationRefusals.HubClosed), "said while the pointer is still on it");
+        }
+
         [Test]
         public void HubButton_ObservesNone()
         {
@@ -290,7 +313,7 @@ namespace Pit.Tests.UI
             _stage.RefreshOnRealTicks();
             Assert.That(Entry(2, 0).Drawn.IsDead, Is.False, "precondition: no tick and no load, so nothing new is read");
 
-            _stage.Load.Finish(false, true);
+            _stage.Load.Finish(true);
             _stage.RefreshOnRealTicks();
 
             Assert.That(Entry(2, 0).Drawn.IsDead, Is.True, "the loaded state on the next frame");

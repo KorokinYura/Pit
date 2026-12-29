@@ -20,17 +20,19 @@ namespace Pit.UI.GroupPanel
         private readonly RosterReader _roster;
         private readonly QuestsReader _quests;
         private readonly WatchedLocation _watched;
+        private readonly SendableLocations _locations;
         private readonly WindowStack _windows;
         private readonly Controls _controls;
         private readonly KeyNames _keys;
         private readonly HiddenEffects _hiddenEffects = new HiddenEffects();
 
-        public GroupPanelController(GroupPanelView view, RosterReader roster, QuestsReader quests, WatchedLocation watched, RosterFocus focus, ISimCommandSender commands, WindowStack windows, Controls controls, KeyNames keys, Aiming aiming, AimedStrike strike)
+        public GroupPanelController(GroupPanelView view, RosterReader roster, QuestsReader quests, WatchedLocation watched, SendableLocations locations, RosterFocus focus, ISimCommandSender commands, WindowStack windows, Controls controls, KeyNames keys, Aiming aiming, AimedStrike strike)
         {
             _view = view;
             _roster = roster;
             _quests = quests;
             _watched = watched;
+            _locations = locations;
             _windows = windows;
             _controls = controls;
             _keys = keys;
@@ -84,8 +86,10 @@ namespace Pit.UI.GroupPanel
                 ToggleQuests();
             }
 
+            _view.ShowHubButton(_locations.IsHubOpen);
             _view.ShowGroupsButton(CanOpenGroups);
             _view.ShowQuestsButton(CanOpenQuests);
+            _view.ShowInventoryHint(_windows.CanOpen(WindowId.Inventory));
             _view.DrawQuestsMark(_quests.Snapshot.Value.AnyReady);
             _view.Draw(_roster.Snapshot, _watched.IsLocation ? _watched.Group : Entity.Null, _hiddenEffects);
         }

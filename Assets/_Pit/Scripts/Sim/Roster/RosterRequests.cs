@@ -20,6 +20,17 @@ namespace Pit.Sim.Roster
         public Appearance Look;
     }
 
+    /// <summary>
+    /// Begins a new game with its first character (StartGameSystem); refused once there is one. The look is always the
+    /// player's choice (AppearanceOptions.IsValid).
+    /// </summary>
+    public struct StartGameRequest : IComponentData
+    {
+        public FixedString64Bytes Name;
+        public ContentId ClassId;
+        public Appearance Look;
+    }
+
     /// <summary>Members are listed in the request entity's CreateGroupRequestMember buffer.</summary>
     public struct CreateGroupRequest : IComponentData
     {
@@ -80,6 +91,16 @@ namespace Pit.Sim.Roster
         public Entity Group;
     }
 
+    /// <summary>
+    /// Takes a group through a passage of its location that leads to another one (UsePassageSystem); made when a member ordered
+    /// there arrives. The hub's passage makes a RecallGroupRequest instead.
+    /// </summary>
+    public struct UsePassageRequest : IComponentData
+    {
+        public Entity Group;
+        public Entity Passage;
+    }
+
     /// <summary>Entity.Null switches to the hub view.</summary>
     public struct ObserveGroupRequest : IComponentData
     {
@@ -118,6 +139,16 @@ namespace Pit.Sim.Roster
     }
 
     /// <summary>
+    /// Walk up to an NPC of the character's location that gives quests, and talk to it, or to an open passage of it, and take the
+    /// group through (UsePassageRequest). Applies only to a manually controlled character of the observed group.
+    /// </summary>
+    public struct ManualApproachRequest : IComponentData
+    {
+        public Entity Character;
+        public Entity Target;
+    }
+
+    /// <summary>
     /// Applies only to a manually controlled character of the observed group: it breaks off what it does, drops its orders and its
     /// hand use, and holds the place it stands at. Applied before the other orders of its tick, so one given in the same tick stays.
     /// </summary>
@@ -129,7 +160,7 @@ namespace Pit.Sim.Roster
     /// <summary>
     /// Uses a skill-bar slot once by hand; applies only to a manually controlled character of the observed group, alive in
     /// a location. Names the skill or the item the player saw in the slot: a slot that holds something else by now is
-    /// refused. A move, follow or attack order of the same tick counts as the later command, whichever was sent first: a busy
+    /// refused. A move, follow, attack or approach order of the same tick counts as the later command, whichever was sent first: a busy
     /// character's skill is dropped by it, a free one's goes before it.
     /// </summary>
     public struct UseSkillBarSlotRequest : IComponentData

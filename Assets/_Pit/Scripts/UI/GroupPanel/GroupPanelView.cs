@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Pit.Presentation;
 using Pit.Presentation.Roster;
+using Pit.Sim.Locations;
 using Pit.UI.Common;
 using Unity.Entities;
 using UnityEngine;
@@ -17,6 +18,8 @@ namespace Pit.UI.GroupPanel
     /// </summary>
     public sealed class GroupPanelView : MonoBehaviour
     {
+        private const string HubName = "Village";
+        private const string HubDescription = "Look at the village.";
         private const string GroupsName = "Groups";
         private const string GroupsDescription = "Open or close the groups window.";
         private const string QuestsName = "Quests";
@@ -53,6 +56,10 @@ namespace Pit.UI.GroupPanel
         private Entity _watched;
         // As last drawn; null for not drawn yet.
         private bool? _isMarked;
+        // The member's entry under the pointer, with its effects; null for none.
+        private MemberEntryView? _hovered;
+        private EffectsRowView? _hoveredEffects;
+        private bool _hasInventory;
 
         /// <summary>Every entry made so far; those past the groups are hidden.</summary>
         public IReadOnlyList<GroupEntryView> Groups => _groups;
@@ -96,7 +103,7 @@ namespace Pit.UI.GroupPanel
             Scroll.viewport.GetComponent<RectMask2D>().padding = new Vector4(0f, 0f, -(config.GroupPanelWidth + config.GroupEffectsWidth), 0f);
             List.spacing = config.GroupEntrySpacing;
             FirstGroup.gameObject.SetActive(false);
-            HubTip.Attach(tooltip, "Hub", "Look at the hub.", rect);
+            HubTip.Attach(tooltip, HubName, HubDescription, rect);
             GroupsTip.Attach(tooltip, GroupsName, GroupsDescription, rect);
             HubButton.onClick.AddListener(() => HubAsked?.Invoke());
             GroupsButton.onClick.AddListener(() => GroupsAsked?.Invoke());
@@ -169,6 +176,16 @@ namespace Pit.UI.GroupPanel
             ToolTip.Say(default(KeyTitle).Of(ToolName, toolKeys), ToolDescription);
         }
 
+        /// <summary>Dims the Hub button while the hub is closed and says why in its tooltip; writes only a change.</summary>
+        public void ShowHubButton(bool isOpen)
+        {
+            if (isOpen != HubButton.interactable)
+            {
+                HubButton.interactable = isOpen;
+                HubTip.Say(HubName, isOpen ? HubDescription : LocationRefusals.HubClosed);
+            }
+        }
+
         public void ShowGroupsButton(bool isUsable)
         {
             GroupsButton.interactable = isUsable;
@@ -191,6 +208,21 @@ namespace Pit.UI.GroupPanel
             QuestsMark.gameObject.SetActive(isAnyReady);
         }
 
+        /// <summary>Whether the members' tooltips say how to open the inventory: only while there is one.</summary>
+        public void ShowInventoryHint(bool hasInventory)
+        {
+            if (hasInventory == _hasInventory)
+            {
+                return;
+            }
+
+            _hasInventory = hasInventory;
+            if (_hovered != null)
+            {
+                ShowTooltip(_hovered, _hoveredEffects!);
+            }
+        }
+
         private void MakeGroup()
         {
             var group = _groups.Count == 0 ? FirstGroup : Instantiate(_config.GroupPanelPrefab.FirstGroup, FirstGroup.transform.parent, false);
@@ -207,9 +239,11 @@ namespace Pit.UI.GroupPanel
         private void OnMemberHovered(MemberEntryView member, EffectsRowView effects, bool isOver)
         {
             MemberHovered?.Invoke(isOver ? member.Drawn.Character : Entity.Null);
+            _hovered = isOver ? member : null;
+            _hoveredEffects = isOver ? effects : null;
             if (isOver)
             {
-                _tooltip.ShowBeside(member.Rect, effects.HasIcons ? effects.Rect : (RectTransform)transform, member.Name.text, Describe(member.Drawn));
+                ShowTooltip(member, effects);
             }
             else
             {
@@ -217,11 +251,16 @@ namespace Pit.UI.GroupPanel
             }
         }
 
+        private void ShowTooltip(MemberEntryView member, EffectsRowView effects)
+        {
+            _tooltip.ShowBeside(member.Rect, effects.HasIcons ? effects.Rect : (RectTransform)transform, member.Name.text, Describe(member.Drawn));
+        }
+
         private string Describe(in RosterCharacter member)
         {
             string vitals = member.IsDead ? "Dead" : $"Health: {member.Health}/{member.MaxHealth}\nMana: {member.Mana}/{member.MaxMana}";
             // The tooltip's body reads markup: the class's name as it is.
-            return $"{default(RawText).Of(member.DescribeClass())}\nExperience: {member.Xp}/{member.XpToNext}\n{vitals}\nRight click: inventory";
+            return $"{default(RawText).Of(member.DescribeClass())}\nExperience: {member.Xp}/{member.XpToNext}\n{vitals}{(_hasInventory ? "\nRight click: inventory" : "")}";
         }
     }
 }

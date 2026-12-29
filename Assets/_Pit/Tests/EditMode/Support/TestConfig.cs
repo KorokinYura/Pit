@@ -38,6 +38,8 @@ namespace Pit.Tests.Support
                 RejoinDelayTicks = 0,
                 RiseTicks = 10,
                 HandOverDistance = 2f,
+                TalkRange = 1.5f,
+                PassageRange = 1f,
             };
         }
 

@@ -16,7 +16,8 @@ namespace Pit.Sim.AI
     /// Orders ignore the character's SearchRadius.
     /// An attack order on an enemy that cannot be reached keeps trying until the target dies or leaves; a move order
     /// ends on arrival or when no path leads to the point; a follow order goes on until the ally dies or
-    /// leaves; a use ends when no path leads to its target.
+    /// leaves; an approach order ends beside its NPC, where the character talks to it, at its passage, which its group then
+    /// goes through (both Arrivals), or where a move order would; a use ends when no path leads to its target.
     /// </summary>
     internal struct ManualOrders
     {
@@ -90,6 +91,11 @@ namespace Pit.Sim.AI
                     // The target died or left: the order is done.
                     context.EndOrder(character);
                     context.Stay(character);
+                    return true;
+
+                case ManualOrderKind.Approach:
+                    context.Stands.Forget(character);
+                    WalkUpTo(character, order, ref context);
                     return true;
 
                 case ManualOrderKind.Follow:
@@ -195,7 +201,7 @@ namespace Pit.Sim.AI
 
         /// <summary>
         /// Walks toward the one or the point the player named until the skill reaches it, or to the place it reaches it from on this
-        /// side of whatever stands between (Stands), as an attack order does; the walk ends a move order. False with the reason when the
+        /// side of whatever stands between (Stands), as an attack order does; the walk ends a move or approach order. False with the reason when the
         /// character would walk for nothing: the one named would not take the buff, or no path leads there and there is no such place.
         /// That no path leads there is known at once from the map's connected regions; where they say nothing (a search out of its
         /// budget) the second failed search in a row says it, since the target may move and the first may have been bad luck. A point on
@@ -248,10 +254,11 @@ namespace Pit.Sim.AI
 
             bool isStillFailed = hasFailedBefore && context.Paths[character].PathFailed;
             order.UseWalk = hasJustFailed || isStillFailed ? UseWalk.SearchFailed : UseWalk.Walking;
-            if (order.Kind == ManualOrderKind.Move)
+            if (order.Kind is ManualOrderKind.Move or ManualOrderKind.Approach)
             {
                 order.Kind = ManualOrderKind.None;
                 order.Position = default;
+                order.Target = default;
             }
 
             context.ManualOrders[character] = order;
@@ -425,6 +432,34 @@ namespace Pit.Sim.AI
             }
 
             context.Move(character, position, 0f);
+        }
+
+        /// <summary>
+        /// Walks to the place beside the NPC until the character is near enough to talk (TalkRule), or to the passage until it is at
+        /// it (PassageRule), which it may be at once. A walk that ends too far away, since no way leads nearer, ends the order
+        /// without either.
+        /// </summary>
+        private void WalkUpTo(Entity character, in ManualOrder order, ref DecisionContext context)
+        {
+            var group = context.GroupMembers[character].Group;
+            if (context.CanTalkTo(character, order.Target))
+            {
+                context.Arrivals.AddTalk(character, context.PersistentIds[character].Value, group == context.ObservedGroup, order.Target);
+            }
+            else if (context.IsAtPassage(character, order.Target))
+            {
+                ref var content = ref context.Content.Value;
+                bool isWayHome = content.Locations[content.FindLocation(context.Passages[order.Target].Target)].IsHub;
+                context.Arrivals.AddPassage(group, order.Target, isWayHome);
+            }
+            else
+            {
+                WalkToPlace(character, order.Position, ref context);
+                return;
+            }
+
+            context.EndOrder(character);
+            context.MoveIntents.SetComponentEnabled(character, false);
         }
 
         /// <summary>

@@ -371,6 +371,8 @@ namespace Pit.Sim.Content
         public float AssistRange;
         /// <summary>No stun lands on it and nothing pushes it; other debuffs land.</summary>
         public bool IsControlImmune;
+        /// <summary>A training dummy: it stands, can't die and gives nothing (Dummy).</summary>
+        public bool IsDummy;
     }
 
     public sealed class ItemDefinition
@@ -471,22 +473,30 @@ namespace Pit.Sim.Content
         public List<QuestObjectiveDefinition> Objectives = new List<QuestObjectiveDefinition>();
         /// <summary>A quest that must be completed first; null for none.</summary>
         public string? Requires;
+        /// <summary>The NPC that gives it, who stands in some location; null for a quest of the board.</summary>
+        public string? Giver;
         public bool IsRepeatable;
         public int RewardGold;
         public int RewardActiveCharacterSlots;
         public List<QuestRewardDefinition> RewardItems = new List<QuestRewardDefinition>();
+        /// <summary>A step of the training; its quests are one chain.</summary>
+        public bool IsTraining;
+        /// <summary>The locations its claim opens.</summary>
+        public List<string> OpensLocations = new List<string>();
     }
 
     public sealed class QuestObjectiveDefinition
     {
         public QuestObjectiveKind Kind;
-        /// <summary>Kill only.</summary>
+        /// <summary>Kill and HitEnemy only.</summary>
         public string? Enemy;
         /// <summary>Kill only; null = any location.</summary>
         public string? Location;
-        /// <summary>BringItems only.</summary>
+        /// <summary>BringItems and WearItem only.</summary>
         public string? Item;
-        /// <summary>Kills, items, or the level to reach.</summary>
+        /// <summary>TalkTo only.</summary>
+        public string? Npc;
+        /// <summary>Kills, items, hits, or the level to reach; 1 for the others.</summary>
         public int Count = 1;
     }
 
@@ -545,5 +555,28 @@ namespace Pit.Sim.Content
         /// <summary>Local to the location.</summary>
         public float2 EntryPosition;
         public bool IsHub;
+        /// <summary>Who stands here without being a unit, each on a free cell of its own; the bake makes that cell blocked and low.</summary>
+        public List<NpcDefinition> Npcs = new List<NpcDefinition>();
+        /// <summary>The ways to other locations; none in the hub.</summary>
+        public List<PassageDefinition> Passages = new List<PassageDefinition>();
+    }
+
+    public sealed class NpcDefinition
+    {
+        public string Key = string.Empty;
+        public int2 Cell;
+        /// <summary>Which way it looks, on the ground; any length but zero.</summary>
+        public float2 Faces;
+    }
+
+    public sealed class PassageDefinition
+    {
+        /// <summary>Local to the location, on ground that can be walked to from its entry.</summary>
+        public float2 Position;
+        public PassageArea Area;
+        /// <summary>The location it leads to; the hub's is the way home.</summary>
+        public string Target = string.Empty;
+        /// <summary>Whoever comes near opens the target; never the hub.</summary>
+        public bool IsFoundByWalking;
     }
 }

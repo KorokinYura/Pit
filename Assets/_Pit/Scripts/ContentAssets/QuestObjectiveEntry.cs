@@ -6,17 +6,22 @@ namespace Pit.ContentAssets
 {
     /// <summary>
     /// One quest objective. Kill uses Enemy and optionally Location, BringItems uses Item (counted in the stash and taken
-    /// on claiming), ReachLevel uses only Count as the level.
+    /// on claiming), ReachLevel uses only Count as the level, TalkTo uses Npc, HitEnemy uses Enemy and Count, WearItem uses
+    /// Item; LearnSkill and Autobattle use nothing. Those that use no Count need 1.
     /// </summary>
     [Serializable]
     public sealed class QuestObjectiveEntry
     {
         public QuestObjectiveKind Kind;
+        [Tooltip("Kill and HitEnemy only.")]
         public EnemyAsset? Enemy;
         [Tooltip("Kill only; empty for any location.")]
         public LocationAsset? Location;
+        [Tooltip("BringItems, and WearItem, which needs equipment.")]
         public ItemAsset? Item;
-        [Tooltip("Kills, items, or the level to reach.")]
+        [Tooltip("TalkTo only: who to talk to. It has to stand in a location.")]
+        public NpcAsset? Npc;
+        [Tooltip("Kills, items, hits, or the level to reach; 1 for the other kinds.")]
         [Min(1)]
         public int Count = 1;
     }

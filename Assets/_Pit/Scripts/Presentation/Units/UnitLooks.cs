@@ -18,6 +18,7 @@ namespace Pit.Presentation.Units
     {
         private readonly ContentAssetIndex _assets;
         private readonly Dictionary<ContentId, BodyLook> _classes = new Dictionary<ContentId, BodyLook>();
+        private readonly Dictionary<ContentId, BodyLook> _npcs = new Dictionary<ContentId, BodyLook>();
         // In the order of EnemyAsset.AllLooks.
         private readonly Dictionary<ContentId, BodyLook[]> _enemies = new Dictionary<ContentId, BodyLook[]>();
         private readonly Dictionary<ContentId, Color> _skins = new Dictionary<ContentId, Color>();
@@ -121,9 +122,27 @@ namespace Pit.Presentation.Units
             return looks[entityIndex % looks.Length];
         }
 
+        /// <summary>An NPC's look, which only stands.</summary>
+        public BodyLook ForNpc(ContentId id)
+        {
+            if (!_npcs.TryGetValue(id, out var look))
+            {
+                look = _assets.TryGetNpc(id, out var asset) ? Standing(asset.Look, $"NPC '{asset.name}'") : Missing("NPC", id);
+                _npcs.Add(id, look);
+            }
+
+            return look;
+        }
+
+        /// <summary>A dummy's looks only stand, so they need no other clip.</summary>
         private BodyLook[] CompleteAll(EnemyAsset asset)
         {
             string owner = $"Enemy '{asset.name}'";
+            if (asset.IsDummy)
+            {
+                return new[] { Standing(asset.Look, owner) };
+            }
+
             return asset.AllLooks.Select((look, i) => Complete(look, i == 0 ? owner : $"{owner} {nameof(EnemyAsset.OtherLooks)} {i - 1}")).ToArray();
         }
 
@@ -140,6 +159,19 @@ namespace Pit.Presentation.Units
             }
 
             return bounds;
+        }
+
+        /// <summary>
+        /// Where a styled view's figure is hit when its feet are drawn at <paramref name="feet"/>: its look's pick bounds, scaled as its
+        /// layers are (mirroring doesn't change them), in the feet's space.
+        /// </summary>
+        public Rect PickAreaOf(UnitView view, Vector3 feet)
+        {
+            var bounds = PickBoundsOf(view.Look!);
+            var scale = view.Layers.localScale;
+            float width = Mathf.Abs(scale.x);
+            float height = Mathf.Abs(scale.y);
+            return new Rect(feet.x + bounds.x * width, feet.y + bounds.y * height, bounds.width * width, bounds.height * height);
         }
 
         /// <summary>The fallback stands in for broken looks, so it must be complete itself: an error names what it lacks.</summary>
@@ -202,6 +234,30 @@ namespace Pit.Presentation.Units
         {
             Debug.LogWarning($"No {kind} asset with content id {id.Value} in the content catalog; drawn with the fallback look.");
             return Fallback;
+        }
+
+        /// <summary>
+        /// The look of a body that stands for good: its idle clip in place of every other, so whatever is asked of the view, it stands.
+        /// Without an idle clip the fallback's stands.
+        /// </summary>
+        private BodyLook Standing(BodyLook look, string owner)
+        {
+            var stand = look.Idle;
+            if (!stand.IsComplete)
+            {
+                Debug.LogWarning($"{owner} has no complete Idle clip; drawn with the fallback look's.");
+                stand = Fallback.Idle;
+            }
+
+            return new BodyLook
+            {
+                Idle = stand,
+                Walk = stand,
+                Die = stand,
+                Frame = look.Frame,
+                Tint = look.Tint,
+                ShadowWidth = look.ShadowWidth,
+            };
         }
 
         /// <summary>

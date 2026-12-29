@@ -83,9 +83,10 @@ Everything else (lifecycle, update order, queries, storage, structural changes, 
 
 ```
 FixedStepSimulationSystemGroup
-  SimCommandGroup    one [UpdateAfter] chain: state bootstrap (first) → clock → location bootstrap → player state bootstrap → hire → create group →
-                     move member → reorder group → disband → send → recall → rejoin → heal group → revive → observe → give item →
-                     give gold → give experience → kill enemies (the heal, the gives and the kill are the debug panel's
+  SimCommandGroup    one [UpdateAfter] chain: state bootstrap (first) → clock → location bootstrap → player state bootstrap → complete training (a test tool) →
+                     hire → start game → create group →
+                     move member → reorder group → disband → send → recall → use passage → rejoin → heal group → revive → observe → give item →
+                     give gold → give experience → kill enemies (completing the training, the heal, the gives and the kill are the debug panel's
                      test tools; editor and development builds only) → manual commands (modes, then slot uses by hand,
                      then orders) → item moves → locks → unload → skill bar → skill bar swap → sell →
                      buy → enhance → instance attach → dismantle → craft → heal and mana thresholds → search distance →
@@ -99,7 +100,7 @@ FixedStepSimulationSystemGroup
                      an effect sends by itself) → projectile flight → effect ticks → regeneration, with toggle upkeep between skill impact and effect ticks; loot pickup last
   PhysicsSystemGroup Unity Physics step
   SimResolveGroup    apply effects (first) → permanent stats (equipment, passives) and pushes → stat recalculation →
-                     mana restores → damage (heals first) → calls for help → death → health of enemies led out
+                     mana restores → damage (heals first) → calls for help → death → health of enemies led out → finding passages
   SimRewardGroup     kill rewards (first) → loot drops → enemy death → character death → level-ups → reentering a location;
                      quest progress after rewards, before enemy death; despawn last
 PresentationSystemGroup
@@ -138,8 +139,8 @@ Cradle's subscriber priorities (`priority`, `int.MaxValue`) are replaced by expl
 ### Quality requirements (Yura, 2026-12-01)
 
 - **Final code.** Write code meant to stay; later work extends it, it doesn't rewrite it. Plans are split into small tasks so code is written in small pieces.
-- **Composition:** `PitLifetimeScope` is the only class that touches `World.DefaultGameObjectInjectionWorld`; registrations live in VContainer `IInstaller`s (`SimInstaller`) so tests build the same container. Each feature area gets its own small command interface instead of growing `ISimCommandSender`; feature senders depend on the shared `SimRequestWriter` (one request entity per call; `IDevCommandSender`, the debug panel's test tools, is one more, compiled only in the editor and development builds and called only by `Pit.DevTools`), and `ISimCommandSender` stays frozen; the exceptions are `RejoinGroup`, next to `SendGroup` and `RecallGroup` (Yura's rule, 2026-12-05), and `UseSkillBarSlot`, `OrderFollow` and `OrderStop`, orders next to `OrderMove` and `OrderAttack`. Group commands since go into `IGroupCommandSender` (reorder, move member, rename; Plan 05 Task 7); `CreateGroup` only changed its signature then (the mode and the name), which is not a new command.
-- **Dependency injection is required.** Managed classes get dependencies through constructor injection registered in VContainer (`PitLifetimeScope`) and depend on interfaces (`ISimCommandSender`), never on concrete singletons or service locators. ECS systems get dependencies from the World: singleton components, blobs, `ComponentLookup`/`BufferLookup`. Nothing reaches for global state.
+- **Composition:** `AppLifetimeScope` (VContainer's root scope) holds what outlives the scenes; `PitLifetimeScope` (Main) and `MenuLifetimeScope` are its children. Only `PitLifetimeScope` and `SceneSwap`, which gives every game a new world, touch `World.DefaultGameObjectInjectionWorld`; registrations live in VContainer `IInstaller`s (`SimInstaller`) so tests build the same container. Each feature area gets its own small command interface instead of growing `ISimCommandSender`; feature senders depend on the shared `SimRequestWriter` (one request entity per call; `IDevCommandSender`, the debug panel's test tools, is one more, compiled only in the editor and development builds and called only by `Pit.DevTools`), and `ISimCommandSender` stays frozen; the exceptions are `RejoinGroup`, next to `SendGroup` and `RecallGroup` (Yura's rule, 2026-12-05), and `UseSkillBarSlot`, `OrderFollow`, `OrderApproach` and `OrderStop`, orders next to `OrderMove` and `OrderAttack`. Group commands since go into `IGroupCommandSender` (reorder, move member, rename; Plan 05 Task 7); `CreateGroup` only changed its signature then (the mode and the name), which is not a new command.
+- **Dependency injection is required.** Managed classes get dependencies through constructor injection registered in VContainer (the lifetime scopes) and depend on interfaces (`ISimCommandSender`), never on concrete singletons or service locators. ECS systems get dependencies from the World: singleton components, blobs, `ComponentLookup`/`BufferLookup`. Nothing reaches for global state.
 - **`static` only when strictly necessary:** framework requirements (Unity entry points, `[BurstCompile]` static methods when Burst demands them), compile-time constants (`const`). No static classes for logic, no static mutable state, no extension-method grab bags. Formulas live on rules singletons ([Components](#components)).
 - **Naming: short and informative, not bulky.** Methods are verb phrases that say what they do (`CalculateDamage`, `TryAdd`, `FindPath`). Parameters and locals name their role (`Location currentLocation`, `float2 targetPosition`, `Entity killer`). No vague words (`Manager`, `Helper`, `Util`, `Data`, `Info`, `Handle`; the one exception is `ObservableData<T>`, a name these rules use themselves), no type names repeated in variable names, no abbreviations except `id`.
 - **SOLID where possible:** a system or class has one reason to change; new content is new data, new mechanics are new components and systems (existing ones stay closed); interfaces are small and specific; high-level code depends on abstractions.
@@ -158,7 +159,7 @@ Cradle's subscriber priorities (`priority`, `int.MaxValue`) are replaced by expl
 - Logging: `Debug.Log*` in managed code; in Burst only `Debug.Log` with string literals/`FixedString`.
 - Comments explain "why", not "what".
 - Magic numbers go to config (a singleton component from authoring), not code.
-- Content-driven simulation entities (enemies, ground items, hired characters) are created in code from blob data through small factories (`UnitFactory`, `CharacterFactory`); a factory is shared by every path that creates the entity (hiring and the save loader both use `CharacterFactory`: `CreateNew` for a hire, dressed in its class's starting gear, `Create` with empty equipment for the loader, which restores the saved equipment); bakers are for authored scene objects (config, content catalog).
+- Content-driven simulation entities (enemies, ground items, hired characters, groups) are created in code from blob data through small factories (`UnitFactory`, `CharacterFactory`, `GroupFactory`); a factory is shared by every path that creates the entity (hiring and the save loader both use `CharacterFactory`: `CreateNew` for a hire, dressed in its class's starting gear, `Create` with empty equipment for the loader, which restores the saved equipment); bakers are for authored scene objects (config, content catalog).
 
 ---
 

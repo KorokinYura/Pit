@@ -214,7 +214,9 @@ All on Yura's PC, the EditMode harness, ms per tick as average / p99 / worst; tw
 
 | Test | Ceiling | Last value | When, commit | Conditions |
 |---|---|---|---|---|
-| `StressTests.BigField_FourGroups_TickUnderCeiling` | `TickCeilingMs` 10 (average), `BigFieldWorstTickCeilingMs` 20, `SpawnTickCeilingMs` 10 | 1.083 / 2.587 / 4.341; spawn tick 3.602; 1787 path requests closing 40 984 cells | 2026-12-28, 97ccc814 | full suite, `L2.bin` open |
+| `StressTests.BigField_FourGroups_TickUnderCeiling` | `TickCeilingMs` 10 (average), `BigFieldWorstTickCeilingMs` 20, `SpawnTickCeilingMs` 10 | three runs 1.094 to 1.188 / 2.233 to 3.276 / 3.586 to 4.001; spawn tick 4.978 to 5.514 | 2026-12-29, c5868b0b | two `L2.bin` open |
+| `ShippedLocationsTests.GroupsInTheOutpost_ZonesFull_TickUnderCeiling` | the same three | 1.088 / 1.474 / 1.687; spawn tick 5.220 | 2026-12-29, c5868b0b | as above |
+| `ShippedLocationsTests.GroupsInEveryLocation_ZonesFull_TickUnderCeiling` | the same three | 1.400 / 1.928 / 2.108; spawn tick 5.647 | 2026-12-29, c5868b0b | as above |
 | `StressTests.BigField_FullLoopedBars_TickUnderCeiling` | `TickCeilingMs` 10, `BigFieldWorstTickCeilingMs` 20 | 1.191 / 2.720 / 5.389 | 2026-12-28, 97ccc814 | full suite, `L2.bin` open |
 | `StressTests.BigField_Archers_TickUnderCeiling` | `TickCeilingMs` 10, `BigFieldWorstTickCeilingMs` 20 | 1.213 / 2.424 / 5.140; arrows in the air after 283 of 600 ticks (floor 60), 1.00 on average; 793 requests closing 38 799 cells | 2026-12-28, 97ccc814 | full suite, `L2.bin` open |
 | `StressTests.BigField_EveryoneInAStance_TickUnderCeiling` | `TickCeilingMs` 10, `BigFieldWorstTickCeilingMs` 20 | 1.086 / 2.325 / 3.586 | 2026-12-28, 97ccc814 | full suite, `L2.bin` open |
@@ -222,7 +224,7 @@ All on Yura's PC, the EditMode harness, ms per tick as average / p99 / worst; tw
 | `StressTests.BigField_ZoneRoundTheStream_TickUnderCeiling` | `TickCeilingMs` 10, `BigFieldWorstTickCeilingMs` 20 | 1.093 / 1.774 / 2.071; 1852 requests closing 28 472 cells; its round with a walking shooter 1.170 / 2.098 / 2.183 and 1.093 / 1.716 / 1.818 (2026-12-25, bc51a8e2) | 2026-12-28, 97ccc814 | full suite, `L2.bin` open |
 | `StressTests.BigField_GroupsRoundObstacles_TickUnderCeiling` | `TickCeilingMs` 10, `BigFieldWorstTickCeilingMs` 20 | average, worst (requests, cells): standing targets 1.288, 4.806 (1410, 59 469), walking 1.488, 6.382 (2992, 506 723); with bows 1.304, 4.946 (1560, 81 865) and 1.570, 4.907 (2174, 499 446). Once 33.207 (red, 2026-12-26; a tick with no path request) | 2026-12-28, 97ccc814 | full suite, `L2.bin` open |
 | `StressTests.BigField_ZonesRoundObstacles_TickUnderCeiling` | `TickCeilingMs` 10, `BigFieldWorstTickCeilingMs` 20 | 3.546 / 12.297 / 15.210; elsewhere the worst 14.7 to 18.7, red 22.06, 21.21 | 2026-12-28, 7169807a | full suite; camp walled |
-| `StressTests.BigField_PathSearchesPerTick_Printed` | `LongOrderTicks` (arrival of the long orders) | 1.245 average, worst 4.492, run system by system; 2.98 requests a tick. Long orders (2026-12-23, a996467b): 1149 and 1147 ticks for 274 cells, 1005 and 1012 for 250, all arrived | 2026-12-28, 97ccc814 | full suite, `L2.bin` open |
+| `StressTests.BigField_PathSearchesPerTick_Printed` | `LongOrderTicks` (arrival of the long orders) | three runs 1.339 to 1.504 average, worst 4.342 to 8.553, run system by system; 2.85 requests a tick | 2026-12-29, c5868b0b | two `L2.bin` open |
 | `StressTests.BigField_StanceAgainstPlain_BySystem_Printed` | printed | plain 1.327 / 2.445 / 5.163, 1787 requests closing 40 984 cells; stance 1.295 / 2.388 / 4.782, 1651 closing 39 033 | 2026-12-28, 97ccc814 | full suite, `L2.bin` open |
 | `StandCrowdTests.MoreAskersThanCells_Printed` | printed (asserts only the stand searches' share) | average at a wall 13.568 and 13.419, over a stream 7.857 and 7.577; worst ticks 32 to 36 (2026-12-25, the run with the stands) | 2026-12-25, fd695254 | 48 characters and 48 enemies with bows; two `L2.bin` open |
 | `StandCrowdTests.GroupOrderedAcross_TickUnderCeiling` | `TickCeilingMs` 10 (average) | across a stream 0.9 average, worst 8.421; no way 2.4 average, worst 6.535; later no way worst 42.910 and, second run, 4.990 | 2026-12-25, c91141a3 (the no way 42.910 and 4.990: fd695254) | 12 ordered in one tick |
@@ -233,12 +235,10 @@ All on Yura's PC, the EditMode harness, ms per tick as average / p99 / worst; tw
 - A path search costs about 0.33 µs per closed cell with the smoothing, one request closes at most `MaxSearchNodes` (8000); the worst ticks are searches landing on one tick. Estimate, not measured: a wedged group of 4 on partial paths costs about 10.6 ms in one tick of every `RepathIntervalTicks`; no stress case covers it.
 - 96 units searching a long way round in one tick make ticks of 32 to 36 ms, with or without the stand rule; so `StandCrowdTests` asserts only that stand searches keep to their share.
 - Stands (shooting from the own side) cost nothing without bows. With bows they about doubled `CharacterDecisionSystem`'s time (0.9 to 1.6 ms).
-- All stands of 48 characters lost in one tick cost at worst 14.361 ms in the six ticks from there, mostly path searches.
-- With the field's waters the slowest ticks grew (9.9 against 6.8 ms, 8.1 against 5.9: more cells closed), still half of the ceiling; averages are the same. The water's rules change no path on dry maps.
 - A pack taunted from behind a fence (1.779 / 4.976 / 5.466) pays for its long walk round, which goes on well after the taunt: don't read it as the price of a taunt.
 - Walking each partial leg to its end without searching on the way made a long order slower (1408 ticks against 1169): don't go back to it.
 - Walls must be created with their whole archetype and one collider per size: before that `LocationBootstrapSystem` took 2.9 to 3.3 ms of the spawn tick, after it 0.68 to 0.69.
-- Comparisons break when the scenario changes: the walkers' cells (before 3d04c30b), the camp's new gates (non-walled `BigField_*`, 2026-12-25), since the territories nearly every `BigField_*` case (strays go home, groups remember longer), and the `VillageTests` of full suites before 9e6f53b9, whose hero in the field stood idle. Requests, cells and the printed count of tick frames with a fight tell. A set that counts them leaves the frame after each tick out of its other frames.
+- Comparisons break when the scenario changes: the walkers' cells (before 3d04c30b), the camp's new gates (non-walled `BigField_*`, 2026-12-25), the outpost, whose enemies `BigField_*` holds too (16bb1be2), since the territories nearly every `BigField_*` case (strays go home, groups remember longer), and the `VillageTests` of full suites before 9e6f53b9, whose hero in the field stood idle. Requests, cells and the printed count of tick frames with a fight tell. A set that counts them leaves the frame after each tick out of its other frames.
 - Don't read an outlier or a p99 as the code's: the PC alone gave single ticks of 13.6, 42.910 and 52.3 ms; the stance field's worst tick once took 29.523 ms with 3.737 inside the systems; the garbage collector was found in some such ticks. Path requests and closed cells of one commit are deterministic, compare those too.
 
 ## Stress tests (`StressTests`)
@@ -299,7 +299,6 @@ All on Yura's PC, the EditMode harness, ms per tick as average / p99 / worst; tw
 - Run timed tests with `--burst-force-sync-compilation`: without it a run soon after a `Pit.Sim` change measured the managed fallback, 8.2 ms a tick against 1.38 with the flag.
 - Another PC load alone moves results: the walled averages read 17 to 29 % higher the same day, and a busy first run was 30 to 50 % above the next; compare against `main` in turn on one PC.
 - The walled tick's spread between runs of one commit is 0.123 to 0.255 ms. Three pairs of a branch and `main` read 4 to 6 % apart in four crowds, six more mostly didn't: a gap is the code's only when a second series repeats it.
-- The auto-attack costs no more than autobattle: with bows `CharacterDecisionSystem` takes 0.36 to 0.38 ms more, but the whole tick is shorter, since its characters walk less.
 - The 12 open locations can have a single slow tick of 18.4 to 61.8 ms (3 of 290 repeats, at different ticks of one seed, no garbage collection; in two the main thread was mostly off the CPU); no system could be named, and average and p99 don't show it.
 
 ## The forge's room
@@ -315,6 +314,7 @@ All on Yura's PC, the EditMode harness, ms per tick as average / p99 / worst; tw
 | Test | Ceiling | Last value | When, commit | Conditions |
 |---|---|---|---|---|
 | `SaveQuitTests.LeavingPlay_WritesSave_PrintsSaveTime` (`Pit.Save` marker) | printed | 10.88 ms | 2026-12-18, - | a new game |
+| `LateSavesTests.FiveSlots_ReadForTheMenu_Printed`, once as the menu opens | printed | 88 to 90 ms, worst 129.0 ms | 2026-12-29, - | five of 441 KB (33 characters, full stash); Mono, not quiet |
 | Autosave in `VillageTests`, stash window | - | 25.70 ms of a 32.30 ms frame; with 10 000 slots 235 to 242 ms | 2026-12-18, - | full stash of 1000 plain stacks, 640×480 |
 | Autosave in `GroupPanelFieldTests`, every M1 to M3 window open | - | 75.50 ms of 83.92 ms; highest seen 87.73 ms of 97.15 ms | 2026-12-18, - | eight groups of four and the hero, 1366×768 |
 | Autosave in `GroupPanelFieldTests`, paths drawn | - | 18.27 ms of 27.39 ms | 2026-12-18, - | same roster, 1920×1080 |

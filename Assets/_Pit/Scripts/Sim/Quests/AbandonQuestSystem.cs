@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Unity.Burst;
 using Unity.Collections;
@@ -7,7 +8,7 @@ using Unity.Entities;
 namespace Pit.Sim.Quests
 {
     /// <summary>
-    /// Drops active quests from the quest log; their progress is lost. A quest that is not active is rejected. Requests are
+    /// Drops active quests from the quest log; their progress is lost. A quest that is not active is rejected, and so is one of the training. Requests are
     /// applied in quest id order.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
@@ -23,6 +24,7 @@ namespace Pit.Sim.Quests
             state.RequireForUpdate(_requests);
             state.RequireForUpdate<QuestLog>();
             state.RequireForUpdate<SimConfig>();
+            state.RequireForUpdate<ContentDatabase>();
         }
 
         [BurstCompile]
@@ -30,6 +32,7 @@ namespace Pit.Sim.Quests
         {
             // Main-thread buffer writes; quest progress and snapshots may read the quest log.
             state.CompleteDependency();
+            ref var content = ref SystemAPI.GetSingleton<ContentDatabase>().Blob.Value;
             var log = SystemAPI.GetSingletonEntity<QuestLog>();
             // Checked through a read-only lookup, written only for a quest dropped: a refusal moves no change version.
             var rule = new QuestTakeRule(SystemAPI.GetBufferLookup<ActiveQuest>(true)[log], SystemAPI.GetBufferLookup<CompletedQuest>(true)[log], SystemAPI.GetSingleton<SimConfig>());
@@ -45,6 +48,13 @@ namespace Pit.Sim.Quests
                 if (index < 0)
                 {
                     rejections.Reject(QuestRefusals.NotTaken);
+                    continue;
+                }
+
+                int quest = content.FindQuest(requests[i].QuestId);
+                if (quest >= 0 && content.Quests[quest].IsTraining)
+                {
+                    rejections.Reject(QuestRefusals.Training);
                     continue;
                 }
 

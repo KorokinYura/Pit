@@ -27,6 +27,7 @@ namespace Pit.UI.Groups
         private Tooltip _tooltip = null!;
         private RectTransform _beside = null!;
         private int _shown;
+        private bool _hasInventory;
 
         /// <summary>Every row made so far; those past the characters are hidden.</summary>
         public IReadOnlyList<CharacterRowView> Rows => _rows;
@@ -57,6 +58,21 @@ namespace Pit.UI.Groups
             _beside = beside;
             Template.gameObject.SetActive(false);
             HideDropLine();
+        }
+
+        /// <summary>As <see cref="CharacterRowView.ShowInventoryHint"/>, for every row, those to come included.</summary>
+        public void ShowInventoryHint(bool hasInventory)
+        {
+            if (hasInventory == _hasInventory)
+            {
+                return;
+            }
+
+            _hasInventory = hasInventory;
+            foreach (var row in _rows)
+            {
+                row.ShowInventoryHint(hasInventory);
+            }
         }
 
         /// <summary>Draws a character at an index; after the last one, <see cref="EndAt"/>.</summary>
@@ -137,6 +153,7 @@ namespace Pit.UI.Groups
         {
             var row = Instantiate(Template, Content, false);
             row.Attach(_config, _tooltip, _beside);
+            row.ShowInventoryHint(_hasInventory);
             row.Clicked = clicked => RowClicked?.Invoke(clicked);
             row.RightClicked = clicked => RowRightClicked?.Invoke(clicked);
             row.DragStarted = dragged => RowDragStarted?.Invoke(dragged);

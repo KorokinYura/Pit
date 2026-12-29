@@ -128,6 +128,22 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
+        public void Approach_OnlyUnderManualControl([Values(ControlMode.Manual, ControlMode.Auto)] ControlMode mode)
+        {
+            var npc = _sim.EntityManager.CreateEntity();
+            _sim.SetControlMode(_hero, mode);
+
+            _orders.Approach(_hero, npc);
+
+            Assert.That(_sim.CountEntitiesWith<ManualApproachRequest>(), Is.EqualTo(mode == ControlMode.Manual ? 1 : 0));
+            if (mode == ControlMode.Manual)
+            {
+                var request = _sim.GetSingleton<ManualApproachRequest>();
+                Assert.That((request.Character, request.Target), Is.EqualTo((_hero, npc)));
+            }
+        }
+
+        [Test]
         public void UseSlot_AutoCharacter_SendsNothing()
         {
             _orders.UseSlot(_hero, 0, BattleCry(), default);

@@ -354,7 +354,7 @@ namespace Pit.Tests.Save
             Assert.That(sim.EntityManager.GetComponentData<Group>(GroupOf(sim, "a")).Location, Is.EqualTo(Entity.Null), "the group's send comes in the next tick");
             Assert.That(RejectionReasons(sim), Is.EquivalentTo(new[]
             {
-                "Items can only be bought into an inventory in the hub.",
+                "Items can only be bought into an inventory in the village.",
                 "A dead character takes no item orders.",
                 "A dead character can't learn skills.",
             }));
@@ -1620,7 +1620,7 @@ namespace Pit.Tests.Save
             sim.Tick(2);
 
             Assert.That(report.Warnings.Count, Is.EqualTo(1), string.Join("; ", report.Warnings));
-            Assert.That(report.Warnings[0], Does.Contain("hub"));
+            Assert.That(report.Warnings[0], Does.Contain("the village"));
             Assert.That(report.Warnings[0], Does.Contain("'a'"), "the fallen member is named once, in the group's warning");
             Assert.That(sim.EntityManager.GetComponentData<Group>(GroupOf(sim, "a")).Location, Is.EqualTo(Entity.Null));
             foreach (string name in new[] { "a", "b" })

@@ -606,7 +606,7 @@ def quests_block():
                     "taken": ["Abandon", "Claim"], "available": ["Take"],
                     "sprites": ["button", "button_hover", "button_pressed", "button_disabled"],
                     "note": "inside details, right aligned from its right minus 6, in the order listed; none on "
-                            "Completed"},
+                            "Completed; an NPC's quest has only Abandon, in Claim's place"},
         "message": {"x": 6, "y": det["h"] - 40, "w": det["w"] - 12, "h": 12, "color": "warning",
                     "claimed": "success", "widest": "The quest needs another quest completed first.",
                     "note": "inside details, over the buttons: the window's line (refusals, 'Claimed: <quest>.')"},

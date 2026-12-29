@@ -14,7 +14,7 @@ using Random = Unity.Mathematics.Random;
 namespace Pit.UI.Tavern
 {
     /// <summary>
-    /// The tavern window (decisions 45 to 53), a global building window opened by the tavern and by a new game, on Hire.
+    /// The tavern window (decisions 45 to 53), a global building window opened by the tavern, on Hire.
     /// Each opening starts on Hire with a new random name (from the body's list of names) and look, the first class that
     /// can be the first character chosen while no one is hired, else the first class. The editor (<see cref="LookEditor"/>)
     /// changes the body, the hairstyle, the beard and the skin tone; Random look rolls a new valid look (on Appearance,
@@ -89,11 +89,11 @@ namespace Pit.UI.Tavern
             view.TabClicked = ShowTab;
             view.ClassClicked = Choose;
             view.DieClicked = DrawName;
-            view.BodyClicked = body => Edit(editor => editor.SetBody(body));
-            view.HairClicked = step => Edit(editor => editor.StepHair(step));
-            view.BeardClicked = step => Edit(editor => editor.StepBeard(step));
-            view.SkinClicked = tone => Edit(editor => editor.ChooseSkin(tone));
-            view.RandomClicked = () => Edit(editor => editor.Show(Roll(editor)));
+            view.LookRows.BodyClicked = body => Edit(editor => editor.SetBody(body));
+            view.LookRows.HairClicked = step => Edit(editor => editor.StepHair(step));
+            view.LookRows.BeardClicked = step => Edit(editor => editor.StepBeard(step));
+            view.LookRows.SkinClicked = tone => Edit(editor => editor.ChooseSkin(tone));
+            view.LookRows.RandomClicked = () => Edit(editor => editor.Show(Roll(editor)));
             view.HireClicked = Hire;
             view.CharacterClicked = character => Act(() => Looks.Choose(character));
             view.ResetClicked = () => Act(Looks.Reset);
@@ -135,7 +135,7 @@ namespace Pit.UI.Tavern
             _isClosed = true;
         }
 
-        /// <summary>The tavern and a new game open it on Hire, also when it was open on Looks (decision 45).</summary>
+        /// <summary>The tavern opens it on Hire, also when it was open on Looks (decision 45).</summary>
         public void ShowOpeningTab()
         {
             ShowTab(TavernTab.Hire);
@@ -188,7 +188,7 @@ namespace Pit.UI.Tavern
             _chosen = chosen?.Id ?? default;
             _view.DrawClasses(read.Classes, _chosen, _reader.Snapshot.Version, _reasonOf);
             _view.DrawClass(chosen);
-            _view.DrawEditor(_editor.Look, _reader.Options);
+            _view.LookRows.Draw(_editor.Look, _reader.Options);
             ReadName(_view.Name.Text);
             _view.DrawPlate(_plateName);
             if (chosen != null)
@@ -346,27 +346,7 @@ namespace Pit.UI.Tavern
                 return;
             }
 
-            var names = _names.Of(_editor.Look.Body);
-            string shown = _view.Name.Text;
-            string name = "";
-            if (names.Count == 1)
-            {
-                name = names[0];
-            }
-            else if (names.Count > 1)
-            {
-                int current = IndexOf(names, shown);
-                if (current < 0)
-                {
-                    name = names[_random.NextInt(names.Count)];
-                }
-                else
-                {
-                    int index = _random.NextInt(names.Count - 1);
-                    name = names[index >= current ? index + 1 : index];
-                }
-            }
-
+            string name = _names.Draw(_editor.Look.Body, _view.Name.Text, ref _random);
             _drawnName = name;
             _view.Name.Show(name);
         }
@@ -420,19 +400,6 @@ namespace Pit.UI.Tavern
         {
             uint seed = _random.NextUInt();
             return editor.IsBodyFixed ? _reader.Roll(seed, editor.Look.Body) : _reader.Roll(seed);
-        }
-
-        private int IndexOf(IReadOnlyList<string> names, string name)
-        {
-            for (int i = 0; i < names.Count; i++)
-            {
-                if (string.Equals(names[i], name, System.StringComparison.Ordinal))
-                {
-                    return i;
-                }
-            }
-
-            return -1;
         }
     }
 }

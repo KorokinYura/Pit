@@ -17,6 +17,9 @@ namespace Pit.Tests.Content
 {
     public sealed class ContentBlobTests
     {
+        /// <summary>Where a passage is drawn, for one that isn't about it.</summary>
+        private readonly PassageArea _cell = new PassageArea { Min = new float2(1f, 1f), Size = new float2(1f, 1f) };
+
         [Test]
         public void ContentId_SameKeySameValue()
         {
@@ -48,6 +51,18 @@ namespace Pit.Tests.Content
         {
             using var blob = new ContentBlobBuilder().Build(new TestContent().Create());
             Assert.That(blob.Value.FindSkill(new ContentId("nope")), Is.EqualTo(-1));
+        }
+
+        [Test]
+        public void Build_QuestOfAnNpc_KeepsItsGiver()
+        {
+            using var blob = new ContentBlobBuilder().Build(new NpcContent().Create());
+            ref var content = ref blob.Value;
+            Assert.That(content.Quests[content.FindQuest(new ContentId(NpcContent.Quest))].GiverId, Is.EqualTo(new ContentId(NpcContent.Guard)));
+            Assert.That(content.Quests[content.FindQuest(new ContentId("rat_hunt"))].GiverId.IsNone, Is.True, "a quest of the board");
+            Assert.That(content.GivesQuest(new ContentId(NpcContent.Guard)), Is.True);
+            Assert.That(content.GivesQuest(new ContentId("soldier")), Is.False);
+            Assert.That(content.GivesQuest(default), Is.False);
         }
 
         [Test]
@@ -706,6 +721,41 @@ namespace Pit.Tests.Content
 
             Assert.That(content.Enemies[content.FindEnemy(new ContentId("rat_king"))].IsControlImmune, Is.True);
             Assert.That(content.Enemies[content.FindEnemy(new ContentId("rat"))].IsControlImmune, Is.False);
+        }
+
+        /// <summary>A dummy needs no loot table, and no stun or push lands on it, whatever its own field says.</summary>
+        [Test]
+        public void Build_Dummy_InTheBlob()
+        {
+            using var blob = new ContentBlobBuilder().Build(new DummyContent().Add(new TestContent().Create()));
+            ref var content = ref blob.Value;
+
+            ref var dummy = ref content.Enemies[content.FindEnemy(new ContentId(DummyContent.Dummy))];
+            Assert.That((dummy.IsDummy, dummy.IsControlImmune), Is.EqualTo((true, true)));
+            ref var rat = ref content.Enemies[content.FindEnemy(new ContentId("rat"))];
+            Assert.That((rat.IsDummy, rat.IsControlImmune), Is.EqualTo((false, false)));
+        }
+
+        /// <summary>It never acts and gives nothing: whatever says otherwise is refused with its name.</summary>
+        [Test]
+        public void Build_DummyThatGivesOrActs_Throws()
+        {
+            foreach (var spoil in new Action<EnemyDefinition>[]
+            {
+                enemy => enemy.XpReward = 1,
+                enemy => enemy.GoldMax = 1,
+                enemy => enemy.LootTable = "rat_loot",
+                enemy => (enemy.Clan, enemy.AssistRange) = ("dummies", 1f),
+                enemy => enemy.Skills.Add("poison_bite"),
+                enemy => enemy.AggroRange = 1f,
+                enemy => enemy.Temperament = Temperament.Aggressive,
+            })
+            {
+                var definitions = new DummyContent().Add(new TestContent().Create());
+                spoil(definitions.Enemies.Find(enemy => enemy.Key == DummyContent.Dummy));
+
+                Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.ArgumentException.With.Message.Contains($"'{DummyContent.Dummy}' is a dummy"));
+            }
         }
 
         [Test]
@@ -1899,6 +1949,10 @@ namespace Pit.Tests.Content
                 ("rat", CreatureKind.Beast),
                 ("rat_king", CreatureKind.Beast),
                 ("wolf", CreatureKind.Beast),
+                ("viper", CreatureKind.Beast),
+                ("fox", CreatureKind.Beast),
+                ("big_rat", CreatureKind.Beast),
+                ("training_dummy", CreatureKind.Humanoid),
                 ("bandit", CreatureKind.Humanoid),
                 ("bandit_archer", CreatureKind.Humanoid),
             }));
@@ -1922,7 +1976,7 @@ namespace Pit.Tests.Content
             Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.ArgumentException.With.Message.Contains("'rat'").And.Message.Contains("'rat_king'"));
         }
 
-        /// <summary>Every enemy type has its own loot table (design rule), so one enemy's drops are tuned without touching another's.</summary>
+        /// <summary>Every enemy type but a dummy has its own loot table (design rule), so one enemy's drops are tuned without touching another's.</summary>
         [Test]
         public void ShippedEnemies_EachHasItsOwnLootTable()
         {
@@ -1930,7 +1984,7 @@ namespace Pit.Tests.Content
             ref var content = ref blob.Value;
             var owners = new Dictionary<ContentId, string>();
 
-            foreach (var key in new[] { "rat", "rat_king", "wolf", "bandit", "bandit_archer" })
+            foreach (var key in new[] { "rat", "rat_king", "wolf", "viper", "fox", "big_rat", "bandit", "bandit_archer" })
             {
                 Assert.That(content.FindEnemy(new ContentId(key)), Is.GreaterThanOrEqualTo(0), $"{key} ships");
             }
@@ -1939,6 +1993,11 @@ namespace Pit.Tests.Content
             {
                 ref var enemy = ref content.Enemies[i];
                 string key = enemy.Key.ToString();
+                if (enemy.IsDummy)
+                {
+                    continue;
+                }
+
                 Assert.That(enemy.LootTableId, Is.Not.EqualTo(default(ContentId)), $"{key} has a loot table");
                 Assert.That(content.FindLootTable(enemy.LootTableId), Is.GreaterThanOrEqualTo(0), $"{key}: its loot table ships");
                 Assert.That(owners.TryAdd(enemy.LootTableId, key), Is.True, $"{key} shares its loot table with {(owners.TryGetValue(enemy.LootTableId, out var other) ? other : "")}");
@@ -2065,6 +2124,57 @@ namespace Pit.Tests.Content
             }
 
             Assert.That(KillWorth(ref content, economy, "rat"), Is.InRange(1.0, 3.0), "a rat's worth");
+        }
+
+        /// <summary>
+        /// The outpost's beasts stand between the rat and the wolf in health and attack. A kill gives the experience the training counts
+        /// on, so that its quests end at level 5.
+        /// </summary>
+        [Test]
+        public void ShippedOutpostBeasts_BetweenTheRatAndTheWolf()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            ref var rat = ref content.Enemies[content.FindEnemy(new ContentId("rat"))];
+            ref var wolf = ref content.Enemies[content.FindEnemy(new ContentId("wolf"))];
+
+            Assert.That(rat.XpReward, Is.EqualTo(20));
+            foreach (var (key, radius, experience) in new[] { ("viper", 0.3f, 35), ("fox", 0.33f, 45), ("big_rat", 0.42f, 50) })
+            {
+                ref var beast = ref content.Enemies[content.FindEnemy(new ContentId(key))];
+                Assert.That(beast.Stats.MaxHp, Is.GreaterThan(rat.Stats.MaxHp).And.LessThan(wolf.Stats.MaxHp), $"{key}: MaxHp");
+                Assert.That(beast.Stats.Attack, Is.GreaterThan(rat.Stats.Attack).And.LessThan(wolf.Stats.Attack), $"{key}: Attack");
+                Assert.That((beast.BodyRadius, beast.XpReward), Is.EqualTo((radius, experience)), key);
+            }
+        }
+
+        /// <summary>What the training teaches on each: vipers poison, foxes help their own, only big rats attack first.</summary>
+        [Test]
+        public void ShippedOutpostBeasts_FightAsTheTrainingTeaches()
+        {
+            var enemies = new ShippedContent().Create().Enemies;
+
+            var beasts = new[] { "rat", "viper", "fox", "big_rat" }.Select(key => enemies.Find(enemy => enemy.Key == key)).ToList();
+
+            Assert.That(beasts.Select(beast => beast.Temperament), Is.EqualTo(new[] { Temperament.Passive, Temperament.Passive, Temperament.Passive, Temperament.Aggressive }));
+            Assert.That(beasts.Select(beast => beast.Clan), Is.EqualTo(new[] { "", "", "foxes", "" }));
+            Assert.That(beasts[2].AssistRange, Is.GreaterThan(0f), "a fox comes to help");
+            Assert.That(beasts.Select(beast => beast.Skills), Is.EqualTo(new[] { new string[0], new[] { "poison_bite" }, new string[0], new string[0] }));
+        }
+
+        /// <summary>A big rat drops a potion now and then, of either kind, so that the training never needs the shop.</summary>
+        [Test]
+        public void ShippedBigRat_DropsPotionsNowAndThen()
+        {
+            using var blob = BuildShipped();
+
+            var loot = LootOf(ref blob.Value, "big_rat");
+
+            foreach (string potion in new[] { "heal_potion", "mana_potion" })
+            {
+                var entry = loot.Single(entry => entry.ItemId == new ContentId(potion));
+                Assert.That(entry.ChancePermille, Is.InRange(1, 200), potion);
+            }
         }
 
         /// <summary>What a kill brings on average, in gold: its gold and all it drops, the entries and the rolls, sold to the shop.</summary>
@@ -2199,6 +2309,120 @@ namespace Pit.Tests.Content
             {
                 Assert.That(arena.IsLow[c], Is.EqualTo(c == 34 || c == 90), $"cell {c}");
                 Assert.That(arena.Walkable[c], Is.EqualTo(c != 32 && c != 34 && c != 90), $"cell {c}");
+            }
+        }
+
+        /// <summary>An NPC blocks its cell as something low, and splits what it stands between into regions as a wall does.</summary>
+        [Test]
+        public void Build_Npc_ItsCellBlockedAndLow()
+        {
+            var definitions = new TestContent().Create();
+            var definition = Location(definitions, "arena");
+            for (int x = 0; x < 10; x++)
+            {
+                if (x != 4)
+                {
+                    definition.BlockedCells.Add(new int2(x, 5));
+                }
+            }
+
+            new DummyContent().Stand(definition, new int2(4, 5));
+
+            using var blob = new ContentBlobBuilder().Build(definitions);
+
+            ref var arena = ref blob.Value.Locations[blob.Value.FindLocation(new ContentId("arena"))];
+            Assert.That(arena.Npcs.Length, Is.EqualTo(1));
+            Assert.That((arena.Npcs[0].Id, arena.Npcs[0].Cell, arena.Npcs[0].Faces), Is.EqualTo((new ContentId(DummyContent.Npc), new int2(4, 5), new float2(-1f, 0f))));
+            Assert.That((arena.Walkable[54], arena.IsLow[54]), Is.EqualTo((false, true)));
+            Assert.That((arena.Walkable[44], arena.IsLow[44]), Is.EqualTo((true, false)));
+            Assert.That(arena.Regions[44], Is.Not.EqualTo(arena.Regions[64]));
+        }
+
+        /// <summary>An NPC stands on free ground of its own, outside the hub, and looks somewhere.</summary>
+        [Test]
+        public void Build_BadNpc_Throws()
+        {
+            foreach (var (location, cells, spoil) in new (string, int2[], Action<LocationDefinition>?)[]
+            {
+                ("arena", new[] { new int2(4, 4) }, arena => arena.BlockedCells.Add(new int2(4, 4))),
+                ("arena", new[] { new int2(10, 4) }, null),
+                ("arena", new[] { new int2(4, 4), new int2(4, 4) }, null),
+                // The entry's.
+                ("arena", new[] { new int2(1, 1) }, null),
+                // The rat's zone.
+                ("field", new[] { new int2(10, 10) }, null),
+                ("hub", new[] { new int2(4, 4) }, null),
+                ("arena", new[] { new int2(4, 4) }, arena => arena.Npcs[0].Faces = float2.zero),
+                ("arena", new[] { new int2(4, 4) }, arena => arena.Npcs[0].Faces = new float2(float.NaN, 1f)),
+                ("arena", new[] { new int2(4, 4) }, arena => arena.Npcs[0].Key = ""),
+            })
+            {
+                var definitions = new TestContent().Create();
+                var definition = Location(definitions, location);
+                foreach (var cell in cells)
+                {
+                    new DummyContent().Stand(definition, cell);
+                }
+
+                spoil?.Invoke(definition);
+
+                Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.ArgumentException.With.Message.Contains($"'{location}'").And.Message.Contains("NPC"));
+            }
+        }
+
+        [Test]
+        public void Build_Passages_InContentOrder()
+        {
+            var definitions = new TestContent().Create();
+            var definition = Location(definitions, "field");
+            // Partly past the map's edge.
+            var stairs = new PassageArea { Min = new float2(-2f, 3f), Size = new float2(3f, 1.5f) };
+            definition.Passages.Add(new PassageDefinition { Position = new float2(8.5f, 3f), Area = stairs, Target = "cellar", IsFoundByWalking = true });
+            definition.Passages.Add(new PassageDefinition { Position = new float2(2f, 9.5f), Area = _cell, Target = "hub" });
+
+            using var blob = new ContentBlobBuilder().Build(definitions);
+
+            ref var passages = ref blob.Value.Locations[blob.Value.FindLocation(new ContentId("field"))].Passages;
+            Assert.That(passages.Length, Is.EqualTo(2));
+            Assert.That((passages[0].Position, passages[0].Area.Min, passages[0].Area.Size, passages[0].Target, passages[0].IsFoundByWalking), Is.EqualTo((new float2(8.5f, 3f), stairs.Min, stairs.Size, new ContentId("cellar"), true)));
+            Assert.That((passages[1].Position, passages[1].Target, passages[1].IsFoundByWalking), Is.EqualTo((new float2(2f, 9.5f), new ContentId("hub"), false)));
+        }
+
+        /// <summary>A passage leads somewhere else from ground a group can walk to from the entry, and nobody finds the hub by walking.</summary>
+        [Test]
+        public void Build_BadPassage_Throws()
+        {
+            var cellar = new PassageDefinition { Position = new float2(8.5f, 3f), Area = _cell, Target = "cellar", IsFoundByWalking = true };
+            foreach (var (location, passage, block) in new (string, PassageDefinition, int2[])[]
+            {
+                ("hub", new PassageDefinition { Position = new float2(4.5f, 4.5f), Area = _cell, Target = "field" }, new int2[0]),
+                ("field", new PassageDefinition { Position = cellar.Position, Area = _cell, Target = "" }, new int2[0]),
+                ("field", new PassageDefinition { Position = cellar.Position, Area = _cell, Target = "nowhere" }, new int2[0]),
+                ("field", new PassageDefinition { Position = cellar.Position, Area = _cell, Target = "field" }, new int2[0]),
+                ("field", new PassageDefinition { Position = cellar.Position, Area = _cell, Target = "hub", IsFoundByWalking = true }, new int2[0]),
+                ("field", new PassageDefinition { Position = new float2(float.NaN, 3f), Area = _cell, Target = "cellar" }, new int2[0]),
+                ("field", new PassageDefinition { Position = new float2(20f, 3f), Area = _cell, Target = "cellar" }, new int2[0]),
+                ("field", WithArea(default, default), new int2[0]),
+                ("field", WithArea(default, new float2(1f, 0f)), new int2[0]),
+                ("field", WithArea(default, new float2(-1f, 1f)), new int2[0]),
+                ("field", WithArea(new float2(float.NaN, 0f), 1f), new int2[0]),
+                ("field", WithArea(default, new float2(1f, float.PositiveInfinity)), new int2[0]),
+                ("field", cellar, new[] { new int2(8, 3) }),
+                // Free ground with walls all round it.
+                ("field", cellar, new[] { new int2(7, 3), new int2(9, 3), new int2(8, 2), new int2(8, 4) }),
+            })
+            {
+                var definitions = new TestContent().Create();
+                var definition = Location(definitions, location);
+                definition.Passages.Add(passage);
+                definition.BlockedCells.AddRange(block);
+
+                Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.ArgumentException.With.Message.Contains($"'{location}'").And.Message.Contains("Passage"), $"{location} to '{passage.Target}' at {passage.Position}, {passage.Area.Size} at {passage.Area.Min}");
+            }
+
+            PassageDefinition WithArea(float2 min, float2 size)
+            {
+                return new PassageDefinition { Position = cellar.Position, Area = new PassageArea { Min = min, Size = size }, Target = "cellar" };
             }
         }
 

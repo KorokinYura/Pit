@@ -260,6 +260,55 @@ namespace Pit.Tests.Content
             }
         }
 
+        /// <summary>Each of the outpost's beasts has a trophy of its own, like the tails in all but the price; no other enemy drops it.</summary>
+        [TestCase("viper", "viper_skin")]
+        [TestCase("fox", "fox_tail")]
+        [TestCase("big_rat", "rat_skull")]
+        public void ShippedOutpostBeast_AloneDropsItsTrophy(string enemy, string trophy)
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            int index = content.FindItem(new ContentId(trophy));
+            Assert.That(index, Is.GreaterThanOrEqualTo(0), $"{trophy} ships");
+            ref var item = ref content.Items[index];
+            ref var tail = ref content.Items[content.FindItem(new ContentId("rat_tail"))];
+            Assert.That((item.Kind, item.MaxStack, item.Rarity), Is.EqualTo((ItemKind.Trophy, tail.MaxStack, tail.Rarity)));
+
+            var droppedBy = new List<ContentId>();
+            for (int t = 0; t < content.LootTables.Length; t++)
+            {
+                ref var table = ref content.LootTables[t];
+                for (int i = 0; i < table.Entries.Length; i++)
+                {
+                    if (table.Entries[i].ItemId == item.Id && table.Entries[i].ChancePermille > 0)
+                    {
+                        droppedBy.Add(table.Id);
+                    }
+                }
+            }
+
+            Assert.That(droppedBy, Is.EqualTo(new[] { content.Enemies[content.FindEnemy(new ContentId(enemy))].LootTableId }));
+        }
+
+        /// <summary>An outpost beast drops a whole item of rank 0 as rarely as every ordinary enemy (docs/design/demo.md): one kill in a thousand, all such items together.</summary>
+        [TestCase("viper")]
+        [TestCase("fox")]
+        [TestCase("big_rat")]
+        public void ShippedOutpostBeast_RarelyDropsAWholeItemOfRankZero(string enemy)
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            ref var table = ref content.LootTables[content.FindLootTable(content.Enemies[content.FindEnemy(new ContentId(enemy))].LootTableId)];
+
+            Assert.That(table.Rolls.Length, Is.EqualTo(1));
+            Assert.That(table.Rolls[0].ChancePerMillion, Is.EqualTo(1000));
+            foreach (var id in table.Rolls[0].ItemIds.ToArray())
+            {
+                ref var item = ref content.Items[content.FindItem(id)];
+                Assert.That((item.Kind, item.Rank), Is.EqualTo((ItemKind.Equipment, 0)), id.ToString());
+            }
+        }
+
         [Test]
         public void ShippedTailCollector_BringsATrophy()
         {
@@ -1089,8 +1138,33 @@ namespace Pit.Tests.Content
             Assert.That(king.SkillIds[0], Is.EqualTo(strike.Id), "first of its skills");
             for (int i = 0; i < content.Enemies.Length; i++)
             {
-                Assert.That(content.Enemies[i].IsControlImmune, Is.EqualTo(content.Enemies[i].Id == king.Id), content.Enemies[i].Key.ToString());
+                Assert.That(content.Enemies[i].IsControlImmune, Is.EqualTo(content.Enemies[i].Id == king.Id || content.Enemies[i].IsDummy), content.Enemies[i].Key.ToString());
             }
+        }
+
+        /// <summary>The king the training ends with: long to kill, and weak enough for a level 5 character alone with its potions.</summary>
+        [Test]
+        public void RatKing_LongAndWeak()
+        {
+            using var blob = BuildShipped();
+            ref var stats = ref blob.Value.Enemies[blob.Value.FindEnemy(new ContentId("rat_king"))].Stats;
+
+            Assert.That((stats.MaxHp, stats.Attack, stats.MagicAttack, stats.Defense, stats.MagicDefense), Is.EqualTo((1000, 5, 5, 120, 120)));
+        }
+
+        /// <summary>The king's fang: a part no recipe asks for yet, given by his quest and seldom found on him again.</summary>
+        [Test]
+        public void KingsFang_APartOfNoRecipe()
+        {
+            var content = new ShippedContent().Create();
+            var fang = content.Items.Single(item => item.Key == "kings_fang");
+            var blade = content.Items.Single(item => item.Key == "long_sword_blade");
+
+            Assert.That((fang.Kind, fang.MaxStack, fang.Price, fang.IsSellable), Is.EqualTo((ItemKind.Part, blade.MaxStack, blade.Price, true)));
+            Assert.That(content.Recipes.SelectMany(recipe => recipe.Ingredients).Select(ingredient => ingredient.Item), Has.No.Member("kings_fang"));
+            Assert.That(content.Quests.Where(quest => quest.RewardItems.Any(reward => reward.Item == "kings_fang")).Select(quest => quest.Key), Is.EqualTo(new[] { "the_rat_king" }));
+            var dropped = content.LootTables.SelectMany(table => table.Entries.Where(entry => entry.Item == "kings_fang").Select(entry => (table.Key, entry.ChancePermille)));
+            Assert.That(dropped, Is.EqualTo(new[] { ("rat_king_loot", 50) }));
         }
 
         /// <summary>The rat king resists a sure debuff 3 times of 10 (Yura, 2026-12-23): by the shipped config a resist of 43 lands 100 of 143.</summary>
@@ -1174,10 +1248,10 @@ namespace Pit.Tests.Content
 
         /// <summary>
         /// Double strike (Yura, 2026-12-23: a skill that hits twice; the numbers placeholders): two full blows at one enemy, with
-        /// Whirlwind's weapons, learned for gold.
+        /// Whirlwind's weapons. The warrior has it from the hire and learns Battle cry for gold instead.
         /// </summary>
         [Test]
-        public void Warrior_LearnsDoubleStrike()
+        public void Warrior_StartsWithDoubleStrike_LearnsBattleCry()
         {
             using var blob = BuildShipped();
             ref var content = ref blob.Value;
@@ -1195,9 +1269,11 @@ namespace Pit.Tests.Content
                 Assert.That((strike.AtLevel(level).ManaCost, strike.AtLevel(level).CooldownTicks), Is.EqualTo((8, 60)), $"level {level}");
             }
 
-            int learnable = warrior.FindLearnable(strike.Id);
-            Assert.That(learnable, Is.GreaterThanOrEqualTo(0), "the warrior learns it");
-            Assert.That(NeedsOf(warrior.Learnable[learnable].Needs), Is.EqualTo((4, 600, true)));
+            Assert.That(warrior.SkillIds.ToArray(), Is.EqualTo(new[] { new ContentId("slash"), strike.Id }), "known from the hire");
+            Assert.That(warrior.FindLearnable(strike.Id), Is.LessThan(0));
+            int cry = warrior.FindLearnable(new ContentId("battle_cry"));
+            Assert.That(cry, Is.GreaterThanOrEqualTo(0), "the warrior learns Battle cry");
+            Assert.That(NeedsOf(warrior.Learnable[cry].Needs), Is.EqualTo((2, 300, true)));
             Assert.That(NeedsOf(strike.AtLevel(2).Needs), Is.EqualTo((7, 800, true)));
             Assert.That(NeedsOf(strike.AtLevel(3).Needs), Is.EqualTo((10, 1600, true)));
         }

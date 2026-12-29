@@ -8,8 +8,10 @@ using Pit.Sim.Combat;
 using Pit.Sim.Core;
 using Pit.Sim.Effects;
 using Pit.Sim.Items;
+using Pit.Sim.Locations;
 using Pit.Sim.Movement;
 using Pit.Sim.Progression;
+using Pit.Sim.Quests;
 using Pit.Sim.Roster;
 using Pit.Sim.Setup;
 using Pit.Sim.Skills;
@@ -25,9 +27,10 @@ namespace Pit.Tests.Core
     {
         /// <summary>
         /// Rejoin places its members before every later command of the tick, so hub-only commands see them out in the
-        /// location (the same slot Send and Recall have).
+        /// location (the same slot Send and Recall have); a group that goes through a passage has them rise at its new entry.
         /// </summary>
-        [TestCase(typeof(RejoinGroupSystem), typeof(RecallGroupSystem))]
+        [TestCase(typeof(UsePassageSystem), typeof(RecallGroupSystem))]
+        [TestCase(typeof(RejoinGroupSystem), typeof(UsePassageSystem))]
         [TestCase(typeof(ObserveGroupSystem), typeof(RejoinGroupSystem))]
         [TestCase(typeof(ManualCommandSystem), typeof(RejoinGroupSystem))]
         [TestCase(typeof(ItemCommandSystem), typeof(RejoinGroupSystem))]
@@ -48,6 +51,20 @@ namespace Pit.Tests.Core
         [TestCase(typeof(PlayerStateBootstrapSystem), typeof(LocationBootstrapSystem))]
         [TestCase(typeof(HireCharacterSystem), typeof(PlayerStateBootstrapSystem))]
         public void CommandGroup_BootstrapsBeforeHire(Type later, Type earlier)
+        {
+            Assert.That(IsDeclaredAfter(later, earlier), Is.True, $"{later.Name} is not declared to run after {earlier.Name}");
+        }
+
+        /// <summary>
+        /// Quick start's opening is there for the tick's commands; a new game sees the tick's hires, and its group and watch
+        /// request are there for the commands after it.
+        /// </summary>
+        [TestCase(typeof(CompleteTrainingSystem), typeof(PlayerStateBootstrapSystem))]
+        [TestCase(typeof(HireCharacterSystem), typeof(CompleteTrainingSystem))]
+        [TestCase(typeof(StartGameSystem), typeof(HireCharacterSystem))]
+        [TestCase(typeof(CreateGroupSystem), typeof(StartGameSystem))]
+        [TestCase(typeof(ObserveGroupSystem), typeof(StartGameSystem))]
+        public void CommandGroup_StartGameHasAFixedSlot(Type later, Type earlier)
         {
             Assert.That(IsDeclaredAfter(later, earlier), Is.True, $"{later.Name} is not declared to run after {earlier.Name}");
         }
@@ -246,6 +263,14 @@ namespace Pit.Tests.Core
             Assert.That(IsDeclaredAfter(later, earlier), Is.True, $"{later.Name} is not declared to run after {earlier.Name}");
         }
 
+        /// <summary>Only who lives through the tick finds a passage.</summary>
+        [Test]
+        public void ResolveGroup_PassagesFoundAfterTheDeaths()
+        {
+            Assert.That(GroupOf(typeof(FindPassageSystem)), Is.EqualTo(typeof(SimResolveGroup)));
+            Assert.That(IsDeclaredAfter(typeof(FindPassageSystem), typeof(HealLedOutSystem)), Is.True);
+        }
+
         /// <summary>
         /// Mana comes back with the tick's heals: capped at the maximum the tick's stats give, before the damage and the
         /// deaths. The settings of the stats window keep their slot after the crafts.
@@ -259,6 +284,25 @@ namespace Pit.Tests.Core
         public void ManaRestoreAndThresholds_HaveFixedSlots(Type later, Type earlier)
         {
             Assert.That(IsDeclaredAfter(later, earlier), Is.True, $"{later.Name} is not declared to run after {earlier.Name}");
+        }
+
+        /// <summary>
+        /// A talk's event (TalkedEvent, made in the input group) is there for the quests' progress in the same tick; the clock takes
+        /// the last tick's away before.
+        /// </summary>
+        [Test]
+        public void TalkedEvent_MadeBeforeTheRewards()
+        {
+            Assert.That(GroupOf(typeof(CharacterDecisionSystem)), Is.EqualTo(typeof(SimInputGroup)));
+            Assert.That(GroupOf(typeof(Pit.Sim.Quests.QuestProgressSystem)), Is.EqualTo(typeof(SimRewardGroup)));
+            Assert.That(GroupOf(typeof(SimClockSystem)), Is.EqualTo(typeof(SimCommandGroup)));
+            Assert.That(IsDeclaredAfter(typeof(SimRewardGroup), typeof(SimInputGroup)), Is.True);
+            Assert.That(IsDeclaredAfter(typeof(SimInputGroup), typeof(SimCommandGroup)), Is.True);
+        }
+
+        private Type GroupOf(Type system)
+        {
+            return system.GetCustomAttribute<UpdateInGroupAttribute>().GroupType;
         }
 
         /// <summary>True when a chain of UpdateAfter/UpdateBefore attributes puts <paramref name="later"/> after <paramref name="earlier"/>.</summary>

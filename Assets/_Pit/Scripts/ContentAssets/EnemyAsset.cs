@@ -46,6 +46,8 @@ namespace Pit.ContentAssets
         public float AssistRange;
         [Tooltip("A boss's: no stun lands on it and nothing pushes it. Poison, taunts and other debuffs still land, by its DebuffResist and Resistance.")]
         public bool IsControlImmune;
+        [Tooltip("A training dummy: it never acts, moves or dies, heals at once and gives nothing; no character goes for it by itself. Its look is one still picture (Idle, a single frame). It needs no loot table, experience, gold, clan or skills, AggroRange 0 and Passive; its BasicAttack is never used.")]
+        public bool IsDummy;
 
         /// <summary><see cref="Look"/>, then the <see cref="OtherLooks"/> in their order.</summary>
         public IEnumerable<BodyLook> AllLooks => OtherLooks.Prepend(Look);

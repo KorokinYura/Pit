@@ -17,6 +17,8 @@ namespace Pit.Authoring
     /// </summary>
     public sealed class ContentAssetConverter
     {
+        private const int StarterLineCount = 2;
+
         private readonly MapReader _mapReader;
 
         public ContentAssetConverter(MapReader mapReader)
@@ -126,6 +128,12 @@ namespace Pit.Authoring
 
         private ClassDefinition ToDefinition(ClassAsset asset)
         {
+            // The content blob knows no texts, so nothing after this could tell that the new game's screen would lack them.
+            if (asset.IsStarter && (asset.Lines.Count != StarterLineCount || asset.Lines.Exists(string.IsNullOrWhiteSpace)))
+            {
+                throw new ArgumentException($"Class '{asset.name}' is a starter class, so it needs {StarterLineCount} {nameof(asset.Lines)} on how it plays, none of them blank.", nameof(asset));
+            }
+
             return new ClassDefinition
             {
                 Key = asset.name,
@@ -314,6 +322,7 @@ namespace Pit.Authoring
                 Clan = asset.Clan ?? string.Empty,
                 AssistRange = asset.AssistRange,
                 IsControlImmune = asset.IsControlImmune,
+                IsDummy = asset.IsDummy,
             };
         }
 
@@ -346,13 +355,16 @@ namespace Pit.Authoring
 
         private QuestDefinition ToDefinition(QuestAsset asset)
         {
+            CheckLines(asset);
             var definition = new QuestDefinition
             {
                 Key = asset.name,
                 Requires = asset.Requires != null ? asset.Requires.name : null,
+                Giver = asset.Giver != null ? asset.Giver.name : null,
                 IsRepeatable = asset.IsRepeatable,
                 RewardGold = asset.RewardGold,
                 RewardActiveCharacterSlots = asset.RewardActiveCharacterSlots,
+                IsTraining = asset.IsTraining,
             };
             foreach (var objective in asset.Objectives)
             {
@@ -362,6 +374,7 @@ namespace Pit.Authoring
                     Enemy = objective.Enemy != null ? objective.Enemy.name : null,
                     Location = objective.Location != null ? objective.Location.name : null,
                     Item = objective.Item != null ? objective.Item.name : null,
+                    Npc = objective.Npc != null ? objective.Npc.name : null,
                     Count = objective.Count,
                 });
             }
@@ -371,7 +384,36 @@ namespace Pit.Authoring
                 definition.RewardItems.Add(new QuestRewardDefinition { Item = KeyOf(reward.Item), Count = reward.Count });
             }
 
+            foreach (var location in asset.OpensLocations)
+            {
+                definition.OpensLocations.Add(KeyOf(location));
+            }
+
             return definition;
+        }
+
+        /// <summary>What the NPC who gives a quest says: no blank line, none without a giver, and with one something at the claim.</summary>
+        private void CheckLines(QuestAsset asset)
+        {
+            if (HasBlank(asset.OfferLines) || HasBlank(asset.MetLines) || HasBlank(asset.DoneLines))
+            {
+                throw new ArgumentException($"Quest '{asset.name}' has an empty line; write it or remove it.", nameof(asset));
+            }
+
+            if (asset.Giver == null && asset.OfferLines.Count + asset.MetLines.Count + asset.DoneLines.Count > 0)
+            {
+                throw new ArgumentException($"Quest '{asset.name}' has lines but no Giver to say them.", nameof(asset));
+            }
+
+            if (asset.Giver != null && asset.DoneLines.Count == 0)
+            {
+                throw new ArgumentException($"Quest '{asset.name}' has a Giver, so it needs DoneLines.", nameof(asset));
+            }
+        }
+
+        private bool HasBlank(List<string> lines)
+        {
+            return lines.Exists(string.IsNullOrWhiteSpace);
         }
 
         private SetDefinition ToDefinition(SetAsset asset)
@@ -404,6 +446,24 @@ namespace Pit.Authoring
                 EntryPosition = asset.EntryPosition,
                 IsHub = asset.IsHub,
             };
+            for (int i = 0; i < asset.Npcs.Count; i++)
+            {
+                var place = asset.Npcs[i];
+                CheckNpc(asset, i, place.Npc);
+                definition.Npcs.Add(new NpcDefinition { Key = place.Npc!.name, Cell = place.Cell, Faces = place.Faces });
+            }
+
+            foreach (var place in asset.Passages)
+            {
+                definition.Passages.Add(new PassageDefinition
+                {
+                    Position = place.Position,
+                    Area = new PassageArea { Min = place.AreaMin, Size = place.AreaSize },
+                    Target = KeyOf(place.Target),
+                    IsFoundByWalking = place.IsFoundByWalking,
+                });
+            }
+
             // A zone is the walkable cells painted with its tile on the map's Zones tilemap.
             for (int i = 0; i < asset.SpawnZones.Count; i++)
             {
@@ -418,6 +478,31 @@ namespace Pit.Authoring
             }
 
             return definition;
+        }
+
+        /// <summary>Every entry names an NPC with a name, a complete standing clip and a shadow, all it is drawn with, no blank remark, and nothing it bars but where a passage beside it leads.</summary>
+        private void CheckNpc(LocationAsset location, int index, NpcAsset? npc)
+        {
+            // Unity's null check: it also catches a reference to a deleted asset.
+            if (npc == null)
+            {
+                throw new ArgumentException($"Location '{location.name}' NPC {index} is empty; set it to an NPC asset or remove the entry.", nameof(location));
+            }
+
+            if (string.IsNullOrEmpty(npc.DisplayName) || !npc.Look.Idle.IsComplete || npc.Look.ShadowWidth <= 0f)
+            {
+                throw new ArgumentException($"NPC '{npc.name}' of location '{location.name}' needs a DisplayName, a Look with a complete Idle clip and a ShadowWidth above 0.", nameof(location));
+            }
+
+            if (HasBlank(npc.Remarks) || (npc.AlwaysRemarks && npc.Remarks.Count == 0))
+            {
+                throw new ArgumentException($"NPC '{npc.name}' of location '{location.name}' has an empty remark, or AlwaysRemarks without any Remarks.", nameof(location));
+            }
+
+            if (npc.Bars != null && !location.Passages.Exists(passage => passage.Target == npc.Bars))
+            {
+                throw new ArgumentException($"NPC '{npc.name}' of location '{location.name}' bars the way to '{npc.Bars.name}', but no passage there leads to it; add the passage or clear its Bars.", nameof(location));
+            }
         }
 
         /// <summary>

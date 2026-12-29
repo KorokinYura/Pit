@@ -6,7 +6,9 @@ using Pit.Sim.Economy;
 using Pit.Sim.Items;
 using Pit.Sim.Progression;
 using Pit.Sim.Roster;
+using Pit.Sim.Skills;
 using Pit.Sim.Stats;
+using Pit.UI.Common;
 using Unity.Collections;
 using Unity.Entities;
 
@@ -14,7 +16,7 @@ namespace Pit.UI.Tavern
 {
     /// <summary>
     /// Reads the tavern window's part of the world, read-only, while the window is open (made with each opening by
-    /// <see cref="TavernWindowFactory"/>, its queries built once there). The classes (in the catalog's order, those the
+    /// <see cref="TavernWindowFactory"/>, its queries built once there), and what a new game's creation screen shows. The classes (in the catalog's order, those the
     /// content has) and the look options are copied from the content blob only when the blob changed; the economy's rules
     /// are compared each frame; the hired count and the gold are the roster's (<see cref="RosterSnapshot"/>), never read a
     /// second time. The read changes only with what is in it, so a steady frame allocates nothing. A hire is checked by the
@@ -62,6 +64,20 @@ namespace Pit.UI.Tavern
             _economy = economy;
             _leveling = leveling;
             _statRules = statRules;
+        }
+
+        /// <summary>With queries of its own, for one reader a game (a new game's); they are owned by the world and disposed with it.</summary>
+        public TavernReader(World world, RosterReader roster, ContentAssetIndex assets)
+            : this(
+                world,
+                roster,
+                assets,
+                world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>()),
+                world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<EconomyRules>()),
+                world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<LevelingRules>()),
+                world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<StatRules>()),
+                world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<Character>(), ComponentType.ReadOnly<Appearance>(), ComponentType.ReadOnly<EquipmentSlot>()))
+        {
         }
 
         /// <summary>Its version changes only with what is in it.</summary>
@@ -369,11 +385,21 @@ namespace Pit.UI.Tavern
                 }
 
                 default(StartingGear).Wear(ref entry, worn);
+                var user = new SkillUser(default(SkillRequirements).GearOf(worn, ref content), hire.Final.ShotRange, default);
+                var skills = new List<ContentId>(entry.SkillIds.Length);
+                for (int k = 0; k < entry.SkillIds.Length; k++)
+                {
+                    if (entry.SkillIds[k] != entry.BasicAttackSkillId)
+                    {
+                        skills.Add(entry.SkillIds[k]);
+                    }
+                }
+
                 var equipment = worn.ToArray();
                 // A helmet or a hood hides the hair, and the hair is what the editor changes (decision 46).
                 equipment[helmet].ItemId = default;
                 string name = _assets.ClassName(id);
-                classes.Add(new ClassFacts(id, name, _assets.ClassIcon(id), entry.IsStarter, name + LevelOne, stats, wearing, equipment));
+                classes.Add(new ClassFacts(id, name, _assets.ClassIcon(id), entry.IsStarter, name + LevelOne, stats, wearing, equipment, _assets.ClassLines(id), skills, user));
             }
         }
 

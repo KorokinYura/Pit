@@ -9,6 +9,8 @@ namespace Pit.Sim.Quests
     public struct TakeQuestRequest : IComponentData
     {
         public ContentId QuestId;
+        /// <summary>Who stands beside the NPC that gives it; not read for a quest without a giver.</summary>
+        public Entity Character;
     }
 
     /// <summary>Drops an active quest; its progress is lost.</summary>
@@ -21,5 +23,7 @@ namespace Pit.Sim.Quests
     public struct TurnInQuestRequest : IComponentData
     {
         public ContentId QuestId;
+        /// <summary>Who stands beside the NPC that gave it and gets the reward items; not read for a quest without a giver.</summary>
+        public Entity Character;
     }
 }

@@ -12,22 +12,25 @@ namespace Pit.Presentation.Roster
         /// <summary>A Kill objective's location; None for anywhere.</summary>
         public readonly ContentId LocationId;
         public readonly ContentId ItemId;
-        /// <summary>Kills, items or the level asked.</summary>
+        /// <summary>A TalkTo objective's NPC.</summary>
+        public readonly ContentId NpcId;
+        /// <summary>Kills, items, hits or the level asked; 1 for what is done or not.</summary>
         public readonly int Count;
 
-        public QuestObjective(QuestObjectiveKind kind, ContentId enemyId, ContentId locationId, ContentId itemId, int count)
+        public QuestObjective(QuestObjectiveKind kind, ContentId enemyId, ContentId locationId, ContentId itemId, int count, ContentId npcId = default)
         {
             Kind = kind;
             EnemyId = enemyId;
             LocationId = locationId;
             ItemId = itemId;
             Count = count;
+            NpcId = npcId;
         }
 
-        public bool Equals(QuestObjective other) => Kind == other.Kind && EnemyId == other.EnemyId && LocationId == other.LocationId && ItemId == other.ItemId && Count == other.Count;
+        public bool Equals(QuestObjective other) => Kind == other.Kind && EnemyId == other.EnemyId && LocationId == other.LocationId && ItemId == other.ItemId && NpcId == other.NpcId && Count == other.Count;
 
         public override bool Equals(object? obj) => obj is QuestObjective other && Equals(other);
 
-        public override int GetHashCode() => HashCode.Combine(Kind, EnemyId, LocationId, ItemId, Count);
+        public override int GetHashCode() => HashCode.Combine(Kind, EnemyId, LocationId, ItemId, NpcId, Count);
     }
 }

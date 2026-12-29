@@ -72,6 +72,7 @@ namespace Pit.DevTools
             _bag = bag;
             _raised = new TickHold<Entity>(clock);
             view.QuickStartAsked = StartQuickly;
+            view.TrainingAsked = _commands.CompleteTraining;
             view.SpeedChosen = index => _speed.Choose(config.Speeds[index]);
             view.GoldAsked = _commands.GiveGold;
             view.KillAsked = KillEnemies;

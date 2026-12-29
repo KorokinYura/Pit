@@ -6,14 +6,15 @@ namespace Pit.Commands
     /// <summary>One save message for the player, posted by the save session to <see cref="SaveNotices"/> (decision 67).</summary>
     public sealed class SaveNotice
     {
-        public SaveNotice(SaveNoticeKind kind, string folder, IReadOnlyList<string>? fileNames = null, IReadOnlyList<string>? warnings = null, string reason = "", bool isQuit = false)
+        public SaveNotice(SaveNoticeKind kind, string folder, IReadOnlyList<string>? fileNames = null, IReadOnlyList<string>? warnings = null, string reason = "", SaveNoticeExit exit = SaveNoticeExit.None, bool hasSave = true)
         {
             Kind = kind;
             Folder = folder;
             FileNames = fileNames ?? Array.Empty<string>();
             Warnings = warnings ?? Array.Empty<string>();
             Reason = reason;
-            IsQuit = isQuit;
+            Exit = exit;
+            HasSave = hasSave;
         }
 
         public SaveNoticeKind Kind { get; }
@@ -30,7 +31,10 @@ namespace Pit.Commands
         /// <summary>Why a save failed (the exception's message); empty for the other kinds.</summary>
         public string Reason { get; }
 
-        /// <summary>A failed save of Save and quit: the game stayed open and the message offers Quit without saving and Stay.</summary>
-        public bool IsQuit { get; }
+        /// <summary>The way out whose save failed: the game stayed open, and the message offers that way without saving, and Stay.</summary>
+        public SaveNoticeExit Exit { get; }
+
+        /// <summary>For a failed save: an earlier save of this game is on disk; a new game has none before its first.</summary>
+        public bool HasSave { get; }
     }
 }

@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using NUnit.Framework;
+using Pit.App;
 using Pit.Commands;
 using Pit.ContentAssets;
 using Pit.Presentation;
@@ -17,6 +18,8 @@ using Pit.Presentation.Settings;
 using Pit.Presentation.Spells;
 using Pit.Presentation.Units;
 using Pit.Presentation.Village;
+using Pit.Save;
+using Pit.Save.Records;
 using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
@@ -28,6 +31,7 @@ using Pit.Sim.Loot;
 using Pit.Sim.Navigation;
 using Pit.Sim.Physics;
 using Pit.Sim.Progression;
+using Pit.Sim.Quests;
 using Pit.Sim.Roster;
 using Pit.Sim.Skills;
 using Pit.Sim.Stats;
@@ -36,10 +40,14 @@ using Pit.UI;
 using Pit.UI.BottomBar;
 using Pit.UI.Common;
 using Pit.UI.GroupPanel;
+using Pit.UI.Menu;
+using Pit.UI.NewGame;
 using Pit.UI.Settings;
 using Pit.UI.Skills;
+using Pit.UI.Training;
 using Pit.UI.Windowing;
 using TMPro;
+using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Transforms;
@@ -109,6 +117,7 @@ namespace Pit.Tests.PlayMode
         private readonly Vector2Int _closeSmall = new Vector2Int(300, 200);
 
         private readonly GameScenes _game = new GameScenes();
+        private readonly SceneTrips _scenes;
         private SimulatedKeyboard? _keyboard;
         private float _timeScale;
         // Set once the game is in the field; the stop gives it back watched.
@@ -124,6 +133,11 @@ namespace Pit.Tests.PlayMode
         private Action? _switchOff;
         // A stop took the group out of the field to another location: the tear-down recalls it.
         private bool _isGroupAway;
+
+        public ScreenshotTour()
+        {
+            _scenes = new SceneTrips(_game);
+        }
 
         [SetUp]
         public void SetUp()
@@ -142,6 +156,8 @@ namespace Pit.Tests.PlayMode
             _keyboard = null;
             _screen?.Dispose();
             _screen = null;
+            // Before what is put back below: that is the game's, and needs its world.
+            yield return _scenes.BackToSlotOne();
             if (_windBefore is { } windBefore)
             {
                 _game.SetWind(windBefore);
@@ -1689,7 +1705,7 @@ namespace Pit.Tests.PlayMode
             var hero = Selected();
             Become(hero, StartsWithBurst, "a class that starts with a shot that bursts");
             yield return OpenSkills(hero);
-            yield return ShootSkillTip(ShownSkills(), BurstOf(hero), "\nCast ", "132-fireball-tip");
+            yield return ShootSkillTip(ShownSkills(), BurstOf(hero), "\nCast ", "138-fireball-tip");
         }
 
         /// <summary>The hero of <see cref="MageFireball"/> in its group's page of the groups window: its level and class in the row. The hero is put back after.</summary>
@@ -1956,14 +1972,8 @@ namespace Pit.Tests.PlayMode
             HideCanvas();
             FreezeDecisions();
             var watched = _game.Container.Resolve<WatchedLocation>();
-            var sender = _game.Container.Resolve<ISimCommandSender>();
             var walled = FirstWalled();
-            _isGroupAway = true;
-            sender.RecallGroup(_group);
-            yield return WaitUntil(() => watched.IsHub, "the group is recalled");
-            sender.SendGroup(_group, walled);
-            yield return WaitUntil(() => watched.IsLocation && watched.Id == walled, "the group is in the walled location");
-            yield return _game.FadeEnd();
+            yield return EnterLocation(walled);
             yield return WaitUntil(() => HasEnemies(watched.Index), "its enemies stand in it");
             yield return _game.NextTick();
             float2 size = watched.Size;
@@ -1979,13 +1989,150 @@ namespace Pit.Tests.PlayMode
             }
 
             var entityManager = _game.World.EntityManager;
-            foreach (var unit in _game.Living(watched.Index))
+            var units = _game.Living(watched.Index);
+            Assert.That(_game.Container.Resolve<ContentAssetIndex>().TryGetLocation(walled, out var asset), Is.True);
+            foreach (var zone in asset!.SpawnZones)
+            {
+                var kind = new ContentId(zone.Enemy!.name);
+                Assert.That(Array.Exists(units, unit => entityManager.HasComponent<EnemyUnit>(unit) && entityManager.GetComponentData<EnemyUnit>(unit).DefinitionId == kind), Is.True, $"{zone.Enemy.name} lives in it");
+            }
+
+            foreach (var unit in units)
             {
                 Assert.That(view.Shows(entityManager.GetComponentData<LocalTransform>(unit).Position.xy - watched.Origin), Is.True, "every unit in it is on the screen");
                 Assert.That(_game.Container.Resolve<UnitViews>().TryGetView(unit, out _), Is.True, "and drawn");
             }
 
             Shoot("55-walled-location");
+        }
+
+        /// <summary>The main menu, reached by leaving the game, then its page of slots: the game's own, others beside it and the last one free. The tear-down goes back to slot 1.</summary>
+        [UnityTest]
+        public IEnumerator MainMenu()
+        {
+            yield return StartInField();
+            FillSlots();
+            yield return LeaveToMenu();
+            var menu = Object.FindAnyObjectByType<MenuView>();
+            Assert.That((menu.Main.gameObject.activeSelf, menu.Continue.interactable), Is.EqualTo((true, true)), "the first page, with a game to continue");
+            ShootMenu("132-menu");
+
+            menu.NewGame.onClick.Invoke();
+            yield return Frames(3);
+            Assert.That(menu.Slots.gameObject.activeSelf, Is.True, "the page of slots");
+            for (int i = 0; i < menu.Rows.Count; i++)
+            {
+                Assert.That(menu.Rows[i].Continue.gameObject.activeSelf, Is.EqualTo(i < menu.Rows.Count - 1), $"slot {i + 1}: all are taken but the last");
+            }
+
+            ShootMenu("133-menu-slots");
+        }
+
+        /// <summary>The creation screen of a new game, begun from the menu in its last slot. The tear-down leaves it before anybody is made, so nothing is saved.</summary>
+        [UnityTest]
+        public IEnumerator NewGame()
+        {
+            yield return StartInField();
+            yield return LeaveToMenu();
+            // It goes with the menu.
+            _screen!.Dispose();
+            _screen = null;
+            var menu = Object.FindAnyObjectByType<MenuView>();
+            menu.NewGame.onClick.Invoke();
+            var slot = menu.Rows[menu.Rows.Count - 1];
+            Assert.That(slot.Continue.gameObject.activeSelf, Is.False, "the last slot is free");
+            slot.NewGame.onClick.Invoke();
+            yield return _scenes.UntilInGame();
+            var screen = _game.Container.Resolve<NewGameScreen>();
+            yield return WaitUntil(() => screen.IsOpen, "the creation screen is open");
+            ShowOnCamera();
+            yield return Frames(5);
+            Assert.That(screen.View!.Cards, Is.Not.Empty, "classes to choose from");
+            Shoot("134-new-game");
+        }
+
+        /// <summary>Where the training begins, zoomed out: the whole camp of who gives it, without the canvas, everybody at a post in it drawn.</summary>
+        [UnityTest]
+        public IEnumerator Camp()
+        {
+            const float CampRadius = 12f;
+            yield return StartInField();
+            HideCanvas();
+            FreezeDecisions();
+            var (_, giver, location) = FirstTraining();
+            yield return EnterLocation(location);
+            var people = new List<VisibleNpc>();
+            foreach (var npc in _game.Container.Resolve<NpcViews>().Visible)
+            {
+                if (math.distance(npc.LocalPosition, NpcOf(giver).LocalPosition) < CampRadius)
+                {
+                    people.Add(npc);
+                }
+            }
+
+            Assert.That(people, Has.Count.GreaterThan(1), "it doesn't stand alone");
+            Assert.That(people, Has.Count.EqualTo(NpcsAround(giver, CampRadius)), "nobody of the camp is left out");
+            var middle = float2.zero;
+            people.ForEach(npc => middle += npc.LocalPosition / people.Count);
+            yield return LookAt(_game.Container.Resolve<PresentationConfig>().MaxZoom, middle);
+
+            AssertOpenWindows(0);
+            var view = View();
+            Assert.That(people, Has.All.Matches<VisibleNpc>(npc => view.Shows(npc.LocalPosition) && npc.View.Root.activeInHierarchy), "its people are on the screen");
+            Shoot("135-camp");
+        }
+
+        /// <summary>
+        /// The conversation with who gives the training, while its first quest is the one taken: the quest plate stands beside the
+        /// window. The quest log and the hero's orders are put back after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator Conversation()
+        {
+            yield return StartInField();
+            var (quest, giver, location) = FirstTraining();
+            yield return EnterLocation(location);
+            TakeAlone(quest);
+            var entityManager = _game.World.EntityManager;
+            var sender = _game.Container.Resolve<ISimCommandSender>();
+            var hero = entityManager.GetBuffer<GroupMemberEntry>(_group, true)[0].Character;
+            sender.SetControlMode(hero, ControlMode.Manual);
+            _restore += () => sender.SetControlMode(hero, ControlMode.Auto);
+            var npc = NpcOf(giver);
+            _game.Stand(hero, _game.Container.Resolve<WatchedLocation>().Origin + npc.LocalPosition + (1.5f * entityManager.GetComponentData<Npc>(npc.Entity).Faces));
+            yield return _game.NextTick();
+            yield return Play(SettleSeconds);
+
+            sender.OrderApproach(hero, npc.Entity);
+            var windows = _game.Container.Resolve<WindowStack>();
+            yield return WaitUntil(() => windows.IsOpen(WindowId.Npc), "the conversation is open");
+            // A hidden one is inactive, so not found.
+            Assert.That(Object.FindAnyObjectByType<QuestPlateView>(), Is.Not.Null, "the quest plate is shown");
+            yield return ShootWindow(WindowId.Npc, Entity.Null, "136-conversation");
+        }
+
+        /// <summary>The way down into the first location that ends in walls, from where the training begins: the ruins with the mark over their door, without the canvas.</summary>
+        [UnityTest]
+        public IEnumerator Ruins()
+        {
+            yield return StartInField();
+            HideCanvas();
+            FreezeDecisions();
+            yield return EnterLocation(FirstTraining().Location);
+            var walled = FirstWalled();
+            VisiblePassage? door = null;
+            foreach (var passage in _game.Container.Resolve<PassageMarks>().Visible)
+            {
+                door = passage.Target == walled ? passage : door;
+            }
+
+            Assert.That(door, Is.Not.Null, "a way into the walled location");
+            yield return LookAt(_game.Container.Resolve<PresentationConfig>().DefaultZoom, door!.Value.LocalPosition);
+
+            AssertOpenWindows(0);
+            Assert.That(View().Shows(door.Value.LocalPosition), Is.True, "the door is on the screen");
+            Assert.That(door.Value.View.Root.activeInHierarchy, Is.True, "and its mark is drawn");
+            Shoot("137-ruins-door");
         }
 
         /// <summary>
@@ -2365,7 +2512,7 @@ namespace Pit.Tests.PlayMode
             _windBefore = _game.SetWind(WindChoice.Light);
             HealWatchedGroup();
             _group = _game.Container.Resolve<WatchedLocation>().Group;
-            // A new game opens the tavern by itself.
+            // An earlier stop's.
             CloseWindows();
             ShowOnCamera();
             yield return Play(SettleSeconds);
@@ -3540,11 +3687,12 @@ namespace Pit.Tests.PlayMode
         private List<Entity> LineUpEnemies(Entity hero)
         {
             const float Spacing = 1.6f;
-            int count = EnemyKinds();
+            var kinds = EnemyKinds();
+            int count = kinds.Count;
             var row = new (int Kind, float2 Offset)[count];
             for (int i = 0; i < count; i++)
             {
-                row[i] = (i, OnScreen((i - (count - 1) / 2f) * Spacing, 4f));
+                row[i] = (kinds[i], OnScreen((i - (count - 1) / 2f) * Spacing, 4f));
             }
 
             return SpawnEnemies(hero, row);
@@ -3578,11 +3726,21 @@ namespace Pit.Tests.PlayMode
             return spawned;
         }
 
-        /// <summary>How many kinds of enemies the content has.</summary>
-        private int EnemyKinds()
+        /// <summary>The kinds of enemies that act, by their index in the content: every one but a dummy.</summary>
+        private List<int> EnemyKinds()
         {
             using var query = _game.World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
-            return query.GetSingleton<ContentDatabase>().Blob.Value.Enemies.Length;
+            ref var enemies = ref query.GetSingleton<ContentDatabase>().Blob.Value.Enemies;
+            var kinds = new List<int>();
+            for (int i = 0; i < enemies.Length; i++)
+            {
+                if (!enemies[i].IsDummy)
+                {
+                    kinds.Add(i);
+                }
+            }
+
+            return kinds;
         }
 
         private int KindOf(string enemy)
@@ -3613,12 +3771,12 @@ namespace Pit.Tests.PlayMode
         private (int Kind, float2 Offset)[] RingOfEnemies(float radius)
         {
             const int Count = 8;
-            int kinds = EnemyKinds();
+            var kinds = EnemyKinds();
             var ring = new (int Kind, float2 Offset)[Count];
             for (int i = 0; i < Count; i++)
             {
                 math.sincos(math.PI * 2f * i / Count - math.PI / 4f, out float y, out float x);
-                ring[i] = (i % kinds, new float2(x, y) * radius);
+                ring[i] = (kinds[i % kinds.Count], new float2(x, y) * radius);
             }
 
             return ring;
@@ -4123,6 +4281,147 @@ namespace Pit.Tests.PlayMode
             return default;
         }
 
+        /// <summary>The group goes there through the hub, watched; the tear-down recalls it.</summary>
+        private IEnumerator EnterLocation(ContentId location)
+        {
+            var watched = _game.Container.Resolve<WatchedLocation>();
+            var sender = _game.Container.Resolve<ISimCommandSender>();
+            _isGroupAway = true;
+            sender.RecallGroup(_group);
+            yield return WaitUntil(() => watched.IsHub, "the group is recalled");
+            sender.SendGroup(_group, location);
+            yield return WaitUntil(() => watched.IsLocation && watched.Id == location, "the group is in the location");
+            yield return _game.FadeEnd();
+        }
+
+        /// <summary>Saves the game and opens the main menu at the tour's size; what the stop has of the game is gone then.</summary>
+        private IEnumerator LeaveToMenu()
+        {
+            // The game's camera and canvas, and its world's group.
+            _screen!.Dispose();
+            _screen = null;
+            _group = Entity.Null;
+            _scenes.Begin();
+            yield return _scenes.Leave();
+            // The menu's own first frame scales the canvas for the real screen.
+            yield return Frames(2);
+            var menu = Object.FindAnyObjectByType<MenuLifetimeScope>().Container;
+            int scale = menu.Resolve<UiScale>().ScaleFor(Height);
+            // It draws nothing in the game, where the canvas lies over the screen; it goes with the menu.
+            MenuCamera().cullingMask = ~0;
+            _screen = new CameraScreen(MenuCamera(), menu.Resolve<Canvas>(), menu.Resolve<CanvasScaler>(), Width, Height);
+            _screen.Show(scale);
+            // The frames take their places a few frames after the canvas has its size.
+            yield return Frames(5);
+            Assert.That(menu.Resolve<Canvas>().scaleFactor, Is.EqualTo((float)scale), "the menu is drawn at the tour's size");
+        }
+
+        private Camera MenuCamera() => Object.FindAnyObjectByType<Camera>();
+
+        private void ShootMenu(string name) => Shoot(name, MenuCamera());
+
+        /// <summary>A save in every slot between the game's own and the last one, each of another class, name, level and day: what the menu reads of a save and nothing more. The tear-down deletes them.</summary>
+        private void FillSlots()
+        {
+            var slots = _scenes.App.Resolve<SaveSlots>();
+            var assets = _game.Container.Resolve<ContentAssetIndex>();
+            for (int slot = 2; slot < SaveSlots.Count; slot++)
+            {
+                string path = slots.PathOf(slot);
+                Assert.That(File.Exists(path), Is.False, "the slot is free");
+                _restore += () => File.Delete(path);
+                var save = new SaveGame();
+                save.Characters.Add(new CharacterRecord { Id = 1, Name = assets.FemaleNames[slot], ClassId = assets.ClassIds[slot % assets.ClassIds.Count].Value, Level = slot * 3 });
+                File.WriteAllText(path, new SaveSerializer().Serialize(save));
+                File.SetLastWriteTimeUtc(path, DateTime.UtcNow.AddDays(-slot));
+            }
+        }
+
+        /// <summary>The first quest of the training, who gives it and the location that one stands in.</summary>
+        private (ContentId Quest, ContentId Giver, ContentId Location) FirstTraining()
+        {
+            using var query = _game.World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var quests = ref query.GetSingleton<ContentDatabase>().Blob.Value.Quests;
+            var assets = _game.Container.Resolve<ContentAssetIndex>();
+            for (int i = 0; i < quests.Length; i++)
+            {
+                if (!quests[i].IsTraining || !quests[i].RequiredQuestId.IsNone)
+                {
+                    continue;
+                }
+
+                var giver = quests[i].GiverId;
+                foreach (var location in _game.Container.Resolve<SendableLocations>().All)
+                {
+                    if (assets.TryGetLocation(location.Id, out var asset) && asset!.Npcs.Exists(place => new ContentId(place.Npc!.name) == giver))
+                    {
+                        return (quests[i].Id, giver, location.Id);
+                    }
+                }
+            }
+
+            Assert.Fail("a location where the training begins");
+            return default;
+        }
+
+        /// <summary>How many NPCs the world has this near to one of the watched location, itself too, drawn or not.</summary>
+        private int NpcsAround(ContentId id, float radius)
+        {
+            var middle = _game.Container.Resolve<WatchedLocation>().Origin + NpcOf(id).LocalPosition;
+            using var query = _game.World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<Npc>(), ComponentType.ReadOnly<LocalTransform>());
+            using var places = query.ToComponentDataArray<LocalTransform>(Allocator.Temp);
+            int count = 0;
+            for (int i = 0; i < places.Length; i++)
+            {
+                count += math.distance(places[i].Position.xy, middle) < radius ? 1 : 0;
+            }
+
+            return count;
+        }
+
+        private VisibleNpc NpcOf(ContentId id)
+        {
+            foreach (var npc in _game.Container.Resolve<NpcViews>().Visible)
+            {
+                if (npc.DefinitionId == id)
+                {
+                    return npc;
+                }
+            }
+
+            Assert.Fail("the NPC is drawn in the watched location");
+            return default;
+        }
+
+        /// <summary>A setup shortcut: the quest log as it is once this quest, which needs no other, is taken; the tear-down puts back what was in it.</summary>
+        private void TakeAlone(ContentId quest)
+        {
+            var entityManager = _game.World.EntityManager;
+            using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<QuestLog>());
+            var log = query.GetSingletonEntity();
+            var taken = entityManager.GetBuffer<ActiveQuest>(log, true).AsNativeArray().ToArray();
+            var completed = entityManager.GetBuffer<CompletedQuest>(log, true).AsNativeArray().ToArray();
+            Write(new[] { new ActiveQuest { QuestId = quest } }, Array.Empty<CompletedQuest>());
+            _restore += () => Write(taken, completed);
+
+            void Write(ActiveQuest[] active, CompletedQuest[] done)
+            {
+                var actives = entityManager.GetBuffer<ActiveQuest>(log);
+                actives.Clear();
+                foreach (var one in active)
+                {
+                    actives.Add(one);
+                }
+
+                var dones = entityManager.GetBuffer<CompletedQuest>(log);
+                dones.Clear();
+                foreach (var one in done)
+                {
+                    dones.Add(one);
+                }
+            }
+        }
+
         private bool HasEnemies(int location)
         {
             var entityManager = _game.World.EntityManager;
@@ -4418,18 +4717,8 @@ namespace Pit.Tests.PlayMode
         /// <summary>As <see cref="SpawnEnemies"/>, with so much health that no blow kills one.</summary>
         private List<Entity> SpawnSturdyEnemies(Entity beside, IReadOnlyList<(int Kind, float2 Offset)> places)
         {
-            const int MaxHp = 1_000_000;
             var enemies = SpawnEnemies(beside, places);
-            var entityManager = _game.World.EntityManager;
-            foreach (var enemy in enemies)
-            {
-                // The maximum too: the first calculation of its stats cuts the health to it.
-                var stats = entityManager.GetComponentData<BaseStats>(enemy);
-                stats.Value.MaxHp = MaxHp;
-                entityManager.SetComponentData(enemy, stats);
-                entityManager.SetComponentData(enemy, new Health { Current = MaxHp * StatRules.Point });
-            }
-
+            enemies.ForEach(_game.MakeSturdy);
             return enemies;
         }
 
@@ -5074,10 +5363,11 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>Writes the screen as TestResults/screenshots/&lt;name&gt;.png.</summary>
-        private void Shoot(string name)
+        /// <param name="camera">The game's own by default.</param>
+        private void Shoot(string name, Camera? camera = null)
         {
             string path;
-            var picture = _game.Capture(_game.Container.Resolve<PresentationScene>().Camera);
+            var picture = _game.Capture(camera != null ? camera : _game.Container.Resolve<PresentationScene>().Camera);
             try
             {
                 Assert.That((picture.width, picture.height), Is.EqualTo((Width, Height)));

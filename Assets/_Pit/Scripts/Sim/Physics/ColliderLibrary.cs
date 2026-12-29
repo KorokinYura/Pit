@@ -39,7 +39,7 @@ namespace Pit.Sim.Physics
             _entries = entries;
         }
 
-        /// <param name="passesUnits">The sphere of a unit on its charge, which passes through other units; walls and what is low stop it.</param>
+        /// <param name="passesUnits">The sphere of a unit on its charge, or of a Dummy, that other units pass through; walls and what is low stop it.</param>
         public BlobAssetReference<Collider> GetUnitSphere(float radius, TeamKind team, bool passesUnits = false)
         {
             // Radius in millimeters, times 10, plus one digit: the team's code, 2 more for a sphere that no unit stops.

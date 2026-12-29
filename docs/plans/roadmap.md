@@ -2,7 +2,7 @@
 
 What is being built now and what comes next. The rules are in `docs/design/`, how the work runs in `docs/process.md`, put-off work in GitHub Issues (label `tech-debt`).
 
-- Everything up to M2 of Plan 07 and M1 of Plan 08 is built and merged. The finished plans and the documents before they were cut are in git: `git show 061554ec:docs/plans/<file>`.
+- Everything up to M2 of Plan 07 and M2 of Plan 08 is built and merged. The finished plans and the documents before they were cut are in git: `git show 061554ec:docs/plans/<file>`.
 - The last whole-`main` review looked at `main` at c74d6e94 (2026-12-24, after Plan 06). The next one comes after Plan 07 M4 and starts from there.
 
 ## The order (Yura, 2026-12-19 and 2026-12-20)
@@ -15,8 +15,8 @@ What is being built now and what comes next. The rules are in `docs/design/`, ho
 | Plan | State |
 |---|---|
 | 06 — combat mechanics | done |
-| 07 — classes | in progress: [the plan](2026-12-24-07-classes.md). M1 (ranged) and M2 (the mage) done, then M3 (the healer) and M4 (melee), each detailed with Yura before it starts; the shaman and the Runekeeper after the demo |
-| 08 — the demo | in progress: [the plan](2026-12-26-08-demo.md). It takes in the old outlines of items and crafting and of the start and the world. Its M1 (the rules of enemies) is done, M2 (the start) comes next; the order of the two plans is in its table |
+| 07 — classes | in progress: [the plan](2026-12-24-07-classes.md). M1 (ranged) and M2 (the mage) done; M3 (the healer) and M4 (melee) come after Plan 08 M3, each detailed with Yura before it starts; the shaman and the Runekeeper after the demo |
+| 08 — the demo | in progress: [the plan](2026-12-26-08-demo.md). It takes in the old outlines of items and crafting and of the start and the world. M1 (the rules of enemies) and M2 (the start) are done, M3 (the village and the group) is next; the order of the two plans is in its table |
 | 09 — characters redrawn | done; its plan is in git at 921650ea |
 | 10 — damage and base stats | done; its plan is in git at 7a8d887e |
 | Balance pass | at the demo's end (Plan 08 M8); notes for it: [balance-report.md](../architecture/balance-report.md) |

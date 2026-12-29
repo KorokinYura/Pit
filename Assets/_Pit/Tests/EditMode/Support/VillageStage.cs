@@ -43,7 +43,7 @@ namespace Pit.Tests.Support
                 var aiming = new Aiming(Sim.World, Frame.Watched, Selection, characterOrders, new Controls(), worldPointer, Rig.Config);
                 var places = new AimedPlaceReader(Sim.World, Frame.Watched, Frame.Units, Frame.Projection, worldPointer, aiming);
                 var strike = new AimedStrike(aiming, places, new AimedUnitReader(Sim.World, Frame.Watched, worldPointer, aiming), characterOrders, new Rejections(Sim.World, Frame.Clock));
-                Orders = new PlayerOrders(worldPointer, Pointer, Ui, Selection, characterOrders, Camera, Openers, Hovered, aiming, strike);
+                Orders = new PlayerOrders(worldPointer, Pointer, Rig.CreateNpcPointer(Sim, Frame.Watched, Frame.Projection), Rig.CreatePassagePointer(Sim, Frame.Watched, Frame.Projection, Frame.Passages), Ui, Selection, characterOrders, Camera, Openers, Hovered, HoveredPassage, aiming, strike);
                 Hover = new BuildingHover(Frame.Map, Frame.Props, Hovered, Rig.Destroyer);
                 // Looking at the village's square, so its buildings are on the screen.
                 Rig.Scene.Camera.transform.position = new Vector3(0f, 16f, -10f);
@@ -84,6 +84,8 @@ namespace Pit.Tests.Support
         public BuildingOpeners Openers { get; } = new BuildingOpeners();
 
         public HoveredBuilding Hovered { get; } = new HoveredBuilding();
+
+        public HoveredPassage HoveredPassage { get; } = new HoveredPassage();
 
         public PlayerOrders Orders { get; } = null!;
 

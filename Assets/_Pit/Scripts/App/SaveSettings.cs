@@ -6,7 +6,7 @@ using UnityEngine;
 namespace Pit.App
 {
     /// <summary>
-    /// The autosave interval's choices and its default, read only by <see cref="PitLifetimeScope"/>, which builds the
+    /// The autosave interval's choices and its default, read only by <see cref="AppLifetimeScope"/>, which builds the
     /// <see cref="GameSettings"/> from them; everything else reads the choices from there.
     /// </summary>
     [CreateAssetMenu(menuName = "Pit/Save Settings")]

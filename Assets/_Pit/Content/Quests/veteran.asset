@@ -14,14 +14,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.QuestAsset
   DisplayName: Veteran
   Description: 'Show the village your company is worth its pay: raise one of your characters to a seasoned level.'
+  Giver: {fileID: 0}
+  OfferLines: []
+  MetLines: []
+  DoneLines: []
   Objectives:
   - Kind: 20
     Enemy: {fileID: 0}
     Location: {fileID: 0}
     Item: {fileID: 0}
+    Npc: {fileID: 0}
     Count: 3
-  Requires: {fileID: 0}
+  Requires: {fileID: 11400000, guid: e4472595be560734bac1285d7a8a0391, type: 2}
   IsRepeatable: 0
+  IsTraining: 0
   RewardGold: 200
   RewardActiveCharacterSlots: 0
   RewardItems: []
+  OpensLocations: []

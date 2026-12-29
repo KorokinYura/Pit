@@ -43,6 +43,7 @@ namespace Pit.Tests.Authoring
             var slash = Create<SkillAsset>("slash");
             var warrior = Create<ClassAsset>("warrior");
             warrior.IsStarter = true;
+            warrior.Lines.AddRange(new[] { "Near.", "Sturdy." });
             warrior.BasicAttack = slash;
             warrior.AutoAttacks = false;
             warrior.Skills.Add(slash);
@@ -67,6 +68,7 @@ namespace Pit.Tests.Authoring
             armor.Armor = ArmorType.Robe;
             var warrior = Create<ClassAsset>("warrior");
             warrior.IsStarter = true;
+            warrior.Lines.AddRange(new[] { "Near.", "Sturdy." });
             warrior.BaseStats = new StatBlock { MaxHp = 100, Defense = 100, MagicDefense = 100, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100 };
             warrior.BasicAttack = slash;
             warrior.Skills.Add(slash);
@@ -503,6 +505,18 @@ namespace Pit.Tests.Authoring
         }
 
         [Test]
+        public void Convert_IsDummy()
+        {
+            var dummy = Create<EnemyAsset>("training_dummy");
+            var rat = Create<EnemyAsset>("rat");
+            dummy.IsDummy = true;
+
+            var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { dummy, rat });
+
+            Assert.That(content.Enemies.Select(enemy => enemy.IsDummy), Is.EqualTo(new[] { true, false }));
+        }
+
+        [Test]
         public void Convert_CreatureKind()
         {
             var rat = Create<EnemyAsset>("rat");
@@ -855,11 +869,16 @@ namespace Pit.Tests.Authoring
             quest.RewardGold = 30;
             quest.RewardActiveCharacterSlots = 1;
             quest.RewardItems.Add(new QuestRewardEntry { Item = tail, Count = 2 });
+            quest.Giver = Create<NpcAsset>("guard");
+            quest.DoneLines.Add("Good.");
+            quest.Objectives.Add(new QuestObjectiveEntry { Kind = QuestObjectiveKind.TalkTo, Npc = quest.Giver, Count = 1 });
+            quest.IsTraining = true;
+            quest.OpensLocations.Add(field);
 
             var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { rat, field, tail, first, quest });
 
             var definition = content.Quests.Find(candidate => candidate.Key == "rat_quest");
-            Assert.That(definition.Requires, Is.EqualTo("first"));
+            Assert.That((definition.Requires, definition.Giver), Is.EqualTo(("first", "guard")));
             Assert.That(definition.Objectives[0].Kind, Is.EqualTo(QuestObjectiveKind.Kill));
             Assert.That(definition.Objectives[0].Enemy, Is.EqualTo("rat"));
             Assert.That(definition.Objectives[0].Location, Is.EqualTo("field"));
@@ -871,7 +890,46 @@ namespace Pit.Tests.Authoring
             Assert.That(definition.RewardActiveCharacterSlots, Is.EqualTo(1));
             Assert.That(definition.RewardItems[0].Item, Is.EqualTo("rat_tail"));
             Assert.That(definition.RewardItems[0].Count, Is.EqualTo(2));
-            Assert.That(content.Quests.Find(candidate => candidate.Key == "first").Requires, Is.Null);
+            Assert.That((definition.Objectives[1].Npc, definition.Objectives[2].Npc), Is.EqualTo(((string?)null, "guard")));
+            Assert.That(definition.IsTraining, Is.True);
+            Assert.That(definition.OpensLocations, Is.EqualTo(new[] { "field" }));
+            var plain = content.Quests.Find(candidate => candidate.Key == "first");
+            Assert.That(plain.IsTraining || plain.OpensLocations.Count > 0, Is.False);
+            Assert.That((plain.Requires, plain.Giver), Is.EqualTo(((string?)null, (string?)null)));
+        }
+
+        /// <summary>Only an NPC says a quest's lines, it always has something to say at the claim, and no line is blank.</summary>
+        [Test]
+        public void Convert_QuestLines()
+        {
+            var guard = Create<NpcAsset>("guard");
+            var quest = Create<QuestAsset>("rat_quest");
+            quest.Objectives.Add(new QuestObjectiveEntry { Kind = QuestObjectiveKind.ReachLevel, Count = 1 });
+            AssertAccepted("the board's quest has none");
+            quest.OfferLines.Add("Rats.");
+            AssertRefused("a line without a giver");
+            quest.Giver = guard;
+            AssertRefused("a giver without a word at the claim");
+            quest.DoneLines.Add("Good.");
+            AssertAccepted("a whole quest");
+            quest.OfferLines.Clear();
+            AssertAccepted("nothing to offer: the quest starts elsewhere");
+            foreach (var lines in new[] { quest.OfferLines, quest.MetLines, quest.DoneLines })
+            {
+                lines.Add(" ");
+                AssertRefused("a blank line");
+                lines.RemoveAt(lines.Count - 1);
+            }
+
+            void AssertAccepted(string why)
+            {
+                Assert.That(() => new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { quest }), Throws.Nothing, why);
+            }
+
+            void AssertRefused(string why)
+            {
+                Assert.That(() => new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { quest }), Throws.ArgumentException.With.Message.Contains("'rat_quest'"), why);
+            }
         }
 
         [Test]
@@ -987,6 +1045,87 @@ namespace Pit.Tests.Authoring
         }
 
         [Test]
+        public void Convert_Passages()
+        {
+            var assets = CreateFieldContent();
+            var field = (LocationAsset)System.Array.Find(assets, asset => asset.name == "field");
+            var cellar = Create<LocationAsset>("cellar");
+            field.Passages.Add(new LocationAsset.PassagePlace { Position = new float2(4.5f, 5f), AreaMin = new float2(3f, 5f), AreaSize = new float2(1.5f, 2f), Target = cellar, IsFoundByWalking = true });
+            field.Passages.Add(new LocationAsset.PassagePlace { Position = new float2(6f, 5.5f) });
+
+            var passages = new ContentAssetConverter(new MapReader()).Convert(assets).Locations.Single().Passages;
+
+            Assert.That(passages.Select(passage => (passage.Position, passage.Area.Min, passage.Area.Size, passage.Target, passage.IsFoundByWalking)), Is.EqualTo(new[] { (new float2(4.5f, 5f), new float2(3f, 5f), new float2(1.5f, 2f), "cellar", true), (new float2(6f, 5.5f), default, new float2(1f, 1f), "", false) }));
+        }
+
+        [Test]
+        public void Convert_Npcs()
+        {
+            var sprite = Sprite.Create(Texture2D.whiteTexture, new Rect(0f, 0f, 1f, 1f), Vector2.zero);
+            try
+            {
+                var assets = CreateFieldContent();
+                var field = (LocationAsset)System.Array.Find(assets, asset => asset.name == "field");
+                var guard = Create<NpcAsset>("guard");
+                guard.DisplayName = "Guard";
+                guard.Look = new BodyLook { Idle = new SpriteClip { Frames = new[] { sprite }, FramesPerSecond = 1f }, ShadowWidth = 0.5f };
+                field.Npcs.Add(new LocationAsset.NpcPlace { Npc = guard, Cell = new int2(4, 5), Faces = new float2(0f, -1f) });
+                field.Npcs.Add(new LocationAsset.NpcPlace { Npc = guard, Cell = new int2(6, 5) });
+
+                var npcs = new ContentAssetConverter(new MapReader()).Convert(assets).Locations.Single().Npcs;
+
+                Assert.That(npcs.Select(npc => (npc.Key, npc.Cell, npc.Faces)), Is.EqualTo(new[] { ("guard", new int2(4, 5), new float2(0f, -1f)), ("guard", new int2(6, 5), new float2(-1f, 0f)) }));
+
+                // What it can't be drawn or named without.
+                AssertRefused("'guard'", () => guard.DisplayName = "", () => guard.DisplayName = "Guard");
+                AssertRefused("'guard'", () => guard.Look.ShadowWidth = 0f, () => guard.Look.ShadowWidth = 0.5f);
+                AssertRefused("'guard'", () => guard.Look.Idle.FramesPerSecond = 0f, () => guard.Look.Idle.FramesPerSecond = 1f);
+                AssertRefused("'guard'", () => guard.AlwaysRemarks = true, () => guard.AlwaysRemarks = false);
+                AssertRefused("'guard'", () => guard.Remarks.Add(" "), () => guard.Remarks.Clear());
+                // What it bars is where a passage of its location leads.
+                var cellar = Create<LocationAsset>("cellar");
+                AssertRefused("'cellar'", () => guard.Bars = cellar, () => guard.Bars = null);
+                guard.Bars = cellar;
+                field.Passages.Add(new LocationAsset.PassagePlace { Position = new float2(6f, 5.5f), Target = cellar });
+                Assert.That(() => new ContentAssetConverter(new MapReader()).Convert(assets), Throws.Nothing);
+                AssertRefused("NPC 1", () => field.Npcs[1].Npc = null, () => field.Npcs[1].Npc = guard);
+
+                void AssertRefused(string named, System.Action spoil, System.Action mend)
+                {
+                    spoil();
+                    Assert.That(() => new ContentAssetConverter(new MapReader()).Convert(assets), Throws.ArgumentException.With.Message.Contains("'field'").And.Message.Contains(named));
+                    mend();
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(sprite);
+            }
+        }
+
+        /// <summary>The new game's screen shows a starter class with two lines; a class only the tavern hires needs none.</summary>
+        [Test]
+        public void StarterClass_WithoutItsTwoLines_Throws([Values(0, 1, 2, 3)] int lines, [Values] bool isBlank)
+        {
+            var archer = Create<ClassAsset>("archer");
+            for (int i = 0; i < lines; i++)
+            {
+                archer.Lines.Add(isBlank && i == lines - 1 ? " " : "Shoots.");
+            }
+
+            Assert.That(() => new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { archer }), Throws.Nothing, "no starter");
+            archer.IsStarter = true;
+            if (lines == 2 && !isBlank)
+            {
+                Assert.That(() => new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { archer }), Throws.Nothing);
+            }
+            else
+            {
+                Assert.That(() => new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { archer }), Throws.ArgumentException.With.Message.Contains("'archer'").And.Message.Contains("Lines"));
+            }
+        }
+
+        [Test]
         public void Location_WithoutMap_Throws()
         {
             var field = Create<LocationAsset>("field");
@@ -1019,7 +1158,7 @@ namespace Pit.Tests.Authoring
 
             using var blob = new ContentBlobBuilder().Build(new ContentAssetConverter(new MapReader()).Convert(assets));
 
-            Assert.That(blob.Value.Locations.Length, Is.EqualTo(3));
+            Assert.That(blob.Value.Locations.Length, Is.EqualTo(4));
             for (int l = 0; l < blob.Value.Locations.Length; l++)
             {
                 ref var location = ref blob.Value.Locations[l];
@@ -1051,7 +1190,7 @@ namespace Pit.Tests.Authoring
             var blob = new ContentBlobBuilder().Build(new ContentAssetConverter(new MapReader()).Convert(assets));
             try
             {
-                Assert.That(blob.Value.Locations.Length, Is.EqualTo(3));
+                Assert.That(blob.Value.Locations.Length, Is.EqualTo(4));
                 Assert.That(blob.Value.Enemies[blob.Value.FindEnemy(new ContentId("rat"))].XpReward, Is.EqualTo(20));
                 Assert.That(blob.Value.Classes[blob.Value.FindClass(new ContentId("warrior"))].BaseStats.MaxHp, Is.EqualTo(100));
                 Assert.That(blob.Value.Classes[blob.Value.FindClass(new ContentId("warrior"))].IsStarter, Is.True, "the first hire needs a starter class");
@@ -1087,9 +1226,9 @@ namespace Pit.Tests.Authoring
                 {
                     var path = AssetDatabase.GUIDToAssetPath(guid);
                     var asset = AssetDatabase.LoadAssetAtPath<ScriptableObject>(path);
-                    // Villagers, map edges and the waters' looks are presentation only (never baked): their locations name the first two,
-                    // the looks' tiles name them, not the catalog.
-                    if (asset is not ContentCatalog and not VillagerAsset and not MapEdgeAsset and not WaterLook)
+                    // Villagers, map edges and the waters' looks are presentation only (never baked): their locations name the first two, and the NPCs,
+                    // the looks' tiles name them, not the catalog. The credits are the main menu's.
+                    if (asset is not ContentCatalog and not VillagerAsset and not NpcAsset and not MapEdgeAsset and not WaterLook and not CreditsAsset)
                     {
                         Assert.That(catalog, Does.Contain(asset), path + " is in the catalog");
                     }
@@ -1149,7 +1288,7 @@ namespace Pit.Tests.Authoring
                 Assert.That(content.FindRecipe(new ContentId("long_sword")), Is.GreaterThanOrEqualTo(0));
                 Assert.That(content.Quests[content.FindQuest(new ContentId("king_slayer"))].RequiredQuestId, Is.EqualTo(new ContentId("rat_hunt")));
                 Assert.That(content.Skills[content.FindSkill(new ContentId("drink_bandage"))].AtLevel(1).HealAmount, Is.EqualTo(PointReads.Hundredths(30)));
-                Assert.That(content.Classes[content.FindClass(new ContentId("warrior"))].Learnable.Length, Is.EqualTo(13), "pack_mule, toughness, whirlwind, second_wind, dual_wield, berserker_stance, guard_stance, blade_storm, cleave, double_strike, second_spin, taunt, charge");
+                Assert.That(content.Classes[content.FindClass(new ContentId("warrior"))].Learnable.Length, Is.EqualTo(13), "pack_mule, toughness, whirlwind, second_wind, dual_wield, berserker_stance, guard_stance, blade_storm, cleave, battle_cry, second_spin, taunt, charge");
                 int chanceTableLength = configObject.AddComponent<SimConfigAuthoring>().EnhanceSuccessChancePermille.Length;
                 for (int i = 0; i < content.Items.Length; i++)
                 {
@@ -1255,6 +1394,7 @@ namespace Pit.Tests.Authoring
             var warrior = Create<ClassAsset>("warrior");
             // The build needs a starter class.
             warrior.IsStarter = true;
+            warrior.Lines.AddRange(new[] { "Near.", "Sturdy." });
             warrior.BaseStats = new StatBlock { MaxHp = 100, Attack = 12, Defense = 300, MagicDefense = 100, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100 };
             warrior.BasicAttack = slash;
             warrior.Skills.AddRange(new[] { slash, battleCry });

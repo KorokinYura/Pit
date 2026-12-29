@@ -22,6 +22,7 @@ using Pit.UI.GroupPanel;
 using Pit.UI.Groups;
 using Pit.UI.Inventory;
 using Pit.UI.TopBar;
+using Pit.UI.Training;
 using Pit.UI.Village;
 using Pit.UI.Windowing;
 using Unity.Collections;
@@ -76,7 +77,7 @@ namespace Pit.Tests.PlayMode
             _created.Clear();
         }
 
-        /// <summary>A digit key uses the hero's slot, paused so the request stays to be counted; on autobattle, or while the slot cools down, it sends nothing.</summary>
+        /// <summary>A digit key uses the hero's slot, whose skill, Double strike, is aimed at an enemy first; on autobattle, or while the slot cools down, it does nothing.</summary>
         [UnityTest]
         public IEnumerator DigitKey_UsesTheHeroSlot_UnderManualControlOnly()
         {
@@ -86,28 +87,30 @@ namespace Pit.Tests.PlayMode
             var sender = _game.Container.Resolve<ISimCommandSender>();
             // Owned by the world and disposed with it.
             var uses = entityManager.CreateEntityQuery(ComponentType.ReadOnly<UseSkillBarSlotRequest>());
+            var aiming = _game.Container.Resolve<Aiming>();
             try
             {
-                Assert.That(entityManager.GetBuffer<SkillBarSlot>(hero, true)[0].SkillId.IsNone, Is.False, "precondition: the first slot is filled");
+                Assert.That(entityManager.GetBuffer<SkillBarSlot>(hero, true)[0].SkillId, Is.EqualTo(new ContentId("double_strike")), "precondition");
                 yield return SetMode(hero, ControlMode.Auto);
                 yield return Press(Key.Digit1);
-                Assert.That(uses.CalculateEntityCount(), Is.Zero, "autobattle");
+                Assert.That((uses.CalculateEntityCount(), aiming.IsOn), Is.EqualTo((0, false)), "autobattle");
 
                 yield return SetMode(hero, ControlMode.Manual);
                 var skill = entityManager.GetBuffer<SkillBarSlot>(hero, true)[0].SkillId;
                 new SkillCooldownEditor(entityManager.GetBuffer<SkillCooldown>(hero)).SetReadyTick(skill, uint.MaxValue);
                 yield return _game.NextTick();
                 yield return Press(Key.Digit1);
-                Assert.That(uses.CalculateEntityCount(), Is.Zero, "cooling down");
+                Assert.That((uses.CalculateEntityCount(), aiming.IsOn), Is.EqualTo((0, false)), "cooling down");
                 Assert.That(_game.Container.Resolve<BottomBarView>().CooldownLine.activeSelf, Is.True, "it says how long");
 
                 entityManager.GetBuffer<SkillCooldown>(hero).Clear();
                 yield return _game.NextTick();
                 yield return Press(Key.Digit1);
-                Assert.That(uses.CalculateEntityCount(), Is.EqualTo(1));
+                Assert.That((aiming.IsOn, aiming.Character, aiming.Slot), Is.EqualTo((true, hero, 0)));
             }
             finally
             {
+                aiming.TryCancel();
                 entityManager.DestroyEntity(uses);
                 sender.SetControlMode(hero, ControlMode.Auto);
             }
@@ -475,8 +478,8 @@ namespace Pit.Tests.PlayMode
                 new WindowPrefab { Id = WindowId.Skills, Prefab = CreateWindowPrefab() },
             };
             var factories = new IWindowFactory[] { new PlainWindowFactory(WindowId.Inventory), new PlainWindowFactory(WindowId.Skills) };
-            using var windows = new WindowStack(_game.World, config, container.Resolve<Canvas>(), new ViewDestroyer(), factories);
-            var loop = new UiLoop(container.Resolve<UiScale>(), container.Resolve<Controls>(), container.Resolve<GroupReorders>(), container.Resolve<Pit.Presentation.Roster.QuestsReader>(), windows, container.Resolve<GroupPanelController>(), container.Resolve<TopBarController>(), container.Resolve<BottomBarController>(), container.Resolve<UiDrag>(), container.Resolve<ConfirmDialog>(), container.Resolve<Aiming>(), container.Resolve<ItemCard>(), container.Resolve<CharacterWindowKeys>(), container.Resolve<ContentFacts>(), container.Resolve<BuildingTip>(), container.Resolve<Pit.UI.Tavern.TavernOnNewGame>(), container.Resolve<MessageDialog>(), container.Resolve<Pit.UI.SaveMessages>(), container.Resolve<SelectedSets>(), container.Resolve<ItemTooltip>(), container.Resolve<Pit.UI.Statistics.StatisticsController>());
+            using var windows = new WindowStack(_game.World, config, container.Resolve<Canvas>(), new ViewDestroyer(), container.Resolve<ITrainingWindows>(), factories);
+            var loop = new UiLoop(container.Resolve<UiScale>(), container.Resolve<Controls>(), container.Resolve<GroupReorders>(), container.Resolve<Pit.Presentation.Roster.QuestsReader>(), windows, container.Resolve<GroupPanelController>(), container.Resolve<TopBarController>(), container.Resolve<BottomBarController>(), container.Resolve<UiDrag>(), container.Resolve<ConfirmDialog>(), container.Resolve<Aiming>(), container.Resolve<ItemCard>(), container.Resolve<CharacterWindowKeys>(), container.Resolve<ContentFacts>(), container.Resolve<BuildingTip>(), container.Resolve<Pit.UI.NewGame.NewGameScreen>(), container.Resolve<Pit.UI.LoadCurtain>(), container.Resolve<Pit.UI.Npc.NpcTalks>(), container.Resolve<MessageDialog>(), container.Resolve<Pit.UI.SaveMessages>(), container.Resolve<SelectedSets>(), container.Resolve<ItemTooltip>(), container.Resolve<Pit.UI.Statistics.StatisticsController>(), container.Resolve<QuestPlateController>());
             windows.Open(WindowId.Inventory, hero);
             windows.Open(WindowId.Skills, hero);
             yield return null;
@@ -810,7 +813,7 @@ namespace Pit.Tests.PlayMode
             var canvas = _game.Container.Resolve<Canvas>();
             var scope = Object.FindAnyObjectByType<PitLifetimeScope>().CreateChild(builder =>
             {
-                builder.Register(_ => new WindowStack(_game.World, config, canvas, new ViewDestroyer(), factories), Lifetime.Singleton);
+                builder.Register(_ => new WindowStack(_game.World, config, canvas, new ViewDestroyer(), _game.Container.Resolve<ITrainingWindows>(), factories), Lifetime.Singleton);
                 builder.RegisterEntryPoint<WindowFocus>();
                 builder.RegisterEntryPoint<UiLoop>();
             });

@@ -165,6 +165,7 @@ MonoBehaviour:
   TicksPerSecond: 10
   RandomSeed: 1
   LocationSpacing: 1000
+  StartLocation: {fileID: 11400000, guid: 56ec1a1bb3ecdb34fb3021e1c350c4da, type: 2}
   InventorySlotCount: 20
   StashCapacity: 1000
   SkillBarSlotCount: 30
@@ -175,6 +176,8 @@ MonoBehaviour:
   RejoinDelayTicks: 0
   RiseTicks: 10
   HandOverDistance: 2
+  TalkRange: 1.5
+  PassageRange: 1
   GroundItemDespawnTicks: 600
   LootSafeRadius: 5
   PickupRadius: 0.3

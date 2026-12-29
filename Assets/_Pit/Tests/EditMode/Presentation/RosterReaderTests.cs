@@ -442,7 +442,7 @@ namespace Pit.Tests.Presentation
             Read();
 
             _sim.SetSingleton(new PlayerWallet { Gold = 11 });
-            _load.Finish(false, true);
+            _load.Finish(true);
             Read();
             Assert.That(Snapshot.Gold, Is.EqualTo(11), "the loaded state on the next frame");
 
@@ -482,7 +482,7 @@ namespace Pit.Tests.Presentation
             var config = configs.GetSingletonEntity();
             _sim.SetSingleton(new PlayerWallet { Gold = 11 });
             _sim.EntityManager.SetEnabled(config, false);
-            _load.Finish(false, true);
+            _load.Finish(true);
 
             Read();
             Assert.That((Snapshot.Gold, _reader.HasWalked), Is.EqualTo((10L, false)), "kept while the config is missing");

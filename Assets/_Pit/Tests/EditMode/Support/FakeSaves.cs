@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Pit.Save;
 
 namespace Pit.Tests.Support
@@ -19,6 +20,9 @@ namespace Pit.Tests.Support
         public int Copies { get; private set; }
 
         public int SetAsides { get; private set; }
+
+        /// <summary>How often it was asked to set the slot's old files aside before a new game's first save.</summary>
+        public int SetAsideChecks { get; private set; }
 
         public SaveLoadReport? Report { get; set; }
 
@@ -65,6 +69,12 @@ namespace Pit.Tests.Support
             }
 
             return SavePath + ".before-repair";
+        }
+
+        public IReadOnlyList<string> SetAsideBeforeNewGame()
+        {
+            SetAsideChecks++;
+            return SetAsideError != null ? throw SetAsideError : Array.Empty<string>();
         }
 
         public string SetAsideUnreadable()

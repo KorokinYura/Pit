@@ -160,7 +160,7 @@ namespace Pit.Tests.UI.Statistics
             Run(FramesPerRefresh);
             if (isLoad)
             {
-                _stage.Load.Finish(hasFailed: false, canSave: true);
+                _stage.Load.Finish(canSave: true);
             }
             else
             {
@@ -187,7 +187,7 @@ namespace Pit.Tests.UI.Statistics
             _stage.Counters.GraphicsCardMs = 5.0;
             Choose(StatisticsDisplay.Details);
             Run(FramesPerRefresh * 2);
-            _stage.Load.Finish(hasFailed: false, canSave: true);
+            _stage.Load.Finish(canSave: true);
             Run(1 + FrameTimes.LeftOut);
             _stage.Counters.ProcessorMs = 900.0;
             _stage.Counters.GraphicsCardMs = 900.0;

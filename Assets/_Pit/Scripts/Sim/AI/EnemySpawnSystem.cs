@@ -83,7 +83,7 @@ namespace Pit.Sim.AI
                     {
                         ref var zone = ref zones[slot.Zone];
                         ref var enemy = ref content.Value.Enemies[content.Value.FindEnemy(zone.EnemyId)];
-                        var collider = colliders.GetUnitSphere(enemy.BodyRadius, TeamKind.Enemies);
+                        var collider = colliders.GetUnitSphere(enemy.BodyRadius, TeamKind.Enemies, passesUnits: enemy.IsDummy);
                         slot.Cell = RollCell(ref zone, slot.Zone, held, ref random);
                         held.TryAdd(new int3(slot.Zone, slot.Cell));
                         var cellCenter = (float2)slot.Cell + 0.5f;

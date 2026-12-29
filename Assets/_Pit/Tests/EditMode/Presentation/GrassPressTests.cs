@@ -64,7 +64,7 @@ namespace Pit.Tests.Presentation
             _frame = new PresentationFrame(_sim, _rig);
             _loot = new LootViews(_sim.World, _frame.Watched, _frame.Projection, new LootViewFactory(_rig.Scene, _rig.Config), _rig.Assets, _rig.Destroyer);
             _walkers = _rig.CreateHubWalkers(_sim, _frame.Watched, _frame.Map, _rig.CreateRoster(_sim, _frame.Clock), _frame.Projection);
-            _standers = _rig.CreateStanders(_frame.Units, _walkers);
+            _standers = _rig.CreateStanders(_frame.Units, _frame.Npcs, _walkers);
             var pressers = new GrassPressers(_standers, _frame.Units, _frame.Bodies, _loot, new SpriteFigures(), _rig.Config);
             _press = new GrassPress(_rig.Config, _rig.Scene, _frame.Watched, _frame.Clock, _rig.Meadows, pressers);
             _hero = _sim.Hire("hero", "warrior");
@@ -226,17 +226,16 @@ namespace Pit.Tests.Presentation
             Assert.That(LossAt(place), Is.EqualTo(_rig.Config.GrassFlat).Within(0.05f));
         }
 
-        /// <summary>Between the beasts, which the grass would cover, and the humans, whose legs it covers.</summary>
+        /// <summary>Between the beasts, which the grass would cover, and the humans and the dummy, whose legs it covers.</summary>
         [Test]
         public void ShippedEnemies_StandOnTheirSideOfTheTallUnit()
         {
             float tall = new ShippedPresentation().LoadConfig().GrassTallUnit;
-            var heights = _rig.Catalog.Assets.OfType<EnemyAsset>().SelectMany(enemy => enemy.AllLooks.Select(look => (enemy.name, look.MeasuredFrame.yMax))).ToList();
+            var heights = _rig.Catalog.Assets.OfType<EnemyAsset>().SelectMany(enemy => enemy.AllLooks.Select(look => (enemy.name, IsHuman: enemy.IsDummy || enemy.name.Contains("bandit"), look.MeasuredFrame.yMax))).ToList();
 
             Assert.That(heights, Has.Count.GreaterThanOrEqualTo(5));
-            foreach (var (name, height) in heights)
+            foreach (var (name, isHuman, height) in heights)
             {
-                bool isHuman = name.Contains("bandit");
                 Assert.That(height, isHuman ? Is.GreaterThan(tall + 0.05f) : Is.LessThan(tall - 0.05f), name);
             }
 
@@ -271,7 +270,7 @@ namespace Pit.Tests.Presentation
         {
             using var stage = new VillageStage();
             stage.ShowHub();
-            var standers = stage.Rig.CreateStanders(stage.Frame.Units, stage.Walkers);
+            var standers = stage.Rig.CreateStanders(stage.Frame.Units, stage.Frame.Npcs, stage.Walkers);
             var villager = stage.Walkers.Walkers.First(walker => walker.IsVillager);
             var character = new Walker(new Entity { Index = villager.Index, Version = 1 }, null, villager.Index, villager.View);
 
@@ -433,7 +432,7 @@ namespace Pit.Tests.Presentation
         {
             var config = new ShippedPresentation().LoadConfig();
             var figures = new SpriteFigures();
-            var pressers = new GrassPressers(new Standers(_frame.Units, _walkers, config), _frame.Units, _frame.Bodies, _loot, figures, config);
+            var pressers = new GrassPressers(new Standers(_frame.Units, _frame.Npcs, _walkers, config), _frame.Units, _frame.Bodies, _loot, figures, config);
             float most = BinStamps.MostReach / config.ArtPixelsPerUnit;
             var looks = _rig.Catalog.Assets.OfType<EnemyAsset>().SelectMany(enemy => enemy.AllLooks).Concat(_rig.Assets.Appearance!.MaleBody.Sets.Concat(_rig.Assets.Appearance.FemaleBody.Sets).Select(body => body.Look));
             foreach (var look in looks)
@@ -501,7 +500,7 @@ namespace Pit.Tests.Presentation
         /// <summary>For the walkers as they are drawn now.</summary>
         private GrassPressers CreatePressers(VillageStage stage, LootViews loot)
         {
-            var standers = stage.Rig.CreateStanders(stage.Frame.Units, stage.Walkers);
+            var standers = stage.Rig.CreateStanders(stage.Frame.Units, stage.Frame.Npcs, stage.Walkers);
             standers.Sync();
             return new GrassPressers(standers, stage.Frame.Units, stage.Frame.Bodies, loot, new SpriteFigures(), stage.Rig.Config);
         }

@@ -14,7 +14,7 @@ namespace Pit.UI.Common
     /// titled "Saved game". The main text, a note under it in the warning color (a failed save's reason cut at
     /// <see cref="UiConfig.MessageReasonRows"/> lines, whole in its tooltip), a repaired save's warnings in a scrolled list
     /// of <see cref="UiConfig.MessageWarningRows"/> rows, each cut line whole in its tooltip; the box's height follows them.
-    /// Open folder and OK; a failed Save and quit offers Quit without saving and Stay instead. OK (or Stay) answers
+    /// Open folder and OK; after a failed save on the way out the same way without saving, and Stay. OK (or Stay) answers
     /// <c>Enter</c>, read here while open, and <c>Esc</c> (<see cref="TryClose"/>); a click outside does nothing. While
     /// it is open nothing else takes the pointer or a key (<see cref="Controls.OpenModal"/>).
     /// </summary>
@@ -37,7 +37,7 @@ namespace Pit.UI.Common
         [Tooltip("The warnings' rows; it scrolls by whole rows (its step is LinePitch).")]
         public PixelScroll Warnings = null!;
         public MessageLine LineTemplate = null!;
-        [Tooltip("Open folder, or Quit without saving.")]
+        [Tooltip("Open folder, or the way out without saving.")]
         public TextButton ActionButton = null!;
         public HoverTip ActionTip = null!;
         [Tooltip("OK, or Stay: it closes the message.")]
@@ -145,7 +145,7 @@ namespace Pit.UI.Common
             }
         }
 
-        /// <summary>Answers OK (Stay for a failed Save and quit), as Esc does; false when nothing is shown.</summary>
+        /// <summary>Answers OK (Stay after a failed save on the way out), as Esc does; false when nothing is shown.</summary>
         public bool TryClose()
         {
             if (!IsOpen)
@@ -187,10 +187,17 @@ namespace Pit.UI.Common
                 return;
             }
 
-            if (_notice.IsQuit)
+            if (_notice.Exit == SaveNoticeExit.Quit)
             {
                 Close();
                 _exit.QuitWithoutSaving();
+                return;
+            }
+
+            if (_notice.Exit == SaveNoticeExit.Menu)
+            {
+                Close();
+                _exit.LeaveWithoutSaving();
                 return;
             }
 
@@ -266,7 +273,7 @@ namespace Pit.UI.Common
             string close = _words.CloseLabelOf(notice);
             ActionButton.Label.SetText(action);
             CloseButton.Label.SetText(close);
-            ActionButton.interactable = notice.IsQuit || notice.Folder.Length > 0;
+            ActionButton.interactable = notice.Exit != SaveNoticeExit.None || notice.Folder.Length > 0;
             ActionTip.Say(_words.ActionTipOf(notice), "");
             float right = Content.rect.width;
             right -= PlaceButton(CloseButton, close, right, top) + ButtonGap;

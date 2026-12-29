@@ -1,5 +1,6 @@
 using Pit.Sim.Content;
 using Pit.Sim.Quests;
+using Unity.Entities;
 
 namespace Pit.Commands
 {
@@ -12,9 +13,9 @@ namespace Pit.Commands
             _writer = writer;
         }
 
-        public void Take(ContentId questId)
+        public void Take(ContentId questId, Entity character = default)
         {
-            _writer.Write(new TakeQuestRequest { QuestId = questId });
+            _writer.Write(new TakeQuestRequest { QuestId = questId, Character = character });
         }
 
         public void Abandon(ContentId questId)
@@ -22,9 +23,9 @@ namespace Pit.Commands
             _writer.Write(new AbandonQuestRequest { QuestId = questId });
         }
 
-        public void TurnIn(ContentId questId)
+        public void TurnIn(ContentId questId, Entity character = default)
         {
-            _writer.Write(new TurnInQuestRequest { QuestId = questId });
+            _writer.Write(new TurnInQuestRequest { QuestId = questId, Character = character });
         }
     }
 }

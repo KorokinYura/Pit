@@ -57,6 +57,7 @@ namespace Pit.Tests.Support
                 _shippedWindows = Config.WindowPrefabs;
                 Config.WindowPrefabs = Array.Empty<WindowPrefab>();
                 Config.ReferenceHeight = 540;
+                Training = new TestTrainingWindows(Config);
             }
             catch
             {
@@ -74,6 +75,9 @@ namespace Pit.Tests.Support
         public CanvasScaler Scaler { get; } = null!;
 
         public UiConfig Config { get; } = null!;
+
+        /// <summary>What the stacks of <see cref="CreateStack"/> ask which windows are there.</summary>
+        public TestTrainingWindows Training { get; } = null!;
 
         public IReadOnlyList<TestWindowFactory> Factories => _factories;
 
@@ -103,7 +107,7 @@ namespace Pit.Tests.Support
         /// <summary>The stack over every window added so far and these.</summary>
         public WindowStack CreateStack(params IWindowFactory[] more)
         {
-            return new WindowStack(World, Config, Canvas, new ViewDestroyer(), _factories.Concat(more));
+            return new WindowStack(World, Config, Canvas, new ViewDestroyer(), Training, _factories.Concat(more));
         }
 
         /// <summary>Drags a window by its title over this many screen pixels.</summary>

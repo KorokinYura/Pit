@@ -15,6 +15,9 @@ MonoBehaviour:
   DisplayName: Elemental mage
   Icon: {fileID: 21300000, guid: 992e6d42b56b46f46b9765fd76a4d032, type: 3}
   IsStarter: 1
+  Lines:
+  - Deals much damage in a short time, but is badly protected.
+  - Its spells are slow to cast and use up much mana.
   BaseStats:
     MaxHp: 70
     Attack: 2

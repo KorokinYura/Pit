@@ -2,16 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using Pit.Presentation;
-using Pit.Presentation.Items;
 using Pit.Presentation.Roster;
 using Pit.Sim.Content;
 using Pit.Sim.Quests;
 using Pit.UI.Common;
 using Pit.UI.Windowing;
 using TMPro;
-using Unity.Entities;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace Pit.UI.Quests
@@ -82,18 +79,17 @@ namespace Pit.UI.Quests
         // In QuestsTab's order.
         private readonly string[] _emptyTexts = { "No quests taken.", "No quests to take.", "No quests completed yet." };
         private readonly List<ObjectiveLineView> _lines = new List<ObjectiveLineView>();
-        private readonly List<RewardRowView> _rewards = new List<RewardRowView>();
         private readonly StringBuilder _text = new StringBuilder(64);
         private UiConfig _config = null!;
         private TabStrip _tabs = null!;
         private RowList<QuestRowView> _list = null!;
         private ContentAssetIndex _assets = null!;
         private QuestLines _questLines = null!;
-        private SlotLooks _looks = null!;
+        private RewardRows _rewards = null!;
         private Tooltip _tooltip = null!;
-        private ItemTooltip _itemTooltip = null!;
         private float _repeatableWidth;
-        private int _rewardLines;
+        // Left of Claim, as the prefab has it.
+        private Vector2 _abandonPlace;
         // What was drawn last; -1 and nulls for nothing since the view was made or forgotten.
         private int _taken = -1;
         private int _max = -1;
@@ -104,6 +100,7 @@ namespace Pit.UI.Quests
         private string _message = "";
         private bool _isMessageSuccess;
         private string _empty = "";
+        private bool? _abandonShown;
         private bool? _claimShown;
         private bool? _takeShown;
         private bool _isClaimUsable = true;
@@ -124,7 +121,7 @@ namespace Pit.UI.Quests
         public IReadOnlyList<ObjectiveLineView> Lines => _lines;
 
         /// <summary>Every reward row made so far; those past the quest's rewards are hidden.</summary>
-        public IReadOnlyList<RewardRowView> Rewards => _rewards;
+        public IReadOnlyList<RewardRowView> Rewards => _rewards.Views;
 
         public Action<QuestsTab>? TabClicked { get; set; }
 
@@ -146,13 +143,11 @@ namespace Pit.UI.Quests
             _tabs = new TabStrip(Tabs, TabLabels, config);
             _assets = assets;
             _questLines = questLines;
-            _looks = looks;
             _tooltip = tooltip;
-            _itemTooltip = itemTooltip;
+            _rewards = new RewardRows(RewardTemplate, RewardHeader, TextLift, LineHeight, RewardGold, RewardCharacters, config, assets, questLines, looks, tooltip, itemTooltip, reward => RewardClicked?.Invoke(reward));
             TitleTip.Attach(tooltip);
             Frame.SetTitle(Title);
             LineTemplate.gameObject.SetActive(false);
-            RewardTemplate.gameObject.SetActive(false);
             _list = new RowList<QuestRowView>(ListScroll, RowTemplate, Pitch);
             _list.Attach(config.QuestRows, row =>
             {
@@ -169,6 +164,7 @@ namespace Pit.UI.Quests
             Claim.Attach(config);
             Claim.onClick.AddListener(() => ClaimClicked?.Invoke());
             ClaimTip.Attach(tooltip, "", "");
+            _abandonPlace = ((RectTransform)Abandon.transform).anchoredPosition;
             Abandon.Attach(config);
             Abandon.onClick.AddListener(() => AbandonClicked?.Invoke());
             Take.Attach(config);
@@ -181,7 +177,6 @@ namespace Pit.UI.Quests
             Repeatable.color = config.HotkeyColor;
             Repeatable.SetText(RepeatableText);
             _repeatableWidth = Mathf.Ceil(Repeatable.GetPreferredValues(RepeatableText).x);
-            _rewardLines = Mathf.RoundToInt(((RectTransform)RewardTemplate.transform).rect.height / LineHeight);
             PlaceText(QuestName.rectTransform, 0, 1);
             PlaceText(Repeatable.rectTransform, 0, 1);
             // A glyph at the column's left or right edge may reach a unit past it: the mask lets it.
@@ -202,10 +197,7 @@ namespace Pit.UI.Quests
             TakeClicked = null;
             RewardClicked = null;
             _list.Forget();
-            foreach (var reward in _rewards)
-            {
-                reward.Slot.Forget();
-            }
+            _rewards.Forget();
 
             _taken = -1;
             _max = -1;
@@ -216,6 +208,7 @@ namespace Pit.UI.Quests
             DrawMessage("", false);
             _empty = "";
             Empty.gameObject.SetActive(false);
+            _abandonShown = null;
             _claimShown = null;
             _takeShown = null;
             _isClaimUsable = true;
@@ -335,6 +328,12 @@ namespace Pit.UI.Quests
             name.sizeDelta = new Vector2(facts.IsRepeatable ? width - _repeatableWidth - RepeatableGap : width, name.sizeDelta.y);
             int line = 1;
             string description = _assets.QuestDescription(facts.Id);
+            if (!facts.Giver.IsNone)
+            {
+                // Where it is taken and claimed; an empty description leaves the giver alone on the line.
+                description = $"From {_assets.NpcName(facts.Giver)}\n{description}".TrimEnd();
+            }
+
             Description.SetText(description);
             int lines = 0;
             if (description.Length > 0)
@@ -369,28 +368,17 @@ namespace Pit.UI.Quests
                 _lines[o].gameObject.SetActive(false);
             }
 
-            line++;
-            PlaceText(RewardHeader.rectTransform, line, 1);
-            line++;
-            int rewards = _questLines.RewardCount(facts);
-            for (int r = 0; r < rewards; r++)
+            bool hasReward = _questLines.HasReward(facts);
+            RewardHeader.gameObject.SetActive(hasReward);
+            if (hasReward)
             {
-                if (r == _rewards.Count)
-                {
-                    MakeReward();
-                }
-
-                var view = _rewards[r];
-                view.gameObject.SetActive(true);
-                ShowReward(view, _questLines.RewardAt(facts, r));
-                var rect = (RectTransform)view.transform;
-                rect.anchoredPosition = new Vector2(rect.anchoredPosition.x, -line * LineHeight);
-                line += _rewardLines;
+                line++;
+                PlaceText(RewardHeader.rectTransform, line, 1);
+                line = _rewards.Show(facts, line + 1);
             }
-
-            for (int r = rewards; r < _rewards.Count; r++)
+            else
             {
-                _rewards[r].gameObject.SetActive(false);
+                _rewards.Hide();
             }
 
             var content = DetailsScroll.content;
@@ -414,19 +402,27 @@ namespace Pit.UI.Quests
 
         /// <summary>
         /// Claim and Abandon on Taken, Take on Available, none on Completed or while the tab has no quest; whether each can
-        /// be clicked, the tooltips saying why not.
+        /// be clicked, the tooltips saying why not. A quest of an NPC has only Abandon, in Claim's place: it is taken and claimed beside its giver. One of the training has none.
         /// </summary>
-        public void DrawButtons(bool hasQuest, bool isClaimUsable, string claimWhyNot, bool isAbandonUsable, bool isTakeUsable, string takeWhyNot)
+        public void DrawButtons(bool hasQuest, bool isOfNpc, bool isTraining, bool isClaimUsable, string claimWhyNot, bool isAbandonUsable, bool isTakeUsable, string takeWhyNot)
         {
-            bool claimShown = hasQuest && Tab == QuestsTab.Taken;
+            bool isTaken = hasQuest && Tab == QuestsTab.Taken;
+            bool abandonShown = isTaken && !isTraining;
+            if (abandonShown != _abandonShown)
+            {
+                _abandonShown = abandonShown;
+                Abandon.gameObject.SetActive(abandonShown);
+            }
+
+            bool claimShown = isTaken && !isOfNpc;
             if (claimShown != _claimShown)
             {
                 _claimShown = claimShown;
                 Claim.gameObject.SetActive(claimShown);
-                Abandon.gameObject.SetActive(claimShown);
+                ((RectTransform)Abandon.transform).anchoredPosition = claimShown ? _abandonPlace : ((RectTransform)Claim.transform).anchoredPosition;
             }
 
-            bool takeShown = hasQuest && Tab == QuestsTab.Available;
+            bool takeShown = hasQuest && !isOfNpc && Tab == QuestsTab.Available;
             if (takeShown != _takeShown)
             {
                 _takeShown = takeShown;
@@ -510,44 +506,12 @@ namespace Pit.UI.Quests
             }
         }
 
-        private void ShowReward(RewardRowView view, in QuestRewardRow reward)
-        {
-            bool isItem = reward.Kind == QuestRewardKind.Item;
-            view.Slot.Show(isItem ? new SlotItem(reward.ItemId, 1, Entity.Null, 0, false) : default);
-            view.Mark.gameObject.SetActive(!isItem);
-            if (!isItem)
-            {
-                view.Mark.sprite = reward.Kind == QuestRewardKind.Gold ? RewardGold : RewardCharacters;
-            }
-
-            view.Name.SetText(_questLines.AppendRewardName(_text.Clear(), reward));
-            view.Name.color = isItem && _assets.TryGetItem(reward.ItemId, out var item) ? _config.NameColorOf(item.Rarity) : _config.TextColor;
-            view.Amount.SetText(_questLines.AppendRewardAmount(_text.Clear(), reward));
-        }
-
         private void MakeLine()
         {
             var line = Instantiate(LineTemplate, LineTemplate.transform.parent, false);
             line.name = "Line";
             line.Attach(_tooltip);
             _lines.Add(line);
-        }
-
-        private void MakeReward()
-        {
-            var reward = Instantiate(RewardTemplate, RewardTemplate.transform.parent, false);
-            reward.name = $"Reward{_rewards.Count}";
-            int index = _rewards.Count;
-            reward.Slot.AttachShown(_config, _looks, _tooltip, _itemTooltip, null);
-            reward.Slot.Slot.Clicked = button =>
-            {
-                if (button == PointerEventData.InputButton.Left)
-                {
-                    RewardClicked?.Invoke(index);
-                }
-            };
-            reward.Amount.color = _config.DigitColor;
-            _rewards.Add(reward);
         }
 
         private void Present(QuestsTab tab)

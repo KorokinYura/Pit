@@ -8,13 +8,14 @@ using UnityEngine;
 namespace Pit.Presentation.Map
 {
     /// <summary>
-    /// Everybody drawn on its feet in this frame, the watched location's living units and the village's walkers, gathered once for
+    /// Everybody drawn on its feet in this frame, the watched location's living units and NPCs and the village's walkers, gathered once for
     /// all that happens under feet: the tall grass gives way (<see cref="GrassPressers"/>) and the shallows splash
     /// (<see cref="WaterSteps"/>). Reads the views only.
     /// </summary>
     public sealed class Standers
     {
         private readonly UnitViews _units;
+        private readonly NpcViews _npcs;
         private readonly HubWalkers _walkers;
         private readonly PresentationConfig _config;
         private readonly List<Stander> _all = new List<Stander>();
@@ -23,9 +24,10 @@ namespace Pit.Presentation.Map
         // Half of a standing body's width, whether it is a tall one and how far its soles reach under its feet's point, read once for each look.
         private readonly Dictionary<BodyLook, (float HalfWidth, bool IsTall, float Soles)> _bodies = new Dictionary<BodyLook, (float, bool, float)>();
 
-        public Standers(UnitViews units, HubWalkers walkers, PresentationConfig config)
+        public Standers(UnitViews units, NpcViews npcs, HubWalkers walkers, PresentationConfig config)
         {
             _units = units;
+            _npcs = npcs;
             _walkers = walkers;
             _config = config;
         }
@@ -45,6 +47,12 @@ namespace Pit.Presentation.Map
                 {
                     Add(new StampKey(StampSource.Unit, units[i].Entity), view);
                 }
+            }
+
+            var npcs = _npcs.Visible;
+            for (int i = 0; i < npcs.Count; i++)
+            {
+                Add(new StampKey(StampSource.Npc, npcs[i].Entity), npcs[i].View);
             }
 
             if (_walkers.IsShown)

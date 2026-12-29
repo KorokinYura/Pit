@@ -11,24 +11,26 @@ using UnityEngine;
 namespace Pit.DevTools
 {
     /// <summary>
-    /// One button from an empty roster to a fight, one step per new tick: a group waiting in the hub (the one with the
+    /// One button from an empty roster to a fight, one step per new tick: a training not done, or a closed location, is done with first; a group waiting in the hub (the one with the
     /// smallest PersistentId, such as a group recalled after a wipe) is sent to the first location of the player's list and
     /// watched; without one, it hires a hero of the config's QuickStartClass when the pool is empty, groups the first pool
     /// character, sends the group and watches it. While the watched group is already in a location (a wiped-out one too,
     /// lying there until Recall) it does nothing. A refused command, or a step whose result doesn't show up on the next
     /// tick, stops it. While player commands wait for the save to load (CommandHold), it waits too, and then for the first
     /// tick after the load, whose roster has what the save brought. It reads what the presentation read after the newest
-    /// tick and acts only through the command sender.
+    /// tick and acts only through the command senders.
     /// </summary>
     public sealed class QuickStart
     {
         private readonly DevToolsConfig _config;
         private readonly ISimCommandSender _commands;
+        private readonly IDevCommandSender _devCommands;
         private readonly Recruiter _recruiter;
         private readonly TickClock _clock;
         private readonly WatchedLocation _watched;
         private readonly RosterReader _roster;
         private readonly SendableLocations _locations;
+        private readonly TrainingProgress _training;
         private readonly Rejections _rejections;
         private readonly EntityQuery _hold;
         private Step _step;
@@ -40,15 +42,17 @@ namespace Pit.DevTools
         private Entity _character;
         private Entity _group;
 
-        public QuickStart(World world, DevToolsConfig config, ISimCommandSender commands, Recruiter recruiter, TickClock clock, WatchedLocation watched, RosterReader roster, SendableLocations locations, Rejections rejections)
+        public QuickStart(World world, DevToolsConfig config, ISimCommandSender commands, IDevCommandSender devCommands, Recruiter recruiter, TickClock clock, WatchedLocation watched, RosterReader roster, SendableLocations locations, TrainingProgress training, Rejections rejections)
         {
             _config = config;
             _commands = commands;
+            _devCommands = devCommands;
             _recruiter = recruiter;
             _clock = clock;
             _watched = watched;
             _roster = roster;
             _locations = locations;
+            _training = training;
             _rejections = rejections;
             // Owned by the world and disposed with it.
             _hold = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<CommandHold>());
@@ -56,8 +60,10 @@ namespace Pit.DevTools
 
         private enum Step
         {
+            /// <summary>Completes the training, which opens the closed locations; with nothing left of both it begins at once.</summary>
+            Open = 0,
             /// <summary>Sends a group waiting in the hub, or groups a pool character, or hires one.</summary>
-            Begin = 0,
+            Begin = 5,
             Group = 10,
             Send = 20,
             Watch = 30,
@@ -78,7 +84,7 @@ namespace Pit.DevTools
             }
 
             IsRunning = true;
-            _step = Step.Begin;
+            _step = Step.Open;
             _isWaiting = false;
             _wasHeld = false;
             _character = Entity.Null;
@@ -123,6 +129,9 @@ namespace Pit.DevTools
             WaitForTick();
             switch (_step)
             {
+                case Step.Open:
+                    Open();
+                    break;
                 case Step.Begin:
                     Begin();
                     break;
@@ -147,6 +156,19 @@ namespace Pit.DevTools
             _isWaiting = true;
             _waitedTick = _clock.Tick;
             _waitedRejections = _rejections.TickVersion;
+        }
+
+        private void Open()
+        {
+            _training.Read();
+            if (_watched.IsLocation || (_locations.AreAllOpen && _training.IsFinished))
+            {
+                Begin();
+                return;
+            }
+
+            _devCommands.CompleteTraining();
+            _step = Step.Begin;
         }
 
         private void Begin()

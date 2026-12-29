@@ -9,6 +9,7 @@ using Pit.Sim.Core;
 using Pit.Sim.Crafting;
 using Pit.Sim.Economy;
 using Pit.Sim.Items;
+using Pit.Sim.Locations;
 using Pit.Sim.Progression;
 using Pit.Sim.Quests;
 using Pit.Sim.Roster;
@@ -35,6 +36,7 @@ namespace Pit.Tests.App
             Assert.That(container.Resolve<ICraftCommandSender>(), Is.TypeOf<CraftCommandSender>());
             Assert.That(container.Resolve<ICharacterCommandSender>(), Is.TypeOf<CharacterCommandSender>());
             Assert.That(container.Resolve<IQuestCommandSender>(), Is.TypeOf<QuestCommandSender>());
+            Assert.That(container.Resolve<INewGameCommandSender>(), Is.TypeOf<NewGameCommandSender>());
             Assert.That(container.Resolve<IDevCommandSender>(), Is.TypeOf<DevCommandSender>());
             Assert.That(container.Resolve<SimRequestWriter>(), Is.SameAs(container.Resolve<SimRequestWriter>()));
         }
@@ -84,6 +86,7 @@ namespace Pit.Tests.App
             sender.GiveXp(character, 5_000_000_000);
             sender.KillEnemies(group, character);
             sender.HealGroup(group);
+            sender.CompleteTraining();
 
             var give = Request<GiveItemRequest>(entityManager);
             Assert.That((give.Character, give.ItemId, give.Count), Is.EqualTo((character, new ContentId("rat_tail"), 7)));
@@ -93,6 +96,8 @@ namespace Pit.Tests.App
             var kill = Request<KillEnemiesRequest>(entityManager);
             Assert.That((kill.Group, kill.Killer), Is.EqualTo((group, character)));
             Assert.That(Request<HealGroupRequest>(entityManager).Group, Is.EqualTo(group));
+            using var opens = entityManager.CreateEntityQuery(ComponentType.ReadOnly<CompleteTrainingRequest>());
+            Assert.That(opens.CalculateEntityCount(), Is.EqualTo(1));
         }
 
         [Test]
@@ -237,6 +242,36 @@ namespace Pit.Tests.App
             Assert.That(Request<TakeQuestRequest>(entityManager).QuestId, Is.EqualTo(new ContentId("rat_hunt")));
             Assert.That(Request<AbandonQuestRequest>(entityManager).QuestId, Is.EqualTo(new ContentId("tail_collector")));
             Assert.That(Request<TurnInQuestRequest>(entityManager).QuestId, Is.EqualTo(new ContentId("veteran")));
+        }
+
+        /// <summary>Who stands beside the NPC goes with a take and a claim there.</summary>
+        [Test]
+        public void QuestSender_AtAnNpc_NamesTheCharacter()
+        {
+            using var world = new World("Quests");
+            var entityManager = world.EntityManager;
+            var sender = new QuestCommandSender(new SimRequestWriter(world));
+            var character = entityManager.CreateEntity();
+
+            sender.Take(new ContentId("rat_hunt"), character);
+            sender.TurnIn(new ContentId("veteran"), character);
+
+            var take = Request<TakeQuestRequest>(entityManager);
+            Assert.That((take.QuestId, take.Character), Is.EqualTo((new ContentId("rat_hunt"), character)));
+            var claim = Request<TurnInQuestRequest>(entityManager);
+            Assert.That((claim.QuestId, claim.Character), Is.EqualTo((new ContentId("veteran"), character)));
+        }
+
+        [Test]
+        public void NewGameSender_WritesRequest()
+        {
+            using var world = new World("NewGame");
+            var look = new Appearance { Body = BodyType.Female, Hair = new ContentId("hair_long"), Skin = new ContentId("skin_tan") };
+
+            new NewGameCommandSender(new SimRequestWriter(world)).StartGame("Mira", new ContentId("archer"), look);
+
+            var start = Request<StartGameRequest>(world.EntityManager);
+            Assert.That((start.Name.ToString(), start.ClassId, start.Look), Is.EqualTo(("Mira", new ContentId("archer"), look)));
         }
 
         [Test]

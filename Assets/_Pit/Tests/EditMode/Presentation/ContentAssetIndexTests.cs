@@ -603,6 +603,38 @@ namespace Pit.Tests.Presentation
             LogAssert.NoUnexpectedReceived();
         }
 
+        /// <summary>The catalog lists no NPC: its locations name them.</summary>
+        [Test]
+        public void Npcs_FoundThroughTheirLocations()
+        {
+            var guard = Create<NpcAsset>("guard");
+            var field = Create<LocationAsset>("field");
+            field.Npcs.Add(new LocationAsset.NpcPlace { Npc = guard });
+            field.Npcs.Add(new LocationAsset.NpcPlace { Npc = guard });
+            field.Npcs.Add(new LocationAsset.NpcPlace());
+            var catalog = Create<ContentCatalog>("catalog");
+            catalog.Assets.Add(field);
+
+            var index = new ContentAssetIndex(catalog);
+
+            Assert.That(index.TryGetNpc(new ContentId("guard"), out var found), Is.True);
+            Assert.That(found, Is.SameAs(guard));
+            Assert.That(index.TryGetNpc(new ContentId("field"), out _), Is.False);
+        }
+
+        [Test]
+        public void ClassLines_AsWritten_NoneForAnUnknownClass()
+        {
+            var catalog = Create<ContentCatalog>("catalog");
+            var archer = Create<ClassAsset>("archer");
+            archer.Lines.AddRange(new[] { "Shoots.", "Runs." });
+            catalog.Assets.Add(archer);
+            var index = new ContentAssetIndex(catalog);
+
+            Assert.That(index.ClassLines(new ContentId("archer")), Is.EqualTo(new[] { "Shoots.", "Runs." }));
+            Assert.That(index.ClassLines(new ContentId("nobody")), Is.Empty);
+        }
+
         [Test]
         public void LocationAndClassNames_FallBackToKey_WarnOnce()
         {

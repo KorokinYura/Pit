@@ -1,0 +1,678 @@
+fileFormatVersion: 2
+guid: b01f0454dc031b24583c38e6334230c3
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 4191899786830074980
+    second: soldier_archer_0
+  - first:
+      213: 5696810022157581455
+    second: soldier_archer_1
+  - first:
+      213: -4628530721271143756
+    second: soldier_archer_2
+  - first:
+      213: 8191055463927606549
+    second: soldier_archer_3
+  - first:
+      213: -7193417380199427768
+    second: soldier_archer_4
+  - first:
+      213: 3576483592752772470
+    second: soldier_archer_5
+  - first:
+      213: -8544850239479866080
+    second: soldier_archer_6
+  - first:
+      213: 8202867073144366228
+    second: soldier_archer_7
+  - first:
+      213: 7677347663824596855
+    second: soldier_archer_8
+  - first:
+      213: -6498270631042522770
+    second: soldier_archer_9
+  - first:
+      213: 2960690545037315022
+    second: soldier_archer_10
+  - first:
+      213: -3716654546810823941
+    second: soldier_archer_11
+  - first:
+      213: 2361812422603283498
+    second: soldier_archer_12
+  - first:
+      213: -903546663980731336
+    second: soldier_archer_13
+  - first:
+      213: -5584165073466126535
+    second: soldier_archer_14
+  - first:
+      213: 1479281025748505273
+    second: soldier_archer_15
+  - first:
+      213: -6952212806104892985
+    second: soldier_archer_16
+  - first:
+      213: -787731797580272985
+    second: soldier_archer_17
+  - first:
+      213: -466474926940126684
+    second: soldier_archer_18
+  - first:
+      213: -5504269133809328361
+    second: soldier_archer_19
+  - first:
+      213: -5042250357251510323
+    second: soldier_archer_20
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: soldier_archer_idle_0
+      rect:
+        serializedVersion: 2
+        x: 90
+        y: 41
+        width: 42
+        height: 57
+      alignment: 9
+      pivot: {x: 0.45238096, y: 0.07017544}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a4549ec77902e3c4394c07a4850faa8f
+      internalID: -1096827902
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: soldier_archer_idle_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 40
+        width: 42
+        height: 58
+      alignment: 9
+      pivot: {x: 0.45238096, y: 0.0862069}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2465a7b0c3e7cc0409efad2bf731d6b7
+      internalID: 1258893273
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: soldier_archer_idle_2
+      rect:
+        serializedVersion: 2
+        x: 134
+        y: 41
+        width: 42
+        height: 57
+      alignment: 9
+      pivot: {x: 0.45238096, y: 0.0877193}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e33f982909fd5b44895ad13e21d809a1
+      internalID: -539913860
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: soldier_archer_ready_0
+      rect:
+        serializedVersion: 2
+        x: 322
+        y: 43
+        width: 50
+        height: 55
+      alignment: 9
+      pivot: {x: 0.38, y: 0.054545455}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 131df6036ecbd4544a3bb4fd7a63b0d4
+      internalID: -1716211176
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: soldier_archer_ready_1
+      rect:
+        serializedVersion: 2
+        x: 374
+        y: 43
+        width: 50
+        height: 55
+      alignment: 9
+      pivot: {x: 0.38, y: 0.054545455}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 511be348b2f8d55469ebb1ce2eec4701
+      internalID: 1351437174
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: soldier_archer_ready_2
+      rect:
+        serializedVersion: 2
+        x: 801
+        y: 44
+        width: 50
+        height: 54
+      alignment: 9
+      pivot: {x: 0.38, y: 0.055555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: df33e5cf848dd2b4e82f89d47196598e
+      internalID: -1959556320
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: soldier_archer_walk_0
+      rect:
+        serializedVersion: 2
+        x: 670
+        y: 43
+        width: 43
+        height: 55
+      alignment: 9
+      pivot: {x: 0.44186047, y: 0.036363635}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 60e6127ff278dc14689e67415d7cfeb3
+      internalID: 2133139642
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: soldier_archer_walk_1
+      rect:
+        serializedVersion: 2
+        x: 578
+        y: 43
+        width: 44
+        height: 55
+      alignment: 9
+      pivot: {x: 0.4318182, y: 0.054545455}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 32e44a844d965fa43a2e1d96721b224b
+      internalID: 1615946083
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: soldier_archer_walk_2
+      rect:
+        serializedVersion: 2
+        x: 44
+        y: 41
+        width: 44
+        height: 57
+      alignment: 9
+      pivot: {x: 0.4318182, y: 0.0877193}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b741e8c2fafff2b4fa69249948a90f20
+      internalID: -870865545
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: soldier_archer_walk_3
+      rect:
+        serializedVersion: 2
+        x: 221
+        y: 42
+        width: 43
+        height: 56
+      alignment: 9
+      pivot: {x: 0.44186047, y: 0.05357143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 08270ad08d100b74ea5c03b2819be204
+      internalID: -1703816506
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: soldier_archer_walk_4
+      rect:
+        serializedVersion: 2
+        x: 715
+        y: 43
+        width: 41
+        height: 55
+      alignment: 9
+      pivot: {x: 0.46341464, y: 0.054545455}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b5d2f24b26b76c843867f957e0fb7276
+      internalID: 1101195420
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: soldier_archer_walk_5
+      rect:
+        serializedVersion: 2
+        x: 758
+        y: 43
+        width: 41
+        height: 55
+      alignment: 9
+      pivot: {x: 0.46341464, y: 0.054545455}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 65e11e39fd579a949af7cf2119d42ae9
+      internalID: 1246877381
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: soldier_archer_attack_0
+      rect:
+        serializedVersion: 2
+        x: 426
+        y: 43
+        width: 50
+        height: 55
+      alignment: 9
+      pivot: {x: 0.38, y: 0.054545455}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1c284038d31c14745a366ce09f05ffa1
+      internalID: 1522788968
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: soldier_archer_attack_1
+      rect:
+        serializedVersion: 2
+        x: 266
+        y: 43
+        width: 54
+        height: 55
+      alignment: 9
+      pivot: {x: 0.35185185, y: 0.054545455}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b9bc441bcff4c2f4095fd4a17935de0e
+      internalID: -612149124
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: soldier_archer_attack_2
+      rect:
+        serializedVersion: 2
+        x: 478
+        y: 43
+        width: 48
+        height: 55
+      alignment: 9
+      pivot: {x: 0.39583334, y: 0.054545455}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4498fdd374afbc540a721f07b5ec986e
+      internalID: -1702788720
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: soldier_archer_attack_3
+      rect:
+        serializedVersion: 2
+        x: 528
+        y: 43
+        width: 48
+        height: 55
+      alignment: 9
+      pivot: {x: 0.39583334, y: 0.054545455}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 759e6b796c60be04aa8c8ba12bda66d3
+      internalID: -1808729547
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: soldier_archer_attack_4
+      rect:
+        serializedVersion: 2
+        x: 624
+        y: 43
+        width: 44
+        height: 55
+      alignment: 9
+      pivot: {x: 0.4318182, y: 0.054545455}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 36d0bba900604b34f90ccefbf9d2b1c4
+      internalID: -1464279701
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: soldier_archer_die_0
+      rect:
+        serializedVersion: 2
+        x: 178
+        y: 41
+        width: 41
+        height: 57
+      alignment: 9
+      pivot: {x: 0.4878049, y: 0.12280702}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 61b0fea004e917b48b0332b1193f909d
+      internalID: -1513208585
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: soldier_archer_die_1
+      rect:
+        serializedVersion: 2
+        x: 853
+        y: 51
+        width: 51
+        height: 47
+      alignment: 9
+      pivot: {x: 0.4509804, y: 0.021276595}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 41d68c9d02aa3364995db978c624aca7
+      internalID: 2067065093
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: soldier_archer_die_2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 59
+        height: 38
+      alignment: 9
+      pivot: {x: 0.4915254, y: 0.13157895}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5d8b66c9b8a2ec542873a24e77a5d3a7
+      internalID: -944483801
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: soldier_archer_die_3
+      rect:
+        serializedVersion: 2
+        x: 906
+        y: 60
+        width: 60
+        height: 38
+      alignment: 9
+      pivot: {x: 0.5, y: 0.18421052}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 118870e3f09cb084d9edc0e9158ac96d
+      internalID: 657245082
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 68bd892994c2cee46a32584d4b0f0249
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      soldier_archer_attack_0: 1522788968
+      soldier_archer_attack_1: -612149124
+      soldier_archer_attack_2: -1702788720
+      soldier_archer_attack_3: -1808729547
+      soldier_archer_attack_4: -1464279701
+      soldier_archer_die_0: -1513208585
+      soldier_archer_die_1: 2067065093
+      soldier_archer_die_2: -944483801
+      soldier_archer_die_3: 657245082
+      soldier_archer_idle_0: -1096827902
+      soldier_archer_idle_1: 1258893273
+      soldier_archer_idle_2: -539913860
+      soldier_archer_ready_0: -1716211176
+      soldier_archer_ready_1: 1351437174
+      soldier_archer_ready_2: -1959556320
+      soldier_archer_walk_0: 2133139642
+      soldier_archer_walk_1: 1615946083
+      soldier_archer_walk_2: -870865545
+      soldier_archer_walk_3: -1703816506
+      soldier_archer_walk_4: 1101195420
+      soldier_archer_walk_5: 1246877381
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

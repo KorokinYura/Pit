@@ -36,7 +36,8 @@ namespace Pit.Tests.Support
     /// Each Tick runs exactly one fixed step. The config and rules come from <see cref="TestConfig"/> unless other settings
     /// are given (the balance report runs the shipped ones). <c>decisions: false</c> switches the AI off (see
     /// <see cref="DisableDecisions"/>), <c>enemyDecisions: false</c> the enemies' only, <c>ticks</c> runs that many ticks
-    /// before the constructor returns and <c>stashCapacity</c> replaces the config's.
+    /// before the constructor returns and <c>stashCapacity</c> replaces the config's. Every location is open, whatever the
+    /// settings say, unless <c>startLocation</c> names the one a new game begins in.
     /// </summary>
     public sealed class SimTestWorld : IDisposable
     {
@@ -50,7 +51,7 @@ namespace Pit.Tests.Support
         // The shop deals' ids, numbered as ShopCommandSender numbers them.
         private ulong _lastDealId;
 
-        public SimTestWorld(ContentDefinitions? content = null, uint seed = 1, ISimSettings? settings = null, bool decisions = true, bool enemyDecisions = true, int ticks = 0, int? stashCapacity = null)
+        public SimTestWorld(ContentDefinitions? content = null, uint seed = 1, ISimSettings? settings = null, bool decisions = true, bool enemyDecisions = true, int ticks = 0, int? stashCapacity = null, string? startLocation = null)
         {
             World = new World("SimTest");
             EntityManager = World.EntityManager;
@@ -76,6 +77,7 @@ namespace Pit.Tests.Support
 
                 _config = config;
                 CreateSingleton(config);
+                CreateSingleton(new StartLocation { LocationId = startLocation != null ? new ContentId(startLocation) : default });
                 CreateSingleton(settings.CreateStatRules());
                 CreateSingleton(settings.CreateLevelingRules());
                 CreateSingleton(settings.CreateMovementRules());
@@ -667,10 +669,10 @@ namespace Pit.Tests.Support
             }
         }
 
-        /// <summary>Requests taking a quest and runs one tick.</summary>
-        public void TakeQuest(string questKey)
+        /// <summary>Requests taking a quest and runs one tick; <paramref name="character"/> is who stands by its giver.</summary>
+        public void TakeQuest(string questKey, Entity character = default)
         {
-            Request(new TakeQuestRequest { QuestId = new ContentId(questKey) });
+            Request(new TakeQuestRequest { QuestId = new ContentId(questKey), Character = character });
         }
 
         /// <summary>Requests abandoning a quest and runs one tick.</summary>
@@ -679,10 +681,10 @@ namespace Pit.Tests.Support
             Request(new AbandonQuestRequest { QuestId = new ContentId(questKey) });
         }
 
-        /// <summary>Requests claiming a quest and runs one tick.</summary>
-        public void TurnInQuest(string questKey)
+        /// <summary>Requests claiming a quest and runs one tick; <paramref name="character"/> is who stands by its giver.</summary>
+        public void TurnInQuest(string questKey, Entity character = default)
         {
-            Request(new TurnInQuestRequest { QuestId = new ContentId(questKey) });
+            Request(new TurnInQuestRequest { QuestId = new ContentId(questKey), Character = character });
         }
 
         /// <summary>How many characters may be in groups at once; exists after the first tick.</summary>
@@ -772,7 +774,7 @@ namespace Pit.Tests.Support
 
             using var libraryQuery = EntityManager.CreateEntityQuery(ComponentType.ReadWrite<ColliderLibraryEntry>());
             var colliders = new ColliderLibraryEditor(EntityManager.GetBuffer<ColliderLibraryEntry>(libraryQuery.GetSingletonEntity()));
-            var collider = colliders.GetUnitSphere(enemy.BodyRadius, TeamKind.Enemies);
+            var collider = colliders.GetUnitSphere(enemy.BodyRadius, TeamKind.Enemies, passesUnits: enemy.IsDummy);
 
             var commands = new EntityCommandBuffer(Allocator.Temp);
             new UnitFactory(commands).CreateEnemy(ref enemy, GetSingleton<StatRules>(), location.Index, -1, location.Origin + localPosition, persistentId, collider);
@@ -900,6 +902,43 @@ namespace Pit.Tests.Support
         {
             Hire("starter", "warrior");
             return Hire(name, classKey);
+        }
+
+        /// <summary>Begins a new game with a character of the class in the content's default look and runs one tick; returns it, or Entity.Null when it was refused.</summary>
+        public Entity StartGame(string name, string classKey)
+        {
+            Queue(new StartGameRequest { Name = name, ClassId = new ContentId(classKey), Look = GetSingleton<ContentDatabase>().Blob.Value.Appearance.Default });
+            Tick();
+            return FindCharacter(name);
+        }
+
+        /// <summary>The keys of the open locations, of these.</summary>
+        public string[] OpenOf(params string[] locationKeys)
+        {
+            using var query = EntityManager.CreateEntityQuery(ComponentType.ReadOnly<OpenedLocation>());
+            var opened = new OpenedLocationLookup(query.GetSingletonBuffer<OpenedLocation>(true));
+            return locationKeys.Where(key => opened.IsOpen(new ContentId(key))).ToArray();
+        }
+
+        /// <summary>Opens a closed location, as a claimed quest does.</summary>
+        public void OpenLocation(string locationKey)
+        {
+            using var query = EntityManager.CreateEntityQuery(ComponentType.ReadWrite<OpenedLocation>());
+            query.GetSingletonBuffer<OpenedLocation>().Add(new OpenedLocation { LocationId = new ContentId(locationKey) });
+        }
+
+        /// <summary>Closes an open location; the hub too, by its key.</summary>
+        public void CloseLocation(string locationKey)
+        {
+            using var query = EntityManager.CreateEntityQuery(ComponentType.ReadWrite<OpenedLocation>());
+            var opened = query.GetSingletonBuffer<OpenedLocation>();
+            for (int i = opened.Length - 1; i >= 0; i--)
+            {
+                if (opened[i].LocationId == new ContentId(locationKey))
+                {
+                    opened.RemoveAt(i);
+                }
+            }
         }
 
         /// <summary>The character with this name, or Entity.Null.</summary>
@@ -1064,6 +1103,11 @@ namespace Pit.Tests.Support
         public void OrderManualFollow(Entity character, Entity ally)
         {
             Request(new ManualFollowRequest { Character = character, Ally = ally });
+        }
+
+        public void OrderManualApproach(Entity character, Entity target)
+        {
+            Request(new ManualApproachRequest { Character = character, Target = target });
         }
 
         public void OrderManualStop(Entity character)

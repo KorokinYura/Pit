@@ -19,13 +19,13 @@ namespace Pit.Sim.Roster
     /// ended by RejoinArrivalSystem), so it does not lead before it is back; in a group with nobody
     /// alive (a wiped group lies in its location until Recall) the first of them leads at once (GroupLeaders). Members
     /// fallen more recently stay fallen. Rejected when the group is in the hub, has no fallen member or none past the
-    /// delay. Runs after sends and recalls, so it sees where their groups ended up, and before every other command of
+    /// delay. Runs after sends, recalls and passages (UsePassageSystem), so it sees where their groups ended up, and before every other command of
     /// the tick (ObserveGroupSystem comes right after it), so hub-only commands see the rejoined members out in the
     /// location and nothing changes their stats before they arrive with full health. Requests are handled in group
     /// PersistentId order; a second request for a group this tick is rejected.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
-    [UpdateAfter(typeof(RecallGroupSystem))]
+    [UpdateAfter(typeof(UsePassageSystem))]
     public partial struct RejoinGroupSystem : ISystem
     {
         private EntityQuery _requests;
@@ -92,7 +92,7 @@ namespace Pit.Sim.Roster
                 var locationEntity = groups[group].Location;
                 if (!locations.HasComponent(locationEntity))
                 {
-                    rejections.Reject("Group is in the hub; send it instead.");
+                    rejections.Reject("Group is in the village; send it instead.");
                     continue;
                 }
 

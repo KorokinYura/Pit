@@ -7,7 +7,7 @@ using Unity.Mathematics;
 namespace Pit.Sim.Content
 {
     /// <summary>
-    /// Bakes the locations: their walkable cells, connected regions and spawn zones, with the checks that keep a wide
+    /// Bakes the locations: their walkable cells, connected regions, spawn zones, NPCs and passages, with the checks that keep a wide
     /// enemy out of tight space.
     /// </summary>
     internal sealed class LocationContentBuilder
@@ -64,7 +64,9 @@ namespace Pit.Sim.Content
                 walkable[cell.y * definition.Size.x + cell.x] = false;
             }
 
-            BuildLowCells(ref builder, ref entry.IsLow, definition, walkable);
+            var isLow = BuildLowCells(ref builder, ref entry.IsLow, definition, walkable);
+            // Before the regions and the zones, which so see their cells as blocked.
+            BuildNpcs(ref builder, ref entry.Npcs, definition, walkable, isLow);
 
             if (!IsOnWalkableCell(definition.EntryPosition, walkable, definition.Size))
             {
@@ -78,9 +80,54 @@ namespace Pit.Sim.Content
             {
                 BuildSpawnZone(ref builder, ref zones[z], definition.SpawnZones[z], z, definition, walkable, regions, ids);
             }
+
+            BuildPassages(ref builder, ref entry.Passages, definition, walkable, regions, ids);
         }
 
-        private void BuildLowCells(ref BlobBuilder builder, ref BlobArray<bool> target, LocationDefinition definition, BlobBuilderArray<bool> walkable)
+        /// <summary>
+        /// A passage leads to another known location from walkable ground of the entry's region. The hub has none, and one to the
+        /// hub isn't found by walking: only quests open the hub. The place it is drawn over may lie anywhere.
+        /// </summary>
+        private void BuildPassages(ref BlobBuilder builder, ref BlobArray<PassageBlob> target, LocationDefinition definition, BlobBuilderArray<bool> walkable, int[] regions, KnownIds ids)
+        {
+            var passages = builder.Allocate(ref target, definition.Passages.Count);
+            var entryCell = (int2)math.floor(definition.EntryPosition);
+            for (int p = 0; p < definition.Passages.Count; p++)
+            {
+                var passage = definition.Passages[p];
+                string name = $"Passage {p} of location '{definition.Key}'";
+                if (definition.IsHub)
+                {
+                    throw new ArgumentException($"{name}: groups leave the hub by a send, not through a passage.");
+                }
+
+                var targetId = string.IsNullOrEmpty(passage.Target) ? default : new ContentId(passage.Target);
+                if (!ids.Locations.Contains(targetId) || targetId == new ContentId(definition.Key))
+                {
+                    throw new ArgumentException($"{name} leads to '{passage.Target}', which is not another known location.");
+                }
+
+                if (passage.IsFoundByWalking && ids.Hubs.Contains(targetId))
+                {
+                    throw new ArgumentException($"{name} leads to the hub, which is never found by walking; clear its IsFoundByWalking.");
+                }
+
+                var cell = (int2)math.floor(passage.Position);
+                if (!IsOnWalkableCell(passage.Position, walkable, definition.Size) || regions[cell.y * definition.Size.x + cell.x] != regions[entryCell.y * definition.Size.x + entryCell.x])
+                {
+                    throw new ArgumentException($"{name} is at {passage.Position}, which can't be walked to from the entry.");
+                }
+
+                if (!math.all(math.isfinite(passage.Area.Min)) || !math.all(math.isfinite(passage.Area.Size)) || !math.all(passage.Area.Size > 0f))
+                {
+                    throw new ArgumentException($"{name} is drawn over {passage.Area.Size} cells from {passage.Area.Min}; the area must be finite and not empty.");
+                }
+
+                passages[p] = new PassageBlob { Position = passage.Position, Area = passage.Area, Target = targetId, IsFoundByWalking = passage.IsFoundByWalking };
+            }
+        }
+
+        private BlobBuilderArray<bool> BuildLowCells(ref BlobBuilder builder, ref BlobArray<bool> target, LocationDefinition definition, BlobBuilderArray<bool> walkable)
         {
             var isLow = builder.Allocate(ref target, walkable.Length);
             for (int c = 0; c < isLow.Length; c++)
@@ -96,6 +143,55 @@ namespace Pit.Sim.Content
                 }
 
                 isLow[cell.y * definition.Size.x + cell.x] = true;
+            }
+
+            return isLow;
+        }
+
+        /// <summary>
+        /// Blocks each NPC's cell as something low, so that ways go round it and shots fly over. One stands on free ground of its
+        /// own: a cell that is blocked, the entry's, another NPC's or a zone's is refused.
+        /// </summary>
+        private void BuildNpcs(ref BlobBuilder builder, ref BlobArray<NpcBlob> target, LocationDefinition definition, BlobBuilderArray<bool> walkable, BlobBuilderArray<bool> isLow)
+        {
+            if (definition.IsHub && definition.Npcs.Count > 0)
+            {
+                throw new ArgumentException($"Location '{definition.Key}' is the hub and has {definition.Npcs.Count} NPCs, but only villagers are drawn there.");
+            }
+
+            var npcs = builder.Allocate(ref target, definition.Npcs.Count);
+            var entryCell = (int2)math.floor(definition.EntryPosition);
+            for (int n = 0; n < definition.Npcs.Count; n++)
+            {
+                var npc = definition.Npcs[n];
+                string name = $"NPC {n} ('{npc.Key}') of location '{definition.Key}'";
+                if (string.IsNullOrEmpty(npc.Key))
+                {
+                    throw new ArgumentException($"{name} names no NPC.");
+                }
+
+                if (!math.all(math.isfinite(npc.Faces)) || math.all(npc.Faces == 0f))
+                {
+                    throw new ArgumentException($"{name} needs a direction to face ({npc.Faces}).");
+                }
+
+                if (!IsWalkableCell(npc.Cell, walkable, definition.Size) || math.all(npc.Cell == entryCell))
+                {
+                    throw new ArgumentException($"{name} stands on cell {npc.Cell}, which is blocked, taken by another NPC, outside the map or the entry's.");
+                }
+
+                foreach (var zone in definition.SpawnZones)
+                {
+                    if (zone.Cells.Contains(npc.Cell))
+                    {
+                        throw new ArgumentException($"{name} stands on cell {npc.Cell}, which is in the spawn zone of '{zone.Enemy}'.");
+                    }
+                }
+
+                int index = npc.Cell.y * definition.Size.x + npc.Cell.x;
+                walkable[index] = false;
+                isLow[index] = true;
+                npcs[n] = new NpcBlob { Id = new ContentId(npc.Key), Cell = npc.Cell, Faces = npc.Faces };
             }
         }
 

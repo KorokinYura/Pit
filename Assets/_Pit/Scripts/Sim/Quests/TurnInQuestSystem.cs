@@ -1,22 +1,26 @@
-using System.Collections.Generic;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Items;
+using Pit.Sim.Locations;
 using Pit.Sim.Progression;
 using Pit.Sim.Roster;
+using Pit.Sim.Skills;
+using Pit.Sim.Units;
 using Unity.Burst;
 using Unity.Collections;
 using Unity.Entities;
+using Unity.Transforms;
 
 namespace Pit.Sim.Quests
 {
     /// <summary>
-    /// Claims finished quests, from anywhere. Objectives are checked now: Kill by its stored progress, BringItems by the
-    /// stash's count, ReachLevel by the highest level among hired characters. A claim takes the brought items from the
-    /// stash, adds the reward items to it, pays the reward gold, raises the active character limit, and moves the quest
+    /// Claims finished quests: from anywhere, or beside the NPC that gave the quest (QuestGivers). Objectives are checked now: Kill, TalkTo, HitEnemy and
+    /// Autobattle by their stored progress, BringItems by the stash's count, ReachLevel, WearItem and LearnSkill by the hired characters. A claim takes the brought items from the
+    /// stash, adds the reward items to it, or locked to the bag of the character who claims from an NPC, pays the reward gold, raises the active character limit, opens the quest's locations, and moves the quest
     /// from the active list to the completed one. Rejects a quest that is not active or not finished,
-    /// and one whose reward items don't all fit the stash once the brought items are gone: it stays finished. Requests are
-    /// applied in quest id order, so two claims needing the same items are settled deterministically.
+    /// and one whose reward items don't all fit the stash once the brought items are gone: it stays finished. The bag
+    /// has to have the room before, since the brought items free none there. Requests are
+    /// applied in the order of OrderedQuestRequest, so two claims needing the same items are settled deterministically.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
     [UpdateAfter(typeof(AbandonQuestSystem))]
@@ -24,12 +28,14 @@ namespace Pit.Sim.Quests
     {
         private EntityQuery _requests;
         private EntityQuery _characters;
+        private EntityQuery _npcs;
 
         [BurstCompile]
         public void OnCreate(ref SystemState state)
         {
             _requests = SystemAPI.QueryBuilder().WithAll<TurnInQuestRequest>().Build();
             _characters = SystemAPI.QueryBuilder().WithAll<Character>().Build();
+            _npcs = SystemAPI.QueryBuilder().WithAll<Npc, LocalTransform, LocationId>().Build();
             state.RequireForUpdate(_requests);
             state.RequireForUpdate<ContentDatabase>();
             state.RequireForUpdate<SimConfig>();
@@ -48,22 +54,32 @@ namespace Pit.Sim.Quests
             var log = SystemAPI.GetSingletonEntity<QuestLog>();
             var stashEntity = SystemAPI.GetSingletonEntity<SharedStash>();
             // Checked through read-only lookups; the stash, the log, the wallet and the limit are taken read-write only
-            // for a finished quest, so a refused claim moves no change version, but for the stash's when that is full.
+            // for a finished quest, so a refused claim moves no change version, but for the stash's or the bag's when that is full.
+            var config = SystemAPI.GetSingleton<SimConfig>();
             var active = SystemAPI.GetBufferLookup<ActiveQuest>(true)[log];
-            var rule = new QuestTakeRule(active, SystemAPI.GetBufferLookup<CompletedQuest>(true)[log], SystemAPI.GetSingleton<SimConfig>());
-            var progress = new ObjectiveProgress(new InventoryEditor(SystemAPI.GetBufferLookup<InventorySlot>(true)[stashEntity], content), _characters);
+            var rule = new QuestTakeRule(active, SystemAPI.GetBufferLookup<CompletedQuest>(true)[log], config);
+            var living = new LivingUnits(SystemAPI.GetComponentLookup<Team>(true), SystemAPI.GetComponentLookup<Dead>(true), state.EntityManager);
+            var givers = new QuestGivers(new TalkRule(config), living, _npcs, SystemAPI.GetComponentLookup<Npc>(true), SystemAPI.GetComponentLookup<LocalTransform>(true), SystemAPI.GetComponentLookup<BodyRadius>(true));
+            var persistentIds = SystemAPI.GetComponentLookup<PersistentId>(true);
+            var progress = new ObjectiveProgress(new InventoryEditor(SystemAPI.GetBufferLookup<InventorySlot>(true)[stashEntity], content), _characters, SystemAPI.GetBufferLookup<EquipmentSlot>(true), SystemAPI.GetBufferLookup<KnownSkill>(true), content);
             var logs = SystemAPI.GetBufferLookup<ActiveQuest>();
             var completedLogs = SystemAPI.GetBufferLookup<CompletedQuest>();
-            var stashes = SystemAPI.GetBufferLookup<InventorySlot>();
+            var inventories = SystemAPI.GetBufferLookup<InventorySlot>();
             int stashCapacity = SystemAPI.GetSingleton<SharedStash>().Capacity;
             var commands = new EntityCommandBuffer(Allocator.Temp);
             var rejections = new CommandRejections(commands);
 
             var requests = _requests.ToComponentDataArray<TurnInQuestRequest>(Allocator.Temp);
-            requests.Sort(new QuestIdOrder());
+            var ordered = new NativeArray<OrderedQuestRequest>(requests.Length, Allocator.Temp);
             for (int i = 0; i < requests.Length; i++)
             {
-                var questId = requests[i].QuestId;
+                ordered[i] = new OrderedQuestRequest(requests[i].QuestId, requests[i].Character, persistentIds);
+            }
+
+            ordered.Sort();
+            for (int i = 0; i < ordered.Length; i++)
+            {
+                var questId = ordered[i].QuestId;
                 int activeIndex = rule.IndexOf(questId);
                 if (activeIndex < 0)
                 {
@@ -79,45 +95,50 @@ namespace Pit.Sim.Quests
                 }
 
                 ref var quest = ref content.Value.Quests[questIndex];
+                var claimer = ordered[i].Character;
+                if (givers.IsFarFromGiver(claimer, ref quest))
+                {
+                    rejections.Reject(QuestRefusals.FarFromGiver);
+                    continue;
+                }
+
                 if (!IsFinished(ref quest, active[activeIndex], ref progress))
                 {
                     rejections.Reject(QuestRefusals.NotFinished);
                     continue;
                 }
 
-                // Back up and restore (guidelines 4.2): the rewards go in once the brought items are out, all of them or nothing.
-                var stashSlots = stashes[stashEntity];
-                var backup = stashSlots.ToNativeArray(Allocator.Temp);
-                var stash = new InventoryEditor(stashSlots, content, stashCapacity);
-                for (int o = 0; o < quest.Objectives.Length; o++)
+                if (quest.GiverId.IsNone)
                 {
-                    ref var objective = ref quest.Objectives[o];
-                    if (objective.Kind == QuestObjectiveKind.BringItems)
+                    if (!TryRewardStash(ref quest, inventories[stashEntity], stashCapacity, content))
                     {
-                        stash.TryRemove(objective.ItemId, objective.Count);
+                        rejections.Reject(QuestRefusals.StashFull);
+                        continue;
                     }
                 }
-
-                bool fits = true;
-                for (int r = 0; r < quest.RewardItems.Length && fits; r++)
+                else
                 {
-                    fits = stash.TryAdd(quest.RewardItems[r].ItemId, quest.RewardItems[r].Count) == quest.RewardItems[r].Count;
-                }
+                    if (!TryRewardBag(ref quest, inventories[claimer], content))
+                    {
+                        rejections.Reject(QuestRefusals.BagFull);
+                        continue;
+                    }
 
-                if (!fits)
-                {
-                    stashSlots.CopyFrom(backup);
-                }
-
-                backup.Dispose();
-                if (!fits)
-                {
-                    rejections.Reject(QuestRefusals.StashFull);
-                    continue;
+                    // Only now: a refused claim leaves the stash alone.
+                    TakeBrought(ref quest, new InventoryEditor(inventories[stashEntity], content, stashCapacity));
                 }
 
                 SystemAPI.GetSingletonRW<PlayerWallet>().ValueRW.Gold += quest.RewardGold;
                 SystemAPI.GetSingletonRW<ActiveCharacterLimit>().ValueRW.Value += quest.RewardActiveCharacterSlots;
+                if (quest.OpensLocations.Length > 0)
+                {
+                    var opener = new LocationOpener(SystemAPI.GetSingletonBuffer<OpenedLocation>());
+                    for (int l = 0; l < quest.OpensLocations.Length; l++)
+                    {
+                        opener.Open(quest.OpensLocations[l]);
+                    }
+                }
+
                 logs[log].RemoveAt(activeIndex);
                 // A repeatable quest's next claims add nothing: only its first completion is recorded.
                 if (!rule.IsCompleted(questId))
@@ -127,34 +148,80 @@ namespace Pit.Sim.Quests
             }
 
             requests.Dispose();
+            ordered.Dispose();
             commands.DestroyEntity(_requests, EntityQueryCaptureMode.AtPlayback);
             commands.Playback(state.EntityManager);
             commands.Dispose();
         }
 
-        /// <summary>Kill objectives by their stored progress; the others are checked now, as items may have moved earlier in the tick.</summary>
+        /// <summary>The brought items out of the stash and all the reward items into it, or nothing.</summary>
+        private bool TryRewardStash(ref QuestBlob quest, DynamicBuffer<InventorySlot> slots, int capacity, BlobAssetReference<ContentBlob> content)
+        {
+            // Back up and restore (guidelines 4.2): the rewards go in once the brought items are out, all of them or nothing.
+            var backup = slots.ToNativeArray(Allocator.Temp);
+            var stash = new InventoryEditor(slots, content, capacity);
+            TakeBrought(ref quest, stash);
+            bool fits = true;
+            for (int r = 0; r < quest.RewardItems.Length && fits; r++)
+            {
+                fits = stash.TryAdd(quest.RewardItems[r].ItemId, quest.RewardItems[r].Count) == quest.RewardItems[r].Count;
+            }
+
+            if (!fits)
+            {
+                slots.CopyFrom(backup);
+            }
+
+            backup.Dispose();
+            return fits;
+        }
+
+        /// <summary>All the reward items into the bag, locked, or nothing.</summary>
+        private bool TryRewardBag(ref QuestBlob quest, DynamicBuffer<InventorySlot> slots, BlobAssetReference<ContentBlob> content)
+        {
+            var backup = slots.ToNativeArray(Allocator.Temp);
+            var bag = new InventoryEditor(slots, content);
+            bool fits = true;
+            for (int r = 0; r < quest.RewardItems.Length && fits; r++)
+            {
+                fits = bag.TryAddLocked(quest.RewardItems[r].ItemId, quest.RewardItems[r].Count) == quest.RewardItems[r].Count;
+            }
+
+            if (!fits)
+            {
+                slots.CopyFrom(backup);
+            }
+
+            backup.Dispose();
+            return fits;
+        }
+
+        private void TakeBrought(ref QuestBlob quest, InventoryEditor stash)
+        {
+            for (int o = 0; o < quest.Objectives.Length; o++)
+            {
+                ref var objective = ref quest.Objectives[o];
+                if (objective.Kind == QuestObjectiveKind.BringItems)
+                {
+                    stash.TryRemove(objective.ItemId, objective.Count);
+                }
+            }
+        }
+
+        /// <summary>What is counted (kills, talks, hits) by its stored progress; the others are checked now, as items may have moved earlier in the tick.</summary>
         private bool IsFinished(ref QuestBlob quest, ActiveQuest active, ref ObjectiveProgress progress)
         {
             for (int o = 0; o < quest.Objectives.Length; o++)
             {
                 ref var objective = ref quest.Objectives[o];
-                int kills = o < ActiveQuest.MaxObjectives ? active.Progress[o] : 0;
-                if (progress.Calculate(ref objective, kills) < objective.Count)
+                int counted = o < ActiveQuest.MaxObjectives ? active.Progress[o] : 0;
+                if (progress.Calculate(ref objective, counted) < objective.Count)
                 {
                     return false;
                 }
             }
 
             return true;
-        }
-
-        /// <summary>Requests in quest id order, never by entity index (guidelines 4.2).</summary>
-        private struct QuestIdOrder : IComparer<TurnInQuestRequest>
-        {
-            public int Compare(TurnInQuestRequest x, TurnInQuestRequest y)
-            {
-                return x.QuestId.Value.CompareTo(y.QuestId.Value);
-            }
         }
     }
 }

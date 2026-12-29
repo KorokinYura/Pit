@@ -724,6 +724,25 @@ namespace Pit.Tests.UI
             Assert.That(_stage.Sent.Unloads, Is.EqualTo(new[] { dead }));
         }
 
+        /// <summary>Before the training comes to it the window has no button and its key does nothing; the others stay.</summary>
+        [Test]
+        public void NotShownYet_NoButton_NoKey_ThenBoth()
+        {
+            using var input = new EditModeInput();
+            StartKeys();
+            _stage.Panel.Ui.Training.Hidden.Add(WindowId.Inventory);
+            Select(_stage.Hero);
+            Assert.That((_stage.BarView.InventoryButton.gameObject.activeSelf, _stage.BarView.SkillsButton.gameObject.activeSelf), Is.EqualTo((false, true)));
+            PressKey(input, Key.I);
+            Assert.That(IsOpen(_stage.Hero), Is.False);
+
+            _stage.Panel.Ui.Training.Hidden.Clear();
+            _stage.Refresh();
+            Assert.That((_stage.BarView.InventoryButton.gameObject.activeSelf, _stage.BarView.InventoryButton.interactable), Is.EqualTo((true, true)));
+            PressKey(input, Key.I);
+            Assert.That(IsOpen(_stage.Hero), Is.True);
+        }
+
         [Test]
         public void OpenFromBar_Key_PanelRightClick_GroupsRowRightClick()
         {

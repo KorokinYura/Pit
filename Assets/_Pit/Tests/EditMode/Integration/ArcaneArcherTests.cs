@@ -5,6 +5,7 @@ using Pit.Save.Records;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Items;
+using Pit.Sim.Quests;
 using Pit.Sim.Roster;
 using Pit.Sim.Skills;
 using Pit.Sim.Stats;
@@ -200,6 +201,7 @@ namespace Pit.Tests.Integration
             Assert.That((original.KnownLevel(hired, ArcherContent.ArcaneArrow), original.Gold), Is.EqualTo((2, 0L)), "precondition: 400, 500, 400, 800 and 400 gold");
             original.PutOnBar(hired, 2, ArcaneArcherContent.BurstingArrow, isLooped: true);
             original.Equip(hired, BowContent.RuneBow, MainHand);
+            original.Queue(new CompleteTrainingRequest());
             original.Tick(2);
             var save = writer.Write(original.World);
             string json = serializer.Serialize(save);
@@ -251,6 +253,8 @@ namespace Pit.Tests.Integration
                 original.PutOnBar(hired, 1, ArcherContent.ArcaneArrow, isLooped: true);
                 Assert.That(original.AreRequirementsMet(hired, ArcherContent.ArcaneArrow), Is.False, "precondition: not with this bow");
                 save = new SaveWriter().Write(original.World);
+                // As such a save was written: before the list of open locations.
+                save.OpenedLocations = null;
             }
 
             using var sim = new SimTestWorld(Content(), enemyDecisions: false, ticks: 1);

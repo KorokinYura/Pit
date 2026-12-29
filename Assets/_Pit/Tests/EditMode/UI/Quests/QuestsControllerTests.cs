@@ -12,6 +12,7 @@ using Pit.UI.Common;
 using Pit.UI.Quests;
 using Pit.UI.Village;
 using Pit.UI.Windowing;
+using TMPro;
 using Unity.Entities;
 using Unity.Mathematics;
 using UnityEngine;
@@ -438,6 +439,36 @@ namespace Pit.Tests.UI.Quests
             _stage.Click(view.Tabs[(int)QuestsTab.Available]);
             Frame();
             AssertEmpty(view, "No quests to take.");
+        }
+
+        /// <summary>A step of the training: no Abandon; no heading over no reward; the locations it opens are one.</summary>
+        [Test]
+        public void TrainingQuest_NoAbandon_RewardHeadingOnlyOverAReward()
+        {
+            using var stage = new InventoryStage(content: new ShippedContent().Create());
+            stage.Tick();
+            Begin("worth_teaching");
+            stage.Panel.Windows.Open(WindowId.Quests);
+            stage.Refresh();
+            var view = stage.Panel.Ui.Canvas.GetComponentsInChildren<QuestsView>().Single();
+            Assert.That((view.QuestName.text, view.Abandon.gameObject.activeSelf), Is.EqualTo(("Worth teaching", false)));
+            Assert.That((view.RewardHeader.gameObject.activeSelf, Opens()), Is.EqualTo((false, "")));
+
+            Begin("the_rat_king");
+            Assert.That((view.RewardHeader.gameObject.activeSelf, Opens()), Is.EqualTo((true, "Opens Village, Field")));
+
+            Begin("without_thinking");
+            Assert.That((view.RewardHeader.gameObject.activeSelf, Opens()), Is.EqualTo((true, "")));
+
+            void Begin(string quest)
+            {
+                var taken = stage.Sim.EntityManager.GetBuffer<ActiveQuest>(stage.Sim.QuestLogEntity);
+                taken.Clear();
+                taken.Add(new ActiveQuest { QuestId = new ContentId(quest) });
+                stage.Refresh();
+            }
+
+            string Opens() => string.Concat(view.DetailsScroll.content.GetComponentsInChildren<TMP_Text>().Where(text => text.name == "Opens").Select(text => text.text));
         }
 
         [Test]

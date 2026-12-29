@@ -278,6 +278,10 @@ namespace Pit.Presentation
         public float MarkOffset;
         [Tooltip("Order of those signs within the overlay layer: over the health bars, which are at order 0, and below LootLabelOrder.")]
         public int MarkOrder;
+        [Tooltip("The mark over a passage a group can go through; its pivot is the tip, which stands on the passage's place.")]
+        public Sprite PassageMarkSprite = null!;
+        [Tooltip("Order of that mark within the overlay layer: over the units and walls, below the hit effects (HitEffectOrder) and the health bars, so it hides no bar of somebody in front of the door.")]
+        public int PassageMarkOrder;
         [Tooltip("Sorting layer of health bars, above the units.")]
         public string OverlayLayer = null!;
 
@@ -382,6 +386,36 @@ namespace Pit.Presentation
         [Tooltip("The font of every text on the field, the damage and heal numbers, the loot's names and that of the body a click would raise: the interface's pixel font (UiConfig.Font), without fallbacks; drawn on the overlay layer.")]
         [FormerlySerializedAs("NumberFont")]
         public TMP_FontAsset FieldFont = null!;
+
+        [Header("Remarks of the NPCs")]
+        [Tooltip("How near (tiles, from middle to middle) a living character of the watched group comes to an NPC to hear its remark.")]
+        [Min(0f)]
+        public float RemarkDistance;
+        [Tooltip("The chance that the NPC speaks when somebody comes near; one with AlwaysRemarks does without it.")]
+        [Range(0f, 1f)]
+        public float RemarkChance;
+        [Tooltip("How long a remark is shown, in real seconds.")]
+        [Min(0f)]
+        public float RemarkSeconds;
+        [Tooltip("How long the same NPC is silent from the start of its remark, in real seconds.")]
+        [Min(0f)]
+        public float RemarkSilenceSeconds;
+        [Tooltip("Gap between the top of the NPC's figure and the text, in screen tiles.")]
+        [Min(0f)]
+        public float RemarkOffset;
+        [Tooltip("Height of the letters (one em of FieldFont), in screen tiles; drawn at the nearest size where a font pixel is whole screen pixels.")]
+        [Min(0f)]
+        public float RemarkSize;
+        [Tooltip("The text's color; its outline is the numbers' (NumberOutlineColor, NumberOutlineWidth).")]
+        public Color RemarkColor;
+        [Tooltip("How far the text keeps from the screen's edge while its NPC is on the screen, in font pixels.")]
+        [Min(0)]
+        public int RemarkMargin;
+        [Tooltip("The widest line, in font pixels: a wider remark is broken between two words into two lines of about the same width.")]
+        [Min(1)]
+        public int RemarkWidth;
+        [Tooltip("Order of the text within the overlay layer: over the numbers (NumberOrder).")]
+        public int RemarkOrder;
 
         [Header("Damage and heal numbers")]
         [Tooltip("Order of the numbers within the overlay layer: above the name of the body a click would raise (RaiseNameOrder and the one after it), which is above the loot's names and the health bars.")]

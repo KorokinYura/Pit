@@ -1,0 +1,678 @@
+fileFormatVersion: 2
+guid: e88742fd78fbf124fb35789e672c8ecd
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 6833242329928956817
+    second: soldier_shield_0
+  - first:
+      213: 4794482369319487056
+    second: soldier_shield_1
+  - first:
+      213: -8310893478588704333
+    second: soldier_shield_2
+  - first:
+      213: 7297719921914870971
+    second: soldier_shield_3
+  - first:
+      213: 8824706734163559696
+    second: soldier_shield_4
+  - first:
+      213: -8577041513816476680
+    second: soldier_shield_5
+  - first:
+      213: 741025761322021639
+    second: soldier_shield_6
+  - first:
+      213: -988294156953186871
+    second: soldier_shield_7
+  - first:
+      213: -1804615201170424576
+    second: soldier_shield_8
+  - first:
+      213: 9149812503746360391
+    second: soldier_shield_9
+  - first:
+      213: 4267861511859951206
+    second: soldier_shield_10
+  - first:
+      213: 2664300006963587239
+    second: soldier_shield_11
+  - first:
+      213: 744562445921147981
+    second: soldier_shield_12
+  - first:
+      213: -1193619378308155403
+    second: soldier_shield_13
+  - first:
+      213: 672907576040638017
+    second: soldier_shield_14
+  - first:
+      213: -513387472693123307
+    second: soldier_shield_15
+  - first:
+      213: -1294178444939508062
+    second: soldier_shield_16
+  - first:
+      213: 975147658800799564
+    second: soldier_shield_17
+  - first:
+      213: -7192860670926510344
+    second: soldier_shield_18
+  - first:
+      213: -2351264746728440210
+    second: soldier_shield_19
+  - first:
+      213: 8764862915843261448
+    second: soldier_shield_20
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: soldier_shield_idle_0
+      rect:
+        serializedVersion: 2
+        x: 50
+        y: 45
+        width: 50
+        height: 56
+      alignment: 9
+      pivot: {x: 0.34, y: 0.05357143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9d6d75d9bfea7ab41ba75962c6554d78
+      internalID: 1401480967
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: soldier_shield_idle_1
+      rect:
+        serializedVersion: 2
+        x: 102
+        y: 45
+        width: 50
+        height: 56
+      alignment: 9
+      pivot: {x: 0.34, y: 0.05357143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 84fe577eb3037884a94ec870be65351c
+      internalID: 830413026
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: soldier_shield_idle_2
+      rect:
+        serializedVersion: 2
+        x: 468
+        y: 46
+        width: 49
+        height: 55
+      alignment: 9
+      pivot: {x: 0.3469388, y: 0.054545455}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5a07a8412bf617f478f42f6b4c9500b9
+      internalID: -967256908
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: soldier_shield_ready_0
+      rect:
+        serializedVersion: 2
+        x: 569
+        y: 46
+        width: 45
+        height: 55
+      alignment: 9
+      pivot: {x: 0.37777779, y: 0.054545455}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e6b8e987250dc414891b6a1b9ff67d7f
+      internalID: -1865697403
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: soldier_shield_ready_1
+      rect:
+        serializedVersion: 2
+        x: 616
+        y: 46
+        width: 45
+        height: 55
+      alignment: 9
+      pivot: {x: 0.37777779, y: 0.054545455}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ddb4c0763246fff4f99adc37eb195900
+      internalID: 2049994967
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: soldier_shield_ready_2
+      rect:
+        serializedVersion: 2
+        x: 838
+        y: 47
+        width: 45
+        height: 54
+      alignment: 9
+      pivot: {x: 0.37777779, y: 0.055555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5cc4b829742113048bc8bd8dbebc495a
+      internalID: 1788975061
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: soldier_shield_walk_0
+      rect:
+        serializedVersion: 2
+        x: 663
+        y: 46
+        width: 45
+        height: 55
+      alignment: 9
+      pivot: {x: 0.37777779, y: 0.036363635}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a7716289c5243bd49ac20c781d361edf
+      internalID: 2102436450
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: soldier_shield_walk_1
+      rect:
+        serializedVersion: 2
+        x: 519
+        y: 46
+        width: 48
+        height: 55
+      alignment: 9
+      pivot: {x: 0.375, y: 0.054545455}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dfc7f1976d1eeea4ca34afda76e2debf
+      internalID: -1824113852
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: soldier_shield_walk_2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 44
+        width: 48
+        height: 57
+      alignment: 9
+      pivot: {x: 0.375, y: 0.0877193}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 005152eac4d19aa49a0dd29d141a37dc
+      internalID: 665985840
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: soldier_shield_walk_3
+      rect:
+        serializedVersion: 2
+        x: 154
+        y: 45
+        width: 45
+        height: 56
+      alignment: 9
+      pivot: {x: 0.37777779, y: 0.05357143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 93510acae02a4c3459598a81ffecb18f
+      internalID: 2131551437
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: soldier_shield_walk_4
+      rect:
+        serializedVersion: 2
+        x: 710
+        y: 46
+        width: 41
+        height: 55
+      alignment: 9
+      pivot: {x: 0.3902439, y: 0.054545455}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6f602143c3a94804fb58a7bc5714e807
+      internalID: 362508372
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: soldier_shield_walk_5
+      rect:
+        serializedVersion: 2
+        x: 753
+        y: 46
+        width: 41
+        height: 55
+      alignment: 9
+      pivot: {x: 0.3902439, y: 0.054545455}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 09956886b72586a4089c169d01f9a8db
+      internalID: -1788157197
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: soldier_shield_attack_0
+      rect:
+        serializedVersion: 2
+        x: 796
+        y: 46
+        width: 40
+        height: 55
+      alignment: 9
+      pivot: {x: 0.45, y: 0.054545455}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b4809a589879dfc42b10f6cf0bbe077d
+      internalID: 791847228
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: soldier_shield_attack_1
+      rect:
+        serializedVersion: 2
+        x: 201
+        y: 45
+        width: 38
+        height: 56
+      alignment: 9
+      pivot: {x: 0.5, y: 0.05357143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cb5efd5b0923a894b9d41cf9ac0eace0
+      internalID: -248286271
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: soldier_shield_attack_2
+      rect:
+        serializedVersion: 2
+        x: 241
+        y: 46
+        width: 61
+        height: 55
+      alignment: 9
+      pivot: {x: 0.24590164, y: 0.054545455}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5a913dcfdad0b7d42b88e57395e32f29
+      internalID: 308599503
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: soldier_shield_attack_3
+      rect:
+        serializedVersion: 2
+        x: 304
+        y: 46
+        width: 55
+        height: 55
+      alignment: 9
+      pivot: {x: 0.27272728, y: 0.054545455}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7de0778f6281e14499ce6f0aded30798
+      internalID: 907140061
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: soldier_shield_attack_4
+      rect:
+        serializedVersion: 2
+        x: 361
+        y: 46
+        width: 53
+        height: 55
+      alignment: 9
+      pivot: {x: 0.3207547, y: 0.054545455}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 36166bd04f41d6a49a2d6e8807b31be6
+      internalID: -631946090
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: soldier_shield_die_0
+      rect:
+        serializedVersion: 2
+        x: 416
+        y: 46
+        width: 50
+        height: 55
+      alignment: 9
+      pivot: {x: 0.38, y: 0.09090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f3e10f190b9f38044beb837942bb1a65
+      internalID: 2021816915
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: soldier_shield_die_1
+      rect:
+        serializedVersion: 2
+        x: 885
+        y: 50
+        width: 59
+        height: 51
+      alignment: 9
+      pivot: {x: 0.37288135, y: 0.09803922}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: edd66c7584c353349bd283858330611f
+      internalID: 791715195
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: soldier_shield_die_2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 62
+        height: 42
+      alignment: 9
+      pivot: {x: 0.46774194, y: 0.26190478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7f3686bab6c7ac54d9583c57c4138a41
+      internalID: -1578264171
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: soldier_shield_die_3
+      rect:
+        serializedVersion: 2
+        x: 946
+        y: 58
+        width: 61
+        height: 43
+      alignment: 9
+      pivot: {x: 0.4918033, y: 0.27906978}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 78e502d254a4eb743961cb9f10f99208
+      internalID: 1405239952
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: a80082db2a2d5dd4ab3414365ef3bcce
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      soldier_shield_attack_0: 791847228
+      soldier_shield_attack_1: -248286271
+      soldier_shield_attack_2: 308599503
+      soldier_shield_attack_3: 907140061
+      soldier_shield_attack_4: -631946090
+      soldier_shield_die_0: 2021816915
+      soldier_shield_die_1: 791715195
+      soldier_shield_die_2: -1578264171
+      soldier_shield_die_3: 1405239952
+      soldier_shield_idle_0: 1401480967
+      soldier_shield_idle_1: 830413026
+      soldier_shield_idle_2: -967256908
+      soldier_shield_ready_0: -1865697403
+      soldier_shield_ready_1: 2049994967
+      soldier_shield_ready_2: 1788975061
+      soldier_shield_walk_0: 2102436450
+      soldier_shield_walk_1: -1824113852
+      soldier_shield_walk_2: 665985840
+      soldier_shield_walk_3: 2131551437
+      soldier_shield_walk_4: 362508372
+      soldier_shield_walk_5: -1788157197
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

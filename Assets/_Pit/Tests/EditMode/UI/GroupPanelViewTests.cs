@@ -10,6 +10,7 @@ using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Pit.Tests.Support;
 using Pit.UI.GroupPanel;
+using Pit.UI.Windowing;
 using TMPro;
 using Unity.Collections;
 using Unity.Entities;
@@ -37,6 +38,13 @@ namespace Pit.Tests.UI
         public void DisposeStage()
         {
             _stage.Dispose();
+        }
+
+        /// <summary>The stage anew, with the shipped windows.</summary>
+        private void UseWindows()
+        {
+            _stage.Dispose();
+            _stage = new GroupPanelStage(hasWindows: true);
         }
 
         [Test]
@@ -78,8 +86,8 @@ namespace Pit.Tests.UI
             var entry = _stage.Shown[0];
             var home = _stage.Shown[1];
             Assert.That(entry.Name.text, Is.EqualTo("Scouts"));
-            Assert.That(home.Place.text, Is.EqualTo("Hub"));
-            Assert.That(entry.Place.text, Is.Not.Empty.And.Not.EqualTo("Hub"));
+            Assert.That(home.Place.text, Is.EqualTo("Village"));
+            Assert.That(entry.Place.text, Is.Not.Empty.And.Not.EqualTo("Village"));
             AssertLook(entry, isWatched: false, inCombat: false);
 
             var rat = _stage.Sim.SpawnEnemy("rat", "arena", new float2(7.5f, 7.5f));
@@ -96,7 +104,7 @@ namespace Pit.Tests.UI
             _stage.Sim.Recall(away);
             _stage.Refresh();
             AssertLook(entry, isWatched: false, inCombat: false);
-            Assert.That(entry.Place.text, Is.EqualTo("Hub"));
+            Assert.That(entry.Place.text, Is.EqualTo("Village"));
             Assert.That(members[1].Dead.enabled, Is.False);
         }
 
@@ -146,10 +154,28 @@ namespace Pit.Tests.UI
             Assert.That(members[0].ManaFill.fillAmount, Is.EqualTo(1f));
         }
 
+        /// <summary>Said only while the inventory is there, also when it comes under the pointer.</summary>
+        [Test]
+        public void Member_Tooltip_InventoryHint_ComesWithTheInventory()
+        {
+            UseWindows();
+            _stage.Ui.Training.Hidden.Add(WindowId.Inventory);
+            _stage.CreateGroup(1, "arena");
+            _stage.Refresh();
+            _stage.Hover(_stage.MembersOf(_stage.Shown[0])[0]);
+            Assert.That(_stage.Tooltip.Description.text, Does.EndWith("\nMana: 100/100"));
+
+            _stage.Ui.Training.Hidden.Clear();
+            _stage.Refresh();
+
+            Assert.That(_stage.Tooltip.Description.text, Does.EndWith("\nRight click: inventory"));
+        }
+
         /// <summary>Under the health; a change of the mana alone reaches the shown tooltip.</summary>
         [Test]
         public void Member_Tooltip_HasMana()
         {
+            UseWindows();
             var group = _stage.CreateGroup(1, "arena");
             _stage.Refresh();
             var member = _stage.MembersOf(_stage.Shown[0])[0];
@@ -175,7 +201,7 @@ namespace Pit.Tests.UI
         [Test]
         public void IconButtons_SayWhatTheyDo()
         {
-            foreach (var (button, name) in new[] { (_stage.View.HubButton, "Hub"), (_stage.View.GroupsButton, "Groups") })
+            foreach (var (button, name) in new[] { (_stage.View.HubButton, "Village"), (_stage.View.GroupsButton, "Groups") })
             {
                 _stage.Hover(button);
                 Assert.That(_stage.Tooltip.gameObject.activeSelf, Is.True, name);
@@ -339,7 +365,7 @@ namespace Pit.Tests.UI
             Assert.That(_stage.Tooltip.Description.text, Is.EqualTo("Open or close the groups window."));
             _stage.Leave(_stage.View.GroupsButton);
             _stage.Hover(_stage.View.HubButton);
-            Assert.That(_stage.Tooltip.Name.text, Is.EqualTo("Hub"));
+            Assert.That(_stage.Tooltip.Name.text, Is.EqualTo("Village"));
         }
 
         [Test]
@@ -498,6 +524,7 @@ namespace Pit.Tests.UI
         [Test]
         public void Hover_TooltipBesideThePanel_FollowsTheMember_GoneWithIt()
         {
+            UseWindows();
             var group = _stage.CreateGroup(2, "arena");
             _stage.Refresh();
             LayOut();
@@ -1034,7 +1061,7 @@ namespace Pit.Tests.UI
             _stage.Refresh();
             LayOut();
             var entry = _stage.Shown[0];
-            foreach (string value in new[] { "Hub", "i", "Group 11", "Cellar" })
+            foreach (string value in new[] { "Village", "i", "Group 11", "Rat cellar" })
             {
                 foreach (var text in new[] { entry.Name, entry.Place, _stage.MembersOf(entry)[0].Name })
                 {

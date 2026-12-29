@@ -60,6 +60,7 @@ namespace Pit.Tests.Support
 
         /// <summary>The shipped goal ring of the path line.</summary>
         public const string PathGoalPath = "Assets/_Pit/Art/Paths/path_goal.png";
+        public const string PassageMarkPath = "Assets/_Pit/Art/Placeholders/passage_mark.png";
 
         /// <summary>The shipped health bar's frame.</summary>
         public const string HealthBarFramePath = "Assets/_Pit/Art/Placeholders/health_bar_frame.png";
@@ -72,12 +73,13 @@ namespace Pit.Tests.Support
         private readonly List<Object> _created = new List<Object>();
 
         /// <param name="settings">What the looks and the unit views read; a new player's when null.</param>
-        public PresentationRig(GameSettings? settings = null)
+        /// <param name="catalog">The content's assets; the shipped catalog when null. The caller destroys its own.</param>
+        public PresentationRig(GameSettings? settings = null, ContentCatalog? catalog = null)
         {
             Settings = settings ?? TestSettings.Make();
             // First, before any object is created: the index throws on a bad catalog, and a throwing constructor
             // never reaches Dispose. The shipped catalog is an asset, so not destroyed with the rig.
-            Catalog = new ShippedContent().LoadCatalog();
+            Catalog = catalog != null ? catalog : new ShippedContent().LoadCatalog();
             Assets = new ContentAssetIndex(Catalog);
 
             var grid = CreateObject("Grid").AddComponent<Grid>();
@@ -203,6 +205,8 @@ namespace Pit.Tests.Support
             Config.HealthBarOffset = 0.15f;
             Config.MarkOffset = 0.05f;
             Config.MarkOrder = 1;
+            Config.PassageMarkSprite = AssetDatabase.LoadAssetAtPath<Sprite>(PassageMarkPath);
+            Config.PassageMarkOrder = -4;
             Config.OverlayLayer = "Overlay";
             Config.LootSprite = CreateSprite(Color.white, new Vector2(0.5f, 0.5f));
             Config.LootSize = 0.4f;
@@ -247,6 +251,16 @@ namespace Pit.Tests.Support
             Config.TargetOutlineWidth = 1f;
             Config.RaiseNameOffset = 0.1f;
             Config.RaiseNameOrder = 4;
+            Config.RemarkDistance = 3f;
+            Config.RemarkChance = 1f / 3f;
+            Config.RemarkSeconds = 4f;
+            Config.RemarkSilenceSeconds = 60f;
+            Config.RemarkOffset = 0.08f;
+            Config.RemarkSize = 0.25f;
+            Config.RemarkColor = new Color(0.9f, 0.85f, 0.7f);
+            Config.RemarkMargin = 4;
+            Config.RemarkWidth = 125;
+            Config.RemarkOrder = 7;
             Config.InCombatSeconds = 2f;
             Config.DefaultZoom = 6f;
             Config.MinZoom = 3f;
@@ -467,10 +481,43 @@ namespace Pit.Tests.Support
             return new HubWalkers(sim.World, watched, map, roster, projection, factory, styler, Animator, Assets, Config, Destroyer);
         }
 
-        /// <summary>Who is on its feet among these units and walkers; the caller syncs it once they are drawn.</summary>
-        public Standers CreateStanders(UnitViews units, HubWalkers walkers)
+        /// <summary>
+        /// The watched location's NPCs on this rig's scene, the one place their constructor is called from in tests; the caller
+        /// disposes them (before the rig).
+        /// </summary>
+        public NpcViews CreateNpcViews(SimTestWorld sim, WatchedLocation watched, IsoProjection projection, ContentAssetIndex? assets = null)
         {
-            return new Standers(units, walkers, Config);
+            var looks = assets == null ? Looks : new UnitLooks(assets, Config);
+            assets ??= Assets;
+            var factory = CreateUnitViewFactory(projection);
+            return new NpcViews(sim.World, watched, projection, factory, new UnitStyler(assets, factory, looks, Layers, new HeldSet(assets)), Animator, Config, Destroyer);
+        }
+
+        /// <summary>Finds an NPC with a quest under the pointer; by default the NPCs are never synced, so it finds none.</summary>
+        public NpcPointer CreateNpcPointer(SimTestWorld sim, WatchedLocation watched, IsoProjection projection, NpcViews? npcs = null, NpcQuests? quests = null)
+        {
+            return new NpcPointer(Scene, npcs ?? CreateNpcViews(sim, watched, projection), Looks, quests ?? new NpcQuests(new QuestsReader(sim.World, Assets), Assets));
+        }
+
+        /// <summary>
+        /// The marks over the watched location's passages on this rig's scene, the one place their constructor is called from in
+        /// tests; the caller disposes them (before the rig).
+        /// </summary>
+        public PassageMarks CreatePassageMarks(SimTestWorld sim, WatchedLocation watched, IsoProjection projection)
+        {
+            return new PassageMarks(sim.World, watched, projection, Scene, Config, Destroyer);
+        }
+
+        /// <summary>Finds a marked passage under the pointer; by default the marks are never synced, so it finds none.</summary>
+        public PassagePointer CreatePassagePointer(SimTestWorld sim, WatchedLocation watched, IsoProjection projection, PassageMarks? marks = null)
+        {
+            return new PassagePointer(Scene, projection, marks ?? CreatePassageMarks(sim, watched, projection));
+        }
+
+        /// <summary>Who is on its feet among these units, NPCs and walkers; the caller syncs it once they are drawn.</summary>
+        public Standers CreateStanders(UnitViews units, NpcViews npcs, HubWalkers walkers)
+        {
+            return new Standers(units, npcs, walkers, Config);
         }
 
         /// <summary>The steps in the water of <see cref="Waters"/>, the one place their constructor is called from in tests; the caller disposes them (before the rig).</summary>

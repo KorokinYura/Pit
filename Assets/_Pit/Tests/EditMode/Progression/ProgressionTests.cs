@@ -41,7 +41,7 @@ namespace Pit.Tests.Progression
         public void ShippedEnemyKilled_GoldOnlyFromPeople(string enemyKey, bool hasGold)
         {
             var content = new ShippedContent().CreateNeutral();
-            content.Locations = new TestContent().Create().Locations;
+            new ShippedContent().UseTestMaps(content);
             var definition = content.Enemies.Find(enemy => enemy.Key == enemyKey);
             using var sim = new SimTestWorld(content, decisions: false);
             var hero = SendParty(sim, "arena", "hero")[0];

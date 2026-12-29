@@ -1,4 +1,5 @@
 using Pit.Commands;
+using Pit.Presentation.Roster;
 using Pit.Presentation.Settings;
 using Pit.UI.Common;
 using Pit.UI.Windowing;
@@ -18,10 +19,11 @@ namespace Pit.UI.Settings
         private readonly ISettingsStore _store;
         private readonly IGameExit _exit;
         private readonly LoadStatus _load;
+        private readonly RosterReader _roster;
         private readonly UiConfig _config;
         private readonly Tooltip _tooltip;
 
-        public SettingsWindowFactory(SettingsCatalog catalog, SettingsPage page, GameSettings settings, ISettingsStore store, IGameExit exit, LoadStatus load, UiConfig config, Tooltip tooltip)
+        public SettingsWindowFactory(SettingsCatalog catalog, SettingsPage page, GameSettings settings, ISettingsStore store, IGameExit exit, LoadStatus load, RosterReader roster, UiConfig config, Tooltip tooltip)
         {
             _catalog = catalog;
             _page = page;
@@ -29,6 +31,7 @@ namespace Pit.UI.Settings
             _store = store;
             _exit = exit;
             _load = load;
+            _roster = roster;
             _config = config;
             _tooltip = tooltip;
         }
@@ -42,7 +45,7 @@ namespace Pit.UI.Settings
 
         public IWindow Create(WindowView view, Entity character, IWindowOpener windows)
         {
-            return new SettingsController(view.GetComponent<SettingsView>(), _catalog, _page, _settings, _store, _exit, _load);
+            return new SettingsController(view.GetComponent<SettingsView>(), _catalog, _page, _settings, _store, _exit, _load, _roster);
         }
     }
 }

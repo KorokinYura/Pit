@@ -40,6 +40,14 @@ namespace Pit.Sim.Roster
             _commands.SetComponentEnabled<Rejoining>(character, false);
         }
 
+        /// <summary>The fallen character's body lies in another place now, in another location too; its fall and its rise go on.</summary>
+        public void Move(Entity character, int locationIndex, float2 position)
+        {
+            var body = _fallen[character].Body;
+            _commands.SetSharedComponent(body, new LocationId { Index = locationIndex });
+            _commands.SetComponent(body, LocalTransform.FromPosition(new float3(position, 0f)));
+        }
+
         /// <summary>The character is fallen no more; its body, if it has one (none right after a load), is gone.</summary>
         public void Raise(Entity character)
         {

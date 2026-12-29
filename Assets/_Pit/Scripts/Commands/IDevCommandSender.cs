@@ -30,6 +30,9 @@ namespace Pit.Commands
 
         /// <summary>Full health for the group's living members in its location, and its fallen ones raised as Rejoin does, without the delay.</summary>
         void HealGroup(Entity group);
+
+        /// <summary>Completes the training's quests, without their rewards, and opens every location, the hub too; done before the other commands of the same tick.</summary>
+        void CompleteTraining();
     }
 }
 #endif

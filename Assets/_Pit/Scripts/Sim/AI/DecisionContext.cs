@@ -3,6 +3,7 @@ using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Effects;
 using Pit.Sim.Items;
+using Pit.Sim.Locations;
 using Pit.Sim.Loot;
 using Pit.Sim.Movement;
 using Pit.Sim.Navigation;
@@ -34,7 +35,7 @@ namespace Pit.Sim.AI
         /// <summary>MovementRules.RetargetDistance: how near the goal of a failed search a target is dropped (AutobattleTargets, RaiseTargets).</summary>
         public float RetargetDistance;
         public float LootSafeRadius;
-        /// <summary>The group the player watches: only its refused hand uses are told (RefuseUse), what anyone does never depends on it.</summary>
+        /// <summary>The group the player watches: only its refused hand uses are told (RefuseUse) and only its talks kept (Arrivals), what anyone does never depends on it.</summary>
         public Entity ObservedGroup;
         public BlobAssetReference<ContentBlob> Content;
         public UnitSensor Sensor;
@@ -52,6 +53,8 @@ namespace Pit.Sim.AI
         public ComponentLookup<LocalTransform> Transforms;
         public ComponentLookup<BodyRadius> Radii;
         public ComponentLookup<Dead> Dead;
+        /// <summary>For whom a character finds without the location's list of enemies, which has no Dummy.</summary>
+        public ComponentLookup<Dummy> Dummies;
         /// <summary>Whether a dead member's body can be raised, and where it lies.</summary>
         public FallenReach FallenReach;
         public ComponentLookup<Fallen> Fallen;
@@ -99,6 +102,14 @@ namespace Pit.Sim.AI
         public HandUseTarget HandTargets;
         /// <summary>This tick's refused hand uses, played back at the end of OnUpdate; created by the first one.</summary>
         public EntityCommandBuffer Refusals;
+        /// <summary>Whom an approach order leads to.</summary>
+        public ComponentLookup<Npc> Npcs;
+        public TalkRule TalkRule;
+        /// <summary>Where an approach order leads to, if to no NPC.</summary>
+        public ComponentLookup<Passage> Passages;
+        public PassageRule PassageRule;
+        /// <summary>This tick's talks and uses of passages, played back at the end of OnUpdate.</summary>
+        public Arrivals Arrivals;
         /// <summary>The leaders of the location being decided, and what their groups share this tick.</summary>
         public GroupLeaders Leaders;
         public NativeList<TargetCandidate> Candidates;
@@ -140,6 +151,20 @@ namespace Pit.Sim.AI
         public bool IsUnderOrders(Entity character)
         {
             return Controls[character].Mode == ControlMode.Manual;
+        }
+
+        /// <summary>Whether the NPC stands in the location being decided and near enough to the character to talk.</summary>
+        public bool CanTalkTo(Entity character, Entity npc)
+        {
+            return Npcs.HasComponent(npc)
+                && TalkRule.CanTalk(Entities.GetSharedComponent<LocationId>(npc).Index == LocationIndex, Body(character), Transforms[npc].Position.xy);
+        }
+
+        /// <summary>Whether the passage is in the location being decided and the character near enough to go through.</summary>
+        public bool IsAtPassage(Entity character, Entity passage)
+        {
+            return Passages.HasComponent(passage)
+                && PassageRule.IsAt(Entities.GetSharedComponent<LocationId>(passage).Index == LocationIndex, Body(character), Transforms[passage].Position.xy);
         }
 
         /// <summary>The members a Group or Ally skill reaches, from this context's lookups.</summary>
@@ -325,7 +350,7 @@ namespace Pit.Sim.AI
             ActionIntents.SetComponentEnabled(unit, true);
         }
 
-        /// <summary>Ends the move, attack or follow order; a waiting hand use goes on waiting.</summary>
+        /// <summary>Ends the move, attack, follow or approach order; a waiting hand use goes on waiting.</summary>
         public void EndOrder(Entity character)
         {
             var order = ManualOrders[character];

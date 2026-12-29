@@ -254,6 +254,8 @@ namespace Pit.Tests.Presentation
             Assert.That(config.HealthBarOffset, Is.GreaterThanOrEqualTo(0f));
             Assert.That(config.MarkOffset, Is.GreaterThan(0f), "an effect's sign stands clear of the bar");
             Assert.That(config.MarkOrder, Is.GreaterThan(0), "and over the bars, in an order of its own");
+            Assert.That(config.PassageMarkSprite, Is.EqualTo(AssetDatabase.LoadAssetAtPath<Sprite>(PresentationRig.PassageMarkPath)));
+            Assert.That(config.PassageMarkOrder, Is.LessThan(config.HitEffectOrder).And.LessThan(0), "below the hits and the health bars");
             Assert.That(config.SnapDistance, Is.GreaterThan(0f));
             Assert.That(config.HitHoldSeconds, Is.GreaterThan(0f), "a hit past its clip's last blow holds the hit frame before it winds up again");
             Assert.That(config.ReadySeconds, Is.GreaterThan(SecondsBetweenShots()), "an archer stands ready between its shots");
@@ -514,6 +516,17 @@ namespace Pit.Tests.Presentation
             var renderer = AssetDatabase.LoadAssetAtPath<ScriptableObject>("Assets/Settings/Renderer2D.asset");
             using var asset = new SerializedObject(renderer);
             Assert.That(asset.FindProperty("m_UseDepthStencilBuffer").boolValue, Is.True, "Depth/Stencil Buffer");
+        }
+
+        /// <summary>The shipped look and times of an NPC's remark over its head.</summary>
+        [Test]
+        public void RemarkLook_FilledIn()
+        {
+            var config = new ShippedPresentation().LoadConfig();
+            Assert.That(config.RemarkOrder, Is.GreaterThan(config.NumberOrder), "over the damage numbers");
+            Assert.That(config.RemarkOffset, Is.GreaterThan(0f).And.LessThan(0.5f));
+            Assert.That(config.RemarkMargin, Is.GreaterThan(0), "clear of the screen's edge");
+            Assert.That(config.RemarkWidth, Is.GreaterThan(0), "a long one is broken");
         }
 
         /// <summary>The shipped outline of the body a click would raise: yellow and thin, its name just over the body.</summary>

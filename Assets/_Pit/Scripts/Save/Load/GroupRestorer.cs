@@ -25,6 +25,7 @@ namespace Pit.Save.Load
         private readonly List<Entity> _unnamedGroups = new List<Entity>();
         /// <summary>PersistentIds of the loaded groups that go back into a location.</summary>
         private readonly List<ulong> _fieldGroupIds = new List<ulong>();
+        private readonly HashSet<ContentId> _enteredLocations = new HashSet<ContentId>();
         private int _activeCharacters;
 
         public GroupRestorer(LoadContext context)
@@ -33,6 +34,12 @@ namespace Pit.Save.Load
             _commands = context.Commands;
             _content = context.Content;
         }
+
+        /// <summary>Where the loaded groups go back into.</summary>
+        public IReadOnlyCollection<ContentId> EnteredLocations => _enteredLocations;
+
+        /// <summary>Whether a loaded group stays in the hub.</summary>
+        public bool HasHubGroup => _groups.Count > _fieldGroupIds.Count;
 
         public void RestoreGroups(SaveGame save, int activeCharacterLimit)
         {
@@ -85,17 +92,22 @@ namespace Pit.Save.Load
                 return;
             }
 
-            var group = _commands.CreateEntity();
+            var factory = new GroupFactory(_commands);
+            var name = default(GroupNames).Trim(default(GroupNames).Cut(record.Name ?? string.Empty));
+            var group = factory.Create(record.Id, name, TargetModeOf(record));
             _groups.Add(record.Id, group);
-            _commands.AddComponent(group, new PersistentId { Value = record.Id });
-            _commands.AddComponent(group, new Group { Location = Entity.Null });
-            _commands.AddComponent(group, new GroupTactics { Mode = TargetModeOf(record) });
-            RestoreGroupName(group, record.Name);
-            var entries = _commands.AddBuffer<GroupMemberEntry>(group);
+            if (name.IsEmpty)
+            {
+                _unnamedGroups.Add(group);
+            }
+            else
+            {
+                _groupNames.Add(name);
+            }
+
             foreach (var character in members)
             {
-                entries.Add(new GroupMemberEntry { Character = character });
-                _commands.SetComponent(character, new GroupMember { Group = group });
+                factory.Add(group, character);
             }
 
             if (record.LocationId == 0)
@@ -107,7 +119,7 @@ namespace Pit.Save.Load
             int locationIndex = _content.Value.FindLocation(locationId);
             if (locationIndex < 0)
             {
-                _context.Warn($"Group {record.Id} was in an unknown location {record.LocationId}; it stays in the hub.{TakeFallenAsLiving(members)}");
+                _context.Warn($"Group {record.Id} was in an unknown location {record.LocationId}; it stays in the village.{TakeFallenAsLiving(members)}");
                 return;
             }
 
@@ -115,13 +127,14 @@ namespace Pit.Save.Load
             {
                 // A pending send to the hub is written as is; a reentry there would be refused and leave the dead
                 // members fallen in a hub group, so it is repaired like an unknown location.
-                _context.Warn($"Group {record.Id} was saved going into the hub location {record.LocationId}; it stays in the hub.{TakeFallenAsLiving(members)}");
+                _context.Warn($"Group {record.Id} was saved going into the village {record.LocationId}; it stays in the village.{TakeFallenAsLiving(members)}");
                 return;
             }
 
             RestoreFallen(members);
             _commands.AddComponent(group, new ReenterLocation { LocationId = locationId });
             _fieldGroupIds.Add(record.Id);
+            _enteredLocations.Add(locationId);
         }
 
         /// <summary>An unknown mode (the loader takes any SaveGame, not only parsed JSON) loads as Defend, with a warning.</summary>
@@ -134,19 +147,6 @@ namespace Pit.Save.Load
 
             _context.Warn($"Group {record.Id} has an unknown target mode {(int)record.TargetMode}; it is loaded as {GroupTargetMode.Defend}.");
             return GroupTargetMode.Defend;
-        }
-
-        private void RestoreGroupName(Entity group, string? saved)
-        {
-            var name = default(GroupNames).Trim(default(GroupNames).Cut(saved ?? string.Empty));
-            if (name.IsEmpty)
-            {
-                _unnamedGroups.Add(group);
-                return;
-            }
-
-            _groupNames.Add(name);
-            _commands.AddComponent(group, new GroupName { Value = name });
         }
 
         /// <summary>Gives each group saved without a name (by a game from before names) its default one, once every saved name is known.</summary>
@@ -162,7 +162,7 @@ namespace Pit.Save.Load
             {
                 var name = default(GroupNames).FindDefault(taken);
                 taken.Add(name);
-                _commands.AddComponent(group, new GroupName { Value = name });
+                _commands.SetComponent(group, new GroupName { Value = name });
             }
         }
 

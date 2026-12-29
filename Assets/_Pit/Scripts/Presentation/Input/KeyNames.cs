@@ -13,6 +13,26 @@ namespace Pit.Presentation.Input
 
         private readonly StringBuilder _text = new StringBuilder();
 
+        /// <summary>The path of its first binding that is no composite; "" for an action without one.</summary>
+        public string FirstPathOf(InputAction action)
+        {
+            foreach (var binding in action.bindings)
+            {
+                if (!binding.isComposite && !binding.isPartOfComposite && !string.IsNullOrEmpty(binding.effectivePath))
+                {
+                    return binding.effectivePath;
+                }
+            }
+
+            return "";
+        }
+
+        /// <summary>What a binding's path is called: "Space", "Middle Button".</summary>
+        public string NameOf(string path)
+        {
+            return InputControlPath.ToHumanReadableString(path, InputControlPath.HumanReadableStringOptions.OmitDevice);
+        }
+
         /// <summary>Its bindings' keys joined by commas, a composite's parts left out; "" for an action without one.</summary>
         public string Of(InputAction action)
         {
@@ -29,7 +49,7 @@ namespace Pit.Presentation.Input
                     _text.Append(Separator);
                 }
 
-                _text.Append(InputControlPath.ToHumanReadableString(binding.effectivePath, InputControlPath.HumanReadableStringOptions.OmitDevice));
+                _text.Append(NameOf(binding.effectivePath));
             }
 
             return _text.ToString();

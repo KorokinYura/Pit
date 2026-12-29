@@ -8,7 +8,7 @@ using Unity.Mathematics;
 namespace Pit.Presentation.Roster
 {
     /// <summary>
-    /// Reads the quest log for the quests window and the group panel's mark: read-only, with no allocation once warm. The
+    /// Reads the quest log for the quests window, the group panel's mark and the NPCs who give quests (<see cref="NpcQuests"/>): read-only, with no allocation once warm. The
     /// log is read again only when its taken or completed quests' chunk change version, the content blob or
     /// SimConfig.MaxActiveQuests changed, so a steady frame costs a few version reads. The rows follow the catalog's
     /// order (ContentAssetIndex.QuestIds); the blob gives the rules data; what may be taken is QuestTakeRule's answer, as
@@ -45,6 +45,9 @@ namespace Pit.Presentation.Roster
 
         /// <summary>Its version changes only with what is in it.</summary>
         public ObservableData<QuestsSnapshot> Snapshot { get; } = new ObservableData<QuestsSnapshot>(new QuestsSnapshot());
+
+        /// <summary>The quest log was read at least once: before that the snapshot is empty.</summary>
+        public bool IsRead => _readContent.IsCreated;
 
         /// <summary>Reads the quest log if it may have changed since the last read; without the log, the content or the config, nothing.</summary>
         public void Read()
@@ -110,7 +113,7 @@ namespace Pit.Presentation.Roster
                 for (int o = 0; o < quest.Objectives.Length; o++)
                 {
                     ref var objective = ref quest.Objectives[o];
-                    objectives.Add(new QuestObjective(objective.Kind, objective.EnemyId, objective.LocationId, objective.ItemId, objective.Count));
+                    objectives.Add(new QuestObjective(objective.Kind, objective.EnemyId, objective.LocationId, objective.ItemId, objective.Count, objective.NpcId));
                 }
 
                 rewards.Clear();
@@ -120,7 +123,7 @@ namespace Pit.Presentation.Roster
                 }
 
                 _indices.Add(id, quests.Count);
-                quests.Add(new QuestFacts(id, quest.IsRepeatable, objectives, quest.RewardGold, rewards, quest.RewardActiveCharacterSlots));
+                quests.Add(new QuestFacts(id, quest.IsRepeatable, objectives, quest.RewardGold, rewards, quest.RewardActiveCharacterSlots, quest.GiverId, quest.IsTraining, quest.OpensLocations.ToArray()));
             }
 
             _isChanged = true;

@@ -67,7 +67,7 @@ namespace Pit.Tests.Presentation
             _rig = new PresentationRig();
             _frame = new PresentationFrame(_sim, _rig);
             _walkers = _rig.CreateHubWalkers(_sim, _frame.Watched, _frame.Map, _rig.CreateRoster(_sim, _frame.Clock), _frame.Projection);
-            _standers = _rig.CreateStanders(_frame.Units, _walkers);
+            _standers = _rig.CreateStanders(_frame.Units, _frame.Npcs, _walkers);
             _steps = _rig.CreateWaterSteps(_frame.Watched, _standers, _frame.Projection);
             _marsh = _maps.CreateWaterLook("marsh");
             DrawFord(_rig);
@@ -656,7 +656,7 @@ namespace Pit.Tests.Presentation
             var character = stage.Sim.Hire("a", "warrior");
             stage.ShowHub();
             DrawFord(stage.Rig);
-            var standers = stage.Rig.CreateStanders(stage.Frame.Units, stage.Walkers);
+            var standers = stage.Rig.CreateStanders(stage.Frame.Units, stage.Frame.Npcs, stage.Walkers);
             using var steps = stage.Rig.CreateWaterSteps(stage.Watched, standers, stage.Frame.Projection);
             var walker = stage.WalkerOf(character);
             stage.Place(walker, _inFord);

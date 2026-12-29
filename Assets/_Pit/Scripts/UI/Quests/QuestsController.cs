@@ -21,7 +21,8 @@ namespace Pit.UI.Quests
     /// a tick has run (a double click sends one); the window decides from the read once the hold lets go: a take still
     /// not taken or a claim still taken says the newest of its own system's words among the tick's rejections, or a
     /// generic line when they were lost (a frame that ran several ticks), and a claimed quest says "Claimed". Claim is on
-    /// while every objective is met by the shown progress; the simulation checks again.
+    /// while every objective is met by the shown progress; the simulation checks again. A quest an NPC gives can only be
+    /// abandoned here, one of the training not even that.
     /// </summary>
     public sealed class QuestsController : IWindow, IOpensOnTab
     {
@@ -40,7 +41,7 @@ namespace Pit.UI.Quests
         private readonly TickHold<ContentId> _hold;
         private readonly WindowLine _line;
         private readonly OwnReasons _own = new OwnReasons(QuestRefusals.Unknown, QuestRefusals.Taken, QuestRefusals.Completed, QuestRefusals.NeedsQuest,
-            QuestRefusals.LogFull, QuestRefusals.NotTaken, QuestRefusals.NotFinished, QuestRefusals.StashFull);
+            QuestRefusals.LogFull, QuestRefusals.NotTaken, QuestRefusals.Training, QuestRefusals.NotFinished, QuestRefusals.StashFull, QuestRefusals.BagFull, QuestRefusals.FarFromGiver);
         // The orders whose tick has not been decided yet.
         private readonly List<(ContentId Quest, bool IsClaim)> _waiting = new List<(ContentId Quest, bool IsClaim)>();
         // In QuestsTab's order: the quest chosen on each tab; none for the first row.
@@ -134,6 +135,8 @@ namespace Pit.UI.Quests
             bool isLogFull = state == QuestState.LogFull;
             _view.DrawButtons(
                 hasQuest,
+                hasQuest && IsOfNpc(id),
+                hasQuest && IsTraining(id),
                 isReady && !isHeld,
                 isHeld || isReady ? "" : NotMet,
                 !isHeld,
@@ -190,7 +193,7 @@ namespace Pit.UI.Quests
         /// <summary>The shown tab's chosen quest, in the state its button needs and not held, sent and held.</summary>
         private void Send(QuestsTab tab, QuestState needed, bool isClaim)
         {
-            if (_isClosed || _view.Tab != tab || !TryFindChosen(out var quest, out var state) || state != needed || _hold.IsHeld(quest))
+            if (_isClosed || _view.Tab != tab || !TryFindChosen(out var quest, out var state) || state != needed || IsOfNpc(quest) || _hold.IsHeld(quest))
             {
                 return;
             }
@@ -212,7 +215,7 @@ namespace Pit.UI.Quests
         /// <summary>Asks first; Yes sends only while the quest is still taken and not held.</summary>
         private void AskAbandon()
         {
-            if (_isClosed || _view.Tab != QuestsTab.Taken || !TryFindChosen(out var quest, out _) || _hold.IsHeld(quest))
+            if (_isClosed || _view.Tab != QuestsTab.Taken || !TryFindChosen(out var quest, out _) || IsTraining(quest) || _hold.IsHeld(quest))
             {
                 return;
             }
@@ -266,6 +269,32 @@ namespace Pit.UI.Quests
 
             state = rows[index].State;
             return true;
+        }
+
+        /// <summary>Whether an NPC gives it: it is taken and claimed only there.</summary>
+        private bool IsOfNpc(ContentId quest)
+        {
+            return FactsOf(quest) is { } facts && !facts.Giver.IsNone;
+        }
+
+        /// <summary>Whether it is a step of the training, which can't be abandoned.</summary>
+        private bool IsTraining(ContentId quest)
+        {
+            return FactsOf(quest) is { IsTraining: true };
+        }
+
+        private QuestFacts? FactsOf(ContentId quest)
+        {
+            var quests = _reader.Snapshot.Value.Quests;
+            for (int i = 0; i < quests.Count; i++)
+            {
+                if (quests[i].Id == quest)
+                {
+                    return quests[i];
+                }
+            }
+
+            return null;
         }
 
         /// <summary>The tab's chosen quest's row; the first row when it left the tab or none was chosen; -1 for an empty tab.</summary>

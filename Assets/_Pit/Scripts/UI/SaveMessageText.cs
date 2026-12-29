@@ -28,14 +28,15 @@ namespace Pit.UI
                 case SaveNoticeKind.Repaired:
                     return $"Parts of the save no longer fit the game and were changed while loading. The save as it was is kept as {FileName(notice, 0)}.";
                 case SaveNoticeKind.WriteFailed:
-                    if (notice.IsQuit)
+                    string last = notice.HasSave ? "The last save is still on disk." : "This game has no save yet.";
+                    if (notice.Exit != SaveNoticeExit.None)
                     {
-                        return "The game could not be saved, so it is still open. The last save is still on disk.";
+                        return $"The game could not be saved, so it is still open. {last}";
                     }
 
-                    return "The game could not be saved. The last save is still on disk. "
-                        + (_settings.AutosaveMinutes > 0 ? "The game tries again at the next autosave." : "The game tries again when it closes.")
-                        + " This message won't show again until the game restarts.";
+                    return $"The game could not be saved. {last} "
+                        + (_settings.AutosaveMinutes > 0 ? "The game tries again at the next autosave." : "The game tries again when you leave it.")
+                        + " This message won't show again until a game is loaded again.";
                 case SaveNoticeKind.NotSaving:
                     if (notice.Warnings.Count == 0)
                     {
@@ -53,22 +54,30 @@ namespace Pit.UI
             }
         }
 
-        /// <summary>Open folder, or Quit without saving after a failed Save and quit.</summary>
+        /// <summary>Open folder, or after a failed save on the way out the same way without saving.</summary>
         public string ActionLabelOf(SaveNotice notice)
         {
-            return notice.IsQuit ? "Quit without saving" : "Open folder";
+            switch (notice.Exit)
+            {
+                case SaveNoticeExit.Quit:
+                    return "Quit without saving";
+                case SaveNoticeExit.Menu:
+                    return "Leave without saving";
+                default:
+                    return "Open folder";
+            }
         }
 
-        /// <summary>OK, or Stay after a failed Save and quit: it closes the message.</summary>
+        /// <summary>OK, or Stay after a failed save on the way out: it closes the message.</summary>
         public string CloseLabelOf(SaveNotice notice)
         {
-            return notice.IsQuit ? "Stay" : "OK";
+            return notice.Exit != SaveNoticeExit.None ? "Stay" : "OK";
         }
 
-        /// <summary>The action button's tooltip: the folder it opens, or why it is off; none for Quit without saving.</summary>
+        /// <summary>The action button's tooltip: the folder it opens, or why it is off; none for a way out.</summary>
         public string ActionTipOf(SaveNotice notice)
         {
-            return notice.IsQuit ? "" : notice.Folder.Length > 0 ? notice.Folder : "No folder to open.";
+            return notice.Exit != SaveNoticeExit.None ? "" : notice.Folder.Length > 0 ? notice.Folder : "No folder to open.";
         }
 
         /// <summary>The sentence under the main text, in the warning color; empty for none.</summary>

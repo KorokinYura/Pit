@@ -28,6 +28,7 @@ namespace Pit.Presentation
         private readonly Dictionary<ContentId, AreaClip?[]> _coneClips = new Dictionary<ContentId, AreaClip?[]>();
         // Whether the other clips can be shown, once looked through, by their asset's id and their field's name.
         private readonly Dictionary<(ContentId Id, string Clip), bool> _shownClips = new Dictionary<(ContentId Id, string Clip), bool>();
+        private readonly Dictionary<ContentId, NpcAsset> _npcs = new Dictionary<ContentId, NpcAsset>();
         private readonly Dictionary<ContentId, LocationAsset> _locations = new Dictionary<ContentId, LocationAsset>();
         private readonly Dictionary<ContentId, QuestAsset> _quests = new Dictionary<ContentId, QuestAsset>();
         private readonly Dictionary<ContentId, RecipeAsset> _recipes = new Dictionary<ContentId, RecipeAsset>();
@@ -51,6 +52,7 @@ namespace Pit.Presentation
         private readonly Dictionary<ContentId, string> _classFallbackNames = new Dictionary<ContentId, string>();
         private readonly Dictionary<ContentId, string> _questFallbackNames = new Dictionary<ContentId, string>();
         private readonly Dictionary<ContentId, string> _enemyFallbackNames = new Dictionary<ContentId, string>();
+        private readonly Dictionary<ContentId, string> _npcFallbackNames = new Dictionary<ContentId, string>();
         private readonly Dictionary<ContentId, string> _setFallbackNames = new Dictionary<ContentId, string>();
         private readonly Dictionary<ContentId, string> _hairstyleFallbackNames = new Dictionary<ContentId, string>();
         private readonly Dictionary<ContentId, string> _beardFallbackNames = new Dictionary<ContentId, string>();
@@ -92,6 +94,7 @@ namespace Pit.Presentation
                         break;
                     case LocationAsset location:
                         Add(_locations, location, "location");
+                        AddNpcs(location);
                         AddVillagers(location);
                         AddShop(location);
                         break;
@@ -131,6 +134,9 @@ namespace Pit.Presentation
         public bool TryGetClass(ContentId id, [MaybeNullWhen(false)] out ClassAsset asset) => _classes.TryGetValue(id, out asset);
 
         public bool TryGetEnemy(ContentId id, [MaybeNullWhen(false)] out EnemyAsset asset) => _enemies.TryGetValue(id, out asset);
+
+        /// <summary>An NPC of any of the catalog's locations.</summary>
+        public bool TryGetNpc(ContentId id, [MaybeNullWhen(false)] out NpcAsset asset) => _npcs.TryGetValue(id, out asset);
 
         public bool TryGetItem(ContentId id, [MaybeNullWhen(false)] out ItemAsset asset) => _items.TryGetValue(id, out asset);
 
@@ -172,6 +178,9 @@ namespace Pit.Presentation
 
         /// <summary>The class's icon; null (the caller draws none) for a class without one or an unknown id.</summary>
         public Sprite? ClassIcon(ContentId id) => TryGetClass(id, out var characterClass) ? Assigned(characterClass.Icon) : null;
+
+        /// <summary>How the class plays, line by line; none for a class without lines or an unknown id.</summary>
+        public IReadOnlyList<string> ClassLines(ContentId id) => TryGetClass(id, out var characterClass) ? characterClass.Lines : Array.Empty<string>();
 
         /// <summary>The effect's icon; null (the caller draws its frame alone) for an effect without one or an unknown id.</summary>
         public Sprite? EffectIcon(ContentId id) => _effects.TryGetValue(id, out var effect) ? Assigned(effect.Icon) : null;
@@ -338,6 +347,13 @@ namespace Pit.Presentation
             return NameOf(id, enemy != null ? enemy.DisplayName : null, enemy, _enemyFallbackNames, "enemy");
         }
 
+        /// <summary>The NPC's display name; without one its key, for an unknown id the id, with one warning per NPC id.</summary>
+        public string NpcName(ContentId id)
+        {
+            TryGetNpc(id, out var npc);
+            return NameOf(id, npc != null ? npc.DisplayName : null, npc, _npcFallbackNames, "NPC");
+        }
+
         /// <summary>The set's display name; without one its key, for an unknown id the id, with one warning per set id.</summary>
         public string SetName(ContentId id)
         {
@@ -497,6 +513,18 @@ namespace Pit.Presentation
             }
 
             return skipped;
+        }
+
+        /// <summary>One NPC may stand in several places; two of one key are a mistake, as in the catalog.</summary>
+        private void AddNpcs(LocationAsset location)
+        {
+            foreach (var place in location.Npcs)
+            {
+                if (place.Npc != null && !(_npcs.TryGetValue(new ContentId(place.Npc.name), out var known) && known == place.Npc))
+                {
+                    Add(_npcs, place.Npc, "NPC");
+                }
+            }
         }
 
         /// <summary>The hub's villagers; another location's list is refused when the catalog is baked, so it is not read.</summary>

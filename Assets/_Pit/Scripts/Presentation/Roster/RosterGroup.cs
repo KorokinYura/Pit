@@ -9,7 +9,7 @@ namespace Pit.Presentation.Roster
     /// <summary>One group as the interface lists it; <see cref="RosterSnapshot.MemberOf"/> gives its members.</summary>
     public readonly struct RosterGroup : IEquatable<RosterGroup>
     {
-        private const string HubName = "Hub";
+        private const string HubName = "Village";
 
         public readonly Entity Group;
         /// <summary>The group's PersistentId.</summary>

@@ -1,0 +1,444 @@
+fileFormatVersion: 2
+guid: 860452e289e1d8a43ac6b6c98c9e8080
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 7922181180408721274
+    second: ruins_0
+  - first:
+      213: -6057554935709699759
+    second: ruins_1
+  - first:
+      213: -7130116653550812737
+    second: ruins_2
+  - first:
+      213: 3878551187738533971
+    second: ruins_3
+  - first:
+      213: -5645111457522443292
+    second: ruins_4
+  - first:
+      213: 5591798973075241682
+    second: ruins_5
+  - first:
+      213: 4465915492891264520
+    second: ruins_6
+  - first:
+      213: -7431677582166633836
+    second: ruins_7
+  - first:
+      213: -8389677856216890953
+    second: ruins_8
+  - first:
+      213: -2421262819767255108
+    second: ruins_9
+  - first:
+      213: 5799272917106172533
+    second: ruins_10
+  - first:
+      213: -8355476393699959248
+    second: ruins_11
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: ruins_00
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 80
+        width: 53
+        height: 48
+      alignment: 9
+      pivot: {x: 0.4528302, y: 0.29166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 26a12375750d1c74c843ba267b078085
+      internalID: -1656536522
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ruins_01
+      rect:
+        serializedVersion: 2
+        x: 110
+        y: 60
+        width: 59
+        height: 68
+      alignment: 9
+      pivot: {x: 0.40677965, y: 0.20588236}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9775729b79f74fc49a85dcfb1682969f
+      internalID: -854323162
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ruins_02
+      rect:
+        serializedVersion: 2
+        x: 220
+        y: 78
+        width: 55
+        height: 50
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.32}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fc0aa9ab729cd1043846eee3af0642e4
+      internalID: 1624524049
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ruins_03
+      rect:
+        serializedVersion: 2
+        x: 330
+        y: 60
+        width: 53
+        height: 68
+      alignment: 9
+      pivot: {x: 0.4528302, y: 0.20588236}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dfc9764881318d14c8615a00f7bfb814
+      internalID: 1107731122
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ruins_04
+      rect:
+        serializedVersion: 2
+        x: 440
+        y: 87
+        width: 53
+        height: 41
+      alignment: 9
+      pivot: {x: 0.4528302, y: 0.34146342}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f31feba0399c4604090624f8c17490cf
+      internalID: -737455764
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ruins_05
+      rect:
+        serializedVersion: 2
+        x: 550
+        y: 39
+        width: 59
+        height: 89
+      alignment: 9
+      pivot: {x: 0.40677965, y: 0.21348314}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a1c53357734eae9439ad3adf658f010b
+      internalID: 608555996
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ruins_06
+      rect:
+        serializedVersion: 2
+        x: 660
+        y: 82
+        width: 64
+        height: 46
+      alignment: 9
+      pivot: {x: 0.375, y: 0.36956522}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ea858801a0522ae408947fc4eb91c336
+      internalID: -825946366
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ruins_07
+      rect:
+        serializedVersion: 2
+        x: 770
+        y: 10
+        width: 108
+        height: 118
+      alignment: 9
+      pivot: {x: 0.22222222, y: 0.23728813}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 12b9203e8ecd76b429392abb72c36689
+      internalID: -970818224
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ruins_08
+      rect:
+        serializedVersion: 2
+        x: 880
+        y: 49
+        width: 53
+        height: 79
+      alignment: 9
+      pivot: {x: 0.4528302, y: 0.21518987}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 99396b8c60a82b2469d0df06677791cd
+      internalID: 1951836235
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ruins_09
+      rect:
+        serializedVersion: 2
+        x: 990
+        y: 38
+        width: 53
+        height: 90
+      alignment: 9
+      pivot: {x: 0.4528302, y: 0.15555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d735f34cc8869854f8c07288f1e59772
+      internalID: 39697113
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ruins_10
+      rect:
+        serializedVersion: 2
+        x: 1100
+        y: 31
+        width: 83
+        height: 97
+      alignment: 9
+      pivot: {x: 0.6506024, y: 0.14432989}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5a396677b7907ab44aa0e562428263ec
+      internalID: 5799272917106172533
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ruins_11
+      rect:
+        serializedVersion: 2
+        x: 1210
+        y: 2
+        width: 53
+        height: 126
+      alignment: 9
+      pivot: {x: 0.4528302, y: 0.11904762}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4d1b8c5fa80b3344a9ca045b9099bb9d
+      internalID: -8355476393699959248
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 77470034e8043ce4280d76a7e4400dcd
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      ruins_00: -1656536522
+      ruins_01: -854323162
+      ruins_02: 1624524049
+      ruins_03: 1107731122
+      ruins_04: -737455764
+      ruins_05: 608555996
+      ruins_06: -825946366
+      ruins_07: -970818224
+      ruins_08: 1951836235
+      ruins_09: 39697113
+      ruins_10: 5799272917106172533
+      ruins_11: -8355476393699959248
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

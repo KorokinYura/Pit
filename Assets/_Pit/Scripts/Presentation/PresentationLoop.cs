@@ -30,6 +30,8 @@ namespace Pit.Presentation
         private readonly Rejections _rejections;
         private readonly FieldDetails _details;
         private readonly UnitViews _units;
+        private readonly NpcViews _npcs;
+        private readonly PassageMarks _passages;
         private readonly ProjectileViews _projectiles;
         private readonly FallingSpells _spells;
         private readonly HitReactions _reactions;
@@ -49,6 +51,7 @@ namespace Pit.Presentation
         private readonly PathLines _paths;
         private readonly AimShape _aimShape;
         private readonly RosterReader _roster;
+        private readonly NpcRemarks _remarks;
         private readonly HubWalkers _walkers;
         private readonly Standers _standers;
         private readonly WaterSteps _steps;
@@ -57,7 +60,7 @@ namespace Pit.Presentation
         private readonly GrassPress _press;
         private readonly CameraShake _shake;
 
-        public PresentationLoop(ScreenMode screen, WatchedLocation watched, SwitchFade switchFade, MapView map, BuildingHover hover, TickClock clock, CombatEvents events, Rejections rejections, FieldDetails details, UnitViews units, ProjectileViews projectiles, FallingSpells spells, HitReactions reactions, HitEffects effects, MoveTrails trails, PropFade fade, Wind wind, HitNumbers numbers, LootViews loot, LootLabels lootLabels, HealThresholdEdits healEdits, ManaThresholdEdits manaEdits, SearchRadiusEdits radiusEdits, Selection selection, Aiming aiming, AimedUnitHighlight unitHighlight, PathLines paths, AimShape aimShape, RosterReader roster, HubWalkers walkers, Standers standers, WaterSteps steps, CameraRig camera, MeadowStrips meadows, GrassPress press, CameraShake shake)
+        public PresentationLoop(ScreenMode screen, WatchedLocation watched, SwitchFade switchFade, MapView map, BuildingHover hover, TickClock clock, CombatEvents events, Rejections rejections, FieldDetails details, UnitViews units, NpcViews npcs, PassageMarks passages, ProjectileViews projectiles, FallingSpells spells, HitReactions reactions, HitEffects effects, MoveTrails trails, PropFade fade, Wind wind, HitNumbers numbers, LootViews loot, LootLabels lootLabels, HealThresholdEdits healEdits, ManaThresholdEdits manaEdits, SearchRadiusEdits radiusEdits, Selection selection, Aiming aiming, AimedUnitHighlight unitHighlight, PathLines paths, AimShape aimShape, RosterReader roster, NpcRemarks remarks, HubWalkers walkers, Standers standers, WaterSteps steps, CameraRig camera, MeadowStrips meadows, GrassPress press, CameraShake shake)
         {
             _screen = screen;
             _watched = watched;
@@ -69,6 +72,8 @@ namespace Pit.Presentation
             _rejections = rejections;
             _details = details;
             _units = units;
+            _npcs = npcs;
+            _passages = passages;
             _projectiles = projectiles;
             _spells = spells;
             _reactions = reactions;
@@ -88,6 +93,7 @@ namespace Pit.Presentation
             _paths = paths;
             _aimShape = aimShape;
             _roster = roster;
+            _remarks = remarks;
             _walkers = walkers;
             _standers = standers;
             _steps = steps;
@@ -116,6 +122,10 @@ namespace Pit.Presentation
             // Whether Alt shows the field's details, before what draws them.
             _details.Sync();
             _units.Sync(now);
+            // Before the grass gives way.
+            _npcs.Sync(now);
+            // Over the map and all that stands on it.
+            _passages.Sync();
             // In the order it reads: what is in the field, then the signs of a hit; nothing visible depends on it.
             _projectiles.Sync(now);
             _spells.Sync(now);
@@ -147,6 +157,8 @@ namespace Pit.Presentation
             _aimShape.Sync();
             // What the UI's windows show, read once for all of them.
             _roster.Read();
+            // By the fights just read, over the NPCs drawn above. Unscaled: a remark is as long to read at any game speed.
+            _remarks.Sync(Time.unscaledTime);
             // The hub view's walkers, from the roster just read.
             _walkers.Sync(now);
             // Who is on its feet, now that all are in their places: read once, for the water here and the grass below.

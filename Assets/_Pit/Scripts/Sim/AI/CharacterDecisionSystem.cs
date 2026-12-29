@@ -45,7 +45,7 @@ namespace Pit.Sim.AI
     /// to its leader, in spread too, still picking a target for its other looped skills and, in focus, for its group. Autobattle
     /// looks for enemies and loot only within the character's own SearchRadius (edge distance from its body); a remembered enemy
     /// may be farther. An enemy the character's own shots in flight are sure to kill (SureKills) is left out of all it does by
-    /// itself, remembered or not.
+    /// itself, remembered or not. So is a Dummy, which is no enemy near either.
     /// Every range is a SkillReach (CombatRules.ReachOf): melee range is checked through walls (as for enemies), a skill
     /// that needs a line (SkillBlob.NeedsLine) only with a clear one.
     /// A busy character (BusyUnits) gets no ActionIntent, potions included, until it is free again.
@@ -92,6 +92,7 @@ namespace Pit.Sim.AI
             _enemies = SystemAPI.QueryBuilder()
                 .WithAll<EnemyUnit, PersistentId, LocalTransform, BodyRadius, LocationId>()
                 .WithDisabled<Dead>()
+                .WithNone<Dummy>()
                 .Build();
             _bodies = SystemAPI.QueryBuilder().WithAll<FallenBody, LocationId>().Build();
             _groundItems = SystemAPI.QueryBuilder().WithAll<GroundItem, PersistentId, LocalTransform, LocationId>().Build();
@@ -115,6 +116,7 @@ namespace Pit.Sim.AI
             state.RequireForUpdate<SimClock>();
             state.RequireForUpdate<ContentDatabase>();
             state.RequireForUpdate<LocationRegistry>();
+            state.RequireForUpdate<LastTalk>();
             state.RequireForUpdate<PhysicsWorldSingleton>();
         }
 
@@ -156,6 +158,7 @@ namespace Pit.Sim.AI
             var fallenReach = new FallenReach(fallen, SystemAPI.GetComponentLookup<FallenBody>(true), transforms, state.EntityManager);
             var enemyTargets = SystemAPI.GetComponentLookup<EnemyTarget>(true);
             var content = SystemAPI.GetSingleton<ContentDatabase>().Blob;
+            var config = SystemAPI.GetSingleton<SimConfig>();
             var context = new DecisionContext
             {
                 Entities = state.EntityManager,
@@ -163,7 +166,11 @@ namespace Pit.Sim.AI
                 Tick = tick,
                 ReachDistance = movement.WaypointReachDistance,
                 RetargetDistance = movement.RetargetDistance,
-                LootSafeRadius = SystemAPI.GetSingleton<SimConfig>().LootSafeRadius,
+                LootSafeRadius = config.LootSafeRadius,
+                Npcs = SystemAPI.GetComponentLookup<Npc>(true),
+                TalkRule = new TalkRule(config),
+                Passages = SystemAPI.GetComponentLookup<Passage>(true),
+                PassageRule = new PassageRule(config),
                 ObservedGroup = SystemAPI.GetSingleton<ObservedGroup>().Group,
                 Content = content,
                 Sensor = sensor,
@@ -176,6 +183,7 @@ namespace Pit.Sim.AI
                 Transforms = transforms,
                 Radii = radii,
                 Dead = dead,
+                Dummies = SystemAPI.GetComponentLookup<Dummy>(true),
                 FallenReach = fallenReach,
                 Fallen = fallen,
                 Teams = teams,
@@ -295,6 +303,11 @@ namespace Pit.Sim.AI
             {
                 context.Refusals.Playback(state.EntityManager);
                 context.Refusals.Dispose();
+            }
+
+            if (!context.Arrivals.IsEmpty)
+            {
+                context.Arrivals.Playback(state.EntityManager, ref SystemAPI.GetSingletonRW<LastTalk>().ValueRW);
             }
         }
 

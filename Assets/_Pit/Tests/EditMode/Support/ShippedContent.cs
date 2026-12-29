@@ -34,22 +34,29 @@ namespace Pit.Tests.Support
             return content;
         }
 
+        /// <summary>The test content's locations in place of the shipped ones, and no quests: they name the people and places of those.</summary>
+        public void UseTestMaps(ContentDefinitions content)
+        {
+            content.Locations = new TestContent().Create().Locations;
+            content.Quests.Clear();
+        }
+
         /// <summary>The neutral content on the test content's locations, its rats with this much health.</summary>
         public ContentDefinitions CreateOnTestMaps(int ratHealth)
         {
             var content = CreateNeutral();
-            content.Locations = new TestContent().Create().Locations;
+            UseTestMaps(content);
             content.Enemies.Find(enemy => enemy.Key == "rat").Stats.MaxHp = ratHealth;
             return content;
         }
 
         /// <summary>
-        /// Has every enemy of shipped content attack first, for a test that measures a fight or a chase nobody has to start: by
+        /// Has every enemy of shipped content but the dummies attack first, for a test that measures a fight or a chase nobody has to start: by
         /// themselves the shipped animals are calm.
         /// </summary>
         public void MakeEnemiesAggressive(ContentDefinitions content)
         {
-            foreach (var enemy in content.Enemies)
+            foreach (var enemy in content.Enemies.FindAll(enemy => !enemy.IsDummy))
             {
                 enemy.Temperament = Temperament.Aggressive;
             }

@@ -15,6 +15,9 @@ MonoBehaviour:
   DisplayName: Archer
   Icon: {fileID: 21300000, guid: d3d5b9fabcb30fe4cbd91267c79f2bbd, type: 3}
   IsStarter: 1
+  Lines:
+  - Shoots from afar and slows whoever comes at it.
+  - 'Lightly protected: falls fast once it is reached.'
   BaseStats:
     MaxHp: 80
     Attack: 3

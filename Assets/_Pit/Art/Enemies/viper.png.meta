@@ -1,0 +1,626 @@
+fileFormatVersion: 2
+guid: 9d7977f24a7c3f54ebf6b03409faabcf
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 3343045239308638751
+    second: viper_0
+  - first:
+      213: 7963979238618600167
+    second: viper_1
+  - first:
+      213: -6029607725881663629
+    second: viper_2
+  - first:
+      213: 6901031768721420136
+    second: viper_3
+  - first:
+      213: -6905545581959881134
+    second: viper_4
+  - first:
+      213: -38596421127310419
+    second: viper_5
+  - first:
+      213: 3231968992434371965
+    second: viper_6
+  - first:
+      213: 193177194375900977
+    second: viper_7
+  - first:
+      213: -827348320344926883
+    second: viper_8
+  - first:
+      213: 3362776727642008789
+    second: viper_9
+  - first:
+      213: 735841302865537151
+    second: viper_10
+  - first:
+      213: 7125058012508925615
+    second: viper_11
+  - first:
+      213: -8121982427701079777
+    second: viper_12
+  - first:
+      213: 1975957696127177265
+    second: viper_13
+  - first:
+      213: 6440499536078044674
+    second: viper_14
+  - first:
+      213: 6931269959086979737
+    second: viper_15
+  - first:
+      213: -1892541800596232134
+    second: viper_16
+  - first:
+      213: -8153986952249166917
+    second: viper_17
+  - first:
+      213: -1160050886023631751
+    second: viper_18
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: viper_idle_0
+      rect:
+        serializedVersion: 2
+        x: 166
+        y: 4
+        width: 38
+        height: 21
+      alignment: 9
+      pivot: {x: 0.6315789, y: 0.0952381}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 576bfe07cd574374996beed072a5e30f
+      internalID: 1844044983
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: viper_idle_1
+      rect:
+        serializedVersion: 2
+        x: 206
+        y: 4
+        width: 38
+        height: 21
+      alignment: 9
+      pivot: {x: 0.6315789, y: 0.0952381}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0d024e423c4d697438050eb821d3a1d9
+      internalID: 725932982
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: viper_idle_2
+      rect:
+        serializedVersion: 2
+        x: 81
+        y: 3
+        width: 41
+        height: 22
+      alignment: 9
+      pivot: {x: 0.58536583, y: 0.09090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: daaa42c299f897142acc3ccff2905c11
+      internalID: 605953445
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: viper_idle_3
+      rect:
+        serializedVersion: 2
+        x: 124
+        y: 4
+        width: 40
+        height: 21
+      alignment: 9
+      pivot: {x: 0.6, y: 0.0952381}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 29faa3d290b0c954ab015682d4626182
+      internalID: -1017194540
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: viper_walk_0
+      rect:
+        serializedVersion: 2
+        x: 492
+        y: 9
+        width: 59
+        height: 16
+      alignment: 9
+      pivot: {x: 0.47457626, y: 0.3125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c6ef042cb628cb0439ad37bec5d3bc29
+      internalID: -1885675644
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: viper_walk_1
+      rect:
+        serializedVersion: 2
+        x: 611
+        y: 9
+        width: 54
+        height: 16
+      alignment: 9
+      pivot: {x: 0.5, y: 0.3125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 06fa51b22e134004883bc35d220a11b1
+      internalID: -269829048
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: viper_walk_2
+      rect:
+        serializedVersion: 2
+        x: 886
+        y: 10
+        width: 53
+        height: 15
+      alignment: 9
+      pivot: {x: 0.49056605, y: 0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c49eb74ee13897243a6c2fefed0268ab
+      internalID: 970626683
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: viper_walk_3
+      rect:
+        serializedVersion: 2
+        x: 824
+        y: 10
+        width: 60
+        height: 15
+      alignment: 9
+      pivot: {x: 0.46666667, y: 0.26666668}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4164b3869617a5c4e87565126f1f77dc
+      internalID: 889821869
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: viper_walk_4
+      rect:
+        serializedVersion: 2
+        x: 761
+        y: 10
+        width: 61
+        height: 15
+      alignment: 9
+      pivot: {x: 0.4918033, y: 0.26666668}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ba28d0724ed260041bdba28bcb2f91b2
+      internalID: -691314982
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: viper_walk_5
+      rect:
+        serializedVersion: 2
+        x: 433
+        y: 8
+        width: 57
+        height: 17
+      alignment: 9
+      pivot: {x: 0.49122807, y: 0.29411766}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c8f39e24529aaec44bf08129e5187d30
+      internalID: -240516285
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: viper_attack_0
+      rect:
+        serializedVersion: 2
+        x: 41
+        y: 0
+        width: 38
+        height: 25
+      alignment: 9
+      pivot: {x: 0.6315789, y: 0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 659b1ae896a49194ebd32c76ab80a13e
+      internalID: -1351767221
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: viper_attack_1
+      rect:
+        serializedVersion: 2
+        x: 335
+        y: 6
+        width: 49
+        height: 19
+      alignment: 9
+      pivot: {x: 0.5102041, y: 0.10526316}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0fc2d21eeb2509b40bc2cbea8825a323
+      internalID: 1132024646
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: viper_attack_2
+      rect:
+        serializedVersion: 2
+        x: 553
+        y: 9
+        width: 56
+        height: 16
+      alignment: 9
+      pivot: {x: 0.44642857, y: 0.1875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 91f38a411c09baf40b97f40b68e7b3a9
+      internalID: 1344297010
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: viper_attack_3
+      rect:
+        serializedVersion: 2
+        x: 667
+        y: 9
+        width: 47
+        height: 16
+      alignment: 9
+      pivot: {x: 0.5319149, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a10a6ad5fffc3cb44bacb00397d14d17
+      internalID: -273560544
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: viper_attack_4
+      rect:
+        serializedVersion: 2
+        x: 294
+        y: 5
+        width: 39
+        height: 20
+      alignment: 9
+      pivot: {x: 0.61538464, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2618fe3f1cd59cf4b9a239cca6929183
+      internalID: -1091228930
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: viper_die_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 39
+        height: 25
+      alignment: 9
+      pivot: {x: 0.61538464, y: 0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 53630ceabb6a58046934418b222babf3
+      internalID: -1942396250
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: viper_die_1
+      rect:
+        serializedVersion: 2
+        x: 716
+        y: 9
+        width: 43
+        height: 16
+      alignment: 9
+      pivot: {x: 0.60465115, y: 0.1875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 56f124640c4b3c947b3fc0edb7110dda
+      internalID: 1750610281
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: viper_die_2
+      rect:
+        serializedVersion: 2
+        x: 386
+        y: 6
+        width: 45
+        height: 19
+      alignment: 9
+      pivot: {x: 0.6, y: 0.36842105}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 661a49ffcc9a78b479c68febd230486e
+      internalID: 518033572
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: viper_die_3
+      rect:
+        serializedVersion: 2
+        x: 246
+        y: 5
+        width: 46
+        height: 20
+      alignment: 9
+      pivot: {x: 0.5869565, y: 0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b3479bcdcd82429418f3deb43831e9f8
+      internalID: -1461569779
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 0155a9d88ef9b294088ec86427b5f0a7
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      viper_attack_0: -1351767221
+      viper_attack_1: 1132024646
+      viper_attack_2: 1344297010
+      viper_attack_3: -273560544
+      viper_attack_4: -1091228930
+      viper_die_0: -1942396250
+      viper_die_1: 1750610281
+      viper_die_2: 518033572
+      viper_die_3: -1461569779
+      viper_idle_0: 1844044983
+      viper_idle_1: 725932982
+      viper_idle_2: 605953445
+      viper_idle_3: -1017194540
+      viper_walk_0: -1885675644
+      viper_walk_1: -269829048
+      viper_walk_2: 970626683
+      viper_walk_3: 889821869
+      viper_walk_4: -691314982
+      viper_walk_5: -240516285
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

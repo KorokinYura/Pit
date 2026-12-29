@@ -7,6 +7,7 @@ using Pit.Sim.Core;
 using Pit.Sim.Economy;
 using Pit.Sim.Effects;
 using Pit.Sim.Items;
+using Pit.Sim.Locations;
 using Pit.Sim.Movement;
 using Pit.Sim.Progression;
 using Pit.Sim.Setup;
@@ -31,6 +32,10 @@ namespace Pit.Authoring
         public uint RandomSeed = 1;
         [Min(1f)]
         public float LocationSpacing = 1000f;
+
+        [Header("A new game")]
+        [Tooltip("Where the first character begins, at the location's entry; a new game has only this location open. Not the hub. Empty: every location is open and the first group stays in the hub.")]
+        public LocationAsset? StartLocation;
 
         [Header("Roster and items")]
         [Min(1)]
@@ -61,6 +66,12 @@ namespace Pit.Authoring
         [Min(0.001f)]
         [Tooltip("How far apart (edge to edge) two living characters in one location may stand for one to hand the other an item. Above 0.")]
         public float HandOverDistance = 2f;
+        [Min(1.4143f)]
+        [Tooltip("How far a living character's body may stand from an NPC to talk to it, to take its quests and to claim them. At least the square root of 2: from the middle of every cell beside it.")]
+        public float TalkRange = 1.5f;
+        [Min(0.001f)]
+        [Tooltip("How near a living character's body comes to a passage between locations to find it and to go through it. Above 0.")]
+        public float PassageRange = 1f;
 
         [Header("Loot")]
         [Min(1)]
@@ -277,12 +288,22 @@ namespace Pit.Authoring
             }
         }
 
-        /// <summary>Throws ArgumentException unless HandOverDistance &gt; 0, 0 ≤ DefaultManaThresholdPercent ≤ 100 and RiseTicks ≥ 1.</summary>
+        /// <summary>Throws ArgumentException unless HandOverDistance &gt; 0, TalkRange is finite and ≥ √2, PassageRange is finite and &gt; 0, 0 ≤ DefaultManaThresholdPercent ≤ 100 and RiseTicks ≥ 1.</summary>
         public SimConfig CreateSimConfig()
         {
             if (!(HandOverDistance > 0f))
             {
                 throw new ArgumentException($"SimConfigAuthoring needs HandOverDistance ({HandOverDistance}) > 0.");
+            }
+
+            if (!(TalkRange >= math.SQRT2) || math.isinf(TalkRange))
+            {
+                throw new ArgumentException($"SimConfigAuthoring needs a finite TalkRange ({TalkRange}) >= the square root of 2.");
+            }
+
+            if (!(PassageRange > 0f) || math.isinf(PassageRange))
+            {
+                throw new ArgumentException($"SimConfigAuthoring needs a finite PassageRange ({PassageRange}) > 0.");
             }
 
             if (DefaultManaThresholdPercent < 0 || DefaultManaThresholdPercent > 100)
@@ -314,7 +335,28 @@ namespace Pit.Authoring
                 RejoinDelayTicks = RejoinDelayTicks,
                 RiseTicks = RiseTicks,
                 HandOverDistance = HandOverDistance,
+                TalkRange = TalkRange,
+                PassageRange = PassageRange,
             };
+        }
+
+        public StartLocation CreateStartLocation()
+        {
+            return new StartLocation { LocationId = StartLocation != null ? new ContentId(StartLocation.name) : default };
+        }
+
+        /// <summary>Throws ArgumentException when StartLocation is the hub, which no group can be sent to, or isn't in the catalog.</summary>
+        public void CheckStartLocation(ContentCatalog catalog)
+        {
+            if (StartLocation == null)
+            {
+                return;
+            }
+
+            if (StartLocation.IsHub || !catalog.Assets.Contains(StartLocation))
+            {
+                throw new ArgumentException($"SimConfigAuthoring.StartLocation is '{StartLocation.name}': a new game begins in a location of the content catalog that is not the hub.");
+            }
         }
 
         /// <summary>
@@ -646,6 +688,7 @@ namespace Pit.Authoring
             {
                 var entity = GetEntity(TransformUsageFlags.None);
                 AddComponent(entity, authoring.CreateSimConfig());
+                AddComponent(entity, authoring.CreateStartLocation());
                 AddComponent(entity, authoring.CreateStatRules());
                 AddComponent(entity, authoring.CreateCombatRules());
                 AddComponent(entity, authoring.CreateRegenRules());
@@ -653,7 +696,8 @@ namespace Pit.Authoring
                 AddComponent(entity, authoring.CreateLevelingRules());
                 AddComponent(entity, authoring.CreateMovementRules());
                 AddComponent(entity, authoring.CreateDecisionRules());
-                // The crystal id comes from the asset's name.
+                // The start location's and the crystal's ids come from their assets' names.
+                DependsOn(authoring.StartLocation);
                 DependsOn(authoring.Crystal);
                 if (authoring.Crystal == null && authoring.CrystalValue > 0)
                 {

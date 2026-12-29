@@ -97,6 +97,8 @@ namespace Pit.Sim.Roster
         Move = 10,
         Attack = 20,
         Follow = 30,
+        /// <summary>Walk up to an NPC and talk, or to a passage and take the group through; the order ends when the character is there, or can get no nearer.</summary>
+        Approach = 40,
     }
 
     /// <summary>
@@ -116,17 +118,17 @@ namespace Pit.Sim.Roster
     }
 
     /// <summary>
-    /// The player's current order for a manually controlled character: a move, attack or follow order, and beside it a skill-bar
+    /// The player's current order for a manually controlled character: a move, attack, follow or approach order, and beside it a skill-bar
     /// slot used by hand, used once: in the same tick, when the swing in progress ends, or when the character has walked up to
     /// the one, or the point, the player named. The order and the use are set and end each on its own, except that the
-    /// walk ends a move order and a new order drops a use the character walks for, or a skill that waited.
-    /// AutoTarget is no order but the AI's own pick (AutoAttack), kept here because it ends with the orders; IsHoldingPlace outlasts a move order.
+    /// walk ends a move or approach order and a new order drops a use the character walks for, or a skill that waited.
+    /// AutoTarget is no order but the AI's own pick (AutoAttack), kept here because it ends with the orders; IsHoldingPlace outlasts a move or approach order.
     /// </summary>
     public struct ManualOrder : IComponentData
     {
         public ManualOrderKind Kind;
         public float2 Position;
-        /// <summary>The enemy to attack or the ally to follow.</summary>
+        /// <summary>The enemy to attack, the ally to follow or the NPC or passage to walk up to; Position is then the place at it.</summary>
         public Entity Target;
         /// <summary>The waiting use's skill; none for an item's use or with no use waiting.</summary>
         public ContentId UseSkillId;

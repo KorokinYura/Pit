@@ -93,15 +93,16 @@ namespace Pit.Tests.Content
         /// Every shipped body, facing either way, idle, in every step of its walk and, a person's, in every frame of a swing: all of it that is
         /// lower than the water comes is under its patch, whose streaks also reach below its soles; and the water leaves two thirds of
         /// it dry. Only in a swing do the tips of the widest stances, one to three pixels, come out at the patch's sides,
-        /// and a pixel of the cloth cloak's hem in two steps of its walk. Beside the patch of a rat, of the rat
+        /// and a pixel of the cloth cloak's hem in two steps of its walk. Beside the patch of the rats, of the rat
         /// king and of the bandits a club, a bow, a muzzle or a tail may hang low over the water: they don't come down to the soles' two rows, as a foot
         /// there would (the far paws, which stand higher on the screen, are checked part by part in art/tests/test_water.py).
+        /// The viper has no feet: it lies in the water, and a rat's patch hides the middle of it, so only what is farther aside than the patch stays dry.
         /// </summary>
         [Test]
         public void ShippedLooks_FeetUnderTheirPatch()
         {
             var config = new ShippedPresentation().LoadConfig();
-            var standers = new Standers(null!, null!, config);
+            var standers = new Standers(null!, null!, null!, config);
             foreach (var (name, mayHang, look, steady, walking, swinging) in Bodies())
             {
                 var (halfWidth, isTall, soles) = standers.BodyOf(look);
@@ -120,12 +121,12 @@ namespace Pit.Tests.Content
                 foreach (var sprite in steady.Concat(walking).Concat(swinging).Distinct().Where(sprite => PixelsOf(sprite).Count > 0))
                 {
                     var body = PixelsOf(sprite);
+                    Assert.That(body.Min(pixel => pixel.y), Is.GreaterThanOrEqualTo(lowest), $"{sprite.name}: nothing under the soles");
                     bool isWalk = walking.Contains(sprite);
                     bool isSwing = !isWalk && !steady.Contains(sprite);
-                    Assert.That(body.Min(pixel => pixel.y), Is.GreaterThanOrEqualTo(lowest), $"{sprite.name}: nothing under the soles");
                     foreach (var pixel in body.Select(pixel => pixel - new Vector2Int(0, lowest)).Where(pixel => pixel.y < depth && !(isSwing && IsTip(pixel)) && !(isWalk && IsHem(sprite, pixel))))
                     {
-                        Assert.That(wet.Contains(pixel) || (mayHang && IsHangingBeside(body, pixel)), Is.True, $"{sprite.name} at {pixel} is dry");
+                        Assert.That(wet.Contains(pixel) || (name == "viper" && IsBeside(pixel)) || (mayHang && IsHangingBeside(body, pixel)), Is.True, $"{sprite.name} at {pixel} is dry");
                     }
                 }
 
@@ -134,16 +135,31 @@ namespace Pit.Tests.Content
                 // How far aside of its middle a person's patch covers both ways, and three pixels more.
                 bool IsTip(Vector2Int pixel) => soles > 0f && Mathf.Max(pixel.x, -1 - pixel.x) is >= 14 and <= 16;
 
-                // Farther aside than the patch in its row, with nothing of the body under it at the soles.
+                // Farther aside than the patch in its row.
+                bool IsBeside(Vector2Int pixel) => Mathf.Max(pixel.x, -1 - pixel.x) > wet.Where(covered => covered.y == pixel.y).Max(covered => covered.x);
+
+                // Beside the patch, with nothing of the body under it at the soles.
                 bool IsHangingBeside(HashSet<Vector2Int> body, Vector2Int pixel)
                 {
-                    int reach = wet.Where(covered => covered.y == pixel.y).Max(covered => covered.x);
-                    return Mathf.Max(pixel.x, -1 - pixel.x) > reach && !body.Contains(new Vector2Int(pixel.x, lowest)) && !body.Contains(new Vector2Int(pixel.x, lowest + 1));
+                    return IsBeside(pixel) && !body.Contains(new Vector2Int(pixel.x, lowest)) && !body.Contains(new Vector2Int(pixel.x, lowest + 1));
                 }
 
                 // Blown back, at the water's edge.
                 bool IsHem(Sprite sprite, Vector2Int pixel) => sprite.name.StartsWith("cloth_cloak_") && pixel == new Vector2Int(-15, depth - 1);
             }
+        }
+
+        /// <summary>Which patch each beast gets, by its shadow's width: the wide one hides the feet of the big ones, a rat's is enough for the small.</summary>
+        [Test]
+        public void ShippedBeasts_PatchOfTheirSize()
+        {
+            var config = new ShippedPresentation().LoadConfig();
+            var beasts = Bodies().Where(body => body.Look.MeasuredFrame.yMax < config.GrassTallUnit).ToDictionary(body => body.Name, body => body.Look.ShadowWidth * 0.5f >= config.WideWadeFrom);
+
+            Assert.That(beasts, Is.EquivalentTo(new Dictionary<string, bool>
+            {
+                ["rat"] = false, ["viper"] = false, ["fox"] = true, ["big_rat"] = true, ["wolf"] = true, ["rat_king"] = true,
+            }));
         }
 
         /// <summary>
@@ -176,11 +192,11 @@ namespace Pit.Tests.Content
         {
             var assets = new ShippedContent().LoadCatalog().Assets;
             var bodies = new List<(string, bool, BodyLook, List<Sprite>, List<Sprite>, List<Sprite>)>();
-            foreach (var enemy in assets.OfType<EnemyAsset>())
+            foreach (var enemy in assets.OfType<EnemyAsset>().Where(enemy => !enemy.IsDummy))
             {
                 foreach (var look in enemy.AllLooks)
                 {
-                    bodies.Add((enemy.name, enemy.name is "rat" or "rat_king" or "bandit" or "bandit_archer", look, FramesOf(look.Idle, look.Ready), FramesOf(look.Walk), new List<Sprite>()));
+                    bodies.Add((enemy.name, enemy.name is "rat" or "big_rat" or "rat_king" or "bandit" or "bandit_archer", look, FramesOf(look.Idle, look.Ready), FramesOf(look.Walk), new List<Sprite>()));
                 }
             }
 

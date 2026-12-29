@@ -4,27 +4,30 @@ using UnityEngine.SceneManagement;
 namespace Pit.DevTools
 {
     /// <summary>
-    /// Loads the DevTools scene next to the main scene when the game starts. Static: a Unity entry point, the one way
-    /// in for an assembly nothing else references.
+    /// Loads the DevTools scene next to the main scene each time that is loaded, and never beside the menu, which has no
+    /// PitLifetimeScope for the panel's parent. Static: a Unity entry point, the one way in for an assembly nothing else
+    /// references.
     /// </summary>
     public static class DevToolsBootstrap
     {
-        private const string SceneName = "DevTools";
         private const string ScenePath = "Assets/_Pit/Scenes/DevTools.unity";
-        private const int MainSceneBuildIndex = 0;
+        private const string MainScenePath = "Assets/_Pit/Scenes/Main.unity";
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void Load()
+        // Before the first scene, which may be Main itself.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        private static void Listen()
         {
-            // Only beside the main scene, whose PitLifetimeScope is the panel's parent scope; never twice.
-            if (SceneUtility.GetBuildIndexByScenePath(ScenePath) < 0
-                || SceneManager.GetActiveScene().buildIndex != MainSceneBuildIndex
-                || SceneManager.GetSceneByPath(ScenePath).isLoaded)
-            {
-                return;
-            }
+            // Play mode starts without a domain reload: the last play's listener is still there.
+            SceneManager.sceneLoaded -= LoadBeside;
+            SceneManager.sceneLoaded += LoadBeside;
+        }
 
-            SceneManager.LoadScene(SceneName, LoadSceneMode.Additive);
+        private static void LoadBeside(Scene scene, LoadSceneMode mode)
+        {
+            if (scene.path == MainScenePath && SceneUtility.GetBuildIndexByScenePath(ScenePath) >= 0 && !SceneManager.GetSceneByPath(ScenePath).IsValid())
+            {
+                SceneManager.LoadScene(ScenePath, LoadSceneMode.Additive);
+            }
         }
     }
 }

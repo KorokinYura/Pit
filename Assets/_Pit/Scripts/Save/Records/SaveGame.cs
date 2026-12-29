@@ -36,5 +36,10 @@ namespace Pit.Save.Records
         public List<BuybackRecord> Buyback = new List<BuybackRecord>();
         public List<QuestRecord> ActiveQuests = new List<QuestRecord>();
         public List<int> CompletedQuests = new List<int>();
+        /// <summary>
+        /// The locations open to the player, the hub among them. Null in a save from before any was closed: it loads with every
+        /// location open.
+        /// </summary>
+        public List<int>? OpenedLocations;
     }
 }

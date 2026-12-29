@@ -93,7 +93,7 @@ namespace Pit.Tests.Economy
             ulong deal = sim.BuyDeal(Shop, sim.InventoryOf(hero), ("rage_potion", 1), ("rusty_sword", 1));
             sim.Tick();
 
-            AssertRefused(sim, sim.Answers.Buy, deal, "Items can only be bought into an inventory in the hub.", before);
+            AssertRefused(sim, sim.Answers.Buy, deal, "Items can only be bought into an inventory in the village.", before);
         }
 
         [Test]
@@ -106,7 +106,7 @@ namespace Pit.Tests.Economy
             ulong deal = sim.BuyDeal(Shop, sim.InventoryOf(dead), ("rage_potion", 1));
             sim.Tick();
 
-            AssertRefused(sim, sim.Answers.Buy, deal, "Items can only be bought into an inventory in the hub.", before);
+            AssertRefused(sim, sim.Answers.Buy, deal, "Items can only be bought into an inventory in the village.", before);
         }
 
         /// <summary>The window merges a good's clicks into one line; a deal from elsewhere may name it twice.</summary>

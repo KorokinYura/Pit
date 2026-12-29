@@ -201,6 +201,23 @@ namespace Pit.Tests.UI
             Assert.That(_stack.IsOpen(_global), Is.False);
         }
 
+        /// <summary>A window the training has not come to opens by no way that asks; one that is open still closes.</summary>
+        [Test]
+        public void NotShownYet_NeitherToggleNorTryOpenOpensIt_AnOpenOneCloses()
+        {
+            _stage.Training.Hidden.Add(_inventory);
+
+            _stack.Toggle(_inventory, _hero);
+            Assert.That((_stack.CanOpen(_inventory), _stack.TryOpen(_inventory, _hero), _stack.IsOpen(_inventory, _hero)), Is.EqualTo((false, false, false)));
+            Assert.That(_stack.CanOpen(_skills), Is.True, "another one");
+
+            _stage.Training.Hidden.Clear();
+            _stack.Toggle(_inventory, _hero);
+            _stage.Training.Hidden.Add(_inventory);
+            _stack.Toggle(_inventory, _hero);
+            Assert.That(_stack.IsOpen(_inventory, _hero), Is.False);
+        }
+
         [Test]
         public void SecondCharacterWindow_OpensCascaded_OnScreen()
         {

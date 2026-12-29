@@ -1,4 +1,6 @@
+using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Locations;
 using Pit.Sim.Skills;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
@@ -13,7 +15,7 @@ namespace Pit.Sim.Roster
     /// Rejoin (Rejoining), lose modifiers from active effects (permanent ones stay), get their stats recalculated and
     /// keep their toggles switched on, none asleep (ActiveToggle); fallen members come back with them, fallen no more, their
     /// bodies gone (FallenMembers.Raise), also those that were getting up (ReviveSystem), and their toggles awake too.
-    /// The group itself is kept. Requests are handled in group PersistentId order; a second request for a group recalled
+    /// The group itself is kept. Refused while the hub isn't open (OpenedLocation). Requests are handled in group PersistentId order; a second request for a group recalled
     /// this tick is rejected.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
@@ -27,6 +29,8 @@ namespace Pit.Sim.Roster
         {
             _requests = SystemAPI.QueryBuilder().WithAll<RecallGroupRequest>().Build();
             state.RequireForUpdate(_requests);
+            state.RequireForUpdate<ContentDatabase>();
+            state.RequireForUpdate<OpenedLocations>();
         }
 
         [BurstCompile]
@@ -34,6 +38,7 @@ namespace Pit.Sim.Roster
         {
             // Main-thread buffer writes; the permanent stats and stat recalculation jobs use modifiers.
             state.CompleteDependency();
+            bool isHubOpen = new OpenedLocationLookup(SystemAPI.GetSingletonBuffer<OpenedLocation>(true)).IsHubOpen(ref SystemAPI.GetSingleton<ContentDatabase>().Blob.Value);
             var groups = SystemAPI.GetComponentLookup<Group>(true);
             var entries = SystemAPI.GetBufferLookup<GroupMemberEntry>(true);
             var modifiers = SystemAPI.GetBufferLookup<StatModifier>();
@@ -67,7 +72,13 @@ namespace Pit.Sim.Roster
 
                 if (groups[group].Location == Entity.Null || recalled.Contains(group))
                 {
-                    rejections.Reject("Group is already in the hub.");
+                    rejections.Reject("Group is already in the village.");
+                    continue;
+                }
+
+                if (!isHubOpen)
+                {
+                    rejections.Reject(LocationRefusals.HubClosed);
                     continue;
                 }
 

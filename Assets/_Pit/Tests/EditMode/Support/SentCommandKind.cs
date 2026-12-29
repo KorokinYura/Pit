@@ -18,5 +18,7 @@ namespace Pit.Tests.Support
         /// <summary>The ally is the command's Target.</summary>
         Follow = 110,
         Stop = 120,
+        /// <summary>The NPC is the command's Target.</summary>
+        Approach = 130,
     }
 }

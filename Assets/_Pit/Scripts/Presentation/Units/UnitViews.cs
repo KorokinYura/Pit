@@ -413,7 +413,7 @@ namespace Pit.Presentation.Units
                     _overheadShots.Play(view, now);
 
                     var group = hasGroup ? groups[i].Group : Entity.Null;
-                    _visible.Add(new VisibleUnit(entity, position, teams[i].Value, isCharacter, group, viewPosition, CalculatePickBounds(view, viewPosition)));
+                    _visible.Add(new VisibleUnit(entity, position, teams[i].Value, isCharacter, group, viewPosition, _looks.PickAreaOf(view, viewPosition)));
                 }
             }
         }
@@ -521,19 +521,6 @@ namespace Pit.Presentation.Units
         {
             bool isFallen = _entityManager.HasComponent<Fallen>(target) && _entityManager.IsComponentEnabled<Fallen>(target);
             return isFallen ? _entityManager.GetComponentData<Fallen>(target).Body : target;
-        }
-
-        /// <summary>
-        /// The view's look's pick bounds scaled as its layers are (mirroring doesn't change them), standing on the feet
-        /// where they are drawn this frame.
-        /// </summary>
-        private Rect CalculatePickBounds(UnitView view, Vector3 feet)
-        {
-            var bounds = _looks.PickBoundsOf(view.Look!);
-            var scale = view.Layers.localScale;
-            float width = Mathf.Abs(scale.x);
-            float height = Mathf.Abs(scale.y);
-            return new Rect(feet.x + bounds.x * width, feet.y + bounds.y * height, bounds.width * width, bounds.height * height);
         }
 
         private float CalculateHealthFraction(Health health, FinalStats stats)

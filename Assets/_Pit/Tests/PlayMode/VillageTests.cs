@@ -19,6 +19,7 @@ using Pit.Sim.Economy;
 using Pit.Sim.Items;
 using Pit.Sim.Quests;
 using Pit.Sim.Roster;
+using Pit.Sim.Units;
 using Pit.UI;
 using Pit.UI.Common;
 using Pit.UI.Forge;
@@ -28,6 +29,7 @@ using Pit.UI.Windowing;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
+using Unity.Transforms;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -99,6 +101,8 @@ namespace Pit.Tests.PlayMode
         // Gives the enemies back the temperaments a test took; null when it took none.
         private Action? _calmEnemies;
         private Entity _heroGroup;
+        // The enemy that keeps the hero fighting; Null in a set that staged none.
+        private Entity _opponent;
         private int _fieldIndex;
         private Mouse? _mouse;
         private InputSettings.BackgroundBehavior _background;
@@ -132,6 +136,12 @@ namespace Pit.Tests.PlayMode
             Time.timeScale = _timeScale;
             _calmEnemies?.Invoke();
             _calmEnemies = null;
+            if (_game.World.EntityManager.Exists(_opponent))
+            {
+                _game.World.EntityManager.DestroyEntity(_opponent);
+            }
+
+            _opponent = Entity.Null;
             if (_windBefore is { } windBefore)
             {
                 _game.SetWind(windBefore);
@@ -320,7 +330,7 @@ namespace Pit.Tests.PlayMode
             Assert.That(openingSortMs, Is.GreaterThan(0.0), "the opening frame sorted the stash (each fixture's stash differs)");
             using var frames = new RenderedFrames(_game, scene.Camera, _width, _height);
             int rows = (StashItems + 8) / 9;
-            frames.CountFights(_fieldIndex);
+            frames.CountFights(_fieldIndex, _heroGroup);
             for (int frame = 0; frame < WarmUpFrames || frames.NeedsTickFrames(); frame++)
             {
                 var content = view.Scroll.content;
@@ -428,7 +438,7 @@ namespace Pit.Tests.PlayMode
             int listRows = Mathf.RoundToInt(view.ListContent.sizeDelta.y / view.Pitch) - ui.ShopListRows;
             Assert.That(rows, Is.GreaterThan(0), "the filtered grid scrolls");
             Assert.That(listRows, Is.GreaterThan(0), "the list scrolls");
-            frames.CountFights(_fieldIndex);
+            frames.CountFights(_fieldIndex, _heroGroup);
             for (int frame = 0; frame < WarmUpFrames || frames.NeedsTickFrames(); frame++)
             {
                 var content = view.Scroll.content;
@@ -621,7 +631,7 @@ namespace Pit.Tests.PlayMode
             }
         }
 
-        /// <summary>The start of a window's set: the game loaded, Quick start's hero fighting in the field (its group and location kept), the hub view watched.</summary>
+        /// <summary>The start of a window's set: the game loaded, Quick start's hero fighting in the field (its group and location kept) an enemy no blow kills, the hub view watched.</summary>
         private IEnumerator WatchHubWithHeroInField()
         {
             if (!_game.UsesScratchSave())
@@ -638,6 +648,7 @@ namespace Pit.Tests.PlayMode
             Time.timeScale = 1f;
             _fieldIndex = watched.Index;
             _heroGroup = watched.Group;
+            _opponent = SpawnOpponent();
             SetZoom(container.Resolve<PresentationConfig>().DefaultZoom);
             container.Resolve<ISimCommandSender>().ObserveGroup(Entity.Null);
             float deadline = Time.realtimeSinceStartup + HireSeconds;
@@ -648,6 +659,20 @@ namespace Pit.Tests.PlayMode
 
             Assert.That(watched.IsHub, Is.True, "the hub view is watched");
             yield return _game.FadeEnd();
+        }
+
+        /// <summary>One more enemy, of a kind that lives in the field, a step from the hero: left to itself the hero walks a good part of a set from one enemy to the next.</summary>
+        private Entity SpawnOpponent()
+        {
+            var entityManager = _game.World.EntityManager;
+            var hero = entityManager.GetBuffer<GroupMemberEntry>(_heroGroup, true)[0].Character;
+            var place = entityManager.GetComponentData<LocalTransform>(hero).Position.xy;
+            var neighbour = _game.Living(_fieldIndex).First(entityManager.HasComponent<EnemyUnit>);
+            using var content = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            int kind = content.GetSingleton<ContentDatabase>().Blob.Value.FindEnemy(entityManager.GetComponentData<EnemyUnit>(neighbour).DefinitionId);
+            var grid = _game.NavGrid(_game.FindLocation(_fieldIndex));
+            var step = new[] { new float2(1f, 0f), new float2(-1f, 0f), new float2(0f, 1f), new float2(0f, -1f) }.First(side => grid.IsWalkable(grid.ToCell(place + side)));
+            return _game.SpawnSturdyEnemy(kind, _fieldIndex, place + step);
         }
 
         /// <summary>The frame <paramref name="open"/> draws in, printed on its own, then the steady tick frames after a warm-up, added to <paramref name="tickSets"/>.</summary>
@@ -666,7 +691,7 @@ namespace Pit.Tests.PlayMode
             }
 
             using var frames = new RenderedFrames(_game, _camera!, _width, _height, OpenWindowsCapacity);
-            frames.CountFights(_fieldIndex);
+            frames.CountFights(_fieldIndex, _heroGroup);
             for (int frame = 0; frame < WarmUpFrames || frames.NeedsTickFrames(); frame++)
             {
                 yield return frames.Next(frame >= WarmUpFrames);

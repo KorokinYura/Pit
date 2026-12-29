@@ -1,6 +1,6 @@
 # The demo
 
-**Planned.** The first version of Pit for others: Yura's friends play it. What is in it, its story, its locations and the siege. The rules it needs are in the system files this file links to; how it is built: [the demo plan](../plans/2026-12-26-08-demo.md).
+**Planned, but the outpost and its cellar.** The first version of Pit for others: Yura's friends play it. What is in it, its story, its locations and the siege. The rules it needs are in the system files this file links to; how it is built: [the demo plan](../plans/2026-12-26-08-demo.md).
 
 ## What it is
 
@@ -63,7 +63,7 @@ The list, the order and what ties each to the siege: **[Yura]**. The names, the 
 - The soldiers never attack the ringleader, so his death always counts for the player.
 - A soldier's kill gives no experience and no loot. **[Yura]**
 - After the ringleader's death the game shows a closing message. The siege can be fought again for a key. **[Yura]**
-- Soldiers are a third side in combat, allies: enemies and soldiers attack each other, the player gives them no orders, and no skill of the player's side harms them. Heals and buffs don't reach them either. The guards of the outpost are the same kind of unit.
+- Soldiers are a third side in combat, allies: enemies and soldiers attack each other, the player gives them no orders, and no skill of the player's side harms them. Heals and buffs don't reach them either. The outpost's soldiers stay [NPCs](world-and-locations.md#the-outpost-its-people-and-its-dummy).
 - The siege is a run by the rules of a boss location (a key, an instance, no Rejoin), so the waves start anew on every entry. Unlike in a lair, the ringleader stands among the garrison. The main chain gives the first key, a repeatable quest of the bandit road more of them.
 
 ## Sound

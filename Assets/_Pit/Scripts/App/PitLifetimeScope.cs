@@ -12,7 +12,10 @@ using VContainer.Unity;
 
 namespace Pit.App
 {
-    /// <summary>Composition root. Later plans add their installers here.</summary>
+    /// <summary>
+    /// The game's composition root, in Main.unity: a child of <see cref="AppLifetimeScope"/>, which says the slot to play.
+    /// Later plans add their installers here.
+    /// </summary>
     public sealed class PitLifetimeScope : LifetimeScope
     {
         [SerializeField]
@@ -25,39 +28,23 @@ namespace Pit.App
         private UiConfig _uiConfig = null!;
         [SerializeField]
         private Canvas _uiCanvas = null!;
-        [SerializeField]
-        private SaveSettings _saveSettings = null!;
 
         protected override void Configure(IContainerBuilder builder)
         {
-            if (_presentationScene == null || _presentationConfig == null || _contentCatalog == null || _uiConfig == null || _uiCanvas == null || _saveSettings == null)
+            if (_presentationScene == null || _presentationConfig == null || _contentCatalog == null || _uiConfig == null || _uiCanvas == null)
             {
-                throw new InvalidOperationException("PitLifetimeScope needs its presentation scene, presentation config, content catalog, UI config, UI canvas and save settings set in Main.unity.");
+                throw new InvalidOperationException("PitLifetimeScope needs its presentation scene, presentation config, content catalog, UI config and UI canvas set in Main.unity.");
             }
 
-            // The one place that reaches for the default world; everything else gets it injected.
+            // Only here and in SceneSwap, which replaces it: everything else gets the world injected.
             var world = World.DefaultGameObjectInjectionWorld
                 ?? throw new InvalidOperationException("The default ECS world does not exist; Entities bootstrap must run before the scene loads.");
-            var location = new SaveLocation();
-            var defaultDirectory = location.DefaultDirectory(Application.isEditor, Application.dataPath, Application.persistentDataPath);
-            // AtomicFile creates the directory on the first write, so a fresh EditorSave/ needs nothing here.
-            var saveDirectory = location.ChooseDirectory(Environment.GetCommandLineArgs(), defaultDirectory);
-            // One writer of whole files for the save and the settings.
-            var file = new AtomicFile();
-            // Loaded here, before the container exists, so the first presentation frame already sees the player's choice.
-            var settingsStore = new SettingsStore(location.SettingsFile(saveDirectory), file);
-            // The defaults are built before the file is read: what Reset to defaults returns to.
-            var defaults = new SettingsDefaults(_saveSettings.Build());
-            var settings = _saveSettings.Build();
-            settingsStore.Load(settings);
+            var app = Parent != null ? Parent.Container : throw new InvalidOperationException("PitLifetimeScope needs the app's scope over it: VContainerSettings.asset must be a preloaded asset (Player settings) with AppLifetimeScope.prefab as its root scope.");
+            var flow = app.Resolve<GameFlow>();
 
-            new GameInstaller(world, _presentationScene, _presentationConfig, _contentCatalog, settings, _uiConfig, _uiCanvas).Install(builder);
-            builder.RegisterInstance<ISettingsStore>(settingsStore);
-            builder.RegisterInstance(defaults);
-            // Here, never in GameInstaller: a test's container never quits.
-            builder.Register<IAppQuit, UnityAppQuit>(Lifetime.Singleton);
+            new GameInstaller(world, _presentationScene, _presentationConfig, _contentCatalog, app.Resolve<GameSettings>(), _uiConfig, _uiCanvas).Install(builder);
             builder.Register<IGameExit, GameExit>(Lifetime.Singleton);
-            new SaveInstaller(location.SaveFile(saveDirectory), file).Install(builder);
+            new SaveInstaller(app.Resolve<SaveSlots>().PathOf(flow.Slot), app.Resolve<AtomicFile>(), flow.IsNewGame).Install(builder);
         }
     }
 }

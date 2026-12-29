@@ -43,5 +43,13 @@ namespace Pit.Sim.Core
         /// (HandOverRule).
         /// </summary>
         public float HandOverDistance;
+        /// <summary>
+        /// How near (from its body's edge) a living character stands to somebody who gives quests in its location to talk (TalkRule).
+        /// </summary>
+        public float TalkRange;
+        /// <summary>
+        /// How near (from its body's edge) a living character comes to a passage to find it and to go through it (PassageRule).
+        /// </summary>
+        public float PassageRange;
     }
 }

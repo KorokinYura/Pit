@@ -19,7 +19,7 @@ namespace Pit.Sim.Units
 {
     /// <summary>
     /// Records, into a command buffer, the components that turn an entity into a unit in a location
-    /// (transform, physics body, combat state, intents, swing, a player's own state) and removes them again when it leaves.
+    /// (transform, physics body, combat state, intents, swing, a player's own state) removes them again when it leaves, and moves a player's unit to another location.
     /// Skill cooldowns are not among them: a character keeps its SkillCooldown buffer (ready ticks) from hire on, so leaving a
     /// location (death, recall) never resets them; an enemy gets its buffer when it is created.
     /// </summary>
@@ -75,6 +75,30 @@ namespace Pit.Sim.Units
             }
         }
 
+        /// <summary>
+        /// Puts a player's living unit into another location as it is: health, mana, effects, stun and cooldowns stay, where it was
+        /// going and whomever it had in mind stays behind. The caller breaks off its swing or charge first (ActionBreaker), since
+        /// ending a charge gives back its collider too: whatever its own system puts back is ended through that system. A new unit component of <see cref="AddUnitComponents"/> that names
+        /// a unit, a place or something under way is cleared here too.
+        /// </summary>
+        public void MoveUnit(Entity unit, int locationIndex, float2 position, float2 homePosition)
+        {
+            _commands.SetSharedComponent(unit, new LocationId { Index = locationIndex });
+            _commands.SetComponent(unit, LocalTransform.FromPosition(new float3(position, 0f)));
+            _commands.SetComponent(unit, new HomePosition { Value = homePosition });
+            _commands.SetComponent(unit, default(PhysicsVelocity));
+            _commands.SetComponentEnabled<MoveIntent>(unit, false);
+            _commands.SetComponentEnabled<ActionIntent>(unit, false);
+            _commands.SetComponentEnabled<Push>(unit, false);
+            _commands.SetComponent(unit, default(PathState));
+            _commands.SetBuffer<PathWaypoint>(unit);
+            _commands.SetComponent(unit, default(ManualOrder));
+            _commands.SetComponent(unit, default(ChasedTarget));
+            _commands.SetComponent(unit, default(ChosenStand));
+            _commands.SetComponent(unit, default(DroppedTarget));
+            _commands.SetComponent(unit, default(LastDamagedBy));
+        }
+
         public void RemoveUnitComponents(Entity unit)
         {
             var body = BodyTypes();
@@ -113,6 +137,11 @@ namespace Pit.Sim.Units
             var finalStats = rules.CalculateFinalStats(enemy.Stats);
             _commands.SetComponent(unit, new FinalStats { Value = finalStats });
             AddUnitComponents(unit, locationIndex, position, position, TeamKind.Enemies, enemy.BodyRadius, collider, finalStats.MaxHp, mana: 0);
+            if (enemy.IsDummy)
+            {
+                _commands.AddComponent<Dummy>(unit);
+            }
+
             return unit;
         }
 

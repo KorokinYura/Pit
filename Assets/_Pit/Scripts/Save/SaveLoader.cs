@@ -66,9 +66,11 @@ namespace Pit.Save
 
         private void Run(LoadContext context, SaveGame save)
         {
-            var characters = new CharacterRestorer(context);
+            // Only a save from before any location was closed, and so from before the training, has no list of the opened ones; one without a character begins a new game, whatever its age.
+            bool isOld = save.OpenedLocations == null && save.Characters.Count > 0;
+            var characters = new CharacterRestorer(context, isOld);
             var stash = new StashRestorer(context);
-            var quests = new QuestRestorer(context);
+            var quests = new QuestRestorer(context, isOld);
             var groups = new GroupRestorer(context);
 
             new FormerItems(context.Content).Replace(save);
@@ -84,6 +86,7 @@ namespace Pit.Save
             stash.RestoreBuyback(save.Buyback);
             quests.RestoreQuests(save);
             groups.RestoreGroups(save, activeCharacterLimit);
+            new LocationRestorer(context).RestoreOpened(save, groups.EnteredLocations, groups.HasHubGroup || context.HasCharacterLeft);
             RestorePersistentIds(context, save.NextPersistentId);
         }
 

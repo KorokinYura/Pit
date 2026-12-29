@@ -174,7 +174,7 @@ namespace Pit.Tests.Economy
 
             sim.Buy("general_store", "rusty_sword", 1, sim.InventoryOf(dead));
 
-            Assert.That(RejectionReason(sim), Is.EqualTo("Items can only be bought into an inventory in the hub."));
+            Assert.That(RejectionReason(sim), Is.EqualTo("Items can only be bought into an inventory in the village."));
             Assert.That(sim.Gold, Is.EqualTo(1000));
             Assert.That(Get(sim, sim.InventoryOf(dead), 0).IsEmpty, Is.True);
         }

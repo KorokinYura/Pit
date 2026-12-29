@@ -97,7 +97,7 @@ namespace Pit.Tests.Support
                 Sim.Tick(3);
                 var projection = Bar.Projection;
                 Camera = new CameraRig(Rig.Scene, Rig.Config, Bar.Selection, Bar.Units, Bar.Watched, projection, Rig.Assets);
-                Orders = new PlayerOrders(Bar.Pointer, Rig.CreateHubPointer(Sim, Bar.Watched, Bar.Clock, projection), Bar.OverUi, Bar.Selection, Bar.CharacterOrders, Camera, new BuildingOpeners(), new HoveredBuilding(), Aiming, Bar.Strike);
+                Orders = new PlayerOrders(Bar.Pointer, Rig.CreateHubPointer(Sim, Bar.Watched, Bar.Clock, projection), Rig.CreateNpcPointer(Sim, Bar.Watched, projection), Rig.CreatePassagePointer(Sim, Bar.Watched, projection), Bar.OverUi, Bar.Selection, Bar.CharacterOrders, Camera, new BuildingOpeners(), new HoveredBuilding(), new HoveredPassage(), Aiming, Bar.Strike);
                 Shape = new AimShape(Bar.AimedPlaces, projection, Rig.Scene, Rig.Config, Rig.Destroyer);
                 Rig.Scene.Camera.transform.position = Rig.Scene.ViewRoot.TransformPoint(projection.ToView(Center)) + new Vector3(0f, 0f, -10f);
                 Rig.Scene.Camera.orthographicSize = 6f;

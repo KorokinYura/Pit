@@ -32,12 +32,18 @@ namespace Pit.Tests.DevTools
         private Rejections _rejections = null!;
         private RosterReader _roster = null!;
         private SendableLocations _locations = null!;
+        private TrainingProgress _training = null!;
         private QuickStart _quickStart = null!;
 
         [SetUp]
         public void CreateWorld()
         {
-            _sim = new SimTestWorld();
+            CreateWorld(null);
+        }
+
+        private void CreateWorld(string? startLocation, ContentDefinitions? content = null)
+        {
+            _sim = new SimTestWorld(content, startLocation: startLocation);
             _sim.DisableDecisions();
             _sim.Tick();
             _requests = new SimRequestWriter(_sim.World);
@@ -47,6 +53,7 @@ namespace Pit.Tests.DevTools
             _rejections = new Rejections(_sim.World, _clock);
             _roster = new CharacterReads(_sim.World).CreateRoster(assets, _clock, new ShippedPresentation().LoadConfig(), new LoadStatus());
             _locations = new SendableLocations(_sim.World, assets);
+            _training = new TrainingProgress(new QuestsReader(_sim.World, assets));
             _quickStart = Create(new SimCommandSender(_requests));
             Read();
         }
@@ -72,6 +79,48 @@ namespace Pit.Tests.DevTools
             var members = _sim.EntityManager.GetBuffer<GroupMemberEntry>(watched);
             Assert.That(members.Length, Is.EqualTo(1));
             Assert.That(_sim.EntityManager.GetComponentData<CharacterName>(members[0].Character).Value.ToString(), Is.EqualTo("Hero 1"));
+        }
+
+        /// <summary>In a new game with one place open it opens the others first, then goes to the field as ever.</summary>
+        [Test]
+        public void ClosedLocations_OpenedFirst()
+        {
+            _sim.Dispose();
+            CreateWorld("arena");
+            Assert.That(_locations.All.Select(location => location.Id), Is.EqualTo(new[] { new ContentId("arena") }), "precondition: one place open");
+
+            _quickStart.Start();
+            _quickStart.Advance();
+            Tick();
+            Assert.That(_locations.AreAllOpen, Is.True);
+            Assert.That(_sim.CountEntitiesWith<Character>(), Is.Zero, "a step of its own");
+            Run();
+
+            Assert.That(_quickStart.IsRunning, Is.False);
+            var watched = _sim.GetSingleton<ObservedGroup>().Group;
+            Assert.That(watched, Is.Not.EqualTo(Entity.Null));
+            Assert.That(_sim.EntityManager.GetComponentData<Group>(watched).Location, Is.EqualTo(_sim.GetLocation("field")));
+        }
+
+        /// <summary>A training not done is done first, also where every location is open already.</summary>
+        [Test]
+        public void TrainingLeft_CompletedFirst([Values(null, "outpost")] string? startLocation)
+        {
+            _sim.Dispose();
+            CreateWorld(startLocation, new ShippedContent().Create());
+            _training.Read();
+            Assert.That(_training.IsFinished, Is.False, "precondition");
+
+            _quickStart.Start();
+            _quickStart.Advance();
+            Tick();
+            _training.Read();
+            Assert.That((_training.IsFinished, _locations.AreAllOpen, _sim.CountEntitiesWith<Character>()), Is.EqualTo((true, true, 0)));
+            Run();
+
+            Assert.That(_quickStart.IsRunning, Is.False);
+            var watched = _sim.GetSingleton<ObservedGroup>().Group;
+            Assert.That(_sim.EntityManager.GetComponentData<Group>(watched).Location, Is.EqualTo(_sim.GetLocation("field")));
         }
 
         /// <summary>Of several starter classes it hires the one the config names, not the first of the content.</summary>
@@ -381,7 +430,7 @@ namespace Pit.Tests.DevTools
 
         private QuickStart Create(ISimCommandSender commands, DevToolsConfig? config = null)
         {
-            return new QuickStart(_sim.World, config != null ? config : ShippedConfig(), commands, new Recruiter(_roster, commands), _clock, _watched, _roster, _locations, _rejections);
+            return new QuickStart(_sim.World, config != null ? config : ShippedConfig(), commands, new DevCommandSender(_requests), new Recruiter(_roster, commands), _clock, _watched, _roster, _locations, _training, _rejections);
         }
 
         private DevToolsConfig ShippedConfig()

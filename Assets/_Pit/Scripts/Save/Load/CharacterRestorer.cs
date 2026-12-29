@@ -24,6 +24,9 @@ namespace Pit.Save.Load
     /// </summary>
     internal sealed class CharacterRestorer
     {
+        private const string Warrior = "warrior";
+        private const string BattleCry = "battle_cry";
+
         private readonly LoadContext _context;
         private readonly EntityCommandBuffer _commands;
         private readonly BlobAssetReference<ContentBlob> _content;
@@ -31,10 +34,13 @@ namespace Pit.Save.Load
         private readonly DecisionRules _decisions;
         private readonly CombatRules _combat;
         private readonly StatRules _stats;
+        private readonly bool _isOldSave;
 
-        public CharacterRestorer(LoadContext context)
+        /// <param name="isOldSave">A save from before the demo, whose warriors had Battle cry from the hire.</param>
+        public CharacterRestorer(LoadContext context, bool isOldSave)
         {
             _context = context;
+            _isOldSave = isOldSave;
             _commands = context.Commands;
             _content = context.Content;
             _config = context.Config;
@@ -223,7 +229,7 @@ namespace Pit.Save.Load
 
         /// <summary>
         /// Every skill the character knows (basic attacks aside) in the order it knows them: the class skills, as the
-        /// factory adds them, then the learned skills that still exist and are nobody's basic attack now (each other one is
+        /// factory adds them, then an old save's warrior's Battle cry, then the learned skills that still exist and are nobody's basic attack now (each other one is
         /// forgotten with a warning, but for the class's own basic attack, which was never learned); and the inventory slots
         /// the learned passives give.
         /// </summary>
@@ -238,6 +244,13 @@ namespace Pit.Save.Load
                     known.Add(characterClass.SkillIds[s].Value);
                     order.Add(characterClass.SkillIds[s].Value);
                 }
+            }
+
+            // A class skill was never saved as learned: without this the skill, its paid levels and its place on the bar would go.
+            var battleCry = new ContentId(BattleCry);
+            if (_isOldSave && characterClass.Id == new ContentId(Warrior) && _content.Value.FindSkill(battleCry) >= 0 && known.Add(battleCry.Value))
+            {
+                order.Add(battleCry.Value);
             }
 
             slotBonus = 0;

@@ -38,7 +38,7 @@ namespace Pit.Tests.Support
         {
             "bush_tile", "stone_tile", "pebbles_tile", "flowers_red_tile", "flowers_yellow_tile", "tall_grass_tile", "mushrooms_tile",
             "fern_tile", "branch_tile", "grass_tuft_a_tile", "grass_tuft_b_tile", "grass_tuft_c_tile",
-            "reeds_a_tile", "reeds_b_tile", "reeds_c_tile",
+            "reeds_a_tile", "reeds_b_tile", "reeds_c_tile", "rat_bones_tile",
         };
 
         /// <summary>The plain grass: the only ground the short tufts stand on.</summary>
@@ -90,7 +90,7 @@ namespace Pit.Tests.Support
         };
 
         /// <summary>The tiles of the indoors (the cellar): every other placeholder is of the outdoors (the field and the hub's village).</summary>
-        public IReadOnlyList<string> Indoor { get; } = new[] { "floor_tile", "floor_dark_tile", "floor_light_tile", "wall_tile" };
+        public IReadOnlyList<string> Indoor { get; } = new[] { "floor_tile", "floor_dark_tile", "floor_light_tile", "wall_tile", "rat_bones_tile" };
 
         /// <summary>The tiles of the outdoors: every one is painted on the shipped field.</summary>
         public IEnumerable<string> Outdoor()

@@ -10,6 +10,8 @@ using Pit.UI.Forge;
 using Pit.UI.GroupPanel;
 using Pit.UI.Groups;
 using Pit.UI.Inventory;
+using Pit.UI.NewGame;
+using Pit.UI.Npc;
 using Pit.UI.Quests;
 using Pit.UI.Settings;
 using Pit.UI.Shop;
@@ -19,6 +21,7 @@ using Pit.UI.Statistics;
 using Pit.UI.Stats;
 using Pit.UI.Tavern;
 using Pit.UI.TopBar;
+using Pit.UI.Training;
 using Pit.UI.Village;
 using Pit.UI.Windowing;
 using UnityEngine;
@@ -58,6 +61,7 @@ namespace Pit.UI
             builder.RegisterInstance(_canvas);
             builder.RegisterInstance(scaler);
             builder.Register<UiScale>(Lifetime.Singleton);
+            builder.Register<ShownWindows>(Lifetime.Singleton).As<ITrainingWindows>();
             builder.Register<WindowStack>(Lifetime.Singleton);
             builder.Register<PointerPress>(Lifetime.Singleton);
             builder.RegisterEntryPoint<WindowFocus>();
@@ -89,23 +93,25 @@ namespace Pit.UI
             builder.Register<StashWindowFactory>(Lifetime.Singleton).As<IWindowFactory>();
             builder.Register<ShopReader>(Lifetime.Singleton);
             builder.Register<ShopWindowFactory>(Lifetime.Singleton).As<IWindowFactory>();
-            // One read for the quests window and the group panel's mark, synced by UiLoop while the window is closed too.
-            builder.Register<QuestsReader>(Lifetime.Singleton);
             builder.Register<QuestsWindowFactory>(Lifetime.Singleton).As<IWindowFactory>();
+            builder.Register<NpcTalk>(Lifetime.Singleton);
+            builder.Register<NpcWindowFactory>(Lifetime.Singleton).As<IWindowFactory>();
+            builder.Register<NpcTalks>(Lifetime.Singleton);
             builder.Register<ForgeWindowFactory>(Lifetime.Singleton).As<IWindowFactory>();
             builder.Register<TavernWindowFactory>(Lifetime.Singleton).As<IWindowFactory>();
-            // The game settings window: its lines over the live settings and the defaults, its last category kept
-            // between openings; the settings store, the defaults and the exit come from the composition root.
+            // The game settings window: its lines over the live settings and the defaults; the settings store, the
+            // defaults, the category last shown and the exit come from the composition root.
             builder.Register<SettingsCatalog>(Lifetime.Singleton);
-            builder.Register<SettingsPage>(Lifetime.Singleton);
             builder.Register<SettingsWindowFactory>(Lifetime.Singleton).As<IWindowFactory>();
-            // The save's messages, from the notices SimInstaller registers; before the tavern of a new game.
+            // The save's messages, from the notices SimInstaller registers; before a new game's creation screen.
             builder.Register<IFolderOpener, UnityFolderOpener>(Lifetime.Singleton);
             builder.Register<SaveMessageText>(Lifetime.Singleton);
             builder.Register(CreateMessageDialog, Lifetime.Singleton);
             builder.Register<SaveMessages>(Lifetime.Singleton);
-            // Opens the tavern on Hire once in a new game; LoadStatus and SaveNotices come from SimInstaller.
-            builder.Register<TavernOnNewGame>(Lifetime.Singleton);
+            // The creation screen, made only when a game has no character; LoadStatus and SaveNotices come from SimInstaller.
+            builder.Register<NewGameFactory>(Lifetime.Singleton);
+            builder.Register<NewGameScreen>(Lifetime.Singleton);
+            builder.Register<LoadCurtain>(Lifetime.Singleton);
             builder.Register(CreateTooltip, Lifetime.Singleton);
             builder.Register<BottomBarReader>(Lifetime.Singleton);
             builder.Register(CreateBottomBar, Lifetime.Singleton);
@@ -117,6 +123,8 @@ namespace Pit.UI
             builder.Register<IGameCounters, ProfilerCounters>(Lifetime.Singleton);
             builder.Register(CreateStatistics, Lifetime.Singleton);
             builder.Register<StatisticsController>(Lifetime.Singleton);
+            builder.Register(CreateQuestPlate, Lifetime.Singleton);
+            builder.Register<QuestPlateController>(Lifetime.Singleton);
             builder.Register<BuildingWindows>(Lifetime.Singleton);
             builder.Register(CreateBuildingTip, Lifetime.Singleton);
             // Presentation is built without the UI too (the DevTools scene, its tests), so the UI adds its opener to it.
@@ -178,13 +186,13 @@ namespace Pit.UI
             return panel;
         }
 
-        /// <summary>The building's name at the pointer, owned by an empty rect of its own on the canvas (it takes no pointer).</summary>
+        /// <summary>The building's or the passage's name at the pointer, owned by an empty rect of its own on the canvas (it takes no pointer).</summary>
         private BuildingTip CreateBuildingTip(IObjectResolver resolver)
         {
             var owner = new GameObject("BuildingTip", typeof(RectTransform));
             owner.layer = _canvas.gameObject.layer;
             owner.transform.SetParent(_canvas.transform, false);
-            return new BuildingTip(resolver.Resolve<HoveredBuilding>(), resolver.Resolve<Tooltip>(), _config, (RectTransform)owner.transform);
+            return new BuildingTip(resolver.Resolve<HoveredBuilding>(), resolver.Resolve<HoveredPassage>(), resolver.Resolve<ContentAssetIndex>(), resolver.Resolve<Tooltip>(), _config, (RectTransform)owner.transform);
         }
 
         private StatisticsView CreateStatistics(IObjectResolver resolver)
@@ -194,6 +202,15 @@ namespace Pit.UI
             statistics.transform.SetAsFirstSibling();
             statistics.Attach(_config);
             return statistics;
+        }
+
+        private QuestPlateView CreateQuestPlate(IObjectResolver resolver)
+        {
+            var plate = Object.Instantiate(_config.QuestPlatePrefab, _canvas.transform, false);
+            // Under every window.
+            plate.transform.SetAsFirstSibling();
+            plate.Attach(_config);
+            return plate;
         }
 
         private TopBarView CreateTopBar(IObjectResolver resolver)

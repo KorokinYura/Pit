@@ -1,21 +1,27 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using NUnit.Framework;
 using Pit.App;
 using Pit.Commands;
 using Pit.Presentation;
+using Pit.Presentation.Follow;
 using Pit.Presentation.Input;
 using Pit.Presentation.Roster;
 using Pit.Presentation.Settings;
 using Pit.Sim.Content;
+using Pit.Sim.Roster;
 using Pit.Tests.Support;
 using Pit.UI;
 using Pit.UI.Common;
 using Pit.UI.GroupPanel;
+using Pit.UI.NewGame;
 using Pit.UI.Quests;
 using Pit.UI.Windowing;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.TestTools;
 using VContainer;
 using VContainer.Unity;
 
@@ -110,10 +116,10 @@ namespace Pit.Tests.UI
 
         /// <summary>
         /// The game's installer has the load's status (SimInstaller's); without the save's session nothing finishes it, so a
-        /// container without one never opens the tavern by itself, in a world with no character.
+        /// container without one never opens the creation screen, in a world with no character.
         /// </summary>
         [Test]
-        public void WithoutSaveSession_LoadNeverDone_TavernNeverOpensByItself()
+        public void WithoutSaveSession_LoadNeverDone_NoCreationScreen()
         {
             using var sim = new SimTestWorld();
             using var rig = new PresentationRig();
@@ -133,7 +139,121 @@ namespace Pit.Tests.UI
 
             Assert.That(container.Resolve<LoadStatus>().IsDone, Is.False);
             Assert.That(container.Resolve<RosterReader>().Snapshot.Value.CharacterCount, Is.Zero, "precondition: no character");
+            Assert.That(container.Resolve<NewGameScreen>().IsOpen, Is.False);
+        }
+
+        /// <summary>A new game's first frame after the load shows the creation screen, drawn, and no window.</summary>
+        [Test]
+        public void LoadDone_NoCharacter_CreationScreenDrawn_TavernClosed()
+        {
+            using var sim = new SimTestWorld();
+            using var rig = new PresentationRig();
+            using var stage = new UiStage();
+            stage.UseShippedWindows();
+            var builder = new GameContainer(sim, rig, stage).Builder;
+            using var container = builder.Build();
+            var loops = container.Resolve<IReadOnlyList<ILateTickable>>();
+            container.Resolve<LoadStatus>().Finish(true);
+            sim.Tick();
+            foreach (var loop in loops)
+            {
+                loop.LateTick();
+            }
+
+            var screen = container.Resolve<NewGameScreen>();
+            Assert.That(screen.IsOpen, Is.True);
+            Assert.That(screen.View!.Name.Text, Is.Not.Empty, "drawn the same frame");
             Assert.That(container.Resolve<WindowStack>().IsOpen(WindowId.Tavern), Is.False);
+        }
+
+        /// <summary>Until the save is loaded nothing says what the player may see: the interface is there but neither drawn nor clicked.</summary>
+        [Test]
+        public void BeforeTheLoad_TheInterfaceIsHidden()
+        {
+            using var sim = new SimTestWorld();
+            using var rig = new PresentationRig();
+            using var stage = new UiStage();
+            stage.UseShippedWindows();
+            var builder = new GameContainer(sim, rig, stage).Builder;
+            using var container = builder.Build();
+            var loops = container.Resolve<IReadOnlyList<ILateTickable>>();
+            var shown = stage.Canvas.GetComponent<CanvasGroup>();
+            Assert.That((shown.alpha, shown.blocksRaycasts), Is.EqualTo((0f, false)), "from the first frame on");
+            Frame();
+            Assert.That((shown.alpha, shown.blocksRaycasts), Is.EqualTo((0f, false)));
+
+            container.Resolve<LoadStatus>().Finish(true);
+            Frame();
+            Assert.That(container.Resolve<NewGameScreen>().IsOpen, Is.True, "it covers what is shown now");
+            Assert.That((shown.alpha, shown.blocksRaycasts), Is.EqualTo((1f, true)));
+
+            void Frame()
+            {
+                sim.Tick();
+                foreach (var loop in loops)
+                {
+                    loop.LateTick();
+                }
+            }
+        }
+
+        /// <summary>
+        /// The game's own readers of the keys, with a selected character in its location, so that each key has something to do:
+        /// nothing happens while a screen covers the game, and it does without one.
+        /// </summary>
+        [Test]
+        public void ScreenOverTheGame_ItsKeysDoNothing([Values(Key.G, Key.I, Key.Digit1, Key.Space)] Key key)
+        {
+            using var sim = new SimTestWorld(decisions: false);
+            using var rig = new PresentationRig();
+            using var stage = new UiStage();
+            using var input = new EditModeInput();
+            LogAssert.Expect(LogType.Error, new Regex("^PitControls: Destroy may not be called from edit mode"));
+            stage.UseShippedWindows();
+            var builder = new GameContainer(sim, rig, stage).Builder;
+            using var container = builder.Build();
+            var loops = container.Resolve<IReadOnlyList<ILateTickable>>();
+            var world = container.Resolve<IReadOnlyList<ITickable>>().OfType<WorldInput>().Single();
+            var controls = container.Resolve<Controls>();
+            var windows = container.Resolve<WindowStack>();
+            var aiming = container.Resolve<Aiming>();
+            controls.Start();
+            var hero = sim.Hire("Mira", "warrior");
+            sim.SetControlMode(hero, ControlMode.Manual);
+            var group = sim.CreateGroup(hero);
+            sim.SendGroup(group, "arena");
+            sim.Observe(group);
+            sim.Tick();
+            Frame();
+            Assert.That(container.Resolve<Selection>().Selected, Is.EqualTo(hero), "precondition");
+            var before = State();
+
+            controls.OpenScreen();
+            input.Press(key);
+            Frame();
+            Assert.That(State(), Is.EqualTo(before), "under the screen");
+            input.Release();
+
+            controls.CloseScreen();
+            input.Press(key);
+            Frame();
+            Assert.That(State(), Is.Not.EqualTo(before), "the key does something");
+            input.Release();
+
+            void Frame()
+            {
+                world.Tick();
+                foreach (var loop in loops)
+                {
+                    loop.LateTick();
+                }
+            }
+
+            // The windows a key opens, the orders it sends and the skill it aims.
+            (bool Groups, bool Inventory, int Modes, int Uses, bool IsAiming) State()
+            {
+                return (windows.IsOpen(WindowId.Groups), windows.IsOpen(WindowId.Inventory, hero), sim.CountEntitiesWith<SetControlModeRequest>(), sim.CountEntitiesWith<UseSkillBarSlotRequest>(), aiming.IsOn);
+            }
         }
 
         /// <summary>The types of the game's entry points of one kind, in order.</summary>

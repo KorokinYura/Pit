@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Pit.Presentation.Roster;
+using Pit.Sim.Locations;
 using Pit.UI.Common;
 using TMPro;
 using Unity.Collections;
@@ -26,6 +27,8 @@ namespace Pit.UI.Groups
         public TargetModeView Modes = null!;
         public TextButton SendButton = null!;
         public TextButton RecallButton = null!;
+        [Tooltip("On the Recall button: why it is off while the hub is closed.")]
+        public HoverTip RecallTip = null!;
         public TextButton RejoinButton = null!;
         public TextButton DisbandButton = null!;
 
@@ -57,6 +60,7 @@ namespace Pit.UI.Groups
             Wire(BackButton, config, () => BackAsked?.Invoke());
             Wire(SendButton, config, () => SendAsked?.Invoke());
             Wire(RecallButton, config, () => RecallAsked?.Invoke());
+            RecallTip.Attach(tooltip, "", "");
             Wire(RejoinButton, config, () => RejoinAsked?.Invoke());
             Wire(DisbandButton, config, () => DisbandAsked?.Invoke());
         }
@@ -77,8 +81,9 @@ namespace Pit.UI.Groups
             Modes.Forget();
         }
 
+        /// <param name="isHubOpen">Whether the group can come home; while it can't, Recall is off and its tooltip says why.</param>
         /// <param name="order">The members in an order the roster doesn't show yet; null for the group's own.</param>
-        public void Draw(RosterSnapshot roster, in RosterGroup group, IReadOnlyList<Entity>? order)
+        public void Draw(RosterSnapshot roster, in RosterGroup group, bool isHubOpen, IReadOnlyList<Entity>? order)
         {
             if (group.Group != _group)
             {
@@ -108,7 +113,8 @@ namespace Pit.UI.Groups
             Members.EndAt(group.MemberCount);
             Modes.Show(group.Mode);
             SendButton.interactable = group.IsInHub;
-            RecallButton.interactable = !group.IsInHub;
+            RecallButton.interactable = !group.IsInHub && isHubOpen;
+            RecallTip.Say(isHubOpen ? "" : "Recall", isHubOpen ? "" : LocationRefusals.HubClosed);
             RejoinButton.interactable = group.CanRejoin;
             DisbandButton.interactable = group.IsInHub;
         }

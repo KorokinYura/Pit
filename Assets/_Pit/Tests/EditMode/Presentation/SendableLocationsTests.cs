@@ -4,6 +4,7 @@ using Pit.ContentAssets;
 using Pit.Presentation;
 using Pit.Presentation.Roster;
 using Pit.Sim.Content;
+using Pit.Sim.Quests;
 using Pit.Tests.Support;
 using Unity.Entities;
 using UnityEngine;
@@ -19,7 +20,7 @@ namespace Pit.Tests.Presentation
         [SetUp]
         public void CreateWorld()
         {
-            _sim = new SimTestWorld();
+            _sim = new SimTestWorld(ticks: 1);
             _catalog = ScriptableObject.CreateInstance<ContentCatalog>();
             foreach (string key in new[] { "arena", "cellar", "field", "hub" })
             {
@@ -50,6 +51,22 @@ namespace Pit.Tests.Presentation
             // The order of the test content; the catalog above lists them in another.
             Assert.That(_locations.All.Select(location => location.DisplayName), Is.EqualTo(new[] { "The field", "The cellar", "The arena" }));
             Assert.That(_locations.All[0].Id, Is.EqualTo(new ContentId("field")));
+        }
+
+        /// <summary>A new game shows the one place that is open; the others and the hub come when they open.</summary>
+        [Test]
+        public void ClosedLocations_NotListedUntilTheyOpen()
+        {
+            using var sim = new SimTestWorld(ticks: 1, startLocation: "arena");
+            var locations = new SendableLocations(sim.World, new ContentAssetIndex(_catalog));
+            Assert.That(locations.All.Select(location => location.DisplayName), Is.EqualTo(new[] { "The arena" }));
+            Assert.That((locations.IsHubOpen, locations.AreAllOpen), Is.EqualTo((false, false)));
+
+            sim.Queue(new CompleteTrainingRequest());
+            sim.Tick();
+
+            Assert.That(locations.All.Select(location => location.DisplayName), Is.EqualTo(new[] { "The field", "The cellar", "The arena" }));
+            Assert.That((locations.IsHubOpen, locations.AreAllOpen), Is.EqualTo((true, true)));
         }
 
         [Test]

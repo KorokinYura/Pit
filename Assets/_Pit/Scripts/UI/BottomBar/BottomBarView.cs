@@ -54,6 +54,10 @@ namespace Pit.UI.BottomBar
         public Button InventoryButton = null!;
         public Button StatsButton = null!;
         public Button SkillsButton = null!;
+        [Tooltip("The windows' buttons' panel; gone while none of them is there.")]
+        public GameObject WindowPanel = null!;
+        [Tooltip("The center panel's shadow on it.")]
+        public GameObject WindowPanelShadow = null!;
         public AutoSwitch Switch = null!;
         public HoverTip InventoryTip = null!;
         public HoverTip StatsTip = null!;
@@ -213,11 +217,28 @@ namespace Pit.UI.BottomBar
             Switch.Show(!snapshot.IsEmpty, snapshot.IsAuto, AutoFrames[_frame]);
         }
 
-        public void ShowWindowButtons(bool inventory, bool stats, bool skills)
+        /// <summary>Hides the buttons of the windows the training has not come to, and their panel with the last; the others can be clicked while a character is shown.</summary>
+        public void ShowWindowButtons(bool isUsable, bool inventory, bool stats, bool skills)
         {
-            InventoryButton.interactable = inventory;
-            StatsButton.interactable = stats;
-            SkillsButton.interactable = skills;
+            Show(InventoryButton, inventory, isUsable);
+            Show(StatsButton, stats, isUsable);
+            Show(SkillsButton, skills, isUsable);
+            Show(WindowPanel, inventory || stats || skills);
+            Show(WindowPanelShadow, inventory || stats || skills);
+        }
+
+        private void Show(Button button, bool isShown, bool isUsable)
+        {
+            Show(button.gameObject, isShown);
+            button.interactable = isUsable;
+        }
+
+        private void Show(GameObject part, bool isShown)
+        {
+            if (part.activeSelf != isShown)
+            {
+                part.SetActive(isShown);
+            }
         }
 
         /// <summary>Frames the slot at the place whose skill is being aimed, and no other; null for none on the page.</summary>

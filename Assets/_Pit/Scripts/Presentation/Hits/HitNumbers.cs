@@ -36,8 +36,6 @@ namespace Pit.Presentation.Hits
     {
         private const string HitFormat = "{0}";
         private const string HealFormat = "+{0}";
-        private const string OutlineColorProperty = "_OutlineColor";
-        private const string OutlineWidthProperty = "_OutlineWidth";
 
         private readonly CombatEvents _events;
         private readonly WatchedLocation _watched;
@@ -74,9 +72,9 @@ namespace Pit.Presentation.Hits
             _showHeal = settings.ShowHealNumbers;
             _showRegen = settings.ShowRegenNumbers;
             _destroyer = destroyer;
-            // One for every number, whatever its size and color: the shader finds the size of a font pixel itself.
-            _material = new Material(config.NumberShader) { name = "HitNumbers", mainTexture = config.FieldFont.atlasTexture };
-            WriteOutline();
+            // One for every number.
+            _material = texts.CreateOutlined("HitNumbers");
+            (_outlineColor, _outlineWidth) = (config.NumberOutlineColor, config.NumberOutlineWidth);
             _pool = new ViewPool<HitNumberView>(Create, destroyer);
         }
 
@@ -255,8 +253,7 @@ namespace Pit.Presentation.Hits
         {
             _outlineColor = _config.NumberOutlineColor;
             _outlineWidth = _config.NumberOutlineWidth;
-            _material.SetColor(OutlineColorProperty, _outlineColor);
-            _material.SetFloat(OutlineWidthProperty, _outlineWidth);
+            _texts.WriteOutline(_material);
         }
 
         /// <summary>The scale nearest to the config's size at which a font pixel is whole screen pixels.</summary>

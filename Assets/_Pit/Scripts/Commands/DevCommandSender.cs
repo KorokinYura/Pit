@@ -4,6 +4,7 @@ using Pit.Sim.Content;
 using Pit.Sim.Economy;
 using Pit.Sim.Items;
 using Pit.Sim.Progression;
+using Pit.Sim.Quests;
 using Pit.Sim.Roster;
 using Unity.Entities;
 
@@ -41,6 +42,11 @@ namespace Pit.Commands
         public void HealGroup(Entity group)
         {
             _writer.Write(new HealGroupRequest { Group = group });
+        }
+
+        public void CompleteTraining()
+        {
+            _writer.Write(new CompleteTrainingRequest());
         }
     }
 }

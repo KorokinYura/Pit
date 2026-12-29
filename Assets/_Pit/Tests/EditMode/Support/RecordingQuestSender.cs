@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Pit.Commands;
 using Pit.Sim.Content;
+using Unity.Entities;
 
 namespace Pit.Tests.Support
 {
@@ -13,12 +14,16 @@ namespace Pit.Tests.Support
 
         public List<ContentId> TurnIns { get; } = new List<ContentId>();
 
+        /// <summary>Who was named by each take and claim beside an NPC, in order.</summary>
+        public List<Entity> Characters { get; } = new List<Entity>();
+
         /// <summary>Everything sent, in order.</summary>
         public int Count => Takes.Count + Abandons.Count + TurnIns.Count;
 
-        public void Take(ContentId questId)
+        public void Take(ContentId questId, Entity character = default)
         {
             Takes.Add(questId);
+            Name(character);
         }
 
         public void Abandon(ContentId questId)
@@ -26,9 +31,10 @@ namespace Pit.Tests.Support
             Abandons.Add(questId);
         }
 
-        public void TurnIn(ContentId questId)
+        public void TurnIn(ContentId questId, Entity character = default)
         {
             TurnIns.Add(questId);
+            Name(character);
         }
 
         public void Clear()
@@ -36,6 +42,15 @@ namespace Pit.Tests.Support
             Takes.Clear();
             Abandons.Clear();
             TurnIns.Clear();
+            Characters.Clear();
+        }
+
+        private void Name(Entity character)
+        {
+            if (character != Entity.Null)
+            {
+                Characters.Add(character);
+            }
         }
     }
 }

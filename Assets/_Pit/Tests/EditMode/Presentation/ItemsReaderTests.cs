@@ -149,7 +149,7 @@ namespace Pit.Tests.Presentation
             var reader = ReadOnce();
 
             _stage.Sim.Put(_stage.Bag, 0, "iron_sword", 1);
-            _stage.Panel.Load.Finish(false, true);
+            _stage.Panel.Load.Finish(true);
             ReadOnRealTicks(reader);
 
             Assert.That(reader.Snapshot.Value.Bag[0].Id, Is.EqualTo(new ContentId("iron_sword")), "the loaded state on the next frame");

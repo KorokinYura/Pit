@@ -23,6 +23,7 @@ using Pit.Sim.Items;
 using Pit.Sim.Locations;
 using Pit.Sim.Movement;
 using Pit.Sim.Physics;
+using Pit.Sim.Quests;
 using Pit.Sim.Roster;
 using Pit.Sim.Skills;
 using Pit.Sim.Stats;
@@ -36,6 +37,8 @@ using Pit.UI.Forge;
 using Pit.UI.GroupPanel;
 using Pit.UI.Groups;
 using Pit.UI.Inventory;
+using Pit.UI.NewGame;
+using Pit.UI.Npc;
 using Pit.UI.Quests;
 using Pit.UI.Settings;
 using Pit.UI.Shop;
@@ -43,6 +46,7 @@ using Pit.UI.Skills;
 using Pit.UI.Stash;
 using Pit.UI.Stats;
 using Pit.UI.Tavern;
+using Pit.UI.Training;
 using Pit.UI.Windowing;
 using Unity.Collections;
 using Unity.Entities;
@@ -308,6 +312,23 @@ namespace Pit.Tests.Presentation
         }
 
         /// <summary>
+        /// The hero stands by an NPC with its window open: the talk, whether it can go on, the lines and the reward read every
+        /// frame, Take never pressed.
+        /// </summary>
+        [Test]
+        public void NpcFrame_LeavesStateHash()
+        {
+            Assert.That(RunNpc(withReads: true), Is.EqualTo(RunNpc(withReads: false)));
+        }
+
+        /// <summary>The quest plate through every step of the training and past it, on autobattle and by hand, its lone hero dead for a while.</summary>
+        [Test]
+        public void QuestPlateFrame_LeavesStateHash()
+        {
+            Assert.That(RunPlate(withReads: true), Is.EqualTo(RunPlate(withReads: false)));
+        }
+
+        /// <summary>
         /// The forge's frames on Craft (the stash's counts, the crafted events, every row chosen, the count's buttons, the
         /// filters, the list scrolled), Make never pressed: the reads write nothing.
         /// </summary>
@@ -348,6 +369,16 @@ namespace Pit.Tests.Presentation
         public void TavernFrame_Looks_LeavesStateHash()
         {
             Assert.That(RunTavernLooks(withReads: true), Is.EqualTo(RunTavernLooks(withReads: false)));
+        }
+
+        /// <summary>
+        /// A new game's creation screen over the game's frames: the cards, the look's rows, the die and the name, Begin never
+        /// pressed (the game's sender would begin the game): the reads write nothing.
+        /// </summary>
+        [Test]
+        public void NewGameFrame_LeavesStateHash()
+        {
+            Assert.That(RunNewGame(withReads: true), Is.EqualTo(RunNewGame(withReads: false)));
         }
 
         [Test]
@@ -816,6 +847,11 @@ namespace Pit.Tests.Presentation
                 {
                     view.Quit.onClick.Invoke();
                 }
+
+                if (tick % 30 == 15)
+                {
+                    view.Leave.onClick.Invoke();
+                }
             }
 
             if (withReads)
@@ -823,6 +859,143 @@ namespace Pit.Tests.Presentation
                 Assert.That(view, Is.Not.Null, "the settings window opened");
                 Assert.That(game.Store.Saved, Is.Not.Empty, "the settings changed");
                 Assert.That(game.Exit.SaveAndQuits, Is.GreaterThan(0));
+                Assert.That(game.Exit.SaveAndLeaves, Is.GreaterThan(0));
+            }
+
+            return new SimStateHasher().Hash(sim);
+        }
+
+        private ulong RunNpc(bool withReads)
+        {
+            var npcs = new NpcContent();
+            var catalog = Object.Instantiate(new ShippedContent().LoadCatalog());
+            var guard = ScriptableObject.CreateInstance<NpcAsset>();
+            var arena = npcs.CreateArenaAsset(guard);
+            var quest = ScriptableObject.CreateInstance<QuestAsset>();
+            try
+            {
+                guard.name = NpcContent.Guard;
+                quest.name = NpcContent.Quest;
+                quest.Giver = guard;
+                quest.OfferLines.AddRange(new[] { "First.", "Last." });
+                catalog.Assets.AddRange(new ScriptableObject[] { arena, quest });
+                using var sim = new SimTestWorld(npcs.Create(), seed: 3);
+                using var rig = new PresentationRig(catalog: catalog);
+                using var stage = new UiStage();
+                stage.UseShippedWindows();
+                var builder = new GameContainer(sim, rig, stage).Builder;
+                using var container = builder.Build();
+                var loops = container.Resolve<IReadOnlyList<ILateTickable>>();
+                var loop = loops.OfType<PresentationLoop>().Single();
+                var uiLoop = loops.OfType<UiLoop>().Single();
+                var windows = container.Resolve<WindowStack>();
+                var hero = npcs.Crew(sim).Single();
+                sim.Teleport(hero, NpcContent.Place - new float2(1f, 0f));
+                for (int tick = 0; tick < Ticks; tick++)
+                {
+                    // Every talk but the first finds the window open and begins anew, on the first line.
+                    if (tick % 100 == 10)
+                    {
+                        sim.OrderManualApproach(hero, npcs.Find(sim));
+                    }
+                    else
+                    {
+                        sim.Tick();
+                    }
+
+                    if (!withReads)
+                    {
+                        continue;
+                    }
+
+                    loop.LateTick();
+                    uiLoop.LateTick();
+                    if (tick % 100 == 50)
+                    {
+                        Assert.That(windows.IsOpen(WindowId.Npc), Is.True, "the talk opened the window");
+                        stage.Canvas.GetComponentInChildren<NpcView>().Next.onClick.Invoke();
+                    }
+                }
+
+                return new SimStateHasher().Hash(sim);
+            }
+            finally
+            {
+                Object.DestroyImmediate(quest);
+                Object.DestroyImmediate(arena);
+                Object.DestroyImmediate(guard);
+                Object.DestroyImmediate(catalog);
+            }
+        }
+
+        private ulong RunPlate(bool withReads)
+        {
+            const int stepTicks = 60;
+            using var sim = new SimTestWorld(new ShippedContent().Create(), seed: 3);
+            using var rig = new PresentationRig();
+            using var stage = new UiStage();
+            using var container = new GameContainer(sim, rig, stage).Builder.Build();
+            var loops = container.Resolve<IReadOnlyList<ILateTickable>>();
+            var loop = loops.OfType<PresentationLoop>().Single();
+            var uiLoop = loops.OfType<UiLoop>().Single();
+            var hero = sim.Hire("hero", "warrior");
+            var group = sim.CreateGroup(hero);
+            sim.SendGroup(group, "outpost");
+            sim.Observe(group);
+            var steps = stage.Config.TrainingSteps;
+            var said = new HashSet<string>();
+            if (withReads)
+            {
+                // The generated Dispose, which the container calls, destroys its asset as in play mode.
+                LogAssert.Expect(LogType.Error, new System.Text.RegularExpressions.Regex("^PitControls: Destroy may not be called from edit mode"));
+                container.Resolve<Controls>().Start();
+            }
+
+            for (int tick = 0; tick < Ticks; tick++)
+            {
+                int step = tick / stepTicks;
+                if (tick % stepTicks == 0)
+                {
+                    var active = sim.EntityManager.GetBuffer<ActiveQuest>(sim.QuestLogEntity);
+                    active.Clear();
+                    if (step < steps.Length)
+                    {
+                        active.Add(new ActiveQuest { QuestId = new ContentId(steps[step].Quest.name) });
+                    }
+
+                    if (step > 0)
+                    {
+                        sim.EntityManager.GetBuffer<CompletedQuest>(sim.QuestLogEntity).Add(new CompletedQuest { QuestId = new ContentId(steps[step - 1].Quest.name) });
+                    }
+
+                    sim.SetControlMode(hero, step % 2 == 0 ? ControlMode.Manual : ControlMode.Auto);
+                }
+
+                if (tick == KillTick)
+                {
+                    sim.RequestDamage(hero, 100_000);
+                }
+                else if (tick == RaiseTick)
+                {
+                    sim.Rejoin(group);
+                }
+
+                sim.Tick();
+                if (!withReads)
+                {
+                    continue;
+                }
+
+                loop.LateTick();
+                uiLoop.LateTick();
+                var plate = container.Resolve<QuestPlateView>();
+                Assert.That(plate.gameObject.activeSelf, Is.EqualTo(step < steps.Length), $"tick {tick}");
+                said.UnionWith(plate.Controls.Where(row => row.gameObject.activeSelf).Select(row => row.Words.text));
+            }
+
+            if (withReads)
+            {
+                Assert.That(said, Is.SupersetOf(new[] { stage.Config.RejoinControl.Text, stage.Config.AutobattleOffControl.Text, steps[0].Controls[0].Text }), "the plate drew them all");
             }
 
             return new SimStateHasher().Hash(sim);
@@ -1017,30 +1190,30 @@ namespace Pit.Tests.Presentation
 
                 var rows = view!.ClassRows.Where(row => row.gameObject.activeSelf).ToArray();
                 rows[tick % rows.Length].Button.onClick.Invoke();
-                var swatches = view.Swatches.Where(swatch => swatch.gameObject.activeSelf).ToArray();
+                var swatches = view.LookRows.Swatches.Where(swatch => swatch.gameObject.activeSelf).ToArray();
                 switch (tick % 8)
                 {
                     case 0:
                         view.Die.onClick.Invoke();
                         break;
                     case 1:
-                        view.Bodies[tick / 8 % 2].onClick.Invoke();
+                        view.LookRows.Bodies[tick / 8 % 2].onClick.Invoke();
                         break;
                     case 2:
-                        view.HairRight.onClick.Invoke();
-                        view.HairLeft.onClick.Invoke();
-                        view.HairLeft.onClick.Invoke();
+                        view.LookRows.HairRight.onClick.Invoke();
+                        view.LookRows.HairLeft.onClick.Invoke();
+                        view.LookRows.HairLeft.onClick.Invoke();
                         break;
                     case 3:
-                        view.BeardRight.onClick.Invoke();
-                        view.BeardLeft.onClick.Invoke();
-                        view.BeardLeft.onClick.Invoke();
+                        view.LookRows.BeardRight.onClick.Invoke();
+                        view.LookRows.BeardLeft.onClick.Invoke();
+                        view.LookRows.BeardLeft.onClick.Invoke();
                         break;
                     case 4:
                         swatches[tick % swatches.Length].Button.onClick.Invoke();
                         break;
                     case 5:
-                        view.RandomLook.onClick.Invoke();
+                        view.LookRows.RandomLook.onClick.Invoke();
                         break;
                     case 6:
                         view.Name.Field.text = "  Zed  ";
@@ -1057,6 +1230,60 @@ namespace Pit.Tests.Presentation
             {
                 Assert.That(view, Is.Not.Null, "the tavern opened");
                 Assert.That(windows.IsOpen(WindowId.Tavern), Is.True, "and stayed open in the village");
+            }
+
+            return new SimStateHasher().Hash(sim);
+        }
+
+        private ulong RunNewGame(bool withReads)
+        {
+            using var sim = new SimTestWorld(new ShippedContent().Create(), seed: 3);
+            using var rig = new PresentationRig();
+            using var stage = new UiStage();
+            stage.UseShippedWindows();
+            var builder = new GameContainer(sim, rig, stage).Builder;
+            using var container = builder.Build();
+            var loops = container.Resolve<IReadOnlyList<ILateTickable>>();
+            var screen = container.Resolve<NewGameScreen>();
+            // As the save's session does after a load that brought no character.
+            container.Resolve<LoadStatus>().Finish(true);
+            for (int tick = 0; tick < Ticks; tick++)
+            {
+                sim.Tick();
+                if (!withReads)
+                {
+                    continue;
+                }
+
+                foreach (var loop in loops)
+                {
+                    loop.LateTick();
+                }
+
+                Assert.That(screen.IsOpen, Is.True, "the creation screen is there");
+                var view = screen.View!;
+                switch (tick % 6)
+                {
+                    case 0:
+                        view.Cards[tick / 6 % view.Cards.Count].Button.onClick.Invoke();
+                        break;
+                    case 1:
+                        view.LookRows.Bodies[tick / 6 % 2].onClick.Invoke();
+                        break;
+                    case 2:
+                        view.LookRows.HairRight.onClick.Invoke();
+                        view.LookRows.BeardRight.onClick.Invoke();
+                        break;
+                    case 3:
+                        view.Die.onClick.Invoke();
+                        break;
+                    case 4:
+                        view.LookRows.RandomLook.onClick.Invoke();
+                        break;
+                    default:
+                        view.Name.Field.text = "  Zed  ";
+                        break;
+                }
             }
 
             return new SimStateHasher().Hash(sim);
@@ -1103,26 +1330,26 @@ namespace Pit.Tests.Presentation
 
                 var rows = view!.HubRows.Where(row => row.gameObject.activeSelf).ToArray();
                 rows[tick % rows.Length].Button.onClick.Invoke();
-                var swatches = view.Swatches.Where(swatch => swatch.gameObject.activeSelf).ToArray();
+                var swatches = view.LookRows.Swatches.Where(swatch => swatch.gameObject.activeSelf).ToArray();
                 switch (tick % 7)
                 {
                     case 0:
-                        view.Bodies[tick / 7 % 2].onClick.Invoke();
+                        view.LookRows.Bodies[tick / 7 % 2].onClick.Invoke();
                         break;
                     case 1:
-                        view.HairRight.onClick.Invoke();
-                        view.HairLeft.onClick.Invoke();
-                        view.HairLeft.onClick.Invoke();
+                        view.LookRows.HairRight.onClick.Invoke();
+                        view.LookRows.HairLeft.onClick.Invoke();
+                        view.LookRows.HairLeft.onClick.Invoke();
                         break;
                     case 2:
-                        view.BeardRight.onClick.Invoke();
-                        view.BeardLeft.onClick.Invoke();
+                        view.LookRows.BeardRight.onClick.Invoke();
+                        view.LookRows.BeardLeft.onClick.Invoke();
                         break;
                     case 3:
                         swatches[tick % swatches.Length].Button.onClick.Invoke();
                         break;
                     case 4:
-                        view.RandomLook.onClick.Invoke();
+                        view.LookRows.RandomLook.onClick.Invoke();
                         break;
                     case 5:
                         view.Reset.onClick.Invoke();
@@ -1261,6 +1488,16 @@ namespace Pit.Tests.Presentation
             return content;
         }
 
+        /// <summary>The test content with a shipped NPC on the field, beside the entry, who speaks to everyone near, and an open passage.</summary>
+        private ContentDefinitions WithSoldier()
+        {
+            var content = new TestContent().Create();
+            var field = content.Locations.Find(location => location.Key == "field");
+            field.Npcs.Add(new NpcDefinition { Key = "soldier_road", Cell = new int2(4, 1), Faces = new float2(-1f, 0f) });
+            field.Passages.Add(new PassageDefinition { Position = new float2(6.5f, 1.5f), Area = new PassageArea { Min = new float2(6f, 1f), Size = new float2(1f, 1f) }, Target = "arena" });
+            return content;
+        }
+
         /// <summary>The test content with a stun and the charge.</summary>
         private ContentDefinitions ControlSkills()
         {
@@ -1300,7 +1537,7 @@ namespace Pit.Tests.Presentation
         /// </summary>
         private ulong RunWatchedField(bool withReads, bool killsMember = false, bool isManual = false, bool readsLocations = false, bool readsPanel = false, bool readsWindow = false, bool readsSettings = false, bool hasHubGroup = false, bool hasEffect = false, bool readsInventory = false, bool readsSkillsAndStats = false, bool readsEnhancement = false, bool readsHandOver = false, bool readsPaths = false, bool wearsSet = false, bool showsDetails = false, bool aims = false, bool raisesMember = false, string? unitSkill = null, bool hasControl = false)
         {
-            using var sim = new SimTestWorld(wearsSet ? new ClothSetContent().Create() : aims ? BurstingShot() : raisesMember ? new ReviveContent().Add(new TestContent().Create()) : unitSkill != null ? UnitSkills() : hasControl ? ControlSkills() : null, seed: 3);
+            using var sim = new SimTestWorld(wearsSet ? new ClothSetContent().Create() : aims ? BurstingShot() : raisesMember ? new ReviveContent().Add(new TestContent().Create()) : unitSkill != null ? UnitSkills() : hasControl ? ControlSkills() : WithSoldier(), seed: 3);
             using var rig = new PresentationRig();
             using var stage = new UiStage();
             if (readsWindow || readsSettings || readsInventory || readsSkillsAndStats || readsEnhancement)

@@ -342,7 +342,7 @@ namespace Pit.Tests.Presentation
             var view = Shown();
 
             _sim.EntityManager.SetComponentEnabled<Swing>(_hero, false);
-            _load.Finish(false, true);
+            _load.Finish(true);
             Draw(Hair);
 
             AssertGone(view);

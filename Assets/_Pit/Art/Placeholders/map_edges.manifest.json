@@ -71,6 +71,24 @@
   "pivot_x": 32.0,
   "pivot_y": 18
  },
+ "hall_stairs_up": {
+  "w": 64,
+  "h": 112,
+  "pivot_x": 32.0,
+  "pivot_y": 18
+ },
+ "passage_mark": {
+  "w": 20,
+  "h": 22,
+  "pivot_x": 10.0,
+  "pivot_y": 3
+ },
+ "rat_bones": {
+  "w": 64,
+  "h": 40,
+  "pivot_x": 32.0,
+  "pivot_y": 16
+ },
  "hall_wall_bottom_left": {
   "w": 64,
   "h": 48,

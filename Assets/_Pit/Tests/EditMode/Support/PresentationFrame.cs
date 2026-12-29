@@ -27,6 +27,8 @@ namespace Pit.Tests.Support
             Details = new FieldDetails(Controls, new FakeScreen(FullScreenMode.FullScreenWindow));
             Units = rig.CreateUnitViews(sim, Watched, Clock, Projection, out var bodies, settings: Settings, details: Details);
             Bodies = bodies;
+            Npcs = rig.CreateNpcViews(sim, Watched, Projection);
+            Passages = rig.CreatePassageMarks(sim, Watched, Projection);
         }
 
         public WatchedLocation Watched { get; }
@@ -57,6 +59,12 @@ namespace Pit.Tests.Support
 
         public UnitViews Units { get; }
 
+        /// <summary>The watched location's NPCs, synced after the units.</summary>
+        public NpcViews Npcs { get; }
+
+        /// <summary>The marks over the watched location's passages, synced after the NPCs.</summary>
+        public PassageMarks Passages { get; }
+
         /// <summary>Everything before the unit views: watched location, map, clock and the tick's events.</summary>
         public void Observe(float now)
         {
@@ -76,11 +84,15 @@ namespace Pit.Tests.Support
         public void Sync(float now)
         {
             Units.Sync(now);
+            Npcs.Sync(now);
+            Passages.Sync();
         }
 
         public void Dispose()
         {
             Units.Dispose();
+            Npcs.Dispose();
+            Passages.Dispose();
             Bodies.Dispose();
             Map.Dispose();
         }

@@ -112,6 +112,7 @@ def debug_block():
                        "widest": "Tick 999,999,999"},
             "quickStart": {"x": 0, "y": 16, "w": 92, "h": 16, "label": "Quick start", "sprites": button,
                            "offTips": ["Running.", "The watched group is already out."]},
+            "training": {"x": 100, "y": 16, "w": 96, "h": 16, "label": "Complete training", "sprites": button},
             "speed": {"label": {"x": 0, "y": 38, "h": 16, "text": "Speed", "color": "text"},
                       "buttons": {"x": 48, "y": 38, "w": 28, "h": 16, "pitch": 30, "format": "xN",
                                   "sprites": button, "chosen": {"sprite": "button_pressed", "color": "chosen"},

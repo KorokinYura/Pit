@@ -4,7 +4,7 @@ namespace Pit.Sim.Physics
 {
     /// <summary>
     /// Collision layers and filters. Walls and low obstacles collide with units; units collide with both and with all units, but for
-    /// one on its charge, which passes through units.
+    /// one on its charge and a Dummy, which pass through units.
     /// <c>default(CollisionLayers)</c> is enough to build filters.
     /// </summary>
     public struct CollisionLayers

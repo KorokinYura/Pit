@@ -9,20 +9,25 @@ using Unity.Mathematics;
 
 namespace Pit.Save.Load
 {
-    /// <summary>Restores the quest log: the taken quests with their progress and the completed ones.</summary>
+    /// <summary>
+    /// Restores the quest log: the taken quests with their progress and the completed ones. An old save has the training behind it.
+    /// </summary>
     internal sealed class QuestRestorer
     {
         private readonly LoadContext _context;
         private readonly EntityCommandBuffer _commands;
         private readonly BlobAssetReference<ContentBlob> _content;
         private readonly SimConfig _config;
+        private readonly bool _isOld;
 
-        public QuestRestorer(LoadContext context)
+        /// <param name="isOld">The save is from before the training.</param>
+        public QuestRestorer(LoadContext context, bool isOld)
         {
             _context = context;
             _commands = context.Commands;
             _content = context.Content;
             _config = context.Config;
+            _isOld = isOld;
         }
 
         public void RestoreQuests(SaveGame save)
@@ -69,6 +74,38 @@ namespace Pit.Save.Load
                 {
                     completed.Add(new CompletedQuest { QuestId = new ContentId(questId) });
                 }
+            }
+
+            RestoreTraining(active, completed, taken, done);
+        }
+
+        /// <summary>
+        /// An old save gets every quest of the training as completed. A newer one that has none, neither taken nor completed, is
+        /// from a build between the closed village and the training: it begins with the first, which nobody could give it.
+        /// </summary>
+        private void RestoreTraining(DynamicBuffer<ActiveQuest> active, DynamicBuffer<CompletedQuest> completed, HashSet<int> taken, HashSet<int> done)
+        {
+            ref var quests = ref _content.Value.Quests;
+            bool hasAny = false;
+            for (int q = 0; q < quests.Length; q++)
+            {
+                var id = quests[q].Id;
+                if (!quests[q].IsTraining)
+                {
+                    continue;
+                }
+
+                hasAny |= taken.Contains(id.Value) || done.Contains(id.Value);
+                if (_isOld && done.Add(id.Value))
+                {
+                    completed.Add(new CompletedQuest { QuestId = id });
+                }
+            }
+
+            int root = _content.Value.FindTrainingRoot();
+            if (!_isOld && !hasAny && root >= 0)
+            {
+                active.Add(new ActiveQuest { QuestId = quests[root].Id });
             }
         }
     }

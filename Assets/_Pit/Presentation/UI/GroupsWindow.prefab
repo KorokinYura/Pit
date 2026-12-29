@@ -4804,6 +4804,7 @@ GameObject:
   - component: {fileID: 5393366519301300464}
   - component: {fileID: 3021310884713860256}
   - component: {fileID: 8434502321074853533}
+  - component: {fileID: 7203318845120937461}
   m_Layer: 5
   m_Name: RecallButton
   m_TagString: Untagged
@@ -4876,6 +4877,18 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   Label: {fileID: 139513506732203722}
+--- !u!114 &7203318845120937461
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3631723797978223303}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb660db5f8427f84995bbd68c0f5ab71, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Pit.UI::Pit.UI.Common.HoverTip
 --- !u!222 &3021310884713860256
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -10204,6 +10217,7 @@ MonoBehaviour:
   Modes: {fileID: 8826518947802478442}
   SendButton: {fileID: 7254569142781906937}
   RecallButton: {fileID: 5393366519301300464}
+  RecallTip: {fileID: 7203318845120937461}
   RejoinButton: {fileID: 940369008299475903}
   DisbandButton: {fileID: 6623790341683459790}
 --- !u!1 &6756406208849892438

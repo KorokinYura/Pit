@@ -237,8 +237,10 @@ namespace Pit.Tests.Quests
             Quest(reward, "rat_hunt").RewardItems[0].Item = "missing_item";
             var required = new TestContent().Create();
             Quest(required, "king_slayer").Requires = "missing_quest";
+            var giver = new TestContent().Create();
+            Quest(giver, "rat_hunt").Giver = "stands_nowhere";
 
-            foreach (var (definitions, key) in new[] { (enemy, "missing_enemy"), (location, "missing_location"), (reward, "missing_item"), (required, "missing_quest") })
+            foreach (var (definitions, key) in new[] { (enemy, "missing_enemy"), (location, "missing_location"), (reward, "missing_item"), (required, "missing_quest"), (giver, "stands_nowhere") })
             {
                 Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<KeyNotFoundException>().With.Message.Contains(key));
             }

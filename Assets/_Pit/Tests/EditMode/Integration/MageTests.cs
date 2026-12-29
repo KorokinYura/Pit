@@ -58,7 +58,7 @@ namespace Pit.Tests.Integration
         {
             using var subscene = new SimulationSubscene();
             var content = new ShippedContent().Create();
-            content.Locations = new TestContent().Create().Locations;
+            new ShippedContent().UseTestMaps(content);
             using var sim = new SimTestWorld(content, settings: subscene.Find<SimConfigAuthoring>());
             var mage = sim.Hire("mage", MageContent.Mage);
             sim.SendGroup(sim.CreateGroup(mage), Arena);

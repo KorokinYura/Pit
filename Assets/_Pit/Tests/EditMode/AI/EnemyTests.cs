@@ -511,7 +511,7 @@ namespace Pit.Tests.AI
         private ContentDefinitions ShippedOnTestMaps()
         {
             var content = new ShippedContent().Create();
-            content.Locations = new TestContent().Create().Locations;
+            new ShippedContent().UseTestMaps(content);
             return content;
         }
 

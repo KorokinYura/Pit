@@ -361,7 +361,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   Plain: {fileID: 21300000, guid: 39487aa4d2832214390a87c0cb4b6701, type: 3}
-  Chosen: {fileID: 21300000, guid: 4431a2f6df5fd7a45a06b7e23efe9047, type: 3}
+  Chosen: {fileID: 21300000, guid: 7f9e2f1fd9cf4a39b96822b1453d5c5e, type: 3}
 --- !u!1 &292455900464765916
 GameObject:
   m_ObjectHideFlags: 0
@@ -931,7 +931,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: No one is in the hub.
+  m_text: No one is in the village.
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: fb5add11d02b3bf43b3008be6bef0a36, type: 2}
   m_sharedMaterial: {fileID: -1558859727738577881, guid: fb5add11d02b3bf43b3008be6bef0a36, type: 2}
@@ -3485,7 +3485,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   Plain: {fileID: 21300000, guid: 39487aa4d2832214390a87c0cb4b6701, type: 3}
-  Chosen: {fileID: 21300000, guid: 4431a2f6df5fd7a45a06b7e23efe9047, type: 3}
+  Chosen: {fileID: 21300000, guid: 7f9e2f1fd9cf4a39b96822b1453d5c5e, type: 3}
 --- !u!1 &2695974606553473271
 GameObject:
   m_ObjectHideFlags: 0
@@ -4446,6 +4446,7 @@ GameObject:
   - component: {fileID: 3360575253783595660}
   - component: {fileID: 6198785481823512276}
   - component: {fileID: 3256011099950971611}
+  - component: {fileID: 7734025519306418822}
   m_Layer: 5
   m_Name: StatsHeader
   m_TagString: Untagged
@@ -4511,6 +4512,43 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &7734025519306418822
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3247978916330908893}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e3e7c3c59fd4bb5be69eb98c5a44595, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Pit.UI::Pit.UI.Tavern.ClassStatsView
+  Title: {fileID: 8284581373612373063}
+  Labels:
+  - {fileID: 1836310739921293500}
+  - {fileID: 3862501542192123379}
+  - {fileID: 8405932771509002621}
+  - {fileID: 2635364381553851884}
+  - {fileID: 3012497599912453289}
+  - {fileID: 3114095222081875764}
+  - {fileID: 4129536893055059140}
+  - {fileID: 9184851471022240671}
+  - {fileID: 6659211598576101652}
+  - {fileID: 7947967460439217991}
+  - {fileID: 1416387760616388587}
+  Values:
+  - {fileID: 6741937607522587110}
+  - {fileID: 3398751810033072590}
+  - {fileID: 4651556025812055312}
+  - {fileID: 1687337809264581846}
+  - {fileID: 4897568715220490010}
+  - {fileID: 3845152859684590146}
+  - {fileID: 8448499902438805123}
+  - {fileID: 6003732497516682320}
+  - {fileID: 1904140291216221592}
+  - {fileID: 2597454888426085004}
+  - {fileID: 4308628794403469653}
 --- !u!1 &3248194260482475167
 GameObject:
   m_ObjectHideFlags: 0
@@ -5611,7 +5649,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: In the hub
+  m_text: In the village
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: fb5add11d02b3bf43b3008be6bef0a36, type: 2}
   m_sharedMaterial: {fileID: -1558859727738577881, guid: fb5add11d02b3bf43b3008be6bef0a36, type: 2}
@@ -6061,7 +6099,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Aldric
+  m_text: Leif
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: fb5add11d02b3bf43b3008be6bef0a36, type: 2}
   m_sharedMaterial: {fileID: -1558859727738577881, guid: fb5add11d02b3bf43b3008be6bef0a36, type: 2}
@@ -9600,6 +9638,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6642208164679593152}
+  - component: {fileID: 5120934477180265513}
   m_Layer: 5
   m_Name: Editor
   m_TagString: Untagged
@@ -9640,6 +9679,39 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 506, y: 312}
   m_Pivot: {x: 0, y: 1}
+--- !u!114 &5120934477180265513
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6719721947712914395}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d8c6e1f35d204b21b2cc002cc24ec64f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Pit.UI::Pit.UI.Tavern.LookRowsView
+  Labels:
+  - {fileID: 7328645825076194293}
+  - {fileID: 8954879129837523991}
+  - {fileID: 6828267703081534198}
+  - {fileID: 5557600444157035313}
+  Bodies:
+  - {fileID: 2525367864330753895}
+  - {fileID: 3428684473221383522}
+  BodyLabels:
+  - {fileID: 1496642068671343492}
+  - {fileID: 2669516205214805251}
+  HairLeft: {fileID: 3803982207459987165}
+  HairRight: {fileID: 5731529429460815095}
+  HairBox: {fileID: 1637314990182834026}
+  BeardLeft: {fileID: 3682192592202473019}
+  BeardRight: {fileID: 1947722239356408577}
+  BeardBox: {fileID: 4526457106512008175}
+  BeardTip: {fileID: 7120685844689240658}
+  SwatchTemplate: {fileID: 3397151609182479293}
+  SwatchPitch: 22
+  RandomLook: {fileID: 4414538454098741694}
 --- !u!1 &6830906403366354272
 GameObject:
   m_ObjectHideFlags: 0
@@ -9761,33 +9833,8 @@ MonoBehaviour:
   ClassScroll: {fileID: 1923898047245681085}
   ClassRowTemplate: {fileID: 4991369134610385448}
   ClassPitch: 30
-  Headers:
-  - {fileID: 6513672851529324835}
-  - {fileID: 8284581373612373063}
-  StatLabels:
-  - {fileID: 1836310739921293500}
-  - {fileID: 3862501542192123379}
-  - {fileID: 8405932771509002621}
-  - {fileID: 2635364381553851884}
-  - {fileID: 3012497599912453289}
-  - {fileID: 3114095222081875764}
-  - {fileID: 4129536893055059140}
-  - {fileID: 9184851471022240671}
-  - {fileID: 6659211598576101652}
-  - {fileID: 7947967460439217991}
-  - {fileID: 1416387760616388587}
-  StatValues:
-  - {fileID: 6741937607522587110}
-  - {fileID: 3398751810033072590}
-  - {fileID: 4651556025812055312}
-  - {fileID: 1687337809264581846}
-  - {fileID: 4897568715220490010}
-  - {fileID: 3845152859684590146}
-  - {fileID: 8448499902438805123}
-  - {fileID: 6003732497516682320}
-  - {fileID: 1904140291216221592}
-  - {fileID: 2597454888426085004}
-  - {fileID: 4308628794403469653}
+  ClassHeader: {fileID: 6513672851529324835}
+  Stats: {fileID: 7734025519306418822}
   WearLabel: {fileID: 8414980907950565260}
   WearLines:
   - {fileID: 1530374137494097039}
@@ -9796,31 +9843,11 @@ MonoBehaviour:
   - {fileID: 6707897820585614435}
   Portrait: {fileID: 6420848616973283865}
   Plate: {fileID: 5449368181701079771}
-  EditorLabels:
-  - {fileID: 1327079722836845611}
-  - {fileID: 7328645825076194293}
-  - {fileID: 8954879129837523991}
-  - {fileID: 6828267703081534198}
-  - {fileID: 5557600444157035313}
+  NameLabel: {fileID: 1327079722836845611}
   Name: {fileID: 5436875817383208137}
   Die: {fileID: 7758663723864190556}
   DieTip: {fileID: 5247227116261896730}
-  Bodies:
-  - {fileID: 2525367864330753895}
-  - {fileID: 3428684473221383522}
-  BodyLabels:
-  - {fileID: 1496642068671343492}
-  - {fileID: 2669516205214805251}
-  HairLeft: {fileID: 3803982207459987165}
-  HairRight: {fileID: 5731529429460815095}
-  HairBox: {fileID: 1637314990182834026}
-  BeardLeft: {fileID: 3682192592202473019}
-  BeardRight: {fileID: 1947722239356408577}
-  BeardBox: {fileID: 4526457106512008175}
-  BeardTip: {fileID: 7120685844689240658}
-  SwatchTemplate: {fileID: 3397151609182479293}
-  SwatchPitch: 22
-  RandomLook: {fileID: 4414538454098741694}
+  LookRows: {fileID: 5120934477180265513}
   PriceLabel: {fileID: 7216711528945491066}
   Free: {fileID: 5683532053656643653}
   GoldIcon: {fileID: 3831433617570801299}
@@ -9831,7 +9858,6 @@ MonoBehaviour:
   HubRowTemplate: {fileID: 7786317864213246747}
   HubPitch: 44
   HubEmpty: {fileID: 3938883630175736919}
-  EditorRoot: {fileID: 6719721947712914395}
   LooksEditorShift: 48
   LooksMessage: {fileID: 1954422741782527136}
   LooksMessageTip: {fileID: 3920744737769468801}

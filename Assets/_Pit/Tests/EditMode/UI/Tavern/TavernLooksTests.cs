@@ -157,10 +157,10 @@ namespace Pit.Tests.UI.Tavern
             _stage.Click(Row(view, bo).Button);
             Frame();
             Assert.That(Looks().Look, Is.EqualTo(second), "Bo's look loaded");
-            Assert.That(view.HairBox.text, Is.EqualTo(_stage.Assets.HairstyleName(second.Hair)));
+            Assert.That(view.LookRows.HairBox.text, Is.EqualTo(_stage.Assets.HairstyleName(second.Hair)));
             Assert.That(view.Apply.interactable, Is.False, "nothing changed");
 
-            _stage.Click(view.HairRight);
+            _stage.Click(view.LookRows.HairRight);
             Frame();
             Assert.That(Looks().Look, Is.Not.EqualTo(second));
             Assert.That(view.Apply.interactable, Is.True);
@@ -179,7 +179,7 @@ namespace Pit.Tests.UI.Tavern
         {
             var ada = Sim.Hire("Ada", "warrior");
             var view = OpenLooks();
-            _stage.Click(view.HairRight);
+            _stage.Click(view.LookRows.HairRight);
             Frame();
             var look = Looks().Look;
 
@@ -207,7 +207,7 @@ namespace Pit.Tests.UI.Tavern
         {
             Sim.Hire("Ada", "warrior");
             var view = OpenLooks();
-            _stage.Click(view.HairRight);
+            _stage.Click(view.LookRows.HairRight);
             Frame();
             var look = Looks().Look;
 
@@ -233,7 +233,7 @@ namespace Pit.Tests.UI.Tavern
             {
                 // One step from the character's look each time: the kept changes would wrap the hairstyles back to it.
                 _stage.Click(view.Reset);
-                _stage.Click(view.HairRight);
+                _stage.Click(view.LookRows.HairRight);
                 Frame();
                 _stage.Click(view.Apply);
                 Sent.Looks.Clear();
@@ -262,7 +262,7 @@ namespace Pit.Tests.UI.Tavern
         {
             Sim.Hire("Ada", "warrior");
             var view = OpenLooks();
-            _stage.Click(view.HairRight);
+            _stage.Click(view.LookRows.HairRight);
             Frame();
 
             _stage.Click(view.Apply);
@@ -284,9 +284,9 @@ namespace Pit.Tests.UI.Tavern
             Sim.Queue(new SetAppearanceRequest { Character = ada, Value = second });
             Tick();
             Assert.That(Looks().Look, Is.EqualTo(second), "followed");
-            Assert.That(view.HairBox.text, Is.EqualTo(_stage.Assets.HairstyleName(second.Hair)));
+            Assert.That(view.LookRows.HairBox.text, Is.EqualTo(_stage.Assets.HairstyleName(second.Hair)));
 
-            _stage.Click(view.HairRight);
+            _stage.Click(view.LookRows.HairRight);
             Frame();
             var changed = Looks().Look;
             Assert.That(changed, Is.Not.EqualTo(second), "precondition: a change in progress");
@@ -306,14 +306,14 @@ namespace Pit.Tests.UI.Tavern
             var bo = Sim.Hire("Bo", "warrior", second);
             var view = OpenLooks();
 
-            _stage.Click(view.HairRight);
+            _stage.Click(view.LookRows.HairRight);
             _stage.Click(Row(view, bo).Button);
             Frame();
             _stage.Click(Row(view, ada).Button);
             Frame();
             Assert.That(Looks().Look, Is.EqualTo(first), "another character chosen: dropped");
 
-            _stage.Click(view.HairRight);
+            _stage.Click(view.LookRows.HairRight);
             Frame();
             _stage.Click(view.Tabs[(int)TavernTab.Hire]);
             Frame();
@@ -322,7 +322,7 @@ namespace Pit.Tests.UI.Tavern
             Assert.That(Looks().Chosen, Is.EqualTo(ada), "the chosen one kept");
             Assert.That(Looks().Look, Is.EqualTo(first), "another tab: dropped");
 
-            _stage.Click(view.HairRight);
+            _stage.Click(view.LookRows.HairRight);
             Frame();
             new BuildingWindows(Windows, _stage.Assets).Open(BuildingKind.Tavern);
             Frame();
@@ -347,7 +347,7 @@ namespace Pit.Tests.UI.Tavern
 
             _stage.Click(view.Tabs[(int)TavernTab.Looks]);
             Frame();
-            _stage.Click(view.HairRight);
+            _stage.Click(view.LookRows.HairRight);
             Frame();
             Assert.That(Looks().Look.Hair, Is.Not.EqualTo(first.Hair), "precondition: Looks changed");
             Assert.That(window.Look, Is.EqualTo(rolled), "Hire's look untouched");
@@ -356,9 +356,9 @@ namespace Pit.Tests.UI.Tavern
             Frame();
             Assert.That(window.Look, Is.EqualTo(rolled));
             Assert.That(view.Name.Text, Is.EqualTo(name));
-            Assert.That(view.HairBox.text, Is.EqualTo(_stage.Assets.HairstyleName(rolled.Hair)), "the editor shows Hire's look");
+            Assert.That(view.LookRows.HairBox.text, Is.EqualTo(_stage.Assets.HairstyleName(rolled.Hair)), "the editor shows Hire's look");
             Assert.That(view.Plate.text, Is.EqualTo(name));
-            Assert.That(view.EditorRoot.activeSelf, Is.True);
+            Assert.That(view.LookRows.gameObject.activeSelf, Is.True);
         }
 
         [Test]
@@ -370,7 +370,7 @@ namespace Pit.Tests.UI.Tavern
             var view = OpenLooks();
             _stage.Click(Row(view, bo).Button);
             Frame();
-            _stage.Click(view.HairRight);
+            _stage.Click(view.LookRows.HairRight);
             Frame();
 
             Sim.SendGroup(Sim.CreateGroup(bo), "arena");
@@ -386,8 +386,8 @@ namespace Pit.Tests.UI.Tavern
             Assert.That(Shown(view), Is.Empty);
             Assert.That(Looks().Chosen, Is.EqualTo(Entity.Null));
             Assert.That(view.HubEmpty.gameObject.activeSelf, Is.True);
-            Assert.That(view.HubEmpty.text, Is.EqualTo("No one is in the hub."));
-            Assert.That(view.EditorRoot.activeSelf, Is.False, "the editor's rows hidden");
+            Assert.That(view.HubEmpty.text, Is.EqualTo("No one is in the village."));
+            Assert.That(view.LookRows.gameObject.activeSelf, Is.False, "the editor's rows hidden");
             Assert.That(view.Portrait.gameObject.activeSelf, Is.False, "no drawing");
             Assert.That(view.Plate.transform.parent.gameObject.activeSelf, Is.False, "no plate");
             Assert.That(view.Reset.interactable, Is.False);
@@ -397,7 +397,7 @@ namespace Pit.Tests.UI.Tavern
 
             _stage.Click(view.Tabs[(int)TavernTab.Hire]);
             Frame();
-            Assert.That(view.EditorRoot.activeSelf, Is.True, "Hire's editor");
+            Assert.That(view.LookRows.gameObject.activeSelf, Is.True, "Hire's editor");
             Assert.That(view.Portrait.gameObject.activeSelf, Is.True);
             Assert.That(view.Plate.transform.parent.gameObject.activeSelf, Is.True);
         }
@@ -408,7 +408,7 @@ namespace Pit.Tests.UI.Tavern
             var view = OpenLooks();
 
             Assert.That(view.HubEmpty.gameObject.activeSelf, Is.True);
-            Assert.That(view.EditorRoot.activeSelf, Is.False);
+            Assert.That(view.LookRows.gameObject.activeSelf, Is.False);
             Assert.That(view.Apply.interactable, Is.False);
         }
 
@@ -423,7 +423,7 @@ namespace Pit.Tests.UI.Tavern
             Sim.Hire("Ada", "warrior");
             var view = Open();
             Assert.That(view.TabLabels[(int)TavernTab.Looks].text, Is.EqualTo("Appearance"));
-            var rows = (RectTransform)view.EditorRoot.transform;
+            var rows = (RectTransform)view.LookRows.transform;
             Assert.That(rows.anchoredPosition, Is.EqualTo(Vector2.zero), "Hire's rows");
             Assert.That(BodyRow(view).Select(part => part.activeSelf), Has.All.True, "Hire's body row");
 
@@ -432,9 +432,9 @@ namespace Pit.Tests.UI.Tavern
             Assert.That(BodyRow(view).Select(part => part.activeSelf), Has.All.False, "no body row");
             Assert.That(rows.anchoredPosition, Is.EqualTo(new Vector2(0f, view.LooksEditorShift)));
             Assert.That(view.LooksEditorShift, Is.EqualTo(48f), "the manifest's rowsHire.hair - rowsLooks.hair: the name and body rows");
-            var hairLabel = (RectTransform)view.EditorLabels[TavernView.HairRow].transform;
-            var bodyLabel = (RectTransform)view.EditorLabels[TavernView.BodyRow].transform;
-            var nameLabel = (RectTransform)view.EditorLabels[TavernView.NameRow].transform;
+            var hairLabel = (RectTransform)view.LookRows.Labels[LookRowsView.HairRow].transform;
+            var bodyLabel = (RectTransform)view.LookRows.Labels[LookRowsView.BodyRow].transform;
+            var nameLabel = (RectTransform)view.NameLabel.transform;
             Assert.That(hairLabel.anchoredPosition.y + view.LooksEditorShift, Is.EqualTo(nameLabel.anchoredPosition.y), "the hair row where Hire's first row is: no gap");
             Assert.That(bodyLabel.anchoredPosition.y - hairLabel.anchoredPosition.y, Is.EqualTo(view.LooksEditorShift / 2f), "precondition: one row apart");
 
@@ -458,13 +458,13 @@ namespace Pit.Tests.UI.Tavern
 
             for (int i = 0; i < 100; i++)
             {
-                _stage.Click(view.RandomLook);
+                _stage.Click(view.LookRows.RandomLook);
                 Frame();
                 var look = Looks().Look;
                 Assert.That(look.Body, Is.EqualTo(body), $"roll {i}");
                 Assert.That(Sim.GetSingleton<ContentDatabase>().Blob.Value.Appearance.IsValid(look), Is.True, $"roll {i}");
                 looks.Add(look);
-                Assert.That(view.BeardRight.interactable, Is.EqualTo(body == BodyType.Male), $"roll {i}: the beard row by the body");
+                Assert.That(view.LookRows.BeardRight.interactable, Is.EqualTo(body == BodyType.Male), $"roll {i}: the beard row by the body");
             }
 
             Assert.That(looks.Count, Is.GreaterThan(1), "it rolls the rest");
@@ -483,15 +483,15 @@ namespace Pit.Tests.UI.Tavern
 
             for (int i = 0; i < women.Count * 2; i++)
             {
-                _stage.Click(view.HairRight);
+                _stage.Click(view.LookRows.HairRight);
                 Frame();
                 seen.Add(Looks().Look.Hair);
-                Assert.That(view.HairBox.text, Is.EqualTo(_stage.Assets.HairstyleName(Looks().Look.Hair)));
+                Assert.That(view.LookRows.HairBox.text, Is.EqualTo(_stage.Assets.HairstyleName(Looks().Look.Hair)));
             }
 
             for (int i = 0; i < women.Count; i++)
             {
-                _stage.Click(view.HairLeft);
+                _stage.Click(view.LookRows.HairLeft);
                 Frame();
                 seen.Add(Looks().Look.Hair);
             }
@@ -511,7 +511,7 @@ namespace Pit.Tests.UI.Tavern
             var bodies = new HashSet<BodyType>();
             for (int i = 0; i < 100; i++)
             {
-                _stage.Click(view.RandomLook);
+                _stage.Click(view.LookRows.RandomLook);
                 Frame();
                 var look = Controller().Look;
                 bodies.Add(look.Body);
@@ -523,7 +523,7 @@ namespace Pit.Tests.UI.Tavern
             Frame();
             for (int i = 0; i < 100; i++)
             {
-                _stage.Click(view.RandomLook);
+                _stage.Click(view.LookRows.RandomLook);
                 Frame();
                 var look = Looks().Look;
                 Assert.That(look.Body, Is.EqualTo(BodyType.Female));
@@ -538,7 +538,7 @@ namespace Pit.Tests.UI.Tavern
             Sim.Hire("Ada", "warrior", LookOf(BodyType.Male));
             var view = OpenLooks();
 
-            view.Bodies[(int)BodyType.Female].onClick.Invoke();
+            view.LookRows.Bodies[(int)BodyType.Female].onClick.Invoke();
             Frame();
 
             Assert.That(Looks().Look, Is.EqualTo(LookOf(BodyType.Male)));
@@ -723,7 +723,7 @@ namespace Pit.Tests.UI.Tavern
         /// <summary>The body row: its label and its buttons.</summary>
         private IEnumerable<GameObject> BodyRow(TavernView view)
         {
-            return view.Bodies.Select(body => body.gameObject).Append(view.EditorLabels[TavernView.BodyRow].gameObject);
+            return view.LookRows.Bodies.Select(body => body.gameObject).Append(view.LookRows.Labels[LookRowsView.BodyRow].gameObject);
         }
 
         /// <summary>A valid look with this body: the body's first hairstyle, the content's first skin tone, no beard.</summary>

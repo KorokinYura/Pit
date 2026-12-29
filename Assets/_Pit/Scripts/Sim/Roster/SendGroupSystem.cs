@@ -18,7 +18,7 @@ namespace Pit.Sim.Roster
     /// its body lying on the next spot of the same formation with its Fallen.Tick kept (FallenMembers.Fall); a hub
     /// group has fallen members only when a loaded group goes back into its location, every one of them when it was
     /// saved wiped out (then only bodies arrive). The hub location is not a destination: a group is in the hub while it
-    /// has no location. Requests are handled in group PersistentId order, then by location id; a second request for a
+    /// has no location. A location that isn't open yet (OpenedLocation) is refused. Requests are handled in group PersistentId order, then by location id; a second request for a
     /// group sent this tick is rejected.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
@@ -34,6 +34,7 @@ namespace Pit.Sim.Roster
             state.RequireForUpdate(_requests);
             state.RequireForUpdate<MovementRules>();
             state.RequireForUpdate<LocationRegistry>();
+            state.RequireForUpdate<OpenedLocations>();
             state.RequireForUpdate<ContentDatabase>();
             state.RequireForUpdate<ColliderLibrary>();
         }
@@ -43,6 +44,7 @@ namespace Pit.Sim.Roster
         {
             var content = SystemAPI.GetSingleton<ContentDatabase>().Blob;
             var registry = new LocationLookup(SystemAPI.GetSingletonBuffer<LocationEntry>(true));
+            var opened = new OpenedLocationLookup(SystemAPI.GetSingletonBuffer<OpenedLocation>(true));
             var groups = SystemAPI.GetComponentLookup<Group>(true);
             var locations = SystemAPI.GetComponentLookup<Location>(true);
             var entries = SystemAPI.GetBufferLookup<GroupMemberEntry>(true);
@@ -119,7 +121,13 @@ namespace Pit.Sim.Roster
                 var location = locations[locationEntity];
                 if (content.Value.Locations[location.ContentIndex].IsHub)
                 {
-                    rejections.Reject("A group can't be sent to the hub; recall it instead.");
+                    rejections.Reject("A group can't be sent to the village; recall it instead.");
+                    continue;
+                }
+
+                if (!opened.IsOpen(location.DefinitionId))
+                {
+                    rejections.Reject(LocationRefusals.LocationClosed);
                     continue;
                 }
 

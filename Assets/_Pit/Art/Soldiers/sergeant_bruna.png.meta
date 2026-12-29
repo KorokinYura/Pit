@@ -1,0 +1,678 @@
+fileFormatVersion: 2
+guid: 07b728b42260ee5478910bf0cb20f9dd
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 3985992299264191461
+    second: sergeant_bruna_0
+  - first:
+      213: -5262331620546989483
+    second: sergeant_bruna_1
+  - first:
+      213: 4148338169553887549
+    second: sergeant_bruna_2
+  - first:
+      213: -1622587180607641430
+    second: sergeant_bruna_3
+  - first:
+      213: -473172951297007357
+    second: sergeant_bruna_4
+  - first:
+      213: -7736723117579816770
+    second: sergeant_bruna_5
+  - first:
+      213: 2707380429165408177
+    second: sergeant_bruna_6
+  - first:
+      213: 4388074500543188075
+    second: sergeant_bruna_7
+  - first:
+      213: -3036983461834313184
+    second: sergeant_bruna_8
+  - first:
+      213: -4423745588525572634
+    second: sergeant_bruna_9
+  - first:
+      213: 2166260592126427704
+    second: sergeant_bruna_10
+  - first:
+      213: 2800022523240708057
+    second: sergeant_bruna_11
+  - first:
+      213: -4981555262654936659
+    second: sergeant_bruna_12
+  - first:
+      213: 303347506475748258
+    second: sergeant_bruna_13
+  - first:
+      213: 1037058709485624082
+    second: sergeant_bruna_14
+  - first:
+      213: -7687791944888627241
+    second: sergeant_bruna_15
+  - first:
+      213: -3811737909255725669
+    second: sergeant_bruna_16
+  - first:
+      213: 6602992354200197497
+    second: sergeant_bruna_17
+  - first:
+      213: 3962419641364884888
+    second: sergeant_bruna_18
+  - first:
+      213: -8257667561723192163
+    second: sergeant_bruna_19
+  - first:
+      213: -5327413974029094581
+    second: sergeant_bruna_20
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: sergeant_bruna_idle_0
+      rect:
+        serializedVersion: 2
+        x: 85
+        y: 41
+        width: 48
+        height: 53
+      alignment: 9
+      pivot: {x: 0.3125, y: 0.056603774}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ec4cf631b6118794c970a4d932ccf7c6
+      internalID: -2026879614
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sergeant_bruna_idle_1
+      rect:
+        serializedVersion: 2
+        x: 135
+        y: 41
+        width: 48
+        height: 53
+      alignment: 9
+      pivot: {x: 0.3125, y: 0.056603774}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fe588ca5637ac9c4097e618b2735fc35
+      internalID: -863750273
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sergeant_bruna_idle_2
+      rect:
+        serializedVersion: 2
+        x: 401
+        y: 42
+        width: 47
+        height: 52
+      alignment: 9
+      pivot: {x: 0.31914893, y: 0.057692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 21cc625de9fea6c4ba34a4173c9aa503
+      internalID: 1849043776
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sergeant_bruna_ready_0
+      rect:
+        serializedVersion: 2
+        x: 498
+        y: 42
+        width: 43
+        height: 52
+      alignment: 9
+      pivot: {x: 0.3488372, y: 0.057692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cb099ff4978a07848af64d41d51b2b84
+      internalID: 1009601112
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sergeant_bruna_ready_1
+      rect:
+        serializedVersion: 2
+        x: 543
+        y: 42
+        width: 43
+        height: 52
+      alignment: 9
+      pivot: {x: 0.3488372, y: 0.057692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8212ac016766e7344b3de75a3b360e4e
+      internalID: 1786485529
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sergeant_bruna_ready_2
+      rect:
+        serializedVersion: 2
+        x: 713
+        y: 43
+        width: 43
+        height: 51
+      alignment: 9
+      pivot: {x: 0.3488372, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 14e0438c94365e44999126ffa5b6bf10
+      internalID: -44964205
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sergeant_bruna_walk_0
+      rect:
+        serializedVersion: 2
+        x: 588
+        y: 42
+        width: 43
+        height: 52
+      alignment: 9
+      pivot: {x: 0.3488372, y: 0.03846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c112062f8f1c7f54799000630443176b
+      internalID: 1436635191
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sergeant_bruna_walk_1
+      rect:
+        serializedVersion: 2
+        x: 450
+        y: 42
+        width: 46
+        height: 52
+      alignment: 9
+      pivot: {x: 0.3478261, y: 0.057692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 321eaff7bab18e54e8b269422c30a2cf
+      internalID: 1531331848
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sergeant_bruna_walk_2
+      rect:
+        serializedVersion: 2
+        x: 37
+        y: 40
+        width: 46
+        height: 54
+      alignment: 9
+      pivot: {x: 0.3478261, y: 0.09259259}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9c2c131900cb6894a82061de0d8df5b2
+      internalID: 595999407
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sergeant_bruna_walk_3
+      rect:
+        serializedVersion: 2
+        x: 185
+        y: 41
+        width: 43
+        height: 53
+      alignment: 9
+      pivot: {x: 0.3488372, y: 0.056603774}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f5491bd1494ade843b05d99800000588
+      internalID: -1252156152
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sergeant_bruna_walk_4
+      rect:
+        serializedVersion: 2
+        x: 758
+        y: 43
+        width: 39
+        height: 51
+      alignment: 9
+      pivot: {x: 0.35897437, y: 0.039215688}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dfbd9561913a2d849853152a43b309d3
+      internalID: 1717160577
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sergeant_bruna_walk_5
+      rect:
+        serializedVersion: 2
+        x: 633
+        y: 42
+        width: 39
+        height: 52
+      alignment: 9
+      pivot: {x: 0.35897437, y: 0.057692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2ed99df8551d17145a33d825b1e78df5
+      internalID: 353645461
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sergeant_bruna_attack_0
+      rect:
+        serializedVersion: 2
+        x: 674
+        y: 42
+        width: 37
+        height: 52
+      alignment: 9
+      pivot: {x: 0.4054054, y: 0.057692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 432ebb2cdcb72f540815364843884403
+      internalID: 760148453
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sergeant_bruna_attack_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 38
+        width: 35
+        height: 56
+      alignment: 9
+      pivot: {x: 0.45714286, y: 0.05357143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 56d23420e1dee514d91a834bb856feef
+      internalID: 174452573
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sergeant_bruna_attack_2
+      rect:
+        serializedVersion: 2
+        x: 230
+        y: 42
+        width: 60
+        height: 52
+      alignment: 9
+      pivot: {x: 0.23333333, y: 0.057692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1d1c87ffc2f0c34449b13bd8693fd41b
+      internalID: -967534781
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sergeant_bruna_attack_3
+      rect:
+        serializedVersion: 2
+        x: 292
+        y: 42
+        width: 54
+        height: 52
+      alignment: 9
+      pivot: {x: 0.25925925, y: 0.057692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cd872ae21d89ca04a87cb3b61d197fe2
+      internalID: 1778089190
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sergeant_bruna_attack_4
+      rect:
+        serializedVersion: 2
+        x: 348
+        y: 42
+        width: 51
+        height: 52
+      alignment: 9
+      pivot: {x: 0.29411766, y: 0.057692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e3ab1a263db039b4fa7878658e88d70e
+      internalID: -1491508178
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sergeant_bruna_die_0
+      rect:
+        serializedVersion: 2
+        x: 799
+        y: 44
+        width: 46
+        height: 50
+      alignment: 9
+      pivot: {x: 0.32608697, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0aa20a08a954f3b4cbdcd51c7ef414f4
+      internalID: 1094101649
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sergeant_bruna_die_1
+      rect:
+        serializedVersion: 2
+        x: 847
+        y: 48
+        width: 58
+        height: 46
+      alignment: 9
+      pivot: {x: 0.36206895, y: 0.02173913}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c7099579ebcd2374b89023f18023cb85
+      internalID: 328798021
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sergeant_bruna_die_2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 59
+        height: 36
+      alignment: 9
+      pivot: {x: 0.44067797, y: 0.1388889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6a820efc000a1aa4b914387b2605cc87
+      internalID: -1038046645
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sergeant_bruna_die_3
+      rect:
+        serializedVersion: 2
+        x: 907
+        y: 57
+        width: 57
+        height: 37
+      alignment: 9
+      pivot: {x: 0.45614034, y: 0.16216215}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2fce24e299a1b3249acf14b5d63ac9b3
+      internalID: -1239157141
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: ce5cf1f961f333d4a914ab68072ebf81
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      sergeant_bruna_attack_0: 760148453
+      sergeant_bruna_attack_1: 174452573
+      sergeant_bruna_attack_2: -967534781
+      sergeant_bruna_attack_3: 1778089190
+      sergeant_bruna_attack_4: -1491508178
+      sergeant_bruna_die_0: 1094101649
+      sergeant_bruna_die_1: 328798021
+      sergeant_bruna_die_2: -1038046645
+      sergeant_bruna_die_3: -1239157141
+      sergeant_bruna_idle_0: -2026879614
+      sergeant_bruna_idle_1: -863750273
+      sergeant_bruna_idle_2: 1849043776
+      sergeant_bruna_ready_0: 1009601112
+      sergeant_bruna_ready_1: 1786485529
+      sergeant_bruna_ready_2: -44964205
+      sergeant_bruna_walk_0: 1436635191
+      sergeant_bruna_walk_1: 1531331848
+      sergeant_bruna_walk_2: 595999407
+      sergeant_bruna_walk_3: -1252156152
+      sergeant_bruna_walk_4: 1717160577
+      sergeant_bruna_walk_5: 353645461
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

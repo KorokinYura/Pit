@@ -27,15 +27,21 @@ namespace Pit.Tests.Content
         private const string PlaceholderFolder = "Assets/_Pit/Art/Placeholders/Units/";
         private const string EnemiesFolder = "Assets/_Pit/Art/Enemies/";
         private const string EnemiesManifest = "enemies.manifest.json";
+        private const string SoldiersFolder = "Assets/_Pit/Art/Soldiers/";
+        private const string SoldiersManifest = "soldiers.manifest.json";
+        /// <summary>Ends the key of a soldier across the road, drawn as the one at the gate.</summary>
+        private const string Road = "_road";
         private const string AtlasPath = "Assets/_Pit/Art/Placeholders/UnitsAtlas.spriteatlasv2";
         private const string ArtFolder = "Assets/_Pit/Art/";
         private const string ProjectilesFolder = ArtFolder + "Projectiles";
         private const float FallbackPixelsPerUnit = 128f;
-        private readonly string[] _beasts = { "rat", "rat_king", "wolf" };
+        private readonly string[] _beasts = { "rat", "big_rat", "rat_king", "viper", "fox", "wolf" };
+        private readonly string[] _soldiers = { "soldier", "soldier_shield", "soldier_archer", "soldier_knight", "sergeant_bruna" };
         // The sheets each enemy is drawn from, its Look's first and its OtherLooks' in their order.
         private readonly Dictionary<string, string[]> _enemySheets = new Dictionary<string, string[]>
         {
             ["rat"] = new[] { "rat" }, ["rat_king"] = new[] { "rat_king" }, ["wolf"] = new[] { "wolf" },
+            ["big_rat"] = new[] { "big_rat" }, ["viper"] = new[] { "viper" }, ["fox"] = new[] { "fox" },
             ["bandit"] = new[] { "bandit", "bandit_shaved", "bandit_bandana" }, ["bandit_archer"] = new[] { "bandit_archer" },
         };
 
@@ -338,7 +344,7 @@ namespace Pit.Tests.Content
                 packed.Add(AssetDatabase.GetAssetPath(packable));
             }
 
-            foreach (var sprite in Sprites(config.FallbackLook).Concat(UnitSprites()))
+            foreach (var sprite in Sprites(config.FallbackLook).Concat(UnitSprites()).Concat(SoldierSprites()))
             {
                 string path = AssetDatabase.GetAssetPath(sprite);
                 Assert.That(packed.Exists(folder => path == folder || path.StartsWith(folder + "/")), Is.True, $"{sprite.name} ({path}) is packed by the units atlas");
@@ -346,16 +352,17 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>
-        /// People and enemies are drawn from one texture: the units' atlas has them all on one page. Once they don't fit it, every
+        /// People, enemies and soldiers are drawn from one texture: the units' atlas has them all on one page. Once they don't fit it, every
         /// change from one page to the other within the crowd is a texture change.
         /// </summary>
         [Test]
         public void UnitSprites_OnOnePage()
         {
             // A packed sprite's texture is its atlas's page, here in EditMode too.
-            var pages = UnitSprites().GroupBy(sprite => sprite.texture).Select(page => $"{page.Key.name} {page.Key.width}x{page.Key.height}: {page.Distinct().Count()} sprites").ToList();
+            var sprites = UnitSprites().Concat(SoldierSprites()).ToList();
+            var pages = sprites.GroupBy(sprite => sprite.texture).Select(page => $"{page.Key.name} {page.Key.width}x{page.Key.height}: {page.Distinct().Count()} sprites").ToList();
 
-            Assert.That(UnitSprites().All(sprite => sprite.packed), Is.True);
+            Assert.That(sprites.All(sprite => sprite.packed), Is.True);
             Assert.That(pages, Has.Count.EqualTo(1), string.Join("; ", pages));
         }
 
@@ -389,7 +396,7 @@ namespace Pit.Tests.Content
         public void EnemyLooks_TheManifestsClips()
         {
             var manifest = LoadEnemiesManifest();
-            var enemies = new ShippedContent().LoadCatalog().Assets.OfType<EnemyAsset>().ToList();
+            var enemies = new ShippedContent().LoadCatalog().Assets.OfType<EnemyAsset>().Where(enemy => !enemy.IsDummy).ToList();
             Assert.That(enemies.Select(enemy => enemy.name), Is.EquivalentTo(_enemySheets.Keys));
             float pixelsPerUnit = (float)manifest["pixelsPerUnit"]!;
             foreach (var enemy in enemies)
@@ -411,6 +418,50 @@ namespace Pit.Tests.Content
             }
         }
 
+        /// <summary>The training dummy only stands: one picture, as it is drawn, and no clip of anything it never does.</summary>
+        [Test]
+        public void Dummy_OneStillPicture()
+        {
+            var dummy = new ShippedContent().LoadCatalog().Assets.OfType<EnemyAsset>().Single(enemy => enemy.IsDummy);
+            var look = dummy.AllLooks.Single();
+
+            Assert.That(dummy.name, Is.EqualTo("training_dummy"));
+            Assert.That(look.Idle.IsComplete, Is.True);
+            Assert.That(look.Idle.Frames.Select(AssetDatabase.GetAssetPath), Is.EqualTo(new[] { ArtFolder + "Outpost/dummy.png" }));
+            Assert.That(look.Ready.Frames.Concat(look.Walk.Frames).Concat(look.Die.Frames), Is.Empty);
+            Assert.That(look.Swings, Is.Empty);
+            Assert.That((look.Tint, look.Trail), Is.EqualTo((Color.white, SwingTrail.None)));
+            Assert.That(look.ShadowWidth, Is.GreaterThan(0f));
+            var picture = look.Idle.Frames[0].bounds;
+            Assert.That(look.Frame.width, Is.GreaterThan(0f).And.LessThanOrEqualTo(picture.size.x));
+            Assert.That(look.Frame.yMin, Is.GreaterThanOrEqualTo(picture.min.y - 0.001f), "from the foot of the post");
+            Assert.That(look.Frame.yMax, Is.LessThanOrEqualTo(picture.max.y + 0.001f), "to its head");
+        }
+
+        /// <summary>Every soldier sheet has its NPC, the two across the road (Road) are the gate's once more; each stands with the sheet's idle clip and frame, in its own colors, on a person's shadow.</summary>
+        [Test]
+        public void NpcLooks_TheSoldiersIdleClips()
+        {
+            var manifest = JObject.Parse(File.ReadAllText(SoldiersFolder + SoldiersManifest));
+            float pixelsPerUnit = (float)manifest["pixelsPerUnit"]!;
+            var npcs = AssetDatabase.FindAssets("t:NpcAsset").Select(guid => AssetDatabase.LoadAssetAtPath<NpcAsset>(AssetDatabase.GUIDToAssetPath(guid))).ToList();
+
+            Assert.That(npcs.Select(npc => npc.name), Is.EquivalentTo(_soldiers.Append("soldier" + Road).Append("soldier_shield" + Road)));
+            foreach (var npc in npcs)
+            {
+                string sheetName = npc.name.EndsWith(Road) ? npc.name.Substring(0, npc.name.Length - Road.Length) : npc.name;
+                var sheet = manifest["sheets"]![sheetName]!;
+                var idle = npc.Look.Idle;
+                Assert.That(idle.IsComplete, Is.True, npc.name);
+                Assert.That(idle.Frames.Select(frame => frame.name), Is.EqualTo(sheet["clips"]!["idle"]!.Select(number => (string?)sheet["sprites"]![(int)number]!["name"])), npc.name);
+                Assert.That(idle.Frames.Select(AssetDatabase.GetAssetPath), Is.All.EqualTo(SoldiersFolder + sheetName + ".png"), npc.name);
+                Assert.That(idle.FramesPerSecond, Is.EqualTo((float)sheet["frameRates"]!["idle"]!), npc.name);
+                float[] frame = sheet["frame"]!.Select(value => (float)value / pixelsPerUnit).ToArray();
+                Assert.That(npc.Look.Frame, Is.EqualTo(new Rect(frame[0], frame[1], frame[2], frame[3])), npc.name);
+                Assert.That((npc.Look.Tint, npc.Look.ShadowWidth), Is.EqualTo((Color.white, 30f / 64f)), npc.name);
+            }
+        }
+
         /// <summary>
         /// Every enemy sheet is sliced into the sprites its manifest names, in their places, each with its pivot between the feet, where
         /// the drawing has it (outside the sprite too), at the map's pixels per unit, its pixels as drawn.
@@ -418,13 +469,25 @@ namespace Pit.Tests.Content
         [Test]
         public void EnemySheets_CutAsTheManifestSays()
         {
-            var manifest = LoadEnemiesManifest();
+            AssertSheetsCut(EnemiesFolder, LoadEnemiesManifest(), _enemySheets.Values.SelectMany(names => names));
+        }
+
+        /// <summary>The duke's soldiers, by their own manifest: the folder holds its sheets and no other.</summary>
+        [Test]
+        public void SoldierSheets_CutAsTheManifestSays()
+        {
+            Assert.That(Directory.GetFiles(SoldiersFolder, "*.png").Select(Path.GetFileNameWithoutExtension), Is.EquivalentTo(_soldiers));
+            AssertSheetsCut(SoldiersFolder, JObject.Parse(File.ReadAllText(SoldiersFolder + SoldiersManifest)), _soldiers);
+        }
+
+        private void AssertSheetsCut(string folder, JObject manifest, IEnumerable<string> names)
+        {
             var sheets = ((JObject)manifest["sheets"]!).Properties().ToArray();
             Assert.That((float)manifest["pixelsPerUnit"]!, Is.EqualTo(new ShippedPresentation().LoadConfig().ArtPixelsPerUnit), "the map tiles' pixels per unit");
-            Assert.That(sheets.Select(sheet => sheet.Name), Is.EquivalentTo(_enemySheets.Values.SelectMany(names => names)));
+            Assert.That(sheets.Select(sheet => sheet.Name), Is.EquivalentTo(names));
             foreach (var sheet in sheets)
             {
-                string path = EnemiesFolder + sheet.Name + ".png";
+                string path = folder + sheet.Name + ".png";
                 var sprites = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>().ToDictionary(sprite => sprite.name);
                 var entries = sheet.Value["sprites"]!;
                 Assert.That(sprites.Keys, Is.EquivalentTo(entries.Select(entry => (string?)entry["name"])), path);
@@ -893,6 +956,11 @@ namespace Pit.Tests.Content
             return sprites;
         }
 
+        private List<Sprite> SoldierSprites()
+        {
+            return _soldiers.SelectMany(name => AssetDatabase.LoadAllAssetsAtPath(SoldiersFolder + name + ".png").OfType<Sprite>()).ToList();
+        }
+
         /// <summary>Every shipped item of a main equipment slot (weapons, shield, helmet, armor, gloves, boots, cloak).</summary>
         private List<ItemAsset> ShippedMainSlotItems()
         {
@@ -916,7 +984,7 @@ namespace Pit.Tests.Content
 
         private float SecondsOf(SpriteClip clip) => clip.Frames.Length / clip.FramesPerSecond;
 
-        /// <summary>Each look of each shipped class and enemy: its key, the look and its body radius; an enemy's other looks after its first.</summary>
+        /// <summary>Each look of each shipped class and enemy that acts: its key, the look and its body radius; an enemy's other looks after its first.</summary>
         private List<(string Name, BodyLook Look, float Radius)> ShippedLooks()
         {
             var looks = new List<(string, BodyLook, float)>();
@@ -927,7 +995,7 @@ namespace Pit.Tests.Content
                     case ClassAsset characterClass:
                         looks.Add((characterClass.name, characterClass.Look, characterClass.BodyRadius));
                         break;
-                    case EnemyAsset enemy:
+                    case EnemyAsset { IsDummy: false } enemy:
                         looks.AddRange(enemy.AllLooks.Select(look => (enemy.name, look, enemy.BodyRadius)));
                         break;
                 }

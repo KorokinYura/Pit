@@ -57,7 +57,7 @@ namespace Pit.Tests.Performance
     public sealed class StressTests
     {
         internal const double TickCeilingMs = 10.0;   // one tenth of the 100 ms tick interval (Global Constraints)
-        private const double SpawnTickCeilingMs = 10.0;   // the first tick of the world, the mass spawn
+        internal const double SpawnTickCeilingMs = 10.0;   // the first tick of the world, the mass spawn
         private const double ViewSyncCeilingMs = 2.0;
         // Every walker's path drawn (All), 50 long paths whose feet move every frame: about 1.5 times the measured 0.859 ms
         // (measurements.md), rounded up; pending Yura's OK.
@@ -75,7 +75,7 @@ namespace Pit.Tests.Performance
         // A loose bound on one frame's view sync: catches a frame that redoes work for every view, not noise.
         private const double ViewSyncWorstCeilingMs = 15.0;
         // A loose bound on the big field's worst measured tick: the walkers' long searches land on one tick.
-        private const double BigFieldWorstTickCeilingMs = 20.0;
+        internal const double BigFieldWorstTickCeilingMs = 20.0;
         // Between the least that a tick of ZonesRoundObstacles.IsWave closed (27 748) and what one closed with some of the ways missing (24 165).
         private const int FewestWaveCells = 26_000;
         // The game's cadence: rendered frames per second.
@@ -3347,9 +3347,7 @@ namespace Pit.Tests.Performance
         /// <summary>The systems that took the most time, as "name ms" in descending order, divided by <paramref name="ticks"/>.</summary>
         private string Split(Dictionary<string, double> msBySystem, int ticks)
         {
-            const int shown = 10;
-            return string.Join(", ", msBySystem.OrderByDescending(entry => entry.Value).Take(shown)
-                .Select(entry => $"{entry.Key.Split('.').Last()} {entry.Value / ticks:F3}"));
+            return default(SystemTimes).Slowest(msBySystem, ticks);
         }
 
         /// <summary>
@@ -3909,7 +3907,7 @@ namespace Pit.Tests.Performance
             private const float ArrivalDistance = 1f;
             /// <summary>Bound to spears here, since no shipped skill for a bar is refused with a sword and with a bow; the warriors hold those.</summary>
             private const string UnmetSkill = "holy_bolt";
-            /// <summary>The looped skill the fighters spend their mana on; every warrior starts with it, at level 1.</summary>
+            /// <summary>The looped skill the fighters spend their mana on, learned with the bar at level 1.</summary>
             private const string CostlySkill = "battle_cry";
             private const int ManaHundredths = 100;
             private const string Bow = "short_bow";
@@ -4492,6 +4490,7 @@ namespace Pit.Tests.Performance
 
             private void FillLoopedBar(Entity character)
             {
+                _sim.SetKnownLevel(character, CostlySkill, 1);
                 var bar = _sim.EntityManager.GetBuffer<SkillBarSlot>(character);
                 for (int slot = 0; slot < bar.Length; slot++)
                 {

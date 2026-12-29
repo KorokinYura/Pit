@@ -46,7 +46,19 @@ namespace Pit.Save
             WriteInstances(entities, save.Instances);
             WriteBuyback(entities, save.Buyback);
             WriteQuests(entities, ref content, save);
+            save.OpenedLocations = OpenedLocationsOf(entities);
             return save;
+        }
+
+        private List<int> OpenedLocationsOf(EntityManager entities)
+        {
+            var opened = new List<int>();
+            foreach (var location in entities.GetBuffer<OpenedLocation>(GetSingletonEntity<OpenedLocations>(entities), true))
+            {
+                opened.Add(location.LocationId.Value);
+            }
+
+            return opened;
         }
 
         private void WriteCharacters(EntityManager entities, ref ContentBlob content, uint tick, List<CharacterRecord> records)
@@ -242,17 +254,24 @@ namespace Pit.Save
 
         /// <summary>
         /// Send requests not handled yet, by group; of several for one group, the lowest location id, which SendGroupSystem
-        /// tries first. A target it would reject (the hub, an unknown location) is written as is: the loader then warns and
-        /// keeps the group in the hub, its dead members living.
+        /// tries first. One that isn't open doesn't count: it will be refused, and the load would open a location someone was
+        /// saved in. The open hub, refused too, is written as is: the loader then warns and keeps the group in the hub, its
+        /// dead members living.
         /// </summary>
         private Dictionary<Entity, int> PendingSends(EntityManager entities)
         {
             var sends = new Dictionary<Entity, int>();
             using var query = new EntityQueryBuilder(Allocator.Temp).WithAll<SendGroupRequest>().Build(entities);
             using var requests = query.ToComponentDataArray<SendGroupRequest>(Allocator.Temp);
+            var opened = OpenedLocationsOf(entities);
             foreach (var request in requests)
             {
                 int locationId = request.LocationId.Value;
+                if (!opened.Contains(locationId))
+                {
+                    continue;
+                }
+
                 if (!sends.TryGetValue(request.Group, out int earlier) || locationId < earlier)
                 {
                     sends[request.Group] = locationId;
@@ -295,7 +314,9 @@ namespace Pit.Save
                     isGroup[i] = entities.HasComponent<Group>(group);
                 }
 
-                return new ObserveRequestOrder().Apply(observed, requests, groupIds, isGroup, out _);
+                var opened = new OpenedLocationLookup(entities.GetBuffer<OpenedLocation>(GetSingletonEntity<OpenedLocations>(entities), true));
+                bool isHubOpen = opened.IsHubOpen(ref GetSingleton<ContentDatabase>(entities).Blob.Value);
+                return new ObserveRequestOrder().Apply(observed, requests, groupIds, isGroup, isHubOpen, out _, out _);
             }
             finally
             {

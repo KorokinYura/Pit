@@ -220,7 +220,7 @@ namespace Pit.Tests.Content
             var locations = assets.OfType<LocationAsset>().Select(location => (location.name, location.DisplayName)).ToList();
             var classes = assets.OfType<ClassAsset>().Select(characterClass => (characterClass.name, characterClass.DisplayName)).ToList();
 
-            Assert.That(locations, Is.EquivalentTo(new[] { ("hub", "Hub"), ("field", "Field"), ("cellar", "Cellar") }));
+            Assert.That(locations, Is.EquivalentTo(new[] { ("hub", "Village"), ("field", "Field"), ("cellar", "Rat cellar"), ("outpost", "Outpost") }));
             Assert.That(classes, Is.EquivalentTo(new[] { ("warrior", "Warrior"), ("archer", "Archer"), ("arcane_archer", "Arcane archer"), ("elemental_mage", "Elemental mage"), ("healer", "Healer") }));
         }
 
@@ -240,8 +240,8 @@ namespace Pit.Tests.Content
             var quests = assets.OfType<QuestAsset>().Select(quest => (quest.name, quest.DisplayName)).ToList();
             var enemies = assets.OfType<EnemyAsset>().Select(enemy => (enemy.name, enemy.DisplayName)).ToList();
 
-            Assert.That(quests, Is.EquivalentTo(new[] { ("king_slayer", "King slayer"), ("rat_hunt", "Rat hunt"), ("tail_collector", "Tail collector"), ("veteran", "Veteran") }));
-            Assert.That(enemies, Is.EquivalentTo(new[] { ("rat", "Rat"), ("rat_king", "Rat king"), ("wolf", "Wolf"), ("bandit", "Bandit"), ("bandit_archer", "Bandit archer") }));
+            Assert.That(quests, Is.EquivalentTo(new[] { ("king_slayer", "King slayer"), ("rat_hunt", "Rat hunt"), ("tail_collector", "Tail collector"), ("veteran", "Veteran"), ("report_to_the_sergeant", "Report to the sergeant"), ("straw_man", "Straw man"), ("rats_in_the_stores", "Rats in the stores"), ("worth_teaching", "Worth teaching"), ("without_thinking", "Without thinking"), ("no_water_today", "No water today"), ("nothing_stays_buried", "Nothing stays buried"), ("fat_on_our_bread", "Fat on our bread"), ("the_rat_king", "The rat king") }));
+            Assert.That(enemies, Is.EquivalentTo(new[] { ("rat", "Rat"), ("rat_king", "Rat king"), ("wolf", "Wolf"), ("viper", "Viper"), ("fox", "Fox"), ("big_rat", "Big rat"), ("bandit", "Bandit"), ("bandit_archer", "Bandit archer"), ("training_dummy", "Training dummy") }));
             foreach (var quest in assets.OfType<QuestAsset>())
             {
                 Assert.That(quest.Description, Is.Not.Empty, $"{quest.name}: no description");
@@ -343,6 +343,9 @@ namespace Pit.Tests.Content
                 }
             }
 
+            // docs/design/demo-story.md: a hired "Bruna" would be taken for the sergeant.
+            var storyPeople = new[] { "Aldric", "Bruna", "Odo", "Marta", "Hask", "Wen", "Sedge", "Finn", "Konrad", "Rask", "Vane" };
+            Assert.That(appearance.MaleNames.Concat(appearance.FemaleNames).Intersect(storyPeople, StringComparer.OrdinalIgnoreCase), Is.Empty, "no name of the story's people");
             Assert.That(appearance.FemaleChancePermille, Is.EqualTo(500), "today's even odds");
             Assert.That(appearance.BeardChancePermille, Is.EqualTo(500));
         }
@@ -417,6 +420,8 @@ namespace Pit.Tests.Content
             {
                 characterClass.DisplayName = "";
                 characterClass.Icon = null;
+                // Not none: a starter class needs its two.
+                characterClass.Lines = new List<string> { "Another", "text" };
             }
 
             foreach (var effect in bare.OfType<EffectAsset>())

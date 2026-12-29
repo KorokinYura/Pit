@@ -164,14 +164,15 @@ namespace Pit.Tests.UI
                 new SaveNotice(SaveNoticeKind.SetAsideNewGame, Folder, new[] { files[0], files[1] }),
                 new SaveNotice(SaveNoticeKind.Repaired, Folder, new[] { files[2] }, warnings),
                 new SaveNotice(SaveNoticeKind.WriteFailed, Folder, reason: reason),
-                new SaveNotice(SaveNoticeKind.WriteFailed, Folder, reason: reason, isQuit: true),
+                new SaveNotice(SaveNoticeKind.WriteFailed, Folder, reason: reason, exit: SaveNoticeExit.Quit),
+                new SaveNotice(SaveNoticeKind.WriteFailed, Folder, reason: reason, exit: SaveNoticeExit.Menu),
                 new SaveNotice(SaveNoticeKind.NotSaving, Folder, warnings: warnings),
             };
             Assert.That(notices.Select(notice => notice.Kind).Distinct(), Is.EquivalentTo(Enum.GetValues(typeof(SaveNoticeKind))), "every kind");
 
             foreach (var notice in notices)
             {
-                string where = $"{notice.Kind}{(notice.IsQuit ? " (quit)" : "")}";
+                string where = $"{notice.Kind}{(notice.Exit != SaveNoticeExit.None ? $" ({notice.Exit})" : "")}";
                 Message.Show(notice);
                 Canvas.ForceUpdateCanvases();
                 var screen = Bounds(canvas);
@@ -261,14 +262,19 @@ namespace Pit.Tests.UI
             Message.ActionButton.onClick.Invoke();
             Assert.That(_stage.Parts.Folders.Opened, Has.Count.EqualTo(1));
 
-            Message.Show(new SaveNotice(SaveNoticeKind.WriteFailed, Folder, reason: "disk full", isQuit: true));
+            Message.Show(new SaveNotice(SaveNoticeKind.WriteFailed, Folder, reason: "disk full", exit: SaveNoticeExit.Quit));
             Assert.That((Message.ActionButton.Label.text, Message.CloseButton.Label.text), Is.EqualTo(("Quit without saving", "Stay")));
             Assert.That(Message.Text.text, Is.EqualTo("The game could not be saved, so it is still open. The last save is still on disk."));
             Message.CloseButton.onClick.Invoke();
             Assert.That((Message.IsOpen, _stage.Parts.Exit.QuitsWithoutSaving), Is.EqualTo((false, 0)), "Stay");
-            Message.Show(new SaveNotice(SaveNoticeKind.WriteFailed, Folder, reason: "disk full", isQuit: true));
+            Message.Show(new SaveNotice(SaveNoticeKind.WriteFailed, Folder, reason: "disk full", exit: SaveNoticeExit.Quit));
             Message.ActionButton.onClick.Invoke();
             Assert.That((Message.IsOpen, _stage.Parts.Exit.QuitsWithoutSaving), Is.EqualTo((false, 1)), "Quit without saving");
+
+            Message.Show(new SaveNotice(SaveNoticeKind.WriteFailed, Folder, reason: "disk full", exit: SaveNoticeExit.Menu));
+            Assert.That((Message.ActionButton.Label.text, Message.CloseButton.Label.text), Is.EqualTo(("Leave without saving", "Stay")));
+            Message.ActionButton.onClick.Invoke();
+            Assert.That((Message.IsOpen, _stage.Parts.Exit.LeavesWithoutSaving, _stage.Parts.Exit.QuitsWithoutSaving), Is.EqualTo((false, 1, 1)), "Leave without saving");
         }
 
         [Test]
@@ -294,13 +300,21 @@ namespace Pit.Tests.UI
         {
             var notice = new SaveNotice(SaveNoticeKind.WriteFailed, Folder, reason: "disk full");
             Message.Show(notice);
-            Assert.That(Message.Text.text, Is.EqualTo("The game could not be saved. The last save is still on disk. The game tries again at the next autosave. This message won't show again until the game restarts."));
+            Assert.That(Message.Text.text, Is.EqualTo("The game could not be saved. The last save is still on disk. The game tries again at the next autosave. This message won't show again until a game is loaded again."));
             Assert.That(Message.Note.text, Is.EqualTo("Reason: disk full"));
             Message.TryClose();
 
             _stage.Parts.Settings.AutosaveMinutes = 0;
             Message.Show(notice);
-            Assert.That(Message.Text.text, Does.Contain("The game tries again when it closes."));
+            Assert.That(Message.Text.text, Does.Contain("The game tries again when you leave it."));
+        }
+
+        [Test]
+        public void WriteFailed_GameNeverSaved_SpeaksOfNoLastSave([Values] SaveNoticeExit exit)
+        {
+            Message.Show(new SaveNotice(SaveNoticeKind.WriteFailed, Folder, reason: "disk full", exit: exit, hasSave: false));
+
+            Assert.That(Message.Text.text, Does.Contain("This game has no save yet.").And.Not.Contain("still on disk"));
         }
 
         /// <summary>A save read and repaired whose copy as it was could not be kept is not called unreadable; its warnings are listed.</summary>

@@ -54,6 +54,32 @@ namespace Pit.Sim.Content
 
         public int FindQuest(ContentId id) => Find(ref Quests, id);
 
+        /// <summary>The index of the training's first quest, the one that requires no other; -1 for content without a training.</summary>
+        public int FindTrainingRoot()
+        {
+            for (int i = 0; i < Quests.Length; i++)
+            {
+                if (Quests[i].IsTraining && Quests[i].RequiredQuestId.IsNone)
+                {
+                    return i;
+                }
+            }
+
+            return -1;
+        }
+
+        /// <summary>Whether any quest names this NPC as its giver.</summary>
+        public bool GivesQuest(ContentId npcId)
+        {
+            bool isGiver = false;
+            for (int i = 0; i < Quests.Length && !isGiver; i++)
+            {
+                isGiver = !Quests[i].GiverId.IsNone && Quests[i].GiverId == npcId;
+            }
+
+            return isGiver;
+        }
+
         public int FindSet(ContentId id) => Find(ref Sets, id);
 
         /// <summary>The item a saved id means now: the one that names it among its former keys, or the id itself.</summary>
@@ -650,6 +676,8 @@ namespace Pit.Sim.Content
         public float AssistRange;
         /// <summary>No stun lands on it (ApplyEffectSystem) and nothing pushes it (ApplyPushSystem); other debuffs land.</summary>
         public bool IsControlImmune;
+        /// <summary>It gets the Dummy tag; the bake makes it IsControlImmune too.</summary>
+        public bool IsDummy;
 
         ContentId IContentEntry.Id => Id;
     }
@@ -772,10 +800,16 @@ namespace Pit.Sim.Content
         public BlobArray<QuestObjectiveBlob> Objectives;
         /// <summary>None when the quest needs no other quest first.</summary>
         public ContentId RequiredQuestId;
+        /// <summary>The NPC it is taken from and claimed at (QuestGivers); none for a quest of the board.</summary>
+        public ContentId GiverId;
         public bool IsRepeatable;
         public int RewardGold;
         public int RewardActiveCharacterSlots;
         public BlobArray<QuestRewardBlob> RewardItems;
+        /// <summary>A step of the training: it can't be abandoned, and windows and the quest plate follow it.</summary>
+        public bool IsTraining;
+        /// <summary>Opened at the claim, the hub among them if named.</summary>
+        public BlobArray<ContentId> OpensLocations;
 
         ContentId IContentEntry.Id => Id;
     }
@@ -786,6 +820,8 @@ namespace Pit.Sim.Content
         public ContentId EnemyId;
         /// <summary>None for any location.</summary>
         public ContentId LocationId;
+        /// <summary>TalkTo only.</summary>
+        public ContentId NpcId;
         public ContentId ItemId;
         public int Count;
     }
@@ -847,7 +883,29 @@ namespace Pit.Sim.Content
         public BlobArray<SpawnZoneBlob> SpawnZones;
         public float2 EntryPosition;
         public bool IsHub;
+        /// <summary>In content order; each stands in the middle of its cell, which is not walkable and low.</summary>
+        public BlobArray<NpcBlob> Npcs;
+        /// <summary>In content order; none in the hub.</summary>
+        public BlobArray<PassageBlob> Passages;
 
         ContentId IContentEntry.Id => Id;
+    }
+
+    public struct NpcBlob
+    {
+        public ContentId Id;
+        public int2 Cell;
+        /// <summary>Which way it looks, on the ground; not zero.</summary>
+        public float2 Faces;
+    }
+
+    public struct PassageBlob
+    {
+        /// <summary>Local to the location, on walkable ground of the entry's region.</summary>
+        public float2 Position;
+        public PassageArea Area;
+        /// <summary>Another location of the content, the hub too.</summary>
+        public ContentId Target;
+        public bool IsFoundByWalking;
     }
 }

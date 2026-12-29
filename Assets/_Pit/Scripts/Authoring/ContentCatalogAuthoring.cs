@@ -30,7 +30,17 @@ namespace Pit.Authoring
                 foreach (var asset in authoring.Catalog.Assets)
                 {
                     DependsOn(asset);
-                    if (asset is LocationAsset location && location.Map != null)
+                    if (asset is not LocationAsset location)
+                    {
+                        continue;
+                    }
+
+                    foreach (var place in location.Npcs)
+                    {
+                        DependsOn(place.Npc);
+                    }
+
+                    if (location.Map != null)
                     {
                         // MapReader reads the map's four tilemaps and the layer of every tile painted on them, so the bake
                         // depends on each of them and on each tile asset as well as on the map. The zone entries' tiles
@@ -51,6 +61,8 @@ namespace Pit.Authoring
                 if (config != null)
                 {
                     DependsOn(config.Crystal);
+                    DependsOn(config.StartLocation);
+                    config.CheckStartLocation(authoring.Catalog);
                 }
                 else
                 {

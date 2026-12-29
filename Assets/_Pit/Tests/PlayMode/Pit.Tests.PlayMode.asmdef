@@ -6,6 +6,7 @@
     "Pit.Sim",
     "Pit.ContentAssets",
     "Pit.App",
+    "Pit.Save",
     "Pit.Commands",
     "Pit.Presentation",
     "Pit.UI",

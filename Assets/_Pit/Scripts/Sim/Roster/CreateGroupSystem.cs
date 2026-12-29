@@ -15,7 +15,7 @@ namespace Pit.Sim.Roster
     /// entity indices.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
-    [UpdateAfter(typeof(HireCharacterSystem))]
+    [UpdateAfter(typeof(StartGameSystem))]
     public partial struct CreateGroupSystem : ISystem
     {
         private EntityQuery _requests;
@@ -38,6 +38,7 @@ namespace Pit.Sim.Roster
             var requestMembers = SystemAPI.GetBufferLookup<CreateGroupRequestMember>(true);
             var commands = new EntityCommandBuffer(Allocator.Temp);
             var rejections = new CommandRejections(commands);
+            var groups = new GroupFactory(commands);
 
             int activeCount = 0;
             foreach (var member in SystemAPI.Query<RefRO<GroupMember>>().WithAll<Character>())
@@ -82,17 +83,11 @@ namespace Pit.Sim.Roster
 
                 var groupName = request.Name.IsEmpty ? default(GroupNames).FindDefault(takenNames) : request.Name;
                 takenNames.Add(groupName);
-                var group = commands.CreateEntity();
-                commands.AddComponent(group, new PersistentId { Value = ids.ValueRW.Allocate() });
-                commands.AddComponent(group, new Group { Location = Entity.Null });
-                commands.AddComponent(group, new GroupTactics { Mode = request.Mode });
-                commands.AddComponent(group, new GroupName { Value = groupName });
-                var entries = commands.AddBuffer<GroupMemberEntry>(group);
+                var group = groups.Create(ids.ValueRW.Allocate(), groupName, request.Mode);
                 for (int i = 0; i < requested.Length; i++)
                 {
                     var character = requested[i].Character;
-                    entries.Add(new GroupMemberEntry { Character = character });
-                    commands.SetComponent(character, new GroupMember { Group = group });
+                    groups.Add(group, character);
                     assigned.Add(character);
                 }
 

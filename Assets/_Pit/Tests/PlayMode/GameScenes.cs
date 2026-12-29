@@ -12,6 +12,7 @@ using Pit.DevTools;
 using Pit.Presentation;
 using Pit.Presentation.Follow;
 using Pit.Presentation.Map;
+using Pit.Presentation.Roster;
 using Pit.Presentation.Settings;
 using Pit.Sim.AI;
 using Pit.Sim.Combat;
@@ -41,15 +42,14 @@ using PhysicsVelocity = Unity.Physics.PhysicsVelocity;
 namespace Pit.Tests.PlayMode
 {
     /// <summary>
-    /// The real game in play mode: loads Main.unity and DevTools.unity additively (the test runner's own scene stays, and
-    /// the DevTools bootstrap only runs when the game starts in Main), waits (real time, bounded) for the simulation and
-    /// the DevTools scope, and gives their world and container. Also reads the world as the tests need it, switches the AI,
-    /// and renders the main camera into a picture.
+    /// The real game in play mode: loads Main.unity additively (the test runner's own scene stays; the DevTools bootstrap
+    /// loads its scene beside it), waits (real time, bounded) for the simulation and the DevTools scope, and gives their
+    /// world and container. Also reads the world as the tests need it, switches the AI, and renders the main camera into a
+    /// picture.
     /// </summary>
     public sealed class GameScenes
     {
         private const string MainScenePath = "Assets/_Pit/Scenes/Main.unity";
-        private const string DevToolsScenePath = "Assets/_Pit/Scenes/DevTools.unity";
         private const string PrewarmMarker = "Pit.HitPrewarm.Start";
         private const float LoadSeconds = 10f;
         private const float RecallSeconds = 30f;
@@ -98,8 +98,8 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
-        /// Loads the scenes, or keeps them when an earlier test of the run loaded them: play mode, and so the world, lasts
-        /// the whole run.
+        /// Loads the scenes on slot 1, without the menu, or keeps them when an earlier test of the run loaded them: play mode,
+        /// and so the world, lasts the whole run.
         /// </summary>
         public IEnumerator Load()
         {
@@ -110,11 +110,6 @@ namespace Pit.Tests.PlayMode
             }
 
             SceneManager.SetActiveScene(SceneManager.GetSceneByPath(MainScenePath));
-            if (!SceneManager.GetSceneByPath(DevToolsScenePath).isLoaded)
-            {
-                yield return SceneManager.LoadSceneAsync(DevToolsScenePath, LoadSceneMode.Additive);
-            }
-
             // Owned by the world and disposed with it.
             var simConfig = World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<SimConfig>());
             float deadline = Time.realtimeSinceStartup + LoadSeconds;
@@ -151,12 +146,13 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
-        /// Puts the game in the state every fixture starts from: a living hero in the field, watched. Play mode lasts the
-        /// whole run, so an earlier fixture may have left its group wiped out in the field (a dead group lies there until
-        /// Recall): then it is recalled first, as a player's click would send it (the command sender from the container),
-        /// and Quick start sends it again, whole. An earlier fixture's Esc with nothing else to take it opened the settings
-        /// window, which stays over the screen's middle: it is closed. Every wait is bounded in real time; the time scale
-        /// is put back after. After <see cref="Load"/>.
+        /// Puts the game in the state every fixture starts from: a group in the field, watched, with a living member and every
+        /// member switched to Auto, every location open. Play mode lasts the whole run, so an earlier fixture may have left its
+        /// group wiped out in the field (a dead group lies there until Recall) or where a new game begins, its character waiting
+        /// for the player's orders: then it is recalled first, as a player's click would send it (the command sender from the
+        /// container), and Quick start sends it again, whole. An earlier fixture's Esc with nothing else to take it opened the
+        /// settings window, which stays over the screen's middle: it is closed. Every wait is bounded in real time; the time
+        /// scale is put back after. After <see cref="Load"/>.
         /// </summary>
         public IEnumerator StartFresh()
         {
@@ -169,7 +165,21 @@ namespace Pit.Tests.PlayMode
             Time.timeScale = EntryTimeScale;
             try
             {
-                if (watched.IsLocation && !HasLivingMember(watched.Group))
+                var locations = container.Resolve<SendableLocations>();
+                if (watched.IsLocation && !locations.AreAllOpen)
+                {
+                    // Before a recall: the hub of a new game is closed.
+                    container.Resolve<IDevCommandSender>().CompleteTraining();
+                    float openDeadline = Time.realtimeSinceStartup + TickSeconds;
+                    while (!locations.AreAllOpen && Time.realtimeSinceStartup < openDeadline)
+                    {
+                        yield return null;
+                    }
+
+                    Assert.That(locations.AreAllOpen, Is.True, $"every location was opened within {TickSeconds} s");
+                }
+
+                if (watched.IsLocation && (watched.Id != locations.All[0].Id || !HasLivingMember(watched.Group)))
                 {
                     container.Resolve<ISimCommandSender>().RecallGroup(watched.Group);
                     float recallDeadline = Time.realtimeSinceStartup + RecallSeconds;
@@ -178,7 +188,7 @@ namespace Pit.Tests.PlayMode
                         yield return null;
                     }
 
-                    Assert.That(watched.IsLocation, Is.False, $"the wiped-out group was recalled to the hub within {RecallSeconds} s");
+                    Assert.That(watched.IsLocation, Is.False, $"the group was recalled to the hub within {RecallSeconds} s");
                 }
 
                 var quickStart = container.Resolve<QuickStart>();
@@ -197,6 +207,16 @@ namespace Pit.Tests.PlayMode
 
             Assert.That(watched.IsLocation, Is.True, $"Quick start got the hero into the field within {EntrySeconds} s");
             Assert.That(HasLivingMember(watched.Group), Is.True, "the hero in the field is alive");
+            foreach (var member in World.EntityManager.GetBuffer<GroupMemberEntry>(watched.Group, true).ToNativeArray(Allocator.Temp))
+            {
+                if (!IsAuto(member.Character))
+                {
+                    container.Resolve<ISimCommandSender>().SetControlMode(member.Character, ControlMode.Auto);
+                }
+            }
+
+            yield return NextTick();
+            Assert.That(AreAllAuto(watched.Group), Is.True, "every member was switched to Auto within a tick");
             yield return FadeEnd();
         }
 
@@ -295,18 +315,45 @@ namespace Pit.Tests.PlayMode
         /// Gives a group's living members their full health, as a setup step between measurements: a lone hero that fights on
         /// for a whole fixture, and on into the next one, may die in it.
         /// </summary>
-        public void RestoreHealth(Entity group)
+        /// <param name="belowPercent">Only those with less than this share of it.</param>
+        public void RestoreHealth(Entity group, int belowPercent = 100)
         {
             var entityManager = World.EntityManager;
             var members = entityManager.GetBuffer<GroupMemberEntry>(group, true);
             for (int i = 0; i < members.Length; i++)
             {
                 var member = members[i].Character;
-                if (!entityManager.IsComponentEnabled<Fallen>(member))
+                if (entityManager.IsComponentEnabled<Fallen>(member))
                 {
-                    entityManager.SetComponentData(member, new Health { Current = entityManager.GetComponentData<FinalStats>(member).Value.MaxHp });
+                    continue;
+                }
+
+                int full = entityManager.GetComponentData<FinalStats>(member).Value.MaxHp;
+                if ((long)entityManager.GetComponentData<Health>(member).Current * 100 < (long)full * belowPercent)
+                {
+                    entityManager.SetComponentData(member, new Health { Current = full });
                 }
             }
+        }
+
+        /// <summary>Whether every member of a group, fallen ones too, is under the AI's control.</summary>
+        private bool AreAllAuto(Entity group)
+        {
+            var members = World.EntityManager.GetBuffer<GroupMemberEntry>(group, true);
+            for (int i = 0; i < members.Length; i++)
+            {
+                if (!IsAuto(members[i].Character))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        private bool IsAuto(Entity character)
+        {
+            return World.EntityManager.GetComponentData<Control>(character).Mode == ControlMode.Auto;
         }
 
         /// <summary>Whether a group has a member that is not fallen.</summary>
@@ -418,9 +465,28 @@ namespace Pit.Tests.PlayMode
             var colliders = new ColliderLibraryEditor(entityManager.GetBuffer<ColliderLibraryEntry>(libraryQuery.GetSingletonEntity()));
             ulong persistentId = allocatorQuery.GetSingletonRW<PersistentIdAllocator>().ValueRW.Allocate();
             using var commands = new EntityCommandBuffer(Allocator.Temp);
-            new UnitFactory(commands).CreateEnemy(ref enemy, rules.GetSingleton<StatRules>(), locationIndex, -1, position, persistentId, colliders.GetUnitSphere(enemy.BodyRadius, TeamKind.Enemies));
+            new UnitFactory(commands).CreateEnemy(ref enemy, rules.GetSingleton<StatRules>(), locationIndex, -1, position, persistentId, colliders.GetUnitSphere(enemy.BodyRadius, TeamKind.Enemies, passesUnits: enemy.IsDummy));
             commands.Playback(entityManager);
             return Living(locationIndex).Single(unit => entityManager.GetComponentData<PersistentId>(unit).Value == persistentId);
+        }
+
+        /// <summary>As <see cref="SpawnEnemy"/>, with so much health that no blow kills it.</summary>
+        public Entity SpawnSturdyEnemy(int kind, int locationIndex, float2 position)
+        {
+            var enemy = SpawnEnemy(kind, locationIndex, position);
+            MakeSturdy(enemy);
+            return enemy;
+        }
+
+        /// <summary>A setup shortcut: so much health that no blow kills this enemy.</summary>
+        public void MakeSturdy(Entity enemy)
+        {
+            const int MaxHp = 1_000_000;
+            // The maximum too: the first calculation of its stats cuts the health to it.
+            var stats = World.EntityManager.GetComponentData<BaseStats>(enemy);
+            stats.Value.MaxHp = MaxHp;
+            World.EntityManager.SetComponentData(enemy, stats);
+            World.EntityManager.SetComponentData(enemy, new Health { Current = MaxHp * StatRules.Point });
         }
 
         /// <summary>

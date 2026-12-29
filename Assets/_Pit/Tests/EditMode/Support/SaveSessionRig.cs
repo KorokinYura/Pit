@@ -18,9 +18,9 @@ namespace Pit.Tests.Support
 
         public TestSaveClock Clock { get; } = new TestSaveClock();
 
-        public SaveSession Create(SimTestWorld sim, ISaveService saves, SimRequestWriter? requests = null)
+        public SaveSession Create(SimTestWorld sim, ISaveService saves, SimRequestWriter? requests = null, bool isNewGame = false)
         {
-            return new SaveSession(sim.World, saves, requests ?? new SimRequestWriter(sim.World), Status, Notices, Settings, Clock, Folder);
+            return new SaveSession(sim.World, saves, requests ?? new SimRequestWriter(sim.World), Status, Notices, Settings, Clock, Folder, isNewGame);
         }
     }
 }

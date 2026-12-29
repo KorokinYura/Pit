@@ -69,6 +69,23 @@ namespace Pit.Tests.Authoring
             Assert.That(() => _authoring.CreateSimConfig(), Throws.ArgumentException.With.Message.Contains("HandOverDistance"));
         }
 
+        /// <summary>From the middle of a cell beside an NPC, a diagonal one too, a character can always talk to it.</summary>
+        [Test]
+        public void CreateSimConfig_TalkRangeShortOfADiagonalCell_Throws([Values(1.4f, -1.5f, float.NaN, float.PositiveInfinity)] float range)
+        {
+            _authoring.TalkRange = range;
+
+            Assert.That(() => _authoring.CreateSimConfig(), Throws.ArgumentException.With.Message.Contains("TalkRange"));
+        }
+
+        [Test]
+        public void CreateSimConfig_PassageRangeNotAboveZero_Throws([Values(0f, -1f, float.NaN, float.PositiveInfinity)] float range)
+        {
+            _authoring.PassageRange = range;
+
+            Assert.That(() => _authoring.CreateSimConfig(), Throws.ArgumentException.With.Message.Contains("PassageRange"));
+        }
+
         [Test]
         public void CreateSimConfig_RiseTicksBelowOne_Throws()
         {
@@ -672,6 +689,60 @@ namespace Pit.Tests.Authoring
             {
                 Object.DestroyImmediate(crystal);
             }
+        }
+
+        [Test]
+        public void StartLocation_AssetBecomesId_NoneByDefault()
+        {
+            Assert.That(_authoring.CreateStartLocation().LocationId.IsNone, Is.True);
+            var location = ScriptableObject.CreateInstance<LocationAsset>();
+            location.name = "outpost";
+            _authoring.StartLocation = location;
+            try
+            {
+                Assert.That(_authoring.CreateStartLocation().LocationId, Is.EqualTo(new ContentId("outpost")));
+            }
+            finally
+            {
+                Object.DestroyImmediate(location);
+            }
+        }
+
+        /// <summary>A game can't begin in the hub, where no group is sent, or in a place the content doesn't have.</summary>
+        [Test]
+        public void StartLocation_HubOrOutsideTheCatalog_Refused()
+        {
+            var catalog = ScriptableObject.CreateInstance<ContentCatalog>();
+            var location = ScriptableObject.CreateInstance<LocationAsset>();
+            location.name = "outpost";
+            try
+            {
+                Assert.That(() => _authoring.CheckStartLocation(catalog), Throws.Nothing, "none");
+
+                _authoring.StartLocation = location;
+                Assert.That(() => _authoring.CheckStartLocation(catalog), Throws.ArgumentException.With.Message.Contains("'outpost'"), "not in the catalog");
+
+                catalog.Assets.Add(location);
+                Assert.That(() => _authoring.CheckStartLocation(catalog), Throws.Nothing);
+
+                location.IsHub = true;
+                Assert.That(() => _authoring.CheckStartLocation(catalog), Throws.ArgumentException.With.Message.Contains("'outpost'"), "the hub");
+            }
+            finally
+            {
+                Object.DestroyImmediate(location);
+                Object.DestroyImmediate(catalog);
+            }
+        }
+
+        [Test]
+        public void ShippedConfig_BeginsInTheOutpost()
+        {
+            using var subscene = new SimulationSubscene();
+            var config = subscene.Find<SimConfigAuthoring>();
+
+            Assert.That(config.CreateStartLocation().LocationId, Is.EqualTo(new ContentId("outpost")));
+            Assert.That(() => config.CheckStartLocation(subscene.Catalog), Throws.Nothing);
         }
 
         [Test]

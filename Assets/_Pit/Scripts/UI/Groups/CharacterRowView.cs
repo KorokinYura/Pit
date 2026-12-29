@@ -53,10 +53,16 @@ namespace Pit.UI.Groups
             _gap = Class.rectTransform.offsetMin.x - Name.rectTransform.offsetMax.x;
             Tip.Attach(tooltip, beside);
             Tip.Detail = Class;
-            Tip.Hint = "Right click: inventory";
             Name.color = config.TextColor;
             Class.color = config.DisabledTextColor;
             Control.onClick.AddListener(() => Clicked?.Invoke(this));
+        }
+
+        /// <summary>Whether its tooltip says how to open the inventory: only while there is one.</summary>
+        public void ShowInventoryHint(bool hasInventory)
+        {
+            Tip.Hint = hasInventory ? "Right click: inventory" : "";
+            Tip.Refresh();
         }
 
         public void Show(in RosterCharacter character, bool isChosen)

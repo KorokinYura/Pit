@@ -8,6 +8,8 @@ namespace Pit.Presentation.PixelFont
     {
         // TextMeshPro (the scene text, not the UI one) draws an em of fontSize / 10 world units: this size is one unit.
         private const float UnitFontSize = 10f;
+        private const string OutlineColorProperty = "_OutlineColor";
+        private const string OutlineWidthProperty = "_OutlineWidth";
 
         private readonly PresentationConfig _config;
 
@@ -31,6 +33,21 @@ namespace Pit.Presentation.PixelFont
             mesh.renderer.sortingOrder = order;
             // Asked for only now: adding the text replaces its own object's transform.
             return new PixelText(mesh, sized.transform);
+        }
+
+        /// <summary>A material that draws the font with the numbers' outline, for texts of every size and color: the shader finds the size of a font pixel itself. The caller destroys it.</summary>
+        public Material CreateOutlined(string name)
+        {
+            var material = new Material(_config.NumberShader) { name = name, mainTexture = _config.FieldFont.atlasTexture };
+            WriteOutline(material);
+            return material;
+        }
+
+        /// <summary>The config's outline as it is now.</summary>
+        public void WriteOutline(Material material)
+        {
+            material.SetColor(OutlineColorProperty, _config.NumberOutlineColor);
+            material.SetFloat(OutlineWidthProperty, _config.NumberOutlineWidth);
         }
     }
 }

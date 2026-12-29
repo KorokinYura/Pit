@@ -30,6 +30,18 @@ namespace Pit.Presentation
         public float CameraSeconds => Time.timeScale > 0f ? Time.deltaTime : Time.unscaledDeltaTime;
 
         /// <summary>
+        /// A screen point in the view root's space, on the views' plane: the camera is orthographic and looks along +z, so the depth
+        /// doesn't change the point.
+        /// </summary>
+        public Vector3 ViewPointAt(Vector2 screenPosition)
+        {
+            var worldPoint = Camera.ScreenToWorldPoint(new Vector3(screenPosition.x, screenPosition.y, 0f));
+            var viewPoint = ViewRoot.InverseTransformPoint(worldPoint);
+            viewPoint.z = 0f;
+            return viewPoint;
+        }
+
+        /// <summary>
         /// What the camera shows, in the view root's space. The camera moves and zooms at the end of a frame, so whoever asks
         /// before it gets the last frame's. Neither the camera nor the view root is turned.
         /// </summary>

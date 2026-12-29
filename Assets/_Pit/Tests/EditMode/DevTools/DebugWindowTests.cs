@@ -11,6 +11,7 @@ using Pit.Sim.Core;
 using Pit.Sim.Economy;
 using Pit.Sim.Items;
 using Pit.Sim.Progression;
+using Pit.Sim.Quests;
 using Pit.Sim.Roster;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
@@ -180,6 +181,17 @@ namespace Pit.Tests.DevTools
             Assert.That(Sim.GetSingleton<ObservedGroup>().Group, Is.Not.EqualTo(Entity.Null));
             Assert.That(view.QuickStart.interactable, Is.False, "the watched group is out");
             Assert.That(view.Status.text, Is.EqualTo($"Tick {Sim.CurrentTick}"));
+        }
+
+        [Test]
+        public void CompleteTraining_SendsItsRequest()
+        {
+            _stage.Start();
+            var view = _stage.Open();
+
+            _stage.Click(view.Training);
+
+            Assert.That(Requests<CompleteTrainingRequest>(), Has.Length.EqualTo(1));
         }
 
         [Test]

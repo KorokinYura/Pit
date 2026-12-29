@@ -1,5 +1,6 @@
 using NUnit.Framework;
 using Pit.ContentAssets;
+using Pit.Sim.Content;
 using Pit.Tests.Support;
 using Pit.UI;
 using Pit.UI.Common;
@@ -35,7 +36,7 @@ namespace Pit.Tests.UI
                 _tooltip.Attach(_ui.Config);
                 var owner = new GameObject("BuildingTip", typeof(RectTransform));
                 owner.transform.SetParent(_ui.Canvas.transform, false);
-                _tip = new BuildingTip(_village.Hovered, _tooltip, _ui.Config, (RectTransform)owner.transform);
+                _tip = new BuildingTip(_village.Hovered, _village.HoveredPassage, _village.Rig.Assets, _tooltip, _ui.Config, (RectTransform)owner.transform);
                 _village.ShowHub();
             }
             catch
@@ -105,6 +106,27 @@ namespace Pit.Tests.UI
             }, Is.Not.AllocatingGCMemory());
             Assert.That(_tooltip.Name.text, Is.EqualTo("mark"));
             AssertAtPointer(moved);
+        }
+
+        [Test]
+        public void Tip_NamesWhereAPassageLeads()
+        {
+            var point = new Vector2(300f, 300f);
+            var passage = _village.HoveredPassage;
+            Assert.That(_village.Rig.Assets.TryGetLocation(new ContentId("outpost"), out var outpost), Is.True, "precondition");
+
+            passage.Set(new ContentId("outpost"), point);
+            _tip.Refresh();
+            Assert.That((_tooltip.gameObject.activeSelf, _tooltip.Name.text), Is.EqualTo((true, outpost!.DisplayName)));
+            AssertAtPointer(point);
+
+            passage.Set(new ContentId("outpost"), point + new Vector2(8f, -6f));
+            Assert.That(() => _tip.Refresh(), Is.Not.AllocatingGCMemory());
+            AssertAtPointer(point + new Vector2(8f, -6f));
+
+            passage.Set(default, point);
+            _tip.Refresh();
+            Assert.That(_tooltip.gameObject.activeSelf, Is.False, "off it");
         }
 
         /// <summary>Near the canvas's right or bottom edge it turns to the pointer's other side instead of covering the pointer.</summary>

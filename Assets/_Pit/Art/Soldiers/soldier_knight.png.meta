@@ -1,0 +1,678 @@
+fileFormatVersion: 2
+guid: 0c01ef89f60f49c4ea2c1941c4e59c58
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -6408371274389076860
+    second: soldier_knight_0
+  - first:
+      213: 3750897358692490530
+    second: soldier_knight_1
+  - first:
+      213: 7854907616084871332
+    second: soldier_knight_2
+  - first:
+      213: 7361780882443152097
+    second: soldier_knight_3
+  - first:
+      213: 1930403185831004220
+    second: soldier_knight_4
+  - first:
+      213: -3173348485211872929
+    second: soldier_knight_5
+  - first:
+      213: 3007329744352076339
+    second: soldier_knight_6
+  - first:
+      213: -1574983148386977780
+    second: soldier_knight_7
+  - first:
+      213: 6687746415550119521
+    second: soldier_knight_8
+  - first:
+      213: -2080285959272233829
+    second: soldier_knight_9
+  - first:
+      213: 6621032184911473912
+    second: soldier_knight_10
+  - first:
+      213: -3032045313808272380
+    second: soldier_knight_11
+  - first:
+      213: -5032275847738671385
+    second: soldier_knight_12
+  - first:
+      213: 1352751895608672660
+    second: soldier_knight_13
+  - first:
+      213: -673477474248819906
+    second: soldier_knight_14
+  - first:
+      213: 3602692626319723461
+    second: soldier_knight_15
+  - first:
+      213: -1426518128917112931
+    second: soldier_knight_16
+  - first:
+      213: -7072285113468646118
+    second: soldier_knight_17
+  - first:
+      213: -1145571858787481848
+    second: soldier_knight_18
+  - first:
+      213: 4878355676291831931
+    second: soldier_knight_19
+  - first:
+      213: 4586435405059689876
+    second: soldier_knight_20
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: soldier_knight_idle_0
+      rect:
+        serializedVersion: 2
+        x: 136
+        y: 52
+        width: 53
+        height: 55
+      alignment: 9
+      pivot: {x: 0.3207547, y: 0.054545455}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 16dfbe173a0a8b748a9417048970fccd
+      internalID: 424992990
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: soldier_knight_idle_1
+      rect:
+        serializedVersion: 2
+        x: 191
+        y: 52
+        width: 53
+        height: 55
+      alignment: 9
+      pivot: {x: 0.3207547, y: 0.054545455}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 13288273e172e1749963bb784c266fd6
+      internalID: -454822974
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: soldier_knight_idle_2
+      rect:
+        serializedVersion: 2
+        x: 548
+        y: 53
+        width: 53
+        height: 54
+      alignment: 9
+      pivot: {x: 0.3207547, y: 0.055555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 113c867b59badc34eab1f1c295a8af0a
+      internalID: 1993620631
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: soldier_knight_ready_0
+      rect:
+        serializedVersion: 2
+        x: 711
+        y: 53
+        width: 47
+        height: 54
+      alignment: 9
+      pivot: {x: 0.3617021, y: 0.055555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d26ff025c707171438341ac44ea25f18
+      internalID: 1292723054
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: soldier_knight_ready_1
+      rect:
+        serializedVersion: 2
+        x: 760
+        y: 53
+        width: 47
+        height: 54
+      alignment: 9
+      pivot: {x: 0.3617021, y: 0.055555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9a4d2ec19f3715d4189dd27011a00390
+      internalID: 1222859464
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: soldier_knight_ready_2
+      rect:
+        serializedVersion: 2
+        x: 948
+        y: 54
+        width: 47
+        height: 53
+      alignment: 9
+      pivot: {x: 0.3617021, y: 0.056603774}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 14805ae206bd4b841910a847edc36a1a
+      internalID: -1455116250
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: soldier_knight_walk_0
+      rect:
+        serializedVersion: 2
+        x: 809
+        y: 53
+        width: 47
+        height: 54
+      alignment: 9
+      pivot: {x: 0.3617021, y: 0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 02e4ef95aec77fe42ba20cb93c1cb63f
+      internalID: -216502925
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: soldier_knight_walk_1
+      rect:
+        serializedVersion: 2
+        x: 658
+        y: 53
+        width: 51
+        height: 54
+      alignment: 9
+      pivot: {x: 0.3529412, y: 0.055555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8b8c35b17bfede740abbc39b5254077a
+      internalID: -1738857854
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: soldier_knight_walk_2
+      rect:
+        serializedVersion: 2
+        x: 40
+        y: 51
+        width: 51
+        height: 56
+      alignment: 9
+      pivot: {x: 0.3529412, y: 0.08928572}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 30813c0e85d068e4ab4b7902f3570977
+      internalID: 1548105354
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: soldier_knight_walk_3
+      rect:
+        serializedVersion: 2
+        x: 246
+        y: 52
+        width: 47
+        height: 55
+      alignment: 9
+      pivot: {x: 0.3617021, y: 0.054545455}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a9370244c05243144a6b0dfd6576075c
+      internalID: 966456108
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: soldier_knight_walk_4
+      rect:
+        serializedVersion: 2
+        x: 858
+        y: 53
+        width: 43
+        height: 54
+      alignment: 9
+      pivot: {x: 0.37209302, y: 0.055555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e2cf736c122f93645b107fcbe9cb3411
+      internalID: -1438775112
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: soldier_knight_walk_5
+      rect:
+        serializedVersion: 2
+        x: 903
+        y: 53
+        width: 43
+        height: 54
+      alignment: 9
+      pivot: {x: 0.37209302, y: 0.055555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fd3e03f7105f0e24aadb96bd132ec117
+      internalID: -1332441807
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: soldier_knight_attack_0
+      rect:
+        serializedVersion: 2
+        x: 93
+        y: 51
+        width: 41
+        height: 56
+      alignment: 9
+      pivot: {x: 0.4390244, y: 0.05357143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1ee3e85deb158b54aa079c28c14735cd
+      internalID: -311905307
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: soldier_knight_attack_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 47
+        width: 38
+        height: 60
+      alignment: 9
+      pivot: {x: 0.5, y: 0.05}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 01720db67fcfbd94ba76f4282c8a44b2
+      internalID: -522931630
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: soldier_knight_attack_2
+      rect:
+        serializedVersion: 2
+        x: 295
+        y: 53
+        width: 65
+        height: 54
+      alignment: 9
+      pivot: {x: 0.23076923, y: 0.055555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 43f1353e01b77ff4b9a48076524668c3
+      internalID: 946375958
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: soldier_knight_attack_3
+      rect:
+        serializedVersion: 2
+        x: 429
+        y: 53
+        width: 59
+        height: 54
+      alignment: 9
+      pivot: {x: 0.2542373, y: 0.055555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e885d5d984f9fc04ca2f43f355fce80a
+      internalID: 1294521879
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: soldier_knight_attack_4
+      rect:
+        serializedVersion: 2
+        x: 490
+        y: 53
+        width: 56
+        height: 54
+      alignment: 9
+      pivot: {x: 0.30357143, y: 0.055555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 50b57822481ef3644b8b0d9e2a174ca1
+      internalID: -300691693
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: soldier_knight_die_0
+      rect:
+        serializedVersion: 2
+        x: 603
+        y: 53
+        width: 53
+        height: 54
+      alignment: 9
+      pivot: {x: 0.35849056, y: 0.09259259}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1f4c2b4f6cf90a246ba51ce3bb2de6c9
+      internalID: -1100682930
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: soldier_knight_die_1
+      rect:
+        serializedVersion: 2
+        x: 362
+        y: 53
+        width: 65
+        height: 54
+      alignment: 9
+      pivot: {x: 0.36923078, y: 0.09259259}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 81f70b3d5c7c4eb4fa83f18b23a785f2
+      internalID: -259097012
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: soldier_knight_die_2
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 2
+        width: 63
+        height: 43
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0.25581396}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 64aed32f55d9d6145b746b0f988d8539
+      internalID: -2110393685
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: soldier_knight_die_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 62
+        height: 45
+      alignment: 9
+      pivot: {x: 0.43548387, y: 0.26666668}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1f18e08692a80fc4485ba51775b003c4
+      internalID: 1504875351
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: d9e83d22af7cb304eaebc84b8af8850c
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      soldier_knight_attack_0: -311905307
+      soldier_knight_attack_1: -522931630
+      soldier_knight_attack_2: 946375958
+      soldier_knight_attack_3: 1294521879
+      soldier_knight_attack_4: -300691693
+      soldier_knight_die_0: -1100682930
+      soldier_knight_die_1: -259097012
+      soldier_knight_die_2: -2110393685
+      soldier_knight_die_3: 1504875351
+      soldier_knight_idle_0: 424992990
+      soldier_knight_idle_1: -454822974
+      soldier_knight_idle_2: 1993620631
+      soldier_knight_ready_0: 1292723054
+      soldier_knight_ready_1: 1222859464
+      soldier_knight_ready_2: -1455116250
+      soldier_knight_walk_0: -216502925
+      soldier_knight_walk_1: -1738857854
+      soldier_knight_walk_2: 1548105354
+      soldier_knight_walk_3: 966456108
+      soldier_knight_walk_4: -1438775112
+      soldier_knight_walk_5: -1332441807
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

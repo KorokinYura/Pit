@@ -1,6 +1,8 @@
 using System.Linq;
 using NUnit.Framework;
+using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Locations;
 using Pit.Sim.Roster;
 using Pit.Tests.Support;
 using Pit.UI;
@@ -608,7 +610,7 @@ namespace Pit.Tests.UI
             Assert.That(_stage.View.Pool.gameObject.activeSelf, Is.False);
             AssertOrder(members[2], members[0], members[1]);
             Assert.That(settings.Name.Text, Is.EqualTo("Group 1"));
-            Assert.That(settings.Place.text, Is.EqualTo("Hub"));
+            Assert.That(settings.Place.text, Is.EqualTo("Village"));
             Assert.That(_stage.Tile(group).Control.IsChosen, Is.True);
             Assert.That(_stage.Tile(other).Control.IsChosen, Is.False);
             Assert.That(_stage.View.PoolTile.Control.IsChosen, Is.False);
@@ -1005,7 +1007,7 @@ namespace Pit.Tests.UI
 
             Assert.That(Locations().Select(button => button.Label.text), Is.EqualTo(_stage.Panel.Locations.All.Select(location => location.DisplayName)));
             Assert.That(Locations()[0].Label.text, Is.EqualTo("Field"));
-            Assert.That(Locations().Select(button => button.Label.text), Has.None.EqualTo("Hub"));
+            Assert.That(Locations().Select(button => button.Label.text), Has.None.EqualTo("Village"));
         }
 
         [Test]
@@ -1044,6 +1046,41 @@ namespace Pit.Tests.UI
             _stage.Click(button);
 
             AssertSent(SentCommandKind.RecallGroup, group);
+        }
+
+        /// <summary>A group out while the hub is closed has nowhere to be recalled to: the button says so.</summary>
+        [Test]
+        public void Recall_HubClosed_OffWithReason()
+        {
+            var group = _stage.Panel.CreateGroup(1, "arena");
+            _stage.OpenSettings(group);
+            var button = _stage.View.Settings.RecallButton;
+            _stage.Panel.Hover(button);
+            Assert.That((button.interactable, _stage.Panel.Tooltip.gameObject.activeSelf), Is.EqualTo((true, false)), "precondition: open, nothing to say");
+
+            _stage.Sim.CloseLocation("hub");
+            _stage.Panel.Refresh();
+
+            Assert.That(button.interactable, Is.False);
+            Assert.That((_stage.Panel.Tooltip.Name.text, _stage.Panel.Tooltip.Description.text), Is.EqualTo(("Recall", LocationRefusals.HubClosed)));
+        }
+
+        /// <summary>A location that opens while the list is shown is on it at once, with nothing new in the roster.</summary>
+        [Test]
+        public void LocationOpens_WhileTheListIsShown_Listed()
+        {
+            _stage.Sim.CloseLocation("field");
+            var group = _stage.Panel.CreateGroup(1);
+            OpenLocations(group);
+            Assert.That(Locations().Select(button => button.Label.text), Has.None.EqualTo("Field"), "precondition");
+            uint version = _stage.Panel.Roster.Snapshot.Version;
+
+            using var query = _stage.Sim.EntityManager.CreateEntityQuery(ComponentType.ReadWrite<OpenedLocation>());
+            query.GetSingletonBuffer<OpenedLocation>().Add(new OpenedLocation { LocationId = new ContentId("field") });
+            _stage.Panel.Refresh();
+
+            Assert.That(_stage.Panel.Roster.Snapshot.Version, Is.EqualTo(version), "precondition: the roster didn't change");
+            Assert.That(Locations()[0].Label.text, Is.EqualTo("Field"));
         }
 
         [Test]

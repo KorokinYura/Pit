@@ -50,14 +50,36 @@ namespace Pit.Presentation.Input
             }
         }
 
+        /// <summary>
+        /// A screen of its own (a new game's creation screen) covers the game: the game's keys wait as under a modal popup,
+        /// but popups still open over it, and so do the tools' windows (<see cref="IsPressedOverScreen"/>).
+        /// </summary>
+        public bool HasScreen { get; private set; }
+
+        public void OpenScreen()
+        {
+            HasScreen = true;
+        }
+
+        public void CloseScreen()
+        {
+            HasScreen = false;
+        }
+
         /// <summary>The frame's start, before the event system and every reader.</summary>
         public void Tick()
         {
             _wasTyping = IsFieldFocused();
         }
 
-        /// <summary>Whether a key of the game went down this frame; never while the player types or a modal popup is open.</summary>
+        /// <summary>Whether a key of the game went down this frame; never while the player types, a modal popup is open or a screen covers the game.</summary>
         public bool IsPressed(InputAction key)
+        {
+            return !HasScreen && IsPressedOverScreen(key);
+        }
+
+        /// <summary>As <see cref="IsPressed"/>, also while a screen covers the game: for what opens over it.</summary>
+        public bool IsPressedOverScreen(InputAction key)
         {
             return key.WasPerformedThisFrame() && !IsTyping && !IsModal;
         }

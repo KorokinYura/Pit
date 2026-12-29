@@ -11,7 +11,8 @@ namespace Pit.App
     public sealed class SaveLocation
     {
         private const string DirectoryFlag = "-pitSaveDir";
-        private const string SaveFileName = "save.json";
+        private const string SaveFileName = "save";
+        private const string SaveFileEnding = ".json";
         private const string SettingsFileName = "settings.json";
         private const string EditorDirectoryName = "EditorSave";
 
@@ -31,10 +32,10 @@ namespace Pit.App
             return new CommandLine(commandLine).ValueAfter(DirectoryFlag) ?? defaultDirectory;
         }
 
-        /// <summary>The game save in <paramref name="directory"/>.</summary>
-        public string SaveFile(string directory)
+        /// <summary>A slot's save in <paramref name="directory"/>: slot 1 is <c>save.json</c>, the only save there was before the slots; the others are numbered.</summary>
+        public string SaveFile(string directory, int slot)
         {
-            return Path.Combine(directory, SaveFileName);
+            return Path.Combine(directory, SaveFileName + (slot == 1 ? "" : $"-{slot}") + SaveFileEnding);
         }
 
         /// <summary>The player's settings, next to the save and never inside it, so they outlive a new game or a broken save.</summary>

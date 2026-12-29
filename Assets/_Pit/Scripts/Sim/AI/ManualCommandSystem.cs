@@ -16,14 +16,14 @@ namespace Pit.Sim.AI
 {
     /// <summary>
     /// Applies the player's control requests: changes to a known control mode always (resetting the manual order and a
-    /// waiting hand use), skill-bar slots used by hand and stop, move, follow and attack orders only for a manually controlled
+    /// waiting hand use), skill-bar slots used by hand and stop, move, follow, attack and approach orders only for a manually controlled
     /// character of the observed group that is in a location; anything else is rejected. An order goes on when the player watches
-    /// another group. An accepted move or follow order breaks off a basic attack (ActionBreaker; its cooldown stays spent), and
+    /// another group. An accepted move, follow or approach order breaks off a basic attack (ActionBreaker; its cooldown stays spent), and
     /// waits for a skill or a charge to end; a stop breaks off these too; an attack order or a mode change breaks nothing. A slot use is kept
     /// in the ManualOrder beside the order until CharacterDecisionSystem uses it: in the same tick, for a busy
     /// character (BusyUnits) once it is free, or when it has walked up to the one the player named; an order that comes
-    /// meanwhile drops a skill and takes a consumable's walk away (SetOrder). Mode changes are applied first, then stops, then slot uses, then move, follow
-    /// and attack orders in turn, so all can arrive in the same tick and the last stays; a stop ends only what was before the tick.
+    /// meanwhile drops a skill and takes a consumable's walk away (SetOrder). Mode changes are applied first, then stops, then slot uses, then move, follow,
+    /// attack and approach orders in turn, so all can arrive in the same tick and the last stays; a stop ends only what was before the tick.
     /// Each kind is handled in character PersistentId order, then by its content, so entity indices never decide anything: of
     /// several mode changes or orders of a kind for one character in one tick the last in that order stays, of several slot
     /// uses the first (ApplySlotUses).
@@ -39,6 +39,7 @@ namespace Pit.Sim.AI
         private EntityQuery _moveRequests;
         private EntityQuery _followRequests;
         private EntityQuery _attackRequests;
+        private EntityQuery _approachRequests;
         private SkillUsability _usability;
         private BusyUnits _busy;
 
@@ -47,6 +48,7 @@ namespace Pit.Sim.AI
         {
             _requests = SystemAPI.QueryBuilder()
                 .WithAny<SetControlModeRequest, ManualStopRequest, UseSkillBarSlotRequest, ManualMoveRequest, ManualFollowRequest, ManualAttackRequest>()
+                .WithAny<ManualApproachRequest>()
                 .Build();
             _modeRequests = SystemAPI.QueryBuilder().WithAll<SetControlModeRequest>().Build();
             _stopRequests = SystemAPI.QueryBuilder().WithAll<ManualStopRequest>().Build();
@@ -54,6 +56,7 @@ namespace Pit.Sim.AI
             _moveRequests = SystemAPI.QueryBuilder().WithAll<ManualMoveRequest>().Build();
             _followRequests = SystemAPI.QueryBuilder().WithAll<ManualFollowRequest>().Build();
             _attackRequests = SystemAPI.QueryBuilder().WithAll<ManualAttackRequest>().Build();
+            _approachRequests = SystemAPI.QueryBuilder().WithAll<ManualApproachRequest>().Build();
             _usability = new SkillUsability(ref state);
             _busy = new BusyUnits(ref state);
             state.RequireForUpdate(_requests);
@@ -80,6 +83,7 @@ namespace Pit.Sim.AI
             ApplyMoves(ref state, observedGroup, persistentIds, ref actions, ref rejections);
             ApplyFollows(ref state, observedGroup, persistentIds, living, ref actions, ref rejections);
             ApplyAttacks(ref state, observedGroup, persistentIds, living, ref rejections);
+            ApplyApproaches(ref state, observedGroup, persistentIds, ref actions, ref rejections);
             commands.DestroyEntity(_requests, EntityQueryCaptureMode.AtPlayback);
             commands.Playback(state.EntityManager);
             commands.Dispose();
@@ -345,6 +349,73 @@ namespace Pit.Sim.AI
             keys.Dispose();
         }
 
+        /// <summary>
+        /// Approach orders, breaking off the same as a move: to the cell beside the NPC. An NPC has no PersistentId, so of several
+        /// for one character its place decides which is the last.
+        /// </summary>
+        private void ApplyApproaches(ref SystemState state, Entity observedGroup, ComponentLookup<PersistentId> persistentIds, ref ActionBreaker actions, ref CommandRejections rejections)
+        {
+            if (_approachRequests.IsEmpty)
+            {
+                return;
+            }
+
+            // Main-thread reads of places.
+            state.CompleteDependency();
+            ref var content = ref SystemAPI.GetSingleton<ContentDatabase>().Blob.Value;
+            var npcs = SystemAPI.GetComponentLookup<Npc>(true);
+            var passages = SystemAPI.GetComponentLookup<Passage>(true);
+            var opened = new OpenedLocationLookup(SystemAPI.GetSingletonBuffer<OpenedLocation>(true));
+            var transforms = SystemAPI.GetComponentLookup<LocalTransform>(true);
+            var approaches = _approachRequests.ToComponentDataArray<ManualApproachRequest>(Allocator.Temp);
+            var keys = new NativeList<OrderKey>(approaches.Length, Allocator.Temp);
+            for (int i = 0; i < approaches.Length; i++)
+            {
+                bool isPassage = passages.HasComponent(approaches[i].Target);
+                var place = isPassage || npcs.HasComponent(approaches[i].Target) ? transforms[approaches[i].Target].Position.xy : default;
+                keys.Add(new OrderKey(approaches[i].Character, isPassage ? 1ul : 0ul, place, i, persistentIds));
+            }
+
+            keys.Sort();
+            for (int k = 0; k < keys.Length; k++)
+            {
+                var request = approaches[keys[k].Index];
+                if (!CanTakeOrders(ref state, request.Character, observedGroup, ref rejections))
+                {
+                    continue;
+                }
+
+                bool isPassage = passages.TryGetComponent(request.Target, out var passage);
+                bool isGiver = npcs.TryGetComponent(request.Target, out var npc) && content.GivesQuest(npc.DefinitionId);
+                if (!(isPassage || isGiver)
+                    || state.EntityManager.GetSharedComponent<LocationId>(request.Target).Index != state.EntityManager.GetSharedComponent<LocationId>(request.Character).Index)
+                {
+                    rejections.Reject("Only an NPC that gives quests or a passage, in the character's location, can be walked up to.");
+                    continue;
+                }
+
+                if (isPassage && !opened.IsOpen(passage.Target))
+                {
+                    if (content.Locations[content.FindLocation(passage.Target)].IsHub)
+                    {
+                        rejections.Reject(LocationRefusals.HubClosed);
+                    }
+                    else
+                    {
+                        rejections.Reject(LocationRefusals.LocationClosed);
+                    }
+
+                    continue;
+                }
+
+                SetOrder(ref state, request.Character, ManualOrderKind.Approach, StandablePlace(ref state, request.Character, keys[k].Position), request.Target);
+                actions.BreakBasicAttack(request.Character, ref content);
+            }
+
+            approaches.Dispose();
+            keys.Dispose();
+        }
+
         /// <summary>Whether the slot still holds what the player saw there, and that is a skill or an item.</summary>
         private bool IsSlotAsSeen(in UseSkillBarSlotRequest request, DynamicBuffer<SkillBarSlot> bar, ref CommandRejections rejections)
         {
@@ -364,11 +435,11 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// Replaces the character's move, follow or attack order. It is the later command, over a use by hand of the
+        /// Replaces the character's move, follow, attack or approach order. It is the later command, over a use by hand of the
         /// same tick too: it drops without a word the use the character walks for, and a skill that waited or has to: any but one
         /// a free character was given in this tick. What stays, that one or a consumable, goes before the order, but nobody walks
         /// for it any more. Whom the character attacked by itself is forgotten, and so is the place chosen to fight from, for an
-        /// order on the same target too: the player corrects the character with it. A move or a follow order makes it hold its
+        /// order on the same target too: the player corrects the character with it. Any order but an attack makes it hold its
         /// place, an attack order ends that (ManualOrder.IsHoldingPlace).
         /// </summary>
         private void SetOrder(ref SystemState state, Entity character, ManualOrderKind kind, float2 position, Entity target)
@@ -381,7 +452,7 @@ namespace Pit.Sim.AI
             order.Position = position;
             order.Target = target;
             order.AutoTarget = Entity.Null;
-            order.IsHoldingPlace = kind is ManualOrderKind.Move or ManualOrderKind.Follow;
+            order.IsHoldingPlace = kind is ManualOrderKind.Move or ManualOrderKind.Follow or ManualOrderKind.Approach;
             if (order.HasUse)
             {
                 order.UseWalk = UseWalk.Forbidden;
@@ -399,7 +470,7 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// Where a move order leads: the place itself, or for one on something low, deep water or a fence, the center of the nearest cell
+        /// Where a move or approach order leads: the place itself, or for one on something low, deep water or a fence, the center of the nearest cell
         /// the character can walk to, so a click on a pond leads to its shore; of the cells right beside the place's those on the
         /// character's side come first, so a click on a fence doesn't lead round to its other side. A place on any other blocked cell
         /// stays, and the order ends without a step.
