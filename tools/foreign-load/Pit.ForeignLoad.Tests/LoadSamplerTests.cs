@@ -38,15 +38,39 @@ namespace Pit.ForeignLoad.Tests
             Assert.That(sampler.Error, Is.EqualTo("no counter"));
         }
 
+        [Test]
+        public void Stop_AReadingThatHangs_IsNotWaitedForForever()
+        {
+            using (var release = new ManualResetEvent(false))
+            {
+                var reader = new Reader { Hold = release };
+                var sampler = new LoadSampler(reader, 1, 4, PeriodMs) { PatienceMs = 20 };
+                sampler.Start();
+                Assert.That(SpinWait.SpinUntil(() => reader.Count > 0, PatienceMs), Is.True);
+
+                sampler.Stop();
+
+                Assert.That(sampler.Error, Is.Not.Null);
+                Assert.That(sampler.Record.Samples, Is.Empty, "the thread may still write to its own record");
+                release.Set();
+            }
+        }
+
         private sealed class Reader : ILoadReader
         {
             public int Count;
             public int BreaksAt = int.MaxValue;
             public bool IsDisposed;
+            public ManualResetEvent Hold;
 
             public LoadReading Read()
             {
                 Count++;
+                if (Hold != null)
+                {
+                    Hold.WaitOne();
+                }
+
                 if (Count >= BreaksAt)
                 {
                     throw new InvalidOperationException("no counter");

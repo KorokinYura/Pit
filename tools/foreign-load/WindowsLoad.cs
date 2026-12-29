@@ -19,6 +19,7 @@ namespace Pit.ForeignLoad
         private const string GpuCounter = @"\GPU Engine(*)\Utilization Percentage";
         private const uint PdhMoreData = 0x800007D2;
         private const uint PdhFormatDouble = 0x200;
+        private const int MostGpuSize = 1 << 26;
         // A PDH_FMT_COUNTERVALUE_ITEM_W: the name's address, the status, the value.
         private const int CounterItemSize = 24;
         private const int CounterStatusOffset = 8;
@@ -42,10 +43,15 @@ namespace Pit.ForeignLoad
         private IntPtr _processes;
         private int _processesSize = 1 << 20;
         private IntPtr _gpu;
-        private int _gpuSize = 1 << 16;
+        private int _gpuSize = 1 << 18;
 
         public WindowsLoad()
         {
+            if (IntPtr.Size != 8)
+            {
+                throw new PlatformNotSupportedException("The foreign load is read only in a 64-bit PowerShell.");
+            }
+
             _processes = Marshal.AllocHGlobal(_processesSize);
             _gpu = Marshal.AllocHGlobal(_gpuSize);
             _hasGpu = PdhOpenQuery(null, IntPtr.Zero, out _gpuQuery) == 0
@@ -139,9 +145,10 @@ namespace Pit.ForeignLoad
             int count;
             int size = _gpuSize;
             uint status = PdhGetFormattedCounterArray(_gpuCounter, PdhFormatDouble, ref size, out count, _gpu);
-            if (status == PdhMoreData)
+            // The size it returns is no use for a new buffer, says its page.
+            while (status == PdhMoreData && _gpuSize < MostGpuSize)
             {
-                _gpuSize = size * 2;
+                _gpuSize *= 2;
                 Marshal.FreeHGlobal(_gpu);
                 _gpu = Marshal.AllocHGlobal(_gpuSize);
                 size = _gpuSize;

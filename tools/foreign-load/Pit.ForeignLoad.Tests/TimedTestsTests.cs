@@ -15,7 +15,7 @@ namespace Pit.ForeignLoad.Tests
         [Test]
         public void Stretches_AreTheMarkedOnes()
         {
-            var test = new TimedTest(Quiet, true, Output, "2026-12-29 01:00:00Z", "2026-12-29 01:00:09Z");
+            var test = new TimedTest(Quiet, "Passed", null, Output, "2026-12-29 01:00:00Z", "2026-12-29 01:00:09Z");
 
             Assert.That(test.Stretches.Select(stretch => (stretch.From - Start).TotalSeconds), Is.EqualTo(new[] { 1.0, 4.5 }));
             Assert.That(test.Stretches.Select(stretch => (stretch.To - Start).TotalSeconds), Is.EqualTo(new[] { 2.0, 5.0 }));
@@ -24,7 +24,7 @@ namespace Pit.ForeignLoad.Tests
         [Test]
         public void Stretches_WithoutMarks_AreTheWholeTest()
         {
-            var test = new TimedTest(Quiet, false, null, "2026-12-29 01:00:00Z", "2026-12-29 01:00:09Z");
+            var test = new TimedTest(Quiet, "Failed", null, null, "2026-12-29 01:00:00Z", "2026-12-29 01:00:09Z");
 
             Assert.That(test.Stretches.Single().From, Is.EqualTo(Start));
             Assert.That(test.Stretches.Single().To, Is.EqualTo(Start.AddSeconds(9)));
@@ -49,6 +49,21 @@ namespace Pit.ForeignLoad.Tests
         }
 
         [Test]
+        public void NoisyFailed_LeavesOutATestThatThrew()
+        {
+            Assert.That(Tests(20, 101, false, "Error").NoisyFailed, Is.Empty, "noise breaks a ceiling, it throws nothing");
+        }
+
+        [Test]
+        public void Unmarked_AreThePassedOnesJudgedAsAWhole()
+        {
+            var tests = Tests(101, 101, true);
+            tests.Add(new TimedTest("Pit.Marked", "Passed", null, Output, "2026-12-29 01:00:00Z", "2026-12-29 01:00:09Z"));
+
+            Assert.That(tests.Unmarked.Select(test => test.Name), Is.EqualTo(new[] { Noisy }));
+        }
+
+        [Test]
         public void Load_IsThatOfAllMeasuredTime()
         {
             // One of two measured seconds has a quarter of the processors taken.
@@ -67,15 +82,15 @@ namespace Pit.ForeignLoad.Tests
         }
 
         /// <summary>A test in a quiet second and one in a second in which a browser takes a quarter of the processors and of the card.</summary>
-        private TimedTests Tests(double cpuLimit, double gpuLimit, bool isPassed)
+        private TimedTests Tests(double cpuLimit, double gpuLimit, bool isPassed, string label = null)
         {
             var record = new LoadRecord(1, 4);
             record.Add(Reading(0, 0, 0));
             record.Add(Reading(1, 4, 0));
             record.Add(Reading(2, 7, 25));
             var tests = new TimedTests(record, cpuLimit, gpuLimit);
-            tests.Add(new TimedTest(Quiet, false, null, "2026-12-29 01:00:00Z", "2026-12-29 01:00:01Z"));
-            tests.Add(new TimedTest(Noisy, isPassed, null, "2026-12-29 01:00:01Z", "2026-12-29 01:00:02Z"));
+            tests.Add(new TimedTest(Quiet, "Failed", null, null, "2026-12-29 01:00:00Z", "2026-12-29 01:00:01Z"));
+            tests.Add(new TimedTest(Noisy, isPassed ? "Passed" : "Failed", label, null, "2026-12-29 01:00:01Z", "2026-12-29 01:00:02Z"));
             return tests;
         }
 

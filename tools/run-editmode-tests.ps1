@@ -11,7 +11,7 @@
 # shows only the assemblies it rebuilt.
 # A run with timed tests prints the foreign load while they measured (tools/foreign-load.ps1). Timed tests that failed in
 # a NOISY RUN run once more by themselves; those that fail in noise again are postponed, for a quiet PC.
-# Exit codes: 0 green, 4 nothing red but postponed tests, any other red (Unity's own is 2 for a failed test).
+# Exit codes: 0 green, 10 nothing red but postponed tests, any other red (Unity's own go up to 4).
 param(
     [ValidateSet("EditMode", "PlayMode")]
     [string]$Platform = "EditMode",
@@ -134,6 +134,8 @@ function Invoke-Tests([string]$name, [string]$testFilter) {
     [pscustomobject]@{ ExitCode = $exitCode; IsRed = $isRed; Timed = $timed }
 }
 
+# What an earlier run's repeat left would pass for this one's.
+Remove-Item (Join-Path $resultsDir "$resultsName-repeat*") -ErrorAction SilentlyContinue
 $first = Invoke-Tests $resultsName $Filter
 $exitCode = $first.ExitCode
 $noisy = if ($first.Timed) { @($first.Timed.NoisyFailed) } else { @() }
@@ -144,7 +146,7 @@ if ($noisy.Count -gt 0) {
     if ($first.IsRed -or $repeat.IsRed -or $repeat.Timed.Count -lt $noisy.Count) {
         Write-Host "After the repeat: red."
     } elseif ($postponed.Count -gt 0) {
-        $exitCode = 4
+        $exitCode = 10
         Write-Host "After the repeat: nothing red, but noisy again."
     } else {
         $exitCode = 0

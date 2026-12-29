@@ -55,10 +55,13 @@ namespace Pit.ForeignLoad
     /// <summary>
     /// The load that foreign processes put on the PC: all but the script and whatever it started, directly or not. So another
     /// Unity, of an open editor or of another clone, is foreign. The processors' part is all that was not idle less the own
-    /// processes' time, so it also holds the processes that came and went between two readings.
+    /// processes' time, so it also holds what no process of a reading shows (<see cref="Unattributed"/>).
     /// </summary>
     public sealed class LoadRecord
     {
+        /// <summary>The culprit for interrupts and for processes that came and went between two readings.</summary>
+        public const string Unattributed = "unattributed";
+
         private const int MostCulprits = 3;
 
         private readonly int _script;
@@ -171,6 +174,12 @@ namespace Pit.ForeignLoad
 
         private void FindOwn(List<ProcessTime> processes)
         {
+            var created = new Dictionary<int, long>();
+            foreach (var process in processes)
+            {
+                created[process.Id] = process.CreateTicks;
+            }
+
             bool isFound = true;
             // A child may stand before its parent.
             while (isFound)
@@ -178,7 +187,7 @@ namespace Pit.ForeignLoad
                 isFound = false;
                 foreach (var process in processes)
                 {
-                    if (!IsOwn(process) && (process.Id == _script || IsChildOfOwn(process)))
+                    if (!IsOwn(process) && (process.Id == _script || IsChildOfOwn(process, created)))
                     {
                         _own[process.Id] = process.CreateTicks;
                         isFound = true;
@@ -193,10 +202,23 @@ namespace Pit.ForeignLoad
             return _own.TryGetValue(process.Id, out created) && created == process.CreateTicks;
         }
 
-        private bool IsChildOfOwn(ProcessTime process)
+        private bool IsChildOfOwn(ProcessTime process, Dictionary<int, long> living)
         {
             long created;
-            return _own.TryGetValue(process.ParentId, out created) && created <= process.CreateTicks;
+            if (!_own.TryGetValue(process.ParentId, out created) || created > process.CreateTicks)
+            {
+                return false;
+            }
+
+            // The id of an own process that ended may be a foreign one's by now.
+            long parent;
+            return !living.TryGetValue(process.ParentId, out parent) || parent == created;
+        }
+
+        private bool IsLiving(ProcessTime process, Dictionary<int, long> living)
+        {
+            long created;
+            return living.TryGetValue(process.Id, out created) && created == process.CreateTicks;
         }
 
         private LoadSample Compare(LoadReading before, LoadReading after)
@@ -209,10 +231,13 @@ namespace Pit.ForeignLoad
 
             double all = (double)(after.Time - before.Time).Ticks * _processors;
             double busy = all - (after.IdleTicks - before.IdleTicks);
+            double attributed = 0;
+            var living = new Dictionary<int, long>();
             var foreign = new Dictionary<int, string>();
             var culprits = new Dictionary<string, Culprit>();
             foreach (var process in after.Processes)
             {
+                living[process.Id] = process.CreateTicks;
                 ProcessTime past;
                 bool isKnown = earlier.TryGetValue(process.Id, out past) && past.CreateTicks == process.CreateTicks;
                 long used = process.CpuTicks - (isKnown ? past.CpuTicks : 0);
@@ -226,7 +251,19 @@ namespace Pit.ForeignLoad
                 if (used > 0)
                 {
                     Of(culprits, process.Name).Cpu += used * 100.0 / all;
+                    attributed += used;
                 }
+            }
+
+            // What an own process used last before it ended is unknown, and would pass for foreign.
+            bool hasOwnEnded = before.Processes.Exists(process => IsOwn(process) && !IsLiving(process, living));
+            if (hasOwnEnded)
+            {
+                busy = attributed;
+            }
+            else if (busy > attributed)
+            {
+                Of(culprits, Unattributed).Cpu = (busy - attributed) * 100.0 / all;
             }
 
             return new LoadSample
@@ -250,13 +287,14 @@ namespace Pit.ForeignLoad
             var byName = new Dictionary<string, Dictionary<string, double>>();
             foreach (var use in uses)
             {
-                if (_own.ContainsKey(use.ProcessId) || use.Percent <= 0)
+                string name;
+                bool isKnown = foreign.TryGetValue(use.ProcessId, out name);
+                if (use.Percent <= 0 || (!isKnown && _own.ContainsKey(use.ProcessId)))
                 {
                     continue;
                 }
 
-                string name;
-                if (!foreign.TryGetValue(use.ProcessId, out name))
+                if (!isKnown)
                 {
                     name = "process " + use.ProcessId;
                 }

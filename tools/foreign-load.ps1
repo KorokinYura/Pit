@@ -2,7 +2,8 @@
 # tools/run-editmode-tests.ps1, which dot-source it: once a second, from Start-ForeignLoad to its Stop(). Foreign is
 # everything but the calling script and what it started, so another Unity counts too. Only the time in which the timed
 # tests (category Performance) measured is judged, each test by itself: they print it as [Measured] lines (MeasuredTime).
-# The code is in tools/foreign-load/, with its tests (dotnet test tools/foreign-load/Pit.ForeignLoad.Tests).
+# The code is in tools/foreign-load/, with its tests (dotnet test tools/foreign-load/Pit.ForeignLoad.Tests). After a change to
+# it start a new PowerShell: one that has loaded it can't load it again.
 
 # A test is noisy over one of these, on average while it measured. 100 is no limit.
 $foreignCpuLimit = 100
@@ -24,7 +25,7 @@ function Get-TimedTests([xml]$results, $sampler) {
     foreach ($case in $results.SelectNodes("//test-case[(@result='Passed' or @result='Failed') and $timed]")) {
         $output = $case.SelectSingleNode("output")
         $text = if ($output) { $output.InnerText } else { "" }
-        $tests.Add((New-Object Pit.ForeignLoad.TimedTest -ArgumentList $case.fullname, ($case.result -eq "Passed"), $text, $case.'start-time', $case.'end-time'))
+        $tests.Add((New-Object Pit.ForeignLoad.TimedTest -ArgumentList $case.fullname, $case.result, $case.GetAttribute("label"), $text, $case.'start-time', $case.'end-time'))
     }
     $tests
 }
@@ -43,12 +44,6 @@ function Format-ForeignLoad($load) {
 function Write-ForeignLoad($tests, $sampler, [string]$path) {
     if ($tests.Count -eq 0) { return }
     $invariant = [Globalization.CultureInfo]::InvariantCulture
-    $lines = @("utc,seconds,processor,graphics card,culprits") + @($sampler.Record.Samples | ForEach-Object {
-        $culprits = @($_.Culprits | Select-Object -First 5 | ForEach-Object { [string]::Format($invariant, "{0} {1:F1}/{2:F1}", $_.Name, $_.Cpu, $_.Gpu) }) -join "; "
-        [string]::Format($invariant, "{0:o},{1:F2},{2:F2},{3:F2},""{4}""", $_.Time.From, ($_.Time.To - $_.Time.From).TotalSeconds, $_.Cpu, $_.Gpu, $culprits)
-    })
-    [IO.File]::WriteAllLines($path, [string[]]$lines)
-
     if ($sampler.Error) {
         Write-Host "WARNING: the foreign load was not read to the end: $($sampler.Error)"
     }
@@ -59,5 +54,20 @@ function Write-ForeignLoad($tests, $sampler, [string]$path) {
         foreach ($test in $tests.Noisy) {
             Write-Host "  $(if ($test.IsPassed) { "passed" } else { "FAILED" }) $($test.Name): $(Format-ForeignLoad $test.Load)"
         }
+    }
+    if ($tests.Unmarked.Count -gt 0) {
+        Write-Host "Judged as a whole, with their warm-up, for want of [Measured] lines (MeasuredTime):"
+        $tests.Unmarked | ForEach-Object { Write-Host "  $($_.Name)" }
+    }
+
+    $lines = @("utc,seconds,processor,graphics card,culprits") + @($sampler.Record.Samples | ForEach-Object {
+        $culprits = @($_.Culprits | Select-Object -First 5 | ForEach-Object { [string]::Format($invariant, "{0} {1:F1}/{2:F1}", $_.Name, $_.Cpu, $_.Gpu) }) -join "; "
+        [string]::Format($invariant, "{0:o},{1:F2},{2:F2},{3:F2},""{4}""", $_.Time.From, ($_.Time.To - $_.Time.From).TotalSeconds, $_.Cpu, $_.Gpu, $culprits)
+    })
+    # Open in Excel it can't be written; the verdict stands without it.
+    try {
+        [IO.File]::WriteAllLines($path, [string[]]$lines)
+    } catch {
+        Write-Host "WARNING: the readings were not written: $($_.Exception.Message)"
     }
 }

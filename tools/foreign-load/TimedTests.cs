@@ -11,19 +11,22 @@ namespace Pit.ForeignLoad
         /// <summary>What a test prints for each stretch it measured in (MeasuredTime, in the tests' code).</summary>
         private const string Mark = @"^\[Measured\] (\S+) (\S+?)\r?$";
 
+        /// <param name="result">NUnit's result; its label is <c>Error</c> for a test that threw.</param>
         /// <param name="output">What the test printed. Without a mark in it (a test that failed before it measured) the whole test counts.</param>
         /// <param name="start">The test's start and end as the results file has them.</param>
-        public TimedTest(string name, bool isPassed, string output, string start, string end)
+        public TimedTest(string name, string result, string label, string output, string start, string end)
         {
             Name = name;
-            IsPassed = isPassed;
+            IsPassed = result == "Passed";
+            HasThrown = label == "Error";
             Stretches = new List<Stretch>();
             foreach (Match match in Regex.Matches(output ?? string.Empty, Mark, RegexOptions.Multiline))
             {
                 Stretches.Add(new Stretch(Utc(match.Groups[1].Value), Utc(match.Groups[2].Value)));
             }
 
-            if (Stretches.Count == 0)
+            IsMarked = Stretches.Count > 0;
+            if (!IsMarked)
             {
                 Stretches.Add(new Stretch(Utc(start), Utc(end)));
             }
@@ -32,6 +35,11 @@ namespace Pit.ForeignLoad
         public string Name { get; private set; }
 
         public bool IsPassed { get; private set; }
+
+        public bool HasThrown { get; private set; }
+
+        /// <summary>Whether it printed when it measured.</summary>
+        public bool IsMarked { get; private set; }
 
         public List<Stretch> Stretches { get; private set; }
 
@@ -74,10 +82,16 @@ namespace Pit.ForeignLoad
             get { return _tests.FindAll(IsNoisy); }
         }
 
-        /// <summary>The red ones that say nothing about the code.</summary>
+        /// <summary>The passed ones that did not tell when they measured, so that the whole test was judged.</summary>
+        public List<TimedTest> Unmarked
+        {
+            get { return _tests.FindAll(test => test.IsPassed && !test.IsMarked); }
+        }
+
+        /// <summary>The ones red for an assertion, such as a ceiling's, that say nothing about the code.</summary>
         public List<TimedTest> NoisyFailed
         {
-            get { return _tests.FindAll(test => !test.IsPassed && IsNoisy(test)); }
+            get { return _tests.FindAll(test => !test.IsPassed && !test.HasThrown && IsNoisy(test)); }
         }
 
         /// <summary>The foreign load over all the time in which any of them measured.</summary>

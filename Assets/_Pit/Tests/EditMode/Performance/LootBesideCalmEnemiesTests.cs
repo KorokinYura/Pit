@@ -19,7 +19,7 @@ namespace Pit.Tests.Performance
     /// <summary>
     /// What the search for loot costs where it is dearest: characters among calm enemies with full bags, so that each looks
     /// through every item on the ground in every tick and finds none it could take. Printed, no ceiling. A file of its own, so that
-    /// it also runs on an older commit, to compare.
+    /// it also runs on an older commit, to compare; so it doesn't mark its measured time (MeasuredTime) either.
     /// </summary>
     [Category("Performance")]
     public sealed class LootBesideCalmEnemiesTests

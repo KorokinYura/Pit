@@ -69,12 +69,46 @@ namespace Pit.ForeignLoad.Tests
         }
 
         [Test]
-        public void Load_CountsWorkOfProcessesThatCameAndWentBetweenTheReadings()
+        public void Load_AForeignProcessThatGotTheIdOfAnEndedOwnOne_AndItsChild_AreForeign()
+        {
+            _record.Add(Reading(0, 0, Process(Script, 1, "powershell", 0), Process(Game, Script, "Unity", 0)));
+            var browser = Process(Game, 1, "chrome", 0);
+            browser.CreateTicks = 5000;
+            var child = Process(Browser, Game, "chrome", 0);
+            child.CreateTicks = 5001;
+            _record.Add(Reading(1, 4, Process(Script, 1, "powershell", 0), browser, child));
+            browser.CpuTicks = child.CpuTicks = TimeSpan.TicksPerSecond;
+            var reading = Reading(2, 6, Process(Script, 1, "powershell", 0), browser, child);
+            reading.Gpu = new List<GpuUse> { new GpuUse { ProcessId = Game, Engine = "3D", Percent = 7 } };
+            _record.Add(reading);
+
+            var load = _record.Over(Seconds(1, 2));
+
+            Assert.That(load.CpuAverage, Is.EqualTo(50).Within(0.01));
+            Assert.That(load.GpuAverage, Is.EqualTo(7).Within(0.01));
+        }
+
+        [Test]
+        public void Load_WhenAnOwnProcessEndedBetweenTheReadings_IsWhatTheForeignOnesUsed()
+        {
+            _record.Add(Reading(0, 0, Process(Script, 1, "powershell", 0), Process(Game, Script, "Pit", 0), Process(Browser, 1, "chrome", 0)));
+            // The game took 2 processors until it quit; its last times are nobody's any more.
+            _record.Add(Reading(1, 1, Process(Script, 1, "powershell", 0), Process(Browser, 1, "chrome", 1)));
+
+            Assert.That(_record.Over(Seconds(0, 1)).CpuAverage, Is.EqualTo(25).Within(0.01));
+        }
+
+        [Test]
+        public void Load_CountsWorkOfProcessesThatCameAndWentBetweenTheReadings_AsUnattributed()
         {
             _record.Add(Reading(0, 0, Process(Script, 1, "powershell", 0)));
             _record.Add(Reading(1, 2, Process(Script, 1, "powershell", 0)));
 
-            Assert.That(_record.Over(Seconds(0, 1)).CpuAverage, Is.EqualTo(50).Within(0.01));
+            var load = _record.Over(Seconds(0, 1));
+
+            Assert.That(load.CpuAverage, Is.EqualTo(50).Within(0.01));
+            Assert.That(load.Culprits.Single().Name, Is.EqualTo(LoadRecord.Unattributed));
+            Assert.That(load.Culprits.Single().Cpu, Is.EqualTo(50).Within(0.01));
         }
 
         [Test]
@@ -164,7 +198,7 @@ namespace Pit.ForeignLoad.Tests
         public void Culprits_AreAddedUpByName_TheThreeHeaviestFirst()
         {
             _record.Add(Reading(0, 0, Process(Script, 1, "powershell", 0), Process(30, 1, "chrome", 0), Process(31, 1, "chrome", 0), Process(32, 1, "Discord", 0), Process(33, 1, "MsMpEng", 0), Process(34, 1, "dwm", 0)));
-            _record.Add(Reading(1, 0, Process(Script, 1, "powershell", 0), Process(30, 1, "chrome", 0.8), Process(31, 1, "chrome", 0.8), Process(32, 1, "Discord", 1.2), Process(33, 1, "MsMpEng", 0.4), Process(34, 1, "dwm", 0.1)));
+            _record.Add(Reading(1, 0.7, Process(Script, 1, "powershell", 0), Process(30, 1, "chrome", 0.8), Process(31, 1, "chrome", 0.8), Process(32, 1, "Discord", 1.2), Process(33, 1, "MsMpEng", 0.4), Process(34, 1, "dwm", 0.1)));
 
             var culprits = _record.Over(Seconds(0, 1)).Culprits;
 

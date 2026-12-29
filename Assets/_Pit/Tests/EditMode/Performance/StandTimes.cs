@@ -6,6 +6,7 @@ using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Roster;
 using Pit.Tests.Support;
+using Pit.Tests.Timing;
 using Unity.Mathematics;
 
 namespace Pit.Tests.Performance
@@ -80,6 +81,7 @@ namespace Pit.Tests.Performance
                 sim.OrderManualAttack(archer, rat);
             }
 
+            using var measured = new MeasuredTime();
             var held = new List<double>();
             var asked = new List<double>();
             var counts = new StandSearchCounts();
@@ -97,6 +99,7 @@ namespace Pit.Tests.Performance
                 var latest = sim.CharacterStandSearches();
                 Assert.That(latest.Searches, Is.EqualTo(isAsked ? 1 : 0), $"tick {i}");
                 counts = isAsked ? latest : counts;
+                measured.Add(ms.Values.Sum());
                 (isAsked ? asked : held).Add(ms.First(pair => pair.Key.Contains(nameof(CharacterDecisionSystem))).Value);
             }
 

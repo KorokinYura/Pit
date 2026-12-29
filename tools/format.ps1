@@ -1,10 +1,11 @@
-# Formats Pit's C# code (Assets/_Pit and tools/analyzers) with dotnet format by the rules in .editorconfig, or checks it.
+# Formats Pit's C# code (Assets/_Pit, tools/analyzers and tools/foreign-load) with dotnet format by the rules in
+# .editorconfig, or checks it.
 # Usage: tools/format.ps1 [-Check]
 # Without -Check it rewrites the files. With it nothing is written: it lists the files that would change and exits 1, or
 # exits 0 when there are none. Naming violations are printed in both modes and never change the exit code: the formatter
 # can't rename, so a person does. Needs a .NET SDK (tested with 11.0.101; .slnx files need at least
 # 9.0.200) and the project files Unity wrote (Pit.slnx and its .csproj files); the editor may be open or closed.
-# The first run restores the NuGet packages of the projects under tools/analyzers.
+# The first run restores the NuGet packages of the projects under tools/.
 param(
     [switch]$Check
 )
@@ -61,10 +62,10 @@ if ($unlisted.Count -gt 0) {
     exit 1
 }
 
-# What to format: the solution Unity wrote, and the analyzers' own projects, which it doesn't list.
+# What to format: the solution Unity wrote, and the projects under tools/, which it doesn't list.
 $targets = @([pscustomobject]@{ Name = "Pit"; Path = $solutionPath; Include = $codeDir })
-$targets += @(Get-ChildItem (Join-Path $projectPath "tools/analyzers/*/*.csproj") |
-    ForEach-Object { [pscustomobject]@{ Name = $_.BaseName; Path = $_.FullName; Include = "tools/analyzers/" } })
+$targets += @(Get-ChildItem (Join-Path $projectPath "tools/*/*/*.csproj") |
+    ForEach-Object { [pscustomobject]@{ Name = $_.BaseName; Path = $_.FullName; Include = "tools/$($_.Directory.Parent.Name)/" } })
 
 $reportDir = Join-Path $projectPath "TestResults/format"
 if (Test-Path $reportDir) { Remove-Item -Recurse -Force $reportDir }

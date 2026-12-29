@@ -138,7 +138,8 @@ jobs:
           retention-days: 7
 
   # The tests of Pit's own analyzers (tools/analyzers) and of the foreign load's measure (tools/foreign-load), which need
-  # no Unity. Not in the job above, which deletes the runner's .NET. No secret is used, so a pull request from a fork runs it too.
+  # no Unity. Not in the job above, which deletes the runner's .NET. No secret is used, so a pull request from a fork
+  # runs it too.
   analyzers:
     name: Analyzer tests
     runs-on: ubuntu-latest
