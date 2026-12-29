@@ -314,7 +314,7 @@ All on Yura's PC, the EditMode harness, ms per tick as average / p99 / worst; tw
 | Test | Ceiling | Last value | When, commit | Conditions |
 |---|---|---|---|---|
 | `SaveQuitTests.LeavingPlay_WritesSave_PrintsSaveTime` (`Pit.Save` marker) | printed | 10.88 ms | 2026-12-18, - | a new game |
-| `LateSavesTests.FiveSlots_ReadForTheMenu_Printed`, once as the menu opens | printed | 88 to 90 ms, worst 129.0 ms | 2026-12-29, - | five saves of 441 KB (33 characters, a full stash) |
+| `LateSavesTests.FiveSlots_ReadForTheMenu_Printed`, once as the menu opens | printed | 88 to 90 ms, worst 129.0 ms | 2026-12-29, - | five of 441 KB (33 characters, full stash); Mono, not quiet |
 | Autosave in `VillageTests`, stash window | - | 25.70 ms of a 32.30 ms frame; with 10 000 slots 235 to 242 ms | 2026-12-18, - | full stash of 1000 plain stacks, 640×480 |
 | Autosave in `GroupPanelFieldTests`, every M1 to M3 window open | - | 75.50 ms of 83.92 ms; highest seen 87.73 ms of 97.15 ms | 2026-12-18, - | eight groups of four and the hero, 1366×768 |
 | Autosave in `GroupPanelFieldTests`, paths drawn | - | 18.27 ms of 27.39 ms | 2026-12-18, - | same roster, 1920×1080 |

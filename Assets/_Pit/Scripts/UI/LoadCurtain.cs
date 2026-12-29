@@ -6,7 +6,8 @@ namespace Pit.UI
     /// <summary>
     /// Hides the interface, and keeps clicks from it, from its making until the save's load is done: before that nothing says
     /// whose game it is and what the training shows of it. Hidden by a group, not by switching the canvas off, which would take the texts
-    /// their canvas while the windows are made. Lifted by <see cref="UiLoop"/>, for good.
+    /// their canvas while the windows are made. Lifted by <see cref="UiLoop"/>, for good, after a failed load too; a build whose
+    /// baked scene never brings the player's state never loads and stays hidden.
     /// </summary>
     public sealed class LoadCurtain
     {

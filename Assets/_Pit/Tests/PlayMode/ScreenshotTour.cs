@@ -47,6 +47,7 @@ using Pit.UI.Skills;
 using Pit.UI.Training;
 using Pit.UI.Windowing;
 using TMPro;
+using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Transforms;
@@ -2059,6 +2060,7 @@ namespace Pit.Tests.PlayMode
             }
 
             Assert.That(people, Has.Count.GreaterThan(1), "it doesn't stand alone");
+            Assert.That(people, Has.Count.EqualTo(NpcsAround(giver, CampRadius)), "nobody of the camp is left out");
             var middle = float2.zero;
             people.ForEach(npc => middle += npc.LocalPosition / people.Count);
             yield return LookAt(_game.Container.Resolve<PresentationConfig>().MaxZoom, middle);
@@ -2084,6 +2086,7 @@ namespace Pit.Tests.PlayMode
             var sender = _game.Container.Resolve<ISimCommandSender>();
             var hero = entityManager.GetBuffer<GroupMemberEntry>(_group, true)[0].Character;
             sender.SetControlMode(hero, ControlMode.Manual);
+            _restore += () => sender.SetControlMode(hero, ControlMode.Auto);
             var npc = NpcOf(giver);
             _game.Stand(hero, _game.Container.Resolve<WatchedLocation>().Origin + npc.LocalPosition + (1.5f * entityManager.GetComponentData<Npc>(npc.Entity).Faces));
             yield return _game.NextTick();
@@ -4348,6 +4351,21 @@ namespace Pit.Tests.PlayMode
 
             Assert.Fail("a location where the training begins");
             return default;
+        }
+
+        /// <summary>How many NPCs the world has this near to one of the watched location, itself too, drawn or not.</summary>
+        private int NpcsAround(ContentId id, float radius)
+        {
+            var middle = _game.Container.Resolve<WatchedLocation>().Origin + NpcOf(id).LocalPosition;
+            using var query = _game.World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<Npc>(), ComponentType.ReadOnly<LocalTransform>());
+            using var places = query.ToComponentDataArray<LocalTransform>(Allocator.Temp);
+            int count = 0;
+            for (int i = 0; i < places.Length; i++)
+            {
+                count += math.distance(places[i].Position.xy, middle) < radius ? 1 : 0;
+            }
+
+            return count;
         }
 
         private VisibleNpc NpcOf(ContentId id)

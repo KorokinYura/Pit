@@ -115,7 +115,7 @@ Only the questions that Yura has not answered yet. Undecided things are not desc
 
 - The demo: where do the first aggressive enemies live, and what jewelry is in it? (See [demo.md](demo.md).)
 - Should a character on autobattle drink before it casts, whatever the order of its slots? (See [combat.md](combat.md), Autobattle.)
-- Is the rat king right for a mage, after its longer casts and the viper's attack? (See [new-game-and-tutorial.md](new-game-and-tutorial.md).)
+- Is the rat king right for a mage, after the mage's longer casts and the viper's attack? (See [new-game-and-tutorial.md](new-game-and-tutorial.md).)
 - Is a game that New game replaces kept aside, beyond its one backup? (See [new-game-and-tutorial.md](new-game-and-tutorial.md), The main menu.)
 - Monster tiers: does a tier raise an enemy's damage a little, or not at all? The grade steps of damage-type vulnerabilities and resistances. (See combat.)
 - The stash window's own sort order: the orders it offers and the first one are built as a **[builder]** default, not confirmed by Yura. The order is only the window's, the stash's slots don't move. (See interface-village-windows, The stash window.)
