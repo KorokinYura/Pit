@@ -14,8 +14,8 @@ namespace Pit.ForeignLoad
         /// <summary>What NUnit says of any broken expectation, one line for each.</summary>
         private const string Expectation = @"^\s*Expected: ";
 
-        /// <summary>What it says of a broken ceiling: Is.LessThan, or GroupPanelFieldTests' list of all it broke.</summary>
-        private const string Ceiling = @"^\s*(?:the ceilings the frames broke\r?\n\s*Expected: <empty>|Expected: less than -?\d)";
+        /// <summary>What it says of a broken ceiling: Is.LessThan of a double (the d; a count or a distance has none), or GroupPanelFieldTests' list of all it broke.</summary>
+        private const string Ceiling = @"^\s*(?:the ceilings the frames broke\r?\n\s*Expected: <empty>|Expected: less than [^\s]+d\r?$)";
 
         /// <param name="result">NUnit's result; its label is <c>Error</c> for a test that threw.</param>
         /// <param name="message">Why it failed.</param>

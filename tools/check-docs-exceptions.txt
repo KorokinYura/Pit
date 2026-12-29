@@ -12,7 +12,7 @@ docs/architecture/guidelines/content.md 25709 6
 docs/architecture/guidelines/items.md 25600 5
 docs/architecture/guidelines/locations-and-groups.md 25600 2
 docs/architecture/guidelines/movement.md 25600 12
-docs/architecture/guidelines/performance-tests.md 31275 12
+docs/architecture/guidelines/performance-tests.md 31267 12
 docs/architecture/guidelines/presentation-rules.md 25600 11
 docs/architecture/guidelines/requests.md 25600 4
 docs/architecture/guidelines/saving.md 25600 6

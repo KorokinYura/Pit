@@ -60,13 +60,15 @@ namespace Pit.ForeignLoad.Tests
         }
 
         [TestCase(null, "  the average\n  Expected: less than 16.6667d\n  But was:  17.02d\n", true)]
-        [TestCase(null, "  Expected: less than 5\n  But was:  6\n  Expected: less than 9\n  But was:  10\n", true)]
+        [TestCase(null, "  Expected: less than 5.0d\n  But was:  6.0d\n  Expected: less than 9.5d\r\n  But was:  10.0d\r\n", true)]
         [TestCase(null, "  the ceilings the frames broke\n  Expected: <empty>\n  But was:  < \"the average: 17.02 ms, not under 16.7 ms\" >\n", true)]
         [TestCase(null, "  units off the screen\n  Expected: <empty>\n  But was:  < 5 >\n", false)]
-        [TestCase(null, "  Expected: less than 5\n  But was:  6\n  tanks alive\n  Expected: 24\n  But was:  0\n", false)]
+        [TestCase(null, "  Expected: less than 5.0d\n  But was:  6.0d\n  tanks alive\n  Expected: 24\n  But was:  0\n", false)]
+        [TestCase(null, "  no effect was left out\n  Expected: less than 1000\n  But was:  1000\n", false)]
+        [TestCase(null, "  the camera stopped\n  Expected: less than 0.02f\n  But was:  0.3f\n", false)]
         [TestCase(null, "  Expected: less than or equal to 5\n  But was:  6\n", false)]
         [TestCase(null, "Unhandled log message: '[Exception] NullReferenceException'", false)]
-        [TestCase("Error", "  Expected: less than 5\n  But was:  6\nTearDown : System.Exception", false)]
+        [TestCase("Error", "  Expected: less than 5.0d\n  But was:  6.0d\nTearDown : System.Exception", false)]
         [TestCase(null, null, false)]
         public void NoisyFailed_HoldsBrokenCeilingsOnly(string label, string message, bool isExcused)
         {
