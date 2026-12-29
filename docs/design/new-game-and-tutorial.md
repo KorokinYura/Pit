@@ -45,7 +45,7 @@ A chain of quests. An NPC of the camp explains each step in a few lines and give
 - The first character starts on manual control, since on autobattle it takes no orders; step 5 switches autobattle on.
 - The auto-attack and holding a place are taught on the first rats (step 3). **[Yura]**
 - A first character that is a mage keeps the auto-attack off, as every mage does, and learns to cast on the dummy. **[Yura]**
-- Every starter class has a skill to learn at the level of step 4. The training's quests give the gold for one skill at each of the levels 2, 3 and 4: the first by step 3, the others at the claim of the step in which the level is reached.
+- Every starter class has a skill to learn at the level of step 4, and none it can learn there needs other gear than its starting one. The training's quests give the gold for one skill at each of the levels 2, 3 and 4: the first by step 3, the others at the claim of the step in which the level is reached.
 - The quest of step 10 counts a weapon made before it was taken.
 - Step 5 gives a few potions for the vipers. Step 8 gives ten health and ten mana potions, more than the rat king takes, so that some are left for later. **[Yura]** The big rats also drop a potion now and then, so that a character that has used up its own can go on without the shop.
 - The other ingredients of that recipe drop from the rats, or the quest gives them, so the first craft never needs farming elsewhere.

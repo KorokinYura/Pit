@@ -86,6 +86,26 @@ namespace Pit.Tests.Content
             }
         }
 
+        /// <summary>
+        /// Nothing a class can learn in step 4 needs other gear than it starts with: the shops are closed there, and the gold is enough for
+        /// one skill.
+        /// </summary>
+        [Test]
+        public void EveryStarterClass_SkillsOfStep4WorkInItsStartingGear([Values("warrior", "archer", "elemental_mage")] string classKey)
+        {
+            var starter = _content.Classes.Find(candidate => candidate.Key == classKey);
+            var gear = starter.StartingGear.Select(key => _content.Items.Find(item => item.Key == key)).ToList();
+            var skills = starter.Learnable.Where(learnable => learnable.Level <= 2 && string.IsNullOrEmpty(learnable.Book))
+                .Select(learnable => _content.Skills.Find(skill => skill.Key == learnable.Skill)).ToList();
+
+            Assert.That(skills, Is.Not.Empty);
+            foreach (var skill in skills)
+            {
+                Assert.That(skill.Weapons == WeaponType.None || gear.Any(item => (item.Weapon & skill.Weapons) != WeaponType.None), Is.True, $"{skill.Key} needs {skill.Weapons}");
+                Assert.That(skill.Armors == ArmorType.None || gear.Any(item => (item.Armor & skill.Armors) != ArmorType.None), Is.True, $"{skill.Key} needs {skill.Armors}");
+            }
+        }
+
         /// <summary>Step 2 teaches the skill in slot 1, where a new character's first skill goes.</summary>
         [Test]
         public void EveryStarterClass_StartsWithASkillForTheBar([Values("warrior", "archer", "elemental_mage")] string classKey)
