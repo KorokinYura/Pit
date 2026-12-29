@@ -53,19 +53,14 @@ class MotionsTests(unittest.TestCase):
         for name in motions.SETS:
             self.assertEqual(set(motions.CLIPS[name]) - set(motions.HIT_FRAMES[name]), {"idle", "ready", "walk", "die"})
 
-    def test_a_cast_is_held_between_its_raising_and_its_blow(self):
+    def test_a_cast_rises_evenly_until_just_before_its_blow(self):
         for name in motions.SETS:
-            self.assertEqual(set(motions.HOLDS[name]), {"cast"} & set(motions.CLIPS[name]), name)
-            for clip, (first, count) in motions.HOLDS[name].items():
-                self.assertGreater(first, 0, name)
-                self.assertLess(first + count, motions.HIT_FRAMES[name][clip][0], name)
-
-    def test_a_held_cast_goes_round_without_a_jump(self):
-        for name in motions.SETS:
-            for clip, (first, count) in motions.HOLDS[name].items():
-                loop = [motions.pose(name, clip, first + i % count) for i in range(count + 1)]
-                steps = [math.dist(a.main_hand, b.main_hand) for a, b in zip(loop, loop[1:])]
-                self.assertTrue(all(0 < step < 1.5 for step in steps), (name, steps))
+            for hit in motions.HIT_FRAMES[name].get("cast", ()):
+                heights = [motions.pose(name, "cast", i).main_hand[1] for i in range(hit - 1)]
+                steps = np.diff(heights)
+                self.assertGreater(steps.min(), 0, name)
+                self.assertLess(steps.max(), 1, name)
+                self.assertLess(steps.max() - steps.min(), .01, name)
 
     def test_no_arm_is_stretched_past_its_reach(self):
         for frame in motions.frames():
