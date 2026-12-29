@@ -214,9 +214,9 @@ All on Yura's PC, the EditMode harness, ms per tick as average / p99 / worst; tw
 
 | Test | Ceiling | Last value | When, commit | Conditions |
 |---|---|---|---|---|
-| `StressTests.BigField_FourGroups_TickUnderCeiling` | `TickCeilingMs` 10 (average), `BigFieldWorstTickCeilingMs` 20, `SpawnTickCeilingMs` 10 | four runs 1.168 to 1.224 / 2.381 to 2.572 / 4.259 to 4.860; spawn tick 5.161 to 5.878. Before the outpost and two merges (97ccc814): 1.083 / 2.587 / 4.341; 3.602 | 2026-12-28, 16bb1be2 | in turn with the next two, PC slower that night; two `L2.bin` open |
-| `ShippedLocationsTests.GroupsInTheOutpost_ZonesFull_TickUnderCeiling` | the same three | four runs 1.070 to 1.132 / 1.510 to 1.619 / 1.598 to 1.801; spawn tick 4.653 to 4.969 | 2026-12-28, 16bb1be2 | as above |
-| `ShippedLocationsTests.GroupsInEveryLocation_ZonesFull_TickUnderCeiling` | the same three | 1.340 to 1.353 / 1.835 to 2.013 / 2.079 to 3.284; spawn tick 4.737 to 5.463 | 2026-12-28, 16bb1be2 | as above |
+| `StressTests.BigField_FourGroups_TickUnderCeiling` | `TickCeilingMs` 10 (average), `BigFieldWorstTickCeilingMs` 20, `SpawnTickCeilingMs` 10 | three runs 1.094 to 1.188 / 2.233 to 3.276 / 3.586 to 4.001; spawn tick 4.978 to 5.514 | 2026-12-29, c5868b0b | two `L2.bin` open |
+| `ShippedLocationsTests.GroupsInTheOutpost_ZonesFull_TickUnderCeiling` | the same three | 1.088 / 1.474 / 1.687; spawn tick 5.220 | 2026-12-29, c5868b0b | as above |
+| `ShippedLocationsTests.GroupsInEveryLocation_ZonesFull_TickUnderCeiling` | the same three | 1.400 / 1.928 / 2.108; spawn tick 5.647 | 2026-12-29, c5868b0b | as above |
 | `StressTests.BigField_FullLoopedBars_TickUnderCeiling` | `TickCeilingMs` 10, `BigFieldWorstTickCeilingMs` 20 | 1.191 / 2.720 / 5.389 | 2026-12-28, 97ccc814 | full suite, `L2.bin` open |
 | `StressTests.BigField_Archers_TickUnderCeiling` | `TickCeilingMs` 10, `BigFieldWorstTickCeilingMs` 20 | 1.213 / 2.424 / 5.140; arrows in the air after 283 of 600 ticks (floor 60), 1.00 on average; 793 requests closing 38 799 cells | 2026-12-28, 97ccc814 | full suite, `L2.bin` open |
 | `StressTests.BigField_EveryoneInAStance_TickUnderCeiling` | `TickCeilingMs` 10, `BigFieldWorstTickCeilingMs` 20 | 1.086 / 2.325 / 3.586 | 2026-12-28, 97ccc814 | full suite, `L2.bin` open |
@@ -224,7 +224,7 @@ All on Yura's PC, the EditMode harness, ms per tick as average / p99 / worst; tw
 | `StressTests.BigField_ZoneRoundTheStream_TickUnderCeiling` | `TickCeilingMs` 10, `BigFieldWorstTickCeilingMs` 20 | 1.093 / 1.774 / 2.071; 1852 requests closing 28 472 cells; its round with a walking shooter 1.170 / 2.098 / 2.183 and 1.093 / 1.716 / 1.818 (2026-12-25, bc51a8e2) | 2026-12-28, 97ccc814 | full suite, `L2.bin` open |
 | `StressTests.BigField_GroupsRoundObstacles_TickUnderCeiling` | `TickCeilingMs` 10, `BigFieldWorstTickCeilingMs` 20 | average, worst (requests, cells): standing targets 1.288, 4.806 (1410, 59 469), walking 1.488, 6.382 (2992, 506 723); with bows 1.304, 4.946 (1560, 81 865) and 1.570, 4.907 (2174, 499 446). Once 33.207 (red, 2026-12-26; a tick with no path request) | 2026-12-28, 97ccc814 | full suite, `L2.bin` open |
 | `StressTests.BigField_ZonesRoundObstacles_TickUnderCeiling` | `TickCeilingMs` 10, `BigFieldWorstTickCeilingMs` 20 | 3.546 / 12.297 / 15.210; elsewhere the worst 14.7 to 18.7, red 22.06, 21.21 | 2026-12-28, 7169807a | full suite; camp walled |
-| `StressTests.BigField_PathSearchesPerTick_Printed` | `LongOrderTicks` (arrival of the long orders) | 1.245 average, worst 4.492, run system by system; 2.98 requests a tick | 2026-12-28, 97ccc814 | full suite, `L2.bin` open |
+| `StressTests.BigField_PathSearchesPerTick_Printed` | `LongOrderTicks` (arrival of the long orders) | three runs 1.339 to 1.504 average, worst 4.342 to 8.553, run system by system; 2.85 requests a tick | 2026-12-29, c5868b0b | two `L2.bin` open |
 | `StressTests.BigField_StanceAgainstPlain_BySystem_Printed` | printed | plain 1.327 / 2.445 / 5.163, 1787 requests closing 40 984 cells; stance 1.295 / 2.388 / 4.782, 1651 closing 39 033 | 2026-12-28, 97ccc814 | full suite, `L2.bin` open |
 | `StandCrowdTests.MoreAskersThanCells_Printed` | printed (asserts only the stand searches' share) | average at a wall 13.568 and 13.419, over a stream 7.857 and 7.577; worst ticks 32 to 36 (2026-12-25, the run with the stands) | 2026-12-25, fd695254 | 48 characters and 48 enemies with bows; two `L2.bin` open |
 | `StandCrowdTests.GroupOrderedAcross_TickUnderCeiling` | `TickCeilingMs` 10 (average) | across a stream 0.9 average, worst 8.421; no way 2.4 average, worst 6.535; later no way worst 42.910 and, second run, 4.990 | 2026-12-25, c91141a3 (the no way 42.910 and 4.990: fd695254) | 12 ordered in one tick |
@@ -314,6 +314,7 @@ All on Yura's PC, the EditMode harness, ms per tick as average / p99 / worst; tw
 | Test | Ceiling | Last value | When, commit | Conditions |
 |---|---|---|---|---|
 | `SaveQuitTests.LeavingPlay_WritesSave_PrintsSaveTime` (`Pit.Save` marker) | printed | 10.88 ms | 2026-12-18, - | a new game |
+| `LateSavesTests.FiveSlots_ReadForTheMenu_Printed`, once as the menu opens | printed | 88 to 90 ms, worst 129.0 ms | 2026-12-29, - | five saves of 441 KB (33 characters, a full stash) |
 | Autosave in `VillageTests`, stash window | - | 25.70 ms of a 32.30 ms frame; with 10 000 slots 235 to 242 ms | 2026-12-18, - | full stash of 1000 plain stacks, 640×480 |
 | Autosave in `GroupPanelFieldTests`, every M1 to M3 window open | - | 75.50 ms of 83.92 ms; highest seen 87.73 ms of 97.15 ms | 2026-12-18, - | eight groups of four and the hero, 1366×768 |
 | Autosave in `GroupPanelFieldTests`, paths drawn | - | 18.27 ms of 27.39 ms | 2026-12-18, - | same roster, 1920×1080 |
