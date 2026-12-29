@@ -9,8 +9,9 @@
 # lists the pictures written there. Every other PlayMode run leaves the tour out. A run in which no test ran fails.
 # Every run prints the compiler and analyzer warnings of its compile; they never change the exit code, since a compile
 # shows only the assemblies it rebuilt.
-# A run with timed tests prints the foreign load while they measured (tools/foreign-load.ps1). Timed tests that failed in
-# a NOISY RUN run once more by themselves; those that fail in noise again are postponed, for a quiet PC.
+# A run with timed tests prints the foreign load while they measured (tools/foreign-load.ps1). Timed tests that broke a
+# ceiling in a NOISY RUN run once more by themselves, with results in TestResults/<platform>-repeat.xml; those that break it
+# in noise again are postponed, for a quiet PC.
 # Exit codes: 0 green, 10 nothing red but postponed tests, any other red (Unity's own go up to 4).
 param(
     [ValidateSet("EditMode", "PlayMode")]
@@ -140,14 +141,14 @@ $first = Invoke-Tests $resultsName $Filter
 $exitCode = $first.ExitCode
 $noisy = if ($first.Timed) { @($first.Timed.NoisyFailed) } else { @() }
 if ($noisy.Count -gt 0) {
-    Write-Host "The $($noisy.Count) timed tests that failed in noise run once more:"
+    Write-Host "Ceilings broken in noise: $($noisy.Count) timed test(s). Once more, into $resultsName-repeat.xml:"
     $repeat = Invoke-Tests "$resultsName-repeat" ($first.Timed.FilterOf([string[]]@($noisy | ForEach-Object { $_.Name })))
     $postponed = if ($repeat.Timed) { @($repeat.Timed.NoisyFailed) } else { @() }
     if ($first.IsRed -or $repeat.IsRed -or $repeat.Timed.Count -lt $noisy.Count) {
         Write-Host "After the repeat: red."
     } elseif ($postponed.Count -gt 0) {
         $exitCode = 10
-        Write-Host "After the repeat: nothing red, but noisy again."
+        Write-Host "After the repeat: nothing red but ceilings broken in noise again."
     } else {
         $exitCode = 0
         Write-Host "After the repeat: green."

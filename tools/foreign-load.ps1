@@ -9,7 +9,11 @@
 $foreignCpuLimit = 100
 $foreignGpuLimit = 100
 
-Add-Type -Path @(Get-ChildItem (Join-Path $PSScriptRoot "foreign-load") -Filter *.cs | ForEach-Object { $_.FullName })
+try {
+    Add-Type -Path @(Get-ChildItem (Join-Path $PSScriptRoot "foreign-load") -Filter *.cs | ForEach-Object { $_.FullName })
+} catch {
+    throw "tools/foreign-load/ was not loaded. If it changed since this PowerShell started, start a new one. $_"
+}
 
 function Start-ForeignLoad {
     $reader = New-Object Pit.ForeignLoad.WindowsLoad
@@ -25,7 +29,9 @@ function Get-TimedTests([xml]$results, $sampler) {
     foreach ($case in $results.SelectNodes("//test-case[(@result='Passed' or @result='Failed') and $timed]")) {
         $output = $case.SelectSingleNode("output")
         $text = if ($output) { $output.InnerText } else { "" }
-        $tests.Add((New-Object Pit.ForeignLoad.TimedTest -ArgumentList $case.fullname, $case.result, $case.GetAttribute("label"), $text, $case.'start-time', $case.'end-time'))
+        $failure = $case.SelectSingleNode("failure/message")
+        $message = if ($failure) { $failure.InnerText } else { "" }
+        $tests.Add((New-Object Pit.ForeignLoad.TimedTest -ArgumentList $case.fullname, $case.result, $case.GetAttribute("label"), $message, $text, $case.'start-time', $case.'end-time'))
     }
     $tests
 }
@@ -50,7 +56,7 @@ function Write-ForeignLoad($tests, $sampler, [string]$path) {
     $load = $tests.Load
     Write-Host "Foreign load in $($load.Seconds.ToString("F0", $invariant)) s of measuring: $(Format-ForeignLoad $load). One reading took $($sampler.ReadMs.ToString("F1", $invariant)) ms. All of them: $path"
     if ($tests.Noisy.Count -gt 0) {
-        Write-Host "NOISY RUN: foreign processes took too much of the PC while these measured. Red there is no proof that the code got slower; the numbers are not for comparing:"
+        Write-Host "NOISY RUN: foreign processes took too much of the PC while these measured. A broken ceiling there is no proof that the code got slower; the numbers are not for comparing:"
         foreach ($test in $tests.Noisy) {
             Write-Host "  $(if ($test.IsPassed) { "passed" } else { "FAILED" }) $($test.Name): $($tests.Excess($test)). In full: $(Format-ForeignLoad $test.Load)"
         }

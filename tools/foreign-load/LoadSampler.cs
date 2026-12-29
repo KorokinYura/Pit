@@ -31,7 +31,7 @@ namespace Pit.ForeignLoad
             PatienceMs = 10000;
             Record = new LoadRecord(scriptId, processors);
             var record = Record;
-            // Below the game's threads: a reading waits for a free processor and takes none from what is measured.
+            // Below the game's threads: a reading rather waits than takes a processor from what is measured.
             _thread = new Thread(() => Run(record)) { IsBackground = true, Name = "Foreign load", Priority = ThreadPriority.BelowNormal };
         }
 

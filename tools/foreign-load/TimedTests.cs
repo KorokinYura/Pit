@@ -11,14 +11,21 @@ namespace Pit.ForeignLoad
         /// <summary>What a test prints for each stretch it measured in (MeasuredTime, in the tests' code).</summary>
         private const string Mark = @"^\[Measured\] (\S+) (\S+?)\r?$";
 
+        /// <summary>What NUnit says of any broken expectation, one line for each.</summary>
+        private const string Expectation = @"^\s*Expected: ";
+
+        /// <summary>What it says of a broken ceiling: Is.LessThan, or GroupPanelFieldTests' list of all it broke.</summary>
+        private const string Ceiling = @"^\s*(?:the ceilings the frames broke\r?\n\s*Expected: <empty>|Expected: less than -?\d)";
+
         /// <param name="result">NUnit's result; its label is <c>Error</c> for a test that threw.</param>
+        /// <param name="message">Why it failed.</param>
         /// <param name="output">What the test printed. Without a mark in it (a test that failed before it measured) the whole test counts.</param>
         /// <param name="start">The test's start and end as the results file has them.</param>
-        public TimedTest(string name, string result, string label, string output, string start, string end)
+        public TimedTest(string name, string result, string label, string message, string output, string start, string end)
         {
             Name = name;
             IsPassed = result == "Passed";
-            HasThrown = label == "Error";
+            IsOverCeiling = !IsPassed && label != "Error" && Count(message, Ceiling) > 0 && Count(message, Ceiling) == Count(message, Expectation);
             Stretches = new List<Stretch>();
             foreach (Match match in Regex.Matches(output ?? string.Empty, Mark, RegexOptions.Multiline))
             {
@@ -36,7 +43,8 @@ namespace Pit.ForeignLoad
 
         public bool IsPassed { get; private set; }
 
-        public bool HasThrown { get; private set; }
+        /// <summary>Whether it failed for nothing but a broken ceiling, the one failure that noise can cause.</summary>
+        public bool IsOverCeiling { get; private set; }
 
         /// <summary>Whether it printed when it measured.</summary>
         public bool IsMarked { get; private set; }
@@ -45,6 +53,11 @@ namespace Pit.ForeignLoad
 
         /// <summary>The foreign load while it measured.</summary>
         public LoadSummary Load { get; internal set; }
+
+        private int Count(string text, string pattern)
+        {
+            return Regex.Matches(text ?? string.Empty, pattern, RegexOptions.Multiline).Count;
+        }
 
         private DateTime Utc(string time)
         {
@@ -88,10 +101,10 @@ namespace Pit.ForeignLoad
             get { return _tests.FindAll(test => test.IsPassed && !test.IsMarked); }
         }
 
-        /// <summary>The ones red for an assertion, such as a ceiling's, that say nothing about the code.</summary>
+        /// <summary>The ones red for a ceiling broken in noise, which says nothing about the code.</summary>
         public List<TimedTest> NoisyFailed
         {
-            get { return _tests.FindAll(test => !test.IsPassed && !test.HasThrown && IsNoisy(test)); }
+            get { return _tests.FindAll(test => test.IsOverCeiling && IsNoisy(test)); }
         }
 
         /// <summary>The foreign load over all the time in which any of them measured.</summary>

@@ -10,12 +10,13 @@ namespace Pit.ForeignLoad.Tests
         private const string Quiet = "Pit.Quiet";
         private const string Noisy = "Pit.Noisy(1920,1080).Frame(\"a;b\")";
         private const string Output = "[Perf] 5 ms\n[Measured] 2026-12-29T01:00:01.0000000Z 2026-12-29T01:00:02.0000000Z\r\n[Measured] 2026-12-29T01:00:04.5000000Z 2026-12-29T01:00:05.0000000Z\n";
+        private const string Ceiling = "  Expected: less than 5.0d\n  But was:  6.0d\n";
         private static readonly DateTime Start = new DateTime(2026, 12, 29, 1, 0, 0, DateTimeKind.Utc);
 
         [Test]
         public void Stretches_AreTheMarkedOnes()
         {
-            var test = new TimedTest(Quiet, "Passed", null, Output, "2026-12-29 01:00:00Z", "2026-12-29 01:00:09Z");
+            var test = new TimedTest(Quiet, "Passed", null, null, Output, "2026-12-29 01:00:00Z", "2026-12-29 01:00:09Z");
 
             Assert.That(test.Stretches.Select(stretch => (stretch.From - Start).TotalSeconds), Is.EqualTo(new[] { 1.0, 4.5 }));
             Assert.That(test.Stretches.Select(stretch => (stretch.To - Start).TotalSeconds), Is.EqualTo(new[] { 2.0, 5.0 }));
@@ -24,7 +25,7 @@ namespace Pit.ForeignLoad.Tests
         [Test]
         public void Stretches_WithoutMarks_AreTheWholeTest()
         {
-            var test = new TimedTest(Quiet, "Failed", null, null, "2026-12-29 01:00:00Z", "2026-12-29 01:00:09Z");
+            var test = new TimedTest(Quiet, "Failed", null, Ceiling, null, "2026-12-29 01:00:00Z", "2026-12-29 01:00:09Z");
 
             Assert.That(test.Stretches.Single().From, Is.EqualTo(Start));
             Assert.That(test.Stretches.Single().To, Is.EqualTo(Start.AddSeconds(9)));
@@ -58,17 +59,25 @@ namespace Pit.ForeignLoad.Tests
             Assert.That(Tests(20, 101, true).NoisyFailed, Is.Empty);
         }
 
-        [Test]
-        public void NoisyFailed_LeavesOutATestThatThrew()
+        [TestCase(null, "  the average\n  Expected: less than 16.6667d\n  But was:  17.02d\n", true)]
+        [TestCase(null, "  Expected: less than 5\n  But was:  6\n  Expected: less than 9\n  But was:  10\n", true)]
+        [TestCase(null, "  the ceilings the frames broke\n  Expected: <empty>\n  But was:  < \"the average: 17.02 ms, not under 16.7 ms\" >\n", true)]
+        [TestCase(null, "  units off the screen\n  Expected: <empty>\n  But was:  < 5 >\n", false)]
+        [TestCase(null, "  Expected: less than 5\n  But was:  6\n  tanks alive\n  Expected: 24\n  But was:  0\n", false)]
+        [TestCase(null, "  Expected: less than or equal to 5\n  But was:  6\n", false)]
+        [TestCase(null, "Unhandled log message: '[Exception] NullReferenceException'", false)]
+        [TestCase("Error", "  Expected: less than 5\n  But was:  6\nTearDown : System.Exception", false)]
+        [TestCase(null, null, false)]
+        public void NoisyFailed_HoldsBrokenCeilingsOnly(string label, string message, bool isExcused)
         {
-            Assert.That(Tests(20, 101, false, "Error").NoisyFailed, Is.Empty, "noise breaks a ceiling, it throws nothing");
+            Assert.That(Tests(20, 101, false, label, message).NoisyFailed.Any(), Is.EqualTo(isExcused));
         }
 
         [Test]
         public void Unmarked_AreThePassedOnesJudgedAsAWhole()
         {
             var tests = Tests(101, 101, true);
-            tests.Add(new TimedTest("Pit.Marked", "Passed", null, Output, "2026-12-29 01:00:00Z", "2026-12-29 01:00:09Z"));
+            tests.Add(new TimedTest("Pit.Marked", "Passed", null, null, Output, "2026-12-29 01:00:00Z", "2026-12-29 01:00:09Z"));
 
             Assert.That(tests.Unmarked.Select(test => test.Name), Is.EqualTo(new[] { Noisy }));
         }
@@ -92,15 +101,15 @@ namespace Pit.ForeignLoad.Tests
         }
 
         /// <summary>A test in a quiet second and one in a second in which a browser takes a quarter of the processors and of the card.</summary>
-        private TimedTests Tests(double cpuLimit, double gpuLimit, bool isPassed, string label = null)
+        private TimedTests Tests(double cpuLimit, double gpuLimit, bool isPassed, string label = null, string message = Ceiling)
         {
             var record = new LoadRecord(1, 4);
             record.Add(Reading(0, 0, 0));
             record.Add(Reading(1, 4, 0));
             record.Add(Reading(2, 7, 25));
             var tests = new TimedTests(record, cpuLimit, gpuLimit);
-            tests.Add(new TimedTest(Quiet, "Failed", null, null, "2026-12-29 01:00:00Z", "2026-12-29 01:00:01Z"));
-            tests.Add(new TimedTest(Noisy, isPassed ? "Passed" : "Failed", label, null, "2026-12-29 01:00:01Z", "2026-12-29 01:00:02Z"));
+            tests.Add(new TimedTest(Quiet, "Failed", null, Ceiling, null, "2026-12-29 01:00:00Z", "2026-12-29 01:00:01Z"));
+            tests.Add(new TimedTest(Noisy, isPassed ? "Passed" : "Failed", label, message, null, "2026-12-29 01:00:01Z", "2026-12-29 01:00:02Z"));
             return tests;
         }
 

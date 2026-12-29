@@ -8,7 +8,8 @@
 # writes TestResults/player.xml and player.log. The run fails when a test failed or was skipped, when none ran, when the
 # player ends without results and when it runs longer than the time limit.
 # It prints the foreign load while the tests measured (tools/foreign-load.ps1). A NOISY RUN is made once more, whole, since
-# its numbers are its purpose; noisy again, it is postponed: exit code 10, unless a test failed that was not noisy (1).
+# its numbers are its purpose; the second run's results are in player-repeat.xml. Noisy again, it is postponed: exit code
+# 10, or 1 when a test failed for more than a ceiling broken in noise.
 # The build needs the project closed in every editor. It may rewrite shader and project settings: the script names the
 # changed files, which are not for a commit. Don't cover or minimize the window during a timed run.
 param(
@@ -202,7 +203,7 @@ Remove-Item (Join-Path $resultsDir "player-repeat*") -ErrorAction SilentlyContin
 $run = Invoke-Player "player"
 $isRed = $run.IsRed
 if ($run.IsNoisy) {
-    Write-Host "Once more, because of the noise:"
+    Write-Host "Once more, because of the noise, into player-repeat.xml:"
     $run = Invoke-Player "player-repeat"
     $isRed = $isRed -or $run.IsRed
     if ($run.IsNoisy) {

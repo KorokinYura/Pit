@@ -60,7 +60,7 @@ namespace Pit.ForeignLoad
 
         public LoadReading Read()
         {
-            var reading = new LoadReading { Time = DateTime.UtcNow, Processes = ReadProcesses(), Gpu = _hasGpu ? ReadGpu() : null };
+            var reading = new LoadReading { Time = DateTime.UtcNow, Processes = ReadProcesses() };
             long idle;
             long kernel;
             long user;
@@ -69,7 +69,9 @@ namespace Pit.ForeignLoad
                 throw new Win32Exception();
             }
 
+            // The slow one, last: the times above are compared with each other.
             reading.IdleTicks = idle;
+            reading.Gpu = _hasGpu ? ReadGpu() : null;
             return reading;
         }
 
