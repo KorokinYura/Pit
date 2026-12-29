@@ -46,6 +46,9 @@ namespace Pit.Presentation.Roster
         /// <summary>Its version changes only with what is in it.</summary>
         public ObservableData<QuestsSnapshot> Snapshot { get; } = new ObservableData<QuestsSnapshot>(new QuestsSnapshot());
 
+        /// <summary>The quest log was read at least once: before that the snapshot is empty.</summary>
+        public bool IsRead => _readContent.IsCreated;
+
         /// <summary>Reads the quest log if it may have changed since the last read; without the log, the content or the config, nothing.</summary>
         public void Read()
         {

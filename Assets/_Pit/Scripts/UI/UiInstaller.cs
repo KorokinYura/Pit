@@ -111,6 +111,7 @@ namespace Pit.UI
             // The creation screen, made only when a game has no character; LoadStatus and SaveNotices come from SimInstaller.
             builder.Register<NewGameFactory>(Lifetime.Singleton);
             builder.Register<NewGameScreen>(Lifetime.Singleton);
+            builder.Register<LoadCurtain>(Lifetime.Singleton);
             builder.Register(CreateTooltip, Lifetime.Singleton);
             builder.Register<BottomBarReader>(Lifetime.Singleton);
             builder.Register(CreateBottomBar, Lifetime.Singleton);

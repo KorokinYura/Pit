@@ -55,9 +55,9 @@ namespace Pit.UI.Settings
         public float ChoiceGap;
         [Tooltip("Off while the open category already has its defaults.")]
         public TextButton Reset = null!;
-        [Tooltip("'Save and quit', or 'Quit' while the session can't save.")]
+        [Tooltip("'Save and quit', or 'Quit' while nothing would be saved.")]
         public TextButton Quit = null!;
-        [Tooltip("'Save and leave to menu', or 'Leave to menu' while the session can't save.")]
+        [Tooltip("'Save and leave to menu', or 'Leave to menu' while nothing would be saved.")]
         public TextButton Leave = null!;
 
         private readonly List<ChoiceButton> _categories = new List<ChoiceButton>();

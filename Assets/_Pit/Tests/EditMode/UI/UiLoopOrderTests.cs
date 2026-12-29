@@ -166,6 +166,37 @@ namespace Pit.Tests.UI
             Assert.That(container.Resolve<WindowStack>().IsOpen(WindowId.Tavern), Is.False);
         }
 
+        /// <summary>Until the save is loaded nothing says what the player may see: the interface is there but neither drawn nor clicked.</summary>
+        [Test]
+        public void BeforeTheLoad_TheInterfaceIsHidden()
+        {
+            using var sim = new SimTestWorld();
+            using var rig = new PresentationRig();
+            using var stage = new UiStage();
+            stage.UseShippedWindows();
+            var builder = new GameContainer(sim, rig, stage).Builder;
+            using var container = builder.Build();
+            var loops = container.Resolve<IReadOnlyList<ILateTickable>>();
+            var shown = stage.Canvas.GetComponent<CanvasGroup>();
+            Assert.That((shown.alpha, shown.blocksRaycasts), Is.EqualTo((0f, false)), "from the first frame on");
+            Frame();
+            Assert.That((shown.alpha, shown.blocksRaycasts), Is.EqualTo((0f, false)));
+
+            container.Resolve<LoadStatus>().Finish(true);
+            Frame();
+            Assert.That(container.Resolve<NewGameScreen>().IsOpen, Is.True, "it covers what is shown now");
+            Assert.That((shown.alpha, shown.blocksRaycasts), Is.EqualTo((1f, true)));
+
+            void Frame()
+            {
+                sim.Tick();
+                foreach (var loop in loops)
+                {
+                    loop.LateTick();
+                }
+            }
+        }
+
         /// <summary>
         /// The game's own readers of the keys, with a selected character in its location, so that each key has something to do:
         /// nothing happens while a screen covers the game, and it does without one.

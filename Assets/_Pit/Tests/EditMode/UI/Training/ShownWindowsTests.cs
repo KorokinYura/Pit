@@ -74,6 +74,17 @@ namespace Pit.Tests.UI.Training
             Assert.That(Taught.Where(new ShownWindows(new TrainingProgress(stage.Quests), stage.Ui.Config).IsShown), Is.EqualTo(Taught));
         }
 
+        /// <summary>In the first frames of a game its quest log can't be read yet: nothing taught is shown until it is known.</summary>
+        [Test]
+        public void BeforeTheFirstRead_NothingTaughtIsShown()
+        {
+            Assert.That(Taught.Where(_windows.IsShown), Is.Empty);
+            Assert.That(_windows.IsShown(WindowId.Groups), Is.True);
+
+            Begin(_stage.Ui.Config.TrainingSteps.Length, false);
+            Assert.That(Taught.Where(_windows.IsShown), Is.EqualTo(Taught));
+        }
+
         /// <summary>The game's own container: the training decides what the window stack opens and which buttons the bar has.</summary>
         [Test]
         public void Game_StackAndBarFollowTheTraining()

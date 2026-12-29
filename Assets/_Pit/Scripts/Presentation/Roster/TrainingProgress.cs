@@ -19,11 +19,16 @@ namespace Pit.Presentation.Roster
         /// <summary>Changes with everything it says.</summary>
         public uint Version => _quests.Snapshot.Version;
 
-        /// <summary>Every quest of the training was claimed.</summary>
+        /// <summary>Every quest of the training was claimed; false until the quest log was read (a game's first frames).</summary>
         public bool IsFinished
         {
             get
             {
+                if (!_quests.IsRead)
+                {
+                    return false;
+                }
+
                 var read = _quests.Snapshot.Value;
                 for (int i = 0; i < read.Quests.Count; i++)
                 {

@@ -349,7 +349,7 @@ namespace Pit.Tests.Support
         /// <summary>The UI's frames, over this stage's windows, a bar and its aiming.</summary>
         public UiLoop CreateLoop(BottomBarController bar, Aiming aiming)
         {
-            return new UiLoop(new UiScale(Ui.Config, Ui.Scaler), Controls, Reorders, Quests, Windows, Controller, TopBarController, bar, Parts.Drag, Parts.Confirm, aiming, Parts.Card, new CharacterWindowKeys(Controls, Selection, Windows), Parts.Facts, CreateBuildingTip(), CreateNewGame(), Talks, Parts.Message, Parts.Messages, Parts.SelectedSets, Parts.ItemTooltip, StatisticsController, CreatePlate(new CharacterReads(Sim.World).CreateBar(Selection, Parts.Looks, Assets, Roster)));
+            return new UiLoop(new UiScale(Ui.Config, Ui.Scaler), Controls, Reorders, Quests, Windows, Controller, TopBarController, bar, Parts.Drag, Parts.Confirm, aiming, Parts.Card, new CharacterWindowKeys(Controls, Selection, Windows), Parts.Facts, CreateBuildingTip(), CreateNewGame(), new LoadCurtain(Load, Ui.Canvas), Talks, Parts.Message, Parts.Messages, Parts.SelectedSets, Parts.ItemTooltip, StatisticsController, CreatePlate(new CharacterReads(Sim.World).CreateBar(Selection, Parts.Looks, Assets, Roster)));
         }
 
         /// <summary>The fade between places, which the creation screen waits for; it runs only while a test syncs it.</summary>
@@ -389,7 +389,7 @@ namespace Pit.Tests.Support
         private SettingsWindowFactory CreateSettingsFactory()
         {
             Catalog = new SettingsCatalog(Settings, new SettingsDefaults(TestSettings.Make()), Screen);
-            return new SettingsWindowFactory(Catalog, Page, Settings, SettingsStore, Exit, Load, Ui.Config, Tooltip);
+            return new SettingsWindowFactory(Catalog, Page, Settings, SettingsStore, Exit, Load, Roster, Ui.Config, Tooltip);
         }
 
         private UnitStyler CreateStyler()
