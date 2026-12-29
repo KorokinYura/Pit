@@ -81,7 +81,7 @@ MonoBehaviour:
   DamagePercent: 0
   MagicDamagePercent: 800
   Kind: 10
-  ImpactTicks: 30
+  ImpactTicks: 50
   HitCount: 1
   HitIntervalTicks: 0
   ProjectileSpeed: 0

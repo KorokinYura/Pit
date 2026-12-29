@@ -52,7 +52,7 @@ Magic; any weapon; a robe; a starter class. **Built**, with all it knows and lea
 
 **Casting:**
 
-- Its spells take 1 to 3 s to cast **[Yura]**, Force wave 0.3 s, since it is the way out when an enemy has come near. **[Yura]**
+- Its spells take 3 to 5 s to cast **[Yura, 2026-12-29]**, Force wave 0.3 s, since it is the way out when an enemy has come near. **[Yura]**
 - While it casts, the spell is born in front of it and grows until it leaves. **[Yura]** Its size shows how much of the cast is left, so there is no cast bar. **[builder]**
 - Without mana it stands at its distance and gathers mana ([combat](combat.md#auto-attack-on-autobattle)). **[Yura]**
 
