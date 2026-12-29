@@ -318,6 +318,9 @@ MonoBehaviour:
     - Action: World/ToggleAuto
       Text: Autobattle on and off
       NeedsManual: 0
+    - Action: World/Click
+      Text: Drag a potion to the bar
+      NeedsManual: 0
     - Action: World/Order
       Text: 'Skill slot: loop on or off'
       NeedsManual: 0
