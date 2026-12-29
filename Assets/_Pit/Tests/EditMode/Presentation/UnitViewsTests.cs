@@ -1965,15 +1965,17 @@ namespace Pit.Tests.Presentation
             Assert.That(ViewFor(next).Clip, Is.EqualTo(UnitClip.Idle));
         }
 
-        /// <summary>Bandits side by side are drawn in each of their looks; each keeps its own while it stands and as it falls.</summary>
+        /// <summary>Bandits are drawn in each of their looks; each keeps its own while it stands and as it falls.</summary>
         [Test]
         public void EnemyWithOtherLooks_KeepsItsLook_AliveAndAsCorpse()
         {
             var asset = ShippedEnemy(Bandit);
             var looks = asset.AllLooks.ToList();
             Assert.That(looks, Has.Count.EqualTo(3), "precondition");
-            var bandits = Enumerable.Range(0, 3).Select(i => _sim.SpawnEnemy(Bandit, "field", new float2(8.5f + (2f * i), 4.5f))).ToList();
-            Assert.That(bandits.Select(bandit => bandit.Index % 3), Is.Unique, "precondition: neighbors by index");
+            // The look goes by the entity's index, and the tests run before may have left gaps in the indexes: one bandit of each.
+            var bandits = Enumerable.Range(0, 12).Select(i => _sim.SpawnEnemy(Bandit, "field", new float2(6.5f + (2f * (i % 4)), 4.5f + (2f * (i / 4)))))
+                .GroupBy(bandit => bandit.Index % looks.Count).Select(sameLook => sameLook.First()).ToList();
+            Assert.That(bandits, Has.Count.EqualTo(3), "precondition: one of each look");
             _sim.Tick();
             DrawAtAlpha(1f);
 
