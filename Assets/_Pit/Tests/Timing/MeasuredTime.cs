@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using NUnit.Framework;
 
@@ -21,6 +22,13 @@ namespace Pit.Tests.Timing
         private const int UsualStretches = 64;
 
         private readonly List<(DateTime From, DateTime To)> _stretches = new List<(DateTime, DateTime)>(UsualStretches);
+        private readonly TextWriter? _output;
+
+        /// <param name="output">Where <see cref="Dispose"/> prints; the running test's output when left out.</param>
+        public MeasuredTime(TextWriter? output = null)
+        {
+            _output = output;
+        }
 
         /// <summary>Adds a measurement that has just ended.</summary>
         public void Add(double milliseconds)
@@ -48,9 +56,10 @@ namespace Pit.Tests.Timing
 
         public void Dispose()
         {
+            var output = _output ?? TestContext.Out;
             foreach (string line in Lines())
             {
-                TestContext.WriteLine(line);
+                output.WriteLine(line);
             }
 
             _stretches.Clear();

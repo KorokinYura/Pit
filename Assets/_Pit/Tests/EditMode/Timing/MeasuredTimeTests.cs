@@ -1,7 +1,7 @@
 using System;
+using System.IO;
 using System.Linq;
 using NUnit.Framework;
-using NUnit.Framework.Internal;
 
 namespace Pit.Tests.Timing
 {
@@ -28,15 +28,15 @@ namespace Pit.Tests.Timing
         [Test]
         public void Dispose_PrintsTheLines_Once()
         {
-            var measured = new MeasuredTime();
+            var output = new StringWriter();
+            var measured = new MeasuredTime(output);
             measured.Add(5.0);
             string line = measured.Lines().Single();
 
             measured.Dispose();
             measured.Dispose();
 
-            string output = TestExecutionContext.CurrentContext.CurrentResult.Output;
-            Assert.That(output.Split(new[] { line }, StringSplitOptions.None).Length - 1, Is.EqualTo(1));
+            Assert.That(output.ToString(), Is.EqualTo(line + output.NewLine));
         }
     }
 }
