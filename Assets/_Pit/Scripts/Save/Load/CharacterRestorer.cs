@@ -88,6 +88,7 @@ namespace Pit.Save.Load
             _commands.SetComponent(character, new SearchRadius { Value = SearchRadiusOf(record) });
             bool? savedAutoAttack = record.HoldsBackBasicAttack.HasValue ? !record.HoldsBackBasicAttack.Value : record.AutoAttacks;
             _commands.SetComponent(character, new AutoAttack { IsOn = savedAutoAttack ?? characterClass.AutoAttacks });
+            _commands.SetComponent(character, new AutoLoot { IsOn = record.AutoLoots ?? true });
 
             var knownOrder = KnownSkillsOf(ref characterClass, record, out int slotBonus);
             var knownSkills = new HashSet<int>(knownOrder);

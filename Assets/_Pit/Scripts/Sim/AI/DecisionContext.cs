@@ -82,6 +82,7 @@ namespace Pit.Sim.AI
         public ComponentLookup<ManaThreshold> ManaThresholds;
         public ComponentLookup<SearchRadius> SearchRadii;
         public ComponentLookup<AutoAttack> AutoAttacks;
+        public ComponentLookup<AutoLoot> AutoLoots;
         public ComponentLookup<Rejoining> Rejoining;
         public ComponentLookup<ManualOrder> ManualOrders;
         public ComponentLookup<DroppedTarget> DroppedTargets;
@@ -105,6 +106,8 @@ namespace Pit.Sim.AI
         public NativeList<TargetCandidate> Candidates;
         /// <summary>Scratch for Hits' target lists.</summary>
         public NativeList<Entity> HitTargets;
+        /// <summary>Scratch for the search for loot: the kinds of item the character's bag has no room for.</summary>
+        public NativeList<ContentId> RefusedItems;
         /// <summary>Edge distance to the nearest living enemy of the location, beyond the search radius too; float.MaxValue with none.</summary>
         public float NearestEnemyDistance;
         /// <summary>
@@ -113,6 +116,12 @@ namespace Pit.Sim.AI
         /// HasBodies or HasGroundItems; false for any other.
         /// </summary>
         public bool IsThreatNear;
+        /// <summary>
+        /// The character being decided on autobattle walks to a body or to loot, so its looped skills strike no calm passive enemy
+        /// and a buff that costs mana doesn't count one as near (LoopedSkills). Nobody else is within LootSafeRadius then
+        /// (IsThreatNear). False while that walk gets nowhere and the character has nothing else to do. Set before they are asked.
+        /// </summary>
+        public bool SparesCalm;
 
         /// <summary>
         /// A living enemy of the location, a target or not, is within LootSafeRadius of the character being decided on
@@ -205,6 +214,19 @@ namespace Pit.Sim.AI
             return path.PathFailed && path.SearchTick + 1 == Tick;
         }
 
+        /// <summary>The character's last path search failed, however long ago, and it was for a way to this place.</summary>
+        public bool HasWalkFailedTo(Entity character, float2 place)
+        {
+            ref readonly var path = ref Paths.GetRefRO(character).ValueRO;
+            return path.PathFailed && math.distance(path.PlannedTarget, place) <= RetargetDistance;
+        }
+
+        /// <summary>The path search of the previous tick failed, and it was for a way to this place.</summary>
+        public bool HasWalkJustFailedTo(Entity character, float2 place)
+        {
+            return HasWalkJustFailed(character, out var searchedFor) && math.distance(searchedFor, place) <= RetargetDistance;
+        }
+
         /// <summary>The character's walk to this place gets no farther (PathState.IsStuck).</summary>
         public bool IsStuckOnWayTo(Entity character, float2 place)
         {
@@ -259,7 +281,7 @@ namespace Pit.Sim.AI
             Drop(character, target, Rules.UnreachableRetryTicks);
         }
 
-        /// <summary>The same for a body or an item the character's walk to is held up at (IsStuckOnWayTo), until HeldUpRetryTicks have passed.</summary>
+        /// <summary>The same for a body or an item the character's walk to is held up at (IsStuckOnWayTo), or an item it fails to, until HeldUpRetryTicks have passed.</summary>
         public void DropHeldUp(Entity character, Entity target)
         {
             Drop(character, target, Rules.HeldUpRetryTicks);

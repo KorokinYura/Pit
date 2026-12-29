@@ -168,8 +168,8 @@ namespace Pit.Tests.App
             Assert.That((swap.To, swap.ToSkillId, swap.ToItemId), Is.EqualTo((12, default(ContentId), new ContentId("rage_potion"))));
             var threshold = Request<SetThresholdRequest>(entityManager);
             Assert.That((threshold.Character, threshold.Kind, threshold.Percent), Is.EqualTo((character, ThresholdKind.Heal, 40)));
-            var autoAttack = Request<SetAutoAttackRequest>(entityManager);
-            Assert.That((autoAttack.Character, autoAttack.IsOn), Is.EqualTo((character, true)));
+            var autoAttack = Request<SetAutoActionRequest>(entityManager);
+            Assert.That((autoAttack.Character, autoAttack.Kind, autoAttack.IsOn), Is.EqualTo((character, AutoActionKind.Attack, true)));
             var learn = Request<LearnSkillRequest>(entityManager);
             Assert.That((learn.Character, learn.SkillId), Is.EqualTo((character, new ContentId("second_wind"))));
             var raise = Request<RaiseSkillLevelRequest>(entityManager);
@@ -213,6 +213,19 @@ namespace Pit.Tests.App
 
             var threshold = Request<SetThresholdRequest>(world.EntityManager);
             Assert.That((threshold.Character, threshold.Kind, threshold.Percent), Is.EqualTo((character, ThresholdKind.Mana, 25)));
+        }
+
+        /// <summary>Its request is the auto-attack's too, so it has a world of its own here.</summary>
+        [Test]
+        public void CharacterSender_AutoLoot_WritesItsKind([Values] bool isOn)
+        {
+            using var world = new World("Character");
+            var character = world.EntityManager.CreateEntity();
+
+            new CharacterCommandSender(new SimRequestWriter(world)).SetAutoLoot(character, isOn);
+
+            var request = Request<SetAutoActionRequest>(world.EntityManager);
+            Assert.That((request.Character, request.Kind, request.IsOn), Is.EqualTo((character, AutoActionKind.Loot, isOn)));
         }
 
         [Test]

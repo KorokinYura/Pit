@@ -5272,7 +5272,7 @@
     "w": 260,
     "h": 426,
     "coords": "x and y in the content rect (window.content), w and h of the whole window",
-    "note": "442 at most: between the top bar and the bottom bar on the smallest canvas (960x540); so the experience and the health, and the heal and mana sliders, share a line, in the base stats' columns; 8 px of room under the check box",
+    "note": "442 at most: between the top bar and the bottom bar on the smallest canvas (960x540); so the experience and the health, and the heal and mana sliders, share a line, in the base stats' columns; 8 px of room under the check boxes",
     "level": {
       "x": 0,
       "y": 0,
@@ -5364,7 +5364,9 @@
       "note": "the heal threshold and the mana threshold in the two columns, then the search distance over the whole width; each a label row and, 14 below it, the slider"
     },
     "autoAttack": {
+      "x": 0,
       "y": 374,
+      "w": 117,
       "h": 12,
       "box": 12,
       "label": {
@@ -5378,7 +5380,13 @@
         "checkbox_on_hover",
         "checkbox_on_disabled"
       ],
-      "note": "a check box under the sliders, a row of the content's width: the box and, 18 right of it, its label; checked while the character uses its basic attack without an attack order, on autobattle and under manual control"
+      "note": "a check box under the sliders, in the left column: the box and, 18 right of it, its label; checked while the character uses its basic attack without an attack order, on autobattle and under manual control"
+    },
+    "autoLoot": {
+      "x": 129,
+      "y": 374,
+      "w": 117,
+      "note": "a check box like autoAttack, in the right column; checked while the character walks to loot on autobattle"
     }
   },
   "enhancement": {

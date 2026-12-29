@@ -97,6 +97,7 @@ namespace Pit.Tests.Support
                 Add(sim.EntityManager.GetComponentData<ManaThreshold>(character).Percent);
                 Add((ulong)math.asuint(sim.EntityManager.GetComponentData<SearchRadius>(character).Value));
                 Add(sim.EntityManager.GetComponentData<AutoAttack>(character).IsOn ? 1 : 0);
+                Add(sim.EntityManager.GetComponentData<AutoLoot>(character).IsOn ? 1 : 0);
                 var look = sim.EntityManager.GetComponentData<Appearance>(character);
                 Add((int)look.Body);
                 Add(look.Hair.Value);

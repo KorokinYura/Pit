@@ -76,7 +76,7 @@ namespace Pit.Sim.AI
         /// </summary>
         public int UnreachableRetryTicks;
         /// <summary>
-        /// A character on autobattle whose walk to a body or to loot is held up (PathState.IsStuck) while it has somebody to attack
+        /// A character on autobattle whose walk to a body or to loot is held up (PathState.IsStuck), or finds no way to loot, while it has somebody to attack
         /// goes on as if that weren't there for this many ticks (DroppedTarget); 1 to UnreachableRetryTicks.
         /// </summary>
         public int HeldUpRetryTicks;

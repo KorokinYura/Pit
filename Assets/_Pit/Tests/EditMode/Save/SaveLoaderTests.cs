@@ -977,6 +977,24 @@ namespace Pit.Tests.Save
             Assert.That(sim.EntityManager.GetComponentData<AutoAttack>(sim.FindCharacter("a")).IsOn, Is.EqualTo(isOn));
         }
 
+        /// <summary>A saved value is the player's; a save from before the setting loads it on, silently.</summary>
+        [Test]
+        public void AutoLoot_RoundTrip_OldSaveLoadsOn([Values] bool isOn, [Values] bool isOldSave)
+        {
+            var save = SaveOf(world => world.SetAutoLoot(world.Hire("a", "warrior"), isOn));
+            Assert.That(save.Characters.Single().AutoLoots, Is.EqualTo(isOn));
+            var json = JObject.Parse(_serializer.Serialize(save));
+            if (isOldSave)
+            {
+                Assert.That(((JObject)json[nameof(SaveGame.Characters)]!.Single()).Remove(nameof(CharacterRecord.AutoLoots)), Is.True);
+            }
+
+            using var sim = LoadedWorld(json.ToString(), out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            Assert.That(sim.EntityManager.GetComponentData<AutoLoot>(sim.FindCharacter("a")).IsOn, Is.EqualTo(isOn || isOldSave));
+        }
+
         /// <summary>
         /// A save from before one check box served both control modes (Plan 07 M2): where the two differ, or only the older one, the
         /// autobattle's, was kept, that one counts.

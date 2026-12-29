@@ -237,6 +237,48 @@ namespace Pit.Tests.UI
             Assert.That(sent, Is.EqualTo(new[] { (_hero, false), (peaceful, true) }), "the closed window's click is gone");
         }
 
+        /// <summary>As the auto-attack's box, which it leaves alone: each holds its own click.</summary>
+        [Test]
+        public void AutoLootBox_ShowsAndSends()
+        {
+            var tidy = Sim.Hire("Ada", "warrior");
+            Sim.SetAutoLoot(tidy, false);
+            var view = Open(_hero);
+            var sent = _stage.CharacterOrders.AutoLoots;
+            Assert.That(view.AutoLootName.text, Is.EqualTo("Auto-loot"));
+            AssertBox(view.AutoLoot, true);
+            _stage.Hover(view.AutoLoot);
+            Assert.That(_stage.Tooltip.Name.text, Is.EqualTo("Auto-loot"));
+            Assert.That(_stage.Tooltip.Description.text, Is.EqualTo("On autobattle it goes to loot within its search distance, unless an enemy that attacks first or a provoked one is near. It picks up loot it passes either way."));
+            Assert.That(sent, Is.Empty);
+
+            _stage.Click(view.AutoLoot);
+            _stage.Click(view.AutoLoot);
+            Assert.That(sent, Is.EqualTo(new[] { (_hero, false) }), "one a tick");
+            AssertBox(view.AutoLoot, false);
+            AssertBox(view.AutoAttack, true);
+            _stage.Click(view.AutoAttack);
+            Assert.That(_stage.CharacterOrders.AutoAttacks, Is.EqualTo(new[] { (_hero, false) }), "not held by the other's click");
+            Assert.That(sent, Has.Count.EqualTo(1));
+
+            // Nothing carried the orders out: the boxes show the world again, and then what the world was told.
+            Sim.Tick();
+            _stage.Refresh();
+            AssertBox(view.AutoLoot, true);
+            Sim.SetAutoLoot(_hero, false);
+            _stage.Refresh();
+            AssertBox(view.AutoLoot, false);
+            AssertBox(view.AutoAttack, true);
+
+            Sim.SetAutoLoot(_hero, true);
+            _stage.Windows.TryCloseFocused();
+            var reopened = Open(tidy);
+            Assert.That(reopened, Is.SameAs(view), "precondition: the pooled view");
+            AssertBox(reopened.AutoLoot, false);
+            _stage.Click(reopened.AutoLoot);
+            Assert.That(sent, Is.EqualTo(new[] { (_hero, false), (tidy, true) }), "the closed window's click is gone");
+        }
+
         /// <summary>"Mana restore at", beside the heal threshold's: a slider and an order of its own.</summary>
         [Test]
         public void Slider_SendsManaThreshold()

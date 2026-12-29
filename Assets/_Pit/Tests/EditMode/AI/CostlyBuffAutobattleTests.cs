@@ -89,6 +89,33 @@ namespace Pit.Tests.AI
             AssertCryUsed(sim, hero);
         }
 
+        /// <summary>One the hero spares on its way to loot is no reason to buff, a target or not; once the loot is picked up it is.</summary>
+        [Test]
+        public void CalmPassiveNear_OnWayToLoot_NotUsedBefore([Values] bool isTarget)
+        {
+            using var sim = World(configureRat: rat => rat.Temperament = Temperament.Passive);
+            var hero = HeldHero(sim);
+            Loop(sim, hero, 0, BattleCry);
+            SpawnRatOutOfSearch(sim, hero);
+            if (isTarget)
+            {
+                sim.SetSearchRadius(hero, 12f);
+            }
+
+            sim.DropItem("rat_tail", 1, "arena", new float2(1.5f, 3.5f));
+
+            Decide(sim, 1);
+            for (int tick = 0; tick < Ticks && sim.CountOf(hero, "rat_tail") == 0; tick++)
+            {
+                AssertCryNotUsed(sim, hero);
+                sim.Tick();
+            }
+
+            Assert.That(sim.CountOf(hero, "rat_tail"), Is.EqualTo(1));
+            sim.Tick(2);
+            AssertCryUsed(sim, hero);
+        }
+
         [Test]
         public void NoTarget_EnemyOutsideSafeRadius_NotUsed()
         {

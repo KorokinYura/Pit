@@ -21,6 +21,8 @@ namespace Pit.Tests.Support
 
         public List<(Entity Character, bool IsOn)> AutoAttacks { get; } = new List<(Entity Character, bool IsOn)>();
 
+        public List<(Entity Character, bool IsOn)> AutoLoots { get; } = new List<(Entity Character, bool IsOn)>();
+
         public List<(Entity Character, ContentId Skill)> Learned { get; } = new List<(Entity Character, ContentId Skill)>();
 
         public List<(Entity Character, ContentId Skill)> Raised { get; } = new List<(Entity Character, ContentId Skill)>();
@@ -57,6 +59,11 @@ namespace Pit.Tests.Support
         public void SetAutoAttack(Entity character, bool isOn)
         {
             AutoAttacks.Add((character, isOn));
+        }
+
+        public void SetAutoLoot(Entity character, bool isOn)
+        {
+            AutoLoots.Add((character, isOn));
         }
 
         public void LearnSkill(Entity character, ContentId skillId)

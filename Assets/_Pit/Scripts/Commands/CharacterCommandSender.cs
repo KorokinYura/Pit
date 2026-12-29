@@ -55,7 +55,12 @@ namespace Pit.Commands
 
         public void SetAutoAttack(Entity character, bool isOn)
         {
-            _writer.Write(new SetAutoAttackRequest { Character = character, IsOn = isOn });
+            _writer.Write(new SetAutoActionRequest { Character = character, Kind = AutoActionKind.Attack, IsOn = isOn });
+        }
+
+        public void SetAutoLoot(Entity character, bool isOn)
+        {
+            _writer.Write(new SetAutoActionRequest { Character = character, Kind = AutoActionKind.Loot, IsOn = isOn });
         }
 
         public void LearnSkill(Entity character, ContentId skillId)

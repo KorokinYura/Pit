@@ -21,7 +21,7 @@ namespace Pit.Sim.Core
         /// <summary>
         /// How near (edge to edge) a living enemy keeps autobattle from walking to a body and from picking up loot, unless it is a
         /// calm passive one (DecisionContext.IsThreatNear), and, calm or not, makes it spend mana on a buff without a target
-        /// (DecisionContext.IsEnemyNear).
+        /// (DecisionContext.IsEnemyNear), a calm one not on such a walk (DecisionContext.SparesCalm).
         /// </summary>
         public float LootSafeRadius;
         public float PickupRadius;

@@ -84,6 +84,7 @@ namespace Pit.Save
                     ManaThresholdPercent = entities.GetComponentData<ManaThreshold>(character).Percent,
                     SearchRadius = entities.GetComponentData<SearchRadius>(character).Value,
                     AutoAttacks = entities.GetComponentData<AutoAttack>(character).IsOn,
+                    AutoLoots = entities.GetComponentData<AutoLoot>(character).IsOn,
                     IsFallen = entities.IsComponentEnabled<Fallen>(character),
                 };
                 if (record.IsFallen)

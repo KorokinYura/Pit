@@ -421,7 +421,7 @@ namespace Pit.Tests.PlayMode
             Leave(costly!);
         }
 
-        /// <summary>The stats window as it opens, with a base stat's tooltip, with max health's, which says the regeneration, then with a weapon in each hand.</summary>
+        /// <summary>The stats window as it opens, with a base stat's tooltip, with max health's, which says the regeneration, with a weapon in each hand, then with the auto-loot box's tooltip and with that box off.</summary>
         [UnityTest]
         public IEnumerator Stats()
         {
@@ -450,6 +450,16 @@ namespace Pit.Tests.PlayMode
             yield return _game.NextTick();
             yield return Frames(3);
             Shoot("05c-stats-pair");
+            yield return Hover(view.AutoLootTip);
+            Shoot("05e-stats-auto-loot-tip");
+            Leave(view.AutoLootTip);
+            // 05-stats has both boxes on.
+            _restore += () => _game.Container.Resolve<ICharacterCommandSender>().SetAutoLoot(hero, true);
+            view.AutoLoot.onClick.Invoke();
+            yield return _game.NextTick();
+            yield return Frames(2);
+            Assert.That((view.AutoLoot.IsOn, view.AutoAttack.IsOn), Is.EqualTo((false, true)));
+            Shoot("05f-stats-auto-loot-off");
         }
 
         [UnityTest]

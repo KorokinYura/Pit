@@ -329,6 +329,29 @@ namespace Pit.Tests.UI
             Assert.That(box.yMin - content.yMin, Is.EqualTo(8f).Within(0.01f), "its bottom 8 px above the window's inner edge");
         }
 
+        /// <summary>The two check boxes stand in one row, in the base stats' columns, each label whole in its own.</summary>
+        [Test]
+        public void CheckBoxes_SideBySide_InTheColumns()
+        {
+            var stats = JObject.Parse(File.ReadAllText("Assets/_Pit/Art/UI/ui.manifest.json"))["stats"]!;
+            var view = Open();
+            _layout.LayOut();
+
+            var content = _layout.BoundsOf(view.Frame.Content);
+            foreach (var (box, label, block) in new[] { (view.AutoAttack, view.AutoAttackName, "autoAttack"), (view.AutoLoot, view.AutoLootName, "autoLoot") })
+            {
+                var row = _layout.BoundsOf(box);
+                Assert.That(row.xMin - content.xMin, Is.EqualTo((float)stats[block]!["x"]!).Within(0.01f), block);
+                Assert.That(row.width, Is.EqualTo((float)stats[block]!["w"]!).Within(0.01f), block);
+                Assert.That(content.yMax - _layout.BoundsOf(box.image).yMax, Is.EqualTo((float)stats[block]!["y"]!).Within(0.01f), block);
+                Assert.That(_layout.IsInside(box, label), Is.True, block);
+                Assert.That(label.preferredWidth, Is.LessThan(label.rectTransform.rect.width), block);
+            }
+
+            Assert.That(_layout.BoundsOf(view.AutoLoot).xMin, Is.EqualTo(_layout.BoundsOf(view.Mana).xMin).Within(0.01f));
+            Assert.That(_layout.BoundsOf(view.AutoAttack).Overlaps(_layout.BoundsOf(view.AutoLoot)), Is.False);
+        }
+
         [Test]
         public void StatsWindow_NoAllocationSteadyState()
         {
