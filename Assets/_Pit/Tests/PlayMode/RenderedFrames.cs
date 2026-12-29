@@ -69,6 +69,8 @@ namespace Pit.Tests.PlayMode
         private int _recorded;
         // Whose fight is counted (CountFights); null in a set that needs none.
         private int? _fightLocation;
+        // The group that must not die in that fight; Null when nobody looks after it.
+        private Entity _fighters;
         private int _fightTickFrames;
         // The frame that runs now also looked at the fight, so it isn't measured.
         private bool _hasLooked;
@@ -165,9 +167,11 @@ namespace Pit.Tests.PlayMode
         /// fight: <see cref="TickSplit"/> prints them, <see cref="AssertFought"/> asks for them. The look takes place in the frame after
         /// the tick's, which <see cref="Next"/> therefore leaves out of the set.
         /// </summary>
-        public void CountFights(int locationIndex)
+        /// <param name="fighters">A group whose members get their health back in that frame once half of it is gone, so that the fight lasts for the whole set.</param>
+        public void CountFights(int locationIndex, Entity fighters = default)
         {
             _fightLocation = locationIndex;
+            _fighters = fighters;
         }
 
         /// <summary>That <see cref="CountFights"/> found a fight.</summary>
@@ -236,6 +240,11 @@ namespace Pit.Tests.PlayMode
             if (isTick && _fightLocation is { } location)
             {
                 _fightTickFrames += _game.HasEnemyWithATarget(location) ? 1 : 0;
+                if (_fighters != Entity.Null)
+                {
+                    _game.RestoreHealth(_fighters, belowPercent: 50);
+                }
+
                 _hasLooked = true;
             }
         }

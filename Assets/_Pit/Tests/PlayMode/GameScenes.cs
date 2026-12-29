@@ -315,16 +315,23 @@ namespace Pit.Tests.PlayMode
         /// Gives a group's living members their full health, as a setup step between measurements: a lone hero that fights on
         /// for a whole fixture, and on into the next one, may die in it.
         /// </summary>
-        public void RestoreHealth(Entity group)
+        /// <param name="belowPercent">Only those with less than this share of it.</param>
+        public void RestoreHealth(Entity group, int belowPercent = 100)
         {
             var entityManager = World.EntityManager;
             var members = entityManager.GetBuffer<GroupMemberEntry>(group, true);
             for (int i = 0; i < members.Length; i++)
             {
                 var member = members[i].Character;
-                if (!entityManager.IsComponentEnabled<Fallen>(member))
+                if (entityManager.IsComponentEnabled<Fallen>(member))
                 {
-                    entityManager.SetComponentData(member, new Health { Current = entityManager.GetComponentData<FinalStats>(member).Value.MaxHp });
+                    continue;
+                }
+
+                int full = entityManager.GetComponentData<FinalStats>(member).Value.MaxHp;
+                if ((long)entityManager.GetComponentData<Health>(member).Current * 100 < (long)full * belowPercent)
+                {
+                    entityManager.SetComponentData(member, new Health { Current = full });
                 }
             }
         }
@@ -461,6 +468,19 @@ namespace Pit.Tests.PlayMode
             new UnitFactory(commands).CreateEnemy(ref enemy, rules.GetSingleton<StatRules>(), locationIndex, -1, position, persistentId, colliders.GetUnitSphere(enemy.BodyRadius, TeamKind.Enemies, passesUnits: enemy.IsDummy));
             commands.Playback(entityManager);
             return Living(locationIndex).Single(unit => entityManager.GetComponentData<PersistentId>(unit).Value == persistentId);
+        }
+
+        /// <summary>As <see cref="SpawnEnemy"/>, with so much health that no blow kills it.</summary>
+        public Entity SpawnSturdyEnemy(int kind, int locationIndex, float2 position)
+        {
+            const int MaxHp = 1_000_000;
+            var enemy = SpawnEnemy(kind, locationIndex, position);
+            // The maximum too: the first calculation of its stats cuts the health to it.
+            var stats = World.EntityManager.GetComponentData<BaseStats>(enemy);
+            stats.Value.MaxHp = MaxHp;
+            World.EntityManager.SetComponentData(enemy, stats);
+            World.EntityManager.SetComponentData(enemy, new Health { Current = MaxHp * StatRules.Point });
+            return enemy;
         }
 
         /// <summary>
