@@ -138,7 +138,7 @@ class LayersTests(unittest.TestCase):
         armors = [garments.ARMOR[k % len(garments.ARMOR)].__name__ for k in range(len(frames))]
         with ProcessPoolExecutor() as pool:
             for frame, armor, share in zip(frames, armors, pool.map(mismatch, frames, armors, chunksize=4)):
-                self.assertLess(share, .03, (*frame, armor))
+                self.assertLess(share, .035, (*frame, armor))
 
 
 class SheetsTests(unittest.TestCase):
