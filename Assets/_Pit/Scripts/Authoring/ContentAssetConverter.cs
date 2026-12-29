@@ -364,6 +364,7 @@ namespace Pit.Authoring
                 IsRepeatable = asset.IsRepeatable,
                 RewardGold = asset.RewardGold,
                 RewardActiveCharacterSlots = asset.RewardActiveCharacterSlots,
+                IsTraining = asset.IsTraining,
             };
             foreach (var objective in asset.Objectives)
             {
@@ -373,6 +374,7 @@ namespace Pit.Authoring
                     Enemy = objective.Enemy != null ? objective.Enemy.name : null,
                     Location = objective.Location != null ? objective.Location.name : null,
                     Item = objective.Item != null ? objective.Item.name : null,
+                    Npc = objective.Npc != null ? objective.Npc.name : null,
                     Count = objective.Count,
                 });
             }
@@ -380,6 +382,11 @@ namespace Pit.Authoring
             foreach (var reward in asset.RewardItems)
             {
                 definition.RewardItems.Add(new QuestRewardDefinition { Item = KeyOf(reward.Item), Count = reward.Count });
+            }
+
+            foreach (var location in asset.OpensLocations)
+            {
+                definition.OpensLocations.Add(KeyOf(location));
             }
 
             return definition;

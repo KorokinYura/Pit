@@ -3,8 +3,8 @@ using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Economy;
 using Pit.Sim.Items;
-using Pit.Sim.Locations;
 using Pit.Sim.Progression;
+using Pit.Sim.Quests;
 using Pit.Sim.Roster;
 using Unity.Entities;
 
@@ -44,9 +44,9 @@ namespace Pit.Commands
             _writer.Write(new HealGroupRequest { Group = group });
         }
 
-        public void OpenLocations()
+        public void CompleteTraining()
         {
-            _writer.Write(new OpenLocationsRequest());
+            _writer.Write(new CompleteTrainingRequest());
         }
     }
 }

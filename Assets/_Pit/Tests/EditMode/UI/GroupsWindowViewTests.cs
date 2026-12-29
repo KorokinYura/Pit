@@ -590,6 +590,24 @@ namespace Pit.Tests.UI
             Assert.That(Bounds(list.DropLine).center.y, Is.LessThan(Bounds(rows[11]).center.y), "at the last place");
         }
 
+        /// <summary>A row says the right click only while the inventory is there, also when it comes under the pointer.</summary>
+        [Test]
+        public void Row_InventoryHint_ComesWithTheInventory()
+        {
+            _stage.Panel.Ui.Training.Hidden.Add(WindowId.Inventory);
+            var brief = _stage.HirePool("brief");
+            _stage.Open();
+            LayOut();
+            var tooltip = _stage.Panel.Tooltip;
+            _stage.Panel.Hover(_stage.PoolRow(brief));
+            Assert.That(tooltip.gameObject.activeSelf, Is.False, "nothing is cut and there is nothing to say");
+
+            _stage.Panel.Ui.Training.Hidden.Clear();
+            _stage.Panel.Refresh();
+
+            Assert.That((tooltip.gameObject.activeSelf, tooltip.Description.text), Is.EqualTo((true, "Right click: inventory")));
+        }
+
         [Test]
         public void CutName_ShownInFullByTheTooltip()
         {

@@ -7,7 +7,7 @@ using UnityEngine.UI;
 namespace Pit.UI.Statistics
 {
     /// <summary>
-    /// The counter's prefab in the screen's top right corner, under every window: the frames per second on a line that ends
+    /// The counter's prefab in the screen's top right corner, left of the quest plate while that shows, under every window: the frames per second on a line that ends
     /// above where the windows first open, and under it the details. It takes no pointer. The texts are on a canvas of their
     /// own and the graph on one inside it, so neither redraws the other or the rest of the interface.
     /// </summary>
@@ -31,10 +31,13 @@ namespace Pit.UI.Statistics
         public TMP_Text Units = null!;
 
         private readonly StringBuilder _text = new StringBuilder(64);
+        // Its place in the corner, as the prefab has it.
+        private float _corner;
 
         /// <summary>Colors and rings the texts and hides it; once.</summary>
         public void Attach(UiConfig config)
         {
+            _corner = ((RectTransform)transform).anchoredPosition.x;
             foreach (var text in GetComponentsInChildren<TMP_Text>(true))
             {
                 text.color = config.DigitColor;
@@ -46,6 +49,17 @@ namespace Pit.UI.Statistics
             }
 
             Hide();
+        }
+
+        /// <summary>Moves it left by the width of what stands in the corner, the quest plate; 0 for its own place.</summary>
+        public void StandBeside(float width)
+        {
+            var rect = (RectTransform)transform;
+            var place = new Vector2(_corner - width, rect.anchoredPosition.y);
+            if (rect.anchoredPosition != place)
+            {
+                rect.anchoredPosition = place;
+            }
         }
 
         public void Hide()

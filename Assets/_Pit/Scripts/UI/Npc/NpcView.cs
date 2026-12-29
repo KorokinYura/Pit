@@ -48,6 +48,7 @@ namespace Pit.UI.Npc
         private UiConfig _config = null!;
         private ContentAssetIndex _assets = null!;
         private RewardRows _rewards = null!;
+        private QuestLines _questLines = null!;
         // What was drawn last; nulls for nothing since the view was made or forgotten.
         private string? _name;
         private QuestFacts? _quest;
@@ -75,7 +76,8 @@ namespace Pit.UI.Npc
         {
             _config = config;
             _assets = assets;
-            _rewards = new RewardRows(RewardTemplate, LineHeight, RewardGold, RewardCharacters, config, assets, questLines, looks, tooltip, itemTooltip, reward => RewardClicked?.Invoke(reward));
+            _questLines = questLines;
+            _rewards = new RewardRows(RewardTemplate, RewardHeader, TextLift, LineHeight, RewardGold, RewardCharacters, config, assets, questLines, looks, tooltip, itemTooltip, reward => RewardClicked?.Invoke(reward));
             TitleTip.Attach(tooltip);
             Next.Attach(config);
             Next.onClick.AddListener(() => NextClicked?.Invoke());
@@ -134,7 +136,7 @@ namespace Pit.UI.Npc
             int lines = Words.textInfo.lineCount;
             PlaceText(Words.rectTransform, 1, lines);
             int line = 1 + lines;
-            bool isShown = hasReward && (quest.RewardGold > 0 || quest.RewardItems.Count > 0 || quest.RewardSlots > 0);
+            bool isShown = hasReward && _questLines.HasReward(quest);
             RewardHeader.gameObject.SetActive(isShown);
             if (isShown)
             {

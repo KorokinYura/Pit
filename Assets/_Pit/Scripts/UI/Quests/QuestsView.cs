@@ -144,7 +144,7 @@ namespace Pit.UI.Quests
             _assets = assets;
             _questLines = questLines;
             _tooltip = tooltip;
-            _rewards = new RewardRows(RewardTemplate, LineHeight, RewardGold, RewardCharacters, config, assets, questLines, looks, tooltip, itemTooltip, reward => RewardClicked?.Invoke(reward));
+            _rewards = new RewardRows(RewardTemplate, RewardHeader, TextLift, LineHeight, RewardGold, RewardCharacters, config, assets, questLines, looks, tooltip, itemTooltip, reward => RewardClicked?.Invoke(reward));
             TitleTip.Attach(tooltip);
             Frame.SetTitle(Title);
             LineTemplate.gameObject.SetActive(false);
@@ -368,10 +368,19 @@ namespace Pit.UI.Quests
                 _lines[o].gameObject.SetActive(false);
             }
 
-            line++;
-            PlaceText(RewardHeader.rectTransform, line, 1);
-            line++;
-            line = _rewards.Show(facts, line);
+            bool hasReward = _questLines.HasReward(facts);
+            RewardHeader.gameObject.SetActive(hasReward);
+            if (hasReward)
+            {
+                line++;
+                PlaceText(RewardHeader.rectTransform, line, 1);
+                line = _rewards.Show(facts, line + 1);
+            }
+            else
+            {
+                _rewards.Hide();
+            }
+
             var content = DetailsScroll.content;
             content.sizeDelta = new Vector2(content.sizeDelta.x, line * LineHeight);
         }
@@ -393,18 +402,19 @@ namespace Pit.UI.Quests
 
         /// <summary>
         /// Claim and Abandon on Taken, Take on Available, none on Completed or while the tab has no quest; whether each can
-        /// be clicked, the tooltips saying why not. A quest of an NPC has only Abandon, in Claim's place: it is taken and claimed beside its giver.
+        /// be clicked, the tooltips saying why not. A quest of an NPC has only Abandon, in Claim's place: it is taken and claimed beside its giver. One of the training has none.
         /// </summary>
-        public void DrawButtons(bool hasQuest, bool isOfNpc, bool isClaimUsable, string claimWhyNot, bool isAbandonUsable, bool isTakeUsable, string takeWhyNot)
+        public void DrawButtons(bool hasQuest, bool isOfNpc, bool isTraining, bool isClaimUsable, string claimWhyNot, bool isAbandonUsable, bool isTakeUsable, string takeWhyNot)
         {
-            bool abandonShown = hasQuest && Tab == QuestsTab.Taken;
+            bool isTaken = hasQuest && Tab == QuestsTab.Taken;
+            bool abandonShown = isTaken && !isTraining;
             if (abandonShown != _abandonShown)
             {
                 _abandonShown = abandonShown;
                 Abandon.gameObject.SetActive(abandonShown);
             }
 
-            bool claimShown = abandonShown && !isOfNpc;
+            bool claimShown = isTaken && !isOfNpc;
             if (claimShown != _claimShown)
             {
                 _claimShown = claimShown;

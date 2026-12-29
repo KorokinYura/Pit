@@ -83,10 +83,10 @@ Everything else (lifecycle, update order, queries, storage, structural changes, 
 
 ```
 FixedStepSimulationSystemGroup
-  SimCommandGroup    one [UpdateAfter] chain: state bootstrap (first) → clock → location bootstrap → player state bootstrap → open locations (a test tool) →
+  SimCommandGroup    one [UpdateAfter] chain: state bootstrap (first) → clock → location bootstrap → player state bootstrap → complete training (a test tool) →
                      hire → start game → create group →
                      move member → reorder group → disband → send → recall → rejoin → heal group → revive → observe → give item →
-                     give gold → give experience → kill enemies (the opening, the heal, the gives and the kill are the debug panel's
+                     give gold → give experience → kill enemies (completing the training, the heal, the gives and the kill are the debug panel's
                      test tools; editor and development builds only) → manual commands (modes, then slot uses by hand,
                      then orders) → item moves → locks → unload → skill bar → skill bar swap → sell →
                      buy → enhance → instance attach → dismantle → craft → heal and mana thresholds → search distance →

@@ -1,6 +1,7 @@
 using System.Text;
 using Pit.Presentation;
 using Pit.Presentation.Roster;
+using Pit.Sim.Content;
 using Pit.Sim.Quests;
 using Pit.UI.Common;
 
@@ -26,6 +27,18 @@ namespace Pit.UI.Quests
         /// <param name="progress">The objective's shown progress; read only for a taken quest.</param>
         public StringBuilder AppendObjective(StringBuilder text, in QuestObjective objective, int progress, bool isTaken)
         {
+            AppendNeed(text, objective);
+            if (isTaken)
+            {
+                return AppendCount(text.Append(": "), objective, progress);
+            }
+
+            return HasNumber(objective.Kind) ? default(NumberText).AppendWhole(text.Append(": "), objective.Count) : text;
+        }
+
+        /// <summary>What it asks, without its number: "Kill Rat in Field", "Reach level 5".</summary>
+        public StringBuilder AppendNeed(StringBuilder text, in QuestObjective objective)
+        {
             switch (objective.Kind)
             {
                 case QuestObjectiveKind.Kill:
@@ -41,12 +54,62 @@ namespace Pit.UI.Quests
                     break;
                 case QuestObjectiveKind.ReachLevel:
                     default(NumberText).AppendWhole(text.Append("Reach level "), objective.Count);
-                    // The level asked is the need itself.
-                    return isTaken ? AppendCount(text.Append(": "), objective, progress) : text;
+                    break;
+                case QuestObjectiveKind.TalkTo:
+                    AppendTalk(text, objective.NpcId);
+                    break;
+                case QuestObjectiveKind.HitEnemy:
+                    text.Append("Hit ").Append(_assets.EnemyName(objective.EnemyId));
+                    break;
+                case QuestObjectiveKind.WearItem:
+                    text.Append("Wear ").Append(_assets.ItemName(objective.ItemId));
+                    break;
+                case QuestObjectiveKind.LearnSkill:
+                    text.Append("Learn a skill");
+                    break;
+                case QuestObjectiveKind.Autobattle:
+                    text.Append("Hit an enemy on autobattle");
+                    break;
             }
 
-            text.Append(": ");
-            return isTaken ? AppendCount(text, objective, progress) : default(NumberText).AppendWhole(text, objective.Count);
+            return text;
+        }
+
+        /// <summary>"Talk to Sergeant Bruna".</summary>
+        public StringBuilder AppendTalk(StringBuilder text, ContentId npc)
+        {
+            return text.Append("Talk to ").Append(_assets.NpcName(npc));
+        }
+
+        /// <summary>"2/3".</summary>
+        public StringBuilder AppendCount(StringBuilder text, in QuestObjective objective, int progress)
+        {
+            default(NumberText).AppendWhole(text, progress);
+            return default(NumberText).AppendWhole(text.Append('/'), objective.Count);
+        }
+
+        /// <summary>Whether what it asks has a number of its own; the level is in the words, and the others are done or not.</summary>
+        private bool HasNumber(QuestObjectiveKind kind)
+        {
+            return kind is QuestObjectiveKind.Kill or QuestObjectiveKind.BringItems or QuestObjectiveKind.HitEnemy;
+        }
+
+        /// <summary>Whether it gives anything: rows, or locations it opens.</summary>
+        public bool HasReward(QuestFacts quest)
+        {
+            return RewardCount(quest) > 0 || quest.OpensLocations.Count > 0;
+        }
+
+        /// <summary>"Opens Hub, Field".</summary>
+        public StringBuilder AppendOpens(StringBuilder text, QuestFacts quest)
+        {
+            text.Append("Opens ");
+            for (int i = 0; i < quest.OpensLocations.Count; i++)
+            {
+                text.Append(i > 0 ? ", " : "").Append(_assets.LocationName(quest.OpensLocations[i]));
+            }
+
+            return text;
         }
 
         public int RewardCount(QuestFacts quest)
@@ -90,12 +153,6 @@ namespace Pit.UI.Quests
         public StringBuilder AppendRewardAmount(StringBuilder text, in QuestRewardRow reward)
         {
             return reward.Kind == QuestRewardKind.CharacterSlots ? default(NumberText).AppendWhole(text.Append('+'), reward.Amount) : default(NumberText).AppendAmount(text, reward.Amount);
-        }
-
-        private StringBuilder AppendCount(StringBuilder text, in QuestObjective objective, int progress)
-        {
-            default(NumberText).AppendWhole(text, progress);
-            return default(NumberText).AppendWhole(text.Append('/'), objective.Count);
         }
     }
 }

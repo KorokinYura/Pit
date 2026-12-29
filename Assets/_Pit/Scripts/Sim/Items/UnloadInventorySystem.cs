@@ -1,6 +1,7 @@
 using System;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Quests;
 using Pit.Sim.Roster;
 using Unity.Burst;
 using Unity.Collections;
@@ -12,7 +13,7 @@ namespace Pit.Sim.Items
     /// The quick unload: moves every filled, unlocked inventory slot of a character to the stash in slot order (stackables
     /// merge into stash stacks, instanced and equipment items take the first empty stash slot). As many as fit go, the rest
     /// stays in its slot; a character with something to unload of which nothing fits is refused. Allowed anywhere, also in
-    /// a location; equipment and locked slots stay. Characters are handled in PersistentId order.
+    /// a location; equipment and locked slots stay, and so does an item that a training quest taken, or to be taken next, asks to wear. Characters are handled in PersistentId order.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
     [UpdateAfter(typeof(SetItemLockSystem))]
@@ -27,6 +28,8 @@ namespace Pit.Sim.Items
             state.RequireForUpdate(_requests);
             state.RequireForUpdate<SharedStash>();
             state.RequireForUpdate<ContentDatabase>();
+            state.RequireForUpdate<QuestLog>();
+            state.RequireForUpdate<SimConfig>();
         }
 
         [BurstCompile]
@@ -47,6 +50,8 @@ namespace Pit.Sim.Items
             var seen = new ItemContainers(seenInventories, equipment, stashes, members, groups);
             var containers = new ItemContainers(inventories, equipment, stashes, members, groups);
             var stashInventory = new ItemContainerRef { Owner = SystemAPI.GetSingletonEntity<SharedStash>(), Kind = ContainerKind.Inventory };
+            var log = SystemAPI.GetSingletonEntity<QuestLog>();
+            var quests = new QuestTakeRule(SystemAPI.GetBufferLookup<ActiveQuest>(true)[log], SystemAPI.GetBufferLookup<CompletedQuest>(true)[log], SystemAPI.GetSingleton<SimConfig>());
             var commands = new EntityCommandBuffer(Allocator.Temp);
             var rejections = new CommandRejections(commands);
 
@@ -70,7 +75,7 @@ namespace Pit.Sim.Items
                 {
                     var held = seenInventory[slot];
                     // An item missing from content never fits; it stays where it is.
-                    if (held.IsEmpty || held.IsLocked || content.Value.FindItem(held.ItemId) < 0)
+                    if (held.IsEmpty || held.IsLocked || content.Value.FindItem(held.ItemId) < 0 || IsToBeWorn(held.ItemId, quests, ref content.Value))
                     {
                         continue;
                     }
@@ -108,6 +113,34 @@ namespace Pit.Sim.Items
             commands.DestroyEntity(_requests, EntityQueryCaptureMode.AtPlayback);
             commands.Playback(state.EntityManager);
             commands.Dispose();
+        }
+
+        /// <summary>
+        /// Whether a training quest taken, or that could be now but for the log's room, asks to wear the item: until the training
+        /// opens the hub nothing brings it back from the stash.
+        /// </summary>
+        private bool IsToBeWorn(ContentId itemId, in QuestTakeRule quests, ref ContentBlob content)
+        {
+            for (int q = 0; q < content.Quests.Length; q++)
+            {
+                ref var quest = ref content.Quests[q];
+                if (!quest.IsTraining)
+                {
+                    continue;
+                }
+
+                for (int o = 0; o < quest.Objectives.Length; o++)
+                {
+                    ref var objective = ref quest.Objectives[o];
+                    if (objective.Kind == QuestObjectiveKind.WearItem && objective.ItemId == itemId
+                        && quests.Check(quest.Id, ref content) is QuestTake.Taken or QuestTake.Allowed or QuestTake.LogFull)
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
         }
 
         /// <summary>The requested characters in PersistentId order (unknown entities first), so stash slots are deterministic.</summary>

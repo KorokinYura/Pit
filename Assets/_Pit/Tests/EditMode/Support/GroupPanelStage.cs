@@ -34,6 +34,7 @@ using Pit.UI.Statistics;
 using Pit.UI.Stats;
 using Pit.UI.Tavern;
 using Pit.UI.TopBar;
+using Pit.UI.Training;
 using Pit.UI.Village;
 using Pit.UI.Windowing;
 using Unity.Entities;
@@ -189,6 +190,9 @@ namespace Pit.Tests.Support
         /// <summary>Refreshed by the tests of it and by <see cref="CreateLoop"/>'s frames only.</summary>
         public StatisticsController StatisticsController { get; } = null!;
 
+        /// <summary>Of the last <see cref="CreatePlate"/>.</summary>
+        public QuestPlateView Plate { get; private set; } = null!;
+
         public FakeCounters Counters { get; } = new FakeCounters();
 
         public KeyNames Keys { get; } = new KeyNames();
@@ -333,10 +337,19 @@ namespace Pit.Tests.Support
             Parts.Sync();
         }
 
+        /// <summary>The shipped quest plate, attached and hidden, with its steps.</summary>
+        /// <param name="bar">Says whether the character is on autobattle.</param>
+        public QuestPlateController CreatePlate(BottomBarReader bar)
+        {
+            Plate = Object.Instantiate(Ui.Config.QuestPlatePrefab, Ui.Canvas.transform, false);
+            Plate.Attach(Ui.Config);
+            return new QuestPlateController(Plate, Statistics, new TrainingProgress(Quests), Roster, Watched, bar, Controls, Keys, Assets, Ui.Config);
+        }
+
         /// <summary>The UI's frames, over this stage's windows, a bar and its aiming.</summary>
         public UiLoop CreateLoop(BottomBarController bar, Aiming aiming)
         {
-            return new UiLoop(new UiScale(Ui.Config, Ui.Scaler), Controls, Reorders, Quests, Windows, Controller, TopBarController, bar, Parts.Drag, Parts.Confirm, aiming, Parts.Card, new CharacterWindowKeys(Controls, Selection, Windows), Parts.Facts, CreateBuildingTip(), CreateNewGame(), Talks, Parts.Message, Parts.Messages, Parts.SelectedSets, Parts.ItemTooltip, StatisticsController);
+            return new UiLoop(new UiScale(Ui.Config, Ui.Scaler), Controls, Reorders, Quests, Windows, Controller, TopBarController, bar, Parts.Drag, Parts.Confirm, aiming, Parts.Card, new CharacterWindowKeys(Controls, Selection, Windows), Parts.Facts, CreateBuildingTip(), CreateNewGame(), Talks, Parts.Message, Parts.Messages, Parts.SelectedSets, Parts.ItemTooltip, StatisticsController, CreatePlate(new CharacterReads(Sim.World).CreateBar(Selection, Parts.Looks, Assets, Roster)));
         }
 
         /// <summary>The fade between places, which the creation screen waits for; it runs only while a test syncs it.</summary>

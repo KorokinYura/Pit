@@ -871,6 +871,9 @@ namespace Pit.Tests.Authoring
             quest.RewardItems.Add(new QuestRewardEntry { Item = tail, Count = 2 });
             quest.Giver = Create<NpcAsset>("guard");
             quest.DoneLines.Add("Good.");
+            quest.Objectives.Add(new QuestObjectiveEntry { Kind = QuestObjectiveKind.TalkTo, Npc = quest.Giver, Count = 1 });
+            quest.IsTraining = true;
+            quest.OpensLocations.Add(field);
 
             var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { rat, field, tail, first, quest });
 
@@ -887,7 +890,11 @@ namespace Pit.Tests.Authoring
             Assert.That(definition.RewardActiveCharacterSlots, Is.EqualTo(1));
             Assert.That(definition.RewardItems[0].Item, Is.EqualTo("rat_tail"));
             Assert.That(definition.RewardItems[0].Count, Is.EqualTo(2));
+            Assert.That((definition.Objectives[1].Npc, definition.Objectives[2].Npc), Is.EqualTo(((string?)null, "guard")));
+            Assert.That(definition.IsTraining, Is.True);
+            Assert.That(definition.OpensLocations, Is.EqualTo(new[] { "field" }));
             var plain = content.Quests.Find(candidate => candidate.Key == "first");
+            Assert.That(plain.IsTraining || plain.OpensLocations.Count > 0, Is.False);
             Assert.That((plain.Requires, plain.Giver), Is.EqualTo(((string?)null, (string?)null)));
         }
 

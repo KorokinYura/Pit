@@ -34,6 +34,8 @@ namespace Pit.DevTools
         public TMP_Text Status = null!;
         public TextButton QuickStart = null!;
         public HoverTip QuickStartTip = null!;
+        [Tooltip("Completes the training and opens every location.")]
+        public TextButton Training = null!;
         [Tooltip("One per DevToolsConfig.Speeds, in their order.")]
         public ChoiceButton[] Speeds = null!;
         [Tooltip("The speeds' words, in the buttons' order.")]
@@ -127,6 +129,8 @@ namespace Pit.DevTools
 
         public Action? QuickStartAsked { get; set; }
 
+        public Action? TrainingAsked { get; set; }
+
         /// <summary>With the speed's index in <see cref="DevToolsConfig.Speeds"/>.</summary>
         public Action<int>? SpeedChosen { get; set; }
 
@@ -169,7 +173,7 @@ namespace Pit.DevTools
 
             _tools = tools;
             _config = config;
-            foreach (var button in new[] { QuickStart, AddGold, Kill, Heal, AddXp, NextLevel })
+            foreach (var button in new[] { QuickStart, Training, AddGold, Kill, Heal, AddXp, NextLevel })
             {
                 button.Attach(config);
             }
@@ -196,6 +200,7 @@ namespace Pit.DevTools
 
             Gold.Attach(config, tools.MaxGiveGold);
             QuickStart.onClick.AddListener(() => QuickStartAsked?.Invoke());
+            Training.onClick.AddListener(() => TrainingAsked?.Invoke());
             AddGold.onClick.AddListener(() => GoldAsked?.Invoke(Gold.Value));
             Kill.onClick.AddListener(() => KillAsked?.Invoke());
             Heal.onClick.AddListener(() => HealAsked?.Invoke());
@@ -436,6 +441,7 @@ namespace Pit.DevTools
         public void Forget()
         {
             QuickStartAsked = null;
+            TrainingAsked = null;
             SpeedChosen = null;
             GoldAsked = null;
             KillAsked = null;

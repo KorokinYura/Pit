@@ -1,6 +1,6 @@
 {
-  "version": 29,
-  "step": "full set (Plan 05 Task 2 Step 2), the look of sample v3d; v6 adds the skill bar's layout lock; v7 adds the M2 pieces (Plan 05 Task 8b: the group panel and the groups window); v8 Yura's review of M2 (Task 10c); v9 the character windows (Plan 05 M3 Task 11); v10 Yura's notes on them (M3b); v11 the top bar, skills tabs and Dual wield (M3c Task 14g); v12 the stash and shop windows (M4b Task 17b); v13 the shop on lists (M4c Task 19a); v14 the shop's category filter (M4d Task 19d); v15 the shop's long list (M4e Task 19g); v16 the quests and forge windows, the Quests button (M5 Task 20a); v17 the tavern window (M5b Task 21a); v18 the settings window, the save message, the top bar's gear and the path goal ring (M5c Task 23a); v19 the Debug window and its button (M5d Task 25a); v20 mana, the third slider and the toggles (Plan 06 M4); v21 the bows, the archer's skills and class (Plan 06 M5); v22 the staff, the upgrades and the elemental mage (Plan 06 M6); v23 Blade storm, Cleave and Spark (Plan 06 M6); v24 the taunt, the healer and the resurrection (Plan 06 M7); v25 the charge, the force wave and the stun (Plan 06 M8); v26 both archers' new skills, their effects and the arcane archer (Plan 07 M1); v27 the elemental mage's new skills and effects, the tall staff, Spark as lightning (Plan 07 M2); v28 the main menu, Save and leave to menu (Plan 08 M2); v29 the creation screen (Plan 08 M2)",
+  "version": 30,
+  "step": "full set (Plan 05 Task 2 Step 2), the look of sample v3d; v6 adds the skill bar's layout lock; v7 adds the M2 pieces (Plan 05 Task 8b: the group panel and the groups window); v8 Yura's review of M2 (Task 10c); v9 the character windows (Plan 05 M3 Task 11); v10 Yura's notes on them (M3b); v11 the top bar, skills tabs and Dual wield (M3c Task 14g); v12 the stash and shop windows (M4b Task 17b); v13 the shop on lists (M4c Task 19a); v14 the shop's category filter (M4d Task 19d); v15 the shop's long list (M4e Task 19g); v16 the quests and forge windows, the Quests button (M5 Task 20a); v17 the tavern window (M5b Task 21a); v18 the settings window, the save message, the top bar's gear and the path goal ring (M5c Task 23a); v19 the Debug window and its button (M5d Task 25a); v20 mana, the third slider and the toggles (Plan 06 M4); v21 the bows, the archer's skills and class (Plan 06 M5); v22 the staff, the upgrades and the elemental mage (Plan 06 M6); v23 Blade storm, Cleave and Spark (Plan 06 M6); v24 the taunt, the healer and the resurrection (Plan 06 M7); v25 the charge, the force wave and the stun (Plan 06 M8); v26 both archers' new skills, their effects and the arcane archer (Plan 07 M1); v27 the elemental mage's new skills and effects, the tall staff, Spark as lightning (Plan 07 M2); v28 the main menu, Save and leave to menu (Plan 08 M2); v29 the creation screen (Plan 08 M2); v30 the quest plate (Plan 08 M2)",
   "root": "Assets/_Pit/Art",
   "paths": "every file path is relative to root",
   "wear": false,
@@ -4573,6 +4573,86 @@
       },
       "imageType": "Simple",
       "note": "36x36, the same while the toggle sleeps: a thin blue ring, told from the hovered frame too"
+    },
+    {
+      "name": "key_cap",
+      "file": "UI/key_cap.png",
+      "size": [
+        11,
+        14
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 3,
+        "bottom": 4,
+        "right": 3,
+        "top": 3
+      },
+      "imageType": "Sliced",
+      "note": "11x14, Sliced: a key of the quest plate's controls; its name dark (questPlate.controls.key)"
+    },
+    {
+      "name": "mouse_left",
+      "file": "UI/mouse_left.png",
+      "size": [
+        9,
+        11
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "9x11, Simple: the left mouse button, in the quest plate's controls"
+    },
+    {
+      "name": "mouse_middle",
+      "file": "UI/mouse_middle.png",
+      "size": [
+        9,
+        11
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "9x11, Simple: the wheel pressed, in the quest plate's controls"
+    },
+    {
+      "name": "mouse_right",
+      "file": "UI/mouse_right.png",
+      "size": [
+        9,
+        11
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "9x11, Simple: the right mouse button, in the quest plate's controls"
     }
   ],
   "slot": {
@@ -7581,6 +7661,85 @@
       }
     }
   },
+  "questPlate": {
+    "coords": "x and y in the plate's rect, at its top left; the plate hangs in the canvas's top right corner",
+    "right": 5,
+    "top": 5,
+    "w": 172,
+    "sprite": "tooltip",
+    "title": {
+      "x": 9,
+      "y": 8,
+      "w": 154,
+      "h": 12,
+      "color": [
+        236,
+        196,
+        104
+      ]
+    },
+    "objectives": {
+      "x": 9,
+      "y": 22,
+      "w": 154,
+      "h": 12,
+      "pitch": 13,
+      "color": "text",
+      "note": "the objective's words left, its counter right"
+    },
+    "rule": {
+      "x": 8,
+      "gap": 2,
+      "w": 156,
+      "h": 1,
+      "color": [
+        74,
+        66,
+        58
+      ],
+      "note": "gap under the last objective's row"
+    },
+    "controls": {
+      "x": 9,
+      "gap": 5,
+      "pitch": 15,
+      "color": [
+        176,
+        214,
+        150
+      ],
+      "bottom": 6,
+      "key": {
+        "h": 14,
+        "minW": 11,
+        "pad": 3,
+        "sprite": "key_cap",
+        "color": [
+          24,
+          20,
+          18
+        ],
+        "textY": 1,
+        "note": "as wide as its name and pad on each side"
+      },
+      "mouse": {
+        "y": 1,
+        "w": 9,
+        "h": 11,
+        "sprites": [
+          "mouse_left",
+          "mouse_middle",
+          "mouse_right"
+        ]
+      },
+      "label": {
+        "y": 2,
+        "gap": 5,
+        "h": 12
+      },
+      "note": "gap under the rule; a row per control: its key or mouse button, then what it does; the plate ends bottom under the last row, or under the last objective when there are no controls"
+    }
+  },
   "message": {
     "title": "Saved game",
     "w": 340,
@@ -7702,6 +7861,19 @@
         "offTips": [
           "Running.",
           "The watched group is already out."
+        ]
+      },
+      "training": {
+        "x": 100,
+        "y": 16,
+        "w": 96,
+        "h": 16,
+        "label": "Complete training",
+        "sprites": [
+          "button",
+          "button_hover",
+          "button_pressed",
+          "button_disabled"
         ]
       },
       "speed": {

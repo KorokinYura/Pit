@@ -66,10 +66,11 @@ namespace Pit.Save
 
         private void Run(LoadContext context, SaveGame save)
         {
-            // Only a save from before any location was closed has no list of the opened ones.
-            var characters = new CharacterRestorer(context, save.OpenedLocations == null);
+            // Only a save from before any location was closed, and so from before the training, has no list of the opened ones.
+            bool isOld = save.OpenedLocations == null;
+            var characters = new CharacterRestorer(context, isOld);
             var stash = new StashRestorer(context);
-            var quests = new QuestRestorer(context);
+            var quests = new QuestRestorer(context, isOld);
             var groups = new GroupRestorer(context);
 
             new FormerItems(context.Content).Replace(save);

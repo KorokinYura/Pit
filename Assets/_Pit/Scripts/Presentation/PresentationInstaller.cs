@@ -138,6 +138,7 @@ namespace Pit.Presentation
             builder.Register<HubPointer>(Lifetime.Singleton);
             // One read of the quest log for the quests window, the group panel's mark and the NPCs; UiLoop syncs it.
             builder.Register<QuestsReader>(Lifetime.Singleton);
+            builder.Register<TrainingProgress>(Lifetime.Singleton);
             builder.Register<NpcQuests>(Lifetime.Singleton);
             builder.Register<NpcPointer>(Lifetime.Singleton);
             // What a click on a building opens; a later UI adds its own opener to it.

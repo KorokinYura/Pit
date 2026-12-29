@@ -20,7 +20,7 @@ The living design of Pit, split by system. It says what the game's rules **are n
 | [skills.md](skills.md) | Active and passive skills, learning, skill books, the skill bar, skills tied to weapon and armor types, skill levels, exclusive buffs, mana, toggles, skill upgrades (passives that add hits or area to one skill, may rename it and give a small bonus to stats), the area and several-hit skills, the elemental mage's skills with the force wave, taunt, the healer's skills and the resurrection scroll, the warrior's charge; planned weapon skill sets |
 | [items-and-enhancement.md](items-and-enhancement.md) | Item model, equipment slots and hands, weapon and armor types, armor sets with their partial and full bonuses, ranks, inventory, stash, loot, enhancement, dismantling, crafting, the cloak slot and the hood; planned boss keys, loot filter, full inventory indicator, alchemy and cooking |
 | [economy.md](economy.md) | Gold, hiring cost, the shop, prices, selling, buyback, crystals, gold only from humanoids, trophies; planned settlement traders |
-| [quests.md](quests.md) | Objectives, chains, rewards, claiming, quests of an NPC and its window; planned location, key and reputation rewards |
+| [quests.md](quests.md) | Objectives, chains, rewards, claiming, quests of an NPC and its window, locations opened as a reward; planned key and reputation rewards |
 | [interface-and-graphics.md](interface-and-graphics.md) | Camera, the fade between two places, controls (with aiming skills by the mouse, at a place, an enemy, an ally or a body), the pixel-art look, the two kinds of windows and the global windows, the hub's windows, hit reactions (flash and recoil) and effects (trails, blood, dust, a heal's light, the areas of skills), health bars and loot on the field and Alt, damage and heal numbers, the crit's shake, the wind in the plants, settings; the tall grass and the wheat that give way under feet; the water (ponds, a stream with a bridge and fords, a jetty, splashes in the shallows); planned weather and night, world map. Its index names the interface files below |
 | [interface-bars-and-panels.md](interface-bars-and-panels.md) | The bottom bar, the top bar, the group panel, the groups window |
 | [interface-character-windows.md](interface-character-windows.md) | The inventory, skills, stats and enhancement windows |
@@ -29,7 +29,7 @@ The living design of Pit, split by system. It says what the game's rules **are n
 | [character-graphics.md](character-graphics.md) | Character graphics in the new look (one drawn side, bare body with hair and beard layers, cloak, the redrawn enemies, bodies lying until Rejoin, Recall or a resurrection), map graphics (ground blends, see-through props) |
 | [weapon-motions.md](weapon-motions.md) | Stances and strikes by weapon, built and planned |
 | [demo.md](demo.md), [demo-story.md](demo-story.md), [demo-texts.md](demo-texts.md) | Planned: the demo for friends (locations, bosses, siege, sound), its story and quests, their texts |
-| [new-game-and-tutorial.md](new-game-and-tutorial.md) | The main menu with the save slots, the start of a new game; planned: the training |
+| [new-game-and-tutorial.md](new-game-and-tutorial.md) | The main menu with the save slots, the start of a new game, the training with its quest plate; planned: the training's last steps |
 | [tracking.md](tracking.md) | Planned: the group report and the bestiary |
 
 ## 1. Concept

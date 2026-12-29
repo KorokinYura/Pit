@@ -96,6 +96,7 @@ namespace Pit.UI.Groups
 
         private void Sync()
         {
+            _view.ShowInventoryHint(_windows.CanOpen(WindowId.Inventory));
             uint version = _roster.Snapshot.Version;
             if (version == _version && _reorders.Version == _reordersVersion && _locations.Version == _locationsVersion && !_isChanged)
             {

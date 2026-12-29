@@ -34,11 +34,18 @@ namespace Pit.Tests.Support
             return content;
         }
 
+        /// <summary>The test content's locations in place of the shipped ones, and no quests: they name the people and places of those.</summary>
+        public void UseTestMaps(ContentDefinitions content)
+        {
+            content.Locations = new TestContent().Create().Locations;
+            content.Quests.Clear();
+        }
+
         /// <summary>The neutral content on the test content's locations, its rats with this much health.</summary>
         public ContentDefinitions CreateOnTestMaps(int ratHealth)
         {
             var content = CreateNeutral();
-            content.Locations = new TestContent().Create().Locations;
+            UseTestMaps(content);
             content.Enemies.Find(enemy => enemy.Key == "rat").Stats.MaxHp = ratHealth;
             return content;
         }

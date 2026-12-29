@@ -4,7 +4,7 @@ using Pit.ContentAssets;
 using Pit.Presentation;
 using Pit.Presentation.Roster;
 using Pit.Sim.Content;
-using Pit.Sim.Locations;
+using Pit.Sim.Quests;
 using Pit.Tests.Support;
 using Unity.Entities;
 using UnityEngine;
@@ -62,7 +62,7 @@ namespace Pit.Tests.Presentation
             Assert.That(locations.All.Select(location => location.DisplayName), Is.EqualTo(new[] { "The arena" }));
             Assert.That((locations.IsHubOpen, locations.AreAllOpen), Is.EqualTo((false, false)));
 
-            sim.Queue(new OpenLocationsRequest());
+            sim.Queue(new CompleteTrainingRequest());
             sim.Tick();
 
             Assert.That(locations.All.Select(location => location.DisplayName), Is.EqualTo(new[] { "The field", "The cellar", "The arena" }));

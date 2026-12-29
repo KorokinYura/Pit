@@ -169,7 +169,7 @@ namespace Pit.Tests.PlayMode
                 if (watched.IsLocation && !locations.AreAllOpen)
                 {
                     // Before a recall: the hub of a new game is closed.
-                    container.Resolve<IDevCommandSender>().OpenLocations();
+                    container.Resolve<IDevCommandSender>().CompleteTraining();
                     float openDeadline = Time.realtimeSinceStartup + TickSeconds;
                     while (!locations.AreAllOpen && Time.realtimeSinceStartup < openDeadline)
                     {

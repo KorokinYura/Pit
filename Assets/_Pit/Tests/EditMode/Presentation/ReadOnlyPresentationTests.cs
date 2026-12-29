@@ -23,6 +23,7 @@ using Pit.Sim.Items;
 using Pit.Sim.Locations;
 using Pit.Sim.Movement;
 using Pit.Sim.Physics;
+using Pit.Sim.Quests;
 using Pit.Sim.Roster;
 using Pit.Sim.Skills;
 using Pit.Sim.Stats;
@@ -45,6 +46,7 @@ using Pit.UI.Skills;
 using Pit.UI.Stash;
 using Pit.UI.Stats;
 using Pit.UI.Tavern;
+using Pit.UI.Training;
 using Pit.UI.Windowing;
 using Unity.Collections;
 using Unity.Entities;
@@ -317,6 +319,13 @@ namespace Pit.Tests.Presentation
         public void NpcFrame_LeavesStateHash()
         {
             Assert.That(RunNpc(withReads: true), Is.EqualTo(RunNpc(withReads: false)));
+        }
+
+        /// <summary>The quest plate through every step of the training and past it, on autobattle and by hand, its lone hero dead for a while.</summary>
+        [Test]
+        public void QuestPlateFrame_LeavesStateHash()
+        {
+            Assert.That(RunPlate(withReads: true), Is.EqualTo(RunPlate(withReads: false)));
         }
 
         /// <summary>
@@ -917,6 +926,79 @@ namespace Pit.Tests.Presentation
                 Object.DestroyImmediate(guard);
                 Object.DestroyImmediate(catalog);
             }
+        }
+
+        private ulong RunPlate(bool withReads)
+        {
+            const int stepTicks = 60;
+            using var sim = new SimTestWorld(new ShippedContent().Create(), seed: 3);
+            using var rig = new PresentationRig();
+            using var stage = new UiStage();
+            using var container = new GameContainer(sim, rig, stage).Builder.Build();
+            var loops = container.Resolve<IReadOnlyList<ILateTickable>>();
+            var loop = loops.OfType<PresentationLoop>().Single();
+            var uiLoop = loops.OfType<UiLoop>().Single();
+            var hero = sim.Hire("hero", "warrior");
+            var group = sim.CreateGroup(hero);
+            sim.SendGroup(group, "outpost");
+            sim.Observe(group);
+            var steps = stage.Config.TrainingSteps;
+            var said = new HashSet<string>();
+            if (withReads)
+            {
+                // The generated Dispose, which the container calls, destroys its asset as in play mode.
+                LogAssert.Expect(LogType.Error, new System.Text.RegularExpressions.Regex("^PitControls: Destroy may not be called from edit mode"));
+                container.Resolve<Controls>().Start();
+            }
+
+            for (int tick = 0; tick < Ticks; tick++)
+            {
+                int step = tick / stepTicks;
+                if (tick % stepTicks == 0)
+                {
+                    var active = sim.EntityManager.GetBuffer<ActiveQuest>(sim.QuestLogEntity);
+                    active.Clear();
+                    if (step < steps.Length)
+                    {
+                        active.Add(new ActiveQuest { QuestId = new ContentId(steps[step].Quest.name) });
+                    }
+
+                    if (step > 0)
+                    {
+                        sim.EntityManager.GetBuffer<CompletedQuest>(sim.QuestLogEntity).Add(new CompletedQuest { QuestId = new ContentId(steps[step - 1].Quest.name) });
+                    }
+
+                    sim.SetControlMode(hero, step % 2 == 0 ? ControlMode.Manual : ControlMode.Auto);
+                }
+
+                if (tick == KillTick)
+                {
+                    sim.RequestDamage(hero, 100_000);
+                }
+                else if (tick == RaiseTick)
+                {
+                    sim.Rejoin(group);
+                }
+
+                sim.Tick();
+                if (!withReads)
+                {
+                    continue;
+                }
+
+                loop.LateTick();
+                uiLoop.LateTick();
+                var plate = container.Resolve<QuestPlateView>();
+                Assert.That(plate.gameObject.activeSelf, Is.EqualTo(step < steps.Length), $"tick {tick}");
+                said.UnionWith(plate.Controls.Where(row => row.gameObject.activeSelf).Select(row => row.Words.text));
+            }
+
+            if (withReads)
+            {
+                Assert.That(said, Is.SupersetOf(new[] { stage.Config.RejoinControl.Text, stage.Config.AutobattleOffControl.Text, steps[0].Controls[0].Text }), "the plate drew them all");
+            }
+
+            return new SimStateHasher().Hash(sim);
         }
 
         private ulong RunQuests(bool withReads)

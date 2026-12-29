@@ -18,6 +18,25 @@ namespace Pit.Sim.Locations
         public ContentId LocationId;
     }
 
+    /// <summary>Opens locations; one that is open already is not listed twice.</summary>
+    public struct LocationOpener
+    {
+        private DynamicBuffer<OpenedLocation> _opened;
+
+        public LocationOpener(DynamicBuffer<OpenedLocation> opened)
+        {
+            _opened = opened;
+        }
+
+        public void Open(ContentId location)
+        {
+            if (!new OpenedLocationLookup(_opened).IsOpen(location))
+            {
+                _opened.Add(new OpenedLocation { LocationId = location });
+            }
+        }
+    }
+
     /// <summary>Read access to the opened locations: the one answer to whether a location is open, for the rules and the interface.</summary>
     public readonly struct OpenedLocationLookup
     {

@@ -11,6 +11,7 @@ using Pit.Sim.Items;
 using Pit.Sim.Locations;
 using Pit.Sim.Movement;
 using Pit.Sim.Progression;
+using Pit.Sim.Quests;
 using Pit.Sim.Roster;
 using Pit.Sim.Setup;
 using Pit.Sim.Skills;
@@ -57,8 +58,8 @@ namespace Pit.Tests.Core
         /// Quick start's opening is there for the tick's commands; a new game sees the tick's hires, and its group and watch
         /// request are there for the commands after it.
         /// </summary>
-        [TestCase(typeof(OpenLocationsSystem), typeof(LocationBootstrapSystem))]
-        [TestCase(typeof(HireCharacterSystem), typeof(OpenLocationsSystem))]
+        [TestCase(typeof(CompleteTrainingSystem), typeof(PlayerStateBootstrapSystem))]
+        [TestCase(typeof(HireCharacterSystem), typeof(CompleteTrainingSystem))]
         [TestCase(typeof(StartGameSystem), typeof(HireCharacterSystem))]
         [TestCase(typeof(CreateGroupSystem), typeof(StartGameSystem))]
         [TestCase(typeof(ObserveGroupSystem), typeof(StartGameSystem))]

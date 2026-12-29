@@ -3036,6 +3036,8 @@ MonoBehaviour:
   InventoryButton: {fileID: 1372659048736146278}
   StatsButton: {fileID: 6827510079342636442}
   SkillsButton: {fileID: 2727276859528152458}
+  WindowPanel: {fileID: 7899002041311385962}
+  WindowPanelShadow: {fileID: 8500476445703547185}
   Switch: {fileID: 8081693401076115764}
   InventoryTip: {fileID: 8846884632966627202}
   StatsTip: {fileID: 2556836151884679994}

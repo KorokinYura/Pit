@@ -110,7 +110,7 @@ namespace Pit.Presentation.Roster
                 for (int o = 0; o < quest.Objectives.Length; o++)
                 {
                     ref var objective = ref quest.Objectives[o];
-                    objectives.Add(new QuestObjective(objective.Kind, objective.EnemyId, objective.LocationId, objective.ItemId, objective.Count));
+                    objectives.Add(new QuestObjective(objective.Kind, objective.EnemyId, objective.LocationId, objective.ItemId, objective.Count, objective.NpcId));
                 }
 
                 rewards.Clear();
@@ -120,7 +120,7 @@ namespace Pit.Presentation.Roster
                 }
 
                 _indices.Add(id, quests.Count);
-                quests.Add(new QuestFacts(id, quest.IsRepeatable, objectives, quest.RewardGold, rewards, quest.RewardActiveCharacterSlots, quest.GiverId));
+                quests.Add(new QuestFacts(id, quest.IsRepeatable, objectives, quest.RewardGold, rewards, quest.RewardActiveCharacterSlots, quest.GiverId, quest.IsTraining, quest.OpensLocations.ToArray()));
             }
 
             _isChanged = true;

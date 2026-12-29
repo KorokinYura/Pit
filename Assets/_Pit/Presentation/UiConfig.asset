@@ -259,6 +259,114 @@ MonoBehaviour:
   EffectIconPitch: 13
   GroupPanelPrefab: {fileID: 1041768208871257499, guid: 87c4fed818899fa4584da6fae3d55561, type: 3}
   TopBarPrefab: {fileID: 9178644146643724659, guid: fa70bafae0e0dbc48a756fa49b26e6e8, type: 3}
+  QuestPlatePrefab: {fileID: 8990162689460098025, guid: c6b1ddc421f388b40affef8394c7cf5d, type: 3}
+  TrainingWindowFirstPlace: {x: 0, y: 126}
+  TrainingSteps:
+  - Quest: {fileID: 11400000, guid: ad6cd9c6827a0d14383ac075c1628718, type: 2}
+    Controls:
+    - Action: World/Order
+      Text: Walk, or talk to a person
+      NeedsManual: 1
+    - Action: World/Pan
+      Text: Drag the view
+      NeedsManual: 0
+    - Action: World/Follow
+      Text: Back to the character
+      NeedsManual: 0
+    Windows: 
+  - Quest: {fileID: 11400000, guid: 494497b1e07c43e47802360852b533fa, type: 2}
+    Controls:
+    - Action: World/Order
+      Text: Attack the dummy
+      NeedsManual: 1
+    - Action: Ui/Slot1
+      Text: Aim the skill in slot 1
+      NeedsManual: 1
+    - Action: World/Click
+      Text: Click the dummy to use it
+      NeedsManual: 1
+    Windows: 
+  - Quest: {fileID: 11400000, guid: c7af69606f4e4b14a8b71d3d7bf6f789, type: 2}
+    Controls:
+    - Action: World/Order
+      Text: Walk over loot to take it
+      NeedsManual: 1
+    - Action: World/Stop
+      Text: Stop and hold this place
+      NeedsManual: 1
+    - Action: Ui/OpenInventory
+      Text: 'Inventory: what you took'
+      NeedsManual: 0
+    - Action: Ui/OpenStats
+      Text: 'Stats: the Auto-attack box'
+      NeedsManual: 0
+    Windows: 0a0000001e000000i
+  - Quest: {fileID: 11400000, guid: 35b6a8acf7c92e1468e746269deaeb28, type: 2}
+    Controls:
+    - Action: Ui/OpenInventory
+      Text: 'Inventory: wear the cloak'
+      NeedsManual: 0
+    - Action: World/Click
+      Text: Open the padlock on the bar
+      NeedsManual: 0
+    - Action: Ui/OpenSkills
+      Text: 'Skills: learn, drag to bar'
+      NeedsManual: 0
+    Windows: 14000000i
+  - Quest: {fileID: 11400000, guid: 286405a86027c9b46a471e57e57a19cb, type: 2}
+    Controls:
+    - Action: World/ToggleAuto
+      Text: Autobattle on and off
+      NeedsManual: 0
+    - Action: World/Order
+      Text: 'Skill slot: loop on or off'
+      NeedsManual: 0
+    Windows: 
+  - Quest: {fileID: 11400000, guid: 2de2d3f3584de344282f138e3a57e3da, type: 2}
+    Controls:
+    - Action: Ui/OpenInventory
+      Text: 'Inventory: the potions'
+      NeedsManual: 0
+    - Action: World/Click
+      Text: Open the padlock on the bar
+      NeedsManual: 0
+    - Action: World/Click
+      Text: Drag a potion to the bar
+      NeedsManual: 0
+    Windows: 
+  - Quest: {fileID: 11400000, guid: 9637ac9e47c2cd24c945c12d717bc467, type: 2}
+    Controls:
+    - Action: World/Order
+      Text: Attack a fox
+      NeedsManual: 1
+    - Action: World/Stop
+      Text: Hold this place
+      NeedsManual: 1
+    Windows: 
+  - Quest: {fileID: 11400000, guid: dd25dc1aae3ef7c4a9e2c16aed33d398, type: 2}
+    Controls:
+    - Action: World/Order
+      Text: Attack a big rat
+      NeedsManual: 1
+    - Action: World/Stop
+      Text: Hold this place
+      NeedsManual: 1
+    Windows: 
+  - Quest: {fileID: 11400000, guid: e4472595be560734bac1285d7a8a0391, type: 2}
+    Controls: []
+    Windows: 
+  TalkControl:
+    Action: World/Order
+    Text: Talk
+    NeedsManual: 1
+  AutobattleOffControl:
+    Action: World/ToggleAuto
+    Text: Autobattle off
+    NeedsManual: 0
+  RejoinControl:
+    Action: Ui/OpenGroups
+    Text: 'Groups: Rejoin'
+    NeedsManual: 0
   StatisticsPrefab: {fileID: 7302518846120955403, guid: b41f0c9d7a6e4c0f9a35d2187e6cb504, type: 3}
   StatisticsRefreshSeconds: 0.5
   StatisticsWorstSeconds: 3

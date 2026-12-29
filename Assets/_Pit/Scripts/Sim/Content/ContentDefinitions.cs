@@ -479,18 +479,24 @@ namespace Pit.Sim.Content
         public int RewardGold;
         public int RewardActiveCharacterSlots;
         public List<QuestRewardDefinition> RewardItems = new List<QuestRewardDefinition>();
+        /// <summary>A step of the training; its quests are one chain.</summary>
+        public bool IsTraining;
+        /// <summary>The locations its claim opens.</summary>
+        public List<string> OpensLocations = new List<string>();
     }
 
     public sealed class QuestObjectiveDefinition
     {
         public QuestObjectiveKind Kind;
-        /// <summary>Kill only.</summary>
+        /// <summary>Kill and HitEnemy only.</summary>
         public string? Enemy;
         /// <summary>Kill only; null = any location.</summary>
         public string? Location;
-        /// <summary>BringItems only.</summary>
+        /// <summary>BringItems and WearItem only.</summary>
         public string? Item;
-        /// <summary>Kills, items, or the level to reach.</summary>
+        /// <summary>TalkTo only.</summary>
+        public string? Npc;
+        /// <summary>Kills, items, hits, or the level to reach; 1 for the others.</summary>
         public int Count = 1;
     }
 

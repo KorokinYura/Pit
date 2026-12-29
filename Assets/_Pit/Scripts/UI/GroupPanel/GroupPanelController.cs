@@ -89,6 +89,7 @@ namespace Pit.UI.GroupPanel
             _view.ShowHubButton(_locations.IsHubOpen);
             _view.ShowGroupsButton(CanOpenGroups);
             _view.ShowQuestsButton(CanOpenQuests);
+            _view.ShowInventoryHint(_windows.CanOpen(WindowId.Inventory));
             _view.DrawQuestsMark(_quests.Snapshot.Value.AnyReady);
             _view.Draw(_roster.Snapshot, _watched.IsLocation ? _watched.Group : Entity.Null, _hiddenEffects);
         }

@@ -21,6 +21,7 @@ namespace Pit.Sim.Content
         public void BuildQuests(ref BlobBuilder builder, ref ContentBlob root, List<QuestDefinition> definitions, List<ItemDefinition> itemDefinitions, KnownIds ids)
         {
             RejectChainLoops(definitions);
+            RejectBrokenTraining(definitions);
             var sorted = _keys.SortById(definitions, quest => quest.Key);
             var array = builder.Allocate(ref root.Quests, sorted.Count);
             for (int i = 0; i < sorted.Count; i++)
@@ -33,6 +34,8 @@ namespace Pit.Sim.Content
                 entry.IsRepeatable = definition.IsRepeatable;
                 entry.RewardGold = definition.RewardGold;
                 entry.RewardActiveCharacterSlots = definition.RewardActiveCharacterSlots;
+                entry.IsTraining = definition.IsTraining;
+                BuildOpenedLocations(ref builder, ref entry, definition, ids);
                 bool hasBadRewards = definition.RewardGold < 0 || definition.RewardActiveCharacterSlots < 0
                     || (definition.IsRepeatable && definition.RewardActiveCharacterSlots > 0);
                 if (definition.Objectives.Count == 0 || definition.Objectives.Count > ActiveQuest.MaxObjectives || hasBadRewards)
@@ -44,7 +47,7 @@ namespace Pit.Sim.Content
                 var broughtItems = new HashSet<ContentId>();
                 for (int o = 0; o < definition.Objectives.Count; o++)
                 {
-                    objectives[o] = BuildObjective(definition.Objectives[o], ids, definition.Key);
+                    objectives[o] = BuildObjective(definition.Objectives[o], itemDefinitions, ids, definition.Key);
                     // Each BringItems objective is checked against the whole stash, so two for one item would share it.
                     if (objectives[o].Kind == QuestObjectiveKind.BringItems && !broughtItems.Add(objectives[o].ItemId))
                     {
@@ -73,10 +76,11 @@ namespace Pit.Sim.Content
         }
 
         /// <summary>
-        /// Kill names an enemy (and maybe a location), BringItems an item, ReachLevel neither; each needs Count >= 1,
-        /// a level at least 2 since every character starts at level 1.
+        /// Each kind names what it counts and nothing else: Kill an enemy (and maybe a location), HitEnemy an enemy, BringItems an
+        /// item, WearItem equipment, TalkTo an NPC, the others nothing. Count is at least 1, a level at least 2 since every
+        /// character starts at level 1, and 1 for what is done or not.
         /// </summary>
-        private QuestObjectiveBlob BuildObjective(QuestObjectiveDefinition definition, KnownIds ids, string questKey)
+        private QuestObjectiveBlob BuildObjective(QuestObjectiveDefinition definition, List<ItemDefinition> itemDefinitions, KnownIds ids, string questKey)
         {
             var objective = new QuestObjectiveBlob
             {
@@ -84,13 +88,19 @@ namespace Pit.Sim.Content
                 EnemyId = _keys.ResolveOptional(definition.Enemy, ids.Enemies, "enemy", questKey),
                 LocationId = _keys.ResolveOptional(definition.Location, ids.Locations, "location", questKey),
                 ItemId = _keys.ResolveOptional(definition.Item, ids.Items, "item", questKey),
+                NpcId = _keys.ResolveOptional(definition.Npc, ids.Npcs, "NPC standing in a location", questKey),
                 Count = definition.Count,
             };
+            var named = (Enemy: !objective.EnemyId.IsNone, Location: !objective.LocationId.IsNone, Item: !objective.ItemId.IsNone, Npc: !objective.NpcId.IsNone);
             bool isValid = definition.Kind switch
             {
-                QuestObjectiveKind.Kill => !objective.EnemyId.IsNone && objective.ItemId.IsNone && objective.Count >= 1,
-                QuestObjectiveKind.BringItems => !objective.ItemId.IsNone && objective.EnemyId.IsNone && objective.LocationId.IsNone && objective.Count >= 1,
-                QuestObjectiveKind.ReachLevel => objective.EnemyId.IsNone && objective.LocationId.IsNone && objective.ItemId.IsNone && objective.Count >= 2,
+                QuestObjectiveKind.Kill => named == (true, named.Location, false, false) && objective.Count >= 1,
+                QuestObjectiveKind.BringItems => named == (false, false, true, false) && objective.Count >= 1,
+                QuestObjectiveKind.ReachLevel => named == (false, false, false, false) && objective.Count >= 2,
+                QuestObjectiveKind.TalkTo => named == (false, false, false, true) && objective.Count == 1,
+                QuestObjectiveKind.HitEnemy => named == (true, false, false, false) && objective.Count >= 1,
+                QuestObjectiveKind.WearItem => named == (false, false, true, false) && objective.Count == 1 && IsEquipment(definition.Item, itemDefinitions),
+                QuestObjectiveKind.LearnSkill or QuestObjectiveKind.Autobattle => named == (false, false, false, false) && objective.Count == 1,
                 _ => false,
             };
             if (!isValid)
@@ -99,6 +109,52 @@ namespace Pit.Sim.Content
             }
 
             return objective;
+        }
+
+        private bool IsEquipment(string? key, List<ItemDefinition> itemDefinitions)
+        {
+            return itemDefinitions.Find(candidate => candidate.Key == key).Kind == ItemKind.Equipment;
+        }
+
+        private void BuildOpenedLocations(ref BlobBuilder builder, ref QuestBlob entry, QuestDefinition definition, KnownIds ids)
+        {
+            var opened = builder.Allocate(ref entry.OpensLocations, definition.OpensLocations.Count);
+            var named = new HashSet<ContentId>();
+            for (int l = 0; l < definition.OpensLocations.Count; l++)
+            {
+                opened[l] = _keys.ResolveRequired(definition.OpensLocations[l], ids.Locations, "location", definition.Key);
+                if (!named.Add(opened[l]))
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definition), $"Quest '{definition.Key}' opens '{definition.OpensLocations[l]}' twice.");
+                }
+            }
+        }
+
+        /// <summary>
+        /// The training's quests are one chain: one of them requires nothing, and each other one requires a training quest no other
+        /// requires. None is repeatable, and each has a giver, whom the plate names. After <see cref="RejectChainLoops"/>.
+        /// </summary>
+        private void RejectBrokenTraining(List<QuestDefinition> definitions)
+        {
+            var training = definitions.FindAll(quest => quest.IsTraining);
+            var required = new HashSet<string>();
+            string? first = null;
+            foreach (var quest in training)
+            {
+                bool isRoot = string.IsNullOrEmpty(quest.Requires);
+                bool isChained = isRoot || (training.Exists(other => other.Key == quest.Requires) && required.Add(quest.Requires!));
+                if (quest.IsRepeatable || string.IsNullOrEmpty(quest.Giver) || !isChained)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Training quest '{quest.Key}' needs a giver, can't be repeatable and requires a training quest no other one requires.");
+                }
+
+                if (isRoot && first != null)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Only one training quest can require no other, the one a new game begins with; '{first}' and '{quest.Key}' both do.");
+                }
+
+                first = isRoot ? quest.Key : first;
+            }
         }
 
         /// <summary>A quest can't require itself, directly or through a chain of required quests.</summary>

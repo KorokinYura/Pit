@@ -1428,7 +1428,7 @@ namespace Pit.Tests.AI
         private void AssertUsedOnOneRat(string skill)
         {
             var content = new ShippedContent().Create();
-            content.Locations = new TestContent().Create().Locations;
+            new ShippedContent().UseTestMaps(content);
             content.Enemies.Find(enemy => enemy.Key == "rat").Stats.MaxHp = TargetHealth;
             using var sim = new SimTestWorld(content, enemyDecisions: false);
             var hero = Solo(sim, "arena");

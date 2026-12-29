@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using Pit.Sim.Locations;
+using Pit.Sim.Quests;
 using Pit.Sim.Roster;
 using Pit.Tests.Support;
 using Pit.UI.GroupPanel;
@@ -214,7 +215,7 @@ namespace Pit.Tests.UI
             Assert.That(button.interactable, Is.False);
             Assert.That((_stage.Tooltip.Name.text, _stage.Tooltip.Description.text), Is.EqualTo(("Hub", LocationRefusals.HubClosed)));
 
-            _stage.Sim.Queue(new OpenLocationsRequest());
+            _stage.Sim.Queue(new CompleteTrainingRequest());
             _stage.Sim.Tick();
             _stage.Refresh();
             Assert.That(button.interactable, Is.True);

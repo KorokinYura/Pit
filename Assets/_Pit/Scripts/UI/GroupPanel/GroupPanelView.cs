@@ -56,6 +56,10 @@ namespace Pit.UI.GroupPanel
         private Entity _watched;
         // As last drawn; null for not drawn yet.
         private bool? _isMarked;
+        // The member's entry under the pointer, with its effects; null for none.
+        private MemberEntryView? _hovered;
+        private EffectsRowView? _hoveredEffects;
+        private bool _hasInventory;
 
         /// <summary>Every entry made so far; those past the groups are hidden.</summary>
         public IReadOnlyList<GroupEntryView> Groups => _groups;
@@ -204,6 +208,21 @@ namespace Pit.UI.GroupPanel
             QuestsMark.gameObject.SetActive(isAnyReady);
         }
 
+        /// <summary>Whether the members' tooltips say how to open the inventory: only while there is one.</summary>
+        public void ShowInventoryHint(bool hasInventory)
+        {
+            if (hasInventory == _hasInventory)
+            {
+                return;
+            }
+
+            _hasInventory = hasInventory;
+            if (_hovered != null)
+            {
+                ShowTooltip(_hovered, _hoveredEffects!);
+            }
+        }
+
         private void MakeGroup()
         {
             var group = _groups.Count == 0 ? FirstGroup : Instantiate(_config.GroupPanelPrefab.FirstGroup, FirstGroup.transform.parent, false);
@@ -220,9 +239,11 @@ namespace Pit.UI.GroupPanel
         private void OnMemberHovered(MemberEntryView member, EffectsRowView effects, bool isOver)
         {
             MemberHovered?.Invoke(isOver ? member.Drawn.Character : Entity.Null);
+            _hovered = isOver ? member : null;
+            _hoveredEffects = isOver ? effects : null;
             if (isOver)
             {
-                _tooltip.ShowBeside(member.Rect, effects.HasIcons ? effects.Rect : (RectTransform)transform, member.Name.text, Describe(member.Drawn));
+                ShowTooltip(member, effects);
             }
             else
             {
@@ -230,11 +251,16 @@ namespace Pit.UI.GroupPanel
             }
         }
 
+        private void ShowTooltip(MemberEntryView member, EffectsRowView effects)
+        {
+            _tooltip.ShowBeside(member.Rect, effects.HasIcons ? effects.Rect : (RectTransform)transform, member.Name.text, Describe(member.Drawn));
+        }
+
         private string Describe(in RosterCharacter member)
         {
             string vitals = member.IsDead ? "Dead" : $"Health: {member.Health}/{member.MaxHealth}\nMana: {member.Mana}/{member.MaxMana}";
             // The tooltip's body reads markup: the class's name as it is.
-            return $"{default(RawText).Of(member.DescribeClass())}\nExperience: {member.Xp}/{member.XpToNext}\n{vitals}\nRight click: inventory";
+            return $"{default(RawText).Of(member.DescribeClass())}\nExperience: {member.Xp}/{member.XpToNext}\n{vitals}{(_hasInventory ? "\nRight click: inventory" : "")}";
         }
     }
 }

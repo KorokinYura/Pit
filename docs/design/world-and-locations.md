@@ -24,7 +24,7 @@ Content: `Assets/_Pit/Content/Locations/` (`IsHub` marks the hub). Shipped: `hub
 
 - The duke's camp of [the training](new-game-and-tutorial.md#starting-a-new-game): nothing attacks first inside its palisade. Its beasts' zones lie farther apart than `DefaultSearchRadius` + `RegroupDistance`. **[Yura, 2026-12-28]** Nobody gets past the soldiers across its road.
 - **An NPC in a location** (`LocationAsset.Npcs`) is no unit: it stands on its cell, which ways go round and shots fly over. Enemies never attack NPCs, NPCs never fight, and no skill reaches them. Talking to one: [quests.md](quests.md#quests-of-an-npc-yura-2026-12-07). The outpost's soldiers are NPCs too, without dialog, and take no click.
-- **A training dummy** (`IsDummy` on the enemy) stands where it is and never acts. No damage, poison or push fells or moves it, and it gives no experience, loot or quest count. Units walk through it. A player's order and an area skill hit it; autobattle, the auto-attack and the skills used by themselves leave it out, as does every check for an enemy near.
+- **A training dummy** (`IsDummy` on the enemy) stands where it is and never acts. No damage, poison or push fells or moves it, and it gives no experience, no loot and no kill. Units walk through it. A player's order and an area skill hit it; autobattle, the auto-attack and the skills used by themselves leave it out, as does every check for an enemy near.
 
 ### Meadows and wheat **[Yura, 2026-12-23]**
 
@@ -117,7 +117,7 @@ Content: `Assets/_Pit/Content/Enemies/` (stats, body radius, skills, experience,
 
 ## Planned: the world of the final version **[Yura, 2026-12-07]**
 
-Of this only NPCs, and talking to them, are built; the order: `docs/plans/roadmap.md`.
+Built: the NPCs, and locations opened by quests; the order: `docs/plans/roadmap.md`.
 
 ### Large locations, spots and NPCs
 
@@ -130,7 +130,7 @@ Of this only NPCs, and talking to them, are built; the order: `docs/plans/roadma
 - Only a few locations are open at the start of a new game **[Yura]**: today the one the config names (`StartLocation`); without one every location is open. A closed location is not listed, and a send to it is refused.
 - The hub is one of them. While it is closed, nothing leads there: Recall, Disband, moving a member and the hub view are refused, and the Hub and Recall buttons are off with the reason in their tooltips.
 - The open locations are saved. A save with a character from before they were counts as having every location open.
-- Planned: a location opens through a quest reward, or when a character finds a **passage** to it in an already open location. **[Yura]** In the demo the main chain opens the locations and a passage opens the optional one ([demo](demo.md#locations)). **[Yura]** Locations differ in their look and their enemies. **[Yura, 2026-12-20]** A passage is a point in a location (content: position and target location). A character of any group that comes within its range opens the target for good. The player sends a group through an open passage with an order to the watched group: the whole group moves together to the target location's entry point, dead members' bodies too (they stay dead), so a group is never split between locations. Found passages are saved.
+- A location opens through a quest's reward or, planned, when a character finds a **passage** to it in an already open location. **[Yura]** In the demo the main chain opens the locations and a passage opens the optional one ([demo](demo.md#locations)). **[Yura]** Locations differ in their look and their enemies. **[Yura, 2026-12-20]** A passage is a point in a location (content: position and target location). A character of any group that comes within its range opens the target for good. The player sends a group through an open passage with an order to the watched group: the whole group moves together to the target location's entry point, dead members' bodies too (they stay dead), so a group is never split between locations. Found passages are saved.
 - Sending a group from the hub works for every open location.
 - **World map:** a window with the open locations and the found passages between them; the player sends a group from it. **[Yura]** Locations not yet open are hidden, or shown as unknown when a found passage leads to them.
 

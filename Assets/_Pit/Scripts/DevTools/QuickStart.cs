@@ -11,7 +11,7 @@ using UnityEngine;
 namespace Pit.DevTools
 {
     /// <summary>
-    /// One button from an empty roster to a fight, one step per new tick: closed locations are opened first; a group waiting in the hub (the one with the
+    /// One button from an empty roster to a fight, one step per new tick: a training not done, or a closed location, is done with first; a group waiting in the hub (the one with the
     /// smallest PersistentId, such as a group recalled after a wipe) is sent to the first location of the player's list and
     /// watched; without one, it hires a hero of the config's QuickStartClass when the pool is empty, groups the first pool
     /// character, sends the group and watches it. While the watched group is already in a location (a wiped-out one too,
@@ -30,6 +30,7 @@ namespace Pit.DevTools
         private readonly WatchedLocation _watched;
         private readonly RosterReader _roster;
         private readonly SendableLocations _locations;
+        private readonly TrainingProgress _training;
         private readonly Rejections _rejections;
         private readonly EntityQuery _hold;
         private Step _step;
@@ -41,7 +42,7 @@ namespace Pit.DevTools
         private Entity _character;
         private Entity _group;
 
-        public QuickStart(World world, DevToolsConfig config, ISimCommandSender commands, IDevCommandSender devCommands, Recruiter recruiter, TickClock clock, WatchedLocation watched, RosterReader roster, SendableLocations locations, Rejections rejections)
+        public QuickStart(World world, DevToolsConfig config, ISimCommandSender commands, IDevCommandSender devCommands, Recruiter recruiter, TickClock clock, WatchedLocation watched, RosterReader roster, SendableLocations locations, TrainingProgress training, Rejections rejections)
         {
             _config = config;
             _commands = commands;
@@ -51,6 +52,7 @@ namespace Pit.DevTools
             _watched = watched;
             _roster = roster;
             _locations = locations;
+            _training = training;
             _rejections = rejections;
             // Owned by the world and disposed with it.
             _hold = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<CommandHold>());
@@ -58,7 +60,7 @@ namespace Pit.DevTools
 
         private enum Step
         {
-            /// <summary>Opens the closed locations; with none closed it begins at once.</summary>
+            /// <summary>Completes the training, which opens the closed locations; with nothing left of both it begins at once.</summary>
             Open = 0,
             /// <summary>Sends a group waiting in the hub, or groups a pool character, or hires one.</summary>
             Begin = 5,
@@ -158,13 +160,14 @@ namespace Pit.DevTools
 
         private void Open()
         {
-            if (_watched.IsLocation || _locations.AreAllOpen)
+            _training.Read();
+            if (_watched.IsLocation || (_locations.AreAllOpen && _training.IsFinished))
             {
                 Begin();
                 return;
             }
 
-            _devCommands.OpenLocations();
+            _devCommands.CompleteTraining();
             _step = Step.Begin;
         }
 

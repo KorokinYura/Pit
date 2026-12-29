@@ -22,6 +22,7 @@ using Pit.UI.GroupPanel;
 using Pit.UI.Groups;
 using Pit.UI.Inventory;
 using Pit.UI.TopBar;
+using Pit.UI.Training;
 using Pit.UI.Village;
 using Pit.UI.Windowing;
 using Unity.Collections;
@@ -477,8 +478,8 @@ namespace Pit.Tests.PlayMode
                 new WindowPrefab { Id = WindowId.Skills, Prefab = CreateWindowPrefab() },
             };
             var factories = new IWindowFactory[] { new PlainWindowFactory(WindowId.Inventory), new PlainWindowFactory(WindowId.Skills) };
-            using var windows = new WindowStack(_game.World, config, container.Resolve<Canvas>(), new ViewDestroyer(), factories);
-            var loop = new UiLoop(container.Resolve<UiScale>(), container.Resolve<Controls>(), container.Resolve<GroupReorders>(), container.Resolve<Pit.Presentation.Roster.QuestsReader>(), windows, container.Resolve<GroupPanelController>(), container.Resolve<TopBarController>(), container.Resolve<BottomBarController>(), container.Resolve<UiDrag>(), container.Resolve<ConfirmDialog>(), container.Resolve<Aiming>(), container.Resolve<ItemCard>(), container.Resolve<CharacterWindowKeys>(), container.Resolve<ContentFacts>(), container.Resolve<BuildingTip>(), container.Resolve<Pit.UI.NewGame.NewGameScreen>(), container.Resolve<Pit.UI.Npc.NpcTalks>(), container.Resolve<MessageDialog>(), container.Resolve<Pit.UI.SaveMessages>(), container.Resolve<SelectedSets>(), container.Resolve<ItemTooltip>(), container.Resolve<Pit.UI.Statistics.StatisticsController>());
+            using var windows = new WindowStack(_game.World, config, container.Resolve<Canvas>(), new ViewDestroyer(), container.Resolve<ITrainingWindows>(), factories);
+            var loop = new UiLoop(container.Resolve<UiScale>(), container.Resolve<Controls>(), container.Resolve<GroupReorders>(), container.Resolve<Pit.Presentation.Roster.QuestsReader>(), windows, container.Resolve<GroupPanelController>(), container.Resolve<TopBarController>(), container.Resolve<BottomBarController>(), container.Resolve<UiDrag>(), container.Resolve<ConfirmDialog>(), container.Resolve<Aiming>(), container.Resolve<ItemCard>(), container.Resolve<CharacterWindowKeys>(), container.Resolve<ContentFacts>(), container.Resolve<BuildingTip>(), container.Resolve<Pit.UI.NewGame.NewGameScreen>(), container.Resolve<Pit.UI.Npc.NpcTalks>(), container.Resolve<MessageDialog>(), container.Resolve<Pit.UI.SaveMessages>(), container.Resolve<SelectedSets>(), container.Resolve<ItemTooltip>(), container.Resolve<Pit.UI.Statistics.StatisticsController>(), container.Resolve<QuestPlateController>());
             windows.Open(WindowId.Inventory, hero);
             windows.Open(WindowId.Skills, hero);
             yield return null;
@@ -812,7 +813,7 @@ namespace Pit.Tests.PlayMode
             var canvas = _game.Container.Resolve<Canvas>();
             var scope = Object.FindAnyObjectByType<PitLifetimeScope>().CreateChild(builder =>
             {
-                builder.Register(_ => new WindowStack(_game.World, config, canvas, new ViewDestroyer(), factories), Lifetime.Singleton);
+                builder.Register(_ => new WindowStack(_game.World, config, canvas, new ViewDestroyer(), _game.Container.Resolve<ITrainingWindows>(), factories), Lifetime.Singleton);
                 builder.RegisterEntryPoint<WindowFocus>();
                 builder.RegisterEntryPoint<UiLoop>();
             });

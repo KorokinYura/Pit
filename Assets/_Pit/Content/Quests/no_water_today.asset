@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 27a07e22c89628d4190b58c58c183bc2, type: 3}
+  m_Name: no_water_today
+  m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.QuestAsset
+  DisplayName: No water today
+  Description: The outpost drinks from the pond, and vipers have moved in around it. Kill enough of them that a man can fill a bucket.
+  Giver: {fileID: 11400000, guid: e019376eb24361d4e9d6362b6bd45da7, type: 2}
+  OfferLines:
+  - Two men went for water this week. One came back, and he can't feel his hand.
+  - The bite won't kill you. What comes after it will. When your hands go cold, drink the red one.
+  MetLines: []
+  DoneLines:
+  - Good. Tonight we boil something other than leather.
+  Objectives:
+  - Kind: 0
+    Enemy: {fileID: 11400000, guid: 8a369f795cc102b4e9ab9e3332f47ad4, type: 2}
+    Location: {fileID: 0}
+    Item: {fileID: 0}
+    Npc: {fileID: 0}
+    Count: 15
+  Requires: {fileID: 11400000, guid: 286405a86027c9b46a471e57e57a19cb, type: 2}
+  IsRepeatable: 0
+  IsTraining: 1
+  RewardGold: 500
+  RewardActiveCharacterSlots: 0
+  RewardItems: []
+  OpensLocations: []

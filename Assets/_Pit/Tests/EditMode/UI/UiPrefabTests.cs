@@ -1682,6 +1682,7 @@ namespace Pit.Tests.UI
             {
                 ["Status"] = TextLine(left["status"]!),
                 ["QuickStart"] = Block(left["quickStart"]!),
+                ["Training"] = Block(left["training"]!),
                 ["SpeedLabel"] = LabelOf(speed["label"]!, buttons),
                 ["GoldLabel"] = LabelOf(gold["label"]!, gold["field"]!),
                 ["Gold"] = Block(gold["field"]!),
@@ -1702,7 +1703,7 @@ namespace Pit.Tests.UI
 
             AssertParts(column, expected);
             Assert.That(view.Speeds, Has.Length.EqualTo(DevTools().Speeds.Length), "a button for each shipped speed");
-            Assert.That(new[] { view.QuickStart.Label.text, view.AddGold.Label.text, view.Kill.Label.text, view.Heal.Label.text }, Is.EqualTo(new[] { (string)left["quickStart"]!["label"]!, (string)gold["button"]!["label"]!, (string)left["kill"]!["label"]!, (string)left["heal"]!["label"]! }));
+            Assert.That(new[] { view.QuickStart.Label.text, view.Training.Label.text, view.AddGold.Label.text, view.Kill.Label.text, view.Heal.Label.text }, Is.EqualTo(new[] { (string)left["quickStart"]!["label"]!, (string)left["training"]!["label"]!, (string)gold["button"]!["label"]!, (string)left["kill"]!["label"]!, (string)left["heal"]!["label"]! }));
             Assert.That((view.Gold.Plain.name, view.Gold.Focused.name), Is.EqualTo(((string)gold["field"]!["sprites"]![0]!, (string)gold["field"]!["sprites"]![1]!)));
 
             var header = column.Find("RejectionsHeader");
@@ -2215,6 +2216,7 @@ namespace Pit.Tests.UI
             yield return config.GroupPanelPrefab.gameObject;
             yield return config.TopBarPrefab.gameObject;
             yield return config.StatisticsPrefab.gameObject;
+            yield return config.QuestPlatePrefab.gameObject;
             yield return config.DragIconPrefab.gameObject;
             yield return config.ItemCardPrefab.gameObject;
             yield return config.ConfirmDialogPrefab.gameObject;

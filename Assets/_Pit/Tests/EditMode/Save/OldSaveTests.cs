@@ -53,7 +53,8 @@ namespace Pit.Tests.Save
             Assert.That(Json(again.Stash), Is.EqualTo(Json(saved.Stash)));
             Assert.That(Json(again.Instances), Is.EqualTo(Json(saved.Instances)));
             Assert.That(Json(again.ActiveQuests), Is.EqualTo(Json(saved.ActiveQuests)));
-            Assert.That(again.CompletedQuests, Is.EqualTo(saved.CompletedQuests));
+            Assert.That(again.CompletedQuests.Take(saved.CompletedQuests.Count), Is.EqualTo(saved.CompletedQuests));
+            Assert.That(again.CompletedQuests.Skip(saved.CompletedQuests.Count), Is.EquivalentTo(Training()), "the training is behind it");
             Assert.That((again.Gold, again.ActiveCharacterLimit), Is.EqualTo((saved.Gold, saved.ActiveCharacterLimit)));
             Assert.That(sim.OpenOf(Shipped), Is.EqualTo(Shipped), "nothing is closed to it");
         }
@@ -97,6 +98,50 @@ namespace Pit.Tests.Save
             Assert.That(report.Warnings, Is.Empty);
             Assert.That(sim.KnownLevel(sim.FindCharacter("Bran"), "battle_cry"), Is.Zero);
             Assert.That(sim.KnownLevel(sim.FindCharacter("Bran"), "double_strike"), Is.EqualTo(1));
+        }
+
+        /// <summary>The next save is one with the list of open locations, and it keeps the training done.</summary>
+        [Test]
+        public void SaveFromBeforeTheDemo_LoadedAgain_TrainingStillDone()
+        {
+            string again;
+            using (var first = Loaded(Old(SaveFromBeforeTheDemo()), out _))
+            {
+                again = _serializer.Serialize(_writer.Write(first.World));
+            }
+
+            using var sim = Loaded(again, out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            Assert.That(sim.CompletedQuests.Select(id => id.Value).Where(Training().Contains), Is.EquivalentTo(Training()), "each once");
+            Assert.That(sim.ActiveQuests.Select(quest => quest.QuestId.Value), Is.EqualTo(new[] { Id("king_slayer") }));
+        }
+
+        /// <summary>
+        /// A save from between the closed village and the training has none of it: the first quest is taken, silently, since nobody
+        /// could give it. One that has any goes on as it was.
+        /// </summary>
+        [Test]
+        public void SaveWithoutAnyOfTheTraining_BeginsIt([Values] bool isBegun)
+        {
+            SaveGame save;
+            using (var original = new SimTestWorld(new ShippedContent().Create(), decisions: false, ticks: 1, startLocation: Outpost))
+            {
+                original.StartGame("Bran", "warrior");
+                original.Tick();
+                save = _writer.Write(original.World);
+            }
+
+            save.ActiveQuests.Clear();
+            if (isBegun)
+            {
+                save.CompletedQuests.Add(Id("report_to_the_sergeant"));
+            }
+
+            using var sim = Loaded(_serializer.Serialize(save), out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            Assert.That(sim.ActiveQuests.Select(quest => quest.QuestId.Value), Is.EqualTo(isBegun ? new int[0] : new[] { Id("report_to_the_sergeant") }));
         }
 
         /// <summary>Closed in the outpost, the game goes on there with the hub still closed.</summary>
@@ -246,6 +291,12 @@ namespace Pit.Tests.Save
             var json = JObject.Parse(_serializer.Serialize(save));
             json.Remove(nameof(SaveGame.OpenedLocations));
             return json.ToString();
+        }
+
+        /// <summary>The shipped training's quests.</summary>
+        private int[] Training()
+        {
+            return new ShippedContent().Create().Quests.Where(quest => quest.IsTraining).Select(quest => Id(quest.Key)).ToArray();
         }
 
         private Dictionary<int, int> LevelsOf(CharacterRecord character)

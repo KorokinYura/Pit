@@ -8,8 +8,9 @@ namespace Pit.Presentation.Roster
     {
         private readonly List<QuestObjective> _objectives;
         private readonly List<QuestReward> _rewardItems;
+        private readonly List<ContentId> _opensLocations;
 
-        public QuestFacts(ContentId id, bool isRepeatable, IEnumerable<QuestObjective> objectives, int rewardGold, IEnumerable<QuestReward> rewardItems, int rewardSlots, ContentId giver = default)
+        public QuestFacts(ContentId id, bool isRepeatable, IEnumerable<QuestObjective> objectives, int rewardGold, IEnumerable<QuestReward> rewardItems, int rewardSlots, ContentId giver = default, bool isTraining = false, IEnumerable<ContentId>? opensLocations = null)
         {
             Id = id;
             IsRepeatable = isRepeatable;
@@ -18,6 +19,8 @@ namespace Pit.Presentation.Roster
             _rewardItems = new List<QuestReward>(rewardItems);
             RewardSlots = rewardSlots;
             Giver = giver;
+            IsTraining = isTraining;
+            _opensLocations = new List<ContentId>(opensLocations ?? new ContentId[0]);
         }
 
         public ContentId Id { get; }
@@ -35,7 +38,13 @@ namespace Pit.Presentation.Roster
         /// <summary>The active character slots it adds.</summary>
         public int RewardSlots { get; }
 
+        /// <summary>Opened by its claim, in the quest's order.</summary>
+        public IReadOnlyList<ContentId> OpensLocations => _opensLocations;
+
         /// <summary>The NPC it is taken from and claimed at; none for a quest of the board.</summary>
         public ContentId Giver { get; }
+
+        /// <summary>A step of the training; it can't be abandoned.</summary>
+        public bool IsTraining { get; }
     }
 }

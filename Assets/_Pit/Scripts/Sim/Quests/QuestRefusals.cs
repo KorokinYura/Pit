@@ -20,6 +20,8 @@ namespace Pit.Sim.Quests
         public const string LogFull = "The quest log is full.";
         /// <summary>A claim or an abandon of a quest that is not in the quest log.</summary>
         public const string NotTaken = "The quest is not taken.";
+        /// <summary>An abandon of a quest of the training.</summary>
+        public const string Training = "The training can't be abandoned.";
         /// <summary>A claim before every objective is met.</summary>
         public const string NotFinished = "The quest is not finished.";
         /// <summary>A claim whose reward items don't fit the stash, the slots the brought items free counted as free.</summary>

@@ -218,6 +218,15 @@ namespace Pit.UI.Groups
             Pool.EndAt(roster.Pool.Count);
         }
 
+        /// <summary>Whether the characters' tooltips say how to open the inventory.</summary>
+        public void ShowInventoryHint(bool hasInventory)
+        {
+            Pool.ShowInventoryHint(hasInventory);
+            Create.Candidates.ShowInventoryHint(hasInventory);
+            Create.Members.ShowInventoryHint(hasInventory);
+            Settings.Members.ShowInventoryHint(hasInventory);
+        }
+
         private void MakeTile()
         {
             var tile = Instantiate(GroupTemplate, GroupTemplate.transform.parent, false);

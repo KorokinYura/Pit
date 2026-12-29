@@ -21,6 +21,7 @@ using Pit.UI.Statistics;
 using Pit.UI.Stats;
 using Pit.UI.Tavern;
 using Pit.UI.TopBar;
+using Pit.UI.Training;
 using Pit.UI.Village;
 using Pit.UI.Windowing;
 using UnityEngine;
@@ -60,6 +61,7 @@ namespace Pit.UI
             builder.RegisterInstance(_canvas);
             builder.RegisterInstance(scaler);
             builder.Register<UiScale>(Lifetime.Singleton);
+            builder.Register<ShownWindows>(Lifetime.Singleton).As<ITrainingWindows>();
             builder.Register<WindowStack>(Lifetime.Singleton);
             builder.Register<PointerPress>(Lifetime.Singleton);
             builder.RegisterEntryPoint<WindowFocus>();
@@ -120,6 +122,8 @@ namespace Pit.UI
             builder.Register<IGameCounters, ProfilerCounters>(Lifetime.Singleton);
             builder.Register(CreateStatistics, Lifetime.Singleton);
             builder.Register<StatisticsController>(Lifetime.Singleton);
+            builder.Register(CreateQuestPlate, Lifetime.Singleton);
+            builder.Register<QuestPlateController>(Lifetime.Singleton);
             builder.Register<BuildingWindows>(Lifetime.Singleton);
             builder.Register(CreateBuildingTip, Lifetime.Singleton);
             // Presentation is built without the UI too (the DevTools scene, its tests), so the UI adds its opener to it.
@@ -197,6 +201,15 @@ namespace Pit.UI
             statistics.transform.SetAsFirstSibling();
             statistics.Attach(_config);
             return statistics;
+        }
+
+        private QuestPlateView CreateQuestPlate(IObjectResolver resolver)
+        {
+            var plate = Object.Instantiate(_config.QuestPlatePrefab, _canvas.transform, false);
+            // Under every window.
+            plate.transform.SetAsFirstSibling();
+            plate.Attach(_config);
+            return plate;
         }
 
         private TopBarView CreateTopBar(IObjectResolver resolver)

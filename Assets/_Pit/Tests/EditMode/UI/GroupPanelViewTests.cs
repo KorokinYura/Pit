@@ -10,6 +10,7 @@ using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Pit.Tests.Support;
 using Pit.UI.GroupPanel;
+using Pit.UI.Windowing;
 using TMPro;
 using Unity.Collections;
 using Unity.Entities;
@@ -37,6 +38,13 @@ namespace Pit.Tests.UI
         public void DisposeStage()
         {
             _stage.Dispose();
+        }
+
+        /// <summary>The stage anew, with the shipped windows.</summary>
+        private void UseWindows()
+        {
+            _stage.Dispose();
+            _stage = new GroupPanelStage(hasWindows: true);
         }
 
         [Test]
@@ -146,10 +154,28 @@ namespace Pit.Tests.UI
             Assert.That(members[0].ManaFill.fillAmount, Is.EqualTo(1f));
         }
 
+        /// <summary>Said only while the inventory is there, also when it comes under the pointer.</summary>
+        [Test]
+        public void Member_Tooltip_InventoryHint_ComesWithTheInventory()
+        {
+            UseWindows();
+            _stage.Ui.Training.Hidden.Add(WindowId.Inventory);
+            _stage.CreateGroup(1, "arena");
+            _stage.Refresh();
+            _stage.Hover(_stage.MembersOf(_stage.Shown[0])[0]);
+            Assert.That(_stage.Tooltip.Description.text, Does.EndWith("\nMana: 100/100"));
+
+            _stage.Ui.Training.Hidden.Clear();
+            _stage.Refresh();
+
+            Assert.That(_stage.Tooltip.Description.text, Does.EndWith("\nRight click: inventory"));
+        }
+
         /// <summary>Under the health; a change of the mana alone reaches the shown tooltip.</summary>
         [Test]
         public void Member_Tooltip_HasMana()
         {
+            UseWindows();
             var group = _stage.CreateGroup(1, "arena");
             _stage.Refresh();
             var member = _stage.MembersOf(_stage.Shown[0])[0];
@@ -498,6 +524,7 @@ namespace Pit.Tests.UI
         [Test]
         public void Hover_TooltipBesideThePanel_FollowsTheMember_GoneWithIt()
         {
+            UseWindows();
             var group = _stage.CreateGroup(2, "arena");
             _stage.Refresh();
             LayOut();

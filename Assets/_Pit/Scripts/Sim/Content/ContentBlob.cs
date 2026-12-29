@@ -54,6 +54,20 @@ namespace Pit.Sim.Content
 
         public int FindQuest(ContentId id) => Find(ref Quests, id);
 
+        /// <summary>The index of the training's first quest, the one that requires no other; -1 for content without a training.</summary>
+        public int FindTrainingRoot()
+        {
+            for (int i = 0; i < Quests.Length; i++)
+            {
+                if (Quests[i].IsTraining && Quests[i].RequiredQuestId.IsNone)
+                {
+                    return i;
+                }
+            }
+
+            return -1;
+        }
+
         /// <summary>Whether any quest names this NPC as its giver.</summary>
         public bool GivesQuest(ContentId npcId)
         {
@@ -792,6 +806,10 @@ namespace Pit.Sim.Content
         public int RewardGold;
         public int RewardActiveCharacterSlots;
         public BlobArray<QuestRewardBlob> RewardItems;
+        /// <summary>A step of the training: it can't be abandoned, and windows and the quest plate follow it.</summary>
+        public bool IsTraining;
+        /// <summary>Opened at the claim, the hub among them if named.</summary>
+        public BlobArray<ContentId> OpensLocations;
 
         ContentId IContentEntry.Id => Id;
     }
@@ -802,6 +820,8 @@ namespace Pit.Sim.Content
         public ContentId EnemyId;
         /// <summary>None for any location.</summary>
         public ContentId LocationId;
+        /// <summary>TalkTo only.</summary>
+        public ContentId NpcId;
         public ContentId ItemId;
         public int Count;
     }

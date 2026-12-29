@@ -194,7 +194,10 @@ namespace Pit.Tests.UI
             _stage.Refresh();
             Assert.That(glyph.sprite.name, Is.EqualTo("icon_auto"), "in both modes; only the light tells them apart");
             Assert.That(view.Switch.HasLight, Is.False);
-            Assert.That(view.InventoryButton.interactable, Is.False, "no such window yet");
+            Assert.That(view.InventoryButton.gameObject.activeSelf, Is.False, "no such window");
+            Assert.That((view.WindowPanel.activeSelf, view.WindowPanelShadow.activeSelf), Is.EqualTo((false, false)), "no empty panel");
+            view.ShowWindowButtons(true, false, true, false);
+            Assert.That((view.WindowPanel.activeSelf, view.WindowPanelShadow.activeSelf), Is.EqualTo((true, true)), "with the first button");
 
             _stage.Sim.Recall(_stage.Sim.EntityManager.GetComponentData<GroupMember>(_stage.Hero).Group);
             _stage.Refresh();
@@ -620,6 +623,8 @@ namespace Pit.Tests.UI
         public void WindowButtons_TooltipNamesKeys_InventoryIAndTab_SkillsK_StatsT()
         {
             NameKeys();
+            // The stage has no windows, so its controller hides their buttons.
+            _stage.View.ShowWindowButtons(true, true, true, true);
             var buttons = new (Component, string, string)[]
             {
                 (_stage.View.InventoryButton, "Inventory (I, Tab)", "Open or close the inventory window."),

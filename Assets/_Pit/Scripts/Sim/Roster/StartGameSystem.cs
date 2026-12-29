@@ -5,6 +5,7 @@ using Pit.Sim.Core;
 using Pit.Sim.Economy;
 using Pit.Sim.Locations;
 using Pit.Sim.Progression;
+using Pit.Sim.Quests;
 using Pit.Sim.Stats;
 using Unity.Burst;
 using Unity.Collections;
@@ -16,7 +17,7 @@ namespace Pit.Sim.Roster
     /// Begins a new game: the first character, hired as HireRule allows it, for the price of a first hire (free while
     /// EconomyRules.FreeHires is above 0), under manual control, in a group of its own that is watched and goes into
     /// the StartLocation (ReenterLocation: it enters on the next tick, with the full health its gear gives). Without
-    /// one the group stays in the hub. Taken only in a world without characters: once there is one, hired this tick
+    /// one the group stays in the hub. The training's first quest is taken with it. Taken only in a world without characters: once there is one, hired this tick
     /// or by a request before it, the request is refused. Several requests in one tick are handled in class, name and look
     /// order, so which one begins the game never depends on entity indices.
     /// </summary>
@@ -42,6 +43,7 @@ namespace Pit.Sim.Roster
             state.RequireForUpdate<DecisionRules>();
             state.RequireForUpdate<EconomyRules>();
             state.RequireForUpdate<PlayerWallet>();
+            state.RequireForUpdate<QuestLog>();
         }
 
         [BurstCompile]
@@ -84,6 +86,7 @@ namespace Pit.Sim.Roster
                 var character = characters.CreateNew(ids.Allocate(), default(CharacterNames).Trim(request.Name), ref characterClass, stats, request.Look, config, decisions);
                 commands.SetComponent(character, new Control { Mode = ControlMode.Manual });
                 CreateGroup(commands, character, ids.Allocate(), startLocation);
+                TakeFirstQuest(ref state, ref content.Value, config);
                 hasBegun = true;
             }
 
@@ -91,6 +94,24 @@ namespace Pit.Sim.Roster
             commands.DestroyEntity(_requests, EntityQueryCaptureMode.AtPlayback);
             commands.Playback(state.EntityManager);
             commands.Dispose();
+        }
+
+        /// <summary>The training's first quest, by itself; none for content without a training.</summary>
+        private void TakeFirstQuest(ref SystemState state, ref ContentBlob content, in SimConfig config)
+        {
+            int root = content.FindTrainingRoot();
+            if (root < 0)
+            {
+                return;
+            }
+
+            var log = SystemAPI.GetSingletonEntity<QuestLog>();
+            var active = SystemAPI.GetBuffer<ActiveQuest>(log);
+            var questId = content.Quests[root].Id;
+            if (new QuestTakeRule(active, SystemAPI.GetBuffer<CompletedQuest>(log), config).Check(questId, ref content) == QuestTake.Allowed)
+            {
+                active.Add(new ActiveQuest { QuestId = questId });
+            }
         }
 
         /// <summary>The character's own group, on its way to the location (none: it stays in the hub) and asked to be watched.</summary>

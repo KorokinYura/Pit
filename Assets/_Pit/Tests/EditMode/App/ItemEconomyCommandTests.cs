@@ -86,7 +86,7 @@ namespace Pit.Tests.App
             sender.GiveXp(character, 5_000_000_000);
             sender.KillEnemies(group, character);
             sender.HealGroup(group);
-            sender.OpenLocations();
+            sender.CompleteTraining();
 
             var give = Request<GiveItemRequest>(entityManager);
             Assert.That((give.Character, give.ItemId, give.Count), Is.EqualTo((character, new ContentId("rat_tail"), 7)));
@@ -96,7 +96,7 @@ namespace Pit.Tests.App
             var kill = Request<KillEnemiesRequest>(entityManager);
             Assert.That((kill.Group, kill.Killer), Is.EqualTo((group, character)));
             Assert.That(Request<HealGroupRequest>(entityManager).Group, Is.EqualTo(group));
-            using var opens = entityManager.CreateEntityQuery(ComponentType.ReadOnly<OpenLocationsRequest>());
+            using var opens = entityManager.CreateEntityQuery(ComponentType.ReadOnly<CompleteTrainingRequest>());
             Assert.That(opens.CalculateEntityCount(), Is.EqualTo(1));
         }
 

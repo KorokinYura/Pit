@@ -115,37 +115,6 @@ namespace Pit.Tests.Locations
             Assert.That(sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(sim.GetLocation("outpost")));
         }
 
-        /// <summary>Quick start's request: what it opens is open for the commands of the same tick.</summary>
-        [Test]
-        public void OpenLocationsRequest_OpensAll_InTheSameTick()
-        {
-            using var sim = Begun(out var hero);
-            var group = GroupOf(sim, hero);
-
-            sim.Queue(new OpenLocationsRequest());
-            sim.Recall(group);
-
-            Assert.That(sim.RejectionReasons(), Is.Empty);
-            Assert.That(sim.OpenOf(Everything), Is.EqualTo(Everything));
-            Assert.That(sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(Entity.Null));
-            Assert.That(sim.CountEntitiesWith<OpenLocationsRequest>(), Is.Zero);
-        }
-
-        /// <summary>Opened twice, a location is listed once.</summary>
-        [Test]
-        public void OpenLocationsRequest_Again_ListsNoneTwice()
-        {
-            using var sim = new SimTestWorld(ticks: 1, startLocation: "arena");
-            for (int i = 0; i < 2; i++)
-            {
-                sim.Queue(new OpenLocationsRequest());
-                sim.Tick();
-            }
-
-            using var query = sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<OpenedLocation>());
-            Assert.That(query.GetSingletonBuffer<OpenedLocation>(true).Length, Is.EqualTo(sim.GetSingleton<ContentDatabase>().Blob.Value.Locations.Length));
-        }
-
         /// <summary>A new game in the arena, its first character standing there.</summary>
         private SimTestWorld Begun(out Entity hero)
         {

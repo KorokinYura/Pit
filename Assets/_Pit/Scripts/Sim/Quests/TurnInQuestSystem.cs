@@ -4,6 +4,7 @@ using Pit.Sim.Items;
 using Pit.Sim.Locations;
 using Pit.Sim.Progression;
 using Pit.Sim.Roster;
+using Pit.Sim.Skills;
 using Pit.Sim.Units;
 using Unity.Burst;
 using Unity.Collections;
@@ -13,9 +14,9 @@ using Unity.Transforms;
 namespace Pit.Sim.Quests
 {
     /// <summary>
-    /// Claims finished quests: from anywhere, or beside the NPC that gave the quest (QuestGivers). Objectives are checked now: Kill by its stored progress, BringItems by the
-    /// stash's count, ReachLevel by the highest level among hired characters. A claim takes the brought items from the
-    /// stash, adds the reward items to it, or locked to the bag of the character who claims from an NPC, pays the reward gold, raises the active character limit, and moves the quest
+    /// Claims finished quests: from anywhere, or beside the NPC that gave the quest (QuestGivers). Objectives are checked now: Kill, TalkTo, HitEnemy and
+    /// Autobattle by their stored progress, BringItems by the stash's count, ReachLevel, WearItem and LearnSkill by the hired characters. A claim takes the brought items from the
+    /// stash, adds the reward items to it, or locked to the bag of the character who claims from an NPC, pays the reward gold, raises the active character limit, opens the quest's locations, and moves the quest
     /// from the active list to the completed one. Rejects a quest that is not active or not finished,
     /// and one whose reward items don't all fit the stash once the brought items are gone: it stays finished. The bag
     /// has to have the room before, since the brought items free none there. Requests are
@@ -60,7 +61,7 @@ namespace Pit.Sim.Quests
             var living = new LivingUnits(SystemAPI.GetComponentLookup<Team>(true), SystemAPI.GetComponentLookup<Dead>(true), state.EntityManager);
             var givers = new QuestGivers(new TalkRule(config), living, _npcs, SystemAPI.GetComponentLookup<Npc>(true), SystemAPI.GetComponentLookup<LocalTransform>(true), SystemAPI.GetComponentLookup<BodyRadius>(true));
             var persistentIds = SystemAPI.GetComponentLookup<PersistentId>(true);
-            var progress = new ObjectiveProgress(new InventoryEditor(SystemAPI.GetBufferLookup<InventorySlot>(true)[stashEntity], content), _characters);
+            var progress = new ObjectiveProgress(new InventoryEditor(SystemAPI.GetBufferLookup<InventorySlot>(true)[stashEntity], content), _characters, SystemAPI.GetBufferLookup<EquipmentSlot>(true), SystemAPI.GetBufferLookup<KnownSkill>(true), content);
             var logs = SystemAPI.GetBufferLookup<ActiveQuest>();
             var completedLogs = SystemAPI.GetBufferLookup<CompletedQuest>();
             var inventories = SystemAPI.GetBufferLookup<InventorySlot>();
@@ -129,6 +130,15 @@ namespace Pit.Sim.Quests
 
                 SystemAPI.GetSingletonRW<PlayerWallet>().ValueRW.Gold += quest.RewardGold;
                 SystemAPI.GetSingletonRW<ActiveCharacterLimit>().ValueRW.Value += quest.RewardActiveCharacterSlots;
+                if (quest.OpensLocations.Length > 0)
+                {
+                    var opener = new LocationOpener(SystemAPI.GetSingletonBuffer<OpenedLocation>());
+                    for (int l = 0; l < quest.OpensLocations.Length; l++)
+                    {
+                        opener.Open(quest.OpensLocations[l]);
+                    }
+                }
+
                 logs[log].RemoveAt(activeIndex);
                 // A repeatable quest's next claims add nothing: only its first completion is recorded.
                 if (!rule.IsCompleted(questId))
@@ -198,14 +208,14 @@ namespace Pit.Sim.Quests
             }
         }
 
-        /// <summary>Kill objectives by their stored progress; the others are checked now, as items may have moved earlier in the tick.</summary>
+        /// <summary>What is counted (kills, talks, hits) by its stored progress; the others are checked now, as items may have moved earlier in the tick.</summary>
         private bool IsFinished(ref QuestBlob quest, ActiveQuest active, ref ObjectiveProgress progress)
         {
             for (int o = 0; o < quest.Objectives.Length; o++)
             {
                 ref var objective = ref quest.Objectives[o];
-                int kills = o < ActiveQuest.MaxObjectives ? active.Progress[o] : 0;
-                if (progress.Calculate(ref objective, kills) < objective.Count)
+                int counted = o < ActiveQuest.MaxObjectives ? active.Progress[o] : 0;
+                if (progress.Calculate(ref objective, counted) < objective.Count)
                 {
                     return false;
                 }

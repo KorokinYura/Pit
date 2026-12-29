@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Pit.Presentation;
 using Pit.Sim.Items;
+using Pit.UI.Training;
 using Unity.Entities;
 using UnityEngine;
 using UnityEngine.UI;
@@ -16,7 +17,7 @@ namespace Pit.UI.Windowing
     /// is moved by its title and opens where it was put in this session; else in the middle of the screen, or a step right
     /// of and below the newest open window of a character; the enhancement window beside its character's inventory; the
     /// stash window at its first place (UiConfig.StashFirstPlace); a free window at the screen's right edge under the top
-    /// bar (UiConfig.FreeWindowFirstPlace), but the settings window in the middle; the stash's own windows (keyed by the stash's entity:
+    /// bar (under the quest plate during the training, ITrainingWindows), but the settings window in the middle; the stash's own windows (keyed by the stash's entity:
     /// its enhancement window) beside it, and a character's window beside it too while no other character's window is
     /// open; a first place keeps the window wholly on the screen, above the bottom bar when it fits there. The stash's
     /// own windows close with the stash window.
@@ -32,6 +33,7 @@ namespace Pit.UI.Windowing
         // All windows are in it, so one brought to the front stays under the tooltip and what is dragged.
         private readonly RectTransform _layer;
         private readonly ViewDestroyer _destroyer;
+        private readonly ITrainingWindows _training;
         private readonly Dictionary<WindowId, IWindowFactory> _factories = new Dictionary<WindowId, IWindowFactory>();
         // By id, in the factories' order.
         private readonly Dictionary<WindowId, ViewPool<WindowView>> _pools = new Dictionary<WindowId, ViewPool<WindowView>>();
@@ -45,7 +47,7 @@ namespace Pit.UI.Windowing
         private Vector2 _fittedCanvasSize;
         private int _opened;
 
-        public WindowStack(World world, UiConfig config, Canvas canvas, ViewDestroyer destroyer, IEnumerable<IWindowFactory> factories)
+        public WindowStack(World world, UiConfig config, Canvas canvas, ViewDestroyer destroyer, ITrainingWindows training, IEnumerable<IWindowFactory> factories)
         {
             _world = world;
             _config = config;
@@ -53,6 +55,7 @@ namespace Pit.UI.Windowing
             _canvasRect = (RectTransform)canvas.transform;
             _layer = CreateLayer();
             _destroyer = destroyer;
+            _training = training;
             foreach (var factory in factories)
             {
                 Register(factory, new ViewPool<WindowView>(() => Make(factory, PrefabOf(factory.Id)), destroyer));
@@ -166,7 +169,7 @@ namespace Pit.UI.Windowing
             return true;
         }
 
-        /// <summary>Closes the focused window, focuses another open one, opens a closed one.</summary>
+        /// <summary>Closes the focused window, focuses another open one, opens a closed one that can be opened.</summary>
         public void Toggle(WindowId id, Entity character = default)
         {
             int index = IndexOf(id, character);
@@ -174,7 +177,7 @@ namespace Pit.UI.Windowing
             {
                 CloseAt(index);
             }
-            else
+            else if (index >= 0 || CanOpen(id))
             {
                 Open(id, character);
             }
@@ -230,10 +233,10 @@ namespace Pit.UI.Windowing
             return true;
         }
 
-        /// <summary>Whether the game has this window: its factory is registered.</summary>
+        /// <summary>Whether the game has this window, its factory registered, and the training has come to it.</summary>
         public bool CanOpen(WindowId id)
         {
-            return _factories.ContainsKey(id);
+            return _factories.ContainsKey(id) && _training.IsShown(id);
         }
 
         public bool IsOpen(WindowId id, Entity character = default)
@@ -384,7 +387,7 @@ namespace Pit.UI.Windowing
                 }
                 else if (window.Kind == WindowKind.Free && window.Id != WindowId.Settings)
                 {
-                    PutAtRight(view.Rect, _config.FreeWindowFirstPlace);
+                    PutAtRight(view.Rect, _training.FreeWindowFirstPlace);
                 }
                 else if (window.Kind == WindowKind.Character)
                 {
