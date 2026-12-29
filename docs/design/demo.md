@@ -1,6 +1,6 @@
 # The demo
 
-**Planned.** The first version of Pit for others: Yura's friends play it. What is in it, its story, its locations and the siege. The rules it needs are in the system files this file links to; how it is built: [the demo plan](../plans/2026-12-26-08-demo.md).
+**Planned, but the outpost and its cellar.** The first version of Pit for others: Yura's friends play it. What is in it, its story, its locations and the siege. The rules it needs are in the system files this file links to; how it is built: [the demo plan](../plans/2026-12-26-08-demo.md).
 
 ## What it is
 

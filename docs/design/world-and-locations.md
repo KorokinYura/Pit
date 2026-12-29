@@ -18,7 +18,7 @@
 - Grass lies under every tree and fence. **[Yura, 2026-12-07]** Each map tile belongs to one layer: floor tiles (grass, worn grass, dirt, road, cobbles, stone floor) and water to the ground layer, blockers (wall, trees, stump, boulder, fallen log, fence) to the wall layer, decor (bush, tall grass, meadow grass, waist-high grass, wheat, fern, flowers, short grass tufts, small stones, pebbles, mushrooms, fallen branches, reeds, lily pads, the pieces of a bridge and of a jetty) to the decor layer, zone tiles to the zones layer; every wall, decor and zone tile stands on a ground tile, and a tile painted on another layer's tilemap fails the bake. **[builder]** The wheat's soil is not painted: play puts it under the wheat.
 - A painted map or a spawn zone that is wrong fails the bake, naming its location ([maps](../architecture/maps.md)). Planned: a herb zone entry needs a herb item instead of an enemy (see items, alchemy and cooking). **[builder]**
 
-Content: `Assets/_Pit/Content/Locations/` (`IsHub` marks the hub). Shipped: `hub`, `field`, `cellar`, `outpost`. The field is the big field (below); the cellar is the rat cellar of the training, 16×16 cells, with two pairs of big rats and, in the far corner, the rat king, a zone of one cell.
+Content: `Assets/_Pit/Content/Locations/` (`IsHub` marks the hub). Shipped: `hub`, `field`, `cellar`, `outpost`. The field is the big field (below); the cellar is the rat cellar of the training: big rats and, in the far corner, the rat king.
 
 ### The outpost, its people and its dummy
 
@@ -74,7 +74,7 @@ Planned: the shore, the mountains.
 - Only humanoid enemies drop gold (see economy). **[Yura]**
 - **Whole items drop rarely, so that they are worth something [Yura]:** a chance (`Rolls` of the loot table) of the kill for all items of a rank together, then one of them ([demo](demo.md#items)). Other drops, and all of a boss's, roll each on its own.
 
-Content: `Assets/_Pit/Content/Enemies/` (stats, body radius, skills, experience, gold range, loot table), `LootTables/`. Shipped: `rat`, `viper`, `fox`, `big_rat`, the boss `rat_king`, `wolf`, `bandit` and `bandit_archer`, each with its own basic attack and loot table. **[builder]** From rat to wolf to bandit, hit points (`MaxHp`), `Attack`, experience (`XpReward`) and what the drops sell for on average, gold included, strictly rise (the bandit archer, below, stands beside the bandit and outside this order); item drops are not ordered. The wolf drops its pelt (`wolf_pelt`, a sellable resource) and by its own loot entry's chance its tail (`wolf_tail`, a trophy, see economy) **[Yura, 2026-12-13]**, the bandit health potions. The rat king alone has a base debuff resist (`DebuffResist`): some sure debuffs, a taunt too, fail to land on it **[Yura, 2026-12-23, Plan 06 M7]** (**[builder]** against every debuff, but not a stun; see combat, Buffs and debuffs). Its tail strike (`tail_strike`) stuns, and it can't be stunned itself, as no boss can (`IsControlImmune`; nor pushed; see combat, Stun and Resistance). **[Yura, 2026-12-24]**
+Content: `Assets/_Pit/Content/Enemies/` (stats, body radius, skills, experience, gold range, loot table), `LootTables/`. Shipped: `rat`, `viper`, `fox`, `big_rat`, the boss `rat_king`, `wolf`, `bandit` and `bandit_archer`, each with its own basic attack and loot table. **[builder]** From rat to wolf to bandit, hit points (`MaxHp`), `Attack`, experience (`XpReward`) and what the drops sell for on average, gold included, strictly rise; vipers, foxes and big rats lie between rat and wolf (the bandit archer, below, is no part of it); item drops are not ordered. The wolf drops its pelt (`wolf_pelt`, a sellable resource) and by its own loot entry's chance its tail (`wolf_tail`, a trophy, see economy) **[Yura, 2026-12-13]**, the bandit health potions. The rat king alone has a base debuff resist (`DebuffResist`): some sure debuffs, a taunt too, fail to land on it **[Yura, 2026-12-23, Plan 06 M7]** (**[builder]** against every debuff, but not a stun; see combat, Buffs and debuffs). Its tail strike (`tail_strike`) stuns, and it can't be stunned itself, as no boss can (`IsControlImmune`; nor pushed; see combat, Stun and Resistance). **[Yura, 2026-12-24]**
 
 ### The bandit archer **[Yura, 2026-12-22; built in Plan 06 M5]**
 
@@ -107,7 +107,7 @@ Content: `Assets/_Pit/Content/Enemies/` (stats, body radius, skills, experience,
 
 ## The hub
 
-- The hub is a separate isometric location without combat. **[Yura]** It has the shared stash, the shop, the quest board, the tavern (hiring) and crafting from stash resources. **[Yura]**
+- The hub is a separate isometric location without combat. The player reads "Village". **[Yura]** It has the shared stash, the shop, the quest board, the tavern (hiring) and crafting from stash resources. **[Yura]**
 - The player clicks buildings and NPCs to interact with them (take quests, craft, hire). A click opens the building's or NPC's window right away; no character has to walk there. **[Yura]**
 - Characters that are not in a location are "in the hub": in the pool or in a group that waits there. A dead member of a group in a location is in that location, not in the hub (see characters, Death).
 - Planned: hub buildings can be upgraded (see below). **[Yura, 2026-12-07]**
