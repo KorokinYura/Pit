@@ -5,9 +5,10 @@
 # The code is in tools/foreign-load/, with its tests (dotnet test tools/foreign-load/Pit.ForeignLoad.Tests). After a change to
 # it start a new PowerShell: one that has loaded it can't load it again.
 
-# A test is noisy over one of these, on average while it measured. 100 is no limit.
-$foreignCpuLimit = 100
-$foreignGpuLimit = 100
+# A test is noisy over one of these, on average while it measured. [Yura]: his PC at rest, L2 open, shows up to 12 and 9 %,
+# a browser with a video 16 and more of the processor.
+$foreignCpuLimit = 15
+$foreignGpuLimit = 12
 
 try {
     Add-Type -Path @(Get-ChildItem (Join-Path $PSScriptRoot "foreign-load") -Filter *.cs | ForEach-Object { $_.FullName })
