@@ -1681,6 +1681,17 @@ namespace Pit.Tests.PlayMode
             Shoot("63-upgraded-skill-tip");
         }
 
+        /// <summary>The shot of <see cref="MageFireball"/> in the skills window: its tooltip says how long it is cast. The hero is put back after.</summary>
+        [UnityTest]
+        public IEnumerator FireballTip()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            Become(hero, StartsWithBurst, "a class that starts with a shot that bursts");
+            yield return OpenSkills(hero);
+            yield return ShootSkillTip(ShownSkills(), BurstOf(hero), "\nCast ", "132-fireball-tip");
+        }
+
         /// <summary>The hero of <see cref="MageFireball"/> in its group's page of the groups window: its level and class in the row. The hero is put back after.</summary>
         [UnityTest]
         public IEnumerator GroupsClass()
