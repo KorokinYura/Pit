@@ -87,7 +87,11 @@ function Invoke-Tests([string]$name, [string]$testFilter) {
     }
     $sampler = Start-ForeignLoad
     try {
-        $process = Start-Process -FilePath $env:UNITY_EDITOR -ArgumentList $runArgs -NoNewWindow -Wait -PassThru
+        # Not -Wait: that also waits for the licensing client the editor leaves running for other editors.
+        $process = Start-Process -FilePath $env:UNITY_EDITOR -ArgumentList $runArgs -NoNewWindow -PassThru
+        # Read now: PowerShell gives no exit code later without it.
+        $null = $process.Handle
+        $process.WaitForExit()
     } finally {
         $sampler.Stop()
     }
