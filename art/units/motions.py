@@ -5,7 +5,7 @@ the space of the turned body. A weapon's way is (roll, tip) in degrees: roll 0 p
 back; tip leans it toward the viewer.
 """
 import math
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, fields, replace
 from typing import Optional
 
 BODY_YAW, HEAD_YAW = 30, 27
@@ -217,19 +217,55 @@ _POWER_SHOT = [_lunge(.4, main_hand=(17, 16, 3), off_hand=(3, 16, 11), draw=.3, 
                _lunge(1.4, main_hand=(23.4, 26, 0), off_hand=(-5, 25.6, 9), draw=1, yaw=12, lean=-2.4, bob=-3.4),
                _lunge(1.2, main_hand=(24, 25.6, 0), off_hand=(-12.6, 27, 4), draw=0, yaw=10, lean=-2.8, bob=-2.8),
                _lunge(.4, main_hand=(19, 18.6, 1), off_hand=(-9, 17.6, 8), yaw=22, bob=-1)]
-_STAFF_CAST = [_lunge(0, main_hand=(12.6, 19, 9), main_way=(6, 2), grip=8, bob=-1.6, glow=.3),
-               _lunge(0, main_hand=(11.4, 30, 7), main_way=(0, 0), grip=9, bob=.4, lean=-1, glow=.8),
-               _lunge(0, main_hand=(11.8, 34, 6), main_way=(-4, 0), grip=9, bob=1, lean=-1.6, glow=1.4),
-               _lunge(0, main_hand=(11.8, 34.6, 6), main_way=(-6, 0), grip=9, bob=1.2, lean=-1.8, glow=2.2),
-               _lunge(1.2, main_hand=(16.4, 23.4, 8), main_way=(58, 0), grip=9, lean=3, yaw=22, glow=2.6),
-               _lunge(1.1, main_hand=(16, 22.6, 8), main_way=(60, 0), grip=9, lean=2.6, yaw=22, glow=1.2),
-               _lunge(.3, main_hand=(12, 20.4, 8), main_way=(20, 2), grip=8, lean=.6)]
-_HAND_CAST = [_lunge(0, main_hand=(13, 18, 6), main_way=(10, 6), off_hand=(5, 17, 12), bob=-1.4, glow=.2),
-              _lunge(0, main_hand=(16, 32, 0), main_way=(0, 0), off_hand=(6, 21, 13), lean=-1, glow=.8),
-              _lunge(0, main_hand=(16, 36, 0), main_way=(-6, 0), off_hand=(7, 22, 13), lean=-1.6, bob=1, glow=1.4),
-              _lunge(0, main_hand=(16, 36.6, 0), main_way=(-8, 0), off_hand=(7, 22.4, 13), lean=-1.8, bob=1.2, glow=2),
-              _lunge(1, main_hand=(22, 25, 2), main_way=(66, 0), off_hand=(-9, 20, 9), yaw=12, lean=2.6, glow=2.4),
-              _lunge(.4, main_hand=(17, 19, 1), main_way=(46, 2), off_hand=(-8, 16, 9), yaw=24, lean=.8, glow=.5)]
+
+def _between(start, end, share):
+    """The pose a share of the way from one to the other; what isn't a number stays the start's."""
+    def mix(a, b):
+        if isinstance(a, tuple):
+            return tuple(mix(x, y) for x, y in zip(a, b))
+        return a if a is None or b is None else round(a + (b - a) * share, 3)
+    return Pose(**{field.name: mix(getattr(start, field.name), getattr(end, field.name)) for field in fields(Pose)})
+
+
+def _raised(low, high, count):
+    """The way from the low pose to the raised one: a quick start that slows down at the top."""
+    return [_between(low, high, 1 - (1 - i / count) ** 2) for i in range(count)]
+
+
+HELD = 10      # frames of one breath of a raised cast
+
+
+def _held(high, reach):
+    """A loop round the raised pose: the body breathes, the hands draw a small ring, the tip's light swells and fades."""
+    out = []
+    for i in range(HELD):
+        s, c = math.sin(i / HELD * 2 * math.pi), math.cos(i / HELD * 2 * math.pi)
+        (x, y, z), (u, v, w), (roll, tip) = high.main_hand, high.off_hand, high.main_way
+        out.append(replace(high, main_hand=(x + reach * s, y + .9 * c, z), off_hand=(u - .8 * s, v - 1.1 * c, w), main_way=(roll + 7 * s, tip + 3 * c),
+                           bob=high.bob + .5 * c, lean=high.lean + .5 * s, sway=1.4 * s, glow=high.glow - .6 * c))
+    return out
+
+
+# A cast: raised, held for as long as the spell grows (motions.HOLDS), swung down on the hit frame, let go.
+_STAFF_LOW = _lunge(0, main_hand=(12.6, 19, 9), main_way=(6, 2), grip=8, bob=-1.6, glow=.3)
+_STAFF_HIGH = _lunge(0, main_hand=(11.8, 34, 6), main_way=(-4, 0), grip=9, bob=1, lean=-1.6, glow=1)
+_STAFF_BACK = _lunge(.2, main_hand=(10.4, 34.4, 5), main_way=(-14, -4), grip=9, bob=1.2, lean=-2.4, glow=1.8)
+_STAFF_SENT = _lunge(1.2, main_hand=(16.4, 23.4, 8), main_way=(58, 0), grip=9, lean=3, yaw=22, glow=2.6)
+_STAFF_LAST = _lunge(.3, main_hand=(12, 20.4, 8), main_way=(20, 2), grip=8, lean=.6)
+_STAFF_CAST = [*_raised(_STAFF_LOW, _STAFF_HIGH, 5), *_held(_STAFF_HIGH, 1.6),
+               _between(_STAFF_HIGH, _STAFF_BACK, .6), _STAFF_BACK, _between(_STAFF_BACK, _STAFF_SENT, .5),
+               _STAFF_SENT, _lunge(1.1, main_hand=(16, 22.6, 8), main_way=(60, 0), grip=9, lean=2.6, yaw=22, glow=1.2),
+               _between(_STAFF_SENT, _STAFF_LAST, .55), _STAFF_LAST]
+_HAND_LOW = _lunge(0, main_hand=(13, 18, 6), main_way=(10, 6), off_hand=(5, 17, 12), bob=-1.4, glow=.2)
+_HAND_HIGH = _lunge(0, main_hand=(16, 36, 0), main_way=(-6, 0), off_hand=(7, 22, 13), lean=-1.6, bob=1, glow=1)
+_HAND_BACK = _lunge(.2, main_hand=(14.4, 36.4, -2), main_way=(-18, -4), off_hand=(6, 22.6, 13), lean=-2.4, bob=1.2, glow=1.7)
+_HAND_SENT = _lunge(1, main_hand=(22, 25, 2), main_way=(66, 0), off_hand=(-9, 20, 9), yaw=12, lean=2.6, glow=2.4)
+_HAND_LAST = _lunge(.4, main_hand=(17, 19, 1), main_way=(46, 2), off_hand=(-8, 16, 9), yaw=24, lean=.8, glow=.5)
+_HAND_CAST = [*_raised(_HAND_LOW, _HAND_HIGH, 5), *_held(_HAND_HIGH, 1.6),
+              _between(_HAND_HIGH, _HAND_BACK, .6), _HAND_BACK, _between(_HAND_BACK, _HAND_SENT, .5),
+              _HAND_SENT, _between(_HAND_SENT, _HAND_LAST, .5), _HAND_LAST]
+_CAST_HOLD = (5, HELD)
+_CAST_HIT = 5 + HELD + 3
 _STAFF_SWING = [_lunge(.1, main_hand=(14, 24, 7), main_way=(6, 0), grip=9, yaw=28, lean=-1.2),
                 _lunge(0, main_hand=(14.6, 29, 5), main_way=(-14, -6), grip=9, yaw=30, lean=-2),
                 _lunge(1, main_hand=(16.6, 22, 8), main_way=(70, 0), grip=9, yaw=22, lean=2.6),
@@ -260,13 +296,13 @@ _BLADES = {  # the warrior's skills, for each set that can hold a sword or an ax
                    "double": (_TWO_DOUBLE, [3, 10])},
 }
 _STRIKES = {
-    "one_handed": {"attack": (_BLOW, [2]), "cast": (_HAND_CAST, [4]), **_BLADES["one_handed"]},
-    "dual": {"attack": (_DUAL_BLOWS, [1, 4]), "cast": (_HAND_CAST, [4]), **_BLADES["dual"]},
-    "two_handed": {"attack": (_TWO_SWING, [2]), "cast": (_STAFF_CAST, [4]), **_BLADES["two_handed"]},
-    "spear": {"attack": (_THRUST, [2]), "cast": (_STAFF_CAST, [4])},
-    "spear_shield": {"attack": (_GUARDED_THRUST, [2]), "cast": (_HAND_CAST, [4]), "bash": (_BASH, [2])},
+    "one_handed": {"attack": (_BLOW, [2]), "cast": (_HAND_CAST, [_CAST_HIT]), **_BLADES["one_handed"]},
+    "dual": {"attack": (_DUAL_BLOWS, [1, 4]), "cast": (_HAND_CAST, [_CAST_HIT]), **_BLADES["dual"]},
+    "two_handed": {"attack": (_TWO_SWING, [2]), "cast": (_STAFF_CAST, [_CAST_HIT]), **_BLADES["two_handed"]},
+    "spear": {"attack": (_THRUST, [2]), "cast": (_STAFF_CAST, [_CAST_HIT])},
+    "spear_shield": {"attack": (_GUARDED_THRUST, [2]), "cast": (_HAND_CAST, [_CAST_HIT]), "bash": (_BASH, [2])},
     "bow": {"attack": (_SHOT, [2]), "power_shot": (_POWER_SHOT, [4])},
-    "staff": {"attack": (_STAFF_SWING, [2]), "cast": (_STAFF_CAST, [4])},
+    "staff": {"attack": (_STAFF_SWING, [2]), "cast": (_STAFF_CAST, [_CAST_HIT])},
 }
 _LOOPS = {"idle": (_idle, 4), "ready": (_ready, 4), "walk": (_walk, 6), "die": (_die, 4)}
 
@@ -274,6 +310,8 @@ SETS = tuple(_STRIKES)
 CLIPS = {name: {**{clip: count for clip, (_, count) in _LOOPS.items()}, **{clip: len(poses) for clip, (poses, _) in _STRIKES[name].items()}, "shout": 5}
          for name in SETS}
 HIT_FRAMES = {name: {**{clip: hits for clip, (_, hits) in _STRIKES[name].items()}, "shout": [2]} for name in SETS}
+# The frames of a clip that go round while a wind-up lasts longer than the clip: (the first, how many).
+HOLDS = {name: {"cast": _CAST_HOLD} if "cast" in _STRIKES[name] else {} for name in SETS}
 
 
 def pose(name, clip, i):
