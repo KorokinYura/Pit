@@ -473,14 +473,20 @@ namespace Pit.Tests.PlayMode
         /// <summary>As <see cref="SpawnEnemy"/>, with so much health that no blow kills it.</summary>
         public Entity SpawnSturdyEnemy(int kind, int locationIndex, float2 position)
         {
-            const int MaxHp = 1_000_000;
             var enemy = SpawnEnemy(kind, locationIndex, position);
+            MakeSturdy(enemy);
+            return enemy;
+        }
+
+        /// <summary>A setup shortcut: so much health that no blow kills this enemy.</summary>
+        public void MakeSturdy(Entity enemy)
+        {
+            const int MaxHp = 1_000_000;
             // The maximum too: the first calculation of its stats cuts the health to it.
             var stats = World.EntityManager.GetComponentData<BaseStats>(enemy);
             stats.Value.MaxHp = MaxHp;
             World.EntityManager.SetComponentData(enemy, stats);
             World.EntityManager.SetComponentData(enemy, new Health { Current = MaxHp * StatRules.Point });
-            return enemy;
         }
 
         /// <summary>
