@@ -533,7 +533,7 @@ namespace Pit.Tests.Integration
             sim.Queue(new UseSkillBarSlotRequest { Character = mage, Slot = Slot, SkillId = Id(MageContent.Meteor), Aim = new SkillAim { Kind = AimKind.Place, Place = sim.ToWorld(Arena, sim.LocalPosition(rat)) } });
             sim.Tick();
             int spent = ManaOf(sim, mage);
-            Assert.That((sim.EntityManager.IsComponentEnabled<Swing>(mage), spent), Is.EqualTo((true, mana - 50)), "precondition: it casts");
+            Assert.That((sim.EntityManager.IsComponentEnabled<Swing>(mage), spent), Is.EqualTo((true, mana - 100)), "precondition: it casts");
             sim.Tick(10);
             sim.OrderManualMove(mage, new float2(8.5f, 8.5f));
             sim.OrderManualMove(mage, goal);
@@ -617,7 +617,7 @@ namespace Pit.Tests.Integration
             sim.Queue(new UseSkillBarSlotRequest { Character = mage, Slot = Slot, SkillId = Id(MageContent.Meteor), Aim = new SkillAim { Kind = AimKind.Place, Place = sim.ToWorld(Arena, sim.LocalPosition(rat)) } });
             sim.Tick();
             int spent = ManaOf(sim, mage);
-            Assert.That((sim.EntityManager.IsComponentEnabled<Swing>(mage), spent), Is.EqualTo((true, mana - 50)), "precondition: it casts");
+            Assert.That((sim.EntityManager.IsComponentEnabled<Swing>(mage), spent), Is.EqualTo((true, mana - 100)), "precondition: it casts");
             sim.Tick(10);
 
             sim.OrderManualStop(mage);
@@ -661,7 +661,7 @@ namespace Pit.Tests.Integration
             sim.PutOnBar(mage, 2, MageContent.Spark, isLooped: true);
             var rat = sim.SpawnEnemy("rat", Arena, new float2(8.5f, 1.5f));
 
-            var swings = sim.SkillsSwung(mage, 190);
+            var swings = SwungWithMana(sim, mage, 100, 190);
 
             Assert.That(swings[0], Is.EqualTo(Id(MageContent.Meteor)));
             Assert.That(swings.Skip(1).Distinct(), Is.EquivalentTo(new[] { Id(MageContent.Fireball), Id(MageContent.Spark) }));
@@ -740,7 +740,7 @@ namespace Pit.Tests.Integration
             Assert.That(SwungWithoutMana(sim, mage, 50), Is.Empty);
             Assert.That(math.distance(sim.LocalPosition(mage), stand), Is.LessThan(0.05f), "it doesn't step away either");
 
-            sim.SetMana(mage, 50);
+            sim.SetMana(mage, 100);
             Assert.That(sim.SkillsSwung(mage, 60), Has.Member(Id(MageContent.Fireball)).And.Member(Id(MageContent.Spark)));
         }
 

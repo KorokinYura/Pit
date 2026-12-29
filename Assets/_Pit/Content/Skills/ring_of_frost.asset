@@ -40,9 +40,9 @@ MonoBehaviour:
   Range: 2
   MinRange: 0
   CooldownTicks: 120
-  ManaCost: 20
+  ManaCost: 40
   DamagePercent: 0
-  MagicDamagePercent: 200
+  MagicDamagePercent: 400
   Kind: 10
   ImpactTicks: 30
   HitCount: 1
@@ -471,10 +471,10 @@ MonoBehaviour:
     Book: {fileID: 0}
     Range: 0
     CooldownTicks: 120
-    ManaCost: 20
+    ManaCost: 40
     ManaDrain: 0
     DamagePercent: 0
-    MagicDamagePercent: 230
+    MagicDamagePercent: 460
     HealPercent: 0
     HealAmount: 0
     HealMagicPercent: 0
@@ -487,10 +487,10 @@ MonoBehaviour:
     Book: {fileID: 0}
     Range: 0
     CooldownTicks: 120
-    ManaCost: 20
+    ManaCost: 40
     ManaDrain: 0
     DamagePercent: 0
-    MagicDamagePercent: 260
+    MagicDamagePercent: 520
     HealPercent: 0
     HealAmount: 0
     HealMagicPercent: 0
