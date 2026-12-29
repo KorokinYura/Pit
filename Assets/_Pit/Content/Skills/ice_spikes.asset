@@ -32,6 +32,34 @@ MonoBehaviour:
   - {fileID: -970993816, guid: 1fdc571a959ec714386351e9ba5b72aa, type: 3}
   - {fileID: -345652384, guid: 1fdc571a959ec714386351e9ba5b72aa, type: 3}
   - {fileID: 1053206682, guid: 1fdc571a959ec714386351e9ba5b72aa, type: 3}
+  - {fileID: -39419682, guid: 1fdc571a959ec714386351e9ba5b72aa, type: 3}
+  - {fileID: 1316409660, guid: 1fdc571a959ec714386351e9ba5b72aa, type: 3}
+  - {fileID: -561778922, guid: 1fdc571a959ec714386351e9ba5b72aa, type: 3}
+  - {fileID: -507607382, guid: 1fdc571a959ec714386351e9ba5b72aa, type: 3}
+  - {fileID: 322328615, guid: 1fdc571a959ec714386351e9ba5b72aa, type: 3}
+  - {fileID: -976757803, guid: 1fdc571a959ec714386351e9ba5b72aa, type: 3}
+  - {fileID: 1799018094, guid: 1fdc571a959ec714386351e9ba5b72aa, type: 3}
+  - {fileID: -898283822, guid: 1fdc571a959ec714386351e9ba5b72aa, type: 3}
+  - {fileID: -960807997, guid: 1fdc571a959ec714386351e9ba5b72aa, type: 3}
+  - {fileID: 496857512, guid: 1fdc571a959ec714386351e9ba5b72aa, type: 3}
+  - {fileID: 468699799, guid: 1fdc571a959ec714386351e9ba5b72aa, type: 3}
+  - {fileID: 1975259519, guid: 1fdc571a959ec714386351e9ba5b72aa, type: 3}
+  - {fileID: -485794330, guid: 1fdc571a959ec714386351e9ba5b72aa, type: 3}
+  - {fileID: -946233984, guid: 1fdc571a959ec714386351e9ba5b72aa, type: 3}
+  - {fileID: -253551918, guid: 1fdc571a959ec714386351e9ba5b72aa, type: 3}
+  - {fileID: 1273794213, guid: 1fdc571a959ec714386351e9ba5b72aa, type: 3}
+  - {fileID: 1592435657, guid: 1fdc571a959ec714386351e9ba5b72aa, type: 3}
+  - {fileID: -824632827, guid: 1fdc571a959ec714386351e9ba5b72aa, type: 3}
+  - {fileID: -630115051, guid: 1fdc571a959ec714386351e9ba5b72aa, type: 3}
+  - {fileID: 921394211, guid: 1fdc571a959ec714386351e9ba5b72aa, type: 3}
+  - {fileID: 657017803, guid: 1fdc571a959ec714386351e9ba5b72aa, type: 3}
+  - {fileID: -328044263, guid: 1fdc571a959ec714386351e9ba5b72aa, type: 3}
+  - {fileID: -427877759, guid: 1fdc571a959ec714386351e9ba5b72aa, type: 3}
+  - {fileID: 36398950, guid: 1fdc571a959ec714386351e9ba5b72aa, type: 3}
+  - {fileID: -486908142, guid: 1fdc571a959ec714386351e9ba5b72aa, type: 3}
+  - {fileID: -1403343771, guid: 1fdc571a959ec714386351e9ba5b72aa, type: 3}
+  - {fileID: 55173125, guid: 1fdc571a959ec714386351e9ba5b72aa, type: 3}
+  - {fileID: 1550161688, guid: 1fdc571a959ec714386351e9ba5b72aa, type: 3}
   CastCircle: []
   FallClip:
     Frames: []
@@ -44,10 +72,11 @@ MonoBehaviour:
   DamagePercent: 0
   MagicDamagePercent: 0
   Kind: 10
-  ImpactTicks: 10
+  ImpactTicks: 30
   HitCount: 1
   HitIntervalTicks: 0
   ProjectileSpeed: 0
+  NeedsClearLine: 0
   ProjectileClip:
     Frames: []
     FramesPerSecond: 8

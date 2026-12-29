@@ -382,7 +382,7 @@ TextureImporter:
       name: hair_bob_one_handed_idle_0
       rect:
         serializedVersion: 2
-        x: 493
+        x: 599
         y: 59
         width: 25
         height: 26
@@ -404,7 +404,7 @@ TextureImporter:
       name: hair_bob_one_handed_idle_2
       rect:
         serializedVersion: 2
-        x: 520
+        x: 626
         y: 59
         width: 25
         height: 26
@@ -426,7 +426,7 @@ TextureImporter:
       name: hair_bob_one_handed_ready_0
       rect:
         serializedVersion: 2
-        x: 547
+        x: 653
         y: 59
         width: 25
         height: 26
@@ -448,7 +448,7 @@ TextureImporter:
       name: hair_bob_one_handed_ready_2
       rect:
         serializedVersion: 2
-        x: 574
+        x: 680
         y: 59
         width: 25
         height: 26
@@ -470,7 +470,7 @@ TextureImporter:
       name: hair_bob_one_handed_walk_4
       rect:
         serializedVersion: 2
-        x: 601
+        x: 707
         y: 59
         width: 25
         height: 26
@@ -492,7 +492,7 @@ TextureImporter:
       name: hair_bob_one_handed_die_0
       rect:
         serializedVersion: 2
-        x: 628
+        x: 734
         y: 59
         width: 25
         height: 26
@@ -580,7 +580,7 @@ TextureImporter:
       name: hair_bob_one_handed_attack_0
       rect:
         serializedVersion: 2
-        x: 655
+        x: 761
         y: 59
         width: 25
         height: 26
@@ -602,7 +602,7 @@ TextureImporter:
       name: hair_bob_one_handed_attack_1
       rect:
         serializedVersion: 2
-        x: 682
+        x: 788
         y: 59
         width: 25
         height: 26
@@ -624,7 +624,7 @@ TextureImporter:
       name: hair_bob_one_handed_attack_2
       rect:
         serializedVersion: 2
-        x: 709
+        x: 815
         y: 59
         width: 25
         height: 26
@@ -646,7 +646,7 @@ TextureImporter:
       name: hair_bob_one_handed_attack_3
       rect:
         serializedVersion: 2
-        x: 736
+        x: 842
         y: 59
         width: 25
         height: 26
@@ -668,7 +668,7 @@ TextureImporter:
       name: hair_bob_one_handed_attack_4
       rect:
         serializedVersion: 2
-        x: 763
+        x: 869
         y: 59
         width: 25
         height: 26
@@ -690,7 +690,7 @@ TextureImporter:
       name: hair_bob_one_handed_cast_0
       rect:
         serializedVersion: 2
-        x: 790
+        x: 896
         y: 59
         width: 25
         height: 26
@@ -709,77 +709,11 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: hair_bob_one_handed_cast_2
-      rect:
-        serializedVersion: 2
-        x: 189
-        y: 0
-        width: 24
-        height: 26
-      alignment: 9
-      pivot: {x: 0.5416667, y: -0.96153843}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: f8656eac65589bd40aa6ab422a6ccad9
-      internalID: 2003143647
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hair_bob_one_handed_cast_3
-      rect:
-        serializedVersion: 2
-        x: 331
-        y: 58
-        width: 24
-        height: 27
-      alignment: 9
-      pivot: {x: 0.5833333, y: -0.8888889}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 0233369efbacfa641a0ffea5ee592bee
-      internalID: -1596288028
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hair_bob_one_handed_cast_4
-      rect:
-        serializedVersion: 2
-        x: 817
-        y: 59
-        width: 25
-        height: 26
-      alignment: 9
-      pivot: {x: 0.32, y: -0.9230769}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 72d5e4fad005fa04e9fcb509a3834019
-      internalID: 1960293594
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: hair_bob_one_handed_sweep_0
       rect:
         serializedVersion: 2
-        x: 844
-        y: 59
+        x: 297
+        y: 28
         width: 25
         height: 26
       alignment: 9
@@ -800,8 +734,8 @@ TextureImporter:
       name: hair_bob_one_handed_sweep_1
       rect:
         serializedVersion: 2
-        x: 871
-        y: 59
+        x: 324
+        y: 28
         width: 25
         height: 26
       alignment: 9
@@ -822,8 +756,8 @@ TextureImporter:
       name: hair_bob_one_handed_sweep_3
       rect:
         serializedVersion: 2
-        x: 898
-        y: 59
+        x: 351
+        y: 28
         width: 25
         height: 26
       alignment: 9
@@ -841,33 +775,11 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: hair_bob_one_handed_sweep_4
-      rect:
-        serializedVersion: 2
-        x: 925
-        y: 59
-        width: 25
-        height: 26
-      alignment: 9
-      pivot: {x: 0.36, y: -0.9230769}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 45aea1bb1b67e4f4d88d1d69743762ac
-      internalID: -777999861
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: hair_bob_one_handed_sweep_7
       rect:
         serializedVersion: 2
-        x: 952
-        y: 59
+        x: 378
+        y: 28
         width: 25
         height: 26
       alignment: 9
@@ -888,7 +800,7 @@ TextureImporter:
       name: hair_bob_one_handed_spin_0
       rect:
         serializedVersion: 2
-        x: 397
+        x: 885
         y: 1
         width: 26
         height: 25
@@ -910,7 +822,7 @@ TextureImporter:
       name: hair_bob_one_handed_spin_1
       rect:
         serializedVersion: 2
-        x: 115
+        x: 142
         y: 58
         width: 25
         height: 27
@@ -932,7 +844,7 @@ TextureImporter:
       name: hair_bob_one_handed_spin_2
       rect:
         serializedVersion: 2
-        x: 142
+        x: 169
         y: 58
         width: 25
         height: 27
@@ -976,8 +888,8 @@ TextureImporter:
       name: hair_bob_one_handed_spin_4
       rect:
         serializedVersion: 2
-        x: 979
-        y: 59
+        x: 405
+        y: 28
         width: 25
         height: 26
       alignment: 9
@@ -998,7 +910,7 @@ TextureImporter:
       name: hair_bob_one_handed_spin_5
       rect:
         serializedVersion: 2
-        x: 409
+        x: 515
         y: 59
         width: 26
         height: 26
@@ -1017,32 +929,10 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: hair_bob_one_handed_heavy_0
-      rect:
-        serializedVersion: 2
-        x: 0
-        y: 28
-        width: 25
-        height: 26
-      alignment: 9
-      pivot: {x: 0.48, y: -0.88461536}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 20ecce38e6510674d94a5d1dcf1bf61c
-      internalID: 447609689
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: hair_bob_one_handed_heavy_1
       rect:
         serializedVersion: 2
-        x: 215
+        x: 729
         y: 0
         width: 24
         height: 26
@@ -1064,7 +954,7 @@ TextureImporter:
       name: hair_bob_one_handed_heavy_2
       rect:
         serializedVersion: 2
-        x: 241
+        x: 755
         y: 0
         width: 24
         height: 26
@@ -1086,7 +976,7 @@ TextureImporter:
       name: hair_bob_one_handed_heavy_3
       rect:
         serializedVersion: 2
-        x: 27
+        x: 432
         y: 28
         width: 25
         height: 26
@@ -1108,7 +998,7 @@ TextureImporter:
       name: hair_bob_one_handed_heavy_4
       rect:
         serializedVersion: 2
-        x: 54
+        x: 459
         y: 28
         width: 25
         height: 26
@@ -1130,7 +1020,7 @@ TextureImporter:
       name: hair_bob_one_handed_heavy_5
       rect:
         serializedVersion: 2
-        x: 81
+        x: 486
         y: 28
         width: 25
         height: 26
@@ -1152,7 +1042,7 @@ TextureImporter:
       name: hair_bob_one_handed_double_6
       rect:
         serializedVersion: 2
-        x: 108
+        x: 513
         y: 28
         width: 25
         height: 26
@@ -1174,7 +1064,7 @@ TextureImporter:
       name: hair_bob_one_handed_shout_1
       rect:
         serializedVersion: 2
-        x: 135
+        x: 540
         y: 28
         width: 25
         height: 26
@@ -1196,7 +1086,7 @@ TextureImporter:
       name: hair_bob_one_handed_shout_2
       rect:
         serializedVersion: 2
-        x: 267
+        x: 781
         y: 0
         width: 24
         height: 26
@@ -1218,7 +1108,7 @@ TextureImporter:
       name: hair_bob_one_handed_shout_3
       rect:
         serializedVersion: 2
-        x: 357
+        x: 437
         y: 58
         width: 24
         height: 27
@@ -1240,7 +1130,7 @@ TextureImporter:
       name: hair_bob_one_handed_shout_4
       rect:
         serializedVersion: 2
-        x: 162
+        x: 567
         y: 28
         width: 25
         height: 26
@@ -1262,7 +1152,7 @@ TextureImporter:
       name: hair_bob_dual_attack_0
       rect:
         serializedVersion: 2
-        x: 189
+        x: 594
         y: 28
         width: 25
         height: 26
@@ -1284,7 +1174,7 @@ TextureImporter:
       name: hair_bob_dual_attack_2
       rect:
         serializedVersion: 2
-        x: 216
+        x: 621
         y: 28
         width: 25
         height: 26
@@ -1306,7 +1196,7 @@ TextureImporter:
       name: hair_bob_dual_attack_3
       rect:
         serializedVersion: 2
-        x: 243
+        x: 648
         y: 28
         width: 25
         height: 26
@@ -1328,7 +1218,7 @@ TextureImporter:
       name: hair_bob_dual_attack_4
       rect:
         serializedVersion: 2
-        x: 270
+        x: 675
         y: 28
         width: 25
         height: 26
@@ -1350,7 +1240,7 @@ TextureImporter:
       name: hair_bob_dual_attack_5
       rect:
         serializedVersion: 2
-        x: 297
+        x: 702
         y: 28
         width: 25
         height: 26
@@ -1372,7 +1262,7 @@ TextureImporter:
       name: hair_bob_dual_attack_6
       rect:
         serializedVersion: 2
-        x: 324
+        x: 729
         y: 28
         width: 25
         height: 26
@@ -1394,7 +1284,7 @@ TextureImporter:
       name: hair_bob_dual_spin_2
       rect:
         serializedVersion: 2
-        x: 169
+        x: 196
         y: 58
         width: 25
         height: 27
@@ -1416,7 +1306,7 @@ TextureImporter:
       name: hair_bob_dual_heavy_0
       rect:
         serializedVersion: 2
-        x: 351
+        x: 756
         y: 28
         width: 25
         height: 26
@@ -1438,7 +1328,7 @@ TextureImporter:
       name: hair_bob_dual_heavy_1
       rect:
         serializedVersion: 2
-        x: 293
+        x: 807
         y: 0
         width: 24
         height: 26
@@ -1460,7 +1350,7 @@ TextureImporter:
       name: hair_bob_dual_heavy_2
       rect:
         serializedVersion: 2
-        x: 319
+        x: 833
         y: 0
         width: 24
         height: 26
@@ -1482,7 +1372,7 @@ TextureImporter:
       name: hair_bob_dual_heavy_3
       rect:
         serializedVersion: 2
-        x: 378
+        x: 783
         y: 28
         width: 25
         height: 26
@@ -1504,7 +1394,7 @@ TextureImporter:
       name: hair_bob_dual_heavy_4
       rect:
         serializedVersion: 2
-        x: 405
+        x: 810
         y: 28
         width: 25
         height: 26
@@ -1523,32 +1413,10 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: hair_bob_two_handed_attack_0
-      rect:
-        serializedVersion: 2
-        x: 459
-        y: 28
-        width: 25
-        height: 26
-      alignment: 9
-      pivot: {x: 0.52, y: -0.9230769}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: ea86982130c0afd4d8fde1e86d575eee
-      internalID: 1518850298
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: hair_bob_two_handed_attack_1
       rect:
         serializedVersion: 2
-        x: 223
+        x: 250
         y: 58
         width: 25
         height: 27
@@ -1567,99 +1435,11 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: hair_bob_two_handed_cast_1
-      rect:
-        serializedVersion: 2
-        x: 486
-        y: 28
-        width: 25
-        height: 26
-      alignment: 9
-      pivot: {x: 0.52, y: -0.96153843}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 87a5c1c6e56178c41a165c30a9e41e20
-      internalID: 1863619961
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hair_bob_two_handed_cast_2
-      rect:
-        serializedVersion: 2
-        x: 345
-        y: 0
-        width: 24
-        height: 26
-      alignment: 9
-      pivot: {x: 0.5416667, y: -0.96153843}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 3e5627b5396cb8d4d9c89b721d734093
-      internalID: 509080852
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hair_bob_two_handed_cast_3
-      rect:
-        serializedVersion: 2
-        x: 383
-        y: 58
-        width: 24
-        height: 27
-      alignment: 9
-      pivot: {x: 0.5833333, y: -0.8888889}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 826daae6988dce64f9f5cb7f084aa414
-      internalID: -862695958
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hair_bob_two_handed_cast_4
-      rect:
-        serializedVersion: 2
-        x: 513
-        y: 28
-        width: 25
-        height: 26
-      alignment: 9
-      pivot: {x: 0.32, y: -0.9230769}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 72b6350a8511bfb439418341bf14828a
-      internalID: -676981441
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: hair_bob_two_handed_sweep_2
       rect:
         serializedVersion: 2
-        x: 540
-        y: 28
+        x: 108
+        y: 0
         width: 25
         height: 26
       alignment: 9
@@ -1680,8 +1460,8 @@ TextureImporter:
       name: hair_bob_two_handed_sweep_4
       rect:
         serializedVersion: 2
-        x: 567
-        y: 28
+        x: 135
+        y: 0
         width: 25
         height: 26
       alignment: 9
@@ -1702,8 +1482,8 @@ TextureImporter:
       name: hair_bob_two_handed_sweep_5
       rect:
         serializedVersion: 2
-        x: 594
-        y: 28
+        x: 162
+        y: 0
         width: 25
         height: 26
       alignment: 9
@@ -1724,8 +1504,8 @@ TextureImporter:
       name: hair_bob_two_handed_sweep_6
       rect:
         serializedVersion: 2
-        x: 621
-        y: 28
+        x: 189
+        y: 0
         width: 25
         height: 26
       alignment: 9
@@ -1746,7 +1526,7 @@ TextureImporter:
       name: hair_bob_two_handed_spin_0
       rect:
         serializedVersion: 2
-        x: 437
+        x: 543
         y: 59
         width: 26
         height: 26
@@ -1768,7 +1548,7 @@ TextureImporter:
       name: hair_bob_two_handed_spin_2
       rect:
         serializedVersion: 2
-        x: 250
+        x: 304
         y: 58
         width: 25
         height: 27
@@ -1790,7 +1570,7 @@ TextureImporter:
       name: hair_bob_two_handed_spin_5
       rect:
         serializedVersion: 2
-        x: 465
+        x: 571
         y: 59
         width: 26
         height: 26
@@ -1812,8 +1592,8 @@ TextureImporter:
       name: hair_bob_two_handed_heavy_0
       rect:
         serializedVersion: 2
-        x: 648
-        y: 28
+        x: 216
+        y: 0
         width: 25
         height: 26
       alignment: 9
@@ -1834,8 +1614,8 @@ TextureImporter:
       name: hair_bob_two_handed_heavy_1
       rect:
         serializedVersion: 2
-        x: 675
-        y: 28
+        x: 243
+        y: 0
         width: 25
         height: 26
       alignment: 9
@@ -1856,8 +1636,8 @@ TextureImporter:
       name: hair_bob_two_handed_heavy_2
       rect:
         serializedVersion: 2
-        x: 702
-        y: 28
+        x: 270
+        y: 0
         width: 25
         height: 26
       alignment: 9
@@ -1878,8 +1658,8 @@ TextureImporter:
       name: hair_bob_two_handed_heavy_3
       rect:
         serializedVersion: 2
-        x: 729
-        y: 28
+        x: 297
+        y: 0
         width: 25
         height: 26
       alignment: 9
@@ -1900,7 +1680,7 @@ TextureImporter:
       name: hair_bob_two_handed_double_1
       rect:
         serializedVersion: 2
-        x: 371
+        x: 859
         y: 0
         width: 24
         height: 26
@@ -1922,8 +1702,8 @@ TextureImporter:
       name: hair_bob_two_handed_double_2
       rect:
         serializedVersion: 2
-        x: 756
-        y: 28
+        x: 324
+        y: 0
         width: 25
         height: 26
       alignment: 9
@@ -1944,8 +1724,8 @@ TextureImporter:
       name: hair_bob_two_handed_double_3
       rect:
         serializedVersion: 2
-        x: 783
-        y: 28
+        x: 351
+        y: 0
         width: 25
         height: 26
       alignment: 9
@@ -1966,8 +1746,8 @@ TextureImporter:
       name: hair_bob_two_handed_double_4
       rect:
         serializedVersion: 2
-        x: 810
-        y: 28
+        x: 378
+        y: 0
         width: 25
         height: 26
       alignment: 9
@@ -1988,8 +1768,8 @@ TextureImporter:
       name: hair_bob_two_handed_double_5
       rect:
         serializedVersion: 2
-        x: 837
-        y: 28
+        x: 405
+        y: 0
         width: 25
         height: 26
       alignment: 9
@@ -2010,8 +1790,8 @@ TextureImporter:
       name: hair_bob_two_handed_double_6
       rect:
         serializedVersion: 2
-        x: 864
-        y: 28
+        x: 432
+        y: 0
         width: 25
         height: 26
       alignment: 9
@@ -2032,7 +1812,7 @@ TextureImporter:
       name: hair_bob_two_handed_double_7
       rect:
         serializedVersion: 2
-        x: 277
+        x: 331
         y: 58
         width: 25
         height: 27
@@ -2054,8 +1834,8 @@ TextureImporter:
       name: hair_bob_two_handed_double_10
       rect:
         serializedVersion: 2
-        x: 891
-        y: 28
+        x: 459
+        y: 0
         width: 25
         height: 26
       alignment: 9
@@ -2073,55 +1853,11 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: hair_bob_two_handed_double_12
-      rect:
-        serializedVersion: 2
-        x: 918
-        y: 28
-        width: 25
-        height: 26
-      alignment: 9
-      pivot: {x: 0.36, y: -0.9230769}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 927d8ccb34407b0488325352375d50c1
-      internalID: -1909831123
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hair_bob_two_handed_shout_1
-      rect:
-        serializedVersion: 2
-        x: 945
-        y: 28
-        width: 25
-        height: 26
-      alignment: 9
-      pivot: {x: 0.48, y: -0.9230769}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: e96434b2f32c48b43a180199cc98ed3b
-      internalID: 1560153794
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: hair_bob_two_handed_shout_2
       rect:
         serializedVersion: 2
-        x: 972
-        y: 28
+        x: 486
+        y: 0
         width: 25
         height: 26
       alignment: 9
@@ -2142,7 +1878,7 @@ TextureImporter:
       name: hair_bob_two_handed_shout_3
       rect:
         serializedVersion: 2
-        x: 304
+        x: 358
         y: 58
         width: 25
         height: 27
@@ -2164,8 +1900,8 @@ TextureImporter:
       name: hair_bob_two_handed_shout_4
       rect:
         serializedVersion: 2
-        x: 999
-        y: 28
+        x: 513
+        y: 0
         width: 25
         height: 26
       alignment: 9
@@ -2186,7 +1922,7 @@ TextureImporter:
       name: hair_bob_bow_attack_1
       rect:
         serializedVersion: 2
-        x: 0
+        x: 540
         y: 0
         width: 25
         height: 26
@@ -2208,7 +1944,7 @@ TextureImporter:
       name: hair_bob_bow_attack_2
       rect:
         serializedVersion: 2
-        x: 27
+        x: 567
         y: 0
         width: 25
         height: 26
@@ -2230,7 +1966,7 @@ TextureImporter:
       name: hair_bob_bow_power_shot_1
       rect:
         serializedVersion: 2
-        x: 54
+        x: 594
         y: 0
         width: 25
         height: 26
@@ -2252,7 +1988,7 @@ TextureImporter:
       name: hair_bob_bow_power_shot_2
       rect:
         serializedVersion: 2
-        x: 81
+        x: 621
         y: 0
         width: 25
         height: 26
@@ -2274,7 +2010,7 @@ TextureImporter:
       name: hair_bob_bow_power_shot_3
       rect:
         serializedVersion: 2
-        x: 108
+        x: 648
         y: 0
         width: 25
         height: 26
@@ -2296,7 +2032,7 @@ TextureImporter:
       name: hair_bob_bow_power_shot_4
       rect:
         serializedVersion: 2
-        x: 135
+        x: 675
         y: 0
         width: 25
         height: 26
@@ -2318,7 +2054,7 @@ TextureImporter:
       name: hair_bob_dual_double_3
       rect:
         serializedVersion: 2
-        x: 432
+        x: 837
         y: 28
         width: 25
         height: 26
@@ -2340,7 +2076,7 @@ TextureImporter:
       name: hair_bob_dual_double_6
       rect:
         serializedVersion: 2
-        x: 196
+        x: 223
         y: 58
         width: 25
         height: 27
@@ -2362,7 +2098,7 @@ TextureImporter:
       name: hair_bob_staff_attack_1
       rect:
         serializedVersion: 2
-        x: 162
+        x: 702
         y: 0
         width: 25
         height: 26
@@ -2376,6 +2112,666 @@ TextureImporter:
       bones: []
       spriteID: dbfdd5f040957c843ac5b85ab510790b
       internalID: -308556343
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_bob_one_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 923
+        y: 59
+        width: 25
+        height: 26
+      alignment: 9
+      pivot: {x: 0.48, y: -0.88461536}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e339f0a3acfd26d4cb6fec2df17506bf
+      internalID: -1782809249
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_bob_one_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 950
+        y: 59
+        width: 25
+        height: 26
+      alignment: 9
+      pivot: {x: 0.48, y: -0.9230769}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d50f7e1309e584a428f5bcf6984c8ef5
+      internalID: 1910203810
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_bob_one_handed_cast_8
+      rect:
+        serializedVersion: 2
+        x: 977
+        y: 59
+        width: 25
+        height: 26
+      alignment: 9
+      pivot: {x: 0.48, y: -0.9230769}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e7b27aba45e2a6140a11dccafb9cc43a
+      internalID: 20431005
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_bob_one_handed_cast_9
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 28
+        width: 25
+        height: 26
+      alignment: 9
+      pivot: {x: 0.48, y: -0.9230769}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a8895ee9a21109849856c20d81bca1af
+      internalID: 887367445
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_bob_one_handed_cast_11
+      rect:
+        serializedVersion: 2
+        x: 27
+        y: 28
+        width: 25
+        height: 26
+      alignment: 9
+      pivot: {x: 0.52, y: -0.9230769}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1c799a385bbe3284eb1cf7de40041e09
+      internalID: -1802243350
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_bob_one_handed_cast_14
+      rect:
+        serializedVersion: 2
+        x: 54
+        y: 28
+        width: 25
+        height: 26
+      alignment: 9
+      pivot: {x: 0.52, y: -0.96153843}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dab6592b7249cab4eb2b5dc64e74602a
+      internalID: 1619883756
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_bob_one_handed_cast_15
+      rect:
+        serializedVersion: 2
+        x: 81
+        y: 28
+        width: 25
+        height: 26
+      alignment: 9
+      pivot: {x: 0.52, y: -0.96153843}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7366a5246011d5a4e85709a76aa51dc9
+      internalID: 1316270237
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_bob_one_handed_cast_16
+      rect:
+        serializedVersion: 2
+        x: 108
+        y: 28
+        width: 25
+        height: 26
+      alignment: 9
+      pivot: {x: 0.52, y: -0.96153843}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b3b822fd375ad844ebdd0ee5180008c7
+      internalID: 1916656699
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_bob_one_handed_cast_17
+      rect:
+        serializedVersion: 2
+        x: 135
+        y: 28
+        width: 25
+        height: 26
+      alignment: 9
+      pivot: {x: 0.52, y: -0.96153843}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e1d2617b1142a6c4b98f9f927decb63f
+      internalID: -1322362073
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_bob_one_handed_cast_18
+      rect:
+        serializedVersion: 2
+        x: 162
+        y: 28
+        width: 25
+        height: 26
+      alignment: 9
+      pivot: {x: 0.52, y: -0.96153843}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 77946a075e7b0694093dc63abd2f811a
+      internalID: 1857117845
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_bob_one_handed_cast_19
+      rect:
+        serializedVersion: 2
+        x: 189
+        y: 28
+        width: 25
+        height: 26
+      alignment: 9
+      pivot: {x: 0.52, y: -0.96153843}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 28d3f785c573eec48ac08a90eadf1e2b
+      internalID: -736914240
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_bob_one_handed_cast_20
+      rect:
+        serializedVersion: 2
+        x: 115
+        y: 58
+        width: 25
+        height: 27
+      alignment: 9
+      pivot: {x: 0.56, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d8287ca599c952b42892a51a4993651a
+      internalID: 99667934
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_bob_one_handed_cast_21
+      rect:
+        serializedVersion: 2
+        x: 385
+        y: 58
+        width: 24
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5833333, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6a8a94d911c519548ab4a06c4e361c9c
+      internalID: 1434661115
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_bob_one_handed_cast_22
+      rect:
+        serializedVersion: 2
+        x: 411
+        y: 58
+        width: 24
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5833333, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d62414585175bcf49bd56914cf48c2d3
+      internalID: 2079936685
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_bob_one_handed_cast_23
+      rect:
+        serializedVersion: 2
+        x: 216
+        y: 28
+        width: 25
+        height: 26
+      alignment: 9
+      pivot: {x: 0.44, y: -0.96153843}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3497315b942b61a4283102d201edd016
+      internalID: 42826836
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_bob_one_handed_cast_24
+      rect:
+        serializedVersion: 2
+        x: 243
+        y: 28
+        width: 25
+        height: 26
+      alignment: 9
+      pivot: {x: 0.32, y: -0.9230769}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c82c104d1e0c2274e873fad774c9e050
+      internalID: -531396308
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_bob_one_handed_cast_25
+      rect:
+        serializedVersion: 2
+        x: 270
+        y: 28
+        width: 25
+        height: 26
+      alignment: 9
+      pivot: {x: 0.36, y: -0.9230769}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 69054b72b2024c444bf976a59b2886c1
+      internalID: -1175697288
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_bob_two_handed_cast_13
+      rect:
+        serializedVersion: 2
+        x: 864
+        y: 28
+        width: 25
+        height: 26
+      alignment: 9
+      pivot: {x: 0.52, y: -0.9230769}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 00031653389ea3142b2b5b1080fa8366
+      internalID: -611414503
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_bob_two_handed_cast_14
+      rect:
+        serializedVersion: 2
+        x: 891
+        y: 28
+        width: 25
+        height: 26
+      alignment: 9
+      pivot: {x: 0.52, y: -0.96153843}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a9967f7a84255114e8bdd8d30dc5155b
+      internalID: 544408188
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_bob_two_handed_cast_15
+      rect:
+        serializedVersion: 2
+        x: 918
+        y: 28
+        width: 25
+        height: 26
+      alignment: 9
+      pivot: {x: 0.52, y: -0.96153843}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0c8a3dd123dbcea4f8dc59dc2913eecb
+      internalID: -2051521005
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_bob_two_handed_cast_16
+      rect:
+        serializedVersion: 2
+        x: 945
+        y: 28
+        width: 25
+        height: 26
+      alignment: 9
+      pivot: {x: 0.52, y: -0.96153843}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5b6f712c1802d9244aa883d549eac987
+      internalID: -36778928
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_bob_two_handed_cast_17
+      rect:
+        serializedVersion: 2
+        x: 972
+        y: 28
+        width: 25
+        height: 26
+      alignment: 9
+      pivot: {x: 0.52, y: -0.96153843}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b9d4699ad97225b4bbf982dc171275a6
+      internalID: -1665950180
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_bob_two_handed_cast_18
+      rect:
+        serializedVersion: 2
+        x: 999
+        y: 28
+        width: 25
+        height: 26
+      alignment: 9
+      pivot: {x: 0.52, y: -0.96153843}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d75f5a7983b7bb84cbc0ecd40e4268a7
+      internalID: -1723575683
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_bob_two_handed_cast_19
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 25
+        height: 26
+      alignment: 9
+      pivot: {x: 0.52, y: -0.96153843}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bd35932b071dc33478067fc6a103c7f8
+      internalID: 19547342
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_bob_two_handed_cast_20
+      rect:
+        serializedVersion: 2
+        x: 277
+        y: 58
+        width: 25
+        height: 27
+      alignment: 9
+      pivot: {x: 0.56, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8522c82a507c4f54a8716023c9562275
+      internalID: -1048742869
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_bob_two_handed_cast_21
+      rect:
+        serializedVersion: 2
+        x: 463
+        y: 58
+        width: 24
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5833333, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5d1814ffe65636f428873080f661d408
+      internalID: 1110463634
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_bob_two_handed_cast_22
+      rect:
+        serializedVersion: 2
+        x: 489
+        y: 58
+        width: 24
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5833333, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 02ef112acbdc7a4408bd20dcbd8d5979
+      internalID: -349977817
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_bob_two_handed_cast_23
+      rect:
+        serializedVersion: 2
+        x: 27
+        y: 0
+        width: 25
+        height: 26
+      alignment: 9
+      pivot: {x: 0.44, y: -0.96153843}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3876d34b702bae746aaa7d7d5b8dca10
+      internalID: 2037916923
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_bob_two_handed_cast_24
+      rect:
+        serializedVersion: 2
+        x: 54
+        y: 0
+        width: 25
+        height: 26
+      alignment: 9
+      pivot: {x: 0.32, y: -0.9230769}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9b5b971268820364785d78a50c005dda
+      internalID: -701133376
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_bob_two_handed_cast_26
+      rect:
+        serializedVersion: 2
+        x: 81
+        y: 0
+        width: 25
+        height: 26
+      alignment: 9
+      pivot: {x: 0.36, y: -0.9230769}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c084af3e485cb644aa18f16feca106e2
+      internalID: 1120288164
       vertices: []
       indices: 
       edges: []
@@ -2420,15 +2816,28 @@ TextureImporter:
       hair_bob_one_handed_attack_3: 1522555684
       hair_bob_one_handed_attack_4: 1470499401
       hair_bob_one_handed_cast_0: -1034386479
-      hair_bob_one_handed_cast_2: 2003143647
-      hair_bob_one_handed_cast_3: -1596288028
-      hair_bob_one_handed_cast_4: 1960293594
+      hair_bob_one_handed_cast_1: -1782809249
+      hair_bob_one_handed_cast_11: -1802243350
+      hair_bob_one_handed_cast_14: 1619883756
+      hair_bob_one_handed_cast_15: 1316270237
+      hair_bob_one_handed_cast_16: 1916656699
+      hair_bob_one_handed_cast_17: -1322362073
+      hair_bob_one_handed_cast_18: 1857117845
+      hair_bob_one_handed_cast_19: -736914240
+      hair_bob_one_handed_cast_20: 99667934
+      hair_bob_one_handed_cast_21: 1434661115
+      hair_bob_one_handed_cast_22: 2079936685
+      hair_bob_one_handed_cast_23: 42826836
+      hair_bob_one_handed_cast_24: -531396308
+      hair_bob_one_handed_cast_25: -1175697288
+      hair_bob_one_handed_cast_5: 1910203810
+      hair_bob_one_handed_cast_8: 20431005
+      hair_bob_one_handed_cast_9: 887367445
       hair_bob_one_handed_die_0: 317870393
       hair_bob_one_handed_die_1: -2050834114
       hair_bob_one_handed_die_2: 2144273404
       hair_bob_one_handed_die_3: 35037001
       hair_bob_one_handed_double_6: 1725358174
-      hair_bob_one_handed_heavy_0: 447609689
       hair_bob_one_handed_heavy_1: -643065011
       hair_bob_one_handed_heavy_2: 1151792232
       hair_bob_one_handed_heavy_3: -584746518
@@ -2451,19 +2860,25 @@ TextureImporter:
       hair_bob_one_handed_sweep_0: -1778320624
       hair_bob_one_handed_sweep_1: -285977192
       hair_bob_one_handed_sweep_3: -1400925062
-      hair_bob_one_handed_sweep_4: -777999861
       hair_bob_one_handed_sweep_7: -1349671316
       hair_bob_one_handed_walk_4: -1453502532
       hair_bob_staff_attack_1: -308556343
-      hair_bob_two_handed_attack_0: 1518850298
       hair_bob_two_handed_attack_1: 550979633
-      hair_bob_two_handed_cast_1: 1863619961
-      hair_bob_two_handed_cast_2: 509080852
-      hair_bob_two_handed_cast_3: -862695958
-      hair_bob_two_handed_cast_4: -676981441
+      hair_bob_two_handed_cast_13: -611414503
+      hair_bob_two_handed_cast_14: 544408188
+      hair_bob_two_handed_cast_15: -2051521005
+      hair_bob_two_handed_cast_16: -36778928
+      hair_bob_two_handed_cast_17: -1665950180
+      hair_bob_two_handed_cast_18: -1723575683
+      hair_bob_two_handed_cast_19: 19547342
+      hair_bob_two_handed_cast_20: -1048742869
+      hair_bob_two_handed_cast_21: 1110463634
+      hair_bob_two_handed_cast_22: -349977817
+      hair_bob_two_handed_cast_23: 2037916923
+      hair_bob_two_handed_cast_24: -701133376
+      hair_bob_two_handed_cast_26: 1120288164
       hair_bob_two_handed_double_1: -2109422086
       hair_bob_two_handed_double_10: 1604951979
-      hair_bob_two_handed_double_12: -1909831123
       hair_bob_two_handed_double_2: 1958371406
       hair_bob_two_handed_double_3: -1229118910
       hair_bob_two_handed_double_4: 1345303890
@@ -2474,7 +2889,6 @@ TextureImporter:
       hair_bob_two_handed_heavy_1: -1485492699
       hair_bob_two_handed_heavy_2: -232973299
       hair_bob_two_handed_heavy_3: 272470912
-      hair_bob_two_handed_shout_1: 1560153794
       hair_bob_two_handed_shout_2: 1398681107
       hair_bob_two_handed_shout_3: -518665300
       hair_bob_two_handed_shout_4: 1682164229

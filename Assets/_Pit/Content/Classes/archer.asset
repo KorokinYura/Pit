@@ -123,8 +123,29 @@ MonoBehaviour:
         - {fileID: 235904263, guid: da0cb48595e1beb409a74c3bd96de2b8, type: 3}
         - {fileID: -889463097, guid: da0cb48595e1beb409a74c3bd96de2b8, type: 3}
         - {fileID: -1701895243, guid: da0cb48595e1beb409a74c3bd96de2b8, type: 3}
+        - {fileID: 383800649, guid: da0cb48595e1beb409a74c3bd96de2b8, type: 3}
+        - {fileID: 446854165, guid: da0cb48595e1beb409a74c3bd96de2b8, type: 3}
+        - {fileID: -363777219, guid: da0cb48595e1beb409a74c3bd96de2b8, type: 3}
+        - {fileID: 142504378, guid: da0cb48595e1beb409a74c3bd96de2b8, type: 3}
+        - {fileID: 620259535, guid: da0cb48595e1beb409a74c3bd96de2b8, type: 3}
+        - {fileID: 1710172502, guid: da0cb48595e1beb409a74c3bd96de2b8, type: 3}
+        - {fileID: 2134725476, guid: da0cb48595e1beb409a74c3bd96de2b8, type: 3}
+        - {fileID: -1122583920, guid: da0cb48595e1beb409a74c3bd96de2b8, type: 3}
+        - {fileID: 1242973524, guid: da0cb48595e1beb409a74c3bd96de2b8, type: 3}
+        - {fileID: 21028604, guid: da0cb48595e1beb409a74c3bd96de2b8, type: 3}
+        - {fileID: 1123081668, guid: da0cb48595e1beb409a74c3bd96de2b8, type: 3}
+        - {fileID: 996578587, guid: da0cb48595e1beb409a74c3bd96de2b8, type: 3}
+        - {fileID: -2066528707, guid: da0cb48595e1beb409a74c3bd96de2b8, type: 3}
+        - {fileID: -338515849, guid: da0cb48595e1beb409a74c3bd96de2b8, type: 3}
+        - {fileID: -690868848, guid: da0cb48595e1beb409a74c3bd96de2b8, type: 3}
+        - {fileID: -866061205, guid: da0cb48595e1beb409a74c3bd96de2b8, type: 3}
+        - {fileID: 1161341965, guid: da0cb48595e1beb409a74c3bd96de2b8, type: 3}
+        - {fileID: -654767227, guid: da0cb48595e1beb409a74c3bd96de2b8, type: 3}
+        - {fileID: 929142774, guid: da0cb48595e1beb409a74c3bd96de2b8, type: 3}
+        - {fileID: 774955387, guid: da0cb48595e1beb409a74c3bd96de2b8, type: 3}
+        - {fileID: -1234344511, guid: da0cb48595e1beb409a74c3bd96de2b8, type: 3}
         FramesPerSecond: 10
-      HitFrames: 04000000i
+      HitFrames: 18000000i
     - Motion: 30
       Clip:
         Frames:

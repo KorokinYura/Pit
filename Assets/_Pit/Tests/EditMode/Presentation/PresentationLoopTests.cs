@@ -753,14 +753,14 @@ namespace Pit.Tests.Presentation
             bool IsBurstDrawn() => rig.Scene.ViewRoot.GetComponentsInChildren<SpriteRenderer>().Any(renderer => renderer.enabled && burst.Ground.Contains(renderer.sprite));
 
             int frames = 0;
-            for (; frames < 40 && sim.EntityManager.IsComponentEnabled<Swing>(mage); frames++)
+            for (; frames < 60 && sim.EntityManager.IsComponentEnabled<Swing>(mage); frames++)
             {
                 loop.LateTick();
                 Assert.That((spells.Count, IsBurstDrawn()), Is.EqualTo((1, false)), $"frame {frames}");
                 sim.Tick();
             }
 
-            Assert.That(frames, Is.EqualTo(30), "precondition: a cast of three seconds");
+            Assert.That(frames, Is.EqualTo(50), "precondition: a cast of five seconds");
             loop.LateTick();
             Assert.That((spells.Count, IsBurstDrawn()), Is.EqualTo((0, true)));
         }
@@ -796,7 +796,7 @@ namespace Pit.Tests.Presentation
             var clip = rig.Assets.CastClip(new ContentId(MageContent.Meteor))!;
 
             int frames = 0;
-            for (; frames < 40 && sim.EntityManager.IsComponentEnabled<Swing>(mage); frames++)
+            for (; frames < 60 && sim.EntityManager.IsComponentEnabled<Swing>(mage); frames++)
             {
                 loop.LateTick();
                 Assert.That(container.Resolve<UnitViews>().TryGetView(mage, out var caster), Is.True);
@@ -807,7 +807,7 @@ namespace Pit.Tests.Presentation
                 sim.Tick();
             }
 
-            Assert.That(frames, Is.EqualTo(30), "precondition: a cast of three seconds");
+            Assert.That(frames, Is.EqualTo(50), "precondition: a cast of five seconds");
             loop.LateTick();
             container.Resolve<UnitViews>().TryGetView(mage, out var view);
             Assert.That(view!.CastRenderer!.enabled, Is.False, "the spell has left");

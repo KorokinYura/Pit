@@ -30,8 +30,9 @@ namespace Pit.Tests.Integration
         private const int KingStep = 8;
         private const string Bruna = "sergeant_bruna";
         private const string Cloak = "cloth_cloak";
-        /// <summary>Far more ticks than any step needs: only a class that can't finish one reaches it.</summary>
-        private const int StepLimit = 4_000;
+        /// <summary>Far more ticks than any step needs: only a class that can't finish one reaches it. The slowest is the mage, which
+        /// waits for mana at the rats (Yura, 2026-12-29: it stays so).</summary>
+        private const int StepLimit = 10_000;
 
         private static readonly string[] Potions = { "heal_potion", "mana_potion" };
 

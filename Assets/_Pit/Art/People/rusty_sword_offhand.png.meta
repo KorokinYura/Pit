@@ -590,7 +590,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 264
-        y: 25
+        y: 37
         width: 16
         height: 19
       alignment: 9
@@ -612,7 +612,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 282
-        y: 25
+        y: 37
         width: 16
         height: 19
       alignment: 9
@@ -634,7 +634,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 300
-        y: 25
+        y: 37
         width: 16
         height: 19
       alignment: 9
@@ -656,7 +656,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 318
-        y: 25
+        y: 37
         width: 16
         height: 19
       alignment: 9
@@ -678,7 +678,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 336
-        y: 25
+        y: 37
         width: 16
         height: 19
       alignment: 9
@@ -700,7 +700,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 354
-        y: 25
+        y: 37
         width: 16
         height: 19
       alignment: 9
@@ -722,7 +722,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 372
-        y: 25
+        y: 37
         width: 16
         height: 19
       alignment: 9
@@ -744,7 +744,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 390
-        y: 25
+        y: 37
         width: 16
         height: 19
       alignment: 9
@@ -766,7 +766,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 408
-        y: 25
+        y: 37
         width: 16
         height: 19
       alignment: 9
@@ -788,7 +788,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 426
-        y: 25
+        y: 37
         width: 16
         height: 19
       alignment: 9
@@ -810,7 +810,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 444
-        y: 25
+        y: 37
         width: 16
         height: 19
       alignment: 9
@@ -832,7 +832,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 20
+        y: 32
         width: 11
         height: 24
       alignment: 9
@@ -853,8 +853,8 @@ TextureImporter:
       name: rusty_sword_offhand_one_handed_die_2
       rect:
         serializedVersion: 2
-        x: 17
-        y: 1
+        x: 380
+        y: 13
         width: 20
         height: 17
       alignment: 9
@@ -875,8 +875,8 @@ TextureImporter:
       name: rusty_sword_offhand_one_handed_die_3
       rect:
         serializedVersion: 2
-        x: 315
-        y: 3
+        x: 678
+        y: 15
         width: 21
         height: 15
       alignment: 9
@@ -898,7 +898,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 462
-        y: 25
+        y: 37
         width: 16
         height: 19
       alignment: 9
@@ -920,7 +920,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 480
-        y: 25
+        y: 37
         width: 16
         height: 19
       alignment: 9
@@ -942,7 +942,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 498
-        y: 25
+        y: 37
         width: 16
         height: 19
       alignment: 9
@@ -964,7 +964,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 516
-        y: 25
+        y: 37
         width: 16
         height: 19
       alignment: 9
@@ -986,7 +986,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 534
-        y: 25
+        y: 37
         width: 16
         height: 19
       alignment: 9
@@ -1007,8 +1007,8 @@ TextureImporter:
       name: rusty_sword_offhand_one_handed_cast_0
       rect:
         serializedVersion: 2
-        x: 894
-        y: 25
+        x: 930
+        y: 37
         width: 15
         height: 19
       alignment: 9
@@ -1029,12 +1029,12 @@ TextureImporter:
       name: rusty_sword_offhand_one_handed_cast_1
       rect:
         serializedVersion: 2
-        x: 984
-        y: 26
+        x: 108
+        y: 12
         width: 15
         height: 18
       alignment: 9
-      pivot: {x: 0.33333334, y: -0.5555556}
+      pivot: {x: 0.33333334, y: -0.33333334}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1051,12 +1051,12 @@ TextureImporter:
       name: rusty_sword_offhand_one_handed_cast_2
       rect:
         serializedVersion: 2
-        x: 911
-        y: 25
+        x: 125
+        y: 12
         width: 15
-        height: 19
+        height: 18
       alignment: 9
-      pivot: {x: 0.33333334, y: -0.6315789}
+      pivot: {x: 0.33333334, y: -0.33333334}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1073,12 +1073,12 @@ TextureImporter:
       name: rusty_sword_offhand_one_handed_cast_3
       rect:
         serializedVersion: 2
-        x: 1001
-        y: 26
+        x: 142
+        y: 12
         width: 15
         height: 18
       alignment: 9
-      pivot: {x: 0.33333334, y: -0.7222222}
+      pivot: {x: 0.33333334, y: -0.3888889}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1095,12 +1095,12 @@ TextureImporter:
       name: rusty_sword_offhand_one_handed_cast_4
       rect:
         serializedVersion: 2
-        x: 552
-        y: 25
-        width: 16
-        height: 19
+        x: 159
+        y: 12
+        width: 15
+        height: 18
       alignment: 9
-      pivot: {x: 1.0625, y: -0.57894737}
+      pivot: {x: 0.33333334, y: -0.3888889}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1117,12 +1117,12 @@ TextureImporter:
       name: rusty_sword_offhand_one_handed_cast_5
       rect:
         serializedVersion: 2
-        x: 570
-        y: 25
-        width: 16
+        x: 947
+        y: 37
+        width: 15
         height: 19
       alignment: 9
-      pivot: {x: 1.125, y: -0.36842105}
+      pivot: {x: 0.33333334, y: -0.36842105}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1139,8 +1139,8 @@ TextureImporter:
       name: rusty_sword_offhand_one_handed_sweep_0
       rect:
         serializedVersion: 2
-        x: 588
-        y: 25
+        x: 624
+        y: 37
         width: 16
         height: 19
       alignment: 9
@@ -1162,7 +1162,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 194
-        y: 24
+        y: 36
         width: 16
         height: 20
       alignment: 9
@@ -1183,8 +1183,8 @@ TextureImporter:
       name: rusty_sword_offhand_one_handed_sweep_2
       rect:
         serializedVersion: 2
-        x: 966
-        y: 26
+        x: 90
+        y: 12
         width: 16
         height: 18
       alignment: 9
@@ -1206,7 +1206,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 212
-        y: 24
+        y: 36
         width: 16
         height: 20
       alignment: 9
@@ -1227,8 +1227,8 @@ TextureImporter:
       name: rusty_sword_offhand_one_handed_sweep_4
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
+        x: 363
+        y: 12
         width: 15
         height: 18
       alignment: 9
@@ -1249,8 +1249,8 @@ TextureImporter:
       name: rusty_sword_offhand_one_handed_sweep_5
       rect:
         serializedVersion: 2
-        x: 606
-        y: 25
+        x: 642
+        y: 37
         width: 16
         height: 19
       alignment: 9
@@ -1271,8 +1271,8 @@ TextureImporter:
       name: rusty_sword_offhand_one_handed_sweep_6
       rect:
         serializedVersion: 2
-        x: 624
-        y: 25
+        x: 660
+        y: 37
         width: 16
         height: 19
       alignment: 9
@@ -1293,8 +1293,8 @@ TextureImporter:
       name: rusty_sword_offhand_one_handed_sweep_7
       rect:
         serializedVersion: 2
-        x: 642
-        y: 25
+        x: 678
+        y: 37
         width: 16
         height: 19
       alignment: 9
@@ -1316,7 +1316,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 104
-        y: 23
+        y: 35
         width: 16
         height: 21
       alignment: 9
@@ -1337,8 +1337,8 @@ TextureImporter:
       name: rusty_sword_offhand_one_handed_spin_1
       rect:
         serializedVersion: 2
-        x: 303
-        y: 2
+        x: 666
+        y: 14
         width: 10
         height: 16
       alignment: 9
@@ -1359,8 +1359,8 @@ TextureImporter:
       name: rusty_sword_offhand_one_handed_spin_2
       rect:
         serializedVersion: 2
-        x: 185
-        y: 1
+        x: 548
+        y: 13
         width: 13
         height: 17
       alignment: 9
@@ -1381,8 +1381,8 @@ TextureImporter:
       name: rusty_sword_offhand_one_handed_spin_3
       rect:
         serializedVersion: 2
-        x: 680
-        y: 9
+        x: 26
+        y: 1
         width: 6
         height: 9
       alignment: 9
@@ -1404,7 +1404,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 37
-        y: 21
+        y: 33
         width: 10
         height: 23
       alignment: 9
@@ -1426,7 +1426,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 175
-        y: 24
+        y: 36
         width: 17
         height: 20
       alignment: 9
@@ -1447,8 +1447,8 @@ TextureImporter:
       name: rusty_sword_offhand_one_handed_spin_6
       rect:
         serializedVersion: 2
-        x: 660
-        y: 25
+        x: 696
+        y: 37
         width: 16
         height: 19
       alignment: 9
@@ -1470,7 +1470,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 230
-        y: 24
+        y: 36
         width: 16
         height: 20
       alignment: 9
@@ -1491,8 +1491,8 @@ TextureImporter:
       name: rusty_sword_offhand_one_handed_heavy_1
       rect:
         serializedVersion: 2
-        x: 678
-        y: 25
+        x: 714
+        y: 37
         width: 16
         height: 19
       alignment: 9
@@ -1513,8 +1513,8 @@ TextureImporter:
       name: rusty_sword_offhand_one_handed_heavy_2
       rect:
         serializedVersion: 2
-        x: 696
-        y: 25
+        x: 732
+        y: 37
         width: 16
         height: 19
       alignment: 9
@@ -1535,8 +1535,8 @@ TextureImporter:
       name: rusty_sword_offhand_one_handed_heavy_3
       rect:
         serializedVersion: 2
-        x: 714
-        y: 25
+        x: 750
+        y: 37
         width: 16
         height: 19
       alignment: 9
@@ -1557,8 +1557,8 @@ TextureImporter:
       name: rusty_sword_offhand_one_handed_heavy_4
       rect:
         serializedVersion: 2
-        x: 732
-        y: 25
+        x: 768
+        y: 37
         width: 16
         height: 19
       alignment: 9
@@ -1579,8 +1579,8 @@ TextureImporter:
       name: rusty_sword_offhand_one_handed_heavy_5
       rect:
         serializedVersion: 2
-        x: 750
-        y: 25
+        x: 786
+        y: 37
         width: 16
         height: 19
       alignment: 9
@@ -1601,8 +1601,8 @@ TextureImporter:
       name: rusty_sword_offhand_one_handed_double_4
       rect:
         serializedVersion: 2
-        x: 768
-        y: 25
+        x: 804
+        y: 37
         width: 16
         height: 19
       alignment: 9
@@ -1623,8 +1623,8 @@ TextureImporter:
       name: rusty_sword_offhand_one_handed_double_6
       rect:
         serializedVersion: 2
-        x: 786
-        y: 25
+        x: 822
+        y: 37
         width: 16
         height: 19
       alignment: 9
@@ -1645,8 +1645,8 @@ TextureImporter:
       name: rusty_sword_offhand_one_handed_double_7
       rect:
         serializedVersion: 2
-        x: 804
-        y: 25
+        x: 840
+        y: 37
         width: 16
         height: 19
       alignment: 9
@@ -1667,8 +1667,8 @@ TextureImporter:
       name: rusty_sword_offhand_one_handed_shout_0
       rect:
         serializedVersion: 2
-        x: 822
-        y: 25
+        x: 858
+        y: 37
         width: 16
         height: 19
       alignment: 9
@@ -1689,8 +1689,8 @@ TextureImporter:
       name: rusty_sword_offhand_one_handed_shout_1
       rect:
         serializedVersion: 2
-        x: 840
-        y: 25
+        x: 876
+        y: 37
         width: 16
         height: 19
       alignment: 9
@@ -1711,8 +1711,8 @@ TextureImporter:
       name: rusty_sword_offhand_one_handed_shout_2
       rect:
         serializedVersion: 2
-        x: 858
-        y: 25
+        x: 894
+        y: 37
         width: 16
         height: 19
       alignment: 9
@@ -1733,8 +1733,8 @@ TextureImporter:
       name: rusty_sword_offhand_one_handed_shout_3
       rect:
         serializedVersion: 2
-        x: 876
-        y: 25
+        x: 912
+        y: 37
         width: 16
         height: 19
       alignment: 9
@@ -1755,8 +1755,8 @@ TextureImporter:
       name: rusty_sword_offhand_dual_idle_0
       rect:
         serializedVersion: 2
-        x: 385
-        y: 5
+        x: 748
+        y: 17
         width: 22
         height: 13
       alignment: 9
@@ -1777,8 +1777,8 @@ TextureImporter:
       name: rusty_sword_offhand_dual_idle_1
       rect:
         serializedVersion: 2
-        x: 361
-        y: 4
+        x: 724
+        y: 16
         width: 22
         height: 14
       alignment: 9
@@ -1799,8 +1799,8 @@ TextureImporter:
       name: rusty_sword_offhand_dual_idle_2
       rect:
         serializedVersion: 2
-        x: 409
-        y: 5
+        x: 772
+        y: 17
         width: 22
         height: 13
       alignment: 9
@@ -1821,8 +1821,8 @@ TextureImporter:
       name: rusty_sword_offhand_dual_ready_0
       rect:
         serializedVersion: 2
-        x: 200
-        y: 2
+        x: 563
+        y: 14
         width: 19
         height: 16
       alignment: 9
@@ -1843,8 +1843,8 @@ TextureImporter:
       name: rusty_sword_offhand_dual_ready_1
       rect:
         serializedVersion: 2
-        x: 39
-        y: 1
+        x: 402
+        y: 13
         width: 19
         height: 17
       alignment: 9
@@ -1865,8 +1865,8 @@ TextureImporter:
       name: rusty_sword_offhand_dual_ready_2
       rect:
         serializedVersion: 2
-        x: 221
-        y: 2
+        x: 584
+        y: 14
         width: 19
         height: 16
       alignment: 9
@@ -1887,8 +1887,8 @@ TextureImporter:
       name: rusty_sword_offhand_dual_walk_0
       rect:
         serializedVersion: 2
-        x: 60
-        y: 1
+        x: 423
+        y: 13
         width: 19
         height: 17
       alignment: 9
@@ -1909,8 +1909,8 @@ TextureImporter:
       name: rusty_sword_offhand_dual_walk_1
       rect:
         serializedVersion: 2
-        x: 81
-        y: 1
+        x: 444
+        y: 13
         width: 19
         height: 17
       alignment: 9
@@ -1931,8 +1931,8 @@ TextureImporter:
       name: rusty_sword_offhand_dual_walk_4
       rect:
         serializedVersion: 2
-        x: 102
-        y: 1
+        x: 465
+        y: 13
         width: 19
         height: 17
       alignment: 9
@@ -1953,8 +1953,8 @@ TextureImporter:
       name: rusty_sword_offhand_dual_die_0
       rect:
         serializedVersion: 2
-        x: 433
-        y: 5
+        x: 796
+        y: 17
         width: 22
         height: 13
       alignment: 9
@@ -1975,8 +1975,8 @@ TextureImporter:
       name: rusty_sword_offhand_dual_attack_0
       rect:
         serializedVersion: 2
-        x: 242
-        y: 2
+        x: 605
+        y: 14
         width: 19
         height: 16
       alignment: 9
@@ -1997,8 +1997,8 @@ TextureImporter:
       name: rusty_sword_offhand_dual_attack_1
       rect:
         serializedVersion: 2
-        x: 928
-        y: 26
+        x: 964
+        y: 38
         width: 17
         height: 18
       alignment: 9
@@ -2020,7 +2020,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 122
-        y: 23
+        y: 35
         width: 12
         height: 21
       alignment: 9
@@ -2042,7 +2042,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 13
-        y: 20
+        y: 32
         width: 11
         height: 24
       alignment: 9
@@ -2063,8 +2063,8 @@ TextureImporter:
       name: rusty_sword_offhand_dual_attack_4
       rect:
         serializedVersion: 2
-        x: 558
-        y: 7
+        x: 921
+        y: 19
         width: 24
         height: 11
       alignment: 9
@@ -2085,8 +2085,8 @@ TextureImporter:
       name: rusty_sword_offhand_dual_attack_5
       rect:
         serializedVersion: 2
-        x: 481
-        y: 5
+        x: 844
+        y: 17
         width: 21
         height: 13
       alignment: 9
@@ -2108,7 +2108,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 136
-        y: 23
+        y: 35
         width: 11
         height: 21
       alignment: 9
@@ -2129,8 +2129,8 @@ TextureImporter:
       name: rusty_sword_offhand_dual_spin_0
       rect:
         serializedVersion: 2
-        x: 529
-        y: 6
+        x: 892
+        y: 18
         width: 20
         height: 12
       alignment: 9
@@ -2151,8 +2151,8 @@ TextureImporter:
       name: rusty_sword_offhand_dual_spin_1
       rect:
         serializedVersion: 2
-        x: 635
-        y: 7
+        x: 998
+        y: 19
         width: 17
         height: 11
       alignment: 9
@@ -2173,8 +2173,8 @@ TextureImporter:
       name: rusty_sword_offhand_dual_spin_2
       rect:
         serializedVersion: 2
-        x: 707
-        y: 17
+        x: 53
+        y: 9
         width: 1
         height: 1
       alignment: 9
@@ -2195,8 +2195,8 @@ TextureImporter:
       name: rusty_sword_offhand_dual_spin_3
       rect:
         serializedVersion: 2
-        x: 688
-        y: 10
+        x: 34
+        y: 2
         width: 17
         height: 8
       alignment: 9
@@ -2217,8 +2217,8 @@ TextureImporter:
       name: rusty_sword_offhand_dual_spin_4
       rect:
         serializedVersion: 2
-        x: 551
-        y: 6
+        x: 914
+        y: 18
         width: 5
         height: 12
       alignment: 9
@@ -2239,8 +2239,8 @@ TextureImporter:
       name: rusty_sword_offhand_dual_spin_5
       rect:
         serializedVersion: 2
-        x: 610
-        y: 7
+        x: 973
+        y: 19
         width: 23
         height: 11
       alignment: 9
@@ -2261,8 +2261,8 @@ TextureImporter:
       name: rusty_sword_offhand_dual_spin_6
       rect:
         serializedVersion: 2
-        x: 654
-        y: 8
+        x: 0
+        y: 0
         width: 24
         height: 10
       alignment: 9
@@ -2284,7 +2284,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 49
-        y: 21
+        y: 33
         width: 10
         height: 23
       alignment: 9
@@ -2306,7 +2306,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 92
-        y: 22
+        y: 34
         width: 10
         height: 22
       alignment: 9
@@ -2328,7 +2328,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 26
-        y: 20
+        y: 32
         width: 9
         height: 24
       alignment: 9
@@ -2349,8 +2349,8 @@ TextureImporter:
       name: rusty_sword_offhand_dual_heavy_3
       rect:
         serializedVersion: 2
-        x: 584
-        y: 7
+        x: 947
+        y: 19
         width: 24
         height: 11
       alignment: 9
@@ -2371,8 +2371,8 @@ TextureImporter:
       name: rusty_sword_offhand_dual_heavy_4
       rect:
         serializedVersion: 2
-        x: 338
-        y: 3
+        x: 701
+        y: 15
         width: 21
         height: 15
       alignment: 9
@@ -2394,7 +2394,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 149
-        y: 23
+        y: 35
         width: 11
         height: 21
       alignment: 9
@@ -2415,8 +2415,8 @@ TextureImporter:
       name: rusty_sword_offhand_dual_shout_0
       rect:
         serializedVersion: 2
-        x: 123
-        y: 1
+        x: 486
+        y: 13
         width: 19
         height: 17
       alignment: 9
@@ -2437,8 +2437,8 @@ TextureImporter:
       name: rusty_sword_offhand_dual_shout_1
       rect:
         serializedVersion: 2
-        x: 263
-        y: 2
+        x: 626
+        y: 14
         width: 18
         height: 16
       alignment: 9
@@ -2459,8 +2459,8 @@ TextureImporter:
       name: rusty_sword_offhand_dual_shout_2
       rect:
         serializedVersion: 2
-        x: 283
-        y: 2
+        x: 646
+        y: 14
         width: 18
         height: 16
       alignment: 9
@@ -2481,8 +2481,8 @@ TextureImporter:
       name: rusty_sword_offhand_dual_shout_3
       rect:
         serializedVersion: 2
-        x: 144
-        y: 1
+        x: 507
+        y: 13
         width: 19
         height: 17
       alignment: 9
@@ -2504,7 +2504,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 248
-        y: 24
+        y: 36
         width: 14
         height: 20
       alignment: 9
@@ -2525,8 +2525,8 @@ TextureImporter:
       name: rusty_sword_offhand_dual_double_1
       rect:
         serializedVersion: 2
-        x: 947
-        y: 26
+        x: 983
+        y: 38
         width: 17
         height: 18
       alignment: 9
@@ -2547,8 +2547,8 @@ TextureImporter:
       name: rusty_sword_offhand_dual_double_2
       rect:
         serializedVersion: 2
-        x: 457
-        y: 5
+        x: 820
+        y: 17
         width: 22
         height: 13
       alignment: 9
@@ -2570,7 +2570,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 61
-        y: 22
+        y: 34
         width: 14
         height: 22
       alignment: 9
@@ -2591,8 +2591,8 @@ TextureImporter:
       name: rusty_sword_offhand_dual_double_4
       rect:
         serializedVersion: 2
-        x: 165
-        y: 1
+        x: 528
+        y: 13
         width: 18
         height: 17
       alignment: 9
@@ -2613,8 +2613,8 @@ TextureImporter:
       name: rusty_sword_offhand_dual_double_5
       rect:
         serializedVersion: 2
-        x: 504
-        y: 6
+        x: 867
+        y: 18
         width: 23
         height: 12
       alignment: 9
@@ -2636,7 +2636,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 77
-        y: 22
+        y: 34
         width: 13
         height: 22
       alignment: 9
@@ -2658,7 +2658,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 162
-        y: 23
+        y: 35
         width: 11
         height: 21
       alignment: 9
@@ -2671,6 +2671,468 @@ TextureImporter:
       bones: []
       spriteID: d01cb191b5630ae4ebe30b8c2d69f172
       internalID: 995754550
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_cast_6
+      rect:
+        serializedVersion: 2
+        x: 1002
+        y: 38
+        width: 16
+        height: 18
+      alignment: 9
+      pivot: {x: 0.375, y: -0.44444445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6138238a93054fd44867fd0f2af6da4d
+      internalID: 1298430417
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_cast_7
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 12
+        width: 16
+        height: 18
+      alignment: 9
+      pivot: {x: 0.375, y: -0.44444445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d43c4738857db874aa0a2dc554384d56
+      internalID: -54762066
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_cast_8
+      rect:
+        serializedVersion: 2
+        x: 18
+        y: 12
+        width: 16
+        height: 18
+      alignment: 9
+      pivot: {x: 0.375, y: -0.44444445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5f1b82fd0236b9040988e3b37cbd82dc
+      internalID: 1911444078
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_cast_9
+      rect:
+        serializedVersion: 2
+        x: 36
+        y: 12
+        width: 16
+        height: 18
+      alignment: 9
+      pivot: {x: 0.375, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a36b0bb685f9afd4c8119a8f5499cb94
+      internalID: 670774291
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_cast_10
+      rect:
+        serializedVersion: 2
+        x: 54
+        y: 12
+        width: 16
+        height: 18
+      alignment: 9
+      pivot: {x: 0.375, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2e2ceadd3ae595f4a95a7979f91794ee
+      internalID: 698334860
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_cast_11
+      rect:
+        serializedVersion: 2
+        x: 176
+        y: 12
+        width: 15
+        height: 18
+      alignment: 9
+      pivot: {x: 0.33333334, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 35e9085801440004e92466a152cdae8f
+      internalID: 224886404
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_cast_12
+      rect:
+        serializedVersion: 2
+        x: 193
+        y: 12
+        width: 15
+        height: 18
+      alignment: 9
+      pivot: {x: 0.33333334, y: -0.5555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 842a3a5c6fa6d3b4d87c1d78980226f1
+      internalID: -1083177018
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_cast_13
+      rect:
+        serializedVersion: 2
+        x: 210
+        y: 12
+        width: 15
+        height: 18
+      alignment: 9
+      pivot: {x: 0.33333334, y: -0.5555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 81ce539d8fe4f1a4291bf3911c51c6f1
+      internalID: 975097323
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_cast_14
+      rect:
+        serializedVersion: 2
+        x: 72
+        y: 12
+        width: 16
+        height: 18
+      alignment: 9
+      pivot: {x: 0.375, y: -0.5555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 94a696a84b73a404a868c7de58f08e0a
+      internalID: 1442573534
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_cast_15
+      rect:
+        serializedVersion: 2
+        x: 227
+        y: 12
+        width: 15
+        height: 18
+      alignment: 9
+      pivot: {x: 0.33333334, y: -0.6111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 40d82eeef1adef8468baeb746f800481
+      internalID: 255491939
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_cast_16
+      rect:
+        serializedVersion: 2
+        x: 244
+        y: 12
+        width: 15
+        height: 18
+      alignment: 9
+      pivot: {x: 0.33333334, y: -0.6111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f4eab349f2dea644ca3544975a321d2b
+      internalID: -1495274635
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_cast_17
+      rect:
+        serializedVersion: 2
+        x: 261
+        y: 12
+        width: 15
+        height: 18
+      alignment: 9
+      pivot: {x: 0.33333334, y: -0.6111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c81ca170aab100644a70ba76e1d67d76
+      internalID: -1166442548
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_cast_18
+      rect:
+        serializedVersion: 2
+        x: 278
+        y: 12
+        width: 15
+        height: 18
+      alignment: 9
+      pivot: {x: 0.33333334, y: -0.6666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8131cc28a26f1064cb8ffd31e67c84f3
+      internalID: 1612513584
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_cast_19
+      rect:
+        serializedVersion: 2
+        x: 295
+        y: 12
+        width: 15
+        height: 18
+      alignment: 9
+      pivot: {x: 0.33333334, y: -0.6666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b96c5f3a980e0534189da544d19dd099
+      internalID: -649321906
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_cast_20
+      rect:
+        serializedVersion: 2
+        x: 312
+        y: 12
+        width: 15
+        height: 18
+      alignment: 9
+      pivot: {x: 0.33333334, y: -0.6666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7f95b65d897d6104491a21ff40762c10
+      internalID: 440237955
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_cast_21
+      rect:
+        serializedVersion: 2
+        x: 329
+        y: 12
+        width: 15
+        height: 18
+      alignment: 9
+      pivot: {x: 0.33333334, y: -0.7222222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: db7c2606da1fec449bc311ba700ee1e6
+      internalID: 368253822
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_cast_22
+      rect:
+        serializedVersion: 2
+        x: 346
+        y: 12
+        width: 15
+        height: 18
+      alignment: 9
+      pivot: {x: 0.33333334, y: -0.7222222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 26ecfc3ef65ba4b489935738cf7a84a2
+      internalID: 1785759113
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_cast_23
+      rect:
+        serializedVersion: 2
+        x: 552
+        y: 37
+        width: 16
+        height: 19
+      alignment: 9
+      pivot: {x: 0.625, y: -0.6315789}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b11106f480d796341ba1b6f3dc352227
+      internalID: 858104799
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_cast_24
+      rect:
+        serializedVersion: 2
+        x: 570
+        y: 37
+        width: 16
+        height: 19
+      alignment: 9
+      pivot: {x: 1.0625, y: -0.57894737}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 516793cc264a3cf4f973da13223ce9e9
+      internalID: -1161630838
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_cast_25
+      rect:
+        serializedVersion: 2
+        x: 588
+        y: 37
+        width: 16
+        height: 19
+      alignment: 9
+      pivot: {x: 1.125, y: -0.47368422}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1b3370cebb4259940ac7534d7a042422
+      internalID: 640347505
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_offhand_one_handed_cast_26
+      rect:
+        serializedVersion: 2
+        x: 606
+        y: 37
+        width: 16
+        height: 19
+      alignment: 9
+      pivot: {x: 1.125, y: -0.36842105}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e4463777d32352d45825ff02a647ceb2
+      internalID: -604960600
       vertices: []
       indices: 
       edges: []
@@ -2738,10 +3200,31 @@ TextureImporter:
       rusty_sword_offhand_one_handed_attack_4: -1883060596
       rusty_sword_offhand_one_handed_cast_0: 149729048
       rusty_sword_offhand_one_handed_cast_1: 50986192
+      rusty_sword_offhand_one_handed_cast_10: 698334860
+      rusty_sword_offhand_one_handed_cast_11: 224886404
+      rusty_sword_offhand_one_handed_cast_12: -1083177018
+      rusty_sword_offhand_one_handed_cast_13: 975097323
+      rusty_sword_offhand_one_handed_cast_14: 1442573534
+      rusty_sword_offhand_one_handed_cast_15: 255491939
+      rusty_sword_offhand_one_handed_cast_16: -1495274635
+      rusty_sword_offhand_one_handed_cast_17: -1166442548
+      rusty_sword_offhand_one_handed_cast_18: 1612513584
+      rusty_sword_offhand_one_handed_cast_19: -649321906
       rusty_sword_offhand_one_handed_cast_2: 1828405290
+      rusty_sword_offhand_one_handed_cast_20: 440237955
+      rusty_sword_offhand_one_handed_cast_21: 368253822
+      rusty_sword_offhand_one_handed_cast_22: 1785759113
+      rusty_sword_offhand_one_handed_cast_23: 858104799
+      rusty_sword_offhand_one_handed_cast_24: -1161630838
+      rusty_sword_offhand_one_handed_cast_25: 640347505
+      rusty_sword_offhand_one_handed_cast_26: -604960600
       rusty_sword_offhand_one_handed_cast_3: 1527586127
       rusty_sword_offhand_one_handed_cast_4: 4904699
       rusty_sword_offhand_one_handed_cast_5: 2057680504
+      rusty_sword_offhand_one_handed_cast_6: 1298430417
+      rusty_sword_offhand_one_handed_cast_7: -54762066
+      rusty_sword_offhand_one_handed_cast_8: 1911444078
+      rusty_sword_offhand_one_handed_cast_9: 670774291
       rusty_sword_offhand_one_handed_die_0: -706571192
       rusty_sword_offhand_one_handed_die_1: -677199056
       rusty_sword_offhand_one_handed_die_2: -1637024245

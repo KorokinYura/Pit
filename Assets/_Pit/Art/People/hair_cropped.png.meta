@@ -486,94 +486,6 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: hair_cropped_one_handed_cast_2
-      rect:
-        serializedVersion: 2
-        x: 356
-        y: 25
-        width: 23
-        height: 15
-      alignment: 9
-      pivot: {x: 0.5652174, y: -2.2666667}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 3554039568e09184f9e8cbc8b518a641
-      internalID: -1366190431
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hair_cropped_one_handed_cast_3
-      rect:
-        serializedVersion: 2
-        x: 381
-        y: 25
-        width: 23
-        height: 15
-      alignment: 9
-      pivot: {x: 0.6086956, y: -2.2666667}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 18232ca645a28d04d895c45ccfb45825
-      internalID: 1584486932
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hair_cropped_one_handed_sweep_0
-      rect:
-        serializedVersion: 2
-        x: 406
-        y: 25
-        width: 23
-        height: 15
-      alignment: 9
-      pivot: {x: 0.5217391, y: -2.2}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: bc588fc5eb95b4a428cf4939bc639c9d
-      internalID: 968888312
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hair_cropped_one_handed_sweep_4
-      rect:
-        serializedVersion: 2
-        x: 431
-        y: 25
-        width: 23
-        height: 15
-      alignment: 9
-      pivot: {x: 0.39130434, y: -2.2}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 14684eba972437f40a597cd045f9d037
-      internalID: -1014470176
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: hair_cropped_one_handed_spin_0
       rect:
         serializedVersion: 2
@@ -701,28 +613,6 @@ TextureImporter:
       bones: []
       spriteID: 985428ef73c8b784db9113782a960e15
       internalID: 102717849
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hair_cropped_one_handed_heavy_0
-      rect:
-        serializedVersion: 2
-        x: 456
-        y: 25
-        width: 23
-        height: 15
-      alignment: 9
-      pivot: {x: 0.5217391, y: -2.1333334}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 4f1e8bbc1c45fed49994e24fa7208e03
-      internalID: -1246032030
       vertices: []
       indices: 
       edges: []
@@ -1211,6 +1101,116 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: hair_cropped_one_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 356
+        y: 25
+        width: 23
+        height: 15
+      alignment: 9
+      pivot: {x: 0.5217391, y: -2.1333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 206adb3aad20ca44c89d42f975658de2
+      internalID: 335752331
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_cropped_one_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 381
+        y: 25
+        width: 23
+        height: 15
+      alignment: 9
+      pivot: {x: 0.5217391, y: -2.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d02d0c0696155144291d7b9102a724c9
+      internalID: -1276065142
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_cropped_one_handed_cast_14
+      rect:
+        serializedVersion: 2
+        x: 406
+        y: 25
+        width: 23
+        height: 15
+      alignment: 9
+      pivot: {x: 0.5652174, y: -2.2666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2376cf46de37ee744b82fe4135c43be4
+      internalID: -632923888
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_cropped_one_handed_cast_20
+      rect:
+        serializedVersion: 2
+        x: 431
+        y: 25
+        width: 23
+        height: 15
+      alignment: 9
+      pivot: {x: 0.6086956, y: -2.2666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: de5b0a72b432d234e81ce9d8103e6b0d
+      internalID: -1631285435
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_cropped_one_handed_cast_25
+      rect:
+        serializedVersion: 2
+        x: 456
+        y: 25
+        width: 23
+        height: 15
+      alignment: 9
+      pivot: {x: 0.39130434, y: -2.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aea3cd7f9ccc8fd419f0aa024912f2d7
+      internalID: -333121358
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     customData: 
     physicsShape: []
@@ -1238,13 +1238,15 @@ TextureImporter:
       hair_cropped_one_handed_attack_1: -1537765316
       hair_cropped_one_handed_attack_2: -545447754
       hair_cropped_one_handed_attack_4: 744753698
-      hair_cropped_one_handed_cast_2: -1366190431
-      hair_cropped_one_handed_cast_3: 1584486932
+      hair_cropped_one_handed_cast_1: 335752331
+      hair_cropped_one_handed_cast_14: -632923888
+      hair_cropped_one_handed_cast_20: -1631285435
+      hair_cropped_one_handed_cast_25: -333121358
+      hair_cropped_one_handed_cast_5: -1276065142
       hair_cropped_one_handed_die_0: -419989683
       hair_cropped_one_handed_die_1: -1653158828
       hair_cropped_one_handed_die_2: 243234446
       hair_cropped_one_handed_die_3: 1376661878
-      hair_cropped_one_handed_heavy_0: -1246032030
       hair_cropped_one_handed_heavy_2: -999482402
       hair_cropped_one_handed_heavy_3: -938414317
       hair_cropped_one_handed_heavy_4: -908638752
@@ -1258,8 +1260,6 @@ TextureImporter:
       hair_cropped_one_handed_spin_3: -1629118754
       hair_cropped_one_handed_spin_4: 1797197618
       hair_cropped_one_handed_spin_5: 102717849
-      hair_cropped_one_handed_sweep_0: 968888312
-      hair_cropped_one_handed_sweep_4: -1014470176
       hair_cropped_two_handed_attack_1: -622015657
       hair_cropped_two_handed_double_1: -518699771
       hair_cropped_two_handed_double_10: 413900509

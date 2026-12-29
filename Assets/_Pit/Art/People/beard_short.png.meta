@@ -401,7 +401,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 101
-        y: 39
+        y: 40
         width: 21
         height: 14
       alignment: 9
@@ -423,7 +423,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 124
-        y: 39
+        y: 40
         width: 21
         height: 14
       alignment: 9
@@ -445,7 +445,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 147
-        y: 39
+        y: 40
         width: 21
         height: 14
       alignment: 9
@@ -467,7 +467,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 170
-        y: 39
+        y: 40
         width: 21
         height: 14
       alignment: 9
@@ -489,7 +489,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 193
-        y: 39
+        y: 40
         width: 21
         height: 14
       alignment: 9
@@ -511,7 +511,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 31
-        y: 32
+        y: 33
         width: 20
         height: 21
       alignment: 9
@@ -533,7 +533,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 31
+        y: 32
         width: 14
         height: 22
       alignment: 9
@@ -555,7 +555,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 16
-        y: 31
+        y: 32
         width: 13
         height: 22
       alignment: 9
@@ -577,7 +577,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 216
-        y: 39
+        y: 40
         width: 21
         height: 14
       alignment: 9
@@ -599,7 +599,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 239
-        y: 39
+        y: 40
         width: 21
         height: 14
       alignment: 9
@@ -621,7 +621,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 262
-        y: 39
+        y: 40
         width: 21
         height: 14
       alignment: 9
@@ -643,7 +643,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 285
-        y: 39
+        y: 40
         width: 21
         height: 14
       alignment: 9
@@ -665,7 +665,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 308
-        y: 39
+        y: 40
         width: 21
         height: 14
       alignment: 9
@@ -687,11 +687,11 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 331
-        y: 39
+        y: 40
         width: 21
         height: 14
       alignment: 9
-      pivot: {x: 0.47619048, y: -1.5714285}
+      pivot: {x: 0.42857143, y: -1.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -705,77 +705,11 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: beard_short_one_handed_cast_2
-      rect:
-        serializedVersion: 2
-        x: 354
-        y: 39
-        width: 21
-        height: 14
-      alignment: 9
-      pivot: {x: 0.47619048, y: -1.6428572}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 833467283f9631443971c0823cde3ec2
-      internalID: 246929359
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: beard_short_one_handed_cast_3
-      rect:
-        serializedVersion: 2
-        x: 377
-        y: 39
-        width: 21
-        height: 14
-      alignment: 9
-      pivot: {x: 0.52380955, y: -1.6428572}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 5a1bd0fc7a8394348917fe71ecbe375a
-      internalID: 526521552
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: beard_short_one_handed_cast_4
-      rect:
-        serializedVersion: 2
-        x: 400
-        y: 39
-        width: 21
-        height: 14
-      alignment: 9
-      pivot: {x: 0.23809524, y: -1.5714285}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 5583e49fd7fda6c42a16eb7de19ae586
-      internalID: -2037995368
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: beard_short_one_handed_sweep_0
       rect:
         serializedVersion: 2
-        x: 423
-        y: 39
+        x: 768
+        y: 40
         width: 21
         height: 14
       alignment: 9
@@ -796,8 +730,8 @@ TextureImporter:
       name: beard_short_one_handed_sweep_1
       rect:
         serializedVersion: 2
-        x: 446
-        y: 39
+        x: 791
+        y: 40
         width: 21
         height: 14
       alignment: 9
@@ -818,8 +752,8 @@ TextureImporter:
       name: beard_short_one_handed_sweep_2
       rect:
         serializedVersion: 2
-        x: 469
-        y: 39
+        x: 814
+        y: 40
         width: 21
         height: 14
       alignment: 9
@@ -840,8 +774,8 @@ TextureImporter:
       name: beard_short_one_handed_sweep_3
       rect:
         serializedVersion: 2
-        x: 492
-        y: 39
+        x: 837
+        y: 40
         width: 21
         height: 14
       alignment: 9
@@ -859,33 +793,11 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: beard_short_one_handed_sweep_4
-      rect:
-        serializedVersion: 2
-        x: 515
-        y: 39
-        width: 21
-        height: 14
-      alignment: 9
-      pivot: {x: 0.2857143, y: -1.5714285}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 85e1ece5fdde7234e9d70ff276ba9aa9
-      internalID: 107621318
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: beard_short_one_handed_sweep_7
       rect:
         serializedVersion: 2
-        x: 538
-        y: 39
+        x: 860
+        y: 40
         width: 21
         height: 14
       alignment: 9
@@ -906,8 +818,8 @@ TextureImporter:
       name: beard_short_one_handed_spin_0
       rect:
         serializedVersion: 2
-        x: 989
-        y: 16
+        x: 529
+        y: 1
         width: 22
         height: 13
       alignment: 9
@@ -928,8 +840,8 @@ TextureImporter:
       name: beard_short_one_handed_spin_1
       rect:
         serializedVersion: 2
-        x: 168
-        y: 3
+        x: 721
+        y: 4
         width: 14
         height: 10
       alignment: 9
@@ -950,8 +862,8 @@ TextureImporter:
       name: beard_short_one_handed_spin_2
       rect:
         serializedVersion: 2
-        x: 216
-        y: 3
+        x: 769
+        y: 4
         width: 6
         height: 10
       alignment: 9
@@ -972,8 +884,8 @@ TextureImporter:
       name: beard_short_one_handed_spin_3
       rect:
         serializedVersion: 2
-        x: 224
-        y: 4
+        x: 777
+        y: 5
         width: 7
         height: 9
       alignment: 9
@@ -994,8 +906,8 @@ TextureImporter:
       name: beard_short_one_handed_spin_4
       rect:
         serializedVersion: 2
-        x: 92
-        y: 2
+        x: 645
+        y: 3
         width: 17
         height: 11
       alignment: 9
@@ -1017,7 +929,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 53
-        y: 39
+        y: 40
         width: 22
         height: 14
       alignment: 9
@@ -1038,8 +950,8 @@ TextureImporter:
       name: beard_short_one_handed_spin_6
       rect:
         serializedVersion: 2
-        x: 561
-        y: 39
+        x: 883
+        y: 40
         width: 21
         height: 14
       alignment: 9
@@ -1060,8 +972,8 @@ TextureImporter:
       name: beard_short_one_handed_heavy_0
       rect:
         serializedVersion: 2
-        x: 584
-        y: 39
+        x: 906
+        y: 40
         width: 21
         height: 14
       alignment: 9
@@ -1082,8 +994,8 @@ TextureImporter:
       name: beard_short_one_handed_heavy_1
       rect:
         serializedVersion: 2
-        x: 607
-        y: 39
+        x: 929
+        y: 40
         width: 21
         height: 14
       alignment: 9
@@ -1104,8 +1016,8 @@ TextureImporter:
       name: beard_short_one_handed_heavy_2
       rect:
         serializedVersion: 2
-        x: 630
-        y: 39
+        x: 952
+        y: 40
         width: 21
         height: 14
       alignment: 9
@@ -1126,8 +1038,8 @@ TextureImporter:
       name: beard_short_one_handed_heavy_3
       rect:
         serializedVersion: 2
-        x: 653
-        y: 39
+        x: 975
+        y: 40
         width: 21
         height: 14
       alignment: 9
@@ -1148,8 +1060,8 @@ TextureImporter:
       name: beard_short_one_handed_heavy_4
       rect:
         serializedVersion: 2
-        x: 676
-        y: 39
+        x: 998
+        y: 40
         width: 21
         height: 14
       alignment: 9
@@ -1170,8 +1082,8 @@ TextureImporter:
       name: beard_short_one_handed_heavy_5
       rect:
         serializedVersion: 2
-        x: 699
-        y: 39
+        x: 0
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -1192,8 +1104,8 @@ TextureImporter:
       name: beard_short_one_handed_double_6
       rect:
         serializedVersion: 2
-        x: 722
-        y: 39
+        x: 23
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -1214,8 +1126,8 @@ TextureImporter:
       name: beard_short_one_handed_shout_1
       rect:
         serializedVersion: 2
-        x: 745
-        y: 39
+        x: 46
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -1236,8 +1148,8 @@ TextureImporter:
       name: beard_short_one_handed_shout_2
       rect:
         serializedVersion: 2
-        x: 768
-        y: 39
+        x: 69
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -1258,8 +1170,8 @@ TextureImporter:
       name: beard_short_one_handed_shout_3
       rect:
         serializedVersion: 2
-        x: 791
-        y: 39
+        x: 92
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -1280,8 +1192,8 @@ TextureImporter:
       name: beard_short_one_handed_shout_4
       rect:
         serializedVersion: 2
-        x: 814
-        y: 39
+        x: 115
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -1302,8 +1214,8 @@ TextureImporter:
       name: beard_short_dual_attack_0
       rect:
         serializedVersion: 2
-        x: 837
-        y: 39
+        x: 138
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -1324,8 +1236,8 @@ TextureImporter:
       name: beard_short_dual_attack_3
       rect:
         serializedVersion: 2
-        x: 860
-        y: 39
+        x: 161
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -1346,8 +1258,8 @@ TextureImporter:
       name: beard_short_dual_attack_4
       rect:
         serializedVersion: 2
-        x: 883
-        y: 39
+        x: 184
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -1368,8 +1280,8 @@ TextureImporter:
       name: beard_short_dual_attack_5
       rect:
         serializedVersion: 2
-        x: 906
-        y: 39
+        x: 207
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -1390,8 +1302,8 @@ TextureImporter:
       name: beard_short_dual_attack_6
       rect:
         serializedVersion: 2
-        x: 929
-        y: 39
+        x: 230
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -1412,8 +1324,8 @@ TextureImporter:
       name: beard_short_dual_spin_1
       rect:
         serializedVersion: 2
-        x: 184
-        y: 3
+        x: 737
+        y: 4
         width: 14
         height: 10
       alignment: 9
@@ -1434,8 +1346,8 @@ TextureImporter:
       name: beard_short_dual_spin_3
       rect:
         serializedVersion: 2
-        x: 233
-        y: 4
+        x: 786
+        y: 5
         width: 7
         height: 9
       alignment: 9
@@ -1456,8 +1368,8 @@ TextureImporter:
       name: beard_short_dual_spin_4
       rect:
         serializedVersion: 2
-        x: 111
-        y: 2
+        x: 664
+        y: 3
         width: 17
         height: 11
       alignment: 9
@@ -1479,7 +1391,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 77
-        y: 39
+        y: 40
         width: 22
         height: 14
       alignment: 9
@@ -1500,8 +1412,8 @@ TextureImporter:
       name: beard_short_dual_spin_6
       rect:
         serializedVersion: 2
-        x: 952
-        y: 39
+        x: 253
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -1522,8 +1434,8 @@ TextureImporter:
       name: beard_short_dual_heavy_0
       rect:
         serializedVersion: 2
-        x: 975
-        y: 39
+        x: 276
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -1544,8 +1456,8 @@ TextureImporter:
       name: beard_short_dual_heavy_1
       rect:
         serializedVersion: 2
-        x: 998
-        y: 39
+        x: 299
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -1566,8 +1478,8 @@ TextureImporter:
       name: beard_short_dual_heavy_2
       rect:
         serializedVersion: 2
-        x: 0
-        y: 15
+        x: 322
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -1588,8 +1500,8 @@ TextureImporter:
       name: beard_short_dual_heavy_3
       rect:
         serializedVersion: 2
-        x: 23
-        y: 15
+        x: 345
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -1610,8 +1522,8 @@ TextureImporter:
       name: beard_short_dual_heavy_4
       rect:
         serializedVersion: 2
-        x: 46
-        y: 15
+        x: 368
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -1632,8 +1544,8 @@ TextureImporter:
       name: beard_short_two_handed_attack_0
       rect:
         serializedVersion: 2
-        x: 115
-        y: 15
+        x: 437
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -1654,8 +1566,8 @@ TextureImporter:
       name: beard_short_two_handed_attack_1
       rect:
         serializedVersion: 2
-        x: 138
-        y: 15
+        x: 460
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -1676,8 +1588,8 @@ TextureImporter:
       name: beard_short_two_handed_attack_2
       rect:
         serializedVersion: 2
-        x: 161
-        y: 15
+        x: 483
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -1698,8 +1610,8 @@ TextureImporter:
       name: beard_short_two_handed_attack_4
       rect:
         serializedVersion: 2
-        x: 184
-        y: 15
+        x: 506
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -1717,77 +1629,11 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: beard_short_two_handed_cast_1
-      rect:
-        serializedVersion: 2
-        x: 207
-        y: 15
-        width: 21
-        height: 14
-      alignment: 9
-      pivot: {x: 0.47619048, y: -1.6428572}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: e9b5591689967864a8ca8f1addfb0b30
-      internalID: -637375295
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: beard_short_two_handed_cast_2
-      rect:
-        serializedVersion: 2
-        x: 230
-        y: 15
-        width: 21
-        height: 14
-      alignment: 9
-      pivot: {x: 0.47619048, y: -1.6428572}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 31d40c46ef5adab48ae6ef089c843944
-      internalID: -1689088144
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: beard_short_two_handed_cast_3
-      rect:
-        serializedVersion: 2
-        x: 253
-        y: 15
-        width: 21
-        height: 14
-      alignment: 9
-      pivot: {x: 0.52380955, y: -1.6428572}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: b32c79ae47c827d4ea9a70bdfeb3f57c
-      internalID: -185567422
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: beard_short_two_handed_sweep_1
       rect:
         serializedVersion: 2
-        x: 276
-        y: 15
+        x: 851
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -1808,8 +1654,8 @@ TextureImporter:
       name: beard_short_two_handed_sweep_2
       rect:
         serializedVersion: 2
-        x: 299
-        y: 15
+        x: 874
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -1830,8 +1676,8 @@ TextureImporter:
       name: beard_short_two_handed_sweep_4
       rect:
         serializedVersion: 2
-        x: 322
-        y: 15
+        x: 897
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -1852,8 +1698,8 @@ TextureImporter:
       name: beard_short_two_handed_sweep_5
       rect:
         serializedVersion: 2
-        x: 345
-        y: 15
+        x: 920
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -1874,8 +1720,8 @@ TextureImporter:
       name: beard_short_two_handed_spin_0
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
+        x: 553
+        y: 1
         width: 22
         height: 13
       alignment: 9
@@ -1896,8 +1742,8 @@ TextureImporter:
       name: beard_short_two_handed_spin_1
       rect:
         serializedVersion: 2
-        x: 200
-        y: 3
+        x: 753
+        y: 4
         width: 14
         height: 10
       alignment: 9
@@ -1918,8 +1764,8 @@ TextureImporter:
       name: beard_short_two_handed_spin_4
       rect:
         serializedVersion: 2
-        x: 130
-        y: 2
+        x: 683
+        y: 3
         width: 17
         height: 11
       alignment: 9
@@ -1940,8 +1786,8 @@ TextureImporter:
       name: beard_short_two_handed_heavy_1
       rect:
         serializedVersion: 2
-        x: 70
-        y: 2
+        x: 623
+        y: 3
         width: 20
         height: 11
       alignment: 9
@@ -1962,8 +1808,8 @@ TextureImporter:
       name: beard_short_two_handed_heavy_2
       rect:
         serializedVersion: 2
-        x: 47
-        y: 0
+        x: 600
+        y: 1
         width: 21
         height: 13
       alignment: 9
@@ -1984,8 +1830,8 @@ TextureImporter:
       name: beard_short_two_handed_heavy_3
       rect:
         serializedVersion: 2
-        x: 368
-        y: 15
+        x: 943
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -2006,8 +1852,8 @@ TextureImporter:
       name: beard_short_two_handed_heavy_6
       rect:
         serializedVersion: 2
-        x: 391
-        y: 15
+        x: 966
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -2028,8 +1874,8 @@ TextureImporter:
       name: beard_short_two_handed_double_1
       rect:
         serializedVersion: 2
-        x: 149
-        y: 2
+        x: 702
+        y: 3
         width: 17
         height: 11
       alignment: 9
@@ -2050,8 +1896,8 @@ TextureImporter:
       name: beard_short_two_handed_double_2
       rect:
         serializedVersion: 2
-        x: 414
-        y: 15
+        x: 989
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -2072,8 +1918,8 @@ TextureImporter:
       name: beard_short_two_handed_double_3
       rect:
         serializedVersion: 2
-        x: 437
-        y: 15
+        x: 0
+        y: 0
         width: 21
         height: 14
       alignment: 9
@@ -2094,8 +1940,8 @@ TextureImporter:
       name: beard_short_two_handed_double_4
       rect:
         serializedVersion: 2
-        x: 460
-        y: 15
+        x: 23
+        y: 0
         width: 21
         height: 14
       alignment: 9
@@ -2116,8 +1962,8 @@ TextureImporter:
       name: beard_short_two_handed_double_5
       rect:
         serializedVersion: 2
-        x: 483
-        y: 15
+        x: 46
+        y: 0
         width: 21
         height: 14
       alignment: 9
@@ -2138,8 +1984,8 @@ TextureImporter:
       name: beard_short_two_handed_double_6
       rect:
         serializedVersion: 2
-        x: 506
-        y: 15
+        x: 69
+        y: 0
         width: 21
         height: 14
       alignment: 9
@@ -2160,8 +2006,8 @@ TextureImporter:
       name: beard_short_two_handed_double_7
       rect:
         serializedVersion: 2
-        x: 529
-        y: 15
+        x: 92
+        y: 0
         width: 21
         height: 14
       alignment: 9
@@ -2182,8 +2028,8 @@ TextureImporter:
       name: beard_short_two_handed_double_9
       rect:
         serializedVersion: 2
-        x: 552
-        y: 15
+        x: 115
+        y: 0
         width: 21
         height: 14
       alignment: 9
@@ -2204,8 +2050,8 @@ TextureImporter:
       name: beard_short_two_handed_double_10
       rect:
         serializedVersion: 2
-        x: 575
-        y: 15
+        x: 138
+        y: 0
         width: 21
         height: 14
       alignment: 9
@@ -2226,8 +2072,8 @@ TextureImporter:
       name: beard_short_two_handed_double_12
       rect:
         serializedVersion: 2
-        x: 598
-        y: 15
+        x: 161
+        y: 0
         width: 21
         height: 14
       alignment: 9
@@ -2245,33 +2091,11 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: beard_short_two_handed_shout_1
-      rect:
-        serializedVersion: 2
-        x: 621
-        y: 15
-        width: 21
-        height: 14
-      alignment: 9
-      pivot: {x: 0.42857143, y: -1.5714285}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: b71e2bf57acbf2e478a910f2486f69bc
-      internalID: -937222985
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: beard_short_two_handed_shout_2
       rect:
         serializedVersion: 2
-        x: 644
-        y: 15
+        x: 184
+        y: 0
         width: 21
         height: 14
       alignment: 9
@@ -2292,8 +2116,8 @@ TextureImporter:
       name: beard_short_two_handed_shout_3
       rect:
         serializedVersion: 2
-        x: 667
-        y: 15
+        x: 207
+        y: 0
         width: 21
         height: 14
       alignment: 9
@@ -2314,8 +2138,8 @@ TextureImporter:
       name: beard_short_two_handed_shout_4
       rect:
         serializedVersion: 2
-        x: 690
-        y: 15
+        x: 230
+        y: 0
         width: 21
         height: 14
       alignment: 9
@@ -2336,8 +2160,8 @@ TextureImporter:
       name: beard_short_bow_attack_1
       rect:
         serializedVersion: 2
-        x: 736
-        y: 15
+        x: 276
+        y: 0
         width: 21
         height: 14
       alignment: 9
@@ -2358,8 +2182,8 @@ TextureImporter:
       name: beard_short_bow_attack_2
       rect:
         serializedVersion: 2
-        x: 759
-        y: 15
+        x: 299
+        y: 0
         width: 21
         height: 14
       alignment: 9
@@ -2380,8 +2204,8 @@ TextureImporter:
       name: beard_short_bow_power_shot_1
       rect:
         serializedVersion: 2
-        x: 782
-        y: 15
+        x: 322
+        y: 0
         width: 21
         height: 14
       alignment: 9
@@ -2402,8 +2226,8 @@ TextureImporter:
       name: beard_short_bow_power_shot_2
       rect:
         serializedVersion: 2
-        x: 805
-        y: 15
+        x: 345
+        y: 0
         width: 21
         height: 14
       alignment: 9
@@ -2424,8 +2248,8 @@ TextureImporter:
       name: beard_short_bow_power_shot_3
       rect:
         serializedVersion: 2
-        x: 828
-        y: 15
+        x: 368
+        y: 0
         width: 21
         height: 14
       alignment: 9
@@ -2446,8 +2270,8 @@ TextureImporter:
       name: beard_short_bow_power_shot_4
       rect:
         serializedVersion: 2
-        x: 851
-        y: 15
+        x: 391
+        y: 0
         width: 21
         height: 14
       alignment: 9
@@ -2468,8 +2292,8 @@ TextureImporter:
       name: beard_short_bow_power_shot_5
       rect:
         serializedVersion: 2
-        x: 874
-        y: 15
+        x: 414
+        y: 0
         width: 21
         height: 14
       alignment: 9
@@ -2490,8 +2314,8 @@ TextureImporter:
       name: beard_short_dual_double_3
       rect:
         serializedVersion: 2
-        x: 69
-        y: 15
+        x: 391
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -2512,8 +2336,8 @@ TextureImporter:
       name: beard_short_dual_double_4
       rect:
         serializedVersion: 2
-        x: 92
-        y: 15
+        x: 414
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -2534,8 +2358,8 @@ TextureImporter:
       name: beard_short_dual_double_6
       rect:
         serializedVersion: 2
-        x: 24
-        y: 0
+        x: 577
+        y: 1
         width: 21
         height: 13
       alignment: 9
@@ -2556,8 +2380,8 @@ TextureImporter:
       name: beard_short_bow_ready_2
       rect:
         serializedVersion: 2
-        x: 713
-        y: 15
+        x: 253
+        y: 0
         width: 21
         height: 14
       alignment: 9
@@ -2578,8 +2402,8 @@ TextureImporter:
       name: beard_short_staff_attack_0
       rect:
         serializedVersion: 2
-        x: 897
-        y: 15
+        x: 437
+        y: 0
         width: 21
         height: 14
       alignment: 9
@@ -2600,8 +2424,8 @@ TextureImporter:
       name: beard_short_staff_attack_1
       rect:
         serializedVersion: 2
-        x: 920
-        y: 15
+        x: 460
+        y: 0
         width: 21
         height: 14
       alignment: 9
@@ -2622,8 +2446,8 @@ TextureImporter:
       name: beard_short_staff_attack_3
       rect:
         serializedVersion: 2
-        x: 943
-        y: 15
+        x: 483
+        y: 0
         width: 21
         height: 14
       alignment: 9
@@ -2644,8 +2468,8 @@ TextureImporter:
       name: beard_short_staff_shout_2
       rect:
         serializedVersion: 2
-        x: 966
-        y: 15
+        x: 506
+        y: 0
         width: 21
         height: 14
       alignment: 9
@@ -2658,6 +2482,710 @@ TextureImporter:
       bones: []
       spriteID: ad2f5303ed8e8554d93a76528472c034
       internalID: -850299643
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: beard_short_one_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 354
+        y: 40
+        width: 21
+        height: 14
+      alignment: 9
+      pivot: {x: 0.42857143, y: -1.5714285}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f7930bfb692b0164f8ebb61641b098b2
+      internalID: 1576551234
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: beard_short_one_handed_cast_6
+      rect:
+        serializedVersion: 2
+        x: 377
+        y: 40
+        width: 21
+        height: 14
+      alignment: 9
+      pivot: {x: 0.42857143, y: -1.5714285}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1e0455f08696daa449939ea1ec1cb322
+      internalID: 1370610079
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: beard_short_one_handed_cast_7
+      rect:
+        serializedVersion: 2
+        x: 400
+        y: 40
+        width: 21
+        height: 14
+      alignment: 9
+      pivot: {x: 0.42857143, y: -1.5714285}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 02b0fbcb6bfc56641bfd168027f6e78e
+      internalID: 1278504465
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: beard_short_one_handed_cast_10
+      rect:
+        serializedVersion: 2
+        x: 423
+        y: 40
+        width: 21
+        height: 14
+      alignment: 9
+      pivot: {x: 0.42857143, y: -1.5714285}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f619941e58146b44c85e93ee4601e3b5
+      internalID: 854436382
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: beard_short_one_handed_cast_11
+      rect:
+        serializedVersion: 2
+        x: 446
+        y: 40
+        width: 21
+        height: 14
+      alignment: 9
+      pivot: {x: 0.47619048, y: -1.5714285}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ccdcc6d79b703f547b3b81517bfe7f83
+      internalID: 183193897
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: beard_short_one_handed_cast_12
+      rect:
+        serializedVersion: 2
+        x: 469
+        y: 40
+        width: 21
+        height: 14
+      alignment: 9
+      pivot: {x: 0.47619048, y: -1.5714285}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5de167f6b729dca4e952a463aa5e13a5
+      internalID: 158477350
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: beard_short_one_handed_cast_14
+      rect:
+        serializedVersion: 2
+        x: 492
+        y: 40
+        width: 21
+        height: 14
+      alignment: 9
+      pivot: {x: 0.47619048, y: -1.6428572}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 56143760b80d2594289c504b1830e224
+      internalID: -2134009695
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: beard_short_one_handed_cast_15
+      rect:
+        serializedVersion: 2
+        x: 515
+        y: 40
+        width: 21
+        height: 14
+      alignment: 9
+      pivot: {x: 0.47619048, y: -1.6428572}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b4b0f3ee170637c4ebccebc11ebc467c
+      internalID: -1350577831
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: beard_short_one_handed_cast_16
+      rect:
+        serializedVersion: 2
+        x: 538
+        y: 40
+        width: 21
+        height: 14
+      alignment: 9
+      pivot: {x: 0.47619048, y: -1.6428572}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 58ab77e1d33547843bb6968a79295078
+      internalID: 143042020
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: beard_short_one_handed_cast_17
+      rect:
+        serializedVersion: 2
+        x: 561
+        y: 40
+        width: 21
+        height: 14
+      alignment: 9
+      pivot: {x: 0.47619048, y: -1.6428572}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8b31d9d10615f4b4bb317832b5e6056f
+      internalID: -1588141092
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: beard_short_one_handed_cast_18
+      rect:
+        serializedVersion: 2
+        x: 584
+        y: 40
+        width: 21
+        height: 14
+      alignment: 9
+      pivot: {x: 0.47619048, y: -1.6428572}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 72fdeab3f5a48a5479f68190c55ccfe8
+      internalID: -386230341
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: beard_short_one_handed_cast_19
+      rect:
+        serializedVersion: 2
+        x: 607
+        y: 40
+        width: 21
+        height: 14
+      alignment: 9
+      pivot: {x: 0.47619048, y: -1.6428572}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: be3c620cf2faee04697c130c4a02c832
+      internalID: -1600343174
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: beard_short_one_handed_cast_20
+      rect:
+        serializedVersion: 2
+        x: 630
+        y: 40
+        width: 21
+        height: 14
+      alignment: 9
+      pivot: {x: 0.52380955, y: -1.6428572}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f73cee473ae4c9843b111f3f8196422b
+      internalID: -1452346913
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: beard_short_one_handed_cast_21
+      rect:
+        serializedVersion: 2
+        x: 653
+        y: 40
+        width: 21
+        height: 14
+      alignment: 9
+      pivot: {x: 0.52380955, y: -1.6428572}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ceb77133cbd519c4e92de890149ee3bc
+      internalID: 174836487
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: beard_short_one_handed_cast_22
+      rect:
+        serializedVersion: 2
+        x: 676
+        y: 40
+        width: 21
+        height: 14
+      alignment: 9
+      pivot: {x: 0.52380955, y: -1.6428572}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 36ab06e6ac7efbc4c923f6df05998692
+      internalID: -1722953311
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: beard_short_one_handed_cast_23
+      rect:
+        serializedVersion: 2
+        x: 699
+        y: 40
+        width: 21
+        height: 14
+      alignment: 9
+      pivot: {x: 0.3809524, y: -1.6428572}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b1467539097a14f498a5df8e16ec757d
+      internalID: 502981603
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: beard_short_one_handed_cast_24
+      rect:
+        serializedVersion: 2
+        x: 722
+        y: 40
+        width: 21
+        height: 14
+      alignment: 9
+      pivot: {x: 0.23809524, y: -1.5714285}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 508b08a3f4e99a84ea0feb4c4b40b96d
+      internalID: 998011916
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: beard_short_one_handed_cast_25
+      rect:
+        serializedVersion: 2
+        x: 745
+        y: 40
+        width: 21
+        height: 14
+      alignment: 9
+      pivot: {x: 0.2857143, y: -1.5714285}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c75aa2818f64a194b807ed02edfd8935
+      internalID: -1279650115
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: beard_short_two_handed_cast_6
+      rect:
+        serializedVersion: 2
+        x: 529
+        y: 16
+        width: 21
+        height: 14
+      alignment: 9
+      pivot: {x: 0.42857143, y: -1.5714285}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ad3074408bb610e47b78e2c87f1f6fdf
+      internalID: 274034534
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: beard_short_two_handed_cast_7
+      rect:
+        serializedVersion: 2
+        x: 552
+        y: 16
+        width: 21
+        height: 14
+      alignment: 9
+      pivot: {x: 0.42857143, y: -1.5714285}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 128a792432d797e4f85947e0117e5433
+      internalID: -260148876
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: beard_short_two_handed_cast_10
+      rect:
+        serializedVersion: 2
+        x: 575
+        y: 16
+        width: 21
+        height: 14
+      alignment: 9
+      pivot: {x: 0.42857143, y: -1.5714285}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2e7cd9f8bffdbf24da8554fa124e68cb
+      internalID: 941746689
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: beard_short_two_handed_cast_13
+      rect:
+        serializedVersion: 2
+        x: 598
+        y: 16
+        width: 21
+        height: 14
+      alignment: 9
+      pivot: {x: 0.47619048, y: -1.5714285}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 59922726ee3b067429191297e998bbab
+      internalID: 2093606515
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: beard_short_two_handed_cast_14
+      rect:
+        serializedVersion: 2
+        x: 621
+        y: 16
+        width: 21
+        height: 14
+      alignment: 9
+      pivot: {x: 0.47619048, y: -1.6428572}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a05c9404c215141488302a704ef957e6
+      internalID: 289278242
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: beard_short_two_handed_cast_15
+      rect:
+        serializedVersion: 2
+        x: 644
+        y: 16
+        width: 21
+        height: 14
+      alignment: 9
+      pivot: {x: 0.47619048, y: -1.6428572}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f59a3b2062047cc4794848824a6bfd7a
+      internalID: 1396064010
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: beard_short_two_handed_cast_16
+      rect:
+        serializedVersion: 2
+        x: 667
+        y: 16
+        width: 21
+        height: 14
+      alignment: 9
+      pivot: {x: 0.47619048, y: -1.6428572}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 185932e7fce919d43ad131edfdb137c0
+      internalID: 1299863162
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: beard_short_two_handed_cast_17
+      rect:
+        serializedVersion: 2
+        x: 690
+        y: 16
+        width: 21
+        height: 14
+      alignment: 9
+      pivot: {x: 0.47619048, y: -1.6428572}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4b17f16780804d648bb78bf1c0c2b462
+      internalID: 967735224
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: beard_short_two_handed_cast_18
+      rect:
+        serializedVersion: 2
+        x: 713
+        y: 16
+        width: 21
+        height: 14
+      alignment: 9
+      pivot: {x: 0.47619048, y: -1.6428572}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: abf644f6ae44cab41a6974c250df38aa
+      internalID: -942617664
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: beard_short_two_handed_cast_19
+      rect:
+        serializedVersion: 2
+        x: 736
+        y: 16
+        width: 21
+        height: 14
+      alignment: 9
+      pivot: {x: 0.47619048, y: -1.6428572}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: becc9e72ad33cde4ab754951c38d3d29
+      internalID: 1629210931
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: beard_short_two_handed_cast_20
+      rect:
+        serializedVersion: 2
+        x: 759
+        y: 16
+        width: 21
+        height: 14
+      alignment: 9
+      pivot: {x: 0.52380955, y: -1.6428572}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ccae0611a7371b044ab494dc34e54e9c
+      internalID: 884966529
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: beard_short_two_handed_cast_22
+      rect:
+        serializedVersion: 2
+        x: 782
+        y: 16
+        width: 21
+        height: 14
+      alignment: 9
+      pivot: {x: 0.52380955, y: -1.6428572}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d418b49c0cd75bc47955ad8f8f0b744a
+      internalID: -298279070
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: beard_short_two_handed_cast_23
+      rect:
+        serializedVersion: 2
+        x: 805
+        y: 16
+        width: 21
+        height: 14
+      alignment: 9
+      pivot: {x: 0.3809524, y: -1.6428572}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d6d15e946dd250b4888e1ac2cf0ed490
+      internalID: 1450185187
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: beard_short_two_handed_cast_26
+      rect:
+        serializedVersion: 2
+        x: 828
+        y: 16
+        width: 21
+        height: 14
+      alignment: 9
+      pivot: {x: 0.2857143, y: -1.5714285}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 917e1625147e8134faa7337555b745f3
+      internalID: -1723600246
       vertices: []
       indices: 
       edges: []
@@ -2708,9 +3236,24 @@ TextureImporter:
       beard_short_one_handed_attack_3: 1814657395
       beard_short_one_handed_attack_4: -1244005402
       beard_short_one_handed_cast_1: -421436221
-      beard_short_one_handed_cast_2: 246929359
-      beard_short_one_handed_cast_3: 526521552
-      beard_short_one_handed_cast_4: -2037995368
+      beard_short_one_handed_cast_10: 854436382
+      beard_short_one_handed_cast_11: 183193897
+      beard_short_one_handed_cast_12: 158477350
+      beard_short_one_handed_cast_14: -2134009695
+      beard_short_one_handed_cast_15: -1350577831
+      beard_short_one_handed_cast_16: 143042020
+      beard_short_one_handed_cast_17: -1588141092
+      beard_short_one_handed_cast_18: -386230341
+      beard_short_one_handed_cast_19: -1600343174
+      beard_short_one_handed_cast_20: -1452346913
+      beard_short_one_handed_cast_21: 174836487
+      beard_short_one_handed_cast_22: -1722953311
+      beard_short_one_handed_cast_23: 502981603
+      beard_short_one_handed_cast_24: 998011916
+      beard_short_one_handed_cast_25: -1279650115
+      beard_short_one_handed_cast_5: 1576551234
+      beard_short_one_handed_cast_6: 1370610079
+      beard_short_one_handed_cast_7: 1278504465
       beard_short_one_handed_die_0: 560577700
       beard_short_one_handed_die_1: -426282089
       beard_short_one_handed_die_2: 869080644
@@ -2741,7 +3284,6 @@ TextureImporter:
       beard_short_one_handed_sweep_1: -706227512
       beard_short_one_handed_sweep_2: 2095027030
       beard_short_one_handed_sweep_3: 763464146
-      beard_short_one_handed_sweep_4: 107621318
       beard_short_one_handed_sweep_7: 1563997986
       beard_short_staff_attack_0: -548864999
       beard_short_staff_attack_1: -328653404
@@ -2751,9 +3293,20 @@ TextureImporter:
       beard_short_two_handed_attack_1: 1854865155
       beard_short_two_handed_attack_2: -949014526
       beard_short_two_handed_attack_4: 1455953668
-      beard_short_two_handed_cast_1: -637375295
-      beard_short_two_handed_cast_2: -1689088144
-      beard_short_two_handed_cast_3: -185567422
+      beard_short_two_handed_cast_10: 941746689
+      beard_short_two_handed_cast_13: 2093606515
+      beard_short_two_handed_cast_14: 289278242
+      beard_short_two_handed_cast_15: 1396064010
+      beard_short_two_handed_cast_16: 1299863162
+      beard_short_two_handed_cast_17: 967735224
+      beard_short_two_handed_cast_18: -942617664
+      beard_short_two_handed_cast_19: 1629210931
+      beard_short_two_handed_cast_20: 884966529
+      beard_short_two_handed_cast_22: -298279070
+      beard_short_two_handed_cast_23: 1450185187
+      beard_short_two_handed_cast_26: -1723600246
+      beard_short_two_handed_cast_6: 274034534
+      beard_short_two_handed_cast_7: -260148876
       beard_short_two_handed_double_1: -292970370
       beard_short_two_handed_double_10: -531895477
       beard_short_two_handed_double_12: -1041106573
@@ -2768,7 +3321,6 @@ TextureImporter:
       beard_short_two_handed_heavy_2: 714636093
       beard_short_two_handed_heavy_3: -2134950482
       beard_short_two_handed_heavy_6: -628094721
-      beard_short_two_handed_shout_1: -937222985
       beard_short_two_handed_shout_2: 747506460
       beard_short_two_handed_shout_3: -711466336
       beard_short_two_handed_shout_4: 1045819628

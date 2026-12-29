@@ -1529,8 +1529,8 @@ namespace Pit.Tests.Content
 
             var shots = new (string Key, float Range, float Speed, float Area, int Impact, int Mana, int Cooldown, int[] Percents, (int Level, int Gold)[] Needs)[]
             {
-                ("fireball", 6f, 9f, 1.5f, 20, 25, 60, new[] { 400, 460, 520 }, new[] { (4, 400), (7, 1000) }),
-                ("spark", 5f, 10f, 0f, 10, 5, 5, new[] { 130, 150, 169 }, new[] { (4, 400), (7, 1000) }),
+                ("fireball", 6f, 9f, 1.5f, 40, 50, 60, new[] { 800, 920, 1040 }, new[] { (4, 400), (7, 1000) }),
+                ("spark", 5f, 10f, 0f, 30, 10, 5, new[] { 260, 300, 338 }, new[] { (4, 400), (7, 1000) }),
             };
             foreach (var expected in shots)
             {
@@ -1625,7 +1625,7 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>
-        /// Ring of frost (Plan 07 M2): cast for a second, it hurts everyone within 2 tiles and slows them with Frost arrow's
+        /// Ring of frost (Plan 07 M2): cast for three seconds, it hurts everyone within 2 tiles and slows them with Frost arrow's
         /// effect; on autobattle it is for whoever comes near.
         /// </summary>
         [Test]
@@ -1636,16 +1636,16 @@ namespace Pit.Tests.Content
             int index = content.FindSkill(new ContentId("ring_of_frost"));
             Assert.That(index, Is.GreaterThanOrEqualTo(0), "ring_of_frost ships");
             ref var ring = ref content.Skills[index];
-            Assert.That((ring.Target, ring.AtLevel(1).Range, ring.MaxTargets, ring.Kind, ring.ImpactTicks, ring.HitCount), Is.EqualTo((SkillTarget.EnemiesAround, 2f, 0, SkillKind.Magic, 10, 1)));
+            Assert.That((ring.Target, ring.AtLevel(1).Range, ring.MaxTargets, ring.Kind, ring.ImpactTicks, ring.HitCount), Is.EqualTo((SkillTarget.EnemiesAround, 2f, 0, SkillKind.Magic, 30, 1)));
             Assert.That((ring.Weapons, ring.EffectId, ring.EffectChancePermille, ring.StrikesWhoComesNear), Is.EqualTo((WeaponType.None, new ContentId("chilled"), 1000, true)));
-            AssertLevels(ref ring, new[] { 0, 0, 0 }, new[] { 100, 100, 100 }, 20, 120, new[] { 200, 230, 260 });
+            AssertLevels(ref ring, new[] { 0, 0, 0 }, new[] { 100, 100, 100 }, 40, 120, new[] { 400, 460, 520 });
             Assert.That((NeedsOf(ring.AtLevel(2).Needs), NeedsOf(ring.AtLevel(3).Needs)), Is.EqualTo(((5, 400, true), (8, 1000, true))));
             Assert.That(Enumerable.Range(0, content.Skills.Length).Count(i => blob.Value.Skills[i].StrikesWhoComesNear), Is.EqualTo(1), "Blade storm is one to walk up for");
             Assert.That(new ShippedContent().LoadCatalog().Assets.OfType<SkillAsset>().Single(skill => skill.name == "ring_of_frost").Category, Is.EqualTo(SkillCategory.Magic));
         }
 
         /// <summary>
-        /// Meteor (Plan 07 M2): cast for three seconds, it falls on a target up to 7 away (Yura, 2026-12-28) and hurts everyone
+        /// Meteor (Plan 07 M2): cast for five seconds, it falls on a target up to 7 away (Yura, 2026-12-28) and hurts everyone
         /// within 2 tiles. It starts only on a clear line, but is no shot, so no Eagle eye lengthens it.
         /// </summary>
         [Test]
@@ -1656,16 +1656,16 @@ namespace Pit.Tests.Content
             int index = content.FindSkill(new ContentId("meteor"));
             Assert.That(index, Is.GreaterThanOrEqualTo(0), "meteor ships");
             ref var meteor = ref content.Skills[index];
-            Assert.That((meteor.Target, meteor.AtLevel(1).Range, meteor.AreaRadius, meteor.MaxTargets, meteor.Kind, meteor.ImpactTicks, meteor.HitCount), Is.EqualTo((SkillTarget.Enemy, 7f, 2f, 0, SkillKind.Magic, 30, 1)));
+            Assert.That((meteor.Target, meteor.AtLevel(1).Range, meteor.AreaRadius, meteor.MaxTargets, meteor.Kind, meteor.ImpactTicks, meteor.HitCount), Is.EqualTo((SkillTarget.Enemy, 7f, 2f, 0, SkillKind.Magic, 50, 1)));
             Assert.That((meteor.AtLevel(2).Range, meteor.AtLevel(3).Range), Is.EqualTo((7f, 7f)), "a raise reaches no farther");
             Assert.That((meteor.Weapons, meteor.EffectId.IsNone, meteor.IsShot, meteor.NeedsLine, meteor.IsAimed), Is.EqualTo((WeaponType.None, true, false, true, true)));
-            AssertLevels(ref meteor, new[] { 0, 0, 0 }, new[] { 100, 100, 100 }, 50, 200, new[] { 800, 920, 1040 });
+            AssertLevels(ref meteor, new[] { 0, 0, 0 }, new[] { 100, 100, 100 }, 100, 200, new[] { 1600, 1840, 2080 });
             Assert.That((NeedsOf(meteor.AtLevel(2).Needs), NeedsOf(meteor.AtLevel(3).Needs)), Is.EqualTo(((9, 400, true), (12, 1000, true))));
             Assert.That(new ShippedContent().LoadCatalog().Assets.OfType<SkillAsset>().Single(skill => skill.name == "meteor").Category, Is.EqualTo(SkillCategory.Magic));
         }
 
         /// <summary>
-        /// Ice spikes (Plan 07 M2): learned with the Rare spellbook, a buff of 30 s that launches three spikes of half the magic
+        /// Ice spikes (Plan 07 M2): learned with the Rare spellbook and cast for three seconds, a buff of 30 s that launches three spikes of half the magic
         /// attack, 0.3 s apart, each back after 3 s; a level makes them stronger.
         /// </summary>
         [Test]
@@ -1676,7 +1676,7 @@ namespace Pit.Tests.Content
             int index = content.FindSkill(new ContentId("ice_spikes"));
             Assert.That(index, Is.GreaterThanOrEqualTo(0), "ice_spikes ships");
             ref var spikes = ref content.Skills[index];
-            Assert.That((spikes.Target, spikes.Kind, spikes.ImpactTicks, spikes.Weapons, spikes.EffectId, spikes.EffectChancePermille), Is.EqualTo((SkillTarget.Self, SkillKind.Magic, 10, WeaponType.None, new ContentId("ice_spikes_fx"), 1000)));
+            Assert.That((spikes.Target, spikes.Kind, spikes.ImpactTicks, spikes.Weapons, spikes.EffectId, spikes.EffectChancePermille), Is.EqualTo((SkillTarget.Self, SkillKind.Magic, 30, WeaponType.None, new ContentId("ice_spikes_fx"), 1000)));
             AssertLevels(ref spikes, new[] { 0, 0, 0 }, new[] { 100, 115, 130 }, 20, 600);
             Assert.That((NeedsOf(spikes.AtLevel(2).Needs), NeedsOf(spikes.AtLevel(3).Needs)), Is.EqualTo(((8, 400, true), (11, 1000, true))));
             AssertEffect(ref content, "ice_spikes_fx", false, 300);
