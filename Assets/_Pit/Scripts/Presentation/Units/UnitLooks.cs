@@ -163,7 +163,7 @@ namespace Pit.Presentation.Units
 
             if (incomplete.Count > 0)
             {
-                Debug.LogError($"PresentationConfig.FallbackLook has incomplete clips ({string.Join(", ", incomplete)}): no frames, a missing frame, hit frames that don't rise inside the strike, or a held part not between its first frame and its first blow. Units drawn with them will fail.");
+                Debug.LogError($"PresentationConfig.FallbackLook has incomplete clips ({string.Join(", ", incomplete)}): no frames, a missing frame, or hit frames that don't rise inside the strike. Units drawn with them will fail.");
             }
 
             // Its own stand-in, so nothing is replaced: this only leaves out broken motions.
@@ -270,7 +270,7 @@ namespace Pit.Presentation.Units
 
             if (leftOut.Count > 0)
             {
-                Debug.LogWarning($"{owner} has broken clips ({string.Join(", ", leftOut)}): a missing frame, no frame rate, hit frames that don't rise inside the clip, a held part not between its first frame and its first blow, or a motion that is there twice; left out, it stands idle or strikes instead.");
+                Debug.LogWarning($"{owner} has broken clips ({string.Join(", ", leftOut)}): a missing frame, no frame rate, hit frames that don't rise inside the clip, or a motion that is there twice; left out, it stands idle or strikes instead.");
             }
 
             if (replaced.Count == 0)
@@ -278,7 +278,7 @@ namespace Pit.Presentation.Units
                 return leftOut.Count == 0 ? look : complete;
             }
 
-            Debug.LogWarning($"{owner} has incomplete clips ({string.Join(", ", replaced)}): no frames, a missing frame, hit frames that don't rise inside the strike, or a held part not between its first frame and its first blow; drawn with the fallback look's.");
+            Debug.LogWarning($"{owner} has incomplete clips ({string.Join(", ", replaced)}): no frames, a missing frame, or hit frames that don't rise inside the strike; drawn with the fallback look's.");
             return complete;
         }
 

@@ -551,7 +551,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 178
+        y: 142
         width: 25
         height: 34
       alignment: 9
@@ -573,7 +573,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 27
-        y: 178
+        y: 142
         width: 25
         height: 34
       alignment: 9
@@ -595,7 +595,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 54
-        y: 178
+        y: 142
         width: 25
         height: 34
       alignment: 9
@@ -617,7 +617,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 81
-        y: 178
+        y: 142
         width: 25
         height: 34
       alignment: 9
@@ -639,7 +639,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 108
-        y: 178
+        y: 142
         width: 25
         height: 34
       alignment: 9
@@ -661,7 +661,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 135
-        y: 178
+        y: 142
         width: 25
         height: 34
       alignment: 9
@@ -683,7 +683,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 162
-        y: 178
+        y: 142
         width: 25
         height: 34
       alignment: 9
@@ -704,7 +704,7 @@ TextureImporter:
       name: hair_braids_one_handed_die_1
       rect:
         serializedVersion: 2
-        x: 427
+        x: 724
         y: 71
         width: 34
         height: 33
@@ -726,7 +726,7 @@ TextureImporter:
       name: hair_braids_one_handed_die_2
       rect:
         serializedVersion: 2
-        x: 183
+        x: 396
         y: 9
         width: 33
         height: 24
@@ -748,7 +748,7 @@ TextureImporter:
       name: hair_braids_one_handed_die_3
       rect:
         serializedVersion: 2
-        x: 218
+        x: 431
         y: 9
         width: 33
         height: 24
@@ -771,7 +771,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 189
-        y: 178
+        y: 142
         width: 25
         height: 34
       alignment: 9
@@ -793,7 +793,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 216
-        y: 178
+        y: 142
         width: 25
         height: 34
       alignment: 9
@@ -814,7 +814,7 @@ TextureImporter:
       name: hair_braids_one_handed_attack_2
       rect:
         serializedVersion: 2
-        x: 463
+        x: 760
         y: 71
         width: 25
         height: 33
@@ -836,7 +836,7 @@ TextureImporter:
       name: hair_braids_one_handed_attack_3
       rect:
         serializedVersion: 2
-        x: 490
+        x: 787
         y: 71
         width: 25
         height: 33
@@ -858,7 +858,7 @@ TextureImporter:
       name: hair_braids_one_handed_attack_4
       rect:
         serializedVersion: 2
-        x: 517
+        x: 814
         y: 71
         width: 25
         height: 33
@@ -881,7 +881,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 243
-        y: 178
+        y: 142
         width: 25
         height: 34
       alignment: 9
@@ -903,11 +903,11 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 270
-        y: 178
+        y: 142
         width: 25
         height: 34
       alignment: 9
-      pivot: {x: 0.48, y: -0.44117647}
+      pivot: {x: 0.52, y: -0.44117647}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -925,11 +925,11 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 297
-        y: 178
+        y: 142
         width: 25
         height: 34
       alignment: 9
-      pivot: {x: 0.52, y: -0.44117647}
+      pivot: {x: 0.52, y: -0.47058824}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -947,11 +947,11 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 324
-        y: 178
+        y: 142
         width: 25
         height: 34
       alignment: 9
-      pivot: {x: 0.52, y: -0.47058824}
+      pivot: {x: 0.56, y: -0.47058824}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -968,12 +968,12 @@ TextureImporter:
       name: hair_braids_one_handed_cast_4
       rect:
         serializedVersion: 2
-        x: 351
-        y: 178
+        x: 841
+        y: 71
         width: 25
-        height: 34
+        height: 33
       alignment: 9
-      pivot: {x: 0.52, y: -0.47058824}
+      pivot: {x: 0.32, y: -0.4848485}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -990,12 +990,12 @@ TextureImporter:
       name: hair_braids_one_handed_cast_5
       rect:
         serializedVersion: 2
-        x: 378
-        y: 178
+        x: 868
+        y: 71
         width: 25
-        height: 34
+        height: 33
       alignment: 9
-      pivot: {x: 0.52, y: -0.5}
+      pivot: {x: 0.4, y: -0.4848485}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1012,8 +1012,8 @@ TextureImporter:
       name: hair_braids_one_handed_sweep_0
       rect:
         serializedVersion: 2
-        x: 702
-        y: 178
+        x: 351
+        y: 142
         width: 25
         height: 34
       alignment: 9
@@ -1034,8 +1034,8 @@ TextureImporter:
       name: hair_braids_one_handed_sweep_1
       rect:
         serializedVersion: 2
-        x: 729
-        y: 178
+        x: 378
+        y: 142
         width: 25
         height: 34
       alignment: 9
@@ -1056,8 +1056,8 @@ TextureImporter:
       name: hair_braids_one_handed_sweep_2
       rect:
         serializedVersion: 2
-        x: 756
-        y: 178
+        x: 405
+        y: 142
         width: 25
         height: 34
       alignment: 9
@@ -1078,8 +1078,8 @@ TextureImporter:
       name: hair_braids_one_handed_sweep_3
       rect:
         serializedVersion: 2
-        x: 783
-        y: 178
+        x: 432
+        y: 142
         width: 25
         height: 34
       alignment: 9
@@ -1100,7 +1100,7 @@ TextureImporter:
       name: hair_braids_one_handed_sweep_4
       rect:
         serializedVersion: 2
-        x: 652
+        x: 895
         y: 71
         width: 25
         height: 33
@@ -1122,7 +1122,7 @@ TextureImporter:
       name: hair_braids_one_handed_sweep_5
       rect:
         serializedVersion: 2
-        x: 679
+        x: 922
         y: 71
         width: 25
         height: 33
@@ -1144,7 +1144,7 @@ TextureImporter:
       name: hair_braids_one_handed_sweep_6
       rect:
         serializedVersion: 2
-        x: 706
+        x: 949
         y: 71
         width: 25
         height: 33
@@ -1166,8 +1166,8 @@ TextureImporter:
       name: hair_braids_one_handed_sweep_7
       rect:
         serializedVersion: 2
-        x: 810
-        y: 178
+        x: 459
+        y: 142
         width: 25
         height: 34
       alignment: 9
@@ -1188,7 +1188,7 @@ TextureImporter:
       name: hair_braids_one_handed_spin_0
       rect:
         serializedVersion: 2
-        x: 297
+        x: 594
         y: 70
         width: 24
         height: 34
@@ -1210,7 +1210,7 @@ TextureImporter:
       name: hair_braids_one_handed_spin_1
       rect:
         serializedVersion: 2
-        x: 0
+        x: 213
         y: 0
         width: 23
         height: 33
@@ -1232,8 +1232,8 @@ TextureImporter:
       name: hair_braids_one_handed_spin_2
       rect:
         serializedVersion: 2
-        x: 945
-        y: 35
+        x: 135
+        y: 0
         width: 24
         height: 33
       alignment: 9
@@ -1254,7 +1254,7 @@ TextureImporter:
       name: hair_braids_one_handed_spin_3
       rect:
         serializedVersion: 2
-        x: 102
+        x: 315
         y: 4
         width: 25
         height: 29
@@ -1276,8 +1276,8 @@ TextureImporter:
       name: hair_braids_one_handed_spin_4
       rect:
         serializedVersion: 2
-        x: 837
-        y: 178
+        x: 486
+        y: 142
         width: 25
         height: 34
       alignment: 9
@@ -1298,7 +1298,7 @@ TextureImporter:
       name: hair_braids_one_handed_spin_5
       rect:
         serializedVersion: 2
-        x: 323
+        x: 620
         y: 70
         width: 24
         height: 34
@@ -1320,8 +1320,8 @@ TextureImporter:
       name: hair_braids_one_handed_spin_6
       rect:
         serializedVersion: 2
-        x: 864
-        y: 178
+        x: 513
+        y: 142
         width: 25
         height: 34
       alignment: 9
@@ -1342,8 +1342,8 @@ TextureImporter:
       name: hair_braids_one_handed_heavy_0
       rect:
         serializedVersion: 2
-        x: 891
-        y: 178
+        x: 540
+        y: 142
         width: 25
         height: 34
       alignment: 9
@@ -1364,8 +1364,8 @@ TextureImporter:
       name: hair_braids_one_handed_heavy_1
       rect:
         serializedVersion: 2
-        x: 918
-        y: 178
+        x: 567
+        y: 142
         width: 25
         height: 34
       alignment: 9
@@ -1386,8 +1386,8 @@ TextureImporter:
       name: hair_braids_one_handed_heavy_2
       rect:
         serializedVersion: 2
-        x: 945
-        y: 178
+        x: 594
+        y: 142
         width: 25
         height: 34
       alignment: 9
@@ -1408,7 +1408,7 @@ TextureImporter:
       name: hair_braids_one_handed_heavy_3
       rect:
         serializedVersion: 2
-        x: 733
+        x: 976
         y: 71
         width: 25
         height: 33
@@ -1430,8 +1430,8 @@ TextureImporter:
       name: hair_braids_one_handed_heavy_4
       rect:
         serializedVersion: 2
-        x: 760
-        y: 71
+        x: 0
+        y: 35
         width: 25
         height: 33
       alignment: 9
@@ -1452,8 +1452,8 @@ TextureImporter:
       name: hair_braids_one_handed_heavy_5
       rect:
         serializedVersion: 2
-        x: 787
-        y: 71
+        x: 27
+        y: 35
         width: 25
         height: 33
       alignment: 9
@@ -1474,8 +1474,8 @@ TextureImporter:
       name: hair_braids_one_handed_double_4
       rect:
         serializedVersion: 2
-        x: 814
-        y: 71
+        x: 54
+        y: 35
         width: 25
         height: 33
       alignment: 9
@@ -1496,8 +1496,8 @@ TextureImporter:
       name: hair_braids_one_handed_double_6
       rect:
         serializedVersion: 2
-        x: 841
-        y: 71
+        x: 81
+        y: 35
         width: 25
         height: 33
       alignment: 9
@@ -1518,8 +1518,8 @@ TextureImporter:
       name: hair_braids_one_handed_shout_0
       rect:
         serializedVersion: 2
-        x: 972
-        y: 178
+        x: 621
+        y: 142
         width: 25
         height: 34
       alignment: 9
@@ -1540,8 +1540,8 @@ TextureImporter:
       name: hair_braids_one_handed_shout_1
       rect:
         serializedVersion: 2
-        x: 999
-        y: 178
+        x: 648
+        y: 142
         width: 25
         height: 34
       alignment: 9
@@ -1562,7 +1562,7 @@ TextureImporter:
       name: hair_braids_one_handed_shout_2
       rect:
         serializedVersion: 2
-        x: 0
+        x: 675
         y: 142
         width: 25
         height: 34
@@ -1584,7 +1584,7 @@ TextureImporter:
       name: hair_braids_one_handed_shout_3
       rect:
         serializedVersion: 2
-        x: 27
+        x: 702
         y: 142
         width: 25
         height: 34
@@ -1606,7 +1606,7 @@ TextureImporter:
       name: hair_braids_one_handed_shout_4
       rect:
         serializedVersion: 2
-        x: 54
+        x: 729
         y: 142
         width: 25
         height: 34
@@ -1628,7 +1628,7 @@ TextureImporter:
       name: hair_braids_dual_ready_0
       rect:
         serializedVersion: 2
-        x: 81
+        x: 756
         y: 142
         width: 25
         height: 34
@@ -1650,7 +1650,7 @@ TextureImporter:
       name: hair_braids_dual_ready_2
       rect:
         serializedVersion: 2
-        x: 108
+        x: 783
         y: 142
         width: 25
         height: 34
@@ -1672,7 +1672,7 @@ TextureImporter:
       name: hair_braids_dual_attack_0
       rect:
         serializedVersion: 2
-        x: 135
+        x: 810
         y: 142
         width: 25
         height: 34
@@ -1694,8 +1694,8 @@ TextureImporter:
       name: hair_braids_dual_attack_1
       rect:
         serializedVersion: 2
-        x: 868
-        y: 71
+        x: 108
+        y: 35
         width: 25
         height: 33
       alignment: 9
@@ -1716,8 +1716,8 @@ TextureImporter:
       name: hair_braids_dual_attack_2
       rect:
         serializedVersion: 2
-        x: 895
-        y: 71
+        x: 135
+        y: 35
         width: 25
         height: 33
       alignment: 9
@@ -1738,8 +1738,8 @@ TextureImporter:
       name: hair_braids_dual_attack_3
       rect:
         serializedVersion: 2
-        x: 922
-        y: 71
+        x: 162
+        y: 35
         width: 25
         height: 33
       alignment: 9
@@ -1760,8 +1760,8 @@ TextureImporter:
       name: hair_braids_dual_attack_4
       rect:
         serializedVersion: 2
-        x: 949
-        y: 71
+        x: 189
+        y: 35
         width: 25
         height: 33
       alignment: 9
@@ -1782,8 +1782,8 @@ TextureImporter:
       name: hair_braids_dual_attack_5
       rect:
         serializedVersion: 2
-        x: 976
-        y: 71
+        x: 216
+        y: 35
         width: 25
         height: 33
       alignment: 9
@@ -1804,7 +1804,7 @@ TextureImporter:
       name: hair_braids_dual_attack_6
       rect:
         serializedVersion: 2
-        x: 0
+        x: 243
         y: 35
         width: 25
         height: 33
@@ -1826,7 +1826,7 @@ TextureImporter:
       name: hair_braids_dual_spin_0
       rect:
         serializedVersion: 2
-        x: 349
+        x: 646
         y: 70
         width: 24
         height: 34
@@ -1848,7 +1848,7 @@ TextureImporter:
       name: hair_braids_dual_spin_1
       rect:
         serializedVersion: 2
-        x: 25
+        x: 238
         y: 0
         width: 23
         height: 33
@@ -1870,8 +1870,8 @@ TextureImporter:
       name: hair_braids_dual_spin_2
       rect:
         serializedVersion: 2
-        x: 971
-        y: 35
+        x: 161
+        y: 0
         width: 24
         height: 33
       alignment: 9
@@ -1892,7 +1892,7 @@ TextureImporter:
       name: hair_braids_dual_spin_3
       rect:
         serializedVersion: 2
-        x: 129
+        x: 342
         y: 4
         width: 25
         height: 29
@@ -1914,7 +1914,7 @@ TextureImporter:
       name: hair_braids_dual_spin_4
       rect:
         serializedVersion: 2
-        x: 162
+        x: 837
         y: 142
         width: 25
         height: 34
@@ -1936,7 +1936,7 @@ TextureImporter:
       name: hair_braids_dual_spin_5
       rect:
         serializedVersion: 2
-        x: 375
+        x: 672
         y: 70
         width: 24
         height: 34
@@ -1958,7 +1958,7 @@ TextureImporter:
       name: hair_braids_dual_spin_6
       rect:
         serializedVersion: 2
-        x: 189
+        x: 864
         y: 142
         width: 25
         height: 34
@@ -1980,7 +1980,7 @@ TextureImporter:
       name: hair_braids_dual_heavy_0
       rect:
         serializedVersion: 2
-        x: 216
+        x: 891
         y: 142
         width: 25
         height: 34
@@ -2002,7 +2002,7 @@ TextureImporter:
       name: hair_braids_dual_heavy_1
       rect:
         serializedVersion: 2
-        x: 243
+        x: 918
         y: 142
         width: 25
         height: 34
@@ -2024,7 +2024,7 @@ TextureImporter:
       name: hair_braids_dual_heavy_2
       rect:
         serializedVersion: 2
-        x: 270
+        x: 945
         y: 142
         width: 25
         height: 34
@@ -2046,7 +2046,7 @@ TextureImporter:
       name: hair_braids_dual_heavy_3
       rect:
         serializedVersion: 2
-        x: 27
+        x: 270
         y: 35
         width: 25
         height: 33
@@ -2068,7 +2068,7 @@ TextureImporter:
       name: hair_braids_dual_heavy_4
       rect:
         serializedVersion: 2
-        x: 54
+        x: 297
         y: 35
         width: 25
         height: 33
@@ -2090,7 +2090,7 @@ TextureImporter:
       name: hair_braids_dual_shout_4
       rect:
         serializedVersion: 2
-        x: 297
+        x: 972
         y: 142
         width: 25
         height: 34
@@ -2112,7 +2112,7 @@ TextureImporter:
       name: hair_braids_two_handed_idle_0
       rect:
         serializedVersion: 2
-        x: 324
+        x: 999
         y: 142
         width: 25
         height: 34
@@ -2134,8 +2134,8 @@ TextureImporter:
       name: hair_braids_two_handed_idle_1
       rect:
         serializedVersion: 2
-        x: 351
-        y: 142
+        x: 0
+        y: 106
         width: 25
         height: 34
       alignment: 9
@@ -2156,8 +2156,8 @@ TextureImporter:
       name: hair_braids_two_handed_idle_2
       rect:
         serializedVersion: 2
-        x: 378
-        y: 142
+        x: 27
+        y: 106
         width: 25
         height: 34
       alignment: 9
@@ -2178,8 +2178,8 @@ TextureImporter:
       name: hair_braids_two_handed_ready_0
       rect:
         serializedVersion: 2
-        x: 405
-        y: 142
+        x: 54
+        y: 106
         width: 25
         height: 34
       alignment: 9
@@ -2200,8 +2200,8 @@ TextureImporter:
       name: hair_braids_two_handed_ready_1
       rect:
         serializedVersion: 2
-        x: 432
-        y: 142
+        x: 81
+        y: 106
         width: 25
         height: 34
       alignment: 9
@@ -2222,8 +2222,8 @@ TextureImporter:
       name: hair_braids_two_handed_ready_2
       rect:
         serializedVersion: 2
-        x: 459
-        y: 142
+        x: 108
+        y: 106
         width: 25
         height: 34
       alignment: 9
@@ -2244,8 +2244,8 @@ TextureImporter:
       name: hair_braids_two_handed_walk_4
       rect:
         serializedVersion: 2
-        x: 486
-        y: 142
+        x: 135
+        y: 106
         width: 25
         height: 34
       alignment: 9
@@ -2266,8 +2266,8 @@ TextureImporter:
       name: hair_braids_two_handed_die_0
       rect:
         serializedVersion: 2
-        x: 513
-        y: 142
+        x: 162
+        y: 106
         width: 25
         height: 34
       alignment: 9
@@ -2288,8 +2288,8 @@ TextureImporter:
       name: hair_braids_two_handed_attack_0
       rect:
         serializedVersion: 2
-        x: 540
-        y: 142
+        x: 189
+        y: 106
         width: 25
         height: 34
       alignment: 9
@@ -2310,8 +2310,8 @@ TextureImporter:
       name: hair_braids_two_handed_attack_1
       rect:
         serializedVersion: 2
-        x: 567
-        y: 142
+        x: 216
+        y: 106
         width: 25
         height: 34
       alignment: 9
@@ -2332,7 +2332,7 @@ TextureImporter:
       name: hair_braids_two_handed_attack_2
       rect:
         serializedVersion: 2
-        x: 189
+        x: 432
         y: 35
         width: 25
         height: 33
@@ -2354,7 +2354,7 @@ TextureImporter:
       name: hair_braids_two_handed_attack_3
       rect:
         serializedVersion: 2
-        x: 216
+        x: 459
         y: 35
         width: 25
         height: 33
@@ -2376,7 +2376,7 @@ TextureImporter:
       name: hair_braids_two_handed_attack_4
       rect:
         serializedVersion: 2
-        x: 243
+        x: 486
         y: 35
         width: 25
         height: 33
@@ -2398,8 +2398,8 @@ TextureImporter:
       name: hair_braids_two_handed_cast_0
       rect:
         serializedVersion: 2
-        x: 594
-        y: 142
+        x: 243
+        y: 106
         width: 25
         height: 34
       alignment: 9
@@ -2420,12 +2420,12 @@ TextureImporter:
       name: hair_braids_two_handed_cast_1
       rect:
         serializedVersion: 2
-        x: 621
-        y: 142
+        x: 270
+        y: 106
         width: 25
         height: 34
       alignment: 9
-      pivot: {x: 0.48, y: -0.44117647}
+      pivot: {x: 0.52, y: -0.47058824}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2442,12 +2442,12 @@ TextureImporter:
       name: hair_braids_two_handed_cast_2
       rect:
         serializedVersion: 2
-        x: 648
-        y: 142
+        x: 297
+        y: 106
         width: 25
         height: 34
       alignment: 9
-      pivot: {x: 0.52, y: -0.44117647}
+      pivot: {x: 0.52, y: -0.47058824}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2464,12 +2464,12 @@ TextureImporter:
       name: hair_braids_two_handed_cast_3
       rect:
         serializedVersion: 2
-        x: 675
-        y: 142
+        x: 324
+        y: 106
         width: 25
         height: 34
       alignment: 9
-      pivot: {x: 0.52, y: -0.47058824}
+      pivot: {x: 0.56, y: -0.47058824}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2486,12 +2486,12 @@ TextureImporter:
       name: hair_braids_two_handed_cast_4
       rect:
         serializedVersion: 2
-        x: 702
-        y: 142
+        x: 513
+        y: 35
         width: 25
-        height: 34
+        height: 33
       alignment: 9
-      pivot: {x: 0.52, y: -0.47058824}
+      pivot: {x: 0.32, y: -0.4848485}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2508,12 +2508,12 @@ TextureImporter:
       name: hair_braids_two_handed_cast_5
       rect:
         serializedVersion: 2
-        x: 729
-        y: 142
+        x: 540
+        y: 35
         width: 25
-        height: 34
+        height: 33
       alignment: 9
-      pivot: {x: 0.52, y: -0.5}
+      pivot: {x: 0.32, y: -0.4848485}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2530,12 +2530,12 @@ TextureImporter:
       name: hair_braids_two_handed_cast_6
       rect:
         serializedVersion: 2
-        x: 756
-        y: 142
+        x: 351
+        y: 106
         width: 25
         height: 34
       alignment: 9
-      pivot: {x: 0.52, y: -0.5}
+      pivot: {x: 0.44, y: -0.44117647}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2552,7 +2552,7 @@ TextureImporter:
       name: hair_braids_two_handed_sweep_0
       rect:
         serializedVersion: 2
-        x: 81
+        x: 378
         y: 106
         width: 25
         height: 34
@@ -2574,7 +2574,7 @@ TextureImporter:
       name: hair_braids_two_handed_sweep_1
       rect:
         serializedVersion: 2
-        x: 108
+        x: 405
         y: 106
         width: 25
         height: 34
@@ -2596,7 +2596,7 @@ TextureImporter:
       name: hair_braids_two_handed_sweep_2
       rect:
         serializedVersion: 2
-        x: 135
+        x: 432
         y: 106
         width: 25
         height: 34
@@ -2618,7 +2618,7 @@ TextureImporter:
       name: hair_braids_two_handed_sweep_3
       rect:
         serializedVersion: 2
-        x: 162
+        x: 459
         y: 106
         width: 25
         height: 34
@@ -2640,7 +2640,7 @@ TextureImporter:
       name: hair_braids_two_handed_sweep_4
       rect:
         serializedVersion: 2
-        x: 351
+        x: 567
         y: 35
         width: 25
         height: 33
@@ -2662,7 +2662,7 @@ TextureImporter:
       name: hair_braids_two_handed_sweep_5
       rect:
         serializedVersion: 2
-        x: 378
+        x: 594
         y: 35
         width: 25
         height: 33
@@ -2684,7 +2684,7 @@ TextureImporter:
       name: hair_braids_two_handed_sweep_6
       rect:
         serializedVersion: 2
-        x: 405
+        x: 621
         y: 35
         width: 25
         height: 33
@@ -2706,7 +2706,7 @@ TextureImporter:
       name: hair_braids_two_handed_sweep_7
       rect:
         serializedVersion: 2
-        x: 189
+        x: 486
         y: 106
         width: 25
         height: 34
@@ -2728,8 +2728,8 @@ TextureImporter:
       name: hair_braids_two_handed_spin_0
       rect:
         serializedVersion: 2
-        x: 997
-        y: 35
+        x: 187
+        y: 0
         width: 24
         height: 33
       alignment: 9
@@ -2750,7 +2750,7 @@ TextureImporter:
       name: hair_braids_two_handed_spin_1
       rect:
         serializedVersion: 2
-        x: 50
+        x: 263
         y: 0
         width: 23
         height: 33
@@ -2772,7 +2772,7 @@ TextureImporter:
       name: hair_braids_two_handed_spin_3
       rect:
         serializedVersion: 2
-        x: 156
+        x: 369
         y: 4
         width: 25
         height: 29
@@ -2794,7 +2794,7 @@ TextureImporter:
       name: hair_braids_two_handed_spin_4
       rect:
         serializedVersion: 2
-        x: 75
+        x: 288
         y: 2
         width: 25
         height: 31
@@ -2816,7 +2816,7 @@ TextureImporter:
       name: hair_braids_two_handed_spin_5
       rect:
         serializedVersion: 2
-        x: 401
+        x: 698
         y: 70
         width: 24
         height: 34
@@ -2838,7 +2838,7 @@ TextureImporter:
       name: hair_braids_two_handed_spin_6
       rect:
         serializedVersion: 2
-        x: 216
+        x: 513
         y: 106
         width: 25
         height: 34
@@ -2860,7 +2860,7 @@ TextureImporter:
       name: hair_braids_two_handed_heavy_0
       rect:
         serializedVersion: 2
-        x: 243
+        x: 540
         y: 106
         width: 25
         height: 34
@@ -2882,7 +2882,7 @@ TextureImporter:
       name: hair_braids_two_handed_heavy_1
       rect:
         serializedVersion: 2
-        x: 270
+        x: 567
         y: 106
         width: 25
         height: 34
@@ -2904,7 +2904,7 @@ TextureImporter:
       name: hair_braids_two_handed_heavy_2
       rect:
         serializedVersion: 2
-        x: 297
+        x: 594
         y: 106
         width: 25
         height: 34
@@ -2926,7 +2926,7 @@ TextureImporter:
       name: hair_braids_two_handed_heavy_3
       rect:
         serializedVersion: 2
-        x: 432
+        x: 648
         y: 35
         width: 25
         height: 33
@@ -2948,7 +2948,7 @@ TextureImporter:
       name: hair_braids_two_handed_heavy_4
       rect:
         serializedVersion: 2
-        x: 459
+        x: 675
         y: 35
         width: 25
         height: 33
@@ -2970,7 +2970,7 @@ TextureImporter:
       name: hair_braids_two_handed_heavy_5
       rect:
         serializedVersion: 2
-        x: 486
+        x: 702
         y: 35
         width: 25
         height: 33
@@ -2992,7 +2992,7 @@ TextureImporter:
       name: hair_braids_two_handed_heavy_6
       rect:
         serializedVersion: 2
-        x: 513
+        x: 729
         y: 35
         width: 25
         height: 33
@@ -3014,7 +3014,7 @@ TextureImporter:
       name: hair_braids_two_handed_double_0
       rect:
         serializedVersion: 2
-        x: 324
+        x: 621
         y: 106
         width: 25
         height: 34
@@ -3036,7 +3036,7 @@ TextureImporter:
       name: hair_braids_two_handed_double_1
       rect:
         serializedVersion: 2
-        x: 351
+        x: 648
         y: 106
         width: 25
         height: 34
@@ -3058,7 +3058,7 @@ TextureImporter:
       name: hair_braids_two_handed_double_2
       rect:
         serializedVersion: 2
-        x: 540
+        x: 756
         y: 35
         width: 25
         height: 33
@@ -3080,7 +3080,7 @@ TextureImporter:
       name: hair_braids_two_handed_double_3
       rect:
         serializedVersion: 2
-        x: 567
+        x: 783
         y: 35
         width: 25
         height: 33
@@ -3102,7 +3102,7 @@ TextureImporter:
       name: hair_braids_two_handed_double_4
       rect:
         serializedVersion: 2
-        x: 594
+        x: 810
         y: 35
         width: 25
         height: 33
@@ -3124,7 +3124,7 @@ TextureImporter:
       name: hair_braids_two_handed_double_5
       rect:
         serializedVersion: 2
-        x: 621
+        x: 837
         y: 35
         width: 25
         height: 33
@@ -3146,7 +3146,7 @@ TextureImporter:
       name: hair_braids_two_handed_double_6
       rect:
         serializedVersion: 2
-        x: 648
+        x: 864
         y: 35
         width: 25
         height: 33
@@ -3168,7 +3168,7 @@ TextureImporter:
       name: hair_braids_two_handed_double_7
       rect:
         serializedVersion: 2
-        x: 675
+        x: 891
         y: 35
         width: 25
         height: 33
@@ -3190,7 +3190,7 @@ TextureImporter:
       name: hair_braids_two_handed_double_8
       rect:
         serializedVersion: 2
-        x: 378
+        x: 675
         y: 106
         width: 25
         height: 34
@@ -3212,7 +3212,7 @@ TextureImporter:
       name: hair_braids_two_handed_double_9
       rect:
         serializedVersion: 2
-        x: 702
+        x: 918
         y: 35
         width: 25
         height: 33
@@ -3234,7 +3234,7 @@ TextureImporter:
       name: hair_braids_two_handed_double_10
       rect:
         serializedVersion: 2
-        x: 729
+        x: 945
         y: 35
         width: 25
         height: 33
@@ -3256,7 +3256,7 @@ TextureImporter:
       name: hair_braids_two_handed_double_11
       rect:
         serializedVersion: 2
-        x: 756
+        x: 972
         y: 35
         width: 25
         height: 33
@@ -3278,7 +3278,7 @@ TextureImporter:
       name: hair_braids_two_handed_double_12
       rect:
         serializedVersion: 2
-        x: 783
+        x: 999
         y: 35
         width: 25
         height: 33
@@ -3300,7 +3300,7 @@ TextureImporter:
       name: hair_braids_two_handed_shout_0
       rect:
         serializedVersion: 2
-        x: 405
+        x: 702
         y: 106
         width: 25
         height: 34
@@ -3322,7 +3322,7 @@ TextureImporter:
       name: hair_braids_two_handed_shout_1
       rect:
         serializedVersion: 2
-        x: 432
+        x: 729
         y: 106
         width: 25
         height: 34
@@ -3344,7 +3344,7 @@ TextureImporter:
       name: hair_braids_two_handed_shout_2
       rect:
         serializedVersion: 2
-        x: 459
+        x: 756
         y: 106
         width: 25
         height: 34
@@ -3366,7 +3366,7 @@ TextureImporter:
       name: hair_braids_two_handed_shout_3
       rect:
         serializedVersion: 2
-        x: 486
+        x: 783
         y: 106
         width: 25
         height: 34
@@ -3388,7 +3388,7 @@ TextureImporter:
       name: hair_braids_two_handed_shout_4
       rect:
         serializedVersion: 2
-        x: 513
+        x: 810
         y: 106
         width: 25
         height: 34
@@ -3410,7 +3410,7 @@ TextureImporter:
       name: hair_braids_bow_attack_0
       rect:
         serializedVersion: 2
-        x: 621
+        x: 918
         y: 106
         width: 25
         height: 34
@@ -3432,8 +3432,8 @@ TextureImporter:
       name: hair_braids_bow_attack_1
       rect:
         serializedVersion: 2
-        x: 810
-        y: 35
+        x: 0
+        y: 0
         width: 25
         height: 33
       alignment: 9
@@ -3454,7 +3454,7 @@ TextureImporter:
       name: hair_braids_bow_attack_2
       rect:
         serializedVersion: 2
-        x: 648
+        x: 945
         y: 106
         width: 25
         height: 34
@@ -3476,7 +3476,7 @@ TextureImporter:
       name: hair_braids_bow_attack_3
       rect:
         serializedVersion: 2
-        x: 675
+        x: 972
         y: 106
         width: 25
         height: 34
@@ -3498,7 +3498,7 @@ TextureImporter:
       name: hair_braids_bow_attack_4
       rect:
         serializedVersion: 2
-        x: 702
+        x: 999
         y: 106
         width: 25
         height: 34
@@ -3520,8 +3520,8 @@ TextureImporter:
       name: hair_braids_bow_power_shot_0
       rect:
         serializedVersion: 2
-        x: 729
-        y: 106
+        x: 0
+        y: 70
         width: 25
         height: 34
       alignment: 9
@@ -3542,8 +3542,8 @@ TextureImporter:
       name: hair_braids_bow_power_shot_1
       rect:
         serializedVersion: 2
-        x: 837
-        y: 35
+        x: 27
+        y: 0
         width: 25
         height: 33
       alignment: 9
@@ -3564,8 +3564,8 @@ TextureImporter:
       name: hair_braids_bow_power_shot_2
       rect:
         serializedVersion: 2
-        x: 756
-        y: 106
+        x: 27
+        y: 70
         width: 25
         height: 34
       alignment: 9
@@ -3586,8 +3586,8 @@ TextureImporter:
       name: hair_braids_bow_power_shot_3
       rect:
         serializedVersion: 2
-        x: 783
-        y: 106
+        x: 54
+        y: 70
         width: 25
         height: 34
       alignment: 9
@@ -3608,8 +3608,8 @@ TextureImporter:
       name: hair_braids_bow_power_shot_4
       rect:
         serializedVersion: 2
-        x: 810
-        y: 106
+        x: 81
+        y: 70
         width: 25
         height: 34
       alignment: 9
@@ -3630,8 +3630,8 @@ TextureImporter:
       name: hair_braids_bow_power_shot_5
       rect:
         serializedVersion: 2
-        x: 837
-        y: 106
+        x: 108
+        y: 70
         width: 25
         height: 34
       alignment: 9
@@ -3652,7 +3652,7 @@ TextureImporter:
       name: hair_braids_dual_double_3
       rect:
         serializedVersion: 2
-        x: 81
+        x: 324
         y: 35
         width: 25
         height: 33
@@ -3674,7 +3674,7 @@ TextureImporter:
       name: hair_braids_dual_double_4
       rect:
         serializedVersion: 2
-        x: 108
+        x: 351
         y: 35
         width: 25
         height: 33
@@ -3696,7 +3696,7 @@ TextureImporter:
       name: hair_braids_dual_double_5
       rect:
         serializedVersion: 2
-        x: 135
+        x: 378
         y: 35
         width: 25
         height: 33
@@ -3718,7 +3718,7 @@ TextureImporter:
       name: hair_braids_dual_double_6
       rect:
         serializedVersion: 2
-        x: 162
+        x: 405
         y: 35
         width: 25
         height: 33
@@ -3740,7 +3740,7 @@ TextureImporter:
       name: hair_braids_bow_ready_0
       rect:
         serializedVersion: 2
-        x: 540
+        x: 837
         y: 106
         width: 25
         height: 34
@@ -3762,7 +3762,7 @@ TextureImporter:
       name: hair_braids_bow_ready_1
       rect:
         serializedVersion: 2
-        x: 567
+        x: 864
         y: 106
         width: 25
         height: 34
@@ -3784,7 +3784,7 @@ TextureImporter:
       name: hair_braids_bow_ready_2
       rect:
         serializedVersion: 2
-        x: 594
+        x: 891
         y: 106
         width: 25
         height: 34
@@ -3806,8 +3806,8 @@ TextureImporter:
       name: hair_braids_staff_idle_0
       rect:
         serializedVersion: 2
-        x: 864
-        y: 106
+        x: 135
+        y: 70
         width: 25
         height: 34
       alignment: 9
@@ -3828,8 +3828,8 @@ TextureImporter:
       name: hair_braids_staff_idle_1
       rect:
         serializedVersion: 2
-        x: 891
-        y: 106
+        x: 162
+        y: 70
         width: 25
         height: 34
       alignment: 9
@@ -3850,8 +3850,8 @@ TextureImporter:
       name: hair_braids_staff_idle_2
       rect:
         serializedVersion: 2
-        x: 918
-        y: 106
+        x: 189
+        y: 70
         width: 25
         height: 34
       alignment: 9
@@ -3872,8 +3872,8 @@ TextureImporter:
       name: hair_braids_staff_ready_0
       rect:
         serializedVersion: 2
-        x: 945
-        y: 106
+        x: 216
+        y: 70
         width: 25
         height: 34
       alignment: 9
@@ -3894,8 +3894,8 @@ TextureImporter:
       name: hair_braids_staff_ready_1
       rect:
         serializedVersion: 2
-        x: 972
-        y: 106
+        x: 243
+        y: 70
         width: 25
         height: 34
       alignment: 9
@@ -3916,8 +3916,8 @@ TextureImporter:
       name: hair_braids_staff_ready_2
       rect:
         serializedVersion: 2
-        x: 999
-        y: 106
+        x: 270
+        y: 70
         width: 25
         height: 34
       alignment: 9
@@ -3938,7 +3938,7 @@ TextureImporter:
       name: hair_braids_staff_walk_0
       rect:
         serializedVersion: 2
-        x: 0
+        x: 297
         y: 70
         width: 25
         height: 34
@@ -3960,7 +3960,7 @@ TextureImporter:
       name: hair_braids_staff_walk_1
       rect:
         serializedVersion: 2
-        x: 27
+        x: 324
         y: 70
         width: 25
         height: 34
@@ -3982,7 +3982,7 @@ TextureImporter:
       name: hair_braids_staff_walk_4
       rect:
         serializedVersion: 2
-        x: 54
+        x: 351
         y: 70
         width: 25
         height: 34
@@ -4004,7 +4004,7 @@ TextureImporter:
       name: hair_braids_staff_die_0
       rect:
         serializedVersion: 2
-        x: 81
+        x: 378
         y: 70
         width: 25
         height: 34
@@ -4026,7 +4026,7 @@ TextureImporter:
       name: hair_braids_staff_attack_0
       rect:
         serializedVersion: 2
-        x: 108
+        x: 405
         y: 70
         width: 25
         height: 34
@@ -4048,7 +4048,7 @@ TextureImporter:
       name: hair_braids_staff_attack_1
       rect:
         serializedVersion: 2
-        x: 135
+        x: 432
         y: 70
         width: 25
         height: 34
@@ -4070,8 +4070,8 @@ TextureImporter:
       name: hair_braids_staff_attack_2
       rect:
         serializedVersion: 2
-        x: 864
-        y: 35
+        x: 54
+        y: 0
         width: 25
         height: 33
       alignment: 9
@@ -4092,8 +4092,8 @@ TextureImporter:
       name: hair_braids_staff_attack_3
       rect:
         serializedVersion: 2
-        x: 891
-        y: 35
+        x: 81
+        y: 0
         width: 25
         height: 33
       alignment: 9
@@ -4114,8 +4114,8 @@ TextureImporter:
       name: hair_braids_staff_attack_4
       rect:
         serializedVersion: 2
-        x: 918
-        y: 35
+        x: 108
+        y: 0
         width: 25
         height: 33
       alignment: 9
@@ -4136,7 +4136,7 @@ TextureImporter:
       name: hair_braids_staff_shout_0
       rect:
         serializedVersion: 2
-        x: 162
+        x: 459
         y: 70
         width: 25
         height: 34
@@ -4158,7 +4158,7 @@ TextureImporter:
       name: hair_braids_staff_shout_1
       rect:
         serializedVersion: 2
-        x: 189
+        x: 486
         y: 70
         width: 25
         height: 34
@@ -4180,7 +4180,7 @@ TextureImporter:
       name: hair_braids_staff_shout_2
       rect:
         serializedVersion: 2
-        x: 216
+        x: 513
         y: 70
         width: 25
         height: 34
@@ -4202,7 +4202,7 @@ TextureImporter:
       name: hair_braids_staff_shout_3
       rect:
         serializedVersion: 2
-        x: 243
+        x: 540
         y: 70
         width: 25
         height: 34
@@ -4224,7 +4224,7 @@ TextureImporter:
       name: hair_braids_staff_shout_4
       rect:
         serializedVersion: 2
-        x: 270
+        x: 567
         y: 70
         width: 25
         height: 34
@@ -4238,666 +4238,6 @@ TextureImporter:
       bones: []
       spriteID: 034752e53acfa5442a0e880668bf60fa
       internalID: -1997619305
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hair_braids_one_handed_cast_6
-      rect:
-        serializedVersion: 2
-        x: 405
-        y: 178
-        width: 25
-        height: 34
-      alignment: 9
-      pivot: {x: 0.52, y: -0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 9c2bcb3fc5e7a314688878da8867f08a
-      internalID: -957825601
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hair_braids_one_handed_cast_7
-      rect:
-        serializedVersion: 2
-        x: 432
-        y: 178
-        width: 25
-        height: 34
-      alignment: 9
-      pivot: {x: 0.52, y: -0.47058824}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 7e90826c9a5222641bdbdea02909ac11
-      internalID: 2105529357
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hair_braids_one_handed_cast_8
-      rect:
-        serializedVersion: 2
-        x: 459
-        y: 178
-        width: 25
-        height: 34
-      alignment: 9
-      pivot: {x: 0.52, y: -0.47058824}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: bfa9d073ed4fffe42bcb0550ed74772b
-      internalID: -1615568499
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hair_braids_one_handed_cast_9
-      rect:
-        serializedVersion: 2
-        x: 486
-        y: 178
-        width: 25
-        height: 34
-      alignment: 9
-      pivot: {x: 0.52, y: -0.47058824}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: a0a06141735642f40baaf8427f17d9fe
-      internalID: -1557942662
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hair_braids_one_handed_cast_10
-      rect:
-        serializedVersion: 2
-        x: 513
-        y: 178
-        width: 25
-        height: 34
-      alignment: 9
-      pivot: {x: 0.52, y: -0.47058824}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: dd1cc20578f1df447b48b21b477be071
-      internalID: -2084855895
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hair_braids_one_handed_cast_11
-      rect:
-        serializedVersion: 2
-        x: 540
-        y: 178
-        width: 25
-        height: 34
-      alignment: 9
-      pivot: {x: 0.56, y: -0.47058824}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 538e18680ee46c049babf331313804b1
-      internalID: -1192293561
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hair_braids_one_handed_cast_12
-      rect:
-        serializedVersion: 2
-        x: 567
-        y: 178
-        width: 25
-        height: 34
-      alignment: 9
-      pivot: {x: 0.56, y: -0.47058824}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: eac2a4ef1d29c4c44a7c3a58308165bd
-      internalID: -227654928
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hair_braids_one_handed_cast_13
-      rect:
-        serializedVersion: 2
-        x: 594
-        y: 178
-        width: 25
-        height: 34
-      alignment: 9
-      pivot: {x: 0.56, y: -0.47058824}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 6f6ab71944e3f0b47b0e12ff4eec72ad
-      internalID: 2068308965
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hair_braids_one_handed_cast_14
-      rect:
-        serializedVersion: 2
-        x: 621
-        y: 178
-        width: 25
-        height: 34
-      alignment: 9
-      pivot: {x: 0.56, y: -0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 58e4a27ae672aae4bbf539a12fcb34ed
-      internalID: -1228086134
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hair_braids_one_handed_cast_15
-      rect:
-        serializedVersion: 2
-        x: 648
-        y: 178
-        width: 25
-        height: 34
-      alignment: 9
-      pivot: {x: 0.56, y: -0.47058824}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: a4a5a718515285c4ebd52661ff1fb609
-      internalID: 181810350
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hair_braids_one_handed_cast_16
-      rect:
-        serializedVersion: 2
-        x: 675
-        y: 178
-        width: 25
-        height: 34
-      alignment: 9
-      pivot: {x: 0.6, y: -0.47058824}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: b16f4501a7b75b74e9a523c9fc8ffceb
-      internalID: -791152324
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hair_braids_one_handed_cast_17
-      rect:
-        serializedVersion: 2
-        x: 544
-        y: 71
-        width: 25
-        height: 33
-      alignment: 9
-      pivot: {x: 0.44, y: -0.5151515}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 6b9861132a62e444bac5400665d8a4c8
-      internalID: 355110221
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hair_braids_one_handed_cast_18
-      rect:
-        serializedVersion: 2
-        x: 571
-        y: 71
-        width: 25
-        height: 33
-      alignment: 9
-      pivot: {x: 0.32, y: -0.4848485}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 8a9fbb9fede241446855a8c1b4ebc663
-      internalID: -654917197
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hair_braids_one_handed_cast_19
-      rect:
-        serializedVersion: 2
-        x: 598
-        y: 71
-        width: 25
-        height: 33
-      alignment: 9
-      pivot: {x: 0.36, y: -0.4848485}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: e57c7be5d34476a4eafe208aaf26f79a
-      internalID: 637007911
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hair_braids_one_handed_cast_20
-      rect:
-        serializedVersion: 2
-        x: 625
-        y: 71
-        width: 25
-        height: 33
-      alignment: 9
-      pivot: {x: 0.4, y: -0.4848485}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 57d68ef2acbeddf4b84de95decea6990
-      internalID: 857149226
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hair_braids_two_handed_cast_7
-      rect:
-        serializedVersion: 2
-        x: 783
-        y: 142
-        width: 25
-        height: 34
-      alignment: 9
-      pivot: {x: 0.52, y: -0.47058824}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 8fd9fd63eb78f7c41ad4974dc9ce09e3
-      internalID: -369430753
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hair_braids_two_handed_cast_8
-      rect:
-        serializedVersion: 2
-        x: 810
-        y: 142
-        width: 25
-        height: 34
-      alignment: 9
-      pivot: {x: 0.52, y: -0.47058824}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 5056378eb815da34da52901de33d0e73
-      internalID: -855546595
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hair_braids_two_handed_cast_9
-      rect:
-        serializedVersion: 2
-        x: 837
-        y: 142
-        width: 25
-        height: 34
-      alignment: 9
-      pivot: {x: 0.52, y: -0.47058824}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: e23f905403295d540aba89974b72cbff
-      internalID: -1696129406
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hair_braids_two_handed_cast_10
-      rect:
-        serializedVersion: 2
-        x: 864
-        y: 142
-        width: 25
-        height: 34
-      alignment: 9
-      pivot: {x: 0.52, y: -0.47058824}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 871ef362775757e4bb0a33e0112bff84
-      internalID: -1195517015
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hair_braids_two_handed_cast_11
-      rect:
-        serializedVersion: 2
-        x: 891
-        y: 142
-        width: 25
-        height: 34
-      alignment: 9
-      pivot: {x: 0.56, y: -0.47058824}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: d5e687c074e14fb48a303cd5f7bb4486
-      internalID: 1713196041
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hair_braids_two_handed_cast_12
-      rect:
-        serializedVersion: 2
-        x: 918
-        y: 142
-        width: 25
-        height: 34
-      alignment: 9
-      pivot: {x: 0.56, y: -0.47058824}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 784750a447e9d37419c1ee51bc7cc1ed
-      internalID: -289548287
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hair_braids_two_handed_cast_13
-      rect:
-        serializedVersion: 2
-        x: 945
-        y: 142
-        width: 25
-        height: 34
-      alignment: 9
-      pivot: {x: 0.56, y: -0.47058824}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 58815427f609aac48a38b4b7b1fc04d7
-      internalID: -319719171
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hair_braids_two_handed_cast_14
-      rect:
-        serializedVersion: 2
-        x: 972
-        y: 142
-        width: 25
-        height: 34
-      alignment: 9
-      pivot: {x: 0.56, y: -0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: d8d182e43b120a445b89e4eca7f6ca2b
-      internalID: 550905665
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hair_braids_two_handed_cast_15
-      rect:
-        serializedVersion: 2
-        x: 999
-        y: 142
-        width: 25
-        height: 34
-      alignment: 9
-      pivot: {x: 0.56, y: -0.47058824}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 13b4f032faf3c3449832b8cde77a9e3f
-      internalID: 2004174009
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hair_braids_two_handed_cast_16
-      rect:
-        serializedVersion: 2
-        x: 0
-        y: 106
-        width: 25
-        height: 34
-      alignment: 9
-      pivot: {x: 0.6, y: -0.47058824}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 1f036fa6e657d2c4ca135e10ff3a4a67
-      internalID: 796655008
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hair_braids_two_handed_cast_17
-      rect:
-        serializedVersion: 2
-        x: 27
-        y: 106
-        width: 25
-        height: 34
-      alignment: 9
-      pivot: {x: 0.44, y: -0.47058824}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 8f56d5f1a31aee948ad5500ce3780373
-      internalID: 1239439188
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hair_braids_two_handed_cast_18
-      rect:
-        serializedVersion: 2
-        x: 270
-        y: 35
-        width: 25
-        height: 33
-      alignment: 9
-      pivot: {x: 0.32, y: -0.4848485}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: f612b691c1588204fadc1e2108dcf3f2
-      internalID: -1855576340
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hair_braids_two_handed_cast_19
-      rect:
-        serializedVersion: 2
-        x: 297
-        y: 35
-        width: 25
-        height: 33
-      alignment: 9
-      pivot: {x: 0.32, y: -0.4848485}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: e74d6b3b053ec3d42881ef2d5e2d4b64
-      internalID: -261258519
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hair_braids_two_handed_cast_20
-      rect:
-        serializedVersion: 2
-        x: 324
-        y: 35
-        width: 25
-        height: 33
-      alignment: 9
-      pivot: {x: 0.36, y: -0.4848485}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 110c2201221e2d34aaf923dfbb26ca22
-      internalID: 15258814
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hair_braids_two_handed_cast_21
-      rect:
-        serializedVersion: 2
-        x: 54
-        y: 106
-        width: 25
-        height: 34
-      alignment: 9
-      pivot: {x: 0.44, y: -0.44117647}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: bf2b0abc4490a914ea01ff78786558df
-      internalID: -1429516070
       vertices: []
       indices: 
       edges: []
@@ -4963,25 +4303,10 @@ TextureImporter:
       hair_braids_one_handed_attack_4: -745351920
       hair_braids_one_handed_cast_0: 1661782195
       hair_braids_one_handed_cast_1: -1737719145
-      hair_braids_one_handed_cast_10: -2084855895
-      hair_braids_one_handed_cast_11: -1192293561
-      hair_braids_one_handed_cast_12: -227654928
-      hair_braids_one_handed_cast_13: 2068308965
-      hair_braids_one_handed_cast_14: -1228086134
-      hair_braids_one_handed_cast_15: 181810350
-      hair_braids_one_handed_cast_16: -791152324
-      hair_braids_one_handed_cast_17: 355110221
-      hair_braids_one_handed_cast_18: -654917197
-      hair_braids_one_handed_cast_19: 637007911
       hair_braids_one_handed_cast_2: -277242768
-      hair_braids_one_handed_cast_20: 857149226
       hair_braids_one_handed_cast_3: -69841774
       hair_braids_one_handed_cast_4: 534443259
       hair_braids_one_handed_cast_5: 1547102481
-      hair_braids_one_handed_cast_6: -957825601
-      hair_braids_one_handed_cast_7: 2105529357
-      hair_braids_one_handed_cast_8: -1615568499
-      hair_braids_one_handed_cast_9: -1557942662
       hair_braids_one_handed_die_0: -651469475
       hair_braids_one_handed_die_1: -953888446
       hair_braids_one_handed_die_2: -1692606361
@@ -5047,26 +4372,11 @@ TextureImporter:
       hair_braids_two_handed_attack_4: -1307856477
       hair_braids_two_handed_cast_0: -466079960
       hair_braids_two_handed_cast_1: -8868799
-      hair_braids_two_handed_cast_10: -1195517015
-      hair_braids_two_handed_cast_11: 1713196041
-      hair_braids_two_handed_cast_12: -289548287
-      hair_braids_two_handed_cast_13: -319719171
-      hair_braids_two_handed_cast_14: 550905665
-      hair_braids_two_handed_cast_15: 2004174009
-      hair_braids_two_handed_cast_16: 796655008
-      hair_braids_two_handed_cast_17: 1239439188
-      hair_braids_two_handed_cast_18: -1855576340
-      hair_braids_two_handed_cast_19: -261258519
       hair_braids_two_handed_cast_2: 941898185
-      hair_braids_two_handed_cast_20: 15258814
-      hair_braids_two_handed_cast_21: -1429516070
       hair_braids_two_handed_cast_3: -258361081
       hair_braids_two_handed_cast_4: 1654217437
       hair_braids_two_handed_cast_5: -1943541292
       hair_braids_two_handed_cast_6: -1751988522
-      hair_braids_two_handed_cast_7: -369430753
-      hair_braids_two_handed_cast_8: -855546595
-      hair_braids_two_handed_cast_9: -1696129406
       hair_braids_two_handed_die_0: 1426875349
       hair_braids_two_handed_double_0: -2057685004
       hair_braids_two_handed_double_1: -2041885720

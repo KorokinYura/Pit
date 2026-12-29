@@ -64,37 +64,6 @@ namespace Pit.Presentation.Units
         }
 
         /// <summary>
-        /// <see cref="AttackFrame"/> of a clip whose <paramref name="heldCount"/> frames from <paramref name="heldFrom"/> on, before the
-        /// hit frame, are held for as long as the impact takes. With time to spare the frames before them play at
-        /// <paramref name="framesPerSecond"/>, they go round, and the frames after them end exactly at the impact. With less, the
-        /// frames before and after them share the time evenly and they are skipped.
-        /// </summary>
-        public int HeldAttackFrame(int frameCount, int hitFrame, float framesPerSecond, float elapsed, float secondsToImpact, int heldFrom, int heldCount)
-        {
-            if (heldCount == 0 || elapsed >= secondsToImpact)
-            {
-                return AttackFrame(frameCount, hitFrame, framesPerSecond, elapsed, secondsToImpact);
-            }
-
-            int moving = hitFrame - heldCount;
-            int frame;
-            if (secondsToImpact * framesPerSecond <= moving)
-            {
-                frame = AttackFrame(moving + 1, moving, framesPerSecond, elapsed, secondsToImpact);
-                return frame < heldFrom ? frame : frame + heldCount;
-            }
-
-            int left = Mathf.CeilToInt((secondsToImpact - elapsed) * framesPerSecond);
-            if (left <= moving - heldFrom)
-            {
-                return hitFrame - left;
-            }
-
-            frame = FramesSince(framesPerSecond, elapsed);
-            return frame < heldFrom ? frame : heldFrom + (frame - heldFrom) % heldCount;
-        }
-
-        /// <summary>
         /// The frame of a swing's clip that winds up again to the blow just drawn, for a use's next hit,
         /// <paramref name="elapsed"/> seconds after the hit before it: the hit frame for <paramref name="holdSeconds"/> (at
         /// most the whole time to the impact), then <see cref="AttackFrame"/> from <paramref name="firstFrame"/>, so the hit

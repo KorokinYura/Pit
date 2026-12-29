@@ -1252,7 +1252,7 @@ namespace Pit.Tests.PlayMode
             Shoot("98-archer-full-draw");
         }
 
-        /// <summary>The hero as the mage of <see cref="MageFireball"/>, its staff drawn back in the tick before the shot leaves; staged as <see cref="ArcherInFullDraw"/>.</summary>
+        /// <summary>The hero as the mage of <see cref="MageFireball"/>, its staff raised in the tick before the shot leaves; staged as <see cref="ArcherInFullDraw"/>.</summary>
         [UnityTest]
         public IEnumerator MageInCast()
         {
@@ -4340,15 +4340,13 @@ namespace Pit.Tests.PlayMode
             }
         }
 
-        /// <summary>The unit's drawn view plays the motion, on the last frame before its hit; with a held part, on one after that part.</summary>
+        /// <summary>The unit's drawn view plays the motion, on the last frame before its hit.</summary>
         private void AssertPlays(Entity unit, SwingMotion motion)
         {
             Assert.That(_game.Container.Resolve<UnitViews>().TryGetView(unit, out var view), Is.True, "the unit is drawn");
             Assert.That((view!.Clip, view.Motion), Is.EqualTo((UnitClip.Swing, motion)));
-            var swing = view.Look!.SwingOf(motion)!;
-            int last = swing.HitFrames[0] - 1;
-            int first = swing.HeldCount > 0 ? swing.HeldFrom + swing.HeldCount : last;
-            Assert.That(view.Frame, Is.InRange(first, last), "just before the hit");
+            int hitFrame = view.Look!.SwingOf(motion)!.HitFrames[0];
+            Assert.That(view.Frame, Is.EqualTo(hitFrame - 1), "the last frame before the hit");
         }
 
         /// <summary>

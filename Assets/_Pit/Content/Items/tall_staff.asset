@@ -15,7 +15,6 @@ MonoBehaviour:
   DisplayName: Tall staff
   Description: 'A tall two-handed staff, made for spells: more magic than a one-handed one, a slow blow.'
   Icon: {fileID: 21300000, guid: 9d241647fcceae048aa5fef439dd9264, type: 3}
-  FormerKeys: []
   Kind: 10
   MaxStack: 1
   Price: 300
@@ -82,8 +81,6 @@ MonoBehaviour:
               - {fileID: -868376225, guid: 07a4dc3c7ff019a409986b9a387e68b3, type: 3}
               FramesPerSecond: 10
             HitFrames: 
-            HeldFrom: 0
-            HeldCount: 0
           - Motion: 20
             Clip:
               Frames:
@@ -94,25 +91,8 @@ MonoBehaviour:
               - {fileID: -130117961, guid: 07a4dc3c7ff019a409986b9a387e68b3, type: 3}
               - {fileID: -713937837, guid: 07a4dc3c7ff019a409986b9a387e68b3, type: 3}
               - {fileID: 787649230, guid: 07a4dc3c7ff019a409986b9a387e68b3, type: 3}
-              - {fileID: -587451206, guid: 07a4dc3c7ff019a409986b9a387e68b3, type: 3}
-              - {fileID: -931149103, guid: 07a4dc3c7ff019a409986b9a387e68b3, type: 3}
-              - {fileID: -2041833305, guid: 07a4dc3c7ff019a409986b9a387e68b3, type: 3}
-              - {fileID: 1063305670, guid: 07a4dc3c7ff019a409986b9a387e68b3, type: 3}
-              - {fileID: -392465716, guid: 07a4dc3c7ff019a409986b9a387e68b3, type: 3}
-              - {fileID: -729464981, guid: 07a4dc3c7ff019a409986b9a387e68b3, type: 3}
-              - {fileID: 1119579589, guid: 07a4dc3c7ff019a409986b9a387e68b3, type: 3}
-              - {fileID: -1232852214, guid: 07a4dc3c7ff019a409986b9a387e68b3, type: 3}
-              - {fileID: 1113341893, guid: 07a4dc3c7ff019a409986b9a387e68b3, type: 3}
-              - {fileID: 570481384, guid: 07a4dc3c7ff019a409986b9a387e68b3, type: 3}
-              - {fileID: -1563824114, guid: 07a4dc3c7ff019a409986b9a387e68b3, type: 3}
-              - {fileID: -1467852942, guid: 07a4dc3c7ff019a409986b9a387e68b3, type: 3}
-              - {fileID: 1659014978, guid: 07a4dc3c7ff019a409986b9a387e68b3, type: 3}
-              - {fileID: 1909841480, guid: 07a4dc3c7ff019a409986b9a387e68b3, type: 3}
-              - {fileID: -2143447416, guid: 07a4dc3c7ff019a409986b9a387e68b3, type: 3}
               FramesPerSecond: 10
             HitFrames: 
-            HeldFrom: 0
-            HeldCount: 0
           - Motion: 80
             Clip:
               Frames:
@@ -123,8 +103,6 @@ MonoBehaviour:
               - {fileID: 1267515136, guid: 07a4dc3c7ff019a409986b9a387e68b3, type: 3}
               FramesPerSecond: 8
             HitFrames: 
-            HeldFrom: 0
-            HeldCount: 0
     OffHand:
       Sets: []
     Over:

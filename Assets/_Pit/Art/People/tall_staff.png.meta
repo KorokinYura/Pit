@@ -391,8 +391,8 @@ TextureImporter:
       name: tall_staff_staff_idle_0
       rect:
         serializedVersion: 2
-        x: 246
-        y: 25
+        x: 168
+        y: 1
         width: 12
         height: 52
       alignment: 9
@@ -413,8 +413,8 @@ TextureImporter:
       name: tall_staff_staff_idle_1
       rect:
         serializedVersion: 2
-        x: 260
-        y: 25
+        x: 182
+        y: 1
         width: 12
         height: 52
       alignment: 9
@@ -435,8 +435,8 @@ TextureImporter:
       name: tall_staff_staff_idle_2
       rect:
         serializedVersion: 2
-        x: 274
-        y: 25
+        x: 196
+        y: 1
         width: 12
         height: 52
       alignment: 9
@@ -457,8 +457,8 @@ TextureImporter:
       name: tall_staff_staff_ready_0
       rect:
         serializedVersion: 2
-        x: 197
-        y: 25
+        x: 103
+        y: 1
         width: 15
         height: 52
       alignment: 9
@@ -479,8 +479,8 @@ TextureImporter:
       name: tall_staff_staff_ready_1
       rect:
         serializedVersion: 2
-        x: 410
-        y: 26
+        x: 224
+        y: 2
         width: 15
         height: 51
       alignment: 9
@@ -501,8 +501,8 @@ TextureImporter:
       name: tall_staff_staff_ready_2
       rect:
         serializedVersion: 2
-        x: 214
-        y: 25
+        x: 120
+        y: 1
         width: 15
         height: 52
       alignment: 9
@@ -523,8 +523,8 @@ TextureImporter:
       name: tall_staff_staff_walk_0
       rect:
         serializedVersion: 2
-        x: 559
-        y: 30
+        x: 315
+        y: 6
         width: 27
         height: 47
       alignment: 9
@@ -545,8 +545,8 @@ TextureImporter:
       name: tall_staff_staff_walk_1
       rect:
         serializedVersion: 2
-        x: 588
-        y: 30
+        x: 344
+        y: 6
         width: 27
         height: 47
       alignment: 9
@@ -567,8 +567,8 @@ TextureImporter:
       name: tall_staff_staff_walk_2
       rect:
         serializedVersion: 2
-        x: 704
-        y: 30
+        x: 460
+        y: 6
         width: 25
         height: 47
       alignment: 9
@@ -589,8 +589,8 @@ TextureImporter:
       name: tall_staff_staff_walk_3
       rect:
         serializedVersion: 2
-        x: 617
-        y: 30
+        x: 373
+        y: 6
         width: 27
         height: 47
       alignment: 9
@@ -611,8 +611,8 @@ TextureImporter:
       name: tall_staff_staff_walk_4
       rect:
         serializedVersion: 2
-        x: 646
-        y: 30
+        x: 402
+        y: 6
         width: 27
         height: 47
       alignment: 9
@@ -633,8 +633,8 @@ TextureImporter:
       name: tall_staff_staff_walk_5
       rect:
         serializedVersion: 2
-        x: 675
-        y: 30
+        x: 431
+        y: 6
         width: 27
         height: 47
       alignment: 9
@@ -655,8 +655,8 @@ TextureImporter:
       name: tall_staff_staff_die_0
       rect:
         serializedVersion: 2
-        x: 288
-        y: 25
+        x: 210
+        y: 1
         width: 12
         height: 52
       alignment: 9
@@ -677,8 +677,8 @@ TextureImporter:
       name: tall_staff_staff_die_1
       rect:
         serializedVersion: 2
-        x: 47
-        y: 3
+        x: 774
+        y: 34
         width: 46
         height: 19
       alignment: 9
@@ -699,8 +699,8 @@ TextureImporter:
       name: tall_staff_staff_die_2
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
+        x: 727
+        y: 31
         width: 45
         height: 22
       alignment: 9
@@ -721,8 +721,8 @@ TextureImporter:
       name: tall_staff_staff_die_3
       rect:
         serializedVersion: 2
-        x: 910
-        y: 52
+        x: 628
+        y: 28
         width: 43
         height: 25
       alignment: 9
@@ -743,8 +743,8 @@ TextureImporter:
       name: tall_staff_staff_attack_0
       rect:
         serializedVersion: 2
-        x: 444
-        y: 26
+        x: 258
+        y: 2
         width: 14
         height: 51
       alignment: 9
@@ -765,8 +765,8 @@ TextureImporter:
       name: tall_staff_staff_attack_1
       rect:
         serializedVersion: 2
-        x: 59
-        y: 25
+        x: 44
+        y: 1
         width: 20
         height: 52
       alignment: 9
@@ -787,8 +787,8 @@ TextureImporter:
       name: tall_staff_staff_attack_2
       rect:
         serializedVersion: 2
-        x: 955
-        y: 54
+        x: 673
+        y: 30
         width: 52
         height: 23
       alignment: 9
@@ -809,8 +809,8 @@ TextureImporter:
       name: tall_staff_staff_attack_3
       rect:
         serializedVersion: 2
-        x: 95
-        y: 6
+        x: 822
+        y: 37
         width: 54
         height: 16
       alignment: 9
@@ -831,8 +831,8 @@ TextureImporter:
       name: tall_staff_staff_attack_4
       rect:
         serializedVersion: 2
-        x: 769
-        y: 35
+        x: 487
+        y: 11
         width: 38
         height: 42
       alignment: 9
@@ -853,8 +853,8 @@ TextureImporter:
       name: tall_staff_staff_cast_0
       rect:
         serializedVersion: 2
-        x: 460
-        y: 26
+        x: 274
+        y: 2
         width: 13
         height: 51
       alignment: 9
@@ -875,12 +875,12 @@ TextureImporter:
       name: tall_staff_staff_cast_1
       rect:
         serializedVersion: 2
-        x: 302
-        y: 25
-        width: 12
+        x: 153
+        y: 1
+        width: 13
         height: 52
       alignment: 9
-      pivot: {x: -0.5833333, y: 0.03846154}
+      pivot: {x: -0.30769232, y: -0.09615385}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -897,12 +897,12 @@ TextureImporter:
       name: tall_staff_staff_cast_2
       rect:
         serializedVersion: 2
-        x: 316
-        y: 25
-        width: 12
-        height: 52
+        x: 0
+        y: 0
+        width: 13
+        height: 53
       alignment: 9
-      pivot: {x: -0.41666666, y: -0.057692308}
+      pivot: {x: -0.15384616, y: -0.16981132}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -919,12 +919,12 @@ TextureImporter:
       name: tall_staff_staff_cast_3
       rect:
         serializedVersion: 2
-        x: 231
-        y: 25
-        width: 13
+        x: 137
+        y: 1
+        width: 14
         height: 52
       alignment: 9
-      pivot: {x: -0.23076923, y: -0.13461539}
+      pivot: {x: -0.071428575, y: -0.1923077}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -941,12 +941,12 @@ TextureImporter:
       name: tall_staff_staff_cast_4
       rect:
         serializedVersion: 2
-        x: 330
-        y: 25
-        width: 12
-        height: 52
+        x: 527
+        y: 22
+        width: 48
+        height: 31
       alignment: 9
-      pivot: {x: -0.25, y: -0.17307693}
+      pivot: {x: 0.020833334, y: -0.22580644}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -963,12 +963,12 @@ TextureImporter:
       name: tall_staff_staff_cast_5
       rect:
         serializedVersion: 2
-        x: 475
-        y: 26
-        width: 13
-        height: 51
+        x: 577
+        y: 23
+        width: 49
+        height: 30
       alignment: 9
-      pivot: {x: -0.15384616, y: -0.21568628}
+      pivot: {x: 0.040816326, y: -0.23333333}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -985,12 +985,12 @@ TextureImporter:
       name: tall_staff_staff_cast_6
       rect:
         serializedVersion: 2
-        x: 490
-        y: 26
-        width: 13
-        height: 51
+        x: 289
+        y: 4
+        width: 24
+        height: 49
       alignment: 9
-      pivot: {x: -0.3846154, y: -0.21568628}
+      pivot: {x: -0.125, y: 0.08163265}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1007,8 +1007,8 @@ TextureImporter:
       name: tall_staff_staff_shout_0
       rect:
         serializedVersion: 2
-        x: 427
-        y: 26
+        x: 241
+        y: 2
         width: 15
         height: 51
       alignment: 9
@@ -1029,8 +1029,8 @@ TextureImporter:
       name: tall_staff_staff_shout_1
       rect:
         serializedVersion: 2
-        x: 142
-        y: 25
+        x: 66
+        y: 1
         width: 17
         height: 52
       alignment: 9
@@ -1051,8 +1051,8 @@ TextureImporter:
       name: tall_staff_staff_shout_2
       rect:
         serializedVersion: 2
-        x: 45
-        y: 24
+        x: 30
+        y: 0
         width: 12
         height: 53
       alignment: 9
@@ -1073,8 +1073,8 @@ TextureImporter:
       name: tall_staff_staff_shout_3
       rect:
         serializedVersion: 2
-        x: 30
-        y: 24
+        x: 15
+        y: 0
         width: 13
         height: 53
       alignment: 9
@@ -1095,8 +1095,8 @@ TextureImporter:
       name: tall_staff_staff_shout_4
       rect:
         serializedVersion: 2
-        x: 179
-        y: 25
+        x: 85
+        y: 1
         width: 16
         height: 52
       alignment: 9
@@ -1109,336 +1109,6 @@ TextureImporter:
       bones: []
       spriteID: e21f2aa0530dda84cbb91e64f76d674d
       internalID: 1267515136
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: tall_staff_staff_cast_7
-      rect:
-        serializedVersion: 2
-        x: 344
-        y: 25
-        width: 12
-        height: 52
-      alignment: 9
-      pivot: {x: -0.5833333, y: -0.1923077}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 3ab42f2c72a55f7449938fdfed3b6df9
-      internalID: -587451206
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: tall_staff_staff_cast_8
-      rect:
-        serializedVersion: 2
-        x: 358
-        y: 25
-        width: 12
-        height: 52
-      alignment: 9
-      pivot: {x: -0.5833333, y: -0.17307693}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 821f8680f2d6b584bacf1fa914af888c
-      internalID: -931149103
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: tall_staff_staff_cast_9
-      rect:
-        serializedVersion: 2
-        x: 0
-        y: 24
-        width: 13
-        height: 53
-      alignment: 9
-      pivot: {x: -0.3846154, y: -0.1509434}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 706288eaf7f2dc14db68b7292f41a3a6
-      internalID: -2041833305
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: tall_staff_staff_cast_10
-      rect:
-        serializedVersion: 2
-        x: 15
-        y: 24
-        width: 13
-        height: 53
-      alignment: 9
-      pivot: {x: -0.15384616, y: -0.1509434}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: bd63222bcb7141a478cfc4896008f662
-      internalID: 1063305670
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: tall_staff_staff_cast_11
-      rect:
-        serializedVersion: 2
-        x: 161
-        y: 25
-        width: 16
-        height: 52
-      alignment: 9
-      pivot: {x: 0.0625, y: -0.15384616}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: b5517d749a00175478d2c495925b4507
-      internalID: -392465716
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: tall_staff_staff_cast_12
-      rect:
-        serializedVersion: 2
-        x: 103
-        y: 25
-        width: 18
-        height: 52
-      alignment: 9
-      pivot: {x: 0.16666667, y: -0.17307693}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: e956946cc927ae84f855251e254c0182
-      internalID: -729464981
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: tall_staff_staff_cast_13
-      rect:
-        serializedVersion: 2
-        x: 372
-        y: 26
-        width: 18
-        height: 51
-      alignment: 9
-      pivot: {x: 0.16666667, y: -0.19607843}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 849b3847e2191a3439450feacf9a4c10
-      internalID: 1119579589
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: tall_staff_staff_cast_14
-      rect:
-        serializedVersion: 2
-        x: 392
-        y: 26
-        width: 16
-        height: 51
-      alignment: 9
-      pivot: {x: 0.0625, y: -0.21568628}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 6cfb74071dc336a4a969e9c2f31638e1
-      internalID: -1232852214
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: tall_staff_staff_cast_15
-      rect:
-        serializedVersion: 2
-        x: 123
-        y: 25
-        width: 17
-        height: 52
-      alignment: 9
-      pivot: {x: 0.11764706, y: -0.1923077}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 434bc1dae20c41643aa29d27866bef3e
-      internalID: 1113341893
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: tall_staff_staff_cast_16
-      rect:
-        serializedVersion: 2
-        x: 81
-        y: 25
-        width: 20
-        height: 52
-      alignment: 9
-      pivot: {x: 0.2, y: -0.1923077}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 7c4cc0092000183478a06d2123548e35
-      internalID: 570481384
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: tall_staff_staff_cast_17
-      rect:
-        serializedVersion: 2
-        x: 505
-        y: 27
-        width: 26
-        height: 50
-      alignment: 9
-      pivot: {x: -0.115384616, y: -0.1}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 89aba9e01ba4b6447bd49d31457af517
-      internalID: -1563824114
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: tall_staff_staff_cast_18
-      rect:
-        serializedVersion: 2
-        x: 809
-        y: 46
-        width: 48
-        height: 31
-      alignment: 9
-      pivot: {x: 0.020833334, y: -0.22580644}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: badd114a63a642349a63ca77e080608d
-      internalID: -1467852942
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: tall_staff_staff_cast_19
-      rect:
-        serializedVersion: 2
-        x: 859
-        y: 47
-        width: 49
-        height: 30
-      alignment: 9
-      pivot: {x: 0.040816326, y: -0.23333333}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: ddac1e3dde53ba84cbe26149ade286e5
-      internalID: 1659014978
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: tall_staff_staff_cast_20
-      rect:
-        serializedVersion: 2
-        x: 731
-        y: 34
-        width: 36
-        height: 43
-      alignment: 9
-      pivot: {x: -0.027777778, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: ac8f2195c1316d64fbad1a6dde6eb921
-      internalID: 1909841480
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: tall_staff_staff_cast_21
-      rect:
-        serializedVersion: 2
-        x: 533
-        y: 28
-        width: 24
-        height: 49
-      alignment: 9
-      pivot: {x: -0.125, y: 0.08163265}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 54dbd2e3084a5d642bb205dbbb99b6d9
-      internalID: -2143447416
       vertices: []
       indices: 
       edges: []
@@ -1464,26 +1134,11 @@ TextureImporter:
       tall_staff_staff_attack_4: -868376225
       tall_staff_staff_cast_0: 842105379
       tall_staff_staff_cast_1: 1138391563
-      tall_staff_staff_cast_10: 1063305670
-      tall_staff_staff_cast_11: -392465716
-      tall_staff_staff_cast_12: -729464981
-      tall_staff_staff_cast_13: 1119579589
-      tall_staff_staff_cast_14: -1232852214
-      tall_staff_staff_cast_15: 1113341893
-      tall_staff_staff_cast_16: 570481384
-      tall_staff_staff_cast_17: -1563824114
-      tall_staff_staff_cast_18: -1467852942
-      tall_staff_staff_cast_19: 1659014978
       tall_staff_staff_cast_2: -125434725
-      tall_staff_staff_cast_20: 1909841480
-      tall_staff_staff_cast_21: -2143447416
       tall_staff_staff_cast_3: -1815471020
       tall_staff_staff_cast_4: -130117961
       tall_staff_staff_cast_5: -713937837
       tall_staff_staff_cast_6: 787649230
-      tall_staff_staff_cast_7: -587451206
-      tall_staff_staff_cast_8: -931149103
-      tall_staff_staff_cast_9: -2041833305
       tall_staff_staff_die_0: -2102969052
       tall_staff_staff_die_1: -352604063
       tall_staff_staff_die_2: -313264323
