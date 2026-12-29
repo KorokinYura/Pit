@@ -299,7 +299,7 @@ def tavern_block():
                                                 "more than maxLines: the last line says '...' [builder]"}},
         },
         "hub": {
-            "header": {"x": left["x"], "y": 19, "w": left["w"], "h": 18, "sprite": "row", "text": "In the hub",
+            "header": {"x": left["x"], "y": 19, "w": left["w"], "h": 18, "sprite": "row", "text": "In the village",
                        "label": {"x": 6, "y": 3, "h": 12, "color": "hotkey"}},
             "list": {"x": left["x"], "y": 39, "w": left["w"], "h": hub_h, "sprite": "panel",
                      "rows": hub_rows,
@@ -316,7 +316,7 @@ def tavern_block():
                                        "note": "cut with an ellipsis, whole in a FullNameTip of its own"}},
                      "scrollBar": {"x": left["w"] - 13, "y": 2, "w": 12, "h": hub_h - 4},
                      "empty": {"x": 0, "y": 8, "w": left["w"] - 14, "h": 12, "align": "center", "color": "disabled",
-                               "text": "No one is in the hub."},
+                               "text": "No one is in the village."},
                      "note": "UiConfig.TavernRows rows, scrolled by whole rows (RowList, PixelScroll)"},
             "emptyState": "an empty list: the backdrop alone (no drawing, no plate), the editor's rows hidden, Reset "
                           "and Apply off",

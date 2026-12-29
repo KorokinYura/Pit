@@ -121,7 +121,7 @@ namespace Pit.Sim.Roster
                 var location = locations[locationEntity];
                 if (content.Value.Locations[location.ContentIndex].IsHub)
                 {
-                    rejections.Reject("A group can't be sent to the hub; recall it instead.");
+                    rejections.Reject("A group can't be sent to the village; recall it instead.");
                     continue;
                 }
 

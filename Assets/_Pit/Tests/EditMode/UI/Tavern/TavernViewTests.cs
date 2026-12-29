@@ -245,7 +245,7 @@ namespace Pit.Tests.UI.Tavern
             var tab = view.TabLabels[(int)TavernTab.Looks];
             Assert.That(tab.text, Is.EqualTo("Appearance"));
             AssertFits(tab, tab.text);
-            AssertFits(view.HubEmpty, "No one is in the hub.");
+            AssertFits(view.HubEmpty, "No one is in the village.");
             AssertFits(view.HubHeader, view.HubHeader.text);
             foreach (var button in new[] { view.Reset, view.Apply })
             {

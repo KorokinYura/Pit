@@ -52,7 +52,7 @@ namespace Pit.Tests.UI
             var tiles = _stage.Tiles;
             Assert.That(tiles.Select(tile => tile.Group), Is.EqualTo(new[] { first, second }));
             Assert.That(tiles.Select(tile => tile.Name.text), Is.EqualTo(new[] { "Group 1", "Group 2" }));
-            Assert.That(tiles.Select(tile => tile.Place.text), Has.All.EqualTo("Hub"));
+            Assert.That(tiles.Select(tile => tile.Place.text), Has.All.EqualTo("Village"));
             Assert.That(tiles.Select(tile => tile.Count.text), Is.EqualTo(new[] { "×2", "×3" }));
             Assert.That(_stage.View.PoolTile.Name.text, Is.EqualTo("Pool"));
             Assert.That(_stage.View.PoolTile.Count.text, Is.EqualTo("×1"));
@@ -80,7 +80,7 @@ namespace Pit.Tests.UI
             var group = _stage.Panel.CreateGroup(2, "arena");
             _stage.Open();
             var tile = _stage.Tiles[0];
-            Assert.That(tile.Place.text, Is.Not.Empty.And.Not.EqualTo("Hub"));
+            Assert.That(tile.Place.text, Is.Not.Empty.And.Not.EqualTo("Village"));
             Assert.That(tile.Combat.enabled, Is.False);
             Assert.That(tile.Dead.enabled, Is.False);
 
@@ -97,7 +97,7 @@ namespace Pit.Tests.UI
             _stage.Panel.Refresh();
             Assert.That(tile.Combat.enabled, Is.False);
             Assert.That(tile.Dead.enabled, Is.False);
-            Assert.That(tile.Place.text, Is.EqualTo("Hub"));
+            Assert.That(tile.Place.text, Is.EqualTo("Village"));
         }
 
         [Test]

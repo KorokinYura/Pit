@@ -31,7 +31,7 @@ namespace Pit.Tests.UI.Quests
             var field = Create<LocationAsset>("field");
             field.DisplayName = "Field";
             var hub = Create<LocationAsset>("hub");
-            hub.DisplayName = "Hub";
+            hub.DisplayName = "Village";
             var bruna = Create<NpcAsset>("sergeant_bruna");
             bruna.DisplayName = "Sergeant Bruna";
             field.Npcs.Add(new LocationAsset.NpcPlace { Npc = bruna });
@@ -99,7 +99,7 @@ namespace Pit.Tests.UI.Quests
             var opener = new QuestFacts(new ContentId("opener"), false, new QuestObjective[0], 0, new QuestReward[0], 0, opensLocations: new[] { new ContentId("hub"), new ContentId("field") });
 
             Assert.That((_lines.HasReward(opener), _lines.RewardCount(opener)), Is.EqualTo((true, 0)));
-            Assert.That(_lines.AppendOpens(_text.Clear(), opener).ToString(), Is.EqualTo("Opens Hub, Field"));
+            Assert.That(_lines.AppendOpens(_text.Clear(), opener).ToString(), Is.EqualTo("Opens Village, Field"));
             Assert.That(_lines.HasReward(new QuestFacts(new ContentId("none"), false, new QuestObjective[0], 0, new QuestReward[0], 0)), Is.False);
         }
 

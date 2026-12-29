@@ -6814,7 +6814,7 @@
         "w": 150,
         "h": 18,
         "sprite": "row",
-        "text": "In the hub",
+        "text": "In the village",
         "label": {
           "x": 6,
           "y": 3,
@@ -6883,7 +6883,7 @@
           "h": 12,
           "align": "center",
           "color": "disabled",
-          "text": "No one is in the hub."
+          "text": "No one is in the village."
         },
         "note": "UiConfig.TavernRows rows, scrolled by whole rows (RowList, PixelScroll)"
       },

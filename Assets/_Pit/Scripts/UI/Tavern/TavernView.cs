@@ -88,7 +88,7 @@ namespace Pit.UI.Tavern
         public TMP_Text FreeLeft = null!;
 
         [Header("Looks")]
-        [Tooltip("'In the hub'.")]
+        [Tooltip("'In the village'.")]
         public TMP_Text HubHeader = null!;
         [Tooltip("The hub's characters; it scrolls by whole rows (its step is the rows' pitch).")]
         public PixelScroll HubScroll = null!;
@@ -96,7 +96,7 @@ namespace Pit.UI.Tavern
         public HubRowView HubRowTemplate = null!;
         [Tooltip("From one row to the next, down.")]
         public float HubPitch;
-        [Tooltip("'No one is in the hub.', shown over an empty list.")]
+        [Tooltip("'No one is in the village.', shown over an empty list.")]
         public TMP_Text HubEmpty = null!;
         [Tooltip("How far up the editor's rows sit on Looks (manifest tavern.editor rowsHire.hair minus rowsLooks.hair).")]
         public float LooksEditorShift;
@@ -324,7 +324,7 @@ namespace Pit.UI.Tavern
         }
 
         /// <summary>
-        /// Whether Looks is blank (no one in the hub): "No one is in the hub." over the list, no drawing, no plate, no editor's
+        /// Whether Looks is blank (no one in the hub): "No one is in the village." over the list, no drawing, no plate, no editor's
         /// rows. Hire is never blank. Written when it changed.
         /// </summary>
         public void DrawLooksBlank(bool isBlank)

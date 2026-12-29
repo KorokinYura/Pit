@@ -354,7 +354,7 @@ namespace Pit.Tests.Save
             Assert.That(sim.EntityManager.GetComponentData<Group>(GroupOf(sim, "a")).Location, Is.EqualTo(Entity.Null), "the group's send comes in the next tick");
             Assert.That(RejectionReasons(sim), Is.EquivalentTo(new[]
             {
-                "Items can only be bought into an inventory in the hub.",
+                "Items can only be bought into an inventory in the village.",
                 "A dead character takes no item orders.",
                 "A dead character can't learn skills.",
             }));

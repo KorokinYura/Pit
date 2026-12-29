@@ -18,8 +18,8 @@ namespace Pit.UI.GroupPanel
     /// </summary>
     public sealed class GroupPanelView : MonoBehaviour
     {
-        private const string HubName = "Hub";
-        private const string HubDescription = "Look at the hub.";
+        private const string HubName = "Village";
+        private const string HubDescription = "Look at the village.";
         private const string GroupsName = "Groups";
         private const string GroupsDescription = "Open or close the groups window.";
         private const string QuestsName = "Quests";

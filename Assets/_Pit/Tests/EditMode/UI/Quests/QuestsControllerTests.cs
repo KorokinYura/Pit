@@ -455,7 +455,7 @@ namespace Pit.Tests.UI.Quests
             Assert.That((view.RewardHeader.gameObject.activeSelf, Opens()), Is.EqualTo((false, "")));
 
             Begin("the_rat_king");
-            Assert.That((view.RewardHeader.gameObject.activeSelf, Opens()), Is.EqualTo((true, "Opens Hub, Field")));
+            Assert.That((view.RewardHeader.gameObject.activeSelf, Opens()), Is.EqualTo((true, "Opens Village, Field")));
 
             Begin("without_thinking");
             Assert.That((view.RewardHeader.gameObject.activeSelf, Opens()), Is.EqualTo((true, "")));

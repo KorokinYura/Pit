@@ -92,7 +92,7 @@ namespace Pit.Sim.Roster
                 var locationEntity = groups[group].Location;
                 if (!locations.HasComponent(locationEntity))
                 {
-                    rejections.Reject("Group is in the hub; send it instead.");
+                    rejections.Reject("Group is in the village; send it instead.");
                     continue;
                 }
 

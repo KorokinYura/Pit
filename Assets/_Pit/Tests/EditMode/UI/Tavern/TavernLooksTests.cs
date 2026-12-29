@@ -386,7 +386,7 @@ namespace Pit.Tests.UI.Tavern
             Assert.That(Shown(view), Is.Empty);
             Assert.That(Looks().Chosen, Is.EqualTo(Entity.Null));
             Assert.That(view.HubEmpty.gameObject.activeSelf, Is.True);
-            Assert.That(view.HubEmpty.text, Is.EqualTo("No one is in the hub."));
+            Assert.That(view.HubEmpty.text, Is.EqualTo("No one is in the village."));
             Assert.That(view.LookRows.gameObject.activeSelf, Is.False, "the editor's rows hidden");
             Assert.That(view.Portrait.gameObject.activeSelf, Is.False, "no drawing");
             Assert.That(view.Plate.transform.parent.gameObject.activeSelf, Is.False, "no plate");

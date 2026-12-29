@@ -10,7 +10,7 @@ namespace Pit.Sim.Economy
         public const string NoGold = "Not enough gold.";
         public const string InvalidCount = "Invalid item count.";
         public const string NotSoldHere = "The shop doesn't sell this item.";
-        public const string NotIntoHubInventory = "Items can only be bought into an inventory in the hub.";
+        public const string NotIntoHubInventory = "Items can only be bought into an inventory in the village.";
         public const string NoRoom = "Not enough room.";
         public const string SlotTwice = "A stash slot is listed twice.";
         public const string SlotChanged = "Only the expected item in an unlocked stash slot can be sold.";

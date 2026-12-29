@@ -100,7 +100,7 @@ namespace Pit.UI.Quests
             return RewardCount(quest) > 0 || quest.OpensLocations.Count > 0;
         }
 
-        /// <summary>"Opens Hub, Field".</summary>
+        /// <summary>"Opens Village, Field".</summary>
         public StringBuilder AppendOpens(StringBuilder text, QuestFacts quest)
         {
             text.Append("Opens ");

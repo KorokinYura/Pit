@@ -213,7 +213,7 @@ namespace Pit.Tests.UI
             _stage.Hover(button);
 
             Assert.That(button.interactable, Is.False);
-            Assert.That((_stage.Tooltip.Name.text, _stage.Tooltip.Description.text), Is.EqualTo(("Hub", LocationRefusals.HubClosed)));
+            Assert.That((_stage.Tooltip.Name.text, _stage.Tooltip.Description.text), Is.EqualTo(("Village", LocationRefusals.HubClosed)));
 
             _stage.Sim.Queue(new CompleteTrainingRequest());
             _stage.Sim.Tick();

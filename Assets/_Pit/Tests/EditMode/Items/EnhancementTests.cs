@@ -437,9 +437,9 @@ namespace Pit.Tests.Items
             sim.Give(sim.Stash, "weapon_scroll", 1);
 
             sim.Enhance(sim.InventoryOf(hero), 0, Stash(sim), 1);
-            Assert.That(RejectionReason(sim), Is.EqualTo("The stash is only reachable in the hub."), "a stash scroll");
+            Assert.That(RejectionReason(sim), Is.EqualTo("The stash is only reachable in the village."), "a stash scroll");
             sim.Enhance(Stash(sim), 0, sim.InventoryOf(hero), 1);
-            Assert.That(RejectionReason(sim), Is.EqualTo("The stash is only reachable in the hub."), "a stash item");
+            Assert.That(RejectionReason(sim), Is.EqualTo("The stash is only reachable in the village."), "a stash item");
 
             AssertSlot(sim, sim.InventoryOf(hero), 1, "weapon_scroll", 1);
             AssertSlot(sim, Stash(sim), 1, "weapon_scroll", 1);

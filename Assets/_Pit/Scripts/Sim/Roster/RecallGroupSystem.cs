@@ -72,7 +72,7 @@ namespace Pit.Sim.Roster
 
                 if (groups[group].Location == Entity.Null || recalled.Contains(group))
                 {
-                    rejections.Reject("Group is already in the hub.");
+                    rejections.Reject("Group is already in the village.");
                     continue;
                 }
 

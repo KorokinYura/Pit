@@ -204,7 +204,7 @@ namespace Pit.Sim.Roster
                 var from = Members[character].Group;
                 if (IsInLocation(from) || IsInLocation(to))
                 {
-                    reason = "Only in the hub.";
+                    reason = "Only in the village.";
                     return false;
                 }
 

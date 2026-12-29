@@ -91,7 +91,7 @@ namespace Pit.Sim.Items
 
                 if (IsStashOutOfReach(seen, container, scrollContainer) || IsStashOutOfReach(seen, scrollContainer, container))
                 {
-                    rejections.Reject("The stash is only reachable in the hub.");
+                    rejections.Reject("The stash is only reachable in the village.");
                     continue;
                 }
 

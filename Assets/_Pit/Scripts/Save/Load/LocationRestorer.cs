@@ -43,7 +43,7 @@ namespace Pit.Save.Load
             var hub = FindHub();
             if (isAnyoneInHub && !hub.IsNone && open.Add(hub))
             {
-                _context.Warn("Characters were saved in the hub, which wasn't open; it is opened.");
+                _context.Warn("Characters were saved in the village, which wasn't open; it is opened.");
             }
 
             var opened = _context.Commands.SetBuffer<OpenedLocation>(_context.GetSingletonEntity<OpenedLocations>());

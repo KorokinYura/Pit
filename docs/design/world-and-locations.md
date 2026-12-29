@@ -128,7 +128,7 @@ Built: the NPCs, and locations opened by quests; the order: `docs/plans/roadmap.
 ### Opening locations
 
 - Only a few locations are open at the start of a new game **[Yura]**: today the one the config names (`StartLocation`); without one every location is open. A closed location is not listed, and a send to it is refused.
-- The hub is one of them. While it is closed, nothing leads there: Recall, Disband, moving a member and the hub view are refused, and the Hub and Recall buttons are off with the reason in their tooltips.
+- The hub is one of them. While it is closed, nothing leads there: Recall, Disband, moving a member and the hub view are refused, and the Village and Recall buttons are off with the reason in their tooltips.
 - The open locations are saved. A save with a character from before they were counts as having every location open.
 - A location opens through a quest's reward or, planned, when a character finds a **passage** to it in an already open location. **[Yura]** In the demo the main chain opens the locations and a passage opens the optional one ([demo](demo.md#locations)). **[Yura]** Locations differ in their look and their enemies. **[Yura, 2026-12-20]** A passage is a point in a location (content: position and target location). A character of any group that comes within its range opens the target for good. The player sends a group through an open passage with an order to the watched group: the whole group moves together to the target location's entry point, dead members' bodies too (they stay dead), so a group is never split between locations. Found passages are saved.
 - Sending a group from the hub works for every open location.

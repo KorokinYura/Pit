@@ -8,7 +8,7 @@ namespace Pit.Sim.Locations
     public struct LocationRefusals
     {
         /// <summary>A recall, the hub view or leaving a group while the hub isn't open yet.</summary>
-        public const string HubClosed = "The way to the hub isn't open yet.";
+        public const string HubClosed = "The way to the village isn't open yet.";
         /// <summary>A send to a location that isn't open yet.</summary>
         public const string LocationClosed = "The way there isn't open yet.";
     }

@@ -119,7 +119,7 @@ namespace Pit.Save.Load
             int locationIndex = _content.Value.FindLocation(locationId);
             if (locationIndex < 0)
             {
-                _context.Warn($"Group {record.Id} was in an unknown location {record.LocationId}; it stays in the hub.{TakeFallenAsLiving(members)}");
+                _context.Warn($"Group {record.Id} was in an unknown location {record.LocationId}; it stays in the village.{TakeFallenAsLiving(members)}");
                 return;
             }
 
@@ -127,7 +127,7 @@ namespace Pit.Save.Load
             {
                 // A pending send to the hub is written as is; a reentry there would be refused and leave the dead
                 // members fallen in a hub group, so it is repaired like an unknown location.
-                _context.Warn($"Group {record.Id} was saved going into the hub location {record.LocationId}; it stays in the hub.{TakeFallenAsLiving(members)}");
+                _context.Warn($"Group {record.Id} was saved going into the village location {record.LocationId}; it stays in the village.{TakeFallenAsLiving(members)}");
                 return;
             }
 

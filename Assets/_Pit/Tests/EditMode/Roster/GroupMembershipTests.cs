@@ -22,7 +22,7 @@ namespace Pit.Tests.Roster
     {
         private const string AlreadyMoved = "The character already moved.";
         private const string NoGroup = "Group does not exist.";
-        private const string NotInHub = "Only in the hub.";
+        private const string NotInHub = "Only in the village.";
         private const string Reentering = "The group is going back to its location.";
         private const string TooMany = "Too many active characters.";
 

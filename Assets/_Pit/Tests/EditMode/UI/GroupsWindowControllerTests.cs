@@ -610,7 +610,7 @@ namespace Pit.Tests.UI
             Assert.That(_stage.View.Pool.gameObject.activeSelf, Is.False);
             AssertOrder(members[2], members[0], members[1]);
             Assert.That(settings.Name.Text, Is.EqualTo("Group 1"));
-            Assert.That(settings.Place.text, Is.EqualTo("Hub"));
+            Assert.That(settings.Place.text, Is.EqualTo("Village"));
             Assert.That(_stage.Tile(group).Control.IsChosen, Is.True);
             Assert.That(_stage.Tile(other).Control.IsChosen, Is.False);
             Assert.That(_stage.View.PoolTile.Control.IsChosen, Is.False);
@@ -1007,7 +1007,7 @@ namespace Pit.Tests.UI
 
             Assert.That(Locations().Select(button => button.Label.text), Is.EqualTo(_stage.Panel.Locations.All.Select(location => location.DisplayName)));
             Assert.That(Locations()[0].Label.text, Is.EqualTo("Field"));
-            Assert.That(Locations().Select(button => button.Label.text), Has.None.EqualTo("Hub"));
+            Assert.That(Locations().Select(button => button.Label.text), Has.None.EqualTo("Village"));
         }
 
         [Test]

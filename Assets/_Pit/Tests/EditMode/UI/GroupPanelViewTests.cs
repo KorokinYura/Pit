@@ -86,8 +86,8 @@ namespace Pit.Tests.UI
             var entry = _stage.Shown[0];
             var home = _stage.Shown[1];
             Assert.That(entry.Name.text, Is.EqualTo("Scouts"));
-            Assert.That(home.Place.text, Is.EqualTo("Hub"));
-            Assert.That(entry.Place.text, Is.Not.Empty.And.Not.EqualTo("Hub"));
+            Assert.That(home.Place.text, Is.EqualTo("Village"));
+            Assert.That(entry.Place.text, Is.Not.Empty.And.Not.EqualTo("Village"));
             AssertLook(entry, isWatched: false, inCombat: false);
 
             var rat = _stage.Sim.SpawnEnemy("rat", "arena", new float2(7.5f, 7.5f));
@@ -104,7 +104,7 @@ namespace Pit.Tests.UI
             _stage.Sim.Recall(away);
             _stage.Refresh();
             AssertLook(entry, isWatched: false, inCombat: false);
-            Assert.That(entry.Place.text, Is.EqualTo("Hub"));
+            Assert.That(entry.Place.text, Is.EqualTo("Village"));
             Assert.That(members[1].Dead.enabled, Is.False);
         }
 
@@ -201,7 +201,7 @@ namespace Pit.Tests.UI
         [Test]
         public void IconButtons_SayWhatTheyDo()
         {
-            foreach (var (button, name) in new[] { (_stage.View.HubButton, "Hub"), (_stage.View.GroupsButton, "Groups") })
+            foreach (var (button, name) in new[] { (_stage.View.HubButton, "Village"), (_stage.View.GroupsButton, "Groups") })
             {
                 _stage.Hover(button);
                 Assert.That(_stage.Tooltip.gameObject.activeSelf, Is.True, name);
@@ -365,7 +365,7 @@ namespace Pit.Tests.UI
             Assert.That(_stage.Tooltip.Description.text, Is.EqualTo("Open or close the groups window."));
             _stage.Leave(_stage.View.GroupsButton);
             _stage.Hover(_stage.View.HubButton);
-            Assert.That(_stage.Tooltip.Name.text, Is.EqualTo("Hub"));
+            Assert.That(_stage.Tooltip.Name.text, Is.EqualTo("Village"));
         }
 
         [Test]
@@ -1061,7 +1061,7 @@ namespace Pit.Tests.UI
             _stage.Refresh();
             LayOut();
             var entry = _stage.Shown[0];
-            foreach (string value in new[] { "Hub", "i", "Group 11", "Cellar" })
+            foreach (string value in new[] { "Village", "i", "Group 11", "Cellar" })
             {
                 foreach (var text in new[] { entry.Name, entry.Place, _stage.MembersOf(entry)[0].Name })
                 {
