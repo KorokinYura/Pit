@@ -1082,6 +1082,12 @@ namespace Pit.Tests.Authoring
                 AssertRefused("'guard'", () => guard.Look.Idle.FramesPerSecond = 0f, () => guard.Look.Idle.FramesPerSecond = 1f);
                 AssertRefused("'guard'", () => guard.AlwaysRemarks = true, () => guard.AlwaysRemarks = false);
                 AssertRefused("'guard'", () => guard.Remarks.Add(" "), () => guard.Remarks.Clear());
+                // What it bars is where a passage of its location leads.
+                var cellar = Create<LocationAsset>("cellar");
+                AssertRefused("'cellar'", () => guard.Bars = cellar, () => guard.Bars = null);
+                guard.Bars = cellar;
+                field.Passages.Add(new LocationAsset.PassagePlace { Position = new float2(6f, 5.5f), Target = cellar });
+                Assert.That(() => new ContentAssetConverter(new MapReader()).Convert(assets), Throws.Nothing);
                 AssertRefused("NPC 1", () => field.Npcs[1].Npc = null, () => field.Npcs[1].Npc = guard);
 
                 void AssertRefused(string named, System.Action spoil, System.Action mend)

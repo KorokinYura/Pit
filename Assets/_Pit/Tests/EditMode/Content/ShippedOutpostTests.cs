@@ -230,6 +230,7 @@ namespace Pit.Tests.Content
 
                 Assert.That(npc.Remarks.Count > 1, Is.EqualTo(npc.name != "sergeant_bruna"), $"{npc.name}: more than one, so that none is said twice in a row");
                 Assert.That(npc.AlwaysRemarks, Is.EqualTo(barsTheRoad), npc.name);
+                Assert.That(npc.Bars != null ? npc.Bars.name : "", Is.EqualTo(barsTheRoad ? "hub" : ""), $"{npc.name}: silent once the road is open");
             }
         }
 

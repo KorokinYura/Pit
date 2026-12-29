@@ -44,3 +44,4 @@ MonoBehaviour:
   - Road's closed. The work is behind you.
   - Nobody passes. Sergeant's orders.
   AlwaysRemarks: 1
+  Bars: {fileID: 11400000, guid: f501c13edb8bd7a45ac9f19691aea425, type: 2}

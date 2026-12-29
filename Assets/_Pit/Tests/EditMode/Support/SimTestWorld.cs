@@ -920,6 +920,13 @@ namespace Pit.Tests.Support
             return locationKeys.Where(key => opened.IsOpen(new ContentId(key))).ToArray();
         }
 
+        /// <summary>Opens a closed location, as a claimed quest does.</summary>
+        public void OpenLocation(string locationKey)
+        {
+            using var query = EntityManager.CreateEntityQuery(ComponentType.ReadWrite<OpenedLocation>());
+            query.GetSingletonBuffer<OpenedLocation>().Add(new OpenedLocation { LocationId = new ContentId(locationKey) });
+        }
+
         /// <summary>Closes an open location; the hub too, by its key.</summary>
         public void CloseLocation(string locationKey)
         {

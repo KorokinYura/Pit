@@ -4,6 +4,7 @@ using Pit.ContentAssets;
 using Pit.Presentation.Map;
 using Pit.Presentation.PixelFont;
 using Pit.Presentation.Roster;
+using Pit.Sim.Content;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Profiling;
@@ -17,13 +18,14 @@ namespace Pit.Presentation.Units
     /// and then by chance, one with <see cref="NpcAsset.AlwaysRemarks"/> every time; never the same words twice in a
     /// row, whoever says them. One remark is on the screen at a time, an NPC is silent for a while after its own, and none is said while the group fights or by an NPC
     /// off the screen. Whoever comes near while nothing can be said is missed, but an AlwaysRemarks NPC speaks as soon as it can, if
-    /// somebody is still there. The times are real, the chance is this class's own: the simulation knows nothing of remarks.
+    /// somebody is still there. One that bars a way (<see cref="NpcAsset.Bars"/>) says nothing once that is open. The times are real, the chance is this class's own: the simulation knows nothing of remarks.
     /// Reads what is drawn and the roster; the world never.
     /// </summary>
     public sealed class NpcRemarks : IDisposable
     {
         private readonly WatchedLocation _watched;
         private readonly NpcViews _npcs;
+        private readonly PassageMarks _passages;
         private readonly UnitViews _units;
         private readonly TickClock _clock;
         private readonly RosterReader _roster;
@@ -49,10 +51,11 @@ namespace Pit.Presentation.Units
         private Vector3 _drawnAt;
 
         /// <param name="seed">The chances' own randomness: another one at each start of the game.</param>
-        public NpcRemarks(WatchedLocation watched, NpcViews npcs, UnitViews units, TickClock clock, RosterReader roster, UnitLooks looks, ContentAssetIndex assets, PresentationScene scene, PresentationConfig config, PixelTextFactory texts, ViewDestroyer destroyer, uint seed)
+        public NpcRemarks(WatchedLocation watched, NpcViews npcs, PassageMarks passages, UnitViews units, TickClock clock, RosterReader roster, UnitLooks looks, ContentAssetIndex assets, PresentationScene scene, PresentationConfig config, PixelTextFactory texts, ViewDestroyer destroyer, uint seed)
         {
             _watched = watched;
             _npcs = npcs;
+            _passages = passages;
             _units = units;
             _clock = clock;
             _roster = roster;
@@ -69,7 +72,7 @@ namespace Pit.Presentation.Units
         /// <summary>The remark on the screen; empty for none.</summary>
         public string Shown { get; private set; } = "";
 
-        /// <summary>Call after <see cref="NpcViews.Sync"/>, <see cref="UnitViews.Sync"/> and <see cref="RosterReader.Read"/> of the same frame.</summary>
+        /// <summary>Call after <see cref="NpcViews.Sync"/>, <see cref="PassageMarks.Sync"/>, <see cref="UnitViews.Sync"/> and <see cref="RosterReader.Read"/> of the same frame.</summary>
         /// <param name="now">In seconds, going on while the game is paused.</param>
         public void Sync(float now)
         {
@@ -128,8 +131,13 @@ namespace Pit.Presentation.Units
 
                 if (!_speakers.TryGetValue(npc.Entity, out var speaker))
                 {
-                    speaker = new Speaker();
+                    speaker = new Speaker { Bars = asset.Bars != null ? new ContentId(asset.Bars.name) : null };
                     _speakers.Add(npc.Entity, speaker);
+                }
+
+                if (speaker.Bars is { } barred && IsOpen(barred))
+                {
+                    continue;
                 }
 
                 // By the distance alone: a camera that moves brings nobody.
@@ -148,6 +156,21 @@ namespace Pit.Presentation.Units
 
                 speaker.IsCalled &= isNear && asset.AlwaysRemarks;
             }
+        }
+
+        /// <summary>A passage of the watched location leads to the target; none closes again in play.</summary>
+        private bool IsOpen(ContentId target)
+        {
+            var open = _passages.Visible;
+            for (int i = 0; i < open.Count; i++)
+            {
+                if (open[i].Target == target)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private bool IsAnyoneNear(float2 place)
@@ -286,6 +309,8 @@ namespace Pit.Presentation.Units
         {
             /// <summary>Somebody was near at the last look.</summary>
             public bool IsNear;
+            /// <summary>The location whose way it bars; null for none.</summary>
+            public ContentId? Bars;
             /// <summary>It is to speak as soon as it can.</summary>
             public bool IsCalled;
             public float SilentUntil = float.MinValue;

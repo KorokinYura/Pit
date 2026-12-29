@@ -21,13 +21,14 @@ namespace Pit.Tests.Presentation
 {
     /// <summary>
     /// What the outpost's soldiers say. A soldier who speaks by chance stands on the field's cell (5, 5), and the two from across the
-    /// road, who always do, on (14, 5) and (14, 7); the hero comes up to them and leaves again.
+    /// road to the closed village, who always do, on (14, 5) and (14, 7); the hero comes up to them and leaves again.
     /// </summary>
     public sealed class NpcRemarksTests
     {
         private const string Soldier = "soldier";
         private const string Guard = "soldier_road";
         private const string OtherGuard = "soldier_shield_road";
+        private const string Village = "hub";
         private readonly float2 _away = new float2(1.5f, 15.5f);
         private readonly float2 _bySoldier = new float2(5.5f, 7.5f);
         private readonly float2 _byGuard = new float2(14.5f, 3.5f);
@@ -51,6 +52,7 @@ namespace Pit.Tests.Presentation
             field.Npcs.Add(new NpcDefinition { Key = Soldier, Cell = new int2(5, 5), Faces = new float2(-1f, 0f) });
             field.Npcs.Add(new NpcDefinition { Key = Guard, Cell = new int2(14, 5), Faces = new float2(-1f, 0f) });
             field.Npcs.Add(new NpcDefinition { Key = OtherGuard, Cell = new int2(14, 7), Faces = new float2(-1f, 0f) });
+            field.Passages.Add(new PassageDefinition { Position = _byBothGuards, Area = new PassageArea { Min = _byBothGuards, Size = new float2(1f, 1f) }, Target = Village });
             _sim = new SimTestWorld(content);
             _sim.DisableDecisions();
             _rig = new PresentationRig();
@@ -62,6 +64,7 @@ namespace Pit.Tests.Presentation
             _hero = _sim.Hire("hero", "warrior");
             _group = _sim.CreateGroup(_hero);
             _sim.SendGroup(_group, "field");
+            _sim.CloseLocation(Village);
             _sim.Observe(_group);
             LookAt(new float2(10f, 7f));
             Go(_away);
@@ -147,6 +150,7 @@ namespace Pit.Tests.Presentation
         [Test]
         public void Silence_OutlastsAnotherLocation_TheTextDoesNot()
         {
+            _sim.OpenLocation(Village);
             Go(_bySoldier);
 
             _sim.Observe(Entity.Null);
@@ -228,6 +232,25 @@ namespace Pit.Tests.Presentation
             Go(isLeaving ? _away : _byBothGuards, 5f);
             Go(isLeaving ? _away : _byBothGuards, 70f);
             Assert.That(_remarks.Shown, Is.Empty, "each once for one who stays");
+        }
+
+        /// <summary>The road is open, so nobody says it is closed: neither guard, one who was waiting to speak included. The soldier speaks on.</summary>
+        [Test]
+        public void RoadOpened_ItsGuardsSayNothingMore()
+        {
+            Go(_byBothGuards);
+            Assert.That(RemarksOf(Guard), Does.Contain(_remarks.Shown), "precondition: closed, the other waits");
+
+            _sim.OpenLocation(Village);
+            Go(_byBothGuards, 5f);
+            Assert.That(_remarks.Shown, Is.Empty, "the one who waited");
+            Go(_away, 70f);
+            Go(_byBothGuards);
+            Assert.That(_remarks.Shown, Is.Empty, "a new visit");
+
+            Go(_away);
+            Go(_bySoldier);
+            Assert.That(RemarksOf(Soldier), Does.Contain(_remarks.Shown));
         }
 
         /// <summary>The soldier's visitor comes while a guard speaks: he says nothing, then or later, since that visit was rolled.</summary>
@@ -427,7 +450,7 @@ namespace Pit.Tests.Presentation
 
         private NpcRemarks CreateRemarks(uint seed)
         {
-            return new NpcRemarks(_frame.Watched, _frame.Npcs, _frame.Units, _frame.Clock, _roster, _rig.Looks, _rig.Assets, _rig.Scene, _rig.Config, new PixelTextFactory(_rig.Config), _rig.Destroyer, seed);
+            return new NpcRemarks(_frame.Watched, _frame.Npcs, _frame.Passages, _frame.Units, _frame.Clock, _roster, _rig.Looks, _rig.Assets, _rig.Scene, _rig.Config, new PixelTextFactory(_rig.Config), _rig.Destroyer, seed);
         }
 
         /// <summary>The hero is there this many seconds later, one tick on.</summary>

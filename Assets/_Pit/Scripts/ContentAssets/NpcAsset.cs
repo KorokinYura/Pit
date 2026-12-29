@@ -19,5 +19,7 @@ namespace Pit.ContentAssets
         public List<string> Remarks = new List<string>();
         [Tooltip("It speaks to everyone who comes near, not only by chance; its silence between two remarks stays.")]
         public bool AlwaysRemarks;
+        [Tooltip("The location whose way it bars, the target of a passage beside it: once that is open it says nothing more. Empty: it bars none.")]
+        public LocationAsset? Bars;
     }
 }

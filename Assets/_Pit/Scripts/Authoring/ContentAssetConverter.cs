@@ -480,7 +480,7 @@ namespace Pit.Authoring
             return definition;
         }
 
-        /// <summary>Every entry names an NPC with a name, a complete standing clip and a shadow, all it is drawn with, and no blank remark.</summary>
+        /// <summary>Every entry names an NPC with a name, a complete standing clip and a shadow, all it is drawn with, no blank remark, and nothing it bars but where a passage beside it leads.</summary>
         private void CheckNpc(LocationAsset location, int index, NpcAsset? npc)
         {
             // Unity's null check: it also catches a reference to a deleted asset.
@@ -497,6 +497,11 @@ namespace Pit.Authoring
             if (HasBlank(npc.Remarks) || (npc.AlwaysRemarks && npc.Remarks.Count == 0))
             {
                 throw new ArgumentException($"NPC '{npc.name}' of location '{location.name}' has an empty remark, or AlwaysRemarks without any Remarks.", nameof(location));
+            }
+
+            if (npc.Bars != null && !location.Passages.Exists(passage => passage.Target == npc.Bars))
+            {
+                throw new ArgumentException($"NPC '{npc.name}' of location '{location.name}' bars the way to '{npc.Bars.name}', but no passage there leads to it; add the passage or clear its Bars.", nameof(location));
             }
         }
 
