@@ -26,6 +26,7 @@ Assets/_Pit/
   Tests/
     EditMode/       Pit.Tests.EditMode.asmdef system tests on a test World
       Support/      the shared harness: SimTestWorld, TestContent, TestConfig, SimStateHasher, ScriptedRun, ...
+    Timing/         Pit.Tests.Timing.asmdef  `MeasuredTime`, for the timed tests of both
     PlayMode/       Pit.Tests.PlayMode.asmdef the slice smoke test, the UI in the real game (`UiSmokeTests`), the subscene re-stream test (`SubsceneRestreamTests`), the draw calls of the shadows, the bars and the outline (`MergedDrawTests`), what the numbers' shader and the flash's draw (`HitNumberOutlineTests`, `SpriteFlashTests`), what the plants' shader draws (`PlantShaderTests` single sprites, `TuftPictureTests` the short tufts together, `MeadowPictureTests` a unit in tall grass, all on `TilePhotographs`; `WaterShaderTests` a pond in the same picture; `MarkPictureTests` the marks on the ground in the game's own tall grass), the tall grass and the camera in a paused game (`PausedGrassTests`, `PausedCameraTests`), the count of the meadows' strips that the timed tests print (`DrawnMeadowsTests`), the screenshot tour (`ScreenshotTour`, only with `-Screenshots`) and the rendered frame-time tests (`WallDenseFieldTests`, `BigFieldTests`, `GroupPanelFieldTests`, `VillageTests`, `MeadowBuildTests`) on the real scenes (`GameScenes` loads them), with what a built speed player needs (`PlayerResults`, `ThreadTimes`, `DrawingWork`, `MarkerReadings`, `LargestMarkers`, `FirstMarkerRun`, `UnheldFrames`, `FrameRoom`)
   Analyzers/        the Roslyn analyzers (label `RoslynAnalyzer`, no platforms): Microsoft.Unity.Analyzers.dll with its `LICENSE.md` (the version), and Pit.Analyzers.dll, built from `tools/analyzers/` by `tools/build-analyzers.ps1`
   Content/          ScriptableObject definitions (items, skills, effects, enemies, loot, quests; Waters/: how each water looks) and ContentCatalog.asset listing them all but those only presentation reads (content.md)
@@ -53,7 +54,7 @@ Assets/_Pit/
     DevTools.unity  DevToolsLifetimeScope (child of PitLifetimeScope); loaded additively by DevToolsBootstrap
 ```
 
-Outside `Assets/`: `art/`, the Python scripts that draw the sprites of `Art/` (`field/`, `village/`, `units/`, `ui/`, all run by `art/build.py`; `tests/`, their tests; [art-pipeline.md](../art-pipeline.md)), and `tools/`, the PowerShell scripts and Pit's analyzers.
+Outside `Assets/`: `art/`, the Python scripts that draw the sprites of `Art/` (`field/`, `village/`, `units/`, `ui/`, all run by `art/build.py`; `tests/`, their tests; [art-pipeline.md](../art-pipeline.md)), and `tools/`, the PowerShell scripts, Pit's analyzers and the foreign load's measure (`foreign-load/`, compiled by the speed scripts).
 
 The C# format and naming rules live in `.editorconfig` at the repository root; `tools/format.ps1` applies them and `tools/format.ps1 -Check` checks them (it reports naming, never renames).
 
