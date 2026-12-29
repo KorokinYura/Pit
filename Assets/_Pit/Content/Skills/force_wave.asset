@@ -17,23 +17,39 @@ MonoBehaviour:
   Icon: {fileID: 21300000, guid: 8d4b00c8a01c5f843bbacc4e536e7d8b, type: 3}
   Category: 20
   Motion: 20
+  CastClip:
+  - {fileID: 1953402809, guid: 911926bc7be10e84c8edb5223d07f8cd, type: 3}
+  - {fileID: -2106199814, guid: 911926bc7be10e84c8edb5223d07f8cd, type: 3}
+  - {fileID: -528791517, guid: 911926bc7be10e84c8edb5223d07f8cd, type: 3}
+  - {fileID: 1672541175, guid: 911926bc7be10e84c8edb5223d07f8cd, type: 3}
+  CastCircle: []
+  FallClip:
+    Frames: []
+    FramesPerSecond: 8
   Target: 40
   Range: 2
+  MinRange: 0
   CooldownTicks: 120
   ManaCost: 15
   DamagePercent: 0
   MagicDamagePercent: 0
   Kind: 10
-  ImpactTicks: 4
+  ImpactTicks: 3
   HitCount: 1
   HitIntervalTicks: 0
   ProjectileSpeed: 0
-  ProjectileSprite: {fileID: 0}
+  NeedsClearLine: 0
+  ProjectileClip:
+    Frames: []
+    FramesPerSecond: 8
+  HitClip:
+    Frames: []
+    FramesPerSecond: 8
   AreaRadius: 0
   ConeAngle: 0
   MaxTargets: 0
   AreaClip:
-    Frames:
+    Ground:
     - {fileID: -1345340876507546249, guid: 3afed589b3d48764195318009ab47e3d, type: 3}
     - {fileID: 9223174607225469446, guid: 3afed589b3d48764195318009ab47e3d, type: 3}
     - {fileID: 3823763359329247002, guid: 3afed589b3d48764195318009ab47e3d, type: 3}
@@ -41,12 +57,14 @@ MonoBehaviour:
     - {fileID: -286580170548992483, guid: 3afed589b3d48764195318009ab47e3d, type: 3}
     - {fileID: -6220740506255156555, guid: 3afed589b3d48764195318009ab47e3d, type: 3}
     - {fileID: 7985724900541865391, guid: 3afed589b3d48764195318009ab47e3d, type: 3}
+    Strips: []
     FramesPerSecond: 20
   ConeClips: []
-  IsAreaOnGround: 1
   Effect: {fileID: 0}
   EffectChancePermille: 1000
+  StrikesWhoComesNear: 0
   PushDistance: 2.5
+  ChargeSpeed: 0
   HealPercent: 0
   HealAmount: 0
   HealMagicPercent: 0
@@ -59,16 +77,18 @@ MonoBehaviour:
   UpgradedSkill: {fileID: 0}
   ExtraHits: 0
   ExtraAreaRadius: 0
+  ExtraEffect: {fileID: 0}
   UpgradedName: 
   IsToggle: 0
   ToggleGroup: 
   ManaDrain: 0
-  Weapons: 768
+  Weapons: 0
   Armors: 0
   Raises:
   - Level: 6
     GoldCost: 800
     Book: {fileID: 0}
+    Range: 0
     CooldownTicks: 100
     ManaCost: 15
     ManaDrain: 0
@@ -84,6 +104,7 @@ MonoBehaviour:
   - Level: 9
     GoldCost: 1600
     Book: {fileID: 0}
+    Range: 0
     CooldownTicks: 80
     ManaCost: 15
     ManaDrain: 0

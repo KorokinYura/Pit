@@ -57,7 +57,7 @@ namespace Pit.Tests.Presentation
             _rig = new PresentationRig();
             _clips = _rig.Config.HitEffects;
             _frame = new PresentationFrame(_sim, _rig);
-            _effects = new HitEffects(_frame.Events, _frame.Watched, _frame.Units, new HitWays(_frame.Units, _frame.Projection), _rig.Looks, _rig.Assets, _frame.Projection, _rig.Waters, _rig.Scene, _rig.Config, _rig.Destroyer);
+            _effects = new HitEffects(_frame.Events, _frame.Watched, _frame.Units, new HitWays(_frame.Units, _frame.Projection), _rig.Looks, _rig.Assets, _frame.Projection, _rig.Waters, _rig.Scene, _rig.Config, _rig.SortedSpriteMaterial, _rig.Destroyer);
             _trails = new MoveTrails(_sim.World, _frame.Watched, _frame.Clock, _frame.Units, _frame.Projection, _effects, _rig.Waters, _rig.Config);
             _hero = _sim.Hire("hero", "warrior");
             var group = _sim.CreateGroup(_hero);
@@ -202,20 +202,38 @@ namespace Pit.Tests.Presentation
             Assert.That(_clips.ChargeStreaks.SelectMany(JustLeft), Is.Empty, "no streak along the push");
         }
 
-        /// <summary>The order ends the charge before the tick's movement: that tick's step is already the walk's.</summary>
         [Test]
-        public void MoveOrderOnItsCharge_NoStreakForTheWalk()
+        public void MoveOrderOnItsCharge_StreaksGoOn()
+        {
+            _sim.SetControlMode(_hero, ControlMode.Manual);
+            StartCharge();
+            NextTick();
+
+            // It makes the order a move in the order's own tick; off until then, so the hero does nothing else.
+            _sim.EnableSystem<CharacterDecisionSystem>();
+            _sim.OrderManualMove(_hero, _heroPlace - new float2(4f, 0f));
+            Draw(TickSeconds);
+            Assert.That(_sim.EntityManager.IsComponentEnabled<Charge>(_hero), Is.True, "precondition: it runs on");
+            var place = _sim.LocalPosition(_hero);
+
+            NextTick();
+            AssertAt(_clips.ChargeStreaks.SelectMany(JustLeft).Single(), place, "the step of the order's tick");
+        }
+
+        /// <summary>A stop ends the charge before the tick's movement: with a move order in the same tick the step is already the walk's.</summary>
+        [Test]
+        public void StoppedAndOrderedOnItsCharge_NoStreakForTheWalk()
         {
             _sim.SetControlMode(_hero, ControlMode.Manual);
             StartCharge();
             NextTick();
             var place = _sim.LocalPosition(_hero);
 
-            // It makes the order a move in the order's own tick; off until then, so the hero does nothing else.
             _sim.EnableSystem<CharacterDecisionSystem>();
+            _sim.Queue(new ManualStopRequest { Character = _hero });
             _sim.OrderManualMove(_hero, _heroPlace - new float2(4f, 0f));
             Draw(TickSeconds);
-            Assert.That(_sim.EntityManager.IsComponentEnabled<Charge>(_hero), Is.False, "precondition: the order ended it");
+            Assert.That(_sim.EntityManager.IsComponentEnabled<Charge>(_hero), Is.False, "precondition: the stop ended it");
             Assert.That(math.distance(_sim.LocalPosition(_hero), place), Is.GreaterThan(2f * _rig.Config.MoveThreshold), "precondition: it walks at once");
             AssertAt(_clips.ChargeStreaks.SelectMany(JustLeft).Single(), place, "the run's step");
 

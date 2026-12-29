@@ -64,9 +64,7 @@ namespace Pit.Sim.Content
         public BaseStatBlock CharacterStats;
         public float BodyRadius;
         public string BasicAttackSkill = string.Empty;
-        /// <summary>A new character's autobattle holds back its basic attack while its looped attack skills cool down.</summary>
-        public bool HoldsBackBasicAttack;
-        /// <summary>A new character attacks enemies nearby under manual control, without an order.</summary>
+        /// <summary>A new character uses its basic attack by itself, on autobattle and under manual control without an order.</summary>
         public bool AutoAttacks = true;
         /// <summary>Known from the hire; never passive.</summary>
         public List<string> Skills = new List<string>();
@@ -141,6 +139,12 @@ namespace Pit.Sim.Content
         /// </summary>
         public float ProjectileSpeed;
         /// <summary>
+        /// A use starts only on a clear line, as a shot's does, though nothing flies; the impact never asks for it. Only on an
+        /// active Enemy skill without a <see cref="ProjectileSpeed"/> or a <see cref="ChargeSpeed"/>, which have a rule of their
+        /// own, that is no toggle.
+        /// </summary>
+        public bool NeedsClearLine;
+        /// <summary>
         /// Tiles from the point of the hit to a body's edge: the hit lands on every enemy of the user around its target, the
         /// target included; 0: no area. Finite and ≥ 0; above 0 only on an active Enemy skill that is no toggle and nobody's
         /// basic attack.
@@ -195,6 +199,16 @@ namespace Pit.Sim.Content
         /// may have none of its own; finite and ≥ 0.
         /// </summary>
         public float ExtraAreaRadius;
+        /// <summary>
+        /// Only for upgrades: a debuff each hit of <see cref="UpgradedSkill"/> applies besides that skill's own <see cref="Effect"/>,
+        /// by this upgrade's <see cref="EffectChancePermille"/>, at the effect's own strength. Only one upgrade of a skill has one.
+        /// </summary>
+        public string? ExtraEffect;
+        /// <summary>
+        /// Only for an EnemiesAround skill: it is for whoever comes near. Autobattle uses it when the user's target, or an enemy
+        /// after a member of its group, is within it, and never walks up for it.
+        /// </summary>
+        public bool StrikesWhoComesNear;
         /// <summary>
         /// Tiles each hit knocks its target back, before the target's resistance, on every level; 0: none. Finite and ≥ 0; above
         /// 0 only on an active skill used on enemies that is no toggle.
@@ -326,6 +340,11 @@ namespace Pit.Sim.Content
         public bool IsTaunt;
         /// <summary>Who has it can do nothing (Stunned). A debuff that lands without a roll, never a taunt too.</summary>
         public bool IsStun;
+        /// <summary>
+        /// The skill whose shots leave its holder by themselves (EffectLaunchSystem); none: it launches nothing. A character's
+        /// buff only, and a plain shot that nobody uses by itself (EffectContentBuilder.RejectBadLaunches).
+        /// </summary>
+        public string? LaunchedSkill;
 
         /// <summary>Whether it deals damage over time.</summary>
         public bool HasHits => HitAttackPercent > 0 || HitMagicAttackPercent > 0;
@@ -357,6 +376,8 @@ namespace Pit.Sim.Content
     public sealed class ItemDefinition
     {
         public string Key = string.Empty;
+        /// <summary>Keys of items that are gone and became this one: a save that names one loads this item. No living item's, and each on one item only.</summary>
+        public List<string> FormerKeys = new List<string>();
         public ItemKind Kind;
         public int MaxStack;
         /// <summary>None for anything that is not <see cref="ItemKind.Equipment"/>.</summary>

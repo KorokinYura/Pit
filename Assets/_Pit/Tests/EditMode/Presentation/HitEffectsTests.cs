@@ -16,6 +16,7 @@ using Pit.Tests.Support;
 using Unity.Entities;
 using Unity.Mathematics;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.TestTools.Constraints;
 // Unity's Is is NUnit's with AllocatingGCMemory (Is.Not.AllocatingGCMemory comes from the namespace's extension).
 using Is = UnityEngine.TestTools.Constraints.Is;
@@ -30,6 +31,14 @@ namespace Pit.Tests.Presentation
     /// </summary>
     public sealed class HitEffectsTests
     {
+        /// <summary>The three ways an effect's object is drawn.</summary>
+        public enum EffectKind
+        {
+            OverUnits,
+            AmongUnits,
+            OnGround,
+        }
+
         private const float Step = 0.01f;
         private const float Near = 1e-4f;
 
@@ -42,6 +51,8 @@ namespace Pit.Tests.Presentation
         private readonly ContentId _taunt = new ContentId("taunt");
         private readonly ContentId _slash = new ContentId("slash");
         private readonly ContentId _forceWave = new ContentId("force_wave");
+        private readonly ContentId _fireball = new ContentId("fireball");
+        private readonly ContentId _spark = new ContentId("spark");
 
         private SimTestWorld _sim = null!;
         private PresentationRig _rig = null!;
@@ -429,6 +440,28 @@ namespace Pit.Tests.Presentation
             }
         }
 
+        /// <summary>The bolt breaks up on the body it hits, beside what every hit shows; the same skill's blow and another's shot don't.</summary>
+        [Test]
+        public void ShotWithAClipOfItsOwn_AtTheStruckPoint()
+        {
+            var clip = _rig.Assets.HitClip(_spark)!;
+            _sim.RequestDamage(_rat, 1, source: _hero, shotWay: new float2(1f, 0f), skillId: _spark);
+            _sim.Tick();
+            Draw(Step);
+
+            AssertAt(Single(clip), FeetOf(_rat) + new Vector2(0f, HitHeightOf(ViewOf(_rat).Look!)));
+            Assert.That(Single(clip).sortingOrder, Is.EqualTo(_rig.Config.HitEffectOrder + 1), "under the star");
+            Assert.That(_effects.ActiveCount, Is.EqualTo(4), "star, blood and dust too");
+
+            Draw(10f);
+            _sim.RequestDamage(_rat, 1, source: _hero, skillId: _spark);
+            _sim.RequestDamage(_rat, 1, source: _hero, shotWay: new float2(1f, 0f), skillId: _powerShot);
+            _sim.Tick();
+            Draw(Step);
+            Assert.That(Shown(_clips.Impact), Has.Count.EqualTo(2), "precondition: both hit");
+            Assert.That(Shown(clip), Is.Empty);
+        }
+
         /// <summary>An arrow that landed where it left has no way, and still no trail.</summary>
         [Test]
         public void ShotWithoutAWay_NoTrail()
@@ -442,20 +475,58 @@ namespace Pit.Tests.Presentation
             Assert.That(_effects.ActiveCount, Is.EqualTo(3), "star, blood and dust, no trail");
         }
 
-        /// <summary>The ring lies where the event says, whoever stands there, over the units as a trail does.</summary>
+        /// <summary>Every part stands where the event says and its strip has it, whoever stands there; the whole counts as one effect.</summary>
         [Test]
-        public void Area_ClipAtItsPlace()
+        public void Area_EachPartAtItsPlace([Values("blade_storm", "fireball")] string skill)
         {
             var place = new float2(7.5f, 9.5f);
             _sim.Tick();
-            AddArea(_bladeStorm, place);
+            AddArea(new ContentId(skill), place);
             Draw(Step);
 
-            var ring = Single(_rig.Assets.AreaClip(_bladeStorm)!);
-            AssertAt(ring, (Vector2)_frame.Projection.ToView(place));
-            Assert.That(ring.flipX, Is.False);
-            Assert.That(ring.sortingLayerName, Is.EqualTo(_rig.Config.OverlayLayer));
-            AssertOrders();
+            AssertArea(_rig.Assets.AreaClip(new ContentId(skill))!, _frame.Projection.ToView(place), false);
+            Assert.That(_effects.ActiveCount, Is.EqualTo(1));
+        }
+
+        /// <summary>A unit behind the burst is drawn before all of it, one in front after it, one in its middle between its strips.</summary>
+        [Test]
+        public void Area_UnitsBehindInAndBeforeIt()
+        {
+            var middle = _heroPlace;
+            var up = OnTheGround(0f) * 2f;
+            var behind = Spawn("rat", middle + up);
+            var front = Spawn("rat", middle - up);
+            _sim.Tick();
+            AddArea(_fireball, middle);
+            Draw(Step);
+
+            var burst = _rig.Assets.AreaClip(_fireball)!;
+            var parts = PartsOf(burst);
+            AssertOnGround(parts[0]);
+            var strips = parts.Skip(1).ToList();
+            Assert.That(strips.Select(strip => IsBehind(strip, behind)), Has.None.True, "all over the one behind");
+            Assert.That(strips.Select(strip => IsBehind(strip, front)), Has.All.True, "all under the one in front");
+            Assert.That(strips.Select(strip => IsBehind(strip, _hero)), Is.EqualTo(burst.Strips.Select(strip => strip.Place > 0f)), "the far ones under the one in the middle, the near ones over it");
+            Assert.That(strips.Select(strip => IsBehind(strip, _hero)).Distinct().Count(), Is.EqualTo(2), "precondition: some of each");
+        }
+
+        [Test]
+        public void Area_PartsPlayInStep_ThenGoTogether()
+        {
+            var burst = _rig.Assets.AreaClip(_fireball)!;
+            _sim.Tick();
+            AddArea(_fireball, _heroPlace);
+            Draw(Step);
+            var parts = PartsOf(burst);
+
+            Draw(2.5f / burst.FramesPerSecond);
+
+            Assert.That(parts[0].sprite, Is.SameAs(burst.Ground[2]));
+            Assert.That(parts.Skip(1).Select(part => part.sprite), Is.EqualTo(burst.Strips.Select(strip => strip.Frames[2])));
+
+            Draw(10f);
+            Assert.That(parts.Any(part => part.gameObject.activeSelf), Is.False);
+            Assert.That(_effects.ActiveCount, Is.Zero);
         }
 
         /// <summary>The taunt's wave runs over the floor: under loot, shadows, units and bodies.</summary>
@@ -466,23 +537,22 @@ namespace Pit.Tests.Presentation
             AddArea(_taunt, _heroPlace);
             Draw(Step);
 
-            var wave = Single(_rig.Assets.AreaClip(_taunt)!);
-            AssertAt(wave, FeetOf(_hero));
-            AssertOnGround(wave);
+            AssertArea(_rig.Assets.AreaClip(_taunt)!, FeetOf(_hero), false);
+            Assert.That(Effects(), Has.Count.EqualTo(1), "nothing of it stands");
+            AssertOnGround(Effects()[0]);
         }
 
-        /// <summary>The same object draws a wave on the ground and a ring over the units, each with its own material, whichever came first.</summary>
-        [TestCase(true)]
-        [TestCase(false)]
-        public void PooledView_ItsOwnLayerAndMaterialEachTime(bool isGroundFirst)
+        /// <summary>The same objects draw a wave on the ground, strips among the units and a blow over them, each its own way, whichever came first.</summary>
+        [Test]
+        public void PooledPart_ItsOwnLayerPlaceAndMaterialEachTime([Values] EffectKind first, [Values] EffectKind second)
         {
-            var first = ShowArea(isGroundFirst ? _taunt : _bladeStorm);
-            var second = ShowArea(isGroundFirst ? _bladeStorm : _taunt);
-            Assert.That(second.View, Is.SameAs(first.View), "precondition: the same view");
-            Assert.That((first.Layer, first.Order), Is.EqualTo(PlaceOf(isGroundFirst)));
-            Assert.That((second.Layer, second.Order), Is.EqualTo(PlaceOf(!isGroundFirst)));
-            Assert.That(first.Material, Is.SameAs(MaterialOf(isGroundFirst)));
-            Assert.That(second.Material, Is.SameAs(MaterialOf(!isGroundFirst)));
+            var before = ShowAndAssert(first);
+            Draw(10f);
+            Assert.That(_effects.ActiveCount, Is.Zero, "precondition: over");
+
+            var after = ShowAndAssert(second);
+
+            Assert.That(after.Intersect(before), Is.Not.Empty, "precondition: an object of the first");
         }
 
         /// <summary>A shot that bursts where its lost target last was, its shooter gone too: the burst is seen all the same.</summary>
@@ -494,7 +564,7 @@ namespace Pit.Tests.Presentation
             Draw(Step);
 
             Assert.That(_frame.Events.Hits, Is.Empty, "precondition");
-            Single(_rig.Assets.AreaClip(_powerShot)!);
+            PartsOf(_rig.Assets.AreaClip(_powerShot)!);
             Assert.That(_effects.ActiveCount, Is.EqualTo(1));
 
             Draw(Step);
@@ -511,7 +581,7 @@ namespace Pit.Tests.Presentation
             Draw(Step);
 
             Assert.That(Shown(_clips.Trail), Is.Empty);
-            Single(_rig.Assets.AreaClip(_bladeStorm)!);
+            PartsOf(_rig.Assets.AreaClip(_bladeStorm)!);
             Single(_clips.Impact);
             Assert.That(_effects.ActiveCount, Is.EqualTo(4), "ring, star, blood and dust");
 
@@ -530,7 +600,7 @@ namespace Pit.Tests.Presentation
             AddArea(_powerShot, new float2(12.5f, 6.5f));
             Draw(Step);
 
-            Single(_rig.Assets.AreaClip(_powerShot)!);
+            PartsOf(_rig.Assets.AreaClip(_powerShot)!);
             Single(_clips.Trail);
         }
 
@@ -571,9 +641,7 @@ namespace Pit.Tests.Presentation
                 Draw(Step);
 
                 int drawn = way <= ways / 2 ? way : ways - way;
-                var sweep = Single(_rig.Assets.ConeClip(_cleave, drawn)!);
-                AssertAt(sweep, FeetOf(_hero));
-                Assert.That(sweep.flipX, Is.EqualTo(way > ways / 2), $"way {way}");
+                AssertArea(_rig.Assets.ConeClip(_cleave, drawn)!, FeetOf(_hero), way > ways / 2);
                 Assert.That(_effects.ActiveCount, Is.EqualTo(1), $"way {way}");
 
                 _sim.EntityManager.DestroyEntity(cone);
@@ -590,7 +658,7 @@ namespace Pit.Tests.Presentation
             AddArea(_bladeStorm, _heroPlace);
             Draw(Step);
 
-            Single(_rig.Assets.AreaClip(_bladeStorm)!);
+            PartsOf(_rig.Assets.AreaClip(_bladeStorm)!);
             Assert.That(_effects.ActiveCount, Is.EqualTo(1), "nothing past the most");
         }
 
@@ -954,7 +1022,7 @@ namespace Pit.Tests.Presentation
         [Test]
         public void SteadyFrame_NoAllocation()
         {
-            // The same tick once before: its views are in the pool, all of the overlay layer, so the wave's changes its own.
+            // The same tick once before: its views are in the pool, more of them than the wave takes, so it changes their layer.
             QueueFullTick();
             _sim.Tick();
             AddAreaAndRise(_bladeStorm);
@@ -971,7 +1039,7 @@ namespace Pit.Tests.Presentation
             Assert.That((_frame.Events.Areas.Count, _frame.Events.Rises.Count), Is.EqualTo((1, 1)), "precondition: a wave and a rise");
             Assert.That(() => _effects.Sync(_now), Is.Not.AllocatingGCMemory(), "every kind shown");
             Assert.That(_effects.ActiveCount, Is.EqualTo(11), "precondition: they were");
-            AssertOnGround(Single(_rig.Assets.AreaClip(_taunt)!));
+            AssertOnGround(PartsOf(_rig.Assets.AreaClip(_taunt)!)[0]);
             _now += 1f / _clips.Impact.FramesPerSecond;
             _frame.Observe(_now);
             Assert.That(() => _effects.Sync(_now), Is.Not.AllocatingGCMemory(), "the next frames of the clips");
@@ -997,23 +1065,74 @@ namespace Pit.Tests.Presentation
             Assert.That(_effects.ActiveCount, Is.EqualTo(6), "precondition: the ring, the cone, the burst and a hit's three");
         }
 
-        /// <summary>The area landed in a new tick, how it was drawn, and gone again: its view is back in the pool.</summary>
-        private (SpriteRenderer View, string Layer, int Order, Material Material) ShowArea(ContentId skill)
+        /// <summary>Shows an effect of a kind in a new tick, sees it drawn as its kind is, and returns its objects.</summary>
+        private List<SpriteRenderer> ShowAndAssert(EffectKind kind)
         {
+            if (kind == EffectKind.OverUnits)
+            {
+                Hit(_hero, _rat);
+                AssertOrders();
+                Assert.That(Effects().Select(effect => effect.sortingLayerName), Has.All.EqualTo(_rig.Config.OverlayLayer));
+                Assert.That(Effects().Select(effect => effect.sharedMaterial), Has.All.SameAs(MaterialOf(false)));
+                AssertMirrored(true);
+                return Effects();
+            }
+
+            var skill = kind == EffectKind.OnGround ? _taunt : _bladeStorm;
             _sim.Tick();
             var area = AddArea(skill, _heroPlace);
             Draw(Step);
-            var view = Single(_rig.Assets.AreaClip(skill)!);
-            var shown = (view, view.sortingLayerName, view.sortingOrder, view.sharedMaterial);
+            AssertArea(_rig.Assets.AreaClip(skill)!, FeetOf(_hero), false);
             _sim.EntityManager.DestroyEntity(area);
-            Draw(10f);
-            Assert.That(_effects.ActiveCount, Is.Zero, "precondition: over");
-            return shown;
+            return Effects();
         }
 
-        private (string Layer, int Order) PlaceOf(bool isOnGround)
+        /// <summary>
+        /// The one object of each part drawn now, the ground's first, then the strips from the far one to the near one. All
+        /// strips share one empty sprite, so they are told apart by their places.
+        /// </summary>
+        private List<SpriteRenderer> PartsOf(AreaClip clip)
         {
-            return isOnGround ? (_rig.Config.GroundLayer, _rig.Config.AimOrder) : (_rig.Config.OverlayLayer, _rig.Config.HitEffectOrder + 1);
+            var strips = Effects().Where(effect => effect.sortingLayerName == _rig.Config.UnitLayer).OrderByDescending(effect => effect.transform.localPosition.y).ToList();
+            Assert.That(strips, Has.Count.EqualTo(clip.Strips.Length), "one object a strip");
+            for (int i = 0; i < strips.Count; i++)
+            {
+                Assert.That(clip.Strips[i].Frames, Has.Member(strips[i].sprite), "each plays its own frames");
+            }
+
+            var ground = Effects().Where(effect => effect.sortingLayerName == _rig.Config.GroundLayer).ToList();
+            Assert.That(ground, Has.Count.EqualTo(clip.Ground.Length > 0 ? 1 : 0), "one object on the ground");
+            Assert.That(ground.All(part => clip.Ground.Contains(part.sprite)), Is.True, "it plays the ground's frames");
+            return ground.Concat(strips).ToList();
+        }
+
+        /// <summary>Its ground part lies at the place under everything, each strip stands among the units at its own.</summary>
+        private void AssertArea(AreaClip clip, Vector2 place, bool isMirrored)
+        {
+            var parts = PartsOf(clip);
+            Assert.That(parts.Select(part => part.flipX), Has.All.EqualTo(isMirrored));
+            if (clip.Ground.Length > 0)
+            {
+                AssertAt(parts[0], place);
+                AssertOnGround(parts[0]);
+                parts.RemoveAt(0);
+            }
+
+            for (int i = 0; i < parts.Count; i++)
+            {
+                AssertAt(parts[i], place + new Vector2(0f, clip.Strips[i].Place));
+                Assert.That((parts[i].sortingLayerName, parts[i].sortingOrder), Is.EqualTo((_rig.Config.UnitLayer, 0)), "as the units' own groups");
+                Assert.That(parts[i].spriteSortPoint, Is.EqualTo(SpriteSortPoint.Pivot), "by its place, not its picture's middle");
+                Assert.That(parts[i].sharedMaterial, Is.SameAs(_rig.SortedSpriteMaterial.Material), "in the units' batches");
+            }
+        }
+
+        /// <summary>Whether a strip is drawn before a unit: on one layer and in one order the higher on the screen comes first (GraphicsSettings' sort axis).</summary>
+        private bool IsBehind(SpriteRenderer strip, Entity unit)
+        {
+            var group = ViewOf(unit).Root.GetComponentInChildren<SortingGroup>();
+            Assert.That((strip.sortingLayerID, strip.sortingOrder), Is.EqualTo((group.sortingLayerID, group.sortingOrder)), "sorted by the place alone");
+            return strip.transform.position.y > group.transform.position.y;
         }
 
         /// <summary>What an effect is drawn with: one over the units with the material a sprite renderer comes with.</summary>
@@ -1037,13 +1156,13 @@ namespace Pit.Tests.Presentation
 
         private void AssertOnGround(SpriteRenderer effect)
         {
-            Assert.That((effect.sortingLayerName, effect.sortingOrder), Is.EqualTo(PlaceOf(true)));
+            Assert.That((effect.sortingLayerName, effect.sortingOrder), Is.EqualTo((_rig.Config.GroundLayer, _rig.Config.AimOrder)));
             Assert.That(effect.sharedMaterial, Is.SameAs(MaterialOf(true)), "seen in tall grass");
         }
 
         private HitEffects CreateEffects()
         {
-            return new HitEffects(_frame.Events, _frame.Watched, _frame.Units, new HitWays(_frame.Units, _frame.Projection), _rig.Looks, _rig.Assets, _frame.Projection, _rig.Waters, _rig.Scene, _rig.Config, _rig.Destroyer);
+            return new HitEffects(_frame.Events, _frame.Watched, _frame.Units, new HitWays(_frame.Units, _frame.Projection), _rig.Looks, _rig.Assets, _frame.Projection, _rig.Waters, _rig.Scene, _rig.Config, _rig.SortedSpriteMaterial, _rig.Destroyer);
         }
 
         /// <summary>The config's clips are read when the effects are made.</summary>

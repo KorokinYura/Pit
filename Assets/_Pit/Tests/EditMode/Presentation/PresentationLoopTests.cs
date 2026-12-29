@@ -12,6 +12,7 @@ using Pit.Presentation.Loot;
 using Pit.Presentation.Map;
 using Pit.Presentation.Projectiles;
 using Pit.Presentation.Settings;
+using Pit.Presentation.Spells;
 using Pit.Presentation.Units;
 using Pit.Presentation.Village;
 using Pit.Sim.AI;
@@ -411,7 +412,7 @@ namespace Pit.Tests.Presentation
             var slot = new SkillBarSlot { SkillId = new ContentId(skill) };
             sim.SetKnownLevel(hero, skill, 1);
             sim.PutOnBar(hero, 0, skill);
-            sim.Equip(hero, ReviveContent.Wand, default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand));
+            sim.Equip(hero, ReviveContent.Staff, default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand));
             var target = isBody ? member : sim.SpawnEnemy("rat", "arena", place);
             if (isBody)
             {
@@ -501,6 +502,47 @@ namespace Pit.Tests.Presentation
             }
         }
 
+        /// <summary>S stops the selected character; not while the player types or a question is open.</summary>
+        [Test]
+        public void WorldInput_S_Stops()
+        {
+            using var sim = new SimTestWorld(decisions: false);
+            using var rig = new PresentationRig();
+            using var input = new EditModeInput();
+            LogAssert.Expect(LogType.Error, new Regex("^PitControls: Destroy may not be called from edit mode"));
+            using var container = BuildContainer(sim, rig);
+            var (hero, _) = SendHeroToRat(sim);
+            sim.SetControlMode(hero, ControlMode.Manual);
+            LoopOf(container).LateTick();
+            var controls = container.Resolve<Controls>();
+            controls.Start();
+            var world = container.Resolve<IReadOnlyList<ITickable>>().OfType<WorldInput>().Single();
+            var canvas = new GameObject("Canvas", typeof(Canvas));
+            try
+            {
+                controls.OpenModal();
+                input.Press(Key.S);
+                world.Tick();
+                Assert.That(sim.CountEntitiesWith<ManualStopRequest>(), Is.Zero, "a question is open");
+                controls.CloseModal();
+                input.Release();
+
+                input.Press(Key.S);
+                world.Tick();
+                Assert.That(sim.GetSingleton<ManualStopRequest>().Character, Is.EqualTo(hero));
+                input.Release();
+
+                input.Focus(input.CreateField(canvas.transform));
+                input.Press(Key.S);
+                world.Tick();
+                Assert.That(sim.CountEntitiesWith<ManualStopRequest>(), Is.EqualTo(1), "the field's letter");
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(canvas);
+            }
+        }
+
         [Test]
         public void WorldInput_LeftButton_OrdersNothing()
         {
@@ -579,8 +621,8 @@ namespace Pit.Tests.Presentation
             Assert.That(sim.CountEntitiesWith<Projectile>(), Is.EqualTo(1), "precondition: an arrow in the air");
             loop.LateTick();
 
-            var arrow = rig.Assets.ProjectileSprite(new ContentId(BowContent.Shot));
-            Assert.That(rig.Scene.ViewRoot.GetComponentsInChildren<SpriteRenderer>().Count(sprite => arrow != null && sprite.sprite == arrow), Is.EqualTo(1));
+            var arrow = rig.Assets.ProjectileClip(new ContentId(BowContent.Shot))!.Frames[0];
+            Assert.That(rig.Scene.ViewRoot.GetComponentsInChildren<SpriteRenderer>().Count(sprite => sprite.sprite == arrow), Is.EqualTo(1));
         }
 
         /// <summary>
@@ -684,6 +726,91 @@ namespace Pit.Tests.Presentation
             Vector2 flown = projection.ToView(new float2(1f, 0f)) - projection.ToView(float2.zero);
             Assert.That(Vector2.Dot(view.RecoilPeak.normalized, flown.normalized), Is.GreaterThan(0.99f), $"{view.RecoilPeak} is along {flown}");
             Assert.That(container.Resolve<HitEffects>().ActiveCount, Is.EqualTo(isShooterFallen ? 6 : 3), "star, blood and dust on each one hurt, no trail");
+        }
+
+        /// <summary>
+        /// The shipped Meteor over its whole cast: its circle and, at the end, its rock are drawn in every frame until the one that
+        /// shows its burst, which shows neither.
+        /// </summary>
+        [Test]
+        public void Loop_Meteor_CircleAndRock_ThenTheBurst()
+        {
+            using var sim = new SimTestWorld(new ShippedContent().CreateOnTestMaps(100_000), decisions: false);
+            using var rig = new PresentationRig();
+            using var container = BuildContainer(sim, rig);
+            var loop = LoopOf(container);
+            var mage = sim.HireAfterStarter("mage", MageContent.Mage);
+            var group = sim.CreateGroup(mage);
+            sim.SendGroup(group, "field");
+            sim.Observe(group);
+            sim.Equip(mage, MageContent.TallStaff, default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand));
+            var rat = sim.SpawnEnemy("rat", "field", sim.LocalPosition(mage) + new float2(4f, 0f));
+            sim.Tick(2);
+            sim.OrderSkill(mage, MageContent.Meteor, rat);
+            sim.Tick();
+            var spells = container.Resolve<FallingSpells>();
+            var burst = rig.Assets.AreaClip(new ContentId(MageContent.Meteor))!;
+            bool IsBurstDrawn() => rig.Scene.ViewRoot.GetComponentsInChildren<SpriteRenderer>().Any(renderer => renderer.enabled && burst.Ground.Contains(renderer.sprite));
+
+            int frames = 0;
+            for (; frames < 40 && sim.EntityManager.IsComponentEnabled<Swing>(mage); frames++)
+            {
+                loop.LateTick();
+                Assert.That((spells.Count, IsBurstDrawn()), Is.EqualTo((1, false)), $"frame {frames}");
+                sim.Tick();
+            }
+
+            Assert.That(frames, Is.EqualTo(30), "precondition: a cast of three seconds");
+            loop.LateTick();
+            Assert.That((spells.Count, IsBurstDrawn()), Is.EqualTo((0, true)));
+        }
+
+        /// <summary>
+        /// The shipped Meteor over its whole cast with no staff in hand: the figure casts, or draws a bow, which has no cast, and
+        /// the spell grows in front of it from the first frame to the last; at the impact the hit frame shows.
+        /// </summary>
+        [TestCase("", SwingMotion.Cast)]
+        [TestCase("rusty_sword", SwingMotion.Cast)]
+        [TestCase("short_bow", SwingMotion.Strike)]
+        public void Loop_LongCastWithoutStaff_SpellGrowsToTheImpact(string held, SwingMotion motion)
+        {
+            using var sim = new SimTestWorld(new ShippedContent().CreateOnTestMaps(100_000), decisions: false);
+            using var rig = new PresentationRig();
+            using var container = BuildContainer(sim, rig);
+            var loop = LoopOf(container);
+            var mage = sim.HireAfterStarter("mage", MageContent.Mage);
+            var group = sim.CreateGroup(mage);
+            sim.SendGroup(group, "field");
+            sim.Observe(group);
+            int mainHand = default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand);
+            sim.MoveItem(sim.EquipmentOf(mage), mainHand, sim.InventoryOf(mage), 0);
+            if (held.Length > 0)
+            {
+                sim.Equip(mage, held, mainHand);
+            }
+
+            var rat = sim.SpawnEnemy("rat", "field", sim.LocalPosition(mage) + new float2(4f, 0f));
+            sim.Tick(2);
+            sim.OrderSkill(mage, MageContent.Meteor, rat);
+            sim.Tick();
+            var clip = rig.Assets.CastClip(new ContentId(MageContent.Meteor))!;
+
+            int frames = 0;
+            for (; frames < 40 && sim.EntityManager.IsComponentEnabled<Swing>(mage); frames++)
+            {
+                loop.LateTick();
+                Assert.That(container.Resolve<UnitViews>().TryGetView(mage, out var caster), Is.True);
+                Assert.That((caster!.Clip, caster.Motion), Is.EqualTo((UnitClip.Swing, motion)), $"frame {frames}");
+                Assert.That(caster.Frame, Is.LessThan(caster.SwingClip!.HitFrames[0]), $"frame {frames}");
+                Assert.That(caster.CastRenderer!.enabled, Is.True, $"frame {frames}");
+                Assert.That(clip, Has.Member(caster.CastSprite), $"frame {frames}");
+                sim.Tick();
+            }
+
+            Assert.That(frames, Is.EqualTo(30), "precondition: a cast of three seconds");
+            loop.LateTick();
+            container.Resolve<UnitViews>().TryGetView(mage, out var view);
+            Assert.That(view!.CastRenderer!.enabled, Is.False, "the spell has left");
         }
 
         /// <summary>The shake comes after the tick's events: the frame that first sees a crit already shakes, killing blow or not.</summary>

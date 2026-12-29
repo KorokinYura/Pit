@@ -106,7 +106,7 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
-        public void AutoCharacter_RightClickSendsNothing()
+        public void AutoCharacter_RightClickAndStopSendNothing()
         {
             var rat = _sim.SpawnEnemy("rat", "field", new float2(6.5f, 12.5f));
             _sim.SetControlMode(_a, ControlMode.Auto);
@@ -116,6 +116,7 @@ namespace Pit.Tests.Presentation
             _orders.Order(GroundOnScreen(new float2(5.5f, 6.5f)));
             _orders.Order(BodyCenterOnScreen(rat));
             _orders.Order(BodyCenterOnScreen(_b));
+            _orders.Stop();
 
             Assert.That(_commands.Sent, Is.Empty, string.Join("; ", _commands.Sent));
         }
@@ -175,7 +176,7 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
-        public void HubView_ClickSendsNothing()
+        public void HubView_ClicksAndKeysSendNothing()
         {
             var rat = _sim.SpawnEnemy("rat", "field", new float2(6.5f, 12.5f));
             _sim.Tick();
@@ -192,6 +193,7 @@ namespace Pit.Tests.Presentation
                 _orders.Order(point);
             }
 
+            _orders.Stop();
             _orders.ToggleAuto();
 
             Assert.That(_commands.Sent, Is.Empty);
@@ -294,6 +296,24 @@ namespace Pit.Tests.Presentation
             Assert.That(moves.Length, Is.EqualTo(1), string.Join("; ", _commands.Sent));
             Assert.That(moves[0].Character, Is.EqualTo(_a));
             Assert.That(Sent(SentCommandKind.Attack), Is.Empty);
+        }
+
+        [Test]
+        public void Stop_StopsTheSelected()
+        {
+            _orders.Stop();
+
+            Assert.That(_commands.Sent.Select(sent => (sent.Kind, sent.Character)), Is.EqualTo(new[] { (SentCommandKind.Stop, _a) }));
+        }
+
+        [Test]
+        public void Stop_NoSelection_Nothing()
+        {
+            var orders = CreateOrders(new Selection(_sim.World, _watched, new CharacterPlace(_sim.World), new CharacterHealth(_sim.World)));
+
+            orders.Stop();
+
+            Assert.That(_commands.Sent, Is.Empty);
         }
 
         [Test]

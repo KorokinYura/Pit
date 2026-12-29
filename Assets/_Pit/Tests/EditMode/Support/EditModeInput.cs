@@ -51,6 +51,17 @@ namespace Pit.Tests.Support
             InputSystem.Update();
         }
 
+        /// <summary>A text field on a canvas of the test.</summary>
+        public TMP_InputField CreateField(Transform parent)
+        {
+            var text = new GameObject("Text").AddComponent<TextMeshProUGUI>();
+            text.transform.SetParent(parent, false);
+            var field = new GameObject("Field", typeof(RectTransform)).AddComponent<TMP_InputField>();
+            field.transform.SetParent(parent, false);
+            field.textComponent = text;
+            return field;
+        }
+
         /// <summary>The field takes the keyboard, as a click on it does.</summary>
         public void Focus(TMP_InputField field)
         {

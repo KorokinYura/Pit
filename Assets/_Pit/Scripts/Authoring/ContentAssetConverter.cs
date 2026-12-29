@@ -135,7 +135,6 @@ namespace Pit.Authoring
                 CharacterStats = asset.CharacterStats,
                 BodyRadius = asset.BodyRadius,
                 BasicAttackSkill = KeyOf(asset.BasicAttack),
-                HoldsBackBasicAttack = asset.HoldsBackBasicAttack,
                 AutoAttacks = asset.AutoAttacks,
                 Skills = KeysOf(asset.Skills),
                 Learnable = asset.Learnable.ConvertAll(entry => new LearnableSkillDefinition
@@ -152,9 +151,21 @@ namespace Pit.Authoring
         private SkillDefinition ToDefinition(SkillAsset asset)
         {
             // The content blob knows no sprites, so nothing after this could tell that the shot lacks one.
-            if (asset.ProjectileSpeed > 0f && asset.ProjectileSprite == null)
+            if (asset.ProjectileSpeed > 0f && !asset.ProjectileClip.IsComplete)
             {
-                throw new ArgumentException($"Skill '{asset.name}' has a ProjectileSpeed but no ProjectileSprite: its projectile would fly unseen.", nameof(asset));
+                throw new ArgumentException($"Skill '{asset.name}' has a ProjectileSpeed but no complete ProjectileClip: its projectile would fly unseen.", nameof(asset));
+            }
+
+            // Nor that nothing plays its hit's clip: only a projectile's hit does.
+            if (asset.HitClip.Frames.Length > 0 && asset.ProjectileSpeed <= 0f)
+            {
+                throw new ArgumentException($"Skill '{asset.name}' has a HitClip but no ProjectileSpeed: only a projectile's hit shows it.", nameof(asset));
+            }
+
+            // Nor that nothing falls: only an area around a target that lands at the impact does.
+            if ((asset.CastCircle.Length > 0 || asset.FallClip.Frames.Length > 0) && (asset.Target != SkillTarget.Enemy || asset.AreaRadius <= 0f || asset.ProjectileSpeed > 0f))
+            {
+                throw new ArgumentException($"Skill '{asset.name}' has a {(asset.CastCircle.Length > 0 ? nameof(asset.CastCircle) : nameof(asset.FallClip))}, but no area falls on its target: that takes Target Enemy, an AreaRadius and no ProjectileSpeed.", nameof(asset));
             }
 
             if (asset.UpgradedSkill == null && !string.IsNullOrWhiteSpace(asset.UpgradedName))
@@ -180,6 +191,7 @@ namespace Pit.Authoring
                 HitCount = asset.HitCount,
                 HitIntervalTicks = asset.HitIntervalTicks,
                 ProjectileSpeed = asset.ProjectileSpeed,
+                NeedsClearLine = asset.NeedsClearLine,
                 AreaRadius = asset.AreaRadius,
                 ConeAngle = asset.ConeAngle,
                 MaxTargets = asset.MaxTargets,
@@ -197,6 +209,8 @@ namespace Pit.Authoring
                 UpgradedSkill = asset.UpgradedSkill != null ? asset.UpgradedSkill.name : null,
                 ExtraHits = asset.ExtraHits,
                 ExtraAreaRadius = asset.ExtraAreaRadius,
+                ExtraEffect = asset.ExtraEffect != null ? asset.ExtraEffect.name : null,
+                StrikesWhoComesNear = asset.StrikesWhoComesNear,
                 PushDistance = asset.PushDistance,
                 ChargeSpeed = asset.ChargeSpeed,
                 Weapons = asset.Weapons,
@@ -230,6 +244,12 @@ namespace Pit.Authoring
                 throw new ArgumentException($"Effect '{asset.name}' has both a Mark and a MarkClip: one sign stands over a head.", nameof(asset));
             }
 
+            int waiting = asset.LaunchedSkill == null ? 0 : asset.LaunchedSkill.HitCount;
+            if (asset.WaitingShots.Length != waiting || !Array.TrueForAll(asset.WaitingShots, shot => shot.Clip.IsComplete))
+            {
+                throw new ArgumentException($"Effect '{asset.name}' has {asset.WaitingShots.Length} WaitingShots; it needs a complete clip for each of the {waiting} shots it launches, or one would wait unseen.", nameof(asset));
+            }
+
             return new EffectDefinition
             {
                 Key = asset.name,
@@ -242,6 +262,7 @@ namespace Pit.Authoring
                 ExclusiveGroup = asset.ExclusiveGroup ?? string.Empty,
                 IsTaunt = asset.IsTaunt,
                 IsStun = asset.IsStun,
+                LaunchedSkill = asset.LaunchedSkill != null ? asset.LaunchedSkill.name : null,
             };
         }
 
@@ -250,6 +271,7 @@ namespace Pit.Authoring
             return new ItemDefinition
             {
                 Key = asset.name,
+                FormerKeys = asset.FormerKeys,
                 Kind = asset.Kind,
                 MaxStack = asset.MaxStack,
                 Equipment = asset.Equipment,

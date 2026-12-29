@@ -17,5 +17,6 @@ namespace Pit.Tests.Support
         GroupMode = 100,
         /// <summary>The ally is the command's Target.</summary>
         Follow = 110,
+        Stop = 120,
     }
 }

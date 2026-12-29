@@ -6,6 +6,7 @@ using Pit.Presentation.Roster;
 using Pit.Presentation.Settings;
 using Pit.Presentation.Units;
 using Pit.Sim.Combat;
+using Pit.Sim.Content;
 using Pit.Sim.Effects;
 using Pit.Sim.Movement;
 using Pit.Sim.Navigation;
@@ -226,6 +227,33 @@ namespace Pit.Tests.Presentation
 
             Assert.That(walks, Is.GreaterThan(100), "precondition: units walked");
             Assert.That(hasOrderedPath, Is.True, "precondition: the ordered one walked too");
+        }
+
+        /// <summary>
+        /// Ordered elsewhere while a cast holds it on its way, a character still has the path to the old place: that isn't where it
+        /// goes, so no line shows until it sets out for the new one. The old order's line stays while it is the order.
+        /// </summary>
+        [Test]
+        public void Held_OrderedElsewhere_NoLineToTheOldPlace()
+        {
+            _sim.OrderMove(_hero, HeroGoal);
+            _sim.Tick(3);
+            _sim.EntityManager.SetComponentData(_hero, new Swing { SkillId = new ContentId("battle_cry"), Level = 1, StartTick = _sim.CurrentTick, ImpactTick = _sim.CurrentTick + 5 });
+            _sim.EntityManager.SetComponentEnabled<Swing>(_hero, true);
+            _sim.Tick();
+            Draw(1f);
+            Assert.That(_lines.Count, Is.EqualTo(1), "precondition: the way it was on");
+
+            var goal = _sim.LocalPosition(_hero) + new float2(0f, 4f);
+            _sim.OrderMove(_hero, goal);
+            _sim.Tick();
+            Draw(1f);
+            Assert.That(_lines.Count, Is.Zero);
+
+            _sim.Tick(5);
+            Draw(1f);
+            Assert.That(_lines.TryGet(_hero, out var line), Is.True, "it walks there");
+            Assert.That(math.distance(line!.Goal, _sim.ToWorld("field", goal)), Is.LessThan(0.01f));
         }
 
         [Test]

@@ -191,7 +191,6 @@ MonoBehaviour:
     ShadowWidth: 0.46875
     Trail: 0
   BasicAttack: {fileID: 11400000, guid: 1f3ea201c18a24344aa2ee47c2ce9184, type: 2}
-  HoldsBackBasicAttack: 1
   AutoAttacks: 0
   Skills:
   - {fileID: 11400000, guid: 1f3ea201c18a24344aa2ee47c2ce9184, type: 2}
@@ -200,5 +199,5 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 46faf265a02443bd8c0c50e49b83c57c, type: 2}
   Learnable: []
   StartingGear:
-  - {fileID: 11400000, guid: 7fec406cc27c43cf8d7f6b2be1daec81, type: 2}
+  - {fileID: 11400000, guid: 3d68bce74a7f40f595fb9024f891d6dc, type: 2}
   - {fileID: 11400000, guid: 71d61fafdaada1f4a91f6d64cc3ee873, type: 2}

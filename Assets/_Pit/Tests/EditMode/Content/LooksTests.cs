@@ -656,7 +656,7 @@ namespace Pit.Tests.Content
 
         /// <summary>
         /// A character's projectile leaves a bow in one of its two motions, the strike or the longer shot (the bow's own attack, a
-        /// skill tied to bows), and any other weapon in a cast. An enemy's strikes.
+        /// skill tied to bows), and any other weapon in a cast. An enemy's strikes. What an effect launches nobody uses.
         /// </summary>
         [Test]
         public void EverySkillThatFlies_NamesItsMotion()
@@ -665,7 +665,8 @@ namespace Pit.Tests.Content
             var assets = new ShippedContent().LoadCatalog().Assets;
             var ofEnemies = assets.OfType<EnemyAsset>().SelectMany(enemy => enemy.Skills.Append(enemy.BasicAttack)).ToHashSet();
             var ofBows = assets.OfType<ItemAsset>().Where(IsBow).Select(item => item.BasicAttack).ToHashSet();
-            var flying = assets.OfType<SkillAsset>().Where(skill => skill.ProjectileSpeed > 0f).ToList();
+            var launched = assets.OfType<EffectAsset>().Select(effect => effect.LaunchedSkill).ToHashSet();
+            var flying = assets.OfType<SkillAsset>().Where(skill => skill.ProjectileSpeed > 0f && !launched.Contains(skill)).ToList();
             Assert.That(flying, Is.Not.Empty);
             foreach (var skill in flying)
             {
@@ -702,6 +703,9 @@ namespace Pit.Tests.Content
         [TestCase("rain_of_arrows", SwingMotion.Strike)]
         [TestCase("hobbling_shot", SwingMotion.Strike)]
         [TestCase("force_wave", SwingMotion.Cast)]
+        [TestCase("ring_of_frost", SwingMotion.Cast)]
+        [TestCase("meteor", SwingMotion.Cast)]
+        [TestCase("ice_spikes", SwingMotion.Shout)]
         [TestCase("heal", SwingMotion.Cast)]
         [TestCase("resurrection", SwingMotion.Cast)]
         [TestCase("slash", SwingMotion.Strike)]
@@ -724,7 +728,8 @@ namespace Pit.Tests.Content
 
         /// <summary>
         /// Whoever can use a skill has its motion: with each shipped weapon the skill allows, and with two of it, both bodies of that
-        /// set and all that can be worn over them have the clip, so nobody strikes in its place.
+        /// set and all that can be worn over them have the clip, so nobody strikes in its place. But for a cast that
+        /// needs no weapon with a bow, which has none: the mage and the healer cast with any, and shoot it then.
         /// </summary>
         [Test]
         public void EverySkillsMotion_InEverySetThatCanUseIt()
@@ -745,6 +750,11 @@ namespace Pit.Tests.Content
                     foreach (var set in new[] { held.Of(new[] { main }), held.Of(new[] { main, off }) })
                     {
                         played.Add((skill.Motion, set));
+                        if (skill.Motion == SwingMotion.Cast && skill.Weapons == WeaponType.None && set == WeaponSet.Bow)
+                        {
+                            continue;
+                        }
+
                         foreach (var body in new[] { appearance.MaleBody, appearance.FemaleBody })
                         {
                             Assert.That(body.Of(set)!.SwingOf(skill.Motion), Is.Not.Null, $"{skill.name} with {weapon.name}: a body's {set}");
@@ -758,7 +768,7 @@ namespace Pit.Tests.Content
                 }
             }
 
-            Assert.That(played, Has.Member((SwingMotion.Double, WeaponSet.Dual)).And.Member((SwingMotion.Heavy, WeaponSet.TwoHanded)).And.Member((SwingMotion.PowerShot, WeaponSet.Bow)).And.Member((SwingMotion.Shout, WeaponSet.Bow)).And.Member((SwingMotion.Cast, WeaponSet.OneHanded)), "precondition: sets of every kind were asked");
+            Assert.That(played, Has.Member((SwingMotion.Double, WeaponSet.Dual)).And.Member((SwingMotion.Heavy, WeaponSet.TwoHanded)).And.Member((SwingMotion.PowerShot, WeaponSet.Bow)).And.Member((SwingMotion.Shout, WeaponSet.Bow)).And.Member((SwingMotion.Cast, WeaponSet.OneHanded)).And.Member((SwingMotion.Cast, WeaponSet.Dual)).And.Member((SwingMotion.Cast, WeaponSet.TwoHanded)).And.Member((SwingMotion.Cast, WeaponSet.Staff)), "precondition: sets of every kind were asked");
         }
 
         /// <summary>The import of pixel art: its pixels as drawn.</summary>

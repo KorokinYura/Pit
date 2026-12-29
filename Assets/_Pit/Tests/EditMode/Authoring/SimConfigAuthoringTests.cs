@@ -264,9 +264,9 @@ namespace Pit.Tests.Authoring
         [Test]
         public void CreateDecisionRules_CopiesUnreachableRetryTicks()
         {
-            _authoring.UnreachableRetryTicks = 37;
+            _authoring.UnreachableRetryTicks = 87;
 
-            Assert.That(_authoring.CreateDecisionRules().UnreachableRetryTicks, Is.EqualTo(37));
+            Assert.That(_authoring.CreateDecisionRules().UnreachableRetryTicks, Is.EqualTo(87));
         }
 
         [Test]
@@ -275,6 +275,23 @@ namespace Pit.Tests.Authoring
             _authoring.UnreachableRetryTicks = 0;
 
             Assert.That(() => _authoring.CreateDecisionRules(), Throws.ArgumentException.With.Message.Contains("UnreachableRetryTicks"));
+        }
+
+        [Test]
+        public void CreateDecisionRules_CopiesHeldUpRetryTicks()
+        {
+            _authoring.HeldUpRetryTicks = 37;
+
+            Assert.That(_authoring.CreateDecisionRules().HeldUpRetryTicks, Is.EqualTo(37));
+        }
+
+        [Test]
+        public void CreateDecisionRules_HeldUpRetryTicksOutOfRange_Throws([Values(0, 101)] int ticks)
+        {
+            _authoring.UnreachableRetryTicks = 100;
+            _authoring.HeldUpRetryTicks = ticks;
+
+            Assert.That(() => _authoring.CreateDecisionRules(), Throws.ArgumentException.With.Message.Contains("HeldUpRetryTicks"));
         }
 
         [Test]

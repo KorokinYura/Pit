@@ -276,6 +276,18 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
+        public void Stop_EndsAndStops()
+        {
+            _stage.Aim(AimingStage.Cone, Place);
+
+            _stage.Orders.Stop();
+
+            Assert.That(_stage.Aiming.IsOn, Is.False);
+            var sent = _stage.Bar.Orders.Sent.Single();
+            Assert.That((sent.Kind, sent.Character), Is.EqualTo((SentCommandKind.Stop, _stage.Hero)));
+        }
+
+        [Test]
         public void RightClick_OffTheMap_OnlyEnds()
         {
             _stage.Aim(AimingStage.Cone, Place);

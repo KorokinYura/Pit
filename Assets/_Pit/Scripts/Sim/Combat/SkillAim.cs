@@ -26,7 +26,7 @@ namespace Pit.Sim.Combat
         public AimKind Kind;
         /// <summary>The unit pointed at; read only for <see cref="AimKind.Unit"/>.</summary>
         public Entity Unit;
-        /// <summary>World position; read only for <see cref="AimKind.Place"/>.</summary>
+        /// <summary>World position; read only for <see cref="AimKind.Place"/>. In a swing also where its target was (Swing.Aim).</summary>
         public float2 Place;
 
         public readonly bool IsPlace => Kind == AimKind.Place;
@@ -51,10 +51,10 @@ namespace Pit.Sim.Combat
             return math.normalizesafe(Place - user, skill.Target == SkillTarget.EnemiesInCone ? new float2(1f, 0f) : float2.zero);
         }
 
-        /// <summary>Nothing stands in the skill's way to the place: only a shot needs a clear line there.</summary>
+        /// <summary>Nothing stands in the skill's way to the place: asked only for one that needs a clear line there.</summary>
         public readonly bool IsLineClear(float2 user, ref SkillBlob skill, in ShotLine line)
         {
-            return !skill.IsShot || line.IsClear(user, Place);
+            return !skill.NeedsLine || line.IsClear(user, Place);
         }
     }
 }

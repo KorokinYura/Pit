@@ -39,7 +39,7 @@ namespace Pit.Sim.AI
             bool isSpread = context.Tactics.TryGetComponent(group, out var tactics) && tactics.Mode == GroupTargetMode.Spread;
             if (isSpread && IsLivingEnemyHere(character, order.Target, ref context))
             {
-                context.Leaders.Claim(group, order.Target);
+                context.Leaders.Claim(group, order.Target, SpreadClaimKind.Attacked);
             }
         }
 
@@ -112,7 +112,7 @@ namespace Pit.Sim.AI
         /// SkillBlob.IsAimed; with nobody needed there), on the living enemy or ally the player named
         /// (SkillBlob.TakesNamedUnit), on the dead member it named, or, for a skill that goes at once, on the target
         /// HandUseTarget picks. Whoever the player named is binding; a use that names nothing for a skill that needs it never
-        /// waits here (HandUseRefusal.IsUnaimed). While the one or the point (NeedsPoint) it named is out of reach, or a shot's
+        /// waits here (HandUseRefusal.IsUnaimed). While the one or the point (NeedsPoint) it named is out of reach, or its
         /// line or a charge's way to it blocked, the character walks there (TryWalkToUse), unless an order came after the use
         /// (UseWalk.Forbidden). True when it is used or walked for in this tick, so nothing else is done. With its skill gone,
         /// not usable by then (HandUseRefusal, asked in every tick of the walk too), no target, no way there, or refused by
@@ -337,7 +337,7 @@ namespace Pit.Sim.AI
                 : CheckStart(character, unit, default, ref skill, level, ref context);
         }
 
-        /// <summary>The same for a point: the swing start asks only for a shot's clear line there, the range counts here.</summary>
+        /// <summary>The same for a point: the swing start asks only for the clear line a skill may need there, the range counts here.</summary>
         private SkillUseResult CheckPoint(Entity character, in SkillAim aim, ref SkillBlob skill, int level, ref DecisionContext context)
         {
             return context.ReachOf(character, ref skill, level).IsPointInRange(context.Body(character), aim.Place)
@@ -396,7 +396,7 @@ namespace Pit.Sim.AI
             }
         }
 
-        /// <summary>What stops a shot, and what stops a charge, whose user's whole body needs the way.</summary>
+        /// <summary>What stops a shot or any other line, and what stops a charge, whose user's whole body needs the way.</summary>
         private FixedString128Bytes BlockedWords(ref SkillBlob skill)
         {
             if (skill.IsCharge)

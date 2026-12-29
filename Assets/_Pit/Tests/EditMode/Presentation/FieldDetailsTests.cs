@@ -2,7 +2,6 @@ using System.Text.RegularExpressions;
 using NUnit.Framework;
 using Pit.Presentation.Input;
 using Pit.Tests.Support;
-using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.TestTools;
@@ -119,7 +118,7 @@ namespace Pit.Tests.Presentation
             var parent = new GameObject("Canvas", typeof(Canvas));
             try
             {
-                var field = CreateField(parent.transform);
+                var field = _input.CreateField(parent.transform);
                 Press(Key.LeftAlt);
                 Assert.That(_details.IsShown, Is.True, "precondition: held");
                 _input.Focus(field);
@@ -203,16 +202,6 @@ namespace Pit.Tests.Presentation
         {
             InputSystem.Update();
             _details.Sync();
-        }
-
-        private TMP_InputField CreateField(Transform parent)
-        {
-            var text = new GameObject("Text").AddComponent<TextMeshProUGUI>();
-            text.transform.SetParent(parent, false);
-            var field = new GameObject("Field", typeof(RectTransform)).AddComponent<TMP_InputField>();
-            field.transform.SetParent(parent, false);
-            field.textComponent = text;
-            return field;
         }
     }
 }

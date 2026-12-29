@@ -53,14 +53,14 @@ namespace Pit.Commands
             _writer.Write(new SetSearchRadiusRequest { Character = character, Value = radius });
         }
 
-        public void SetBasicAttackUse(Entity character, bool isHeldBack)
-        {
-            _writer.Write(new SetBasicAttackUseRequest { Character = character, IsHeldBack = isHeldBack });
-        }
-
         public void SetAutoAttack(Entity character, bool isOn)
         {
-            _writer.Write(new SetAutoAttackRequest { Character = character, IsOn = isOn });
+            _writer.Write(new SetAutoActionRequest { Character = character, Kind = AutoActionKind.Attack, IsOn = isOn });
+        }
+
+        public void SetAutoLoot(Entity character, bool isOn)
+        {
+            _writer.Write(new SetAutoActionRequest { Character = character, Kind = AutoActionKind.Loot, IsOn = isOn });
         }
 
         public void LearnSkill(Entity character, ContentId skillId)

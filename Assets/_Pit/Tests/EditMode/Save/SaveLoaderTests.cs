@@ -957,39 +957,6 @@ namespace Pit.Tests.Save
             Assert.That(sim.EntityManager.GetComponentData<SearchRadius>(sim.FindCharacter("a")).Value, Is.EqualTo(expected));
         }
 
-        /// <summary>A saved value is the player's: it comes back as it was, whatever the class starts with.</summary>
-        [TestCase(true)]
-        [TestCase(false)]
-        public void BasicAttackUse_RoundTrip(bool isHeldBack)
-        {
-            var content = HoldingWarriors(!isHeldBack);
-            var save = SaveOf(world => world.SetBasicAttackUse(world.Hire("a", "warrior"), isHeldBack), content);
-            Assert.That(save.Characters.Single().HoldsBackBasicAttack, Is.EqualTo(isHeldBack));
-
-            using var sim = LoadedWorld(_serializer.Serialize(save), content, out var report);
-
-            Assert.That(report.Warnings, Is.Empty);
-            Assert.That(sim.EntityManager.GetComponentData<BasicAttackUse>(sim.FindCharacter("a")).IsHeldBack, Is.EqualTo(isHeldBack));
-        }
-
-        /// <summary>A save from before the setting (Plan 06 M6).</summary>
-        [TestCase(true)]
-        [TestCase(false)]
-        public void OldSave_TakesItsClassValue(bool classHoldsBack)
-        {
-            var save = SaveOf(world => world.SetBasicAttackUse(world.Hire("a", "warrior"), !classHoldsBack));
-            var olderJson = JObject.Parse(_serializer.Serialize(save));
-            foreach (var character in olderJson[nameof(SaveGame.Characters)]!.Children<JObject>())
-            {
-                Assert.That(character.Remove(nameof(CharacterRecord.HoldsBackBasicAttack)), Is.True);
-            }
-
-            using var sim = LoadedWorld(olderJson.ToString(), HoldingWarriors(classHoldsBack), out var report);
-
-            Assert.That(report.Warnings, Is.Empty);
-            Assert.That(sim.EntityManager.GetComponentData<BasicAttackUse>(sim.FindCharacter("a")).IsHeldBack, Is.EqualTo(classHoldsBack));
-        }
-
         /// <summary>A saved value is the player's; a save from before the setting takes the class's.</summary>
         [Test]
         public void AutoAttack_RoundTrip_OldSaveTakesItsClassValue([Values] bool isOn, [Values] bool isOldSave)
@@ -1008,6 +975,49 @@ namespace Pit.Tests.Save
 
             Assert.That(report.Warnings, Is.Empty);
             Assert.That(sim.EntityManager.GetComponentData<AutoAttack>(sim.FindCharacter("a")).IsOn, Is.EqualTo(isOn));
+        }
+
+        /// <summary>A saved value is the player's; a save from before the setting loads it on, silently.</summary>
+        [Test]
+        public void AutoLoot_RoundTrip_OldSaveLoadsOn([Values] bool isOn, [Values] bool isOldSave)
+        {
+            var save = SaveOf(world => world.SetAutoLoot(world.Hire("a", "warrior"), isOn));
+            Assert.That(save.Characters.Single().AutoLoots, Is.EqualTo(isOn));
+            var json = JObject.Parse(_serializer.Serialize(save));
+            if (isOldSave)
+            {
+                Assert.That(((JObject)json[nameof(SaveGame.Characters)]!.Single()).Remove(nameof(CharacterRecord.AutoLoots)), Is.True);
+            }
+
+            using var sim = LoadedWorld(json.ToString(), out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            Assert.That(sim.EntityManager.GetComponentData<AutoLoot>(sim.FindCharacter("a")).IsOn, Is.EqualTo(isOn || isOldSave));
+        }
+
+        /// <summary>
+        /// A save from before one check box served both control modes (Plan 07 M2): where the two differ, or only the older one, the
+        /// autobattle's, was kept, that one counts.
+        /// </summary>
+        [Test]
+        public void OldSave_BasicAttackHeldBack_DecidesAutoAttack([Values] bool isHeldBack, [Values(true, false, null)] bool? autoAttacks)
+        {
+            var content = new TestContent().Create();
+            content.Classes.Find(definition => definition.Key == "warrior").AutoAttacks = isHeldBack;
+            var json = JObject.Parse(_serializer.Serialize(SaveOf(world => world.Hire("a", "warrior"), content)));
+            var character = (JObject)json[nameof(SaveGame.Characters)]!.Single();
+            Assert.That(character.ContainsKey("HoldsBackBasicAttack"), Is.False, "written no more");
+            character["HoldsBackBasicAttack"] = isHeldBack;
+            character.Remove(nameof(CharacterRecord.AutoAttacks));
+            if (autoAttacks.HasValue)
+            {
+                character[nameof(CharacterRecord.AutoAttacks)] = autoAttacks.Value;
+            }
+
+            using var sim = LoadedWorld(json.ToString(), content, out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            Assert.That(sim.EntityManager.GetComponentData<AutoAttack>(sim.FindCharacter("a")).IsOn, Is.EqualTo(!isHeldBack));
         }
 
         /// <summary>0 is a value of its own ("never"), so it comes back as 0, not as the default.</summary>
@@ -1785,6 +1795,112 @@ namespace Pit.Tests.Save
             Assert.That(report.Warnings.Count, Is.EqualTo(2));
         }
 
+        /// <summary>
+        /// A save that names an item by a former key, wherever a save names one, loads the item that took it over, with its
+        /// count, its upgrades and its lock, and without a warning.
+        /// </summary>
+        [Test]
+        public void Load_FormerKeys_LoadAsTheItemThatTookOver()
+        {
+            const ulong worn = 900;
+            const ulong sold = 901;
+            var content = new TestContent().Create();
+            content.Items.Find(item => item.Key == "iron_sword").FormerKeys.Add("old_sword");
+            content.Items.Find(item => item.Key == "heal_potion").FormerKeys.Add("old_potion");
+            var save = SaveOf(world => world.Hire("a", "warrior"));
+            var hero = save.Characters[0];
+            hero.Equipment.Clear();
+            hero.Equipment.Add(new EquipmentSlotRecord { Slot = 0, ItemId = Id("old_sword"), InstanceId = worn, IsLocked = true });
+            hero.Inventory.Add(new ItemSlotRecord { Slot = 0, ItemId = Id("old_potion"), Count = 3 });
+            hero.SkillBar.Clear();
+            hero.SkillBar.Add(new SkillBarSlotRecord { Slot = 5, ItemId = Id("old_potion"), IsLooped = true });
+            save.Stash.Add(new ItemSlotRecord { Slot = 0, ItemId = Id("old_sword"), Count = 1, IsLocked = true });
+            save.Buyback.Add(new BuybackRecord { ItemId = Id("old_sword"), Count = 1, InstanceId = sold, Price = 7 });
+            save.Instances.Add(new ItemInstanceRecord { Id = worn, ItemId = Id("old_sword"), EnhancementLevel = 3 });
+            save.Instances.Add(new ItemInstanceRecord { Id = sold, ItemId = Id("old_sword"), EnhancementLevel = 2 });
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), content, out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            var character = sim.FindCharacter("a");
+            var sword = new ContentId("iron_sword");
+            var potion = new ContentId("heal_potion");
+            var held = sim.EntityManager.GetBuffer<EquipmentSlot>(character)[0];
+            Assert.That((held.ItemId, held.IsLocked), Is.EqualTo((sword, true)));
+            AssertInstance(sim, held.Instance, sword, 3);
+            var carried = sim.EntityManager.GetBuffer<InventorySlot>(character)[0];
+            Assert.That((carried.ItemId, carried.Count), Is.EqualTo((potion, 3)));
+            var bar = sim.EntityManager.GetBuffer<SkillBarSlot>(character)[5];
+            Assert.That((bar.ItemId, bar.IsLooped), Is.EqualTo((potion, true)));
+            var stashed = sim.EntityManager.GetBuffer<InventorySlot>(sim.Stash)[0];
+            Assert.That((stashed.ItemId, stashed.Count, stashed.IsLocked), Is.EqualTo((sword, 1, true)));
+            var sale = sim.BuybackList.Single();
+            Assert.That((sale.ItemId, sale.Price), Is.EqualTo((sword, 7L)));
+            AssertInstance(sim, sale.Instance, sword, 2);
+        }
+
+        /// <summary>
+        /// An item once on the bar stays there once: beside its successor a slot of a former key goes, wherever it stands, and of
+        /// two former keys the first stays. No warning; a bar that repeats an item itself still warns.
+        /// </summary>
+        [Test]
+        public void Load_FormerKeyBesideItsSuccessor_OnTheBarOnce([Values("heal_potion", "older_potion")] string other, [Values] bool isFormerFirst)
+        {
+            var content = new TestContent().Create();
+            content.Items.Find(item => item.Key == "heal_potion").FormerKeys.AddRange(new[] { "old_potion", "older_potion" });
+            var save = SaveOf(world => world.Hire("a", "warrior"));
+            var bar = save.Characters[0].SkillBar;
+            bar.Clear();
+            var (first, second) = isFormerFirst ? ("old_potion", other) : (other, "old_potion");
+            bar.Add(new SkillBarSlotRecord { Slot = 5, ItemId = Id(first) });
+            bar.Add(new SkillBarSlotRecord { Slot = 6, ItemId = Id(second) });
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), content, out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            int kept = isFormerFirst && other == "heal_potion" ? 6 : 5;
+            var slots = sim.EntityManager.GetBuffer<SkillBarSlot>(sim.FindCharacter("a")).AsNativeArray().ToArray();
+            Assert.That(slots.Select((slot, index) => (slot.ItemId, Index: index)).Where(slot => !slot.ItemId.IsNone), Is.EqualTo(new[] { (new ContentId("heal_potion"), kept) }));
+
+            bar.Clear();
+            bar.Add(new SkillBarSlotRecord { Slot = 5, ItemId = Id("heal_potion") });
+            bar.Add(new SkillBarSlotRecord { Slot = 6, ItemId = Id("heal_potion") });
+            using var repeated = LoadedWorld(_serializer.Serialize(save), content, out var repeatedReport);
+            Assert.That(repeatedReport.Warnings.Count, Is.EqualTo(1));
+        }
+
+        /// <summary>A healer of a save from before the wands went (Yura, 2026-12-28) holds a Wooden staff, as do its bag and the stash, and still heals.</summary>
+        [Test]
+        public void OldSave_WoodenWand_IsAWoodenStaff_HealerHeals()
+        {
+            var content = new ShippedContent().CreateOnTestMaps(1000);
+            var save = SaveOf(world =>
+            {
+                world.Tick();
+                world.Gold = 1_000_000;
+                world.Hire("a", "warrior");
+                world.SendGroup(world.CreateGroup(world.Hire("healer", HealerContent.Healer), world.FindCharacter("a")), "arena");
+            }, content);
+            var saved = save.Characters.Single(character => character.Name == "healer");
+            int mainHand = default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand);
+            saved.Equipment.RemoveAll(slot => slot.Slot == mainHand);
+            saved.Equipment.Add(new EquipmentSlotRecord { Slot = mainHand, ItemId = Id("wooden_wand") });
+            saved.Inventory.Add(new ItemSlotRecord { Slot = 0, ItemId = Id("wooden_wand"), Count = 1 });
+            save.Stash.Add(new ItemSlotRecord { Slot = 0, ItemId = Id("wooden_wand"), Count = 1 });
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), content, out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            var healer = sim.FindCharacter("healer");
+            var staff = new ContentId("wooden_staff");
+            Assert.That(sim.EntityManager.GetBuffer<EquipmentSlot>(healer)[mainHand].ItemId, Is.EqualTo(staff));
+            Assert.That(sim.EntityManager.GetBuffer<InventorySlot>(healer)[0].ItemId, Is.EqualTo(staff));
+            Assert.That(sim.EntityManager.GetBuffer<InventorySlot>(sim.Stash)[0].ItemId, Is.EqualTo(staff));
+            sim.Tick(2);
+            sim.EntityManager.SetHealth(sim.FindCharacter("a"), 10);
+            Assert.That(sim.SkillsSwung(healer, 30), Has.Member(new ContentId(HealerContent.Heal)));
+        }
+
         [Test]
         public void Load_ItemsThatLostTheirSlot_MovedToStash()
         {
@@ -2119,6 +2235,11 @@ namespace Pit.Tests.Save
             return sim.EntityManager.GetBuffer<InventorySlot>(sim.Stash).AsNativeArray().ToArray().Select(slot => slot.Count).ToArray();
         }
 
+        private void AssertInstance(SimTestWorld sim, Entity instance, ContentId item, int level)
+        {
+            Assert.That((sim.EntityManager.GetComponentData<ItemInstance>(instance).ItemId, sim.EntityManager.GetComponentData<Enhancement>(instance).Level), Is.EqualTo((item, level)));
+        }
+
         private int Id(string key)
         {
             return new ContentId(key).Value;
@@ -2169,14 +2290,6 @@ namespace Pit.Tests.Save
             using var sim = new SimTestWorld(content);
             setup(sim);
             return _writer.Write(sim.World);
-        }
-
-        /// <summary>The test content whose warrior starts with its basic attack held back, or not.</summary>
-        private ContentDefinitions HoldingWarriors(bool holdsBack)
-        {
-            var content = new TestContent().Create();
-            content.Classes.Find(definition => definition.Key == "warrior").HoldsBackBasicAttack = holdsBack;
-            return content;
         }
 
         private ulong[] AllPersistentIds(SimTestWorld sim)

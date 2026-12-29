@@ -53,7 +53,7 @@ namespace Pit.Presentation.Units
 
         private bool IsOneHanded(WeaponType type)
         {
-            return type is WeaponType.OneHandedSword or WeaponType.OneHandedAxe or WeaponType.OneHandedStaff or WeaponType.Wand;
+            return type is WeaponType.OneHandedSword or WeaponType.OneHandedAxe or WeaponType.OneHandedStaff;
         }
     }
 }

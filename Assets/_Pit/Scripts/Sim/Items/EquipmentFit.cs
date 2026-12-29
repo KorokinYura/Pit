@@ -77,7 +77,7 @@ namespace Pit.Sim.Items
 
         /// <summary>
         /// The equipment type a weapon type takes (Yura, 2026-12-20: the type decides the hands): one hand for the one-handed
-        /// sword, axe and staff and the wand, two for the two-handed sword, axe and staff, the spear [builder] and both bows;
+        /// sword, axe and staff, two for the two-handed sword, axe and staff, the spear [builder] and both bows;
         /// the shield is a shield. None for no type or several.
         /// </summary>
         public EquipmentType EquipmentTypeOf(WeaponType weapon)
@@ -87,7 +87,6 @@ namespace Pit.Sim.Items
                 case WeaponType.OneHandedSword:
                 case WeaponType.OneHandedAxe:
                 case WeaponType.OneHandedStaff:
-                case WeaponType.Wand:
                     return EquipmentType.OneHandedWeapon;
                 case WeaponType.TwoHandedSword:
                 case WeaponType.TwoHandedAxe:

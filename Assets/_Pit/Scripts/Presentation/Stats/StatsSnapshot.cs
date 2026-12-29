@@ -19,13 +19,13 @@ namespace Pit.Presentation.Stats
         public readonly float MinSearchRadius;
         public readonly float MaxSearchRadius;
 
-        /// <summary>It doesn't use its basic attack while its looped attack skills cool down.</summary>
-        public readonly bool HoldsBackBasicAttack;
-
-        /// <summary>Under manual control and without an order it attacks enemies nearby.</summary>
+        /// <summary>It uses its basic attack without an attack order, on autobattle and under manual control.</summary>
         public readonly bool AutoAttacks;
 
-        public StatsSnapshot(in RosterCharacter character, in ShownStats stats, int healPercent, int manaPercent, float searchRadius, float minSearchRadius, float maxSearchRadius, bool holdsBackBasicAttack, bool autoAttacks)
+        /// <summary>It walks to loot on autobattle.</summary>
+        public readonly bool AutoLoots;
+
+        public StatsSnapshot(in RosterCharacter character, in ShownStats stats, int healPercent, int manaPercent, float searchRadius, float minSearchRadius, float maxSearchRadius, bool autoAttacks, bool autoLoots)
         {
             Character = character;
             Stats = stats;
@@ -34,8 +34,8 @@ namespace Pit.Presentation.Stats
             SearchRadius = searchRadius;
             MinSearchRadius = minSearchRadius;
             MaxSearchRadius = maxSearchRadius;
-            HoldsBackBasicAttack = holdsBackBasicAttack;
             AutoAttacks = autoAttacks;
+            AutoLoots = autoLoots;
         }
 
         public bool Equals(StatsSnapshot other)
@@ -47,8 +47,8 @@ namespace Pit.Presentation.Stats
                 && SearchRadius == other.SearchRadius
                 && MinSearchRadius == other.MinSearchRadius
                 && MaxSearchRadius == other.MaxSearchRadius
-                && HoldsBackBasicAttack == other.HoldsBackBasicAttack
-                && AutoAttacks == other.AutoAttacks;
+                && AutoAttacks == other.AutoAttacks
+                && AutoLoots == other.AutoLoots;
         }
 
         public override bool Equals(object? obj)
@@ -58,7 +58,7 @@ namespace Pit.Presentation.Stats
 
         public override int GetHashCode()
         {
-            return HashCode.Combine(Character, Stats, HealPercent, ManaPercent, SearchRadius, HoldsBackBasicAttack, AutoAttacks);
+            return HashCode.Combine(Character, Stats, HealPercent, ManaPercent, SearchRadius, AutoAttacks, AutoLoots);
         }
     }
 }

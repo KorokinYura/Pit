@@ -11,8 +11,8 @@ namespace Pit.Presentation.Units
     /// <summary>
     /// Draws where the skill the player aims would go (<see cref="AimedPlaceReader"/>), flat on the ground under the loot and the
     /// units: a thin ring as far as the skill reaches and the ground it would hit, a circle, past the ring too, or a cone,
-    /// filled, with an edge; in <see cref="PresentationConfig.AimBlockedColor"/> when a wall is in the way of a shot within the
-    /// ring. Of a skill aimed at a unit only the ring. No tall grass covers its lines, and in tall grass only they show:
+    /// filled, with an edge; in <see cref="PresentationConfig.AimBlockedColor"/> when a wall is in the way of a skill that needs a
+    /// clear line, within the ring. Of a skill aimed at a unit only the ring. No tall grass covers its lines, and in tall grass only they show:
     /// the filling lies under the blades. One mesh of a fixed number of vertices, laid again only when the place changed.
     /// </summary>
     public sealed class AimShape : IDisposable

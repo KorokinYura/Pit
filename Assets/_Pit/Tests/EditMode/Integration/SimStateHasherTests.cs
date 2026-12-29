@@ -195,8 +195,8 @@ namespace Pit.Tests.Integration
             AssertChangesHash(sim, "group name", () => entities.SetComponentData(group, new GroupName { Value = "Wolves" }));
             AssertChangesHash(sim, "group location", () => entities.SetComponentData(group, new Group { Location = sim.GetLocation("field") }));
             AssertChangesHash(sim, "control", () => entities.SetComponentData(hero, new Control { Mode = ControlMode.Manual }));
-            AssertChangesHash(sim, "basic attack use", () => entities.SetComponentData(hero, new BasicAttackUse { IsHeldBack = true }));
             AssertChangesHash(sim, "auto-attack", () => entities.SetComponentData(hero, new AutoAttack { IsOn = false }));
+            AssertChangesHash(sim, "auto-loot", () => entities.SetComponentData(hero, new AutoLoot { IsOn = !entities.GetComponentData<AutoLoot>(hero).IsOn }));
             AssertChangesHash(sim, "bar skill", () => SetSlot(sim, hero, new SkillBarSlot { SkillId = new ContentId("drink_rage") }));
             AssertChangesHash(sim, "bar item", () => SetSlot(sim, hero, new SkillBarSlot { ItemId = new ContentId("rage_potion") }));
             AssertChangesHash(sim, "bar loop", () => SetSlot(sim, hero, new SkillBarSlot { ItemId = new ContentId("rage_potion"), IsLooped = true }));
@@ -211,6 +211,7 @@ namespace Pit.Tests.Integration
             AssertChangesHash(sim, "waiting aim kind", () => EditOrder(sim, hero, (ref ManualOrder order) => order.UseAim.Kind = AimKind.Place));
             AssertChangesHash(sim, "waiting aim unit", () => EditOrder(sim, hero, (ref ManualOrder order) => order.UseAim.Unit = hero));
             AssertChangesHash(sim, "waiting aim place", () => EditOrder(sim, hero, (ref ManualOrder order) => order.UseAim.Place = new float2(1f, 2f)));
+            AssertChangesHash(sim, "waiting use's tick", () => EditOrder(sim, hero, (ref ManualOrder order) => order.UseTick = 7));
             AssertChangesHash(sim, "waiting use's walk", () => EditOrder(sim, hero, (ref ManualOrder order) => order.UseWalk = UseWalk.Walking));
             AssertChangesHash(sim, "waiting use's blocked way", () => EditOrder(sim, hero, (ref ManualOrder order) => order.IsWayBlocked = true));
         }
@@ -239,6 +240,7 @@ namespace Pit.Tests.Integration
             AssertChangesHash(sim, "effect hit damage", () => EditEffect(sim, hero, (ref ActiveEffect effect) => effect.HitDamage = 3));
             AssertChangesHash(sim, "effect source", () => EditEffect(sim, hero, (ref ActiveEffect effect) => effect.Source = other));
             AssertChangesHash(sim, "effect's landing", () => EditEffect(sim, hero, (ref ActiveEffect effect) => effect.AppliedTick = 1));
+            AssertChangesHash(sim, "a shot away", () => entities.GetBuffer<AwayShot>(hero).Add(new AwayShot { EffectId = new ContentId("rage_fx"), Place = 1, LaunchTick = 1 }));
             AssertChangesHash(sim, "stunned", () => entities.SetComponentEnabled<Stunned>(hero, true));
             AssertChangesHash(sim, "pushed", () => entities.SetComponentEnabled<Push>(hero, true));
             AssertChangesHash(sim, "push velocity", () => entities.SetComponentData(hero, new Push { Velocity = new float2(1f, 0f) }));
@@ -285,6 +287,24 @@ namespace Pit.Tests.Integration
                 swing.ExtraAreaRadius = 1f;
                 entities.SetComponentData(hero, swing);
             });
+            AssertChangesHash(sim, "swing extra effect", () =>
+            {
+                var swing = entities.GetComponentData<Swing>(hero);
+                swing.EffectUpgradeId = new ContentId("ignite");
+                entities.SetComponentData(hero, swing);
+            });
+            AssertChangesHash(sim, "swing after its target", () =>
+            {
+                var swing = entities.GetComponentData<Swing>(hero);
+                swing.FollowsTarget = true;
+                entities.SetComponentData(hero, swing);
+            });
+            AssertChangesHash(sim, "where the swing's target was", () =>
+            {
+                var swing = entities.GetComponentData<Swing>(hero);
+                swing.Aim.Place = new float2(3f, 4f);
+                entities.SetComponentData(hero, swing);
+            });
             AssertChangesHash(sim, "swing aim", () =>
             {
                 var swing = entities.GetComponentData<Swing>(hero);
@@ -318,10 +338,12 @@ namespace Pit.Tests.Integration
             AssertChangesHash(sim, "source", () => EditProjectile(sim, projectile, (ref Projectile flying) => flying.Source = hero));
             AssertChangesHash(sim, "source team", () => EditProjectile(sim, projectile, (ref Projectile flying) => flying.SourceTeam = TeamKind.Enemies));
             AssertChangesHash(sim, "area", () => EditProjectile(sim, projectile, (ref Projectile flying) => flying.AreaRadius = 1f));
+            AssertChangesHash(sim, "extra effect", () => EditProjectile(sim, projectile, (ref Projectile flying) => flying.EffectUpgradeId = new ContentId("ignite")));
             AssertChangesHash(sim, "source id", () => EditProjectile(sim, projectile, (ref Projectile flying) => flying.SourceId = 1));
             AssertChangesHash(sim, "launch tick", () => EditProjectile(sim, projectile, (ref Projectile flying) => flying.LaunchTick = 1));
             AssertChangesHash(sim, "skill", () => EditProjectile(sim, projectile, (ref Projectile flying) => flying.SkillId = new ContentId("slash")));
             AssertChangesHash(sim, "level", () => EditProjectile(sim, projectile, (ref Projectile flying) => flying.Level = 2));
+            AssertChangesHash(sim, "attack share", () => EditProjectile(sim, projectile, (ref Projectile flying) => flying.AttackShare = 5));
             AssertChangesHash(sim, "stats", () => EditProjectile(sim, projectile, (ref Projectile flying) => flying.SourceStats.Attack = 12));
             AssertChangesHash(sim, "crit", () => EditProjectile(sim, projectile, (ref Projectile flying) => flying.Crit = new int2(100, 200)));
             AssertChangesHash(sim, "last step", () => EditProjectile(sim, projectile, (ref Projectile flying) => flying.LastStep = true));

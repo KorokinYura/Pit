@@ -243,7 +243,7 @@ namespace Pit.Tests.Roster
         }
 
         [Test]
-        public void MoveOrderDuringCast_Cancelled()
+        public void MoveOrderDuringCast_StillRaises_ThenWalks()
         {
             using var sim = NewSim();
             var (raiser, dead) = RaiserAndDead(sim);
@@ -252,12 +252,14 @@ namespace Pit.Tests.Roster
             Cast(sim, raiser, dead);
             sim.Tick(5);
 
+            sim.EnableSystem<CharacterDecisionSystem>();
             sim.OrderManualMove(raiser, Entry);
-            Assert.That(sim.EntityManager.IsComponentEnabled<Swing>(raiser), Is.False);
-            sim.Tick(Impact + 1 + RiseTicks);
+            Assert.That(sim.EntityManager.IsComponentEnabled<Swing>(raiser), Is.True);
+            sim.Tick(Impact - 5 + RiseTicks);
 
-            AssertLies(sim, dead);
-            Assert.That(ManaOf(sim, raiser), Is.EqualTo(100 - ReviveContent.ManaCost), "stays spent");
+            AssertStands(sim, dead);
+            Assert.That(ManaOf(sim, raiser), Is.EqualTo(100 - ReviveContent.ManaCost), "spent once");
+            Assert.That(math.distance(sim.LocalPosition(raiser), Entry), Is.LessThan(math.distance(Beside, Entry) - 0.5f), "on its way");
         }
 
         [Test]
@@ -749,7 +751,7 @@ namespace Pit.Tests.Roster
         private void MakeRaiser(SimTestWorld sim, Entity hero, int level = 1)
         {
             sim.SetKnownLevel(hero, Resurrection, level);
-            sim.Equip(hero, ReviveContent.Wand, MainHand);
+            sim.Equip(hero, ReviveContent.Staff, MainHand);
         }
 
         private void KillAt(SimTestWorld sim, Entity hero, float2 place)

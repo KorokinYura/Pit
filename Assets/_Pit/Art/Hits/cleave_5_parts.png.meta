@@ -1,0 +1,902 @@
+fileFormatVersion: 2
+guid: f555b8c1036ceb444b191b6e79395037
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -7960353320024480644
+    second: cleave_5_parts_0
+  - first:
+      213: -78846447343678256
+    second: cleave_5_parts_1
+  - first:
+      213: -7187240415558477134
+    second: cleave_5_parts_2
+  - first:
+      213: -7842667321438205797
+    second: cleave_5_parts_3
+  - first:
+      213: 1328626303075055530
+    second: cleave_5_parts_4
+  - first:
+      213: 7356967834873363085
+    second: cleave_5_parts_5
+  - first:
+      213: 1247261094253964594
+    second: cleave_5_parts_6
+  - first:
+      213: 7335505892193351417
+    second: cleave_5_parts_7
+  - first:
+      213: -8193752669744874066
+    second: cleave_5_parts_8
+  - first:
+      213: -6192016317300917627
+    second: cleave_5_parts_9
+  - first:
+      213: 5219897317560630630
+    second: cleave_5_parts_10
+  - first:
+      213: -7096700114016596953
+    second: cleave_5_parts_11
+  - first:
+      213: 3768320358060333087
+    second: cleave_5_parts_12
+  - first:
+      213: -9022530925440153534
+    second: cleave_5_parts_13
+  - first:
+      213: 8088429476633156564
+    second: cleave_5_parts_14
+  - first:
+      213: 6902232220504714063
+    second: cleave_5_parts_15
+  - first:
+      213: -1909419617643076396
+    second: cleave_5_parts_16
+  - first:
+      213: -7791129548245866203
+    second: cleave_5_parts_17
+  - first:
+      213: -350835402932107409
+    second: cleave_5_parts_18
+  - first:
+      213: -6721549298717322853
+    second: cleave_5_parts_19
+  - first:
+      213: 1075326904186776960
+    second: cleave_5_parts_20
+  - first:
+      213: 2402968454218091863
+    second: cleave_5_parts_21
+  - first:
+      213: -6517179602146690443
+    second: cleave_5_parts_22
+  - first:
+      213: -4318427084061527571
+    second: cleave_5_parts_23
+  - first:
+      213: -293166711136682504
+    second: cleave_5_parts_24
+  - first:
+      213: 2932083651047313412
+    second: cleave_5_parts_25
+  - first:
+      213: -5465137202958899379
+    second: cleave_5_parts_26
+  - first:
+      213: -6121049856861515311
+    second: cleave_5_parts_27
+  - first:
+      213: 5750049374179118957
+    second: cleave_5_parts_28
+  - first:
+      213: -875045171691868486
+    second: cleave_5_parts_29
+  - first:
+      213: 6322886923744371982
+    second: cleave_5_parts_30
+  - first:
+      213: -5032738429906553347
+    second: cleave_5_parts_31
+  - first:
+      213: 1491337509591450163
+    second: cleave_5_parts_32
+  - first:
+      213: 4987528962113844418
+    second: cleave_5_parts_33
+  - first:
+      213: 5305190595672941792
+    second: cleave_5_parts_34
+  - first:
+      213: 6950007921578654711
+    second: cleave_5_parts_35
+  - first:
+      213: 8285016196274186821
+    second: cleave_5_parts_36
+  - first:
+      213: 4009016140535028305
+    second: cleave_5_parts_37
+  - first:
+      213: 7644966790262356614
+    second: cleave_5_parts_38
+  - first:
+      213: -7945826353210089644
+    second: cleave_5_parts_39
+  - first:
+      213: -2944783034073094180
+    second: cleave_5_parts_40
+  - first:
+      213: -6043161151373225644
+    second: cleave_5_parts_41
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: cleave_5_parts_0_0
+      rect:
+        serializedVersion: 2
+        x: 866
+        y: 21
+        width: 53
+        height: 12
+      alignment: 9
+      pivot: {x: -0.9622642, y: 0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4571e5e58921ed848a0e6ecedd0a5d33
+      internalID: 1971336297
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cleave_5_parts_0_1
+      rect:
+        serializedVersion: 2
+        x: 741
+        y: 19
+        width: 10
+        height: 14
+      alignment: 9
+      pivot: {x: -9.4, y: 0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 963b38a74c37f884b84b71c094e3e405
+      internalID: 1021291927
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cleave_5_parts_0_2
+      rect:
+        serializedVersion: 2
+        x: 230
+        y: 17
+        width: 10
+        height: 16
+      alignment: 9
+      pivot: {x: -9.4, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a8468e1488f04804a8c74d8750dd38b9
+      internalID: 135904493
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cleave_5_parts_0_3
+      rect:
+        serializedVersion: 2
+        x: 460
+        y: 5
+        width: 9
+        height: 6
+      alignment: 9
+      pivot: {x: -10.444445, y: -1.1666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 44bac27e2e3a2554684ec2cd29ba2fad
+      internalID: 847833002
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cleave_5_parts_0_4
+      rect:
+        serializedVersion: 2
+        x: 501
+        y: 10
+        width: 1
+        height: 1
+      alignment: 9
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 940756cfdd5075c4eae8cd5193d4b1e7
+      internalID: 2054750743
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cleave_5_parts_1_0
+      rect:
+        serializedVersion: 2
+        x: 127
+        y: 1
+        width: 77
+        height: 10
+      alignment: 9
+      pivot: {x: -0.33766234, y: 0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7952fabf1754ae04b864ed50aee1dd61
+      internalID: -1524424913
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cleave_5_parts_1_1
+      rect:
+        serializedVersion: 2
+        x: 459
+        y: 19
+        width: 84
+        height: 14
+      alignment: 9
+      pivot: {x: -0.22619048, y: 0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e7d5768ee533abe45a8ebdb9aae75abd
+      internalID: 1993425011
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cleave_5_parts_1_2
+      rect:
+        serializedVersion: 2
+        x: 545
+        y: 19
+        width: 83
+        height: 14
+      alignment: 9
+      pivot: {x: -0.24096386, y: 0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 392a992c82c52bd418a8ee9f4e12f017
+      internalID: 1582111438
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cleave_5_parts_1_3
+      rect:
+        serializedVersion: 2
+        x: 471
+        y: 7
+        width: 13
+        height: 4
+      alignment: 9
+      pivot: {x: -6.6153846, y: -2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 99b8348234a221042ad0987fe78b5c9c
+      internalID: 872773506
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cleave_5_parts_2_0
+      rect:
+        serializedVersion: 2
+        x: 277
+        y: 1
+        width: 61
+        height: 10
+      alignment: 9
+      pivot: {x: -0.6229508, y: 0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 316c207dbb8e80e4696eae341664bfc5
+      internalID: 948272163
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cleave_5_parts_2_1
+      rect:
+        serializedVersion: 2
+        x: 921
+        y: 22
+        width: 96
+        height: 11
+      alignment: 9
+      pivot: {x: -0.03125, y: 0.36363637}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b4c2c649750c97645889732fa57249d5
+      internalID: 1338878275
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cleave_5_parts_2_2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 96
+        height: 11
+      alignment: 9
+      pivot: {x: -0.03125, y: 0.36363637}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 48e5223b285507f4ea9463a796eee41a
+      internalID: -1974469191
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cleave_5_parts_2_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 13
+        width: 97
+        height: 20
+      alignment: 9
+      pivot: {x: -0.030927835, y: 0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cd8149a9d49cc1548ba281f3769ad0dc
+      internalID: -47234250
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cleave_5_parts_3_0
+      rect:
+        serializedVersion: 2
+        x: 340
+        y: 1
+        width: 33
+        height: 10
+      alignment: 9
+      pivot: {x: -1.7575758, y: 0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0a806a88183cb4b4eba908ebbf58c3a3
+      internalID: -718787956
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cleave_5_parts_3_1
+      rect:
+        serializedVersion: 2
+        x: 371
+        y: 19
+        width: 86
+        height: 14
+      alignment: 9
+      pivot: {x: -0.058139537, y: 0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4deee275d37225b4ba7a4f2d4a15df70
+      internalID: 393940370
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cleave_5_parts_3_2
+      rect:
+        serializedVersion: 2
+        x: 242
+        y: 18
+        width: 86
+        height: 15
+      alignment: 9
+      pivot: {x: -0.058139537, y: 0.26666668}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3db46056c72f964459b624ef1f31b771
+      internalID: 825182947
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cleave_5_parts_3_3
+      rect:
+        serializedVersion: 2
+        x: 99
+        y: 16
+        width: 84
+        height: 17
+      alignment: 9
+      pivot: {x: -0.083333336, y: 0.23529412}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e38385ace642cae4f93b7e2a4ceefa63
+      internalID: 299725711
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cleave_5_parts_3_4
+      rect:
+        serializedVersion: 2
+        x: 98
+        y: 0
+        width: 27
+        height: 11
+      alignment: 9
+      pivot: {x: -2.1111112, y: 0.36363637}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a6053e0fde1e1f04aadc2c5780c3cf8a
+      internalID: -716565027
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cleave_5_parts_4_1
+      rect:
+        serializedVersion: 2
+        x: 206
+        y: 1
+        width: 69
+        height: 10
+      alignment: 9
+      pivot: {x: -0.10144927, y: 0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 74a03692c54f59949898a5fbc23db0dc
+      internalID: -1304083898
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cleave_5_parts_4_2
+      rect:
+        serializedVersion: 2
+        x: 753
+        y: 20
+        width: 69
+        height: 13
+      alignment: 9
+      pivot: {x: -0.10144927, y: 0.30769232}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c683fa985739f774db222d7058945a1a
+      internalID: -981903571
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cleave_5_parts_4_3
+      rect:
+        serializedVersion: 2
+        x: 630
+        y: 19
+        width: 68
+        height: 14
+      alignment: 9
+      pivot: {x: -0.11764706, y: 0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 409aaa7ffc3784d49bb9971fc18d8b7a
+      internalID: 1375598034
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cleave_5_parts_4_4
+      rect:
+        serializedVersion: 2
+        x: 185
+        y: 16
+        width: 43
+        height: 17
+      alignment: 9
+      pivot: {x: -0.76744187, y: 0.23529412}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c14cb57eaaccb6746a55624d1c0fe148
+      internalID: -582334647
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cleave_5_parts_4_5
+      rect:
+        serializedVersion: 2
+        x: 486
+        y: 7
+        width: 13
+        height: 4
+      alignment: 9
+      pivot: {x: -3.8461537, y: 1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c53d88bfd883a7c42928865e1b0e58f3
+      internalID: -627687806
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cleave_5_parts_5_1
+      rect:
+        serializedVersion: 2
+        x: 375
+        y: 4
+        width: 42
+        height: 7
+      alignment: 9
+      pivot: {x: -0.1904762, y: 0.14285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fdfd96c52dfe88a428e53c48b1067b85
+      internalID: -1746684584
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cleave_5_parts_5_2
+      rect:
+        serializedVersion: 2
+        x: 824
+        y: 20
+        width: 40
+        height: 13
+      alignment: 9
+      pivot: {x: -0.25, y: 0.07692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c3eca8448413b6c4697774485b945b1c
+      internalID: -1154176049
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cleave_5_parts_5_3
+      rect:
+        serializedVersion: 2
+        x: 700
+        y: 19
+        width: 39
+        height: 14
+      alignment: 9
+      pivot: {x: -0.2820513, y: 0.071428575}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fc852404436f42e47894c85599700d67
+      internalID: 16195269
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cleave_5_parts_5_4
+      rect:
+        serializedVersion: 2
+        x: 330
+        y: 18
+        width: 39
+        height: 15
+      alignment: 9
+      pivot: {x: -0.2820513, y: 0.06666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0dbc75b9039930e489a344f8e50245fb
+      internalID: -2079453434
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cleave_5_parts_5_5
+      rect:
+        serializedVersion: 2
+        x: 419
+        y: 4
+        width: 39
+        height: 7
+      alignment: 9
+      pivot: {x: -0.2820513, y: 0.14285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a40298ddf2470d14ab5ab5868a30aa37
+      internalID: -79813441
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 4b36cce968cd66944b79bccd805211cc
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      cleave_5_parts_0_0: 1971336297
+      cleave_5_parts_0_1: 1021291927
+      cleave_5_parts_0_2: 135904493
+      cleave_5_parts_0_3: 847833002
+      cleave_5_parts_0_4: 2054750743
+      cleave_5_parts_1_0: -1524424913
+      cleave_5_parts_1_1: 1993425011
+      cleave_5_parts_1_2: 1582111438
+      cleave_5_parts_1_3: 872773506
+      cleave_5_parts_2_0: 948272163
+      cleave_5_parts_2_1: 1338878275
+      cleave_5_parts_2_2: -1974469191
+      cleave_5_parts_2_3: -47234250
+      cleave_5_parts_3_0: -718787956
+      cleave_5_parts_3_1: 393940370
+      cleave_5_parts_3_2: 825182947
+      cleave_5_parts_3_3: 299725711
+      cleave_5_parts_3_4: -716565027
+      cleave_5_parts_4_1: -1304083898
+      cleave_5_parts_4_2: -981903571
+      cleave_5_parts_4_3: 1375598034
+      cleave_5_parts_4_4: -582334647
+      cleave_5_parts_4_5: -627687806
+      cleave_5_parts_5_1: -1746684584
+      cleave_5_parts_5_2: -1154176049
+      cleave_5_parts_5_3: 16195269
+      cleave_5_parts_5_4: -2079453434
+      cleave_5_parts_5_5: -79813441
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

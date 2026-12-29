@@ -16,7 +16,8 @@ namespace Pit.Save
     /// <summary>
     /// Recreates a saved player state in a world whose bootstrap ran and that has no characters yet, through the same
     /// factories the simulation uses and one command buffer. Records that no longer match the content are skipped or
-    /// repaired with a warning instead of failing the load. What a save doesn't hold by design is listed in
+    /// repaired with a warning instead of failing the load; one that names an item by a former key means the item that took it
+    /// over, silently (<see cref="FormerItems"/>, before anything is restored). What a save doesn't hold by design is listed in
     /// docs/architecture/guidelines/saving.md ("What is not saved"). Skill cooldowns are restored as many ticks from ready
     /// as at the save, at most the skill's longest cooldown. A group saved in a location goes back in through
     /// ReenterLocation (its fallen members stay fallen, their fall as long before the restored clock as before the saved
@@ -70,6 +71,7 @@ namespace Pit.Save
             var quests = new QuestRestorer(context);
             var groups = new GroupRestorer(context);
 
+            new FormerItems(context.Content).Replace(save);
             int activeCharacterLimit = RestorePlayer(context, save);
             context.IndexInstances(save.Instances);
             context.ReserveCharacterIds(save.Characters);

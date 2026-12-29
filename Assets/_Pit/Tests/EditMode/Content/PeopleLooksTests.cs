@@ -27,7 +27,7 @@ namespace Pit.Tests.Content
 
         private readonly Dictionary<string, WeaponSet> _sets = new Dictionary<string, WeaponSet>
         {
-            ["one_handed"] = WeaponSet.OneHanded, ["dual"] = WeaponSet.Dual, ["two_handed"] = WeaponSet.TwoHanded, ["bow"] = WeaponSet.Bow,
+            ["one_handed"] = WeaponSet.OneHanded, ["dual"] = WeaponSet.Dual, ["two_handed"] = WeaponSet.TwoHanded, ["bow"] = WeaponSet.Bow, ["staff"] = WeaponSet.Staff,
         };
 
         private readonly Dictionary<string, SwingMotion> _motions = new Dictionary<string, SwingMotion>
@@ -137,7 +137,8 @@ namespace Pit.Tests.Content
                 var held = item.Equipment switch
                 {
                     EquipmentType.OneHandedWeapon => new[] { WeaponSet.OneHanded, WeaponSet.Dual },
-                    EquipmentType.TwoHandedWeapon => new[] { item.Weapon is WeaponType.PhysicalBow or WeaponType.MagicBow ? WeaponSet.Bow : WeaponSet.TwoHanded },
+                    EquipmentType.TwoHandedWeapon when item.Weapon is WeaponType.PhysicalBow or WeaponType.MagicBow => new[] { WeaponSet.Bow },
+                    EquipmentType.TwoHandedWeapon => new[] { item.Weapon == WeaponType.TwoHandedStaff ? WeaponSet.Staff : WeaponSet.TwoHanded },
                     EquipmentType.Shield => new[] { WeaponSet.OneHanded },
                     _ => _sets.Values.ToArray(),
                 };

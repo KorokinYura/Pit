@@ -16,16 +16,54 @@ MonoBehaviour:
   Description: Strikes one nearby enemy.
   Icon: {fileID: 21300000, guid: dd771c891ba85d942a7816d07f820874, type: 3}
   Category: 0
+  Motion: 0
+  CastClip: []
   Target: 10
   Range: 0.5
+  MinRange: 0
   CooldownTicks: 10
+  ManaCost: 0
   DamagePercent: 100
+  MagicDamagePercent: 0
   Kind: 0
   ImpactTicks: 4
+  HitCount: 1
+  HitIntervalTicks: 0
+  ProjectileSpeed: 0
+  ProjectileClip:
+    Frames: []
+    FramesPerSecond: 8
+  HitClip:
+    Frames: []
+    FramesPerSecond: 8
+  AreaRadius: 0
+  ConeAngle: 0
+  MaxTargets: 0
+  AreaClip:
+    Ground: []
+    Strips: []
+    FramesPerSecond: 20
+  ConeClips: []
   Effect: {fileID: 0}
   EffectChancePermille: 1000
+  PushDistance: 0
+  ChargeSpeed: 0
   HealPercent: 0
   HealAmount: 0
+  HealMagicPercent: 0
+  ManaPercent: 0
+  RevivePercent: 0
   IsPassive: 0
   PassiveModifiers: []
   InventorySlotBonus: 0
+  AllowsDualWield: 0
+  UpgradedSkill: {fileID: 0}
+  ExtraHits: 0
+  ExtraAreaRadius: 0
+  UpgradedName: 
+  IsToggle: 0
+  ToggleGroup: 
+  ManaDrain: 0
+  Weapons: 0
+  Armors: 0
+  Raises: []

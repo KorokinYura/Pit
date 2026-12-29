@@ -199,7 +199,7 @@ namespace Pit.Tests.Combat
         }
 
         [Test]
-        public void NoArea_TargetDies_StillGone()
+        public void NoArea_TargetDies_NoBurst()
         {
             var content = BurstingShots();
             Skill(content, Shoot).AreaRadius = 0f;
@@ -210,15 +210,13 @@ namespace Pit.Tests.Combat
             Use(sim, hero, Shoot, rats[0]);
             Assert.That(sim.Projectiles(), Has.Length.EqualTo(1), "precondition: in the air");
             sim.RequestDamage(rats[0], Lethal);
-            sim.Tick(2);
-
-            Assert.That(sim.Projectiles(), Is.Empty);
-            for (int i = 0; i < FlightTicks; i++)
+            for (int i = 0; i < FlightTicks + 2; i++)
             {
-                Assert.That(Areas(sim), Is.Empty);
                 sim.Tick();
+                Assert.That(Areas(sim), Is.Empty);
             }
 
+            Assert.That(sim.Projectiles(), Is.Empty);
             Assert.That(Lost(sim, rats[1]), Is.Zero);
         }
 

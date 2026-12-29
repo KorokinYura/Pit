@@ -75,6 +75,11 @@ namespace Pit.Sim.AI
         /// not walk to that one again for this many ticks (DroppedTarget); at least 1.
         /// </summary>
         public int UnreachableRetryTicks;
+        /// <summary>
+        /// A character on autobattle whose walk to a body or to loot is held up (PathState.IsStuck), or finds no way to loot, while it has somebody to attack
+        /// goes on as if that weren't there for this many ticks (DroppedTarget); 1 to UnreachableRetryTicks.
+        /// </summary>
+        public int HeldUpRetryTicks;
 
         /// <summary>
         /// Whether the attack an enemy remembers still counts: less than RetaliationTicks ago, whether or not its attacker still
@@ -83,6 +88,15 @@ namespace Pit.Sim.AI
         public bool IsAttackRecent(in LastAttacker last, uint tick)
         {
             return last.Unit != Entity.Null && tick - last.Tick < (uint)RetaliationTicks;
+        }
+
+        /// <summary>
+        /// Whether a passive enemy fights as an aggressive one: it has a target (its EnemyTarget), or it was attacked lately, itself or
+        /// one of its clan near it, whether or not that attacker still lives.
+        /// </summary>
+        public bool IsAngry(Entity target, in LastAttacker last, uint tick)
+        {
+            return target != Entity.Null || IsAttackRecent(last, tick);
         }
 
         /// <summary>

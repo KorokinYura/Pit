@@ -37,15 +37,21 @@ namespace Pit.Tests.Presentation
             _stage.Dispose();
         }
 
-        [Test]
-        public void Click_SaysWhy_AimingGoesOn()
+        /// <summary>A shot, and a circle that doesn't fly but asks for a clear line.</summary>
+        [TestCase(AimingStage.Shot)]
+        [TestCase(AimingStage.Circle)]
+        public void Click_SaysWhy_AimingGoesOn(int slot)
         {
-            _stage.Aim(AimingStage.Shot, Red);
+            _stage.Dispose();
+            _stage = new AimingStage(content => content.Skills.Find(skill => skill.Key == AreaContent.Blast).NeedsClearLine = true, hasWall: true);
+            // Within the ring of both.
+            var place = _stage.Center + new float2(2.9f, 0f);
+            _stage.Aim(slot, place);
 
-            _stage.Orders.Click(_stage.OnScreen(Red));
+            _stage.Orders.Click(_stage.OnScreen(place));
             _stage.Draw();
 
-            AssertRefused();
+            AssertRefused(slot);
         }
 
         [Test]
@@ -188,7 +194,7 @@ namespace Pit.Tests.Presentation
             AssertRefused();
         }
 
-        /// <summary>Only a shot flies: a circle that isn't one is never red.</summary>
+        /// <summary>A circle that neither flies nor asks for a clear line is never red.</summary>
         [Test]
         public void NoShot_BehindTheWall_Strikes()
         {
@@ -214,10 +220,10 @@ namespace Pit.Tests.Presentation
         }
 
         /// <summary>The reason over the bar, the red shape still there, and no order of any kind.</summary>
-        private void AssertRefused()
+        private void AssertRefused(int slot = AimingStage.Shot)
         {
             Assert.That(Reason, Is.EqualTo(NoClearShot));
-            Assert.That(_stage.Aiming.IsAt(_stage.Hero, AimingStage.Shot), Is.True);
+            Assert.That(_stage.Aiming.IsAt(_stage.Hero, slot), Is.True);
             Assert.That(_stage.Shape.IsShown, Is.True);
             Assert.That(_stage.Bar.Orders.Sent, Is.Empty);
         }

@@ -15,7 +15,8 @@ namespace Pit.Tests.Skills
 {
     /// <summary>
     /// Passives that upgrade one skill (Plan 06 M6), known by a warrior who uses it: more hits, Interval ticks apart, or an
-    /// area around the target, wider or of its own. The upgrades are the shipped ones' twins on the test's area skills.
+    /// area around the target, wider or of its own (an effect: ExtraEffectTests). The upgrades are the shipped ones' twins on
+    /// the test's area skills.
     /// </summary>
     public sealed class SkillUpgradeTests : AreaHitFixture
     {
@@ -252,15 +253,18 @@ namespace Pit.Tests.Skills
         [Test]
         public void ShippedUpgrades_BonusWithoutTheSkill()
         {
-            var shipped = new ShippedContent().Create().Skills;
-            var upgrades = shipped.Where(skill => !string.IsNullOrEmpty(skill.UpgradedSkill)).ToArray();
+            var shipped = new ShippedContent().Create();
+            var skills = shipped.Skills;
+            var upgrades = skills.Where(skill => !string.IsNullOrEmpty(skill.UpgradedSkill)).ToArray();
             Assert.That(upgrades, Is.Not.Empty, "precondition");
             foreach (var upgrade in upgrades)
             {
                 var content = new TestContent().Create();
                 content.Skills.RemoveAll(skill => skill.Key == upgrade.Key || skill.Key == upgrade.UpgradedSkill);
                 content.Skills.Add(upgrade);
-                content.Skills.Add(shipped.Find(skill => skill.Key == upgrade.UpgradedSkill));
+                content.Skills.Add(skills.Find(skill => skill.Key == upgrade.UpgradedSkill));
+                content.Effects.RemoveAll(effect => effect.Key == upgrade.ExtraEffect);
+                content.Effects.AddRange(shipped.Effects.Where(effect => effect.Key == upgrade.ExtraEffect));
                 using var sim = new SimTestWorld(content, decisions: false);
                 var hero = sim.Hire("hero", "warrior");
                 sim.Tick(2);

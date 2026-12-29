@@ -13,58 +13,118 @@ MonoBehaviour:
   m_Name: spark
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.SkillAsset
   DisplayName: Spark
-  Description: A weak spell that costs no mana, to fill the time between stronger ones.
+  Description: A quick spell at one enemy, to fill the time between stronger ones.
   Icon: {fileID: 21300000, guid: 917f3a1db324e924d818fcd1cb33e3d7, type: 3}
   Category: 20
   Motion: 20
+  CastClip:
+  - {fileID: 1783524642, guid: 2b280d011f996b046ac223596807ff6f, type: 3}
+  - {fileID: 345954825, guid: 2b280d011f996b046ac223596807ff6f, type: 3}
+  - {fileID: 1129188219, guid: 2b280d011f996b046ac223596807ff6f, type: 3}
+  - {fileID: -1880739065, guid: 2b280d011f996b046ac223596807ff6f, type: 3}
+  - {fileID: -1106041183, guid: 2b280d011f996b046ac223596807ff6f, type: 3}
+  - {fileID: 2108283818, guid: 2b280d011f996b046ac223596807ff6f, type: 3}
+  - {fileID: -2058488530, guid: 2b280d011f996b046ac223596807ff6f, type: 3}
+  - {fileID: -1727390216, guid: 2b280d011f996b046ac223596807ff6f, type: 3}
+  - {fileID: -1812239800, guid: 2b280d011f996b046ac223596807ff6f, type: 3}
+  - {fileID: -1159360889, guid: 2b280d011f996b046ac223596807ff6f, type: 3}
+  - {fileID: 1776365584, guid: 2b280d011f996b046ac223596807ff6f, type: 3}
+  - {fileID: -1719450165, guid: 2b280d011f996b046ac223596807ff6f, type: 3}
+  CastCircle: []
+  FallClip:
+    Frames: []
+    FramesPerSecond: 8
   Target: 10
   Range: 5
-  CooldownTicks: 15
-  ManaCost: 0
+  MinRange: 0
+  CooldownTicks: 5
+  ManaCost: 5
   DamagePercent: 0
-  MagicDamagePercent: 70
+  MagicDamagePercent: 130
   Kind: 10
-  ImpactTicks: 3
+  ImpactTicks: 10
+  HitCount: 1
+  HitIntervalTicks: 0
   ProjectileSpeed: 10
-  ProjectileSprite: {fileID: 21300000, guid: 3f43fae0388d204488d70e9f21317445, type: 3}
+  NeedsClearLine: 0
+  ProjectileClip:
+    Frames:
+    - {fileID: 21300000, guid: 53f896d6c0392304198312343d727bb4, type: 3}
+    - {fileID: 21300000, guid: 6f9fb014ce3f1d4428262c3494ebf731, type: 3}
+    - {fileID: 21300000, guid: af3f58247f1970249993ea82346afe44, type: 3}
+    - {fileID: 21300000, guid: 928f70ccece47dd43a1f19de7d3a3499, type: 3}
+    FramesPerSecond: 24
+  HitClip:
+    Frames:
+    - {fileID: -1270091993, guid: 1fa0024a154327846b7e042c2cbbb691, type: 3}
+    - {fileID: -1505064529, guid: 1fa0024a154327846b7e042c2cbbb691, type: 3}
+    - {fileID: 1301448220, guid: 1fa0024a154327846b7e042c2cbbb691, type: 3}
+    - {fileID: -867544369, guid: 1fa0024a154327846b7e042c2cbbb691, type: 3}
+    - {fileID: 1557310678, guid: 1fa0024a154327846b7e042c2cbbb691, type: 3}
+    - {fileID: 2119752767, guid: 1fa0024a154327846b7e042c2cbbb691, type: 3}
+    FramesPerSecond: 20
+  AreaRadius: 0
+  ConeAngle: 0
+  MaxTargets: 0
+  AreaClip:
+    Ground: []
+    Strips: []
+    FramesPerSecond: 8
+  ConeClips: []
   Effect: {fileID: 0}
   EffectChancePermille: 1000
+  StrikesWhoComesNear: 0
+  PushDistance: 0
+  ChargeSpeed: 0
   HealPercent: 0
   HealAmount: 0
+  HealMagicPercent: 0
   ManaPercent: 0
+  RevivePercent: 0
   IsPassive: 0
   PassiveModifiers: []
   InventorySlotBonus: 0
   AllowsDualWield: 0
+  UpgradedSkill: {fileID: 0}
+  ExtraHits: 0
+  ExtraAreaRadius: 0
+  ExtraEffect: {fileID: 0}
+  UpgradedName: 
   IsToggle: 0
   ToggleGroup: 
   ManaDrain: 0
-  Weapons: 768
+  Weapons: 0
   Armors: 0
   Raises:
-  - Level: 3
-    GoldCost: 200
+  - Level: 4
+    GoldCost: 400
     Book: {fileID: 0}
-    CooldownTicks: 15
-    ManaCost: 0
+    Range: 0
+    CooldownTicks: 5
+    ManaCost: 5
     ManaDrain: 0
     DamagePercent: 0
-    MagicDamagePercent: 80
+    MagicDamagePercent: 150
     HealPercent: 0
     HealAmount: 0
+    HealMagicPercent: 0
     ManaPercent: 0
+    RevivePercent: 0
     EffectPowerPercent: 100
     PassiveModifiers: []
-  - Level: 6
-    GoldCost: 600
+  - Level: 7
+    GoldCost: 1000
     Book: {fileID: 0}
-    CooldownTicks: 15
-    ManaCost: 0
+    Range: 0
+    CooldownTicks: 5
+    ManaCost: 5
     ManaDrain: 0
     DamagePercent: 0
-    MagicDamagePercent: 90
+    MagicDamagePercent: 169
     HealPercent: 0
     HealAmount: 0
+    HealMagicPercent: 0
     ManaPercent: 0
+    RevivePercent: 0
     EffectPowerPercent: 100
     PassiveModifiers: []

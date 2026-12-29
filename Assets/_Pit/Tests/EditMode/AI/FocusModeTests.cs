@@ -185,11 +185,11 @@ namespace Pit.Tests.AI
         }
 
         /// <summary>
-        /// A leader that holds back its basic attack waits at its looped skill's range; its target is still the group's, so a
+        /// A leader with its auto-attack off waits at its looped skill's range; its target is still the group's, so a
         /// member that attacks between its skills goes past it to the same enemy.
         /// </summary>
         [Test]
-        public void Focus_LeaderHoldsBack_MemberAttacksItsTarget()
+        public void Focus_LeaderAutoAttackOff_MemberAttacksItsTarget()
         {
             var content = new TestContent().Create();
             content.Skills.Find(skill => skill.Key == "whirlwind").Range = 3f;
@@ -197,7 +197,7 @@ namespace Pit.Tests.AI
             using var sim = FocusWorld(content);
             var (leader, member) = Pair(sim, "arena");
             sim.PutOnBar(leader, 1, "whirlwind", isLooped: true);
-            sim.SetBasicAttackUse(leader, true);
+            sim.SetAutoAttack(leader, false);
             sim.Teleport(leader, new float2(1.5f, 1.5f));
             sim.Teleport(member, new float2(8.5f, 1.5f));
             var target = sim.SpawnEnemy("rat", "arena", new float2(1.5f, 6.5f));
@@ -213,12 +213,35 @@ namespace Pit.Tests.AI
             Assert.That(sim.EntityManager.HealthOf(nearMember), Is.EqualTo(100_000), "nobody's target");
         }
 
+        /// <summary>A leader that attacks nobody by itself stands, and still picks the group's target.</summary>
+        [Test]
+        public void Focus_LeaderAttacksNobody_MemberAttacksItsPick()
+        {
+            var content = new TestContent().Create();
+            content.Enemies.Find(enemy => enemy.Key == "rat").Stats.MaxHp = 100_000;
+            using var sim = FocusWorld(content);
+            var (leader, member) = Pair(sim, "arena");
+            sim.SetAutoAttack(leader, false);
+            sim.Teleport(leader, new float2(1.5f, 1.5f));
+            sim.Teleport(member, new float2(8.5f, 1.5f));
+            var target = sim.SpawnEnemy("rat", "arena", new float2(1.5f, 6.5f));
+            var nearMember = sim.SpawnEnemy("rat", "arena", new float2(8.5f, 6f));
+
+            var swung = sim.SkillsSwung(leader, 200);
+
+            Assert.That(swung, Has.No.Member(new ContentId("slash")));
+            Assert.That(math.distance(sim.LocalPosition(leader), new float2(1.5f, 1.5f)), Is.LessThan(0.05f), "it stands");
+            Assert.That(EdgeDistance(sim, member, target), Is.LessThanOrEqualTo(0.5f), "the member beside the leader's pick");
+            Assert.That(sim.EntityManager.HealthInHundredths(target), Is.LessThan(PointReads.Hundredths(100_000)));
+            Assert.That(sim.EntityManager.HealthInHundredths(nearMember), Is.EqualTo(PointReads.Hundredths(100_000)), "nobody's target");
+        }
+
         /// <summary>
         /// The enemy that attacks the leader stands beyond the leader's search distance, within reach of its looped skill alone,
         /// and another one near. A stun changes neither the leader's target nor the group's.
         /// </summary>
         [Test]
-        public void Focus_LeaderHoldsBack_Stunned_TargetStays()
+        public void Focus_LeaderAutoAttackOff_Stunned_TargetStays()
         {
             var content = new StunContent().Add(new TestContent().Create());
             content.Skills.Find(skill => skill.Key == "whirlwind").Range = 5f;
@@ -226,7 +249,7 @@ namespace Pit.Tests.AI
             using var sim = FocusWorld(content);
             var (leader, member) = Pair(sim, "arena");
             sim.PutOnBar(leader, 1, "whirlwind", isLooped: true);
-            sim.SetBasicAttackUse(leader, true);
+            sim.SetAutoAttack(leader, false);
             sim.SetSearchRadius(leader, 3f);
             sim.Teleport(leader, new float2(1.5f, 1.5f));
             sim.Teleport(member, new float2(6.5f, 1.5f));

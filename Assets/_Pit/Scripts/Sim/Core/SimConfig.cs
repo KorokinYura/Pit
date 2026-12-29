@@ -19,8 +19,9 @@ namespace Pit.Sim.Core
         /// <summary>The active character limit at the start of a game; quest rewards raise it (ActiveCharacterLimit).</summary>
         public int StartingActiveCharacterLimit;
         /// <summary>
-        /// How near (edge to edge) a living enemy keeps autobattle from picking up loot, and makes it spend mana on a
-        /// buff without a target (DecisionContext.IsEnemyNear).
+        /// How near (edge to edge) a living enemy keeps autobattle from walking to a body and from picking up loot, unless it is a
+        /// calm passive one (DecisionContext.IsThreatNear), and, calm or not, makes it spend mana on a buff without a target
+        /// (DecisionContext.IsEnemyNear), a calm one not on such a walk (DecisionContext.SparesCalm).
         /// </summary>
         public float LootSafeRadius;
         public float PickupRadius;

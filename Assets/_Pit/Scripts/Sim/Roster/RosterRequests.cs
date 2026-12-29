@@ -118,9 +118,19 @@ namespace Pit.Sim.Roster
     }
 
     /// <summary>
+    /// Applies only to a manually controlled character of the observed group: it breaks off what it does, drops its orders and its
+    /// hand use, and holds the place it stands at. Applied before the other orders of its tick, so one given in the same tick stays.
+    /// </summary>
+    public struct ManualStopRequest : IComponentData
+    {
+        public Entity Character;
+    }
+
+    /// <summary>
     /// Uses a skill-bar slot once by hand; applies only to a manually controlled character of the observed group, alive in
     /// a location. Names the skill or the item the player saw in the slot: a slot that holds something else by now is
-    /// refused.
+    /// refused. A move, follow or attack order of the same tick counts as the later command, whichever was sent first: a busy
+    /// character's skill is dropped by it, a free one's goes before it.
     /// </summary>
     public struct UseSkillBarSlotRequest : IComponentData
     {
@@ -175,17 +185,11 @@ namespace Pit.Sim.Roster
         public float Value;
     }
 
-    /// <summary>Sets a character's BasicAttackUse, anywhere.</summary>
-    public struct SetBasicAttackUseRequest : IComponentData
+    /// <summary>Switches one of the things a character does by itself, anywhere: its AutoAttack or its AutoLoot, by <see cref="Kind"/>.</summary>
+    public struct SetAutoActionRequest : IComponentData
     {
         public Entity Character;
-        public bool IsHeldBack;
-    }
-
-    /// <summary>Sets a character's AutoAttack, anywhere.</summary>
-    public struct SetAutoAttackRequest : IComponentData
-    {
-        public Entity Character;
+        public AutoActionKind Kind;
         public bool IsOn;
     }
 

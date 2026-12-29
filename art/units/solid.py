@@ -58,7 +58,6 @@ RAMPS = {
     "cord": ramp("6a5c50", "8a7a68", "a89880", "c8b89c", "e4d8bc", "fbf4de"),
     "cord_pale": ramp("5a5a78", "7c7e9c", "9ca2be", "bcc4da", "d8e0ee", "f2f8ff"),
     "gem_blue": ramp("16305a", "24568e", "3b86c0", "66b6e0", "a5e0f4", "f0ffff", is_graded=False),
-    "gem_gold": ramp("5a3210", "96601c", "d0962c", "f0c654", "fce896", "fffbe0", is_graded=False),
     "hair_brown": ramp("20120f", "391f17", "583220", "7a4a2b", "9d683b", "c08c54"),
     "hair_dark": ramp("0f0c12", "1c161d", "2c2229", "403238", "59474a", "78625f"),
     "hair_black": ramp("0d0b10", "18141a", "252026", "363035", "4c4549", "686064"),

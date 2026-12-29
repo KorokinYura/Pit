@@ -63,10 +63,16 @@ def wooden_staff(figure, side):
                                 ("gem_blue", ellipsoid((0, 18, .4), (1.9 + glow * .5, 2.9 + glow * .5, 1.8 + glow * .5)), .18 + glow * .5, True)])
 
 
-def wooden_wand(figure, side):
+def tall_staff(figure, side):
+    """Long and gnarled, bound in leather where the hands go, an iron foot, a big crystal in three wooden claws."""
     glow = figure.pose.glow
-    return _held(figure, side, [("wood", chain([(0, -4, 0), (.4, 5, 0), (-.3, 12, 0)], [1.3, 1.15, 1.0]), 0, True), ("gold", ellipsoid((0, 12.4, 0), (1.7, 1.3, 1.7)), 0, True),
-                                ("gem_gold", ellipsoid((0, 15, .3), (2 + glow * .6, 2.6 + glow * .6, 2 + glow * .6)), .18 + glow * .5, True)])
+    claws = [chain([(0, 17, 0), (x * 3.6, 20.6, z * 3.2), (x * 4.0, 25.4, z * 3.4), (x * 2.2, 29.4, z * 1.8)], [1.5, 1.35, 1.1, .6])
+             for x, z in ((-1, 0), (1, 0), (.1, -1))]
+    shaft = chain([(0, -19, 0), (.8, -11, 0), (-.7, -2, 0), (.6, 8, 0), (-.2, 17.4, 0)], [1.3, 1.4, 1.5, 1.6, 2.2])
+    return _held(figure, side, [("wood", shaft, 0, True), ("iron", capsule((0, -20.4, 0), (.1, -17.4, 0), 1.7), .05, True),
+                                ("leather", capsule((.1, -9.6, 0), (-.5, 1.6, 0), 1.9), 0, True), ("gold", ellipsoid((-.1, 16.2, 0), (2.7, 1.2, 2.7)), .06, True),
+                                ("wood", melt(.4, *claws), 0, True),
+                                ("gem_blue", ellipsoid((0, 24, .5), (2.7 + glow * .5, 4.3 + glow * .5, 2.6 + glow * .5)), .18 + glow * .5, True)])
 
 
 def club(figure, side):
@@ -135,7 +141,7 @@ HELD = {
     "iron_sword": (iron_sword, ONE_HAND, ("one_handed", "dual")),
     "long_sword": (long_sword, ONE_HAND, ("one_handed", "dual")),
     "wooden_staff": (wooden_staff, ONE_HAND, ("one_handed", "dual")),
-    "wooden_wand": (wooden_wand, ONE_HAND, ("one_handed", "dual")),
+    "tall_staff": (tall_staff, ("staff",), ()),
     "great_axe": (great_axe, ("two_handed",), ()),
     "short_bow": (short_bow, ("bow",), ()),
     "rune_bow": (rune_bow, ("bow",), ()),

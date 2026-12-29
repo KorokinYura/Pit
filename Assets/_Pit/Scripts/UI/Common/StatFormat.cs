@@ -11,7 +11,7 @@ namespace Pit.UI.Common
         Percent = 20,
         /// <summary>
         /// A regeneration: the stat, in hundredths of a point per regeneration step, as points with one decimal, "1.0 / 5 s"; an
-        /// amount something gives of it, in whole points, "+2 / 5 s".
+        /// amount something gives of it, in whole points without the step, "+2", an item's total too.
         /// </summary>
         PerInterval = 30,
         /// <summary>

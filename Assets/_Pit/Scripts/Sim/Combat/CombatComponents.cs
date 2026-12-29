@@ -16,6 +16,8 @@ namespace Pit.Sim.Combat
         public bool IsCritical;
         /// <summary>The effect whose damage over time this is (EffectTickSystem); none for a blow.</summary>
         public ContentId EffectId;
+        /// <summary>The skill that hit, a basic attack too; none for damage over time. For what draws the hit: no rule reads it.</summary>
+        public ContentId SkillId;
         /// <summary>A projectile landed it, not a swing or an effect.</summary>
         public bool IsShot;
         /// <summary>
@@ -29,7 +31,7 @@ namespace Pit.Sim.Combat
     /// <summary>
     /// A unit's attack or skill between its start and its impact: enabled when the skill is used (its cooldown starts
     /// then) and disabled once SkillImpactSystem has landed it at <see cref="ImpactTick"/> (its last hit, of several), or when
-    /// a manual move or follow order cancels it. While it is enabled the unit stands still and starts nothing new. Every unit has one
+    /// ActionBreaker breaks it off. While it is enabled the unit stands still and starts nothing new. Every unit has one
     /// (UnitFactory); it leaves with the unit, so a swing never lands after death or recall, and it is not saved.
     /// </summary>
     public struct Swing : IComponentData, IEnableableComponent
@@ -37,13 +39,17 @@ namespace Pit.Sim.Combat
         public ContentId SkillId;
         /// <summary>
         /// The chosen target of the intent; Self and Group skills ignore it, EnemiesAround only turns the user to it, and
-        /// EnemiesInCone takes its <see cref="Direction"/> from it. Entity.Null for a use at a place (<see cref="Aim"/>).
+        /// EnemiesInCone takes its <see cref="Direction"/> from it. Entity.Null for a use at a place (<see cref="Aim"/>), and
+        /// once a swing that <see cref="FollowsTarget"/> has lost it.
         /// </summary>
         public Entity Target;
         /// <summary>
-        /// What the player pointed at, fixed at the start. The place an aimed skill used by hand goes to: every hit of the use
-        /// lands there or flies there. Or the living unit it was used on by hand, which is <see cref="Target"/> then: every hit
-        /// lands on it though it left the reach. None for every other use (a basic attack, autobattle, a resurrection).
+        /// What the player pointed at; the kind and the named unit are fixed at the start. The place an aimed skill used by hand
+        /// goes to: every hit of the use lands there or flies there. Or the living unit it was used on by hand, which is
+        /// <see cref="Target"/> then: every hit lands on it though it left the reach. None for every other use (a basic attack,
+        /// autobattle, a resurrection). While the swing <see cref="FollowsTarget"/> its Place is where that one stood when
+        /// SkillImpactSystem last looked, whatever its kind; with the target lost before the first hit it becomes a use at that
+        /// place, and lost after it the aim is None and the next hit reaches nobody.
         /// </summary>
         public SkillAim Aim;
         /// <summary>The consumable used up at the start; none for a plain skill.</summary>
@@ -76,11 +82,19 @@ namespace Pit.Sim.Combat
         public int HitIndex;
         /// <summary>Tiles the user's upgrades add to the skill's AreaRadius, fixed at the start (SkillUpgrades); 0 for none.</summary>
         public float ExtraAreaRadius;
+        /// <summary>The upgrade whose ExtraEffect every hit applies too, fixed at the start (SkillUpgrades); none for no such effect.</summary>
+        public ContentId EffectUpgradeId;
         /// <summary>
         /// Of a basic attack begun with a weapon in each hand the main hand's part of the attack (StatRules.MainHandShareOf), fixed at
         /// the start whatever the hands hold at the blows; 0 for every other swing.
         /// </summary>
         public int MainHandShare;
+
+        /// <summary>
+        /// Its first hit comes although the target dies, leaves or walks out of reach (SkillBlob.OutlivesTarget), fixed at the
+        /// start: SkillImpactSystem looks at the target every tick until the last hit or until it is lost, which is final.
+        /// </summary>
+        public bool FollowsTarget;
 
         /// <summary>A basic attack with a weapon in each hand: two blows, the main hand's and the off hand's.</summary>
         public bool IsDual => MainHandShare > 0;
@@ -110,6 +124,8 @@ namespace Pit.Sim.Combat
         public bool IsCritical;
         /// <summary>The effect whose damage over time this is (EffectTickSystem); none for a blow.</summary>
         public ContentId EffectId;
+        /// <summary>The skill that hit (<see cref="DamageRequest.SkillId"/>).</summary>
+        public ContentId SkillId;
         /// <summary>A projectile landed it, not a swing or an effect.</summary>
         public bool IsShot;
         /// <summary>

@@ -2,6 +2,7 @@ using NUnit.Framework;
 using Pit.Sim.AI;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Items;
 using Pit.Sim.Roster;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
@@ -106,6 +107,50 @@ namespace Pit.Tests.AI
             Assert.That(math.distance(sim.LocalPosition(hero), start), Is.LessThan(0.05f));
         }
 
+        /// <summary>A full bag with room in one stack: the hero passes the nearer items over, also one whose stack is full.</summary>
+        [Test]
+        public void FullBag_WalksToTheItemOneStackHasRoomFor()
+        {
+            using var sim = new SimTestWorld();
+            var hero = Solo(sim, SmallRadius);
+            int slots = sim.EntityManager.GetBuffer<InventorySlot>(hero).Length;
+            for (int slot = 0; slot < slots; slot++)
+            {
+                sim.Put(sim.InventoryOf(hero), slot, "crystal", 999);
+            }
+
+            sim.Put(sim.InventoryOf(hero), slots - 1, "coal", 998);
+            var start = sim.LocalPosition(hero);
+            sim.DropItem("iron_ore", 1, "arena", start + new float2(0f, 1.5f));
+            sim.DropItem("crystal", 1, "arena", start + new float2(1.5f, 0f));
+            var coal = sim.DropItem("coal", 1, "arena", start + new float2(0f, 2.5f));
+            sim.DropItem("rat_tail", 1, "arena", start + new float2(1.7f, 0f));
+
+            sim.Tick();
+
+            AssertWalksTo(sim, hero, coal);
+        }
+
+        [Test]
+        public void LootEquallyNear_SmallerPersistentIdWins([Values] bool isFirstSmaller)
+        {
+            using var sim = new SimTestWorld();
+            var hero = Solo(sim, SmallRadius);
+            var start = sim.LocalPosition(hero);
+            var first = sim.DropItem("rat_tail", 1, "arena", start + new float2(0f, 2f));
+            var second = sim.DropItem("rat_tail", 1, "arena", start + new float2(2f, 0f));
+            if (!isFirstSmaller)
+            {
+                var firstId = sim.EntityManager.GetComponentData<PersistentId>(first);
+                sim.EntityManager.SetComponentData(first, sim.EntityManager.GetComponentData<PersistentId>(second));
+                sim.EntityManager.SetComponentData(second, firstId);
+            }
+
+            sim.Tick();
+
+            AssertWalksTo(sim, hero, isFirstSmaller ? first : second);
+        }
+
         [Test]
         public void LootSafeRadius_CountsEnemiesOutsideSearchRadius()
         {
@@ -203,6 +248,13 @@ namespace Pit.Tests.AI
             sim.SetSearchRadius(hero, radius);
             sim.SendGroup(sim.CreateGroup(hero), "arena");
             return hero;
+        }
+
+        private void AssertWalksTo(SimTestWorld sim, Entity hero, Entity item)
+        {
+            Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(hero), Is.True, "it walks");
+            var goal = sim.EntityManager.GetComponentData<MoveIntent>(hero).TargetPosition;
+            Assert.That(goal, Is.EqualTo(sim.EntityManager.GetComponentData<LocalTransform>(item).Position.xy));
         }
 
         private float RadiusOf(SimTestWorld sim, Entity character)

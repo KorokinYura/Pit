@@ -26,8 +26,7 @@ namespace Pit.UI.Enhancing
 
         /// <summary>Writes only when the bonus, or whether there is a next level, changed.</summary>
         /// <param name="hasNext">The item can have one level more.</param>
-        /// <param name="perInterval">How a regeneration ends: <see cref="ContentFacts.PerInterval"/>.</param>
-        public void Show(in EnhancementBonus bonus, bool hasNext, UiConfig config, string perInterval)
+        public void Show(in EnhancementBonus bonus, bool hasNext, UiConfig config)
         {
             if (_isDrawn && bonus.Equals(_shown) && hasNext == _hasNext)
             {
@@ -39,13 +38,13 @@ namespace Pit.UI.Enhancing
             _hasNext = hasNext;
             var stat = config.StatLines[bonus.Line];
             _line.Clear().Append(stat.Name).Append(' ');
-            stat.AppendAmount(_line, bonus.Now, bonus.IsPercent, perInterval);
+            stat.AppendAmount(_line, bonus.Now, bonus.IsPercent);
             Now.SetText(_line);
             Arrow.enabled = hasNext;
             Next.enabled = hasNext;
             if (hasNext)
             {
-                stat.AppendAmount(_line.Clear(), bonus.Next, bonus.IsPercent, perInterval);
+                stat.AppendAmount(_line.Clear(), bonus.Next, bonus.IsPercent);
                 Next.SetText(_line);
             }
         }

@@ -25,6 +25,7 @@ An isometric 2D party RPG on Unity DOTS. Game rules: `docs/design/` (start with 
 | Right click on the ground | The selected character walks there (manual control only) |
 | Right click on an enemy | The selected character attacks it (manual control only) |
 | Right click on an ally | The selected character follows it (manual control only) |
+| `S` | The selected character stops, breaking off its cast (manual control only) |
 | Mouse wheel | Zooms: forward is closer |
 | Middle mouse drag | Pans a free camera, which stops following |
 | `Enter` | The camera follows the selected character again |

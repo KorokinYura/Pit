@@ -91,17 +91,17 @@ namespace Pit.Tests.UI
             Sim.Give(Sim.Stash, "rare_spellbook", 2);
             var view = OpenOnLearn(_stage.Hero);
             var row = view.Rows[Whirlwind];
-            Assert.That(row.Book.text + row.BookCount.text, Is.EqualTo("Rare spellbook 0, stash 2"));
+            Assert.That(row.Book.text + row.BookCount.text, Is.EqualTo("Rare spellbook 0/1, stash 2"));
             Assert.That(row.Learn.interactable, Is.True, "in the hub");
 
             Sim.SendGroup(group, "arena");
             _stage.Refresh();
-            Assert.That(row.Book.text + row.BookCount.text, Is.EqualTo("Rare spellbook 0"));
+            Assert.That(row.Book.text + row.BookCount.text, Is.EqualTo("Rare spellbook 0/1"));
             AssertMissing(row, "Missing: Rare spellbook");
 
             Sim.Give(_stage.Hero, "rare_spellbook", 1);
             _stage.Refresh();
-            Assert.That(row.Book.text + row.BookCount.text, Is.EqualTo("Rare spellbook 1"));
+            Assert.That(row.Book.text + row.BookCount.text, Is.EqualTo("Rare spellbook 1/1"));
             Assert.That(row.Learn.interactable, Is.True, "its own");
         }
 

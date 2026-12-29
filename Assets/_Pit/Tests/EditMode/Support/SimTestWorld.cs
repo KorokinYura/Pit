@@ -427,16 +427,16 @@ namespace Pit.Tests.Support
             Request(new SetSearchRadiusRequest { Character = character, Value = radius });
         }
 
-        /// <summary>Requests whether a character's autobattle holds back its basic attack and runs one tick.</summary>
-        public void SetBasicAttackUse(Entity character, bool isHeldBack)
-        {
-            Request(new SetBasicAttackUseRequest { Character = character, IsHeldBack = isHeldBack });
-        }
-
-        /// <summary>Requests whether a character under manual control attacks enemies nearby without an order and runs one tick.</summary>
+        /// <summary>Requests whether a character uses its basic attack without an attack order and runs one tick.</summary>
         public void SetAutoAttack(Entity character, bool isOn)
         {
-            Request(new SetAutoAttackRequest { Character = character, IsOn = isOn });
+            Request(new SetAutoActionRequest { Character = character, Kind = AutoActionKind.Attack, IsOn = isOn });
+        }
+
+        /// <summary>Requests whether a character walks to loot on autobattle and runs one tick.</summary>
+        public void SetAutoLoot(Entity character, bool isOn)
+        {
+            Request(new SetAutoActionRequest { Character = character, Kind = AutoActionKind.Loot, IsOn = isOn });
         }
 
         /// <summary>Requests learning a skill for a character and runs one tick.</summary>
@@ -573,6 +573,24 @@ namespace Pit.Tests.Support
             }
 
             return skills;
+        }
+
+        /// <summary>Ticks until the unit swings; a test failure unless it is this skill at this target.</summary>
+        public void TickUntilSwung(Entity unit, string skillKey, Entity target)
+        {
+            for (int i = 0; i < 30 && !EntityManager.IsComponentEnabled<Swing>(unit); i++)
+            {
+                Tick();
+            }
+
+            var swing = EntityManager.GetComponentData<Swing>(unit);
+            NUnit.Framework.Assert.That((swing.SkillId, swing.Target), NUnit.Framework.Is.EqualTo((new ContentId(skillKey), target)), "precondition: it swings");
+        }
+
+        /// <summary>The character's skill bar, slot by slot.</summary>
+        public (ContentId Skill, bool IsLooped)[] BarOf(Entity character)
+        {
+            return EntityManager.GetBuffer<SkillBarSlot>(character).AsNativeArray().ToArray().Select(slot => (slot.SkillId, slot.IsLooped)).ToArray();
         }
 
         /// <summary>Requests running a recipe with stash ingredients and runs one tick.</summary>
@@ -724,6 +742,23 @@ namespace Pit.Tests.Support
             EntityManager.SetComponentData(unit, LocalTransform.FromPosition(new float3(position, 0f)));
         }
 
+        /// <summary>No body shoves the unit aside any more, as a test setup step.</summary>
+        public void MakeImmovable(Entity unit)
+        {
+            var mass = EntityManager.GetComponentData<PhysicsMass>(unit);
+            mass.InverseMass = 0f;
+            EntityManager.SetComponentData(unit, mass);
+        }
+
+        /// <summary>The character stands at the place whatever happens: under manual control, without auto-attack, immovable. Runs two ticks.</summary>
+        public void StandForGood(Entity character, float2 localPosition)
+        {
+            SetControlMode(character, ControlMode.Manual);
+            SetAutoAttack(character, false);
+            MakeImmovable(character);
+            Teleport(character, localPosition);
+        }
+
         /// <summary>Creates an enemy unit (not tied to a spawn slot) at a local position and returns it.</summary>
         public Entity SpawnEnemy(string enemyKey, string locationKey, float2 localPosition)
         {
@@ -788,10 +823,10 @@ namespace Pit.Tests.Support
         /// <summary>Requests damage for the next tick, as an attack or effect would.</summary>
         /// <param name="amount">In whole points.</param>
         /// <param name="shotWay">The way the projectile that lands it flew, zero when it never moved; null for a blow.</param>
-        public void RequestDamage(Entity target, int amount, bool isCritical = false, Entity source = default, ContentId effectId = default, float2? shotWay = null)
+        public void RequestDamage(Entity target, int amount, bool isCritical = false, Entity source = default, ContentId effectId = default, float2? shotWay = null, ContentId skillId = default)
         {
             var request = EntityManager.CreateEntity();
-            EntityManager.AddComponentData(request, new DamageRequest { Target = target, Source = source, Amount = PointReads.Hundredths(amount), IsCritical = isCritical, EffectId = effectId, IsShot = shotWay.HasValue, ShotWay = shotWay.GetValueOrDefault() });
+            EntityManager.AddComponentData(request, new DamageRequest { Target = target, Source = source, Amount = PointReads.Hundredths(amount), IsCritical = isCritical, EffectId = effectId, SkillId = skillId, IsShot = shotWay.HasValue, ShotWay = shotWay.GetValueOrDefault() });
         }
 
         /// <summary>Requests a heal for the next tick, as a heal skill would.</summary>
@@ -1029,6 +1064,11 @@ namespace Pit.Tests.Support
         public void OrderManualFollow(Entity character, Entity ally)
         {
             Request(new ManualFollowRequest { Character = character, Ally = ally });
+        }
+
+        public void OrderManualStop(Entity character)
+        {
+            Request(new ManualStopRequest { Character = character });
         }
 
         /// <summary>A request for the next tick, without ticking, so several can share one tick.</summary>

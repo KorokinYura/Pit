@@ -59,6 +59,29 @@ namespace Pit.Tests.UI
             Assert.That(rect.anchoredPosition.y, Is.EqualTo(nearBottom.anchoredPosition.y + IconSize + gap).Within(1f), "above the icon");
         }
 
+        /// <summary>
+        /// Higher than what is free above and below an icon, it hangs from the icon's top beside it: right of it or, without room
+        /// there, left of it.
+        /// </summary>
+        [Test]
+        public void Show_NoRoomAboveOrBelow_BesideTheIcon([Values] bool isAtTheRight)
+        {
+            var canvas = ((RectTransform)_ui.Canvas.transform).rect.size;
+            float gap = _ui.Config.TooltipGap;
+            var rect = (RectTransform)_tooltip.transform;
+            var icon = Icon(new Vector2(isAtTheRight ? canvas.x - IconSize - 10f : 100f, canvas.y / 2f));
+
+            _tooltip.Show(icon, icon, "Ice spikes", TallBody());
+
+            Assert.That(rect.rect.height, Is.GreaterThan(canvas.y / 2f).And.LessThan(canvas.y), "precondition: no room above or below, but on the canvas");
+            float left = isAtTheRight ? icon.anchoredPosition.x - gap - rect.rect.width : icon.anchoredPosition.x + IconSize + gap;
+            Assert.That(rect.anchoredPosition.x, Is.EqualTo(left).Within(1f));
+            // Its top at the icon's, or as near as it is whole on the canvas.
+            Assert.That(rect.anchoredPosition.y, Is.EqualTo(Mathf.Max(0f, icon.anchoredPosition.y + IconSize - rect.rect.height)).Within(1f));
+            Assert.That(rect.anchoredPosition.y + rect.rect.height, Is.LessThanOrEqualTo(canvas.y));
+            Assert.That((rect.anchoredPosition.x >= 0f, rect.anchoredPosition.x + rect.rect.width <= canvas.x), Is.EqualTo((true, true)), "whole on the canvas");
+        }
+
         /// <summary>A rect of the canvas, its bottom left at a place from the canvas's bottom left.</summary>
         private RectTransform Icon(Vector2 place)
         {

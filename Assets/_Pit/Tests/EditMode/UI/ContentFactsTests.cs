@@ -184,6 +184,8 @@ namespace Pit.Tests.UI
             AssertLines(_facts.Skill(Id("second_spin")), "Physical attack +2", "Blade storm: 1 more hit", "Blade storm: becomes Double blade storm");
             AssertLines(_facts.Skill(Id("bursting_shot")), "Basic crit chance +2.0%", "Physical crit chance +2.0%", "Magic crit chance +2.0%", "Power shot: also hits enemies within 1 of the target", "Power shot: becomes Bursting power shot");
             AssertLines(_facts.Skill(Id("great_upgrade")), "Double strike: 2 more hits", "Double strike: its area reaches 0.5 farther");
+            AssertLines(_facts.Skill(Id("fire_shot")), "Power shot: Physical damage 30% per second for 5\u00A0s");
+            AssertLines(_facts.Skill(Id("fire_spin")), "Blade storm: Physical damage 30% per second (50% chance) for 5\u00A0s");
         }
 
         /// <summary>
@@ -206,6 +208,16 @@ namespace Pit.Tests.UI
             AssertLines(_facts.Skill(shot, shotRange: 10, bonus: burst), "Hits every enemy within 1 of the target", "Physical damage 400%", "Range 7", "Cooldown 8 s");
             AssertLines(_facts.Skill(Id("double_strike"), bonus: new SkillBonus { Hits = 2, AreaRadius = 0.5f }), "Hits every enemy within 1.5 of the target", "Physical damage 4 x 100%", "Range 0.5", "Cooldown 6 s");
             Assert.That(_facts.Skill(Id("nothing"), bonus: twice), Is.Empty);
+        }
+
+        /// <summary>The effect an upgrade adds stands where the skill's own does, after that one, each with its duration.</summary>
+        [Test]
+        public void UpgradedSkill_ShowsAddedEffect()
+        {
+            var fire = new SkillBonus { EffectUpgradeId = Id("fire_shot") };
+
+            AssertLines(_facts.Skill(Id("power_shot"), bonus: fire), "Physical damage 400%", "Physical damage 30% per second", "Duration 5 s", "Range 6", "Cooldown 8 s");
+            AssertLines(_facts.Skill(Id("weakening_shot"), bonus: fire), "Physical damage 100%", "Physical defense -2", "Duration 4 s", "Physical damage 30% per second", "Duration 5 s", "Range 6", "Cooldown 8 s");
         }
 
         /// <summary>
@@ -604,8 +616,8 @@ namespace Pit.Tests.UI
         [Test]
         public void Effect_HitsEveryThreeSeconds_SaysSo()
         {
-            AssertLines(_facts.Effect(Id("venom")), "Magic damage 50% every 3 s");
-            AssertLines(_facts.Effect(Id("venom"), 100, 12), "Magic damage 12 every 3 s");
+            AssertLines(_facts.Effect(Id("venom")), "Magic damage 50% every 3\u00A0s");
+            AssertLines(_facts.Effect(Id("venom"), 100, 12), "Magic damage 12 every 3\u00A0s");
         }
 
         /// <summary>Damage over time from both attacks (Plan 07 M1) names both parts, as a hit does; on a unit it is one number.</summary>
@@ -614,6 +626,15 @@ namespace Pit.Tests.UI
         {
             AssertLines(_facts.Effect(Id("acid")), "Physical damage 30% per second", "Magic damage 20% per second");
             AssertLines(_facts.Effect(Id("acid"), 100, 7), "7 damage per second");
+        }
+
+        /// <summary>A buff that launches says what its shots deal at its strength, how many come how often and how far they reach; a time never breaks between its number and its unit.</summary>
+        [Test]
+        public void Effect_ThatLaunches_SaysWhatItsShotsDeal()
+        {
+            AssertLines(_facts.Skill(Id("orbs"), 1), "Magic damage 3 x 50% every 3\u00A0s at enemies within 5", "Duration 30 s", "Cooldown 60 s");
+            AssertLines(_facts.Skill(Id("orbs"), 2), "Magic damage 3 x 65% every 3\u00A0s at enemies within 5", "Duration 30 s", "Cooldown 60 s");
+            AssertLines(_facts.Effect(Id("orbs_fx"), 130, 0), "Magic damage 3 x 65% every 3\u00A0s at enemies within 5");
         }
 
         /// <summary>A level's strength is in the percent its skill's lines name (Plan 07 M1).</summary>
@@ -675,8 +696,29 @@ namespace Pit.Tests.UI
         public void Requirements_FamiliesNamedOnce()
         {
             Assert.That(_facts.Requirements(Id("whirlwind"), Holding(WeaponType.OneHandedSword)), Is.EqualTo("Weapon: sword, axe"));
-            Assert.That(_facts.Requirements(Id("jab"), Holding(WeaponType.Wand)), Is.EqualTo("Weapon: one-handed sword, two-handed axe, spear, shield, physical bow, magic bow, staff, wand"));
+            Assert.That(_facts.Requirements(Id("jab"), Holding(WeaponType.TwoHandedStaff)), Is.EqualTo("Weapon: one-handed sword, two-handed axe, spear, shield, physical bow, magic bow, staff"));
             Assert.That(_facts.Requirements(Id("spark"), Holding(WeaponType.OneHandedStaff)), Is.EqualTo("Weapon: one-handed staff"));
+        }
+
+        /// <summary>The shipped mage casts with whatever it holds (Yura, 2026-12-28), so nothing in a tooltip or on the Learn tab asks for a weapon.</summary>
+        [Test]
+        public void Requirements_MagesAndHealersSpells_None()
+        {
+            using var sim = new SimTestWorld(new ShippedContent().Create(), decisions: false);
+            var facts = new ContentFacts(sim.World, _config, _assets);
+            facts.Read();
+
+            string[] spells =
+            {
+                MageContent.Spark, MageContent.Fireball, MageContent.ForceWave, MageContent.RingOfFrost, MageContent.Meteor, MageContent.IceSpikes,
+                HealerContent.Heal, HealerContent.Resurrection, HealerContent.HolyBolt,
+            };
+            foreach (string spell in spells)
+            {
+                Assert.That(facts.Requirements(Id(spell), default), Is.Empty, spell);
+            }
+
+            Assert.That(facts.Requirements(Id(MageContent.OneHandedFocus), Holding(WeaponType.OneHandedStaff)), Is.EqualTo("Weapon: one-handed staff"));
         }
 
         [Test]
@@ -788,8 +830,9 @@ namespace Pit.Tests.UI
         }
 
         /// <summary>
-        /// A regeneration (Plan 06 M4 Task 1): a final stat's hundredths as points with one decimal, an amount something gives as
-        /// whole points, both per regeneration step in seconds; a share of it is a plain percent.
+        /// A regeneration: a character's, a final stat's hundredths as points with one decimal per regeneration step in seconds;
+        /// what something gives, whole points with their sign and without the step, its total too (Yura, 2026-12-28); a share of
+        /// it is a plain percent.
         /// </summary>
         [Test]
         public void StatLine_Regeneration_PerIntervalOfConfig()
@@ -797,11 +840,17 @@ namespace Pit.Tests.UI
             var text = new StringBuilder(64);
             Assert.That(Written(text, StatFormat.PerInterval, 100), Is.EqualTo("1.0 / 5 s"));
             Assert.That(Written(text, StatFormat.PerInterval, 1059), Is.EqualTo("10.5 / 5 s"), "cut to a tenth, never more than it gives");
-            Assert.That(Amount(text, StatFormat.PerInterval, 2, false), Is.EqualTo("+2 / 5 s"));
-            Assert.That(Amount(text, StatFormat.PerInterval, -2, false), Is.EqualTo("-2 / 5 s"));
+            Assert.That(Amount(text, StatFormat.PerInterval, 2, false), Is.EqualTo("+2"));
+            Assert.That(Amount(text, StatFormat.PerInterval, -2, false), Is.EqualTo("-2"));
             Assert.That(Amount(text, StatFormat.PerInterval, 50, true), Is.EqualTo("+50%"));
 
             var line = new StatLine { Format = StatFormat.PerInterval };
+            line.AppendTotal(text.Clear(), 2, isPercent: false);
+            Assert.That(text.ToString(), Is.EqualTo("+2"), "an item's total keeps the plus");
+            line.AppendTotal(text.Clear(), -2, isPercent: false);
+            Assert.That(text.ToString(), Is.EqualTo("-2"));
+            line.AppendPart(text.Clear(), 2, isPercent: false);
+            Assert.That(text.ToString(), Is.EqualTo("2"), "a total's own part");
             Assert.That(() => line.Append(text.Clear(), 1059, _facts.PerInterval), Is.Not.AllocatingGCMemory());
 
             _sim.SetSingleton(new RegenRules { IntervalTicks = 25 });
@@ -823,10 +872,10 @@ namespace Pit.Tests.UI
             Assert.That(Amount(text, StatFormat.Tiles, -5, false), Is.EqualTo("-0.5 tiles"));
             Assert.That(Amount(text, StatFormat.Tiles, 50, true), Is.EqualTo("+50%"));
             var line = new StatLine { Format = StatFormat.Tiles };
-            line.AppendTotal(text.Clear(), 10, isPercent: false, _facts.PerInterval);
+            line.AppendTotal(text.Clear(), 10, isPercent: false);
             Assert.That(text.ToString(), Is.EqualTo("1 tile"));
 
-            Assert.That(() => line.AppendAmount(text.Clear(), 25, isPercent: false, _facts.PerInterval), Is.Not.AllocatingGCMemory());
+            Assert.That(() => line.AppendAmount(text.Clear(), 25, isPercent: false), Is.Not.AllocatingGCMemory());
         }
 
         /// <summary>
@@ -938,6 +987,9 @@ namespace Pit.Tests.UI
                 ProjectileSpeed = 12f,
                 Raises = { new SkillLevelDefinition { Range = 8f, CooldownTicks = 80, DamagePercent = 100 } },
             });
+            content.Skills.Add(new SkillDefinition { Key = "orb", Target = SkillTarget.Enemy, Range = 5f, HitCount = 3, HitIntervalTicks = 3, CooldownTicks = 30, MagicDamagePercent = 50, Kind = SkillKind.Magic, ProjectileSpeed = 12f });
+            content.Effects.Add(new EffectDefinition { Key = "orbs_fx", DurationTicks = 300, LaunchedSkill = "orb" });
+            content.Skills.Add(new SkillDefinition { Key = "orbs", Target = SkillTarget.Self, CooldownTicks = 600, Effect = "orbs_fx", Raises = { new SkillLevelDefinition { CooldownTicks = 600, EffectPowerPercent = 130 } } });
             new AreaContent().Add(content);
             new TauntContent().Add(content);
             new StunContent().Add(content);
@@ -987,6 +1039,10 @@ namespace Pit.Tests.UI
             content.Skills.Add(new SkillDefinition { Key = "sword_spin", IsPassive = true, UpgradedSkill = "blade_storm", ExtraHits = 2, Weapons = WeaponType.OneHandedSword });
             content.Skills.Add(new SkillDefinition { Key = "bursting_shot", IsPassive = true, UpgradedSkill = "power_shot", ExtraAreaRadius = 1f, PassiveModifiers = { new StatModifier { Stat = StatType.BasicCritChance, Flat = 20 }, new StatModifier { Stat = StatType.PhysicalCritChance, Flat = 20 }, new StatModifier { Stat = StatType.MagicCritChance, Flat = 20 } } });
             content.Skills.Add(new SkillDefinition { Key = "great_upgrade", IsPassive = true, UpgradedSkill = "double_strike", ExtraHits = 2, ExtraAreaRadius = 0.5f });
+            content.Skills.Add(new SkillDefinition { Key = "fire_shot", IsPassive = true, UpgradedSkill = "power_shot", ExtraEffect = "poison" });
+            content.Skills.Add(new SkillDefinition { Key = "fire_spin", IsPassive = true, UpgradedSkill = "blade_storm", ExtraEffect = "poison", EffectChancePermille = 500 });
+            content.Effects.Add(new EffectDefinition { Key = "weakened_twin", IsDebuff = true, DurationTicks = 40, Modifiers = { new StatModifier { Stat = StatType.Defense, Flat = -2 } } });
+            content.Skills.Add(new SkillDefinition { Key = "weakening_shot", Target = SkillTarget.Enemy, Range = 6f, ProjectileSpeed = 12f, CooldownTicks = 80, DamagePercent = 100, Effect = "weakened_twin" });
             content.Skills.Add(new SkillDefinition { Key = "far_sight", IsPassive = true, PassiveModifiers = new List<StatModifier> { new StatModifier { Stat = StatType.ShotRange, Flat = 10 } } });
             content.Skills.Add(new SkillDefinition { Key = "bolt", Target = SkillTarget.Enemy, Range = 0.5f, CooldownTicks = 20, MagicDamagePercent = 100, Kind = SkillKind.Magic });
             content.Skills.Add(new SkillDefinition { Key = "hybrid_strike", Target = SkillTarget.Enemy, Range = 0.5f, CooldownTicks = 20, DamagePercent = 100, MagicDamagePercent = 50, Kind = SkillKind.Magic });
@@ -1019,7 +1075,7 @@ namespace Pit.Tests.UI
                 CooldownTicks = 25,
                 DamagePercent = 80,
                 Weapons = WeaponType.OneHandedSword | WeaponType.TwoHandedAxe | WeaponType.Spear | WeaponType.Shield | WeaponType.PhysicalBow | WeaponType.MagicBow
-                    | WeaponType.OneHandedStaff | WeaponType.TwoHandedStaff | WeaponType.Wand,
+                    | WeaponType.OneHandedStaff | WeaponType.TwoHandedStaff,
             });
             content.Skills.Add(new SkillDefinition
             {
@@ -1093,7 +1149,7 @@ namespace Pit.Tests.UI
 
         private string Amount(StringBuilder text, StatFormat format, int amount, bool isPercent)
         {
-            new StatLine { Format = format }.AppendAmount(text.Clear(), amount, isPercent, _facts.PerInterval);
+            new StatLine { Format = format }.AppendAmount(text.Clear(), amount, isPercent);
             return text.ToString();
         }
 

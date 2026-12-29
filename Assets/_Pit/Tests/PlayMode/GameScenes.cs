@@ -37,7 +37,6 @@ using UnityEngine.TestTools;
 using VContainer;
 using Object = UnityEngine.Object;
 using PhysicsVelocity = Unity.Physics.PhysicsVelocity;
-using PhysicsWorldIndex = Unity.Physics.PhysicsWorldIndex;
 
 namespace Pit.Tests.PlayMode
 {
@@ -443,8 +442,7 @@ namespace Pit.Tests.PlayMode
 
             Assert.That(shot, Is.LessThan(content.Skills.Length), "a skill that shoots");
             var way = entityManager.GetComponentData<LocalTransform>(target).Position - from;
-            var arrow = entityManager.CreateEntity(typeof(Projectile), typeof(LocalTransform), typeof(PhysicsVelocity), typeof(PhysicsWorldIndex), typeof(LocationId));
-            entityManager.SetComponentData(arrow, new Projectile
+            var flying = new Projectile
             {
                 Target = target,
                 TargetId = entityManager.GetComponentData<PersistentId>(target).Value,
@@ -453,12 +451,18 @@ namespace Pit.Tests.PlayMode
                 SourceTeam = entityManager.GetComponentData<Team>(shooter).Value,
                 SkillId = content.Skills[shot].Id,
                 Level = 1,
+                AttackShare = StatRules.WholeAttack,
                 LaunchTick = clockQuery.GetSingleton<SimClock>().Tick,
                 SourceId = entityManager.HasComponent<PersistentId>(shooter) ? entityManager.GetComponentData<PersistentId>(shooter).Value : 0,
-            });
-            entityManager.SetComponentData(arrow, LocalTransform.FromPosition(from));
+            };
+            using var shots = entityManager.CreateEntityQuery(ComponentType.ReadOnly<Projectile>());
+            var before = shots.ToEntityArray(Allocator.Temp).ToArray();
+            var commands = new EntityCommandBuffer(Allocator.Temp);
+            new ProjectileLauncher(entityManager).Launch(flying, from, entityManager.GetSharedComponent<LocationId>(shooter), ref commands);
+            commands.Playback(entityManager);
+            commands.Dispose();
+            var arrow = shots.ToEntityArray(Allocator.Temp).ToArray().Except(before).Single();
             entityManager.SetComponentData(arrow, new PhysicsVelocity { Linear = math.normalizesafe(way) * content.Skills[shot].ProjectileSpeed });
-            entityManager.SetSharedComponent(arrow, entityManager.GetSharedComponent<LocationId>(shooter));
             return arrow;
         }
 

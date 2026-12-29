@@ -503,7 +503,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 111
+        y: 112
         width: 25
         height: 36
       alignment: 9
@@ -525,7 +525,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 27
-        y: 111
+        y: 112
         width: 25
         height: 36
       alignment: 9
@@ -546,8 +546,8 @@ TextureImporter:
       name: hair_tail_one_handed_idle_2
       rect:
         serializedVersion: 2
-        x: 290
-        y: 74
+        x: 317
+        y: 75
         width: 25
         height: 35
       alignment: 9
@@ -568,8 +568,8 @@ TextureImporter:
       name: hair_tail_one_handed_ready_0
       rect:
         serializedVersion: 2
-        x: 317
-        y: 74
+        x: 344
+        y: 75
         width: 25
         height: 35
       alignment: 9
@@ -590,8 +590,8 @@ TextureImporter:
       name: hair_tail_one_handed_ready_2
       rect:
         serializedVersion: 2
-        x: 344
-        y: 74
+        x: 371
+        y: 75
         width: 25
         height: 35
       alignment: 9
@@ -613,7 +613,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 54
-        y: 111
+        y: 112
         width: 25
         height: 36
       alignment: 9
@@ -635,7 +635,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 81
-        y: 111
+        y: 112
         width: 25
         height: 36
       alignment: 9
@@ -657,7 +657,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 108
-        y: 111
+        y: 112
         width: 25
         height: 36
       alignment: 9
@@ -678,8 +678,8 @@ TextureImporter:
       name: hair_tail_one_handed_die_1
       rect:
         serializedVersion: 2
-        x: 108
-        y: 0
+        x: 133
+        y: 1
         width: 24
         height: 34
       alignment: 9
@@ -700,8 +700,8 @@ TextureImporter:
       name: hair_tail_one_handed_die_2
       rect:
         serializedVersion: 2
-        x: 323
-        y: 7
+        x: 348
+        y: 8
         width: 33
         height: 27
       alignment: 9
@@ -722,8 +722,8 @@ TextureImporter:
       name: hair_tail_one_handed_die_3
       rect:
         serializedVersion: 2
-        x: 358
-        y: 8
+        x: 383
+        y: 9
         width: 34
         height: 26
       alignment: 9
@@ -745,7 +745,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 135
-        y: 111
+        y: 112
         width: 25
         height: 36
       alignment: 9
@@ -767,7 +767,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 162
-        y: 111
+        y: 112
         width: 25
         height: 36
       alignment: 9
@@ -788,8 +788,8 @@ TextureImporter:
       name: hair_tail_one_handed_attack_2
       rect:
         serializedVersion: 2
-        x: 371
-        y: 74
+        x: 398
+        y: 75
         width: 25
         height: 35
       alignment: 9
@@ -810,8 +810,8 @@ TextureImporter:
       name: hair_tail_one_handed_attack_3
       rect:
         serializedVersion: 2
-        x: 398
-        y: 74
+        x: 425
+        y: 75
         width: 25
         height: 35
       alignment: 9
@@ -832,8 +832,8 @@ TextureImporter:
       name: hair_tail_one_handed_attack_4
       rect:
         serializedVersion: 2
-        x: 425
-        y: 74
+        x: 452
+        y: 75
         width: 25
         height: 35
       alignment: 9
@@ -854,8 +854,8 @@ TextureImporter:
       name: hair_tail_one_handed_cast_0
       rect:
         serializedVersion: 2
-        x: 452
-        y: 74
+        x: 479
+        y: 75
         width: 25
         height: 35
       alignment: 9
@@ -877,7 +877,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 189
-        y: 111
+        y: 112
         width: 25
         height: 36
       alignment: 9
@@ -899,7 +899,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 216
-        y: 111
+        y: 112
         width: 25
         height: 36
       alignment: 9
@@ -921,7 +921,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 243
-        y: 111
+        y: 112
         width: 25
         height: 36
       alignment: 9
@@ -942,8 +942,8 @@ TextureImporter:
       name: hair_tail_one_handed_cast_4
       rect:
         serializedVersion: 2
-        x: 479
-        y: 74
+        x: 506
+        y: 75
         width: 25
         height: 35
       alignment: 9
@@ -964,8 +964,8 @@ TextureImporter:
       name: hair_tail_one_handed_cast_5
       rect:
         serializedVersion: 2
-        x: 506
-        y: 74
+        x: 533
+        y: 75
         width: 25
         height: 35
       alignment: 9
@@ -986,8 +986,8 @@ TextureImporter:
       name: hair_tail_one_handed_sweep_0
       rect:
         serializedVersion: 2
-        x: 533
-        y: 74
+        x: 560
+        y: 75
         width: 25
         height: 35
       alignment: 9
@@ -1009,7 +1009,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 270
-        y: 111
+        y: 112
         width: 25
         height: 36
       alignment: 9
@@ -1031,7 +1031,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 297
-        y: 111
+        y: 112
         width: 25
         height: 36
       alignment: 9
@@ -1052,8 +1052,8 @@ TextureImporter:
       name: hair_tail_one_handed_sweep_3
       rect:
         serializedVersion: 2
-        x: 560
-        y: 74
+        x: 587
+        y: 75
         width: 25
         height: 35
       alignment: 9
@@ -1074,8 +1074,8 @@ TextureImporter:
       name: hair_tail_one_handed_sweep_4
       rect:
         serializedVersion: 2
-        x: 587
-        y: 74
+        x: 614
+        y: 75
         width: 25
         height: 35
       alignment: 9
@@ -1096,8 +1096,8 @@ TextureImporter:
       name: hair_tail_one_handed_spin_0
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
+        x: 25
+        y: 1
         width: 25
         height: 34
       alignment: 9
@@ -1118,8 +1118,8 @@ TextureImporter:
       name: hair_tail_one_handed_spin_1
       rect:
         serializedVersion: 2
-        x: 972
-        y: 36
+        x: 999
+        y: 37
         width: 23
         height: 35
       alignment: 9
@@ -1140,8 +1140,8 @@ TextureImporter:
       name: hair_tail_one_handed_spin_2
       rect:
         serializedVersion: 2
-        x: 27
-        y: 0
+        x: 52
+        y: 1
         width: 25
         height: 34
       alignment: 9
@@ -1162,8 +1162,8 @@ TextureImporter:
       name: hair_tail_one_handed_spin_3
       rect:
         serializedVersion: 2
-        x: 394
-        y: 11
+        x: 419
+        y: 12
         width: 24
         height: 23
       alignment: 9
@@ -1184,8 +1184,8 @@ TextureImporter:
       name: hair_tail_one_handed_spin_4
       rect:
         serializedVersion: 2
-        x: 296
-        y: 3
+        x: 321
+        y: 4
         width: 25
         height: 31
       alignment: 9
@@ -1206,8 +1206,8 @@ TextureImporter:
       name: hair_tail_one_handed_spin_5
       rect:
         serializedVersion: 2
-        x: 614
-        y: 74
+        x: 641
+        y: 75
         width: 25
         height: 35
       alignment: 9
@@ -1228,8 +1228,8 @@ TextureImporter:
       name: hair_tail_one_handed_spin_6
       rect:
         serializedVersion: 2
-        x: 641
-        y: 74
+        x: 668
+        y: 75
         width: 25
         height: 35
       alignment: 9
@@ -1251,7 +1251,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 324
-        y: 111
+        y: 112
         width: 25
         height: 36
       alignment: 9
@@ -1273,7 +1273,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 351
-        y: 111
+        y: 112
         width: 25
         height: 36
       alignment: 9
@@ -1295,7 +1295,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 378
-        y: 111
+        y: 112
         width: 25
         height: 36
       alignment: 9
@@ -1316,8 +1316,8 @@ TextureImporter:
       name: hair_tail_one_handed_heavy_3
       rect:
         serializedVersion: 2
-        x: 668
-        y: 74
+        x: 695
+        y: 75
         width: 25
         height: 35
       alignment: 9
@@ -1338,8 +1338,8 @@ TextureImporter:
       name: hair_tail_one_handed_heavy_4
       rect:
         serializedVersion: 2
-        x: 695
-        y: 74
+        x: 722
+        y: 75
         width: 25
         height: 35
       alignment: 9
@@ -1360,8 +1360,8 @@ TextureImporter:
       name: hair_tail_one_handed_heavy_5
       rect:
         serializedVersion: 2
-        x: 722
-        y: 74
+        x: 749
+        y: 75
         width: 25
         height: 35
       alignment: 9
@@ -1382,8 +1382,8 @@ TextureImporter:
       name: hair_tail_one_handed_double_4
       rect:
         serializedVersion: 2
-        x: 749
-        y: 74
+        x: 776
+        y: 75
         width: 25
         height: 35
       alignment: 9
@@ -1404,8 +1404,8 @@ TextureImporter:
       name: hair_tail_one_handed_double_6
       rect:
         serializedVersion: 2
-        x: 776
-        y: 74
+        x: 803
+        y: 75
         width: 25
         height: 35
       alignment: 9
@@ -1426,8 +1426,8 @@ TextureImporter:
       name: hair_tail_one_handed_shout_0
       rect:
         serializedVersion: 2
-        x: 803
-        y: 74
+        x: 830
+        y: 75
         width: 25
         height: 35
       alignment: 9
@@ -1448,8 +1448,8 @@ TextureImporter:
       name: hair_tail_one_handed_shout_1
       rect:
         serializedVersion: 2
-        x: 830
-        y: 74
+        x: 857
+        y: 75
         width: 25
         height: 35
       alignment: 9
@@ -1471,7 +1471,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 405
-        y: 111
+        y: 112
         width: 25
         height: 36
       alignment: 9
@@ -1493,7 +1493,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 432
-        y: 111
+        y: 112
         width: 25
         height: 36
       alignment: 9
@@ -1515,7 +1515,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 459
-        y: 111
+        y: 112
         width: 25
         height: 36
       alignment: 9
@@ -1537,7 +1537,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 486
-        y: 111
+        y: 112
         width: 25
         height: 36
       alignment: 9
@@ -1558,8 +1558,8 @@ TextureImporter:
       name: hair_tail_dual_idle_2
       rect:
         serializedVersion: 2
-        x: 857
-        y: 74
+        x: 884
+        y: 75
         width: 25
         height: 35
       alignment: 9
@@ -1580,8 +1580,8 @@ TextureImporter:
       name: hair_tail_dual_ready_1
       rect:
         serializedVersion: 2
-        x: 884
-        y: 74
+        x: 911
+        y: 75
         width: 25
         height: 35
       alignment: 9
@@ -1602,8 +1602,8 @@ TextureImporter:
       name: hair_tail_dual_ready_2
       rect:
         serializedVersion: 2
-        x: 911
-        y: 74
+        x: 938
+        y: 75
         width: 25
         height: 35
       alignment: 9
@@ -1625,7 +1625,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 513
-        y: 111
+        y: 112
         width: 25
         height: 36
       alignment: 9
@@ -1647,7 +1647,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 540
-        y: 111
+        y: 112
         width: 25
         height: 36
       alignment: 9
@@ -1669,7 +1669,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 567
-        y: 111
+        y: 112
         width: 25
         height: 36
       alignment: 9
@@ -1691,7 +1691,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 594
-        y: 111
+        y: 112
         width: 25
         height: 36
       alignment: 9
@@ -1712,8 +1712,8 @@ TextureImporter:
       name: hair_tail_dual_attack_2
       rect:
         serializedVersion: 2
-        x: 938
-        y: 74
+        x: 965
+        y: 75
         width: 25
         height: 35
       alignment: 9
@@ -1734,8 +1734,8 @@ TextureImporter:
       name: hair_tail_dual_attack_3
       rect:
         serializedVersion: 2
-        x: 965
-        y: 74
+        x: 992
+        y: 75
         width: 25
         height: 35
       alignment: 9
@@ -1756,8 +1756,8 @@ TextureImporter:
       name: hair_tail_dual_attack_4
       rect:
         serializedVersion: 2
-        x: 992
-        y: 74
+        x: 0
+        y: 37
         width: 25
         height: 35
       alignment: 9
@@ -1778,8 +1778,8 @@ TextureImporter:
       name: hair_tail_dual_attack_5
       rect:
         serializedVersion: 2
-        x: 0
-        y: 36
+        x: 27
+        y: 37
         width: 25
         height: 35
       alignment: 9
@@ -1800,8 +1800,8 @@ TextureImporter:
       name: hair_tail_dual_attack_6
       rect:
         serializedVersion: 2
-        x: 134
-        y: 1
+        x: 159
+        y: 2
         width: 25
         height: 33
       alignment: 9
@@ -1822,8 +1822,8 @@ TextureImporter:
       name: hair_tail_dual_spin_0
       rect:
         serializedVersion: 2
-        x: 27
-        y: 36
+        x: 54
+        y: 37
         width: 25
         height: 35
       alignment: 9
@@ -1844,8 +1844,8 @@ TextureImporter:
       name: hair_tail_dual_spin_1
       rect:
         serializedVersion: 2
-        x: 997
-        y: 36
+        x: 0
+        y: 0
         width: 23
         height: 35
       alignment: 9
@@ -1866,8 +1866,8 @@ TextureImporter:
       name: hair_tail_dual_spin_2
       rect:
         serializedVersion: 2
-        x: 54
-        y: 36
+        x: 81
+        y: 37
         width: 25
         height: 35
       alignment: 9
@@ -1888,8 +1888,8 @@ TextureImporter:
       name: hair_tail_dual_spin_4
       rect:
         serializedVersion: 2
-        x: 242
-        y: 2
+        x: 267
+        y: 3
         width: 25
         height: 32
       alignment: 9
@@ -1910,8 +1910,8 @@ TextureImporter:
       name: hair_tail_dual_spin_5
       rect:
         serializedVersion: 2
-        x: 81
-        y: 36
+        x: 108
+        y: 37
         width: 25
         height: 35
       alignment: 9
@@ -1932,8 +1932,8 @@ TextureImporter:
       name: hair_tail_dual_spin_6
       rect:
         serializedVersion: 2
-        x: 108
-        y: 36
+        x: 135
+        y: 37
         width: 25
         height: 35
       alignment: 9
@@ -1955,7 +1955,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 621
-        y: 111
+        y: 112
         width: 25
         height: 36
       alignment: 9
@@ -1976,8 +1976,8 @@ TextureImporter:
       name: hair_tail_dual_heavy_1
       rect:
         serializedVersion: 2
-        x: 189
-        y: 73
+        x: 216
+        y: 74
         width: 24
         height: 36
       alignment: 9
@@ -1998,8 +1998,8 @@ TextureImporter:
       name: hair_tail_dual_heavy_2
       rect:
         serializedVersion: 2
-        x: 215
-        y: 73
+        x: 242
+        y: 74
         width: 24
         height: 36
       alignment: 9
@@ -2020,8 +2020,8 @@ TextureImporter:
       name: hair_tail_dual_heavy_3
       rect:
         serializedVersion: 2
-        x: 135
-        y: 36
+        x: 162
+        y: 37
         width: 25
         height: 35
       alignment: 9
@@ -2042,8 +2042,8 @@ TextureImporter:
       name: hair_tail_dual_heavy_4
       rect:
         serializedVersion: 2
-        x: 162
-        y: 36
+        x: 189
+        y: 37
         width: 25
         height: 35
       alignment: 9
@@ -2064,8 +2064,8 @@ TextureImporter:
       name: hair_tail_dual_heavy_5
       rect:
         serializedVersion: 2
-        x: 189
-        y: 36
+        x: 216
+        y: 37
         width: 25
         height: 35
       alignment: 9
@@ -2086,8 +2086,8 @@ TextureImporter:
       name: hair_tail_dual_shout_0
       rect:
         serializedVersion: 2
-        x: 270
-        y: 36
+        x: 297
+        y: 37
         width: 25
         height: 35
       alignment: 9
@@ -2109,7 +2109,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 648
-        y: 111
+        y: 112
         width: 25
         height: 36
       alignment: 9
@@ -2131,7 +2131,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 675
-        y: 111
+        y: 112
         width: 25
         height: 36
       alignment: 9
@@ -2153,7 +2153,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 702
-        y: 111
+        y: 112
         width: 25
         height: 36
       alignment: 9
@@ -2175,7 +2175,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 729
-        y: 111
+        y: 112
         width: 25
         height: 36
       alignment: 9
@@ -2196,8 +2196,8 @@ TextureImporter:
       name: hair_tail_two_handed_idle_2
       rect:
         serializedVersion: 2
-        x: 297
-        y: 36
+        x: 324
+        y: 37
         width: 25
         height: 35
       alignment: 9
@@ -2218,8 +2218,8 @@ TextureImporter:
       name: hair_tail_two_handed_ready_2
       rect:
         serializedVersion: 2
-        x: 324
-        y: 36
+        x: 351
+        y: 37
         width: 25
         height: 35
       alignment: 9
@@ -2241,7 +2241,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 756
-        y: 111
+        y: 112
         width: 25
         height: 36
       alignment: 9
@@ -2263,7 +2263,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 783
-        y: 111
+        y: 112
         width: 25
         height: 36
       alignment: 9
@@ -2285,7 +2285,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 810
-        y: 111
+        y: 112
         width: 25
         height: 36
       alignment: 9
@@ -2306,8 +2306,8 @@ TextureImporter:
       name: hair_tail_two_handed_attack_2
       rect:
         serializedVersion: 2
-        x: 351
-        y: 36
+        x: 378
+        y: 37
         width: 25
         height: 35
       alignment: 9
@@ -2328,8 +2328,8 @@ TextureImporter:
       name: hair_tail_two_handed_attack_3
       rect:
         serializedVersion: 2
-        x: 378
-        y: 36
+        x: 405
+        y: 37
         width: 25
         height: 35
       alignment: 9
@@ -2350,8 +2350,8 @@ TextureImporter:
       name: hair_tail_two_handed_attack_4
       rect:
         serializedVersion: 2
-        x: 405
-        y: 36
+        x: 432
+        y: 37
         width: 25
         height: 35
       alignment: 9
@@ -2372,8 +2372,8 @@ TextureImporter:
       name: hair_tail_two_handed_cast_0
       rect:
         serializedVersion: 2
-        x: 432
-        y: 36
+        x: 459
+        y: 37
         width: 25
         height: 35
       alignment: 9
@@ -2395,7 +2395,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 837
-        y: 111
+        y: 112
         width: 25
         height: 36
       alignment: 9
@@ -2417,7 +2417,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 864
-        y: 111
+        y: 112
         width: 25
         height: 36
       alignment: 9
@@ -2438,8 +2438,8 @@ TextureImporter:
       name: hair_tail_two_handed_cast_5
       rect:
         serializedVersion: 2
-        x: 459
-        y: 36
+        x: 486
+        y: 37
         width: 25
         height: 35
       alignment: 9
@@ -2460,8 +2460,8 @@ TextureImporter:
       name: hair_tail_two_handed_sweep_0
       rect:
         serializedVersion: 2
-        x: 486
-        y: 36
+        x: 513
+        y: 37
         width: 25
         height: 35
       alignment: 9
@@ -2483,7 +2483,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 891
-        y: 111
+        y: 112
         width: 25
         height: 36
       alignment: 9
@@ -2505,7 +2505,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 918
-        y: 111
+        y: 112
         width: 25
         height: 36
       alignment: 9
@@ -2526,8 +2526,8 @@ TextureImporter:
       name: hair_tail_two_handed_sweep_3
       rect:
         serializedVersion: 2
-        x: 513
-        y: 36
+        x: 540
+        y: 37
         width: 25
         height: 35
       alignment: 9
@@ -2548,8 +2548,8 @@ TextureImporter:
       name: hair_tail_two_handed_sweep_4
       rect:
         serializedVersion: 2
-        x: 540
-        y: 36
+        x: 567
+        y: 37
         width: 25
         height: 35
       alignment: 9
@@ -2570,8 +2570,8 @@ TextureImporter:
       name: hair_tail_two_handed_sweep_5
       rect:
         serializedVersion: 2
-        x: 567
-        y: 36
+        x: 594
+        y: 37
         width: 25
         height: 35
       alignment: 9
@@ -2592,8 +2592,8 @@ TextureImporter:
       name: hair_tail_two_handed_sweep_6
       rect:
         serializedVersion: 2
-        x: 594
-        y: 36
+        x: 621
+        y: 37
         width: 25
         height: 35
       alignment: 9
@@ -2614,8 +2614,8 @@ TextureImporter:
       name: hair_tail_two_handed_spin_4
       rect:
         serializedVersion: 2
-        x: 269
-        y: 2
+        x: 294
+        y: 3
         width: 25
         height: 32
       alignment: 9
@@ -2637,7 +2637,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 945
-        y: 111
+        y: 112
         width: 25
         height: 36
       alignment: 9
@@ -2658,8 +2658,8 @@ TextureImporter:
       name: hair_tail_two_handed_heavy_1
       rect:
         serializedVersion: 2
-        x: 267
-        y: 73
+        x: 294
+        y: 74
         width: 21
         height: 36
       alignment: 9
@@ -2680,8 +2680,8 @@ TextureImporter:
       name: hair_tail_two_handed_heavy_2
       rect:
         serializedVersion: 2
-        x: 241
-        y: 73
+        x: 268
+        y: 74
         width: 24
         height: 36
       alignment: 9
@@ -2702,8 +2702,8 @@ TextureImporter:
       name: hair_tail_two_handed_heavy_3
       rect:
         serializedVersion: 2
-        x: 621
-        y: 36
+        x: 648
+        y: 37
         width: 25
         height: 35
       alignment: 9
@@ -2724,8 +2724,8 @@ TextureImporter:
       name: hair_tail_two_handed_heavy_4
       rect:
         serializedVersion: 2
-        x: 648
-        y: 36
+        x: 675
+        y: 37
         width: 25
         height: 35
       alignment: 9
@@ -2746,8 +2746,8 @@ TextureImporter:
       name: hair_tail_two_handed_heavy_6
       rect:
         serializedVersion: 2
-        x: 675
-        y: 36
+        x: 702
+        y: 37
         width: 25
         height: 35
       alignment: 9
@@ -2769,7 +2769,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 972
-        y: 111
+        y: 112
         width: 25
         height: 36
       alignment: 9
@@ -2790,8 +2790,8 @@ TextureImporter:
       name: hair_tail_two_handed_double_2
       rect:
         serializedVersion: 2
-        x: 702
-        y: 36
+        x: 729
+        y: 37
         width: 25
         height: 35
       alignment: 9
@@ -2812,8 +2812,8 @@ TextureImporter:
       name: hair_tail_two_handed_double_3
       rect:
         serializedVersion: 2
-        x: 729
-        y: 36
+        x: 756
+        y: 37
         width: 25
         height: 35
       alignment: 9
@@ -2834,8 +2834,8 @@ TextureImporter:
       name: hair_tail_two_handed_double_4
       rect:
         serializedVersion: 2
-        x: 756
-        y: 36
+        x: 783
+        y: 37
         width: 25
         height: 35
       alignment: 9
@@ -2856,8 +2856,8 @@ TextureImporter:
       name: hair_tail_two_handed_double_5
       rect:
         serializedVersion: 2
-        x: 783
-        y: 36
+        x: 810
+        y: 37
         width: 25
         height: 35
       alignment: 9
@@ -2878,8 +2878,8 @@ TextureImporter:
       name: hair_tail_two_handed_double_6
       rect:
         serializedVersion: 2
-        x: 81
-        y: 0
+        x: 106
+        y: 1
         width: 25
         height: 34
       alignment: 9
@@ -2900,8 +2900,8 @@ TextureImporter:
       name: hair_tail_two_handed_double_7
       rect:
         serializedVersion: 2
-        x: 188
-        y: 1
+        x: 213
+        y: 2
         width: 25
         height: 33
       alignment: 9
@@ -2922,8 +2922,8 @@ TextureImporter:
       name: hair_tail_two_handed_double_8
       rect:
         serializedVersion: 2
-        x: 215
-        y: 1
+        x: 240
+        y: 2
         width: 25
         height: 33
       alignment: 9
@@ -2944,8 +2944,8 @@ TextureImporter:
       name: hair_tail_two_handed_double_9
       rect:
         serializedVersion: 2
-        x: 810
-        y: 36
+        x: 837
+        y: 37
         width: 25
         height: 35
       alignment: 9
@@ -2966,8 +2966,8 @@ TextureImporter:
       name: hair_tail_two_handed_double_10
       rect:
         serializedVersion: 2
-        x: 837
-        y: 36
+        x: 864
+        y: 37
         width: 25
         height: 35
       alignment: 9
@@ -2988,8 +2988,8 @@ TextureImporter:
       name: hair_tail_two_handed_double_11
       rect:
         serializedVersion: 2
-        x: 864
-        y: 36
+        x: 891
+        y: 37
         width: 25
         height: 35
       alignment: 9
@@ -3011,7 +3011,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 999
-        y: 111
+        y: 112
         width: 25
         height: 36
       alignment: 9
@@ -3033,7 +3033,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 73
+        y: 74
         width: 25
         height: 36
       alignment: 9
@@ -3055,7 +3055,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 27
-        y: 73
+        y: 74
         width: 25
         height: 36
       alignment: 9
@@ -3077,7 +3077,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 54
-        y: 73
+        y: 74
         width: 25
         height: 36
       alignment: 9
@@ -3098,8 +3098,8 @@ TextureImporter:
       name: hair_tail_bow_attack_3
       rect:
         serializedVersion: 2
-        x: 891
-        y: 36
+        x: 918
+        y: 37
         width: 25
         height: 35
       alignment: 9
@@ -3120,8 +3120,8 @@ TextureImporter:
       name: hair_tail_bow_attack_4
       rect:
         serializedVersion: 2
-        x: 918
-        y: 36
+        x: 945
+        y: 37
         width: 25
         height: 35
       alignment: 9
@@ -3143,7 +3143,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 81
-        y: 73
+        y: 74
         width: 25
         height: 36
       alignment: 9
@@ -3165,7 +3165,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 108
-        y: 73
+        y: 74
         width: 25
         height: 36
       alignment: 9
@@ -3187,7 +3187,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 135
-        y: 73
+        y: 74
         width: 25
         height: 36
       alignment: 9
@@ -3209,7 +3209,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 162
-        y: 73
+        y: 74
         width: 25
         height: 36
       alignment: 9
@@ -3230,8 +3230,8 @@ TextureImporter:
       name: hair_tail_bow_power_shot_5
       rect:
         serializedVersion: 2
-        x: 945
-        y: 36
+        x: 972
+        y: 37
         width: 25
         height: 35
       alignment: 9
@@ -3252,8 +3252,8 @@ TextureImporter:
       name: hair_tail_dual_double_2
       rect:
         serializedVersion: 2
-        x: 216
-        y: 36
+        x: 243
+        y: 37
         width: 25
         height: 35
       alignment: 9
@@ -3274,8 +3274,8 @@ TextureImporter:
       name: hair_tail_dual_double_3
       rect:
         serializedVersion: 2
-        x: 54
-        y: 0
+        x: 79
+        y: 1
         width: 25
         height: 34
       alignment: 9
@@ -3296,8 +3296,8 @@ TextureImporter:
       name: hair_tail_dual_double_6
       rect:
         serializedVersion: 2
-        x: 243
-        y: 36
+        x: 270
+        y: 37
         width: 25
         height: 35
       alignment: 9
@@ -3318,8 +3318,8 @@ TextureImporter:
       name: hair_tail_dual_double_7
       rect:
         serializedVersion: 2
-        x: 161
-        y: 1
+        x: 186
+        y: 2
         width: 25
         height: 33
       alignment: 9
@@ -3332,6 +3332,28 @@ TextureImporter:
       bones: []
       spriteID: e23124bdc9947de4ab7966d306971e61
       internalID: -1279799560
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_tail_staff_attack_1
+      rect:
+        serializedVersion: 2
+        x: 189
+        y: 74
+        width: 25
+        height: 36
+      alignment: 9
+      pivot: {x: 0.6, y: -0.3611111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c7b84d50b301f3c40a1ff455acc426fd
+      internalID: -1176127387
       vertices: []
       indices: 
       edges: []
@@ -3438,6 +3460,7 @@ TextureImporter:
       hair_tail_one_handed_sweep_4: 435174938
       hair_tail_one_handed_walk_0: 2080148515
       hair_tail_one_handed_walk_1: 1957833294
+      hair_tail_staff_attack_1: -1176127387
       hair_tail_two_handed_attack_0: -1317321058
       hair_tail_two_handed_attack_1: 128909533
       hair_tail_two_handed_attack_2: 1262571126

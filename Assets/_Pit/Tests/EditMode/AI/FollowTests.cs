@@ -191,6 +191,7 @@ namespace Pit.Tests.AI
             sim.SetGroupTargetMode(sim.EntityManager.GetComponentData<GroupMember>(hero).Group, GroupTargetMode.Focus);
             sim.OrderManualFollow(hero, ally);
             var member = sim.FindCharacter("member");
+            sim.SetAutoAttack(member, true);
             sim.SetControlMode(member, ControlMode.Auto);
             sim.Teleport(member, new float2(6.5f, 5.5f));
             var target = sim.SpawnEnemy("rat", Arena, _beside);
@@ -569,18 +570,36 @@ namespace Pit.Tests.AI
             Assert.That(math.distance(sim.LocalPosition(ally), place), Is.LessThan(0.05f));
         }
 
-        /// <summary>A follow order starts now, as a move order does: what the hero is doing is broken off.</summary>
+        /// <summary>A follow order starts now, as a move order does: a basic attack is broken off.</summary>
         [Test]
-        public void Order_BreaksASwingOrACharge([Values] bool isCharge)
+        public void Order_BreaksABasicAttack()
         {
             using var sim = NewSim();
             var (hero, ally) = Pair(sim, _far);
-            StartAction(sim, hero, isCharge);
+            StartSwing(sim, hero, Slash, 50);
 
             sim.OrderManualFollow(hero, ally);
 
             Assert.That(sim.EntityManager.IsComponentEnabled<Swing>(hero), Is.False);
-            Assert.That(sim.EntityManager.GetComponentData<Charge>(hero).IsCancelled, Is.EqualTo(isCharge));
+            Assert.That(sim.LocalPosition(hero).x, Is.GreaterThan(_entry.x + 0.1f), "it is on its way");
+        }
+
+        /// <summary>A right click may hit an ally by mistake: a skill lands, and only then the hero goes.</summary>
+        [Test]
+        public void Order_WaitsForASkill()
+        {
+            const int CastTicks = 10;
+            using var sim = NewSim();
+            var (hero, ally) = Pair(sim, _far);
+            StartSwing(sim, hero, "battle_cry", CastTicks);
+
+            sim.OrderManualFollow(hero, ally);
+            sim.Tick(CastTicks - 2);
+            Assert.That((sim.EntityManager.IsComponentEnabled<Swing>(hero), OrderOf(sim, hero).Kind), Is.EqualTo((true, ManualOrderKind.Follow)));
+            Assert.That(math.distance(sim.LocalPosition(hero), _entry), Is.LessThan(0.01f));
+            sim.Tick(2);
+
+            Assert.That(sim.EntityManager.IsComponentEnabled<Swing>(hero), Is.False, "it landed");
             Assert.That(sim.LocalPosition(hero).x, Is.GreaterThan(_entry.x + 0.1f), "it is on its way");
         }
 
@@ -624,7 +643,7 @@ namespace Pit.Tests.AI
             }
 
             sim.OrderManualAttack(hero, ordered);
-            StartAction(sim, hero, isCharge: false);
+            StartSwing(sim, hero, Slash, 50);
             sim.OrderManualFollow(hero, target);
 
             Assert.That(sim.RejectionReasons(), Is.EqualTo(new[] { NotAnAlly }));
@@ -750,17 +769,9 @@ namespace Pit.Tests.AI
             }
         }
 
-        /// <summary>A long swing, or a charge at nobody.</summary>
-        private void StartAction(SimTestWorld sim, Entity hero, bool isCharge)
+        private void StartSwing(SimTestWorld sim, Entity hero, string skill, uint ticks)
         {
-            if (isCharge)
-            {
-                sim.EntityManager.SetComponentData(hero, new Charge { SkillId = Id(Slash), Level = 1, EndTick = sim.CurrentTick + 50 });
-                sim.EntityManager.SetComponentEnabled<Charge>(hero, true);
-                return;
-            }
-
-            sim.EntityManager.SetComponentData(hero, new Swing { SkillId = Id("battle_cry"), StartTick = sim.CurrentTick, ImpactTick = sim.CurrentTick + 50 });
+            sim.EntityManager.SetComponentData(hero, new Swing { SkillId = Id(skill), Level = 1, StartTick = sim.CurrentTick, ImpactTick = sim.CurrentTick + ticks });
             sim.EntityManager.SetComponentEnabled<Swing>(hero, true);
         }
 

@@ -7,6 +7,7 @@ using Pit.Presentation;
 using Pit.Presentation.Input;
 using Pit.Presentation.Settings;
 using Pit.Presentation.Units;
+using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Effects;
@@ -1428,28 +1429,69 @@ namespace Pit.Tests.Presentation
             AssertHeld(frames[second]);
         }
 
-        /// <summary>A move order, which cancels a use before its first blow and between the two; after the last one only the clip is left to end.</summary>
+        /// <summary>A move order after the last blow: only the clip is left to end.</summary>
         [Test]
-        public void DoubleStrike_OrderedAway_WalksOff([Values(0, 1, 2)] int blowsLanded)
+        public void DoubleStrike_OrderedAwayAfterTheLastBlow_WalksOff()
         {
             _sim.SetControlMode(_hero, ControlMode.Manual);
-            float drawn = blowsLanded == 2 ? DrawBothBlows() : StartDoubleStrike();
-            if (blowsLanded == 1)
+            float drawn = DrawBothBlows();
+            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Swing), "precondition: its clip still plays");
+
+            _sim.OrderManualMove(_hero, _sim.LocalPosition(_hero) + new float2(5f, 0f));
+            _sim.Teleport(_hero, _sim.LocalPosition(_hero) + new float2(0.25f, 0f));
+            DrawAt(drawn + TickSeconds);
+
+            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Walk));
+        }
+
+        [Test]
+        public void DoubleStrike_Stopped_ClipEnds([Values] bool isFirstLanded)
+        {
+            _sim.SetControlMode(_hero, ControlMode.Manual);
+            float drawn = StartDoubleStrike();
+            if (isFirstLanded)
             {
                 drawn = DrawFirstBlow(drawn);
             }
 
             Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Swing), "precondition: swinging");
-            _sim.OrderManualMove(_hero, _sim.LocalPosition(_hero) + new float2(5f, 0f));
-            _sim.Teleport(_hero, _sim.LocalPosition(_hero) + new float2(0.25f, 0f));
-            Assert.That(_sim.EntityManager.IsComponentEnabled<Swing>(_hero), Is.False, "precondition: no swing is left");
-            if (blowsLanded < 2)
-            {
-                AssertBeforeImpact();
-            }
-
+            _sim.OrderManualStop(_hero);
+            AssertBeforeImpact();
             DrawAt(drawn + TickSeconds);
 
+            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Ready));
+        }
+
+        /// <summary>A move order before the first blow or between the two: both blows are drawn where the hero stands, then it walks.</summary>
+        [Test]
+        public void DoubleStrike_OrderedAway_BothBlowsThenWalks([Values] bool isFirstLanded)
+        {
+            _sim.SetControlMode(_hero, ControlMode.Manual);
+            _sim.EnableSystem<CharacterDecisionSystem>();
+            var (frames, _, second) = DoubleStrikeOfHero();
+            float drawn = StartDoubleStrike();
+            if (isFirstLanded)
+            {
+                drawn = DrawFirstBlow(drawn);
+            }
+
+            var place = _sim.LocalPosition(_hero);
+            _sim.OrderManualMove(_hero, place + new float2(-5f, 0f));
+            DrawAt(drawn + TickSeconds);
+            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Swing), "it goes on");
+
+            int left = (isFirstLanded ? HitInterval : 2 + HitInterval) - 1;
+            for (int i = 0; i < left; i++)
+            {
+                _sim.Tick();
+                DrawAt(drawn + (i + 2) * TickSeconds + 0.001f);
+            }
+
+            Assert.That((IsOn<Swing>(), _sim.LocalPosition(_hero)), Is.EqualTo((false, place)), "precondition: both landed, and it stood");
+            Assert.That(BodyOf(_hero).sprite, Is.SameAs(frames[second]), "the second blow");
+
+            _sim.Tick(2);
+            DrawAt(drawn + (left + 3) * TickSeconds + 0.001f);
             Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Walk));
         }
 

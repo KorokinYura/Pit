@@ -62,7 +62,7 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// The nearest enemy the reach covers; Entity.Null for none. A shot casts one ray per enemy in range, nearest first, up to
+        /// The nearest enemy the reach covers; Entity.Null for none. One that needs a line casts one ray per enemy in range, nearest first, up to
         /// the first clear one.
         /// </summary>
         private Entity NearestEnemy(Entity character, in SkillReach reach)

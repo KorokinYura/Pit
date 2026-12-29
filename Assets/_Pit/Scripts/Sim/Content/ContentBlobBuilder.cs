@@ -44,10 +44,10 @@ namespace Pit.Sim.Content
         public const int MaxZoneEnemies = 1000;
 
         /// <summary>
-        /// Every known WeaponType bit (the highest is Wand), for the item and skill type checks: a value appended to the enum
+        /// Every known WeaponType bit (the highest is TwoHandedStaff), for the item and skill type checks: a value appended to the enum
         /// must be added here.
         /// </summary>
-        internal const WeaponType KnownWeaponTypes = (WeaponType)((int)WeaponType.Wand * 2 - 1);
+        internal const WeaponType KnownWeaponTypes = (WeaponType)((int)WeaponType.TwoHandedStaff * 2 - 1);
 
         /// <summary>
         /// Every known ArmorType bit (the highest is Heavy), for the item and skill type checks: a value appended to the enum
@@ -110,7 +110,7 @@ namespace Pit.Sim.Content
                 ref var root = ref builder.ConstructRoot<ContentBlob>();
                 _classes.BuildClasses(ref builder, ref root, definitions.Classes, definitions.Items, ids);
                 _skills.BuildSkills(ref builder, ref root, definitions.Skills, ids);
-                _effects.BuildEffects(ref builder, ref root, definitions.Effects);
+                _effects.BuildEffects(ref builder, ref root, definitions.Effects, ids);
                 _effects.RejectBadChances(definitions);
                 _effects.RejectChancyBuffs(definitions);
                 _effects.RejectChancyStuns(definitions);
@@ -120,8 +120,10 @@ namespace Pit.Sim.Content
                 _skills.RejectBadToggles(definitions);
                 _effects.RejectDebuffsOnFriends(definitions);
                 _effects.RejectBuffsWithHits(definitions);
+                _effects.RejectBadLaunches(definitions);
                 _skills.RejectBadFixedSkills(definitions);
                 _skills.RejectBadUpgrades(definitions, ids);
+                _effects.RejectBadExtraEffects(definitions);
                 _skills.RejectRaiseBelowLearning(definitions);
                 _enemies.BuildEnemies(ref builder, ref root, definitions.Enemies, ids);
                 var setOfItem = _sets.CollectSetPieces(definitions.Sets, definitions.Items, ids);
@@ -131,6 +133,7 @@ namespace Pit.Sim.Content
                 _sets.BuildSets(ref builder, ref root, definitions.Sets, definitions.Items);
                 _enemies.BuildLootTables(ref builder, ref root, definitions.LootTables, ids);
                 _locations.BuildLocations(ref builder, ref root, definitions.Locations, ids);
+                _items.BuildFormerItems(ref builder, ref root, definitions.Items, ids);
                 _items.BuildShops(ref builder, ref root, definitions.Shops, definitions.Items, ids);
                 _items.BuildRecipes(ref builder, ref root, definitions.Recipes, definitions.Items, ids);
                 _items.RejectBadCrystals(definitions, economy, ids);

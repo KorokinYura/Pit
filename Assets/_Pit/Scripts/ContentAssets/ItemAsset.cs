@@ -17,6 +17,8 @@ namespace Pit.ContentAssets
         [Tooltip("Empty: the interface draws an empty slot.")]
         public Sprite? Icon;
         [Header("Rules")]
+        [Tooltip("Keys (asset names) of items that are gone and became this one: a save that names one loads this item. No living item's, and each on one item only.")]
+        public List<string> FormerKeys = new List<string>();
         public ItemKind Kind;
         [Min(1)]
         public int MaxStack = 1;

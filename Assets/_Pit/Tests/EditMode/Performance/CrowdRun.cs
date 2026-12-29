@@ -162,8 +162,17 @@ namespace Pit.Tests.Performance
         /// <summary>The rats the clan called in the measured ticks (all empty without one clan).</summary>
         public ClanCallCounts ClanCalls { get; } = new ClanCallCounts();
 
+        /// <summary>The damage over time on the rats in the measured ticks (all empty without it).</summary>
+        public CrowdWounds Wounds { get; } = new CrowdWounds();
+
         /// <summary>What the tanks' charges did in the measured ticks (all empty without them).</summary>
         public ChargeCounts Charges { get; } = new ChargeCounts();
+
+        /// <summary>How many shots left the tanks' buffs by themselves in the measured ticks.</summary>
+        public int Spikes { get; private set; }
+
+        /// <summary>How many hits of damage over time landed in the measured ticks of a crowd of mages.</summary>
+        public int Burns { get; private set; }
 
         /// <summary>How many swings of a basic attack the tanks started in the measured ticks.</summary>
         public int BasicAttacks { get; private set; }
@@ -300,6 +309,11 @@ namespace Pit.Tests.Performance
                 content.Classes.Find(definition => definition.Key == "tank").BaseStats = stats;
             }
 
+            if (_arms.IsWounding)
+            {
+                Wounds.AddContent(content);
+            }
+
             KeepTankStrength(content);
             using var sim = new SimTestWorld(content);
             var spawnStopwatch = Stopwatch.StartNew();
@@ -334,12 +348,11 @@ namespace Pit.Tests.Performance
                     }
 
                     LoopSkills(sim, members[t], t);
-                    sim.EntityManager.SetComponentData(members[t], new BasicAttackUse { IsHeldBack = _arms.HoldsBackBasicAttack });
+                    sim.EntityManager.SetComponentData(members[t], new AutoAttack { IsOn = !_arms.IsAutoAttackOff });
                     if (_arms.IsManual)
                     {
                         // Not by request: each would run a tick.
                         sim.EntityManager.SetComponentData(members[t], new Control { Mode = ControlMode.Manual });
-                        sim.EntityManager.SetComponentData(members[t], new AutoAttack { IsOn = true });
                     }
                 }
 
@@ -455,9 +468,20 @@ namespace Pit.Tests.Performance
                     Charges.Look(sim, isCounted: true);
                 }
 
+                if (_arms.IsSpiking)
+                {
+                    Spikes += CountSpikes(sim);
+                    Burns += CountBurns(sim);
+                }
+
                 if (_arms.AreRatsOneClan)
                 {
                     ClanCalls.Look(sim);
+                }
+
+                if (_arms.IsWounding)
+                {
+                    Wounds.Look(sim);
                 }
 
                 if (split != null)
@@ -540,7 +564,7 @@ namespace Pit.Tests.Performance
         private void GiveSkills(ContentDefinitions content)
         {
             var shipped = new ShippedContent().Create();
-            // A falling crowd's wand is no shipped item; it comes with the resurrection (CrowdFalls.AddContent).
+            // A falling crowd's staff is no shipped item; it comes with the resurrection (CrowdFalls.AddContent).
             if (_arms.Weapon.Length > 0 && !_arms.IsFalling && !content.Items.Exists(item => item.Key == _arms.Weapon))
             {
                 content.Items.Add(shipped.Items.Find(item => item.Key == _arms.Weapon));
@@ -550,9 +574,19 @@ namespace Pit.Tests.Performance
             {
                 var skill = shipped.Skills.Find(candidate => candidate.Key == key);
                 content.Skills.Add(skill);
-                if (!string.IsNullOrEmpty(skill.Effect) && !content.Effects.Exists(effect => effect.Key == skill.Effect))
+                foreach (string? applied in new[] { skill.Effect, skill.ExtraEffect })
                 {
-                    content.Effects.Add(shipped.Effects.Find(effect => effect.Key == skill.Effect));
+                    if (string.IsNullOrEmpty(applied) || content.Effects.Exists(effect => effect.Key == applied))
+                    {
+                        continue;
+                    }
+
+                    var added = shipped.Effects.Find(effect => effect.Key == applied);
+                    content.Effects.Add(added);
+                    if (added.LaunchedSkill != null)
+                    {
+                        content.Skills.Add(shipped.Skills.Find(candidate => candidate.Key == added.LaunchedSkill));
+                    }
                 }
 
                 if (_arms.LoopedCooldownTicks > 0 && !skill.IsPassive)
@@ -596,12 +630,16 @@ namespace Pit.Tests.Performance
             }
         }
 
-        /// <summary>What the crowd's staging asks for in the next tick: scratches, deaths, walks and taunts by hand.</summary>
+        /// <summary>What the crowd's staging asks for in the next tick: scratches, deaths, walks and taunts by hand, wounds.</summary>
         private void Prepare(SimTestWorld sim, int tick)
         {
             Provoke(sim, tick);
             Falls.Kill(sim);
             _walkingTaunters?.Order(sim, tick);
+            if (_arms.IsWounding)
+            {
+                Wounds.Land(sim, _tanks, tick);
+            }
         }
 
         /// <summary>
@@ -656,6 +694,40 @@ namespace Pit.Tests.Performance
                 if (swing.StartTick == sim.CurrentTick && skill >= 0 && content.Skills[skill].IsBasicAttack)
                 {
                     count++;
+                }
+            }
+
+            return count;
+        }
+
+        /// <summary>The hits of damage over time of the last tick.</summary>
+        private int CountBurns(SimTestWorld sim)
+        {
+            using var query = sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<HitEvent>());
+            using var hits = query.ToComponentDataArray<HitEvent>(Allocator.Temp);
+            int count = 0;
+            foreach (var hit in hits)
+            {
+                count += hit.IsOverTime ? 1 : 0;
+            }
+
+            return count;
+        }
+
+        /// <summary>The shots the tanks' buffs launched in the last tick.</summary>
+        private int CountSpikes(SimTestWorld sim)
+        {
+            int count = 0;
+            foreach (var tank in _tanks)
+            {
+                if (!sim.EntityManager.HasBuffer<AwayShot>(tank))
+                {
+                    continue;
+                }
+
+                foreach (var shot in sim.EntityManager.GetBuffer<AwayShot>(tank, true))
+                {
+                    count += shot.LaunchTick == sim.CurrentTick ? 1 : 0;
                 }
             }
 

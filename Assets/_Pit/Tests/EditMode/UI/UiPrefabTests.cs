@@ -343,7 +343,7 @@ namespace Pit.Tests.UI
         [Test]
         public void CheckBoxes_LooksAndLabel_AsManifest()
         {
-            var place = JObject.Parse(File.ReadAllText("Assets/_Pit/Art/UI/ui.manifest.json"))["stats"]!["basicAttack"]!;
+            var place = JObject.Parse(File.ReadAllText("Assets/_Pit/Art/UI/ui.manifest.json"))["stats"]!["autoAttack"]!;
             var sprites = place["sprites"]!.Select(name => (string)name!).ToArray();
             var windows = new[] { WindowId.Stats, WindowId.Settings };
             var prefabs = Config().WindowPrefabs.Where(window => windows.Contains(window.Id)).ToArray();
@@ -1827,7 +1827,7 @@ namespace Pit.Tests.UI
             {
                 // The frame and its title, a base stat's and a stat's number, as wide as its row, which has a tooltip, the sliders' tracks
                 // and the check boxes' labels, which are part of them.
-                return new[] { "StatsWindow", "TitleBand", "Value", "Value", "Track", "Track", "Track", "BasicAttackName", "AutoAttackName" };
+                return new[] { "StatsWindow", "TitleBand", "Value", "Value", "Track", "Track", "Track", "AutoAttackName", "AutoLootName" };
             }
 
             if (prefab.GetComponent<TopBarView>() != null)

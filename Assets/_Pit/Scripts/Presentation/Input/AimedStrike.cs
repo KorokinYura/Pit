@@ -94,7 +94,7 @@ namespace Pit.Presentation.Input
 
         /// <summary>
         /// Whether the shape is red there is read as the shape's drawing reads it, from the character and the camera as they are on
-        /// the screen: one ray, for a shot within its range only.
+        /// the screen: one ray, for a skill that needs a line, within its range only.
         /// </summary>
         private void StrikePlace(Vector2 screenPosition)
         {

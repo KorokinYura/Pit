@@ -1,4 +1,4 @@
-"""Plan 06 M6 icons: the wooden staff, Double strike, Blade storm, Cleave, the two upgrade passives, Fireball, Spark and
+"""Plan 06 M6 icons: the wooden staff, Double strike, Blade storm, Cleave, the two upgrade passives, Fireball and
 the elemental mage's 16x16 class roundel."""
 import numpy as np
 
@@ -8,7 +8,6 @@ from kit import M, OUT
 from pix import Canvas, capsule, dilate, ellipse, grid, polygon, sk
 
 CLOTH = [(206, 92, 70), (158, 56, 46), (104, 34, 34), (66, 22, 28)]
-SPARK = [(255, 255, 255), (206, 234, 255), (124, 182, 246), (62, 110, 200)]
 FIRE = [(255, 250, 222), (255, 214, 98), (246, 142, 42), (206, 70, 28), (126, 32, 22)]
 DULL_CRYSTAL = [(206, 218, 220), (146, 164, 174), (100, 116, 132), (64, 76, 92)]
 WIND = [(255, 255, 255), (214, 232, 248), (150, 178, 210), (92, 116, 156)]
@@ -225,19 +224,6 @@ def fireball():
     return c
 
 
-def spark():
-    """Spark: a small blue-white star of light and two motes off it, most of the square left empty: far less than Fireball."""
-    c = Canvas(N, N)
-    yy, xx = grid(N, N)
-    cx, cy = 17.5, 14.5
-    x, y = np.abs(xx - cx), np.abs(yy - cy)
-    for k, col in ((1.0, SPARK[3]), (0.78, SPARK[2]), (0.56, SPARK[1]), (0.34, SPARK[0])):
-        c.fill((x / (10.5 * k)) ** 0.62 + (y / (10.5 * k)) ** 0.62 <= 1, col)
-    put(c, [(10, 21), (24, 8)], SPARK[2])
-    c.outline(OL)
-    return c
-
-
 def class_icon_elemental_mage():
     """16x16: the elemental mage's roundel, the warrior's steel ring round a deep blue disc: a flame on a staff's top."""
     c = Canvas(16, 16)
@@ -260,4 +246,4 @@ def class_icon_elemental_mage():
 
 ITEMS = {"wooden_staff": wooden_staff}
 SKILLS = {"double_strike": double_strike, "second_spin": second_spin, "bursting_shot": bursting_shot, "fireball": fireball,
-          "blade_storm": blade_storm, "cleave": cleave, "spark": spark}
+          "blade_storm": blade_storm, "cleave": cleave}

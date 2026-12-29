@@ -42,8 +42,8 @@ namespace Pit.Presentation.Stats
                 || !_entityManager.HasComponent<HealThreshold>(_character)
                 || !_entityManager.HasComponent<ManaThreshold>(_character)
                 || !_entityManager.HasComponent<SearchRadius>(_character)
-                || !_entityManager.HasComponent<BasicAttackUse>(_character)
                 || !_entityManager.HasComponent<AutoAttack>(_character)
+                || !_entityManager.HasComponent<AutoLoot>(_character)
                 || !_rules.TryGetSingleton<DecisionRules>(out var rules)
                 || !_statRules.TryGetSingleton<StatRules>(out var statRules)
                 || !_roster.Snapshot.Value.TryFindCharacter(_character, out var character))
@@ -59,8 +59,8 @@ namespace Pit.Presentation.Stats
                 _entityManager.GetComponentData<SearchRadius>(_character).Value,
                 rules.MinSearchRadius,
                 rules.MaxSearchRadius,
-                _entityManager.GetComponentData<BasicAttackUse>(_character).IsHeldBack,
-                _entityManager.GetComponentData<AutoAttack>(_character).IsOn);
+                _entityManager.GetComponentData<AutoAttack>(_character).IsOn,
+                _entityManager.GetComponentData<AutoLoot>(_character).IsOn);
             if (!next.Equals(Snapshot.Value))
             {
                 Snapshot.Set(next);

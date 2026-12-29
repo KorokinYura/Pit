@@ -37,6 +37,7 @@ namespace Pit.Tests.Combat
             Assert.That(hit.Points(), Is.EqualTo(10), "slash: attack 12 against defense 120");
             Assert.That(hit.IsCritical, Is.False);
             Assert.That(hit.IsShot, Is.False, "a blow");
+            Assert.That(hit.SkillId, Is.EqualTo(new ContentId("slash")));
             Assert.That(hit.TargetTeam, Is.EqualTo(TeamKind.Enemies));
             Assert.That(hit.LocationIndex, Is.EqualTo(LocationIndex(sim, Arena)));
             Assert.That(math.distance(hit.Position, sim.EntityManager.GetComponentData<LocalTransform>(king).Position.xy), Is.LessThan(1e-4f));
@@ -176,6 +177,25 @@ namespace Pit.Tests.Combat
             sim.Tick();
 
             Assert.That(HitsOn(sim, king).ConvertAll(hit => hit.IsShot ? hit.ShotWay : (float2?)null), Is.EqualTo(ways));
+        }
+
+        /// <summary>Two shots alike in all but their skill: one order, by the skill's id, whichever was requested first.</summary>
+        [TestCase(5, -5)]
+        [TestCase(-5, 5)]
+        public void EqualShotsOfTwoSkills_FixedOrder(int first, int second)
+        {
+            using var sim = NewSim(new TestContent().Create());
+            var hero = Solo(sim);
+            var king = SpawnKing(sim);
+
+            foreach (int skill in new[] { first, second })
+            {
+                sim.RequestDamage(king, 5, source: hero, shotWay: new float2(1f, 0f), skillId: new ContentId(skill));
+            }
+
+            sim.Tick();
+
+            Assert.That(HitsOn(sim, king).ConvertAll(hit => hit.SkillId), Is.EqualTo(new[] { new ContentId(-5), new ContentId(5) }));
         }
 
         [Test]

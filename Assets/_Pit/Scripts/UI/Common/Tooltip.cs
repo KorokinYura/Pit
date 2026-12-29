@@ -92,7 +92,7 @@ namespace Pit.UI.Common
 
         /// <summary>
         /// Shows it whole on the canvas, from the left edge of what is hovered, over a rect it must not cover (under it when
-        /// there is no room above).
+        /// there is no room above, beside what is hovered when there is none below either).
         /// </summary>
         public void Show(RectTransform hovered, RectTransform over, string name, string description)
         {
@@ -152,10 +152,7 @@ namespace Pit.UI.Common
         public void ShowAside(RectTransform about, int enhancement, string name, string type, StringBuilder body)
         {
             Write(about, enhancement, name, _config.ItemNameColor, type, body);
-            float width = ((RectTransform)transform).rect.width;
-            float right = CornerOf(about, TopRight).x + _config.TooltipGap;
-            bool isRight = right + width <= ((RectTransform)transform.parent).rect.width;
-            PlaceBelowTop(about, isRight ? right : CornerOf(about, TopLeft).x - _config.TooltipGap - width);
+            PlaceAside(about);
             Appear();
         }
 
@@ -224,8 +221,8 @@ namespace Pit.UI.Common
         }
 
         /// <summary>
-        /// Above the rect it must not cover; without room there, below it, as ShowAt turns. Without room on either side it covers
-        /// the rect all the same: <see cref="Place"/> keeps it whole on the canvas.
+        /// Above the rect it must not cover; without room there, below it, as ShowAt turns; without room on either side, beside
+        /// what is hovered.
         /// </summary>
         private void PlaceOver(RectTransform hovered, RectTransform over)
         {
@@ -233,8 +230,25 @@ namespace Pit.UI.Common
             float above = CornerOf(over, TopLeft).y + _config.TooltipGap;
             bool hasRoom = above + height <= ((RectTransform)transform.parent).rect.height;
             float bottom = hasRoom ? above : CornerOf(over, BottomLeft).y - _config.TooltipGap - height;
-            Place(new Vector2(CornerOf(hovered, TopLeft).x, bottom));
+            if (bottom < 0f)
+            {
+                PlaceAside(hovered);
+            }
+            else
+            {
+                Place(new Vector2(CornerOf(hovered, TopLeft).x, bottom));
+            }
+
             Appear();
+        }
+
+        /// <summary>Down from the top of a rect, right of it or, without room there, left of it.</summary>
+        private void PlaceAside(RectTransform about)
+        {
+            float width = ((RectTransform)transform).rect.width;
+            float right = CornerOf(about, TopRight).x + _config.TooltipGap;
+            bool isRight = right + width <= ((RectTransform)transform.parent).rect.width;
+            PlaceBelowTop(about, isRight ? right : CornerOf(about, TopLeft).x - _config.TooltipGap - width);
         }
 
         /// <summary>Written while it may not show too, for when it may; the layout needs it on.</summary>

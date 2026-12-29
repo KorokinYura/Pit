@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -24,6 +25,8 @@ namespace Pit.ContentAssets
         [Tooltip("Multiplies the colors of the body and gear of every unit that holds the effect; of several effects with one the oldest's shows (a buff that replaced one of its group counts as old as that one); a stun's has no precedence. A channel above 1 brightens, so that a tint need not darken. White: none. Presentation only.")]
         [ColorUsage(false, true)]
         public Color HolderTint = Color.white;
+        [Tooltip("The shots of the Launched Skill as they wait over the head of whoever holds the effect, in the order they fly: as many as its Hit Count. Presentation only. Only with a Launched Skill, and required with one.")]
+        public WaitingShot[] WaitingShots = Array.Empty<WaitingShot>();
         [Header("Rules")]
         public bool IsDebuff;
         [Min(0)]
@@ -45,5 +48,7 @@ namespace Pit.ContentAssets
         public bool IsTaunt;
         [Tooltip("A stun: a unit with it neither moves, uses anything nor picks loot up, and its swing or cast is lost. It lands without a roll, and a new one starts the time anew. Only on a debuff that is no taunt, and only on a skill whose effect chance is 1000.")]
         public bool IsStun;
+        [Tooltip("The skill whose shots the effect sends off by itself while a character holds it: at the enemy of the character's last swing, else at the nearest one that fights its group. Of that skill the Hit Count is how many shots there are, the Hit Interval Ticks the time from one launch to the next, the Cooldown Ticks how soon a shot that left is back; its damage counts at the effect's strength. A plain shot at one enemy that nobody uses by itself, without mana, requirements or raises. Only on a buff that no enemy gets. None: it launches nothing.")]
+        public SkillAsset? LaunchedSkill;
     }
 }

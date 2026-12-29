@@ -21,14 +21,14 @@ namespace Pit.Tests.Performance
         public string[] LoopedByEverySecond = Array.Empty<string>();
         /// <summary>Shipped passives every tank knows that upgrade those skills.</summary>
         public string[] Upgrades = Array.Empty<string>();
-        /// <summary>Every tank holds its basic attack back between those skills.</summary>
-        public bool HoldsBackBasicAttack;
+        /// <summary>Every tank's auto-attack is off: it waits between those skills.</summary>
+        public bool IsAutoAttackOff;
         /// <summary>The looped skills' cooldown; 0: as shipped. A shooting crowd's looped shots have their own.</summary>
         public int LoopedCooldownTicks;
         /// <summary>
         /// Above 0 members of every group die by schedule, so that up to this many bodies lie in each, and every tank has the
-        /// resurrection and its scroll on the bar (<see cref="CrowdFalls"/>); it needs the wand in its hand
-        /// (<see cref="ReviveContent.Wand"/>).
+        /// resurrection and its scroll on the bar (<see cref="CrowdFalls"/>); it needs the staff in its hand
+        /// (<see cref="ReviveContent.Staff"/>).
         /// </summary>
         public int BodiesPerGroup;
         /// <summary>Whether those two slots are looped: false for the same crowd whose dead nobody raises.</summary>
@@ -46,6 +46,8 @@ namespace Pit.Tests.Performance
         public int RatMaxHp;
         /// <summary>Every rat is of one clan and helps from as far as the shipped ones do (<see cref="CrowdRun.ClanAssistRange"/>).</summary>
         public bool AreRatsOneClan;
+        /// <summary>Damage over time of three kinds lands on every rat again and again (<see cref="CrowdWounds"/>).</summary>
+        public bool IsWounding;
 
         /// <summary>
         /// Every tank picks a target of its own, every second zone's rat shoots the bow's shot too, the shots are made longer
@@ -61,6 +63,9 @@ namespace Pit.Tests.Performance
 
         /// <summary>The tanks loop the shipped force wave.</summary>
         public bool IsPushing => Looped.Contains(PushContent.Wave);
+
+        /// <summary>The tanks loop the shipped Ice spikes.</summary>
+        public bool IsSpiking => Looped.Contains(MageContent.IceSpikes);
 
         /// <summary>The tanks loop the shipped charge.</summary>
         public bool IsCharging => Looped.Contains(ChargeContent.Charge);

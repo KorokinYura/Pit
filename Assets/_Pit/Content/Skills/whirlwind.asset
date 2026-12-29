@@ -17,6 +17,7 @@ MonoBehaviour:
   Icon: {fileID: 21300000, guid: f10fa203cdde1a6458ca696fd6adc313, type: 3}
   Category: 10
   Motion: 50
+  CastClip: []
   Target: 10
   Range: 0.5
   MinRange: 0
@@ -29,15 +30,20 @@ MonoBehaviour:
   HitCount: 1
   HitIntervalTicks: 0
   ProjectileSpeed: 0
-  ProjectileSprite: {fileID: 0}
+  ProjectileClip:
+    Frames: []
+    FramesPerSecond: 8
+  HitClip:
+    Frames: []
+    FramesPerSecond: 8
   AreaRadius: 0
   ConeAngle: 0
   MaxTargets: 0
   AreaClip:
-    Frames: []
+    Ground: []
+    Strips: []
     FramesPerSecond: 8
   ConeClips: []
-  IsAreaOnGround: 0
   Effect: {fileID: 0}
   EffectChancePermille: 1000
   PushDistance: 0

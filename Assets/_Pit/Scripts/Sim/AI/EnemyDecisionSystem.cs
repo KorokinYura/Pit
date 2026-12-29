@@ -22,14 +22,14 @@ namespace Pit.Sim.AI
     /// Writes intents for living enemies. Target: its taunter (TauntRule), at any distance, when the enemy can get at it; with
     /// none, for an enemy that is aggressive or angry (IsAngry), the nearest living player unit within AggroRange that it can go for:
     /// one that stands inside its Territory and that it can either walk to (connected on the nav grid) or hit from where it stands
-    /// itself (one of its enemy-targeted skills covers it, SkillReach: in range, and for a shot with a clear line); with none there, the
+    /// itself (one of its enemy-targeted skills covers it, SkillReach: in range, with a clear line if it needs one); with none there, the
     /// unit that attacked it last (LastAttacker), for DecisionRules.RetaliationTicks after its last attack, while it is alive in the
     /// location, has not fallen since and can be gone for in the same way; with none of these, the one it goes round something after
     /// (ChaseMemory), for as long as that way was and a share more, while it is still alive there, has not fallen since and can be gone
     /// for, until its basic attack reaches it. With a target the enemy uses the first enemy-targeted skill that
     /// covers it and that it can use now (SkillUsability; its skills, then the basic attack); when the basic attack covers it
     /// but none is usable now, or the target can't be walked to, it waits in place; otherwise it walks until the basic attack
-    /// covers the target, for a shot in range with its line blocked on toward the target; when the way there leads round something, a
+    /// covers the target, in range with the line it needs blocked on toward the target; when the way there leads round something, a
     /// basic attack that needn't be used beside its target sends it to the nearest place that covers it instead (Stands); a swinging or
     /// pushed enemy (BusyUnits) gets no ActionIntent until its swing has landed or the push is over. Without a target it walks back home,
     /// LedOut on its way when the target it had went outside the territory.
@@ -345,12 +345,11 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// A passive enemy fights as an aggressive one while it had a target in the last tick (its EnemyTarget, not yet written in
-        /// this one) or was attacked lately, itself or one of its clan near it, whether or not that attacker still lives.
+        /// DecisionRules.IsAngry with the target it had in the last tick: its EnemyTarget is not yet written in this one.
         /// </summary>
         private bool IsAngry(Entity enemy, ref EnemyDecisionContext context)
         {
-            return context.Targets[enemy].Value != Entity.Null || context.Rules.IsAttackRecent(context.LastAttackers[enemy], context.Tick);
+            return context.Rules.IsAngry(context.Targets[enemy].Value, context.LastAttackers[enemy], context.Tick);
         }
 
         /// <summary>
@@ -378,7 +377,7 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// The enemy can walk to the target or hit it from here (CanHitFromHere, asked second: a shot's line costs a ray). A
+        /// The enemy can walk to the target or hit it from here (CanHitFromHere, asked second: a line costs a ray). A
         /// target it can't walk to would make movement search the whole grid on every replan and freeze the enemy, so one it
         /// can't hit from here either is no target. <paramref name="canWalkTo"/> tells which case it is.
         /// </summary>
@@ -407,7 +406,7 @@ namespace Pit.Sim.AI
 
         /// <summary>
         /// The first skill aimed at enemies that covers the target and that the enemy can use now: own skills in order, then
-        /// the basic attack. A shot's line is asked for last, so only a usable one in range casts its ray.
+        /// the basic attack. The line is asked for last, so only a usable one in range casts its ray.
         /// </summary>
         private bool TryPickSkill(Entity enemy, ref EnemyBlob definition, in UnitBody body, in UnitBody target, ref EnemyDecisionContext context, out ContentId skillId)
         {

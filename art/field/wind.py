@@ -30,7 +30,7 @@ FIELD, VILLAGE = "Placeholders", "Village/Objects"
 # Trees and bushes bend as one: the top's sway at bend 1 and the leaves' flutter in art pixels, and the height above the
 # foot where the leaves begin.
 TREES = {
-    "tree": (5.0, 1.5, 60), "pine": (6.0, 1.0, 28), "birch": (6.0, 1.7, 56), "dead_tree": (2.6, 0.0, 0),
+    "tree": (5.0, 1.5, 64), "pine": (6.0, 1.0, 28), "birch": (6.0, 1.7, 56), "dead_tree": (2.6, 0.0, 0),
     "young_tree": (3.4, 1.2, 34), "young_birch": (3.8, 1.3, 30), "young_pine": (3.6, 0.9, 14), "bush": (1.6, 1.0, 6),
 }
 # Low plants are several stalks, each standing on its own spot: the tallest stalk's sway and flutter at its tip.

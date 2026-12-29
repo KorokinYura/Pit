@@ -1,0 +1,2887 @@
+fileFormatVersion: 2
+guid: 0d79c94089ec40f4d98265b9a424a068
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -4422886812987350359
+    second: arrow_rain_parts_0
+  - first:
+      213: 7534014263196721508
+    second: arrow_rain_parts_1
+  - first:
+      213: 4104432296419252504
+    second: arrow_rain_parts_2
+  - first:
+      213: -9125128917249241595
+    second: arrow_rain_parts_3
+  - first:
+      213: 8658100969160802943
+    second: arrow_rain_parts_4
+  - first:
+      213: 5440078198992426831
+    second: arrow_rain_parts_5
+  - first:
+      213: 5253928927156853221
+    second: arrow_rain_parts_6
+  - first:
+      213: 3026575067524153217
+    second: arrow_rain_parts_7
+  - first:
+      213: 1042975628006576014
+    second: arrow_rain_parts_8
+  - first:
+      213: 5921483555065010626
+    second: arrow_rain_parts_9
+  - first:
+      213: -2080944132091899657
+    second: arrow_rain_parts_10
+  - first:
+      213: 3281707191755233505
+    second: arrow_rain_parts_11
+  - first:
+      213: 9034742180356037402
+    second: arrow_rain_parts_12
+  - first:
+      213: 717029899191805458
+    second: arrow_rain_parts_13
+  - first:
+      213: -7733527823499977456
+    second: arrow_rain_parts_14
+  - first:
+      213: -1125259146554678651
+    second: arrow_rain_parts_15
+  - first:
+      213: -33878460070834213
+    second: arrow_rain_parts_16
+  - first:
+      213: -2939373935314548224
+    second: arrow_rain_parts_17
+  - first:
+      213: -5482971649081217164
+    second: arrow_rain_parts_18
+  - first:
+      213: 706338592607707059
+    second: arrow_rain_parts_19
+  - first:
+      213: -692483094565197374
+    second: arrow_rain_parts_20
+  - first:
+      213: -1353562835644675636
+    second: arrow_rain_parts_21
+  - first:
+      213: -4292625744199473198
+    second: arrow_rain_parts_22
+  - first:
+      213: -6078755452681692043
+    second: arrow_rain_parts_23
+  - first:
+      213: -6255174500297555644
+    second: arrow_rain_parts_24
+  - first:
+      213: 8637461288483000057
+    second: arrow_rain_parts_25
+  - first:
+      213: -3723682412366131814
+    second: arrow_rain_parts_26
+  - first:
+      213: 8324897146840421331
+    second: arrow_rain_parts_27
+  - first:
+      213: -3930479143302351381
+    second: arrow_rain_parts_28
+  - first:
+      213: -1040127860032286491
+    second: arrow_rain_parts_29
+  - first:
+      213: 5177991194644687395
+    second: arrow_rain_parts_30
+  - first:
+      213: 7297696232810787913
+    second: arrow_rain_parts_31
+  - first:
+      213: -8121307994240853724
+    second: arrow_rain_parts_32
+  - first:
+      213: 7494953095715787031
+    second: arrow_rain_parts_33
+  - first:
+      213: 161289791907164950
+    second: arrow_rain_parts_34
+  - first:
+      213: 7028203529181405070
+    second: arrow_rain_parts_35
+  - first:
+      213: 9095952897724993829
+    second: arrow_rain_parts_36
+  - first:
+      213: -7373129833346815617
+    second: arrow_rain_parts_37
+  - first:
+      213: 4532090478108479738
+    second: arrow_rain_parts_38
+  - first:
+      213: 3203577403610207479
+    second: arrow_rain_parts_39
+  - first:
+      213: -4521367489145221134
+    second: arrow_rain_parts_40
+  - first:
+      213: 6174591903413225702
+    second: arrow_rain_parts_41
+  - first:
+      213: 3839767891696122854
+    second: arrow_rain_parts_42
+  - first:
+      213: -2776491043340372010
+    second: arrow_rain_parts_43
+  - first:
+      213: -8650492724274833955
+    second: arrow_rain_parts_44
+  - first:
+      213: -5664165069280210740
+    second: arrow_rain_parts_45
+  - first:
+      213: -414692684321841170
+    second: arrow_rain_parts_46
+  - first:
+      213: -6818348432592088360
+    second: arrow_rain_parts_47
+  - first:
+      213: -6197818724371595597
+    second: arrow_rain_parts_48
+  - first:
+      213: -3886002177263177565
+    second: arrow_rain_parts_49
+  - first:
+      213: -7430593077149844987
+    second: arrow_rain_parts_50
+  - first:
+      213: 4747600258265497016
+    second: arrow_rain_parts_51
+  - first:
+      213: -1975106239896073090
+    second: arrow_rain_parts_52
+  - first:
+      213: 4991313008030429464
+    second: arrow_rain_parts_53
+  - first:
+      213: 4021136821534364308
+    second: arrow_rain_parts_54
+  - first:
+      213: 2119880546109643880
+    second: arrow_rain_parts_55
+  - first:
+      213: -7922649719765135712
+    second: arrow_rain_parts_56
+  - first:
+      213: 396725462656979777
+    second: arrow_rain_parts_57
+  - first:
+      213: -903218657203115200
+    second: arrow_rain_parts_58
+  - first:
+      213: -1073074603891020825
+    second: arrow_rain_parts_59
+  - first:
+      213: -6843303084094610115
+    second: arrow_rain_parts_60
+  - first:
+      213: -8298534157147686145
+    second: arrow_rain_parts_61
+  - first:
+      213: 6247648524722102715
+    second: arrow_rain_parts_62
+  - first:
+      213: -5863228359585990517
+    second: arrow_rain_parts_63
+  - first:
+      213: -3720688727303530444
+    second: arrow_rain_parts_64
+  - first:
+      213: -4902618432216600797
+    second: arrow_rain_parts_65
+  - first:
+      213: -4644525514293982863
+    second: arrow_rain_parts_66
+  - first:
+      213: 1510483130143476179
+    second: arrow_rain_parts_67
+  - first:
+      213: -4934626167176366807
+    second: arrow_rain_parts_68
+  - first:
+      213: -4651826024110098843
+    second: arrow_rain_parts_69
+  - first:
+      213: -1157982315334487523
+    second: arrow_rain_parts_70
+  - first:
+      213: 2949022577581120506
+    second: arrow_rain_parts_71
+  - first:
+      213: 6131539140134733976
+    second: arrow_rain_parts_72
+  - first:
+      213: -2798100007965832452
+    second: arrow_rain_parts_73
+  - first:
+      213: 6684680375636316521
+    second: arrow_rain_parts_74
+  - first:
+      213: 2483855446512046366
+    second: arrow_rain_parts_75
+  - first:
+      213: 8417715283835694913
+    second: arrow_rain_parts_76
+  - first:
+      213: -8948559332876647840
+    second: arrow_rain_parts_77
+  - first:
+      213: 5785160884685388889
+    second: arrow_rain_parts_78
+  - first:
+      213: -7892747368184207912
+    second: arrow_rain_parts_79
+  - first:
+      213: -1464279693942457384
+    second: arrow_rain_parts_80
+  - first:
+      213: -1314412909378841441
+    second: arrow_rain_parts_81
+  - first:
+      213: 1773136897961434577
+    second: arrow_rain_parts_82
+  - first:
+      213: 3524117677514118617
+    second: arrow_rain_parts_83
+  - first:
+      213: 6992089773203805947
+    second: arrow_rain_parts_84
+  - first:
+      213: 2387562522718402161
+    second: arrow_rain_parts_85
+  - first:
+      213: 165713932598043020
+    second: arrow_rain_parts_86
+  - first:
+      213: 2411248525227961657
+    second: arrow_rain_parts_87
+  - first:
+      213: -8540222331354154118
+    second: arrow_rain_parts_88
+  - first:
+      213: -320752089608680216
+    second: arrow_rain_parts_89
+  - first:
+      213: -1295080755650071635
+    second: arrow_rain_parts_90
+  - first:
+      213: -5289564509236246497
+    second: arrow_rain_parts_91
+  - first:
+      213: -6360061995169861229
+    second: arrow_rain_parts_92
+  - first:
+      213: 2285792965072157145
+    second: arrow_rain_parts_93
+  - first:
+      213: -6995488091579811883
+    second: arrow_rain_parts_94
+  - first:
+      213: 8036347120799486623
+    second: arrow_rain_parts_95
+  - first:
+      213: 5503045675384049734
+    second: arrow_rain_parts_96
+  - first:
+      213: -7634317250155298043
+    second: arrow_rain_parts_97
+  - first:
+      213: 6283925079287444343
+    second: arrow_rain_parts_98
+  - first:
+      213: 6936407892503936751
+    second: arrow_rain_parts_99
+  - first:
+      213: -854952005982582764
+    second: arrow_rain_parts_100
+  - first:
+      213: 8813294375011039245
+    second: arrow_rain_parts_101
+  - first:
+      213: 2676688065256700618
+    second: arrow_rain_parts_102
+  - first:
+      213: 474091769446717984
+    second: arrow_rain_parts_103
+  - first:
+      213: 3222413303274508494
+    second: arrow_rain_parts_104
+  - first:
+      213: 6645229887932060179
+    second: arrow_rain_parts_105
+  - first:
+      213: -6815599730709307061
+    second: arrow_rain_parts_106
+  - first:
+      213: -3191429593944470289
+    second: arrow_rain_parts_107
+  - first:
+      213: -2765436862360993255
+    second: arrow_rain_parts_108
+  - first:
+      213: 261520687764608290
+    second: arrow_rain_parts_109
+  - first:
+      213: 8914511198455640112
+    second: arrow_rain_parts_110
+  - first:
+      213: 1570189280206577379
+    second: arrow_rain_parts_111
+  - first:
+      213: -152103999477158380
+    second: arrow_rain_parts_112
+  - first:
+      213: 7055609830226376768
+    second: arrow_rain_parts_113
+  - first:
+      213: -684974328334204261
+    second: arrow_rain_parts_114
+  - first:
+      213: -4247535796072352635
+    second: arrow_rain_parts_115
+  - first:
+      213: -132094499794108827
+    second: arrow_rain_parts_116
+  - first:
+      213: -5929640862361138304
+    second: arrow_rain_parts_117
+  - first:
+      213: 352932442983786001
+    second: arrow_rain_parts_118
+  - first:
+      213: -871917000924657972
+    second: arrow_rain_parts_119
+  - first:
+      213: -7809064895317107022
+    second: arrow_rain_parts_120
+  - first:
+      213: 657593602076169799
+    second: arrow_rain_parts_121
+  - first:
+      213: -3072018919554589010
+    second: arrow_rain_parts_122
+  - first:
+      213: 7875946333021829876
+    second: arrow_rain_parts_123
+  - first:
+      213: 2881123568404494851
+    second: arrow_rain_parts_124
+  - first:
+      213: 1266692461553117115
+    second: arrow_rain_parts_125
+  - first:
+      213: 2556471209639857056
+    second: arrow_rain_parts_126
+  - first:
+      213: 674321231775847494
+    second: arrow_rain_parts_127
+  - first:
+      213: 2791080106665522020
+    second: arrow_rain_parts_128
+  - first:
+      213: 3587700704466027072
+    second: arrow_rain_parts_129
+  - first:
+      213: 602110455559429592
+    second: arrow_rain_parts_130
+  - first:
+      213: 5787689060135355562
+    second: arrow_rain_parts_131
+  - first:
+      213: 5708085992156335365
+    second: arrow_rain_parts_132
+  - first:
+      213: 1552660736944238910
+    second: arrow_rain_parts_133
+  - first:
+      213: 5056538400497122975
+    second: arrow_rain_parts_134
+  - first:
+      213: -5840565875008104035
+    second: arrow_rain_parts_135
+  - first:
+      213: 4156304241147467275
+    second: arrow_rain_parts_136
+  - first:
+      213: 3537248561291903667
+    second: arrow_rain_parts_137
+  - first:
+      213: 6054781688246635498
+    second: arrow_rain_parts_138
+  - first:
+      213: 7688778594362348201
+    second: arrow_rain_parts_139
+  - first:
+      213: 5614406471082001155
+    second: arrow_rain_parts_140
+  - first:
+      213: 4586068680981988475
+    second: arrow_rain_parts_141
+  - first:
+      213: 8071959580524724360
+    second: arrow_rain_parts_142
+  - first:
+      213: 6932597182262021768
+    second: arrow_rain_parts_143
+  - first:
+      213: 4354504932996028251
+    second: arrow_rain_parts_144
+  - first:
+      213: 4684325682669445589
+    second: arrow_rain_parts_145
+  - first:
+      213: -1599316304261483406
+    second: arrow_rain_parts_146
+  - first:
+      213: 3191056052617747274
+    second: arrow_rain_parts_147
+  - first:
+      213: -1892985567987466029
+    second: arrow_rain_parts_148
+  - first:
+      213: 4041053958014236193
+    second: arrow_rain_parts_149
+  - first:
+      213: 8232126332066496600
+    second: arrow_rain_parts_150
+  - first:
+      213: 7581177065396728902
+    second: arrow_rain_parts_151
+  - first:
+      213: -4323451858603483448
+    second: arrow_rain_parts_152
+  - first:
+      213: 6386397023374160573
+    second: arrow_rain_parts_153
+  - first:
+      213: -5300143643731374657
+    second: arrow_rain_parts_154
+  - first:
+      213: -756302722187426525
+    second: arrow_rain_parts_155
+  - first:
+      213: 2219262914020819664
+    second: arrow_rain_parts_156
+  - first:
+      213: 6841733325243861365
+    second: arrow_rain_parts_157
+  - first:
+      213: 1933459195495632605
+    second: arrow_rain_parts_158
+  - first:
+      213: 7133313291459074486
+    second: arrow_rain_parts_159
+  - first:
+      213: 3426203242079251616
+    second: arrow_rain_parts_160
+  - first:
+      213: -4494091753398601962
+    second: arrow_rain_parts_161
+  - first:
+      213: -4294401034255805223
+    second: arrow_rain_parts_162
+  - first:
+      213: 5008326299388178278
+    second: arrow_rain_parts_163
+  - first:
+      213: 1922748736452774359
+    second: arrow_rain_parts_164
+  - first:
+      213: -5607479094052024267
+    second: arrow_rain_parts_165
+  - first:
+      213: -3907146298962397658
+    second: arrow_rain_parts_166
+  - first:
+      213: -3595022999083760656
+    second: arrow_rain_parts_167
+  - first:
+      213: 8824738168679524475
+    second: arrow_rain_parts_168
+  - first:
+      213: 9087933462510202629
+    second: arrow_rain_parts_169
+  - first:
+      213: -9073779929829460022
+    second: arrow_rain_parts_170
+  - first:
+      213: 3783190981773084942
+    second: arrow_rain_parts_171
+  - first:
+      213: -6693670532317296844
+    second: arrow_rain_parts_172
+  - first:
+      213: 2693043871197548424
+    second: arrow_rain_parts_173
+  - first:
+      213: 7734208498014870003
+    second: arrow_rain_parts_174
+  - first:
+      213: 2062815884721241248
+    second: arrow_rain_parts_175
+  - first:
+      213: -5828454608309477893
+    second: arrow_rain_parts_176
+  - first:
+      213: -3592917983943074812
+    second: arrow_rain_parts_177
+  - first:
+      213: 4788930645420325466
+    second: arrow_rain_parts_178
+  - first:
+      213: -3499375979954659498
+    second: arrow_rain_parts_179
+  - first:
+      213: 5875758679629868400
+    second: arrow_rain_parts_180
+  - first:
+      213: -1119787283019373922
+    second: arrow_rain_parts_181
+  - first:
+      213: -2369150821496440185
+    second: arrow_rain_parts_182
+  - first:
+      213: -5109293043169684957
+    second: arrow_rain_parts_183
+  - first:
+      213: -3413718504545060111
+    second: arrow_rain_parts_184
+  - first:
+      213: 8346138336931347470
+    second: arrow_rain_parts_185
+  - first:
+      213: -6157710792898649588
+    second: arrow_rain_parts_186
+  - first:
+      213: -7732992756515002832
+    second: arrow_rain_parts_187
+  - first:
+      213: 403026048183033285
+    second: arrow_rain_parts_188
+  - first:
+      213: -8931950939759001919
+    second: arrow_rain_parts_189
+  - first:
+      213: 3405371456824588824
+    second: arrow_rain_parts_190
+  - first:
+      213: 2714912374732387938
+    second: arrow_rain_parts_191
+  - first:
+      213: -5313235102918412065
+    second: arrow_rain_parts_192
+  - first:
+      213: -2056195792250669617
+    second: arrow_rain_parts_193
+  - first:
+      213: -7924376655873552125
+    second: arrow_rain_parts_194
+  - first:
+      213: 4882490292200096130
+    second: arrow_rain_parts_195
+  - first:
+      213: 4720182276221038069
+    second: arrow_rain_parts_196
+  - first:
+      213: -3290273152965543323
+    second: arrow_rain_parts_197
+  - first:
+      213: 1438589427297363971
+    second: arrow_rain_parts_198
+  - first:
+      213: 623628658884729167
+    second: arrow_rain_parts_199
+  - first:
+      213: 3739413009341690530
+    second: arrow_rain_parts_200
+  - first:
+      213: 1962768816129600797
+    second: arrow_rain_parts_201
+  - first:
+      213: 1420304594245416567
+    second: arrow_rain_parts_202
+  - first:
+      213: -2655822550493304918
+    second: arrow_rain_parts_203
+  - first:
+      213: -3893300539565772144
+    second: arrow_rain_parts_204
+  - first:
+      213: -7543098303492251482
+    second: arrow_rain_parts_205
+  - first:
+      213: -3579062662369247103
+    second: arrow_rain_parts_206
+  - first:
+      213: 7299207568240647792
+    second: arrow_rain_parts_207
+  - first:
+      213: 3925204844547708122
+    second: arrow_rain_parts_208
+  - first:
+      213: -4179431552539653829
+    second: arrow_rain_parts_209
+  - first:
+      213: 4478625843293182442
+    second: arrow_rain_parts_210
+  - first:
+      213: -1430714084450459654
+    second: arrow_rain_parts_211
+  - first:
+      213: -2318843028704625458
+    second: arrow_rain_parts_212
+  - first:
+      213: -4313347888173439892
+    second: arrow_rain_parts_213
+  - first:
+      213: -8827600357034720005
+    second: arrow_rain_parts_214
+  - first:
+      213: -2398395101051142097
+    second: arrow_rain_parts_215
+  - first:
+      213: -1076202309749858882
+    second: arrow_rain_parts_216
+  - first:
+      213: -2301051403939566503
+    second: arrow_rain_parts_217
+  - first:
+      213: 4666876923559071488
+    second: arrow_rain_parts_218
+  - first:
+      213: -5650273968352876692
+    second: arrow_rain_parts_219
+  - first:
+      213: -6149263458913522122
+    second: arrow_rain_parts_220
+  - first:
+      213: 3136862341344668272
+    second: arrow_rain_parts_221
+  - first:
+      213: -2225717919963390881
+    second: arrow_rain_parts_222
+  - first:
+      213: 9177450398425925528
+    second: arrow_rain_parts_223
+  - first:
+      213: 4123327024772442525
+    second: arrow_rain_parts_224
+  - first:
+      213: -5523544733448672011
+    second: arrow_rain_parts_225
+  - first:
+      213: 8783118649228814467
+    second: arrow_rain_parts_226
+  - first:
+      213: -7922484398807836024
+    second: arrow_rain_parts_227
+  - first:
+      213: -7643662050586938822
+    second: arrow_rain_parts_228
+  - first:
+      213: -6915518174038188200
+    second: arrow_rain_parts_229
+  - first:
+      213: 6193271811723848069
+    second: arrow_rain_parts_230
+  - first:
+      213: 5019453351583514704
+    second: arrow_rain_parts_231
+  - first:
+      213: 4090414354723302617
+    second: arrow_rain_parts_232
+  - first:
+      213: 4713781998407099932
+    second: arrow_rain_parts_233
+  - first:
+      213: 2289026997017823056
+    second: arrow_rain_parts_234
+  - first:
+      213: 1273843889613233266
+    second: arrow_rain_parts_235
+  - first:
+      213: 6907608529013804346
+    second: arrow_rain_parts_236
+  - first:
+      213: 5567227596229500405
+    second: arrow_rain_parts_237
+  - first:
+      213: -2518488237125479588
+    second: arrow_rain_parts_238
+  - first:
+      213: -1847892717880430026
+    second: arrow_rain_parts_239
+  - first:
+      213: -8890124421623018422
+    second: arrow_rain_parts_240
+  - first:
+      213: 5799044371399103935
+    second: arrow_rain_parts_241
+  - first:
+      213: 2144867975750415138
+    second: arrow_rain_parts_242
+  - first:
+      213: -1850685818313664180
+    second: arrow_rain_parts_243
+  - first:
+      213: 8795895236871098418
+    second: arrow_rain_parts_244
+  - first:
+      213: -8842592580861445953
+    second: arrow_rain_parts_245
+  - first:
+      213: 4838955735797220878
+    second: arrow_rain_parts_246
+  - first:
+      213: -3977426286849726603
+    second: arrow_rain_parts_247
+  - first:
+      213: 4723341967738836474
+    second: arrow_rain_parts_248
+  - first:
+      213: -7982459620217784092
+    second: arrow_rain_parts_249
+  - first:
+      213: -1766967906451159409
+    second: arrow_rain_parts_250
+  - first:
+      213: 5717076981089229065
+    second: arrow_rain_parts_251
+  - first:
+      213: 982094616145849126
+    second: arrow_rain_parts_252
+  - first:
+      213: 6608416130929792240
+    second: arrow_rain_parts_253
+  - first:
+      213: 108814631331869152
+    second: arrow_rain_parts_254
+  - first:
+      213: 6958598644700277281
+    second: arrow_rain_parts_255
+  - first:
+      213: 8284987108311579865
+    second: arrow_rain_parts_256
+  - first:
+      213: -7185796694415141455
+    second: arrow_rain_parts_257
+  - first:
+      213: -4136183575648013320
+    second: arrow_rain_parts_258
+  - first:
+      213: 2487148538220584680
+    second: arrow_rain_parts_259
+  - first:
+      213: -3824816338120702757
+    second: arrow_rain_parts_260
+  - first:
+      213: 3469261038989833235
+    second: arrow_rain_parts_261
+  - first:
+      213: -1433012574449432255
+    second: arrow_rain_parts_262
+  - first:
+      213: -3505384700903832336
+    second: arrow_rain_parts_263
+  - first:
+      213: 7603351346060615721
+    second: arrow_rain_parts_264
+  - first:
+      213: 7599899461374207972
+    second: arrow_rain_parts_265
+  - first:
+      213: 4378787578183084169
+    second: arrow_rain_parts_266
+  - first:
+      213: 3605695844853266922
+    second: arrow_rain_parts_267
+  - first:
+      213: -1395307310281480413
+    second: arrow_rain_parts_268
+  - first:
+      213: -8896851156967824128
+    second: arrow_rain_parts_269
+  - first:
+      213: 4589615661029508091
+    second: arrow_rain_parts_270
+  - first:
+      213: -4320707876429480819
+    second: arrow_rain_parts_271
+  - first:
+      213: -1936593540674047210
+    second: arrow_rain_parts_272
+  - first:
+      213: 2096467799632792812
+    second: arrow_rain_parts_273
+  - first:
+      213: -2768930786482552331
+    second: arrow_rain_parts_274
+  - first:
+      213: 6058311565704013364
+    second: arrow_rain_parts_275
+  - first:
+      213: 8007615193504166607
+    second: arrow_rain_parts_276
+  - first:
+      213: -1914360243900119166
+    second: arrow_rain_parts_277
+  - first:
+      213: 4644646073325440693
+    second: arrow_rain_parts_278
+  - first:
+      213: -6900974601046027080
+    second: arrow_rain_parts_279
+  - first:
+      213: -6869797298088034244
+    second: arrow_rain_parts_280
+  - first:
+      213: 8850676107823772250
+    second: arrow_rain_parts_281
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: arrow_rain_parts_ground_0
+      rect:
+        serializedVersion: 2
+        x: 892
+        y: 162
+        width: 118
+        height: 59
+      alignment: 9
+      pivot: {x: 0.48305085, y: 0.45762712}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c786f6d64b5178a40adb0b2b22e08594
+      internalID: 240141562
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_ground_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 91
+        width: 118
+        height: 59
+      alignment: 9
+      pivot: {x: 0.48305085, y: 0.45762712}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 86677938dd00f9f4696675e39cbfd308
+      internalID: -1883584878
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_ground_2
+      rect:
+        serializedVersion: 2
+        x: 271
+        y: 159
+        width: 118
+        height: 62
+      alignment: 9
+      pivot: {x: 0.48305085, y: 0.48387095}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3e7a6d02bfde8684699a2bf30f418e91
+      internalID: 233078882
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_ground_3
+      rect:
+        serializedVersion: 2
+        x: 391
+        y: 159
+        width: 118
+        height: 62
+      alignment: 9
+      pivot: {x: 0.48305085, y: 0.48387095}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2b620b8af60ec8d4c9a5ef40218b872b
+      internalID: 536576651
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_ground_4
+      rect:
+        serializedVersion: 2
+        x: 511
+        y: 159
+        width: 118
+        height: 62
+      alignment: 9
+      pivot: {x: 0.48305085, y: 0.48387095}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8354eaee402c37642b9fef7fc8722e9d
+      internalID: -722358390
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_ground_8
+      rect:
+        serializedVersion: 2
+        x: 631
+        y: 159
+        width: 118
+        height: 62
+      alignment: 9
+      pivot: {x: 0.48305085, y: 0.48387095}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1627850f47a3ad9448b147d5011ff07a
+      internalID: 538237661
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_ground_9
+      rect:
+        serializedVersion: 2
+        x: 751
+        y: 159
+        width: 118
+        height: 62
+      alignment: 9
+      pivot: {x: 0.48305085, y: 0.48387095}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5e971a043be7a454f8875f8527b83d39
+      internalID: 1190432851
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_ground_10
+      rect:
+        serializedVersion: 2
+        x: 120
+        y: 93
+        width: 102
+        height: 57
+      alignment: 9
+      pivot: {x: 0.43137255, y: 0.5263158}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 60aad740d828e784f8ee6533e653c78f
+      internalID: 1500186022
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_ground_11
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 93
+        width: 100
+        height: 57
+      alignment: 9
+      pivot: {x: 0.42, y: 0.5263158}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 33049cb6e01fc2e46906bd100a481790
+      internalID: -1769211881
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_ground_12
+      rect:
+        serializedVersion: 2
+        x: 419
+        y: 17
+        width: 1
+        height: 1
+      alignment: 9
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7dd9d53a9e918ee40bfc93149fdd0275
+      internalID: -321247781
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_1_0
+      rect:
+        serializedVersion: 2
+        x: 570
+        y: 234
+        width: 27
+        height: 90
+      alignment: 9
+      pivot: {x: 1.2962962, y: -0.022222223}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 262674be0d556024d99c7509efd31c91
+      internalID: 1040501197
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_1_1
+      rect:
+        serializedVersion: 2
+        x: 871
+        y: 159
+        width: 19
+        height: 62
+      alignment: 9
+      pivot: {x: 1.3157895, y: -0.032258064}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 05dcc709e61c8b5449521c3e5ef44dd5
+      internalID: -249344337
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_1_2
+      rect:
+        serializedVersion: 2
+        x: 771
+        y: 20
+        width: 23
+        height: 20
+      alignment: 9
+      pivot: {x: 0.9130435, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c31e5dfb1aafdf042bd44c02a2eb78a1
+      internalID: 1949809685
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_1_3
+      rect:
+        serializedVersion: 2
+        x: 796
+        y: 20
+        width: 23
+        height: 20
+      alignment: 9
+      pivot: {x: 1, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6097465b56a12754e87792e7b3be68c2
+      internalID: -346457322
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_1_4
+      rect:
+        serializedVersion: 2
+        x: 743
+        y: 20
+        width: 26
+        height: 20
+      alignment: 9
+      pivot: {x: 0.7692308, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fd2c59479315d9940ad4424ea2005c8c
+      internalID: -1081083024
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_1_5
+      rect:
+        serializedVersion: 2
+        x: 714
+        y: 20
+        width: 27
+        height: 20
+      alignment: 9
+      pivot: {x: 0.7407407, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5b5018b05a6639e46b5d697b3c67a622
+      internalID: -304604727
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_1_6
+      rect:
+        serializedVersion: 2
+        x: 821
+        y: 20
+        width: 20
+        height: 20
+      alignment: 9
+      pivot: {x: 1, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aa030343bfce57c4ab718ad347da22c1
+      internalID: 1076077383
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_1_8
+      rect:
+        serializedVersion: 2
+        x: 843
+        y: 20
+        width: 20
+        height: 20
+      alignment: 9
+      pivot: {x: 1, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e3a648f499394324e9f960aca462c20d
+      internalID: 1987360771
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_1_10
+      rect:
+        serializedVersion: 2
+        x: 359
+        y: 3
+        width: 8
+        height: 15
+      alignment: 9
+      pivot: {x: 1, y: 0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cad236ac29487dd468243d305322efc1
+      internalID: -1915826011
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_2_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 223
+        width: 121
+        height: 101
+      alignment: 9
+      pivot: {x: 0.5206612, y: 0.00990099}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 564725c039219014c86a398bb494c4bf
+      internalID: 724315909
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_2_1
+      rect:
+        serializedVersion: 2
+        x: 599
+        y: 252
+        width: 107
+        height: 72
+      alignment: 9
+      pivot: {x: 0.43925235, y: 0.013888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f3f5a7ceb5c45594397a82617bc00ad4
+      internalID: -1660024408
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_2_2
+      rect:
+        serializedVersion: 2
+        x: 354
+        y: 43
+        width: 105
+        height: 21
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4f0c5f5fe734a2547b85d600f50a195d
+      internalID: 327013502
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_2_3
+      rect:
+        serializedVersion: 2
+        x: 242
+        y: 43
+        width: 110
+        height: 21
+      alignment: 9
+      pivot: {x: 0.43636364, y: 0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d2f396a715ecc804daf0ccf24f23ca2b
+      internalID: 607108197
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_2_4
+      rect:
+        serializedVersion: 2
+        x: 461
+        y: 43
+        width: 103
+        height: 21
+      alignment: 9
+      pivot: {x: 0.47572815, y: 0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 182ed3809a85283438bf8f2ac8b4a050
+      internalID: 836450279
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_2_5
+      rect:
+        serializedVersion: 2
+        x: 566
+        y: 43
+        width: 101
+        height: 21
+      alignment: 9
+      pivot: {x: 0.46534654, y: 0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: afbe421be29eda643a4e4533d3f61e58
+      internalID: 2147119550
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_2_6
+      rect:
+        serializedVersion: 2
+        x: 669
+        y: 43
+        width: 101
+        height: 21
+      alignment: 9
+      pivot: {x: 0.46534654, y: 0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 93fcf699a93a8a946b383ae4ec2eea58
+      internalID: 159167311
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_2_8
+      rect:
+        serializedVersion: 2
+        x: 772
+        y: 43
+        width: 101
+        height: 21
+      alignment: 9
+      pivot: {x: 0.46534654, y: 0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7e70f3488cf806b4c9af79f1a62b8527
+      internalID: -2138322395
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_2_9
+      rect:
+        serializedVersion: 2
+        x: 875
+        y: 43
+        width: 101
+        height: 21
+      alignment: 9
+      pivot: {x: 0.46534654, y: 0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 843cf41dd55da864b98fe6866e4caeb6
+      internalID: 1227584132
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_2_10
+      rect:
+        serializedVersion: 2
+        x: 865
+        y: 21
+        width: 83
+        height: 19
+      alignment: 9
+      pivot: {x: 0.56626505, y: -0.05263158}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cb419b50e7b84ac489cfb95d72616a02
+      internalID: -1671799155
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_2_11
+      rect:
+        serializedVersion: 2
+        x: 369
+        y: 3
+        width: 8
+        height: 15
+      alignment: 9
+      pivot: {x: -3.5, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 67d029df45090f94fa5e5ebc3d80fbc8
+      internalID: 122634234
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_3_0
+      rect:
+        serializedVersion: 2
+        x: 771
+        y: 126
+        width: 58
+        height: 24
+      alignment: 9
+      pivot: {x: 0.94827586, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 83c1be8cdc12ab04b816c7ae98265311
+      internalID: -1467099941
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_3_1
+      rect:
+        serializedVersion: 2
+        x: 233
+        y: 225
+        width: 59
+        height: 99
+      alignment: 9
+      pivot: {x: 0.9322034, y: 0.030303031}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1b04ce96ced485c42bea9f0944687b33
+      internalID: -872783001
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_3_2
+      rect:
+        serializedVersion: 2
+        x: 934
+        y: 254
+        width: 61
+        height: 70
+      alignment: 9
+      pivot: {x: 0.91803277, y: 0.042857144}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 60ff305e1a3764a4c8718bf5d8ddccd0
+      internalID: 2091081582
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_3_3
+      rect:
+        serializedVersion: 2
+        x: 404
+        y: 126
+        width: 74
+        height: 24
+      alignment: 9
+      pivot: {x: 0.7702703, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e0a9a8b44e434f64a88b881ec7330f34
+      internalID: -669147812
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_3_4
+      rect:
+        serializedVersion: 2
+        x: 556
+        y: 126
+        width: 73
+        height: 24
+      alignment: 9
+      pivot: {x: 0.75342464, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 838b21063c6ff5f419b53d895086197e
+      internalID: -1339407629
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_3_5
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 126
+        width: 74
+        height: 24
+      alignment: 9
+      pivot: {x: 0.7432432, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9b7ee2ab1ba7ad9459aafc3b2d801bf2
+      internalID: -831405105
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_3_6
+      rect:
+        serializedVersion: 2
+        x: 326
+        y: 126
+        width: 76
+        height: 24
+      alignment: 9
+      pivot: {x: 0.7236842, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cc67329539156cf438179f3c07584a0f
+      internalID: -1829628176
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_3_7
+      rect:
+        serializedVersion: 2
+        x: 631
+        y: 126
+        width: 68
+        height: 24
+      alignment: 9
+      pivot: {x: 0.8088235, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2e6391aed2ccc8b438847beacabc3ca9
+      internalID: -1808552732
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_3_8
+      rect:
+        serializedVersion: 2
+        x: 701
+        y: 126
+        width: 68
+        height: 24
+      alignment: 9
+      pivot: {x: 0.8088235, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 01e75887101f6b54b8cdb03d98cc1625
+      internalID: -1968223465
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_3_10
+      rect:
+        serializedVersion: 2
+        x: 379
+        y: 3
+        width: 8
+        height: 15
+      alignment: 9
+      pivot: {x: -0.625, y: -0.06666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9159d3f59a331994890a28b23c6ff22e
+      internalID: -981281193
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_4_0
+      rect:
+        serializedVersion: 2
+        x: 294
+        y: 227
+        width: 71
+        height: 97
+      alignment: 9
+      pivot: {x: 0.47887325, y: -0.010309278}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 452bdf94c975cbc45b505d67db565d81
+      internalID: 1013537492
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_4_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 152
+        width: 77
+        height: 69
+      alignment: 9
+      pivot: {x: 0.4025974, y: -0.014492754}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 65832fa311b96e843919e055bda2c11c
+      internalID: -646252789
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_4_2
+      rect:
+        serializedVersion: 2
+        x: 195
+        y: 20
+        width: 93
+        height: 20
+      alignment: 9
+      pivot: {x: 0.3548387, y: -0.05}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f2ae5884185c59f44b9912f1d515fdf7
+      internalID: -1493340501
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_4_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 20
+        width: 96
+        height: 20
+      alignment: 9
+      pivot: {x: 0.35416666, y: -0.05}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 23c9076f3416cff4491979a4481ce8a8
+      internalID: -1932093271
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_4_4
+      rect:
+        serializedVersion: 2
+        x: 290
+        y: 20
+        width: 93
+        height: 20
+      alignment: 9
+      pivot: {x: 0.33333334, y: -0.05}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 902ca0eacf0bee141a6ba5a077c86b46
+      internalID: 1389622323
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_4_5
+      rect:
+        serializedVersion: 2
+        x: 98
+        y: 20
+        width: 95
+        height: 20
+      alignment: 9
+      pivot: {x: 0.3263158, y: -0.05}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 679ece132902fcf4c859270548f63534
+      internalID: 2013443252
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_4_6
+      rect:
+        serializedVersion: 2
+        x: 385
+        y: 20
+        width: 86
+        height: 20
+      alignment: 9
+      pivot: {x: 0.3604651, y: -0.05}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 17534dcde09ad6d42a36b3c8583d80cc
+      internalID: 1031700532
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_4_8
+      rect:
+        serializedVersion: 2
+        x: 473
+        y: 20
+        width: 86
+        height: 20
+      alignment: 9
+      pivot: {x: 0.3604651, y: -0.05}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8e39af6c2b65bfd4cb41604b6d04b27f
+      internalID: -1557882400
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_4_9
+      rect:
+        serializedVersion: 2
+        x: 561
+        y: 20
+        width: 86
+        height: 20
+      alignment: 9
+      pivot: {x: 0.3604651, y: -0.05}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0a5647273bfb8414d960d47df8b92839
+      internalID: 753243373
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_4_10
+      rect:
+        serializedVersion: 2
+        x: 258
+        y: 1
+        width: 73
+        height: 17
+      alignment: 9
+      pivot: {x: 0.23287672, y: -0.23529412}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1fa3a3f01c34b0a4993d54144e6090f2
+      internalID: 1184850869
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_4_11
+      rect:
+        serializedVersion: 2
+        x: 389
+        y: 3
+        width: 8
+        height: 15
+      alignment: 9
+      pivot: {x: -6, y: -0.26666668}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a624c5cd326009642917c27f7a7873f7
+      internalID: -189875212
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_5_0
+      rect:
+        serializedVersion: 2
+        x: 809
+        y: 253
+        width: 123
+        height: 71
+      alignment: 9
+      pivot: {x: 0.4878049, y: 0.014084507}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1ffe9f6cedaea774fadba9b1ae290603
+      internalID: 105289442
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_5_1
+      rect:
+        serializedVersion: 2
+        x: 367
+        y: 230
+        width: 130
+        height: 94
+      alignment: 9
+      pivot: {x: 0.5, y: 0.010638298}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2100296810046a14da7d0fab80fec2b1
+      internalID: 348993490
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_5_2
+      rect:
+        serializedVersion: 2
+        x: 79
+        y: 155
+        width: 127
+        height: 66
+      alignment: 9
+      pivot: {x: 0.48031497, y: 0.015151516}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dd0acf1a1f7e25f4ca327e049034fe71
+      internalID: 1492412989
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_5_3
+      rect:
+        serializedVersion: 2
+        x: 400
+        y: 67
+        width: 130
+        height: 22
+      alignment: 9
+      pivot: {x: 0.4846154, y: 0.09090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4ac2bc6fd7dc10d479820d4faf60e4ac
+      internalID: 1041890272
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_5_4
+      rect:
+        serializedVersion: 2
+        x: 532
+        y: 67
+        width: 119
+        height: 22
+      alignment: 9
+      pivot: {x: 0.5042017, y: 0.09090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4ae7c0671a538a7458cc812d6641699d
+      internalID: 1860854658
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_5_5
+      rect:
+        serializedVersion: 2
+        x: 653
+        y: 67
+        width: 119
+        height: 22
+      alignment: 9
+      pivot: {x: 0.5042017, y: 0.09090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c112e2c340c9b44489b69dfd43efc875
+      internalID: -1051797852
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_5_6
+      rect:
+        serializedVersion: 2
+        x: 774
+        y: 67
+        width: 119
+        height: 22
+      alignment: 9
+      pivot: {x: 0.5042017, y: 0.09090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6262f5daf7395eb4a97f752bc288ddde
+      internalID: -1592656329
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_5_7
+      rect:
+        serializedVersion: 2
+        x: 895
+        y: 67
+        width: 119
+        height: 22
+      alignment: 9
+      pivot: {x: 0.5042017, y: 0.09090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2fc3dba16978744459098bf68186cbec
+      internalID: 966167549
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_5_8
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 42
+        width: 119
+        height: 22
+      alignment: 9
+      pivot: {x: 0.5042017, y: 0.09090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d3aa8f625458a664f95ee90ad9feb5de
+      internalID: -332561654
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_5_9
+      rect:
+        serializedVersion: 2
+        x: 121
+        y: 42
+        width: 119
+        height: 22
+      alignment: 9
+      pivot: {x: 0.5042017, y: 0.09090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 24d0eed7dd23d3b44b17c1c002228d42
+      internalID: 1922429827
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_5_10
+      rect:
+        serializedVersion: 2
+        x: 649
+        y: 20
+        width: 63
+        height: 20
+      alignment: 9
+      pivot: {x: 0.61904764, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 18af10eee43c92546b0d043d7e0d834a
+      internalID: 142981498
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_5_11
+      rect:
+        serializedVersion: 2
+        x: 333
+        y: 3
+        width: 24
+        height: 15
+      alignment: 9
+      pivot: {x: 1.625, y: 0.13333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 332c1a0cc022dd04a9de0dda178353f3
+      internalID: -2073852816
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_6_0
+      rect:
+        serializedVersion: 2
+        x: 123
+        y: 224
+        width: 108
+        height: 100
+      alignment: 9
+      pivot: {x: 0.6666667, y: 0.02}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4bd76650d386f4d4ca777cf076a885fd
+      internalID: 1658011058
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_6_1
+      rect:
+        serializedVersion: 2
+        x: 708
+        y: 252
+        width: 99
+        height: 72
+      alignment: 9
+      pivot: {x: 0.6262626, y: 0.027777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cd9322fd22188a84a9cf12a3da7c1085
+      internalID: 1868647313
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_6_2
+      rect:
+        serializedVersion: 2
+        x: 917
+        y: 127
+        width: 83
+        height: 23
+      alignment: 9
+      pivot: {x: 0.5421687, y: 0.08695652}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 106c69c58d748e84a93d122025664c89
+      internalID: 1780574749
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_6_3
+      rect:
+        serializedVersion: 2
+        x: 831
+        y: 127
+        width: 84
+        height: 23
+      alignment: 9
+      pivot: {x: 0.53571427, y: 0.08695652}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 722eb774fe419084d8910468d757b464
+      internalID: 100806280
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_6_4
+      rect:
+        serializedVersion: 2
+        x: 82
+        y: 66
+        width: 79
+        height: 23
+      alignment: 9
+      pivot: {x: 0.5949367, y: 0.08695652}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5dbad3fe6f2988a4cb99148a17a1a85a
+      internalID: -1607783318
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_6_5
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 66
+        width: 80
+        height: 23
+      alignment: 9
+      pivot: {x: 0.6, y: 0.08695652}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 16550e26261a4d44d8414160c83cae09
+      internalID: 1660092410
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_6_6
+      rect:
+        serializedVersion: 2
+        x: 163
+        y: 66
+        width: 77
+        height: 23
+      alignment: 9
+      pivot: {x: 0.58441556, y: 0.08695652}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 82880929cef9e284f875ca054c5cd12f
+      internalID: -1540996325
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_6_8
+      rect:
+        serializedVersion: 2
+        x: 242
+        y: 66
+        width: 77
+        height: 23
+      alignment: 9
+      pivot: {x: 0.58441556, y: 0.08695652}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ec7822d6c7ac27145a0a76539168b4c3
+      internalID: -1935480478
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_6_9
+      rect:
+        serializedVersion: 2
+        x: 321
+        y: 66
+        width: 77
+        height: 23
+      alignment: 9
+      pivot: {x: 0.58441556, y: 0.08695652}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bc6c396b54e61e6469022220e8791fe0
+      internalID: -2109411830
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_6_10
+      rect:
+        serializedVersion: 2
+        x: 950
+        y: 22
+        width: 67
+        height: 18
+      alignment: 9
+      pivot: {x: 0.67164177, y: -0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f35fdaaa32b25784cade9bf2eaafda40
+      internalID: -1399283358
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_6_11
+      rect:
+        serializedVersion: 2
+        x: 399
+        y: 3
+        width: 8
+        height: 15
+      alignment: 9
+      pivot: {x: 5.625, y: -0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d49bd1e53009dfc48b0d3901defa7593
+      internalID: -1032106497
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_7_0
+      rect:
+        serializedVersion: 2
+        x: 499
+        y: 232
+        width: 69
+        height: 92
+      alignment: 9
+      pivot: {x: 0.7246377, y: -0.04347826}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bf241fe93864ca244a4c27b3ce7db839
+      internalID: 1255484900
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_7_1
+      rect:
+        serializedVersion: 2
+        x: 208
+        y: 157
+        width: 61
+        height: 64
+      alignment: 9
+      pivot: {x: 0.6557377, y: -0.0625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a8423ab8098bc7846b9327466e376510
+      internalID: -1439943222
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_7_2
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 0
+        width: 44
+        height: 18
+      alignment: 9
+      pivot: {x: 0.52272725, y: -0.055555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cb5b51abca7807f4b90c46a4dde6bf4b
+      internalID: -1790505566
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_7_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 46
+        height: 18
+      alignment: 9
+      pivot: {x: 0.5, y: -0.055555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b66d4984802a550469f39b71dee9d7dc
+      internalID: 958027428
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_7_4
+      rect:
+        serializedVersion: 2
+        x: 137
+        y: 0
+        width: 39
+        height: 18
+      alignment: 9
+      pivot: {x: 0.61538464, y: -0.055555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4d6c61720b171e14ca83d94f81e4b0ee
+      internalID: 861717424
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_7_5
+      rect:
+        serializedVersion: 2
+        x: 94
+        y: 0
+        width: 41
+        height: 18
+      alignment: 9
+      pivot: {x: 0.63414633, y: -0.055555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 477f01e061464e64da34b2c778a2129e
+      internalID: 577667772
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_7_6
+      rect:
+        serializedVersion: 2
+        x: 178
+        y: 0
+        width: 38
+        height: 18
+      alignment: 9
+      pivot: {x: 0.6052632, y: -0.055555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 54a7fc54ce9718e4a8583c295877e587
+      internalID: -1309104862
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_7_8
+      rect:
+        serializedVersion: 2
+        x: 218
+        y: 0
+        width: 38
+        height: 18
+      alignment: 9
+      pivot: {x: 0.6052632, y: -0.055555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 242a7a0b39e13f44a93118e74e985a81
+      internalID: -172935417
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arrow_rain_parts_7_10
+      rect:
+        serializedVersion: 2
+        x: 409
+        y: 3
+        width: 8
+        height: 15
+      alignment: 9
+      pivot: {x: 2.875, y: -0.06666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1127b9365675a2642be7e8ff8aacfc2a
+      internalID: -1229762102
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 6c22a7b33a3fc274a9cb61b5e0c48d57
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      arrow_rain_parts_1_0: 1040501197
+      arrow_rain_parts_1_1: -249344337
+      arrow_rain_parts_1_10: -1915826011
+      arrow_rain_parts_1_2: 1949809685
+      arrow_rain_parts_1_3: -346457322
+      arrow_rain_parts_1_4: -1081083024
+      arrow_rain_parts_1_5: -304604727
+      arrow_rain_parts_1_6: 1076077383
+      arrow_rain_parts_1_8: 1987360771
+      arrow_rain_parts_2_0: 724315909
+      arrow_rain_parts_2_1: -1660024408
+      arrow_rain_parts_2_10: -1671799155
+      arrow_rain_parts_2_11: 122634234
+      arrow_rain_parts_2_2: 327013502
+      arrow_rain_parts_2_3: 607108197
+      arrow_rain_parts_2_4: 836450279
+      arrow_rain_parts_2_5: 2147119550
+      arrow_rain_parts_2_6: 159167311
+      arrow_rain_parts_2_8: -2138322395
+      arrow_rain_parts_2_9: 1227584132
+      arrow_rain_parts_3_0: -1467099941
+      arrow_rain_parts_3_1: -872783001
+      arrow_rain_parts_3_10: -981281193
+      arrow_rain_parts_3_2: 2091081582
+      arrow_rain_parts_3_3: -669147812
+      arrow_rain_parts_3_4: -1339407629
+      arrow_rain_parts_3_5: -831405105
+      arrow_rain_parts_3_6: -1829628176
+      arrow_rain_parts_3_7: -1808552732
+      arrow_rain_parts_3_8: -1968223465
+      arrow_rain_parts_4_0: 1013537492
+      arrow_rain_parts_4_1: -646252789
+      arrow_rain_parts_4_10: 1184850869
+      arrow_rain_parts_4_11: -189875212
+      arrow_rain_parts_4_2: -1493340501
+      arrow_rain_parts_4_3: -1932093271
+      arrow_rain_parts_4_4: 1389622323
+      arrow_rain_parts_4_5: 2013443252
+      arrow_rain_parts_4_6: 1031700532
+      arrow_rain_parts_4_8: -1557882400
+      arrow_rain_parts_4_9: 753243373
+      arrow_rain_parts_5_0: 105289442
+      arrow_rain_parts_5_1: 348993490
+      arrow_rain_parts_5_10: 142981498
+      arrow_rain_parts_5_11: -2073852816
+      arrow_rain_parts_5_2: 1492412989
+      arrow_rain_parts_5_3: 1041890272
+      arrow_rain_parts_5_4: 1860854658
+      arrow_rain_parts_5_5: -1051797852
+      arrow_rain_parts_5_6: -1592656329
+      arrow_rain_parts_5_7: 966167549
+      arrow_rain_parts_5_8: -332561654
+      arrow_rain_parts_5_9: 1922429827
+      arrow_rain_parts_6_0: 1658011058
+      arrow_rain_parts_6_1: 1868647313
+      arrow_rain_parts_6_10: -1399283358
+      arrow_rain_parts_6_11: -1032106497
+      arrow_rain_parts_6_2: 1780574749
+      arrow_rain_parts_6_3: 100806280
+      arrow_rain_parts_6_4: -1607783318
+      arrow_rain_parts_6_5: 1660092410
+      arrow_rain_parts_6_6: -1540996325
+      arrow_rain_parts_6_8: -1935480478
+      arrow_rain_parts_6_9: -2109411830
+      arrow_rain_parts_7_0: 1255484900
+      arrow_rain_parts_7_1: -1439943222
+      arrow_rain_parts_7_10: -1229762102
+      arrow_rain_parts_7_2: -1790505566
+      arrow_rain_parts_7_3: 958027428
+      arrow_rain_parts_7_4: 861717424
+      arrow_rain_parts_7_5: 577667772
+      arrow_rain_parts_7_6: -1309104862
+      arrow_rain_parts_7_8: -172935417
+      arrow_rain_parts_ground_0: 240141562
+      arrow_rain_parts_ground_1: -1883584878
+      arrow_rain_parts_ground_10: 1500186022
+      arrow_rain_parts_ground_11: -1769211881
+      arrow_rain_parts_ground_12: -321247781
+      arrow_rain_parts_ground_2: 233078882
+      arrow_rain_parts_ground_3: 536576651
+      arrow_rain_parts_ground_4: -722358390
+      arrow_rain_parts_ground_8: 538237661
+      arrow_rain_parts_ground_9: 1190432851
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

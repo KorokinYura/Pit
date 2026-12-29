@@ -91,7 +91,7 @@ namespace Pit.Tests.Presentation
         }
 
         /// <summary>
-        /// The hero, on manual control with its wand in hand, aims its resurrection: the dead member's body lies under the cursor,
+        /// The hero, on manual control with its staff in hand, aims its resurrection: the dead member's body lies under the cursor,
         /// asked for every frame, by its entry on the group panel every other one, with the ring of the reach, outlined and named, then gets up and its unit fights on.
         /// </summary>
         [Test]
@@ -1380,7 +1380,7 @@ namespace Pit.Tests.Presentation
                     sim.SetKnownLevel(hero, ReviveContent.Resurrection, 1);
                     sim.PutOnBar(hero, 0, ReviveContent.Resurrection);
                     // Without it the aiming ends.
-                    sim.Equip(hero, ReviveContent.Wand, default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand));
+                    sim.Equip(hero, ReviveContent.Staff, default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand));
                     // It dies where both came in, in the hero's reach.
                     sim.SetControlMode(member, ControlMode.Manual);
                 }
