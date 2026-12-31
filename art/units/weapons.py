@@ -159,6 +159,7 @@ def wooden_shield(figure, side):
 
 
 # ---------- made of the rat king's fang ----------
+# No iron on any of them: blades are the fang itself, lashed on with leather and red cloth.
 
 def _tooth(points, radii):
     """The fang: a curved ivory tooth, lighter toward its point."""
@@ -169,36 +170,52 @@ def _fang_grip(low, high, thick=1.5):
     return ("scarf", capsule((0, low, 0), (0, high, 0), thick), .04, True)
 
 
-def _fang_edge(reach, half_width):
-    """A blade of dark iron whose leading edge is the fang, ground down and riveted on."""
-    bend = lambda p: 1.2 + half_width * .6 + 1.7 * np.sin(np.clip((p[..., 1] - 4) / (reach - 3), 0, 1) * np.pi)
-    tooth = lambda p: np.maximum.reduce([(p[..., 0] - bend(p)) * .8, -p[..., 0] + .2, np.abs(p[..., 2]) - .9, 4.4 - p[..., 1], (p[..., 1] - reach + 1 + p[..., 0] * .6) * .8])
-    return [("iron", _blade_shape(reach, half_width), .04, True), ("ivory", tooth, .14, False)]
+def _lashing(low, high, thick):
+    return ("leather_dark", capsule((0, low, 0), (0, high, 0), thick), .1, True)
+
+
+def _fang_blade(low, reach, half_width, bend):
+    """The whole fang ground to a blade: it bows toward its edge, whose half is the lighter one, and ends in a long point."""
+    along = lambda p: np.clip((p[..., 1] - low) / (reach - low), 0, 1)
+    middle = lambda p: bend * (np.sin(along(p) * np.pi) - .9 * along(p) ** 2)
+    width = lambda p: half_width * np.sqrt(np.clip(1.04 - along(p) ** 2.2, 0, 1))
+    across = lambda p: p[..., 0] - middle(p)
+    whole = lambda p: np.maximum.reduce([(np.abs(across(p)) - width(p)) * .8, np.abs(p[..., 2]) - .9, low - p[..., 1], p[..., 1] - reach])
+    back = both(whole, lambda p: across(p) + half_width * .15)
+    stained = both(whole, lambda p: p[..., 1] - low - (reach - low) * .2)
+    return [("ivory", whole, .16, True), ("ivory", back, -.10, False), ("ivory", stained, -.30, False)]
+
+
+def _fang_guard(half, height):
+    return ("leather_dark", capsule((-half, height, 0), (half, height, 0), 1.35), .1, True)
 
 
 def fang_sword(figure, side):
-    return _held(figure, side, _fang_edge(20, 1.7) + _hilt("iron", 3.4) + [_fang_grip(-3, 1.6, 1.3)])
+    return _held(figure, side, _fang_blade(2.4, 21, 2.3, 1.7) + [_fang_guard(2.6, 2.8), _fang_grip(-3, 1.6, 1.3), ("ivory", ellipsoid((0, -4, 0), (1.6, 1.5, 1.6)), 0, True)])
 
 
 def fang_greatsword(figure, side):
-    grip = [("iron", capsule((-5.4, 6.4, 0), (5.4, 6.4, 0), 1.3), .06, True), ("iron", ellipsoid((0, -12.6, 0), (2, 2, 2)), .08, True), _fang_grip(-11.4, 5.6, 1.35)]
-    raised = [(ramp, placed(shape, (0, 4.4, 0)), bias, is_lined) for ramp, shape, bias, is_lined in _fang_edge(29, 2.5)]
-    return _held(figure, side, raised + grip)
+    return _held(figure, side, _fang_blade(6, 33, 3.2, 2.4) + [_fang_guard(4.2, 6.4), _fang_grip(-11.4, 5.4, 1.35), ("ivory", ellipsoid((0, -12.6, 0), (1.9, 1.8, 1.9)), 0, True)])
+
+
+def _fang_bit(middle, size):
+    """An axe's blade cut of the fang, its edge away from the haft and its point hooking down like a beard."""
+    flat = lambda p, center: length((p - vec(*center, 0)) * vec(1, 1, 0))
+    outline = lambda p: np.maximum.reduce([flat(p, (.6 * size, middle + .6 * size)) - 8.2 * size, 4.6 * size - flat(p, (.4 * size, middle - 6.4 * size)),
+                                           5.0 * size - flat(p, (1.2 * size, middle + 8.0 * size)), .4 - p[..., 0]])
+    whole = lambda p: np.maximum(outline(p), np.abs(p[..., 2]) - .9)
+    root = lambda p: np.maximum(whole(p), flat(p, (.6 * size, middle + .6 * size)) - 3.9 * size)
+    edge = lambda p: np.maximum(whole(p), 6.6 * size - flat(p, (.6 * size, middle + .6 * size)))
+    return [("ivory", whole, .08, True), ("ivory", root, -.12, False), ("ivory", edge, .34, False)]
 
 
 def fang_axe(figure, side):
-    """The fang for a beak, an iron plate behind it for the weight."""
-    plate = lambda p: np.maximum.reduce([length((p - vec(-5.0, 15.2, 0)) * vec(1, 1, 0)) - 4.4, np.abs(p[..., 2]) - .8, p[..., 0] + .6, -p[..., 0] - 5.2])
-    return _held(figure, side, [("wood", capsule((0, -4.6, 0), (0, 18.4, 0), 1.1), 0, True), ("iron", plate, .06, True),
-                                _tooth([(.6, 15.8, .2), (4.4, 16.2, .2), (7.6, 14.2, .2), (9.0, 10.8, .2)], [2.0, 1.75, 1.2, .4]),
-                                ("iron", box((0, 15.4, 0), (1.6, 2.2, 1.6)), .04, True), _fang_grip(-3.8, 2.0)])
+    return _held(figure, side, [("wood", capsule((0, -4.6, 0), (0, 19, 0), 1.1), 0, True), *_fang_bit(15, 1.0), _lashing(13, 17.4, 1.7), _fang_grip(-3.8, 2.0)])
 
 
 def fang_great_axe(figure, side):
-    head = lambda p: np.maximum.reduce([length((p - vec(-8.6, 20.4, 0)) * vec(1, 1, 0)) - 8.8, np.abs(p[..., 2]) - .8, p[..., 0] + 1.0, -p[..., 0] - 7.8])
-    return _held(figure, side, [("wood", capsule((0, -11, 0), (0, 26, 0), 1.2), 0, True), ("iron", head, .08, True),
-                                _tooth([(.8, 21.4, .2), (6.0, 22.4, .2), (10.4, 20.2, .2), (12.6, 15.4, .2)], [2.7, 2.4, 1.6, .5]),
-                                ("iron", box((0, 20.4, 0), (1.9, 3.2, 1.7)), 0, True), _fang_grip(-9, -2), _fang_grip(3, 8)])
+    return _held(figure, side, [("wood", capsule((0, -11, 0), (0, 26.4, 0), 1.2), 0, True), *_fang_bit(20, 1.5), _lashing(16.6, 23.4, 1.9),
+                                _fang_grip(-9, -2), _fang_grip(3, 8)])
 
 
 def fang_bow(figure, side):
@@ -210,28 +227,27 @@ def fang_staff(figure, side):
     glow = figure.pose.glow
     return _held(figure, side, [("wood", chain([(0, -12, 0), (.5, -4, 0), (-.4, 6, 0), (0, 13, 0)], [1.2, 1.25, 1.3, 1.5]), 0, True),
                                 _tooth([(-.2, 13.4, 0), (-2.6, 17.4, 0), (-1.2, 21.8, 0), (3.2, 22.8, 0)], [1.8, 1.6, 1.2, .4]),
-                                ("iron", capsule((0, 11.4, 0), (0, 13.6, 0), 1.9), .05, True), _fang_grip(-2.6, 2.6),
+                                _lashing(11.4, 13.6, 1.9), _fang_grip(-2.6, 2.6),
                                 ("red", ellipsoid((1.6, 18.0, .4), (1.7 + glow * .5, 2.1 + glow * .5, 1.6 + glow * .5)), .3 + glow * .5, True)])
 
 
 def fang_tall_staff(figure, side):
     glow = figure.pose.glow
     shaft = chain([(0, -19, 0), (.7, -11, 0), (-.6, -2, 0), (.5, 8, 0), (0, 17, 0)], [1.3, 1.4, 1.5, 1.6, 1.9])
-    return _held(figure, side, [("wood", shaft, 0, True), ("iron", capsule((0, -20.4, 0), (.1, -17.4, 0), 1.7), .05, True), _fang_grip(-9, 1.6, 1.9),
+    return _held(figure, side, [("wood", shaft, 0, True), ("ivory", capsule((0, -20.8, 0), (.1, -17.4, 0), .8, 1.6), 0, True), _fang_grip(-9, 1.6, 1.9),
                                 _tooth([(-.2, 17, 0), (-4.4, 21.8, 0), (-3.6, 28.0, 0), (2.8, 30.2, 0)], [2.5, 2.2, 1.6, .5]),
-                                _tooth([(.8, 17.4, .4), (3.8, 19.4, .4), (5.0, 22.8, .4)], [1.7, 1.3, .4]),
-                                ("iron", capsule((0, 14.6, 0), (0, 17.6, 0), 2.6), .05, True),
+                                _tooth([(.8, 17.4, .4), (3.8, 19.4, .4), (5.0, 22.8, .4)], [1.7, 1.3, .4]), _lashing(14.6, 17.6, 2.6),
                                 ("red", ellipsoid((.6, 23.6, .5), (2.4 + glow * .5, 3.2 + glow * .5, 2.3 + glow * .5)), .3 + glow * .5, True)])
 
 
 def fang_shield(figure, side):
-    """Planks with an iron cross, the fang standing out of the middle."""
+    """Red planks in a leather rim, four splinters of the fang round its point in the middle."""
     shield = _RoundShield(figure, 8.8)
     put = shield.put
-    bars = lambda p: np.minimum(np.abs(p[..., 0]), np.abs(p[..., 1])) - 1.0
-    return figure.settle([Part("scarf", put(shield.dish()), "OffHand", bias=-.02, texture=shield.planks), Part("iron", put(shield.rim), "OffHand"),
-                          Part("iron", put(both(shield.dish(.5), bars)), "OffHand", bias=.05, is_lined=False), Part("iron", put(ellipsoid((0, 0, .7), (3.2, 3.2, 1.8))), "OffHand"),
-                          Part("ivory", put(chain([(0, -.4, 1.6), (1.0, -1.0, 4.6), (3.0, -3.2, 7.6)], [2.1, 1.7, .5])), "OffHand", bias=.14)])
+    splinters = [put(chain([(x * 2.6, y * 2.6, .6), (x * 7.4, y * 7.4, -.4)], [1.5, .5])) for x, y in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+    return figure.settle([Part("scarf", put(shield.dish()), "OffHand", bias=-.02, texture=shield.planks), Part("leather", put(shield.rim), "OffHand", bias=-.05),
+                          *[Part("ivory", splinter, "OffHand", bias=.02) for splinter in splinters],
+                          Part("ivory", put(chain([(0, -.4, 1.6), (1.0, -1.0, 4.6), (3.0, -3.2, 7.6)], [2.4, 1.8, .5])), "OffHand", bias=.14)])
 
 
 # item: (drawer, the sets in the leading hand, the sets in the other hand)
