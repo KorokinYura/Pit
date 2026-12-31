@@ -128,7 +128,7 @@ namespace Pit.Sim.Content
                 _skills.RejectBadUpgrades(definitions, ids);
                 _effects.RejectBadExtraEffects(definitions);
                 _skills.RejectRaiseBelowLearning(definitions);
-                _enemies.BuildEnemies(ref builder, ref root, definitions.Enemies, ids);
+                _enemies.BuildEnemies(ref builder, ref root, definitions.Enemies, definitions.Skills, ids);
                 var setOfItem = _sets.CollectSetPieces(definitions.Sets, definitions.Items, ids);
                 _items.BuildItems(ref builder, ref root, definitions.Items, definitions.Skills, setOfItem, ids);
                 // After whoever names a basic attack is checked itself, so a bad name is reported as such.

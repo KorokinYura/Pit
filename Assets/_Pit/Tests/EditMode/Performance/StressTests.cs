@@ -133,6 +133,8 @@ namespace Pit.Tests.Performance
         // About half of what the first measurement counted (measurements.md, 2026-12-24).
         private const int FewestCharges = 57;
         private const int FewestChargeBlows = 51;
+        private const int FewestEnemyCharges = 2000;
+        private const int FewestEnemyChargeBlows = 1990;
         private const int FewestGroupCharges = 180;
         private const int FewestGroupChargeBlows = 112;
         // About half of the gain the test prints (1820 on 2026-12-24).
@@ -746,6 +748,25 @@ namespace Pit.Tests.Performance
             Assert.That(millisecondsPerTick, Is.LessThan(TickCeilingMs));
             Assert.That(run.Charges.Started.Sum(), Is.GreaterThan(FewestCharges), "charges started");
             Assert.That(run.Charges.Landed.Sum(), Is.GreaterThan(FewestChargeBlows), "their blows landed");
+            run.AssertTanksFoughtThroughout();
+        }
+
+        /// <summary>
+        /// The same location whose rats, all provoked, charge at the warriors: whoever can't reach one through the others starts
+        /// another charge as soon as it is ready.
+        /// </summary>
+        [Test]
+        public void OneCrowdedLocation_200Units_EnemiesCharge()
+        {
+            var run = new CrowdRun(1, enemiesPerLocation: 192, tanksPerLocation: 8, new int2(ChargeFieldSize, ChargeFieldSize), provoked: true, arms: ChargingRats());
+
+            double millisecondsPerTick = run.Measure();
+
+            Print("1 crowded location whose enemies charge", run, millisecondsPerTick);
+            TestContext.WriteLine($"[Stress]   {run.Charges.Describe()}");
+            Assert.That(millisecondsPerTick, Is.LessThan(TickCeilingMs));
+            Assert.That(run.Charges.Started.Sum(), Is.GreaterThan(FewestEnemyCharges), "charges started");
+            Assert.That(run.Charges.Landed.Sum(), Is.GreaterThan(FewestEnemyChargeBlows), "their blows landed");
             run.AssertTanksFoughtThroughout();
         }
 
@@ -3493,6 +3514,12 @@ namespace Pit.Tests.Performance
         private CrowdArms Chargers()
         {
             return new CrowdArms { Weapon = "iron_sword", Looped = new[] { ChargeContent.Charge }, LoopedCooldownTicks = 20, RatMaxHp = 100 };
+        }
+
+        /// <summary>A boar's charge every 20 ticks, five times as often as shipped, of rats that survive several blows.</summary>
+        private CrowdArms ChargingRats()
+        {
+            return new CrowdArms { Weapon = "iron_sword", AreRatsCharging = true, LoopedCooldownTicks = 20, RatMaxHp = 300 };
         }
 
         /// <summary>The shipped area skills in melee; the rats survive several blows, so one hit by a first spin is there for the second.</summary>

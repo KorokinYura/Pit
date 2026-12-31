@@ -431,6 +431,18 @@ namespace Pit.Tests.Integration
             bar[2] = slot;
         }
 
+        /// <summary>An enemy that can charge counts with its charge, as a character does.</summary>
+        [Test]
+        public void Hash_ChangesWith_AnEnemysCharge()
+        {
+            using var sim = new SimTestWorld(new BoarContent().Add(new TestContent().Create()), ticks: 1);
+            var boar = sim.SpawnEnemy(BoarContent.Boar, "arena", new float2(5.5f, 5.5f));
+            var entities = sim.EntityManager;
+
+            AssertChangesHash(sim, "charging", () => entities.SetComponentEnabled<Charge>(boar, true));
+            AssertChangesHash(sim, "charge end", () => entities.SetComponentData(boar, new Charge { EndTick = 5 }));
+        }
+
         private void AssertChangesHash(SimTestWorld sim, string what, Action change)
         {
             var before = new SimStateHasher().Hash(sim);

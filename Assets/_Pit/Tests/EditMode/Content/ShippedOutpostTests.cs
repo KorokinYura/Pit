@@ -66,16 +66,6 @@ namespace Pit.Tests.Content
             }
         }
 
-        /// <summary>After every other: Quick start sends to the first, which stays the field.</summary>
-        [Test]
-        public void LastOfTheLocations()
-        {
-            var locations = new ShippedContent().LoadCatalog().Assets.OfType<LocationAsset>().Select(location => location.name).ToList();
-
-            Assert.That(locations[^1], Is.EqualTo(OutpostKey));
-            Assert.That(locations.First(name => name != "hub"), Is.EqualTo("field"));
-        }
-
         /// <summary>One zone a beast, each farther from the entry than the one before it, and one dummy, in the camp.</summary>
         [Test]
         public void Zones_InTheOrderOfTheQuests()
@@ -269,7 +259,7 @@ namespace Pit.Tests.Content
         public void Npcs_NothingHidesThem()
         {
             var walls = _asset.Map!.Walls;
-            var opaque = new Dictionary<Sprite, HashSet<Vector2Int>>();
+            var opaque = new OpaquePixels();
             int looked = 0;
             int bars = 0;
             foreach (var place in _asset.Npcs)
@@ -277,7 +267,7 @@ namespace Pit.Tests.Content
                 bool barsTheRoad = _asset.Edges.Roads.Exists(road => math.cmax(math.abs(road.Cell - place.Cell)) < RoadEndLength);
                 bars += barsTheRoad ? 1 : 0;
                 var idle = place.Npc!.Look.Idle.Frames;
-                var bodies = (barsTheRoad ? idle : idle.Take(1)).Select(frame => OpaqueOf(frame, opaque).Where(pixel => barsTheRoad || pixel.y > FeetPixels).ToList()).ToList();
+                var bodies = (barsTheRoad ? idle : idle.Take(1)).Select(frame => opaque.Of(frame).Where(pixel => barsTheRoad || pixel.y > FeetPixels).ToList()).ToList();
                 var covered = bodies.Select(_ => new HashSet<Vector2Int>()).ToList();
                 Assert.That(bodies.Select(body => body.Count), Is.Not.Empty.And.All.Positive, place.Npc.name);
                 foreach (var cell in walls.cellBounds.allPositionsWithin)
@@ -290,12 +280,9 @@ namespace Pit.Tests.Content
                     }
 
                     looked++;
-                    // A cell is 64 pixels wide and 32 high.
-                    var shift = new Vector2Int((offset.x - offset.y) * 32, (offset.x + offset.y) * 16);
-                    var prop = OpaqueOf(sprite, opaque);
                     for (int i = 0; i < bodies.Count; i++)
                     {
-                        covered[i].UnionWith(bodies[i].Where(pixel => prop.Contains(pixel - shift) || prop.Contains(new Vector2Int(-pixel.x, pixel.y) - shift)));
+                        covered[i].UnionWith(opaque.CoveredBy(sprite, new Vector2Int(offset.x, offset.y), bodies[i]));
                         Assert.That(covered[i].Count, Is.LessThanOrEqualTo(barsTheRoad ? bodies[i].Count / CoveredShare : 0), $"{walls.GetTile(cell).name} at {cell} hides {place.Npc.name} at {place.Cell}");
                     }
                 }
@@ -404,39 +391,6 @@ namespace Pit.Tests.Content
             }
 
             return cells;
-        }
-
-        /// <summary>The pixels of a sprite that show, from its pivot.</summary>
-        private HashSet<Vector2Int> OpaqueOf(Sprite sprite, Dictionary<Sprite, HashSet<Vector2Int>> known)
-        {
-            if (known.TryGetValue(sprite, out var pixels))
-            {
-                return pixels;
-            }
-
-            Assert.That(sprite.pixelsPerUnit, Is.EqualTo(64f), sprite.name);
-            pixels = new HashSet<Vector2Int>();
-            var picture = new Texture2D(2, 2);
-            try
-            {
-                Assert.That(picture.LoadImage(File.ReadAllBytes(AssetDatabase.GetAssetPath(sprite))), Is.True, sprite.name);
-                var rect = sprite.rect;
-                var colors = picture.GetPixels((int)rect.x, (int)rect.y, (int)rect.width, (int)rect.height);
-                for (int i = 0; i < colors.Length; i++)
-                {
-                    if (colors[i].a > 0.5f)
-                    {
-                        pixels.Add(new Vector2Int(i % (int)rect.width, i / (int)rect.width) - Vector2Int.RoundToInt(sprite.pivot));
-                    }
-                }
-            }
-            finally
-            {
-                Object.DestroyImmediate(picture);
-            }
-
-            known.Add(sprite, pixels);
-            return pixels;
         }
 
         private Entity GroupOf(SimTestWorld sim) => sim.EntityManager.GetComponentData<GroupMember>(sim.FindCharacter("a")).Group;

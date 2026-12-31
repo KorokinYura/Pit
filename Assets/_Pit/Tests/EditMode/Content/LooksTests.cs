@@ -37,16 +37,15 @@ namespace Pit.Tests.Content
         private const string ArtFolder = "Assets/_Pit/Art/";
         private const string ProjectilesFolder = ArtFolder + "Projectiles";
         private const float FallbackPixelsPerUnit = 128f;
-        private readonly string[] _beasts = { "rat", "big_rat", "rat_king", "viper", "fox", "wolf" };
+        private readonly string[] _beasts = { "rat", "big_rat", "rat_king", "viper", "fox", "wolf", "wild_dog", "young_boar", "boar" };
         private readonly string[] _soldiers = { "soldier", "soldier_shield", "soldier_archer", "soldier_knight", "sergeant_bruna" };
         private readonly string[] _folk = { "marta" };
-        /// <summary>Sheets no shipped enemy is drawn from yet: the beasts of the fields, which come with that location.</summary>
-        private readonly string[] _sheetsAhead = { "wild_dog", "young_boar", "boar" };
         // The sheets each enemy is drawn from, its Look's first and its OtherLooks' in their order.
         private readonly Dictionary<string, string[]> _enemySheets = new Dictionary<string, string[]>
         {
             ["rat"] = new[] { "rat" }, ["rat_king"] = new[] { "rat_king" }, ["wolf"] = new[] { "wolf" },
             ["big_rat"] = new[] { "big_rat" }, ["viper"] = new[] { "viper" }, ["fox"] = new[] { "fox" },
+            ["wild_dog"] = new[] { "wild_dog" }, ["young_boar"] = new[] { "young_boar" }, ["boar"] = new[] { "boar" },
             ["bandit"] = new[] { "bandit", "bandit_shaved", "bandit_bandana" }, ["bandit_archer"] = new[] { "bandit_archer" },
         };
 
@@ -244,7 +243,7 @@ namespace Pit.Tests.Content
         [Test]
         public void EnemiesFolder_OnlyTheEnemiesSheets()
         {
-            var used = EnemyLooks().SelectMany(enemy => Sprites(enemy.Look)).Select(AssetDatabase.GetAssetPath).Distinct().Concat(_sheetsAhead.Select(name => $"{EnemiesFolder}{name}.png"));
+            var used = EnemyLooks().SelectMany(enemy => Sprites(enemy.Look)).Select(AssetDatabase.GetAssetPath).Distinct();
             Assert.That(Directory.GetFiles(EnemiesFolder, "*.png").Select(path => path.Replace('\\', '/')), Is.EquivalentTo(used));
             Assert.That(Directory.GetFiles(EnemiesFolder, "*.manifest.json").Select(Path.GetFileName), Is.EqualTo(new[] { EnemiesManifest }));
         }
@@ -443,23 +442,25 @@ namespace Pit.Tests.Content
             Assert.That(look.Frame.yMax, Is.LessThanOrEqualTo(picture.max.y + 0.001f), "to its head");
         }
 
-        /// <summary>Every soldier sheet has its NPC, the two across the road (Road) are the gate's once more; each stands with the sheet's idle clip and frame, in its own colors, on a person's shadow.</summary>
+        /// <summary>Every sheet of the soldiers and of the other folk has its NPC, the two across the road (Road) are the gate's once more; each stands with the sheet's idle clip and frame, in its own colors, on a person's shadow.</summary>
         [Test]
-        public void NpcLooks_TheSoldiersIdleClips()
+        public void NpcLooks_TheirSheetsIdleClips()
         {
-            var manifest = JObject.Parse(File.ReadAllText(SoldiersFolder + SoldiersManifest));
-            float pixelsPerUnit = (float)manifest["pixelsPerUnit"]!;
+            var soldiers = JObject.Parse(File.ReadAllText(SoldiersFolder + SoldiersManifest));
+            var folk = JObject.Parse(File.ReadAllText(FolkFolder + FolkManifest));
             var npcs = AssetDatabase.FindAssets("t:NpcAsset").Select(guid => AssetDatabase.LoadAssetAtPath<NpcAsset>(AssetDatabase.GUIDToAssetPath(guid))).ToList();
 
-            Assert.That(npcs.Select(npc => npc.name), Is.EquivalentTo(_soldiers.Append("soldier" + Road).Append("soldier_shield" + Road)));
+            Assert.That(npcs.Select(npc => npc.name), Is.EquivalentTo(_soldiers.Append("soldier" + Road).Append("soldier_shield" + Road).Concat(_folk)));
             foreach (var npc in npcs)
             {
+                var (folder, manifest) = _folk.Contains(npc.name) ? (FolkFolder, folk) : (SoldiersFolder, soldiers);
+                float pixelsPerUnit = (float)manifest["pixelsPerUnit"]!;
                 string sheetName = npc.name.EndsWith(Road) ? npc.name.Substring(0, npc.name.Length - Road.Length) : npc.name;
                 var sheet = manifest["sheets"]![sheetName]!;
                 var idle = npc.Look.Idle;
                 Assert.That(idle.IsComplete, Is.True, npc.name);
                 Assert.That(idle.Frames.Select(frame => frame.name), Is.EqualTo(sheet["clips"]!["idle"]!.Select(number => (string?)sheet["sprites"]![(int)number]!["name"])), npc.name);
-                Assert.That(idle.Frames.Select(AssetDatabase.GetAssetPath), Is.All.EqualTo(SoldiersFolder + sheetName + ".png"), npc.name);
+                Assert.That(idle.Frames.Select(AssetDatabase.GetAssetPath), Is.All.EqualTo(folder + sheetName + ".png"), npc.name);
                 Assert.That(idle.FramesPerSecond, Is.EqualTo((float)sheet["frameRates"]!["idle"]!), npc.name);
                 float[] frame = sheet["frame"]!.Select(value => (float)value / pixelsPerUnit).ToArray();
                 Assert.That(npc.Look.Frame, Is.EqualTo(new Rect(frame[0], frame[1], frame[2], frame[3])), npc.name);
@@ -474,7 +475,7 @@ namespace Pit.Tests.Content
         [Test]
         public void EnemySheets_CutAsTheManifestSays()
         {
-            AssertSheetsCut(EnemiesFolder, LoadEnemiesManifest(), _enemySheets.Values.SelectMany(names => names).Concat(_sheetsAhead));
+            AssertSheetsCut(EnemiesFolder, LoadEnemiesManifest(), _enemySheets.Values.SelectMany(names => names));
         }
 
         /// <summary>The duke's soldiers, by their own manifest: the folder holds its sheets and no other.</summary>
@@ -966,7 +967,6 @@ namespace Pit.Tests.Content
             }
 
             sprites.AddRange(AppearanceSprites());
-            sprites.AddRange(SheetSprites(EnemiesFolder, _sheetsAhead));
             return sprites;
         }
 

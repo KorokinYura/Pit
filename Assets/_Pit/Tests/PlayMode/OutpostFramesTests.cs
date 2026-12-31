@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using Pit.App;
@@ -11,8 +12,10 @@ using Pit.Presentation.Settings;
 using Pit.Presentation.Units;
 using Pit.Sim.Content;
 using Pit.Sim.Locations;
+using Pit.Sim.Roster;
 using Unity.Collections;
 using Unity.Entities;
+using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.TestTools;
 using VContainer;
@@ -20,10 +23,10 @@ using VContainer;
 namespace Pit.Tests.PlayMode
 {
     /// <summary>
-    /// What drawing the outpost costs: the worst frame of the switch into it from the village, then a short set of frames with the
-    /// group in the camp among its people, the AI on, the camera at MaxZoom. Once entered for the first time in its world, whose
-    /// tick makes the enemies, and once on a return after it froze, whose tick thaws them. Printed, no ceiling:
-    /// <see cref="BigFieldTests"/> holds the dearer field. Run it through tools/run-editmode-tests.ps1 -Platform PlayMode; the tear-down recalls the group.
+    /// What drawing the outpost and the fields costs: the worst frame of the switch into one from the village, then a short set of
+    /// frames with the group at its entry, the AI on, the camera at MaxZoom. Once entered for the first time in its world, whose
+    /// tick makes the enemies, and once on a return after it froze, whose tick thaws them. And a fight in the fields' wheat, with the
+    /// most of it on the screen. Printed, no ceiling: <see cref="BigFieldTests"/> holds the dearer field. Run it through tools/run-editmode-tests.ps1 -Platform PlayMode; the tear-down recalls the group.
     /// </summary>
     [Category("Performance")]
     [TestFixture(640, 480)]
@@ -31,6 +34,12 @@ namespace Pit.Tests.PlayMode
     public sealed class OutpostFramesTests
     {
         private const string OutpostKey = "outpost";
+        private const string FieldsKey = "fields";
+        private const string Boar = "boar";
+        private const string Wheat = "wheat_tile";
+        // What comes at the group in the wheat, so that several are on the screen for the whole set.
+        private const int Boars = 8;
+        private const float BoarsAround = 4f;
         private const float WaitSeconds = 30f;
         // As GameScenes enters a location: a quarter of the wait for the shipped delay.
         private const float FreezeTimeScale = 4f;
@@ -50,6 +59,9 @@ namespace Pit.Tests.PlayMode
         private Entity _group;
         private float? _zoomBefore;
         private WindChoice? _windBefore;
+        private readonly List<Entity> _boars = new List<Entity>();
+        // Gives the enemies back the temperaments a test took; null when it took none.
+        private Action? _calmEnemies;
 
         public OutpostFramesTests(int width, int height)
         {
@@ -68,6 +80,14 @@ namespace Pit.Tests.PlayMode
         public IEnumerator TearDown()
         {
             Time.timeScale = 1f;
+            _calmEnemies?.Invoke();
+            _calmEnemies = null;
+            foreach (var boar in _boars)
+            {
+                _game.World.EntityManager.DestroyEntity(boar);
+            }
+
+            _boars.Clear();
             yield return _scenes.BackToSlotOne();
             if (_group != Entity.Null)
             {
@@ -98,9 +118,9 @@ namespace Pit.Tests.PlayMode
             _camera = null;
         }
 
-        /// <summary>A world of its own: play mode keeps one for the whole run, and an earlier test may have entered the outpost in it.</summary>
+        /// <summary>A world of its own: play mode keeps one for the whole run, and an earlier test may have entered the location in it.</summary>
         [UnityTest]
-        public IEnumerator Outpost_FirstEntryAndItsFrames_Printed()
+        public IEnumerator FirstEntryAndItsFrames_Printed([Values(OutpostKey, FieldsKey)] string location)
         {
             yield return StartInVillage();
             // Of the world that goes now.
@@ -111,24 +131,109 @@ namespace Pit.Tests.PlayMode
             yield return _scenes.UntilInGame();
             _group = _game.Container.Resolve<WatchedLocation>().Group;
             Assert.That(_group, Is.Not.EqualTo(Entity.Null), "the group is loaded");
-            Assert.That(IsOutpostFrozen(out uint frozenTick), Is.True, "the outpost is frozen before its first entry");
+            Assert.That(IsFrozen(location, out uint frozenTick), Is.True, "it is frozen before its first entry");
             Assert.That(frozenTick, Is.Zero, "since the world began: nobody was there");
-            yield return Measure("its first entry, frozen since the world began");
+            yield return Measure(location, "its first entry, frozen since the world began");
         }
 
         [UnityTest]
-        public IEnumerator Outpost_ReturnAndItsFrames_Printed()
+        public IEnumerator ReturnAndItsFrames_Printed([Values(OutpostKey, FieldsKey)] string location)
         {
             yield return StartInVillage();
+            yield return Enter(location);
+            _game.Container.Resolve<ISimCommandSender>().RecallGroup(_group);
+            yield return Until(() => _game.Container.Resolve<WatchedLocation>().IsHub, "the group is recalled");
+            yield return WaitForTheFreeze(location);
+            Assert.That(IsFrozen(location, out uint frozenTick) && frozenTick > 0, Is.True, "it was entered before");
+            yield return Measure(location, "a return, frozen after the delay");
+        }
+
+        /// <summary>
+        /// The group stands where the screen holds the most wheat, among sturdy boars of its own that go for it, besides the zones' ones.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator Fields_FightInTheWheat_Printed()
+        {
+            yield return StartInVillage();
+            _calmEnemies = _game.MakeEnemiesAggressive();
+            yield return Enter(FieldsKey);
+            LookFromAfar();
+            yield return _game.FadeEnd();
+            var container = _game.Container;
+            var watched = container.Resolve<WatchedLocation>();
+            var view = new MapScreen(container.Resolve<PresentationScene>(), container.Resolve<PresentationConfig>(), container.Resolve<IsoProjection>(), container.Resolve<CameraRig>());
+            using var frames = new RenderedFrames(_game, _camera!, _width, _height, tickFrames: TickFrames);
+            yield return view.Settle(() => frames.Next(false));
+            var offsets = view.CellOffsets();
+            var wheat = WheatCells();
+            var grid = _game.NavGrid(_game.FindLocation(watched.Index));
+            int most = wheat.Max(cell => offsets.Count(offset => wheat.Contains(cell + offset)));
+            var middle = wheat.First(cell => offsets.Count(offset => wheat.Contains(cell + offset)) == most);
+            Assert.That(grid.TryFindWalkableCellNear(middle, out var place), Is.True, "a walkable cell in the wheat");
+            foreach (var member in Members(watched.Index))
+            {
+                _game.Stand(member, grid.ToWorld(place));
+            }
+
+            for (int i = 0; i < Boars; i++)
+            {
+                math.sincos(2f * math.PI * i / Boars, out float sine, out float cosine);
+                Assert.That(grid.TryFindWalkableCellNear(place + (int2)math.round(BoarsAround * new float2(cosine, sine)), out var home), Is.True, "a walkable cell for a boar");
+                _boars.Add(_game.SpawnSturdyEnemy(IndexOf(Boar), watched.Index, grid.ToWorld(home)));
+            }
+
+            container.Resolve<CameraRig>().Follow();
+            yield return Settle(frames);
+            yield return _game.SettleMeadows();
+            frames.CountFights(watched.Index, _group);
+            while (frames.NeedsTickFrames())
+            {
+                yield return frames.Next(true);
+            }
+
+            frames.AssertFought();
+            var shown = view.MiddleCell;
+            int onScreen = offsets.Count(offset => wheat.Contains(shown + offset));
+            TestContext.WriteLine($"[Perf] a fight in the fields' wheat by {place}, rendered at {frames.Width}x{frames.Height} pixels, zoomed out to {container.Resolve<CameraRig>().CurrentZoom} (MaxZoom): {onScreen} cells of wheat among the {offsets.Count} on the screen (most anywhere {most}), {container.Resolve<UnitViews>().Visible.Count} unit views; {frames.FrameMs.Count} frames: {frames.TickSplit()}; of it the camera render {frames.RenderReadings.Average:F2} ms (average), worst {frames.RenderReadings.Worst:F2} ms{frames.RenderReadings.Note}; {frames.Counters()}");
+            Assert.That(onScreen, Is.GreaterThan(most / 2), "the fight stayed in the wheat");
+        }
+
+        private HashSet<int2> WheatCells()
+        {
+            var decor = _game.PaintedMap().Decor;
+            var cells = new HashSet<int2>();
+            foreach (var cell in decor.cellBounds.allPositionsWithin)
+            {
+                var tile = decor.GetTile(cell);
+                if (tile != null && tile.name == Wheat)
+                {
+                    cells.Add(new int2(cell.x, cell.y));
+                }
+            }
+
+            Assert.That(cells, Is.Not.Empty, "the fields have wheat");
+            return cells;
+        }
+
+        private List<Entity> Members(int locationIndex)
+        {
+            var entities = _game.World.EntityManager;
+            return _game.Living(locationIndex).Where(unit => entities.HasComponent<GroupMember>(unit) && entities.GetComponentData<GroupMember>(unit).Group == _group).ToList();
+        }
+
+        private int IndexOf(string enemy)
+        {
+            // Owned by the world and disposed with it.
+            var query = _game.World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            return query.GetSingleton<ContentDatabase>().Blob.Value.FindEnemy(new ContentId(enemy));
+        }
+
+        /// <summary>The village's group in a location.</summary>
+        private IEnumerator Enter(string location)
+        {
             var watched = _game.Container.Resolve<WatchedLocation>();
-            var sender = _game.Container.Resolve<ISimCommandSender>();
-            sender.SendGroup(_group, new ContentId(OutpostKey));
-            yield return Until(() => watched.IsLocation && watched.Id == new ContentId(OutpostKey), "the group is in the outpost");
-            sender.RecallGroup(_group);
-            yield return Until(() => watched.IsHub, "the group is recalled");
-            yield return WaitForTheFreeze();
-            Assert.That(IsOutpostFrozen(out uint frozenTick) && frozenTick > 0, Is.True, "it was entered before");
-            yield return Measure("a return, frozen after the delay");
+            _game.Container.Resolve<ISimCommandSender>().SendGroup(_group, new ContentId(location));
+            yield return Until(() => watched.IsLocation && watched.Id == new ContentId(location), $"the group is in {location}");
         }
 
         /// <summary>The group in the village, the game loaded and running at its own pace.</summary>
@@ -149,40 +254,46 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>Sped up: at the game's own pace the delay alone takes as long as a wait may. After a failure the tear-down puts the scale back.</summary>
-        private IEnumerator WaitForTheFreeze()
+        private IEnumerator WaitForTheFreeze(string location)
         {
             Time.timeScale = FreezeTimeScale;
-            yield return Until(() => IsOutpostFrozen(out _), "the outpost freezes after the delay");
+            yield return Until(() => IsFrozen(location, out _), "it freezes after the delay");
             Time.timeScale = 1f;
         }
 
-        private bool IsOutpostFrozen(out uint frozenTick)
+        private bool IsFrozen(string key, out uint frozenTick)
         {
             var entities = _game.World.EntityManager;
             using var query = entities.CreateEntityQuery(ComponentType.ReadOnly<Location>());
             using var locations = query.ToEntityArray(Allocator.Temp);
-            var outpost = locations.Single(location => entities.GetComponentData<Location>(location).DefinitionId == new ContentId(OutpostKey));
-            frozenTick = entities.GetComponentData<LocationRest>(outpost).FrozenTick;
-            return entities.IsComponentEnabled<Frozen>(outpost);
+            var asked = locations.Single(location => entities.GetComponentData<Location>(location).DefinitionId == new ContentId(key));
+            frozenTick = entities.GetComponentData<LocationRest>(asked).FrozenTick;
+            return entities.IsComponentEnabled<Frozen>(asked);
         }
 
-        /// <summary>The switch from the village into the frozen outpost and the frames after it.</summary>
-        private IEnumerator Measure(string visit)
+        /// <summary>At MaxZoom with the test's aspect and a light wind; the tear-down puts them back.</summary>
+        private void LookFromAfar()
+        {
+            _windBefore = _game.SetWind(WindChoice.Light);
+            _zoomBefore = _game.SetZoom(_game.Container.Resolve<PresentationConfig>().MaxZoom);
+            _camera = _game.Container.Resolve<PresentationScene>().Camera;
+            _camera.aspect = (float)_width / _height;
+        }
+
+        /// <summary>The switch from the village into the frozen location and the frames after it.</summary>
+        private IEnumerator Measure(string location, string visit)
         {
             var container = _game.Container;
             var watched = container.Resolve<WatchedLocation>();
             var sender = container.Resolve<ISimCommandSender>();
-            var outpost = new ContentId(OutpostKey);
-            _windBefore = _game.SetWind(WindChoice.Light);
-            _zoomBefore = _game.SetZoom(container.Resolve<PresentationConfig>().MaxZoom);
-            _camera = container.Resolve<PresentationScene>().Camera;
-            _camera.aspect = (float)_width / _height;
+            var target = new ContentId(location);
+            LookFromAfar();
             yield return _game.FadeEnd();
 
-            using var entry = new RenderedFrames(_game, _camera, _width, _height, SwitchCapacity);
-            using var frames = new RenderedFrames(_game, _camera, _width, _height, tickFrames: TickFrames);
+            using var entry = new RenderedFrames(_game, _camera!, _width, _height, SwitchCapacity);
+            using var frames = new RenderedFrames(_game, _camera!, _width, _height, tickFrames: TickFrames);
             yield return Settle(entry);
-            sender.SendGroup(_group, outpost);
+            sender.SendGroup(_group, target);
             float deadline = Time.realtimeSinceStartup + WaitSeconds;
             var fade = container.Resolve<SwitchFade>();
             while ((!watched.IsLocation || fade.IsRunning) && Time.realtimeSinceStartup < deadline)
@@ -195,7 +306,7 @@ namespace Pit.Tests.PlayMode
                 yield return entry.Next(true);
             }
 
-            Assert.That(watched.IsLocation && watched.Id == outpost, Is.True, "the group is in the outpost");
+            Assert.That(watched.IsLocation && watched.Id == target, Is.True, $"the group is in {location}");
 
             yield return Settle(frames);
             while (frames.NeedsTickFrames())
@@ -204,8 +315,12 @@ namespace Pit.Tests.PlayMode
             }
 
             int people = container.Resolve<NpcViews>().Visible.Count;
-            Assert.That(people, Is.Positive, "its people are drawn");
-            TestContext.WriteLine($"[Perf] the outpost, {visit}, rendered at {frames.Width}x{frames.Height} pixels, zoomed out to {container.Resolve<CameraRig>().CurrentZoom} (MaxZoom), the group in the camp with the AI on, {people} people and {container.Resolve<UnitViews>().Visible.Count} unit views: the switch into it from the village, worst of the {entry.FrameMs.Count} frames from the send to {SwitchFrames} frames after the fade {entry.FrameMs.Max():F2} ms ({entry.WorstFrameMarkers("Instantiate", "Pit.FieldCurtain.TakePicture", "Pit.MapSurroundings.Draw", "Pit.TuftMesh.Draw", "Pit.FlatDecor.Draw", "Pit.WaterSurface.Draw", "Pit.GroundBlend.Draw", "Pit.PropIndex.Build")}; {entry.WorstFrameSplit()}); then {frames.FrameMs.Count} frames: {frames.TickSplit()}; of it the camera render {frames.RenderReadings.Average:F2} ms (average), worst {frames.RenderReadings.Worst:F2} ms{frames.RenderReadings.Note}; {frames.Counters()}");
+            if (location == OutpostKey)
+            {
+                Assert.That(people, Is.Positive, "its people are drawn");
+            }
+
+            TestContext.WriteLine($"[Perf] {location}, {visit}, rendered at {frames.Width}x{frames.Height} pixels, zoomed out to {container.Resolve<CameraRig>().CurrentZoom} (MaxZoom), the group at the entry with the AI on, {people} people and {container.Resolve<UnitViews>().Visible.Count} unit views: the switch into it from the village, worst of the {entry.FrameMs.Count} frames from the send to {SwitchFrames} frames after the fade {entry.FrameMs.Max():F2} ms ({entry.WorstFrameMarkers("Instantiate", "Pit.FieldCurtain.TakePicture", "Pit.MapSurroundings.Draw", "Pit.TuftMesh.Draw", "Pit.FlatDecor.Draw", "Pit.WaterSurface.Draw", "Pit.GroundBlend.Draw", "Pit.PropIndex.Build")}; {entry.WorstFrameSplit()}); then {frames.FrameMs.Count} frames: {frames.TickSplit()}; of it the camera render {frames.RenderReadings.Average:F2} ms (average), worst {frames.RenderReadings.Worst:F2} ms{frames.RenderReadings.Note}; {frames.Counters()}");
         }
 
         /// <summary>Unmeasured frames, until what was drawn anew is still.</summary>

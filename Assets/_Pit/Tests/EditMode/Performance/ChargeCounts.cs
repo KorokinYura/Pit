@@ -11,9 +11,15 @@ namespace Pit.Tests.Performance
     /// <summary>What the charges of a crowd did, tick by tick: those that started, the units on their run and the blows that landed.</summary>
     public sealed class ChargeCounts
     {
-        private readonly ContentId _charge = new ContentId(ChargeContent.Charge);
+        private readonly ContentId _charge;
         // The end of each run the last tick left going, by who runs.
         private Dictionary<Entity, uint> _runs = new Dictionary<Entity, uint>();
+
+        /// <param name="charge">The skill the crowd charges with.</param>
+        public ChargeCounts(ContentId charge)
+        {
+            _charge = charge;
+        }
 
         /// <summary>The charges that started in each tick.</summary>
         public List<int> Started { get; } = new List<int>();

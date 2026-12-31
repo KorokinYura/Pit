@@ -94,7 +94,7 @@ namespace Pit.Tests.Content
         /// lower than the water comes is under its patch, whose streaks also reach below its soles; and the water leaves two thirds of
         /// it dry. Only in a swing do the tips of the widest stances, one to three pixels, come out at the patch's sides,
         /// and a pixel of the cloth cloak's hem in two steps of its walk. Beside the patch of the rats, of the rat
-        /// king and of the bandits a club, a bow, a muzzle or a tail may hang low over the water: they don't come down to the soles' two rows, as a foot
+        /// king, of the boars and of the bandits a club, a bow, a muzzle or a tail may hang low over the water: they don't come down to the soles' two rows, as a foot
         /// there would (the far paws, which stand higher on the screen, are checked part by part in art/tests/test_water.py).
         /// The viper has no feet: it lies in the water, and a rat's patch hides the middle of it, so only what is farther aside than the patch stays dry.
         /// </summary>
@@ -159,6 +159,7 @@ namespace Pit.Tests.Content
             Assert.That(beasts, Is.EquivalentTo(new Dictionary<string, bool>
             {
                 ["rat"] = false, ["viper"] = false, ["fox"] = true, ["big_rat"] = true, ["wolf"] = true, ["rat_king"] = true,
+                ["young_boar"] = false, ["wild_dog"] = true, ["boar"] = true,
             }));
         }
 
@@ -196,7 +197,7 @@ namespace Pit.Tests.Content
             {
                 foreach (var look in enemy.AllLooks)
                 {
-                    bodies.Add((enemy.name, enemy.name is "rat" or "big_rat" or "rat_king" or "bandit" or "bandit_archer", look, FramesOf(look.Idle, look.Ready), FramesOf(look.Walk), new List<Sprite>()));
+                    bodies.Add((enemy.name, enemy.name is "rat" or "big_rat" or "rat_king" or "young_boar" or "boar" or "bandit" or "bandit_archer", look, FramesOf(look.Idle, look.Ready), FramesOf(look.Walk), new List<Sprite>()));
                 }
             }
 

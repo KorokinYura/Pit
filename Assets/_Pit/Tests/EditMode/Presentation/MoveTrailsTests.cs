@@ -51,7 +51,7 @@ namespace Pit.Tests.Presentation
         public void CreateWorld()
         {
             _now = 100f;
-            var content = new ChargeContent().Add(new StunContent().Add(new TestContent().Create()));
+            var content = new BoarContent().Add(new ChargeContent().Add(new StunContent().Add(new TestContent().Create())));
             content.Locations.Find(location => location.Key == "field").SpawnZones.Clear();
             _sim = new SimTestWorld(content, decisions: false);
             _rig = new PresentationRig();
@@ -114,6 +114,26 @@ namespace Pit.Tests.Presentation
                 _sim.EntityManager.SetComponentEnabled<Charge>(_hero, false);
                 Clear();
             }
+        }
+
+        /// <summary>An enemy's charge looks as a character's does.</summary>
+        [Test]
+        public void ChargingEnemy_LeavesStreaks()
+        {
+            var boar = _sim.SpawnEnemy(BoarContent.Boar, "field", _heroPlace + new float2(5f, 0f));
+            _sim.Teleport(_rat, _heroPlace + new float2(0f, 5f));
+            NextTick();
+            _sim.Tick();
+            _sim.EntityManager.SetComponentData(boar, new Charge { Target = _hero, SkillId = new ContentId(BoarContent.Charge), Level = 1, EndTick = _sim.CurrentTick + 20 });
+            _sim.EntityManager.SetComponentEnabled<Charge>(boar, true);
+            Draw(TickSeconds);
+            NextTick();
+
+            var end = _sim.LocalPosition(boar);
+            NextTick();
+
+            var streak = _clips.ChargeStreaks.SelectMany(JustLeft).Single();
+            AssertAt(streak, end);
         }
 
         /// <summary>The whole way and no more: the last step, in whose tick the blow starts, has its streak too.</summary>

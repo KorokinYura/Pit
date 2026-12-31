@@ -1,0 +1,101 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e6fe3e331bd77446ae36aed8cd2ee9d, type: 3}
+  m_Name: young_boar
+  m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.EnemyAsset
+  DisplayName: Young boar
+  Kind: 10
+  Stats:
+    MaxHp: 45
+    Attack: 3
+    Defense: 45
+    DebuffResist: 0
+    AttackSpeed: 100
+    MoveSpeed: 100
+    BasicCritChance: 0
+    BasicCritPower: 200
+    PhysicalCritChance: 0
+    PhysicalCritPower: 200
+    MagicCritChance: 0
+    MagicCritPower: 200
+    CastSpeed: 100
+    MagicAttack: 0
+    MagicDefense: 60
+    MaxMana: 0
+    HpRegen: 0
+    ManaRegen: 0
+    ShotRange: 0
+    DamageDealt: 0
+    Resistance: 0
+    ShotMagic: 0
+  BodyRadius: 0.28
+  Look:
+    Idle:
+      Frames:
+      - {fileID: -1349836652, guid: d34fcf4bcbb9f044c99a4534b0c145aa, type: 3}
+      - {fileID: 1483953632, guid: d34fcf4bcbb9f044c99a4534b0c145aa, type: 3}
+      - {fileID: -137908979, guid: d34fcf4bcbb9f044c99a4534b0c145aa, type: 3}
+      - {fileID: -1568414222, guid: d34fcf4bcbb9f044c99a4534b0c145aa, type: 3}
+      FramesPerSecond: 4
+    Ready:
+      Frames: []
+      FramesPerSecond: 8
+    Walk:
+      Frames:
+      - {fileID: 2133979053, guid: d34fcf4bcbb9f044c99a4534b0c145aa, type: 3}
+      - {fileID: -747886079, guid: d34fcf4bcbb9f044c99a4534b0c145aa, type: 3}
+      - {fileID: 1354918804, guid: d34fcf4bcbb9f044c99a4534b0c145aa, type: 3}
+      - {fileID: 902069495, guid: d34fcf4bcbb9f044c99a4534b0c145aa, type: 3}
+      - {fileID: 62420538, guid: d34fcf4bcbb9f044c99a4534b0c145aa, type: 3}
+      - {fileID: 1788978949, guid: d34fcf4bcbb9f044c99a4534b0c145aa, type: 3}
+      FramesPerSecond: 10
+    Die:
+      Frames:
+      - {fileID: 133744140, guid: d34fcf4bcbb9f044c99a4534b0c145aa, type: 3}
+      - {fileID: 1371757765, guid: d34fcf4bcbb9f044c99a4534b0c145aa, type: 3}
+      - {fileID: -1287468034, guid: d34fcf4bcbb9f044c99a4534b0c145aa, type: 3}
+      - {fileID: 352375262, guid: d34fcf4bcbb9f044c99a4534b0c145aa, type: 3}
+      FramesPerSecond: 8
+    Swings:
+    - Motion: 0
+      Clip:
+        Frames:
+        - {fileID: -1025540246, guid: d34fcf4bcbb9f044c99a4534b0c145aa, type: 3}
+        - {fileID: -1003374388, guid: d34fcf4bcbb9f044c99a4534b0c145aa, type: 3}
+        - {fileID: 152593914, guid: d34fcf4bcbb9f044c99a4534b0c145aa, type: 3}
+        - {fileID: 1845998725, guid: d34fcf4bcbb9f044c99a4534b0c145aa, type: 3}
+        - {fileID: -1692089059, guid: d34fcf4bcbb9f044c99a4534b0c145aa, type: 3}
+        FramesPerSecond: 10
+      HitFrames: 02000000i
+    Frame:
+      serializedVersion: 2
+      x: -0.296875
+      y: -0.046875
+      width: 0.59375
+      height: 0.375
+    Tint: {r: 1, g: 1, b: 1, a: 1}
+    ShadowWidth: 0.5
+    Trail: 0
+  OtherLooks: []
+  BasicAttack: {fileID: 11400000, guid: 95fcace509da9b545a3b6d3afe15d39c, type: 2}
+  Skills: []
+  XpReward: 30
+  GoldMin: 0
+  GoldMax: 0
+  LootTable: {fileID: 11400000, guid: 4b19271b55446da4486aae8670669e6a, type: 2}
+  AggroRange: 5
+  LeashRange: 15
+  Temperament: 10
+  Clan: 
+  AssistRange: 0
+  IsControlImmune: 0
+  IsDummy: 0

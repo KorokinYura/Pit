@@ -1,6 +1,6 @@
 # The demo
 
-**Planned, but the outpost and its cellar.** The first version of Pit for others: Yura's friends play it. What is in it, its story, its locations and the siege. The rules it needs are in the system files this file links to; how it is built: [the demo plan](../plans/2026-12-26-08-demo.md).
+**Planned, but the outpost, its cellar and the fields without their quests.** The first version of Pit for others: Yura's friends play it. What is in it, its story, its locations and the siege. The rules it needs are in the system files this file links to; how it is built: [the demo plan](../plans/2026-12-26-08-demo.md).
 
 ## What it is
 
@@ -43,6 +43,13 @@ The list, the order and what ties each to the siege: **[Yura]**. The names, the 
 - The rat cellar is made from the shipped `cellar`. **[Yura]** It is reached by a passage from the outpost.
 - The main chain opens the locations; the swamp opens by a passage found in the old forest. **[Yura]** ([Opening locations](world-and-locations.md#opening-locations))
 - Early enemies are mostly passive and not social, later ones aggressive and social. **[Yura]** ([Temperament](combat.md#temperament))
+
+### The fields
+
+- **[builder]** A road enters on one side, the young boars right beside it. The boars are spread over the wheat, a dog pack lives at each empty farm, and Marta's farmyard lies behind the wheat. `fields` holds the zones, `ShippedFieldsTests` their distances: beasts of different kinds stand farther apart than a group reaches by itself, and none reaches the entry or Marta.
+- **[builder]** From young boar to wild dog to boar, health, `Attack`, experience and what a kill is worth rise. The wolf stays weaker than a boar until the old forest is made.
+- **[builder]** A boar's charge (`boar_charge`) is a warrior's ([skills.md](skills.md), Charge) but for its numbers and without a stun; it is used from wherever the boar can't gore. No other enemy has one.
+- The meat is a resource, the tusk and the torn collar are trophies.
 
 ## Bosses
 

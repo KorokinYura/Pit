@@ -128,9 +128,19 @@ namespace Pit.Sim.Units
                 ComponentType.ReadWrite<LastAttacker>(),
                 ComponentType.ReadWrite<LedOut>(),
             };
+            if (enemy.CanCharge)
+            {
+                enemyTypes.Add(ComponentType.ReadWrite<Charge>());
+            }
+
             // StatsDirty is added enabled, so the first tick recalculates FinalStats.
             _commands.AddComponent(unit, new ComponentTypeSet(enemyTypes));
             _commands.SetComponentEnabled<LedOut>(unit, false);
+            if (enemy.CanCharge)
+            {
+                _commands.SetComponentEnabled<Charge>(unit, false);
+            }
+
             _commands.SetComponent(unit, new PersistentId { Value = persistentId });
             _commands.SetComponent(unit, new EnemyUnit { DefinitionId = enemy.Id, SpawnSlotIndex = spawnSlotIndex });
             _commands.SetComponent(unit, new BaseStats { Value = enemy.Stats });

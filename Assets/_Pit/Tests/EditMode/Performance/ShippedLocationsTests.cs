@@ -15,12 +15,13 @@ using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Physics;
+using Unity.Physics.Systems;
 
 namespace Pit.Tests.Performance
 {
     /// <summary>
     /// The simulation tick on the shipped maps with every spawn zone full, measured as <see cref="StressTests"/> measures its crowds
-    /// and under the same ceilings: with groups in the outpost alone, the cellar still to be found, while the others stand frozen with
+    /// and under the same ceilings: with groups in the outpost or in the fields alone, the cellar still to be found, while the others stand frozen with
     /// all their enemies, and with groups in every location. Nobody dies while it is measured, so the zones stay full; what a death
     /// costs is in the crowds' rows. The ticks in which a location is entered and freezes are measured by themselves.
     /// </summary>
@@ -56,6 +57,12 @@ namespace Pit.Tests.Performance
         public void GroupsInTheOutpost_ZonesFull_TickUnderCeiling()
         {
             Measure("outpost");
+        }
+
+        [Test]
+        public void GroupsInTheFields_ZonesFull_TickUnderCeiling()
+        {
+            Measure("fields");
         }
 
         [Test]
@@ -182,6 +189,7 @@ namespace Pit.Tests.Performance
             TestContext.WriteLine($"[Stress] shipped locations, groups in {string.Join(", ", fought.Select(location => location.Key))}: {fighters.Count} characters, {struck.Count(fighters.Contains)} of them hit an enemy, {sim.CountEntitiesWith<EnemyUnit>()} enemies; {ms.Average():F3} ms per tick (average), p99 {ms.OrderBy(tick => tick).ElementAt((int)(ms.Length * 0.99)):F3} ms, worst {ms.Max():F3} ms, the world's first tick {firstTickMs:F3} ms");
             TestContext.WriteLine($"[Stress]   living enemies in a tick, fewest and average: {string.Join(", ", living.Select(location => $"{location.Key} {location.Value.Min()} and {location.Value.Average():F1}"))}");
             TestContext.WriteLine($"[Stress]   average ms per tick by system, in {SplitTicks} ticks after them (jobs completed after each system, so slower than a plain tick): {default(SystemTimes).Slowest(split, SplitTicks)}");
+            TestContext.WriteLine($"[Stress]   the physics group {split.Where(entry => entry.Key.EndsWith(nameof(PhysicsSystemGroup))).Sum(entry => entry.Value) / SplitTicks:F3} ms of it; bodies of walls: {string.Join(", ", locations.Select(location => $"{location.Key} {WallsIn(sim, location.Key)}"))}");
             Assert.That(ms.Average(), Is.LessThan(StressTests.TickCeilingMs));
             Assert.That(ms.Max(), Is.LessThan(StressTests.BigFieldWorstTickCeilingMs), "the worst tick");
             Assert.That(firstTickMs, Is.LessThan(StressTests.SpawnTickCeilingMs), "the world's first tick");
@@ -341,6 +349,13 @@ namespace Pit.Tests.Performance
         private int EnemiesIn(SimTestWorld sim, string location, EntityQueryOptions options = EntityQueryOptions.Default)
         {
             using var query = new EntityQueryBuilder(Allocator.Temp).WithAll<EnemyUnit, LocationId>().WithNone<Dead>().WithOptions(options).Build(sim.EntityManager);
+            query.SetSharedComponentFilter(new LocationId { Index = IndexOf(sim, location) });
+            return query.CalculateEntityCount();
+        }
+
+        private int WallsIn(SimTestWorld sim, string location)
+        {
+            using var query = new EntityQueryBuilder(Allocator.Temp).WithAll<PhysicsCollider, LocationId>().WithNone<Team>().Build(sim.EntityManager);
             query.SetSharedComponentFilter(new LocationId { Index = IndexOf(sim, location) });
             return query.CalculateEntityCount();
         }

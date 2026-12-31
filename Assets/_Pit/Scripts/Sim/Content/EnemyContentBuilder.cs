@@ -19,7 +19,7 @@ namespace Pit.Sim.Content
             _units = units;
         }
 
-        public void BuildEnemies(ref BlobBuilder builder, ref ContentBlob root, List<EnemyDefinition> definitions, KnownIds ids)
+        public void BuildEnemies(ref BlobBuilder builder, ref ContentBlob root, List<EnemyDefinition> definitions, List<SkillDefinition> skills, KnownIds ids)
         {
             var sorted = _keys.SortById(definitions, enemy => enemy.Key);
             RejectSharedLootTables(sorted);
@@ -59,6 +59,7 @@ namespace Pit.Sim.Content
                 entry.IsControlImmune = definition.IsControlImmune || definition.IsDummy;
                 entry.IsDummy = definition.IsDummy;
                 _keys.BuildSkillIds(ref builder, ref entry.SkillIds, definition.Skills, ids, definition.Key);
+                entry.CanCharge = skills.Exists(skill => skill.ChargeSpeed > 0f && definition.Skills.Contains(skill.Key));
                 _units.RejectPassive(definition.BasicAttackSkill, definition.Skills, ids, definition.Key);
             }
         }

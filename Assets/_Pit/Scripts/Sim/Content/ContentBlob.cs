@@ -662,6 +662,8 @@ namespace Pit.Sim.Content
         public float BodyRadius;
         public ContentId BasicAttackSkillId;
         public BlobArray<ContentId> SkillIds;
+        /// <summary>One of its skills is a charge (SkillBlob.IsCharge): it gets the state of one (Charge).</summary>
+        public bool CanCharge;
         public int XpReward;
         public int GoldMin;
         public int GoldMax;

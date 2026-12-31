@@ -262,11 +262,13 @@ namespace Pit.Tests.Content
             }
         }
 
-        /// <summary>Each of the outpost's beasts has a trophy of its own, like the tails in all but the price; no other enemy drops it.</summary>
+        /// <summary>A beast's trophy is its own, like the tails in all but the price; no other enemy drops it.</summary>
         [TestCase("viper", "viper_skin")]
         [TestCase("fox", "fox_tail")]
         [TestCase("big_rat", "rat_skull")]
-        public void ShippedOutpostBeast_AloneDropsItsTrophy(string enemy, string trophy)
+        [TestCase("wild_dog", "torn_collar")]
+        [TestCase("boar", "boar_tusk")]
+        public void ShippedBeast_AloneDropsItsTrophy(string enemy, string trophy)
         {
             using var blob = BuildShipped();
             ref var content = ref blob.Value;
@@ -292,11 +294,14 @@ namespace Pit.Tests.Content
             Assert.That(droppedBy, Is.EqualTo(new[] { content.Enemies[content.FindEnemy(new ContentId(enemy))].LootTableId }));
         }
 
-        /// <summary>An outpost beast drops a whole item of rank 0 as rarely as every ordinary enemy (docs/design/demo.md): one kill in a thousand, all such items together.</summary>
+        /// <summary>A beast of the outpost and of the fields drops a whole item of rank 0 as rarely as every ordinary enemy (docs/design/demo.md): one kill in a thousand, all such items together.</summary>
         [TestCase("viper")]
         [TestCase("fox")]
         [TestCase("big_rat")]
-        public void ShippedOutpostBeast_RarelyDropsAWholeItemOfRankZero(string enemy)
+        [TestCase("young_boar")]
+        [TestCase("wild_dog")]
+        [TestCase("boar")]
+        public void ShippedBeast_RarelyDropsAWholeItemOfRankZero(string enemy)
         {
             using var blob = BuildShipped();
             ref var content = ref blob.Value;
@@ -308,6 +313,25 @@ namespace Pit.Tests.Content
             {
                 ref var item = ref content.Items[content.FindItem(id)];
                 Assert.That((item.Kind, item.Rank), Is.EqualTo((ItemKind.Equipment, 0)), id.ToString());
+            }
+        }
+
+        /// <summary>Meat from every boar, young or grown; a grown one leaves a tusk or leather now and then.</summary>
+        [Test]
+        public void ShippedFieldsBeasts_TheirLoot()
+        {
+            var content = new ShippedContent().Create();
+
+            Assert.That(EntriesOf("young_boar"), Is.EqualTo(new[] { ("boar_meat", 1000, 1, 1) }));
+            Assert.That(EntriesOf("wild_dog"), Is.EqualTo(new[] { ("torn_collar", 1000, 1, 1) }));
+            Assert.That(EntriesOf("boar"), Is.EqualTo(new[] { ("boar_meat", 1000, 1, 1), ("boar_tusk", 400, 1, 1), ("leather", 300, 1, 1) }));
+            var things = new[] { "boar_meat", "torn_collar", "boar_tusk" }.Select(key => content.Items.Find(item => item.Key == key)).Select(item => (item.Kind, item.Price, item.IsSellable));
+            Assert.That(things, Is.EqualTo(new[] { (ItemKind.Resource, 8, true), (ItemKind.Trophy, 12, true), (ItemKind.Trophy, 20, true) }));
+
+            IEnumerable<(string, int, int, int)> EntriesOf(string enemy)
+            {
+                var table = content.LootTables.Find(loot => loot.Key == content.Enemies.Find(definition => definition.Key == enemy).LootTable);
+                return table.Entries.Select(entry => (entry.Item, entry.ChancePermille, entry.Min, entry.Max));
             }
         }
 

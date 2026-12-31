@@ -1634,17 +1634,31 @@ namespace Pit.Tests.Content
             AssertEachThrows<ArgumentOutOfRangeException>(cases);
         }
 
-        /// <summary>Only a character has the state of a charge, and a potion's use is instant.</summary>
+        /// <summary>A potion's use is instant.</summary>
         [Test]
-        public void Build_ChargeOfEnemyOrConsumable_Throws()
+        public void Build_ChargeOfConsumable_Throws()
         {
-            var enemy = Charging();
-            Rat(enemy).Skills.Add(ChargeContent.Charge);
-            Assert.That(() => new ContentBlobBuilder().Build(enemy), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("a skill of enemy 'rat', so it can't charge"));
-
             var consumable = Charging();
             consumable.Items.Find(item => item.Key == "rage_potion").UseSkill = ChargeContent.Charge;
             Assert.That(() => new ContentBlobBuilder().Build(consumable), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("the use skill of item 'rage_potion', so it can't charge"));
+        }
+
+        /// <summary>An enemy may charge by a skill, never by its basic attack; its kind says whether it does.</summary>
+        [Test]
+        public void Build_ChargeOfEnemy_OnlyAsASkill()
+        {
+            var definitions = new BoarContent().Add(new TestContent().Create());
+            using (var blob = new ContentBlobBuilder().Build(definitions))
+            {
+                ref var content = ref blob.Value;
+                Assert.That(content.Enemies[content.FindEnemy(new ContentId(BoarContent.Boar))].CanCharge, Is.True);
+                Assert.That(content.Enemies[content.FindEnemy(new ContentId("rat_king"))].CanCharge, Is.False, "its skill is no charge");
+                Assert.That(content.Enemies[content.FindEnemy(new ContentId("rat"))].CanCharge, Is.False);
+            }
+
+            definitions.Enemies.Find(enemy => enemy.Key == BoarContent.Boar).Skills.Clear();
+            Rat(definitions).BasicAttackSkill = BoarContent.Charge;
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("'boar_charge'").And.Message.Contains("charge"));
         }
 
         /// <summary>A charge strikes once and one enemy, so nothing upgrades it.</summary>
@@ -1952,6 +1966,9 @@ namespace Pit.Tests.Content
                 ("viper", CreatureKind.Beast),
                 ("fox", CreatureKind.Beast),
                 ("big_rat", CreatureKind.Beast),
+                ("young_boar", CreatureKind.Beast),
+                ("boar", CreatureKind.Beast),
+                ("wild_dog", CreatureKind.Beast),
                 ("training_dummy", CreatureKind.Humanoid),
                 ("bandit", CreatureKind.Humanoid),
                 ("bandit_archer", CreatureKind.Humanoid),
@@ -1984,7 +2001,7 @@ namespace Pit.Tests.Content
             ref var content = ref blob.Value;
             var owners = new Dictionary<ContentId, string>();
 
-            foreach (var key in new[] { "rat", "rat_king", "wolf", "viper", "fox", "big_rat", "bandit", "bandit_archer" })
+            foreach (var key in new[] { "rat", "rat_king", "wolf", "viper", "fox", "big_rat", "young_boar", "wild_dog", "boar", "bandit", "bandit_archer" })
             {
                 Assert.That(content.FindEnemy(new ContentId(key)), Is.GreaterThanOrEqualTo(0), $"{key} ships");
             }
@@ -2098,17 +2115,18 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>
-        /// The field's enemies get harder from rat to wolf to bandit: hit points, attack, experience and what a kill is worth
-        /// on average strictly rise.
+        /// A location's enemies get harder in this order: hit points, attack, experience and what a kill is worth on average strictly
+        /// rise. The orders of two locations aren't compared: a wolf is weaker than a boar until its own location is made.
         /// </summary>
-        [Test]
-        public void ShippedEnemies_DifficultyOrder_RatWolfBandit()
+        [TestCase("rat", "wolf", "bandit")]
+        [TestCase("young_boar", "wild_dog", "boar")]
+        public void ShippedEnemies_DifficultyOrder(string first, string second, string third)
         {
             using var subscene = new SimulationSubscene();
             var economy = subscene.Find<SimConfigAuthoring>().CreateEconomyRules();
             using var blob = BuildShipped();
             ref var content = ref blob.Value;
-            var order = new[] { "rat", "wolf", "bandit" };
+            var order = new[] { first, second, third };
 
             for (int i = 1; i < order.Length; i++)
             {
@@ -2122,8 +2140,15 @@ namespace Pit.Tests.Content
                 Assert.That(content.Enemies[stronger].XpReward, Is.GreaterThan(content.Enemies[weaker].XpReward), $"{pair}: experience");
                 Assert.That(KillWorth(ref content, economy, order[i]), Is.GreaterThan(KillWorth(ref content, economy, order[i - 1])), $"{pair}: worth");
             }
+        }
 
-            Assert.That(KillWorth(ref content, economy, "rat"), Is.InRange(1.0, 3.0), "a rat's worth");
+        [Test]
+        public void ShippedRat_WorthLittle()
+        {
+            using var subscene = new SimulationSubscene();
+            using var blob = BuildShipped();
+
+            Assert.That(KillWorth(ref blob.Value, subscene.Find<SimConfigAuthoring>().CreateEconomyRules(), "rat"), Is.InRange(1.0, 3.0));
         }
 
         /// <summary>
@@ -2160,6 +2185,41 @@ namespace Pit.Tests.Content
             Assert.That(beasts.Select(beast => beast.Clan), Is.EqualTo(new[] { "", "", "foxes", "" }));
             Assert.That(beasts[2].AssistRange, Is.GreaterThan(0f), "a fox comes to help");
             Assert.That(beasts.Select(beast => beast.Skills), Is.EqualTo(new[] { new string[0], new[] { "poison_bite" }, new string[0], new string[0] }));
+        }
+
+        /// <summary>
+        /// The fields' beasts, for a group whose companion starts at level 1: the boars are calm and alone, the dogs attack first and
+        /// help each other.
+        /// </summary>
+        [TestCase("young_boar", 0.28f, 45, 3, 45, 60, 30)]
+        [TestCase("wild_dog", 0.36f, 55, 5, 60, 65, 45)]
+        [TestCase("boar", 0.45f, 110, 8, 85, 75, 85)]
+        public void ShippedFieldsBeast_ItsNumbers(string key, float radius, int health, int attack, int defense, int magicDefense, int experience)
+        {
+            using var blob = BuildShipped();
+            ref var beast = ref blob.Value.Enemies[blob.Value.FindEnemy(new ContentId(key))];
+
+            Assert.That((beast.Stats.MaxHp, beast.Stats.Attack, beast.Stats.Defense, beast.Stats.MagicDefense), Is.EqualTo((health, attack, defense, magicDefense)));
+            Assert.That((beast.BodyRadius, beast.XpReward, beast.GoldMax), Is.EqualTo((radius, experience, 0)));
+            bool isDog = key == "wild_dog";
+            Assert.That((beast.Temperament, beast.ClanId), Is.EqualTo(isDog ? (Temperament.Aggressive, new ContentId("wild_dogs")) : (Temperament.Passive, default)));
+            Assert.That((beast.AggroRange, beast.LeashRange, beast.AssistRange), Is.EqualTo(isDog ? (6f, 15f, 5f) : (5f, 15f, 0f)));
+            Assert.That(beast.CanCharge, Is.EqualTo(key == "boar"));
+        }
+
+        /// <summary>A boar charges from wherever it can't gore, harder than it gores and without a stun; its other blow is a plain one.</summary>
+        [Test]
+        public void ShippedBoar_ItsCharge()
+        {
+            var content = new ShippedContent().Create();
+            var boar = content.Enemies.Find(enemy => enemy.Key == "boar");
+            var gore = Skill(content, boar.BasicAttackSkill!);
+            var charge = Skill(content, boar.Skills.Single());
+
+            Assert.That((gore.Key, gore.DamagePercent, charge.Key), Is.EqualTo(("boar_gore", 100, "boar_charge")));
+            Assert.That(charge.MinRange, Is.EqualTo(gore.Range));
+            Assert.That((charge.Range, charge.ChargeSpeed, charge.CooldownTicks, charge.DamagePercent), Is.EqualTo((5f, 8f, 100, 150)));
+            Assert.That(charge.Effect, Is.Null.Or.Empty, "no stun");
         }
 
         /// <summary>A big rat drops a potion now and then, of either kind, so that the training never needs the shop.</summary>
