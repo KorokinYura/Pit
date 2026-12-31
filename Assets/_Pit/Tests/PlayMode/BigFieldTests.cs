@@ -46,7 +46,7 @@ namespace Pit.Tests.PlayMode
         private const string FieldKey = "field";
         private const int WarmUpFrames = 120;
         // 60 frames a second, on average over the frames the simulation ticked in.
-        private const double FrameCeilingMs = 1000.0 / 60.0;
+        internal const double FrameCeilingMs = 1000.0 / 60.0;
         // A loose bound on the p99 of the tick frames, at both screen sizes: about 1.5 times the worst measured p99 (15.6 ms
         // at 1920x1080 in the second of two runs, 2026-12-08; the first measured 10.4 and 11.3 ms; measurements.md).
         private const double TickFrameP99CeilingMs = 24.0;

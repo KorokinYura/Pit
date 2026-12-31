@@ -34,6 +34,8 @@ namespace Pit.Tests.Performance
         private const int GroupsPerLocation = 4;
         /// <summary>The ticks after the measured ones that are run system by system, for the printed split.</summary>
         private const int SplitTicks = 100;
+        /// <summary>The one charge anybody has there: the hired warriors haven't learned theirs.</summary>
+        private const string BoarCharge = "boar_charge";
         /// <summary>So that nobody dies while it is measured.</summary>
         private const int SturdyMaxHp = 100_000;
         /// <summary>New worlds: a location is entered for the first time once in each.</summary>
@@ -163,7 +165,14 @@ namespace Pit.Tests.Performance
                 Assert.That(EnemiesIn(sim, location.Key), Is.EqualTo(PlacesIn(location)), $"every zone of {location.Key} filled when the first group came");
             }
 
-            sim.Tick(WarmUpTicks);
+            var charges = new ChargeCounts(new ContentId(BoarCharge));
+            charges.Look(sim, isCounted: false);
+            for (int i = 0; i < WarmUpTicks; i++)
+            {
+                sim.Tick();
+                charges.Look(sim, isCounted: true);
+            }
+
             var ms = new double[MeasuredTicks];
             var living = locations.ToDictionary(location => location.Key, _ => new List<int>());
             var struck = new HashSet<Entity>();
@@ -173,6 +182,7 @@ namespace Pit.Tests.Performance
                 sim.Tick();
                 ms[i] = stopwatch.Elapsed.TotalMilliseconds;
                 measured.Add(ms[i]);
+                charges.Look(sim, isCounted: true);
                 struck.UnionWith(sim.Events<HitEvent>().Where(hit => hit.Amount > 0).Select(hit => hit.Source));
                 foreach (var location in locations)
                 {
@@ -188,6 +198,7 @@ namespace Pit.Tests.Performance
 
             TestContext.WriteLine($"[Stress] shipped locations, groups in {string.Join(", ", fought.Select(location => location.Key))}: {fighters.Count} characters, {struck.Count(fighters.Contains)} of them hit an enemy, {sim.CountEntitiesWith<EnemyUnit>()} enemies; {ms.Average():F3} ms per tick (average), p99 {ms.OrderBy(tick => tick).ElementAt((int)(ms.Length * 0.99)):F3} ms, worst {ms.Max():F3} ms, the world's first tick {firstTickMs:F3} ms");
             TestContext.WriteLine($"[Stress]   living enemies in a tick, fewest and average: {string.Join(", ", living.Select(location => $"{location.Key} {location.Value.Min()} and {location.Value.Average():F1}"))}");
+            TestContext.WriteLine($"[Stress]   charges started {charges.Started.Take(WarmUpTicks).Sum()} in the warm-up's {WarmUpTicks} ticks, {charges.Started.Skip(WarmUpTicks).Sum()} in the measured {MeasuredTicks}");
             TestContext.WriteLine($"[Stress]   average ms per tick by system, in {SplitTicks} ticks after them (jobs completed after each system, so slower than a plain tick): {default(SystemTimes).Slowest(split, SplitTicks)}");
             TestContext.WriteLine($"[Stress]   the physics group {split.Where(entry => entry.Key.EndsWith(nameof(PhysicsSystemGroup))).Sum(entry => entry.Value) / SplitTicks:F3} ms of it; bodies of walls: {string.Join(", ", locations.Select(location => $"{location.Key} {WallsIn(sim, location.Key)}"))}");
             Assert.That(ms.Average(), Is.LessThan(StressTests.TickCeilingMs));

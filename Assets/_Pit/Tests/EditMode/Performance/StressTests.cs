@@ -38,6 +38,7 @@ using Pit.Tests.Timing;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
+using Unity.Physics.Systems;
 using Unity.Transforms;
 using UnityEngine.InputSystem;
 using UnityEngine.TestTools;
@@ -133,8 +134,10 @@ namespace Pit.Tests.Performance
         // About half of what the first measurement counted (measurements.md, 2026-12-24).
         private const int FewestCharges = 57;
         private const int FewestChargeBlows = 51;
+        // About half of the 4011 started and the 3980 landed in the 600 measured ticks of the provoked rats (2026-12-31).
         private const int FewestEnemyCharges = 2000;
         private const int FewestEnemyChargeBlows = 1990;
+        // As the warriors' above.
         private const int FewestGroupCharges = 180;
         private const int FewestGroupChargeBlows = 112;
         // About half of the gain the test prints (1820 on 2026-12-24).
@@ -753,17 +756,22 @@ namespace Pit.Tests.Performance
 
         /// <summary>
         /// The same location whose rats, all provoked, charge at the warriors: whoever can't reach one through the others starts
-        /// another charge as soon as it is ready.
+        /// another charge as soon as it is ready. Then the same crowd system by system.
         /// </summary>
         [Test]
         public void OneCrowdedLocation_200Units_EnemiesCharge()
         {
-            var run = new CrowdRun(1, enemiesPerLocation: 192, tanksPerLocation: 8, new int2(ChargeFieldSize, ChargeFieldSize), provoked: true, arms: ChargingRats());
+            var run = EnemyChargers();
 
             double millisecondsPerTick = run.Measure();
 
             Print("1 crowded location whose enemies charge", run, millisecondsPerTick);
             TestContext.WriteLine($"[Stress]   {run.Charges.Describe()}");
+            var bySystem = EnemyChargers();
+            var splits = new List<Dictionary<string, double>>();
+            Print("by system (jobs completed after each system, so slower than a plain tick)", bySystem, bySystem.Measure(splits));
+            var average = Sum(splits);
+            TestContext.WriteLine($"[Stress]   average ms per tick: {Split(average, MeasuredTicks)}; of it {Charging(average, MeasuredTicks)}");
             Assert.That(millisecondsPerTick, Is.LessThan(TickCeilingMs));
             Assert.That(run.Charges.Started.Sum(), Is.GreaterThan(FewestEnemyCharges), "charges started");
             Assert.That(run.Charges.Landed.Sum(), Is.GreaterThan(FewestEnemyChargeBlows), "their blows landed");
@@ -3409,7 +3417,7 @@ namespace Pit.Tests.Performance
         /// <summary>The systems a charge goes through (Plan 06 M8), as <see cref="Split"/> prints them.</summary>
         private string Charging(Dictionary<string, double> msBySystem, int ticks)
         {
-            var systems = new[] { nameof(CharacterDecisionSystem), nameof(UnitMovementSystem), nameof(SkillExecutionSystem), nameof(ChargeSystem), nameof(SkillImpactSystem), nameof(ApplyEffectSystem) };
+            var systems = new[] { nameof(CharacterDecisionSystem), nameof(EnemyDecisionSystem), nameof(PhysicsSystemGroup), nameof(UnitMovementSystem), nameof(SkillExecutionSystem), nameof(ChargeSystem), nameof(SkillImpactSystem), nameof(ApplyEffectSystem) };
             return TimesOf(systems, msBySystem, ticks);
         }
 
@@ -3460,6 +3468,11 @@ namespace Pit.Tests.Performance
         }
 
         /// <summary>One walled location whose tanks are all one group and loop the charge.</summary>
+        private CrowdRun EnemyChargers()
+        {
+            return new CrowdRun(1, enemiesPerLocation: 192, tanksPerLocation: 8, new int2(ChargeFieldSize, ChargeFieldSize), provoked: true, arms: ChargingRats());
+        }
+
         private CrowdRun OneGroupOfChargers()
         {
             return new CrowdRun(1, EnemiesPerArcherLocation, OneGroupMembers, _locationSize, walled: true, arms: Chargers(), groupSize: OneGroupMembers);

@@ -36,10 +36,6 @@ namespace Pit.Tests.Content
         private const float BesideTheEntry = 12f;
         /// <summary>In cells, between the zones of different enemies.</summary>
         private const float ZonesApart = 17f;
-        /// <summary>The boots of a figure about 50 pixels high.</summary>
-        private const int FeetPixels = 10;
-        /// <summary>In cells; the tallest tree reaches no farther up the screen.</summary>
-        private const int FarthestCover = 12;
         private const string EmptyBuilding = "empty_";
         /// <summary>From a pack's place to a wall of the empty farm it lives on.</summary>
         private const float AtTheFarm = 8f;
@@ -193,8 +189,8 @@ namespace Pit.Tests.Content
             Assert.That(marta.Npc.Remarks, Is.Empty);
             foreach (var zone in ZonesByDistance().Where(zone => zone.Enemy == Boar))
             {
-                float middle = zone.Cells.Average(cell => math.distance((float2)cell, entry));
-                Assert.That(math.distance(marta.Cell, entry), Is.GreaterThan(middle), $"boars at {zone.Cells[0]}");
+                float farthest = zone.Cells.Max(cell => math.distance((float2)cell, entry));
+                Assert.That(math.distance(marta.Cell, entry), Is.GreaterThan(farthest), $"boars at {zone.Cells[0]}");
             }
         }
 
@@ -212,20 +208,13 @@ namespace Pit.Tests.Content
             var walls = _asset.Map!.Walls;
             var opaque = new OpaquePixels();
             var cellOfMarta = new Vector2Int(Marta().Cell.x, Marta().Cell.y);
-            var body = opaque.Of(Marta().Npc!.Look.Idle.Frames[0]).Where(pixel => pixel.y > FeetPixels).ToList();
+            var body = opaque.Of(Marta().Npc!.Look.Idle.Frames[0]).Where(pixel => pixel.y > OpaquePixels.FeetPixels).ToList();
             Assert.That(body, Is.Not.Empty, "precondition");
             int looked = 0;
-            foreach (var cell in walls.cellBounds.allPositionsWithin)
+            foreach (var (cell, wall, cellsAway) in opaque.WallsBefore(walls, cellOfMarta))
             {
-                var offset = (Vector2Int)cell - cellOfMarta;
-                var sprite = walls.GetSprite(cell);
-                if (sprite == null || offset.x + offset.y >= 0 || Mathf.Max(Mathf.Abs(offset.x), Mathf.Abs(offset.y)) > FarthestCover)
-                {
-                    continue;
-                }
-
                 looked++;
-                Assert.That(opaque.CoveredBy(sprite, offset, body), Is.Empty, $"{walls.GetTile(cell).name} at {cell} hides her");
+                Assert.That(opaque.CoveredBy(wall, cellsAway, body), Is.Empty, $"{walls.GetTile(cell).name} at {cell} hides her");
             }
 
             Assert.That(looked, Is.Positive, "precondition: props stand before her");
@@ -252,7 +241,7 @@ namespace Pit.Tests.Content
             Assert.That(math.distance(sim.LocalPosition(sim.FindCharacter("a")), _asset.EntryPosition), Is.LessThan(0.5f));
         }
 
-        /// <summary>A shipped boar hit from afar in the wheat charges, and one that nobody hit stays calm.</summary>
+        /// <summary>A shipped boar hit from afar charges, and one that nobody hit stays calm.</summary>
         [Test]
         public void Boar_HitFromAfar_Charges()
         {

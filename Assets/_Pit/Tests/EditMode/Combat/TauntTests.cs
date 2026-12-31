@@ -445,6 +445,16 @@ namespace Pit.Tests.Combat
             Assert.That(sim.EntityManager.GetChunk(rat).Capacity, Is.GreaterThanOrEqualTo(16));
         }
 
+        /// <summary>A kind that can charge pays for it, and only that kind.</summary>
+        [Test]
+        public void ChargingEnemy_ChunkHoldsFifteen()
+        {
+            using var sim = NewTauntSim(new BoarContent().Add(TauntingContent()));
+            var boar = sim.SpawnEnemy(BoarContent.Boar, Field, Center);
+
+            Assert.That(sim.EntityManager.GetChunk(boar).Capacity, Is.EqualTo(15));
+        }
+
         [Test]
         public void SameSeed_SameResult()
         {

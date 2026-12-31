@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -487,6 +488,37 @@ namespace Pit.Tests.PlayMode
             stats.Value.MaxHp = MaxHp;
             World.EntityManager.SetComponentData(enemy, stats);
             World.EntityManager.SetComponentData(enemy, new Health { Current = MaxHp * StatRules.Point });
+        }
+
+        /// <summary>
+        /// Gives a group's members so much health that no fight kills them, from the next tick on; a level gained meanwhile keeps
+        /// it. The caller invokes what it returns, which takes it away again: play mode keeps the world for the whole run.
+        /// </summary>
+        public Action MakeGroupSturdy(Entity group)
+        {
+            const int BonusHp = 1_000_000;
+            var source = new ContentId("sturdy_in_a_test");
+            var entityManager = World.EntityManager;
+            var members = new List<Entity>();
+            foreach (var entry in entityManager.GetBuffer<GroupMemberEntry>(group, true))
+            {
+                members.Add(entry.Character);
+            }
+
+            foreach (var member in members)
+            {
+                entityManager.GetBuffer<StatModifier>(member).Add(new StatModifier { Stat = StatType.MaxHp, Flat = BonusHp, SourceEffectId = source });
+                entityManager.SetComponentEnabled<StatsDirty>(member, true);
+            }
+
+            return () =>
+            {
+                foreach (var member in members)
+                {
+                    new StatModifierEditor(entityManager.GetBuffer<StatModifier>(member)).RemoveModifiersOf(source);
+                    entityManager.SetComponentEnabled<StatsDirty>(member, true);
+                }
+            };
         }
 
         /// <summary>

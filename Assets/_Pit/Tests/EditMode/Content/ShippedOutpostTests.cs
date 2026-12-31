@@ -33,14 +33,10 @@ namespace Pit.Tests.Content
     {
         private const string OutpostKey = "outpost";
         private const string Dummy = "training_dummy";
-        /// <summary>The boots of a figure about 50 pixels high.</summary>
-        private const int FeetPixels = 10;
         /// <summary>From the end of the road to the soldiers who bar it, in cells.</summary>
         private const int RoadEndLength = 5;
         /// <summary>Of a soldier across the road, one pixel in so many may be covered: the tip of a lowered sword, less than one of its boots.</summary>
         private const int CoveredShare = 30;
-        /// <summary>In cells; the tallest tree reaches no farther up the screen.</summary>
-        private const int FarthestCover = 12;
         private readonly string[] _beasts = { "rat", "viper", "fox", "big_rat" };
 
         private BlobAssetReference<ContentBlob> _blob;
@@ -267,22 +263,15 @@ namespace Pit.Tests.Content
                 bool barsTheRoad = _asset.Edges.Roads.Exists(road => math.cmax(math.abs(road.Cell - place.Cell)) < RoadEndLength);
                 bars += barsTheRoad ? 1 : 0;
                 var idle = place.Npc!.Look.Idle.Frames;
-                var bodies = (barsTheRoad ? idle : idle.Take(1)).Select(frame => opaque.Of(frame).Where(pixel => barsTheRoad || pixel.y > FeetPixels).ToList()).ToList();
+                var bodies = (barsTheRoad ? idle : idle.Take(1)).Select(frame => opaque.Of(frame).Where(pixel => barsTheRoad || pixel.y > OpaquePixels.FeetPixels).ToList()).ToList();
                 var covered = bodies.Select(_ => new HashSet<Vector2Int>()).ToList();
                 Assert.That(bodies.Select(body => body.Count), Is.Not.Empty.And.All.Positive, place.Npc.name);
-                foreach (var cell in walls.cellBounds.allPositionsWithin)
+                foreach (var (cell, wall, cellsAway) in opaque.WallsBefore(walls, new Vector2Int(place.Cell.x, place.Cell.y)))
                 {
-                    var offset = new int2(cell.x, cell.y) - place.Cell;
-                    var sprite = walls.GetSprite(cell);
-                    if (sprite == null || offset.x + offset.y >= 0 || math.cmax(math.abs(offset)) > FarthestCover)
-                    {
-                        continue;
-                    }
-
                     looked++;
                     for (int i = 0; i < bodies.Count; i++)
                     {
-                        covered[i].UnionWith(opaque.CoveredBy(sprite, new Vector2Int(offset.x, offset.y), bodies[i]));
+                        covered[i].UnionWith(opaque.CoveredBy(wall, cellsAway, bodies[i]));
                         Assert.That(covered[i].Count, Is.LessThanOrEqualTo(barsTheRoad ? bodies[i].Count / CoveredShare : 0), $"{walls.GetTile(cell).name} at {cell} hides {place.Npc.name} at {place.Cell}");
                     }
                 }

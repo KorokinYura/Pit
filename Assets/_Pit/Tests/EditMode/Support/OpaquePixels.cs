@@ -3,12 +3,18 @@ using System.IO;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Tilemaps;
 
 namespace Pit.Tests.Support
 {
     /// <summary>The pixels of a sprite that show, read from its file: a shipped texture can't be read.</summary>
     public sealed class OpaquePixels
     {
+        /// <summary>The boots of a figure about 50 pixels high.</summary>
+        public const int FeetPixels = 10;
+        /// <summary>In cells; the tallest tree reaches no farther up the screen.</summary>
+        private const int FarthestCover = 12;
+
         private readonly Dictionary<Sprite, HashSet<Vector2Int>> _known = new Dictionary<Sprite, HashSet<Vector2Int>>();
 
         /// <summary>Counted from the sprite's pivot, the same set each time.</summary>
@@ -42,6 +48,20 @@ namespace Pit.Tests.Support
 
             _known.Add(sprite, pixels);
             return pixels;
+        }
+
+        /// <summary>The painted wall tiles nearer to the viewer than somebody on this cell and near enough to cover them, for <see cref="CoveredBy"/>.</summary>
+        public IEnumerable<(Vector3Int Cell, Sprite Wall, Vector2Int CellsAway)> WallsBefore(Tilemap walls, Vector2Int stander)
+        {
+            foreach (var cell in walls.cellBounds.allPositionsWithin)
+            {
+                var cellsAway = (Vector2Int)cell - stander;
+                var wall = walls.GetSprite(cell);
+                if (wall != null && cellsAway.x + cellsAway.y < 0 && Mathf.Max(Mathf.Abs(cellsAway.x), Mathf.Abs(cellsAway.y)) <= FarthestCover)
+                {
+                    yield return (cell, wall, cellsAway);
+                }
+            }
         }
 
         /// <summary>

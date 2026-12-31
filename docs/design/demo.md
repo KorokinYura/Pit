@@ -46,10 +46,9 @@ The list, the order and what ties each to the siege: **[Yura]**. The names, the 
 
 ### The fields
 
-- **[builder]** A road enters on one side, the young boars right beside it. The boars are spread over the wheat, a dog pack lives at each empty farm, and Marta's farmyard lies behind the wheat. `fields` holds the zones, `ShippedFieldsTests` their distances: beasts of different kinds stand farther apart than a group reaches by itself, and none reaches the entry or Marta.
-- **[builder]** From young boar to wild dog to boar, health, `Attack`, experience and what a kill is worth rise. The wolf stays weaker than a boar until the old forest is made.
-- **[builder]** A boar's charge (`boar_charge`) is a warrior's ([skills.md](skills.md), Charge) but for its numbers and without a stun; it is used from wherever the boar can't gore. No other enemy has one.
-- The meat is a resource, the tusk and the torn collar are trophies.
+- The boars are spread over the wheat, and a dog pack lives at each empty farm. `fields` holds the zones, `ShippedFieldsTests` their distances: beasts of different kinds stand farther apart than a group reaches by itself, and none reaches the entry or Marta.
+- From young boar to wild dog to boar, health, `Attack`, experience and what a kill is worth rise.
+- A boar's charge (`boar_charge`) is a warrior's ([skills.md](skills.md), Charge) but for its numbers and without a stun, used from farther than its gore reaches.
 
 ## Bosses
 
