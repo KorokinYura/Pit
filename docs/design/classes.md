@@ -1,13 +1,13 @@
 # Classes
 
-The eight classes: what each holds and wears, what it can do, and the rules they share. **Planned** (Plan 07, `docs/plans/2026-12-24-07-classes.md`) unless a line says it is built. Yura answered the questions on 2026-12-24; the skill lists are the builder's proposals he agreed to. **[Yura, 2026-12-24]** Every number is a placeholder and lives in the content assets once built; no balancing yet. Stats, levels, hiring and the first versions of the elemental mage and the healer: [characters-and-progression.md](characters-and-progression.md); how skills work: [skills.md](skills.md).
+The eight classes: what each holds and wears, what it can do, and the rules they share. **Planned** (Plan 07, `docs/plans/2026-12-24-07-classes.md`) unless a line says it is built. Yura answered the questions on 2026-12-24; the skill lists are the builder's proposals he agreed to. **[Yura, 2026-12-24]** Every number is a placeholder and lives in the content assets once built; no balancing yet. Stats, levels, hiring and the first version of the Cleric: [characters-and-progression.md](characters-and-progression.md); how skills work: [skills.md](skills.md).
 
 ## Shared rules
 
 - **Size.** About eight skills a class for a start, two or three of them known from the hire, the rest learned. **[Yura, 2026-12-24]**
 - **Each class has a peculiarity of its own**, so that playing another one feels different. **[Yura]** The mage's is below; the others get theirs as their milestones are detailed.
 - A skill's shot, or an area cast at a target, comes whatever the target does meanwhile (built): [combat](combat.md#hit-timing).
-- **What is bound to a weapon.** A class's skills used on enemies need a weapon of one of its types; with another weapon it only basic-attacks. The elemental mage's and the healer's need none. **[Yura, 2026-12-28]** Skills that are no blow, such as Battle cry, Second wind and the stances, are not bound to a kind of weapon for now. **[Yura, 2026-12-24]** Read for every class: buffs, heals, mana, resurrection and toggles need none, so a weapon only makes a heal stronger, through its magic attack. The taunt stays free as well (Yura, 2026-12-23). **[builder]** A skill that is about an item needs it: the two shield skills need a shield, Enchanted arrows a bow.
+- **What is bound to a weapon.** A class's skills used on enemies need a weapon of one of its types; with another weapon it only basic-attacks. The elemental mage's and the Cleric's need none. **[Yura, 2026-12-28]** Skills that are no blow, such as Battle cry, Second wind and the stances, are not bound to a kind of weapon for now. **[Yura, 2026-12-24]** Read for every class: buffs, heals, mana, resurrection and toggles need none, so a weapon only makes a heal stronger, through its magic attack. The taunt stays free as well (Yura, 2026-12-23). **[builder]** A skill that is about an item needs it: the two shield skills need a shield, Enchanted arrows a bow.
 - **Damage and healing over time** count from the attack of the one who applied them. **[Yura, 2026-12-24]** See combat, Buffs and debuffs.
 - **Two new animations** for characters: shooting a bow and casting a spell (see character graphics, Shooting and casting). **[Yura, 2026-12-24; built, Plan 07 M1]**
 - **In the tavern** all eight classes are hired from the start, for one price; the warrior, the archer or the elemental mage can be the first character. The demo has six: the shaman and the Runekeeper come after it ([demo](demo.md)). **[Yura]**
@@ -67,26 +67,54 @@ Magic; any weapon; a robe; a starter class. **Built**, with all it knows and lea
 
 ### Shaman (`shaman`)
 
+To settle with Yura before it is built: its Bloodlust and Stoneskin, and the Runekeeper's runes, do much of what the Cleric's two blessings do.
+
 Magic; a two-handed staff; a robe; slow casts of 2 to 3 s.
 
 - Active: **Spirit strike**, **Bloodlust** (attack and cast speed of the whole group, 10 s), **Stoneskin** (defense of the whole group, 10 s), **Curse of weakness** (enemies in a circle deal less damage), **Curse of frailty** (they have less defense), **Poison cloud** (an area).
 - Passive: two.
 - **Its buffs are its own**: they share no exclusive group with another class's, so they add up with the Runekeeper's. **[Yura, 2026-12-24]** (With the rule "at an equal level the longer one stays" a buff of 10 s would nearly always lose to one of 5 minutes.)
 
-### Healer (`healer`)
+### Cleric (`healer`, called Healer until Plan 07 M3)
 
-Magic; any weapon; a robe.
+Magic; any weapon; a robe; not a starter class. Its first version (Heal, Resurrection, Holy bolt) is built; the rest comes with Plan 07 M3. **[Yura, 2027-01-01]** for the name and all that is marked so below; the key stays `healer`.
 
-- **It uses its skills with any weapon, or none.** **[Yura, 2026-12-28]** It starts with a one-handed staff. Of one rank a staff is its best weapon, as the mage's. **[builder]**
-- Active: Heal, Resurrection and Holy bolt (built), **Group heal** (a long cast), **Renewal** (healing over time).
-- Passive: stronger healing, more mana.
+- **Its peculiarity:** its mana holds the whole group: it keeps it alive, strong and supplied with mana, and hardly hits. **[Yura]**
+- **It uses its skills with any weapon, or none.** **[Yura, 2026-12-28]** It starts with a one-handed staff, which its own passive makes the best for healing.
+- From the hire: Heal, Resurrection, Holy bolt.
+- Learned, active: **Renewal** (`renewal`), **Group heal** (`group_heal`), **Mana transfer** (`mana_transfer`), **Blessing of war** (`war_blessing`), **Blessing of protection** (`guard_blessing`).
+- Learned, passive: **Mending staff** (`mending_staff`), **Inner peace** (`inner_peace`), Robe mastery (shared with the mage).
 - No skill that removes debuffs for now: only the rat king applies any. **[Yura, 2026-12-24]**
+
+**Healing:**
+
+- Its healing spells are cheap: about a third of what they cost before Plan 07 M3. **[Yura]** Resurrection is counted among them. **[builder]**
+- Its casts are long enough to be felt, so that cast speed matters: Holy bolt and Renewal are the shortest, so that they hold up no heal, Resurrection is the longest. **[Yura]** A light grows in front of it while it casts, as the mage's spells do. **[Yura]**
+- **Group heal** heals the Cleric and every member near it. On autobattle it waits until at least two of them are below their own heal thresholds; one wounded is Heal's. **[Yura]**
+- **Renewal** heals one ally over time. On autobattle only one below its heal threshold who has none yet gets it. Of two on one unit the stronger stays, as of two bleedings. **[Yura]** It counts from the Cleric's magic attack when it lands and comes by the clock, as [damage over time](combat.md#damage-over-time) does. **[builder]**
+
+**Mana transfer:**
+
+- It gives an ally a fixed number of points, twice what it costs; both grow with the level. **[Yura]** The next cast waits, so it doesn't cover all a mage can spend. **[builder]**
+- Never on itself or on another who knows it: two Clerics would have endless mana. **[builder, Yura didn't object]**
+- On autobattle it goes to the ally with the lowest share of mana among those below their own mana threshold, and only while the Cleric's own mana is not below its own. **[builder, Yura didn't object]**
+
+**The two blessings:**
+
+- **Blessing of war** raises physical and magic attack, attack speed and cast speed; **Blessing of protection** physical and magic defense. **[Yura]**
+- Each goes to the whole group and lasts minutes, so it takes little of the time and mana that healing needs. **[builder]**
+- They belong to no exclusive group: they add up with Battle cry, a rage potion and each other. In one group with Battle cry, a higher cry would take the mage's magic attack away. **[builder]**
+
+**The passives:**
+
+- **Mending staff:** its heals are stronger with a one-handed staff in hand. **[Yura]** Only what a heal counts from magic attack grows, so no potion does. **[builder]**
+- **Inner peace:** its mana comes back twice as fast. **[builder]**
 
 ### Runekeeper (`runekeeper`, the planned buffer)
 
 Hybrid; a one-handed staff and a shield; light armor. It stands by the fighters and strikes between its buffs. **[Yura, 2026-12-24]**
 
-- Active: **Rune strike**, **Rune of might** (both attacks), **Rune of warding** (defense), **Rune of haste**, **Mana transfer** (gives an ally mana).
+- Active: **Rune strike**, **Rune of might** (both attacks), **Rune of warding** (defense), **Rune of haste**. Mana transfer, planned for it, is the Cleric's; what it gets instead is still to settle. **[builder]**
 - Passive: two.
 - A rune is a buff on one ally for 5 minutes, for 6 mana. Three runes on four characters cost 72 mana, what a Runekeeper with 120 mana regains in those 5 minutes.
 - **[builder]** The three runes are of three different exclusive groups, so a character holds all of them; Rune of might's is Battle cry's (`attack`), so of the two the higher level stays, as decided in Plan 06 M3. A higher Battle cry ends the rune for good, so beside a warrior that loops its cry the Runekeeper casts it again and again: to settle with Yura before M3 of the plan.
