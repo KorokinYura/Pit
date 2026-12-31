@@ -210,11 +210,11 @@ namespace Pit.Tests.UI.Training
             var companion = Panel.Sim.Hire("Mira", "warrior");
             Begin(10, new int4(2, 1, 0, 0));
             Frame();
-            Assert.That(ShownWords(), Is.EqualTo(new[] { "Groups: Recall to village", "Groups: add and send" }), "hired, in the village; the hero still has to come back");
+            Assert.That(ShownWords(), Is.EqualTo(new[] { "Groups: Recall to village", "Storehouse: take the weapon", "Groups: add and send" }), "hired, in the village; the hero still has to come back");
 
             Panel.Sim.Recall(group);
             Frame();
-            Assert.That(ShownWords(), Is.EqualTo(new[] { "Groups: add and send" }), "both in the village");
+            Assert.That(ShownWords(), Is.EqualTo(new[] { "Storehouse: take the weapon", "Groups: add and send" }), "both in the village");
 
             Panel.Sim.MoveMember(companion, group);
             Panel.Sim.SendGroup(group, "fields");
@@ -244,7 +244,7 @@ namespace Pit.Tests.UI.Training
 
             Recall();
             Frame();
-            Assert.That(ShownWords(), Is.EqualTo(new[] { "Groups: add and send" }));
+            Assert.That(ShownWords(), Is.EqualTo(new[] { "Storehouse: take the weapon", "Groups: add and send" }));
         }
 
         /// <summary>Recall is said while any group is out, a wiped-out one nobody watches too, and goes with the visit.</summary>
@@ -255,13 +255,13 @@ namespace Pit.Tests.UI.Training
             var home = Panel.CreateGroup(1);
             Begin(10, new int4(2, 0, 0, 0));
             Frame();
-            Assert.That(ShownWords(), Is.EqualTo(new[] { "Groups: Recall to village", "Groups: add and send" }), "the older one out");
+            Assert.That(ShownWords(), Is.EqualTo(new[] { "Groups: Recall to village", "Storehouse: take the weapon", "Groups: add and send" }), "the older one out");
 
             Kill(_hero);
             Panel.Sim.Observe(home);
             Begin(10, new int4(2, 0, 0, 0));
             Frame();
-            Assert.That(ShownWords(), Is.EqualTo(new[] { "Groups: Recall to village", "Groups: add and send" }), "it lies there, unwatched");
+            Assert.That(ShownWords(), Is.EqualTo(new[] { "Groups: Recall to village", "Storehouse: take the weapon", "Groups: add and send" }), "it lies there, unwatched");
 
             // The tallest it gets: two objectives and four controls.
             Begin(10, new int4(1, 0, 0, 0));
@@ -272,7 +272,7 @@ namespace Pit.Tests.UI.Training
 
             Begin(10, new int4(1, 2, 0, 0));
             Frame();
-            Assert.That(ShownWords(), Is.EqualTo(new[] { "Storehouse: take the weapon", "Tavern: hire a companion" }), "visited");
+            Assert.That(ShownWords(), Is.EqualTo(new[] { "Tavern: hire a companion" }), "visited");
         }
 
         /// <summary>A step without a control that needs manual control says the same on autobattle, so it isn't drawn again.</summary>

@@ -393,7 +393,7 @@ MonoBehaviour:
       Text: 'Storehouse: take the weapon'
       NeedsManual: 0
       WorksInVillage: 1
-      Objective: 1
+      Objective: 2
     - Action: World/Click
       Text: 'Tavern: hire a companion'
       NeedsManual: 0

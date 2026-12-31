@@ -203,7 +203,7 @@ namespace Pit.Tests.Content
             Assert.That(_config.TrainingSteps.Select(step => step.Controls.Length), Has.All.Positive);
         }
 
-        /// <summary>What a control serves is there; only Odo's last step has any: the weapon and the tavern until somebody is hired, the groups until the visit.</summary>
+        /// <summary>What a control serves is there; only Odo's last step has any: the tavern until somebody is hired, the weapon and the groups until the visit.</summary>
         [Test]
         public void Controls_ServeTheirObjective()
         {
@@ -212,7 +212,7 @@ namespace Pit.Tests.Content
             Assert.That(served, Is.EqualTo(new[]
             {
                 (Chain[10], "Groups: Recall to village", QuestObjectiveKind.Visit),
-                (Chain[10], "Storehouse: take the weapon", QuestObjectiveKind.Hire),
+                (Chain[10], "Storehouse: take the weapon", QuestObjectiveKind.Visit),
                 (Chain[10], "Tavern: hire a companion", QuestObjectiveKind.Hire),
                 (Chain[10], "Groups: add and send", QuestObjectiveKind.Visit),
             }));
