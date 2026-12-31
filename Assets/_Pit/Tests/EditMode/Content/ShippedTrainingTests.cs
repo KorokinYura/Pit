@@ -203,6 +203,31 @@ namespace Pit.Tests.Content
             Assert.That(_config.TrainingSteps.Select(step => step.Controls.Length), Has.All.Positive);
         }
 
+        /// <summary>What a control serves is there; only Odo's last step has any: the weapon and the tavern until somebody is hired, the groups until the visit.</summary>
+        [Test]
+        public void Controls_ServeTheirObjective()
+        {
+            var served = _config.TrainingSteps.SelectMany(step => step.Controls.Where(control => control.Objective > 0).Select(control => (step.Quest.name, control.Text, step.Quest.Objectives[control.Objective - 1].Kind)));
+
+            Assert.That(served, Is.EqualTo(new[]
+            {
+                (Chain[10], "Groups: Recall to village", QuestObjectiveKind.Visit),
+                (Chain[10], "Storehouse: take the weapon", QuestObjectiveKind.Hire),
+                (Chain[10], "Tavern: hire a companion", QuestObjectiveKind.Hire),
+                (Chain[10], "Groups: add and send", QuestObjectiveKind.Visit),
+            }));
+        }
+
+        /// <summary>One that only leads to the village and works only there would never be shown, and a recall is one or the other of the two that lead there.</summary>
+        [Test]
+        public void Controls_HaveOneRuleOfTheVillageAtMost()
+        {
+            foreach (var control in _config.TrainingSteps.SelectMany(step => step.Controls))
+            {
+                Assert.That(new[] { control.LeadsToVillage, control.WorksInVillage, control.WhileGroupIsOut }.Count(isSet => isSet), Is.LessThanOrEqualTo(1), control.Text);
+            }
+        }
+
         /// <summary>Inventory and Stats (its Auto-attack box) on the first rats, Skills when one is to be learned; the others, above all Groups with its Rejoin, from the start.</summary>
         [Test]
         public void Windows_ComeWithTheirStep()
@@ -219,7 +244,7 @@ namespace Pit.Tests.Content
             try
             {
                 var keys = new KeyNames();
-                foreach (var control in _config.TrainingSteps.SelectMany(step => step.Controls).Concat(new[] { _config.TalkControl, _config.AutobattleOffControl, _config.RejoinControl }))
+                foreach (var control in _config.TrainingSteps.SelectMany(step => step.Controls).Concat(new[] { _config.TalkControl, _config.ClaimControl, _config.AutobattleOffControl, _config.RejoinControl }))
                 {
                     Assert.That(control.Text, Is.Not.Empty);
                     Assert.That(keys.FirstPathOf(actions.FindAction(control.Action, true)), Is.Not.Empty, control.Action);

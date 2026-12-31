@@ -142,6 +142,44 @@ namespace Pit.Tests.UI
             Assert.That(corner.x, Is.GreaterThanOrEqualTo(stashRight), "clear of the stash");
         }
 
+        /// <summary>
+        /// While the training lasts, a character's window beside the stash opens under the quest plate and the stash stays where it is; the
+        /// stash's own window keeps in line with it, and one the player has put somewhere opens there.
+        /// </summary>
+        [Test]
+        public void CharacterWindowBesideStash_UnderThePlateWhileItIsThere_ElseInLine()
+        {
+            var stashId = _stage.Add((int)WindowId.Stash, WindowKind.Global);
+            var stack = Restack();
+            var owner = _stage.World.EntityManager.CreateEntity(typeof(Pit.Sim.Items.SharedStash));
+            float screenTop = _stage.ScreenSize.y / 2f;
+            var stash = ((TestWindow)stack.Open(stashId)).View.Rect;
+            var stashCorner = TopOf(stash);
+
+            var after = (TestWindow)stack.Open(_inventory, _hero);
+            Assert.That(TopOf(after.View.Rect), Is.EqualTo(stashCorner + new Vector2(stash.rect.width, 0f)), "after the training");
+            stack.Close(after);
+
+            _stage.Training.HasPlate = true;
+            var bag = (TestWindow)stack.Open(_inventory, _hero);
+            Assert.That(TopOf(bag.View.Rect), Is.EqualTo(new Vector2(stashCorner.x + stash.rect.width, screenTop - _stage.Config.TrainingWindowFirstPlace.y)));
+            Assert.That(TopOf(stash), Is.EqualTo(stashCorner));
+
+            var own = (TestWindow)stack.Open(_skills, owner);
+            Assert.That(TopOf(own.View.Rect).y, Is.EqualTo(stashCorner.y), "the stash's own");
+
+            _stage.DragTitle(bag.View, new Vector2(-40f, 60f));
+            var put = TopOf(bag.View.Rect);
+            stack.Close(bag);
+            Assert.That(TopOf(((TestWindow)stack.Open(_inventory, _hero)).View.Rect), Is.EqualTo(put), "where it was put");
+
+            stack.Close(_inventory, _hero);
+            stack.Close(own);
+            _stage.DragTitle(((TestWindow)stack.Open(stashId)).View, new Vector2(0f, -UiStage.Scale * 2f * _stage.Config.TrainingWindowFirstPlace.y));
+            Assert.That(TopOf(stash).y, Is.LessThan(screenTop - _stage.Config.TrainingWindowFirstPlace.y), "precondition: the stash is under the plate");
+            Assert.That(TopOf(((TestWindow)stack.Open(_inventory, _other)).View.Rect).y, Is.EqualTo(TopOf(stash).y), "in line with a stash put lower");
+        }
+
         /// <summary>Esc closes the one in front first; a character window never cascades from it nor opens beside it.</summary>
         [Test]
         public void FreeWindow_EscClosesFocusedFirst_NoCharacterWindowCascadesFromIt()

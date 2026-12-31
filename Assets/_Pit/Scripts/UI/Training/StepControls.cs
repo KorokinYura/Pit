@@ -4,40 +4,75 @@ using System.Collections.Generic;
 namespace Pit.UI.Training
 {
     /// <summary>
-    /// The quest plate's controls for one step: all of them by hand; on autobattle those that need manual control give way, at the
-    /// first one's place, to how to end it, unless the step names that itself. In the objective's location those that only lead
-    /// there are left out.
+    /// The quest plate's controls for one step: those that do something now. On autobattle those that need manual control give way,
+    /// at the first one's place, to how to end it, unless the step names that itself.
     /// </summary>
     public sealed class StepControls
     {
-        private readonly TrainingControl[] _byHand;
-        private readonly TrainingControl[] _onAutobattle;
-        private readonly TrainingControl[] _byHandThere;
-        private readonly TrainingControl[] _onAutobattleThere;
+        private readonly TrainingControl[] _controls;
+        private readonly TrainingControl _autobattleOff;
+        // By which of the controls are left, a bit each, and whether some of them give way to autobattle; made when first asked for.
+        private readonly Dictionary<(int Left, bool IsAuto), TrainingControl[]> _lists = new Dictionary<(int Left, bool IsAuto), TrainingControl[]>();
 
         public StepControls(TrainingControl[] controls, TrainingControl autobattleOff)
         {
-            _byHand = controls;
-            _onAutobattle = OnAutobattle(controls, autobattleOff);
-            _byHandThere = Array.FindAll(controls, control => !control.LeadsToObjective);
-            _onAutobattleThere = OnAutobattle(_byHandThere, autobattleOff);
+            _controls = controls;
+            _autobattleOff = autobattleOff;
         }
 
-        /// <summary>The same list every time.</summary>
-        /// <param name="isThere">In the objective's location.</param>
-        public TrainingControl[] While(bool isAuto, bool isThere)
+        /// <summary>The same list every time for the same controls.</summary>
+        /// <param name="isThere">The watched group is in the objective's location.</param>
+        /// <param name="isInVillage">A living character is in the village.</param>
+        /// <param name="isGroupOut">One of the player's groups is in a location, watched or not, also with nobody alive.</param>
+        /// <param name="met">The quest's objectives that are met, a bit each from the first.</param>
+        public TrainingControl[] While(bool isAuto, bool isThere, bool isInVillage, bool isGroupOut, int met)
         {
-            if (isThere)
+            int left = 0;
+            bool givesWay = false;
+            for (int i = 0; i < _controls.Length; i++)
             {
-                return isAuto ? _onAutobattleThere : _byHandThere;
+                if (IsLeft(_controls[i], isThere, isInVillage, isGroupOut, met))
+                {
+                    left |= 1 << i;
+                    givesWay |= isAuto && _controls[i].NeedsManual;
+                }
             }
 
-            return isAuto ? _onAutobattle : _byHand;
+            if (!_lists.TryGetValue((left, givesWay), out var list))
+            {
+                list = Make(left, givesWay);
+                _lists.Add((left, givesWay), list);
+            }
+
+            return list;
         }
 
-        private TrainingControl[] OnAutobattle(TrainingControl[] controls, TrainingControl autobattleOff)
+        private bool IsLeft(TrainingControl control, bool isThere, bool isInVillage, bool isGroupOut, int met)
         {
-            bool isOffNamed = Array.Exists(controls, control => control.Action == autobattleOff.Action);
+            return !(control.LeadsToObjective && isThere)
+                && !(control.LeadsToVillage && isInVillage)
+                && !(control.WorksInVillage && !isInVillage)
+                && !(control.WhileGroupIsOut && !isGroupOut)
+                && !(control.Objective > 0 && (met & (1 << (control.Objective - 1))) != 0);
+        }
+
+        private TrainingControl[] Make(int left, bool givesWay)
+        {
+            var list = new List<TrainingControl>();
+            for (int i = 0; i < _controls.Length; i++)
+            {
+                if ((left & (1 << i)) != 0)
+                {
+                    list.Add(_controls[i]);
+                }
+            }
+
+            return givesWay ? OnAutobattle(list) : list.ToArray();
+        }
+
+        private TrainingControl[] OnAutobattle(List<TrainingControl> controls)
+        {
+            bool isOffNamed = controls.Exists(control => control.Action == _autobattleOff.Action);
             var left = new List<TrainingControl>();
             foreach (var control in controls)
             {
@@ -47,7 +82,7 @@ namespace Pit.UI.Training
                 }
                 else if (!isOffNamed)
                 {
-                    left.Add(autobattleOff);
+                    left.Add(_autobattleOff);
                     isOffNamed = true;
                 }
             }

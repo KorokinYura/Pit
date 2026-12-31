@@ -180,6 +180,8 @@ namespace Pit.UI
         public TrainingStep[] TrainingSteps = null!;
         [Tooltip("The control the plate shows when the step is done, or none is taken: talking to who gives the next.")]
         public TrainingControl TalkControl = null!;
+        [Tooltip("The control the plate shows when a step no NPC gave is done: the window it is claimed in.")]
+        public TrainingControl ClaimControl = null!;
         [Tooltip("While the selected character is on autobattle, in place of the controls that need manual control; not where a step names this action itself.")]
         public TrainingControl AutobattleOffControl = null!;
         [Tooltip("In place of every control while nobody in the watched group lives: how to bring it back.")]
