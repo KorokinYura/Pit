@@ -9,9 +9,9 @@ namespace Pit.Presentation.Roster
 {
     /// <summary>
     /// Reads the quest log for the quests window, the group panel's mark and the NPCs who give quests (<see cref="NpcQuests"/>): read-only, with no allocation once warm. The
-    /// log is read again only when its taken or completed quests' chunk change version, the content blob or
-    /// SimConfig.MaxActiveQuests changed, so a steady frame costs a few version reads. The rows follow the catalog's
-    /// order (ContentAssetIndex.QuestIds); the blob gives the rules data; what may be taken is QuestTakeRule's answer, as
+    /// log is read again only when its taken or completed quests' chunk change version, the content blob,
+    /// SimConfig.MaxActiveQuests or the highest character's level changed, so a steady frame costs a few version reads. The rows follow the catalog's
+    /// order (ContentAssetIndex.QuestIds), those that wait for a level after the rest of Available; the blob gives the rules data; what may be taken is QuestTakeRule's answer, as
     /// TakeQuestSystem asks it.
     /// </summary>
     public sealed class QuestsReader
@@ -21,14 +21,18 @@ namespace Pit.Presentation.Roster
         private readonly EntityQuery _log;
         private readonly EntityQuery _content;
         private readonly EntityQuery _config;
+        private readonly HighestLevelReader _highestLevel;
         // A quest's index in the snapshot's quests.
         private readonly Dictionary<ContentId, int> _indices = new Dictionary<ContentId, int>();
+        // The quests that wait for a level, while the rows are filled.
+        private readonly List<int> _waiting = new List<int>();
         // What the snapshot was read at.
         private Entity _readLog;
         private uint _readActive;
         private uint _readCompleted;
         private BlobAssetReference<ContentBlob> _readContent;
         private int _readMaxActive;
+        private int _readLevel;
         // A read made while a version read was the world's current one may miss a later write in that same version.
         private bool _isSure;
         private bool _isChanged;
@@ -41,6 +45,7 @@ namespace Pit.Presentation.Roster
             _log = _entityManager.CreateEntityQuery(ComponentType.ReadOnly<QuestLog>(), ComponentType.ReadOnly<ActiveQuest>(), ComponentType.ReadOnly<CompletedQuest>());
             _content = _entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
             _config = _entityManager.CreateEntityQuery(ComponentType.ReadOnly<SimConfig>());
+            _highestLevel = new HighestLevelReader(_entityManager);
         }
 
         /// <summary>Its version changes only with what is in it.</summary>
@@ -65,8 +70,9 @@ namespace Pit.Presentation.Roster
             var completedType = _entityManager.GetBufferTypeHandle<CompletedQuest>(true);
             uint active = chunk.GetChangeVersion(ref activeType);
             uint completed = chunk.GetChangeVersion(ref completedType);
+            int level = _highestLevel.Read();
             bool isNewContent = content.Blob != _readContent;
-            if (_isSure && log == _readLog && active == _readActive && completed == _readCompleted && !isNewContent && config.MaxActiveQuests == _readMaxActive)
+            if (_isSure && log == _readLog && active == _readActive && completed == _readCompleted && !isNewContent && config.MaxActiveQuests == _readMaxActive && level == _readLevel)
             {
                 return;
             }
@@ -79,13 +85,14 @@ namespace Pit.Presentation.Roster
             _readCompleted = completed;
             _readContent = content.Blob;
             _readMaxActive = config.MaxActiveQuests;
+            _readLevel = level;
             _isChanged = false;
             if (isNewContent)
             {
                 ReadQuests(ref content.Blob.Value);
             }
 
-            Fill(log, ref content.Blob.Value, config);
+            Fill(log, ref content.Blob.Value, config, level);
             if (_isChanged)
             {
                 Snapshot.Set(Snapshot.Value);
@@ -123,13 +130,31 @@ namespace Pit.Presentation.Roster
                 }
 
                 _indices.Add(id, quests.Count);
-                quests.Add(new QuestFacts(id, quest.IsRepeatable, objectives, quest.RewardGold, rewards, quest.RewardActiveCharacterSlots, quest.GiverId, quest.IsTraining, quest.OpensLocations.ToArray()));
+                quests.Add(new QuestFacts(id, quest.IsRepeatable, objectives, quest.RewardGold, rewards, quest.RewardActiveCharacterSlots, quest.GiverId, quest.IsTraining, quest.OpensLocations.ToArray(), quest.RewardFreeHires, quest.RequiredLevel, LocationOf(quest.GiverId, ref content), quest.RequiredQuestId));
             }
 
             _isChanged = true;
         }
 
-        private void Fill(Entity log, ref ContentBlob content, in SimConfig config)
+        /// <summary>The location outside the village where this NPC stands; none for none.</summary>
+        private ContentId LocationOf(ContentId npc, ref ContentBlob content)
+        {
+            for (int l = 0; l < content.Locations.Length && !npc.IsNone; l++)
+            {
+                ref var location = ref content.Locations[l];
+                for (int n = 0; n < location.Npcs.Length && !location.IsHub; n++)
+                {
+                    if (location.Npcs[n].Id == npc)
+                    {
+                        return location.Id;
+                    }
+                }
+            }
+
+            return default;
+        }
+
+        private void Fill(Entity log, ref ContentBlob content, in SimConfig config, int highestLevel)
         {
             var snapshot = Snapshot.Value;
             var active = _entityManager.GetBuffer<ActiveQuest>(log, true);
@@ -138,6 +163,7 @@ namespace Pit.Presentation.Roster
             int taken = 0;
             int available = 0;
             bool isAnyReady = false;
+            _waiting.Clear();
             for (int q = 0; q < snapshot.QuestList.Count; q++)
             {
                 var quest = snapshot.QuestList[q];
@@ -150,11 +176,20 @@ namespace Pit.Presentation.Roster
                     Put(snapshot.TakenRows, taken++, new QuestRow(q, isReady ? QuestState.Ready : QuestState.Taken, progress));
                 }
 
-                var answer = rule.Check(quest.Id, ref content);
+                var answer = rule.Check(quest.Id, highestLevel, ref content);
                 if (answer == QuestTake.Allowed || answer == QuestTake.LogFull)
                 {
                     Put(snapshot.AvailableRows, available++, new QuestRow(q, answer == QuestTake.Allowed ? QuestState.Takeable : QuestState.LogFull, int4.zero));
                 }
+                else if (answer == QuestTake.NeedsLevel)
+                {
+                    _waiting.Add(q);
+                }
+            }
+
+            foreach (int q in _waiting)
+            {
+                Put(snapshot.AvailableRows, available++, new QuestRow(q, QuestState.NeedsLevel, int4.zero));
             }
 
             // CompletedQuest records only a quest's first completion, in order: read backwards, the newest comes first.

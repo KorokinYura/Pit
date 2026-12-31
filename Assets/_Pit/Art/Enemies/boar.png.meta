@@ -1,0 +1,626 @@
+fileFormatVersion: 2
+guid: 46607b16593871949beb02c46f72fa43
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -1866223138761978688
+    second: boar_0
+  - first:
+      213: 3992263817337296423
+    second: boar_1
+  - first:
+      213: 5524192067769387469
+    second: boar_2
+  - first:
+      213: -980019186066030945
+    second: boar_3
+  - first:
+      213: -9192961599170110669
+    second: boar_4
+  - first:
+      213: -7427317343051097984
+    second: boar_5
+  - first:
+      213: 4654879610026203242
+    second: boar_6
+  - first:
+      213: -3190831076174409279
+    second: boar_7
+  - first:
+      213: -5659713372250981733
+    second: boar_8
+  - first:
+      213: 4017541851027124597
+    second: boar_9
+  - first:
+      213: 1777644477651725510
+    second: boar_10
+  - first:
+      213: -9182678544710420032
+    second: boar_11
+  - first:
+      213: -6770162605250722884
+    second: boar_12
+  - first:
+      213: -8624568856330042462
+    second: boar_13
+  - first:
+      213: 6980087176943050489
+    second: boar_14
+  - first:
+      213: 5984410777933825312
+    second: boar_15
+  - first:
+      213: -8658504477218043948
+    second: boar_16
+  - first:
+      213: -137540335479714882
+    second: boar_17
+  - first:
+      213: -7802852772488859447
+    second: boar_18
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: boar_idle_0
+      rect:
+        serializedVersion: 2
+        x: 305
+        y: 34
+        width: 57
+        height: 35
+      alignment: 9
+      pivot: {x: 0.3859649, y: 0.114285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fe96e84793884f44e887df03448b0a30
+      internalID: 43498472
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boar_idle_1
+      rect:
+        serializedVersion: 2
+        x: 364
+        y: 34
+        width: 57
+        height: 35
+      alignment: 9
+      pivot: {x: 0.3859649, y: 0.114285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9b454079cfbfda44c89421b549fc5b40
+      internalID: -1773411167
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boar_idle_2
+      rect:
+        serializedVersion: 2
+        x: 245
+        y: 34
+        width: 58
+        height: 35
+      alignment: 9
+      pivot: {x: 0.39655173, y: 0.114285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 082b4f1c0fab73843ae270350acace1a
+      internalID: 1895491287
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boar_idle_3
+      rect:
+        serializedVersion: 2
+        x: 660
+        y: 35
+        width: 57
+        height: 34
+      alignment: 9
+      pivot: {x: 0.3859649, y: 0.11764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7b4068c25750c4d468bd42d3b9975b43
+      internalID: -1265749701
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boar_walk_0
+      rect:
+        serializedVersion: 2
+        x: 719
+        y: 35
+        width: 57
+        height: 34
+      alignment: 9
+      pivot: {x: 0.3859649, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 61f34997bb399eb44a65bd4359765cb7
+      internalID: -247763564
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boar_walk_1
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 35
+        width: 58
+        height: 34
+      alignment: 9
+      pivot: {x: 0.39655173, y: 0.0882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 656c3482b9aa48e458d0165790c81363
+      internalID: 740813117
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boar_walk_2
+      rect:
+        serializedVersion: 2
+        x: 540
+        y: 35
+        width: 58
+        height: 34
+      alignment: 9
+      pivot: {x: 0.39655173, y: 0.11764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6baa003cf33ee3b40aace4f1cac4a3aa
+      internalID: 1328678757
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boar_walk_3
+      rect:
+        serializedVersion: 2
+        x: 186
+        y: 33
+        width: 57
+        height: 36
+      alignment: 9
+      pivot: {x: 0.3859649, y: 0.11111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 746b9fb194d687d4694a85cc05166584
+      internalID: 2105412316
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boar_walk_4
+      rect:
+        serializedVersion: 2
+        x: 778
+        y: 35
+        width: 57
+        height: 34
+      alignment: 9
+      pivot: {x: 0.3859649, y: 0.0882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ffce1289f3efda042875117b2317705e
+      internalID: -755463180
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boar_walk_5
+      rect:
+        serializedVersion: 2
+        x: 955
+        y: 37
+        width: 57
+        height: 32
+      alignment: 9
+      pivot: {x: 0.3859649, y: 0.0625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b50baf810a720cb4894a4859a0d9e64e
+      internalID: -1198255579
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boar_attack_0
+      rect:
+        serializedVersion: 2
+        x: 423
+        y: 34
+        width: 55
+        height: 35
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.17142858}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7eed1056d222f7a4a8b240a623cb6832
+      internalID: -325943114
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boar_attack_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 32
+        width: 61
+        height: 37
+      alignment: 9
+      pivot: {x: 0.32786885, y: 0.054054055}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9cbb979fb70d2d44ea46faa65def2ff6
+      internalID: 1778335021
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boar_attack_2
+      rect:
+        serializedVersion: 2
+        x: 63
+        y: 33
+        width: 61
+        height: 36
+      alignment: 9
+      pivot: {x: 0.29508197, y: 0.1388889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7dcb936232a523b49b9981ff2da0f264
+      internalID: 1424906127
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boar_attack_3
+      rect:
+        serializedVersion: 2
+        x: 126
+        y: 33
+        width: 58
+        height: 36
+      alignment: 9
+      pivot: {x: 0.3448276, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 442c9ca68b7f4124495e4ce1fe0a9a48
+      internalID: 1129371591
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boar_attack_4
+      rect:
+        serializedVersion: 2
+        x: 600
+        y: 35
+        width: 58
+        height: 34
+      alignment: 9
+      pivot: {x: 0.37931034, y: 0.11764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f9cfa6ca9b516e647b319daa6e50fb4b
+      internalID: 1675698167
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boar_die_0
+      rect:
+        serializedVersion: 2
+        x: 894
+        y: 36
+        width: 59
+        height: 33
+      alignment: 9
+      pivot: {x: 0.42372882, y: 0.121212125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b3d61a19c0419e4499b460bef4b6b8bc
+      internalID: 32554809
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boar_die_1
+      rect:
+        serializedVersion: 2
+        x: 837
+        y: 35
+        width: 55
+        height: 34
+      alignment: 9
+      pivot: {x: 0.4, y: 0.1764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cac8082b5b3622a4188ea260e7cafc0c
+      internalID: -625619558
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boar_die_2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 56
+        height: 30
+      alignment: 9
+      pivot: {x: 0.35714287, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fe531d4f4cac8ac449f115ecc22249ca
+      internalID: -1367599665
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boar_die_3
+      rect:
+        serializedVersion: 2
+        x: 58
+        y: 4
+        width: 56
+        height: 26
+      alignment: 9
+      pivot: {x: 0.35714287, y: 0.115384616}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0ff205b968eda864d8493a991ed3615c
+      internalID: 1362020726
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 90d8f5deee54bf345818db7823b663b2
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      boar_attack_0: -325943114
+      boar_attack_1: 1778335021
+      boar_attack_2: 1424906127
+      boar_attack_3: 1129371591
+      boar_attack_4: 1675698167
+      boar_die_0: 32554809
+      boar_die_1: -625619558
+      boar_die_2: -1367599665
+      boar_die_3: 1362020726
+      boar_idle_0: 43498472
+      boar_idle_1: -1773411167
+      boar_idle_2: 1895491287
+      boar_idle_3: -1265749701
+      boar_walk_0: -247763564
+      boar_walk_1: 740813117
+      boar_walk_2: 1328678757
+      boar_walk_3: 2105412316
+      boar_walk_4: -755463180
+      boar_walk_5: -1198255579
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

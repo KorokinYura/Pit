@@ -1,0 +1,626 @@
+fileFormatVersion: 2
+guid: 02d8e4420c8174d448eed9ecefedad20
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 4634953455219798679
+    second: wild_dog_0
+  - first:
+      213: 8986968472383828173
+    second: wild_dog_1
+  - first:
+      213: -873930941190799652
+    second: wild_dog_2
+  - first:
+      213: -3607465831736703605
+    second: wild_dog_3
+  - first:
+      213: 5301663153969987721
+    second: wild_dog_4
+  - first:
+      213: -829334048625949358
+    second: wild_dog_5
+  - first:
+      213: 9009862075735082179
+    second: wild_dog_6
+  - first:
+      213: 3427557889672450674
+    second: wild_dog_7
+  - first:
+      213: -8510733567655728503
+    second: wild_dog_8
+  - first:
+      213: 120796563787996833
+    second: wild_dog_9
+  - first:
+      213: 1591798342080143573
+    second: wild_dog_10
+  - first:
+      213: -6850643813035030098
+    second: wild_dog_11
+  - first:
+      213: 8828656131503361079
+    second: wild_dog_12
+  - first:
+      213: 6705976126698735400
+    second: wild_dog_13
+  - first:
+      213: 3509567308326385230
+    second: wild_dog_14
+  - first:
+      213: -7641260700553002723
+    second: wild_dog_15
+  - first:
+      213: 2324994648021750004
+    second: wild_dog_16
+  - first:
+      213: 1267723865682090888
+    second: wild_dog_17
+  - first:
+      213: -604533786111621498
+    second: wild_dog_18
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: wild_dog_idle_0
+      rect:
+        serializedVersion: 2
+        x: 104
+        y: 3
+        width: 50
+        height: 33
+      alignment: 9
+      pivot: {x: 0.44, y: 0.09090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8a161867f4902e841b1b0cd66ce15a25
+      internalID: 425231588
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wild_dog_idle_1
+      rect:
+        serializedVersion: 2
+        x: 156
+        y: 3
+        width: 50
+        height: 33
+      alignment: 9
+      pivot: {x: 0.44, y: 0.09090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bf6f67c7a4f3ce14d9a7e012e08b961e
+      internalID: 1504630002
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wild_dog_idle_2
+      rect:
+        serializedVersion: 2
+        x: 208
+        y: 3
+        width: 50
+        height: 33
+      alignment: 9
+      pivot: {x: 0.44, y: 0.09090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 405ab0e97c5b47e429fcaccd3059fa86
+      internalID: 1030676738
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wild_dog_idle_3
+      rect:
+        serializedVersion: 2
+        x: 260
+        y: 3
+        width: 50
+        height: 33
+      alignment: 9
+      pivot: {x: 0.44, y: 0.09090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b8093767b48ec134983e70d4af3c261b
+      internalID: -1885332189
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wild_dog_walk_0
+      rect:
+        serializedVersion: 2
+        x: 679
+        y: 5
+        width: 50
+        height: 31
+      alignment: 9
+      pivot: {x: 0.44, y: 0.032258064}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 05c248c796724434fb461696c8d2e993
+      internalID: -1188730914
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wild_dog_walk_1
+      rect:
+        serializedVersion: 2
+        x: 574
+        y: 4
+        width: 50
+        height: 32
+      alignment: 9
+      pivot: {x: 0.46, y: 0.0625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6659c8233e3153740a35e66dfc7160ff
+      internalID: -1139976966
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wild_dog_walk_2
+      rect:
+        serializedVersion: 2
+        x: 521
+        y: 4
+        width: 51
+        height: 32
+      alignment: 9
+      pivot: {x: 0.4509804, y: 0.09375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 681c448edfc75c847afe33059b5f9b5d
+      internalID: 1314006345
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wild_dog_walk_3
+      rect:
+        serializedVersion: 2
+        x: 312
+        y: 3
+        width: 50
+        height: 33
+      alignment: 9
+      pivot: {x: 0.44, y: 0.09090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 38433912c8d7b424d86a88c3d4d8a858
+      internalID: 1247363447
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wild_dog_walk_4
+      rect:
+        serializedVersion: 2
+        x: 364
+        y: 3
+        width: 49
+        height: 33
+      alignment: 9
+      pivot: {x: 0.4489796, y: 0.09090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 72864acfef578d449a51ef3d0a50972b
+      internalID: -1338349464
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wild_dog_walk_5
+      rect:
+        serializedVersion: 2
+        x: 731
+        y: 5
+        width: 50
+        height: 31
+      alignment: 9
+      pivot: {x: 0.44, y: 0.06451613}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 38e84fb8434aff04487d3817b04faaf8
+      internalID: 2089155036
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wild_dog_attack_0
+      rect:
+        serializedVersion: 2
+        x: 783
+        y: 6
+        width: 49
+        height: 30
+      alignment: 9
+      pivot: {x: 0.5102041, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d733a357cdb9273458fc6d85b18a0e53
+      internalID: 307969647
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wild_dog_attack_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 51
+        height: 36
+      alignment: 9
+      pivot: {x: 0.39215687, y: 0.027777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1ee327092749b3644920c4a767bbe7dc
+      internalID: -1876192339
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wild_dog_attack_2
+      rect:
+        serializedVersion: 2
+        x: 466
+        y: 4
+        width: 53
+        height: 32
+      alignment: 9
+      pivot: {x: 0.33962265, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a1435ef42fb84a745af64d7a791b8a82
+      internalID: 124627926
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wild_dog_attack_3
+      rect:
+        serializedVersion: 2
+        x: 626
+        y: 5
+        width: 51
+        height: 31
+      alignment: 9
+      pivot: {x: 0.39215687, y: 0.09677419}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a72e6ac1402c7264aaf8d57c03915464
+      internalID: -626723020
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wild_dog_attack_4
+      rect:
+        serializedVersion: 2
+        x: 415
+        y: 3
+        width: 49
+        height: 33
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0.09090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4a37ea973ec667d4e8e39740699ff701
+      internalID: -1700271977
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wild_dog_die_0
+      rect:
+        serializedVersion: 2
+        x: 53
+        y: 2
+        width: 49
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48979592, y: 0.0882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f4b79a6c2ba660b44b2316a81c9b5c77
+      internalID: -1647748876
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wild_dog_die_1
+      rect:
+        serializedVersion: 2
+        x: 887
+        y: 9
+        width: 50
+        height: 27
+      alignment: 9
+      pivot: {x: 0.42, y: 0.074074075}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1b30c373afc9ec4428191d1ca338a7dd
+      internalID: 1548784831
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wild_dog_die_2
+      rect:
+        serializedVersion: 2
+        x: 834
+        y: 7
+        width: 51
+        height: 29
+      alignment: 9
+      pivot: {x: 0.37254903, y: 0.13793103}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9334001c1bcc6ec4b858b3a5bb26b9e2
+      internalID: 1726295608
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wild_dog_die_3
+      rect:
+        serializedVersion: 2
+        x: 939
+        y: 13
+        width: 52
+        height: 23
+      alignment: 9
+      pivot: {x: 0.3846154, y: 0.17391305}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1a8ce1886a31b8f4388f7f9edf21741a
+      internalID: 1226928865
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: f921fccd888d8c54199eae68b12a1689
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      wild_dog_attack_0: 307969647
+      wild_dog_attack_1: -1876192339
+      wild_dog_attack_2: 124627926
+      wild_dog_attack_3: -626723020
+      wild_dog_attack_4: -1700271977
+      wild_dog_die_0: -1647748876
+      wild_dog_die_1: 1548784831
+      wild_dog_die_2: 1726295608
+      wild_dog_die_3: 1226928865
+      wild_dog_idle_0: 425231588
+      wild_dog_idle_1: 1504630002
+      wild_dog_idle_2: 1030676738
+      wild_dog_idle_3: -1885332189
+      wild_dog_walk_0: -1188730914
+      wild_dog_walk_1: -1139976966
+      wild_dog_walk_2: 1314006345
+      wild_dog_walk_3: 1247363447
+      wild_dog_walk_4: -1338349464
+      wild_dog_walk_5: 2089155036
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

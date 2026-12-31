@@ -2,6 +2,7 @@ using NUnit.Framework;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Economy;
+using Pit.Sim.Progression;
 using Pit.Sim.Roster;
 using Pit.Tests.Support;
 using Unity.Collections;
@@ -76,12 +77,24 @@ namespace Pit.Tests.Roster
             var rules = Rules();
             rules.FreeHires = 2;
 
-            Assert.That(rules.FreeHiresLeft(0), Is.EqualTo(2));
-            Assert.That(rules.FreeHiresLeft(1), Is.EqualTo(1));
-            Assert.That(rules.FreeHiresLeft(2), Is.EqualTo(0));
-            Assert.That(rules.FreeHiresLeft(5), Is.EqualTo(0), "never below none");
-            Assert.That(rules.CalculateHireCost(1), Is.EqualTo(0), "free while a free hire is left");
-            Assert.That(rules.CalculateHireCost(2), Is.EqualTo(HireCost));
+            Assert.That(rules.FreeHiresLeft(0, 0), Is.EqualTo(2));
+            Assert.That(rules.FreeHiresLeft(1, 0), Is.EqualTo(1));
+            Assert.That(rules.FreeHiresLeft(2, 0), Is.EqualTo(0));
+            Assert.That(rules.FreeHiresLeft(5, 0), Is.EqualTo(0), "never below none");
+            Assert.That(rules.CalculateHireCost(1, 0), Is.EqualTo(0), "free while a free hire is left");
+            Assert.That(rules.CalculateHireCost(2, 0), Is.EqualTo(HireCost));
+        }
+
+        /// <summary>The wallet's count comes beside the config's, and one is enough for a free hire.</summary>
+        [TestCase(0, 1, 2)]
+        [TestCase(1, 1, 1)]
+        [TestCase(1, 2, 2)]
+        [TestCase(5, 1, 1)]
+        [TestCase(5, 0, 0)]
+        public void Price_FreeWithAFreeHireOfTheWallet(int hired, int freeHires, int left)
+        {
+            Assert.That(Rules().FreeHiresLeft(hired, freeHires), Is.EqualTo(left));
+            Assert.That(Rules().CalculateHireCost(hired, freeHires), Is.EqualTo(left > 0 ? 0 : HireCost));
         }
 
         private void Step(SimTestWorld sim, string name, string classKey, long gold, HireCheck expected, Appearance? look = null)
@@ -90,7 +103,7 @@ namespace Pit.Tests.Roster
             int hiredBefore = sim.CountEntitiesWith<Character>();
             var content = sim.GetSingleton<ContentDatabase>().Blob;
             var rule = new HireRule();
-            var answer = rule.Check(new FixedString64Bytes(name), new ContentId(classKey), look.HasValue, look ?? default, ref content.Value, sim.GetSingleton<EconomyRules>(), hiredBefore, gold, out int classIndex);
+            var answer = rule.Check(new FixedString64Bytes(name), new ContentId(classKey), look.HasValue, look ?? default, ref content.Value, sim.GetSingleton<EconomyRules>(), hiredBefore, sim.GetSingleton<PlayerWallet>(), out int classIndex);
             Assert.That(answer, Is.EqualTo(expected), $"{name} {classKey}: the rule");
             Assert.That(classIndex, Is.EqualTo(answer == HireCheck.NoName ? -1 : content.Value.FindClass(new ContentId(classKey))), "the class found, -1 before the class check");
 

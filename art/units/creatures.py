@@ -18,7 +18,7 @@ NEAR, FAR_SIDE = 1, -1       # along z; figure.py's are along x, with the opposi
 PAWS = {NEAR: "near paw", FAR_SIDE: "far paw"}      # Part.name
 LEGS = ((FRONT, FAR_SIDE), (HIND, FAR_SIDE), (HIND, NEAR), (FRONT, NEAR))
 # What is painted over the lit pixels: the letters of Beast.paint.
-GLOW = {"o": (236, 120, 84), "O": (255, 96, 48), "Y": (255, 214, 130), "A": (250, 196, 70)}   # eyes
+GLOW = {"o": (236, 120, 84), "O": (255, 96, 48), "Y": (255, 214, 130), "A": (250, 196, 70), "w": (190, 168, 146)}   # eyes
 PAINTS = {"K": (16, 8, 10), "s": (196, 112, 104), **GLOW}
 
 
@@ -351,11 +351,31 @@ class DogBuild:
     head_size: float = 1.12
     ear: tuple = (6.6, 2.5)  # height and thickness
     size: float = 1.0
+    is_lop: bool = False     # the ears hang
 
 
 WOLF = DogBuild("wolf_fur", "wolf_back", "wolf_belly", "wolf_belly", "wolf_back", (2.2, 3.1, 3.0, 1.1), (.65, 2.2, 1.0))
 FOX = DogBuild("fox_fur", "fox_back", "fox_belly", "fox_paws", "fox_belly", (2.0, 3.8, 4.7, 1.5), (.05, 4.75, 1.8), brush=(-10.0, 1.5), slim=.8, neck=.84, mane=.25, belly_line=13.6,
                muzzle=(2.7, 1.2), head_size=1.2, ear=(8.2, 2.9), size=.76)
+
+
+DOG = DogBuild("dog_fur", "dog_back", "dog_belly", "dog_belly", "dog_belly", (1.9, 1.8, 1.6, .9), (.5, 1.6, .9), brush=(-3.0, 9.0), slim=.74, neck=.78, mane=.12, belly_line=13.9,
+               muzzle=(2.9, 1.75), head_size=1.12, ear=(6.0, 2.3), size=.86, is_lop=True)
+
+
+def wild_dog(stance):
+    """A farm dog gone wild: lean, short-haired, hanging ears, a torn collar still round its neck."""
+    return _dog(DOG, stance, _collar)
+
+
+def _collar(beast):
+    """What is left of a collar: a blue strap round the neck with a chewed-off end."""
+    middle = beast.at(10.6, 20.6, 0) * .4 + (beast.head + vec(-1.6, -2.4, 0)) * .6
+    way = rotation(roll=-38)
+    ring = lambda p: (lambda q: np.maximum(np.hypot(q[..., 1], q[..., 2] * 1.1) - 6.2, np.abs(q[..., 0]) - 1.15))((p - middle) @ way)
+    beast.add("blue", ring, bias=.12)
+    end = middle + way @ vec(0, -3.6, 5.0)
+    beast.add("blue", capsule(end, end + vec(-.4, -4.6, .6), 1.0, .7), bias=.06)
 
 
 def wolf(stance):
@@ -366,7 +386,7 @@ def fox(stance):
     return _dog(FOX, stance)
 
 
-def _dog(build, stance):
+def _dog(build, stance, collar=None):
     slim = build.slim
     beast = Beast(stance, middle=18, head_size=build.head_size)
     beast.hold_head((18.0, 26.4, 0), nod=4, chin=(8.8, -6.0, 0))
@@ -379,6 +399,8 @@ def _dog(build, stance):
     beast.add(build.belly, both(grow(trunk, .3), underside), texture=fur_locks(.12), bias=-.05, is_lined=False)
     _dog_back(beast, build)
     _dog_neck(beast, build)
+    if collar:
+        collar(beast)
     _dog_head(beast, build)
     swing, lift, (back, up) = stance.tail, stance.lift, build.brush
     tail = [beast.at(-14.6, 20.0, 0), beast.at(-19.0, 17.6 + 2 * lift, swing),
@@ -442,6 +464,11 @@ def _dog_head(beast, build):
             beast.add("tooth", on_head(capsule((x, -4.2, 1.2), (x - .2, -4.6 - length, 1.3), .65, .3)), bias=.12, is_lined=False)
         beast.add("tooth", on_jaw(capsule((7.8, -4.6, 1.1), (7.8, -2.9, 1.1), .6, .3)), bias=.12, is_lined=False)
     for side in (FAR_SIDE, NEAR):
+        if build.is_lop:
+            root, fold = vec(-1.6, 4.6, side * 3.4), vec(-2.8 - 1.8 * stance.ears, 5.4, side * 5.4)
+            hang = on_head(chain([root, fold, fold + vec(-.6 - 2.4 * stance.ears, -build.ear[0], side * .8)], [1.6, build.ear[1], 1.2]))
+            beast.add(build.back, hang, bias=.02 if side == FAR_SIDE else .04)
+            continue
         root, tip = vec(-2.0, 4.0, side * 3.0), vec(-3.2 - 4.4 * stance.ears, 4.0 + build.ear[0] - 4.4 * stance.ears, side * 3.9)
         ear = on_head(capsule(root, tip, build.ear[1], .5))
         if side == FAR_SIDE:
@@ -452,6 +479,106 @@ def _dog_head(beast, build):
             beast.add("bare_skin", on_head(inside), bias=-.2, is_lined=False)
     if not beast.is_down:
         beast.paint((2.4, 2.8, 4.6), ".KK.", "KAAK")
+
+
+# ---------- the boars ----------
+
+@dataclass(frozen=True)
+class BoarBuild:
+    fur: str
+    bristles: str
+    size: float
+    hump: float = 1.0        # how high the shoulders stand
+    head_size: float = 1.12
+    tusk: float = 1.0        # 0: none
+    leg: float = 1.0         # its thickness
+    is_striped: bool = False
+
+
+BOAR = BoarBuild("boar_fur", "boar_bristle", size=1.18)
+YOUNG_BOAR = BoarBuild("piglet_fur", "piglet_fur", size=.74, hump=.35, head_size=1.2, tusk=0, leg=1.05, is_striped=True)
+
+
+def boar(stance):
+    return _boar(BOAR, stance)
+
+
+def young_boar(stance):
+    return _boar(YOUNG_BOAR, stance)
+
+
+def _boar(build, stance):
+    """A barrel on short legs, all of its weight in the shoulders, a wedge of a head carried low."""
+    beast = Beast(stance, middle=13, head_size=build.head_size)
+    beast.hold_head((14.6, 14.4 + .8 * (1 - build.hump), 0), nod=17, chin=(11.4, -5.2, 0))
+    for leg, side in LEGS:
+        _boar_leg(beast, build, leg, side)
+    high = 1.8 * build.hump
+    trunk = melt(3.6, ellipsoid(beast.at(-8.6, 13.0, 0), (7.4, 7.2, 6.2)), ellipsoid(beast.at(5.0, 14.2 + high * .5, 0), (8.0, 8.4 + high, 6.8)),
+                 capsule(beast.at(-8, 13, 0), beast.at(5, 13.6, 0), 6.6, 7.4))
+    locks = fur_locks(.18, 1.25, -.04)
+    if build.is_striped:        # pale lengthwise stripes over the back
+        at_rest = lambda p: p - vec(*stance.body, 0)
+        stripes = lambda p: both(grow(trunk, .22), lambda q: .42 - np.sin((at_rest(q)[..., 1] - .06 * np.abs(at_rest(q)[..., 0] + 2) ** 1.3) * 1.75), lambda q: 10.6 - at_rest(q)[..., 1])(p)
+        beast.add(build.fur, trunk, texture=locks)
+        beast.add("piglet_stripe", stripes, bias=-.04, is_lined=False)
+    else:
+        beast.add(build.fur, trunk, texture=locks)
+    underside = lambda p: p[..., 1] - 7.6 - stance.body[1] - .6 * np.sin(p[..., 0] * 1.3)
+    beast.add(build.bristles, both(grow(trunk, .25), underside), bias=-.05, is_lined=False)
+    neck = melt(2.4, capsule(beast.at(8.4, 15.4 + high * .4, 0), beast.head + vec(-1, .4, 0), 7.6, 5.6), ellipsoid(beast.head, (3, 3, 3)))
+    beast.add(build.fur, neck, texture=fur_locks(.16, 1.25, -.03), is_lined=False)
+    if build.hump > .5:
+        _bristles(beast, build)
+    _boar_head(beast, build)
+    swing, lift = stance.tail, stance.lift
+    tail = [beast.at(-15.2, 15.6, 0), beast.at(-17.4, 13.6 + 2.6 * lift, swing), beast.at(-17.8 - lift, 9.6 + 6.4 * lift, 1.8 * swing)]
+    beast.add(build.fur, chain(tail, [1.2, .8, .7]))
+    beast.add(build.bristles, ellipsoid(tail[2], (1.3, 1.8, 1.2)), is_lined=False)
+    return beast.done((5.2, 7.4), build.size, roll=76)
+
+
+def _boar_leg(beast, build, leg, side):
+    shade, (forward, up) = -.17 if side == FAR_SIDE else 0, beast.stance.feet.get((leg, side), (0, 0))
+    front = leg == FRONT
+    foot = beast.foot(leg, side, 6.8 if front else -9.4, 1.5, side * 3.9)
+    top = beast.at(6.0 if front else -8.8, 9.6, side * 3.6)
+    joint = top * .45 + foot * .55 + vec(-.8 if front else -1.6, up * .2, 0)
+    radii = [radius * build.leg for radius in ((3.6, 2.1, 1.35) if front else (4.4, 2.3, 1.35))]
+    beast.add(build.fur, chain([top, joint, foot + vec(-.3, 1.2, 0)], radii), bias=shade, texture=fur_locks(.12, 1.2), is_lined=side == NEAR)
+    beast.add(build.bristles, capsule(joint * .4 + foot * .6 + vec(0, .8, 0), foot + vec(-.2, 1.0, 0), 1.6 * build.leg, 1.4 * build.leg), bias=shade, is_lined=False)
+    beast.add("hoof", melt(.3, ellipsoid(foot + vec(.7, -.4, .5), (1.8, 1.3, 1.0)), ellipsoid(foot + vec(.5, -.3, -.6), (1.7, 1.3, 1.0))), bias=shade, name=PAWS[side])
+
+
+def _bristles(beast, build):
+    """A crest from the brow to the rump, up when it is angry."""
+    spikes = []
+    for x in np.arange(-9, 12, 2.4):
+        top = 20.2 + 3.6 * build.hump - .055 * (x - 4) ** 2
+        spikes.append(capsule(beast.at(x, top - 1.6, 0), beast.at(x - 2.8, top + 1.4 + 2.6 * beast.stance.hackles, 0), 2.0, .4))
+    beast.add(build.bristles, melt(.8, *spikes), texture=fur_locks(.16, 1.2, -.02), is_lined=False)
+
+
+def _boar_head(beast, build):
+    stance, on_head = beast.stance, beast.on_head
+    on_jaw = lambda shape: beast.on_jaw(shape, hinge=(1, -3.0, 0), width=26)
+    skull = melt(1.8, ellipsoid((0, .4, 0), (5.8, 5.6, 5.2)), capsule((3.4, -.6, 0), (12.0, -2.4, 0), 3.7, 2.5))
+    beast.add(build.fur, on_head(skull), bias=.03, texture=fur_locks(.10, 1.3), keeps_lone_pixels=True)
+    beast.add(build.bristles, on_head(both(grow(skull, .25), lambda p: 3.6 - .42 * p[..., 0] - p[..., 1])), bias=.04, is_lined=False)
+    beast.add("boar_snout", on_head(placed(ellipsoid((0, 0, 0), (1.3, 2.9, 2.7)), (13.8, -2.6, 0), rotation(roll=-8))), bias=.06)
+    beast.add(build.fur, on_jaw(capsule((1.6, -3.8, 0), (10.0, -4.7, 0), 2.6, 1.4)), bias=-.12)
+    if stance.jaw > .2:
+        beast.add("mouth", on_head(ellipsoid((6.6, -4.4, .2), (4.0, 1.0 + 1.6 * stance.jaw, 1.8))), is_lined=False)
+    if build.tusk:
+        for side in (FAR_SIDE, NEAR):
+            beast.add("tooth", on_head(chain([(8.8, -4.4, side * 2.0), (10.4, -4.4, side * 3.4), (11.4, -.8 + build.tusk, side * 3.8)], [1.0, .95, .35])), bias=.12, is_lined=side == NEAR)
+    for side in (FAR_SIDE, NEAR):
+        root, tip = vec(-2.6, 4.0, side * 3.4), vec(-4.0 - 4.0 * stance.ears, 9.6 - 4.6 * stance.ears, side * 5.0)
+        beast.add(build.bristles if side == FAR_SIDE else build.fur, on_head(capsule(root, tip, 2.3, .6)), bias=.03)
+        if side == NEAR:
+            beast.add("bare_skin", on_head(capsule(root * .7 + tip * .3 + vec(.4, 0, 1.3), root * .25 + tip * .75 + vec(.2, 0, .7), .9, .3)), bias=-.25, is_lined=False)
+    if not beast.is_down:
+        beast.paint((3.2, 2.2, 4.9), "KKK", ".wK") if build.tusk else beast.paint((3.0, 2.0, 4.9), "wK", "KK")
 
 
 # ---------- the viper ----------
@@ -569,8 +696,10 @@ def _viper_head(beast, tongue):
 RAT_GAIT = Gait(spread={(FRONT, FAR_SIDE): (1.6, 0), (HIND, FAR_SIDE): (1.4, 0)}, stride=3.0, step=1.8, reach=1.0, collapse=1.8)
 WOLF_GAIT = Gait(spread={(FRONT, FAR_SIDE): (2.6, 0), (HIND, FAR_SIDE): (3.0, 0), (FRONT, NEAR): (-.6, 0), (HIND, NEAR): (-.8, 0)},
                  stride=4.4, step=2.6, reach=1.35, collapse=3.4)
+BOAR_GAIT = Gait(spread={(FRONT, FAR_SIDE): (2.2, 0), (HIND, FAR_SIDE): (2.4, 0), (HIND, NEAR): (-.4, 0)}, stride=3.4, step=2.2, reach=1.1, collapse=3.0)
+YOUNG_BOAR_GAIT = replace(BOAR_GAIT, spread={**BOAR_GAIT.spread, (HIND, NEAR): (1.0, 0)})      # a small patch of water covers its feet
 BEASTS = {"rat": (rat, RAT_GAIT), "big_rat": (big_rat, RAT_GAIT), "rat_king": (rat_king, RAT_GAIT), "wolf": (wolf, WOLF_GAIT), "fox": (fox, WOLF_GAIT),
-          "viper": (viper, Slither())}
+          "viper": (viper, Slither()), "wild_dog": (wild_dog, WOLF_GAIT), "boar": (boar, BOAR_GAIT), "young_boar": (young_boar, YOUNG_BOAR_GAIT)}
 
 
 def model(name, clip, i):

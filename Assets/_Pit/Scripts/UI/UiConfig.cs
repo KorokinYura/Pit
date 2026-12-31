@@ -120,7 +120,7 @@ namespace Pit.UI
         public NewGameView NewGamePrefab = null!;
         [Tooltip("The main menu's and the creation screen's background.")]
         public Color MenuBackgroundColor;
-        [Tooltip("A page or a question of the main menu takes no clicks for this many seconds after it appears, so that a double click doesn't press what the first click brought.")]
+        [Tooltip("A page or a question of the main menu takes no clicks for this many seconds after it appears, so that a double click doesn't press what the first click brought; nor do an NPC's Take and Claim when what it talks about changes.")]
         [Min(0f)]
         public float MenuClickDelaySeconds;
 
@@ -180,6 +180,8 @@ namespace Pit.UI
         public TrainingStep[] TrainingSteps = null!;
         [Tooltip("The control the plate shows when the step is done, or none is taken: talking to who gives the next.")]
         public TrainingControl TalkControl = null!;
+        [Tooltip("The control the plate shows when a step no NPC gave is done: the window it is claimed in.")]
+        public TrainingControl ClaimControl = null!;
         [Tooltip("While the selected character is on autobattle, in place of the controls that need manual control; not where a step names this action itself.")]
         public TrainingControl AutobattleOffControl = null!;
         [Tooltip("In place of every control while nobody in the watched group lives: how to bring it back.")]

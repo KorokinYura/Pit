@@ -59,6 +59,9 @@ namespace Pit.Tests.PlayMode
         // The gear picture is a crop of the screen's middle: the camera centered on the hero to a few pixels.
         private const float PictureTolerance = 0.02f;
         private const float ControlSeconds = 10f;
+        private const float SettledMove = 0.02f;
+        private const float SettleWindow = 0.25f;
+        private const float SettleSeconds = 10f;
         // How many steps the search for a ground point splits the screen into, each way.
         private const int GroundSteps = 10;
         // Unit views are built in code under this name (UnitViewFactory); loot views share the view root.
@@ -259,7 +262,11 @@ namespace Pit.Tests.PlayMode
             // Owned by the world and disposed with it.
             var moves = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ManualMoveRequest>());
             var pointer = container.Resolve<EventSystemPointer>();
+            var camera = container.Resolve<PresentationScene>().Camera.transform;
+            // It moves on while paused: a point chosen before it stops shows another place by the time of the click.
+            yield return SettleCamera(camera);
             var point = GroundPoint(container);
+            var cameraStart = camera.position;
             var settings = InputSystem.settings;
             var background = settings.backgroundBehavior;
             var editorInput = settings.editorInputBehaviorInPlayMode;
@@ -284,7 +291,8 @@ namespace Pit.Tests.PlayMode
                 yield return null;
                 yield return RightClick(mouse, point);
                 Assert.That(pointer.IsPointerOverUi(), Is.False, "the graphic is gone");
-                Assert.That(moves.CalculateEntityCount(), Is.EqualTo(1), "the same click reaches the world without it");
+                string landed = $"under it {container.Resolve<WorldPointer>().Pick(point).Kind}, a passage {container.Resolve<PassagePointer>().TryPick(point, out _)}, the hero in {entityManager.GetComponentData<Control>(hero).Mode}, the camera {Vector3.Distance(cameraStart, camera.position):F3} away from where the point was chosen";
+                Assert.That(moves.CalculateEntityCount(), Is.EqualTo(1), $"the same click reaches the world without it: {landed}");
             }
             finally
             {
@@ -295,6 +303,26 @@ namespace Pit.Tests.PlayMode
                 entityManager.DestroyEntity(moves);
                 sender.SetControlMode(hero, ControlMode.Auto);
             }
+        }
+
+        /// <summary>Lets frames pass until the camera stops.</summary>
+        private IEnumerator SettleCamera(Transform camera)
+        {
+            float deadline = Time.realtimeSinceStartup + SettleSeconds;
+            float moved;
+            do
+            {
+                var start = camera.position;
+                float windowEnd = Time.realtimeSinceStartup + SettleWindow;
+                while (Time.realtimeSinceStartup < windowEnd)
+                {
+                    yield return null;
+                }
+
+                moved = Vector3.Distance(start, camera.position);
+            }
+            while (moved >= SettledMove && Time.realtimeSinceStartup < deadline);
+            Assert.That(moved, Is.LessThan(SettledMove), $"the camera stopped within {SettleSeconds} s");
         }
 
         /// <summary>Moves a mouse to a screen point, presses its right button and lets it go, one frame each.</summary>

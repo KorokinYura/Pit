@@ -26,7 +26,7 @@ namespace Pit.Tests.Integration
         private const string Outpost = "outpost";
         private const string Cellar = "cellar";
         private const string King = "rat_king";
-        /// <summary>The king's step, the last one.</summary>
+        /// <summary>The king's step, the sergeant's last one.</summary>
         private const int KingStep = 8;
         private const string Bruna = "sergeant_bruna";
         private const string Cloak = "cloth_cloak";
@@ -72,12 +72,73 @@ namespace Pit.Tests.Integration
 
             Assert.That(sim.EntityManager.GetComponentData<Character>(run.Hero).Level, Is.GreaterThanOrEqualTo(5));
             Assert.That(run.GoldGiven, Is.EqualTo(1400));
-            Assert.That(sim.OpenOf("hub", "field"), Is.Empty, "only the king opens them");
+            Assert.That(sim.OpenOf("hub"), Is.Empty, "only the king opens it");
 
             run.Play(KingStep);
             TestContext.Out.WriteLine($"{classKey} step {KingStep + 1}: {run.Describe()}");
-            Assert.That(sim.OpenOf("hub", "field", Cellar), Is.EqualTo(new[] { "hub", "field", Cellar }));
+            Assert.That(sim.OpenOf("hub", "field", "fields", Cellar), Is.EqualTo(new[] { "hub", Cellar }));
             Assert.That(sim.CountOf(run.Hero, "kings_fang") + sim.CountOf(sim.Stash, "kings_fang"), Is.Positive);
+        }
+
+        /// <summary>
+        /// Odo's two steps by requests alone, for each starter class: the fang to the stash, the weapon made and worn, a companion hired for
+        /// nothing, both to the fields, and the claim from the village.
+        /// </summary>
+        [TestCase("warrior", "fang_sword", "healer")]
+        [TestCase("archer", "fang_bow", "archer")]
+        [TestCase("elemental_mage", "fang_staff", "warrior")]
+        public void FromTheKingsClaim_ToTheLastOne(string classKey, string weapon, string companionClass)
+        {
+            using var sim = NewSim();
+            var hero = sim.StartGame("Bran", classKey);
+            sim.Tick(2);
+            var group = sim.EntityManager.GetComponentData<GroupMember>(hero).Group;
+            Begin(sim, KingStep, true);
+            SetProgress(sim, new int4(1, 0, 0, 0));
+            StandByBruna(sim, hero);
+            sim.TurnInQuest(Quest(KingStep).Key, hero);
+            Assert.That(Taken(sim), Is.EqualTo(new[] { Quest(KingStep + 1).Key }));
+
+            sim.Recall(group);
+            Accepted(sim);
+            var bag = sim.InventoryOf(hero);
+            var stash = sim.InventoryOf(sim.Stash);
+            for (int i = 0; i < Quest(KingStep).RewardItems.Count; i++)
+            {
+                sim.MoveItem(bag, SlotOf(sim, bag, Quest(KingStep).RewardItems[i].Item), stash, i);
+                Accepted(sim);
+            }
+
+            sim.Craft(weapon);
+            Accepted(sim);
+            sim.TurnInQuest(Quest(KingStep + 1).Key);
+            Accepted(sim);
+            Assert.That((sim.FreeHires, sim.OpenOf("fields").Length), Is.EqualTo((1, 1)));
+            Assert.That(Taken(sim), Is.EqualTo(new[] { Quest(KingStep + 2).Key }));
+            int free = Enumerable.Range(0, 1000).First(slot => sim.SeenItem(bag, slot).IsNone);
+            sim.MoveItem(stash, SlotOf(sim, stash, weapon), bag, free);
+            Accepted(sim);
+            sim.MoveItem(bag, free, sim.EquipmentOf(hero), default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand));
+            Accepted(sim);
+
+            long gold = sim.Gold;
+            var companion = sim.Hire("Mira", companionClass);
+            Accepted(sim);
+            Assert.That((sim.Gold, sim.FreeHires), Is.EqualTo((gold, 0)));
+            sim.MoveMember(companion, group);
+            Accepted(sim);
+            sim.SendGroup(group, "fields");
+            Accepted(sim);
+            sim.Tick();
+            Assert.That((IsIn(sim, hero, "fields"), IsIn(sim, companion, "fields")), Is.EqualTo((true, true)));
+            sim.Recall(group);
+            Accepted(sim);
+            sim.TurnInQuest(Quest(KingStep + 2).Key);
+            Accepted(sim);
+
+            Assert.That((sim.Gold, sim.CountOf(sim.Stash, "heal_potion")), Is.EqualTo((gold + 300, 5)));
+            Assert.That(sim.ActiveQuests, Is.Empty);
+            Assert.That(sim.CompletedQuests, Is.EqualTo(Chain(_content.Quests.Count(quest => quest.IsTraining))), "the training is over");
         }
 
         /// <summary>Dead in the cellar while the village is closed: Rejoin brings the group back at the foot of the stairs, and they lead up.</summary>
@@ -133,7 +194,7 @@ namespace Pit.Tests.Integration
             sim.TurnInQuest(Quest(KingStep).Key, hero);
 
             Assert.That(sim.RejectionReasons(), Is.Empty);
-            Assert.That(sim.OpenOf("hub", "field"), Is.EqualTo(new[] { "hub", "field" }));
+            Assert.That(sim.OpenOf("hub", "field"), Is.EqualTo(new[] { "hub" }));
         }
 
         /// <summary>Dead with no gold and no potion, and buying none: Rejoin brings the group back, and nothing of the training needs either.</summary>
@@ -201,7 +262,7 @@ namespace Pit.Tests.Integration
             sim.TurnInQuest(quest.Key, hero);
             Assert.That(sim.RejectionReasons(), Is.Empty);
             Assert.That(sim.CompletedQuests, Has.Member(new ContentId(quest.Key)));
-            Assert.That(sim.OpenOf("hub", "field"), Is.EqualTo(step == KingStep ? new[] { "hub", "field" } : new string[0]));
+            Assert.That(sim.OpenOf("hub", "field"), Is.EqualTo(step == KingStep ? new[] { "hub" } : new string[0]));
         }
 
         /// <summary>With one quest claimed and the next not taken, the load takes nothing by itself, and the sergeant has the next one.</summary>
@@ -225,6 +286,21 @@ namespace Pit.Tests.Integration
             sim.TakeQuest(Quest(step).Key, hero);
             Assert.That(sim.RejectionReasons(), Is.Empty);
             Assert.That(sim.ActiveQuests.Select(active => active.QuestId), Is.EqualTo(new[] { new ContentId(Quest(step).Key) }));
+        }
+
+        private void Accepted(SimTestWorld sim)
+        {
+            Assert.That(sim.RejectionReasons(), Is.Empty);
+        }
+
+        private string[] Taken(SimTestWorld sim)
+        {
+            return sim.ActiveQuests.Select(active => _content.Quests.Single(quest => new ContentId(quest.Key) == active.QuestId).Key).ToArray();
+        }
+
+        private int SlotOf(SimTestWorld sim, ItemContainerRef container, string item)
+        {
+            return Enumerable.Range(0, 1000).First(slot => sim.SeenItem(container, slot) == new ContentId(item));
         }
 
         private SimTestWorld NewSim()

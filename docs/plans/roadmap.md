@@ -16,7 +16,7 @@ What is being built now and what comes next. The rules are in `docs/design/`, ho
 |---|---|
 | 06 — combat mechanics | done |
 | 07 — classes | in progress: [the plan](2026-12-24-07-classes.md). M1 (ranged) and M2 (the mage) done; M3 (the healer) and M4 (melee) come after Plan 08 M3, each detailed with Yura before it starts; the shaman and the Runekeeper after the demo |
-| 08 — the demo | in progress: [the plan](2026-12-26-08-demo.md). It takes in the old outlines of items and crafting and of the start and the world. M1 (the rules of enemies) and M2 (the start) are done, M3 (the village and the group) is next; the order of the two plans is in its table |
+| 08 — the demo | in progress: [the plan](2026-12-26-08-demo.md). It takes in the old outlines of items and crafting and of the start and the world. M1 (the rules of enemies), M2 (the start) and part 1 of M3 (the village, the first craft, the fields) are done; next is part 2 of M3 (the other weapons of rank 0, recipes to learn, crystals); the order of the two plans is in its table |
 | 09 — characters redrawn | done; its plan is in git at 921650ea |
 | 10 — damage and base stats | done; its plan is in git at 7a8d887e |
 | Balance pass | at the demo's end (Plan 08 M8); notes for it: [balance-report.md](../architecture/balance-report.md) |

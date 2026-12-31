@@ -30,6 +30,14 @@ namespace Pit.Tests.Support
             return content;
         }
 
+        /// <summary>A step after the guard's quests that no NPC gives: taken by itself, claimed from anywhere. It asks for one rat.</summary>
+        public QuestDefinition AddStepWithoutGiver(ContentDefinitions content, string key, string requires)
+        {
+            var quest = AddQuest(content, key, requires, Kill(1));
+            quest.Giver = null;
+            return quest;
+        }
+
         public QuestDefinition AddQuest(ContentDefinitions content, string key, string? requires, params QuestObjectiveDefinition[] objectives)
         {
             var quest = new QuestDefinition { Key = key, Giver = NpcContent.Guard, IsTraining = true, Requires = requires, Objectives = objectives.ToList() };

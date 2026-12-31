@@ -141,7 +141,7 @@ namespace Pit.Tests.PlayMode
         // Gives the enemies back the temperaments a test took; null when it took none.
         private Action? _calmEnemies;
         private int _previousLimit;
-        private long _previousGold;
+        private PlayerWallet _previousWallet;
         private bool _showedDamage;
         private bool _showedHeal;
         private int _changedTicks;
@@ -199,7 +199,7 @@ namespace Pit.Tests.PlayMode
                 Array.ForEach(Groups(), _game.World.EntityManager.DestroyEntity);
                 Array.ForEach(Hired(), _game.World.EntityManager.DestroyEntity);
                 Set(new ActiveCharacterLimit { Value = _previousLimit });
-                Set(new PlayerWallet { Gold = _previousGold });
+                Set(_previousWallet);
                 var display = _game.Container.Resolve<GameSettings>();
                 display.ShowDamageNumbers = _showedDamage;
                 display.ShowHealNumbers = _showedHeal;
@@ -770,7 +770,7 @@ namespace Pit.Tests.PlayMode
         {
             var sender = _game.Container.Resolve<ISimCommandSender>();
             _previousLimit = Get<ActiveCharacterLimit>().Value;
-            _previousGold = Get<PlayerWallet>().Gold;
+            _previousWallet = Get<PlayerWallet>();
             var display = _game.Container.Resolve<GameSettings>();
             _showedDamage = display.ShowDamageNumbers;
             _showedHeal = display.ShowHealNumbers;
@@ -780,7 +780,7 @@ namespace Pit.Tests.PlayMode
             display.ShowDamageNumbers = false;
             display.ShowHealNumbers = false;
             Set(new ActiveCharacterLimit { Value = GroupCount * GroupSize + 1 });
-            Set(new PlayerWallet { Gold = long.MaxValue / 2 });
+            Set(new PlayerWallet { Gold = long.MaxValue / 2, FreeHires = _previousWallet.FreeHires });
             for (int i = 0; i < GroupCount * GroupSize; i++)
             {
                 sender.Hire($"Warrior {i + 1}", new ContentId("warrior"));

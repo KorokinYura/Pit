@@ -14,7 +14,8 @@ namespace Pit.Sim.AI
     /// <summary>
     /// Fills free spawn slots whose respawn tick has come: creates the slot's zone enemy at the center of a random cell of
     /// the zone (SimRandom; a cell no living enemy of the zone holds while one is free, see RollCell; world = origin +
-    /// local), which is also its home, and records it and its cell on the slot. A slot whose enemy no longer exists counts as free. Locations in registry
+    /// local), which is also its home, and records it and its cell on the slot. A slot whose enemy no longer exists counts as free. A
+    /// frozen location's slots wait for its thaw (FreezeLocationsSystem), however long due. Locations in registry
     /// order, slots in buffer order (zones in content order, a zone's slots side by side), so the rolls are deterministic.
     /// </summary>
     [UpdateInGroup(typeof(SimInputGroup), OrderFirst = true)]
@@ -43,6 +44,7 @@ namespace Pit.Sim.AI
             ref var random = ref SystemAPI.GetSingletonRW<SimRandom>().ValueRW;
             var locations = SystemAPI.GetComponentLookup<Location>(true);
             var spawnSlots = SystemAPI.GetBufferLookup<SpawnSlotState>(true);
+            var frozen = SystemAPI.GetComponentLookup<Frozen>(true);
             var commands = new EntityCommandBuffer(Allocator.Temp);
             var units = new UnitFactory(commands);
             var statRules = SystemAPI.GetSingleton<StatRules>();
@@ -52,6 +54,11 @@ namespace Pit.Sim.AI
             for (int index = 0; index < registry.Count; index++)
             {
                 var locationEntity = registry.GetLocation(index);
+                if (frozen.IsComponentEnabled(locationEntity))
+                {
+                    continue;
+                }
+
                 var location = locations[locationEntity];
                 var slots = spawnSlots[locationEntity];
                 if (!HasDueSpawn(ref state, slots, tick))

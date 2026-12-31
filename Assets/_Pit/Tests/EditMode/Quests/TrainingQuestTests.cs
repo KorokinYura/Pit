@@ -4,6 +4,7 @@ using NUnit.Framework;
 using Pit.Save;
 using Pit.Save.Records;
 using Pit.Sim.Content;
+using Pit.Sim.Core;
 using Pit.Sim.Locations;
 using Pit.Sim.Quests;
 using Pit.Sim.Roster;
@@ -22,6 +23,8 @@ namespace Pit.Tests.Quests
     {
         private const string Cap = "leather_cap";
         private const string King = "training_king";
+        /// <summary>A step no NPC gives, after the guard's last quest.</summary>
+        private const string Step = "training_step";
         private const int RespawnTicks = 300;
         private static readonly string[] Everything = { "field", "cellar", "arena", "hub" };
 
@@ -77,6 +80,80 @@ namespace Pit.Tests.Quests
 
             Assert.That(sim.RejectionReasons(), Is.Empty);
             Assert.That(sim.OpenOf(Everything), Is.EqualTo(new[] { "field", NpcContent.Arena, "hub" }));
+        }
+
+        /// <summary>Taken in the tick of the claim before it, also into a full log, with nothing counted; one that has a giver waits for its talk.</summary>
+        [Test]
+        public void Claim_NextStepWithoutGiver_TakenAtOnce([Values] bool isLogFull)
+        {
+            using var sim = Begun(WithStep(), out var hero);
+            Begin(sim, TrainingContent.Last);
+            sim.TakeQuest("rat_hunt");
+            if (isLogFull)
+            {
+                var config = sim.GetSingleton<SimConfig>();
+                config.MaxActiveQuests = 1;
+                sim.SetSingleton(config);
+            }
+
+            sim.TurnInQuest(TrainingContent.Last, hero);
+            Assert.That(sim.RejectionReasons(), Is.EqualTo(new[] { QuestRefusals.NotFinished }));
+            Assert.That(sim.ActiveQuests, Has.Length.EqualTo(2), "a refused claim gives no step");
+
+            sim.EntityManager.GetBuffer<ActiveQuest>(sim.QuestLogEntity).ElementAt(0).Progress.x = 1;
+            sim.TurnInQuest(TrainingContent.Last, hero);
+
+            Assert.That(sim.RejectionReasons(), Is.Empty);
+            Assert.That(sim.ActiveQuests.Select(quest => quest.QuestId), Is.EqualTo(new[] { new ContentId("rat_hunt"), new ContentId(Step) }));
+            Assert.That(ProgressOf(sim, Step), Is.Zero);
+        }
+
+        [Test]
+        public void Claim_TwiceInOneTick_OneStepAndOneRefusal()
+        {
+            using var sim = Begun(WithStep(), out var hero);
+            Begin(sim, TrainingContent.Last);
+            sim.EntityManager.GetBuffer<ActiveQuest>(sim.QuestLogEntity).ElementAt(0).Progress.x = 1;
+            var claim = new TurnInQuestRequest { QuestId = new ContentId(TrainingContent.Last), Character = hero };
+            sim.EntityManager.AddComponentData(sim.EntityManager.CreateEntity(), claim);
+
+            sim.TurnInQuest(TrainingContent.Last, hero);
+
+            Assert.That(sim.RejectionReasons(), Is.EqualTo(new[] { QuestRefusals.NotTaken }));
+            Assert.That(sim.ActiveQuests.Select(quest => quest.QuestId), Is.EqualTo(new[] { new ContentId(Step) }));
+            Assert.That(sim.CompletedQuests, Is.EqualTo(new[] { new ContentId(TrainingContent.Last) }));
+        }
+
+        [Test]
+        public void Claim_NextStepWithGiver_NotTaken()
+        {
+            using var sim = Begun(WithStep(), out var hero);
+            sim.EntityManager.GetBuffer<ActiveQuest>(sim.QuestLogEntity).ElementAt(0).Progress.x = 1;
+
+            sim.TurnInQuest(TrainingContent.First, hero);
+
+            Assert.That(sim.CompletedQuests, Is.EqualTo(new[] { new ContentId(TrainingContent.First) }), "precondition");
+            Assert.That(sim.ActiveQuests, Is.Empty);
+        }
+
+        /// <summary>Claimed by nobody in particular, from the quests window; what it gives goes into the stash, unlocked.</summary>
+        [Test]
+        public void StepWithoutGiver_ClaimedFromAnywhere_NeverAbandoned()
+        {
+            var content = WithStep();
+            content.Quests.Find(quest => quest.Key == Step).RewardItems.Add(new QuestRewardDefinition { Item = "heal_potion", Count = 2 });
+            using var sim = Begun(content, out _);
+            Begin(sim, Step);
+            var before = new Belongings(sim);
+            sim.AbandonQuest(Step);
+            before.AssertRefused(QuestRefusals.Training);
+
+            sim.EntityManager.GetBuffer<ActiveQuest>(sim.QuestLogEntity).ElementAt(0).Progress.x = 1;
+            sim.TurnInQuest(Step);
+
+            Assert.That(sim.RejectionReasons(), Is.Empty);
+            Assert.That(sim.CountOf(sim.Stash, "heal_potion"), Is.EqualTo(2));
+            Assert.That(sim.SeenStack(sim.InventoryOf(sim.Stash), 0).IsLocked, Is.False);
         }
 
         /// <summary>A location that is open already stays listed once.</summary>
@@ -254,6 +331,13 @@ namespace Pit.Tests.Quests
             sim.TakeQuest(King, hero);
 
             Assert.That(ProgressOf(sim, King), Is.Zero);
+        }
+
+        private ContentDefinitions WithStep()
+        {
+            var content = _training.Create();
+            _training.AddStepWithoutGiver(content, Step, TrainingContent.Last);
+            return content;
         }
 
         /// <summary>The training with two kings in the cellar and a quest of the guard for them after its last.</summary>

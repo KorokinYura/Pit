@@ -38,6 +38,7 @@ using Pit.Tests.Timing;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
+using Unity.Physics.Systems;
 using Unity.Transforms;
 using UnityEngine.InputSystem;
 using UnityEngine.TestTools;
@@ -57,7 +58,7 @@ namespace Pit.Tests.Performance
     public sealed class StressTests
     {
         internal const double TickCeilingMs = 10.0;   // one tenth of the 100 ms tick interval (Global Constraints)
-        internal const double SpawnTickCeilingMs = 10.0;   // the first tick of the world, the mass spawn
+        internal const double SpawnTickCeilingMs = 10.0;   // a mass spawn (a crowd's first tick, all shipped locations entered in one) and the shipped world's first tick, without enemies
         private const double ViewSyncCeilingMs = 2.0;
         // Every walker's path drawn (All), 50 long paths whose feet move every frame: about 1.5 times the measured 0.859 ms
         // (measurements.md), rounded up; pending Yura's OK.
@@ -133,6 +134,10 @@ namespace Pit.Tests.Performance
         // About half of what the first measurement counted (measurements.md, 2026-12-24).
         private const int FewestCharges = 57;
         private const int FewestChargeBlows = 51;
+        // About half of the 4011 started and the 3980 landed in the 600 measured ticks of the provoked rats (2026-12-31).
+        private const int FewestEnemyCharges = 2000;
+        private const int FewestEnemyChargeBlows = 1990;
+        // As the warriors' above.
         private const int FewestGroupCharges = 180;
         private const int FewestGroupChargeBlows = 112;
         // About half of the gain the test prints (1820 on 2026-12-24).
@@ -746,6 +751,30 @@ namespace Pit.Tests.Performance
             Assert.That(millisecondsPerTick, Is.LessThan(TickCeilingMs));
             Assert.That(run.Charges.Started.Sum(), Is.GreaterThan(FewestCharges), "charges started");
             Assert.That(run.Charges.Landed.Sum(), Is.GreaterThan(FewestChargeBlows), "their blows landed");
+            run.AssertTanksFoughtThroughout();
+        }
+
+        /// <summary>
+        /// The same location whose rats, all provoked, charge at the warriors: whoever can't reach one through the others starts
+        /// another charge as soon as it is ready. Then the same crowd system by system.
+        /// </summary>
+        [Test]
+        public void OneCrowdedLocation_200Units_EnemiesCharge()
+        {
+            var run = EnemyChargers();
+
+            double millisecondsPerTick = run.Measure();
+
+            Print("1 crowded location whose enemies charge", run, millisecondsPerTick);
+            TestContext.WriteLine($"[Stress]   {run.Charges.Describe()}");
+            var bySystem = EnemyChargers();
+            var splits = new List<Dictionary<string, double>>();
+            Print("by system (jobs completed after each system, so slower than a plain tick)", bySystem, bySystem.Measure(splits));
+            var average = Sum(splits);
+            TestContext.WriteLine($"[Stress]   average ms per tick: {Split(average, MeasuredTicks)}; of it {Charging(average, MeasuredTicks)}");
+            Assert.That(millisecondsPerTick, Is.LessThan(TickCeilingMs));
+            Assert.That(run.Charges.Started.Sum(), Is.GreaterThan(FewestEnemyCharges), "charges started");
+            Assert.That(run.Charges.Landed.Sum(), Is.GreaterThan(FewestEnemyChargeBlows), "their blows landed");
             run.AssertTanksFoughtThroughout();
         }
 
@@ -3388,7 +3417,7 @@ namespace Pit.Tests.Performance
         /// <summary>The systems a charge goes through (Plan 06 M8), as <see cref="Split"/> prints them.</summary>
         private string Charging(Dictionary<string, double> msBySystem, int ticks)
         {
-            var systems = new[] { nameof(CharacterDecisionSystem), nameof(UnitMovementSystem), nameof(SkillExecutionSystem), nameof(ChargeSystem), nameof(SkillImpactSystem), nameof(ApplyEffectSystem) };
+            var systems = new[] { nameof(CharacterDecisionSystem), nameof(EnemyDecisionSystem), nameof(PhysicsSystemGroup), nameof(UnitMovementSystem), nameof(SkillExecutionSystem), nameof(ChargeSystem), nameof(SkillImpactSystem), nameof(ApplyEffectSystem) };
             return TimesOf(systems, msBySystem, ticks);
         }
 
@@ -3436,6 +3465,12 @@ namespace Pit.Tests.Performance
             var arms = Raisers(OneGroupBodies);
             arms.Looped = new[] { HealerContent.Heal };
             return new CrowdRun(1, EnemiesPerArcherLocation, OneGroupMembers, _locationSize, walled: true, arms: arms, groupSize: OneGroupMembers);
+        }
+
+        /// <summary>One wide location whose rats, all provoked, charge at the tanks.</summary>
+        private CrowdRun EnemyChargers()
+        {
+            return new CrowdRun(1, enemiesPerLocation: 192, tanksPerLocation: 8, new int2(ChargeFieldSize, ChargeFieldSize), provoked: true, arms: ChargingRats());
         }
 
         /// <summary>One walled location whose tanks are all one group and loop the charge.</summary>
@@ -3493,6 +3528,12 @@ namespace Pit.Tests.Performance
         private CrowdArms Chargers()
         {
             return new CrowdArms { Weapon = "iron_sword", Looped = new[] { ChargeContent.Charge }, LoopedCooldownTicks = 20, RatMaxHp = 100 };
+        }
+
+        /// <summary>A boar's charge every 20 ticks, five times as often as shipped, of rats that survive several blows.</summary>
+        private CrowdArms ChargingRats()
+        {
+            return new CrowdArms { Weapon = "iron_sword", AreRatsCharging = true, LoopedCooldownTicks = 20, RatMaxHp = 300 };
         }
 
         /// <summary>The shipped area skills in melee; the rats survive several blows, so one hit by a first spin is there for the second.</summary>
@@ -3888,7 +3929,8 @@ namespace Pit.Tests.Performance
         /// <summary>
         /// The shipped field and the shipped config (both from the Simulation subscene), its zones filled on the first tick
         /// (the spawn tick, timed). Of the shipped content only the warrior's MaxHp is changed, so that nobody dies during a
-        /// measurement, and the temperaments: every enemy is aggressive, so that its zone fights.
+        /// measurement, the temperaments: every enemy is aggressive, so that its zone fights, and the other locations' zones, which are
+        /// empty: nothing freezes here, so their enemies would be awake in every tick.
         /// Four groups of four warriors fight in four zones (the first rat zone, the first and last wolf zones and the first
         /// bandit zone in content order), each teleported onto its zone's cells nearest the zone's middle. Four walkers form
         /// the watched group in manual control (only the watched group takes orders), one starting in each of those
@@ -3985,6 +4027,7 @@ namespace Pit.Tests.Performance
                     content.Classes.Find(characterClass => characterClass.Key == "warrior").BaseStats.MaxHp = SturdyMaxHp;
                     content.Skills.Find(skill => skill.Key == UnmetSkill).Weapons = WeaponType.Spear;
                     _costlySkillMana = content.Skills.Find(skill => skill.Key == CostlySkill).ManaCost;
+                    content.Locations.FindAll(location => location.Key != FieldKey).ForEach(location => location.SpawnZones.Clear());
                     if (longWaysRound || groupsRoundObstacles || zonesRoundObstacles)
                     {
                         new WalledCamp().WallUp(content.Locations.Find(location => location.Key == FieldKey));
@@ -4028,6 +4071,7 @@ namespace Pit.Tests.Performance
                     SpawnTickMs = stopwatch.Elapsed.TotalMilliseconds;
                     measured.Add(SpawnTickMs);
                     SpawnedEnemies = CountInField(ComponentType.ReadOnly<EnemyUnit>());
+                    Assert.That(_sim.CountEntitiesWith<EnemyUnit>(), Is.EqualTo(SpawnedEnemies), "precondition: no other location has enemies");
 
                     _sim.Gold = 1_000_000_000L;
                     // One more for the order at a target no way leads to.

@@ -525,8 +525,8 @@ namespace Pit.Sim.Content
         /// attack (a character can always swing, and it keeps one level), an item's (M5: the bow that names it is in hand), a
         /// consumable's use skill (a potion works in any hands; its values are its level 1) and an enemy's basic attack and
         /// skills (enemies hold nothing, count as level 1 and have no mana). Of them only a consumable's may raise a dead member
-        /// (M7): a basic attack is a blow, and an enemy has no group. None is a charge (M8): an enemy has no Charge, and a
-        /// consumable's use is instant. An unknown key is left to the reference checks.
+        /// (M7): a basic attack is a blow, and an enemy has no group. Only an enemy's skill may be a charge: a basic attack is
+        /// struck from where its user stands, and a consumable's use is instant. An unknown key is left to the reference checks.
         /// </summary>
         public void RejectBadFixedSkills(ContentDefinitions definitions)
         {
@@ -546,7 +546,7 @@ namespace Pit.Sim.Content
                 RejectBadFixedSkill(definitions.Skills, enemy.BasicAttackSkill, $"the basic attack of enemy '{enemy.Key}'");
                 foreach (var skillKey in enemy.Skills)
                 {
-                    RejectBadFixedSkill(definitions.Skills, skillKey, $"a skill of enemy '{enemy.Key}'");
+                    RejectBadFixedSkill(definitions.Skills, skillKey, $"a skill of enemy '{enemy.Key}'", canCharge: true);
                 }
             }
         }
@@ -690,7 +690,7 @@ namespace Pit.Sim.Content
             }
         }
 
-        private void RejectBadFixedSkill(List<SkillDefinition> skills, string? skillKey, string use, bool canRevive = false)
+        private void RejectBadFixedSkill(List<SkillDefinition> skills, string? skillKey, string use, bool canRevive = false, bool canCharge = false)
         {
             var skill = string.IsNullOrEmpty(skillKey) ? null : skills.Find(definition => definition.Key == skillKey);
             if (skill != null && skill.IsToggle)
@@ -698,7 +698,7 @@ namespace Pit.Sim.Content
                 throw new ArgumentOutOfRangeException(nameof(skills), $"Skill '{skill.Key}' is {use}, so it can't be a toggle.");
             }
 
-            if (skill != null && skill.ChargeSpeed > 0f)
+            if (skill != null && skill.ChargeSpeed > 0f && !canCharge)
             {
                 throw new ArgumentOutOfRangeException(nameof(skills), $"Skill '{skill.Key}' is {use}, so it can't charge: it has ChargeSpeed {skill.ChargeSpeed.ToString(CultureInfo.InvariantCulture)}.");
             }

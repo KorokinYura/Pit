@@ -92,6 +92,7 @@ namespace Pit.Tests.Performance
             }
 
             _groupSize = groupSize;
+            Charges = new ChargeCounts(new ContentId(_arms.AreRatsCharging ? BoarContent.Charge : ChargeContent.Charge));
             Falls = new CrowdFalls(_arms.BodiesPerGroup, _arms.LoopsRaising);
             _provoked = provoked;
             _size = size;
@@ -166,8 +167,8 @@ namespace Pit.Tests.Performance
         /// <summary>The damage over time on the rats in the measured ticks (all empty without it).</summary>
         public CrowdWounds Wounds { get; } = new CrowdWounds();
 
-        /// <summary>What the tanks' charges did in the measured ticks (all empty without them).</summary>
-        public ChargeCounts Charges { get; } = new ChargeCounts();
+        /// <summary>What the charges of the tanks, or of the rats, did in the measured ticks (all empty without them).</summary>
+        public ChargeCounts Charges { get; }
 
         /// <summary>How many shots left the tanks' buffs by themselves in the measured ticks.</summary>
         public int Spikes { get; private set; }
@@ -289,6 +290,13 @@ namespace Pit.Tests.Performance
                 var rat = content.Enemies.Find(enemy => enemy.Key == "rat");
                 rat.Clan = "rats";
                 rat.AssistRange = ClanAssistRange;
+            }
+
+            if (_arms.AreRatsCharging)
+            {
+                new BoarContent().AddCharge(content);
+                content.Skills.Find(skill => skill.Key == BoarContent.Charge).CooldownTicks = _arms.LoopedCooldownTicks;
+                content.Enemies.Find(enemy => enemy.Key == "rat").Skills.Add(BoarContent.Charge);
             }
 
             if (_arms.IsShooting)

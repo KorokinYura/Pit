@@ -1,15 +1,18 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using Pit.ContentAssets;
 using Pit.Presentation.Roster;
 using Pit.Save;
+using Pit.Sim.Content;
 using Pit.Sim.Quests;
 using Pit.Sim.Roster;
 using Pit.Tests.Support;
 using Pit.UI;
+using Pit.UI.Quests;
 using Pit.UI.Training;
 using Pit.UI.Windowing;
 using TMPro;
@@ -29,6 +32,9 @@ namespace Pit.Tests.UI.Training
     {
         /// <summary>The smallest canvas the interface is laid out for.</summary>
         private const float SmallestHeight = 540f;
+
+        private readonly string[] _wayToVillage = { "Groups: Recall to village" };
+        private readonly string[] _craft = { "Select your character", "Inventory: the materials", "+ click: to stash", "Forge: your class's weapon" };
 
         private QuestPlateStage _stage = null!;
         private Entity _hero;
@@ -69,30 +75,23 @@ namespace Pit.Tests.UI.Training
 
         /// <summary>The quest's name, a row per objective with its counter, and the step's controls; every text fits its room.</summary>
         [Test]
-        public void EveryStep_SaysItsQuest_FitsThePlate([NUnit.Framework.Range(0, 8)] int step)
+        public void EveryStep_SaysItsQuest_FitsThePlate([NUnit.Framework.Range(0, 10)] int step, [Values] bool isInVillage)
         {
             HireByHand();
+            if (isInVillage)
+            {
+                Recall();
+            }
+
             Begin(step);
             Frame();
 
             var shipped = Config.TrainingSteps[step];
+            var controls = shipped.Controls.Where(control => isInVillage ? !control.LeadsToVillage && !control.WhileGroupIsOut : !control.WorksInVillage).ToArray();
             Assert.That(View.Title.text, Is.EqualTo(shipped.Quest.DisplayName));
             Assert.That(Rows(View.Objectives), Is.EqualTo(shipped.Quest.Objectives.Count));
-            Assert.That(Rows(View.Controls), Is.EqualTo(shipped.Controls.Length));
-            for (int i = 0; i < shipped.Controls.Length; i++)
-            {
-                Assert.That(View.Controls[i].Words.text, Is.EqualTo(shipped.Controls[i].Text));
-            }
-
-            foreach (var row in View.Objectives.Where(row => row.gameObject.activeSelf))
-            {
-                Assert.That(row.Words.preferredWidth + row.Counter.preferredWidth + 3f, Is.LessThanOrEqualTo(row.Words.rectTransform.rect.width), row.Words.text);
-            }
-
-            foreach (var text in View.GetComponentsInChildren<TMP_Text>())
-            {
-                Assert.That(text.preferredWidth, Is.LessThanOrEqualTo(text.rectTransform.rect.width + 0.01f), text.text);
-            }
+            Assert.That(ShownWords(), Is.EqualTo(controls.Select(control => control.Text)));
+            AssertFits();
         }
 
         [Test]
@@ -158,6 +157,231 @@ namespace Pit.Tests.UI.Training
             Assert.That(ShownWords(), Is.EqualTo(new[] { "Talk" }));
         }
 
+        /// <summary>Odo's first step from the outpost to its claim: until somebody is in the village, whatever is watched, only the way there.</summary>
+        [Test]
+        public void SomethingToHold_EveryStateInItsOrder()
+        {
+            Hire();
+            Begin(9);
+            Frame();
+            Assert.That(View.Title.text, Is.EqualTo("Something to hold"));
+            Assert.That(_stage.ShownObjectives(), Is.EqualTo(new[] { ("Craft with King's fang", "0/1") }));
+            Assert.That(ShownWords(), Is.EqualTo(_wayToVillage), "in the outpost, on autobattle");
+
+            Panel.Sim.Observe(Entity.Null);
+            Frame();
+            Assert.That(ShownWords(), Is.EqualTo(_wayToVillage), "the Village button alone brings nobody there");
+
+            Recall();
+            Frame();
+            Assert.That(Panel.Selection.Selected, Is.EqualTo(Entity.Null), "precondition: nobody is selected after a Recall");
+            Assert.That(ShownWords(), Is.EqualTo(_craft));
+            Assert.That(View.Controls.Take(4).Select(row => row.Cap.gameObject.activeSelf ? row.Key.text : row.Mouse.sprite.name), Is.EqualTo(new[] { View.MouseLeft.name, "I", "Left Shift", View.MouseLeft.name }));
+
+            Assert.That(Panel.Selection.TrySelect(_hero), Is.True, "precondition");
+            Frame();
+            Assert.That(ShownWords(), Is.EqualTo(_craft), "selected, on autobattle");
+
+            Begin(9, new int4(1, 0, 0, 0));
+            Frame();
+            AssertClaims("Something to hold");
+
+            Begin(10, new int4(1, 0, 0, 0));
+            Frame();
+            Assert.That(View.Title.text, Is.EqualTo("Two is a company"), "claimed");
+        }
+
+        /// <summary>What the king's quest gave is needed in the stash: with all of it there, only the forge is left to say.</summary>
+        [Test]
+        public void SomethingToHold_MaterialsInTheStash_OnlyTheForgeIsLeft()
+        {
+            Hire();
+            Recall();
+            Begin(9);
+            var materials = Config.TrainingSteps[8].Quest!.RewardItems;
+            Assert.That(materials, Has.Count.GreaterThan(1), "precondition");
+            foreach (var material in materials.Skip(1))
+            {
+                Panel.Sim.Give(Panel.Sim.Stash, material.Item!.name, material.Count);
+            }
+
+            Panel.Sim.Give(_hero, materials[0].Item!.name, materials[0].Count);
+            Panel.Sim.Tick();
+            Frame();
+            Assert.That(ShownWords(), Is.EqualTo(_craft), "one is still in the bag");
+
+            Panel.Sim.Unload(_hero);
+            Panel.Sim.Tick();
+            Frame();
+            Assert.That(ShownWords(), Is.EqualTo(new[] { "Forge: your class's weapon" }));
+        }
+
+        /// <summary>A save from before the step was built gets it, and the materials in the stash, as it loads: nothing is left to move.</summary>
+        [Test]
+        public void SomethingToHold_MaterialsMadeUpByTheLoad_OnlyTheForge()
+        {
+            Hire();
+            Recall();
+            Begin(9);
+            _stage.Log().Clear();
+            string json = new SaveSerializer().Serialize(new SaveWriter().Write(Panel.Sim.World));
+
+            using var loaded = new QuestPlateStage();
+            new SaveLoader().Load(loaded.Sim.World, new SaveSerializer().Deserialize(json));
+            loaded.Sim.Tick(2);
+            loaded.Frame();
+
+            Assert.That(loaded.View.Title.text, Is.EqualTo("Something to hold"), "precondition");
+            Assert.That(loaded.ShownWords(), Is.EqualTo(new[] { "Forge: your class's weapon" }));
+        }
+
+        /// <summary>The plate says only the training's quests; the others' lines would fit it too.</summary>
+        [Test]
+        public void EveryShippedObjective_FitsThePlatesLine()
+        {
+            Hire();
+            Begin(0);
+            Frame();
+            var row = View.Objectives[0];
+            var lines = new QuestLines(Panel.Assets);
+            foreach (var objective in Panel.Quests.Snapshot.Value.Quests.SelectMany(quest => quest.Objectives))
+            {
+                string words = lines.AppendShortNeed(new StringBuilder(), objective).ToString();
+                string counter = lines.AppendCount(new StringBuilder(), objective, objective.Count).ToString();
+                float width = row.Words.GetPreferredValues(words).x + row.Counter.GetPreferredValues(counter).x;
+                Assert.That(width + 3f, Is.LessThanOrEqualTo(row.Words.rectTransform.rect.width), words);
+            }
+        }
+
+        /// <summary>Odo's last step from the village to its claim. A group is made and sent only in the village; the tavern hires with nobody there.</summary>
+        [Test]
+        public void TwoIsACompany_EveryStateInItsOrder()
+        {
+            Hire();
+            var group = GroupOfHero();
+            Recall();
+            Begin(10, new int4(1, 0, 0, 0));
+            Frame();
+            Assert.That(_stage.ShownObjectives(), Is.EqualTo(new[] { ("Have 2 characters", "1/2"), ("Go to Fields together", "0/2") }));
+            Assert.That(ShownWords(), Is.EqualTo(new[] { "Storehouse: take the weapon", "Tavern: hire a companion", "Groups: add and send" }));
+
+            Panel.Sim.SendGroup(group, "fields");
+            Begin(10, new int4(1, 1, 0, 0));
+            Frame();
+            Assert.That(Panel.Watched.Id, Is.EqualTo(new ContentId("fields")), "precondition: watched");
+            Assert.That(ShownWords(), Is.EqualTo(new[] { "Groups: Recall to village", "Tavern: hire a companion" }), "alone in the fields");
+
+            var companion = Panel.Sim.Hire("Mira", "warrior");
+            Begin(10, new int4(2, 1, 0, 0));
+            Frame();
+            Assert.That(ShownWords(), Is.EqualTo(new[] { "Groups: Recall to village", "Storehouse: take the weapon", "Groups: add and send" }), "hired, in the village; the hero still has to come back");
+
+            Panel.Sim.Recall(group);
+            Frame();
+            Assert.That(ShownWords(), Is.EqualTo(new[] { "Storehouse: take the weapon", "Groups: add and send" }), "both in the village");
+
+            Panel.Sim.MoveMember(companion, group);
+            Panel.Sim.SendGroup(group, "fields");
+            Kill(companion);
+            // Both stood there alive for a moment, and that counted.
+            Begin(10, new int4(2, 1, 0, 0));
+            Frame();
+            Assert.That(ShownWords(), Is.EqualTo(_wayToVillage), "the companion died there before it counted");
+
+            Begin(10, new int4(2, 2, 0, 0));
+            Frame();
+            AssertClaims("Two is a company");
+
+            Begin(11);
+            Frame();
+            Assert.That(View.gameObject.activeSelf, Is.False, "claimed: the training is over");
+        }
+
+        /// <summary>Who hired earlier reads nothing about hiring.</summary>
+        [Test]
+        public void TwoIsACompany_TwoCharactersAlready_NothingOfHiring()
+        {
+            _hero = _stage.Hire(2)[0];
+            Begin(10, new int4(2, 0, 0, 0));
+            Frame();
+            Assert.That(ShownWords(), Is.EqualTo(_wayToVillage));
+
+            Recall();
+            Frame();
+            Assert.That(ShownWords(), Is.EqualTo(new[] { "Storehouse: take the weapon", "Groups: add and send" }));
+        }
+
+        /// <summary>Recall is said while any group is out, a wiped-out one nobody watches too, and goes with the visit.</summary>
+        [Test]
+        public void TwoIsACompany_OneAtHomeOneOut_SaysRecallToo()
+        {
+            Hire();
+            var home = Panel.CreateGroup(1);
+            Begin(10, new int4(2, 0, 0, 0));
+            Frame();
+            Assert.That(ShownWords(), Is.EqualTo(new[] { "Groups: Recall to village", "Storehouse: take the weapon", "Groups: add and send" }), "the older one out");
+
+            Kill(_hero);
+            Panel.Sim.Observe(home);
+            Begin(10, new int4(2, 0, 0, 0));
+            Frame();
+            Assert.That(ShownWords(), Is.EqualTo(new[] { "Groups: Recall to village", "Storehouse: take the weapon", "Groups: add and send" }), "it lies there, unwatched");
+
+            // The tallest it gets: two objectives and four controls.
+            Begin(10, new int4(1, 0, 0, 0));
+            Frame();
+            Assert.That(ShownWords(), Is.EqualTo(new[] { "Groups: Recall to village", "Storehouse: take the weapon", "Tavern: hire a companion", "Groups: add and send" }));
+            AssertFits();
+            AssertOverTheWindows();
+
+            Begin(10, new int4(1, 2, 0, 0));
+            Frame();
+            Assert.That(ShownWords(), Is.EqualTo(new[] { "Tavern: hire a companion" }), "visited");
+        }
+
+        /// <summary>A step without a control that needs manual control says the same on autobattle, so it isn't drawn again.</summary>
+        [Test]
+        public void SelectingAnAutobattler_NothingToGiveWay_DrawsNothing()
+        {
+            Hire();
+            Recall();
+            Begin(9);
+            Frame();
+            View.Controls[0].Words.SetText("mark");
+
+            Assert.That(Panel.Selection.TrySelect(_hero), Is.True, "precondition");
+            Frame();
+
+            Assert.That(View.Controls[0].Words.text, Is.EqualTo("mark"));
+        }
+
+        /// <summary>Nobody has to live for a claim in the quests window; what is still to do needs somebody.</summary>
+        [Test]
+        public void WipedOut_AFinishedStepOfOdos_StillSaysToClaim([Values(9, 10)] int step)
+        {
+            Hire();
+            Begin(step);
+            Kill(_hero);
+            Frame();
+            Assert.That(ShownWords(), Is.EqualTo(new[] { "Groups: Rejoin" }));
+
+            Begin(step, step == 9 ? new int4(1, 0, 0, 0) : new int4(2, 2, 0, 0));
+            Frame();
+            AssertClaims(Config.TrainingSteps[step].Quest.DisplayName);
+        }
+
+        /// <summary>The key is the quests window's own.</summary>
+        [Test]
+        public void Claim_ShowsTheQuestsWindowsKey()
+        {
+            Panel.Controls.Actions!.Ui.OpenQuests.ApplyBindingOverride("<Keyboard>/f6");
+            Hire();
+            Begin(9, new int4(1, 0, 0, 0));
+            Frame();
+
+            Assert.That((View.Controls[0].Cap.gameObject.activeSelf, View.Controls[0].Key.text), Is.EqualTo((true, "F6")));
+        }
+
         /// <summary>On autobattle the lines that need manual control give way to how to end it; the others stay, and nothing is added where none gave way.</summary>
         [TestCase(0, new[] { "Autobattle off", "Drag the view", "Back to the character" })]
         [TestCase(1, new[] { "Autobattle off" })]
@@ -167,6 +391,7 @@ namespace Pit.Tests.UI.Training
         [TestCase(5, new[] { "Inventory: the potions", "Open the padlock on the bar", "Drag a potion to the bar" })]
         [TestCase(6, new[] { "Autobattle off" })]
         [TestCase(7, new[] { "Autobattle off" })]
+        [TestCase(8, new[] { "Autobattle off" })]
         public void OnAutobattle_SaysNoControlThatDoesNothing(int step, string[] expected)
         {
             Hire();
@@ -251,7 +476,7 @@ namespace Pit.Tests.UI.Training
 
         /// <summary>A load goes on with the plate as it was.</summary>
         [Test]
-        public void LoadedInEveryStep_SaysTheSame([NUnit.Framework.Range(0, 8)] int step)
+        public void LoadedInEveryStep_SaysTheSame([NUnit.Framework.Range(0, 10)] int step)
         {
             Hire();
             Begin(step, HalfOf(Config.TrainingSteps[step].Quest));
@@ -276,12 +501,9 @@ namespace Pit.Tests.UI.Training
         {
             HireByHand();
             float own = ((RectTransform)Panel.Statistics.transform).anchoredPosition.x;
-            for (int step = 0; step < Config.TrainingSteps.Length; step++)
-            {
-                Begin(step);
-                Frame();
-                Assert.That(View.Rect.sizeDelta.y - View.Rect.anchoredPosition.y, Is.LessThanOrEqualTo(Config.TrainingWindowFirstPlace.y), Config.TrainingSteps[step].Quest.name);
-            }
+            AssertEveryStepOverTheWindows();
+            Recall();
+            AssertEveryStepOverTheWindows();
 
             foreach (var id in new[] { WindowId.Npc, WindowId.Quests })
             {
@@ -337,11 +559,14 @@ namespace Pit.Tests.UI.Training
             Assert.That(View.GetComponentsInChildren<Graphic>(true).Where(graphic => graphic.raycastTarget), Is.Empty);
         }
 
-        [Test]
-        public void Unchanged_WritesAndAllocatesNothing()
+        /// <param name="step">Also the one that looks into the stash.</param>
+        [TestCase(3)]
+        [TestCase(9)]
+        public void Unchanged_WritesAndAllocatesNothing(int step)
         {
             Hire();
-            Begin(3);
+            Recall();
+            Begin(step);
             Frame();
             View.Title.SetText("mark");
             Frame();
@@ -369,6 +594,56 @@ namespace Pit.Tests.UI.Training
             Assert.That(new[] { View.Title.text, View.Objectives[0].Words.text, View.Objectives[1].Counter.text, View.Controls[0].Words.text }, Is.All.EqualTo("mark"));
         }
 
+        private void AssertEveryStepOverTheWindows()
+        {
+            for (int step = 0; step < Config.TrainingSteps.Length; step++)
+            {
+                Begin(step);
+                Frame();
+                AssertOverTheWindows();
+            }
+        }
+
+        private void AssertOverTheWindows()
+        {
+            Assert.That(View.Rect.sizeDelta.y - View.Rect.anchoredPosition.y, Is.LessThanOrEqualTo(Config.TrainingWindowFirstPlace.y), View.Title.text);
+        }
+
+        /// <summary>Every text shown fits its room.</summary>
+        private void AssertFits()
+        {
+            foreach (var row in View.Objectives.Where(row => row.gameObject.activeSelf))
+            {
+                Assert.That(row.Words.preferredWidth + row.Counter.preferredWidth + 3f, Is.LessThanOrEqualTo(row.Words.rectTransform.rect.width), row.Words.text);
+            }
+
+            foreach (var text in View.GetComponentsInChildren<TMP_Text>())
+            {
+                Assert.That(text.preferredWidth, Is.LessThanOrEqualTo(text.rectTransform.rect.width + 0.01f), text.text);
+            }
+        }
+
+        private void AssertClaims(string title)
+        {
+            Assert.That(View.Title.text, Is.EqualTo(title));
+            Assert.That(_stage.ShownObjectives(), Is.EqualTo(new[] { ("Claim it in the quests window", "") }));
+            Assert.That(ShownWords(), Is.EqualTo(new[] { "Quests" }));
+            Assert.That(View.Controls[0].Cap.gameObject.activeSelf, Is.True, "a key");
+            AssertFits();
+        }
+
+        private Entity GroupOfHero()
+        {
+            return Panel.Sim.EntityManager.GetComponentData<GroupMember>(_hero).Group;
+        }
+
+        /// <summary>The hero's group is in the village, and watched there.</summary>
+        private void Recall()
+        {
+            Panel.Sim.Recall(GroupOfHero());
+            Panel.Sim.Observe(GroupOfHero());
+        }
+
         private void Kill(Entity hero)
         {
             Panel.Sim.RequestDamage(hero, 100_000);
@@ -385,7 +660,7 @@ namespace Pit.Tests.UI.Training
                 progress[i] = quest.Objectives[i].Kind switch
                 {
                     QuestObjectiveKind.Kill or QuestObjectiveKind.HitEnemy => quest.Objectives[i].Count / 2,
-                    QuestObjectiveKind.ReachLevel => 1,
+                    QuestObjectiveKind.ReachLevel or QuestObjectiveKind.Hire => 1,
                     _ => 0,
                 };
             }

@@ -46,6 +46,8 @@ namespace Pit.Tests.Performance
         public int RatMaxHp;
         /// <summary>Every rat is of one clan and helps from as far as the shipped ones do (<see cref="CrowdRun.ClanAssistRange"/>).</summary>
         public bool AreRatsOneClan;
+        /// <summary>Every rat has a boar's charge (<see cref="BoarContent"/>), ready again as often as the looped skills.</summary>
+        public bool AreRatsCharging;
         /// <summary>Damage over time of three kinds lands on every rat again and again (<see cref="CrowdWounds"/>).</summary>
         public bool IsWounding;
 
@@ -67,8 +69,8 @@ namespace Pit.Tests.Performance
         /// <summary>The tanks loop the shipped Ice spikes.</summary>
         public bool IsSpiking => Looped.Contains(MageContent.IceSpikes);
 
-        /// <summary>The tanks loop the shipped charge.</summary>
-        public bool IsCharging => Looped.Contains(ChargeContent.Charge);
+        /// <summary>The tanks loop the shipped charge, or the rats charge.</summary>
+        public bool IsCharging => AreRatsCharging || Looped.Contains(ChargeContent.Charge);
 
         /// <summary>Every shipped skill the crowd's content needs.</summary>
         public IEnumerable<string> Skills => Looped.Concat(LoopedByEverySecond).Concat(Upgrades);

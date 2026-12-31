@@ -77,6 +77,99 @@ namespace Pit.Tests.Presentation
             Assert.That(Rows(Tab.Available), Is.EqualTo(new[] { Row("rat_hunt", QuestState.Takeable), Row("king_slayer", QuestState.Takeable) }), "repeatable again; the chain unlocked");
         }
 
+        /// <summary>One no longer given isn't offered; taken in an old save it is listed until it is claimed, then among the completed.</summary>
+        [Test]
+        public void Retired_NotOffered_ListedWhileTakenAndCompleted()
+        {
+            var content = new TestContent().Create();
+            content.Quests.Find(quest => quest.Key == "veteran").IsRetired = true;
+            using var sim = new SimTestWorld(content, decisions: false, ticks: 1);
+            var reader = new QuestsReader(sim.World, new ContentAssetIndex(Catalog(CatalogOrder)));
+            reader.Read();
+            Assert.That(reader.Snapshot.Value.Available.Select(row => reader.Snapshot.Value.Quests[row.Quest].Id), Is.EqualTo(new[] { new ContentId("tail_collector"), new ContentId("rat_hunt") }));
+
+            sim.SetLevel(sim.Hire("hero", "warrior"), 3);
+            sim.EntityManager.GetBuffer<ActiveQuest>(sim.QuestLogEntity).Add(new ActiveQuest { QuestId = new ContentId("veteran") });
+            sim.Tick();
+            reader.Read();
+            Assert.That(reader.Snapshot.Value.Taken.Select(row => (reader.Snapshot.Value.Quests[row.Quest].Id, row.State)), Is.EqualTo(new[] { (new ContentId("veteran"), QuestState.Ready) }));
+
+            sim.TurnInQuest("veteran");
+            reader.Read();
+            Assert.That(sim.RejectionReasons(), Is.Empty);
+            Assert.That(reader.Snapshot.Value.Completed.Select(row => reader.Snapshot.Value.Quests[row.Quest].Id), Is.EqualTo(new[] { new ContentId("veteran") }));
+        }
+
+        /// <summary>After those that can be taken, whatever the catalog's order; a level gained moves it, another character's lower one changes nothing.</summary>
+        [Test]
+        public void NeedsLevel_ListedLast_UntilTheHighestCharacterHasIt()
+        {
+            using var sim = new SimTestWorld(WithLevel("veteran", 3), decisions: false, ticks: 1);
+            var reader = new QuestsReader(sim.World, new ContentAssetIndex(Catalog(CatalogOrder)));
+            Assert.That(Rows(reader, Tab.Available), Is.EqualTo(new[] { Row("tail_collector", QuestState.Takeable), Row("rat_hunt", QuestState.Takeable), Row("veteran", QuestState.NeedsLevel) }), "nobody hired");
+            Assert.That(Quest(reader, "veteran").RequiredLevel, Is.EqualTo(3));
+            Assert.That(Quest(reader, "rat_hunt").RequiredLevel, Is.Zero);
+            AssertOffersWhatIsTaken(sim, reader);
+
+            SetMaxActive(sim, 0);
+            Assert.That(Rows(reader, Tab.Available), Is.EqualTo(new[] { Row("tail_collector", QuestState.LogFull), Row("rat_hunt", QuestState.LogFull), Row("veteran", QuestState.NeedsLevel) }));
+            SetMaxActive(sim, 5);
+
+            var highest = sim.Hire("highest", "warrior");
+            var other = sim.Hire("other", "warrior");
+            sim.SetLevel(highest, 2);
+            sim.Tick();
+            Assert.That(Rows(reader, Tab.Available).Last(), Is.EqualTo(Row("veteran", QuestState.NeedsLevel)));
+            uint version = reader.Snapshot.Version;
+            sim.SetLevel(other, 2);
+            sim.Tick();
+            reader.Read();
+            Assert.That(reader.Snapshot.Version, Is.EqualTo(version), "no higher than before");
+
+            sim.SetLevel(highest, 3);
+            Assert.That(Rows(reader, Tab.Available), Is.EqualTo(new[] { Row("veteran", QuestState.Takeable), Row("tail_collector", QuestState.Takeable), Row("rat_hunt", QuestState.Takeable) }), "in the catalog's order again");
+            AssertOffersWhatIsTaken(sim, reader);
+        }
+
+        /// <summary>Where the guard stands, but for the village, which goes without saying; none for a quest of the board.</summary>
+        [Test]
+        public void GiverLocation_OutsideTheVillageOnly([Values] bool isVillage)
+        {
+            using var sim = new SimTestWorld(new NpcContent().Create(), decisions: false, ticks: 1);
+            ref var content = ref sim.GetSingleton<ContentDatabase>().Blob.Value;
+            var arena = new ContentId(NpcContent.Arena);
+            // The content build refuses an NPC in the hub, so the guard's place is made one here.
+            content.Locations[content.FindLocation(arena)].IsHub = isVillage;
+            var reader = new QuestsReader(sim.World, new ContentAssetIndex(Catalog(new[] { NpcContent.Quest, "rat_hunt" })));
+            reader.Read();
+
+            var given = Quest(reader, NpcContent.Quest);
+            Assert.That((given.Giver, given.GiverLocation), Is.EqualTo((new ContentId(NpcContent.Guard), isVillage ? default : arena)));
+            Assert.That(Quest(reader, "rat_hunt").GiverLocation.IsNone, Is.True, "the board's");
+        }
+
+        /// <summary>The level read costs no allocation, with the characters written in every tick too.</summary>
+        [Test]
+        public void NeedsLevel_NoAllocation_OverTicks()
+        {
+            using var sim = new SimTestWorld(WithLevel("veteran", 3), decisions: false, ticks: 1);
+            var reader = new QuestsReader(sim.World, new ContentAssetIndex(Catalog(CatalogOrder)));
+            var hero = sim.Hire("hero", "warrior");
+            for (int tick = 0; tick < 5; tick++)
+            {
+                sim.SetLevel(hero, 1 + tick % 2);
+                sim.Tick();
+                reader.Read();
+            }
+
+            for (int tick = 0; tick < 5; tick++)
+            {
+                sim.SetLevel(hero, 1 + tick % 2);
+                sim.Tick();
+                Assert.That(() => reader.Read(), Is.Not.AllocatingGCMemory(), $"tick {tick}");
+            }
+        }
+
         /// <summary>Review Focus 5: a quest the window offers is taken, one it doesn't is refused.</summary>
         [Test]
         public void Available_EqualsWhatTakeQuestSystemTakes()
@@ -212,7 +305,7 @@ namespace Pit.Tests.Presentation
             Assert.That(hunt.Objectives, Is.EqualTo(new[] { new QuestObjective(QuestObjectiveKind.Kill, new ContentId("rat"), new ContentId("field"), default, 3) }));
             Assert.That(hunt.RewardItems, Is.EqualTo(new[] { new QuestReward(new ContentId("rage_potion"), 1) }));
             var king = Quest("king_slayer");
-            Assert.That((king.IsRepeatable, king.RewardGold, king.RewardSlots), Is.EqualTo((false, 100, 1)));
+            Assert.That((king.IsRepeatable, king.RewardGold, king.RewardSlots, king.RewardFreeHires), Is.EqualTo((false, 100, 1, 0)));
         }
 
         /// <summary>Review Focus 3: a steady frame reads and allocates nothing, with quests taken of every kind.</summary>
@@ -262,14 +355,20 @@ namespace Pit.Tests.Presentation
         /// <summary>The tab's rows after a read.</summary>
         private List<(ContentId Id, QuestState State)> Rows(Tab tab)
         {
-            _reader.Read();
+            return Rows(_reader, tab);
+        }
+
+        private List<(ContentId Id, QuestState State)> Rows(QuestsReader reader, Tab tab)
+        {
+            reader.Read();
+            var snapshot = reader.Snapshot.Value;
             var rows = tab switch
             {
-                Tab.Taken => Snapshot.Taken,
-                Tab.Available => Snapshot.Available,
-                _ => Snapshot.Completed,
+                Tab.Taken => snapshot.Taken,
+                Tab.Available => snapshot.Available,
+                _ => snapshot.Completed,
             };
-            return rows.Select(row => (Snapshot.Quests[row.Quest].Id, row.State)).ToList();
+            return rows.Select(row => (snapshot.Quests[row.Quest].Id, row.State)).ToList();
         }
 
         private QuestRow TakenRow(string key)
@@ -280,25 +379,35 @@ namespace Pit.Tests.Presentation
 
         private QuestFacts Quest(string key)
         {
-            return Snapshot.Quests.Single(quest => quest.Id == new ContentId(key));
+            return Quest(_reader, key);
+        }
+
+        private QuestFacts Quest(QuestsReader reader, string key)
+        {
+            return reader.Snapshot.Value.Quests.Single(quest => quest.Id == new ContentId(key));
+        }
+
+        private void AssertOffersWhatIsTaken()
+        {
+            AssertOffersWhatIsTaken(_sim, _reader);
         }
 
         /// <summary>For every quest of the catalog, a take is refused exactly when the read doesn't offer it as Takeable; the log is left as it was.</summary>
-        private void AssertOffersWhatIsTaken()
+        private void AssertOffersWhatIsTaken(SimTestWorld sim, QuestsReader reader)
         {
             foreach (var key in CatalogOrder)
             {
                 var id = new ContentId(key);
-                bool isOffered = Rows(Tab.Available).Contains((id, QuestState.Takeable));
-                bool wasTaken = _sim.ActiveQuests.Any(quest => quest.QuestId == id);
+                bool isOffered = Rows(reader, Tab.Available).Contains((id, QuestState.Takeable));
+                bool wasTaken = sim.ActiveQuests.Any(quest => quest.QuestId == id);
 
-                _sim.TakeQuest(key);
+                sim.TakeQuest(key);
 
-                bool isTaken = _sim.CountEntitiesWith<CommandRejectedEvent>() == 0;
+                bool isTaken = sim.CountEntitiesWith<CommandRejectedEvent>() == 0;
                 Assert.That(isTaken, Is.EqualTo(isOffered), key);
                 if (isTaken && !wasTaken)
                 {
-                    _sim.AbandonQuest(key);
+                    sim.AbandonQuest(key);
                 }
             }
         }
@@ -324,9 +433,21 @@ namespace Pit.Tests.Presentation
 
         private void SetMaxActive(int count)
         {
-            var config = _sim.GetSingleton<SimConfig>();
+            SetMaxActive(_sim, count);
+        }
+
+        private void SetMaxActive(SimTestWorld sim, int count)
+        {
+            var config = sim.GetSingleton<SimConfig>();
             config.MaxActiveQuests = count;
-            _sim.SetSingleton(config);
+            sim.SetSingleton(config);
+        }
+
+        private ContentDefinitions WithLevel(string key, int level)
+        {
+            var content = new TestContent().Create();
+            content.Quests.Find(quest => quest.Key == key).RequiredLevel = level;
+            return content;
         }
 
         private ContentCatalog Catalog(string[] questKeys)

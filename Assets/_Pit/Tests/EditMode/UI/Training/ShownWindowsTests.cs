@@ -37,7 +37,7 @@ namespace Pit.Tests.UI.Training
         }
 
         [Test]
-        public void EachStep_ShowsWhatWasTaught([Range(0, 8)] int step)
+        public void EachStep_ShowsWhatWasTaught([Range(0, 10)] int step)
         {
             Begin(step, true);
 
@@ -45,6 +45,7 @@ namespace Pit.Tests.UI.Training
             Assert.That(Taught.Where(_windows.IsShown), Is.EqualTo(expected));
             Assert.That(_windows.IsShown(WindowId.Groups), Is.True, "the only place of Rejoin");
             Assert.That(_windows.FreeWindowFirstPlace, Is.EqualTo(_stage.Ui.Config.TrainingWindowFirstPlace));
+            Assert.That((_windows.HasPlate, _windows.PlateReach), Is.EqualTo((true, 177f)), "the manifest's questPlate: right and w");
         }
 
         /// <summary>Between two quests nothing taught goes away, and nothing comes before its quest is taken.</summary>
@@ -63,6 +64,7 @@ namespace Pit.Tests.UI.Training
 
             Assert.That(Taught.Where(_windows.IsShown), Is.EqualTo(Taught));
             Assert.That(_windows.FreeWindowFirstPlace, Is.EqualTo(_stage.Ui.Config.FreeWindowFirstPlace));
+            Assert.That((_windows.HasPlate, _windows.PlateReach), Is.EqualTo((false, 0f)));
         }
 
         [Test]

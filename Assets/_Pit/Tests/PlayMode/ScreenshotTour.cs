@@ -67,7 +67,8 @@ namespace Pit.Tests.PlayMode
     /// Pictures of the real game for agents to look at: the fight, the village and every window, one stop each, at
     /// 1920×1080 in TestResults/screenshots/. A stop checks that what it shows is open, not how it looks. Run it only with
     /// tools/run-editmode-tests.ps1 -Screenshots: a normal PlayMode run leaves the category out. It names no class,
-    /// location or item, so new content changes the pictures and breaks no stop.
+    /// location or item, so new content changes the pictures and breaks no stop; but the stops of the fields are of that place
+    /// and its beasts.
     /// </summary>
     [Explicit("Run with tools/run-editmode-tests.ps1 -Screenshots")]
     [Category("Screenshots")]
@@ -111,6 +112,11 @@ namespace Pit.Tests.PlayMode
         private const int LineSteps = 9;
         // How far to the side it moves in a tick, in cell widths.
         private const float LineStep = 0.12f;
+        // A charge gives up after so many ticks.
+        private const int MostChargeTicks = 30;
+        private const string YoungBoar = "young_boar";
+        private const string Boar = "boar";
+        private const string WildDog = "wild_dog";
         // How much of a picture's middle ShootClose enlarges (its pixels), and how many times.
         private const int CloseScale = 3;
         private readonly Vector2Int _closeWide = new Vector2Int(640, 260);
@@ -485,13 +491,42 @@ namespace Pit.Tests.PlayMode
             yield return ShootOpenedByKey(Key.G, WindowId.Groups, Entity.Null, "06-groups");
         }
 
-        /// <summary>The first quest's text fits its place, so its scroll bar is hidden.</summary>
+        /// <summary>
+        /// The training's first quest taken, the only one: its text fits its place, so its scroll bar is hidden. The quest log is
+        /// put back after.
+        /// </summary>
         [UnityTest]
         public IEnumerator Quests()
         {
             yield return StartInField();
+            TakeAlone(FirstTraining().Quest);
+            yield return _game.NextTick();
             yield return ShootOpenedByKey(Key.J, WindowId.Quests, Entity.Null, "07-quests");
             yield return AssertBarOnlyWhileTaller(_game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<Pit.UI.Quests.QuestsView>().DetailsScroll);
+        }
+
+        /// <summary>
+        /// The training behind the player and nobody at level 5: the main chain's first quest chosen, gray, the level it needs on the
+        /// window's line, and Marta's two among the quests that can be taken. The levels and the quest log are put back after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator QuestWaitingForALevel()
+        {
+            var bread = new ContentId("bread_for_an_army");
+            yield return StartInField();
+            FreezeDecisions();
+            CapLevels(4);
+            LeaveTrainingBehind();
+            yield return _game.NextTick();
+            yield return OpenByKey(Key.J);
+            yield return Frames(3);
+            var view = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<Pit.UI.Quests.QuestsView>();
+            var rows = view.Rows.Where(row => row.gameObject.activeSelf).ToList();
+            Assert.That(rows.Select(row => row.Quest), Is.SupersetOf(new[] { new ContentId("nobodys_dogs"), new ContentId("tusks_for_the_fence") }), "Marta's");
+            Click(rows.Single(row => row.Quest == bread).Button);
+            yield return Frames(3);
+            Assert.That((view.Chosen, view.Message.text), Is.EqualTo((bread, "Needs level 5")));
+            yield return ShootWindow(WindowId.Quests, Entity.Null, "150-quest-needs-level");
         }
 
         [UnityTest]
@@ -510,6 +545,31 @@ namespace Pit.Tests.PlayMode
         public IEnumerator Forge()
         {
             yield return ShootBuildingWindow(BuildingKind.Forge, WindowId.Forge, "10-forge");
+        }
+
+        /// <summary>
+        /// The forge with every recipe that takes the rat king's fang, found by the word their names share, and what one of them takes in
+        /// the stash, so that Make is on. The stash is put back after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator ForgeFangWeapons()
+        {
+            yield return StartInVillage();
+            var recipes = FangRecipes();
+            StoreIngredients(recipes[0].Id);
+            yield return _game.NextTick();
+            _game.Container.Resolve<BuildingOpeners>().Open(BuildingKind.Forge);
+            yield return Frames(3);
+            var view = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<Pit.UI.Forge.ForgeView>();
+            string shared = _game.Container.Resolve<ContentAssetIndex>().ItemName(recipes[0].Result).Split(' ')[0];
+            view.Search.Field.text = shared;
+            yield return Frames(3);
+            var rows = view.Rows.Where(row => row.gameObject.activeSelf).ToList();
+            Assert.That(rows.Select(row => row.Recipe), Is.EquivalentTo(recipes.Select(recipe => recipe.Id)), "the fang's recipes and no other");
+            Click(rows.Single(row => row.Recipe == recipes[0].Id).Button);
+            yield return Frames(3);
+            Assert.That((view.Chosen, view.Make.interactable), Is.EqualTo((recipes[0].Id, true)), "one of them can be made");
+            yield return ShootWindow(WindowId.Forge, Entity.Null, "152-forge-fang-weapons");
         }
 
         /// <summary>The Hire tab as it opens, then with the list's last class chosen: its stats and its starting gear, worn.</summary>
@@ -847,35 +907,17 @@ namespace Pit.Tests.PlayMode
         [UnityTest]
         public IEnumerator ChargeOnTheWay()
         {
-            const int StepsDrawn = 3;
-            const int MostTicks = 30;
             yield return StartInField();
             var hero = Selected();
             yield return StageFight(hero);
             ZoomIn();
             var entityManager = _game.World.EntityManager;
-            var charge = FirstSkill(IsCharge, "a charge");
             var enemy = SpawnSturdyEnemies(hero, new[] { (0, OnScreen(3f, 0f)) })[0];
-            // The new one is drawn, and the physics knows it.
-            yield return _game.NextTick();
-            yield return _game.NextTick();
-            using var clock = entityManager.CreateEntityQuery(ComponentType.ReadOnly<SimClock>());
-            uint tick = clock.GetSingleton<SimClock>().Tick;
-            entityManager.SetComponentData(hero, new Charge { Target = enemy, SkillId = charge, Level = 1, EndTick = tick + MostTicks });
-            entityManager.SetComponentEnabled<Charge>(hero, true);
-            for (int i = 0; i < StepsDrawn; i++)
-            {
-                yield return _game.NextTick();
-            }
-
-            yield return Step(BlowSeconds);
-            Assert.That(entityManager.IsComponentEnabled<Charge>(hero), Is.True, "still on the way");
-            var streaks = _game.Container.Resolve<PresentationConfig>().HitEffects.ChargeStreaks;
-            Assert.That(IsDrawn(streaks[(SkillAsset.DrawnConeWays - 1) / 2]), Is.True, "the streaks of a way to the right");
+            yield return ChargeAcross(hero, enemy, FirstSkill(IsCharge, "a charge"));
             Shoot("95-charge");
 
             // To its end, so the next stop's hero has its usual body.
-            for (int i = 0; i < MostTicks && (entityManager.IsComponentEnabled<Charge>(hero) || entityManager.IsComponentEnabled<Swing>(hero)); i++)
+            for (int i = 0; i < MostChargeTicks && (entityManager.IsComponentEnabled<Charge>(hero) || entityManager.IsComponentEnabled<Swing>(hero)); i++)
             {
                 yield return _game.NextTick();
             }
@@ -2093,6 +2135,37 @@ namespace Pit.Tests.PlayMode
             var (quest, giver, location) = FirstTraining();
             yield return EnterLocation(location);
             TakeAlone(quest);
+            yield return TalkTo(giver);
+            // A hidden one is inactive, so not found.
+            Assert.That(Object.FindAnyObjectByType<QuestPlateView>(), Is.Not.Null, "the quest plate is shown");
+            yield return ShootWindow(WindowId.Npc, Entity.Null, "136-conversation");
+        }
+
+        /// <summary>
+        /// Marta's window over her farmyard, the training behind the player: the first quest she offers, with Take. The quest
+        /// log and the hero's orders are put back after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator MartaOffers()
+        {
+            var marta = new ContentId("marta");
+            yield return StartInField();
+            yield return EnterLocation(new ContentId("fields"));
+            LeaveTrainingBehind();
+            yield return TalkTo(marta);
+            var view = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<Pit.UI.Npc.NpcView>();
+            var assets = _game.Container.Resolve<ContentAssetIndex>();
+            Assert.That(view.Frame.Title.text, Is.EqualTo(assets.NpcName(marta)), "her window");
+            Assert.That(view.QuestName.text, Is.EqualTo(assets.QuestName(new ContentId("nobodys_dogs"))), "her first quest");
+            Assert.That(view.Take.gameObject.activeInHierarchy, Is.True, "it can be taken");
+            Assert.That(view.Scroll.content.GetComponentsInChildren<TMPro.TMP_Text>().Count(text => text.name == "Objective"), Is.EqualTo(1), "what it asks");
+            Assert.That(View().Shows(NpcOf(marta).LocalPosition), Is.True, "she is on the screen");
+            yield return ShootWindow(WindowId.Npc, Entity.Null, "151-marta-offers");
+        }
+
+        /// <summary>The hero, under manual control, is put before the NPC and sent to it, until its window is open. The tear-down gives the hero back to itself.</summary>
+        private IEnumerator TalkTo(ContentId giver)
+        {
             var entityManager = _game.World.EntityManager;
             var sender = _game.Container.Resolve<ISimCommandSender>();
             var hero = entityManager.GetBuffer<GroupMemberEntry>(_group, true)[0].Character;
@@ -2106,9 +2179,6 @@ namespace Pit.Tests.PlayMode
             sender.OrderApproach(hero, npc.Entity);
             var windows = _game.Container.Resolve<WindowStack>();
             yield return WaitUntil(() => windows.IsOpen(WindowId.Npc), "the conversation is open");
-            // A hidden one is inactive, so not found.
-            Assert.That(Object.FindAnyObjectByType<QuestPlateView>(), Is.Not.Null, "the quest plate is shown");
-            yield return ShootWindow(WindowId.Npc, Entity.Null, "136-conversation");
         }
 
         /// <summary>The way down into the first location that ends in walls, from where the training begins: the ruins with the mark over their door, without the canvas.</summary>
@@ -2133,6 +2203,177 @@ namespace Pit.Tests.PlayMode
             Assert.That(View().Shows(door.Value.LocalPosition), Is.True, "the door is on the screen");
             Assert.That(door.Value.View.Root.activeInHierarchy, Is.True, "and its mark is drawn");
             Shoot("137-ruins-door");
+        }
+
+        /// <summary>
+        /// The fields as they are, nobody deciding, without the canvas: the entry with the young boars nearest to it, the dog pack
+        /// nearest to its empty farm, and Marta in her farmyard.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator Fields()
+        {
+            yield return StartInFields();
+            HideCanvas();
+            float zoom = _game.Container.Resolve<PresentationConfig>().DefaultZoom;
+            yield return WaitUntil(() => PlacesOf(YoungBoar).Count > 0 && PlacesOf(WildDog).Count > 0, "the beasts stand in the fields");
+            var view = View();
+
+            var hero = _game.World.EntityManager.GetComponentData<LocalTransform>(Selected()).Position.xy - _game.Container.Resolve<WatchedLocation>().Origin;
+            var nearest = PlacesOf(YoungBoar).OrderBy(place => math.distancesq(place, hero)).First();
+            yield return LookAtBuilt(zoom, (hero + nearest) / 2f);
+            Assert.That(view.Shows(hero) && view.Shows(nearest), Is.True, "the group at the entry and a young boar are on the screen");
+            Shoot("139-fields-entry");
+
+            var farms = CellsOfWalls("empty_");
+            var (dog, farm) = PlacesOf(WildDog).SelectMany(place => farms, (place, cell) => (place, cell)).OrderBy(pair => math.distancesq(pair.place, pair.cell)).First();
+            yield return LookAtBuilt(zoom, (dog + farm) / 2f);
+            Assert.That(PlacesOf(WildDog).Count(place => view.Shows(place)), Is.GreaterThan(1), "a pack is on the screen");
+            Assert.That(view.Shows(farm), Is.True, "at the empty farm");
+            Shoot("142-fields-dogs");
+
+            var marta = NpcOf(new ContentId("marta"));
+            yield return LookAtBuilt(zoom, marta.LocalPosition);
+            Assert.That(view.Shows(marta.LocalPosition) && marta.View.Root.activeInHierarchy, Is.True, "Marta is on the screen");
+            AssertOpenWindows(0);
+            Shoot("143-fields-marta");
+        }
+
+        /// <summary>
+        /// The hero in the middle of the fields' wheat fights boars that came at it from all sides, as close as the camera goes: the
+        /// stalks they trod down and the soil between them. Staged as <see cref="Areas"/>, but both sides decide for themselves, so
+        /// the picture differs from run to run.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator FieldsWheat()
+        {
+            const float TrampleSeconds = 3f;
+            yield return StartInFields();
+            var hero = Selected();
+            var wheat = MiddleOfClumps(tile => tile.IsSown);
+            yield return StageFight(hero, grid => grid.ToWorld((int2)wheat));
+            yield return LookAtBuilt(_game.Container.Resolve<PresentationConfig>().MinZoom, wheat);
+            Time.timeScale = 0f;
+
+            _restore += _game.MakeEnemiesAggressive();
+            _restore += _game.MakeGroupSturdy(_group);
+            int boar = KindOf(Boar);
+            SpawnSturdyEnemies(hero, new[] { (boar, OnScreen(3f, 0f)), (boar, OnScreen(-3f, 0.5f)), (boar, OnScreen(0.5f, 2.5f)), (boar, OnScreen(-0.5f, -2.5f)) });
+            // The new ones are drawn, the physics knows them, and the hero's stats are counted again.
+            yield return _game.NextTick();
+            yield return _game.NextTick();
+            _game.RestoreHealth(_group);
+            _game.SetDecisions(true);
+            yield return Step(TrampleSeconds);
+            Assert.That(_game.HasEnemyWithATarget(_game.Container.Resolve<WatchedLocation>().Index), Is.True, "the boars fight");
+            Assert.That(View().Shows(wheat), Is.True, "in the wheat");
+            AssertOpenWindows(0);
+            Shoot("140-fields-wheat");
+        }
+
+        /// <summary>A boar halfway on its charge at the hero, from the right, over ground no tall plant hides, staged as <see cref="ChargeOnTheWay"/>.</summary>
+        [UnityTest]
+        public IEnumerator FieldsCharge()
+        {
+            yield return StartInFields();
+            var hero = Selected();
+            var ground = _game.PaintedMap().Decor;
+            yield return StageFight(hero, grid => BeforeOpenGround(grid, 4, cell => ground.GetTile(new Vector3Int(cell.x, cell.y, 0)) is not MapTile { Clumps: { Length: > 0 } }));
+            ZoomIn();
+            yield return _game.SettleMeadows();
+            var boar = SpawnSturdyEnemies(hero, new[] { (KindOf(Boar), OnScreen(3.3f, 0f)) })[0];
+            yield return ChargeAcross(boar, hero, new ContentId("boar_charge"));
+            AssertOpenWindows(0);
+            Shoot("141-fields-charge");
+        }
+
+        /// <summary>
+        /// The hero at the entry of the fields, as close as the camera goes, the fang's weapon of its own weapon's type in its hand; its
+        /// middle enlarged too. The hero's gear is put back after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator FieldsFangWeapon()
+        {
+            yield return StartInFields();
+            HideCanvas();
+            var hero = Selected();
+            var weapon = HoldFangWeapon(hero);
+            yield return _game.NextTick();
+            var place = _game.World.EntityManager.GetComponentData<LocalTransform>(hero).Position.xy - _game.Container.Resolve<WatchedLocation>().Origin;
+            yield return LookAtBuilt(_game.Container.Resolve<PresentationConfig>().MinZoom, place);
+
+            Assert.That(View().Shows(place), Is.True, "the hero is on the screen");
+            Assert.That(_game.Container.Resolve<UnitViews>().TryGetView(hero, out var view), Is.True, "the hero is drawn");
+            Assert.That(_game.Container.Resolve<ContentAssetIndex>().TryGetItem(weapon, out var asset), Is.True);
+            var frames = asset!.Look.Worn.Sets.SelectMany(gear => gear.Clips.Idle.Frames.Concat(gear.Clips.Ready.Frames)).ToList();
+            var drawn = view!.Renderers[(int)UnitLayer.MainHand];
+            Assert.That((drawn.enabled, frames.Contains(drawn.sprite)), Is.EqualTo((true, true)), "the fang's weapon in its hand");
+            AssertOpenWindows(0);
+            ShootClose("153-fields-fang-weapon", new Vector2Int(300, 300));
+        }
+
+        /// <summary>
+        /// The quest plate through Odo's two steps, the group in the village: the way to the first weapon, the companion, and a
+        /// finished step.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator PlateInVillage()
+        {
+            yield return StartRecalled();
+            TakeAlone(new ContentId("something_to_hold"));
+            yield return ShootPlate("something_to_hold", default, 4, "144-plate-craft");
+            yield return ShootPlate("two_is_a_company", default, 3, "145-plate-company");
+            yield return ShootPlate("something_to_hold", new int4(1, 0, 0, 0), 1, "146-plate-claim");
+        }
+
+        /// <summary>The quest plate in the training's last step, the hero alone in the fields and the companion in the village: the hero has to be recalled.</summary>
+        [UnityTest]
+        public IEnumerator PlateWithCompanionAtHome()
+        {
+            yield return StartInFields();
+            HireCompanion(_game.World.EntityManager.GetBuffer<GroupMemberEntry>(_group, true)[0].Character);
+            TakeAlone(new ContentId("two_is_a_company"));
+            yield return ShootPlate("two_is_a_company", new int4(2, 0, 0, 0), 3, "149-plate-companion-at-home");
+            Assert.That(Object.FindAnyObjectByType<QuestPlateView>().Controls[0].Words.text, Is.EqualTo("Groups: Recall to village"));
+        }
+
+        /// <summary>
+        /// The stash and, beside it, the hero's bag, then the skills in the bag's place, during the training: all clear of the quest
+        /// plate, the skills over a part of the stash.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator StashAndHeroWindowsUnderThePlate()
+        {
+            yield return StartRecalled();
+            TakeAlone(new ContentId("something_to_hold"));
+            yield return _game.NextTick();
+            var hero = _game.World.EntityManager.GetBuffer<GroupMemberEntry>(_group, true)[0].Character;
+            Assert.That(_game.Container.Resolve<Selection>().TrySelect(hero), Is.True, "the hero is selected in the village");
+            _game.Container.Resolve<BuildingOpeners>().Open(BuildingKind.Storehouse);
+            yield return Frames(3);
+            yield return OpenByKey(Key.I);
+            yield return Frames(3);
+
+            var windows = _game.Container.Resolve<WindowStack>();
+            Assert.That((windows.IsOpen(WindowId.Stash), windows.IsOpen(WindowId.Inventory, hero)), Is.EqualTo((true, true)), "both are open");
+            AssertWindowsClearOfPlate();
+            Shoot("147-stash-and-bag-in-training");
+
+            windows.Close(WindowId.Inventory, hero);
+            yield return OpenSkills(hero);
+            AssertWindowsClearOfPlate();
+            Shoot("148-stash-and-skills-in-training");
+        }
+
+        /// <summary>The stash and one window beside it.</summary>
+        private void AssertWindowsClearOfPlate()
+        {
+            AssertOpenWindows(2);
+            var plate = Object.FindAnyObjectByType<QuestPlateView>();
+            Assert.That(plate, Is.Not.Null, "the quest plate is shown");
+            foreach (var window in _game.Container.Resolve<WindowStack>().Layer.GetComponentsInChildren<WindowView>())
+            {
+                Assert.That(OnCanvas(window.Rect).Overlaps(OnCanvas(plate.Rect)), Is.False, $"{window.Title.text} is clear of the plate");
+            }
         }
 
         /// <summary>
@@ -2518,6 +2759,14 @@ namespace Pit.Tests.PlayMode
             yield return Play(SettleSeconds);
         }
 
+        /// <summary>The group at the entry of the fields, watched, where nobody decides anything until the tear-down, which recalls it.</summary>
+        private IEnumerator StartInFields()
+        {
+            yield return StartInField();
+            FreezeDecisions();
+            yield return EnterLocation(new ContentId("fields"));
+        }
+
         /// <summary>A setup shortcut: full health for every living member of the watched group; nothing while none is watched in a location.</summary>
         private void HealWatchedGroup()
         {
@@ -2546,6 +2795,34 @@ namespace Pit.Tests.PlayMode
             yield return WaitUntil(() => watched.IsHub, "the hub view is watched");
             yield return _game.FadeEnd();
             yield return Play(SettleSeconds);
+        }
+
+        /// <summary>The group itself in the village, watched there; the next stop sends it to the field again.</summary>
+        private IEnumerator StartRecalled()
+        {
+            yield return StartInField();
+            var watched = _game.Container.Resolve<WatchedLocation>();
+            _isGroupAway = true;
+            _game.Container.Resolve<ISimCommandSender>().RecallGroup(_group);
+            yield return WaitUntil(() => watched.IsHub, "the group is recalled");
+            yield return _game.FadeEnd();
+            yield return Play(SettleSeconds);
+        }
+
+        /// <summary>The quest plate over the watched place, with no window open, in this step of the training. After <see cref="TakeAlone"/>.</summary>
+        private IEnumerator ShootPlate(string quest, int4 progress, int controls, string name)
+        {
+            var id = new ContentId(quest);
+            WriteLog(id, progress);
+            yield return _game.NextTick();
+            yield return Frames(3);
+            AssertOpenWindows(0);
+            // A hidden one is inactive, so not found.
+            var plate = Object.FindAnyObjectByType<QuestPlateView>();
+            Assert.That(plate, Is.Not.Null, "the quest plate is shown");
+            Assert.That(plate.Title.text, Is.EqualTo(_game.Container.Resolve<ContentAssetIndex>().QuestName(id)));
+            Assert.That(plate.Controls.Count(row => row.gameObject.activeSelf), Is.EqualTo(controls), "the controls it says");
+            Shoot(name);
         }
 
         private IEnumerator ShootOpenedByKey(Key key, WindowId id, Entity character, string name)
@@ -2938,6 +3215,88 @@ namespace Pit.Tests.PlayMode
             };
         }
 
+        /// <summary>The recipes that take what the training asks to craft with, the rat king's fang, and what each makes.</summary>
+        private List<(ContentId Id, ContentId Result)> FangRecipes()
+        {
+            using var query = _game.World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var content = ref query.GetSingleton<ContentDatabase>().Blob.Value;
+            ContentId fang = default;
+            for (int q = 0; q < content.Quests.Length; q++)
+            {
+                ref var objectives = ref content.Quests[q].Objectives;
+                for (int o = 0; o < objectives.Length && content.Quests[q].IsTraining; o++)
+                {
+                    fang = objectives[o].Kind == QuestObjectiveKind.Craft ? objectives[o].ItemId : fang;
+                }
+            }
+
+            var recipes = new List<(ContentId Id, ContentId Result)>();
+            for (int r = 0; r < content.Recipes.Length; r++)
+            {
+                ref var recipe = ref content.Recipes[r];
+                for (int i = 0; i < recipe.Ingredients.Length; i++)
+                {
+                    if (recipe.Ingredients[i].ItemId == fang)
+                    {
+                        recipes.Add((recipe.Id, recipe.ResultItemId));
+                    }
+                }
+            }
+
+            Assert.That(recipes, Is.Not.Empty, "a recipe that takes the fang");
+            return recipes;
+        }
+
+        /// <summary>A setup shortcut: what one run of the recipe takes, on top of what the stash has; the tear-down puts the stash back.</summary>
+        private void StoreIngredients(ContentId recipe)
+        {
+            var entityManager = _game.World.EntityManager;
+            using var contentQuery = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            using var stashQuery = entityManager.CreateEntityQuery(ComponentType.ReadOnly<SharedStash>());
+            var stash = stashQuery.GetSingletonEntity();
+            var slots = entityManager.GetBuffer<InventorySlot>(stash);
+            var previous = slots.AsNativeArray().ToArray();
+            _restore += () => entityManager.GetBuffer<InventorySlot>(stash).CopyFrom(previous);
+            ref var content = ref contentQuery.GetSingleton<ContentDatabase>().Blob.Value;
+            ref var ingredients = ref content.Recipes[content.FindRecipe(recipe)].Ingredients;
+            for (int i = 0; i < ingredients.Length; i++)
+            {
+                slots.Add(new InventorySlot { ItemId = ingredients[i].ItemId, Count = ingredients[i].Count });
+            }
+        }
+
+        /// <summary>A setup shortcut, as <see cref="HoldBow"/>: the fang's weapon of the type the hero holds, in its place.</summary>
+        private ContentId HoldFangWeapon(Entity hero)
+        {
+            var entityManager = _game.World.EntityManager;
+            using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var content = ref query.GetSingleton<ContentDatabase>().Blob.Value;
+            int hand = default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand);
+            var equipment = entityManager.GetBuffer<EquipmentSlot>(hero);
+            var previous = equipment[hand];
+            Assert.That(previous.ItemId.IsNone, Is.False, "the hero holds a weapon");
+            var held = content.Items[content.FindItem(previous.ItemId)].Weapon;
+            ContentId weapon = default;
+            foreach (var (_, result) in FangRecipes())
+            {
+                weapon = content.Items[content.FindItem(result)].Weapon == held ? result : weapon;
+            }
+
+            Assert.That(weapon.IsNone, Is.False, $"a fang weapon of the type {held}");
+            _restore += () =>
+            {
+                if (entityManager.Exists(hero))
+                {
+                    var worn = entityManager.GetBuffer<EquipmentSlot>(hero);
+                    worn[hand] = previous;
+                    entityManager.SetComponentEnabled<PermanentStatsChanged>(hero, true);
+                }
+            };
+            equipment[hand] = new EquipmentSlot { Kind = EquipmentSlotKind.MainHand, ItemId = weapon };
+            entityManager.SetComponentEnabled<PermanentStatsChanged>(hero, true);
+            return weapon;
+        }
+
         private void Arm(DynamicBuffer<EquipmentSlot> equipment, ContentId weapon)
         {
             var layout = default(EquipmentLayout);
@@ -3175,24 +3534,13 @@ namespace Pit.Tests.PlayMode
         private Entity LayDeadMember(Entity hero, string name, float2 offset)
         {
             var entityManager = _game.World.EntityManager;
-            using var rules = entityManager.CreateEntityQuery(ComponentType.ReadOnly<SimConfig>());
-            using var statRules = entityManager.CreateEntityQuery(ComponentType.ReadOnly<StatRules>());
-            using var decisions = entityManager.CreateEntityQuery(ComponentType.ReadOnly<DecisionRules>());
             using var clock = entityManager.CreateEntityQuery(ComponentType.ReadOnly<SimClock>());
-            using var contentQuery = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
-            using var ids = entityManager.CreateEntityQuery(ComponentType.ReadWrite<PersistentIdAllocator>());
-            var content = contentQuery.GetSingleton<ContentDatabase>().Blob;
-            ref var characterClass = ref content.Value.Classes[content.Value.FindClass(entityManager.GetComponentData<Character>(hero).ClassId)];
-            var config = rules.GetSingleton<SimConfig>();
-            ulong id = ids.GetSingletonRW<PersistentIdAllocator>().ValueRW.Allocate();
-            var look = content.Value.Appearance.RollFor(id, config.RandomSeed);
-            var stats = entityManager.GetComponentData<BaseStats>(hero).Value;
             var place = entityManager.GetComponentData<LocalTransform>(hero).Position.xy + offset;
             int location = entityManager.GetSharedComponent<LocationId>(hero).Index;
             var group = entityManager.GetComponentData<GroupMember>(hero).Group;
 
             using var commands = new EntityCommandBuffer(Unity.Collections.Allocator.Temp);
-            var member = new CharacterFactory(commands, content, statRules.GetSingleton<StatRules>()).CreateNew(id, name, ref characterClass, stats, look, config, decisions.GetSingleton<DecisionRules>());
+            var member = CreateLike(hero, name, commands);
             commands.SetComponent(member, new GroupMember { Group = group });
             commands.AppendToBuffer(group, new GroupMemberEntry { Character = member });
             // Fall reads nothing, so it gets no lookup.
@@ -3226,6 +3574,41 @@ namespace Pit.Tests.PlayMode
                 entityManager.DestroyEntity(member);
             };
             return member;
+        }
+
+        /// <summary>A setup shortcut: a new character of the hero's class in the village, in no group. The tear-down takes it away.</summary>
+        private void HireCompanion(Entity hero)
+        {
+            var entityManager = _game.World.EntityManager;
+            using var commands = new EntityCommandBuffer(Unity.Collections.Allocator.Temp);
+            var companion = CreateLike(hero, "Companion", commands);
+            commands.Playback(entityManager);
+            Assert.That(entityManager.Exists(companion), Is.True, "the companion is there");
+            _restore += () =>
+            {
+                if (entityManager.Exists(companion))
+                {
+                    entityManager.DestroyEntity(companion);
+                }
+            };
+        }
+
+        /// <summary>Records a new character of the hero's class and base stats, in no group.</summary>
+        private Entity CreateLike(Entity hero, string name, EntityCommandBuffer commands)
+        {
+            var entityManager = _game.World.EntityManager;
+            using var rules = entityManager.CreateEntityQuery(ComponentType.ReadOnly<SimConfig>());
+            using var statRules = entityManager.CreateEntityQuery(ComponentType.ReadOnly<StatRules>());
+            using var decisions = entityManager.CreateEntityQuery(ComponentType.ReadOnly<DecisionRules>());
+            using var contentQuery = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            using var ids = entityManager.CreateEntityQuery(ComponentType.ReadWrite<PersistentIdAllocator>());
+            var content = contentQuery.GetSingleton<ContentDatabase>().Blob;
+            ref var characterClass = ref content.Value.Classes[content.Value.FindClass(entityManager.GetComponentData<Character>(hero).ClassId)];
+            var config = rules.GetSingleton<SimConfig>();
+            ulong id = ids.GetSingletonRW<PersistentIdAllocator>().ValueRW.Allocate();
+            var look = content.Value.Appearance.RollFor(id, config.RandomSeed);
+            var stats = entityManager.GetComponentData<BaseStats>(hero).Value;
+            return new CharacterFactory(commands, content, statRules.GetSingleton<StatRules>()).CreateNew(id, name, ref characterClass, stats, look, config, decisions.GetSingleton<DecisionRules>());
         }
 
         /// <summary>
@@ -4018,6 +4401,35 @@ namespace Pit.Tests.PlayMode
             return cells;
         }
 
+        /// <summary>The middles, as local positions, of the painted map's cells with a wall tile whose name starts so.</summary>
+        private List<float2> CellsOfWalls(string name)
+        {
+            var walls = _game.PaintedMap().Walls;
+            var cells = new List<float2>();
+            foreach (var cell in walls.cellBounds.allPositionsWithin)
+            {
+                if (walls.GetTile(cell) is { } tile && tile.name.StartsWith(name, StringComparison.Ordinal))
+                {
+                    cells.Add(new float2(cell.x, cell.y) + 0.5f);
+                }
+            }
+
+            Assert.That(cells, Is.Not.Empty, "such walls on the map");
+            return cells;
+        }
+
+        /// <summary>Where the watched location's living enemies of this kind stand, as local positions.</summary>
+        private List<float2> PlacesOf(string enemy)
+        {
+            var entityManager = _game.World.EntityManager;
+            var watched = _game.Container.Resolve<WatchedLocation>();
+            var kind = new ContentId(enemy);
+            return _game.Living(watched.Index)
+                .Where(unit => entityManager.HasComponent<EnemyUnit>(unit) && entityManager.GetComponentData<EnemyUnit>(unit).DefinitionId == kind)
+                .Select(unit => entityManager.GetComponentData<LocalTransform>(unit).Position.xy - watched.Origin)
+                .ToList();
+        }
+
         /// <summary>The middle, as a local position, of the cell nearest to the middle of them all.</summary>
         private float2 MiddleOf(List<int2> cells)
         {
@@ -4166,6 +4578,13 @@ namespace Pit.Tests.PlayMode
             var view = View();
             view.LookAt(place);
             yield return view.Settle(() => null);
+        }
+
+        /// <summary>As <see cref="LookAt"/>, until the tall plants there are built too.</summary>
+        private IEnumerator LookAtBuilt(float zoom, float2 place)
+        {
+            yield return LookAt(zoom, place);
+            yield return _game.SettleMeadows();
         }
 
         private MapScreen View()
@@ -4393,33 +4812,86 @@ namespace Pit.Tests.PlayMode
             return default;
         }
 
-        /// <summary>A setup shortcut: the quest log as it is once this quest, which needs no other, is taken; the tear-down puts back what was in it.</summary>
+        /// <summary>A setup shortcut: <see cref="WriteLog(ContentId, int4)"/>; the tear-down puts back what was in the quest log.</summary>
         private void TakeAlone(ContentId quest)
         {
+            var log = QuestLogEntity();
+            var taken = _game.World.EntityManager.GetBuffer<ActiveQuest>(log, true).AsNativeArray().ToArray();
+            var completed = _game.World.EntityManager.GetBuffer<CompletedQuest>(log, true).AsNativeArray().ToArray();
+            WriteLog(quest, default);
+            _restore += () => WriteLog(taken, completed);
+        }
+
+        /// <summary>A setup shortcut: the whole training claimed and nothing taken; the tear-down puts back what was in the quest log.</summary>
+        private void LeaveTrainingBehind()
+        {
+            var first = new ContentId("bread_for_an_army");
+            TakeAlone(first);
+            WriteLog(Array.Empty<ActiveQuest>(), QuestsBefore(first));
+        }
+
+        /// <summary>A setup shortcut: nobody is above this level; the tear-down puts the levels back.</summary>
+        private void CapLevels(int level)
+        {
             var entityManager = _game.World.EntityManager;
-            using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<QuestLog>());
-            var log = query.GetSingletonEntity();
-            var taken = entityManager.GetBuffer<ActiveQuest>(log, true).AsNativeArray().ToArray();
-            var completed = entityManager.GetBuffer<CompletedQuest>(log, true).AsNativeArray().ToArray();
-            Write(new[] { new ActiveQuest { QuestId = quest } }, Array.Empty<CompletedQuest>());
-            _restore += () => Write(taken, completed);
-
-            void Write(ActiveQuest[] active, CompletedQuest[] done)
+            using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<Character>());
+            foreach (var character in query.ToEntityArray(Allocator.Temp).ToArray())
             {
-                var actives = entityManager.GetBuffer<ActiveQuest>(log);
-                actives.Clear();
-                foreach (var one in active)
+                var before = entityManager.GetComponentData<Character>(character);
+                if (before.Level <= level)
                 {
-                    actives.Add(one);
+                    continue;
                 }
 
-                var dones = entityManager.GetBuffer<CompletedQuest>(log);
-                dones.Clear();
-                foreach (var one in done)
-                {
-                    dones.Add(one);
-                }
+                entityManager.SetComponentData(character, new Character { ClassId = before.ClassId, Level = level, Xp = before.Xp });
+                _restore += () => entityManager.SetComponentData(character, before);
             }
+        }
+
+        /// <summary>The quest log as it is once this quest is taken and has this progress, those it comes after claimed. After <see cref="TakeAlone"/>, which puts it back.</summary>
+        private void WriteLog(ContentId quest, int4 progress)
+        {
+            WriteLog(new[] { new ActiveQuest { QuestId = quest, Progress = progress } }, QuestsBefore(quest));
+        }
+
+        private void WriteLog(ActiveQuest[] taken, CompletedQuest[] completed)
+        {
+            var log = QuestLogEntity();
+            var actives = _game.World.EntityManager.GetBuffer<ActiveQuest>(log);
+            actives.Clear();
+            foreach (var one in taken)
+            {
+                actives.Add(one);
+            }
+
+            var dones = _game.World.EntityManager.GetBuffer<CompletedQuest>(log);
+            dones.Clear();
+            foreach (var one in completed)
+            {
+                dones.Add(one);
+            }
+        }
+
+        private Entity QuestLogEntity()
+        {
+            using var query = _game.World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<QuestLog>());
+            return query.GetSingletonEntity();
+        }
+
+        /// <summary>The quests that had to be claimed before this one, the first of them first.</summary>
+        private CompletedQuest[] QuestsBefore(ContentId quest)
+        {
+            using var query = _game.World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var content = ref query.GetSingleton<ContentDatabase>().Blob.Value;
+            var before = new List<CompletedQuest>();
+            var required = content.Quests[content.FindQuest(quest)].RequiredQuestId;
+            while (!required.IsNone)
+            {
+                before.Insert(0, new CompletedQuest { QuestId = required });
+                required = content.Quests[content.FindQuest(required)].RequiredQuestId;
+            }
+
+            return before.ToArray();
         }
 
         private bool HasEnemies(int location)
@@ -4533,7 +5005,8 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>The cell nearest the map's middle with open ground around it and that many cells on to the right on the screen; in world positions.</summary>
-        private float2 BeforeOpenGround(NavGridView grid, int steps)
+        /// <param name="isWanted">What each cell of that ground has to be too; any by default.</param>
+        private float2 BeforeOpenGround(NavGridView grid, int steps, Func<int2, bool>? isWanted = null)
         {
             var right = (int2)OnScreen(1f, 0f);
             var best = new int2(-1);
@@ -4544,7 +5017,7 @@ namespace Pit.Tests.PlayMode
                 {
                     var cell = new int2(x, y);
                     float distance = math.distance((float2)cell, (float2)grid.Size / 2f);
-                    if (distance < least && IsOpenRow(grid, cell, right, steps))
+                    if (distance < least && IsOpenRow(grid, cell, right, steps, isWanted))
                     {
                         least = distance;
                         best = cell;
@@ -4556,11 +5029,11 @@ namespace Pit.Tests.PlayMode
             return grid.ToWorld(best);
         }
 
-        private bool IsOpenRow(NavGridView grid, int2 cell, int2 way, int steps)
+        private bool IsOpenRow(NavGridView grid, int2 cell, int2 way, int steps, Func<int2, bool>? isWanted)
         {
             for (int step = 0; step <= steps; step++)
             {
-                if (!IsOpenAround(grid, cell + (step * way), 1))
+                if (!IsOpenAround(grid, cell + (step * way), 1, isWanted))
                 {
                     return false;
                 }
@@ -4569,13 +5042,14 @@ namespace Pit.Tests.PlayMode
             return true;
         }
 
-        private bool IsOpenAround(NavGridView grid, int2 cell, int radius)
+        private bool IsOpenAround(NavGridView grid, int2 cell, int radius, Func<int2, bool>? isWanted = null)
         {
             for (int y = -radius; y <= radius; y++)
             {
                 for (int x = -radius; x <= radius; x++)
                 {
-                    if (!grid.IsWalkable(cell + new int2(x, y)))
+                    var near = cell + new int2(x, y);
+                    if (!grid.IsWalkable(near) || (isWanted != null && !isWanted(near)))
                     {
                         return false;
                     }
@@ -4637,6 +5111,30 @@ namespace Pit.Tests.PlayMode
             {
                 yield return _game.NextTick();
             }
+        }
+
+        /// <summary>The unit runs at the target, straight to a side of the screen, and stops halfway with the streaks behind it drawn; the charge isn't over.</summary>
+        private IEnumerator ChargeAcross(Entity unit, Entity target, ContentId skill)
+        {
+            const int StepsDrawn = 3;
+            var entityManager = _game.World.EntityManager;
+            // The new one is drawn, and the physics knows it.
+            yield return _game.NextTick();
+            yield return _game.NextTick();
+            using var clock = entityManager.CreateEntityQuery(ComponentType.ReadOnly<SimClock>());
+            uint tick = clock.GetSingleton<SimClock>().Tick;
+            entityManager.SetComponentData(unit, new Charge { Target = target, SkillId = skill, Level = 1, EndTick = tick + MostChargeTicks });
+            entityManager.SetComponentEnabled<Charge>(unit, true);
+            for (int i = 0; i < StepsDrawn; i++)
+            {
+                yield return _game.NextTick();
+            }
+
+            yield return Step(BlowSeconds);
+            Assert.That(entityManager.IsComponentEnabled<Charge>(unit), Is.True, "still on the way");
+            var streaks = _game.Container.Resolve<PresentationConfig>().HitEffects.ChargeStreaks;
+            // Drawn to the right, mirrored for the left.
+            Assert.That(IsDrawn(streaks[(SkillAsset.DrawnConeWays - 1) / 2]), Is.True, "the streaks of a way to the side");
         }
 
         /// <summary>The unit's drawn view plays the motion, on one of the frames its wind-up shows in the last tick before the hit.</summary>
@@ -4856,9 +5354,10 @@ namespace Pit.Tests.PlayMode
             return default;
         }
 
+        /// <summary>A character's charge: a beast's needs no weapon.</summary>
         private bool IsCharge(ref SkillBlob skill)
         {
-            return skill.IsCharge;
+            return skill.IsCharge && skill.Weapons != WeaponType.None;
         }
 
         private bool PushesAround(ref SkillBlob skill)

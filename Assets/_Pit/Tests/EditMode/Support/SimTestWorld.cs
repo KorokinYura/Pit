@@ -37,7 +37,8 @@ namespace Pit.Tests.Support
     /// are given (the balance report runs the shipped ones). <c>decisions: false</c> switches the AI off (see
     /// <see cref="DisableDecisions"/>), <c>enemyDecisions: false</c> the enemies' only, <c>ticks</c> runs that many ticks
     /// before the constructor returns and <c>stashCapacity</c> replaces the config's. Every location is open, whatever the
-    /// settings say, unless <c>startLocation</c> names the one a new game begins in.
+    /// settings say, unless <c>startLocation</c> names the one a new game begins in, and none ever freezes unless
+    /// <c>freezeDelayTicks</c> gives the delay (SimConfig.FreezeDelayTicks).
     /// </summary>
     public sealed class SimTestWorld : IDisposable
     {
@@ -51,7 +52,7 @@ namespace Pit.Tests.Support
         // The shop deals' ids, numbered as ShopCommandSender numbers them.
         private ulong _lastDealId;
 
-        public SimTestWorld(ContentDefinitions? content = null, uint seed = 1, ISimSettings? settings = null, bool decisions = true, bool enemyDecisions = true, int ticks = 0, int? stashCapacity = null, string? startLocation = null)
+        public SimTestWorld(ContentDefinitions? content = null, uint seed = 1, ISimSettings? settings = null, bool decisions = true, bool enemyDecisions = true, int ticks = 0, int? stashCapacity = null, string? startLocation = null, int freezeDelayTicks = 0)
         {
             World = new World("SimTest");
             EntityManager = World.EntityManager;
@@ -73,6 +74,7 @@ namespace Pit.Tests.Support
                 // The world's seed: SimStateBootstrapSystem starts SimRandom from the config's.
                 config.RandomSeed = seed;
                 config.StashCapacity = stashCapacity ?? config.StashCapacity;
+                config.FreezeDelayTicks = freezeDelayTicks;
                 _deltaTime = 1f / config.TicksPerSecond;
 
                 _config = config;
@@ -221,7 +223,14 @@ namespace Pit.Tests.Support
         public long Gold
         {
             get => GetSingleton<PlayerWallet>().Gold;
-            set => SetSingleton(new PlayerWallet { Gold = value });
+            set => SetSingleton(new PlayerWallet { Gold = value, FreeHires = FreeHires });
+        }
+
+        /// <summary>The wallet's free hires, without the economy's own.</summary>
+        public int FreeHires
+        {
+            get => GetSingleton<PlayerWallet>().FreeHires;
+            set => SetSingleton(new PlayerWallet { Gold = Gold, FreeHires = value });
         }
 
         public int CountEntitiesWith<T>()

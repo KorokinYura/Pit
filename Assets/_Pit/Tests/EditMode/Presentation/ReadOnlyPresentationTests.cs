@@ -951,7 +951,7 @@ namespace Pit.Tests.Presentation
                 container.Resolve<Controls>().Start();
             }
 
-            for (int tick = 0; tick < Ticks; tick++)
+            for (int tick = 0; tick < (steps.Length + 1) * stepTicks; tick++)
             {
                 int step = tick / stepTicks;
                 if (tick % stepTicks == 0)
@@ -969,6 +969,12 @@ namespace Pit.Tests.Presentation
                     }
 
                     sim.SetControlMode(hero, step % 2 == 0 ? ControlMode.Manual : ControlMode.Auto);
+                }
+
+                if (tick % stepTicks == stepTicks / 2 && step < steps.Length && steps[step].Quest.Giver == null)
+                {
+                    var active = sim.EntityManager.GetBuffer<ActiveQuest>(sim.QuestLogEntity);
+                    active[0] = new ActiveQuest { QuestId = active[0].QuestId, Progress = new int4(1) };
                 }
 
                 if (tick == KillTick)
@@ -995,7 +1001,7 @@ namespace Pit.Tests.Presentation
 
             if (withReads)
             {
-                Assert.That(said, Is.SupersetOf(new[] { stage.Config.RejoinControl.Text, stage.Config.AutobattleOffControl.Text, steps[0].Controls[0].Text }), "the plate drew them all");
+                Assert.That(said, Is.SupersetOf(new[] { stage.Config.RejoinControl.Text, stage.Config.AutobattleOffControl.Text, stage.Config.ClaimControl.Text, steps[0].Controls[0].Text }), "the plate drew them all");
             }
 
             return new SimStateHasher().Hash(sim);

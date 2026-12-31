@@ -300,6 +300,18 @@ namespace Pit.Tests.Core
             Assert.That(IsDeclaredAfter(typeof(SimInputGroup), typeof(SimCommandGroup)), Is.True);
         }
 
+        /// <summary>A location that a group came to this tick is awake before its due enemies are made and anybody decides.</summary>
+        [Test]
+        public void InputGroup_LocationsThawBeforeTheSpawn()
+        {
+            Assert.That(GroupOf(typeof(FreezeLocationsSystem)), Is.EqualTo(typeof(SimInputGroup)));
+            Assert.That(IsDeclaredAfter(typeof(EnemySpawnSystem), typeof(FreezeLocationsSystem)), Is.True);
+            foreach (var system in new[] { typeof(FreezeLocationsSystem), typeof(EnemySpawnSystem) })
+            {
+                Assert.That(system.GetCustomAttribute<UpdateInGroupAttribute>().OrderFirst, Is.True, $"{system.Name}: before every system of the group that isn't");
+            }
+        }
+
         private Type GroupOf(Type system)
         {
             return system.GetCustomAttribute<UpdateInGroupAttribute>().GroupType;

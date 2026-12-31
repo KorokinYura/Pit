@@ -199,6 +199,136 @@ namespace Pit.Tests.UI.Quests
             Assert.That(view.Take.interactable, Is.True);
         }
 
+        /// <summary>Gray whether chosen or not, last, its Take off and saying the level; a level gained with the window open turns it on.</summary>
+        [Test]
+        public void Take_NeedsLevel_GrayLast_TooltipSaysTheLevel_OnOnceReached()
+        {
+            RestageWithLevel("rat_hunt", 6);
+            Sim.SetLevel(_stage.Hero, 5);
+            Tick();
+            var view = OpenOnBoard();
+            var gated = ShownRows(view).Last();
+            Assert.That(gated.Quest, Is.EqualTo(Id("rat_hunt")), "after those that can be taken");
+            Assert.That(gated.Name.color, Is.EqualTo(Config.DisabledTextColor));
+            Assert.That(view.Take.interactable, Is.True, "precondition: another one is chosen");
+
+            Choose(view, Id("rat_hunt"));
+            Assert.That(gated.Name.color, Is.EqualTo(Config.DisabledTextColor), "chosen");
+            Assert.That(view.Take.interactable, Is.False);
+            _stage.Panel.Hover(view.Take);
+            Assert.That(_stage.Panel.Tooltip.Name.text, Is.EqualTo("Needs level 6"));
+            _stage.Click(view.Take);
+            Assert.That(Sent.Count, Is.Zero);
+
+            Sim.SetLevel(_stage.Hero, 6);
+            Tick();
+            Assert.That(ChosenQuest(view), Is.EqualTo(Id("rat_hunt")), "still chosen");
+            Assert.That(ShownRows(view).Single(row => row.Quest == Id("rat_hunt")).Name.color, Is.EqualTo(Config.TitleColor));
+            Assert.That(view.Take.interactable, Is.True);
+            _stage.Click(view.Take);
+            Deliver();
+            Tick();
+            Assert.That(Sim.ActiveQuests.Single().QuestId, Is.EqualTo(Id("rat_hunt")));
+        }
+
+        /// <summary>The window's line says the level while such a quest is chosen, and only then; a refusal goes first.</summary>
+        [Test]
+        public void NeedsLevel_SaidOnTheLine_BehindARefusal_UntilAnotherIsChosenOrReached()
+        {
+            RestageWithLevel("rat_hunt", 6);
+            Sim.SetLevel(_stage.Hero, 5);
+            Tick();
+            var view = OpenOnBoard();
+            var other = ChosenQuest(view);
+            Assert.That(view.Message.text, Is.Empty, "precondition: one that can be taken is chosen");
+
+            Choose(view, Id("rat_hunt"));
+            Assert.That((view.Message.text, view.Message.color), Is.EqualTo(("Needs level 6", Config.WarningColor)));
+            Assert.That(view.Message.preferredWidth, Is.LessThanOrEqualTo(view.Message.rectTransform.rect.width), "in full");
+            Choose(view, other);
+            Assert.That(view.Message.text, Is.Empty, "another one chosen");
+
+            _stage.Click(view.Take);
+            Sent.Clear();
+            Tick();
+            Choose(view, Id("rat_hunt"));
+            Assert.That(view.Message.text, Is.EqualTo(NotTakenLine), "a refusal first");
+            for (int i = 0; i <= Config.RejectionSeconds + 1f; i++)
+            {
+                Frame();
+            }
+
+            Assert.That(view.Message.text, Is.EqualTo("Needs level 6"), "back after it");
+
+            _stage.Click(view.Tabs[(int)QuestsTab.Completed]);
+            Frame();
+            Assert.That(view.Message.text, Is.Empty, "another tab");
+            _stage.Click(view.Tabs[(int)QuestsTab.Available]);
+            Frame();
+            Assert.That(view.Message.text, Is.EqualTo("Needs level 6"));
+
+            Sim.SetLevel(_stage.Hero, 6);
+            Tick();
+            Assert.That(ChosenQuest(view), Is.EqualTo(Id("rat_hunt")), "still chosen");
+            Assert.That(view.Message.text, Is.Empty, "reached");
+        }
+
+        /// <summary>The highest character goes away with the window open: the next highest one counts.</summary>
+        [Test]
+        public void NeedsLevel_HighestCharacterGone_GrayAgain()
+        {
+            RestageWithLevel("rat_hunt", 6);
+            var highest = Sim.Hire("Mira", "warrior");
+            Sim.SetLevel(highest, 6);
+            Tick();
+            var view = OpenOnBoard();
+            Choose(view, Id("rat_hunt"));
+            Assert.That(view.Take.interactable, Is.True, "precondition: reached");
+
+            Sim.EntityManager.DestroyEntity(highest);
+            Tick();
+
+            Assert.That(ChosenQuest(view), Is.EqualTo(Id("rat_hunt")), "still chosen");
+            Assert.That(ShownRows(view).Last().Quest, Is.EqualTo(Id("rat_hunt")));
+            Assert.That(ShownRows(view).Last().Name.color, Is.EqualTo(Config.DisabledTextColor));
+            Assert.That(view.Take.interactable, Is.False);
+            Assert.That(view.Message.text, Is.EqualTo("Needs level 6"));
+        }
+
+        /// <summary>Each quest says its own level, and a full log doesn't hide it.</summary>
+        [Test]
+        public void Take_NeedsLevel_EachItsOwn_AlsoWithAFullLog()
+        {
+            RestageWithLevel("rat_hunt", 6, "tail_collector", 7);
+            SetMaxActive(0);
+            var view = OpenOnBoard();
+            foreach (var (quest, words) in new[] { ("rat_hunt", "Needs level 6"), ("tail_collector", "Needs level 7"), ("veteran", QuestRefusals.LogFull) })
+            {
+                Choose(view, Id(quest));
+                _stage.Panel.Hover(view.Take);
+                Assert.That(_stage.Panel.Tooltip.Name.text, Is.EqualTo(words), quest);
+            }
+        }
+
+        /// <summary>A quest waiting for a level costs a steady frame nothing.</summary>
+        [Test]
+        public void NeedsLevel_SteadyFrames_NoAllocation()
+        {
+            RestageWithLevel("rat_hunt", 6);
+            var view = OpenOnBoard();
+            Choose(view, Id("rat_hunt"));
+            Assert.That(view.Take.interactable, Is.False, "precondition");
+            Assert.That(view.Message.text, Is.EqualTo("Needs level 6"), "precondition: said");
+            var window = Windows.Open(WindowId.Quests);
+            float now = 1f;
+            for (int i = 0; i < 5; i++)
+            {
+                window.Refresh(now += 0.05f);
+            }
+
+            Assert.That(() => window.Refresh(now += 0.05f), Is.Not.AllocatingGCMemory());
+        }
+
         [Test]
         public void Claim_Off_TooltipSaysWhy_OnWhenEveryObjectiveMet_SendsTurnIn()
         {
@@ -276,7 +406,7 @@ namespace Pit.Tests.UI.Quests
             Assert.That(view.Message.text, Is.EqualTo(QuestRefusals.NotFinished));
             Assert.That(view.Message.color, Is.EqualTo(Config.WarningColor));
             Assert.That(view.Claim.interactable, Is.False, "the shown progress is short now");
-            Assert.That(view.Lines.First(line => line.gameObject.activeSelf && line.Text.text.StartsWith("Bring")).Text.text, Is.EqualTo("Bring Rat tail: 1/3"));
+            Assert.That(view.Lines.First(line => line.gameObject.activeSelf && line.Text.text.StartsWith("Bring")).Text.text, Is.EqualTo("Bring Rat tail to the stash: 1/3"));
         }
 
         [Test]
@@ -455,10 +585,16 @@ namespace Pit.Tests.UI.Quests
             Assert.That((view.RewardHeader.gameObject.activeSelf, Opens()), Is.EqualTo((false, "")));
 
             Begin("the_rat_king");
-            Assert.That((view.RewardHeader.gameObject.activeSelf, Opens()), Is.EqualTo((true, "Opens Village, Field")));
+            Assert.That((view.RewardHeader.gameObject.activeSelf, Opens()), Is.EqualTo((true, "Opens Village")));
 
             Begin("without_thinking");
             Assert.That((view.RewardHeader.gameObject.activeSelf, Opens()), Is.EqualTo((true, "")));
+
+            Begin("something_to_hold");
+            var hire = ShownRewards(view).Single();
+            Assert.That((hire.Name.text, hire.Amount.text, hire.Mark.gameObject.activeSelf), Is.EqualTo(("Free hire", "+1", true)));
+            Assert.That(hire.Mark.sprite, Is.SameAs(view.RewardCharacters), "the character places' icon");
+            Assert.That(Opens(), Is.EqualTo("Opens Fields"));
 
             void Begin(string quest)
             {
@@ -621,6 +757,23 @@ namespace Pit.Tests.UI.Quests
                     }
                 }, Is.Not.AllocatingGCMemory(), $"steady after tick {tick}");
             }
+        }
+
+        /// <summary>A stage of its own whose test quests ask for these levels.</summary>
+        private void RestageWithLevel(string quest, int level, string? other = null, int otherLevel = 0)
+        {
+            var content = new TestContent().Create();
+            content.Quests.Find(candidate => candidate.Key == quest).RequiredLevel = level;
+            if (other != null)
+            {
+                content.Quests.Find(candidate => candidate.Key == other).RequiredLevel = otherLevel;
+            }
+
+            _stage.Dispose();
+            // A stage that fails to be made leaves nothing for the tear down to dispose again.
+            _stage = null!;
+            _stage = new InventoryStage(hasEnhancement: true, content: content);
+            _stage.Tick();
         }
 
         private QuestsView OpenOnBoard()

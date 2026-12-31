@@ -27,6 +27,7 @@ namespace Pit.UI.Quests
         private const string RepeatableText = "Repeatable";
         private const string BringHint = "Counted in the stash, plain stacks only (enhanced items don't count, locked ones do); taken from it when the quest is claimed.";
         private const string LevelHint = "Any hired character's level.";
+        private const string VisitHint = "Living characters of one group, there at the same time.";
 
         public WindowView Frame = null!;
         [Tooltip("On the title band: the title in full when it is cut.")]
@@ -250,7 +251,7 @@ namespace Pit.UI.Quests
 
         /// <summary>
         /// The tab's rows by whole rows from the list's scroll, never an empty row under the last; the chosen one chosen, a
-        /// ready one in the ready color with its mark; the empty text while there is none. Drawn again only when the read's
+        /// ready one in the ready color with its mark, one that waits for a level gray; the empty text while there is none. Drawn again only when the read's
         /// version, the scroll's first row or the chosen quest changed.
         /// </summary>
         public void DrawList(IReadOnlyList<QuestRow> rows, IReadOnlyList<QuestFacts> quests, ContentId chosen, uint version)
@@ -271,7 +272,7 @@ namespace Pit.UI.Quests
 
                 var row = rows[place];
                 var id = quests[row.Quest].Id;
-                _list.Rows[i].Show(id, _assets.QuestName(id), row.State == QuestState.Ready, id == chosen);
+                _list.Rows[i].Show(id, _assets.QuestName(id), row.State, id == chosen);
             }
         }
 
@@ -331,7 +332,8 @@ namespace Pit.UI.Quests
             if (!facts.Giver.IsNone)
             {
                 // Where it is taken and claimed; an empty description leaves the giver alone on the line.
-                description = $"From {_assets.NpcName(facts.Giver)}\n{description}".TrimEnd();
+                string place = facts.GiverLocation.IsNone ? "" : $", {_assets.LocationName(facts.GiverLocation)}";
+                description = $"From {_assets.NpcName(facts.Giver)}{place}\n{description}".TrimEnd();
             }
 
             Description.SetText(description);
@@ -501,6 +503,8 @@ namespace Pit.UI.Quests
                     return BringHint;
                 case QuestObjectiveKind.ReachLevel:
                     return LevelHint;
+                case QuestObjectiveKind.Visit:
+                    return VisitHint;
                 default:
                     return "";
             }

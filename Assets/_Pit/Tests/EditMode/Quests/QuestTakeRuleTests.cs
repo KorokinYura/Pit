@@ -41,6 +41,59 @@ namespace Pit.Tests.Quests
             Assert.That(Check(sim, config, "missing_quest"), Is.EqualTo(QuestTake.Unknown), "Unknown first");
         }
 
+        /// <summary>Nobody begins one, a repeatable one completed before neither; only the next of a retired chain is still there.</summary>
+        [Test]
+        public void Retired_NotTakenAgain_ButForAChainBegunBefore()
+        {
+            using var sim = new SimTestWorld(WithRetired("rat_hunt", "king_slayer", "veteran"), ticks: 1);
+            var config = sim.GetSingleton<SimConfig>();
+
+            Assert.That(Check(sim, config, "rat_hunt"), Is.EqualTo(QuestTake.Retired));
+            Assert.That(Check(sim, config, "king_slayer"), Is.EqualTo(QuestTake.Retired), "its chain wasn't begun; Retired before NeedsQuest");
+            Assert.That(Check(sim, config, "tail_collector"), Is.EqualTo(QuestTake.Allowed), "not retired");
+            AssertRefused(sim, "veteran", QuestRefusals.Retired);
+            Assert.That(QuestRefusals.Retired, Is.EqualTo("The quest is no longer given."));
+
+            Completed(sim).Add(new CompletedQuest { QuestId = new ContentId("rat_hunt") });
+            Completed(sim).Add(new CompletedQuest { QuestId = new ContentId("veteran") });
+            Assert.That(Check(sim, config, "rat_hunt"), Is.EqualTo(QuestTake.Retired), "repeatable, not again");
+            Assert.That(Check(sim, config, "veteran"), Is.EqualTo(QuestTake.Completed), "Completed before Retired");
+            Assert.That(Check(sim, config, "king_slayer"), Is.EqualTo(QuestTake.Allowed), "the chain goes on");
+            Active(sim).Add(new ActiveQuest { QuestId = new ContentId("rat_hunt") });
+            Assert.That(Check(sim, config, "rat_hunt"), Is.EqualTo(QuestTake.Taken));
+        }
+
+        /// <summary>One whose required quest is a live one waits for no chain of old.</summary>
+        [Test]
+        public void Retired_AfterALiveQuest_NotTaken()
+        {
+            using var sim = new SimTestWorld(WithRetired("king_slayer"), ticks: 1);
+            Completed(sim).Add(new CompletedQuest { QuestId = new ContentId("rat_hunt") });
+
+            Assert.That(Check(sim, sim.GetSingleton<SimConfig>(), "king_slayer"), Is.EqualTo(QuestTake.Retired));
+        }
+
+        /// <summary>One level below and at it; a quest it waits for comes first, and it comes before a full log.</summary>
+        [Test]
+        public void RequiredLevel_AskedAfterTheRequiredQuest_BeforeTheLogsRoom()
+        {
+            using var sim = new SimTestWorld(WithLevel("king_slayer", 3), ticks: 1);
+            var config = sim.GetSingleton<SimConfig>();
+
+            Assert.That(Check(sim, config, "king_slayer", 2), Is.EqualTo(QuestTake.NeedsQuest));
+            Completed(sim).Add(new CompletedQuest { QuestId = new ContentId("rat_hunt") });
+            Assert.That(Check(sim, config, "king_slayer", 2), Is.EqualTo(QuestTake.NeedsLevel));
+            Assert.That(Check(sim, config, "king_slayer", 3), Is.EqualTo(QuestTake.Allowed));
+            Assert.That(Check(sim, config, "king_slayer", 4), Is.EqualTo(QuestTake.Allowed));
+            Assert.That(Check(sim, config, "rat_hunt", 0), Is.EqualTo(QuestTake.Allowed), "asks for none");
+
+            config.MaxActiveQuests = 0;
+            Assert.That(Check(sim, config, "king_slayer", 2), Is.EqualTo(QuestTake.NeedsLevel));
+            Assert.That(Check(sim, config, "king_slayer", 3), Is.EqualTo(QuestTake.LogFull));
+            Active(sim).Add(new ActiveQuest { QuestId = new ContentId("king_slayer") });
+            Assert.That(Check(sim, config, "king_slayer", 2), Is.EqualTo(QuestTake.Taken), "one taken stays so");
+        }
+
         /// <summary>The place is no business of the rule: the quests window lists what an NPC gives from anywhere (QuestGivers asks the place).</summary>
         [Test]
         public void QuestOfAnNpc_AllowedWithoutAskingThePlace()
@@ -72,12 +125,30 @@ namespace Pit.Tests.Quests
                 "Unknown quest.", "The quest is already taken.", "The quest is already completed.", "The quest needs another quest completed first.", "The quest log is full.")));
         }
 
-        private QuestTake Check(SimTestWorld sim, SimConfig config, string questKey)
+        private ContentDefinitions WithRetired(params string[] quests)
+        {
+            var content = new TestContent().Create();
+            foreach (string key in quests)
+            {
+                content.Quests.Find(quest => quest.Key == key).IsRetired = true;
+            }
+
+            return content;
+        }
+
+        private ContentDefinitions WithLevel(string questKey, int level)
+        {
+            var content = new TestContent().Create();
+            content.Quests.Find(quest => quest.Key == questKey).RequiredLevel = level;
+            return content;
+        }
+
+        private QuestTake Check(SimTestWorld sim, SimConfig config, string questKey, int highestLevel = 1)
         {
             var log = sim.QuestLogEntity;
             var rule = new QuestTakeRule(sim.EntityManager.GetBuffer<ActiveQuest>(log, true), sim.EntityManager.GetBuffer<CompletedQuest>(log, true), config);
             var content = sim.GetSingleton<ContentDatabase>().Blob;
-            return rule.Check(new ContentId(questKey), ref content.Value);
+            return rule.Check(new ContentId(questKey), highestLevel, ref content.Value);
         }
 
         private DynamicBuffer<ActiveQuest> Active(SimTestWorld sim)

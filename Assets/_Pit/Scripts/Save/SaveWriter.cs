@@ -29,12 +29,14 @@ namespace Pit.Save
         {
             var entities = world.EntityManager;
             entities.CompleteAllTrackedJobs();
+            var wallet = GetSingleton<PlayerWallet>(entities);
             var save = new SaveGame
             {
                 Tick = GetSingleton<SimClock>(entities).Tick,
                 NextPersistentId = GetSingleton<PersistentIdAllocator>(entities).NextValue,
                 RandomState = GetSingleton<SimRandom>(entities).Value.state,
-                Gold = GetSingleton<PlayerWallet>(entities).Gold,
+                Gold = wallet.Gold,
+                FreeHires = wallet.FreeHires,
                 ActiveCharacterLimit = GetSingleton<ActiveCharacterLimit>(entities).Value,
             };
             var contentBlob = GetSingleton<ContentDatabase>(entities).Blob;

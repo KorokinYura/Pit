@@ -264,6 +264,109 @@ namespace Pit.Tests.UI.Stash
             Assert.That(Local(second.Frame).xMin, Is.Not.EqualTo(window.xMax));
         }
 
+        /// <summary>
+        /// At 1920×1080 the stash and the hero's windows, opened in this order, stand clear of the tallest quest plate and wholly above the
+        /// bar. One too tall to stand under the plate stands left of it, over a part of the stash.
+        /// </summary>
+        [TestCase(WindowId.Stash, WindowId.Inventory)]
+        [TestCase(WindowId.Inventory, WindowId.Stash)]
+        [TestCase(WindowId.Stash, WindowId.Skills)]
+        [TestCase(WindowId.Stash, WindowId.Stats)]
+        [TestCase(WindowId.Stash, WindowId.Inventory, WindowId.Skills)]
+        [TestCase(WindowId.Stash, WindowId.Inventory, WindowId.Stats)]
+        public void InTraining_StashAndCharacterWindows_ClearOfTheQuestPlate(params WindowId[] order)
+        {
+            Canvas.sizeDelta = _smallestCanvas;
+            _stage.Panel.Ui.Training.HasPlate = true;
+            var windows = order.Select(OpenWindow).ToArray();
+            var plate = PlaceOfTallestPlate();
+
+            var screen = Local(Canvas);
+            foreach (var window in windows)
+            {
+                var place = Local(window);
+                Assert.That(place.Overlaps(plate), Is.False, window.name);
+                Assert.That(Holds(screen, place), Is.True, window.name);
+                Assert.That(place.yMin, Is.GreaterThanOrEqualTo(screen.yMin + _stage.Panel.BarHeight), window.name);
+            }
+
+            // A bag opened first stands in the middle of the screen, under the stash that opens after it.
+            if (order[0] == WindowId.Stash && order[1] == WindowId.Inventory)
+            {
+                Assert.That(Local(windows[1]).Overlaps(Local(windows[0])), Is.False, "the bag beside the stash");
+            }
+        }
+
+        /// <summary>
+        /// On a canvas that ends between two units the bag, put on whole ones, may end up to half a unit above its place under
+        /// the plate: it still stands there, beside the stash.
+        /// </summary>
+        [TestCase(1129f / 2f)]
+        [TestCase(1622f / 3f)]
+        public void InTraining_BagOnAFractionalCanvas_StaysBesideTheStash(float height)
+        {
+            Canvas.sizeDelta = new Vector2(_smallestCanvas.x, height);
+            _stage.Panel.Ui.Training.HasPlate = true;
+
+            var stash = OpenWindow(WindowId.Stash);
+            var bag = Local(OpenWindow(WindowId.Inventory));
+
+            float underPlate = Local(Canvas).yMax - _stage.Panel.Ui.Config.TrainingWindowFirstPlace.y;
+            Assert.That(bag.yMax, Is.GreaterThan(underPlate), "precondition: moved up onto whole units");
+            Assert.That(bag.yMax, Is.LessThanOrEqualTo(underPlate + 0.51f), "under the plate up to that");
+            Assert.That(bag.xMin, Is.EqualTo(Local(stash).xMax).Within(0.01f));
+        }
+
+        /// <summary>Between the bar and the plate the cascade has no room for a skills window: each stands a step left of the one before.</summary>
+        [Test]
+        public void InTraining_SkillsOfSeveralCharacters_NoneHidesAnother()
+        {
+            Canvas.sizeDelta = _smallestCanvas;
+            _stage.Panel.Ui.Training.HasPlate = true;
+            OpenWindow(WindowId.Stash);
+
+            var places = new[] { _stage.Hero, Sim.Hire("Second", "warrior"), Sim.Hire("Third", "warrior") }
+                .Select(character => Local(_stage.Panel.Open<WindowView>(WindowId.Skills, character))).ToArray();
+
+            float step = _stage.Panel.Ui.Config.WindowCascade;
+            Assert.That(places.Select(place => place.xMin), Is.EqualTo(new[] { places[0].xMin, places[0].xMin - step, places[0].xMin - (2f * step) }));
+            var plate = PlaceOfTallestPlate();
+            Assert.That(places.Any(place => place.Overlaps(plate)), Is.False, "clear of the plate");
+        }
+
+        /// <summary>The plate moves no window after the training, nor one the player has put over it.</summary>
+        [Test]
+        public void Skills_AfterTheTraining_OrPutThere_StandWhereThePlateWas()
+        {
+            Canvas.sizeDelta = _smallestCanvas;
+            var stash = OpenWindow(WindowId.Stash);
+            var skills = OpenWindow(WindowId.Skills);
+            var plate = PlaceOfTallestPlate();
+            Assert.That(Local(skills).xMin, Is.EqualTo(Local(stash).xMax), "beside the stash");
+            Assert.That(Local(skills).Overlaps(plate), Is.True, "precondition: the plate would stand there");
+
+            _stage.Panel.Ui.DragTitle(skills, new Vector2(8f, 0f));
+            var put = Local(skills);
+            _stage.Panel.Windows.Close(WindowId.Skills, _stage.Hero);
+            _stage.Panel.Ui.Training.HasPlate = true;
+
+            Assert.That(Local(OpenWindow(WindowId.Skills)), Is.EqualTo(put));
+        }
+
+        private WindowView OpenWindow(WindowId id)
+        {
+            return _stage.Panel.Open<WindowView>(id, id == WindowId.Stash ? default : _stage.Hero);
+        }
+
+        private Rect PlaceOfTallestPlate()
+        {
+            _stage.Panel.Plate.Show("The tallest", 2, 4);
+            LayOut();
+            var plate = Local(_stage.Panel.Plate);
+            Assert.That(plate.height, Is.GreaterThan(100f), "precondition: it is there");
+            return plate;
+        }
+
         private void Fill(int count)
         {
             for (int i = 0; i < count; i++)

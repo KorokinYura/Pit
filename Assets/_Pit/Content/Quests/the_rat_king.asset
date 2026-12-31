@@ -37,6 +37,9 @@ MonoBehaviour:
   RewardItems:
   - Item: {fileID: 11400000, guid: ecd78ce5f3d64aac8aba7be7da1747eb, type: 2}
     Count: 1
+  - Item: {fileID: 11400000, guid: 713d9f135ab74544bab17932e9dcaea1, type: 2}
+    Count: 2
+  - Item: {fileID: 11400000, guid: 42c4788ff2da5654f8d2235f77bcabe3, type: 2}
+    Count: 2
   OpensLocations:
   - {fileID: 11400000, guid: f501c13edb8bd7a45ac9f19691aea425, type: 2}
-  - {fileID: 11400000, guid: 748a0f023d52aaa4fae474890d26243c, type: 2}

@@ -32,6 +32,7 @@ namespace Pit.Tests.Support
                 PickupRadius = 0.3f,
                 LootScatter = 0.3f,
                 LocationSpacing = 1000f,
+                FreezeDelayTicks = 0,
                 DefaultHealThresholdPercent = 50,
                 DefaultManaThresholdPercent = 30,
                 MaxActiveQuests = 5,

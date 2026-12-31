@@ -132,8 +132,9 @@ namespace Pit.Sim.Items
                 for (int o = 0; o < quest.Objectives.Length; o++)
                 {
                     ref var objective = ref quest.Objectives[o];
+                    // Level 0: a training quest asks for none.
                     if (objective.Kind == QuestObjectiveKind.WearItem && objective.ItemId == itemId
-                        && quests.Check(quest.Id, ref content) is QuestTake.Taken or QuestTake.Allowed or QuestTake.LogFull)
+                        && quests.Check(quest.Id, 0, ref content) is QuestTake.Taken or QuestTake.Allowed or QuestTake.LogFull)
                     {
                         return true;
                     }

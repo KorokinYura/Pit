@@ -2,7 +2,7 @@ using Pit.Sim.Content;
 
 namespace Pit.UI.Quests
 {
-    /// <summary>One row of a quest's rewards: the gold, an item (its slot shows the item) or the character slots.</summary>
+    /// <summary>One row of a quest's rewards: the gold, an item (its slot shows the item), the character slots or the free hires.</summary>
     public readonly struct QuestRewardRow
     {
         public readonly QuestRewardKind Kind;

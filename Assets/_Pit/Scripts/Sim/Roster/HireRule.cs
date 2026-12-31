@@ -1,5 +1,6 @@
 using Pit.Sim.Content;
 using Pit.Sim.Economy;
+using Pit.Sim.Progression;
 using Unity.Collections;
 
 namespace Pit.Sim.Roster
@@ -22,14 +23,14 @@ namespace Pit.Sim.Roster
 
     /// <summary>
     /// Whether a hire is taken now: the name, the class, the starter rule, a chosen look and the gold, in that order.
-    /// HireCharacterSystem asks it once per request with the count and the gold as the requests before it left them, and
+    /// HireCharacterSystem asks it once per request with the count and the wallet as the requests before it left them, and
     /// the tavern window asks the same call, so the window offers only what the simulation takes (the QuestTakeRule
     /// precedent).
     /// </summary>
     public readonly struct HireRule
     {
         /// <param name="classIndex">The class's index in the content's classes once it is found; -1 before.</param>
-        public HireCheck Check(in FixedString64Bytes name, ContentId classId, bool isLookChosen, in Appearance look, ref ContentBlob content, in EconomyRules economy, int hiredCount, long gold, out int classIndex)
+        public HireCheck Check(in FixedString64Bytes name, ContentId classId, bool isLookChosen, in Appearance look, ref ContentBlob content, in EconomyRules economy, int hiredCount, in PlayerWallet wallet, out int classIndex)
         {
             classIndex = -1;
             if (new CharacterNames().IsEmpty(name))
@@ -53,7 +54,7 @@ namespace Pit.Sim.Roster
                 return HireCheck.UnknownLook;
             }
 
-            return gold < economy.CalculateHireCost(hiredCount) ? HireCheck.NoGold : HireCheck.Allowed;
+            return wallet.Gold < economy.CalculateHireCost(hiredCount, wallet.FreeHires) ? HireCheck.NoGold : HireCheck.Allowed;
         }
 
         /// <summary>A refusal's words (RosterRefusals); empty for Allowed.</summary>

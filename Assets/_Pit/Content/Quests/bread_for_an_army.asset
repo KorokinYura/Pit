@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 27a07e22c89628d4190b58c58c183bc2, type: 3}
+  m_Name: bread_for_an_army
+  m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.QuestAsset
+  DisplayName: Bread for an army
+  Description: 'The wheat stands, and nobody cuts it, because there are boars in it. An army that isn''t fed goes home. Clear the boars out. Try not to trample the wheat. Odo'
+  Giver: {fileID: 0}
+  OfferLines: []
+  MetLines: []
+  DoneLines: []
+  Objectives:
+  - Kind: 0
+    Enemy: {fileID: 11400000, guid: c26dfe461afa52f48a4f8419e98e8da2, type: 2}
+    Location: {fileID: 0}
+    Item: {fileID: 0}
+    Npc: {fileID: 0}
+    Count: 20
+  Requires: {fileID: 11400000, guid: 70477f59a8154d0fb1df75509ac0ed0e, type: 2}
+  RequiredLevel: 5
+  IsRepeatable: 0
+  IsTraining: 0
+  IsRetired: 0
+  RewardGold: 300
+  RewardActiveCharacterSlots: 0
+  RewardFreeHires: 0
+  RewardItems: []
+  OpensLocations: []

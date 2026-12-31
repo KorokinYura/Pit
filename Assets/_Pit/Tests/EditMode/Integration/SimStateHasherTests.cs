@@ -5,6 +5,7 @@ using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Effects;
 using Pit.Sim.Locations;
+using Pit.Sim.Loot;
 using Pit.Sim.Movement;
 using Pit.Sim.Physics;
 using Pit.Sim.Roster;
@@ -68,6 +69,29 @@ namespace Pit.Tests.Integration
             Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(hero), Is.False, "precondition: not fallen");
 
             AssertChangesHash(sim, "tick", () => sim.EntityManager.SetComponentData(hero, new Fallen { Tick = 7 }));
+        }
+
+        /// <summary>Whoever waits in a frozen location counts as if it stood in a running one, and so does since when it waits.</summary>
+        [Test]
+        public void FrozenLocation_ChangesHash()
+        {
+            using var sim = new SimTestWorld(decisions: false, ticks: 1, freezeDelayTicks: 5);
+            var entities = sim.EntityManager;
+            var group = sim.CreateGroup(sim.Hire("a", "warrior"));
+            sim.SendGroup(group, "field");
+            var rat = sim.TickUntilEnemyIn("field");
+            var tail = sim.DropItem("rat_tail", 1, "field", new float2(5.5f, 5.5f));
+            sim.Recall(group);
+            sim.Tick(5);
+            Assert.That((entities.HasComponent<Disabled>(rat), entities.HasComponent<Disabled>(tail)), Is.EqualTo((true, true)), "precondition: frozen");
+            var field = sim.GetLocation("field");
+            var rest = entities.GetComponentData<LocationRest>(field);
+
+            AssertChangesHash(sim, "a waiting enemy's health", () => entities.SetHealth(rat, 7));
+            AssertChangesHash(sim, "a waiting item", () => entities.SetComponentData(tail, new GroundItem { ItemId = new ContentId("rat_tail"), Count = 2 }));
+            AssertChangesHash(sim, "since when it is empty", () => entities.SetComponentData(field, new LocationRest { LeftTick = rest.LeftTick + 1, FrozenTick = rest.FrozenTick }));
+            AssertChangesHash(sim, "since when it is frozen", () => entities.SetComponentData(field, new LocationRest { LeftTick = rest.LeftTick + 1, FrozenTick = rest.FrozenTick + 1 }));
+            AssertChangesHash(sim, "frozen", () => entities.SetComponentEnabled<Frozen>(field, false));
         }
 
         [Test]
@@ -405,6 +429,27 @@ namespace Pit.Tests.Integration
         {
             var bar = sim.EntityManager.GetBuffer<SkillBarSlot>(character);
             bar[2] = slot;
+        }
+
+        /// <summary>An enemy that can charge counts with its charge, as a character does.</summary>
+        [Test]
+        public void Hash_ChangesWith_AnEnemysCharge()
+        {
+            using var sim = new SimTestWorld(new BoarContent().Add(new TestContent().Create()), ticks: 1);
+            var boar = sim.SpawnEnemy(BoarContent.Boar, "arena", new float2(5.5f, 5.5f));
+            var entities = sim.EntityManager;
+
+            AssertChangesHash(sim, "charging", () => entities.SetComponentEnabled<Charge>(boar, true));
+            AssertChangesHash(sim, "charge end", () => entities.SetComponentData(boar, new Charge { EndTick = 5 }));
+        }
+
+        [Test]
+        public void Wallet_ChangesHash()
+        {
+            using var sim = new SimTestWorld(ticks: 1);
+
+            AssertChangesHash(sim, "gold", () => sim.Gold++);
+            AssertChangesHash(sim, "free hires", () => sim.FreeHires++);
         }
 
         private void AssertChangesHash(SimTestWorld sim, string what, Action change)

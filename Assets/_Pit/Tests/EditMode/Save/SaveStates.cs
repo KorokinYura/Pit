@@ -13,7 +13,7 @@ namespace Pit.Tests.Save
     public sealed class SaveStates
     {
         /// <summary>
-        /// Gold 120 and an active character limit of 5; hero "a" at level 2 with 30 XP, a heal threshold of 35, a mana
+        /// Gold 120, two free hires and an active character limit of 5; hero "a" at level 2 with 30 XP, a heal threshold of 35, a mana
         /// threshold of 45, its auto-attack off and the learned pack_mule, 5 locked rat tails in inventory slot 25, a +2 iron sword in the main
         /// hand and a copper ring in the second ring slot; hero "b" in a hub group with "a"; heal potions ×2 in stash slot 0
         /// and crystals ×4 in slot 2; rat_hunt (progress 1) and tail_collector (progress 2 and 1) taken, rat_hunt completed
@@ -69,6 +69,7 @@ namespace Pit.Tests.Save
             data.Xp = 30;
             sim.EntityManager.SetComponentData(a, data);
             sim.Gold = 120;
+            sim.FreeHires = 2;
             sim.ActiveCharacterLimit = 5;
             var quests = sim.EntityManager.GetBuffer<ActiveQuest>(sim.QuestLogEntity);
             quests[0] = new ActiveQuest { QuestId = quests[0].QuestId, Progress = new int4(1, 0, 0, 0) };

@@ -3752,7 +3752,7 @@
         "top": 0
       },
       "imageType": "Simple",
-      "note": "32x32: the character slots' reward row icon (a figure and a gold +)"
+      "note": "32x32: the reward row icon of the character slots and of the free hires (a figure and a gold +)"
     },
     {
       "name": "slot_big",
@@ -6078,6 +6078,7 @@
           "color": "text",
           "chosen": "title",
           "ready": "success",
+          "dim": "disabled",
           "right": 18,
           "note": "cut with an ellipsis 18 px short of the row's right (the mark's room), whole in a FullNameTip"
         },
@@ -6178,7 +6179,7 @@
         {
           "part": "rewards",
           "lines": "3 per row",
-          "note": "Yura 2026-12-17, 11:39 (his reference): one row per reward, each 36 px (3 lines) as rewardRow; the gold first, then the items in the quest's order, then the character slots"
+          "note": "Yura 2026-12-17, 11:39 (his reference): one row per reward, each 36 px (3 lines) as rewardRow; the gold first, then the items in the quest's order, then the character slots. Builder: the free hires come last"
         }
       ],
       "rewardRow": {
@@ -6188,14 +6189,14 @@
         "slot": {
           "x": 0,
           "y": 0,
-          "note": "the bag's slot; the item's icon, tooltip and card (no padlock); gold and character slots: slot_back in colors.emptySlot with reward_gold / reward_characters"
+          "note": "the bag's slot; the item's icon, tooltip and card (no padlock); gold, character slots and free hires: slot_back in colors.emptySlot with reward_gold / reward_characters (both of the last two)"
         },
         "name": {
           "x": 42,
           "y": 4,
           "h": 12,
           "color": "text",
-          "note": "the item's name in its rarity's text color; 'Gold'; 'Character slots'; cut with an ellipsis"
+          "note": "the item's name in its rarity's text color; 'Gold'; 'Character slots'; 'Free hire'; cut with an ellipsis"
         },
         "amount": {
           "x": 42,
@@ -6203,7 +6204,7 @@
           "h": 12,
           "color": "digits",
           "widest": "99,999,999",
-          "note": "the gold grouped (NumberText.AppendAmount); an item's count; '+N' character slots"
+          "note": "the gold grouped (NumberText.AppendAmount); an item's count; '+N' character slots or free hires"
         }
       }
     },
@@ -6236,7 +6237,7 @@
       "color": "warning",
       "claimed": "success",
       "widest": "The quest needs another quest completed first.",
-      "note": "inside details, over the buttons: the window's line (refusals, 'Claimed: <quest>.')"
+      "note": "inside details, over the buttons: the window's line (refusals, 'Claimed: <quest>.', else 'Needs level N' of the chosen quest)"
     }
   },
   "forge": {
@@ -7631,7 +7632,7 @@
           "w": 12,
           "h": 168
         },
-        "note": "whole 12 px lines from its top: the quest's name (title), the words from line 1 (text, wrapped, no markup), a line between, 'Reward' (hotkey) and the reward rows (quests.details.rewardRow), these only under the last line of an offer or a claim"
+        "note": "whole 12 px lines from its top: the quest's name (title), the words from line 1 (text, wrapped, no markup), a line between, what the quest asks (quests.details.column's objectives, no indent) under an offer's last line and for a taken quest, a line between, 'Reward' (hotkey) and the reward rows (quests.details.rewardRow), these only under the last line of an offer or a claim"
       },
       "message": {
         "x": 6,
@@ -8772,6 +8773,127 @@
       },
       "rat_skull": {
         "file": "Icons/Items/rat_skull.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "fang_sword": {
+        "file": "Icons/Items/fang_sword.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "fang_axe": {
+        "file": "Icons/Items/fang_axe.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "fang_greatsword": {
+        "file": "Icons/Items/fang_greatsword.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "fang_great_axe": {
+        "file": "Icons/Items/fang_great_axe.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "fang_bow": {
+        "file": "Icons/Items/fang_bow.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "fang_staff": {
+        "file": "Icons/Items/fang_staff.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "fang_tall_staff": {
+        "file": "Icons/Items/fang_tall_staff.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "fang_shield": {
+        "file": "Icons/Items/fang_shield.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "boar_meat": {
+        "file": "Icons/Items/boar_meat.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "boar_tusk": {
+        "file": "Icons/Items/boar_tusk.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "torn_collar": {
+        "file": "Icons/Items/torn_collar.png",
         "size": [
           32,
           32

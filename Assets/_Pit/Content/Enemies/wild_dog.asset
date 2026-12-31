@@ -1,0 +1,101 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e6fe3e331bd77446ae36aed8cd2ee9d, type: 3}
+  m_Name: wild_dog
+  m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.EnemyAsset
+  DisplayName: Wild dog
+  Kind: 10
+  Stats:
+    MaxHp: 55
+    Attack: 5
+    Defense: 60
+    DebuffResist: 0
+    AttackSpeed: 100
+    MoveSpeed: 100
+    BasicCritChance: 0
+    BasicCritPower: 200
+    PhysicalCritChance: 0
+    PhysicalCritPower: 200
+    MagicCritChance: 0
+    MagicCritPower: 200
+    CastSpeed: 100
+    MagicAttack: 0
+    MagicDefense: 65
+    MaxMana: 0
+    HpRegen: 0
+    ManaRegen: 0
+    ShotRange: 0
+    DamageDealt: 0
+    Resistance: 0
+    ShotMagic: 0
+  BodyRadius: 0.36
+  Look:
+    Idle:
+      Frames:
+      - {fileID: 425231588, guid: 02d8e4420c8174d448eed9ecefedad20, type: 3}
+      - {fileID: 1504630002, guid: 02d8e4420c8174d448eed9ecefedad20, type: 3}
+      - {fileID: 1030676738, guid: 02d8e4420c8174d448eed9ecefedad20, type: 3}
+      - {fileID: -1885332189, guid: 02d8e4420c8174d448eed9ecefedad20, type: 3}
+      FramesPerSecond: 4
+    Ready:
+      Frames: []
+      FramesPerSecond: 8
+    Walk:
+      Frames:
+      - {fileID: -1188730914, guid: 02d8e4420c8174d448eed9ecefedad20, type: 3}
+      - {fileID: -1139976966, guid: 02d8e4420c8174d448eed9ecefedad20, type: 3}
+      - {fileID: 1314006345, guid: 02d8e4420c8174d448eed9ecefedad20, type: 3}
+      - {fileID: 1247363447, guid: 02d8e4420c8174d448eed9ecefedad20, type: 3}
+      - {fileID: -1338349464, guid: 02d8e4420c8174d448eed9ecefedad20, type: 3}
+      - {fileID: 2089155036, guid: 02d8e4420c8174d448eed9ecefedad20, type: 3}
+      FramesPerSecond: 10
+    Die:
+      Frames:
+      - {fileID: -1647748876, guid: 02d8e4420c8174d448eed9ecefedad20, type: 3}
+      - {fileID: 1548784831, guid: 02d8e4420c8174d448eed9ecefedad20, type: 3}
+      - {fileID: 1726295608, guid: 02d8e4420c8174d448eed9ecefedad20, type: 3}
+      - {fileID: 1226928865, guid: 02d8e4420c8174d448eed9ecefedad20, type: 3}
+      FramesPerSecond: 8
+    Swings:
+    - Motion: 0
+      Clip:
+        Frames:
+        - {fileID: 307969647, guid: 02d8e4420c8174d448eed9ecefedad20, type: 3}
+        - {fileID: -1876192339, guid: 02d8e4420c8174d448eed9ecefedad20, type: 3}
+        - {fileID: 124627926, guid: 02d8e4420c8174d448eed9ecefedad20, type: 3}
+        - {fileID: -626723020, guid: 02d8e4420c8174d448eed9ecefedad20, type: 3}
+        - {fileID: -1700271977, guid: 02d8e4420c8174d448eed9ecefedad20, type: 3}
+        FramesPerSecond: 10
+      HitFrames: 02000000i
+    Frame:
+      serializedVersion: 2
+      x: -0.375
+      y: -0.046875
+      width: 0.75
+      height: 0.515625
+    Tint: {r: 1, g: 1, b: 1, a: 1}
+    ShadowWidth: 0.640625
+    Trail: 0
+  OtherLooks: []
+  BasicAttack: {fileID: 11400000, guid: 2c92b42ecc5b729469db6955b372d24d, type: 2}
+  Skills: []
+  XpReward: 45
+  GoldMin: 0
+  GoldMax: 0
+  LootTable: {fileID: 11400000, guid: 4d89c3eed6ce36c4eb0befcec38c70c2, type: 2}
+  AggroRange: 6
+  LeashRange: 15
+  Temperament: 0
+  Clan: wild_dogs
+  AssistRange: 5
+  IsControlImmune: 0
+  IsDummy: 0

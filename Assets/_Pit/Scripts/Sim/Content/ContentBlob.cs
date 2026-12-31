@@ -662,6 +662,8 @@ namespace Pit.Sim.Content
         public float BodyRadius;
         public ContentId BasicAttackSkillId;
         public BlobArray<ContentId> SkillIds;
+        /// <summary>One of its skills is a charge (SkillBlob.IsCharge): it gets the state of one (Charge).</summary>
+        public bool CanCharge;
         public int XpReward;
         public int GoldMin;
         public int GoldMax;
@@ -800,14 +802,21 @@ namespace Pit.Sim.Content
         public BlobArray<QuestObjectiveBlob> Objectives;
         /// <summary>None when the quest needs no other quest first.</summary>
         public ContentId RequiredQuestId;
+        /// <summary>The level the player's highest character must have before it can be taken (QuestTakeRule); 0 for none.</summary>
+        public int RequiredLevel;
         /// <summary>The NPC it is taken from and claimed at (QuestGivers); none for a quest of the board.</summary>
         public ContentId GiverId;
         public bool IsRepeatable;
         public int RewardGold;
         public int RewardActiveCharacterSlots;
+        public int RewardFreeHires;
         public BlobArray<QuestRewardBlob> RewardItems;
         /// <summary>A step of the training: it can't be abandoned, and windows and the quest plate follow it.</summary>
         public bool IsTraining;
+        /// <summary>A step no NPC gives: taken by itself with the claim of the quest before it.</summary>
+        public bool FollowsByItself => IsTraining && GiverId.IsNone;
+        /// <summary>From before the demo: no longer given (QuestTakeRule), and kept for the saves that have it.</summary>
+        public bool IsRetired;
         /// <summary>Opened at the claim, the hub among them if named.</summary>
         public BlobArray<ContentId> OpensLocations;
 
@@ -818,7 +827,7 @@ namespace Pit.Sim.Content
     {
         public QuestObjectiveKind Kind;
         public ContentId EnemyId;
-        /// <summary>None for any location.</summary>
+        /// <summary>A Kill's: none for any location. A Visit's.</summary>
         public ContentId LocationId;
         /// <summary>TalkTo only.</summary>
         public ContentId NpcId;

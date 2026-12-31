@@ -1,6 +1,8 @@
 using System;
 using Pit.Sim.Content;
+using Pit.Sim.Progression;
 using Unity.Entities;
+using Unity.Mathematics;
 
 namespace Pit.Sim.Economy
 {
@@ -9,7 +11,7 @@ namespace Pit.Sim.Economy
     {
         public long StartingGold;
         public int HireCost;
-        /// <summary>How many first characters are hired for free.</summary>
+        /// <summary>How many first characters are hired for free; quests add their own to the wallet.</summary>
         public int FreeHires;
         /// <summary>Share of an item's price paid back when it is sold.</summary>
         public int SellPricePercent;
@@ -22,15 +24,37 @@ namespace Pit.Sim.Economy
         public int BuybackCapacity;
 
         /// <summary>The cost of the next character when <paramref name="hiredCount"/> characters are already hired.</summary>
-        public int CalculateHireCost(int hiredCount)
+        /// <param name="freeHires">The wallet's.</param>
+        public int CalculateHireCost(int hiredCount, int freeHires)
         {
-            return hiredCount < FreeHires ? 0 : HireCost;
+            return FreeHiresLeft(hiredCount, freeHires) > 0 ? 0 : HireCost;
         }
 
-        /// <summary>How many free hires are left when <paramref name="hiredCount"/> characters are already hired; never below 0.</summary>
-        public int FreeHiresLeft(int hiredCount)
+        /// <summary>How many hires are still free when <paramref name="hiredCount"/> characters are already hired; never below 0.</summary>
+        /// <param name="freeHires">The wallet's.</param>
+        public int FreeHiresLeft(int hiredCount, int freeHires)
         {
-            return hiredCount < FreeHires ? FreeHires - hiredCount : 0;
+            return math.max(0, FreeHires - hiredCount) + freeHires;
+        }
+
+        /// <summary>
+        /// Pays the next hire when <paramref name="hiredCount"/> characters are already hired: one of the first free ones, else one of the
+        /// wallet's, else the gold, which HireRule asked for.
+        /// </summary>
+        public void PayHire(ref PlayerWallet wallet, int hiredCount)
+        {
+            if (hiredCount < FreeHires)
+            {
+                return;
+            }
+
+            if (wallet.FreeHires > 0)
+            {
+                wallet.FreeHires--;
+                return;
+            }
+
+            wallet.Gold -= HireCost;
         }
 
         /// <summary>What buying <paramref name="count"/> items of the given price costs.</summary>

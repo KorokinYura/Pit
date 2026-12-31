@@ -562,7 +562,7 @@ def quests_block():
                      row={"x": 2, "y": 2, "w": lst["w"] - 16, "h": pitch - 2, "pitch": pitch,
                           "sprites": ["row", "row_hover", "row_selected"],
                           "name": {"x": 6, "h": pitch - 2, "color": "text", "chosen": "title", "ready": "success",
-                                   "right": 18, "note": "cut with an ellipsis 18 px short of the row's right (the "
+                                   "dim": "disabled", "right": 18, "note": "cut with an ellipsis 18 px short of the row's right (the "
                                    "mark's room), whole in a FullNameTip"},
                           "mark": {"x": lst["w"] - 16 - 14, "y": 3, "sprite": "quest_ready"}},
                      scrollBar={"x": lst["w"] - 13, "y": 2, "w": 12, "h": rows * pitch},
@@ -609,7 +609,8 @@ def quests_block():
                             "Completed; an NPC's quest has only Abandon, in Claim's place"},
         "message": {"x": 6, "y": det["h"] - 40, "w": det["w"] - 12, "h": 12, "color": "warning",
                     "claimed": "success", "widest": "The quest needs another quest completed first.",
-                    "note": "inside details, over the buttons: the window's line (refusals, 'Claimed: <quest>.')"},
+                    "note": "inside details, over the buttons: the window's line (refusals, 'Claimed: <quest>.', "
+                            "else 'Needs level N' of the chosen quest)"},
     }
 
 

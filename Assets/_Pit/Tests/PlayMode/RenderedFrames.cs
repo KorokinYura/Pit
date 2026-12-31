@@ -43,6 +43,8 @@ namespace Pit.Tests.PlayMode
         /// vSync). A player gets more (<see cref="FrameRoom"/>).
         /// </summary>
         public const int MaxFrames = 8000;
+        /// <summary>The driver making a resource for what is uploaded; blend tilemaps with many tiles can set it off in every frame (views-and-maps.md).</summary>
+        public const string ScratchMemory = "GfxDeviceD3D12.ReserveScratchMemory";
         private const string RenderPhase = "PostLateUpdate.FinishFrameRendering";
 
         private readonly GameScenes _game;
@@ -177,9 +179,10 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>That <see cref="CountFights"/> found a fight.</summary>
-        public void AssertFought()
+        /// <param name="overShare">In more than this share of the measured tick frames.</param>
+        public void AssertFought(double overShare = 0.0)
         {
-            Assert.That(_fightTickFrames, Is.GreaterThan(0), "an enemy had a target in the measured tick frames");
+            Assert.That(_fightTickFrames, Is.GreaterThan(overShare * TickFrameCount), $"an enemy had a target in the {TickFrameCount} measured tick frames");
         }
 
         /// <summary>
@@ -470,7 +473,7 @@ namespace Pit.Tests.PlayMode
         /// <summary>The markers a frame is split by: the player loop and its phases, system groups and systems, Pit's markers, GC, shader and asset work.</summary>
         private bool IsSplitMarker(string name)
         {
-            return name == "PlayerLoop" || name.StartsWith("Initialization.") || name.StartsWith("EarlyUpdate.") || name.StartsWith("FixedUpdate.")
+            return name == "PlayerLoop" || name == ScratchMemory || name.StartsWith("Initialization.") || name.StartsWith("EarlyUpdate.") || name.StartsWith("FixedUpdate.")
                 || name.StartsWith("PreUpdate.") || name.StartsWith("Update.") || name.StartsWith("PreLateUpdate.") || name.StartsWith("PostLateUpdate.")
                 || name.Contains("VContainer") || name.Contains("Tick") || name.EndsWith("SystemGroup") || name.EndsWith("System") || name.Contains("Pit.")
                 || name.StartsWith("GC.") || name.StartsWith("Shader.") || name.StartsWith("Loading.") || name.StartsWith("Instantiate")

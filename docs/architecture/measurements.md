@@ -33,8 +33,6 @@ Built game beside harness, two runs of each (2026-12-24, 0193cc69, 1920×1080, b
 - Walk orders come every 120 frames, so faster frames bring more orders per tick (about 2.5 times as often in the built game): its crowds' p99 and worst frames compare neither with the harness nor with play, and movement's place among the costs isn't settled until orders go by tick.
 - A graphics driver that forces vertical sync holds the built game at 16.7 ms a frame; such a run's frame times say nothing, and its card's time reads high (2.87 ms against 1.43).
 - The pools take about 28 ms off the first hits' frame in the built game; the pipelines' warm-up (`HitPipelines.WarmUp()`) takes 2.37 ± 0.54 ms more off with Unity's pipeline cache moved aside, so it stays, though no gain is shown with a warm cache.
-- `TickFrameP99CeilingMs` 38 looked loose while the rats' p99 was 15.80 to 21.42 ms (to 2026-12-09); since then it has reached 23.42, so the old thought of about 33 ms no longer holds.
-- The `FieldBorder_*` cases have no ceiling, and their tick-frame p99 is over 16.67 ms.
 
 ## The humanoid crowd
 
@@ -43,9 +41,9 @@ The fixture `WallDenseFieldTests`, harness, tick frames, ms, at 1920×1080 and 6
 | Test | Ceiling | Last value | When, commit | Conditions |
 |---|---|---|---|---|
 | `WallDenseMap_250Humanoids_FrameUnderCeiling` | `FrameCeilingMs` 16.67, `HumanoidTickFrameP99CeilingMs` 35 | tick frames average / p99 14.51 / 24.78 at 1920×1080, 14.44 / 21.95 at 640×480; with left Alt held 15.47 and 15.36 on average | 2026-12-27, after be817575 | the redrawn people on one atlas page; `MaxLayeredCharactersOnScreen` layered characters among 250 units |
-| `WallDenseMap_50Hitting_FrameUnderCeiling` | `FrameCeilingMs` 16.67, `HumanoidTickFrameP99CeilingMs` 35 | average / p99 15.85 / 23.29 at 1920×1080, 15.82 / 25.16 at 640×480, among the other rendered tests; 16.98 (red) in a full suite before (0e950e1f) | 2026-12-27, after be817575 | the fullest screen without water; 24 of the 50 characters with two swords |
+| `WallDenseMap_50Hitting_FrameUnderCeiling` | `FrameCeilingMs` 16.67, `HumanoidTickFrameP99CeilingMs` 35 | average, 1920×1080, 640×480: in noise 16.41 to 17.67, 15.99 to 17.41 on bdfc7a2c (`main`) and 16.64 to 17.78, 16.65 to 19.06 on 05a03410, red on both; before 15.85, 15.82 (2026-12-27) | 2026-12-31, 05a03410 | the fullest screen without water; 24 of the 50 characters with two swords |
+| `OutpostFramesTests.Fields_FightInTheWheat_FrameUnderCeiling` | `FrameCeilingMs` 16.67 | tick frames average / p99 10.84 / 19.06 at 1920×1080, 9.77 / 14.11 at 640×480; the wheat's soil takes 0.61 and 0.37 of a tick frame | 2026-12-31, 05a03410 | three noisy runs |
 | `WallDenseMap_50Hitting_ByThePond_Printed` | printed, none [Yura, 2026-12-24] | average, two runs: 15.99 / 16.07 and 16.01 / 15.96 | 2026-12-24, bc94b3e6 | by the field's far pond, quiet PC |
-| `WallDenseMap_50Hitting_WithSigns_Printed` | printed | tick frames average / p99 16.65 / 24.71, other frames 12.19 / 16.59; draw calls with / without signs 1878 / 1876 (74924837) | 2026-12-24, 3f1833a6 | 1920×1080, full PlayMode suite, before the waters |
 | `WallDenseMap_50Hitting_InGrass_Printed` | printed | tick frames' average with / without grass: `MaxZoom` 15.93 / 15.67 (1920×1080) and 15.14 / 15.04 (640×480), default zoom 14.26 / 14.12 and 14.11 / 13.67 | 2026-12-24, a9dcd4ce | quiet PC, one run |
 | `WallDenseMap_50Hitting_InAFord_Printed` | printed | wading adds 2.42 and 2.70 to a tick frame net; first all-wading frame 70.18 and 52.92 | 2026-12-24, - | 260 units in a planted ford |
 | `WallDenseMap_50Hitting_WithBursts_Printed` | printed | 10 Fireballs a tick add 1.81 and 2.28 to a tick frame (sync 0.84 and 0.88, camera render 0.93 and 1.02); draw calls 2172 / 1902, 2042 / 1772; in the full suite 0.97 and 1.80 | 2026-12-28, 7169807a | the brawl by the pond, 10 Fireball bursts a tick |
@@ -125,8 +123,7 @@ Harness unless "built game" is named; ms; pairs "a / b" in Conditions order are 
 | Test | Ceiling | Last value | When, commit | Conditions |
 |---|---|---|---|---|
 | `VillageTests.Village_40Walkers_FieldFighting_FrameUnderCeiling` | `FrameCeilingMs` 16.7; `VillageTickFrameP99CeilingMs` 14 | Tick frames average / p99 9.14 / 11.24; 9.01 / 11.93 (9e6f53b9) | 2026-12-28, d64046df | 1920×1080, `MaxZoom`, full suite |
-| the same, 640×480 | the same | 8.36 / 11.51; red once each at 97ccc814 and 9e6f53b9 (8.82 / 14.43, 8.42 / 14.87), alone 8.11 / 12.16 and 7.90 / 10.22 | 2026-12-28, d64046df | full suite |
-| the same, built game | - | Tick frames average / p99, run 1; run 2: built 3.96 / 6.54; 3.27 / 4.21, harness 8.84 / 13.62; 8.68 / 11.97 | 2026-12-24, 0193cc69 | 1920×1080, built game and harness in turn |
+| the same, 640×480 | the same | 8.36 / 11.51; p99 red twice (14.43, 14.87), alone 12.16 and 10.22 | 2026-12-28, d64046df | full suite |
 | `VillageTests.Village_Stash1000Items_Scrolled_FrameUnderCeiling` | `FrameCeilingMs` 16.7; `WindowsTickFrameP99CeilingMs` 38 | Tick frames average / p99 8.93 / 14.08 and 8.82 / 13.56; opening frame (2026-12-18) 28.62 / 31.27, sort 0.14 / 0.18 | 2026-12-28, d64046df | full suite, `DefaultZoom` |
 | `VillageTests.Village_ShopSell1000Items_Scrolled_FrameUnderCeiling` | the same | Tick frames 9.17 / 12.89 and 8.89 / 12.63; opening frame (2026-12-18) 13.29 / 10.32, sort 0.20 / 0.17 | 2026-12-28, d64046df | full suite, `DefaultZoom` |
 | `VillageTests.Village_ForgeDismantle1000Items_QuestTaken_Scrolled_FrameUnderCeiling` | the same | Tick frames 8.33 / 11.22 and 8.07 / 12.10; opening frame (2026-12-18) 28.66 / 19.50, sort 4.05 (cold) / 0.18 | 2026-12-28, d64046df | full suite, `DefaultZoom` |
@@ -137,7 +134,7 @@ Harness unless "built game" is named; ms; pairs "a / b" in Conditions order are 
 - Lists draw only the shown slots, so scrolled frames cost about the same with 1000 slots as with 10 000, and a 100-line list costs what a screenful does.
 - A warm `Pit.StashOrder.Sort` of 10 000 items takes about 1.3 to 1.75 ms; a run's first sort also carries a one-time cold cost.
 - The windows' p99 ceilings were set with Yura's OK (2026-12-19) at 1.5 times the highest p99 measured [Yura]; the runs behind them drew at `MaxZoom`, so they are looser at `DefaultZoom`, which the window sets use since 2026-12-23 (older window numbers don't compare).
-- The 40 walkers' p99 has gone red in a whole suite twice (14.36 on 0193cc69, 14.59 on f2ead981) and was green alone, averages unmoved, cause not found (the first hits' prewarm not ruled out); one pair can't judge this p99 (green runs of one night spanned 10.24 to 13.62), so no ceiling was raised: look at it in the next whole suite on `main`.
+- The 40 walkers' p99 goes red in whole suites and is green alone, averages unmoved, cause not found; green runs of one night spanned 10.24 to 13.62, so one pair can't judge it.
 - A busy PC turns these sets red: another program's build put the tavern's p99 at 20.27 ms (4.44 alone on average, p99 6.22), and on a slow evening the village's p99 was 14.33 and the Sell tab's 47.14.
 - The window sets time the overlay canvas at the batchmode screen's 640×480 whatever the fixture's size; no set times the quests and settings windows over the drawn field.
 - The walkers' first frame costs under 1 ms, so their pool needs no prewarm.
@@ -146,6 +143,7 @@ Harness unless "built game" is named; ms; pairs "a / b" in Conditions order are 
 
 | Test | Ceiling | Last value | When, commit | Conditions |
 |---|---|---|---|---|
+| `OutpostFramesTests.FirstEntryAndItsFrames_Printed`, `ReturnAndItsFrames_Printed` | printed | the switch's longest frame, median (worst), 1920×1080: the outpost's first entry 37.79 (40.13), a return 38.50 (45.31); the fields' 55.63 (55.71), 56.70 (59.78). 640×480: 36.78, 36.74; 58.55, 57.24 | 2026-12-31, 05a03410 | harness, `MaxZoom`, three noisy runs |
 | Switch from the village into the field, longest frame (no test) | - | 89 to 96 ms, in full darkness; without the fade about 100 ms are seen | 2026-12-24, - | built development game, 1920×1080, held at 60 fps, before the water |
 | First visit, the frame of the switch, still bright (no test) | - | 76 ms, against 152 to 160 without the fade | 2026-12-24, - | same |
 
@@ -210,24 +208,29 @@ Harness unless "built game" is named; ms; pairs "a / b" in Conditions order are 
 
 ## The big field's ticks
 
-All on Yura's PC, the EditMode harness, ms per tick as average / p99 / worst; two or more values are separate runs.
+All on Yura's PC, the EditMode harness, ms per tick as average / p99 / worst; two or more values are separate runs. The rows of 05a03410 are medians of three noisy runs (Discord, Medal and two `L2.bin` took 27 to 57 % of the graphics card, 10 to 36 % of the processor): not for comparing.
 
 | Test | Ceiling | Last value | When, commit | Conditions |
 |---|---|---|---|---|
-| `StressTests.BigField_FourGroups_TickUnderCeiling` | `TickCeilingMs` 10 (average), `BigFieldWorstTickCeilingMs` 20, `SpawnTickCeilingMs` 10 | three runs 1.094 to 1.188 / 2.233 to 3.276 / 3.586 to 4.001; spawn tick 4.978 to 5.514 | 2026-12-29, c5868b0b | two `L2.bin` open |
-| `ShippedLocationsTests.GroupsInTheOutpost_ZonesFull_TickUnderCeiling` | the same three | 1.088 / 1.474 / 1.687; spawn tick 5.220 | 2026-12-29, c5868b0b | as above |
-| `ShippedLocationsTests.GroupsInEveryLocation_ZonesFull_TickUnderCeiling` | the same three | 1.400 / 1.928 / 2.108; spawn tick 5.647 | 2026-12-29, c5868b0b | as above |
-| `StressTests.BigField_FullLoopedBars_TickUnderCeiling` | `TickCeilingMs` 10, `BigFieldWorstTickCeilingMs` 20 | 1.191 / 2.720 / 5.389 | 2026-12-28, 97ccc814 | full suite, `L2.bin` open |
-| `StressTests.BigField_Archers_TickUnderCeiling` | `TickCeilingMs` 10, `BigFieldWorstTickCeilingMs` 20 | 1.213 / 2.424 / 5.140; arrows in the air after 283 of 600 ticks (floor 60), 1.00 on average; 793 requests closing 38 799 cells | 2026-12-28, 97ccc814 | full suite, `L2.bin` open |
-| `StressTests.BigField_EveryoneInAStance_TickUnderCeiling` | `TickCeilingMs` 10, `BigFieldWorstTickCeilingMs` 20 | 1.086 / 2.325 / 3.586 | 2026-12-28, 97ccc814 | full suite, `L2.bin` open |
-| `StressTests.BigField_LongWaysRound_Printed` | printed | 1.147 / 3.353 / 4.512; 1496 requests closing 221 502 cells | 2026-12-28, 97ccc814 | full suite, `L2.bin` open; camp walled (`WalledCamp`) |
-| `StressTests.BigField_ZoneRoundTheStream_TickUnderCeiling` | `TickCeilingMs` 10, `BigFieldWorstTickCeilingMs` 20 | 1.093 / 1.774 / 2.071; 1852 requests closing 28 472 cells; its round with a walking shooter 1.170 / 2.098 / 2.183 and 1.093 / 1.716 / 1.818 (2026-12-25, bc51a8e2) | 2026-12-28, 97ccc814 | full suite, `L2.bin` open |
-| `StressTests.BigField_GroupsRoundObstacles_TickUnderCeiling` | `TickCeilingMs` 10, `BigFieldWorstTickCeilingMs` 20 | average, worst (requests, cells): standing targets 1.288, 4.806 (1410, 59 469), walking 1.488, 6.382 (2992, 506 723); with bows 1.304, 4.946 (1560, 81 865) and 1.570, 4.907 (2174, 499 446). Once 33.207 (red, 2026-12-26; a tick with no path request) | 2026-12-28, 97ccc814 | full suite, `L2.bin` open |
-| `StressTests.BigField_ZonesRoundObstacles_TickUnderCeiling` | `TickCeilingMs` 10, `BigFieldWorstTickCeilingMs` 20 | 3.546 / 12.297 / 15.210; elsewhere the worst 14.7 to 18.7, red 22.06, 21.21 | 2026-12-28, 7169807a | full suite; camp walled |
-| `StressTests.BigField_PathSearchesPerTick_Printed` | `LongOrderTicks` (arrival of the long orders) | three runs 1.339 to 1.504 average, worst 4.342 to 8.553, run system by system; 2.85 requests a tick | 2026-12-29, c5868b0b | two `L2.bin` open |
-| `StressTests.BigField_StanceAgainstPlain_BySystem_Printed` | printed | plain 1.327 / 2.445 / 5.163, 1787 requests closing 40 984 cells; stance 1.295 / 2.388 / 4.782, 1651 closing 39 033 | 2026-12-28, 97ccc814 | full suite, `L2.bin` open |
-| `StandCrowdTests.MoreAskersThanCells_Printed` | printed (asserts only the stand searches' share) | average at a wall 13.568 and 13.419, over a stream 7.857 and 7.577; worst ticks 32 to 36 (2026-12-25, the run with the stands) | 2026-12-25, fd695254 | 48 characters and 48 enemies with bows; two `L2.bin` open |
-| `StandCrowdTests.GroupOrderedAcross_TickUnderCeiling` | `TickCeilingMs` 10 (average) | across a stream 0.9 average, worst 8.421; no way 2.4 average, worst 6.535; later no way worst 42.910 and, second run, 4.990 | 2026-12-25, c91141a3 (the no way 42.910 and 4.990: fd695254) | 12 ordered in one tick |
+| `StressTests.BigField_FourGroups_TickUnderCeiling` | `TickCeilingMs` 10, `BigFieldWorstTickCeilingMs` 20, `SpawnTickCeilingMs` 10 | 1.213 / 2.607 / 4.552; spawn tick 4.752 | 2026-12-31, 05a03410 | noisy |
+| `ShippedLocationsTests.GroupsInTheOutpost_ZonesFull_TickUnderCeiling` | the first two | 0.930 / 1.600 / 1.853 | 2026-12-31, 05a03410 | as above |
+| `ShippedLocationsTests.GroupsInTheFields_ZonesFull_TickUnderCeiling` | the first two | 0.973 / 1.547 / 1.881 | 2026-12-31, 05a03410 | as above |
+| `ShippedLocationsTests.GroupsInEveryLocation_ZonesFull_TickUnderCeiling` | the first two | 1.840 / 2.576 / 3.034 | 2026-12-31, 05a03410 | as above |
+| `ShippedLocationsTests.EveryLocationEnteredInOneTick_UnderSpawnCeiling` | `SpawnTickCeilingMs` 10 | median (worst of three runs): all four at once entry 3.712 (4.418), freeze 0.332 (0.451), return 1.846 (2.540); the field alone 2.242 (3.118), 0.268 (0.466), 1.125 (1.649) | 2026-12-31, 05a03410 | as above |
+| `ShippedLocationsTests.EntryReturnAndFreezeInOneTick_UnderSpawnCeiling` | `SpawnTickCeilingMs` 10 | 2.582 (3.430) | 2026-12-31, 05a03410 | as above |
+| `ShippedLocationsTests.UnmetVisit_QuestProgress_Printed` | printed | µs a tick, with / without the unmet Visit: 3 characters 11.62 / 8.66, 50 in 10 groups 18.74 / 9.43 | 2026-12-31, 48eea799 | `QuestProgressSystem` alone, three noisy runs |
+| `StressTests.OneCrowdedLocation_200Units_EnemiesCharge` | `TickCeilingMs` 10 (average) | 3.291 / 5.046 / 6.184, run system by system 3.871 / 6.780 / 14.887; 3950 charges, 3923 blows | 2026-12-31, 05a03410 | as above |
+| `StressTests.BigField_FullLoopedBars_TickUnderCeiling` | the first two | 1.347 / 2.651 / 4.277 | 2026-12-31, 05a03410 | as above |
+| `StressTests.BigField_Archers_TickUnderCeiling` | the first two | 1.472 / 3.015 / 4.893 (once 11.302); arrows in the air after 320 of 600 ticks; 843 requests closing 39 018 cells | 2026-12-31, 05a03410 | as above |
+| `StressTests.BigField_EveryoneInAStance_TickUnderCeiling` | the first two | 1.254 / 2.503 / 4.037 | 2026-12-31, 05a03410 | as above |
+| `StressTests.BigField_LongWaysRound_Printed` | printed | 1.368 / 4.043 / 4.567; 1586 requests closing 221 986 cells | 2026-12-31, 05a03410 | as above |
+| `StressTests.BigField_ZoneRoundTheStream_TickUnderCeiling` | the first two | 1.334 / 2.149 / 2.700; 2063 requests closing 29 359 cells; its round with a walking shooter 1.261 / 2.066 / 2.168 | 2026-12-31, 05a03410 | as above |
+| `StressTests.BigField_GroupsRoundObstacles_TickUnderCeiling` | the first two | average, worst (requests, cells): standing targets 1.450, 4.770 (1502, 59 658), walking 1.606, 5.900 (3089, 375 525); with bows 1.518, 5.273, once 13.730 (1657, 82 078) and 1.755, 5.949 (2272, 320 393) | 2026-12-31, 05a03410 | as above |
+| `StressTests.BigField_ZonesRoundObstacles_TickUnderCeiling` | the first two | 4.118 / 12.978 / 16.539; once 21.560 (red) | 2026-12-31, 05a03410 | as above |
+| `StressTests.BigField_PathSearchesPerTick_Printed` | `LongOrderTicks` (arrival of the long orders) | 1.386 to 1.916 average, worst 7.235 to 9.326, run system by system; 3.02 requests a tick; the long orders arrive in 1014 to 1136 ticks | 2026-12-31, 05a03410 | as above |
+| `StressTests.BigField_StanceAgainstPlain_BySystem_Printed` | printed | plain 1.554 / 3.345 / 8.982, 1812 requests closing 40 496 cells; stance 1.598 / 3.577 / 7.993, 1737 closing 39 385 | 2026-12-31, 05a03410 | as above |
+| `StandCrowdTests.MoreAskersThanCells_Printed` | printed (asserts only the stand searches' share) | average at a wall 13.568 and 13.419, over a stream 7.857 and 7.577; worst ticks 32 to 36 | 2026-12-25, fd695254 | 48 characters and 48 enemies with bows; two `L2.bin` open |
+| `StandCrowdTests.GroupOrderedAcross_TickUnderCeiling` | `TickCeilingMs` 10 (average) | across a stream 0.9 average, worst 8.421; no way 2.4 average, worst 6.535; later no way worst 42.910 and, second run, 4.990 | 2026-12-25, c91141a3 | 12 ordered in one tick |
 
 **What it means for later work:**
 - `BigField_ZonesRoundObstacles` is nearest `BigFieldWorstTickCeilingMs` (20). The ticks everything falls on close 27 877, 27 748, 32 084, 32 131, 32 840 and 32 818 cells: compare a red run's cells with these, not only its time.
@@ -235,10 +238,10 @@ All on Yura's PC, the EditMode harness, ms per tick as average / p99 / worst; tw
 - A path search costs about 0.33 µs per closed cell with the smoothing, one request closes at most `MaxSearchNodes` (8000); the worst ticks are searches landing on one tick. Estimate, not measured: a wedged group of 4 on partial paths costs about 10.6 ms in one tick of every `RepathIntervalTicks`; no stress case covers it.
 - 96 units searching a long way round in one tick make ticks of 32 to 36 ms, with or without the stand rule; so `StandCrowdTests` asserts only that stand searches keep to their share.
 - Stands (shooting from the own side) cost nothing without bows. With bows they about doubled `CharacterDecisionSystem`'s time (0.9 to 1.6 ms).
-- A pack taunted from behind a fence (1.779 / 4.976 / 5.466) pays for its long walk round, which goes on well after the taunt: don't read it as the price of a taunt.
+- A pack taunted from behind a fence pays for its long walk round, not for the taunt.
 - Walking each partial leg to its end without searching on the way made a long order slower (1408 ticks against 1169): don't go back to it.
 - Walls must be created with their whole archetype and one collider per size: before that `LocationBootstrapSystem` took 2.9 to 3.3 ms of the spawn tick, after it 0.68 to 0.69.
-- Comparisons break when the scenario changes: the walkers' cells (before 3d04c30b), the camp's new gates (non-walled `BigField_*`, 2026-12-25), the outpost, whose enemies `BigField_*` holds too (16bb1be2), since the territories nearly every `BigField_*` case (strays go home, groups remember longer), and the `VillageTests` of full suites before 9e6f53b9, whose hero in the field stood idle. Requests, cells and the printed count of tick frames with a fight tell. A set that counts them leaves the frame after each tick out of its other frames.
+- Comparisons break when the scenario changes: `BigField_*` has held no other place's enemies since a place nobody is in freezes, and the `VillageTests` of full suites before 9e6f53b9 had an idle hero in the field. Requests, cells and the printed count of tick frames with a fight tell. A set that counts them leaves the frame after each tick out of its other frames.
 - Don't read an outlier or a p99 as the code's: the PC alone gave single ticks of 13.6, 42.910 and 52.3 ms; the stance field's worst tick once took 29.523 ms with 3.737 inside the systems; the garbage collector was found in some such ticks. Path requests and closed cells of one commit are deterministic, compare those too.
 
 ## Stress tests (`StressTests`)
@@ -277,7 +280,7 @@ All on Yura's PC, the EditMode harness, ms per tick as average / p99 / worst; tw
 | `SyncViews_FightingCrowd_AllTinted_UnderCeiling` | 2, worst 15 | 0.263 / 1.652. Frame first tinting 237 enemies 0.609 | 2026-12-28, 7169807a | full suite |
 | `MoveTrails_50PushedAnd50Charging_SyncUnderCeiling` | `ViewSyncCeilingMs` 2, worst 15 | 0.470 / 1.723 | 2026-12-28, 7169807a | with `UnitViews.Sync` |
 | `HitEffects_50Fighting_SyncUnderCeiling` | 2, worst 15 | 0.119 / 0.719, new tick 0.443 | 2026-12-28, 7169807a | full suite |
-| `HitEffects_50Areas_SyncUnderCeiling` | 2, worst 15 | 1.324 / 7.137, new tick 3.656; before the strips 0.381 / 1.968 | 2026-12-28, 7169807a | full suite |
+| `HitEffects_50Areas_SyncUnderCeiling` | 2, worst 15 | 1.580 / 8.233, new tick 4.308 | 2026-12-31, 05a03410 | three noisy runs; once 2.616 (red) |
 | `HitEffects_BurstsInACrowd_SyncUnderCeiling` | 2, worst 15 | 0.762 / 4.256, new tick 1.908; first past the prewarm 6.824, 220 objects | 2026-12-28, 7169807a | 1406 parts, with Meteor |
 | `HitNumbers_150Active_SyncUnderCeiling` | 2 | 0.887 / 1.466 | 2026-12-27, 7a8d887e | full suite, two `L2.bin` open |
 | `ProjectileViews_100Flying_SyncUnderCeiling` | 2, worst 15 | 0.057 / 0.363 | 2026-12-28, 7169807a | full suite |
@@ -327,7 +330,7 @@ All on Yura's PC, the EditMode harness, ms per tick as average / p99 / worst; tw
 
 | Atlas | Ceiling | Last value | When, commit | Conditions |
 |---|---|---|---|---|
-| `UnitsAtlas.spriteatlasv2` (throwaway script) | 1 page (`LooksTests.UnitSprites_OnOnePage`) | 5387 sprites on 1 page, 4096×2048 RGBA32, 32 MB, 57 % full (rectangles with padding); limited to 2048 it was 2 pages, 18 MB, and drew no faster: brawl's tick frames 15.96 ± 0.05 ms on 2 pages, 15.63 ± 0.17 on 1 in the harness, main thread 7.15 on both built, the same draw calls (be817575) | 2026-12-29, - | StandaloneWindows64, padding 2 |
+| `UnitsAtlas.spriteatlasv2` (throwaway script) | 1 page (`LooksTests.UnitSprites_OnOnePage`) | 6644 sprites on 1 page, 4096×2048 RGBA32, 32 MB, 71 % full (rectangles with padding); limited to 2048 it was 2 pages, 18 MB, and drew no faster: brawl's tick frames 15.96 ± 0.05 ms on 2 pages, 15.63 ± 0.17 on 1 in the harness, main thread 7.15 on both built, the same draw calls (be817575) | 2026-12-31, - | StandaloneWindows64, padding 2 |
 | `HitsAtlas.spriteatlasv2` (throwaway script) | no effect split (`HitArtImportTests.SpellSheets_EachOnOnePage`) | 1189 sprites on 1 page, 4096×2048 RGBA32, 32 MB, 54 % full | 2026-12-29, - | |
 
 ## Balance report memory (`BalanceReport`)

@@ -42,7 +42,7 @@ namespace Pit.Tests.Roster
             economy.HireCost = 1000;
             sim.SetSingleton(economy);
             sim.Gold = 100000;
-            long cost = economy.CalculateHireCost(1);
+            long cost = economy.CalculateHireCost(1, 0);
             Assert.That(cost, Is.GreaterThan(0), "precondition: the second hire is paid");
             var hero = sim.Hire("second", "warrior");
 

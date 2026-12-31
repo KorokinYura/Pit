@@ -1,6 +1,6 @@
 # The demo's story
 
-**Planned, but the outpost's soldiers and the training up to the rat king's death.** The story, the people and the quests of the [demo](demo.md). The English texts: [demo-texts.md](demo-texts.md).
+**Planned, but the outpost's soldiers, the training, and Marta with the quests of the fields (`meat_will_do` opens nothing until the old forest is built).** The story, the people and the quests of the [demo](demo.md). The English texts: [demo-texts.md](demo-texts.md).
 
 ## What happened
 
@@ -118,6 +118,10 @@ Each comes on the board once its location's first main quest is done, the swamp'
 - It can't be completed. It is a reference and the end of the demo. **[Yura]**
 - It has no objectives either. Built, it needs a rule of its own: today the content build refuses a quest without objectives, and one with none would count as finished.
 - It can be taken and abandoned like any other and gives no reward.
+
+### The old board quests
+
+- The four quests of the board from before the demo (`king_slayer`, `veteran`, `rat_hunt`, `tail_collector`) and the old `field` are not in new games. An old save loses nothing: it finishes the chain it began, and keeps the field it has open. **[Yura]**
 
 ## The dead in the mine
 

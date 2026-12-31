@@ -217,7 +217,7 @@ namespace Pit.Sim.Content
         /// <summary>
         /// Tiles a second the user runs straight at the target before the blow, on every level; 0: no charge. Finite and ≥ 0;
         /// above 0 only on an active skill with one blow at one chosen enemy (no AreaRadius, no ProjectileSpeed, a HitCount of 1)
-        /// that is no toggle and nobody's basic attack. Never a consumable's use skill or an enemy's, and nothing upgrades it.
+        /// that is no toggle, a class's or an enemy's, but nobody's basic attack. Never a consumable's use skill, and nothing upgrades it.
         /// </summary>
         public float ChargeSpeed;
         /// <summary>
@@ -473,14 +473,19 @@ namespace Pit.Sim.Content
         public List<QuestObjectiveDefinition> Objectives = new List<QuestObjectiveDefinition>();
         /// <summary>A quest that must be completed first; null for none.</summary>
         public string? Requires;
+        /// <summary>The level the player's highest character must have before it can be taken; 0 for none.</summary>
+        public int RequiredLevel;
         /// <summary>The NPC that gives it, who stands in some location; null for a quest of the board.</summary>
         public string? Giver;
         public bool IsRepeatable;
         public int RewardGold;
         public int RewardActiveCharacterSlots;
+        public int RewardFreeHires;
         public List<QuestRewardDefinition> RewardItems = new List<QuestRewardDefinition>();
         /// <summary>A step of the training; its quests are one chain.</summary>
         public bool IsTraining;
+        /// <summary>No longer given; kept for the saves that have it.</summary>
+        public bool IsRetired;
         /// <summary>The locations its claim opens.</summary>
         public List<string> OpensLocations = new List<string>();
     }
@@ -490,13 +495,13 @@ namespace Pit.Sim.Content
         public QuestObjectiveKind Kind;
         /// <summary>Kill and HitEnemy only.</summary>
         public string? Enemy;
-        /// <summary>Kill only; null = any location.</summary>
+        /// <summary>Kill (null = any location) and Visit only.</summary>
         public string? Location;
-        /// <summary>BringItems and WearItem only.</summary>
+        /// <summary>BringItems, WearItem and Craft only.</summary>
         public string? Item;
         /// <summary>TalkTo only.</summary>
         public string? Npc;
-        /// <summary>Kills, items, hits, or the level to reach; 1 for the others.</summary>
+        /// <summary>Kills, items, hits, crafts, the level to reach, or characters; 1 for the others.</summary>
         public int Count = 1;
     }
 

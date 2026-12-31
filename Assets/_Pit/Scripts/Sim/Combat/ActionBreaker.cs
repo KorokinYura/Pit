@@ -37,7 +37,7 @@ namespace Pit.Sim.Combat
             }
         }
 
-        /// <summary>The unit must be one in a location; an enemy has no charge.</summary>
+        /// <summary>The unit must be one in a location; most enemies have no charge.</summary>
         public void Break(Entity unit)
         {
             _swings.SetComponentEnabled(unit, false);

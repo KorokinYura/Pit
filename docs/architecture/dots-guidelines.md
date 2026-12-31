@@ -58,7 +58,8 @@ Everything else (lifecycle, update order, queries, storage, structural changes, 
 - One component = one idea. `Health { Current }` (max HP is a stat, `StatType.MaxHp`), not a 20-field "creature module". Split when fields are read by different systems.
 - Frequently toggled state flags: `IEnableableComponent` (`Dead`, `Fallen`, `StatsDirty`). Adding/removing a component (a structural change) only for rare transitions.
 - Lists on an entity: `DynamicBuffer<T>` (inventory, stat modifiers, active effects, skill bar). Buffers that can grow large or vary a lot (inventories, the stash, equipment, quest and buyback lists) use `[InternalBufferCapacity(0)]`, so the chunk keeps only a header. Without the attribute a buffer takes 128 bytes of the chunk on every unit; one that is short on enemies gets a smaller number (`SkillCooldown`: 4 entries, 32 bytes; a character that has used more than 4 skills keeps them on the heap).
-- **The chunk budget: an enemy's chunk holds at least 16 (Plan 06 M7).** A chunk is 16 KB whatever is in it, so every byte on a unit leaves room for fewer of them, and the queries over all units (movement, AI, effects) load more chunks for the same crowd; chunks are split by location besides. A new stat costs an enemy 8 bytes (base and final). `TauntTests.Enemy_ChunkHoldsSixteen` holds the budget: when it fails, make components smaller or move a buffer out of the chunk, don't lower the number.
+- **The chunk budget: an enemy's chunk holds at least 16 (Plan 06 M7), with one exception, below.** A chunk is 16 KB whatever is in it, so every byte on a unit leaves room for fewer of them, and the queries over all units (movement, AI, effects) load more chunks for the same crowd; chunks are split by location besides. A new stat costs an enemy 8 bytes (base and final). `TauntTests.Enemy_ChunkHoldsSixteen` holds the budget: when it fails, make components smaller or move a buffer out of the chunk, don't lower the number.
+- **The exception:** a kind with `CanCharge` pays for its `Charge` and may hold fewer (`TauntTests.ChargingEnemy_ChunkHoldsFifteen`).
 - Reference to another entity: an `Entity` field. Check `SystemAPI.Exists(e)` / `HasComponent` before use.
 - Stable id for saves and UI: `PersistentId { ulong Value }`. `Entity` itself is not stable across sessions.
 - Content data is not copied into every entity: a component holds a `BlobAssetReference<…>` or a definition index/hash.
@@ -93,8 +94,8 @@ FixedStepSimulationSystemGroup
                      auto-attack and auto-loot → group tactics → group name → skill learning → skill raise → toggle switch → buyback →
                      take quest → abandon → turn in → set appearance (last: a look changes no rule). Rejoin runs before
                      every other hub command, so a rejoining character arrives on up-to-date stats.
-  SimInputGroup      enemy spawn (first) → enemy decisions → rejoin arrivals → character decisions (intents from AI and
-                     manual orders)
+  SimInputGroup      freezing and thawing of locations (first) → enemy spawn → enemy decisions → rejoin arrivals →
+                     character decisions (intents from AI and manual orders)
   SimActionGroup     movement (velocities, first) → skill execution (starts swings and charges) → charges (end, start
                      their blow) → skill impact (lands due swings, launches shots) → effect launches (the shots
                      an effect sends by itself) → projectile flight → effect ticks → regeneration, with toggle upkeep between skill impact and effect ticks; loot pickup last

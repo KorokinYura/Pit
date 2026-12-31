@@ -19,5 +19,11 @@ namespace Pit.Sim.Quests
         LearnSkill = 60,
         /// <summary>A character on autobattle hits an enemy.</summary>
         Autobattle = 70,
+        /// <summary>Run recipes that take an item, Count times while the quest is taken.</summary>
+        Craft = 80,
+        /// <summary>The player has Count characters now, wherever they are.</summary>
+        Hire = 90,
+        /// <summary>Count living members of one group stood in a location at once while the quest is taken.</summary>
+        Visit = 100,
     }
 }

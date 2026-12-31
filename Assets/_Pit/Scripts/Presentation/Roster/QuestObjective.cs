@@ -9,12 +9,12 @@ namespace Pit.Presentation.Roster
     {
         public readonly QuestObjectiveKind Kind;
         public readonly ContentId EnemyId;
-        /// <summary>A Kill objective's location; None for anywhere.</summary>
+        /// <summary>A Kill objective's location, None for anywhere, or a Visit's.</summary>
         public readonly ContentId LocationId;
         public readonly ContentId ItemId;
         /// <summary>A TalkTo objective's NPC.</summary>
         public readonly ContentId NpcId;
-        /// <summary>Kills, items, hits or the level asked; 1 for what is done or not.</summary>
+        /// <summary>Kills, items, hits, crafts, characters or the level asked; 1 for what is done or not.</summary>
         public readonly int Count;
 
         public QuestObjective(QuestObjectiveKind kind, ContentId enemyId, ContentId locationId, ContentId itemId, int count, ContentId npcId = default)

@@ -6,6 +6,8 @@ using Pit.Authoring;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Locations;
+using Pit.Sim.Loot;
+using Pit.Sim.Quests;
 using Pit.Sim.Roster;
 using Pit.Sim.Units;
 using Pit.Tests.Support;
@@ -13,13 +15,16 @@ using Pit.Tests.Timing;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
+using Unity.Physics;
+using Unity.Physics.Systems;
 
 namespace Pit.Tests.Performance
 {
     /// <summary>
     /// The simulation tick on the shipped maps with every spawn zone full, measured as <see cref="StressTests"/> measures its crowds
-    /// and under the same ceilings: with groups in the outpost alone, the cellar still to be found, while the enemies of the others stand there and decide, and with
-    /// groups in every location. Nobody dies while it is measured, so the zones stay full; what a death costs is in the crowds' rows.
+    /// and under the same ceilings: with groups in the outpost or in the fields alone, the cellar still to be found, while the others stand frozen with
+    /// all their enemies, and with groups in every location. Nobody dies while it is measured, so the zones stay full; what a death
+    /// costs is in the crowds' rows. The ticks in which a location is entered and freezes are measured by themselves.
     /// </summary>
     [Category("Performance")]
     public sealed class ShippedLocationsTests
@@ -30,10 +35,18 @@ namespace Pit.Tests.Performance
         private const int GroupsPerLocation = 4;
         /// <summary>The ticks after the measured ones that are run system by system, for the printed split.</summary>
         private const int SplitTicks = 100;
+        /// <summary>The one charge anybody has there: the hired warriors haven't learned theirs.</summary>
+        private const string BoarCharge = "boar_charge";
         /// <summary>So that nobody dies while it is measured.</summary>
         private const int SturdyMaxHp = 100_000;
+        /// <summary>New worlds: a location is entered for the first time once in each.</summary>
+        private const int Rounds = 7;
+        /// <summary>What lies on the ground of each location when all of them freeze and thaw in one tick.</summary>
+        private const int LootPerLocation = 100;
         /// <summary>Found by walking from the outpost.</summary>
         private const string HiddenLocation = "cellar";
+        /// <summary>The training's quest that asks for characters together in the fields.</summary>
+        private const string VisitQuest = "two_is_a_company";
 
         [OneTimeSetUp]
         public void RequireSynchronousBurstAndWarmUp()
@@ -42,6 +55,7 @@ namespace Pit.Tests.Performance
 
             // One small run first, so no test's spawn tick measures the cold start (first Burst call, first world).
             new CrowdRun(1, 8, 1, new int2(30, 30)).Measure();
+            WarmUpFreezeAndThaw();
         }
 
         [Test]
@@ -51,39 +65,246 @@ namespace Pit.Tests.Performance
         }
 
         [Test]
+        public void GroupsInTheFields_ZonesFull_TickUnderCeiling()
+        {
+            Measure("fields");
+        }
+
+        [Test]
         public void GroupsInEveryLocation_ZonesFull_TickUnderCeiling()
         {
             Measure(null);
         }
+
+        /// <summary>
+        /// The ticks of a group's first entry into each location, of the location's freeze after it left and of its return, each
+        /// alone; then the same three for every location in one tick, a group in each and loot on the ground: the first is what a late
+        /// save's load costs. The tick after a freeze, in which nothing happens, is what the freeze compares with.
+        /// Printed, the median of the rounds; that load's tick alone has a ceiling.
+        /// </summary>
+        [Test]
+        public void EveryLocationEnteredInOneTick_UnderSpawnCeiling()
+        {
+            using var subscene = new SimulationSubscene();
+            var content = SturdyContent(subscene);
+            var settings = subscene.Find<SimConfigAuthoring>();
+            var locations = content.Locations.Where(location => !location.IsHub).ToList();
+            var alone = locations.ToDictionary(location => location.Key, _ => new EntryTimes());
+            var together = new EntryTimes();
+            using var measured = new MeasuredTime();
+            for (int round = 0; round < Rounds; round++)
+            {
+                using (var sim = FreezingWorld(content, settings))
+                {
+                    var group = NewGroup(sim, "scout");
+                    // Another first one in every round: it pays for the world's first enemies.
+                    int first = round % locations.Count;
+                    foreach (var location in locations.Skip(first).Concat(locations.Take(first)))
+                    {
+                        LeaveAndReturn(sim, new[] { (group, location) }, 0, settings.FreezeDelayTicks, alone[location.Key], measured);
+                        sim.Recall(group);
+                    }
+                }
+
+                using (var sim = FreezingWorld(content, settings))
+                {
+                    sim.ActiveCharacterLimit = locations.Count * GroupSize;
+                    LeaveAndReturn(sim, locations.Select(location => (NewGroup(sim, location.Key), location)).ToArray(), LootPerLocation, settings.FreezeDelayTicks, together, measured);
+                }
+            }
+
+            foreach (var location in locations)
+            {
+                TestContext.WriteLine($"[Stress] {location.Key}, {PlacesIn(location)} enemies, entered by {GroupSize}: {alone[location.Key]}");
+            }
+
+            TestContext.WriteLine($"[Stress] all {locations.Count} locations in one tick, {locations.Sum(PlacesIn)} enemies, {GroupSize} characters in each, and after the first entry {LootPerLocation} items: {together}");
+            Assert.That(together.FirstEntry, Is.LessThan(StressTests.SpawnTickCeilingMs), "every location entered in one tick");
+        }
+
+        /// <summary>
+        /// One tick in which a group enters a location for the first time, another returns to a frozen one and a third freezes, left long
+        /// enough ago: the three locations with the most enemies, the dearest visit to the largest, loot on the ground of the other two. The
+        /// median of the rounds, each in a new world, is under the ceiling.
+        /// </summary>
+        [Test]
+        public void EntryReturnAndFreezeInOneTick_UnderSpawnCeiling()
+        {
+            using var subscene = new SimulationSubscene();
+            var content = SturdyContent(subscene);
+            var settings = subscene.Find<SimConfigAuthoring>();
+            var largest = content.Locations.Where(location => !location.IsHub).OrderByDescending(PlacesIn).Take(3).ToList();
+            var (entered, returnedTo, left) = (largest[0], largest[1], largest[2]);
+            var ms = new List<double>();
+            using var measured = new MeasuredTime();
+            for (int round = 0; round < Rounds; round++)
+            {
+                using var sim = FreezingWorld(content, settings);
+                sim.ActiveCharacterLimit = largest.Count * GroupSize;
+                var newcomers = NewGroup(sim, "newcomer");
+                var returning = NewGroup(sim, "returning");
+                var leaving = NewGroup(sim, "leaving");
+                VisitAndRecall(sim, returning, returnedTo);
+                // The recall's tick is the first one without a group.
+                sim.Tick(settings.FreezeDelayTicks + 1);
+                VisitAndRecall(sim, leaving, left);
+                sim.Tick(settings.FreezeDelayTicks);
+                Assert.That(largest.Select(location => IsFrozen(sim, location)), Is.EqualTo(new[] { true, true, false }), "precondition: the third is the only one awake");
+                Assert.That(EnemiesIn(sim, entered.Key, EntityQueryOptions.IncludeDisabledEntities), Is.Zero, "precondition: nobody was ever in the first");
+                Assert.That(EnemiesIn(sim, returnedTo.Key), Is.Zero, "precondition: the second's enemies wait");
+                Assert.That(EnemiesIn(sim, left.Key), Is.EqualTo(PlacesIn(left)), "precondition: the third's don't yet");
+
+                sim.Queue(new SendGroupRequest { Group = newcomers, LocationId = new ContentId(entered.Key) });
+                sim.Queue(new SendGroupRequest { Group = returning, LocationId = new ContentId(returnedTo.Key) });
+                ms.Add(MeasureTick(sim, measured));
+
+                Assert.That(sim.RejectionReasons(), Is.Empty);
+                Assert.That(largest.Select(location => IsFrozen(sim, location)), Is.EqualTo(new[] { false, false, true }), "two thawed and one froze in this tick");
+                Assert.That(EnemiesIn(sim, entered.Key), Is.EqualTo(PlacesIn(entered)), "the first's enemies were made");
+                Assert.That(EnemiesIn(sim, returnedTo.Key), Is.EqualTo(PlacesIn(returnedTo)), "the second's are back");
+                Assert.That(EnemiesIn(sim, left.Key), Is.Zero, "the third's wait");
+                Assert.That(sim.CountEntitiesWith<GroundItem>(), Is.EqualTo(LootPerLocation), "of the loot only the second's lies there");
+            }
+
+            double median = ms.OrderBy(value => value).ElementAt(ms.Count / 2);
+            TestContext.WriteLine($"[Stress] in one tick {GroupSize} characters enter {entered.Key} for the first time ({PlacesIn(entered)} enemies made), {GroupSize} return to the frozen {returnedTo.Key} ({PlacesIn(returnedTo)}) and {left.Key} freezes ({PlacesIn(left)}), {LootPerLocation} items in each of these two: median of {Rounds} rounds {median:F3} ms, worst {ms.Max():F3} ms");
+            Assert.That(median, Is.LessThan(StressTests.SpawnTickCeilingMs), "an entry, a return and a freeze in one tick");
+        }
+
+        /// <summary>
+        /// What QuestProgressSystem's look at an unmet Visit costs a tick: two worlds side by side, the training's quest taken in both, in one
+        /// without its Visit. Everyone stands in the fields among calm enemies, and the Visit asks for one more than a group has, so each tick
+        /// counts every group's living members. The roster of the training's end and one far larger. Printed, no ceiling.
+        /// </summary>
+        [TestCase(1, 3)]
+        [TestCase(10, 5)]
+        public void UnmetVisit_QuestProgress_Printed(int groups, int groupSize)
+        {
+            using var subscene = new SimulationSubscene();
+            var settings = subscene.Find<SimConfigAuthoring>();
+            using var visiting = StandingInTheFields(settings, groups, groupSize, isVisitAsked: true);
+            using var plain = StandingInTheFields(settings, groups, groupSize, isVisitAsked: false);
+            int visitingPasses = FullPasses(visiting);
+            int plainPasses = FullPasses(plain);
+            var visitingUs = new double[MeasuredTicks];
+            var plainUs = new double[MeasuredTicks];
+            using (var measured = new MeasuredTime())
+            {
+                for (int i = 0; i < MeasuredTicks; i++)
+                {
+                    // Each goes first in every other tick.
+                    bool isVisitingFirst = i % 2 == 0;
+                    if (isVisitingFirst)
+                    {
+                        visitingUs[i] = MeasureQuestProgress(visiting, measured);
+                    }
+
+                    plainUs[i] = MeasureQuestProgress(plain, measured);
+                    if (!isVisitingFirst)
+                    {
+                        visitingUs[i] = MeasureQuestProgress(visiting, measured);
+                    }
+                }
+            }
+
+            var (visit, none) = (SpreadOf(visitingUs), SpreadOf(plainUs));
+            TestContext.WriteLine($"[Perf] {nameof(QuestProgressSystem)}, {groups * groupSize} characters in groups of {groupSize} in the fields, us average / p99 / worst of {MeasuredTicks} ticks: " +
+                $"an unmet Visit {Words(visit)}, the quest without it {Words(none)}, difference {Words(visit - none)}");
+            Assert.That(visiting.ActiveQuests.Single().Progress[1], Is.EqualTo(groupSize), "a whole group was counted, and the Visit is unmet");
+            Assert.That(FullPasses(visiting), Is.EqualTo(visitingPasses), "no full pass with the Visit");
+            Assert.That(FullPasses(plain), Is.EqualTo(plainPasses), "nor without it");
+        }
+
+        /// <summary>A warm world of the shipped content whose characters stand in the fields under manual control, the quest taken.</summary>
+        private SimTestWorld StandingInTheFields(SimConfigAuthoring settings, int groups, int groupSize, bool isVisitAsked)
+        {
+            var content = new ShippedContent().Create();
+            content.Enemies.ForEach(enemy => enemy.Temperament = Temperament.Passive);
+            var quest = content.Quests.Find(candidate => candidate.Key == VisitQuest);
+            var visit = quest.Objectives.Single(objective => objective.Kind == QuestObjectiveKind.Visit);
+            Assert.That(quest.Objectives.IndexOf(visit), Is.EqualTo(1), "precondition: the Visit is the second objective");
+            visit.Count = groupSize + 1;
+            if (!isVisitAsked)
+            {
+                quest.Objectives.Remove(visit);
+            }
+
+            var sim = FreezingWorld(content, settings);
+            try
+            {
+                sim.ActiveCharacterLimit = groups * groupSize;
+                for (int i = 0; i < groups; i++)
+                {
+                    var group = NewGroup(sim, $"visitor {i}", groupSize);
+                    sim.SendGroup(group, visit.Location!);
+                    Assert.That(sim.RejectionReasons(), Is.Empty, "precondition: sent");
+                    foreach (var member in sim.EntityManager.GetBuffer<GroupMemberEntry>(group, true).AsNativeArray().ToArray())
+                    {
+                        sim.SetAutoAttack(member.Character, false);
+                        sim.SetControlMode(member.Character, ControlMode.Manual);
+                    }
+                }
+
+                sim.EntityManager.GetBuffer<CompletedQuest>(sim.QuestLogEntity).Add(new CompletedQuest { QuestId = new ContentId(quest.Requires!) });
+                sim.TakeQuest(VisitQuest);
+                Assert.That(sim.RejectionReasons(), Is.Empty, "precondition: taken");
+                for (int i = 0; i < WarmUpTicks; i++)
+                {
+                    sim.TickBySystem(new Dictionary<string, double>());
+                }
+
+                return sim;
+            }
+            catch
+            {
+                sim.Dispose();
+                throw;
+            }
+        }
+
+        /// <summary>One tick run system by system; the microseconds of QuestProgressSystem in it.</summary>
+        private double MeasureQuestProgress(SimTestWorld sim, MeasuredTime measured)
+        {
+            var split = new Dictionary<string, double>();
+            sim.TickBySystem(split);
+            measured.Add(split.Values.Sum());
+            return split.Single(system => system.Key.EndsWith(nameof(QuestProgressSystem))).Value * 1000.0;
+        }
+
+        private int FullPasses(SimTestWorld sim)
+        {
+            var handle = sim.World.Unmanaged.GetExistingUnmanagedSystem<QuestProgressSystem>();
+            return sim.World.Unmanaged.GetUnsafeSystemRef<QuestProgressSystem>(handle).FullPasses;
+        }
+
+        /// <summary>Average, p99 and worst.</summary>
+        private double3 SpreadOf(double[] values)
+        {
+            return new double3(values.Average(), values.OrderBy(value => value).ElementAt((int)(values.Length * 0.99)), values.Max());
+        }
+
+        private string Words(double3 spread) => $"{spread.x:F2} / {spread.y:F2} / {spread.z:F2}";
 
         /// <summary>Four groups of four warriors a location, each in the middle of a zone of its own, among enemies that all attack first.</summary>
         /// <param name="only">The one location with groups in it, or null for groups in every one; the zones are full everywhere.</param>
         private void Measure(string? only)
         {
             using var subscene = new SimulationSubscene();
-            var content = new ContentAssetConverter(new MapReader()).Convert(subscene.Catalog.Assets);
-            new ShippedContent().MakeEnemiesAggressive(content);
-            content.Classes.Find(characterClass => characterClass.Key == "warrior").BaseStats.MaxHp = SturdyMaxHp;
-            foreach (var enemy in content.Enemies.FindAll(enemy => !enemy.IsDummy))
-            {
-                enemy.Stats.MaxHp = SturdyMaxHp;
-            }
-
+            var content = SturdyContent(subscene);
+            var settings = subscene.Find<SimConfigAuthoring>();
+            Assert.That(settings.FreezeDelayTicks, Is.Positive, "precondition: the game freezes locations");
             var dummies = content.Enemies.Where(enemy => enemy.IsDummy).Select(enemy => enemy.Key).ToList();
             var locations = content.Locations.Where(location => !location.IsHub).ToList();
             var fought = locations.Where(location => only == null || location.Key == only).ToList();
+            var frozen = locations.Except(fought).ToList();
             Assert.That(fought, Is.Not.Empty, "precondition");
-            using var sim = new SimTestWorld(content, 1, subscene.Find<SimConfigAuthoring>());
+            using var sim = new SimTestWorld(content, 1, settings, freezeDelayTicks: settings.FreezeDelayTicks);
             using var measured = new MeasuredTime();
             var stopwatch = Stopwatch.StartNew();
             sim.Tick();
-            double spawnTickMs = stopwatch.Elapsed.TotalMilliseconds;
-            measured.Add(spawnTickMs);
-            foreach (var location in locations)
-            {
-                Assert.That(EnemiesIn(sim, location.Key), Is.EqualTo(PlacesIn(location)), $"every zone of {location.Key} filled on the first tick");
-            }
-
+            double firstTickMs = stopwatch.Elapsed.TotalMilliseconds;
+            measured.Add(firstTickMs);
+            VisitAndLeave(sim, frozen, settings.FreezeDelayTicks);
             if (only != null)
             {
                 // Closed, as in the training: its door is looked for in every tick.
@@ -91,7 +312,7 @@ namespace Pit.Tests.Performance
             }
 
             sim.Gold = 1_000_000_000L;
-            sim.ActiveCharacterLimit = fought.Count * GroupsPerLocation * GroupSize;
+            sim.ActiveCharacterLimit += fought.Count * GroupsPerLocation * GroupSize;
             var fighters = new List<Entity>();
             foreach (var location in fought)
             {
@@ -105,7 +326,19 @@ namespace Pit.Tests.Performance
                 }
             }
 
-            sim.Tick(WarmUpTicks);
+            foreach (var location in fought)
+            {
+                Assert.That(EnemiesIn(sim, location.Key), Is.EqualTo(PlacesIn(location)), $"every zone of {location.Key} filled when the first group came");
+            }
+
+            var charges = new ChargeCounts(new ContentId(BoarCharge));
+            charges.Look(sim, isCounted: false);
+            for (int i = 0; i < WarmUpTicks; i++)
+            {
+                sim.Tick();
+                charges.Look(sim, isCounted: true);
+            }
+
             var ms = new double[MeasuredTicks];
             var living = locations.ToDictionary(location => location.Key, _ => new List<int>());
             var struck = new HashSet<Entity>();
@@ -115,6 +348,7 @@ namespace Pit.Tests.Performance
                 sim.Tick();
                 ms[i] = stopwatch.Elapsed.TotalMilliseconds;
                 measured.Add(ms[i]);
+                charges.Look(sim, isCounted: true);
                 struck.UnionWith(sim.Events<HitEvent>().Where(hit => hit.Amount > 0).Select(hit => hit.Source));
                 foreach (var location in locations)
                 {
@@ -128,13 +362,22 @@ namespace Pit.Tests.Performance
                 sim.TickBySystem(split);
             }
 
-            TestContext.WriteLine($"[Stress] shipped locations, groups in {string.Join(", ", fought.Select(location => location.Key))}: {fighters.Count} characters, {struck.Count(fighters.Contains)} of them hit an enemy, {sim.CountEntitiesWith<EnemyUnit>()} enemies; {ms.Average():F3} ms per tick (average), p99 {ms.OrderBy(tick => tick).ElementAt((int)(ms.Length * 0.99)):F3} ms, worst {ms.Max():F3} ms, spawn tick {spawnTickMs:F3} ms");
+            TestContext.WriteLine($"[Stress] shipped locations, groups in {string.Join(", ", fought.Select(location => location.Key))}: {fighters.Count} characters, {struck.Count(fighters.Contains)} of them hit an enemy, {sim.CountEntitiesWith<EnemyUnit>()} enemies; {ms.Average():F3} ms per tick (average), p99 {ms.OrderBy(tick => tick).ElementAt((int)(ms.Length * 0.99)):F3} ms, worst {ms.Max():F3} ms, the world's first tick {firstTickMs:F3} ms");
             TestContext.WriteLine($"[Stress]   living enemies in a tick, fewest and average: {string.Join(", ", living.Select(location => $"{location.Key} {location.Value.Min()} and {location.Value.Average():F1}"))}");
+            TestContext.WriteLine($"[Stress]   charges started {charges.Started.Take(WarmUpTicks).Sum()} in the warm-up's {WarmUpTicks} ticks, {charges.Started.Skip(WarmUpTicks).Sum()} in the measured {MeasuredTicks}");
             TestContext.WriteLine($"[Stress]   average ms per tick by system, in {SplitTicks} ticks after them (jobs completed after each system, so slower than a plain tick): {default(SystemTimes).Slowest(split, SplitTicks)}");
+            TestContext.WriteLine($"[Stress]   the physics group {split.Where(entry => entry.Key.EndsWith(nameof(PhysicsSystemGroup))).Sum(entry => entry.Value) / SplitTicks:F3} ms of it; bodies of walls: {string.Join(", ", locations.Select(location => $"{location.Key} {WallsIn(sim, location.Key)}"))}");
             Assert.That(ms.Average(), Is.LessThan(StressTests.TickCeilingMs));
             Assert.That(ms.Max(), Is.LessThan(StressTests.BigFieldWorstTickCeilingMs), "the worst tick");
-            Assert.That(spawnTickMs, Is.LessThan(StressTests.SpawnTickCeilingMs), "the spawn tick");
-            foreach (var location in locations)
+            Assert.That(firstTickMs, Is.LessThan(StressTests.SpawnTickCeilingMs), "the world's first tick");
+            foreach (var location in frozen)
+            {
+                Assert.That(living[location.Key].Max(), Is.Zero, $"no enemy of {location.Key} is enabled without a group");
+                Assert.That(EnemiesIn(sim, location.Key, EntityQueryOptions.IncludeDisabledEntities), Is.EqualTo(PlacesIn(location)), $"they all wait in {location.Key}");
+                Assert.That(DynamicBodiesIn(sim, location.Key), Is.Zero, $"no dynamic body in {location.Key} without a group");
+            }
+
+            foreach (var location in fought)
             {
                 Assert.That(living[location.Key].Min(), Is.EqualTo(PlacesIn(location)), $"the zones of {location.Key} stayed full");
             }
@@ -147,13 +390,142 @@ namespace Pit.Tests.Performance
             Assert.That(idle.Select(group => group.Key), Is.Empty, "every group hit an enemy in the measured ticks");
         }
 
+        /// <summary>The shipped content whose warriors and enemies never die of a fight, the enemies all attacking first.</summary>
+        private ContentDefinitions SturdyContent(SimulationSubscene subscene)
+        {
+            var content = new ContentAssetConverter(new MapReader()).Convert(subscene.Catalog.Assets);
+            new ShippedContent().MakeEnemiesAggressive(content);
+            content.Classes.Find(characterClass => characterClass.Key == "warrior").BaseStats.MaxHp = SturdyMaxHp;
+            foreach (var enemy in content.Enemies.FindAll(enemy => !enemy.IsDummy))
+            {
+                enemy.Stats.MaxHp = SturdyMaxHp;
+            }
+
+            return content;
+        }
+
+        private void WarmUpFreezeAndThaw()
+        {
+            const int delay = 5;
+            using var sim = new SimTestWorld(ticks: 1, freezeDelayTicks: delay);
+            var group = sim.CreateGroup(sim.Hire("a", "warrior"));
+            sim.SendGroup(group, "field");
+            sim.DropItem("rat_tail", 1, "field", new float2(5.5f, 5.5f));
+            sim.Recall(group);
+            sim.Tick(delay);
+            Assert.That(sim.EntityManager.IsComponentEnabled<Frozen>(sim.GetLocation("field")), Is.True, "precondition: the warm-up freezes");
+            sim.SendGroup(group, "field");
+        }
+
+        /// <summary>A world with money to hire for, after its first tick.</summary>
+        private SimTestWorld FreezingWorld(ContentDefinitions content, SimConfigAuthoring settings)
+        {
+            var sim = new SimTestWorld(content, 1, settings, ticks: 1, freezeDelayTicks: settings.FreezeDelayTicks);
+            sim.Gold = 1_000_000_000L;
+            sim.ActiveCharacterLimit = GroupSize;
+            return sim;
+        }
+
+        private Entity NewGroup(SimTestWorld sim, string name, int size = GroupSize)
+        {
+            var members = Enumerable.Range(0, size).Select(i => sim.Hire($"{name} {i}", "warrior")).ToArray();
+            Assert.That(members, Has.None.EqualTo(Entity.Null), "precondition: every hire was accepted");
+            return sim.CreateGroup(members);
+        }
+
+        /// <summary>Every location filled by a group that came and left, and frozen after it.</summary>
+        private void VisitAndLeave(SimTestWorld sim, IReadOnlyList<LocationDefinition> locations, int freezeDelayTicks)
+        {
+            if (locations.Count == 0)
+            {
+                return;
+            }
+
+            var scouts = sim.CreateGroup(sim.Hire("scout", "warrior"));
+            foreach (var location in locations)
+            {
+                sim.SendGroup(scouts, location.Key);
+                Assert.That(EnemiesIn(sim, location.Key), Is.EqualTo(PlacesIn(location)), $"every zone of {location.Key} filled at the first entry");
+                sim.Recall(scouts);
+            }
+
+            sim.Tick(freezeDelayTicks);
+        }
+
+        /// <summary>A group enters, loot falls, and its recall waits for the next tick.</summary>
+        private void VisitAndRecall(SimTestWorld sim, Entity group, LocationDefinition location)
+        {
+            sim.SendGroup(group, location.Key);
+            Assert.That(sim.RejectionReasons(), Is.Empty, "precondition: sent");
+            Drop(sim, location, LootPerLocation);
+            sim.Queue(new RecallGroupRequest { Group = group });
+        }
+
+        private bool IsFrozen(SimTestWorld sim, LocationDefinition location)
+        {
+            return sim.EntityManager.IsComponentEnabled<Frozen>(sim.GetLocation(location.Key));
+        }
+
+        /// <summary>Measures four ticks: the groups' first entry, the freeze after they left, a quiet one after it, their return.</summary>
+        private void LeaveAndReturn(SimTestWorld sim, (Entity Group, LocationDefinition Location)[] visits, int loot, int freezeDelayTicks, EntryTimes times, MeasuredTime measured)
+        {
+            times.FirstEntries.Add(MeasureEntry(sim, visits, measured));
+            foreach (var (group, location) in visits)
+            {
+                Drop(sim, location, loot);
+                sim.Queue(new RecallGroupRequest { Group = group });
+            }
+
+            sim.Tick(freezeDelayTicks);
+            Assert.That(visits.Select(visit => EnemiesIn(sim, visit.Location.Key)), Is.EqualTo(visits.Select(visit => PlacesIn(visit.Location))), "precondition: not frozen yet");
+            times.Freezes.Add(MeasureTick(sim, measured));
+            Assert.That(visits.Select(visit => EnemiesIn(sim, visit.Location.Key)), Has.All.Zero, "frozen in this tick");
+            Assert.That(visits.Select(visit => DynamicBodiesIn(sim, visit.Location.Key)), Has.All.Zero, "without a dynamic body");
+            times.QuietTicks.Add(MeasureTick(sim, measured));
+            Assert.That(sim.CountEntitiesWith<GroundItem>(), Is.Zero, "the loot waits too");
+            times.Returns.Add(MeasureEntry(sim, visits, measured));
+            Assert.That(sim.CountEntitiesWith<GroundItem>(), Is.EqualTo(visits.Length * loot), "all of it lies there again");
+        }
+
+        /// <summary>One item on a cell of the spawn zones after the other, out of the reach of whoever stands at the entry.</summary>
+        private void Drop(SimTestWorld sim, LocationDefinition location, int count)
+        {
+            var cells = location.SpawnZones.SelectMany(zone => zone.Cells).ToList();
+            for (int i = 0; i < count; i++)
+            {
+                sim.DropItem("coal", 1, location.Key, (float2)cells[i % cells.Count] + 0.5f);
+            }
+        }
+
+        private double MeasureEntry(SimTestWorld sim, (Entity Group, LocationDefinition Location)[] visits, MeasuredTime measured)
+        {
+            foreach (var (group, location) in visits)
+            {
+                sim.Queue(new SendGroupRequest { Group = group, LocationId = new ContentId(location.Key) });
+            }
+
+            double ms = MeasureTick(sim, measured);
+            Assert.That(sim.RejectionReasons(), Is.Empty);
+            Assert.That(visits.Select(visit => EnemiesIn(sim, visit.Location.Key)), Is.EqualTo(visits.Select(visit => PlacesIn(visit.Location))), "every zone full in the entry's tick");
+            return ms;
+        }
+
+        private double MeasureTick(SimTestWorld sim, MeasuredTime measured)
+        {
+            var stopwatch = Stopwatch.StartNew();
+            sim.Tick();
+            double ms = stopwatch.Elapsed.TotalMilliseconds;
+            measured.Add(ms);
+            return ms;
+        }
+
         private Entity[] SendInto(SimTestWorld sim, string location, SpawnZoneDefinition zone)
         {
             var middle = new float2((float)zone.Cells.Average(cell => cell.x), (float)zone.Cells.Average(cell => cell.y));
             var cells = zone.Cells.OrderBy(cell => math.distance(cell, middle)).ToList();
-            var members = Enumerable.Range(0, GroupSize).Select(i => sim.Hire($"{location} {zone.Cells[0]} {i}", "warrior")).ToArray();
-            Assert.That(members, Has.None.EqualTo(Entity.Null), "precondition: every hire was accepted");
-            sim.SendGroup(sim.CreateGroup(members), location);
+            var group = NewGroup(sim, $"{location} {zone.Cells[0]}");
+            var members = sim.EntityManager.GetBuffer<GroupMemberEntry>(group, true).AsNativeArray().ToArray().Select(entry => entry.Character).ToArray();
+            sim.SendGroup(group, location);
             for (int i = 0; i < members.Length; i++)
             {
                 sim.Teleport(members[i], (float2)cells[i % cells.Count] + 0.5f);
@@ -164,12 +536,59 @@ namespace Pit.Tests.Performance
 
         private int PlacesIn(LocationDefinition location) => location.SpawnZones.Sum(zone => zone.Count);
 
-        /// <summary>The living ones.</summary>
-        private int EnemiesIn(SimTestWorld sim, string location)
+        /// <summary>The living ones; those of a frozen location only with the option that includes disabled entities.</summary>
+        private int EnemiesIn(SimTestWorld sim, string location, EntityQueryOptions options = EntityQueryOptions.Default)
         {
-            using var query = sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<EnemyUnit>(), ComponentType.ReadOnly<LocationId>(), ComponentType.Exclude<Dead>());
-            query.SetSharedComponentFilter(new LocationId { Index = sim.EntityManager.GetComponentData<Location>(sim.GetLocation(location)).Index });
+            using var query = new EntityQueryBuilder(Allocator.Temp).WithAll<EnemyUnit, LocationId>().WithNone<Dead>().WithOptions(options).Build(sim.EntityManager);
+            query.SetSharedComponentFilter(new LocationId { Index = IndexOf(sim, location) });
             return query.CalculateEntityCount();
+        }
+
+        private int WallsIn(SimTestWorld sim, string location)
+        {
+            using var query = new EntityQueryBuilder(Allocator.Temp).WithAll<PhysicsCollider, LocationId>().WithNone<Team>().Build(sim.EntityManager);
+            query.SetSharedComponentFilter(new LocationId { Index = IndexOf(sim, location) });
+            return query.CalculateEntityCount();
+        }
+
+        private int DynamicBodiesIn(SimTestWorld sim, string location)
+        {
+            int index = IndexOf(sim, location);
+            return sim.GetSingleton<PhysicsWorldSingleton>().DynamicBodies.ToArray().Count(body => sim.EntityManager.GetSharedComponent<LocationId>(body.Entity).Index == index);
+        }
+
+        private int IndexOf(SimTestWorld sim, string location)
+        {
+            return sim.EntityManager.GetComponentData<Location>(sim.GetLocation(location)).Index;
+        }
+
+        /// <summary>The milliseconds of one kind of visit, a value a round.</summary>
+        private sealed class EntryTimes
+        {
+            public List<double> FirstEntries { get; } = new List<double>();
+
+            public List<double> Freezes { get; } = new List<double>();
+
+            public List<double> QuietTicks { get; } = new List<double>();
+
+            public List<double> Returns { get; } = new List<double>();
+
+            public double FirstEntry => MedianOf(FirstEntries);
+
+            public override string ToString()
+            {
+                return $"first entry {Words(FirstEntries)}, freeze {Words(Freezes)}, a quiet tick after it {Words(QuietTicks)}, return {Words(Returns)}";
+            }
+
+            private string Words(List<double> ms)
+            {
+                return $"{MedianOf(ms):F3} ms (worst {ms.Max():F3})";
+            }
+
+            private double MedianOf(List<double> ms)
+            {
+                return ms.OrderBy(value => value).ElementAt(ms.Count / 2);
+            }
         }
     }
 }

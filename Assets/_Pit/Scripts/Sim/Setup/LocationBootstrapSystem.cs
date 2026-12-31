@@ -16,7 +16,7 @@ using Unity.Transforms;
 namespace Pit.Sim.Setup
 {
     /// <summary>
-    /// Creates every location from content once: the location entity, its spawn slots (one per enemy of every zone), static wall bodies
+    /// Creates every location from content once: the location entity, frozen unless nothing ever freezes, its spawn slots (one per enemy of every zone), static wall bodies
     /// (one box per horizontal run of blocked cells of one kind, tall or low, plus four boundary walls;
     /// boxes of one size and layer share a collider), its NPCs and passages, then the
     /// registry, a new game's opened locations, the ObservedGroup singleton (hub view) and the PlayerWallet with the starting gold.
@@ -64,7 +64,10 @@ namespace Pit.Sim.Setup
             }
 
             var content = SystemAPI.GetSingleton<ContentDatabase>().Blob;
-            var spacing = SystemAPI.GetSingleton<SimConfig>().LocationSpacing;
+            var config = SystemAPI.GetSingleton<SimConfig>();
+            var spacing = config.LocationSpacing;
+            // No enemy is made before a group comes: the slots are due and wait for FreezeLocationsSystem's thaw.
+            bool startsFrozen = config.FreezeDelayTicks > 0;
             var colliders = new ColliderLibraryEditor(SystemAPI.GetSingletonBuffer<ColliderLibraryEntry>());
             var commands = new EntityCommandBuffer(Allocator.Temp);
 
@@ -88,6 +91,9 @@ namespace Pit.Sim.Setup
                     Origin = origin,
                 });
                 commands.AddSharedComponent(location, new LocationId { Index = index });
+                commands.AddComponent<LocationRest>(location);
+                commands.AddComponent<Frozen>(location);
+                commands.SetComponentEnabled<Frozen>(location, startsFrozen);
 
                 var slots = commands.AddBuffer<SpawnSlotState>(location);
                 for (int zone = 0; zone < definition.SpawnZones.Length; zone++)

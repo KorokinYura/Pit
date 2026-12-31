@@ -29,19 +29,23 @@ namespace Pit.Tests.Content
         private const string EnemiesManifest = "enemies.manifest.json";
         private const string SoldiersFolder = "Assets/_Pit/Art/Soldiers/";
         private const string SoldiersManifest = "soldiers.manifest.json";
+        private const string FolkFolder = "Assets/_Pit/Art/Folk/";
+        private const string FolkManifest = "folk.manifest.json";
         /// <summary>Ends the key of a soldier across the road, drawn as the one at the gate.</summary>
         private const string Road = "_road";
         private const string AtlasPath = "Assets/_Pit/Art/Placeholders/UnitsAtlas.spriteatlasv2";
         private const string ArtFolder = "Assets/_Pit/Art/";
         private const string ProjectilesFolder = ArtFolder + "Projectiles";
         private const float FallbackPixelsPerUnit = 128f;
-        private readonly string[] _beasts = { "rat", "big_rat", "rat_king", "viper", "fox", "wolf" };
+        private readonly string[] _beasts = { "rat", "big_rat", "rat_king", "viper", "fox", "wolf", "wild_dog", "young_boar", "boar" };
         private readonly string[] _soldiers = { "soldier", "soldier_shield", "soldier_archer", "soldier_knight", "sergeant_bruna" };
+        private readonly string[] _folk = { "marta" };
         // The sheets each enemy is drawn from, its Look's first and its OtherLooks' in their order.
         private readonly Dictionary<string, string[]> _enemySheets = new Dictionary<string, string[]>
         {
             ["rat"] = new[] { "rat" }, ["rat_king"] = new[] { "rat_king" }, ["wolf"] = new[] { "wolf" },
             ["big_rat"] = new[] { "big_rat" }, ["viper"] = new[] { "viper" }, ["fox"] = new[] { "fox" },
+            ["wild_dog"] = new[] { "wild_dog" }, ["young_boar"] = new[] { "young_boar" }, ["boar"] = new[] { "boar" },
             ["bandit"] = new[] { "bandit", "bandit_shaved", "bandit_bandana" }, ["bandit_archer"] = new[] { "bandit_archer" },
         };
 
@@ -344,7 +348,7 @@ namespace Pit.Tests.Content
                 packed.Add(AssetDatabase.GetAssetPath(packable));
             }
 
-            foreach (var sprite in Sprites(config.FallbackLook).Concat(UnitSprites()).Concat(SoldierSprites()))
+            foreach (var sprite in Sprites(config.FallbackLook).Concat(UnitSprites()).Concat(NpcSprites()))
             {
                 string path = AssetDatabase.GetAssetPath(sprite);
                 Assert.That(packed.Exists(folder => path == folder || path.StartsWith(folder + "/")), Is.True, $"{sprite.name} ({path}) is packed by the units atlas");
@@ -352,14 +356,14 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>
-        /// People, enemies and soldiers are drawn from one texture: the units' atlas has them all on one page. Once they don't fit it, every
+        /// People, enemies, soldiers and other NPCs are drawn from one texture: the units' atlas has them all on one page. Once they don't fit it, every
         /// change from one page to the other within the crowd is a texture change.
         /// </summary>
         [Test]
         public void UnitSprites_OnOnePage()
         {
             // A packed sprite's texture is its atlas's page, here in EditMode too.
-            var sprites = UnitSprites().Concat(SoldierSprites()).ToList();
+            var sprites = UnitSprites().Concat(NpcSprites()).ToList();
             var pages = sprites.GroupBy(sprite => sprite.texture).Select(page => $"{page.Key.name} {page.Key.width}x{page.Key.height}: {page.Distinct().Count()} sprites").ToList();
 
             Assert.That(sprites.All(sprite => sprite.packed), Is.True);
@@ -438,23 +442,25 @@ namespace Pit.Tests.Content
             Assert.That(look.Frame.yMax, Is.LessThanOrEqualTo(picture.max.y + 0.001f), "to its head");
         }
 
-        /// <summary>Every soldier sheet has its NPC, the two across the road (Road) are the gate's once more; each stands with the sheet's idle clip and frame, in its own colors, on a person's shadow.</summary>
+        /// <summary>Every sheet of the soldiers and of the other folk has its NPC, the two across the road (Road) are the gate's once more; each stands with the sheet's idle clip and frame, in its own colors, on a person's shadow.</summary>
         [Test]
-        public void NpcLooks_TheSoldiersIdleClips()
+        public void NpcLooks_TheirSheetsIdleClips()
         {
-            var manifest = JObject.Parse(File.ReadAllText(SoldiersFolder + SoldiersManifest));
-            float pixelsPerUnit = (float)manifest["pixelsPerUnit"]!;
+            var soldiers = JObject.Parse(File.ReadAllText(SoldiersFolder + SoldiersManifest));
+            var folk = JObject.Parse(File.ReadAllText(FolkFolder + FolkManifest));
             var npcs = AssetDatabase.FindAssets("t:NpcAsset").Select(guid => AssetDatabase.LoadAssetAtPath<NpcAsset>(AssetDatabase.GUIDToAssetPath(guid))).ToList();
 
-            Assert.That(npcs.Select(npc => npc.name), Is.EquivalentTo(_soldiers.Append("soldier" + Road).Append("soldier_shield" + Road)));
+            Assert.That(npcs.Select(npc => npc.name), Is.EquivalentTo(_soldiers.Append("soldier" + Road).Append("soldier_shield" + Road).Concat(_folk)));
             foreach (var npc in npcs)
             {
+                var (folder, manifest) = _folk.Contains(npc.name) ? (FolkFolder, folk) : (SoldiersFolder, soldiers);
+                float pixelsPerUnit = (float)manifest["pixelsPerUnit"]!;
                 string sheetName = npc.name.EndsWith(Road) ? npc.name.Substring(0, npc.name.Length - Road.Length) : npc.name;
                 var sheet = manifest["sheets"]![sheetName]!;
                 var idle = npc.Look.Idle;
                 Assert.That(idle.IsComplete, Is.True, npc.name);
                 Assert.That(idle.Frames.Select(frame => frame.name), Is.EqualTo(sheet["clips"]!["idle"]!.Select(number => (string?)sheet["sprites"]![(int)number]!["name"])), npc.name);
-                Assert.That(idle.Frames.Select(AssetDatabase.GetAssetPath), Is.All.EqualTo(SoldiersFolder + sheetName + ".png"), npc.name);
+                Assert.That(idle.Frames.Select(AssetDatabase.GetAssetPath), Is.All.EqualTo(folder + sheetName + ".png"), npc.name);
                 Assert.That(idle.FramesPerSecond, Is.EqualTo((float)sheet["frameRates"]!["idle"]!), npc.name);
                 float[] frame = sheet["frame"]!.Select(value => (float)value / pixelsPerUnit).ToArray();
                 Assert.That(npc.Look.Frame, Is.EqualTo(new Rect(frame[0], frame[1], frame[2], frame[3])), npc.name);
@@ -478,6 +484,14 @@ namespace Pit.Tests.Content
         {
             Assert.That(Directory.GetFiles(SoldiersFolder, "*.png").Select(Path.GetFileNameWithoutExtension), Is.EquivalentTo(_soldiers));
             AssertSheetsCut(SoldiersFolder, JObject.Parse(File.ReadAllText(SoldiersFolder + SoldiersManifest)), _soldiers);
+        }
+
+        /// <summary>The NPCs who are no soldiers, by their own manifest, as the soldiers.</summary>
+        [Test]
+        public void FolkSheets_CutAsTheManifestSays()
+        {
+            Assert.That(Directory.GetFiles(FolkFolder, "*.png").Select(Path.GetFileNameWithoutExtension), Is.EquivalentTo(_folk));
+            AssertSheetsCut(FolkFolder, JObject.Parse(File.ReadAllText(FolkFolder + FolkManifest)), _folk);
         }
 
         private void AssertSheetsCut(string folder, JObject manifest, IEnumerable<string> names)
@@ -935,7 +949,7 @@ namespace Pit.Tests.Content
             return ShippedLooks().FindAll(look => enemies.Contains(look.Name));
         }
 
-        /// <summary>Every sprite people and enemies are drawn from: the shipped looks, their gear, hair and beards, and the villagers' clothes.</summary>
+        /// <summary>Every sprite people and enemies are drawn from: the shipped looks, the sheets ahead of theirs, gear, hair and beards, and the villagers' clothes.</summary>
         private List<Sprite> UnitSprites()
         {
             var sprites = ShippedLooks().SelectMany(shipped => Sprites(shipped.Look)).ToList();
@@ -956,9 +970,11 @@ namespace Pit.Tests.Content
             return sprites;
         }
 
-        private List<Sprite> SoldierSprites()
+        private IEnumerable<Sprite> NpcSprites() => SheetSprites(SoldiersFolder, _soldiers).Concat(SheetSprites(FolkFolder, _folk));
+
+        private IEnumerable<Sprite> SheetSprites(string folder, string[] names)
         {
-            return _soldiers.SelectMany(name => AssetDatabase.LoadAllAssetsAtPath(SoldiersFolder + name + ".png").OfType<Sprite>()).ToList();
+            return names.SelectMany(name => AssetDatabase.LoadAllAssetsAtPath(folder + name + ".png").OfType<Sprite>());
         }
 
         /// <summary>Every shipped item of a main equipment slot (weapons, shield, helmet, armor, gloves, boots, cloak).</summary>

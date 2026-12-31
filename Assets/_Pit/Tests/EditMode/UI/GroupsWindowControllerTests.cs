@@ -1006,7 +1006,7 @@ namespace Pit.Tests.UI
             OpenLocations(_stage.Panel.CreateGroup(1));
 
             Assert.That(Locations().Select(button => button.Label.text), Is.EqualTo(_stage.Panel.Locations.All.Select(location => location.DisplayName)));
-            Assert.That(Locations()[0].Label.text, Is.EqualTo("Field"));
+            Assert.That(Locations()[0].Label.text, Is.EqualTo("Old field"));
             Assert.That(Locations().Select(button => button.Label.text), Has.None.EqualTo("Village"));
         }
 
@@ -1072,7 +1072,7 @@ namespace Pit.Tests.UI
             _stage.Sim.CloseLocation("field");
             var group = _stage.Panel.CreateGroup(1);
             OpenLocations(group);
-            Assert.That(Locations().Select(button => button.Label.text), Has.None.EqualTo("Field"), "precondition");
+            Assert.That(Locations().Select(button => button.Label.text), Has.None.EqualTo("Old field"), "precondition");
             uint version = _stage.Panel.Roster.Snapshot.Version;
 
             using var query = _stage.Sim.EntityManager.CreateEntityQuery(ComponentType.ReadWrite<OpenedLocation>());
@@ -1080,7 +1080,7 @@ namespace Pit.Tests.UI
             _stage.Panel.Refresh();
 
             Assert.That(_stage.Panel.Roster.Snapshot.Version, Is.EqualTo(version), "precondition: the roster didn't change");
-            Assert.That(Locations()[0].Label.text, Is.EqualTo("Field"));
+            Assert.That(Locations()[0].Label.text, Is.EqualTo("Old field"));
         }
 
         [Test]

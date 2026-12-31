@@ -6,7 +6,8 @@ namespace Pit.Sim.Combat
 {
     /// <summary>
     /// A charge in progress (enabled): UnitMovementSystem runs the unit straight at the target, and ChargeSystem, the only one
-    /// that ends it, starts its blow on arrival. Whoever has it starts nothing new (BusyUnits). On characters only.
+    /// that ends it, starts its blow on arrival. Whoever has it starts nothing new (BusyUnits). On characters
+    /// and on enemies with a skill for it (EnemyBlob.CanCharge).
     /// </summary>
     public struct Charge : IComponentData, IEnableableComponent
     {

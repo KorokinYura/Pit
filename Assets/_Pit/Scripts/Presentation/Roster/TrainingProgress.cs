@@ -48,11 +48,28 @@ namespace Pit.Presentation.Roster
             _quests.Read();
         }
 
-        /// <summary>The training's taken quest, else the one that can be taken next; false after the training.</summary>
+        /// <summary>The training's taken quest, else the one that can be taken next (none of them waits for a level); false after the training.</summary>
         public bool TryFindCurrent(out QuestFacts quest, out QuestRow row)
         {
             var read = _quests.Snapshot.Value;
             return TryFindIn(read.Taken, read, out quest, out row) || TryFindIn(read.Available, read, out quest, out row);
+        }
+
+        /// <summary>What a quest asks and gives, whatever its state; false for one the content doesn't have.</summary>
+        public bool TryFindFacts(ContentId quest, out QuestFacts facts)
+        {
+            var quests = _quests.Snapshot.Value.Quests;
+            for (int i = 0; i < quests.Count; i++)
+            {
+                if (quests[i].Id == quest)
+                {
+                    facts = quests[i];
+                    return true;
+                }
+            }
+
+            facts = null!;
+            return false;
         }
 
         /// <summary>Whether the quest is taken or was claimed.</summary>

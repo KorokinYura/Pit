@@ -359,10 +359,62 @@ MonoBehaviour:
       NeedsManual: 1
       LeadsToObjective: 1
     Windows: 
+  - Quest: {fileID: 11400000, guid: 9246bec1628741409a4c162ad8d1abda, type: 2}
+    Controls:
+    - Action: Ui/OpenGroups
+      Text: 'Groups: Recall to village'
+      NeedsManual: 0
+      LeadsToVillage: 1
+    - Action: World/Click
+      Text: Select your character
+      NeedsManual: 0
+      WorksInVillage: 1
+      UntilMaterialsStored: 1
+    - Action: Ui/OpenInventory
+      Text: 'Inventory: the materials'
+      NeedsManual: 0
+      WorksInVillage: 1
+      UntilMaterialsStored: 1
+    - Action: Ui/Shift
+      Text: '+ click: to stash'
+      NeedsManual: 0
+      WorksInVillage: 1
+      UntilMaterialsStored: 1
+    - Action: World/Click
+      Text: 'Forge: your class''s weapon'
+      NeedsManual: 0
+      WorksInVillage: 1
+    Windows: 
+  - Quest: {fileID: 11400000, guid: 70477f59a8154d0fb1df75509ac0ed0e, type: 2}
+    Controls:
+    - Action: Ui/OpenGroups
+      Text: 'Groups: Recall to village'
+      NeedsManual: 0
+      WhileGroupIsOut: 1
+      Objective: 2
+    - Action: World/Click
+      Text: 'Storehouse: take the weapon'
+      NeedsManual: 0
+      WorksInVillage: 1
+      Objective: 2
+    - Action: World/Click
+      Text: 'Tavern: hire a companion'
+      NeedsManual: 0
+      Objective: 1
+    - Action: Ui/OpenGroups
+      Text: 'Groups: add and send'
+      NeedsManual: 0
+      WorksInVillage: 1
+      Objective: 2
+    Windows: 
   TalkControl:
     Action: World/Order
     Text: Talk
     NeedsManual: 1
+  ClaimControl:
+    Action: Ui/OpenQuests
+    Text: Quests
+    NeedsManual: 0
   AutobattleOffControl:
     Action: World/ToggleAuto
     Text: Autobattle off

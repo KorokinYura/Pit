@@ -378,7 +378,7 @@ namespace Pit.Tests.PlayMode
             var mouse = InputSystem.AddDevice<Mouse>();
             try
             {
-                wallets.SetSingleton(new PlayerWallet { Gold = long.MaxValue / 2 });
+                wallets.SetSingleton(new PlayerWallet { Gold = long.MaxValue / 2, FreeHires = wallet.FreeHires });
                 var known = AllOf(characters);
                 container.Resolve<ISimCommandSender>().Hire("Recruit", new ContentId("warrior"));
                 Time.timeScale = 1f;

@@ -7,5 +7,6 @@ namespace Pit.UI.Quests
         Gold = 10,
         Item = 20,
         CharacterSlots = 30,
+        FreeHires = 40,
     }
 }

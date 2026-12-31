@@ -394,6 +394,30 @@ namespace Pit.Tests.Save
             sim.AssertNoBodyLeaks();
         }
 
+        /// <summary>What a quest gave is there after the load; a save from before it reads as none, and a broken one gives none.</summary>
+        [TestCase(2, 2, 0)]
+        [TestCase(null, 0, 0)]
+        [TestCase(-3, 0, 1)]
+        public void Load_FreeHires(int? saved, int expected, int warnings)
+        {
+            var json = JObject.Parse(_serializer.Serialize(SaveOf(world =>
+            {
+                world.Hire("a", "warrior");
+                (world.Gold, world.FreeHires) = (70, 1);
+            })));
+            Assert.That((int)json[nameof(SaveGame.FreeHires)]!, Is.EqualTo(1), "precondition: written");
+            json[nameof(SaveGame.FreeHires)] = saved;
+            if (saved == null)
+            {
+                json.Remove(nameof(SaveGame.FreeHires));
+            }
+
+            using var sim = LoadedWorld(json.ToString(), out var report);
+
+            Assert.That((sim.FreeHires, sim.Gold), Is.EqualTo((expected, 70L)));
+            Assert.That(report.Warnings, Has.Count.EqualTo(warnings));
+        }
+
         /// <summary>
         /// Yura, 2026-12-06: cooldowns survive save and load. Slash is 40 ticks from ready at the save and still is after
         /// the load (the clock is restored); battle cry, ready before the save, is not written and stays ready.

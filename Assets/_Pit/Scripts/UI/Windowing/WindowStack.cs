@@ -19,7 +19,8 @@ namespace Pit.UI.Windowing
     /// stash window at its first place (UiConfig.StashFirstPlace); a free window at the screen's right edge under the top
     /// bar (under the quest plate during the training, ITrainingWindows), but the settings window in the middle; the stash's own windows (keyed by the stash's entity:
     /// its enhancement window) beside it, and a character's window beside it too while no other character's window is
-    /// open; a first place keeps the window wholly on the screen, above the bottom bar when it fits there. The stash's
+    /// open (its top under the quest plate during the training); during the training a character window or a global one at a first
+    /// place that is too tall to stand under the plate stands left of it; a first place keeps the window wholly on the screen, above the bottom bar when it fits there. The stash's
     /// own windows close with the stash window.
     /// A closed window's view goes back, hidden, to its id's pool, and the next opening of the id takes it: it is made and
     /// prepared once (<see cref="IWindowFactory.Prepare"/>) and forgets each opening before the next (<see cref="IViewReset"/>).
@@ -380,6 +381,10 @@ namespace Pit.UI.Windowing
                 if (beside >= 0)
                 {
                     PutBeside(view.Rect, _open[beside].View.Rect);
+                    if (_training.HasPlate && _open[beside].Window.Id == WindowId.Stash && !IsStash(window.Character))
+                    {
+                        view.Rect.anchoredPosition += new Vector2(0f, Mathf.Min(0f, UnderPlate() - TopLeftOf(view.Rect).y));
+                    }
                 }
                 else if (window.Id == WindowId.Stash)
                 {
@@ -395,6 +400,10 @@ namespace Pit.UI.Windowing
                 }
 
                 drag.KeepWhole(BarHeight());
+                if (window.Kind != WindowKind.Free)
+                {
+                    KeepOffPlate(view.Rect);
+                }
             }
 
             return drag;
@@ -449,6 +458,49 @@ namespace Pit.UI.Windowing
             var screen = _layer.rect;
             var corner = new Vector2(screen.xMax - place.x - window.rect.width, screen.yMax - place.y);
             window.anchoredPosition += corner - TopLeftOf(window);
+        }
+
+        /// <summary>The highest top of a window that stands under the quest plate, in the windows' layer.</summary>
+        private float UnderPlate()
+        {
+            return _layer.rect.yMax - _training.FreeWindowFirstPlace.y;
+        }
+
+        /// <summary>
+        /// Moves a new window too tall to stand under the quest plate left of it, by whole units, and on by the cascade's step
+        /// while it would hide an open one, never off the screen; none after the training.
+        /// </summary>
+        private void KeepOffPlate(RectTransform window)
+        {
+            // One put on whole units may end up to half a unit above its place under the plate.
+            if (!_training.HasPlate || TopLeftOf(window).y < UnderPlate() + 1f)
+            {
+                return;
+            }
+
+            float over = TopLeftOf(window).x + window.rect.width - (_layer.rect.xMax - _training.PlateReach);
+            float room = Mathf.Floor(TopLeftOf(window).x - _layer.rect.xMin);
+            window.anchoredPosition -= new Vector2(Mathf.Max(0f, Mathf.Min(Mathf.Ceil(over), room)), 0f);
+            // As many steps as open windows are enough to pass them all; the step may be 0.
+            for (int i = 0; i < _open.Count && IsCornerTaken(TopLeftOf(window)) && TopLeftOf(window).x - _config.WindowCascade >= _layer.rect.xMin; i++)
+            {
+                window.anchoredPosition -= new Vector2(_config.WindowCascade, 0f);
+            }
+        }
+
+        /// <summary>Whether an open window's top left corner is there, to a unit.</summary>
+        private bool IsCornerTaken(Vector2 corner)
+        {
+            foreach (var open in _open)
+            {
+                var other = TopLeftOf(open.View.Rect) - corner;
+                if (Mathf.Abs(other.x) < 1f && Mathf.Abs(other.y) < 1f)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>The bottom bar's height: the top of the strip along the screen's bottom that a first place keeps clear.</summary>

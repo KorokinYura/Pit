@@ -70,11 +70,12 @@ namespace Pit.Save
             bool isOld = save.OpenedLocations == null && save.Characters.Count > 0;
             var characters = new CharacterRestorer(context, isOld);
             var stash = new StashRestorer(context);
-            var quests = new QuestRestorer(context, isOld);
+            var owed = new OwedSteps(context, save, isOld);
+            var quests = new QuestRestorer(context, owed, isOld);
             var groups = new GroupRestorer(context);
 
             new FormerItems(context.Content).Replace(save);
-            int activeCharacterLimit = RestorePlayer(context, save);
+            int activeCharacterLimit = RestorePlayer(context, save, owed);
             context.IndexInstances(save.Instances);
             context.ReserveCharacterIds(save.Characters);
             foreach (var character in save.Characters)
@@ -82,6 +83,7 @@ namespace Pit.Save
                 characters.RestoreCharacter(character);
             }
 
+            owed.MakeUpRewards(save);
             stash.RestoreStash(save.Stash);
             stash.RestoreBuyback(save.Buyback);
             quests.RestoreQuests(save);
@@ -90,8 +92,8 @@ namespace Pit.Save
             RestorePersistentIds(context, save.NextPersistentId);
         }
 
-        /// <summary>Restores the clock, the random state and the gold, and returns the restored active character limit.</summary>
-        private int RestorePlayer(LoadContext context, SaveGame save)
+        /// <summary>Restores the clock, the random state and the wallet, with the owed free hires in a save that knows none, and returns the restored active character limit.</summary>
+        private int RestorePlayer(LoadContext context, SaveGame save, OwedSteps owed)
         {
             context.Commands.SetComponent(context.GetSingletonEntity<SimClock>(), new SimClock { Tick = save.Tick });
             if (save.RandomState == 0)
@@ -108,15 +110,20 @@ namespace Pit.Save
                 context.Warn($"The saved gold {save.Gold} is negative; it is loaded as 0.");
             }
 
-            context.Commands.SetComponent(context.GetSingletonEntity<PlayerWallet>(), new PlayerWallet { Gold = Math.Max(0, save.Gold) });
+            if (save.FreeHires < 0)
+            {
+                context.Warn($"The saved free hires {save.FreeHires} are negative; they are loaded as 0.");
+            }
+
+            context.Commands.SetComponent(context.GetSingletonEntity<PlayerWallet>(), new PlayerWallet { Gold = Math.Max(0, save.Gold), FreeHires = Math.Max(0, save.FreeHires ?? owed.FreeHires) });
             int activeCharacterLimit = Math.Max(save.ActiveCharacterLimit, context.Config.StartingActiveCharacterLimit);
             context.Commands.SetComponent(context.GetSingletonEntity<ActiveCharacterLimit>(), new ActiveCharacterLimit { Value = activeCharacterLimit });
             return activeCharacterLimit;
         }
 
         /// <summary>
-        /// Continues the allocator after every loaded id and gives the entities the world made before the load (the
-        /// enemies of its first tick) fresh ids after them, so no two entities share one.
+        /// Continues the allocator after every loaded id and gives the entities the world made before the load (its
+        /// first tick's enemies, if no location starts frozen) fresh ids after them, so no two entities share one.
         /// </summary>
         private void RestorePersistentIds(LoadContext context, ulong savedNextId)
         {

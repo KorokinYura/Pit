@@ -193,6 +193,37 @@ namespace Pit.Tests.AI
             Assert.That(TickHome(sim, rat, TickShare), Is.GreaterThan(3), "precondition: some way left");
         }
 
+        /// <summary>The location freezes while it is on its way (FreezeLocationsSystem): it is led out still when a group comes.</summary>
+        [Test]
+        public void LocationFreezesOnTheWay_GoesOnHealingAfterTheThaw()
+        {
+            const int delay = 3;
+            using var sim = new SimTestWorld(WithShortLeash(WithField(20)), ticks: 1, freezeDelayTicks: delay);
+            sim.DisableSystem<CharacterDecisionSystem>();
+            var hero = Solo(sim, Inside);
+            var rat = LureOutWounded(sim, hero);
+            sim.Teleport(hero, JustOutside);
+            Assert.That(Gain(sim, rat), Is.EqualTo(TickShare), "precondition: led out");
+            var group = GroupOf(sim, hero);
+            sim.Recall(group);
+            sim.Tick(delay);
+            Assert.That(sim.EntityManager.HasComponent<Disabled>(rat), Is.True, "precondition: frozen");
+            var place = sim.LocalPosition(rat);
+            int health = Hundredths(sim, rat);
+
+            sim.Tick(50);
+            Assert.That((sim.LocalPosition(rat), Hundredths(sim, rat)), Is.EqualTo((place, health)), "it stands still and regains nothing");
+
+            sim.SendGroup(group, Field);
+
+            Assert.That(sim.EntityManager.IsComponentEnabled<LedOut>(rat), Is.True);
+            Assert.That(Hundredths(sim, rat), Is.EqualTo(health + TickShare), "from the tick of the thaw on");
+            Assert.That(TickHome(sim, rat, TickShare), Is.GreaterThan(3), "precondition: some way left");
+            // It decides at the start of a tick, and got home at the end of the last one.
+            sim.Tick();
+            Assert.That(sim.EntityManager.IsComponentEnabled<LedOut>(rat), Is.False, "home");
+        }
+
         /// <summary>Only once the taunt is over: until then it follows its taunter.</summary>
         [Test]
         public void TauntLedItOut_HealsWhenItIsOver()

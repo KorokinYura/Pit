@@ -12,6 +12,8 @@ namespace Pit.Presentation.Roster
         Takeable = 30,
         /// <summary>Available: it could be taken once a quest leaves the full log.</summary>
         LogFull = 40,
+        /// <summary>Available: it could be taken once a character has the level it asks for (QuestFacts.RequiredLevel).</summary>
+        NeedsLevel = 45,
         /// <summary>Completed at least once.</summary>
         Completed = 50,
     }

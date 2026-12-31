@@ -42,6 +42,9 @@ namespace Pit.Presentation.Roster
         /// <summary>The player's gold.</summary>
         public long Gold { get; internal set; }
 
+        /// <summary>The wallet's free hires, without the economy's own.</summary>
+        public int FreeHires { get; internal set; }
+
         public RosterCharacter MemberOf(in RosterGroup group, int index)
         {
             return _members[group.FirstMember + index];
@@ -169,12 +172,14 @@ namespace Pit.Presentation.Roster
             _pool.Clear();
             ActiveLimit = 0;
             Gold = 0;
+            FreeHires = 0;
         }
 
         public bool IsSameAs(RosterSnapshot other)
         {
             return ActiveLimit == other.ActiveLimit
                 && Gold == other.Gold
+                && FreeHires == other.FreeHires
                 && IsSame(_groups, other._groups)
                 && IsSame(_members, other._members)
                 && IsSame(_effects, other._effects)

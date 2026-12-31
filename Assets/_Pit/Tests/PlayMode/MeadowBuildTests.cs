@@ -19,14 +19,15 @@ using Object = UnityEngine.Object;
 namespace Pit.Tests.PlayMode
 {
     /// <summary>
-    /// What the field's meadows cost when they are made: on entry, where the map is searched for them, when their bands are built, and in
+    /// What the field's meadows and the fields' wheat cost when they are made: on entry, where the map is searched for them, when their bands are built, and in
     /// the first frame drawn after it, where the strips it shows go to the graphics card. Printed only. The copy of the
-    /// field lies over the map the game draws, so a frame's own time isn't the game's: compare it with the steady one beside it.
+    /// map lies over the one the game draws, so a frame's own time isn't the game's: compare it with the steady one beside it.
     /// </summary>
     [Category("Performance")]
     public sealed class MeadowBuildTests
     {
         private const string FieldKey = "field";
+        private const string FieldsKey = "fields";
         private const int Width = 1920;
         private const int Height = 1080;
         private const int Rounds = 20;
@@ -57,7 +58,8 @@ namespace Pit.Tests.PlayMode
         private PresentationScene _scene = null!;
         private MeadowStrips? _strips;
         private RenderTexture _target = null!;
-        // The cells of each of the painted field's meadows, those that touch.
+        private LocationAsset _location = null!;
+        // The cells of each of the painted map's meadows, those that touch.
         private List<List<Vector3Int>> _meadows = null!;
 
         [TearDown]
@@ -82,7 +84,7 @@ namespace Pit.Tests.PlayMode
         [UnityTest]
         public IEnumerator FieldMeadows_Build_Printed()
         {
-            yield return SetUpScene();
+            yield return SetUpScene(FieldKey);
             // The largest meadow whole, still in the near strips.
             float viewZoom = _config.GrassWideZoom - 0.5f * _config.ZoomStep;
             var drawMs = new List<double>();
@@ -145,7 +147,7 @@ namespace Pit.Tests.PlayMode
         [UnityTest]
         public IEnumerator FieldMeadows_ComeIntoView_Printed()
         {
-            yield return SetUpScene();
+            yield return SetUpScene(FieldKey);
             for (int round = 0; round <= ViewRounds; round++)
             {
                 if (round == 1)
@@ -155,9 +157,7 @@ namespace Pit.Tests.PlayMode
                 }
 
                 var map = CreateMap();
-                var entry = FieldAsset().EntryPosition;
-                var places = _meadows.Select(cells => map.Decor.GetCellCenterWorld(cells[cells.Count / 2]))
-                    .Prepend(map.Decor.GetCellCenterWorld(new Vector3Int((int)entry.x, (int)entry.y, 0))).ToList();
+                var places = _meadows.Select(cells => map.Decor.GetCellCenterWorld(cells[cells.Count / 2])).Prepend(EntryOf(map)).ToList();
                 foreach (float zoom in new[] { _config.DefaultZoom, _config.MaxZoom })
                 {
                     yield return DrawAnew(map);
@@ -181,23 +181,14 @@ namespace Pit.Tests.PlayMode
                 }
 
                 var largest = places[1 + _meadows.IndexOf(_meadows.OrderByDescending(cells => cells.Count).First())];
-                float near = _config.GrassWideZoom - _config.ZoomStep;
-                yield return DrawAnew(map);
-                yield return Watch("settling", largest, near, 1);
-                yield return Watch("the first switch to the wide strips", largest, _config.GrassWideZoom, StepFrames, true);
-                yield return Watch("the switch back", largest, near, StepFrames, true);
-                yield return Watch("the repeated switch", largest, _config.GrassWideZoom, StepFrames, true);
+                yield return WatchTheSwitches(map, largest);
                 _strips!.Clear();
                 Object.Destroy(map.gameObject);
                 yield return null;
             }
 
             Assert.That(_steps.Values.Sum(steps => steps.Sum(step => step.BuildMs.Sum())), Is.GreaterThan(0.0));
-            foreach (var (label, steps) in _steps.Where(step => step.Key.StartsWith("the ")))
-            {
-                TestContext.WriteLine($"[Perf] {Describe(label, steps)}");
-            }
-
+            PrintSteps();
             var notches = _steps.Where(step => step.Key.StartsWith("notch")).ToList();
             // Over the notch's own cheapest frame: the farther out, the dearer every frame is.
             var worst = notches.OrderByDescending(notch => Median(notch.Value.Select(step => step.WorstOverCheapestMs))).First();
@@ -212,8 +203,79 @@ namespace Pit.Tests.PlayMode
         [UnityTest]
         public IEnumerator LargestMeadow_PannedOver_Printed()
         {
-            yield return SetUpScene();
-            var cells = _meadows.OrderByDescending(meadow => meadow.Count).First();
+            yield return SetUpScene(FieldKey);
+            yield return PanOver(_meadows.OrderByDescending(meadow => meadow.Count).First(), "the largest meadow");
+        }
+
+        /// <summary>
+        /// The fields' largest piece of wheat as it comes into view: the fields entered at the default and at the farthest zoom, at
+        /// their entry and with the group in the wheat, the switch between the band heights over it, and the pan of
+        /// <see cref="LargestMeadow_PannedOver_Printed"/>. The fields' tall grass is found and drawn with it, as in play.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator FieldsWheat_ComesIntoView_Printed()
+        {
+            yield return SetUpScene(FieldsKey);
+            var sown = _meadows.Where(IsSown).ToList();
+            Assert.That(sown, Is.Not.Empty, "precondition: the fields have wheat");
+            var wheat = sown.OrderByDescending(cells => cells.Count).First();
+            var drawMs = new List<double>();
+            for (int round = 0; round <= ViewRounds; round++)
+            {
+                if (round == 1)
+                {
+                    // The first round compiled the jobs.
+                    _steps.Clear();
+                    drawMs.Clear();
+                }
+
+                var map = CreateMap();
+                yield return null;
+
+                drawMs.Add(Time(() => _strips!.Draw(map)));
+                var place = map.Decor.GetCellCenterWorld(wheat[wheat.Count / 2]);
+                foreach (float zoom in new[] { _config.DefaultZoom, _config.MaxZoom })
+                {
+                    yield return DrawAnew(map);
+                    yield return Watch($"the fields entered at zoom {zoom}", EntryOf(map), zoom, StepFrames, true);
+                    yield return DrawAnew(map);
+                    yield return Watch($"the fields entered in the wheat at zoom {zoom}", place, zoom, StepFrames, true);
+                    Assert.That(HasStripOver(map, place), Is.True, "the wheat was built");
+                }
+
+                yield return WatchTheSwitches(map, place);
+                _strips!.Clear();
+                Object.Destroy(map.gameObject);
+                yield return null;
+            }
+
+            TestContext.WriteLine($"[Perf] the fields' wheat, {sown.Count} pieces of {sown.Sum(cells => cells.Count)} cells, beside {_meadows.Count - sown.Count} meadows of {_meadows.Sum(cells => cells.Count) - sown.Sum(cells => cells.Count)}, all found on entry in {Median(drawMs):F2} ms (worst {drawMs.Max():F2}), median of {ViewRounds} rounds; the largest piece, {Name(wheat)}, is looked at");
+            PrintSteps();
+            yield return PanOver(wheat, "the fields' wheat");
+        }
+
+        /// <summary>The switch between the band heights over a place: with the other height not built yet, back, and with both.</summary>
+        private IEnumerator WatchTheSwitches(LocationMap map, Vector3 place)
+        {
+            float near = _config.GrassWideZoom - _config.ZoomStep;
+            yield return DrawAnew(map);
+            yield return Watch("settling", place, near, 1);
+            yield return Watch("the first switch to the wide strips", place, _config.GrassWideZoom, StepFrames, true);
+            yield return Watch("the switch back", place, near, StepFrames, true);
+            yield return Watch("the repeated switch", place, _config.GrassWideZoom, StepFrames, true);
+        }
+
+        private void PrintSteps()
+        {
+            foreach (var (label, steps) in _steps.Where(step => step.Key.StartsWith("the ")))
+            {
+                TestContext.WriteLine($"[Perf] {Describe(label, steps)}");
+            }
+        }
+
+        /// <summary>The pan over the meadow of these cells, printed for each zoom.</summary>
+        private IEnumerator PanOver(List<Vector3Int> cells, string name)
+        {
             foreach (float zoom in new[] { _config.DefaultZoom, _config.MaxZoom })
             {
                 var map = CreateMap();
@@ -273,8 +335,8 @@ namespace Pit.Tests.PlayMode
 
                 // What the game and the test runner make in every frame.
                 long others = garbage.Min();
-                TestContext.WriteLine($"[Perf] a pan over the largest meadow, {Name(cells)}, at zoom {zoom}, {PanCellsPerSecond} cells a second: {buildMs.Count} frames, {buildMs.Count(ms => ms > 0.05)} of them building; the strips' part {buildMs.Average():F3} ms on average, worst {buildMs.Max():F2} ms; a band already in sight built in {late} frames; garbage over the cheapest frame's {others / 1024.0:F1} KB: {garbage.Average(bytes => bytes - others) / 1024.0:F1} KB on average, worst {(garbage.Max() - others) / 1024.0:F1} KB");
-                Assert.That(StripsOf(map), Is.Not.Empty, "the pan went over grass");
+                TestContext.WriteLine($"[Perf] a pan over {name}, {Name(cells)}, at zoom {zoom}, {PanCellsPerSecond} cells a second: {buildMs.Count} frames, {buildMs.Count(ms => ms > 0.05)} of them building; the strips' part {buildMs.Average():F3} ms on average, worst {buildMs.Max():F2} ms; a band already in sight built in {late} frames; garbage over the cheapest frame's {others / 1024.0:F1} KB: {garbage.Average(bytes => bytes - others) / 1024.0:F1} KB on average, worst {(garbage.Max() - others) / 1024.0:F1} KB");
+                Assert.That(HasStripOver(map, map.Decor.GetCellCenterWorld(middle)), Is.True, "the pan went over the meadow");
                 _strips.Clear();
                 Object.Destroy(map.gameObject);
                 yield return null;
@@ -284,6 +346,12 @@ namespace Pit.Tests.PlayMode
         private MeshRenderer[] StripsOf(LocationMap map)
         {
             return map.GetComponentsInChildren<MeshRenderer>(true).Where(renderer => renderer.name == "Strip").ToArray();
+        }
+
+        /// <summary>A strip of what grows at this place is built, shown or not; the map may have others.</summary>
+        private bool HasStripOver(LocationMap map, Vector2 place)
+        {
+            return StripsOf(map).Any(strip => strip.bounds.Contains(new Vector3(place.x, place.y, strip.bounds.center.z)));
         }
 
         /// <summary>Builds all that is near the camera, whatever it takes.</summary>
@@ -299,34 +367,39 @@ namespace Pit.Tests.PlayMode
             Assert.That(_strips.IsSettled, Is.True, "all near the camera is built");
         }
 
-        private IEnumerator SetUpScene()
+        private IEnumerator SetUpScene(string location)
         {
             yield return _game.Load();
+            Assert.That(_game.Container.Resolve<ContentAssetIndex>().TryGetLocation(new ContentId(location), out var asset), Is.True);
+            _location = asset!;
             _config = _game.Container.Resolve<PresentationConfig>();
             _scene = _painter.CreateScene(_config.DefaultZoom);
             _created.Add(_scene.gameObject);
             _scene.Camera.aspect = (float)Width / Height;
             _target = new RenderTexture(Width, Height, 24);
             _created.Add(_target);
-            _meadows = FindMeadows(FieldAsset().Map!);
+            _meadows = FindMeadows(_location.Map!);
             _strips = _painter.CreateStrips(_config, _scene, _game.Container.Resolve<Wind>());
         }
 
-        private LocationAsset FieldAsset()
+        /// <summary>Where a group arrives on a copy of the location's map.</summary>
+        private Vector3 EntryOf(LocationMap map)
         {
-            Assert.That(_game.Container.Resolve<ContentAssetIndex>().TryGetLocation(new ContentId(FieldKey), out var field), Is.True);
-            return field!;
+            var entry = _location.EntryPosition;
+            return map.Decor.GetCellCenterWorld(new Vector3Int((int)entry.x, (int)entry.y, 0));
         }
 
-        /// <summary>The field as it is shipped, its meadows not drawn yet.</summary>
+        private bool IsSown(List<Vector3Int> cells) => _location.Map!.Decor.GetTile(cells[0]) is MapTile { IsSown: true };
+
+        /// <summary>The location's map as it is shipped, its meadows not drawn yet.</summary>
         private LocationMap CreateMap()
         {
-            var map = Object.Instantiate(FieldAsset().Map!);
+            var map = Object.Instantiate(_location.Map!);
             _created.Add(map.gameObject);
             return map;
         }
 
-        /// <summary>The field's meadows on a map drawn before, none of them built.</summary>
+        /// <summary>The meadows on a map drawn before, none of them built.</summary>
         private IEnumerator DrawAnew(LocationMap map)
         {
             _strips!.Clear();
@@ -337,7 +410,7 @@ namespace Pit.Tests.PlayMode
             }
 
             // Drawing took them off the map.
-            var painted = FieldAsset().Map!.Decor;
+            var painted = _location.Map!.Decor;
             foreach (var cell in _meadows.SelectMany(cells => cells))
             {
                 map.Decor.SetTile(cell, painted.GetTile(cell));
@@ -347,13 +420,13 @@ namespace Pit.Tests.PlayMode
             _strips.Draw(map);
         }
 
-        /// <summary>As the game finds them, each one's cells row by row; the sown fields are left out.</summary>
+        /// <summary>As the game finds them, each one's cells row by row; a sown field is one too.</summary>
         private List<List<Vector3Int>> FindMeadows(LocationMap painted)
         {
             var found = new List<Meadow>();
             new MeadowFinder(_config, _scene).Find(painted, found, new List<Vector3Int>(), new List<Vector3Int>(), new List<TileBase>());
-            var meadows = found.Where(meadow => !meadow.Low.IsSown).Select(CellsOf).ToList();
-            Assert.That(meadows, Is.Not.Empty, "the field has meadows");
+            var meadows = found.Select(CellsOf).ToList();
+            Assert.That(meadows, Is.Not.Empty, "the map has meadows");
             return meadows;
         }
 

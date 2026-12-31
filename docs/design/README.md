@@ -12,7 +12,7 @@ The living design of Pit, split by system. It says what the game's rules **are n
 
 | File | What it covers |
 |---|---|
-| [world-and-locations.md](world-and-locations.md) | The hub (the village with its buildings and walkers), combat locations, painted maps and spawn zones, spawning in spawn zones, large maps, the outpost with its NPCs and its dummy, meadows and wheat, water (ponds, the stream with its bridge and fords, the jetty, splashes in the shallows), groups in locations, travel, map edges (the forest past the field and the village, the cellar's walls, how far the free camera goes); opening locations and passages; planned spawn spread, packs, patrols, large locations with spots, rare spawns, the world map, boss locations and keys, settlements and reputation, generated dungeons, freezing empty locations, hub building upgrades, the shore and the mountains as map edges |
+| [world-and-locations.md](world-and-locations.md) | The hub (the village with its buildings and walkers), combat locations, painted maps and spawn zones, spawning in spawn zones, large maps, the outpost with its NPCs and its dummy, meadows and wheat, water (ponds, the stream with its bridge and fords, the jetty, splashes in the shallows), groups in locations, freezing empty locations, travel, map edges (the forest past the field and the village, the cellar's walls, how far the free camera goes); opening locations and passages; planned spawn spread, packs, patrols, large locations with spots, rare spawns, the world map, boss locations and keys, settlements and reputation, generated dungeons, hub building upgrades, the shore and the mountains as map edges |
 | [characters-and-progression.md](characters-and-progression.md) | Roster, hiring, classes, stats, levels and experience, groups, death (the dead stay in their group's location, their bodies lying there until Rejoin, Recall or a resurrection, a wiped group too), control modes, the auto-attack, the auto-loot and following an ally, member order and the group's leader (also after Rejoin), each character's appearance (body, hair, beard, skin tone); planned backgrounds |
 | [classes.md](classes.md) | The eight classes, their weapons, armor and skills, and the rules they share: the archer, the arcane archer and the elemental mage, built; planned the full sets of the other five |
 | [stats-and-damage.md](stats-and-damage.md) | What a hit deals, attack from the weapon, the six base stats, how a stat is counted, dual wield |
@@ -29,7 +29,7 @@ The living design of Pit, split by system. It says what the game's rules **are n
 | [character-graphics.md](character-graphics.md) | Character graphics in the new look (one drawn side, bare body with hair and beard layers, cloak, the redrawn enemies, bodies lying until Rejoin, Recall or a resurrection), map graphics (ground blends, see-through props) |
 | [weapon-motions.md](weapon-motions.md) | Stances and strikes by weapon, built and planned |
 | [demo.md](demo.md), [demo-story.md](demo-story.md), [demo-texts.md](demo-texts.md) | Planned: the demo for friends (locations, bosses, siege, sound), its story and quests, their texts |
-| [new-game-and-tutorial.md](new-game-and-tutorial.md) | The main menu with the save slots, the start of a new game, the training with its quest plate; planned: the training's last steps |
+| [new-game-and-tutorial.md](new-game-and-tutorial.md) | The main menu with the save slots, the start of a new game, the training with its quest plate |
 | [tracking.md](tracking.md) | Planned: the group report and the bestiary |
 
 ## 1. Concept
@@ -81,7 +81,7 @@ Pit is Yura's personal game, made for Yura and, with the [demo](demo.md), for fr
 
 **Second layer:** item sets, gem sockets and other upgrades, special items with their own progression, more equipment slots.
 
-**Final version (Yura, 2026-12-07, planned):** large locations with spots of different difficulty, friendly NPCs and rare elite spawns; few locations open at the start, more opened by quests and found passages; one-run boss locations entered with boss keys, with auto re-entry; empty locations frozen; a new game that starts in an allied camp with a tutorial chain; a resurrection skill for some classes that raises a dead ally where its body lies (built, Plan 06 M7, for the healer); the mage's ice spikes and the warrior's charge (built); a group report, a bestiary, a loot filter and a full inventory indicator; hub building upgrades; a world map. Details are in the system files, the order in `docs/plans/roadmap.md`.
+**Final version (Yura, 2026-12-07, planned):** large locations with spots of different difficulty, friendly NPCs and rare elite spawns; few locations open at the start, more opened by quests and found passages; one-run boss locations entered with boss keys, with auto re-entry; a new game that starts in an allied camp with a tutorial chain; a resurrection skill for some classes that raises a dead ally where its body lies (built, Plan 06 M7, for the healer); the mage's ice spikes and the warrior's charge (built); a group report, a bestiary, a loot filter and a full inventory indicator; hub building upgrades; a world map. Details are in the system files, the order in `docs/plans/roadmap.md`.
 
 **Wider game (Yura, 2026-12-08, planned):** ideas to make the game wider, most taken from Stoneshard: weapon skills (each weapon type its own skills), control effects (stun, knockback; built, Plan 06 M8) and more damage over time (bleeding, poison, burning; built), block, parry and counter, backgrounds for new characters, alchemy and cooking from ingredients, settlements with reputation; and Yura's own: generated dungeons next to the painted locations, weather and night, only as the look. Yura picked these from a wider list; the rest is not taken for now: durability with repair, arrows as ammunition and enemy morale (fleeing) were left out by Yura, and hunger, thirst, sleep, sanity, intoxication, stealth, traps, random item stats and permanent death were judged a poor fit by the builder (they need care for characters nobody watches, or clash with decided rules). Later, without rules yet: key rebinding, the windmill's turning sails, falling leaves.
 
@@ -113,14 +113,14 @@ Pit is Yura's personal game, made for Yura and, with the [demo](demo.md), for fr
 
 Only the questions that Yura has not answered yet. Undecided things are not described anywhere else in this document.
 
-- The demo: where do the first aggressive enemies live, and what jewelry is in it? (See [demo.md](demo.md).)
+- The demo: what jewelry is in it? (See [demo.md](demo.md).)
 - Is the rat king right for a mage, after the mage's longer casts and the viper's attack? (See [new-game-and-tutorial.md](new-game-and-tutorial.md).)
 - Is a game that New game replaces kept aside, beyond its one backup? (See [new-game-and-tutorial.md](new-game-and-tutorial.md), The main menu.)
 - Monster tiers: does a tier raise an enemy's damage a little, or not at all? The grade steps of damage-type vulnerabilities and resistances. (See combat.)
 - The stash window's own sort order: the orders it offers and the first one are built as a **[builder]** default, not confirmed by Yura. The order is only the window's, the stash's slots don't move. (See interface-village-windows, The stash window.)
 - The windows' 60 fps run on a quieter PC and whether the reopening frames call for a canvas per window (the windows' p99 ceilings were set with Yura's OK on 2026-12-19, `docs/architecture/measurements.md`). (See interface and graphics.)
 - A click on a village walker is lost where a prop's sprite rectangle (not its drawn pixels) is in front of it. (See world and locations.)
-- Deferred by Yura until there is more content (2026-12-19): a source for `great_axe` and a source for coal and iron ore (so the long sword and what needs them can be crafted). (See items.) They come with the demo (`docs/plans/roadmap.md`). So does a use for `treated_leather`: it can be crafted, but nothing takes it.
+- Deferred by Yura until there is more content (2026-12-19): a source for `great_axe` and a source for coal (so the long sword and what needs them can be crafted). (See items.) They come with the demo (`docs/plans/roadmap.md`). So does a use for `treated_leather`: it can be crafted, but nothing takes it.
 - The charge's raises change only its `Range`: is that enough for a level? (See [skills.md](skills.md), Charge.)
 - The force wave's `ManaCost` stays on every level while its `CooldownTicks` falls: should the cost change too? (See [skills.md](skills.md), Force wave.)
 - A stunned character can still change its gear and hand items over, learn, raise and enhance: should a stun stop these? (See [combat.md](combat.md), Stun.)

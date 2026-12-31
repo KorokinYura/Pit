@@ -360,11 +360,14 @@ namespace Pit.Authoring
             {
                 Key = asset.name,
                 Requires = asset.Requires != null ? asset.Requires.name : null,
+                RequiredLevel = asset.RequiredLevel,
                 Giver = asset.Giver != null ? asset.Giver.name : null,
                 IsRepeatable = asset.IsRepeatable,
                 RewardGold = asset.RewardGold,
                 RewardActiveCharacterSlots = asset.RewardActiveCharacterSlots,
+                RewardFreeHires = asset.RewardFreeHires,
                 IsTraining = asset.IsTraining,
+                IsRetired = asset.IsRetired,
             };
             foreach (var objective in asset.Objectives)
             {

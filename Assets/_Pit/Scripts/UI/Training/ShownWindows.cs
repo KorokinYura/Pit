@@ -29,7 +29,11 @@ namespace Pit.UI.Training
             }
         }
 
-        public Vector2 FreeWindowFirstPlace => _training.IsFinished ? _config.FreeWindowFirstPlace : _config.TrainingWindowFirstPlace;
+        public bool HasPlate => !_training.IsFinished;
+
+        public float PlateReach => HasPlate ? _config.QuestPlatePrefab.WidthFromEdge : 0f;
+
+        public Vector2 FreeWindowFirstPlace => HasPlate ? _config.TrainingWindowFirstPlace : _config.FreeWindowFirstPlace;
 
         public bool IsShown(WindowId id)
         {

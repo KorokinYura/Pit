@@ -28,6 +28,7 @@ MonoBehaviour:
   Requires: {fileID: 11400000, guid: e4472595be560734bac1285d7a8a0391, type: 2}
   IsRepeatable: 0
   IsTraining: 0
+  IsRetired: 1
   RewardGold: 200
   RewardActiveCharacterSlots: 0
   RewardItems: []

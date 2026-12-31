@@ -3,7 +3,7 @@ using Pit.Sim.Economy;
 
 namespace Pit.UI.Tavern
 {
-    /// <summary>The tavern's read: the classes in the content's order, the economy's rules, how many characters exist and the gold.</summary>
+    /// <summary>The tavern's read: the classes in the content's order, the economy's rules, how many characters exist and the wallet.</summary>
     public sealed class TavernSnapshot
     {
         internal readonly List<ClassFacts> ClassList = new List<ClassFacts>();
@@ -19,5 +19,8 @@ namespace Pit.UI.Tavern
         public int HiredCount { get; internal set; }
 
         public long Gold { get; internal set; }
+
+        /// <summary>The wallet's free hires, without the economy's own.</summary>
+        public int FreeHires { get; internal set; }
     }
 }

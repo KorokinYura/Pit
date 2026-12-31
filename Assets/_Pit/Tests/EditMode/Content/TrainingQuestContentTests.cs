@@ -60,6 +60,44 @@ namespace Pit.Tests.Content
             Assert.That(() => new ContentBlobBuilder().Build(content), Throws.TypeOf<ArgumentOutOfRangeException>(), why);
         }
 
+        /// <summary>The steps after the last with a giver need none, and what they craft with is kept.</summary>
+        [Test]
+        public void Build_StepsWithoutAGiver_AfterThoseWithOne()
+        {
+            var content = _training.Create();
+            var step = _training.AddStepWithoutGiver(content, "step", TrainingContent.Last);
+            step.Objectives = new List<QuestObjectiveDefinition> { new QuestObjectiveDefinition { Kind = QuestObjectiveKind.Craft, Item = "leather", Count = 2 } };
+            _training.AddStepWithoutGiver(content, "next", "step");
+
+            using var blob = new ContentBlobBuilder().Build(content);
+
+            ref var built = ref blob.Value.Quests[blob.Value.FindQuest(new ContentId("step"))];
+            Assert.That((built.IsTraining, built.GiverId.IsNone), Is.EqualTo((true, true)));
+            Assert.That((built.Objectives[0].Kind, built.Objectives[0].ItemId, built.Objectives[0].Count), Is.EqualTo((QuestObjectiveKind.Craft, new ContentId("leather"), 2)));
+        }
+
+        [Test]
+        public void Build_HireAndVisit_Kept()
+        {
+            using var blob = new ContentBlobBuilder().Build(_training.Create(
+                new QuestObjectiveDefinition { Kind = QuestObjectiveKind.Hire, Count = 2 },
+                new QuestObjectiveDefinition { Kind = QuestObjectiveKind.Visit, Location = "field", Count = 3 }));
+
+            ref var built = ref blob.Value.Quests[blob.Value.FindQuest(new ContentId(TrainingContent.Second))];
+            Assert.That((built.Objectives[0].Kind, built.Objectives[0].Count), Is.EqualTo((QuestObjectiveKind.Hire, 2)));
+            Assert.That((built.Objectives[1].Kind, built.Objectives[1].LocationId, built.Objectives[1].Count), Is.EqualTo((QuestObjectiveKind.Visit, new ContentId("field"), 3)));
+        }
+
+        /// <summary>One that is taken by itself starts at zero, so a king killed before it would be waited for.</summary>
+        [Test]
+        public void Build_StepWithoutAGiver_KillInALocation_Throws()
+        {
+            var content = _training.Create();
+            _training.AddStepWithoutGiver(content, "step", TrainingContent.Last).Objectives[0].Location = "cellar";
+
+            Assert.That(() => new ContentBlobBuilder().Build(content), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("'step'").And.Message.Contains("cellar"));
+        }
+
         /// <summary>Whoever reads it has to find the one that is wrong.</summary>
         [Test]
         public void Build_TwoBeginnings_NamesBoth()
@@ -85,12 +123,28 @@ namespace Pit.Tests.Content
             yield return new QuestObjectiveDefinition { Kind = QuestObjectiveKind.LearnSkill, Count = 2 };
             yield return new QuestObjectiveDefinition { Kind = QuestObjectiveKind.Autobattle, Enemy = "rat" };
             yield return new QuestObjectiveDefinition { Kind = QuestObjectiveKind.Kill, Enemy = "rat", Npc = NpcContent.Guard };
+            yield return new QuestObjectiveDefinition { Kind = QuestObjectiveKind.Craft };
+            yield return new QuestObjectiveDefinition { Kind = QuestObjectiveKind.Craft, Item = "leather", Count = 0 };
+            yield return new QuestObjectiveDefinition { Kind = QuestObjectiveKind.Craft, Item = "leather", Enemy = "rat" };
+            yield return new QuestObjectiveDefinition { Kind = QuestObjectiveKind.Hire };
+            yield return new QuestObjectiveDefinition { Kind = QuestObjectiveKind.Hire, Count = 2, Location = "field" };
+            yield return new QuestObjectiveDefinition { Kind = QuestObjectiveKind.Visit, Count = 2 };
+            yield return new QuestObjectiveDefinition { Kind = QuestObjectiveKind.Visit, Count = 1, Location = "field" };
+            yield return new QuestObjectiveDefinition { Kind = QuestObjectiveKind.Visit, Count = 2, Location = "field", Enemy = "rat" };
+            // Nobody is a unit there.
+            yield return new QuestObjectiveDefinition { Kind = QuestObjectiveKind.Visit, Count = 2, Location = "hub" };
+            // No recipe takes it, though one makes it.
+            yield return new QuestObjectiveDefinition { Kind = QuestObjectiveKind.Craft, Item = "long_sword" };
         }
 
         private static IEnumerable<TestCaseData> BrokenChains()
         {
-            yield return Broken("no giver", content => Find(content, TrainingContent.Second).Giver = null);
+            yield return Broken("the first without a giver", content => Find(content, TrainingContent.First).Giver = null);
+            yield return Broken("one with a giver after one without", content => Find(content, TrainingContent.Second).Giver = null);
+            yield return Broken("retired", content => Find(content, TrainingContent.Last).IsRetired = true);
+            yield return Broken("a live quest after a retired one", content => Find(content, "rat_hunt").IsRetired = true);
             yield return Broken("repeatable", content => Find(content, TrainingContent.Second).IsRepeatable = true);
+            yield return Broken("asks for a level", content => Find(content, TrainingContent.Second).RequiredLevel = 1);
             yield return Broken("a second beginning", content => Find(content, TrainingContent.Second).Requires = null);
             yield return Broken("requires a quest outside the training", content => Find(content, TrainingContent.Second).Requires = "rat_hunt");
             yield return Broken("two after one", content => Find(content, TrainingContent.Last).Requires = TrainingContent.First);

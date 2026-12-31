@@ -1,0 +1,2791 @@
+fileFormatVersion: 2
+guid: 3545a3c0fa769844fb66ea183a1f3134
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 2217623335588142189
+    second: fang_greatsword_0
+  - first:
+      213: 7270481965150667303
+    second: fang_greatsword_1
+  - first:
+      213: 2575264280520703189
+    second: fang_greatsword_2
+  - first:
+      213: 2938331079308808208
+    second: fang_greatsword_3
+  - first:
+      213: -1436731246336097234
+    second: fang_greatsword_4
+  - first:
+      213: -2878615650542476502
+    second: fang_greatsword_5
+  - first:
+      213: -5373693749761007948
+    second: fang_greatsword_6
+  - first:
+      213: 4649213999513323768
+    second: fang_greatsword_7
+  - first:
+      213: -4659912965968529635
+    second: fang_greatsword_8
+  - first:
+      213: 6428723386470695291
+    second: fang_greatsword_9
+  - first:
+      213: -2354452809602145776
+    second: fang_greatsword_10
+  - first:
+      213: -6831164918101408474
+    second: fang_greatsword_11
+  - first:
+      213: 569177662707789949
+    second: fang_greatsword_12
+  - first:
+      213: -6224248633360200591
+    second: fang_greatsword_13
+  - first:
+      213: 6392431274780402611
+    second: fang_greatsword_14
+  - first:
+      213: 6688234646622451312
+    second: fang_greatsword_15
+  - first:
+      213: -1603988323642801195
+    second: fang_greatsword_16
+  - first:
+      213: 8645264141690882040
+    second: fang_greatsword_17
+  - first:
+      213: 6041998534050229605
+    second: fang_greatsword_18
+  - first:
+      213: 9195145499182475855
+    second: fang_greatsword_19
+  - first:
+      213: 5795892263191114447
+    second: fang_greatsword_20
+  - first:
+      213: -8600884066408972918
+    second: fang_greatsword_21
+  - first:
+      213: -6812138397668960584
+    second: fang_greatsword_22
+  - first:
+      213: -794323494276658805
+    second: fang_greatsword_23
+  - first:
+      213: 1538279373605258560
+    second: fang_greatsword_24
+  - first:
+      213: -4788220398316639290
+    second: fang_greatsword_25
+  - first:
+      213: -2943267886771292825
+    second: fang_greatsword_26
+  - first:
+      213: 5154502708141044170
+    second: fang_greatsword_27
+  - first:
+      213: 5698120740135382098
+    second: fang_greatsword_28
+  - first:
+      213: -7392032408048374015
+    second: fang_greatsword_29
+  - first:
+      213: -2945265771914010712
+    second: fang_greatsword_30
+  - first:
+      213: -288687603311183448
+    second: fang_greatsword_31
+  - first:
+      213: -5100221060399573494
+    second: fang_greatsword_32
+  - first:
+      213: -742632637603839513
+    second: fang_greatsword_33
+  - first:
+      213: 3758050642887038035
+    second: fang_greatsword_34
+  - first:
+      213: -353108619953198160
+    second: fang_greatsword_35
+  - first:
+      213: -2338369631535654375
+    second: fang_greatsword_36
+  - first:
+      213: 3154939868350886322
+    second: fang_greatsword_37
+  - first:
+      213: -1200675581471103951
+    second: fang_greatsword_38
+  - first:
+      213: -9220149573812818945
+    second: fang_greatsword_39
+  - first:
+      213: 6137879343663327445
+    second: fang_greatsword_40
+  - first:
+      213: -5147277844998530781
+    second: fang_greatsword_41
+  - first:
+      213: 3837224606104906951
+    second: fang_greatsword_42
+  - first:
+      213: 6725026926196676740
+    second: fang_greatsword_43
+  - first:
+      213: 972084157987882863
+    second: fang_greatsword_44
+  - first:
+      213: -8792188133985067118
+    second: fang_greatsword_45
+  - first:
+      213: -7180689800525253383
+    second: fang_greatsword_46
+  - first:
+      213: -8352312369765491205
+    second: fang_greatsword_47
+  - first:
+      213: -5048949324490361267
+    second: fang_greatsword_48
+  - first:
+      213: -5620301436006116800
+    second: fang_greatsword_49
+  - first:
+      213: -2987673736534878660
+    second: fang_greatsword_50
+  - first:
+      213: -7950984200081673755
+    second: fang_greatsword_51
+  - first:
+      213: 8304311903553306716
+    second: fang_greatsword_52
+  - first:
+      213: 2745601887308904498
+    second: fang_greatsword_53
+  - first:
+      213: -1894425494830967229
+    second: fang_greatsword_54
+  - first:
+      213: -326797241455300062
+    second: fang_greatsword_55
+  - first:
+      213: -6708467536070304208
+    second: fang_greatsword_56
+  - first:
+      213: -1664384433583601982
+    second: fang_greatsword_57
+  - first:
+      213: -5067465775343001453
+    second: fang_greatsword_58
+  - first:
+      213: -7927295272501534989
+    second: fang_greatsword_59
+  - first:
+      213: -2394133441833026137
+    second: fang_greatsword_60
+  - first:
+      213: -5666762623559623486
+    second: fang_greatsword_61
+  - first:
+      213: -664870638909754620
+    second: fang_greatsword_62
+  - first:
+      213: -6350646813640852801
+    second: fang_greatsword_63
+  - first:
+      213: -5972502013441676507
+    second: fang_greatsword_64
+  - first:
+      213: -2588388293195774772
+    second: fang_greatsword_65
+  - first:
+      213: -1620847768549318448
+    second: fang_greatsword_66
+  - first:
+      213: 8822932585956000759
+    second: fang_greatsword_67
+  - first:
+      213: 5523657925635121420
+    second: fang_greatsword_68
+  - first:
+      213: -59765685495410334
+    second: fang_greatsword_69
+  - first:
+      213: -5188300045534728238
+    second: fang_greatsword_70
+  - first:
+      213: -1253386246354232951
+    second: fang_greatsword_71
+  - first:
+      213: 5275647675512318681
+    second: fang_greatsword_72
+  - first:
+      213: -7188122127803130044
+    second: fang_greatsword_73
+  - first:
+      213: -3227110770449951548
+    second: fang_greatsword_74
+  - first:
+      213: -991127013445003138
+    second: fang_greatsword_75
+  - first:
+      213: -489544650756782594
+    second: fang_greatsword_76
+  - first:
+      213: -1521940207545281570
+    second: fang_greatsword_77
+  - first:
+      213: -3873222092123703980
+    second: fang_greatsword_78
+  - first:
+      213: -2931585780301269386
+    second: fang_greatsword_79
+  - first:
+      213: -289480338773897953
+    second: fang_greatsword_80
+  - first:
+      213: -7798637168978121642
+    second: fang_greatsword_81
+  - first:
+      213: 493700507154531282
+    second: fang_greatsword_82
+  - first:
+      213: -9090707190568714134
+    second: fang_greatsword_83
+  - first:
+      213: 7043876337886902783
+    second: fang_greatsword_84
+  - first:
+      213: -3526433958055305361
+    second: fang_greatsword_85
+  - first:
+      213: 7697854705312018444
+    second: fang_greatsword_86
+  - first:
+      213: 765512074545652122
+    second: fang_greatsword_87
+  - first:
+      213: -4436028697980253257
+    second: fang_greatsword_88
+  - first:
+      213: 8515590273300451247
+    second: fang_greatsword_89
+  - first:
+      213: -6257192953688897471
+    second: fang_greatsword_90
+  - first:
+      213: -4487604213652889697
+    second: fang_greatsword_91
+  - first:
+      213: 2319181538696067809
+    second: fang_greatsword_92
+  - first:
+      213: 7745587763179671999
+    second: fang_greatsword_93
+  - first:
+      213: -8192532827471325080
+    second: fang_greatsword_94
+  - first:
+      213: -485191071708203924
+    second: fang_greatsword_95
+  - first:
+      213: -2371841477305867687
+    second: fang_greatsword_96
+  - first:
+      213: 3649341261059270909
+    second: fang_greatsword_97
+  - first:
+      213: 5729449083053710991
+    second: fang_greatsword_98
+  - first:
+      213: -8264950115169082901
+    second: fang_greatsword_99
+  - first:
+      213: -7180581891166958427
+    second: fang_greatsword_100
+  - first:
+      213: -4966376107545910885
+    second: fang_greatsword_101
+  - first:
+      213: 4933984257659878415
+    second: fang_greatsword_102
+  - first:
+      213: 7624446143788322723
+    second: fang_greatsword_103
+  - first:
+      213: 2975453380318026086
+    second: fang_greatsword_104
+  - first:
+      213: 9039344155052044912
+    second: fang_greatsword_105
+  - first:
+      213: 21886107954741595
+    second: fang_greatsword_106
+  - first:
+      213: 7117945993208942357
+    second: fang_greatsword_107
+  - first:
+      213: 6865090375628877532
+    second: fang_greatsword_108
+  - first:
+      213: -359006722318314818
+    second: fang_greatsword_109
+  - first:
+      213: 4929579599191201461
+    second: fang_greatsword_110
+  - first:
+      213: -3830279475967352652
+    second: fang_greatsword_111
+  - first:
+      213: -712624718126877827
+    second: fang_greatsword_112
+  - first:
+      213: 1151270462614102239
+    second: fang_greatsword_113
+  - first:
+      213: 4521130026230342836
+    second: fang_greatsword_114
+  - first:
+      213: 3160816633163687061
+    second: fang_greatsword_115
+  - first:
+      213: 8020784585980731084
+    second: fang_greatsword_116
+  - first:
+      213: 7111242905753931031
+    second: fang_greatsword_117
+  - first:
+      213: -6863752953222171535
+    second: fang_greatsword_118
+  - first:
+      213: -5920876039654965280
+    second: fang_greatsword_119
+  - first:
+      213: -8713266787181558190
+    second: fang_greatsword_120
+  - first:
+      213: -157068106773714708
+    second: fang_greatsword_121
+  - first:
+      213: 9149693900511239479
+    second: fang_greatsword_122
+  - first:
+      213: 6580315254092629364
+    second: fang_greatsword_123
+  - first:
+      213: -6154129251803411095
+    second: fang_greatsword_124
+  - first:
+      213: 3260863016213022977
+    second: fang_greatsword_125
+  - first:
+      213: 3667625821206694246
+    second: fang_greatsword_126
+  - first:
+      213: -2275940918368102475
+    second: fang_greatsword_127
+  - first:
+      213: -7461417969707294629
+    second: fang_greatsword_128
+  - first:
+      213: -5222228585705223915
+    second: fang_greatsword_129
+  - first:
+      213: -5917622647948822336
+    second: fang_greatsword_130
+  - first:
+      213: -2671433966558156589
+    second: fang_greatsword_131
+  - first:
+      213: -2603691847297044178
+    second: fang_greatsword_132
+  - first:
+      213: -2562576317664102413
+    second: fang_greatsword_133
+  - first:
+      213: -8653164907197680902
+    second: fang_greatsword_134
+  - first:
+      213: 8525998395772716110
+    second: fang_greatsword_135
+  - first:
+      213: -7288171355748399588
+    second: fang_greatsword_136
+  - first:
+      213: -1437258153335364828
+    second: fang_greatsword_137
+  - first:
+      213: 6127741624914548167
+    second: fang_greatsword_138
+  - first:
+      213: -2808511184523656455
+    second: fang_greatsword_139
+  - first:
+      213: 5409691825500729224
+    second: fang_greatsword_140
+  - first:
+      213: 8559433778056094728
+    second: fang_greatsword_141
+  - first:
+      213: 2631343747948506338
+    second: fang_greatsword_142
+  - first:
+      213: 7782574408174208995
+    second: fang_greatsword_143
+  - first:
+      213: -8575488111294612193
+    second: fang_greatsword_144
+  - first:
+      213: 4592292048228610911
+    second: fang_greatsword_145
+  - first:
+      213: -7565392421949214798
+    second: fang_greatsword_146
+  - first:
+      213: 5497851822776352549
+    second: fang_greatsword_147
+  - first:
+      213: 3282736365063689270
+    second: fang_greatsword_148
+  - first:
+      213: 4747688803662874368
+    second: fang_greatsword_149
+  - first:
+      213: -4866613332623106701
+    second: fang_greatsword_150
+  - first:
+      213: -2094475143002406723
+    second: fang_greatsword_151
+  - first:
+      213: 4431959324765283551
+    second: fang_greatsword_152
+  - first:
+      213: -8478439815431892741
+    second: fang_greatsword_153
+  - first:
+      213: 7283690566532850285
+    second: fang_greatsword_154
+  - first:
+      213: 2723097944194379337
+    second: fang_greatsword_155
+  - first:
+      213: 7147700788096412111
+    second: fang_greatsword_156
+  - first:
+      213: -2640818059885552503
+    second: fang_greatsword_157
+  - first:
+      213: 794568132414047999
+    second: fang_greatsword_158
+  - first:
+      213: -8960015715780675378
+    second: fang_greatsword_159
+  - first:
+      213: 3774750908212367602
+    second: fang_greatsword_160
+  - first:
+      213: -5528220383840770051
+    second: fang_greatsword_161
+  - first:
+      213: 711420857469977743
+    second: fang_greatsword_162
+  - first:
+      213: 7140091416212182496
+    second: fang_greatsword_163
+  - first:
+      213: -6341690452138022395
+    second: fang_greatsword_164
+  - first:
+      213: 5606328013003859983
+    second: fang_greatsword_165
+  - first:
+      213: 5138664215041915416
+    second: fang_greatsword_166
+  - first:
+      213: -6037763328801272127
+    second: fang_greatsword_167
+  - first:
+      213: 23062141754088514
+    second: fang_greatsword_168
+  - first:
+      213: 2202921816745152651
+    second: fang_greatsword_169
+  - first:
+      213: -7046025950761922652
+    second: fang_greatsword_170
+  - first:
+      213: 1292029200486415910
+    second: fang_greatsword_171
+  - first:
+      213: 7335451684426934821
+    second: fang_greatsword_172
+  - first:
+      213: -98693453585195428
+    second: fang_greatsword_173
+  - first:
+      213: -626325222247414657
+    second: fang_greatsword_174
+  - first:
+      213: 7595067456562873226
+    second: fang_greatsword_175
+  - first:
+      213: 9203902461472856251
+    second: fang_greatsword_176
+  - first:
+      213: 5687675062454100560
+    second: fang_greatsword_177
+  - first:
+      213: -5665329857601056672
+    second: fang_greatsword_178
+  - first:
+      213: -5819031359006754636
+    second: fang_greatsword_179
+  - first:
+      213: 1479281133298045224
+    second: fang_greatsword_180
+  - first:
+      213: -2617979289964934344
+    second: fang_greatsword_181
+  - first:
+      213: 6437038805411740116
+    second: fang_greatsword_182
+  - first:
+      213: 8262955085244863284
+    second: fang_greatsword_183
+  - first:
+      213: 950223120291842760
+    second: fang_greatsword_184
+  - first:
+      213: 5124997598373757927
+    second: fang_greatsword_185
+  - first:
+      213: -8634575110935929819
+    second: fang_greatsword_186
+  - first:
+      213: 6952373565792215569
+    second: fang_greatsword_187
+  - first:
+      213: 1734942245112026674
+    second: fang_greatsword_188
+  - first:
+      213: 776277735182063291
+    second: fang_greatsword_189
+  - first:
+      213: -5191114633841537498
+    second: fang_greatsword_190
+  - first:
+      213: 5170824127325356161
+    second: fang_greatsword_191
+  - first:
+      213: 7870154119507964286
+    second: fang_greatsword_192
+  - first:
+      213: -6108963676166592310
+    second: fang_greatsword_193
+  - first:
+      213: -7856485200977905486
+    second: fang_greatsword_194
+  - first:
+      213: 581290169342310233
+    second: fang_greatsword_195
+  - first:
+      213: -3242261217557477944
+    second: fang_greatsword_196
+  - first:
+      213: -6626580688365432367
+    second: fang_greatsword_197
+  - first:
+      213: 221643849421493551
+    second: fang_greatsword_198
+  - first:
+      213: 7105014666531332569
+    second: fang_greatsword_199
+  - first:
+      213: -5584190163389022033
+    second: fang_greatsword_200
+  - first:
+      213: 7702368125953419216
+    second: fang_greatsword_201
+  - first:
+      213: -1855203249434220238
+    second: fang_greatsword_202
+  - first:
+      213: -8472445404317962754
+    second: fang_greatsword_203
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 595
+        y: 56
+        width: 24
+        height: 43
+      alignment: 9
+      pivot: {x: -0.083333336, y: 0.046511628}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8b5f378fa082d5d4ab390c38a74b4cb3
+      internalID: 1744728362
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_idle_1
+      rect:
+        serializedVersion: 2
+        x: 703
+        y: 57
+        width: 24
+        height: 42
+      alignment: 9
+      pivot: {x: -0.083333336, y: 0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 746ffc7310242604b8d0ca220f42482f
+      internalID: 1420624757
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 621
+        y: 56
+        width: 24
+        height: 43
+      alignment: 9
+      pivot: {x: -0.083333336, y: 0.069767445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 67729a4df61f15a45b419d543671bd78
+      internalID: 1252315691
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_ready_0
+      rect:
+        serializedVersion: 2
+        x: 951
+        y: 67
+        width: 38
+        height: 32
+      alignment: 9
+      pivot: {x: 0.13157895, y: -0.09375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c603746f9ff51894f8ba2c389a66b074
+      internalID: -551051553
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_ready_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 16
+        width: 38
+        height: 32
+      alignment: 9
+      pivot: {x: 0.13157895, y: -0.0625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 57080127bf638b740a65aca8895d3275
+      internalID: 98467746
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 40
+        y: 16
+        width: 38
+        height: 32
+      alignment: 9
+      pivot: {x: 0.13157895, y: -0.0625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d808d112eb54a3f4d90de1bccf1e9538
+      internalID: -664215486
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_walk_0
+      rect:
+        serializedVersion: 2
+        x: 647
+        y: 57
+        width: 26
+        height: 42
+      alignment: 9
+      pivot: {x: -0.03846154, y: 0.023809524}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0038221bc9d0f2841905e7f910e4abda
+      internalID: 1887495896
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_walk_1
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 58
+        width: 26
+        height: 41
+      alignment: 9
+      pivot: {x: -0.07692308, y: 0.048780486}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0cca1efc0bb55e6479925ea7b6d6a28c
+      internalID: -1475083504
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_walk_2
+      rect:
+        serializedVersion: 2
+        x: 755
+        y: 58
+        width: 27
+        height: 41
+      alignment: 9
+      pivot: {x: -0.037037037, y: 0.048780486}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9ac1b392d591d894bb3641524549447c
+      internalID: 1083843107
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_walk_3
+      rect:
+        serializedVersion: 2
+        x: 675
+        y: 57
+        width: 26
+        height: 42
+      alignment: 9
+      pivot: {x: -0.03846154, y: 0.023809524}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 492ce1653368e864888a68daaedce50d
+      internalID: -461594099
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_walk_4
+      rect:
+        serializedVersion: 2
+        x: 729
+        y: 57
+        width: 24
+        height: 42
+      alignment: 9
+      pivot: {x: -0.083333336, y: 0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b2d1012aa5ec16946a732fcba7d7658c
+      internalID: 1320867985
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 568
+        y: 56
+        width: 25
+        height: 43
+      alignment: 9
+      pivot: {x: 0, y: 0.11627907}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8996fc44443bd3342a5da0f9e552669b
+      internalID: -333236280
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_die_1
+      rect:
+        serializedVersion: 2
+        x: 589
+        y: 30
+        width: 49
+        height: 18
+      alignment: 9
+      pivot: {x: -0.040816326, y: -0.6666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fe1a00174a993b646bdbe52579c7c0e1
+      internalID: 121517726
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_die_2
+      rect:
+        serializedVersion: 2
+        x: 504
+        y: 26
+        width: 46
+        height: 22
+      alignment: 9
+      pivot: {x: 0.04347826, y: -0.72727275}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 06ec484dd9043d941bb748cacd408396
+      internalID: 886783380
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_die_3
+      rect:
+        serializedVersion: 2
+        x: 326
+        y: 22
+        width: 44
+        height: 26
+      alignment: 9
+      pivot: {x: 0.045454547, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5a5be8b191ac13a46aecf649d6630645
+      internalID: 124754507
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 125
+        y: 52
+        width: 16
+        height: 47
+      alignment: 9
+      pivot: {x: -0.4375, y: -0.14893617}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 702ab0faaa96d784c9c07234851264d0
+      internalID: 1702165749
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 101
+        y: 52
+        width: 22
+        height: 47
+      alignment: 9
+      pivot: {x: 0.13636364, y: -0.25531915}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d8fedee9096d2f14ca51d4b5303f8c81
+      internalID: 1927631542
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 52
+        y: 0
+        width: 49
+        height: 14
+      alignment: 9
+      pivot: {x: -0.10204082, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0e5690e135fde9e4a972e160b5062e7c
+      internalID: 814561266
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_attack_3
+      rect:
+        serializedVersion: 2
+        x: 711
+        y: 31
+        width: 48
+        height: 17
+      alignment: 9
+      pivot: {x: -0.083333336, y: -0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bb69f16ddece45c47b9cc5b8a6d12c29
+      internalID: -726896045
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 811
+        y: 32
+        width: 48
+        height: 16
+      alignment: 9
+      pivot: {x: 0.083333336, y: -0.375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 70cb271473d52a74ba87ab6f5a2fb3c0
+      internalID: 705759310
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 240
+        y: 52
+        width: 13
+        height: 47
+      alignment: 9
+      pivot: {x: -0.53846157, y: 0.021276595}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f1c5aa461df14d148b31de17d359af4a
+      internalID: -1897430329
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 255
+        y: 52
+        width: 13
+        height: 47
+      alignment: 9
+      pivot: {x: -0.53846157, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0f67350c86754c3408158bab8f17063d
+      internalID: 1540270432
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 160
+        y: 52
+        width: 14
+        height: 47
+      alignment: 9
+      pivot: {x: -0.42857143, y: -0.021276595}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5f7238d406c47914db8e486e9657943b
+      internalID: -299601015
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_cast_3
+      rect:
+        serializedVersion: 2
+        x: 176
+        y: 52
+        width: 14
+        height: 47
+      alignment: 9
+      pivot: {x: -0.42857143, y: -0.04255319}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 93947d6afb770da4698bc06fbe76a96a
+      internalID: 1735868255
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_cast_4
+      rect:
+        serializedVersion: 2
+        x: 14
+        y: 51
+        width: 13
+        height: 48
+      alignment: 9
+      pivot: {x: -0.46153846, y: -0.041666668}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bc961f26f7bfbdd49acb089a596b4760
+      internalID: 659227792
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 270
+        y: 52
+        width: 13
+        height: 47
+      alignment: 9
+      pivot: {x: -0.46153846, y: -0.06382979}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1004ebdf0a45bf9448736836413048ed
+      internalID: 752707453
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_cast_6
+      rect:
+        serializedVersion: 2
+        x: 285
+        y: 52
+        width: 13
+        height: 47
+      alignment: 9
+      pivot: {x: -0.46153846, y: -0.08510638}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ef190cc85520fde46889100965d05a76
+      internalID: 1095997963
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_cast_7
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 52
+        width: 14
+        height: 47
+      alignment: 9
+      pivot: {x: -0.35714287, y: -0.10638298}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 51b5b5535edc0b74799e31ccd5fc4b3b
+      internalID: 1593538826
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_cast_8
+      rect:
+        serializedVersion: 2
+        x: 300
+        y: 52
+        width: 13
+        height: 47
+      alignment: 9
+      pivot: {x: -0.3846154, y: -0.12765957}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a8258fb5f0be92e4e926b0a5ccb2ebc4
+      internalID: -1293540601
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_cast_9
+      rect:
+        serializedVersion: 2
+        x: 315
+        y: 52
+        width: 13
+        height: 47
+      alignment: 9
+      pivot: {x: -0.3846154, y: -0.14893617}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b8ea651cac6f3054ea4dd9c54f5c37de
+      internalID: -1993863017
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_cast_10
+      rect:
+        serializedVersion: 2
+        x: 29
+        y: 51
+        width: 13
+        height: 48
+      alignment: 9
+      pivot: {x: -0.3846154, y: -0.14583333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a85e3346e982400408a88792b9ef3464
+      internalID: -594385945
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_cast_11
+      rect:
+        serializedVersion: 2
+        x: 44
+        y: 51
+        width: 13
+        height: 48
+      alignment: 9
+      pivot: {x: -0.3846154, y: -0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ca10a693d2eebde4c93f896ee6990ad2
+      internalID: -1209861213
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_cast_12
+      rect:
+        serializedVersion: 2
+        x: 330
+        y: 52
+        width: 13
+        height: 47
+      alignment: 9
+      pivot: {x: -0.3846154, y: -0.19148937}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e85fefe45c52fb04bb97af3163ae4f14
+      internalID: -861542838
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_cast_13
+      rect:
+        serializedVersion: 2
+        x: 345
+        y: 52
+        width: 13
+        height: 47
+      alignment: 9
+      pivot: {x: -0.3846154, y: -0.21276596}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 636c655ceb0e74247aff48c8538d507a
+      internalID: 607622350
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_cast_14
+      rect:
+        serializedVersion: 2
+        x: 405
+        y: 52
+        width: 12
+        height: 47
+      alignment: 9
+      pivot: {x: -0.41666666, y: -0.23404256}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f7c3a26974ea83d4980b9b2e60c903a1
+      internalID: -1956878001
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_cast_15
+      rect:
+        serializedVersion: 2
+        x: 419
+        y: 52
+        width: 12
+        height: 47
+      alignment: 9
+      pivot: {x: -0.41666666, y: -0.25531915}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8cd195d4014e56c44b4b46d30cd005f6
+      internalID: 1382713788
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_cast_16
+      rect:
+        serializedVersion: 2
+        x: 74
+        y: 51
+        width: 12
+        height: 48
+      alignment: 9
+      pivot: {x: -0.41666666, y: -0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1bdaed131b68c5541b42178d39619f81
+      internalID: 1078827546
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_cast_17
+      rect:
+        serializedVersion: 2
+        x: 433
+        y: 52
+        width: 12
+        height: 47
+      alignment: 9
+      pivot: {x: -0.41666666, y: -0.27659574}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f1e25ad1db9bf8040ad7b949bb3e362e
+      internalID: 1649421381
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_cast_18
+      rect:
+        serializedVersion: 2
+        x: 360
+        y: 52
+        width: 13
+        height: 47
+      alignment: 9
+      pivot: {x: -0.30769232, y: -0.29787233}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e348b288875968c4ebb74570c5589213
+      internalID: 294673988
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_cast_19
+      rect:
+        serializedVersion: 2
+        x: 447
+        y: 52
+        width: 12
+        height: 47
+      alignment: 9
+      pivot: {x: -0.33333334, y: -0.31914893}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 15a188855abb6e243966d73dac51b54c
+      internalID: 1598633349
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_cast_20
+      rect:
+        serializedVersion: 2
+        x: 461
+        y: 52
+        width: 12
+        height: 47
+      alignment: 9
+      pivot: {x: -0.33333334, y: -0.34042552}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4163f7600672e874ab4bd059d94ee855
+      internalID: 1153357387
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_cast_21
+      rect:
+        serializedVersion: 2
+        x: 375
+        y: 52
+        width: 13
+        height: 47
+      alignment: 9
+      pivot: {x: -0.23076923, y: -0.3617021}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e094c0a7c9db81143bd1850159099549
+      internalID: 1786768712
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_cast_22
+      rect:
+        serializedVersion: 2
+        x: 59
+        y: 51
+        width: 13
+        height: 48
+      alignment: 9
+      pivot: {x: -0.23076923, y: -0.35416666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c8980dad38f700c4e98f3e2f841e7e3c
+      internalID: -819936671
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_cast_23
+      rect:
+        serializedVersion: 2
+        x: 525
+        y: 53
+        width: 19
+        height: 46
+      alignment: 9
+      pivot: {x: -0.36842105, y: -0.2826087}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c254ce50ec6f4a0468b69486831959ad
+      internalID: -1652732828
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_cast_24
+      rect:
+        serializedVersion: 2
+        x: 161
+        y: 19
+        width: 42
+        height: 29
+      alignment: 9
+      pivot: {x: -0.14285715, y: -0.37931034}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5887763ab700f654581b7b2fd54017fa
+      internalID: -244583722
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_cast_25
+      rect:
+        serializedVersion: 2
+        x: 205
+        y: 20
+        width: 42
+        height: 28
+      alignment: 9
+      pivot: {x: -0.11904762, y: -0.35714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a80e5b2a359fdc4418f3aac295f7af73
+      internalID: 1118642485
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_cast_26
+      rect:
+        serializedVersion: 2
+        x: 812
+        y: 59
+        width: 31
+        height: 40
+      alignment: 9
+      pivot: {x: -0.16129032, y: -0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 82594480c8cea2a46a739622dbb77755
+      internalID: 381817943
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_cast_27
+      rect:
+        serializedVersion: 2
+        x: 546
+        y: 54
+        width: 20
+        height: 45
+      alignment: 9
+      pivot: {x: -0.25, y: -0.06666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 71e48fb401e686a418cb5f96573079f1
+      internalID: 1541378067
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 292
+        y: 20
+        width: 32
+        height: 28
+      alignment: 9
+      pivot: {x: 0.53125, y: -0.14285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d6888fa93eff6ed498d90f13284b75fa
+      internalID: -1081955731
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 861
+        y: 33
+        width: 49
+        height: 15
+      alignment: 9
+      pivot: {x: 0.71428573, y: -0.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f72720610f8afab428f499480f817afd
+      internalID: 741821073
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 103
+        y: 0
+        width: 49
+        height: 14
+      alignment: 9
+      pivot: {x: 0.7346939, y: -0.64285713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: acd9042bcd6b94d47a7b569e6bca7244
+      internalID: -133082341
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 877
+        y: 65
+        width: 31
+        height: 34
+      alignment: 9
+      pivot: {x: 0.38709676, y: 0.32352942}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fe960bf3381981049ac88217f39d073b
+      internalID: 1685843402
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 420
+        y: 24
+        width: 34
+        height: 24
+      alignment: 9
+      pivot: {x: -0.20588236, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9ac695d20de86a145a7e85d762348409
+      internalID: 456858354
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 358
+        y: 1
+        width: 50
+        height: 13
+      alignment: 9
+      pivot: {x: -0.1, y: -0.61538464}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ed2c5dc6ebd280e44b89a1c34440e646
+      internalID: 974215032
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 372
+        y: 24
+        width: 46
+        height: 24
+      alignment: 9
+      pivot: {x: -0.10869565, y: -0.45833334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cc0d764c07a5909449c5d2022ffa2531
+      internalID: -2109799046
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 120
+        y: 17
+        width: 39
+        height: 31
+      alignment: 9
+      pivot: {x: 0.07692308, y: -0.09677419}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4a33cdbca4bd0324e81d03ce60381692
+      internalID: 1359347310
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 611
+        y: 1
+        width: 43
+        height: 13
+      alignment: 9
+      pivot: {x: 0.069767445, y: -0.53846157}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1739dcba8b2946d4aba01a522ff6b470
+      internalID: 1528689357
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 552
+        y: 26
+        width: 35
+        height: 22
+      alignment: 9
+      pivot: {x: -0.22857143, y: -0.6363636}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fd2711110bc0f2144b3c91469621c810
+      internalID: -1093365634
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 690
+        y: 30
+        width: 19
+        height: 18
+      alignment: 9
+      pivot: {x: 1.2105263, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c710748ef27e0c044a8f5c967a4a2905
+      internalID: 1139816928
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 656
+        y: 1
+        width: 30
+        height: 13
+      alignment: 9
+      pivot: {x: 1.7, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4115c622eed00a249b06a9f17a951852
+      internalID: -1763003976
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 963
+        y: 33
+        width: 16
+        height: 15
+      alignment: 9
+      pivot: {x: 0.625, y: -0.26666668}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 57ce85a6e2e7ce84db332a89a75370df
+      internalID: -412522644
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 562
+        y: 1
+        width: 47
+        height: 13
+      alignment: 9
+      pivot: {x: 0, y: -0.6923077}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 637933c3a124b4740917acc93179efff
+      internalID: 509573607
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_spin_6
+      rect:
+        serializedVersion: 2
+        x: 154
+        y: 0
+        width: 49
+        height: 14
+      alignment: 9
+      pivot: {x: -0.040816326, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c6bc2a12a884fea49819c4f57b43a34e
+      internalID: -1099416132
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 390
+        y: 52
+        width: 13
+        height: 47
+      alignment: 9
+      pivot: {x: -0.15384616, y: -0.04255319}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 70d54205c9675ee4094da99b09800d62
+      internalID: -1306120673
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 501
+        y: 53
+        width: 22
+        height: 46
+      alignment: 9
+      pivot: {x: 0.36363637, y: -0.6086956}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 64ec4afdb7308224c8858115189861eb
+      internalID: -1688553384
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 910
+        y: 66
+        width: 39
+        height: 33
+      alignment: 9
+      pivot: {x: 0.61538464, y: -0.969697}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5ecc7183e5a28a641b15b75e1e7f373b
+      internalID: 353037755
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 50
+        height: 14
+      alignment: 9
+      pivot: {x: -0.12, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7f62175e4a7c345428ae65dd9dcb049f
+      internalID: -1341470924
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 205
+        y: 0
+        width: 49
+        height: 14
+      alignment: 9
+      pivot: {x: -0.12244898, y: 0.071428575}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 50733f6a615f5f74e9e8ed6ffd5fff77
+      internalID: -1797227474
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 912
+        y: 33
+        width: 49
+        height: 15
+      alignment: 9
+      pivot: {x: -0.12244898, y: 0.13333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f4c3469ed99fa2c42bf1440322b65d42
+      internalID: -1454039674
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_heavy_6
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 1
+        width: 48
+        height: 13
+      alignment: 9
+      pivot: {x: 0.083333336, y: -0.3846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 220f5072ffd30164a9ceb840ddce26e2
+      internalID: 1857040514
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_double_0
+      rect:
+        serializedVersion: 2
+        x: 208
+        y: 52
+        width: 14
+        height: 47
+      alignment: 9
+      pivot: {x: -0.42857143, y: -0.19148937}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d0019179329593e49a1bf7cb479e4af2
+      internalID: -950047013
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_double_1
+      rect:
+        serializedVersion: 2
+        x: 475
+        y: 53
+        width: 24
+        height: 46
+      alignment: 9
+      pivot: {x: 0.375, y: -0.47826087}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f2a5ff53ce761fd429312baf45aebb44
+      internalID: 1911710025
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_double_2
+      rect:
+        serializedVersion: 2
+        x: 845
+        y: 59
+        width: 30
+        height: 40
+      alignment: 9
+      pivot: {x: -0.2, y: -0.375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 870ef00409bbf0044b9006d2b3f05a3d
+      internalID: -1585675369
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_double_3
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 0
+        width: 49
+        height: 14
+      alignment: 9
+      pivot: {x: -0.10204082, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: af385e8bd3ec99e41acf117454075aea
+      internalID: -1978683201
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 456
+        y: 25
+        width: 46
+        height: 23
+      alignment: 9
+      pivot: {x: -0.10869565, y: 0.26086956}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 194e73434eb94074483891dedc4055c5
+      internalID: -2104201184
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 30
+        width: 48
+        height: 18
+      alignment: 9
+      pivot: {x: 0.041666668, y: 0.11111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 629beead903d90446aed73223e9fa3c7
+      internalID: -1280792934
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 307
+        y: 0
+        width: 49
+        height: 14
+      alignment: 9
+      pivot: {x: 0.2244898, y: -0.21428572}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 81a31765f9e3e1d49ab717453a1c6254
+      internalID: 876919433
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 410
+        y: 1
+        width: 49
+        height: 13
+      alignment: 9
+      pivot: {x: 0.3265306, y: -0.46153846}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4f4bf7b37cfe5bf4398f8676e4a36ddd
+      internalID: 176682250
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_double_8
+      rect:
+        serializedVersion: 2
+        x: 688
+        y: 2
+        width: 50
+        height: 12
+      alignment: 9
+      pivot: {x: 0.36, y: -0.5833333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e7772a6e93a6140458a4ff2adfbe59f2
+      internalID: -604635357
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_double_9
+      rect:
+        serializedVersion: 2
+        x: 792
+        y: 2
+        width: 49
+        height: 12
+      alignment: 9
+      pivot: {x: 0, y: -0.75}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4e5264e092473cd4a8945409f10b0437
+      internalID: -31083032
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_double_10
+      rect:
+        serializedVersion: 2
+        x: 740
+        y: 2
+        width: 50
+        height: 12
+      alignment: 9
+      pivot: {x: -0.18, y: -0.8333333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 53223c9209e9dc24dae59d532fe3c273
+      internalID: 122660850
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_double_11
+      rect:
+        serializedVersion: 2
+        x: 461
+        y: 1
+        width: 49
+        height: 13
+      alignment: 9
+      pivot: {x: -0.18367347, y: -0.6923077}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5261f970e42c75a4282b142bd29b7daf
+      internalID: 903527488
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_double_12
+      rect:
+        serializedVersion: 2
+        x: 761
+        y: 31
+        width: 48
+        height: 17
+      alignment: 9
+      pivot: {x: 0, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 015c546b88962ea40b91cb846c3fe1a3
+      internalID: 541855982
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_double_13
+      rect:
+        serializedVersion: 2
+        x: 249
+        y: 20
+        width: 41
+        height: 28
+      alignment: 9
+      pivot: {x: 0.09756097, y: -0.14285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ed4ab138a6995c04ea62855fe4382d81
+      internalID: 1971591716
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_shout_0
+      rect:
+        serializedVersion: 2
+        x: 80
+        y: 16
+        width: 38
+        height: 32
+      alignment: 9
+      pivot: {x: 0.13157895, y: -0.03125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 74232e615e44374479e3bf5db36dce33
+      internalID: 1184991238
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 143
+        y: 52
+        width: 15
+        height: 47
+      alignment: 9
+      pivot: {x: -0.46666667, y: -0.19148937}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 56b91a515afe6594daeb21ba94b7bfb9
+      internalID: 555706892
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 50
+        width: 12
+        height: 49
+      alignment: 9
+      pivot: {x: -0.5833333, y: -0.30612245}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b935ebb6a13bace49855ad30532028e4
+      internalID: 195479261
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 88
+        y: 51
+        width: 11
+        height: 48
+      alignment: 9
+      pivot: {x: -0.6363636, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5160023b5b03e624cbc0cc71b9e6cf69
+      internalID: 1781149907
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_greatsword_two_handed_shout_4
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 52
+        width: 14
+        height: 47
+      alignment: 9
+      pivot: {x: -0.5714286, y: -0.19148937}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e587f11090ad0754ab71b0195fa348c3
+      internalID: 1308482320
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 2ba7903ead393e440a640e5e2a042a4e
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      fang_greatsword_two_handed_attack_0: 1702165749
+      fang_greatsword_two_handed_attack_1: 1927631542
+      fang_greatsword_two_handed_attack_2: 814561266
+      fang_greatsword_two_handed_attack_3: -726896045
+      fang_greatsword_two_handed_attack_4: 705759310
+      fang_greatsword_two_handed_cast_0: -1897430329
+      fang_greatsword_two_handed_cast_1: 1540270432
+      fang_greatsword_two_handed_cast_10: -594385945
+      fang_greatsword_two_handed_cast_11: -1209861213
+      fang_greatsword_two_handed_cast_12: -861542838
+      fang_greatsword_two_handed_cast_13: 607622350
+      fang_greatsword_two_handed_cast_14: -1956878001
+      fang_greatsword_two_handed_cast_15: 1382713788
+      fang_greatsword_two_handed_cast_16: 1078827546
+      fang_greatsword_two_handed_cast_17: 1649421381
+      fang_greatsword_two_handed_cast_18: 294673988
+      fang_greatsword_two_handed_cast_19: 1598633349
+      fang_greatsword_two_handed_cast_2: -299601015
+      fang_greatsword_two_handed_cast_20: 1153357387
+      fang_greatsword_two_handed_cast_21: 1786768712
+      fang_greatsword_two_handed_cast_22: -819936671
+      fang_greatsword_two_handed_cast_23: -1652732828
+      fang_greatsword_two_handed_cast_24: -244583722
+      fang_greatsword_two_handed_cast_25: 1118642485
+      fang_greatsword_two_handed_cast_26: 381817943
+      fang_greatsword_two_handed_cast_27: 1541378067
+      fang_greatsword_two_handed_cast_3: 1735868255
+      fang_greatsword_two_handed_cast_4: 659227792
+      fang_greatsword_two_handed_cast_5: 752707453
+      fang_greatsword_two_handed_cast_6: 1095997963
+      fang_greatsword_two_handed_cast_7: 1593538826
+      fang_greatsword_two_handed_cast_8: -1293540601
+      fang_greatsword_two_handed_cast_9: -1993863017
+      fang_greatsword_two_handed_die_0: -333236280
+      fang_greatsword_two_handed_die_1: 121517726
+      fang_greatsword_two_handed_die_2: 886783380
+      fang_greatsword_two_handed_die_3: 124754507
+      fang_greatsword_two_handed_double_0: -950047013
+      fang_greatsword_two_handed_double_1: 1911710025
+      fang_greatsword_two_handed_double_10: 122660850
+      fang_greatsword_two_handed_double_11: 903527488
+      fang_greatsword_two_handed_double_12: 541855982
+      fang_greatsword_two_handed_double_13: 1971591716
+      fang_greatsword_two_handed_double_2: -1585675369
+      fang_greatsword_two_handed_double_3: -1978683201
+      fang_greatsword_two_handed_double_4: -2104201184
+      fang_greatsword_two_handed_double_5: -1280792934
+      fang_greatsword_two_handed_double_6: 876919433
+      fang_greatsword_two_handed_double_7: 176682250
+      fang_greatsword_two_handed_double_8: -604635357
+      fang_greatsword_two_handed_double_9: -31083032
+      fang_greatsword_two_handed_heavy_0: -1306120673
+      fang_greatsword_two_handed_heavy_1: -1688553384
+      fang_greatsword_two_handed_heavy_2: 353037755
+      fang_greatsword_two_handed_heavy_3: -1341470924
+      fang_greatsword_two_handed_heavy_4: -1797227474
+      fang_greatsword_two_handed_heavy_5: -1454039674
+      fang_greatsword_two_handed_heavy_6: 1857040514
+      fang_greatsword_two_handed_idle_0: 1744728362
+      fang_greatsword_two_handed_idle_1: 1420624757
+      fang_greatsword_two_handed_idle_2: 1252315691
+      fang_greatsword_two_handed_ready_0: -551051553
+      fang_greatsword_two_handed_ready_1: 98467746
+      fang_greatsword_two_handed_ready_2: -664215486
+      fang_greatsword_two_handed_shout_0: 1184991238
+      fang_greatsword_two_handed_shout_1: 555706892
+      fang_greatsword_two_handed_shout_2: 195479261
+      fang_greatsword_two_handed_shout_3: 1781149907
+      fang_greatsword_two_handed_shout_4: 1308482320
+      fang_greatsword_two_handed_spin_0: 1528689357
+      fang_greatsword_two_handed_spin_1: -1093365634
+      fang_greatsword_two_handed_spin_2: 1139816928
+      fang_greatsword_two_handed_spin_3: -1763003976
+      fang_greatsword_two_handed_spin_4: -412522644
+      fang_greatsword_two_handed_spin_5: 509573607
+      fang_greatsword_two_handed_spin_6: -1099416132
+      fang_greatsword_two_handed_sweep_0: -1081955731
+      fang_greatsword_two_handed_sweep_1: 741821073
+      fang_greatsword_two_handed_sweep_2: -133082341
+      fang_greatsword_two_handed_sweep_3: 1685843402
+      fang_greatsword_two_handed_sweep_4: 456858354
+      fang_greatsword_two_handed_sweep_5: 974215032
+      fang_greatsword_two_handed_sweep_6: -2109799046
+      fang_greatsword_two_handed_sweep_7: 1359347310
+      fang_greatsword_two_handed_walk_0: 1887495896
+      fang_greatsword_two_handed_walk_1: -1475083504
+      fang_greatsword_two_handed_walk_2: 1083843107
+      fang_greatsword_two_handed_walk_3: -461594099
+      fang_greatsword_two_handed_walk_4: 1320867985
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

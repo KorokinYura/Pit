@@ -103,7 +103,36 @@ namespace Pit.Tests.Units
             }
         }
 
-        /// <summary>The team decides who has mana, regenerates and charges, not the maximum it is given.</summary>
+        /// <summary>Only an enemy whose kind has a charge among its skills gets the state of one: in every enemy's chunk it would cost room.</summary>
+        [TestCase(BoarContent.Boar, true)]
+        [TestCase("rat_king", false)]
+        public void Enemy_HasACharge_OnlyWithASkillForIt(string key, bool canCharge)
+        {
+            using var world = new World("UnitFactory");
+            var entities = world.EntityManager;
+            var content = new ContentBlobBuilder().Build(new BoarContent().Add(new TestContent().Create()));
+            var collider = SphereCollider.Create(new SphereGeometry { Radius = 0.4f });
+            try
+            {
+                ref var kind = ref content.Value.Enemies[content.Value.FindEnemy(new ContentId(key))];
+                var commands = new EntityCommandBuffer(Allocator.Temp);
+                new UnitFactory(commands).CreateEnemy(ref kind, new TestConfig().CreateStatRules(), LocationIndex, 2, float2.zero, 42, collider);
+                commands.Playback(entities);
+                commands.Dispose();
+
+                using var query = entities.CreateEntityQuery(ComponentType.ReadOnly<EnemyUnit>());
+                var enemy = query.GetSingletonEntity();
+                Assert.That(entities.HasComponent<Charge>(enemy), Is.EqualTo(canCharge));
+                Assert.That(canCharge && entities.IsComponentEnabled<Charge>(enemy), Is.False);
+            }
+            finally
+            {
+                collider.Dispose();
+                content.Dispose();
+            }
+        }
+
+        /// <summary>The team decides who has mana and regenerates, not the maximum it is given; an enemy's charge comes from its kind.</summary>
         [Test]
         public void Enemy_HasNoManaNorCharge()
         {
@@ -119,7 +148,7 @@ namespace Pit.Tests.Units
                 commands.Dispose();
 
                 Assert.That(entities.HasComponent<Mana>(enemy), Is.False);
-                Assert.That(entities.HasComponent<Charge>(enemy), Is.False, "no enemy charges");
+                Assert.That(entities.HasComponent<Charge>(enemy), Is.False);
             }
             finally
             {

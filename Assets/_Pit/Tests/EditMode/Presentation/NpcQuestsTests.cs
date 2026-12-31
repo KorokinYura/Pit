@@ -153,6 +153,35 @@ namespace Pit.Tests.Presentation
             Assert.That(_quests.TryFind(_guard, out _), Is.False);
         }
 
+        /// <summary>It says nothing of a quest nobody has the level for, and offers it once somebody does.</summary>
+        [Test]
+        public void NeedsLevel_NotOffered_UntilReached()
+        {
+            var npcs = new NpcContent();
+            var content = npcs.Create();
+            content.Quests.Find(quest => quest.Key == First).RequiredLevel = 3;
+            using var sim = new SimTestWorld(content, decisions: false);
+            var catalog = Create<ContentCatalog>("catalog");
+            catalog.Assets.Add(_first);
+            var assets = new ContentAssetIndex(catalog);
+            var reader = new QuestsReader(sim.World, assets);
+            var quests = new NpcQuests(reader, assets);
+            var hero = npcs.Crew(sim)[0];
+            sim.SetLevel(hero, 2);
+            reader.Read();
+            Assert.That(reader.Snapshot.Value.Available, Has.Count.EqualTo(1), "precondition: listed");
+
+            Assert.That(quests.HasAny(_guard), Is.False, "not worth a walk");
+            Assert.That(quests.TryFind(_guard, out _), Is.False);
+            Assert.That(quests.TryFindQuest(new ContentId(First), out _), Is.False);
+
+            sim.SetLevel(hero, 3);
+            reader.Read();
+            Assert.That(quests.TryFind(_guard, out var row), Is.True);
+            Assert.That((quests.FactsOf(row).Id, row.State), Is.EqualTo((new ContentId(First), QuestState.Takeable)));
+            Assert.That(quests.HasAny(_guard), Is.True);
+        }
+
         private void AssertTalksOf(string key, QuestState state, params string[] lines)
         {
             _reader.Read();

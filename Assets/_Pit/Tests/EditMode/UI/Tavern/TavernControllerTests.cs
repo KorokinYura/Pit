@@ -371,7 +371,7 @@ namespace Pit.Tests.UI.Tavern
 
             Sim.Hire("Ada", "warrior");
             Frame();
-            long cost = economy.CalculateHireCost(2);
+            long cost = economy.CalculateHireCost(2, 0);
             Assert.That(view.Free.gameObject.activeSelf, Is.False);
             Assert.That(view.GoldIcon.gameObject.activeSelf, Is.True);
             Assert.That(view.Gold.gameObject.activeSelf, Is.True);
@@ -386,6 +386,35 @@ namespace Pit.Tests.UI.Tavern
             Frame();
             Assert.That(view.Gold.color, Is.EqualTo(Config.DigitColor));
             Assert.That(view.Hire.interactable, Is.True);
+        }
+
+        /// <summary>One number for the config's and the wallet's; a quest's claim changes it in the open window, and the hire uses it.</summary>
+        [Test]
+        public void Price_CountsTheWalletsFreeHires()
+        {
+            var economy = Sim.GetSingleton<EconomyRules>();
+            (economy.HireCost, economy.FreeHires) = (1500, 1);
+            Sim.SetSingleton(economy);
+            Sim.FreeHires = 1;
+            var view = Open();
+            Assert.That(view.FreeLeft.text, Is.EqualTo("Free hires left: 2"));
+
+            Sim.Hire("Mira", "warrior");
+            Sim.Hire("Ada", "warrior");
+            Frame();
+            Assert.That((view.Free.gameObject.activeSelf, view.FreeLeft.gameObject.activeSelf, view.Hire.interactable), Is.EqualTo((false, false, false)), "precondition: 1,500 gold");
+
+            Sim.FreeHires = 1;
+            Tick();
+            Assert.That((view.Free.text, view.Free.gameObject.activeSelf, view.Gold.gameObject.activeSelf), Is.EqualTo(("Free", true, false)));
+            Assert.That((view.FreeLeft.text, view.FreeLeft.gameObject.activeSelf), Is.EqualTo(("Free hires left: 1", true)));
+            Assert.That(view.Hire.interactable, Is.True);
+
+            _stage.Click(view.Hire);
+            Deliver();
+            Tick();
+            Assert.That((Sim.CountEntitiesWith<Character>(), Sim.FreeHires), Is.EqualTo((3, 0)));
+            Assert.That((view.Free.gameObject.activeSelf, view.Gold.text), Is.EqualTo((false, "1,500")));
         }
 
         [Test]

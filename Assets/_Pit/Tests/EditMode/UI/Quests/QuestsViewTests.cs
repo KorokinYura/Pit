@@ -3,10 +3,12 @@ using System.Linq;
 using System.Text;
 using NUnit.Framework;
 using Pit.ContentAssets;
+using Pit.Presentation.Roster;
 using Pit.Sim.Content;
 using Pit.Sim.Quests;
 using Pit.Tests.Support;
 using Pit.UI.Common;
+using Pit.UI.Npc;
 using Pit.UI.Quests;
 using Pit.UI.Windowing;
 using TMPro;
@@ -114,17 +116,108 @@ namespace Pit.Tests.UI.Quests
             }
         }
 
+        /// <summary>At its full count, the longest it gets.</summary>
+        [Test]
+        public void ShippedObjectives_FitTheirLine()
+        {
+            Restage(Catalog(), new ShippedContent().Create());
+            var line = OpenTaken("two_is_a_company").Lines[0];
+            var npc = _stage.Panel.Ui.Config.WindowPrefabs.Single(window => window.Id == WindowId.Npc).Prefab.GetComponent<NpcView>();
+            Assert.That(npc.RewardHeader.rectTransform.rect.width, Is.GreaterThanOrEqualTo(line.Text.rectTransform.rect.width), "an NPC's window has the room too");
+            var lines = new QuestLines(_stage.Panel.Assets);
+            var quests = _stage.Panel.Quests.Snapshot.Value.Quests;
+            Assert.That(quests, Is.Not.Empty, "precondition");
+
+            foreach (var objective in quests.SelectMany(quest => quest.Objectives))
+            {
+                AssertFits(line.Text, lines.AppendObjective(new StringBuilder(), objective, objective.Count, true).ToString());
+            }
+        }
+
+        /// <summary>The list's names stand evenly, whatever letters they have, and their glyphs on whole units.</summary>
+        [Test]
+        public void RowNames_OnOneHeight_OnWholeUnits()
+        {
+            _stage.Refresh();
+            _stage.Panel.Windows.Open(WindowId.Quests);
+            _stage.Refresh();
+            var name = View().Rows[0].Name;
+            var assets = _stage.Panel.Assets;
+            var names = assets.QuestIds.Select(assets.QuestName).Concat(new[] { "Jumpy pig", "aeon", "Till" }).ToList();
+            Assert.That(names, Has.Some.Contains("y").And.Some.Contains("s"), "precondition");
+
+            var baselines = new List<float>();
+            foreach (string shown in names)
+            {
+                name.SetText(shown);
+                name.ForceMeshUpdate(true);
+                var first = name.textInfo.characterInfo[0];
+                var corner = name.textInfo.meshInfo[0].vertices[first.vertexIndex];
+                Assert.That(corner.y, Is.EqualTo(Mathf.Round(corner.y)).Within(0.001f), shown);
+                Assert.That(corner.x, Is.EqualTo(Mathf.Round(corner.x)).Within(0.001f), shown);
+                baselines.Add(Mathf.Round((corner.y - first.vertex_BL.position.y + first.baseLine) * 100f));
+            }
+
+            Assert.That(baselines.Distinct().Count(), Is.EqualTo(1), string.Join(", ", names.Zip(baselines, (shown, height) => $"{shown} {height}")));
+        }
+
+        /// <summary>"From Marta, Fields": who gives it and where that one stands, on one line.</summary>
+        [Test]
+        public void ShippedGivers_SaidWithTheirLocation_FitTheirLine()
+        {
+            Restage(Catalog(), new ShippedContent().Create());
+            var view = OpenTaken("nobodys_dogs");
+            Assert.That(FirstLine(view), Is.EqualTo("From Marta, Fields"));
+            OpenTaken("report_to_the_sergeant");
+            Assert.That(FirstLine(view), Is.EqualTo("From Sergeant Bruna, Outpost"));
+
+            var given = _stage.Panel.Quests.Snapshot.Value.Quests.Where(quest => !quest.Giver.IsNone).Select(quest => quest.Id).ToList();
+            foreach (var asset in new ShippedContent().LoadCatalog().Assets.OfType<QuestAsset>().Where(quest => given.Contains(new ContentId(quest.name))))
+            {
+                OpenTaken(asset.name);
+                Assert.That(view.Chosen, Is.EqualTo(new ContentId(asset.name)), "precondition");
+                AssertFits(view.Description, FirstLine(view));
+            }
+        }
+
+        [Test]
+        public void GiverInTheVillage_SaidWithoutIt()
+        {
+            Restage(Catalog(), new ShippedContent().Create());
+            var view = OpenTaken("nobodys_dogs");
+            var facts = new QuestFacts(new ContentId("nobodys_dogs"), false, new QuestObjective[0], 0, new QuestReward[0], 0, new ContentId("marta"));
+
+            view.DrawDetails(new QuestFacts[0], -1, default, 0);
+            view.DrawDetails(new[] { facts }, 0, new QuestRow(0, QuestState.Taken, default), 1);
+
+            Assert.That(FirstLine(view), Is.EqualTo("From Marta"));
+        }
+
+        /// <summary>The line doesn't say that the dead and other groups don't count.</summary>
+        [Test]
+        public void VisitLine_TooltipSaysWhoCounts_HireLineNothing()
+        {
+            Restage(Catalog(), new ShippedContent().Create());
+            var view = OpenTaken("two_is_a_company");
+
+            _stage.Panel.Hover(view.Lines[0].Tip);
+            Assert.That(_stage.Panel.Tooltip.gameObject.activeSelf, Is.False);
+
+            _stage.Panel.Hover(view.Lines[1].Tip);
+            Assert.That(Tip().Body, Is.EqualTo("Living characters of one group, there at the same time."));
+        }
+
         /// <summary>Review Focus 4: a row given another quest under a still pointer says that one's name, and nothing once emptied.</summary>
         [Test]
         public void Row_AnotherQuestUnderStillPointer_TooltipFollows()
         {
             string longName = new string('W', 60);
             var row = OpenOnBoard().Rows[0];
-            row.Show(new ContentId("one"), longName + "1", false, false);
+            row.Show(new ContentId("one"), longName + "1", QuestState.Takeable, false);
             _stage.Panel.Hover(row.NameTip);
             Assert.That(_stage.Panel.Tooltip.Name.text, Is.EqualTo(longName + "1"), "precondition: cut, whole in its tooltip");
 
-            row.Show(new ContentId("two"), longName + "2", false, false);
+            row.Show(new ContentId("two"), longName + "2", QuestState.Takeable, false);
             Assert.That(_stage.Panel.Tooltip.Name.text, Is.EqualTo(longName + "2"));
 
             row.Forget();
@@ -283,6 +376,23 @@ namespace Pit.Tests.UI.Quests
         private (string Name, string Body) Tip()
         {
             return (_stage.Panel.Tooltip.Name.text, _stage.Panel.Tooltip.Description.text);
+        }
+
+        /// <summary>The first line under the quest's name.</summary>
+        private string FirstLine(QuestsView view)
+        {
+            return view.Description.text.Split('\n')[0];
+        }
+
+        private QuestsView OpenTaken(string quest)
+        {
+            var taken = _stage.Sim.EntityManager.GetBuffer<ActiveQuest>(_stage.Sim.QuestLogEntity);
+            taken.Clear();
+            taken.Add(new ActiveQuest { QuestId = new ContentId(quest) });
+            _stage.Refresh();
+            _stage.Panel.Windows.Open(WindowId.Quests);
+            _stage.Refresh();
+            return View();
         }
 
         private QuestsView OpenOnBoard()

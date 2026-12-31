@@ -6,7 +6,7 @@ using UnityEngine;
 namespace Pit.Tests.Support
 {
     /// <summary>
-    /// The test content and a copy of the shipped catalog with more recipes after the shipped ones, for a long forge list:
+    /// The test content and a copy of the shipped catalog with more recipes after those both have, for a long forge list:
     /// recipe_00, recipe_01, … making treated leather (Materials) and heal potions (Consumables) by turns from leather.
     /// </summary>
     public sealed class ManyRecipes
@@ -17,6 +17,7 @@ namespace Pit.Tests.Support
             var content = new TestContent().Create();
             var catalog = ScriptableObject.CreateInstance<ContentCatalog>();
             catalog.Assets = new List<ScriptableObject>(new ShippedContent().LoadCatalog().Assets);
+            catalog.Assets.RemoveAll(asset => asset is RecipeAsset recipe && !content.Recipes.Exists(known => known.Key == recipe.name));
             created.Add(catalog);
             for (int i = 0; i < count; i++)
             {

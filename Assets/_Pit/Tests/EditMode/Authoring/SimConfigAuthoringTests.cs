@@ -38,6 +38,8 @@ namespace Pit.Tests.Authoring
             // TestConfig keeps 4 active characters so Plan 01's group tests stay valid; the game starts with 3 (Yura).
             var expectedConfig = _expected.CreateSimConfig();
             expectedConfig.StartingActiveCharacterLimit = 3;
+            // TestConfig never freezes a location, so its tests' enemies stand there without a group.
+            expectedConfig.FreezeDelayTicks = 300;
             Assert.That(_authoring.CreateSimConfig(), Is.EqualTo(expectedConfig));
             // TestConfig regenerates nothing so tests keep their numbers; the game gives back 1% of health and mana (Yura).
             var expectedStats = _expected.CreateStatRules();
@@ -92,6 +94,16 @@ namespace Pit.Tests.Authoring
             _authoring.RiseTicks = 0;
 
             Assert.That(() => _authoring.CreateSimConfig(), Throws.ArgumentException.With.Message.Contains("RiseTicks"));
+        }
+
+        [Test]
+        public void CreateSimConfig_FreezeDelayBelowZero_Throws()
+        {
+            _authoring.FreezeDelayTicks = -1;
+            Assert.That(() => _authoring.CreateSimConfig(), Throws.ArgumentException.With.Message.Contains("FreezeDelayTicks"));
+
+            _authoring.FreezeDelayTicks = 0;
+            Assert.That(_authoring.CreateSimConfig().FreezeDelayTicks, Is.Zero, "0 is valid: no location freezes");
         }
 
         [Test]

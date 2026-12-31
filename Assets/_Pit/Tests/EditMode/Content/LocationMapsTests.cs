@@ -25,6 +25,7 @@ namespace Pit.Tests.Content
         private const string ZonePalettePath = "Assets/_Pit/Art/Palettes/Zones.prefab";
         private const string VillagePalettePath = "Assets/_Pit/Art/Palettes/Village.prefab";
         private const string OutpostPalettePath = "Assets/_Pit/Art/Palettes/Outpost.prefab";
+        private const string FieldsPalettePath = "Assets/_Pit/Art/Palettes/Fields.prefab";
         private const int LeastWalkSpots = 40;
         private const int ZoneTileCount = 16;
         private const string GardenTile = "garden_row_tile";
@@ -383,7 +384,7 @@ namespace Pit.Tests.Content
         public void EveryShippedTile_IsAMapTileOnItsOwnLayer()
         {
             var paletteTiles = new List<TileBase>();
-            foreach (var path in new[] { PalettePath, ZonePalettePath, VillagePalettePath, OutpostPalettePath })
+            foreach (var path in new[] { PalettePath, ZonePalettePath, VillagePalettePath, OutpostPalettePath, FieldsPalettePath })
             {
                 foreach (var tilemap in AssetDatabase.LoadAssetAtPath<GameObject>(path).GetComponentsInChildren<Tilemap>())
                 {
