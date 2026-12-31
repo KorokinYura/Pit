@@ -20,9 +20,9 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 ## Heals
 
 - A heal gives a percent of the healed unit's max health, a flat amount, a percent of its user's magic attack, or a sum of them (`HealPercent`, `HealAmount`, `HealMagicPercent`), at least 1 and never above max health. **[Yura]**
-- The part from magic attack makes a healer's level and staff count; potions and Second wind stay a share of max health. **[Yura]**
+- The part from magic attack makes its user's level and staff count; potions and Second wind stay a share of max health. **[Yura]**
 - Defense doesn't lower a heal; it has no crit and no spread.
-- **Automatic heals follow the heal threshold of the unit to be healed**, not the healer's. **[Yura]** A looped mana potion follows its owner's mana threshold **[Yura]**, a skill that restores mana the threshold of the unit it restores.
+- **Automatic heals follow the heal threshold of the unit to be healed**, not the user's. **[Yura]** A looped mana potion follows its owner's mana threshold **[Yura]**, a skill that restores mana the threshold of the unit it restores.
 - On autobattle a heal for one ally takes the most wounded one in range below its own threshold **[Yura]**; nobody walks to a wounded member out of range. Any other skill for one ally takes the first in the group's order that needs it.
 - By hand the player picks the member, also one at full health; the character walks to one out of range. **[Yura]**
 

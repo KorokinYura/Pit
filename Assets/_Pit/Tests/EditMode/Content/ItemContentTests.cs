@@ -1183,10 +1183,10 @@ namespace Pit.Tests.Content
             int index = content.FindSkill(new ContentId("resurrection"));
             Assert.That(index, Is.GreaterThanOrEqualTo(0), "resurrection ships");
             ref var skill = ref content.Skills[index];
-            Assert.That((skill.Target, skill.AtLevel(1).Range, skill.Kind, skill.ImpactTicks, skill.Weapons, skill.MaxLevel), Is.EqualTo((SkillTarget.FallenAlly, 5f, SkillKind.Magic, 20, WeaponType.None, 3)));
+            Assert.That((skill.Target, skill.AtLevel(1).Range, skill.Kind, skill.ImpactTicks, skill.Weapons, skill.MaxLevel), Is.EqualTo((SkillTarget.FallenAlly, 5f, SkillKind.Magic, 40, WeaponType.None, 3)));
             for (int level = 1; level <= 3; level++)
             {
-                Assert.That((skill.AtLevel(level).CooldownTicks, skill.AtLevel(level).ManaCost, skill.AtLevel(level).RevivePercent), Is.EqualTo((600, 40, 15 + 15 * level)), $"level {level}");
+                Assert.That((skill.AtLevel(level).CooldownTicks, skill.AtLevel(level).ManaCost, skill.AtLevel(level).RevivePercent), Is.EqualTo((600, 13, 15 + 15 * level)), $"level {level}");
             }
 
             Assert.That((NeedsOf(skill.AtLevel(2).Needs), NeedsOf(skill.AtLevel(3).Needs)), Is.EqualTo(((5, 800, true), (8, 2000, true))));
@@ -1810,16 +1810,16 @@ namespace Pit.Tests.Content
             }
 
             ref var heal = ref content.Skills[content.FindSkill(new ContentId("heal"))];
-            Assert.That((heal.Target, heal.AtLevel(1).Range, heal.Kind, heal.ImpactTicks, heal.MaxLevel, heal.EffectId.IsNone), Is.EqualTo((SkillTarget.Ally, 5f, SkillKind.Magic, 8, 3, true)));
+            Assert.That((heal.Target, heal.AtLevel(1).Range, heal.Kind, heal.ImpactTicks, heal.MaxLevel, heal.EffectId.IsNone), Is.EqualTo((SkillTarget.Ally, 5f, SkillKind.Magic, 15, 3, true)));
             ref var bolt = ref content.Skills[content.FindSkill(new ContentId("holy_bolt"))];
-            Assert.That((bolt.Target, bolt.AtLevel(1).Range, bolt.Kind, bolt.ImpactTicks, bolt.MaxLevel, bolt.EffectId.IsNone), Is.EqualTo((SkillTarget.Enemy, 5f, SkillKind.Magic, 3, 3, true)));
+            Assert.That((bolt.Target, bolt.AtLevel(1).Range, bolt.Kind, bolt.ImpactTicks, bolt.MaxLevel, bolt.EffectId.IsNone), Is.EqualTo((SkillTarget.Enemy, 5f, SkillKind.Magic, 10, 3, true)));
             Assert.That((bolt.ProjectileSpeed, bolt.AreaRadius, bolt.HitCount), Is.EqualTo((10f, 0f, 1)));
             var healPercents = new[] { 165, 200, 230 };
             for (int level = 1; level <= 3; level++)
             {
                 ref var healing = ref heal.AtLevel(level);
                 Assert.That((healing.HealMagicPercent, healing.HealPercent, healing.HealAmount), Is.EqualTo((healPercents[level - 1], 0, 0)), $"heal level {level}");
-                Assert.That((healing.ManaCost, healing.CooldownTicks), Is.EqualTo((15, 30)), $"heal level {level}");
+                Assert.That((healing.ManaCost, healing.CooldownTicks), Is.EqualTo((5, 30)), $"heal level {level}");
                 ref var shot = ref bolt.AtLevel(level);
                 Assert.That((shot.MagicDamagePercent, shot.DamagePercent, shot.ManaCost, shot.CooldownTicks), Is.EqualTo((60 + 10 * level, 0, 0, 15)), $"holy_bolt level {level}");
             }

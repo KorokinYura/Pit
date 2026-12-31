@@ -86,8 +86,8 @@ Magic; any weapon; a robe; not a starter class. Its first version (Heal, Resurre
 
 **Healing:**
 
-- Its healing spells are cheap **[Yura]**, Resurrection too **[builder]**.
-- Its casts are long enough to be felt, so that cast speed matters: Holy bolt and Renewal are the shortest, so that they hold up no heal, Resurrection is the longest. **[Yura]** A light grows in front of it while it casts, as the mage's spells do. **[Yura]**
+- Its healing spells are cheap **[Yura]** (Heal: built), Resurrection too **[builder; built]**.
+- Its casts (built for Heal, Resurrection and Holy bolt) are long enough to be felt, so that cast speed matters: Holy bolt and Renewal are the shortest, so that they hold up no heal, Resurrection is the longest. **[Yura]** A light grows in front of it while it casts, as the mage's spells do. **[Yura]**
 - **Group heal** heals the Cleric and every member near it. On autobattle it waits until at least two of them are below their own heal thresholds; one wounded is Heal's. **[Yura]** As for every looped skill the order of the slots decides, so it has to stand left of Heal and Holy bolt to go first. **[builder]**
 - **Renewal** heals one ally over time. On autobattle only one below its heal threshold who has none yet gets it, whether or not an enemy is near. Of two on one unit the stronger stays, as of two bleedings. **[Yura]** It counts from the Cleric's magic attack when it lands and comes by the clock, as [damage over time](combat.md#damage-over-time) does. **[builder]**
 
