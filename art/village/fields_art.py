@@ -57,15 +57,16 @@ def empty_barn():
 
 
 def tusk_fence(direction, seed):
-    """The village's rail fence with a pair of boar tusks tied to its top rail on either side of the middle post, points up."""
+    """The village's rail fence with a boar tusk tied to its top rail on either side of the middle post, the points up and all one way.
+
+    One tusk at a place and its light tones left out: white pairs looked like geese on the fence."""
     sw = (lambda u, v: (u, v)) if direction == "x" else (lambda u, v: (v, u))
     p = fence_prop(direction, seed=seed)
     for u in (-8.0, 8.0):
-        rod(p, (*sw(u - 2.2, -3.6), 17.0), (*sw(u + 2.2, -3.6), 17.0), 1.7, BURLAP)
-        for side in (-1, 1):
-            bend = [(side * 1.0, 16.0), (side * 3.4, 17.0), (side * 4.8, 19.6), (side * 4.9, 23.6)]
-            for (a, za), (b, zb), r0, r1 in zip(bend, bend[1:], (1.35, 1.2, .9), (1.2, .9, .3)):
-                rod(p, (*sw(u + a, -4.0), za), (*sw(u + b, -4.0), zb), r0, IVORY, rfun=lambda t, r0=r0, r1=r1: r0 + (r1 - r0) * t)
+        rod(p, (*sw(u - 1.6, -3.6), 17.0), (*sw(u + 1.6, -3.6), 17.0), 1.9, BURLAP)
+        bend = [(-1.5, 17.2), (1.2, 19.0), (2.6, 21.8), (2.4, 25.6)]
+        for (a, za), (b, zb), r0, r1 in zip(bend, bend[1:], (1.3, 1.2, .8), (1.2, .8, .3)):
+            rod(p, (*sw(u + a, -4.0), za), (*sw(u + b, -4.0), zb), r0, IVORY[:5], rfun=lambda t, r0=r0, r1=r1: r0 + (r1 - r0) * t)
     return fit(p.render(), 64, 72), (32, 16)
 
 
