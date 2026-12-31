@@ -543,6 +543,27 @@ namespace Pit.Tests.Presentation
             Assert.That(_commands.Sent[1].Mode, Is.EqualTo(ControlMode.Manual), "autobattle goes to manual control");
         }
 
+        /// <summary>A dead one takes no orders; its control mode, which it gets up with, can be switched, as in the hub.</summary>
+        [Test]
+        public void DeadOneSelected_NoOrders_SwitchWorks()
+        {
+            var rat = _sim.SpawnEnemy("rat", "field", new float2(6.5f, 12.5f));
+            _sim.RequestDamage(_b, 100000);
+            _sim.Tick();
+            Draw();
+            Assert.That(_selection.TrySelect(_b), Is.True, "precondition");
+            Draw();
+
+            _orders.Order(GroundOnScreen(new float2(5.5f, 6.5f)));
+            _orders.Order(BodyCenterOnScreen(rat));
+            _orders.Order(BodyCenterOnScreen(_a));
+            _orders.Stop();
+            Assert.That(_commands.Sent, Is.Empty, string.Join("; ", _commands.Sent));
+
+            _orders.ToggleAuto();
+            Assert.That(_commands.Sent.Select(sent => (sent.Kind, sent.Character)), Is.EqualTo(new[] { (SentCommandKind.ControlMode, _b) }));
+        }
+
         [Test]
         public void ToggleAuto_NoSelection_Nothing()
         {

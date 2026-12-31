@@ -7,6 +7,7 @@ using Pit.Presentation;
 using Pit.Sim.Content;
 using Pit.Sim.Economy;
 using Pit.Sim.Items;
+using Pit.Sim.Roster;
 using Pit.Tests.Support;
 using Pit.UI;
 using Pit.UI.Common;
@@ -477,6 +478,22 @@ namespace Pit.Tests.UI.Shop
             Assert.That(buy.Lines.Select(line => (line.ItemId, line.Count)), Is.EqualTo(new[] { (Item("rage_potion"), 20), (Item("rusty_sword"), 1) }));
             Deliver();
             Assert.That((Sim.SeenStack(_stage.Stash, 0).ItemId, Sim.SeenStack(_stage.Stash, 0).Count), Is.EqualTo((Item("rage_potion"), 20)));
+        }
+
+        /// <summary>A loaded group's dead member can be selected in the village, but gets nothing.</summary>
+        [Test]
+        public void Into_DeadSelected_Off_SaysWhy()
+        {
+            Sim.CreateGroup(_stage.Hero);
+            Sim.EntityManager.SetComponentEnabled<Fallen>(_stage.Hero, true);
+            var shop = _stage.OpenShop();
+
+            Select(_stage.Hero);
+
+            Assert.That(shop.Into.interactable, Is.False);
+            Assert.That(shop.Into.Label.text, Is.EqualTo("Into: Stash"));
+            _stage.Panel.Hover(shop.IntoTip);
+            Assert.That(Tooltip.Name.text, Is.EqualTo(SelectFirst));
         }
 
         [Test]

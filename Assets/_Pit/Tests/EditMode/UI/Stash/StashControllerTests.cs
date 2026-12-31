@@ -3,6 +3,7 @@ using NUnit.Framework;
 using Pit.ContentAssets;
 using Pit.Sim.Content;
 using Pit.Sim.Items;
+using Pit.Sim.Roster;
 using Pit.Tests.Support;
 using Pit.UI.Common;
 using Pit.UI.Enhancing;
@@ -294,6 +295,26 @@ namespace Pit.Tests.UI.Stash
             }
 
             Assert.That(stash.Message.text, Is.Empty);
+        }
+
+        /// <summary>A loaded group's dead member can be selected in the village, but gets nothing.</summary>
+        [Test]
+        public void ShiftClick_StashItem_DeadSelected_SendsNothing_LineSaysSelect()
+        {
+            using var input = new EditModeInput();
+            _stage.Panel.Controls.Start();
+            Sim.Put(_stage.Stash, 0, "rat_tail", 7);
+            Sim.CreateGroup(_stage.Hero);
+            Sim.EntityManager.SetComponentEnabled<Fallen>(_stage.Hero, true);
+            var stash = _stage.OpenStash();
+            Select(_stage.Hero);
+
+            input.Press(Key.LeftShift);
+            _stage.Click(_stage.StashSlot(stash, 0));
+            input.Release();
+
+            Assert.That(_stage.Sent.Moves, Is.Empty);
+            Assert.That(stash.Message.text, Is.EqualTo(SelectFirst));
         }
 
         [Test]

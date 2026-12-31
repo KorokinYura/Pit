@@ -3,6 +3,7 @@ using NUnit.Framework;
 using Pit.Presentation.Units;
 using Pit.Sim.Content;
 using Pit.Sim.Items;
+using Pit.Sim.Roster;
 using Pit.Sim.Skills;
 using Pit.Tests.Support;
 using Pit.UI.Common;
@@ -722,6 +723,28 @@ namespace Pit.Tests.UI
             _stage.Click(window.UnloadButton);
 
             Assert.That(_stage.Sent.Unloads, Is.EqualTo(new[] { dead }));
+        }
+
+        /// <summary>The bar's button and the keys open the windows of the selected one, dead too.</summary>
+        [Test]
+        public void DeadCharacter_Selected_ButtonAndKeysOpenItsWindows()
+        {
+            using var input = new EditModeInput();
+            StartKeys();
+            var dead = Sim.CreateDeadMember();
+            Sim.Observe(Sim.EntityManager.GetComponentData<GroupMember>(dead).Group);
+            Select(dead);
+
+            Assert.That(_stage.BarView.InventoryButton.interactable, Is.True);
+            _stage.Click(_stage.BarView.InventoryButton);
+            Assert.That(IsOpen(dead), Is.True);
+            PressKey(input, Key.I);
+            Assert.That(IsOpen(dead), Is.False);
+            PressKey(input, Key.K);
+            PressKey(input, Key.T);
+
+            Assert.That(_stage.Panel.Windows.IsOpen(WindowId.Skills, dead), Is.True);
+            Assert.That(_stage.Panel.Windows.IsOpen(WindowId.Stats, dead), Is.True);
         }
 
         /// <summary>Before the training comes to it the window has no button and its key does nothing; the others stay.</summary>

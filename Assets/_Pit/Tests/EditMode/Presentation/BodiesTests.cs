@@ -448,6 +448,40 @@ namespace Pit.Tests.Presentation
             Assert.That(ActiveViewCount(), Is.EqualTo(_frame.Units.Visible.Count), "drawn once");
         }
 
+        /// <summary>From the body to the unit without a jump: in every frame of the rise the camera is where it lies.</summary>
+        [Test]
+        public void SelectedBodyGetsUp_CameraStaysOnIt_ThenFollowsItsUnit()
+        {
+            var selection = new Selection(_sim.World, _frame.Watched, new CharacterPlace(_sim.World), new CharacterHealth(_sim.World));
+            var camera = new CameraRig(_rig.Scene, _rig.Config, selection, _frame.Units, _frame.Watched, _frame.Projection, _rig.Assets);
+            Kill(_hero);
+            SyncFollow(selection, camera);
+            Assert.That(selection.TrySelect(_hero), Is.True, "precondition: dead, selected");
+            float start = Raise(_hero);
+            var place = _rig.Scene.ViewRoot.TransformPoint(BodyView(BodyOf(_hero)).Position);
+
+            for (int i = 0; i <= RiseTicks; i++)
+            {
+                if (i > 0)
+                {
+                    _sim.Tick();
+                    DrawAt(start + i * TickSeconds);
+                }
+
+                SyncFollow(selection, camera);
+                Assert.That(selection.Selected, Is.EqualTo(_hero), $"tick {i}");
+                Assert.That(Vector3.Distance(_rig.Scene.CameraTarget.position, place), Is.LessThan(1e-3f), $"tick {i}");
+            }
+
+            Assert.That(_frame.Units.TryGetViewPosition(_hero, out _), Is.True, "precondition: it stands");
+            StepHero(new float2(-0.5f, 0f), 3);
+            SyncFollow(selection, camera);
+
+            Assert.That(_frame.Units.TryGetViewPosition(_hero, out var viewPosition), Is.True);
+            Assert.That(Vector3.Distance(_rig.Scene.CameraTarget.position, _rig.Scene.ViewRoot.TransformPoint(viewPosition)), Is.LessThan(1e-3f));
+            Assert.That(Vector3.Distance(_rig.Scene.CameraTarget.position, place), Is.GreaterThan(0.1f), "it walked");
+        }
+
         /// <summary>It got up from the fight it fell in, within the seconds its last blow kept it ready: it stands idle.</summary>
         [Test]
         public void RiseEndsSoonAfterABlow_StandsIdle()
