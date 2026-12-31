@@ -130,7 +130,7 @@ namespace Pit.Presentation.Roster
                 }
 
                 _indices.Add(id, quests.Count);
-                quests.Add(new QuestFacts(id, quest.IsRepeatable, objectives, quest.RewardGold, rewards, quest.RewardActiveCharacterSlots, quest.GiverId, quest.IsTraining, quest.OpensLocations.ToArray(), quest.RewardFreeHires, quest.RequiredLevel, LocationOf(quest.GiverId, ref content)));
+                quests.Add(new QuestFacts(id, quest.IsRepeatable, objectives, quest.RewardGold, rewards, quest.RewardActiveCharacterSlots, quest.GiverId, quest.IsTraining, quest.OpensLocations.ToArray(), quest.RewardFreeHires, quest.RequiredLevel, LocationOf(quest.GiverId, ref content), quest.RequiredQuestId));
             }
 
             _isChanged = true;

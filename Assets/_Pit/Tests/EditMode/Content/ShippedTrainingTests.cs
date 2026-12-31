@@ -218,6 +218,17 @@ namespace Pit.Tests.Content
             }));
         }
 
+        /// <summary>The way of the king's gifts into the stash, for the step that crafts of them there: the quest before it gives some.</summary>
+        [Test]
+        public void Controls_UntilTheMaterialsAreStored_OnlyTheCraftsWayToTheStash()
+        {
+            var until = _config.TrainingSteps.SelectMany(step => step.Controls.Where(control => control.UntilMaterialsStored).Select(control => (step.Quest.name, control.Text)));
+
+            Assert.That(until, Is.EqualTo(new[] { (Chain[9], "Select your character"), (Chain[9], "Inventory: the materials"), (Chain[9], "+ click: to stash") }));
+            Assert.That(Quest(9).Requires, Is.EqualTo(Chain[8]));
+            Assert.That(Quest(8).RewardItems, Is.Not.Empty);
+        }
+
         /// <summary>One that only leads to the village and works only there would never be shown, and a recall is one or the other of the two that lead there.</summary>
         [Test]
         public void Controls_HaveOneRuleOfTheVillageAtMost()

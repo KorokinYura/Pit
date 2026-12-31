@@ -7632,7 +7632,7 @@
           "w": 12,
           "h": 168
         },
-        "note": "whole 12 px lines from its top: the quest's name (title), the words from line 1 (text, wrapped, no markup), a line between, 'Reward' (hotkey) and the reward rows (quests.details.rewardRow), these only under the last line of an offer or a claim"
+        "note": "whole 12 px lines from its top: the quest's name (title), the words from line 1 (text, wrapped, no markup), a line between, what the quest asks (quests.details.column's objectives, no indent) under an offer's last line and for a taken quest, a line between, 'Reward' (hotkey) and the reward rows (quests.details.rewardRow), these only under the last line of an offer or a claim"
       },
       "message": {
         "x": 6,

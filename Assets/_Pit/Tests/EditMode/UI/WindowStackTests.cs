@@ -180,6 +180,44 @@ namespace Pit.Tests.UI
             Assert.That(TopOf(((TestWindow)stack.Open(_inventory, _other)).View.Rect).y, Is.EqualTo(TopOf(stash).y), "in line with a stash put lower");
         }
 
+        /// <summary>
+        /// On a narrow screen a building's window in the middle would cover the quest plate: it first opens left of it, on the screen though
+        /// too wide for that. After the training, and where the player has put it, it stays.
+        /// </summary>
+        [TestCase(520f, 23f)]
+        [TestCase(600f, 0f)]
+        public void GlobalWindow_FirstPlace_LeftOfThePlateWhileItIsThere(float width, float left)
+        {
+            var canvas = new Vector2(720f, 540f);
+            ((RectTransform)_stage.Canvas.transform).sizeDelta = canvas;
+            SizePrefab(_global, new Vector2(width, 409f));
+            var view = ((TestWindow)_stack.Open(_global)).View;
+            var middle = TopOf(view.Rect);
+            Assert.That(middle.x, Is.EqualTo(-width / 2f), "after the training");
+            _stack.Close(_global);
+
+            _stage.Training.HasPlate = true;
+            view = ((TestWindow)_stack.Open(_global)).View;
+            Assert.That(TopOf(view.Rect), Is.EqualTo(new Vector2(left - (canvas.x / 2f), middle.y)));
+
+            _stage.DragTitle(view, new Vector2(UiStage.Scale * 50f, 0f));
+            var put = TopOf(view.Rect);
+            Assert.That(put.x + width, Is.GreaterThan((canvas.x / 2f) - _stage.Training.PlateReach), "precondition: over the plate");
+            _stack.Close(_global);
+            Assert.That(TopOf(((TestWindow)_stack.Open(_global)).View.Rect), Is.EqualTo(put), "where it was put");
+        }
+
+        /// <summary>One low enough to stand under the plate stays in the middle.</summary>
+        [Test]
+        public void GlobalWindow_UnderThePlate_StaysInTheMiddle()
+        {
+            ((RectTransform)_stage.Canvas.transform).sizeDelta = new Vector2(720f, 540f);
+            SizePrefab(_global, new Vector2(520f, 200f));
+            _stage.Training.HasPlate = true;
+
+            Assert.That(TopOf(((TestWindow)_stack.Open(_global)).View.Rect), Is.EqualTo(new Vector2(-260f, 100f)));
+        }
+
         /// <summary>Esc closes the one in front first; a character window never cascades from it nor opens beside it.</summary>
         [Test]
         public void FreeWindow_EscClosesFocusedFirst_NoCharacterWindowCascadesFromIt()

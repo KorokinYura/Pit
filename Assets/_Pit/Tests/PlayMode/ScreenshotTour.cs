@@ -2158,6 +2158,7 @@ namespace Pit.Tests.PlayMode
             Assert.That(view.Frame.Title.text, Is.EqualTo(assets.NpcName(marta)), "her window");
             Assert.That(view.QuestName.text, Is.EqualTo(assets.QuestName(new ContentId("nobodys_dogs"))), "her first quest");
             Assert.That(view.Take.gameObject.activeInHierarchy, Is.True, "it can be taken");
+            Assert.That(view.Scroll.content.GetComponentsInChildren<TMPro.TMP_Text>().Count(text => text.name == "Objective"), Is.EqualTo(1), "what it asks");
             Assert.That(View().Shows(NpcOf(marta).LocalPosition), Is.True, "she is on the screen");
             yield return ShootWindow(WindowId.Npc, Entity.Null, "151-marta-offers");
         }

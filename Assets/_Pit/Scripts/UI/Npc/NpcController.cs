@@ -16,7 +16,8 @@ namespace Pit.UI.Npc
     /// What an NPC says about the quest at hand (<see cref="NpcQuests"/>), one line after another, then Take or Claim for the
     /// character that came up to it. When the quest at hand changes, by the player's order or by itself, it goes on to the next one to
     /// claim or to take, and closes when there is none, but stays with "Claimed" after the last claim; a new talk begins anew. A refused order changes nothing it says: the
-    /// refusal stands on a line of its own. It closes when the talk can't go on (<see cref="NpcTalk.IsGoingOn"/>).
+    /// refusal stands on a line of its own. Take and Claim take no click for a moment after another quest came
+    /// (<see cref="UiConfig.MenuClickDelaySeconds"/>), or a double click would order that one too. It closes when the talk can't go on (<see cref="NpcTalk.IsGoingOn"/>).
     /// </summary>
     public sealed class NpcController : IWindow
     {
@@ -33,6 +34,7 @@ namespace Pit.UI.Npc
         private readonly IWindowOpener _windows;
         private readonly TickClock _clock;
         private readonly TickHold<ContentId> _hold;
+        private readonly float _clickDelay;
         private readonly WindowLine _message;
         private readonly OwnReasons _own = new OwnReasons(QuestRefusals.Unknown, QuestRefusals.Taken, QuestRefusals.Completed, QuestRefusals.Retired, QuestRefusals.NeedsQuest,
             QuestRefusals.NeedsLevel, QuestRefusals.LogFull, QuestRefusals.NotTaken, QuestRefusals.NotFinished, QuestRefusals.StashFull, QuestRefusals.BagFull, QuestRefusals.FarFromGiver);
@@ -49,6 +51,9 @@ namespace Pit.UI.Npc
         private bool _isOver;
         private uint _askedAt;
         private bool _isClosed;
+        // The last refresh's time, and until when Take and Claim take no click.
+        private float _now;
+        private float _heldUntil;
 
         public NpcController(NpcView view, NpcTalk talk, NpcQuests quests, TickClock clock, IQuestCommandSender sender, Rejections rejections, ContentAssetIndex assets, UiConfig config, ItemCard card, IWindowOpener windows)
         {
@@ -63,6 +68,7 @@ namespace Pit.UI.Npc
             _clock = clock;
             _hold = new TickHold<ContentId>(clock);
             _message = new WindowLine(config);
+            _clickDelay = config.MenuClickDelaySeconds;
             view.NextClicked = ShowNext;
             view.TakeClicked = Take;
             view.ClaimClicked = Claim;
@@ -78,6 +84,7 @@ namespace Pit.UI.Npc
 
         public void Refresh(float now)
         {
+            _now = now;
             _message.Advance(now);
             Frame();
         }
@@ -120,9 +127,16 @@ namespace Pit.UI.Npc
                     return;
                 }
 
+                var quest = _quests.FactsOf(row).Id;
+                // Not the window's first quest: no click has landed on its buttons yet.
+                if (_number != null && quest != _quest)
+                {
+                    _heldUntil = _now + _clickDelay;
+                }
+
                 _isOver = false;
                 _number = _talk.Number;
-                _quest = _quests.FactsOf(row).Id;
+                _quest = quest;
                 _line = 0;
             }
 
@@ -187,9 +201,10 @@ namespace Pit.UI.Npc
             bool isClaim = _state == QuestState.Ready;
             bool isOffer = IsOffer(_state);
             bool isHeld = _hold.IsHeld(_quest);
+            bool isTaken = _state == QuestState.Taken;
             bool isLogFull = _state == QuestState.LogFull;
             _view.DrawName(_assets.NpcName(_talk.NpcId));
-            _view.DrawWords(_quests.FactsOf(row), lines[_line], _isLastLine && (isClaim || isOffer));
+            _view.DrawWords(_quests.FactsOf(row), lines[_line], _isLastLine && (isClaim || isOffer), isTaken || (_isLastLine && isOffer), isTaken, row.Progress);
             _view.DrawButtons(!_isLastLine, _isLastLine && isOffer, _isLastLine && isClaim, !isHeld && !isLogFull, !isHeld && isLogFull ? QuestRefusals.LogFull : "");
             _view.DrawMessage(_message.Text, _message.IsSuccess);
         }
@@ -221,10 +236,10 @@ namespace Pit.UI.Npc
             }
         }
 
-        /// <summary>Whether an order may go out for the quest in this state; it is held then, so a double click sends one.</summary>
+        /// <summary>Whether an order may go out for the quest in this state; it is held then, so a double click sends one, and none for a quest that has just come.</summary>
         private bool TryOrder(QuestState needed)
         {
-            if (_isClosed || !_isLastLine || _state != needed || _hold.IsHeld(_quest))
+            if (_isClosed || !_isLastLine || _state != needed || _now < _heldUntil || _hold.IsHeld(_quest))
             {
                 return false;
             }

@@ -14,6 +14,7 @@ using Pit.UI.Common;
 using Pit.UI.Npc;
 using Pit.UI.Quests;
 using Pit.UI.Windowing;
+using TMPro;
 using Unity.Entities;
 using Unity.Mathematics;
 using UnityEngine;
@@ -57,11 +58,19 @@ namespace Pit.Tests.UI.Npc
         }
 
         /// <param name="letterLevel">The level the letter asks for.</param>
-        private void CreateStage(int letterLevel)
+        /// <param name="letterTails">The rat tails it asks for; with more than one also for a potion.</param>
+        private void CreateStage(int letterLevel, int letterTails = 1)
         {
             _npcs = new NpcContent();
             var content = _npcs.Create();
-            _npcs.AddQuest(content, Letter, NpcContent.Guard).RequiredLevel = letterLevel;
+            var letter = _npcs.AddQuest(content, Letter, NpcContent.Guard);
+            letter.RequiredLevel = letterLevel;
+            letter.Objectives[0].Count = letterTails;
+            if (letterTails > 1)
+            {
+                letter.Objectives.Add(new QuestObjectiveDefinition { Kind = QuestObjectiveKind.BringItems, Item = NpcContent.Reward, Count = 1 });
+            }
+
             var catalog = Object.Instantiate(new ShippedContent().LoadCatalog());
             _created.Add(catalog);
             var guard = Create<NpcAsset>(NpcContent.Guard);
@@ -177,6 +186,90 @@ namespace Pit.Tests.UI.Npc
             Assert.That(Sent.Takes, Is.EqualTo(new[] { new ContentId(Report) }), "once");
             Assert.That(Sent.Characters, Is.EqualTo(new[] { Hero }), "for who came up");
             Assert.That(view.Take.interactable, Is.False, "held");
+        }
+
+        /// <summary>What it asks stands between the words and the reward, a line of room on each side, under the offer's last line only.</summary>
+        [Test]
+        public void Offer_LastLine_SaysWhatItAsks()
+        {
+            Talk();
+            var view = View();
+            Assert.That(ShownObjectives(view), Is.Empty, "more to say");
+
+            _stage.Click(view.Next);
+
+            var line = ShownObjectives(view).Single();
+            Assert.That(line.text, Is.EqualTo("Bring Rat tail to the stash: 1"));
+            Assert.That(line.rectTransform.anchoredPosition.y, Is.EqualTo(view.Words.rectTransform.anchoredPosition.y - ((view.Words.textInfo.lineCount + 1) * view.LineHeight)));
+            Assert.That(view.RewardHeader.rectTransform.anchoredPosition.y, Is.EqualTo(line.rectTransform.anchoredPosition.y - (2f * view.LineHeight)));
+        }
+
+        /// <summary>A taken quest's lines count along while the window stands there, a met one in its color; its claim says none.</summary>
+        [Test]
+        public void TakenQuest_SaysItsProgress_Live()
+        {
+            TearDown();
+            CreateStage(0, 3);
+            Sim.EntityManager.GetBuffer<CompletedQuest>(Sim.QuestLogEntity).Add(new CompletedQuest { QuestId = new ContentId(Report) });
+            Sim.TakeQuest(Letter, Hero);
+            Sim.Give(Sim.Stash, NpcContent.Reward, 1);
+            Sim.Tick();
+            Talk();
+            var view = View();
+            Assert.That(view.Words.text, Is.EqualTo("Letter met"), "precondition");
+            string potion = _stage.Panel.Assets.ItemName(new ContentId(NpcContent.Reward));
+            Assert.That(ShownObjectives(view).Select(line => line.text), Is.EqualTo(new[] { "Bring Rat tail to the stash: 0/3", $"Bring {potion} to the stash: 1/1" }));
+            Assert.That(ShownObjectives(view).Select(line => line.color), Is.EqualTo(new[] { _stage.Panel.Ui.Config.TextColor, _stage.Panel.Ui.Config.SuccessColor }));
+
+            Sim.Give(Sim.Stash, "rat_tail", 2);
+            Tick();
+            Assert.That(ShownObjectives(view)[0].text, Is.EqualTo("Bring Rat tail to the stash: 2/3"));
+
+            Sim.Give(Sim.Stash, "rat_tail", 1);
+            Tick();
+            Assert.That(view.Words.text, Is.EqualTo("Letter done 1"), "precondition");
+            Assert.That(ShownObjectives(view), Is.Empty);
+        }
+
+        /// <summary>Both offers have one line, so the second one's Take stands where the first one's was clicked: the double click takes only the first.</summary>
+        [Test]
+        public void OneLineOffers_DoubleClickOnTake_TakesOnlyTheFirst()
+        {
+            _report.OfferLines.RemoveAt(1);
+            _letter.OfferLines.RemoveAt(1);
+            Talk();
+            _stage.Click(View().Take);
+            Deliver();
+            Assert.That((View().QuestName.text, View().Take.gameObject.activeSelf), Is.EqualTo(("Letter", true)), "precondition");
+
+            _stage.Click(View().Take);
+            Assert.That(Sent.Takes, Is.Empty, "the same double click");
+
+            Frame();
+            _stage.Click(View().Take);
+            Assert.That(Sent.Takes, Is.EqualTo(new[] { new ContentId(Letter) }), "a click after a moment");
+        }
+
+        [Test]
+        public void OneLineClaims_DoubleClickOnClaim_ClaimsOnlyTheFirst()
+        {
+            _report.DoneLines.RemoveAt(1);
+            _letter.DoneLines.RemoveAt(1);
+            Sim.TakeQuest(Letter, Hero);
+            Finish(Report);
+            Sim.Give(Sim.Stash, "rat_tail", 1);
+            Sim.Tick();
+            Talk();
+            _stage.Click(View().Claim);
+            Deliver();
+            Assert.That((View().QuestName.text, View().Claim.gameObject.activeSelf), Is.EqualTo(("Letter", true)), "precondition");
+
+            _stage.Click(View().Claim);
+            Assert.That(Sent.TurnIns, Is.Empty, "the same double click");
+
+            Frame();
+            _stage.Click(View().Claim);
+            Assert.That(Sent.TurnIns, Is.EqualTo(new[] { new ContentId(Letter) }), "a click after a moment");
         }
 
         /// <summary>After the first quest is taken the guard goes on to the second, and with that taken too it has nothing new to say.</summary>
@@ -638,9 +731,10 @@ namespace Pit.Tests.UI.Npc
             }
         }
 
-        /// <summary>Through the shown offer to its Take, and the tick that takes it.</summary>
+        /// <summary>A moment after the offer came, through it to its Take, and the tick that takes it.</summary>
         private void TakeShown()
         {
+            Frame();
             var view = View();
             _stage.Click(view.Next);
             _stage.Click(view.Take);
@@ -698,6 +792,12 @@ namespace Pit.Tests.UI.Npc
         private (bool Next, bool Take, bool Claim) Buttons(NpcView view)
         {
             return (view.Next.gameObject.activeSelf, view.Take.gameObject.activeSelf, view.Claim.gameObject.activeSelf);
+        }
+
+        /// <summary>The lines of what the quest asks, from the top.</summary>
+        private List<TMP_Text> ShownObjectives(NpcView view)
+        {
+            return view.Scroll.content.GetComponentsInChildren<TMP_Text>().Where(text => text.name == "Objective").OrderByDescending(text => text.rectTransform.anchoredPosition.y).ToList();
         }
 
         private int ShownRewards(NpcView view)

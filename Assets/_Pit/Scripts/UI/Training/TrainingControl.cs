@@ -19,6 +19,8 @@ namespace Pit.UI.Training
         public bool LeadsToVillage;
         [Tooltip("It works only with a living character in the village: the plate leaves it out until one is there.")]
         public bool WorksInVillage;
+        [Tooltip("It brings into the stash what the quest before this one gave: the plate leaves it out once the stash holds all of it.")]
+        public bool UntilMaterialsStored;
         [Tooltip("It recalls who is out: the plate leaves it out unless one of the player's groups is in a location, watched or not, a wiped-out one too.")]
         public bool WhileGroupIsOut;
         [Tooltip("The quest's objective it serves, counted from 1: the plate leaves it out once that is met. 0: the whole step.")]

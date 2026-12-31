@@ -406,7 +406,7 @@ namespace Pit.Tests.UI.Quests
             Assert.That(view.Message.text, Is.EqualTo(QuestRefusals.NotFinished));
             Assert.That(view.Message.color, Is.EqualTo(Config.WarningColor));
             Assert.That(view.Claim.interactable, Is.False, "the shown progress is short now");
-            Assert.That(view.Lines.First(line => line.gameObject.activeSelf && line.Text.text.StartsWith("Bring")).Text.text, Is.EqualTo("Bring Rat tail: 1/3"));
+            Assert.That(view.Lines.First(line => line.gameObject.activeSelf && line.Text.text.StartsWith("Bring")).Text.text, Is.EqualTo("Bring Rat tail to the stash: 1/3"));
         }
 
         [Test]

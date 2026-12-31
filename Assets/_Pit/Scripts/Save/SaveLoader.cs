@@ -122,8 +122,8 @@ namespace Pit.Save
         }
 
         /// <summary>
-        /// Continues the allocator after every loaded id and gives the entities the world made before the load (the
-        /// enemies of its first tick) fresh ids after them, so no two entities share one.
+        /// Continues the allocator after every loaded id and gives the entities the world made before the load (its
+        /// first tick's enemies, if no location starts frozen) fresh ids after them, so no two entities share one.
         /// </summary>
         private void RestorePersistentIds(LoadContext context, ulong savedNextId)
         {

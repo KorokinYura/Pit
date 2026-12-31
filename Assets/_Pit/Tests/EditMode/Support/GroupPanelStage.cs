@@ -343,7 +343,7 @@ namespace Pit.Tests.Support
         {
             Plate = Object.Instantiate(Ui.Config.QuestPlatePrefab, Ui.Canvas.transform, false);
             Plate.Attach(Ui.Config);
-            return new QuestPlateController(Plate, Statistics, new TrainingProgress(Quests), Roster, Watched, bar, Controls, Keys, Assets, Ui.Config);
+            return new QuestPlateController(Plate, Statistics, new TrainingProgress(Quests), Roster, Watched, bar, new StashCounts(Sim.World), Controls, Keys, Assets, Ui.Config);
         }
 
         /// <summary>The UI's frames, over this stage's windows, a bar and its aiming.</summary>

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: something_to_hold
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.QuestAsset
   DisplayName: Something to hold
-  Description: The sergeant writes that you have a fang the size of a knife. Have the forge make a proper weapon of it. You will need it. Odo
+  Description: The sergeant writes that you have a fang as long as an arm. Have the forge make a proper weapon of it. You will need it. Odo
   Giver: {fileID: 0}
   OfferLines: []
   MetLines: []

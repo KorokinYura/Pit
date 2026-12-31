@@ -60,9 +60,9 @@ namespace Pit.Tests.UI.Quests
         {
             Assert.That(Objective(Kill(null), 2), Is.EqualTo("Kill Rat: 2/3"));
             Assert.That(Objective(Kill("field"), 2), Is.EqualTo("Kill Rat in Field: 2/3"));
-            Assert.That(Objective(Bring(5), 1), Is.EqualTo("Bring Rat tail: 1/5"));
+            Assert.That(Objective(Bring(5), 1), Is.EqualTo("Bring Rat tail to the stash: 1/5"));
             Assert.That(Objective(Reach(5), 3), Is.EqualTo("Reach level 5: 3/5"));
-            Assert.That(Objective(Bring(5), 5), Is.EqualTo("Bring Rat tail: 5/5"));
+            Assert.That(Objective(Bring(5), 5), Is.EqualTo("Bring Rat tail to the stash: 5/5"));
 
             var kill = Kill("field");
             _lines.AppendObjective(_text.Clear(), kill, 2, true);
@@ -74,7 +74,7 @@ namespace Pit.Tests.UI.Quests
         {
             Assert.That(Objective(Kill(null), 2, false), Is.EqualTo("Kill Rat: 3"));
             Assert.That(Objective(Kill("field"), 0, false), Is.EqualTo("Kill Rat in Field: 3"));
-            Assert.That(Objective(Bring(5), 0, false), Is.EqualTo("Bring Rat tail: 5"));
+            Assert.That(Objective(Bring(5), 0, false), Is.EqualTo("Bring Rat tail to the stash: 5"));
             Assert.That(Objective(Reach(5), 0, false), Is.EqualTo("Reach level 5"));
         }
 
@@ -105,6 +105,12 @@ namespace Pit.Tests.UI.Quests
             Assert.That((Objective(visit, 1), Objective(visit, 0, false)), Is.EqualTo(("Go to Field with 2 characters: 1/2", "Go to Field with 2 characters")));
             Assert.That(_lines.AppendShortNeed(_text.Clear(), hire).ToString(), Is.EqualTo("Have 2 characters"));
             Assert.That(_lines.AppendShortNeed(_text.Clear(), visit).ToString(), Is.EqualTo("Go to Field together"));
+        }
+
+        [Test]
+        public void Bring_ShorterOnThePlate()
+        {
+            Assert.That(_lines.AppendShortNeed(_text.Clear(), Bring(5)).ToString(), Is.EqualTo("Bring Rat tail to stash"));
         }
 
         [Test]

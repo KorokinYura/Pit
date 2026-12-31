@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using Pit.ContentAssets;
@@ -11,6 +12,7 @@ using Pit.Sim.Quests;
 using Pit.Sim.Roster;
 using Pit.Tests.Support;
 using Pit.UI;
+using Pit.UI.Quests;
 using Pit.UI.Training;
 using Pit.UI.Windowing;
 using TMPro;
@@ -187,6 +189,68 @@ namespace Pit.Tests.UI.Training
             Begin(10, new int4(1, 0, 0, 0));
             Frame();
             Assert.That(View.Title.text, Is.EqualTo("Two is a company"), "claimed");
+        }
+
+        /// <summary>What the king's quest gave is needed in the stash: with all of it there, only the forge is left to say.</summary>
+        [Test]
+        public void SomethingToHold_MaterialsInTheStash_OnlyTheForgeIsLeft()
+        {
+            Hire();
+            Recall();
+            Begin(9);
+            var materials = Config.TrainingSteps[8].Quest!.RewardItems;
+            Assert.That(materials, Has.Count.GreaterThan(1), "precondition");
+            foreach (var material in materials.Skip(1))
+            {
+                Panel.Sim.Give(Panel.Sim.Stash, material.Item!.name, material.Count);
+            }
+
+            Panel.Sim.Give(_hero, materials[0].Item!.name, materials[0].Count);
+            Panel.Sim.Tick();
+            Frame();
+            Assert.That(ShownWords(), Is.EqualTo(_craft), "one is still in the bag");
+
+            Panel.Sim.Unload(_hero);
+            Panel.Sim.Tick();
+            Frame();
+            Assert.That(ShownWords(), Is.EqualTo(new[] { "Forge: your class's weapon" }));
+        }
+
+        /// <summary>A save from before the step was built gets it, and the materials in the stash, as it loads: nothing is left to move.</summary>
+        [Test]
+        public void SomethingToHold_MaterialsMadeUpByTheLoad_OnlyTheForge()
+        {
+            Hire();
+            Recall();
+            Begin(9);
+            _stage.Log().Clear();
+            string json = new SaveSerializer().Serialize(new SaveWriter().Write(Panel.Sim.World));
+
+            using var loaded = new QuestPlateStage();
+            new SaveLoader().Load(loaded.Sim.World, new SaveSerializer().Deserialize(json));
+            loaded.Sim.Tick(2);
+            loaded.Frame();
+
+            Assert.That(loaded.View.Title.text, Is.EqualTo("Something to hold"), "precondition");
+            Assert.That(loaded.ShownWords(), Is.EqualTo(new[] { "Forge: your class's weapon" }));
+        }
+
+        /// <summary>The plate says only the training's quests; the others' lines would fit it too.</summary>
+        [Test]
+        public void EveryShippedObjective_FitsThePlatesLine()
+        {
+            Hire();
+            Begin(0);
+            Frame();
+            var row = View.Objectives[0];
+            var lines = new QuestLines(Panel.Assets);
+            foreach (var objective in Panel.Quests.Snapshot.Value.Quests.SelectMany(quest => quest.Objectives))
+            {
+                string words = lines.AppendShortNeed(new StringBuilder(), objective).ToString();
+                string counter = lines.AppendCount(new StringBuilder(), objective, objective.Count).ToString();
+                float width = row.Words.GetPreferredValues(words).x + row.Counter.GetPreferredValues(counter).x;
+                Assert.That(width + 3f, Is.LessThanOrEqualTo(row.Words.rectTransform.rect.width), words);
+            }
         }
 
         /// <summary>Odo's last step from the village to its claim. A group is made and sent only in the village; the tavern hires with nobody there.</summary>
@@ -495,11 +559,14 @@ namespace Pit.Tests.UI.Training
             Assert.That(View.GetComponentsInChildren<Graphic>(true).Where(graphic => graphic.raycastTarget), Is.Empty);
         }
 
-        [Test]
-        public void Unchanged_WritesAndAllocatesNothing()
+        /// <param name="step">Also the one that looks into the stash.</param>
+        [TestCase(3)]
+        [TestCase(9)]
+        public void Unchanged_WritesAndAllocatesNothing(int step)
         {
             Hire();
-            Begin(3);
+            Recall();
+            Begin(step);
             Frame();
             View.Title.SetText("mark");
             Frame();

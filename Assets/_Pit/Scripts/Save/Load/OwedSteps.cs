@@ -28,7 +28,7 @@ namespace Pit.Save.Load
             {
                 int id = quests[q].Id.Value;
                 bool isBehind = save.CompletedQuests.Contains(quests[q].RequiredQuestId.Value) && !save.CompletedQuests.Contains(id);
-                if (quests[q].IsTraining && quests[q].GiverId.IsNone && isBehind && !save.ActiveQuests.Exists(record => record?.QuestId == id))
+                if (quests[q].FollowsByItself && isBehind && !save.ActiveQuests.Exists(record => record?.QuestId == id))
                 {
                     _quests.Add(q);
                     FreeHires += quests[_content.Value.FindQuest(quests[q].RequiredQuestId)].RewardFreeHires;

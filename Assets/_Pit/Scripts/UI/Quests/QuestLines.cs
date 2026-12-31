@@ -9,7 +9,7 @@ namespace Pit.UI.Quests
 {
     /// <summary>
     /// The quests window's objective lines and reward rows, written into a reused <see cref="StringBuilder"/> with no
-    /// allocation once warm: "Kill Rat: 2/3", "Kill Rat in Field: 2/3", "Bring Rat tail: 1/5", "Reach level 5: 3/5" for a
+    /// allocation once warm: "Kill Rat: 2/3", "Kill Rat king in Rat cellar: 0/1", "Bring Rat tail to the stash: 1/5", "Reach level 5: 3/5" for a
     /// taken quest, the need only ("Kill Rat: 3", "Reach level 5") for the others; one reward row each for the gold, every
     /// item in the quest's order, the character slots and the free hires, a part the quest doesn't give left out.
     /// </summary>
@@ -37,7 +37,7 @@ namespace Pit.UI.Quests
             return HasNumber(objective.Kind) ? default(NumberText).AppendWhole(text.Append(": "), objective.Count) : text;
         }
 
-        /// <summary>What it asks, without its number: "Kill Rat in Field", "Reach level 5".</summary>
+        /// <summary>What it asks, without its number: "Kill Rat king in Rat cellar", "Reach level 5".</summary>
         public StringBuilder AppendNeed(StringBuilder text, in QuestObjective objective)
         {
             switch (objective.Kind)
@@ -51,7 +51,7 @@ namespace Pit.UI.Quests
 
                     break;
                 case QuestObjectiveKind.BringItems:
-                    text.Append("Bring ").Append(_assets.ItemName(objective.ItemId));
+                    text.Append("Bring ").Append(_assets.ItemName(objective.ItemId)).Append(" to the stash");
                     break;
                 case QuestObjectiveKind.ReachLevel:
                     default(NumberText).AppendWhole(text.Append("Reach level "), objective.Count);
@@ -88,9 +88,15 @@ namespace Pit.UI.Quests
         /// <summary>What it asks as the quest plate says it, which has room for a short line only.</summary>
         public StringBuilder AppendShortNeed(StringBuilder text, in QuestObjective objective)
         {
-            return objective.Kind == QuestObjectiveKind.Visit
-                ? text.Append("Go to ").Append(_assets.LocationName(objective.LocationId)).Append(" together")
-                : AppendNeed(text, objective);
+            switch (objective.Kind)
+            {
+                case QuestObjectiveKind.BringItems:
+                    return text.Append("Bring ").Append(_assets.ItemName(objective.ItemId)).Append(" to stash");
+                case QuestObjectiveKind.Visit:
+                    return text.Append("Go to ").Append(_assets.LocationName(objective.LocationId)).Append(" together");
+                default:
+                    return AppendNeed(text, objective);
+            }
         }
 
         /// <summary>"Talk to Sergeant Bruna".</summary>
@@ -124,7 +130,7 @@ namespace Pit.UI.Quests
             return RewardCount(quest) > 0 || quest.OpensLocations.Count > 0;
         }
 
-        /// <summary>"Opens Village, Field".</summary>
+        /// <summary>"Opens Fields".</summary>
         public StringBuilder AppendOpens(StringBuilder text, QuestFacts quest)
         {
             text.Append("Opens ");

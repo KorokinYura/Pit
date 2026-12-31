@@ -164,7 +164,7 @@ namespace Pit.Sim.Quests
             for (int q = 0; q < content.Quests.Length; q++)
             {
                 ref var quest = ref content.Quests[q];
-                if (quest.IsTraining && quest.GiverId.IsNone && quest.RequiredQuestId == claimed && !rule.IsTaken(quest.Id) && !rule.IsCompleted(quest.Id))
+                if (quest.FollowsByItself && quest.RequiredQuestId == claimed && !rule.IsTaken(quest.Id) && !rule.IsCompleted(quest.Id))
                 {
                     active.Add(new ActiveQuest { QuestId = quest.Id });
                 }

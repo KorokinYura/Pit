@@ -8,6 +8,7 @@ using Pit.Sim.Content;
 using Pit.Sim.Quests;
 using Pit.Tests.Support;
 using Pit.UI.Common;
+using Pit.UI.Npc;
 using Pit.UI.Quests;
 using Pit.UI.Windowing;
 using TMPro;
@@ -121,6 +122,8 @@ namespace Pit.Tests.UI.Quests
         {
             Restage(Catalog(), new ShippedContent().Create());
             var line = OpenTaken("two_is_a_company").Lines[0];
+            var npc = _stage.Panel.Ui.Config.WindowPrefabs.Single(window => window.Id == WindowId.Npc).Prefab.GetComponent<NpcView>();
+            Assert.That(npc.RewardHeader.rectTransform.rect.width, Is.GreaterThanOrEqualTo(line.Text.rectTransform.rect.width), "an NPC's window has the room too");
             var lines = new QuestLines(_stage.Panel.Assets);
             var quests = _stage.Panel.Quests.Snapshot.Value.Quests;
             Assert.That(quests, Is.Not.Empty, "precondition");
@@ -129,6 +132,33 @@ namespace Pit.Tests.UI.Quests
             {
                 AssertFits(line.Text, lines.AppendObjective(new StringBuilder(), objective, objective.Count, true).ToString());
             }
+        }
+
+        /// <summary>The list's names stand evenly, whatever letters they have, and their glyphs on whole units.</summary>
+        [Test]
+        public void RowNames_OnOneHeight_OnWholeUnits()
+        {
+            _stage.Refresh();
+            _stage.Panel.Windows.Open(WindowId.Quests);
+            _stage.Refresh();
+            var name = View().Rows[0].Name;
+            var assets = _stage.Panel.Assets;
+            var names = assets.QuestIds.Select(assets.QuestName).Concat(new[] { "Jumpy pig", "aeon", "Till" }).ToList();
+            Assert.That(names, Has.Some.Contains("y").And.Some.Contains("s"), "precondition");
+
+            var baselines = new List<float>();
+            foreach (string shown in names)
+            {
+                name.SetText(shown);
+                name.ForceMeshUpdate(true);
+                var first = name.textInfo.characterInfo[0];
+                var corner = name.textInfo.meshInfo[0].vertices[first.vertexIndex];
+                Assert.That(corner.y, Is.EqualTo(Mathf.Round(corner.y)).Within(0.001f), shown);
+                Assert.That(corner.x, Is.EqualTo(Mathf.Round(corner.x)).Within(0.001f), shown);
+                baselines.Add(Mathf.Round((corner.y - first.vertex_BL.position.y + first.baseLine) * 100f));
+            }
+
+            Assert.That(baselines.Distinct().Count(), Is.EqualTo(1), string.Join(", ", names.Zip(baselines, (shown, height) => $"{shown} {height}")));
         }
 
         /// <summary>"From Marta, Fields": who gives it and where that one stands, on one line.</summary>

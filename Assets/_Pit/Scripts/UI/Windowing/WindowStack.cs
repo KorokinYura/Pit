@@ -19,8 +19,8 @@ namespace Pit.UI.Windowing
     /// stash window at its first place (UiConfig.StashFirstPlace); a free window at the screen's right edge under the top
     /// bar (under the quest plate during the training, ITrainingWindows), but the settings window in the middle; the stash's own windows (keyed by the stash's entity:
     /// its enhancement window) beside it, and a character's window beside it too while no other character's window is
-    /// open (its top under the quest plate during the training); during the training a character window at a first place that
-    /// is too tall to stand under the plate stands left of it; a first place keeps the window wholly on the screen, above the bottom bar when it fits there. The stash's
+    /// open (its top under the quest plate during the training); during the training a character window or a global one at a first
+    /// place that is too tall to stand under the plate stands left of it; a first place keeps the window wholly on the screen, above the bottom bar when it fits there. The stash's
     /// own windows close with the stash window.
     /// A closed window's view goes back, hidden, to its id's pool, and the next opening of the id takes it: it is made and
     /// prepared once (<see cref="IWindowFactory.Prepare"/>) and forgets each opening before the next (<see cref="IViewReset"/>).
@@ -400,7 +400,7 @@ namespace Pit.UI.Windowing
                 }
 
                 drag.KeepWhole(BarHeight());
-                if (window.Kind == WindowKind.Character)
+                if (window.Kind != WindowKind.Free)
                 {
                     KeepOffPlate(view.Rect);
                 }
@@ -468,7 +468,7 @@ namespace Pit.UI.Windowing
 
         /// <summary>
         /// Moves a new window too tall to stand under the quest plate left of it, by whole units, and on by the cascade's step
-        /// while it would hide an open one; none after the training.
+        /// while it would hide an open one, never off the screen; none after the training.
         /// </summary>
         private void KeepOffPlate(RectTransform window)
         {
@@ -479,7 +479,8 @@ namespace Pit.UI.Windowing
             }
 
             float over = TopLeftOf(window).x + window.rect.width - (_layer.rect.xMax - _training.PlateReach);
-            window.anchoredPosition -= new Vector2(Mathf.Ceil(Mathf.Max(0f, over)), 0f);
+            float room = Mathf.Floor(TopLeftOf(window).x - _layer.rect.xMin);
+            window.anchoredPosition -= new Vector2(Mathf.Max(0f, Mathf.Min(Mathf.Ceil(over), room)), 0f);
             // As many steps as open windows are enough to pass them all; the step may be 0.
             for (int i = 0; i < _open.Count && IsCornerTaken(TopLeftOf(window)) && TopLeftOf(window).x - _config.WindowCascade >= _layer.rect.xMin; i++)
             {

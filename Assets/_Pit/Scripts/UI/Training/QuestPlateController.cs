@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 using Pit.Presentation;
 using Pit.Presentation.Input;
+using Pit.Presentation.Items;
 using Pit.Presentation.Map;
 using Pit.Presentation.Roster;
 using Pit.Sim.Content;
@@ -35,6 +36,7 @@ namespace Pit.UI.Training
         private readonly RosterReader _roster;
         private readonly WatchedLocation _watched;
         private readonly BottomBarReader _bar;
+        private readonly StashCounts _stash;
         private readonly Controls _controls;
         private readonly KeyNames _keys;
         private readonly QuestLines _lines;
@@ -48,14 +50,17 @@ namespace Pit.UI.Training
         private readonly List<RosterCharacter> _inVillage = new List<RosterCharacter>();
         // The roster _inVillage was filled from; none before the first frame.
         private uint? _seenRoster;
+        // What the quest before gave, for a step with a control that brings it into the stash; read at _seenTraining.
+        private IReadOnlyList<QuestReward> _materials = Array.Empty<QuestReward>();
+        private uint? _seenTraining;
         private readonly StringBuilder _text = new StringBuilder(64);
-        // As last looked at; none before the first frame.
-        private (uint Version, bool HasCharacter, bool IsAuto, bool IsWipedOut, bool IsInVillage, bool IsGroupOut, ContentId Location)? _seen;
+        // As last looked at; none before the first frame. At most seven in a tuple: one of eight allocates each time it is made.
+        private (uint Version, bool HasCharacter, bool IsAuto, bool IsWipedOut, (bool IsSomebodyIn, bool AreMaterialsStored) Village, bool IsGroupOut, ContentId Location)? _seen;
         // As last drawn, its counters aside; no quest while it is hidden.
         private (QuestFacts? Quest, PlateWords Words, TrainingControl[] Controls) _drawn = (null, PlateWords.Objectives, Array.Empty<TrainingControl>());
         private int4 _progress;
 
-        public QuestPlateController(QuestPlateView view, StatisticsView statistics, TrainingProgress training, RosterReader roster, WatchedLocation watched, BottomBarReader bar, Controls controls, KeyNames keys, ContentAssetIndex assets, UiConfig config)
+        public QuestPlateController(QuestPlateView view, StatisticsView statistics, TrainingProgress training, RosterReader roster, WatchedLocation watched, BottomBarReader bar, StashCounts stash, Controls controls, KeyNames keys, ContentAssetIndex assets, UiConfig config)
         {
             _view = view;
             _statistics = statistics;
@@ -63,6 +68,7 @@ namespace Pit.UI.Training
             _roster = roster;
             _watched = watched;
             _bar = bar;
+            _stash = stash;
             _controls = controls;
             _keys = keys;
             _assets = assets;
@@ -86,7 +92,8 @@ namespace Pit.UI.Training
                 return;
             }
 
-            var now = (_training.Version, HasCharacter: _roster.Snapshot.Value.CharacterCount > 0, _bar.Snapshot.Value.IsAuto, IsWipedOut: IsWipedOut(), IsInVillage: IsSomebodyInVillage(), IsGroupOut: IsGroupOut(), Location: _watched.Id);
+            bool isInVillage = IsSomebodyInVillage();
+            var now = (_training.Version, HasCharacter: _roster.Snapshot.Value.CharacterCount > 0, _bar.Snapshot.Value.IsAuto, IsWipedOut: IsWipedOut(), Village: (IsSomebodyIn: isInVillage, AreMaterialsStored: isInVillage && AreMaterialsStored()), IsGroupOut: IsGroupOut(), Location: _watched.Id);
             if (now == _seen)
             {
                 return;
@@ -96,7 +103,7 @@ namespace Pit.UI.Training
             if (now.HasCharacter && _training.TryFindCurrent(out var quest, out var row))
             {
                 var words = WordsOf(quest, row.State);
-                Draw(quest, words, ControlsOf(quest, words, row.Progress, now.IsAuto, now.IsWipedOut, now.IsInVillage, now.IsGroupOut, now.Location), row.Progress);
+                Draw(quest, words, ControlsOf(quest, words, row.Progress, now.IsAuto, now.IsWipedOut, now.Village.IsSomebodyIn, now.Village.AreMaterialsStored, now.IsGroupOut, now.Location), row.Progress);
                 _statistics.StandBeside(_view.WidthFromEdge);
             }
             else
@@ -139,6 +146,27 @@ namespace Pit.UI.Training
             return _inVillage.Count > 0;
         }
 
+        /// <summary>The stash holds all that the quest before the current one gave; false for a step that brings nothing there.</summary>
+        private bool AreMaterialsStored()
+        {
+            if (_training.Version != _seenTraining)
+            {
+                _seenTraining = _training.Version;
+                bool needsThem = _training.TryFindCurrent(out var quest, out _) && _steps.TryGetValue(quest.Id, out var step) && step.NeedsMaterials;
+                _materials = needsThem && _training.TryFindFacts(quest.Requires, out var before) ? before.RewardItems : Array.Empty<QuestReward>();
+            }
+
+            for (int i = 0; i < _materials.Count; i++)
+            {
+                if (_stash.Of(_materials[i].ItemId) < _materials[i].Count)
+                {
+                    return false;
+                }
+            }
+
+            return _materials.Count > 0;
+        }
+
         /// <summary>One of the player's groups is in a location: watched or not, and also with nobody alive.</summary>
         private bool IsGroupOut()
         {
@@ -178,7 +206,7 @@ namespace Pit.UI.Training
             return state == QuestState.Taken ? PlateWords.Objectives : PlateWords.Talk;
         }
 
-        private TrainingControl[] ControlsOf(QuestFacts quest, PlateWords words, in int4 progress, bool isAuto, bool isWipedOut, bool isInVillage, bool isGroupOut, ContentId location)
+        private TrainingControl[] ControlsOf(QuestFacts quest, PlateWords words, in int4 progress, bool isAuto, bool isWipedOut, bool isInVillage, bool areMaterialsStored, bool isGroupOut, ContentId location)
         {
             if (words == PlateWords.Claim)
             {
@@ -191,7 +219,7 @@ namespace Pit.UI.Training
             }
 
             var controls = words == PlateWords.Talk ? _talk : _steps.TryGetValue(quest.Id, out var step) ? step : _none;
-            return controls.While(isAuto, HasObjectiveIn(quest, location), isInVillage, isGroupOut, MetOf(quest, progress));
+            return controls.While(isAuto, HasObjectiveIn(quest, location), isInVillage, areMaterialsStored, isGroupOut, MetOf(quest, progress));
         }
 
         /// <summary>The met objectives, a bit each from the first.</summary>

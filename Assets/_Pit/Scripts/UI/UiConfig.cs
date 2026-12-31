@@ -120,7 +120,7 @@ namespace Pit.UI
         public NewGameView NewGamePrefab = null!;
         [Tooltip("The main menu's and the creation screen's background.")]
         public Color MenuBackgroundColor;
-        [Tooltip("A page or a question of the main menu takes no clicks for this many seconds after it appears, so that a double click doesn't press what the first click brought.")]
+        [Tooltip("A page or a question of the main menu takes no clicks for this many seconds after it appears, so that a double click doesn't press what the first click brought; nor do an NPC's Take and Claim when its next quest comes.")]
         [Min(0f)]
         public float MenuClickDelaySeconds;
 

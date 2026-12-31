@@ -285,7 +285,7 @@ def npc_block():
                 "h": 168,
                 "step": 12,
                 "scrollBar": {"x": 242, "y": 6, "w": 12, "h": 168},
-                "note": "whole 12 px lines from its top: the quest's name (title), the words from line 1 (text, wrapped, no markup), a line between, 'Reward' (hotkey) and the reward rows (quests.details.rewardRow), these only under the last line of an offer or a claim"},
+                "note": "whole 12 px lines from its top: the quest's name (title), the words from line 1 (text, wrapped, no markup), a line between, what the quest asks (quests.details.column's objectives, no indent) under an offer's last line and for a taken quest, a line between, 'Reward' (hotkey) and the reward rows (quests.details.rewardRow), these only under the last line of an offer or a claim"},
             "message": {"x": 6, "y": 184, "w": 248, "h": 12, "color": "warning", "claimed": "success"},
             "next": {"x": 104, "y": 200, "w": 72, "h": 18, "label": "Next"},
             "order": {"x": 182, "y": 200, "w": 72, "h": 18, "labels": ["Take", "Claim"], "note": "one of them, on the last line; beside Next, so a double click on Next orders nothing"}}}

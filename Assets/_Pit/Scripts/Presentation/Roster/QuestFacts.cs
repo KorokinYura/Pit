@@ -10,7 +10,7 @@ namespace Pit.Presentation.Roster
         private readonly List<QuestReward> _rewardItems;
         private readonly List<ContentId> _opensLocations;
 
-        public QuestFacts(ContentId id, bool isRepeatable, IEnumerable<QuestObjective> objectives, int rewardGold, IEnumerable<QuestReward> rewardItems, int rewardSlots, ContentId giver = default, bool isTraining = false, IEnumerable<ContentId>? opensLocations = null, int rewardFreeHires = 0, int requiredLevel = 0, ContentId giverLocation = default)
+        public QuestFacts(ContentId id, bool isRepeatable, IEnumerable<QuestObjective> objectives, int rewardGold, IEnumerable<QuestReward> rewardItems, int rewardSlots, ContentId giver = default, bool isTraining = false, IEnumerable<ContentId>? opensLocations = null, int rewardFreeHires = 0, int requiredLevel = 0, ContentId giverLocation = default, ContentId requires = default)
         {
             Id = id;
             IsRepeatable = isRepeatable;
@@ -22,6 +22,7 @@ namespace Pit.Presentation.Roster
             Giver = giver;
             GiverLocation = giverLocation;
             RequiredLevel = requiredLevel;
+            Requires = requires;
             IsTraining = isTraining;
             _opensLocations = new List<ContentId>(opensLocations ?? new ContentId[0]);
         }
@@ -55,6 +56,9 @@ namespace Pit.Presentation.Roster
 
         /// <summary>The level the player's highest character must have before it can be taken; 0 for none.</summary>
         public int RequiredLevel { get; }
+
+        /// <summary>The quest that has to be completed before it can be taken; none for none.</summary>
+        public ContentId Requires { get; }
 
         /// <summary>A step of the training; it can't be abandoned.</summary>
         public bool IsTraining { get; }

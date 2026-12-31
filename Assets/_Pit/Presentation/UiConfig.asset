@@ -369,14 +369,17 @@ MonoBehaviour:
       Text: Select your character
       NeedsManual: 0
       WorksInVillage: 1
+      UntilMaterialsStored: 1
     - Action: Ui/OpenInventory
       Text: 'Inventory: the materials'
       NeedsManual: 0
       WorksInVillage: 1
+      UntilMaterialsStored: 1
     - Action: Ui/Shift
       Text: '+ click: to stash'
       NeedsManual: 0
       WorksInVillage: 1
+      UntilMaterialsStored: 1
     - Action: World/Click
       Text: 'Forge: your class''s weapon'
       NeedsManual: 0

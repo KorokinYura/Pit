@@ -813,6 +813,8 @@ namespace Pit.Sim.Content
         public BlobArray<QuestRewardBlob> RewardItems;
         /// <summary>A step of the training: it can't be abandoned, and windows and the quest plate follow it.</summary>
         public bool IsTraining;
+        /// <summary>A step no NPC gives: taken by itself with the claim of the quest before it.</summary>
+        public bool FollowsByItself => IsTraining && GiverId.IsNone;
         /// <summary>From before the demo: no longer given (QuestTakeRule), and kept for the saves that have it.</summary>
         public bool IsRetired;
         /// <summary>Opened at the claim, the hub among them if named.</summary>

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: two_is_a_company
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.QuestAsset
   DisplayName: Two is a company
-  Description: One sellsword is a nuisance. Two is a company. Hire another in the tavern and go to the fields together. The duke pays for this one. Only this one. Odo
+  Description: One sellsword is a nuisance. Two is a company. Hire another in the tavern and go to the fields together. The duke pays for this one. Only this one. My next orders hang on the quest board. Odo
   Giver: {fileID: 0}
   OfferLines: []
   MetLines: []
