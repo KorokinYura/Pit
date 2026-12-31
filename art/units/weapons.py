@@ -25,12 +25,8 @@ def _held(figure, side, pieces):
     return figure.settle([Part(ramp, placed(shape, figure.hand[side], axes), layer, bias, is_lined=is_lined, keeps_lone_pixels=True) for ramp, shape, bias, is_lined in pieces])
 
 
-def _blade_shape(reach, half_width):
-    return lambda p: np.maximum.reduce([(np.abs(p[..., 0]) + (p[..., 1] - reach) * .5) * .85, np.abs(p[..., 0]) - half_width, np.abs(p[..., 2]) - .6, 2 - p[..., 1]])
-
-
 def _blade(reach, half_width, metal):
-    edge = _blade_shape(reach, half_width)
+    edge = lambda p: np.maximum.reduce([(np.abs(p[..., 0]) + (p[..., 1] - reach) * .5) * .85, np.abs(p[..., 0]) - half_width, np.abs(p[..., 2]) - .6, 2 - p[..., 1]])
     return [(metal, both(edge, lambda p: p[..., 0]), .30, False), (metal, both(edge, lambda p: -p[..., 0]), -.12, False)]
 
 
@@ -159,7 +155,7 @@ def wooden_shield(figure, side):
 
 
 # ---------- made of the rat king's fang ----------
-# No iron on any of them: blades are the fang itself, lashed on with leather and red cloth.
+# No iron on any of them but the arrows: blades are the fang itself, lashed on with leather and red cloth.
 
 def _tooth(points, radii):
     """The fang: a curved ivory tooth, lighter toward its point."""

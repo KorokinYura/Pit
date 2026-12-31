@@ -60,12 +60,12 @@ def _fang_blade(c, low, high, half, bend, cracks):
 
 
 def _sword(blade, guard, grip, knob):
-    """blade: (low, high, half, bend, [cracks]); guard: (start, end)."""
+    """blade: (low, high, half, bend, [cracks]); guard: (start, end); grip: (start, end, width); knob: (x, y, radius)."""
     c = Canvas(N, N)
     _fang_blade(c, *blade)
     lash(c, *guard, 1.7)
     wrap(c, *grip)
-    end = ellipse(N, N, *knob)
+    end = ellipse(N, N, *knob, knob[-1])
     over(c, end)
     paint(c, end, IVORY)
     c.outline(OL)
@@ -74,16 +74,16 @@ def _sword(blade, guard, grip, knob):
 
 def fang_sword():
     """A short curved blade, all of it the fang, in a leather guard."""
-    return _sword((-7, 23, 5, 3.4, [(15, 16), (19, 11)]), ((8.6, 18.6), (13.4, 23.4)), ((6.6, 25.4), (10.6, 21.4), 1.6), (4.8, 27.2, 2.4, 2.4))
+    return _sword((-7, 23, 5, 3.4, [(15, 16), (19, 11)]), ((8.6, 18.6), (13.4, 23.4)), ((6.6, 25.4), (10.6, 21.4), 1.6), (4.8, 27.2, 2.4))
 
 
 def fang_greatsword():
     """The two-handed one: a long broad fang, a long red grip."""
-    return _sword((-10, 26, 6, 4, [(12, 18), (17, 14), (20, 8)]), ((6.2, 18.8), (13.2, 25.8)), ((3.8, 28.2), (9.2, 22.8), 1.5), (2.8, 29.2, 2.1, 2.1))
+    return _sword((-10, 26, 6, 4, [(12, 18), (17, 14), (20, 8)]), ((6.2, 18.8), (13.2, 25.8)), ((3.8, 28.2), (9.2, 22.8), 1.5), (2.8, 29.2, 2.1))
 
 
-def _axe(low, high, at, size, grips):
-    """The fang cut to a blade on the lower right of the haft, its point hooking down like a beard."""
+def _axe(low, high, at, size, grip):
+    """The fang cut to a blade on the upper left of the haft, its point hooking down like a beard."""
     c = Canvas(N, N)
     s, k = sk(N, N)
     haft = (s >= low) & (s <= high) & (k >= 30) & (k <= 32)
@@ -97,18 +97,19 @@ def _axe(low, high, at, size, grips):
     c.fill(bit & (far > 6.7 * size), IVORY[0])
     middle = lambda along: (15.5 + along / 2, 15.5 - along / 2)
     lash(c, middle(at - 3.4 * size), middle(at + 3.4 * size), 2.3)
-    for start, end in grips:
-        wrap(c, start, end, 1.6)
+    wrap(c, *grip, 1.6)
     c.outline(OL)
     return c
 
 
 def fang_axe():
-    return _axe(-22, 14, 4, 1.35, [((5.4, 26.6), (10, 22))])
+    """A small blade on a short haft."""
+    return _axe(-22, 14, 4, 1.35, ((5.4, 26.6), (10, 22)))
 
 
 def fang_great_axe():
-    return _axe(-28, 18, 5, 1.7, [((3.6, 28.4), (8, 24))])
+    """The two-handed one: a wide blade on a long haft."""
+    return _axe(-28, 18, 5, 1.7, ((3.6, 28.4), (8, 24)))
 
 
 def fang_bow():
@@ -167,7 +168,7 @@ def fang_shield():
     c.fill(rim & (xx + yy < 28), LEATHER[0])
     c.fill(rim & (xx + yy > 36), LEATHER[2])
     for x, y in ((0, -1), (-1, 0), (1, 0), (0, 1)):
-        fang(c, [(16 + 3 * x, 16 + 3 * y), (16 + 11 * x, 16 + 11 * y)], 2.2, .6)
+        fang(c, [(16 + 3 * x, 16 + 3 * y), (16 + 11 * x, 16 + 11 * y)], 2.2)
     boss = ellipse(N, N, 16, 16, 4.2, 4.2)
     over(c, boss)
     paint(c, boss, IVORY)
