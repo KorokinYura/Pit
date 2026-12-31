@@ -2,14 +2,16 @@
 
 Usage: python3 -I fields_art.py <art root>   (writes <art root>/Fields/ with fields.manifest.json; art/build.py runs every set)
 """
+import json
 import math
 import sys
+from functools import partial
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import numpy as np  # noqa: E402
 
-from village_art import (BURLAP, THATCH, TIMBER, WOOD, Building, Prop3D, beam, ellipsoid_pts, fit, post3d, ramp, rod)  # noqa: E402
+from village_art import (BURLAP, THATCH, TIMBER, WOOD, Building, Prop3D, beam, cut_strips, ellipsoid_pts, fit, num, post3d, ramp, rod)  # noqa: E402
 
 IVORY = ramp("#6a6252", "#8f8670", "#b5ac94", "#d3cbb4", "#e8e2cf", "#f6f2e4")
 RAGS = ramp("#1f1d20", "#302c2f", "#443d3d", "#594f4b", "#6f635b", "#86786c")
@@ -71,7 +73,7 @@ def tusk_fence(direction, seed):
             bend = [(side * 1.0, 16.0), (side * 3.4, 17.0), (side * 4.8, 19.6), (side * 4.9, 23.6)]
             for (a, za), (b, zb), r0, r1 in zip(bend, bend[1:], (1.35, 1.2, .9), (1.2, .9, .3)):
                 rod(p, (*sw(u + a, -4.0), za), (*sw(u + b, -4.0), zb), r0, IVORY, rfun=lambda t, r0=r0, r1=r1: r0 + (r1 - r0) * t)
-    return fit(p.render(), 64, 72)
+    return fit(p.render(), 64, 72), (32, 16)
 
 
 def scarecrow(seed):
@@ -139,3 +141,38 @@ def wheat_shock(seed):
             at = neck + np.array([math.cos(b), math.sin(b), 0]) * 2.5
             p.add(np.full(3, at[0]), np.full(3, at[1]), at[2] + np.array([-.6, 0, .6]), np.array(THATCH[1], np.float32))
     return p.render()
+
+
+OBJECTS = {"tusk_fence": partial(tusk_fence, "x", 3), "tusk_fence_y": partial(tusk_fence, "y", 4), "scarecrow": partial(scarecrow, 5),
+           "wheat_shock_a": partial(wheat_shock, 6), "wheat_shock_b": partial(wheat_shock, 7)}
+
+
+def _add_house(out, manifest, house):
+    """A sheet with the house as the village's plain houses are cut: a strip for each cell of its two front edges."""
+    full = house.render().image()
+    x0, y0, x1, y1 = full.getbbox()
+    image = full.crop((x0, y0, x1, max(y1, int(house.oy) + 2)))
+    front = house.ox - x0, house.oy - y0
+    image.save(out / f"{house.key}.png")
+    strips = [{"name": name, "rect": list(rect), "pivot": [num(value) for value in pivot], "cell": list(cell)}
+              for name, rect, pivot, cell in cut_strips(image, house.W, house.H, *front)]
+    manifest["buildings"][house.key] = {"footprint": [house.W, house.H], "kind": "None", "sheet": f"{house.key}.png", "w": image.width, "h": image.height,
+                                        "front_corner": [num(front[0]), num(image.height - front[1])], "strips": strips}
+
+
+def write(art_root):
+    out = Path(art_root) / "Fields"
+    out.mkdir(parents=True, exist_ok=True)
+    manifest = {"pixelsPerUnit": 64, "filter": "point", "buildings": {}, "objects": {}}
+    for house in (empty_farmhouse(), empty_barn()):
+        _add_house(out, manifest, house)
+    for name, draw in OBJECTS.items():
+        canvas, pivot = draw()
+        image = canvas.image()
+        image.save(out / f"{name}.png")
+        manifest["objects"][name] = {"file": f"{name}.png", "w": image.width, "h": image.height, "pivot": [num(value) for value in pivot], "layer": "Walls"}
+    (out / "fields.manifest.json").write_text(json.dumps(manifest, indent=1), encoding="utf-8", newline="\n")
+
+
+if __name__ == "__main__":
+    write(sys.argv[1])

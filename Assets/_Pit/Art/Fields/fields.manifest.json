@@ -1,0 +1,328 @@
+{
+ "pixelsPerUnit": 64,
+ "filter": "point",
+ "buildings": {
+  "empty_farmhouse": {
+   "footprint": [
+    5,
+    4
+   ],
+   "kind": "None",
+   "sheet": "empty_farmhouse.png",
+   "w": 311,
+   "h": 225,
+   "front_corner": [
+    140,
+    10
+   ],
+   "strips": [
+    {
+     "name": "s00",
+     "rect": [
+      0,
+      0,
+      60,
+      225
+     ],
+     "pivot": [
+      44,
+      74
+     ],
+     "cell": [
+      0,
+      3
+     ]
+    },
+    {
+     "name": "s01",
+     "rect": [
+      60,
+      0,
+      32,
+      225
+     ],
+     "pivot": [
+      16,
+      58
+     ],
+     "cell": [
+      0,
+      2
+     ]
+    },
+    {
+     "name": "s02",
+     "rect": [
+      92,
+      0,
+      32,
+      225
+     ],
+     "pivot": [
+      16,
+      42
+     ],
+     "cell": [
+      0,
+      1
+     ]
+    },
+    {
+     "name": "s03",
+     "rect": [
+      124,
+      0,
+      32,
+      225
+     ],
+     "pivot": [
+      16,
+      26
+     ],
+     "cell": [
+      0,
+      0
+     ]
+    },
+    {
+     "name": "s04",
+     "rect": [
+      156,
+      0,
+      32,
+      225
+     ],
+     "pivot": [
+      16,
+      42
+     ],
+     "cell": [
+      1,
+      0
+     ]
+    },
+    {
+     "name": "s05",
+     "rect": [
+      188,
+      0,
+      32,
+      225
+     ],
+     "pivot": [
+      16,
+      58
+     ],
+     "cell": [
+      2,
+      0
+     ]
+    },
+    {
+     "name": "s06",
+     "rect": [
+      220,
+      0,
+      32,
+      225
+     ],
+     "pivot": [
+      16,
+      74
+     ],
+     "cell": [
+      3,
+      0
+     ]
+    },
+    {
+     "name": "s07",
+     "rect": [
+      252,
+      0,
+      59,
+      225
+     ],
+     "pivot": [
+      16,
+      90
+     ],
+     "cell": [
+      4,
+      0
+     ]
+    }
+   ]
+  },
+  "empty_barn": {
+   "footprint": [
+    4,
+    3
+   ],
+   "kind": "None",
+   "sheet": "empty_barn.png",
+   "w": 247,
+   "h": 199,
+   "front_corner": [
+    108,
+    10
+   ],
+   "strips": [
+    {
+     "name": "s00",
+     "rect": [
+      0,
+      0,
+      60,
+      199
+     ],
+     "pivot": [
+      44,
+      58
+     ],
+     "cell": [
+      0,
+      2
+     ]
+    },
+    {
+     "name": "s01",
+     "rect": [
+      60,
+      0,
+      32,
+      199
+     ],
+     "pivot": [
+      16,
+      42
+     ],
+     "cell": [
+      0,
+      1
+     ]
+    },
+    {
+     "name": "s02",
+     "rect": [
+      92,
+      0,
+      32,
+      199
+     ],
+     "pivot": [
+      16,
+      26
+     ],
+     "cell": [
+      0,
+      0
+     ]
+    },
+    {
+     "name": "s03",
+     "rect": [
+      124,
+      0,
+      32,
+      199
+     ],
+     "pivot": [
+      16,
+      42
+     ],
+     "cell": [
+      1,
+      0
+     ]
+    },
+    {
+     "name": "s04",
+     "rect": [
+      156,
+      0,
+      32,
+      199
+     ],
+     "pivot": [
+      16,
+      58
+     ],
+     "cell": [
+      2,
+      0
+     ]
+    },
+    {
+     "name": "s05",
+     "rect": [
+      188,
+      0,
+      59,
+      199
+     ],
+     "pivot": [
+      16,
+      74
+     ],
+     "cell": [
+      3,
+      0
+     ]
+    }
+   ]
+  }
+ },
+ "objects": {
+  "tusk_fence": {
+   "file": "tusk_fence.png",
+   "w": 64,
+   "h": 72,
+   "pivot": [
+    32,
+    16
+   ],
+   "layer": "Walls"
+  },
+  "tusk_fence_y": {
+   "file": "tusk_fence_y.png",
+   "w": 64,
+   "h": 72,
+   "pivot": [
+    32,
+    16
+   ],
+   "layer": "Walls"
+  },
+  "scarecrow": {
+   "file": "scarecrow.png",
+   "w": 65,
+   "h": 68,
+   "pivot": [
+    32,
+    7
+   ],
+   "layer": "Walls"
+  },
+  "wheat_shock_a": {
+   "file": "wheat_shock_a.png",
+   "w": 41,
+   "h": 50,
+   "pivot": [
+    19,
+    12
+   ],
+   "layer": "Walls"
+  },
+  "wheat_shock_b": {
+   "file": "wheat_shock_b.png",
+   "w": 40,
+   "h": 50,
+   "pivot": [
+    19,
+    12
+   ],
+   "layer": "Walls"
+  }
+ }
+}

@@ -21,8 +21,8 @@ import people_art
 import sheets
 import solid
 
-# Their radii in units (EnemyAsset.BodyRadius); the big rat, the fox and the viper have no asset yet, theirs must get these.
-BEASTS = {"rat": .3, "big_rat": .42, "rat_king": .6, "wolf": .39, "fox": .33, "viper": .3}
+# Their radii in units (EnemyAsset.BodyRadius); the fields' three have no asset yet, theirs must get these.
+BEASTS = {"rat": .3, "big_rat": .42, "rat_king": .6, "wolf": .39, "fox": .33, "viper": .3, "wild_dog": .36, "young_boar": .28, "boar": .45}
 CLIPS = {"idle": 4, "walk": 6, "attack": 5, "die": 4}
 SHUT = {("die", 2), ("die", 3)}      # the frames whose eyes are shut
 CROWN_OFF = ("rat_king", "die", 3)     # the one frame in two pieces: the king and the crown that fell off him

@@ -58,6 +58,7 @@ def _of_clips(clips, by_clip):
 
 ENEMIES = {"rat": _beast("rat", 42, -3, 18), "big_rat": _beast("big_rat", 58, -4, 24), "rat_king": _beast("rat_king", 82, -5, 37),
            "wolf": _beast("wolf", 54, -3, 38), "fox": _beast("fox", 46, -3, 31), "viper": _beast("viper", 42, -2, 19),
+           "wild_dog": _beast("wild_dog", 48, -3, 30), "young_boar": _beast("young_boar", 38, -3, 21), "boar": _beast("boar", 62, -4, 31),
            **{name: _person(bandits, name) for name in bandits.LOOKS}}
 SOLDIERS = {name: _person(soldiers, name) for name in soldiers.LOOKS}
 

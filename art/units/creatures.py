@@ -18,8 +18,8 @@ NEAR, FAR_SIDE = 1, -1       # along z; figure.py's are along x, with the opposi
 PAWS = {NEAR: "near paw", FAR_SIDE: "far paw"}      # Part.name
 LEGS = ((FRONT, FAR_SIDE), (HIND, FAR_SIDE), (HIND, NEAR), (FRONT, NEAR))
 # What is painted over the lit pixels: the letters of Beast.paint.
-GLOW = {"o": (236, 120, 84), "O": (255, 96, 48), "Y": (255, 214, 130), "A": (250, 196, 70)}   # eyes
-PAINTS = {"K": (16, 8, 10), "w": (190, 168, 146), "s": (196, 112, 104), **GLOW}
+GLOW = {"o": (236, 120, 84), "O": (255, 96, 48), "Y": (255, 214, 130), "A": (250, 196, 70), "w": (190, 168, 146)}   # eyes
+PAINTS = {"K": (16, 8, 10), "s": (196, 112, 104), **GLOW}
 
 
 # ---------- how they move ----------
@@ -510,7 +510,7 @@ def young_boar(stance):
 def _boar(build, stance):
     """A barrel on short legs, all of its weight in the shoulders, a wedge of a head carried low."""
     beast = Beast(stance, middle=13, head_size=build.head_size)
-    beast.hold_head((14.6, 13.6 + 1.2 * (1 - build.hump), 0), nod=20, chin=(11.4, -5.2, 0))
+    beast.hold_head((14.6, 14.4 + .8 * (1 - build.hump), 0), nod=17, chin=(11.4, -5.2, 0))
     for leg, side in LEGS:
         _boar_leg(beast, build, leg, side)
     high = 1.8 * build.hump
@@ -578,7 +578,7 @@ def _boar_head(beast, build):
         if side == NEAR:
             beast.add("bare_skin", on_head(capsule(root * .7 + tip * .3 + vec(.4, 0, 1.3), root * .25 + tip * .75 + vec(.2, 0, .7), .9, .3)), bias=-.25, is_lined=False)
     if not beast.is_down:
-        beast.paint((3.2, 2.2, 4.9), "KKK", ".wK") if build.tusk else beast.paint((3.0, 2.0, 4.9), "KK", "KK")
+        beast.paint((3.2, 2.2, 4.9), "KKK", ".wK") if build.tusk else beast.paint((3.0, 2.0, 4.9), "wK", "KK")
 
 
 # ---------- the viper ----------
