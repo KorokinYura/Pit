@@ -138,8 +138,10 @@ namespace Pit.Tests.PlayMode
             yield return _scenes.Leave();
             _scenes.App.Resolve<GameFlow>().Continue(1);
             yield return _scenes.UntilInGame();
-            _group = _game.Container.Resolve<WatchedLocation>().Group;
-            Assert.That(_group, Is.Not.EqualTo(Entity.Null), "the group is loaded");
+            var watched = _game.Container.Resolve<WatchedLocation>();
+            // The load asks for the group as a player does: the next tick watches it.
+            yield return Until(() => watched.Group != Entity.Null, "the loaded group is watched");
+            _group = watched.Group;
             Assert.That(IsFrozen(location, out uint frozenTick), Is.True, "it is frozen before its first entry");
             Assert.That(frozenTick, Is.Zero, "since the world began: nobody was there");
             yield return Measure(location, "its first entry, frozen since the world began");
