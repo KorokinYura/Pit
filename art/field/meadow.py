@@ -144,7 +144,7 @@ def wheat_soil():
     y, x = np.mgrid[0:TH, 0:TW].astype(np.float32)
     along_y = (-(y - (TH - 1) / 2) / (TH / 2) - (x - (TW - 1) / 2) / (TW / 2)) / 2
     ridge = np.sin(along_y * FURROWS * 2 * np.pi) > -0.2
-    return earth * np.where(ridge, 0.78, 0.62)[..., None].astype(np.float32)
+    return earth * np.where(ridge, 1.2, 1.0)[..., None].astype(np.float32)
 
 
 def write(art_root):
