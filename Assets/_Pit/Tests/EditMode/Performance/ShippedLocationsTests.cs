@@ -7,6 +7,7 @@ using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Locations;
 using Pit.Sim.Loot;
+using Pit.Sim.Quests;
 using Pit.Sim.Roster;
 using Pit.Sim.Units;
 using Pit.Tests.Support;
@@ -44,6 +45,8 @@ namespace Pit.Tests.Performance
         private const int LootPerLocation = 100;
         /// <summary>Found by walking from the outpost.</summary>
         private const string HiddenLocation = "cellar";
+        /// <summary>The training's quest that asks for characters together in the fields.</summary>
+        private const string VisitQuest = "two_is_a_company";
 
         [OneTimeSetUp]
         public void RequireSynchronousBurstAndWarmUp()
@@ -118,6 +121,120 @@ namespace Pit.Tests.Performance
             TestContext.WriteLine($"[Stress] all {locations.Count} locations in one tick, {locations.Sum(PlacesIn)} enemies, {GroupSize} characters in each, and after the first entry {LootPerLocation} items: {together}");
             Assert.That(together.FirstEntry, Is.LessThan(StressTests.SpawnTickCeilingMs), "every location entered in one tick");
         }
+
+        /// <summary>
+        /// What QuestProgressSystem's look at an unmet Visit costs a tick: two worlds side by side, the training's quest taken in both, in one
+        /// without its Visit. Everyone stands in the fields among calm enemies, and the Visit asks for one more than a group has, so each tick
+        /// counts every group's living members. The roster of the training's end and one far larger. Printed, no ceiling.
+        /// </summary>
+        [TestCase(1, 3)]
+        [TestCase(10, 5)]
+        public void UnmetVisit_QuestProgress_Printed(int groups, int groupSize)
+        {
+            using var subscene = new SimulationSubscene();
+            var settings = subscene.Find<SimConfigAuthoring>();
+            using var visiting = StandingInTheFields(settings, groups, groupSize, isVisitAsked: true);
+            using var plain = StandingInTheFields(settings, groups, groupSize, isVisitAsked: false);
+            int visitingPasses = FullPasses(visiting);
+            int plainPasses = FullPasses(plain);
+            var visitingUs = new double[MeasuredTicks];
+            var plainUs = new double[MeasuredTicks];
+            using (var measured = new MeasuredTime())
+            {
+                for (int i = 0; i < MeasuredTicks; i++)
+                {
+                    // Each goes first in every other tick.
+                    bool isVisitingFirst = i % 2 == 0;
+                    if (isVisitingFirst)
+                    {
+                        visitingUs[i] = MeasureQuestProgress(visiting, measured);
+                    }
+
+                    plainUs[i] = MeasureQuestProgress(plain, measured);
+                    if (!isVisitingFirst)
+                    {
+                        visitingUs[i] = MeasureQuestProgress(visiting, measured);
+                    }
+                }
+            }
+
+            var (visit, none) = (SpreadOf(visitingUs), SpreadOf(plainUs));
+            TestContext.WriteLine($"[Perf] {nameof(QuestProgressSystem)}, {groups * groupSize} characters in groups of {groupSize} in the fields, us average / p99 / worst of {MeasuredTicks} ticks: " +
+                $"an unmet Visit {Words(visit)}, the quest without it {Words(none)}, difference {Words(visit - none)}");
+            Assert.That(visiting.ActiveQuests.Single().Progress[1], Is.EqualTo(groupSize), "a whole group was counted, and the Visit is unmet");
+            Assert.That(FullPasses(visiting), Is.EqualTo(visitingPasses), "no full pass with the Visit");
+            Assert.That(FullPasses(plain), Is.EqualTo(plainPasses), "nor without it");
+        }
+
+        /// <summary>A warm world of the shipped content whose characters stand in the fields under manual control, the quest taken.</summary>
+        private SimTestWorld StandingInTheFields(SimConfigAuthoring settings, int groups, int groupSize, bool isVisitAsked)
+        {
+            var content = new ShippedContent().Create();
+            content.Enemies.ForEach(enemy => enemy.Temperament = Temperament.Passive);
+            var quest = content.Quests.Find(candidate => candidate.Key == VisitQuest);
+            var visit = quest.Objectives.Single(objective => objective.Kind == QuestObjectiveKind.Visit);
+            Assert.That(quest.Objectives.IndexOf(visit), Is.EqualTo(1), "precondition: the Visit is the second objective");
+            visit.Count = groupSize + 1;
+            if (!isVisitAsked)
+            {
+                quest.Objectives.Remove(visit);
+            }
+
+            var sim = FreezingWorld(content, settings);
+            try
+            {
+                sim.ActiveCharacterLimit = groups * groupSize;
+                for (int i = 0; i < groups; i++)
+                {
+                    var group = NewGroup(sim, $"visitor {i}", groupSize);
+                    sim.SendGroup(group, visit.Location!);
+                    Assert.That(sim.RejectionReasons(), Is.Empty, "precondition: sent");
+                    foreach (var member in sim.EntityManager.GetBuffer<GroupMemberEntry>(group, true).AsNativeArray().ToArray())
+                    {
+                        sim.SetAutoAttack(member.Character, false);
+                        sim.SetControlMode(member.Character, ControlMode.Manual);
+                    }
+                }
+
+                sim.EntityManager.GetBuffer<CompletedQuest>(sim.QuestLogEntity).Add(new CompletedQuest { QuestId = new ContentId(quest.Requires!) });
+                sim.TakeQuest(VisitQuest);
+                Assert.That(sim.RejectionReasons(), Is.Empty, "precondition: taken");
+                for (int i = 0; i < WarmUpTicks; i++)
+                {
+                    sim.TickBySystem(new Dictionary<string, double>());
+                }
+
+                return sim;
+            }
+            catch
+            {
+                sim.Dispose();
+                throw;
+            }
+        }
+
+        /// <summary>One tick run system by system; the microseconds of QuestProgressSystem in it.</summary>
+        private double MeasureQuestProgress(SimTestWorld sim, MeasuredTime measured)
+        {
+            var split = new Dictionary<string, double>();
+            sim.TickBySystem(split);
+            measured.Add(split.Values.Sum());
+            return split.Single(system => system.Key.EndsWith(nameof(QuestProgressSystem))).Value * 1000.0;
+        }
+
+        private int FullPasses(SimTestWorld sim)
+        {
+            var handle = sim.World.Unmanaged.GetExistingUnmanagedSystem<QuestProgressSystem>();
+            return sim.World.Unmanaged.GetUnsafeSystemRef<QuestProgressSystem>(handle).FullPasses;
+        }
+
+        /// <summary>Average, p99 and worst.</summary>
+        private double3 SpreadOf(double[] values)
+        {
+            return new double3(values.Average(), values.OrderBy(value => value).ElementAt((int)(values.Length * 0.99)), values.Max());
+        }
+
+        private string Words(double3 spread) => $"{spread.x:F2} / {spread.y:F2} / {spread.z:F2}";
 
         /// <summary>Four groups of four warriors a location, each in the middle of a zone of its own, among enemies that all attack first.</summary>
         /// <param name="only">The one location with groups in it, or null for groups in every one; the zones are full everywhere.</param>
@@ -260,9 +377,9 @@ namespace Pit.Tests.Performance
             return sim;
         }
 
-        private Entity NewGroup(SimTestWorld sim, string name)
+        private Entity NewGroup(SimTestWorld sim, string name, int size = GroupSize)
         {
-            var members = Enumerable.Range(0, GroupSize).Select(i => sim.Hire($"{name} {i}", "warrior")).ToArray();
+            var members = Enumerable.Range(0, size).Select(i => sim.Hire($"{name} {i}", "warrior")).ToArray();
             Assert.That(members, Has.None.EqualTo(Entity.Null), "precondition: every hire was accepted");
             return sim.CreateGroup(members);
         }
