@@ -162,7 +162,8 @@ Built: the NPCs, and locations opened by quests and passages; the order: `docs/p
 
 ### Freezing empty locations
 
-- A combat location with no group in it is frozen: it is not simulated (its enemies, timers and ground loot wait where they are) until a group enters it again. **[Yura]** **[builder]** This keeps the tick cost tied to the locations being farmed, not to the size of the world. It does not break "combat never depends on which group is watched": a location is frozen only when no group at all is there, watched or not (a wiped-out group lying there counts). Ground loot despawn timers and spawn timers pause with it.
+- A combat location with no group in it is frozen, a short time after the last one left: nobody in it moves or fights until a group enters. **[Yura]** So the tick costs what the farmed locations cost, whatever the size of the world. A group there keeps it running, watched or not, wiped out or not.
+- Respawn timers run on in it, a boss's too, and whoever is due stands there when a group enters; the loot on the ground waits. **[Yura]**
 
 ### Hub building upgrades
 

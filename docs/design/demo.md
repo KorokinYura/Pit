@@ -28,8 +28,8 @@ The list, the order and what ties each to the siege: **[Yura]**. The names, the 
 |---|---|---|---|---|
 | Outpost | medium | rats, vipers, foxes, big rats | none | the training |
 | Rat cellar | tiny | big rats | the rat king, in the open | the camp's stores kept from the rats |
-| Fields | large | boars, wild dogs | none | food |
-| Old forest | medium | wolves, spiders, bears | the pack leader | timber for siege engines |
+| Fields | large | young boars, boars, wild dogs | none | food |
+| Old forest | medium | wolves, spiders, bears, weak bandits | the pack leader | timber for siege engines |
 | Abandoned mine | medium | zombie miners, bats | the foreman | iron |
 | Swamp | medium | drowned, toads | none | nothing: an optional location |
 | Bandit road | large | bandits, archers, brutes | none | the castle cut off from help |
@@ -37,6 +37,9 @@ The list, the order and what ties each to the siege: **[Yura]**. The names, the 
 
 - A location's size, its enemies' numbers and its zones are content. The fields get a new map, much smaller than the shipped `field`; the shipped one stays in the project for the speed tests and is not in the demo. **[Yura]**
 - Its spots differ: in some the enemies stand close together, in others they are spread over a clearing, so that social ones come in crowds or one by one. **[Yura]**
+- Weak enemies that are neither aggressive nor social stand at the fields' entry, since a new companion starts at level 1. **[Yura]** Boars are passive and alone, and charge at whoever hits them; wild dogs are weak, aggressive and social, in packs. **[Yura]**
+- The best things of rank 0 come from weak bandits in the old forest. **[Yura]**
+- The active character limit stays as a new game has it until near the end, where one more place opens. **[Yura]**
 - The rat cellar is made from the shipped `cellar`. **[Yura]** It is reached by a passage from the outpost.
 - The main chain opens the locations; the swamp opens by a passage found in the old forest. **[Yura]** ([Opening locations](world-and-locations.md#opening-locations))
 - Early enemies are mostly passive and not social, later ones aggressive and social. **[Yura]** ([Temperament](combat.md#temperament))

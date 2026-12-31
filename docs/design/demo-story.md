@@ -119,6 +119,10 @@ Each comes on the board once its location's first main quest is done, the swamp'
 - It has no objectives either. Built, it needs a rule of its own: today the content build refuses a quest without objectives, and one with none would count as finished.
 - It can be taken and abandoned like any other and gives no reward.
 
+### The old board quests
+
+- The four quests of the board from before the demo (`king_slayer`, `veteran`, `rat_hunt`, `tail_collector`) and the old `field` are not in a new game. **[Yura]** A save that has one taken finishes it, and one that has the field open keeps it.
+
 ## The dead in the mine
 
 - Goods from the settlement by the mine almost stopped coming, and the player finds only the risen dead there. **[Yura]**
