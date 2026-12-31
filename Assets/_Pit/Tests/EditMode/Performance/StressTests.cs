@@ -3467,12 +3467,13 @@ namespace Pit.Tests.Performance
             return new CrowdRun(1, EnemiesPerArcherLocation, OneGroupMembers, _locationSize, walled: true, arms: arms, groupSize: OneGroupMembers);
         }
 
-        /// <summary>One walled location whose tanks are all one group and loop the charge.</summary>
+        /// <summary>One wide location whose rats, all provoked, charge at the tanks.</summary>
         private CrowdRun EnemyChargers()
         {
             return new CrowdRun(1, enemiesPerLocation: 192, tanksPerLocation: 8, new int2(ChargeFieldSize, ChargeFieldSize), provoked: true, arms: ChargingRats());
         }
 
+        /// <summary>One walled location whose tanks are all one group and loop the charge.</summary>
         private CrowdRun OneGroupOfChargers()
         {
             return new CrowdRun(1, EnemiesPerArcherLocation, OneGroupMembers, _locationSize, walled: true, arms: Chargers(), groupSize: OneGroupMembers);
