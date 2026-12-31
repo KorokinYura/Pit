@@ -1,0 +1,3442 @@
+fileFormatVersion: 2
+guid: 18504ac74b2df504ebf75d98233c9d82
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 8364733485166624710
+    second: fang_sword_offhand_0
+  - first:
+      213: 5747585655807008317
+    second: fang_sword_offhand_1
+  - first:
+      213: 4904436566709671950
+    second: fang_sword_offhand_2
+  - first:
+      213: -8355339636525440004
+    second: fang_sword_offhand_3
+  - first:
+      213: -8058200147971997303
+    second: fang_sword_offhand_4
+  - first:
+      213: -2167543241074754720
+    second: fang_sword_offhand_5
+  - first:
+      213: 3001892876701815977
+    second: fang_sword_offhand_6
+  - first:
+      213: 2902103094476258607
+    second: fang_sword_offhand_7
+  - first:
+      213: -1788161208797621001
+    second: fang_sword_offhand_8
+  - first:
+      213: 3473224527373803586
+    second: fang_sword_offhand_9
+  - first:
+      213: -1847697738342590532
+    second: fang_sword_offhand_10
+  - first:
+      213: 1397649656954842412
+    second: fang_sword_offhand_11
+  - first:
+      213: -8625054809745603258
+    second: fang_sword_offhand_12
+  - first:
+      213: -9213835053936621006
+    second: fang_sword_offhand_13
+  - first:
+      213: 6363564858258148757
+    second: fang_sword_offhand_14
+  - first:
+      213: -5195482825462726986
+    second: fang_sword_offhand_15
+  - first:
+      213: -2846344353751132588
+    second: fang_sword_offhand_16
+  - first:
+      213: 1318580099753553915
+    second: fang_sword_offhand_17
+  - first:
+      213: 8653689646535423448
+    second: fang_sword_offhand_18
+  - first:
+      213: -815766582588798099
+    second: fang_sword_offhand_19
+  - first:
+      213: 3697084686470243536
+    second: fang_sword_offhand_20
+  - first:
+      213: 4505734129341581112
+    second: fang_sword_offhand_21
+  - first:
+      213: 3239455879846082702
+    second: fang_sword_offhand_22
+  - first:
+      213: -1851044973410181312
+    second: fang_sword_offhand_23
+  - first:
+      213: 4519653126495375543
+    second: fang_sword_offhand_24
+  - first:
+      213: -5655220565384543578
+    second: fang_sword_offhand_25
+  - first:
+      213: 7641751991923120816
+    second: fang_sword_offhand_26
+  - first:
+      213: 515326091966939960
+    second: fang_sword_offhand_27
+  - first:
+      213: -3057654066836976201
+    second: fang_sword_offhand_28
+  - first:
+      213: 8260320774500280130
+    second: fang_sword_offhand_29
+  - first:
+      213: -2917419014588601098
+    second: fang_sword_offhand_30
+  - first:
+      213: -4021373102458999356
+    second: fang_sword_offhand_31
+  - first:
+      213: -2943547556174822233
+    second: fang_sword_offhand_32
+  - first:
+      213: -8931705671791802114
+    second: fang_sword_offhand_33
+  - first:
+      213: -3757286405445966978
+    second: fang_sword_offhand_34
+  - first:
+      213: -9006777192313722025
+    second: fang_sword_offhand_35
+  - first:
+      213: 4144761208294942489
+    second: fang_sword_offhand_36
+  - first:
+      213: 3447191871509240685
+    second: fang_sword_offhand_37
+  - first:
+      213: 8622026085035968318
+    second: fang_sword_offhand_38
+  - first:
+      213: -3344720587072315401
+    second: fang_sword_offhand_39
+  - first:
+      213: 5578478254212630248
+    second: fang_sword_offhand_40
+  - first:
+      213: 7957585860320542299
+    second: fang_sword_offhand_41
+  - first:
+      213: 4163774501719711190
+    second: fang_sword_offhand_42
+  - first:
+      213: 899437358894530249
+    second: fang_sword_offhand_43
+  - first:
+      213: -1528257608175578868
+    second: fang_sword_offhand_44
+  - first:
+      213: 7287555504754255993
+    second: fang_sword_offhand_45
+  - first:
+      213: 8903793034699359751
+    second: fang_sword_offhand_46
+  - first:
+      213: -7105220812266905704
+    second: fang_sword_offhand_47
+  - first:
+      213: 2880924779502358464
+    second: fang_sword_offhand_48
+  - first:
+      213: 4217731149160736532
+    second: fang_sword_offhand_49
+  - first:
+      213: 8496774277810153698
+    second: fang_sword_offhand_50
+  - first:
+      213: -9114128255068840711
+    second: fang_sword_offhand_51
+  - first:
+      213: 3111357887383251687
+    second: fang_sword_offhand_52
+  - first:
+      213: 6088628017512910773
+    second: fang_sword_offhand_53
+  - first:
+      213: -8349475477156136423
+    second: fang_sword_offhand_54
+  - first:
+      213: 892814897504416593
+    second: fang_sword_offhand_55
+  - first:
+      213: -3532378149721447403
+    second: fang_sword_offhand_56
+  - first:
+      213: 3471079913172887470
+    second: fang_sword_offhand_57
+  - first:
+      213: 4744904278634458524
+    second: fang_sword_offhand_58
+  - first:
+      213: -8444249446077273376
+    second: fang_sword_offhand_59
+  - first:
+      213: -4894698353609264296
+    second: fang_sword_offhand_60
+  - first:
+      213: -2600832243185342034
+    second: fang_sword_offhand_61
+  - first:
+      213: 1980916393418960452
+    second: fang_sword_offhand_62
+  - first:
+      213: -1349515768838243018
+    second: fang_sword_offhand_63
+  - first:
+      213: -1965091913784417841
+    second: fang_sword_offhand_64
+  - first:
+      213: -7279694136371998568
+    second: fang_sword_offhand_65
+  - first:
+      213: 6308762053091190911
+    second: fang_sword_offhand_66
+  - first:
+      213: -1871266822118057097
+    second: fang_sword_offhand_67
+  - first:
+      213: -7338523290876806117
+    second: fang_sword_offhand_68
+  - first:
+      213: 7533446195535037888
+    second: fang_sword_offhand_69
+  - first:
+      213: 7814735949503194497
+    second: fang_sword_offhand_70
+  - first:
+      213: 6380946735848533215
+    second: fang_sword_offhand_71
+  - first:
+      213: 1442032203294999493
+    second: fang_sword_offhand_72
+  - first:
+      213: -580141526164313773
+    second: fang_sword_offhand_73
+  - first:
+      213: 7823180387338334246
+    second: fang_sword_offhand_74
+  - first:
+      213: -1925113530481709270
+    second: fang_sword_offhand_75
+  - first:
+      213: -7131786910584524260
+    second: fang_sword_offhand_76
+  - first:
+      213: -4571173877698409037
+    second: fang_sword_offhand_77
+  - first:
+      213: -5328309729419584382
+    second: fang_sword_offhand_78
+  - first:
+      213: 6257599846824710152
+    second: fang_sword_offhand_79
+  - first:
+      213: 5067911405464772022
+    second: fang_sword_offhand_80
+  - first:
+      213: -9024929811288368425
+    second: fang_sword_offhand_81
+  - first:
+      213: 4180148394328357966
+    second: fang_sword_offhand_82
+  - first:
+      213: -1037354595317396083
+    second: fang_sword_offhand_83
+  - first:
+      213: 349639456947882031
+    second: fang_sword_offhand_84
+  - first:
+      213: 1971266925338164997
+    second: fang_sword_offhand_85
+  - first:
+      213: -5734064472782676265
+    second: fang_sword_offhand_86
+  - first:
+      213: 1554947790892078398
+    second: fang_sword_offhand_87
+  - first:
+      213: 8819808719918254333
+    second: fang_sword_offhand_88
+  - first:
+      213: -1270195585726888878
+    second: fang_sword_offhand_89
+  - first:
+      213: -1539104326383281433
+    second: fang_sword_offhand_90
+  - first:
+      213: 973301254064466752
+    second: fang_sword_offhand_91
+  - first:
+      213: -3474546604189037259
+    second: fang_sword_offhand_92
+  - first:
+      213: -7639168617335718465
+    second: fang_sword_offhand_93
+  - first:
+      213: -1194220691376405386
+    second: fang_sword_offhand_94
+  - first:
+      213: 7389054226220628646
+    second: fang_sword_offhand_95
+  - first:
+      213: 4275035458059072785
+    second: fang_sword_offhand_96
+  - first:
+      213: 4928966461118647994
+    second: fang_sword_offhand_97
+  - first:
+      213: -2870710970877289243
+    second: fang_sword_offhand_98
+  - first:
+      213: -6559467560880860323
+    second: fang_sword_offhand_99
+  - first:
+      213: -6153938402958155578
+    second: fang_sword_offhand_100
+  - first:
+      213: -5463918387618316630
+    second: fang_sword_offhand_101
+  - first:
+      213: -7863840950513244752
+    second: fang_sword_offhand_102
+  - first:
+      213: 7315514242056707461
+    second: fang_sword_offhand_103
+  - first:
+      213: -4582543356270674992
+    second: fang_sword_offhand_104
+  - first:
+      213: -681179271456649484
+    second: fang_sword_offhand_105
+  - first:
+      213: -3151446311900039138
+    second: fang_sword_offhand_106
+  - first:
+      213: -7362747162546276997
+    second: fang_sword_offhand_107
+  - first:
+      213: 8935840840235823942
+    second: fang_sword_offhand_108
+  - first:
+      213: 1211491554351615454
+    second: fang_sword_offhand_109
+  - first:
+      213: 5488073954952852693
+    second: fang_sword_offhand_110
+  - first:
+      213: -4847524046528255260
+    second: fang_sword_offhand_111
+  - first:
+      213: -3771670416803043531
+    second: fang_sword_offhand_112
+  - first:
+      213: 2540920527088520157
+    second: fang_sword_offhand_113
+  - first:
+      213: -2972036877251905935
+    second: fang_sword_offhand_114
+  - first:
+      213: 3877740739045841209
+    second: fang_sword_offhand_115
+  - first:
+      213: 2313380885881635170
+    second: fang_sword_offhand_116
+  - first:
+      213: 3824179019661859017
+    second: fang_sword_offhand_117
+  - first:
+      213: -8005624571336665027
+    second: fang_sword_offhand_118
+  - first:
+      213: -3342689315348730720
+    second: fang_sword_offhand_119
+  - first:
+      213: -2281036288208410094
+    second: fang_sword_offhand_120
+  - first:
+      213: -1365604323674614944
+    second: fang_sword_offhand_121
+  - first:
+      213: 1353384405404780368
+    second: fang_sword_offhand_122
+  - first:
+      213: 7502392359666629514
+    second: fang_sword_offhand_123
+  - first:
+      213: -3157459072139244791
+    second: fang_sword_offhand_124
+  - first:
+      213: -1717514036421810575
+    second: fang_sword_offhand_125
+  - first:
+      213: -5641117273920843240
+    second: fang_sword_offhand_126
+  - first:
+      213: -4199693450644900996
+    second: fang_sword_offhand_127
+  - first:
+      213: -85186559136115963
+    second: fang_sword_offhand_128
+  - first:
+      213: -8644179952697103193
+    second: fang_sword_offhand_129
+  - first:
+      213: -776647464128473543
+    second: fang_sword_offhand_130
+  - first:
+      213: -4479318915777919238
+    second: fang_sword_offhand_131
+  - first:
+      213: 3469916710548832816
+    second: fang_sword_offhand_132
+  - first:
+      213: 55549517463876254
+    second: fang_sword_offhand_133
+  - first:
+      213: 6490192797720318386
+    second: fang_sword_offhand_134
+  - first:
+      213: 633120439085406805
+    second: fang_sword_offhand_135
+  - first:
+      213: -1041514222688259195
+    second: fang_sword_offhand_136
+  - first:
+      213: 6015408121433247988
+    second: fang_sword_offhand_137
+  - first:
+      213: 6445845340383150238
+    second: fang_sword_offhand_138
+  - first:
+      213: -6424749039787504665
+    second: fang_sword_offhand_139
+  - first:
+      213: 2674886198562807926
+    second: fang_sword_offhand_140
+  - first:
+      213: 898700949753322916
+    second: fang_sword_offhand_141
+  - first:
+      213: -6334235390727328258
+    second: fang_sword_offhand_142
+  - first:
+      213: 3632219293138881929
+    second: fang_sword_offhand_143
+  - first:
+      213: 7537149758041398297
+    second: fang_sword_offhand_144
+  - first:
+      213: -4126679736239029982
+    second: fang_sword_offhand_145
+  - first:
+      213: -6472563756199107136
+    second: fang_sword_offhand_146
+  - first:
+      213: 4217966707629568144
+    second: fang_sword_offhand_147
+  - first:
+      213: -4240447011024188736
+    second: fang_sword_offhand_148
+  - first:
+      213: -2435259072569588993
+    second: fang_sword_offhand_149
+  - first:
+      213: -6925394649314944485
+    second: fang_sword_offhand_150
+  - first:
+      213: 4316148246398468611
+    second: fang_sword_offhand_151
+  - first:
+      213: -6087841786090501615
+    second: fang_sword_offhand_152
+  - first:
+      213: -4394424274894284808
+    second: fang_sword_offhand_153
+  - first:
+      213: 6219754219500106903
+    second: fang_sword_offhand_154
+  - first:
+      213: 2896459304673865231
+    second: fang_sword_offhand_155
+  - first:
+      213: 6019601025978227728
+    second: fang_sword_offhand_156
+  - first:
+      213: -3789580065591197103
+    second: fang_sword_offhand_157
+  - first:
+      213: 5123888081786527371
+    second: fang_sword_offhand_158
+  - first:
+      213: 1320595697705681118
+    second: fang_sword_offhand_159
+  - first:
+      213: 8146025545600899949
+    second: fang_sword_offhand_160
+  - first:
+      213: 3851755791758369347
+    second: fang_sword_offhand_161
+  - first:
+      213: 2366336866609919911
+    second: fang_sword_offhand_162
+  - first:
+      213: -525627551292052115
+    second: fang_sword_offhand_163
+  - first:
+      213: 7045437051468066619
+    second: fang_sword_offhand_164
+  - first:
+      213: -4776113664667226303
+    second: fang_sword_offhand_165
+  - first:
+      213: 6389693748409920420
+    second: fang_sword_offhand_166
+  - first:
+      213: -6420063539648319381
+    second: fang_sword_offhand_167
+  - first:
+      213: -2718068895348295525
+    second: fang_sword_offhand_168
+  - first:
+      213: -5003461479280998055
+    second: fang_sword_offhand_169
+  - first:
+      213: 5527700399273011993
+    second: fang_sword_offhand_170
+  - first:
+      213: 7544117041236179484
+    second: fang_sword_offhand_171
+  - first:
+      213: -6993878164838895624
+    second: fang_sword_offhand_172
+  - first:
+      213: 1117440400029011308
+    second: fang_sword_offhand_173
+  - first:
+      213: -4541538529021541477
+    second: fang_sword_offhand_174
+  - first:
+      213: -5983954850291499225
+    second: fang_sword_offhand_175
+  - first:
+      213: 1850018437547591322
+    second: fang_sword_offhand_176
+  - first:
+      213: 2721708307017835240
+    second: fang_sword_offhand_177
+  - first:
+      213: 1727637929738728267
+    second: fang_sword_offhand_178
+  - first:
+      213: 2484242985671467924
+    second: fang_sword_offhand_179
+  - first:
+      213: -7021266903632093028
+    second: fang_sword_offhand_180
+  - first:
+      213: 732672920317201579
+    second: fang_sword_offhand_181
+  - first:
+      213: -5562893132633398320
+    second: fang_sword_offhand_182
+  - first:
+      213: -4651453791555973299
+    second: fang_sword_offhand_183
+  - first:
+      213: 6089287798561765686
+    second: fang_sword_offhand_184
+  - first:
+      213: 942850563422603143
+    second: fang_sword_offhand_185
+  - first:
+      213: 3052287258563479031
+    second: fang_sword_offhand_186
+  - first:
+      213: -4194080400222445391
+    second: fang_sword_offhand_187
+  - first:
+      213: -4816377623054865546
+    second: fang_sword_offhand_188
+  - first:
+      213: 9173283502448612032
+    second: fang_sword_offhand_189
+  - first:
+      213: -510856729059332119
+    second: fang_sword_offhand_190
+  - first:
+      213: 1231758812009288344
+    second: fang_sword_offhand_191
+  - first:
+      213: 5325912573925475399
+    second: fang_sword_offhand_192
+  - first:
+      213: 7228772826614998308
+    second: fang_sword_offhand_193
+  - first:
+      213: 8609310142435692218
+    second: fang_sword_offhand_194
+  - first:
+      213: 2378851445588020594
+    second: fang_sword_offhand_195
+  - first:
+      213: 3144688998392212536
+    second: fang_sword_offhand_196
+  - first:
+      213: -7709724594849262962
+    second: fang_sword_offhand_197
+  - first:
+      213: -4321975936767045937
+    second: fang_sword_offhand_198
+  - first:
+      213: -6389149524084377144
+    second: fang_sword_offhand_199
+  - first:
+      213: 1526087180583038549
+    second: fang_sword_offhand_200
+  - first:
+      213: -9088039700746272867
+    second: fang_sword_offhand_201
+  - first:
+      213: 1159896883634620574
+    second: fang_sword_offhand_202
+  - first:
+      213: 7576337421855058786
+    second: fang_sword_offhand_203
+  - first:
+      213: -6215656681506285244
+    second: fang_sword_offhand_204
+  - first:
+      213: 5011585549396706857
+    second: fang_sword_offhand_205
+  - first:
+      213: 305791393398370719
+    second: fang_sword_offhand_206
+  - first:
+      213: 6387822021156514406
+    second: fang_sword_offhand_207
+  - first:
+      213: -6357704948721328437
+    second: fang_sword_offhand_208
+  - first:
+      213: 6369202105934778439
+    second: fang_sword_offhand_209
+  - first:
+      213: 6085902161422149789
+    second: fang_sword_offhand_210
+  - first:
+      213: -6040419880555360525
+    second: fang_sword_offhand_211
+  - first:
+      213: -2325812231487870652
+    second: fang_sword_offhand_212
+  - first:
+      213: 6429079798327927386
+    second: fang_sword_offhand_213
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 654
+        y: 46
+        width: 18
+        height: 21
+      alignment: 9
+      pivot: {x: 1.1111112, y: -0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 98e0109bc232b9445b3ad80f7c0abe2c
+      internalID: 754891831
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_idle_1
+      rect:
+        serializedVersion: 2
+        x: 674
+        y: 46
+        width: 18
+        height: 21
+      alignment: 9
+      pivot: {x: 1.1111112, y: -0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3dce6dbb8c81aa6409c240635cd7d1c8
+      internalID: 145183682
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 694
+        y: 46
+        width: 18
+        height: 21
+      alignment: 9
+      pivot: {x: 1.1111112, y: -0.23809524}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3b2824a6e8379524999737c2ce124ae2
+      internalID: -656925632
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_ready_0
+      rect:
+        serializedVersion: 2
+        x: 714
+        y: 46
+        width: 18
+        height: 21
+      alignment: 9
+      pivot: {x: 1.1111112, y: -0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e195f11f49d86144f9da577456d0adc7
+      internalID: -1330496492
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_ready_1
+      rect:
+        serializedVersion: 2
+        x: 213
+        y: 45
+        width: 18
+        height: 22
+      alignment: 9
+      pivot: {x: 1.1111112, y: -0.22727273}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c13e3af33f03b084aa38433fbce1a704
+      internalID: -961392210
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 734
+        y: 46
+        width: 18
+        height: 21
+      alignment: 9
+      pivot: {x: 1.1111112, y: -0.23809524}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7c7d97d51ca485541a865a1c564492eb
+      internalID: 1802123122
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_walk_0
+      rect:
+        serializedVersion: 2
+        x: 233
+        y: 45
+        width: 18
+        height: 22
+      alignment: 9
+      pivot: {x: 1.1111112, y: -0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e1a10d301cdfff64bb8f6f71e2a05ddf
+      internalID: -1408425714
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_walk_1
+      rect:
+        serializedVersion: 2
+        x: 253
+        y: 45
+        width: 18
+        height: 22
+      alignment: 9
+      pivot: {x: 1.1666666, y: -0.22727273}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7f1417005250aa34a972ba13dd4bc7a6
+      internalID: -687083647
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_walk_2
+      rect:
+        serializedVersion: 2
+        x: 273
+        y: 45
+        width: 18
+        height: 22
+      alignment: 9
+      pivot: {x: 1.1666666, y: -0.22727273}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a09dcd31f0743874d9ed22b2e4020816
+      internalID: -1375308822
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_walk_4
+      rect:
+        serializedVersion: 2
+        x: 293
+        y: 45
+        width: 18
+        height: 22
+      alignment: 9
+      pivot: {x: 1.0555556, y: -0.22727273}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f6de2a9d8b8bccc4995e252c3f353e56
+      internalID: 704851197
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 260
+        y: 17
+        width: 17
+        height: 21
+      alignment: 9
+      pivot: {x: 1.2352941, y: -0.14285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 671eeb4a8ffcdab4793624abbcf200fe
+      internalID: -2061971122
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_die_1
+      rect:
+        serializedVersion: 2
+        x: 40
+        y: 41
+        width: 11
+        height: 26
+      alignment: 9
+      pivot: {x: 0.54545456, y: 0.46153846}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c847db6cdf18e9945b31be1db887542f
+      internalID: 1994407923
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_die_2
+      rect:
+        serializedVersion: 2
+        x: 569
+        y: 19
+        width: 22
+        height: 19
+      alignment: 9
+      pivot: {x: -0.13636364, y: 0.7894737}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1ab5d4793300fa54abd4c4d171991336
+      internalID: -277767525
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_die_3
+      rect:
+        serializedVersion: 2
+        x: 901
+        y: 21
+        width: 23
+        height: 17
+      alignment: 9
+      pivot: {x: -0.17391305, y: 0.88235295}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f6e6bc360b4870e4fa4487fce38a1771
+      internalID: -1819504314
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 754
+        y: 46
+        width: 18
+        height: 21
+      alignment: 9
+      pivot: {x: 1.1666666, y: -0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cfa1e118ad0a9c547a5d82cf77e343f5
+      internalID: -1677197422
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 774
+        y: 46
+        width: 18
+        height: 21
+      alignment: 9
+      pivot: {x: 1.2222222, y: -0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fe5378cad685f3046841ce7ddd3f376a
+      internalID: -333765139
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 279
+        y: 17
+        width: 17
+        height: 21
+      alignment: 9
+      pivot: {x: 1, y: -0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b50c79e9b5e3b7f4aa88e727c83b2c56
+      internalID: -961694774
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_attack_3
+      rect:
+        serializedVersion: 2
+        x: 298
+        y: 17
+        width: 17
+        height: 21
+      alignment: 9
+      pivot: {x: 1, y: -0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cb2bc52dfb0adff4c89be15d5c4aa903
+      internalID: -2040063590
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 794
+        y: 46
+        width: 18
+        height: 21
+      alignment: 9
+      pivot: {x: 1.0555556, y: -0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d3a2944d3b61b5c4cb0574623336129f
+      internalID: -1635919051
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 814
+        y: 46
+        width: 18
+        height: 21
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1cee8e3d01a260440a2ea549b40086d1
+      internalID: 349464078
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 834
+        y: 46
+        width: 18
+        height: 21
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3dc3d569a60d82640ab5d69de74cfa05
+      internalID: -1429590725
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 313
+        y: 45
+        width: 18
+        height: 22
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 61db83bd074952149a6a7df84eeef5fa
+      internalID: 1904442967
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_cast_3
+      rect:
+        serializedVersion: 2
+        x: 854
+        y: 46
+        width: 18
+        height: 21
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 290a80bbe22667142ac6449d8e07515a
+      internalID: -277095370
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_cast_4
+      rect:
+        serializedVersion: 2
+        x: 874
+        y: 46
+        width: 18
+        height: 21
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6fe84beb9bbd943458088e58d291faa1
+      internalID: -1032854613
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 333
+        y: 45
+        width: 18
+        height: 22
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.3181818}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8c9c768a25936644283580ee21afef39
+      internalID: 106581730
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_cast_6
+      rect:
+        serializedVersion: 2
+        x: 894
+        y: 46
+        width: 18
+        height: 21
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.3809524}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a340b95e6c9650545a1d6a3cfadf11f8
+      internalID: -1533227230
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_cast_7
+      rect:
+        serializedVersion: 2
+        x: 914
+        y: 46
+        width: 18
+        height: 21
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.3809524}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9cb2b3c5489d8794daaa9e8f6dc087dc
+      internalID: -1123234618
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_cast_8
+      rect:
+        serializedVersion: 2
+        x: 353
+        y: 45
+        width: 18
+        height: 22
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.36363637}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 462e875a63a23a84f89b9fe5a9a1ff39
+      internalID: -1623129429
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_cast_9
+      rect:
+        serializedVersion: 2
+        x: 934
+        y: 46
+        width: 18
+        height: 21
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 276ddf7257a12d746ae4af31ce178904
+      internalID: 796266749
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_cast_10
+      rect:
+        serializedVersion: 2
+        x: 954
+        y: 46
+        width: 18
+        height: 21
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d339aef3a8244d64ca56920b817857f0
+      internalID: 60038023
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_cast_11
+      rect:
+        serializedVersion: 2
+        x: 373
+        y: 45
+        width: 18
+        height: 22
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.4090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d348b27d644670247bca73cc7b337acb
+      internalID: 1398991267
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_cast_12
+      rect:
+        serializedVersion: 2
+        x: 974
+        y: 46
+        width: 18
+        height: 21
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.47619048}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 06ca8fbbff9d33747bc56ac776e3d1d9
+      internalID: 989863219
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_cast_13
+      rect:
+        serializedVersion: 2
+        x: 994
+        y: 46
+        width: 18
+        height: 21
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.47619048}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 313a00a09854c8e46bde0955772911f0
+      internalID: -1597863577
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_cast_14
+      rect:
+        serializedVersion: 2
+        x: 393
+        y: 45
+        width: 18
+        height: 22
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.45454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4959d97a3f0c37e46a9432859311b6cb
+      internalID: 1849879024
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_cast_15
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 17
+        width: 18
+        height: 21
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.52380955}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 542805bb53674704b96ce3e4aab6b464
+      internalID: -945838823
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_cast_16
+      rect:
+        serializedVersion: 2
+        x: 317
+        y: 17
+        width: 17
+        height: 21
+      alignment: 9
+      pivot: {x: 0.4117647, y: -0.52380955}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2285199dacf513541a7aa814092f41b9
+      internalID: 2140509133
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_cast_17
+      rect:
+        serializedVersion: 2
+        x: 413
+        y: 45
+        width: 18
+        height: 22
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: efed1e009fa67494fb5752f9f3b933f0
+      internalID: -2145942141
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_cast_18
+      rect:
+        serializedVersion: 2
+        x: 20
+        y: 17
+        width: 18
+        height: 21
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.5714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 60f3d9f2b1111804897b80d41af6ae21
+      internalID: -1226023020
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_cast_19
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 17
+        width: 17
+        height: 21
+      alignment: 9
+      pivot: {x: 0.4117647, y: -0.5714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b922a87c43891ce40835e90a9c5133a3
+      internalID: -170267158
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_cast_20
+      rect:
+        serializedVersion: 2
+        x: 433
+        y: 45
+        width: 18
+        height: 22
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.54545456}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 741110f972a19ab4baded779bc9005ce
+      internalID: -736746448
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_cast_21
+      rect:
+        serializedVersion: 2
+        x: 40
+        y: 17
+        width: 18
+        height: 21
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.61904764}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a13e66c864a5d3e4c82058490a9a7f69
+      internalID: -1183869624
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_cast_22
+      rect:
+        serializedVersion: 2
+        x: 355
+        y: 17
+        width: 17
+        height: 21
+      alignment: 9
+      pivot: {x: 0.4117647, y: -0.61904764}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3357b8fcde828484f9859abde2278511
+      internalID: -1954427161
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_cast_23
+      rect:
+        serializedVersion: 2
+        x: 60
+        y: 17
+        width: 18
+        height: 21
+      alignment: 9
+      pivot: {x: 0.6666667, y: -0.5714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 67e98e4a409fc0a4694932958f435ce0
+      internalID: -526503124
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_cast_24
+      rect:
+        serializedVersion: 2
+        x: 80
+        y: 17
+        width: 18
+        height: 21
+      alignment: 9
+      pivot: {x: 1.0555556, y: -0.52380955}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f143cd3c07ca4cf46ab6278cc7f149bc
+      internalID: -458859951
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_cast_25
+      rect:
+        serializedVersion: 2
+        x: 374
+        y: 17
+        width: 17
+        height: 21
+      alignment: 9
+      pivot: {x: 1.117647, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b09d9ca7228aae44fa642a2bfeafc6bd
+      internalID: 1453301185
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_cast_26
+      rect:
+        serializedVersion: 2
+        x: 100
+        y: 17
+        width: 18
+        height: 21
+      alignment: 9
+      pivot: {x: 1.1111112, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ce4924df76a84f84995a5b50a7c3b014
+      internalID: 1986365812
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 453
+        y: 45
+        width: 18
+        height: 22
+      alignment: 9
+      pivot: {x: 1.3333334, y: -0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 62906a3b6eac810479863f1113bd6184
+      internalID: 1177966402
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 473
+        y: 45
+        width: 18
+        height: 22
+      alignment: 9
+      pivot: {x: 1.5, y: -0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b6df32898b546524f859a221bad0f6c7
+      internalID: -1527945537
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 120
+        y: 17
+        width: 18
+        height: 21
+      alignment: 9
+      pivot: {x: 1.5, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: abc991f8e32664e45979ace8f710fe0f
+      internalID: 1862163530
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 493
+        y: 45
+        width: 18
+        height: 22
+      alignment: 9
+      pivot: {x: 1.3333334, y: -0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fab883b4af4459b4a872fed6d0920a9d
+      internalID: -1134817266
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 393
+        y: 17
+        width: 17
+        height: 21
+      alignment: 9
+      pivot: {x: 1.2352941, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 32faabe294e2c7542869b5ed13771570
+      internalID: 902510997
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 140
+        y: 17
+        width: 18
+        height: 21
+      alignment: 9
+      pivot: {x: 0.9444444, y: -0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bf031e2296ef1494c9ecae1188286823
+      internalID: -306299822
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 160
+        y: 17
+        width: 18
+        height: 21
+      alignment: 9
+      pivot: {x: 0.9444444, y: -0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 95daafba3c289af40b486bdf2caf22bb
+      internalID: -1691053980
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 412
+        y: 17
+        width: 17
+        height: 21
+      alignment: 9
+      pivot: {x: 1.117647, y: -0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6336ec1929b0f9c428554cf9fe65cd30
+      internalID: -172123063
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 115
+        y: 43
+        width: 17
+        height: 24
+      alignment: 9
+      pivot: {x: 1.3529412, y: -0.20833333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 10b0690e7ba3d5b458206292ead7b41b
+      internalID: -380755931
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 861
+        y: 19
+        width: 12
+        height: 19
+      alignment: 9
+      pivot: {x: 0.5833333, y: -0.21052632}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0ff3845e0c50ff04789af095731ca0db
+      internalID: -521553924
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 844
+        y: 19
+        width: 15
+        height: 19
+      alignment: 9
+      pivot: {x: -0.46666667, y: -0.42105263}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ef3a6d8bba7353548a4317a45e90206c
+      internalID: -21204824
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 219
+        y: 3
+        width: 9
+        height: 12
+      alignment: 9
+      pivot: {x: -0.5555556, y: -1.9166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5a17afe81ec961b4aa33998535a80f7e
+      internalID: -403704591
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 53
+        y: 41
+        width: 10
+        height: 26
+      alignment: 9
+      pivot: {x: 1.7, y: -0.30769232}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 44daf440c26e8d844b912296967fec27
+      internalID: -671057355
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 513
+        y: 45
+        width: 18
+        height: 22
+      alignment: 9
+      pivot: {x: 1.2222222, y: -0.22727273}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6bad6b16efced66408e44103e11a8b91
+      internalID: 1371930462
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_spin_6
+      rect:
+        serializedVersion: 2
+        x: 533
+        y: 45
+        width: 18
+        height: 22
+      alignment: 9
+      pivot: {x: 1.1111112, y: -0.22727273}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ab04ee86f1649dd4eb84a73be6b9e24c
+      internalID: -1587776091
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 553
+        y: 45
+        width: 18
+        height: 22
+      alignment: 9
+      pivot: {x: 1.1666666, y: -0.18181819}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c68eef4831832e84e994c85d11f56871
+      internalID: 1054487560
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 180
+        y: 17
+        width: 18
+        height: 21
+      alignment: 9
+      pivot: {x: 1.2222222, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6a01c07e23116524d88acdded56e7030
+      internalID: -1494612112
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 573
+        y: 45
+        width: 18
+        height: 22
+      alignment: 9
+      pivot: {x: 1.2777778, y: -0.3181818}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 32f6eab331ea4ef41a5ea2c8d9fe1b4e
+      internalID: 642532540
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 431
+        y: 17
+        width: 17
+        height: 21
+      alignment: 9
+      pivot: {x: 0.9411765, y: -0.23809524}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 340e528d4be409e45adb13571e0f158b
+      internalID: 2144154379
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 200
+        y: 17
+        width: 18
+        height: 21
+      alignment: 9
+      pivot: {x: 0.8888889, y: -0.14285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9fa48fe205c531f4f9f479eebf75d196
+      internalID: 927137005
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 220
+        y: 17
+        width: 18
+        height: 21
+      alignment: 9
+      pivot: {x: 1.0555556, y: -0.23809524}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 251d5e52bf6d73d4fbe4158c08a621ac
+      internalID: 1851902394
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 450
+        y: 17
+        width: 17
+        height: 21
+      alignment: 9
+      pivot: {x: 1.0588236, y: -0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cd628aa131e98f74d97dc1a87a659269
+      internalID: 1427662577
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 240
+        y: 17
+        width: 18
+        height: 21
+      alignment: 9
+      pivot: {x: 1, y: -0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 368c0cf4f8fbf494f9d9e55a42032221
+      internalID: -1898966481
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 469
+        y: 17
+        width: 17
+        height: 21
+      alignment: 9
+      pivot: {x: 1.117647, y: -0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 497884716718c22408d621a0473e1b4c
+      internalID: 1024372022
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_shout_0
+      rect:
+        serializedVersion: 2
+        x: 593
+        y: 45
+        width: 18
+        height: 22
+      alignment: 9
+      pivot: {x: 1.1111112, y: -0.18181819}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8c94334e090efa24d8159544a1b240de
+      internalID: 1494779979
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 488
+        y: 17
+        width: 17
+        height: 21
+      alignment: 9
+      pivot: {x: 1.1764706, y: -0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5b26716103ea8ea4da2d891b0da72c14
+      internalID: -718619408
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 507
+        y: 17
+        width: 17
+        height: 21
+      alignment: 9
+      pivot: {x: 1.2352941, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 103261016d5aa374dbe046104f3de4f4
+      internalID: 191815886
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 613
+        y: 45
+        width: 18
+        height: 22
+      alignment: 9
+      pivot: {x: 1.2222222, y: -0.3181818}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1d2ba8a10bead50469cc8bae03708ba9
+      internalID: 1407155939
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_dual_idle_0
+      rect:
+        serializedVersion: 2
+        x: 961
+        y: 23
+        width: 25
+        height: 15
+      alignment: 9
+      pivot: {x: 1.16, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c3dd1a7f438851f4a8ff0e117550b232
+      internalID: -1054063747
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_dual_idle_1
+      rect:
+        serializedVersion: 2
+        x: 988
+        y: 23
+        width: 25
+        height: 15
+      alignment: 9
+      pivot: {x: 1.16, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 79e70f8c2d082be46acfc983dc5493a1
+      internalID: 1197384938
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_dual_idle_2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 25
+        height: 15
+      alignment: 9
+      pivot: {x: 1.16, y: 0.06666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d9311ae4c5815904cbb619fb86cb3e57
+      internalID: 1387471569
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_dual_ready_0
+      rect:
+        serializedVersion: 2
+        x: 617
+        y: 19
+        width: 21
+        height: 19
+      alignment: 9
+      pivot: {x: 1.1428572, y: -0.31578946}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9e7a26d1e9734f64b940971529b80a81
+      internalID: -133236522
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_dual_ready_1
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 19
+        width: 21
+        height: 19
+      alignment: 9
+      pivot: {x: 1.1428572, y: -0.2631579}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6f667c40377df474f8cb91e400c66d5f
+      internalID: 1820868974
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_dual_ready_2
+      rect:
+        serializedVersion: 2
+        x: 663
+        y: 19
+        width: 21
+        height: 19
+      alignment: 9
+      pivot: {x: 1.1428572, y: -0.2631579}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 46fd495c45f58b14198a027b57ad9967
+      internalID: 2102441576
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_dual_walk_0
+      rect:
+        serializedVersion: 2
+        x: 686
+        y: 19
+        width: 21
+        height: 19
+      alignment: 9
+      pivot: {x: 1.1428572, y: -0.31578946}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3dd7a79a8519abf45b56886a44df6f6a
+      internalID: -32884262
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_dual_walk_1
+      rect:
+        serializedVersion: 2
+        x: 709
+        y: 19
+        width: 21
+        height: 19
+      alignment: 9
+      pivot: {x: 1.1904762, y: -0.2631579}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8fd0f1fcfea28004d8c0ef707efa1415
+      internalID: 1327099817
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_dual_walk_4
+      rect:
+        serializedVersion: 2
+        x: 732
+        y: 19
+        width: 21
+        height: 19
+      alignment: 9
+      pivot: {x: 1.0952381, y: -0.2631579}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 95038eecdb2798949a5bb4f543f0171d
+      internalID: 1935370889
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_dual_die_0
+      rect:
+        serializedVersion: 2
+        x: 27
+        y: 0
+        width: 25
+        height: 15
+      alignment: 9
+      pivot: {x: 1.2, y: 0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d36fe632386d37f4eb62cef93525d400
+      internalID: 952949679
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_dual_attack_0
+      rect:
+        serializedVersion: 2
+        x: 593
+        y: 19
+        width: 22
+        height: 19
+      alignment: 9
+      pivot: {x: 1.2272727, y: -0.31578946}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 05d6b5afa9963db4e8b211ccbef0f880
+      internalID: -6163977
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_dual_attack_1
+      rect:
+        serializedVersion: 2
+        x: 633
+        y: 46
+        width: 19
+        height: 21
+      alignment: 9
+      pivot: {x: 1.1578947, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 916f3c490ae55e941b53967d7c264abf
+      internalID: 1332917527
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_dual_attack_2
+      rect:
+        serializedVersion: 2
+        x: 166
+        y: 43
+        width: 13
+        height: 24
+      alignment: 9
+      pivot: {x: 1.4615384, y: -0.7916667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3bdf4bf0c261183498ec0e92635fca9b
+      internalID: 1334195400
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_dual_attack_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 40
+        width: 11
+        height: 27
+      alignment: 9
+      pivot: {x: 1.3636364, y: -0.7777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 486548185be63794fad765912ae98c57
+      internalID: 117178904
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_dual_attack_4
+      rect:
+        serializedVersion: 2
+        x: 230
+        y: 4
+        width: 28
+        height: 11
+      alignment: 9
+      pivot: {x: -0.5, y: -0.90909094}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: feacd39fe10ae3846a44088639841b86
+      internalID: 1871608224
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_dual_attack_5
+      rect:
+        serializedVersion: 2
+        x: 54
+        y: 0
+        width: 24
+        height: 15
+      alignment: 9
+      pivot: {x: -0.5416667, y: 0.13333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a2d808a4c73a3024993bf7f15be160a7
+      internalID: -424863002
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_dual_attack_6
+      rect:
+        serializedVersion: 2
+        x: 134
+        y: 43
+        width: 14
+        height: 24
+      alignment: 9
+      pivot: {x: 0.5, y: -0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d1234ccfe1d454c46b085c0e517a4dcd
+      internalID: -1392927556
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_dual_spin_0
+      rect:
+        serializedVersion: 2
+        x: 80
+        y: 1
+        width: 23
+        height: 14
+      alignment: 9
+      pivot: {x: 0.04347826, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f581c7b1cfc5de243b1e504aee61eba9
+      internalID: 323024766
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_dual_spin_1
+      rect:
+        serializedVersion: 2
+        x: 260
+        y: 4
+        width: 20
+        height: 11
+      alignment: 9
+      pivot: {x: -0.75, y: -0.90909094}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c41860c0fe73a1d4f8c1eef6b046d9e9
+      internalID: -1999227981
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_dual_spin_2
+      rect:
+        serializedVersion: 2
+        x: 304
+        y: 14
+        width: 1
+        height: 1
+      alignment: 9
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 598bc25bbcb9a8843ae793bc17acf2db
+      internalID: 1755430924
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_dual_spin_3
+      rect:
+        serializedVersion: 2
+        x: 282
+        y: 5
+        width: 20
+        height: 10
+      alignment: 9
+      pivot: {x: 1.85, y: -0.9}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0c9d2af435c1dcc489c9d3df62d01a50
+      internalID: -1713118203
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_dual_spin_4
+      rect:
+        serializedVersion: 2
+        x: 952
+        y: 22
+        width: 7
+        height: 16
+      alignment: 9
+      pivot: {x: 1.5714285, y: 0.0625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b6100d3699b1f5b4792ecf9bc1c2dd27
+      internalID: -896885815
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_dual_spin_5
+      rect:
+        serializedVersion: 2
+        x: 134
+        y: 2
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: -0.115384616, y: -0.15384616}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 52e96deacd8bc364cb6a9efa6e57739a
+      internalID: 1393596423
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_dual_spin_6
+      rect:
+        serializedVersion: 2
+        x: 190
+        y: 3
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: -0.25925925, y: -0.41666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7f3c119af3ef9b641a0a8ba49ccd38d4
+      internalID: -1898458360
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_dual_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 102
+        y: 42
+        width: 11
+        height: 25
+      alignment: 9
+      pivot: {x: 1.9090909, y: -0.64}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6d216655623f13e448af57de36b68775
+      internalID: 995320847
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_dual_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 25
+        y: 41
+        width: 13
+        height: 26
+      alignment: 9
+      pivot: {x: 1.5384616, y: -1.0384616}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c6bfa440395aed14583cbfcc133c9473
+      internalID: -1920348193
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_dual_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 13
+        y: 40
+        width: 10
+        height: 27
+      alignment: 9
+      pivot: {x: 2, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aaf1d73665f4c254395f2827c1fab9d3
+      internalID: 1786677783
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_dual_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 105
+        y: 2
+        width: 27
+        height: 13
+      alignment: 9
+      pivot: {x: -0.37037036, y: -0.30769232}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ca1eedc38f0a24b418da742a1d7d8f43
+      internalID: -1721600224
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_dual_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 875
+        y: 20
+        width: 24
+        height: 18
+      alignment: 9
+      pivot: {x: -0.41666666, y: 0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 644eeb3b39bb9a34aa4dd82c1d3fcade
+      internalID: 1984495718
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_dual_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 181
+        y: 43
+        width: 12
+        height: 24
+      alignment: 9
+      pivot: {x: 1, y: -0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b344d35222e308e4ebc95f931e380d4b
+      internalID: -2001375814
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_dual_double_0
+      rect:
+        serializedVersion: 2
+        x: 195
+        y: 44
+        width: 16
+        height: 23
+      alignment: 9
+      pivot: {x: 1.5, y: -0.4347826}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8a7cd41d0bfc2764597f322ea9f5035f
+      internalID: 1546652659
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_dual_double_1
+      rect:
+        serializedVersion: 2
+        x: 548
+        y: 18
+        width: 19
+        height: 20
+      alignment: 9
+      pivot: {x: 1.2105263, y: -0.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cef8c2d419688a14fb951fb4148e1160
+      internalID: -1468651393
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_dual_double_2
+      rect:
+        serializedVersion: 2
+        x: 926
+        y: 22
+        width: 24
+        height: 16
+      alignment: 9
+      pivot: {x: 1.0833334, y: -0.6875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6093c6930ab32b34db471dfe147ee8cd
+      internalID: -759160722
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_dual_double_3
+      rect:
+        serializedVersion: 2
+        x: 65
+        y: 42
+        width: 17
+        height: 25
+      alignment: 9
+      pivot: {x: 0.9411765, y: 0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 81abe79d498dc854b8d488e0890ad6be
+      internalID: 2096543187
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_dual_double_4
+      rect:
+        serializedVersion: 2
+        x: 526
+        y: 18
+        width: 20
+        height: 20
+      alignment: 9
+      pivot: {x: -0.55, y: 0.3}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7020a1bc591060446a3f9e5466719a5b
+      internalID: -458258058
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_dual_double_5
+      rect:
+        serializedVersion: 2
+        x: 162
+        y: 2
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: -0.5769231, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f20c87b1e4112404cb60b77f2f8a6a91
+      internalID: -1453568509
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_dual_double_6
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 42
+        width: 16
+        height: 25
+      alignment: 9
+      pivot: {x: -0.8125, y: -0.72}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1019be24651479c4d8c266ad15bea917
+      internalID: 2016720571
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_dual_double_7
+      rect:
+        serializedVersion: 2
+        x: 150
+        y: 43
+        width: 14
+        height: 24
+      alignment: 9
+      pivot: {x: 0.5, y: -0.20833333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 45f1d9c86e5db834a8e7f12ab3e9b255
+      internalID: -841838645
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_dual_shout_0
+      rect:
+        serializedVersion: 2
+        x: 755
+        y: 19
+        width: 21
+        height: 19
+      alignment: 9
+      pivot: {x: 1.1428572, y: -0.21052632}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 74d954716af361844aae571efb309b31
+      internalID: 235549606
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_dual_shout_1
+      rect:
+        serializedVersion: 2
+        x: 778
+        y: 19
+        width: 20
+        height: 19
+      alignment: 9
+      pivot: {x: 1.2, y: -0.31578946}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e6848c3f6d6457b499ec93a896190bd6
+      internalID: 22344940
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_dual_shout_2
+      rect:
+        serializedVersion: 2
+        x: 800
+        y: 19
+        width: 20
+        height: 19
+      alignment: 9
+      pivot: {x: 1.25, y: -0.36842105}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bb9db8660dcb4234ebaa26090204ef86
+      internalID: 407846937
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_dual_shout_3
+      rect:
+        serializedVersion: 2
+        x: 822
+        y: 19
+        width: 20
+        height: 19
+      alignment: 9
+      pivot: {x: 1.25, y: -0.36842105}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 92d3fb35f2ff0ca47a6d5dc95d26d0af
+      internalID: -71904892
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: bcf209393d725a44580229814e4ee494
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      fang_sword_offhand_dual_attack_0: -6163977
+      fang_sword_offhand_dual_attack_1: 1332917527
+      fang_sword_offhand_dual_attack_2: 1334195400
+      fang_sword_offhand_dual_attack_3: 117178904
+      fang_sword_offhand_dual_attack_4: 1871608224
+      fang_sword_offhand_dual_attack_5: -424863002
+      fang_sword_offhand_dual_attack_6: -1392927556
+      fang_sword_offhand_dual_die_0: 952949679
+      fang_sword_offhand_dual_double_0: 1546652659
+      fang_sword_offhand_dual_double_1: -1468651393
+      fang_sword_offhand_dual_double_2: -759160722
+      fang_sword_offhand_dual_double_3: 2096543187
+      fang_sword_offhand_dual_double_4: -458258058
+      fang_sword_offhand_dual_double_5: -1453568509
+      fang_sword_offhand_dual_double_6: 2016720571
+      fang_sword_offhand_dual_double_7: -841838645
+      fang_sword_offhand_dual_heavy_0: 995320847
+      fang_sword_offhand_dual_heavy_1: -1920348193
+      fang_sword_offhand_dual_heavy_2: 1786677783
+      fang_sword_offhand_dual_heavy_3: -1721600224
+      fang_sword_offhand_dual_heavy_4: 1984495718
+      fang_sword_offhand_dual_heavy_5: -2001375814
+      fang_sword_offhand_dual_idle_0: -1054063747
+      fang_sword_offhand_dual_idle_1: 1197384938
+      fang_sword_offhand_dual_idle_2: 1387471569
+      fang_sword_offhand_dual_ready_0: -133236522
+      fang_sword_offhand_dual_ready_1: 1820868974
+      fang_sword_offhand_dual_ready_2: 2102441576
+      fang_sword_offhand_dual_shout_0: 235549606
+      fang_sword_offhand_dual_shout_1: 22344940
+      fang_sword_offhand_dual_shout_2: 407846937
+      fang_sword_offhand_dual_shout_3: -71904892
+      fang_sword_offhand_dual_spin_0: 323024766
+      fang_sword_offhand_dual_spin_1: -1999227981
+      fang_sword_offhand_dual_spin_2: 1755430924
+      fang_sword_offhand_dual_spin_3: -1713118203
+      fang_sword_offhand_dual_spin_4: -896885815
+      fang_sword_offhand_dual_spin_5: 1393596423
+      fang_sword_offhand_dual_spin_6: -1898458360
+      fang_sword_offhand_dual_walk_0: -32884262
+      fang_sword_offhand_dual_walk_1: 1327099817
+      fang_sword_offhand_dual_walk_4: 1935370889
+      fang_sword_offhand_one_handed_attack_0: -1677197422
+      fang_sword_offhand_one_handed_attack_1: -333765139
+      fang_sword_offhand_one_handed_attack_2: -961694774
+      fang_sword_offhand_one_handed_attack_3: -2040063590
+      fang_sword_offhand_one_handed_attack_4: -1635919051
+      fang_sword_offhand_one_handed_cast_0: 349464078
+      fang_sword_offhand_one_handed_cast_1: -1429590725
+      fang_sword_offhand_one_handed_cast_10: 60038023
+      fang_sword_offhand_one_handed_cast_11: 1398991267
+      fang_sword_offhand_one_handed_cast_12: 989863219
+      fang_sword_offhand_one_handed_cast_13: -1597863577
+      fang_sword_offhand_one_handed_cast_14: 1849879024
+      fang_sword_offhand_one_handed_cast_15: -945838823
+      fang_sword_offhand_one_handed_cast_16: 2140509133
+      fang_sword_offhand_one_handed_cast_17: -2145942141
+      fang_sword_offhand_one_handed_cast_18: -1226023020
+      fang_sword_offhand_one_handed_cast_19: -170267158
+      fang_sword_offhand_one_handed_cast_2: 1904442967
+      fang_sword_offhand_one_handed_cast_20: -736746448
+      fang_sword_offhand_one_handed_cast_21: -1183869624
+      fang_sword_offhand_one_handed_cast_22: -1954427161
+      fang_sword_offhand_one_handed_cast_23: -526503124
+      fang_sword_offhand_one_handed_cast_24: -458859951
+      fang_sword_offhand_one_handed_cast_25: 1453301185
+      fang_sword_offhand_one_handed_cast_26: 1986365812
+      fang_sword_offhand_one_handed_cast_3: -277095370
+      fang_sword_offhand_one_handed_cast_4: -1032854613
+      fang_sword_offhand_one_handed_cast_5: 106581730
+      fang_sword_offhand_one_handed_cast_6: -1533227230
+      fang_sword_offhand_one_handed_cast_7: -1123234618
+      fang_sword_offhand_one_handed_cast_8: -1623129429
+      fang_sword_offhand_one_handed_cast_9: 796266749
+      fang_sword_offhand_one_handed_die_0: -2061971122
+      fang_sword_offhand_one_handed_die_1: 1994407923
+      fang_sword_offhand_one_handed_die_2: -277767525
+      fang_sword_offhand_one_handed_die_3: -1819504314
+      fang_sword_offhand_one_handed_double_4: 1427662577
+      fang_sword_offhand_one_handed_double_6: -1898966481
+      fang_sword_offhand_one_handed_double_7: 1024372022
+      fang_sword_offhand_one_handed_heavy_0: 1054487560
+      fang_sword_offhand_one_handed_heavy_1: -1494612112
+      fang_sword_offhand_one_handed_heavy_2: 642532540
+      fang_sword_offhand_one_handed_heavy_3: 2144154379
+      fang_sword_offhand_one_handed_heavy_4: 927137005
+      fang_sword_offhand_one_handed_heavy_5: 1851902394
+      fang_sword_offhand_one_handed_idle_0: 754891831
+      fang_sword_offhand_one_handed_idle_1: 145183682
+      fang_sword_offhand_one_handed_idle_2: -656925632
+      fang_sword_offhand_one_handed_ready_0: -1330496492
+      fang_sword_offhand_one_handed_ready_1: -961392210
+      fang_sword_offhand_one_handed_ready_2: 1802123122
+      fang_sword_offhand_one_handed_shout_0: 1494779979
+      fang_sword_offhand_one_handed_shout_1: -718619408
+      fang_sword_offhand_one_handed_shout_2: 191815886
+      fang_sword_offhand_one_handed_shout_3: 1407155939
+      fang_sword_offhand_one_handed_spin_0: -380755931
+      fang_sword_offhand_one_handed_spin_1: -521553924
+      fang_sword_offhand_one_handed_spin_2: -21204824
+      fang_sword_offhand_one_handed_spin_3: -403704591
+      fang_sword_offhand_one_handed_spin_4: -671057355
+      fang_sword_offhand_one_handed_spin_5: 1371930462
+      fang_sword_offhand_one_handed_spin_6: -1587776091
+      fang_sword_offhand_one_handed_sweep_0: 1177966402
+      fang_sword_offhand_one_handed_sweep_1: -1527945537
+      fang_sword_offhand_one_handed_sweep_2: 1862163530
+      fang_sword_offhand_one_handed_sweep_3: -1134817266
+      fang_sword_offhand_one_handed_sweep_4: 902510997
+      fang_sword_offhand_one_handed_sweep_5: -306299822
+      fang_sword_offhand_one_handed_sweep_6: -1691053980
+      fang_sword_offhand_one_handed_sweep_7: -172123063
+      fang_sword_offhand_one_handed_walk_0: -1408425714
+      fang_sword_offhand_one_handed_walk_1: -687083647
+      fang_sword_offhand_one_handed_walk_2: -1375308822
+      fang_sword_offhand_one_handed_walk_4: 704851197
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

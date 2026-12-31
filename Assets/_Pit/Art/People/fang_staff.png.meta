@@ -1,0 +1,3440 @@
+fileFormatVersion: 2
+guid: 4b779ea77132e874ebcff74b9febedb5
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 8751574596114599924
+    second: fang_staff_0
+  - first:
+      213: -4765876533083549765
+    second: fang_staff_1
+  - first:
+      213: 4100378693517367439
+    second: fang_staff_2
+  - first:
+      213: 80514403763041816
+    second: fang_staff_3
+  - first:
+      213: 4421254535494800941
+    second: fang_staff_4
+  - first:
+      213: -6054816909326465646
+    second: fang_staff_5
+  - first:
+      213: -5601219293955278308
+    second: fang_staff_6
+  - first:
+      213: 8915163569596096892
+    second: fang_staff_7
+  - first:
+      213: 2154033288447341697
+    second: fang_staff_8
+  - first:
+      213: 3663247191549930726
+    second: fang_staff_9
+  - first:
+      213: 1405679243468268420
+    second: fang_staff_10
+  - first:
+      213: 5039412337020019147
+    second: fang_staff_11
+  - first:
+      213: -2658996871052914555
+    second: fang_staff_12
+  - first:
+      213: -5513881607637082455
+    second: fang_staff_13
+  - first:
+      213: 2798675039654486348
+    second: fang_staff_14
+  - first:
+      213: 4585126425546943623
+    second: fang_staff_15
+  - first:
+      213: -1397126361539809856
+    second: fang_staff_16
+  - first:
+      213: 1394047089345779995
+    second: fang_staff_17
+  - first:
+      213: 8090525141113727366
+    second: fang_staff_18
+  - first:
+      213: 1648882731490085941
+    second: fang_staff_19
+  - first:
+      213: 8517047237710531907
+    second: fang_staff_20
+  - first:
+      213: -5856598141523401839
+    second: fang_staff_21
+  - first:
+      213: 8022958541409657545
+    second: fang_staff_22
+  - first:
+      213: -6482864497098750703
+    second: fang_staff_23
+  - first:
+      213: 6766404833876198898
+    second: fang_staff_24
+  - first:
+      213: -7394862041308180395
+    second: fang_staff_25
+  - first:
+      213: -3309620731179784075
+    second: fang_staff_26
+  - first:
+      213: -7791340464745633679
+    second: fang_staff_27
+  - first:
+      213: 2613039866302277152
+    second: fang_staff_28
+  - first:
+      213: -6827199832533706880
+    second: fang_staff_29
+  - first:
+      213: 4772829197850442602
+    second: fang_staff_30
+  - first:
+      213: -1318317278165886506
+    second: fang_staff_31
+  - first:
+      213: 4823641499634948172
+    second: fang_staff_32
+  - first:
+      213: -2777036853117251538
+    second: fang_staff_33
+  - first:
+      213: -3149317644782589965
+    second: fang_staff_34
+  - first:
+      213: -5104822776248830900
+    second: fang_staff_35
+  - first:
+      213: 3883976151106924014
+    second: fang_staff_36
+  - first:
+      213: 9001389832045481852
+    second: fang_staff_37
+  - first:
+      213: -1310632006853514015
+    second: fang_staff_38
+  - first:
+      213: 7114331572252245911
+    second: fang_staff_39
+  - first:
+      213: 2434501669273903526
+    second: fang_staff_40
+  - first:
+      213: 6379899995808615963
+    second: fang_staff_41
+  - first:
+      213: -2687219606804828243
+    second: fang_staff_42
+  - first:
+      213: 5667813172265774474
+    second: fang_staff_43
+  - first:
+      213: -1142066425225803289
+    second: fang_staff_44
+  - first:
+      213: 7094701922168086872
+    second: fang_staff_45
+  - first:
+      213: 6392997520741572706
+    second: fang_staff_46
+  - first:
+      213: -4846903395576052394
+    second: fang_staff_47
+  - first:
+      213: -2471283208893019605
+    second: fang_staff_48
+  - first:
+      213: -54330471332176629
+    second: fang_staff_49
+  - first:
+      213: -5937049463631691989
+    second: fang_staff_50
+  - first:
+      213: -626032425397966887
+    second: fang_staff_51
+  - first:
+      213: 129901208090729810
+    second: fang_staff_52
+  - first:
+      213: -4139355243076465060
+    second: fang_staff_53
+  - first:
+      213: -3928828005016784448
+    second: fang_staff_54
+  - first:
+      213: -652783311542996431
+    second: fang_staff_55
+  - first:
+      213: -5398495194338534900
+    second: fang_staff_56
+  - first:
+      213: 4285659510153515451
+    second: fang_staff_57
+  - first:
+      213: 7985551711508933213
+    second: fang_staff_58
+  - first:
+      213: -5634552250307348058
+    second: fang_staff_59
+  - first:
+      213: -3327689734294507504
+    second: fang_staff_60
+  - first:
+      213: 7392829304379955891
+    second: fang_staff_61
+  - first:
+      213: -3401146746193972787
+    second: fang_staff_62
+  - first:
+      213: 8890068649775222165
+    second: fang_staff_63
+  - first:
+      213: -5004386919958639588
+    second: fang_staff_64
+  - first:
+      213: -1064473383181449026
+    second: fang_staff_65
+  - first:
+      213: 1104279666520966304
+    second: fang_staff_66
+  - first:
+      213: -1786125248866136119
+    second: fang_staff_67
+  - first:
+      213: -7254465471521905059
+    second: fang_staff_68
+  - first:
+      213: 7421653237095024008
+    second: fang_staff_69
+  - first:
+      213: 3850934827613928588
+    second: fang_staff_70
+  - first:
+      213: 6187803053700383491
+    second: fang_staff_71
+  - first:
+      213: 9178319852085044362
+    second: fang_staff_72
+  - first:
+      213: -8111443877614779148
+    second: fang_staff_73
+  - first:
+      213: 533480629772900954
+    second: fang_staff_74
+  - first:
+      213: 2888090730639070145
+    second: fang_staff_75
+  - first:
+      213: -2771763152614322286
+    second: fang_staff_76
+  - first:
+      213: -8909682598858011405
+    second: fang_staff_77
+  - first:
+      213: -9062495810738192762
+    second: fang_staff_78
+  - first:
+      213: 3198123040581413264
+    second: fang_staff_79
+  - first:
+      213: 1363589209817970519
+    second: fang_staff_80
+  - first:
+      213: 8095323834464424306
+    second: fang_staff_81
+  - first:
+      213: -4206842383574618097
+    second: fang_staff_82
+  - first:
+      213: 2009081093744468414
+    second: fang_staff_83
+  - first:
+      213: 3289469875597205292
+    second: fang_staff_84
+  - first:
+      213: 2183506969413008163
+    second: fang_staff_85
+  - first:
+      213: 2787861433939987087
+    second: fang_staff_86
+  - first:
+      213: -3961122978928811105
+    second: fang_staff_87
+  - first:
+      213: 6562579863341358017
+    second: fang_staff_88
+  - first:
+      213: 663055626649433190
+    second: fang_staff_89
+  - first:
+      213: -2153668209080438969
+    second: fang_staff_90
+  - first:
+      213: -3298913650934925472
+    second: fang_staff_91
+  - first:
+      213: -5857924173859312605
+    second: fang_staff_92
+  - first:
+      213: 7522775735811326163
+    second: fang_staff_93
+  - first:
+      213: 634580367774637344
+    second: fang_staff_94
+  - first:
+      213: 1144399526794653807
+    second: fang_staff_95
+  - first:
+      213: 8706841551571177355
+    second: fang_staff_96
+  - first:
+      213: -6435039351418169506
+    second: fang_staff_97
+  - first:
+      213: 3257287139898308070
+    second: fang_staff_98
+  - first:
+      213: -4586430609212076882
+    second: fang_staff_99
+  - first:
+      213: 6428391984886501620
+    second: fang_staff_100
+  - first:
+      213: 8346721717533187806
+    second: fang_staff_101
+  - first:
+      213: -6423355941865307219
+    second: fang_staff_102
+  - first:
+      213: 5405211198607494799
+    second: fang_staff_103
+  - first:
+      213: 8097997233675139648
+    second: fang_staff_104
+  - first:
+      213: 7719660816278878410
+    second: fang_staff_105
+  - first:
+      213: -3962093791729515374
+    second: fang_staff_106
+  - first:
+      213: 224784134086795774
+    second: fang_staff_107
+  - first:
+      213: -2503599814751693033
+    second: fang_staff_108
+  - first:
+      213: 6371123891835236956
+    second: fang_staff_109
+  - first:
+      213: -5676110442846415801
+    second: fang_staff_110
+  - first:
+      213: -4192635390785019851
+    second: fang_staff_111
+  - first:
+      213: 6786986772200945177
+    second: fang_staff_112
+  - first:
+      213: 1279773710296511247
+    second: fang_staff_113
+  - first:
+      213: -3148895423556903836
+    second: fang_staff_114
+  - first:
+      213: -5214152097468176829
+    second: fang_staff_115
+  - first:
+      213: 2652223911194325369
+    second: fang_staff_116
+  - first:
+      213: -371540245902816141
+    second: fang_staff_117
+  - first:
+      213: 333965870055291345
+    second: fang_staff_118
+  - first:
+      213: -6454136389549628905
+    second: fang_staff_119
+  - first:
+      213: 2238046675315581192
+    second: fang_staff_120
+  - first:
+      213: -4940634489230241987
+    second: fang_staff_121
+  - first:
+      213: 5417268217251456179
+    second: fang_staff_122
+  - first:
+      213: -5217163156343143413
+    second: fang_staff_123
+  - first:
+      213: 7935084736139561773
+    second: fang_staff_124
+  - first:
+      213: 7546923758335001283
+    second: fang_staff_125
+  - first:
+      213: 6656203500645575102
+    second: fang_staff_126
+  - first:
+      213: 7097540483958073456
+    second: fang_staff_127
+  - first:
+      213: 7408882400503777463
+    second: fang_staff_128
+  - first:
+      213: 5348851860475511949
+    second: fang_staff_129
+  - first:
+      213: -3075432220404278573
+    second: fang_staff_130
+  - first:
+      213: -3265362836164785396
+    second: fang_staff_131
+  - first:
+      213: -7380906161081082171
+    second: fang_staff_132
+  - first:
+      213: 8207894959726087602
+    second: fang_staff_133
+  - first:
+      213: -5393019762183484538
+    second: fang_staff_134
+  - first:
+      213: 2694332564616093901
+    second: fang_staff_135
+  - first:
+      213: -6694151552609404678
+    second: fang_staff_136
+  - first:
+      213: 1653901029506594578
+    second: fang_staff_137
+  - first:
+      213: 4078650262644101754
+    second: fang_staff_138
+  - first:
+      213: 7566700564613703796
+    second: fang_staff_139
+  - first:
+      213: 1760706019597597558
+    second: fang_staff_140
+  - first:
+      213: -613219311740486339
+    second: fang_staff_141
+  - first:
+      213: -1768495595003496077
+    second: fang_staff_142
+  - first:
+      213: -2170647147814980626
+    second: fang_staff_143
+  - first:
+      213: -2419639007855340890
+    second: fang_staff_144
+  - first:
+      213: 438887301162008728
+    second: fang_staff_145
+  - first:
+      213: 8108738983620728414
+    second: fang_staff_146
+  - first:
+      213: -2574450561181060171
+    second: fang_staff_147
+  - first:
+      213: -7951460582655591811
+    second: fang_staff_148
+  - first:
+      213: -5047206681079711704
+    second: fang_staff_149
+  - first:
+      213: 6063020452913406922
+    second: fang_staff_150
+  - first:
+      213: 754494960060750015
+    second: fang_staff_151
+  - first:
+      213: -6285551494504598669
+    second: fang_staff_152
+  - first:
+      213: 5696773047187679051
+    second: fang_staff_153
+  - first:
+      213: 2821860199889057702
+    second: fang_staff_154
+  - first:
+      213: -9139666165074292336
+    second: fang_staff_155
+  - first:
+      213: 7171460282895223946
+    second: fang_staff_156
+  - first:
+      213: 6505080833416283819
+    second: fang_staff_157
+  - first:
+      213: -1756180115835254754
+    second: fang_staff_158
+  - first:
+      213: -8825394610538244169
+    second: fang_staff_159
+  - first:
+      213: -8249067900365254860
+    second: fang_staff_160
+  - first:
+      213: 1564773070180184835
+    second: fang_staff_161
+  - first:
+      213: -7701634613934965138
+    second: fang_staff_162
+  - first:
+      213: -7635212109934682858
+    second: fang_staff_163
+  - first:
+      213: -5128644618537295929
+    second: fang_staff_164
+  - first:
+      213: -1033411894397151604
+    second: fang_staff_165
+  - first:
+      213: 7966445702619890136
+    second: fang_staff_166
+  - first:
+      213: -2072132966321676948
+    second: fang_staff_167
+  - first:
+      213: 3040419574306472755
+    second: fang_staff_168
+  - first:
+      213: 1604579382331510219
+    second: fang_staff_169
+  - first:
+      213: -5850368856289802928
+    second: fang_staff_170
+  - first:
+      213: -2088801431335630935
+    second: fang_staff_171
+  - first:
+      213: 3818701111049122869
+    second: fang_staff_172
+  - first:
+      213: -6815021175519726915
+    second: fang_staff_173
+  - first:
+      213: 8269848805102496140
+    second: fang_staff_174
+  - first:
+      213: 1476941943640832916
+    second: fang_staff_175
+  - first:
+      213: -4344869491458428858
+    second: fang_staff_176
+  - first:
+      213: 1250877413214016430
+    second: fang_staff_177
+  - first:
+      213: 5260995993173949707
+    second: fang_staff_178
+  - first:
+      213: -3032207569776738517
+    second: fang_staff_179
+  - first:
+      213: -6236787670149267064
+    second: fang_staff_180
+  - first:
+      213: 6036284283126226246
+    second: fang_staff_181
+  - first:
+      213: 6880434134803647083
+    second: fang_staff_182
+  - first:
+      213: 3374896167776827321
+    second: fang_staff_183
+  - first:
+      213: 4207018270226100650
+    second: fang_staff_184
+  - first:
+      213: 3251802436071770751
+    second: fang_staff_185
+  - first:
+      213: -6651179101934167833
+    second: fang_staff_186
+  - first:
+      213: -3332970562795041355
+    second: fang_staff_187
+  - first:
+      213: -4891912535168484773
+    second: fang_staff_188
+  - first:
+      213: -4931524459884508069
+    second: fang_staff_189
+  - first:
+      213: -1982569520071135738
+    second: fang_staff_190
+  - first:
+      213: 7203181492869409101
+    second: fang_staff_191
+  - first:
+      213: -5000241819794448445
+    second: fang_staff_192
+  - first:
+      213: 5231125658498736923
+    second: fang_staff_193
+  - first:
+      213: -4889063842055850122
+    second: fang_staff_194
+  - first:
+      213: -908813642561287934
+    second: fang_staff_195
+  - first:
+      213: 4011719308469929309
+    second: fang_staff_196
+  - first:
+      213: 731644341483156915
+    second: fang_staff_197
+  - first:
+      213: 7864570805216180822
+    second: fang_staff_198
+  - first:
+      213: 731385282647396627
+    second: fang_staff_199
+  - first:
+      213: 2406300658817383659
+    second: fang_staff_200
+  - first:
+      213: 867379878233015483
+    second: fang_staff_201
+  - first:
+      213: 5429003805646516969
+    second: fang_staff_202
+  - first:
+      213: -6930660376010011779
+    second: fang_staff_203
+  - first:
+      213: 3032968145207448372
+    second: fang_staff_204
+  - first:
+      213: 5569877877115551684
+    second: fang_staff_205
+  - first:
+      213: -1191686577258426471
+    second: fang_staff_206
+  - first:
+      213: 6764479362814353806
+    second: fang_staff_207
+  - first:
+      213: -3621078426438165791
+    second: fang_staff_208
+  - first:
+      213: 4101860717089056817
+    second: fang_staff_209
+  - first:
+      213: 7538255606382022090
+    second: fang_staff_210
+  - first:
+      213: -1257743163949488396
+    second: fang_staff_211
+  - first:
+      213: 2249923072411066575
+    second: fang_staff_212
+  - first:
+      213: 6615704550771151930
+    second: fang_staff_213
+  - first:
+      213: 8126121095979977178
+    second: fang_staff_214
+  - first:
+      213: -6622837004265257253
+    second: fang_staff_215
+  - first:
+      213: 3182017383984363715
+    second: fang_staff_216
+  - first:
+      213: 56538663281818756
+    second: fang_staff_217
+  - first:
+      213: -7100326607730560951
+    second: fang_staff_218
+  - first:
+      213: -8340331854545297179
+    second: fang_staff_219
+  - first:
+      213: -5724706173654501150
+    second: fang_staff_220
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: fang_staff_one_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 604
+        y: 27
+        width: 30
+        height: 21
+      alignment: 9
+      pivot: {x: -0.2, y: 0.0952381}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 95e30e607dbe6c740b9fc0eac7661267
+      internalID: -1230846162
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_idle_1
+      rect:
+        serializedVersion: 2
+        x: 636
+        y: 27
+        width: 30
+        height: 21
+      alignment: 9
+      pivot: {x: -0.2, y: 0.0952381}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 434aae0890feb084cb734e0459a87057
+      internalID: 581926244
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 508
+        y: 26
+        width: 30
+        height: 22
+      alignment: 9
+      pivot: {x: -0.2, y: 0.13636364}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 01be2bde7bcf83148b289d298b02cf28
+      internalID: 1814892575
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_ready_0
+      rect:
+        serializedVersion: 2
+        x: 637
+        y: 58
+        width: 24
+        height: 30
+      alignment: 9
+      pivot: {x: -0.33333334, y: -0.13333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f36e2b66effaad54ca4499aaa2cdf002
+      internalID: 347583659
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_ready_1
+      rect:
+        serializedVersion: 2
+        x: 663
+        y: 58
+        width: 24
+        height: 30
+      alignment: 9
+      pivot: {x: -0.33333334, y: -0.13333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1dd067bcfa8d8754eb51c8f0e42a8f58
+      internalID: -552663702
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 772
+        y: 59
+        width: 24
+        height: 29
+      alignment: 9
+      pivot: {x: -0.33333334, y: -0.13793103}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3df6b9088408e2d45be643789ff82511
+      internalID: -1916724361
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_walk_0
+      rect:
+        serializedVersion: 2
+        x: 689
+        y: 58
+        width: 24
+        height: 30
+      alignment: 9
+      pivot: {x: -0.33333334, y: -0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 911ee626a58d3ab409c68e86d1e2bd76
+      internalID: 1528182714
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_walk_1
+      rect:
+        serializedVersion: 2
+        x: 741
+        y: 59
+        width: 29
+        height: 29
+      alignment: 9
+      pivot: {x: -0.20689656, y: -0.13793103}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8070b019b2a40fb4d927164a379fb530
+      internalID: -1485410751
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_walk_3
+      rect:
+        serializedVersion: 2
+        x: 715
+        y: 58
+        width: 24
+        height: 30
+      alignment: 9
+      pivot: {x: -0.33333334, y: -0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6c7eee6e31cbdf84290ac5284a66b728
+      internalID: 344442187
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_walk_4
+      rect:
+        serializedVersion: 2
+        x: 824
+        y: 59
+        width: 22
+        height: 29
+      alignment: 9
+      pivot: {x: -0.36363637, y: -0.1724138}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cd9eeef0b6761a54a8591179cc827ea1
+      internalID: -1883729391
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_walk_5
+      rect:
+        serializedVersion: 2
+        x: 848
+        y: 59
+        width: 22
+        height: 29
+      alignment: 9
+      pivot: {x: -0.36363637, y: -0.1724138}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a4bac3edfb2f9144faca0d776e7291b3
+      internalID: 1210801432
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 668
+        y: 27
+        width: 30
+        height: 21
+      alignment: 9
+      pivot: {x: -0.16666667, y: 0.23809524}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c02a71450e0626c44837f6fec5206e5e
+      internalID: 321911668
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_die_1
+      rect:
+        serializedVersion: 2
+        x: 175
+        y: 3
+        width: 37
+        height: 16
+      alignment: 9
+      pivot: {x: -0.10810811, y: -0.8125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 16815edc2ce2687468f5a1f257363443
+      internalID: -1361399724
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_die_2
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 2
+        width: 37
+        height: 17
+      alignment: 9
+      pivot: {x: 0, y: -0.9411765}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e464b755cf10ba24db67e3e76dc7b80d
+      internalID: -1617284763
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_die_3
+      rect:
+        serializedVersion: 2
+        x: 876
+        y: 29
+        width: 36
+        height: 19
+      alignment: 9
+      pivot: {x: 0.027777778, y: -0.7894737}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a913a5f00ab9e814aa5aa760d223e79e
+      internalID: 2136483789
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 296
+        y: 52
+        width: 13
+        height: 36
+      alignment: 9
+      pivot: {x: -0.84615386, y: -0.4722222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4b87b5a6bd7136e4cb7cc432ec69dd6f
+      internalID: -1511980083
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 33
+        y: 51
+        width: 17
+        height: 37
+      alignment: 9
+      pivot: {x: -0.1764706, y: -0.5405405}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 89659953b4ab36c47802c24ba4c60465
+      internalID: -1438452902
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 638
+        y: 9
+        width: 39
+        height: 10
+      alignment: 9
+      pivot: {x: -0.2820513, y: -1.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ffbf6cd532de25e479e3162bbe320778
+      internalID: -325605968
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_attack_3
+      rect:
+        serializedVersion: 2
+        x: 313
+        y: 24
+        width: 33
+        height: 24
+      alignment: 9
+      pivot: {x: -0.33333334, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 62417186b8ff3fe4ba095182e6d07012
+      internalID: 435927532
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 61
+        y: 1
+        width: 33
+        height: 18
+      alignment: 9
+      pivot: {x: -0.21212122, y: -0.44444445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d87970c35e6744342adb23f536f622f3
+      internalID: 1580494597
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 380
+        y: 53
+        width: 12
+        height: 35
+      alignment: 9
+      pivot: {x: -0.75, y: -0.028571429}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e87749f2e69b6ca42aaa64c9f3ac6037
+      internalID: 851422253
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 394
+        y: 53
+        width: 12
+        height: 35
+      alignment: 9
+      pivot: {x: -0.75, y: -0.057142857}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aee1659b2e2c4974b96ab6c8a1567d7e
+      internalID: -532854459
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 53
+        width: 12
+        height: 35
+      alignment: 9
+      pivot: {x: -0.75, y: -0.08571429}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6ff49abe060556e4c87fa175216d0b24
+      internalID: 408490640
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_cast_3
+      rect:
+        serializedVersion: 2
+        x: 422
+        y: 53
+        width: 12
+        height: 35
+      alignment: 9
+      pivot: {x: -0.75, y: -0.114285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 37fb1d2521a83bb4cbe52bf4af4b8dcb
+      internalID: 1495466467
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_cast_4
+      rect:
+        serializedVersion: 2
+        x: 449
+        y: 53
+        width: 10
+        height: 35
+      alignment: 9
+      pivot: {x: -1, y: -0.14285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 85e2c5751c5900e46babfe93e0c22ff3
+      internalID: 1759954873
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 461
+        y: 53
+        width: 10
+        height: 35
+      alignment: 9
+      pivot: {x: -1, y: -0.17142858}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b6747fd1ecc16b641b4c75449405fbed
+      internalID: -1970601819
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_cast_6
+      rect:
+        serializedVersion: 2
+        x: 473
+        y: 53
+        width: 10
+        height: 35
+      alignment: 9
+      pivot: {x: -1, y: -0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9f09c700cb324e9449f3da9ce4705591
+      internalID: 883577427
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_cast_7
+      rect:
+        serializedVersion: 2
+        x: 436
+        y: 53
+        width: 11
+        height: 35
+      alignment: 9
+      pivot: {x: -0.8181818, y: -0.22857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 52da7668a8e438743987abff8ffe9c9f
+      internalID: -337077964
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_cast_8
+      rect:
+        serializedVersion: 2
+        x: 485
+        y: 53
+        width: 10
+        height: 35
+      alignment: 9
+      pivot: {x: -0.9, y: -0.25714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c228c017906fbec48af824d0f4086638
+      internalID: -714097142
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_cast_9
+      rect:
+        serializedVersion: 2
+        x: 497
+        y: 53
+        width: 10
+        height: 35
+      alignment: 9
+      pivot: {x: -0.9, y: -0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b9b7bee28eb6d7f4495e55fc26089edc
+      internalID: -1653738191
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_cast_10
+      rect:
+        serializedVersion: 2
+        x: 311
+        y: 52
+        width: 10
+        height: 36
+      alignment: 9
+      pivot: {x: -0.9, y: -0.30555555}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 91a4ae9d6f2f9574cab704a8f86ea359
+      internalID: 2039141744
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_cast_11
+      rect:
+        serializedVersion: 2
+        x: 323
+        y: 52
+        width: 10
+        height: 36
+      alignment: 9
+      pivot: {x: -0.9, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5151e10c4d708cc47b26e10f368efb86
+      internalID: -928120483
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_cast_12
+      rect:
+        serializedVersion: 2
+        x: 100
+        y: 51
+        width: 11
+        height: 37
+      alignment: 9
+      pivot: {x: -0.72727275, y: -0.3243243}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 70ed583c4238afc48bf2dbdd044bef5c
+      internalID: -893094001
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_cast_13
+      rect:
+        serializedVersion: 2
+        x: 335
+        y: 52
+        width: 10
+        height: 36
+      alignment: 9
+      pivot: {x: -0.8, y: -0.3888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5d5405f22c2f30b4fbb9d603d9f89672
+      internalID: 1344121141
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_cast_14
+      rect:
+        serializedVersion: 2
+        x: 347
+        y: 52
+        width: 10
+        height: 36
+      alignment: 9
+      pivot: {x: -0.8, y: -0.41666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 88f5ad8f2dca0be4d9d8f3b11ca807ab
+      internalID: -48162334
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_cast_15
+      rect:
+        serializedVersion: 2
+        x: 165
+        y: 51
+        width: 10
+        height: 37
+      alignment: 9
+      pivot: {x: -0.8, y: -0.4054054}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a1100d446ef63ae4b876788cbb2a8e10
+      internalID: -471554088
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_cast_16
+      rect:
+        serializedVersion: 2
+        x: 177
+        y: 51
+        width: 10
+        height: 37
+      alignment: 9
+      pivot: {x: -0.8, y: -0.43243244}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: da8eb612eccddce40ad9de6ccb59d956
+      internalID: -116110205
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_cast_17
+      rect:
+        serializedVersion: 2
+        x: 189
+        y: 51
+        width: 10
+        height: 37
+      alignment: 9
+      pivot: {x: -0.8, y: -0.45945945}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ab5e1f01a3c5ee140a087c3574246113
+      internalID: -1654352337
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_cast_18
+      rect:
+        serializedVersion: 2
+        x: 113
+        y: 51
+        width: 11
+        height: 37
+      alignment: 9
+      pivot: {x: -0.6363636, y: -0.4864865}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e9cf062ae43667f4b91b09f620d7eaf4
+      internalID: -857474539
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_cast_19
+      rect:
+        serializedVersion: 2
+        x: 201
+        y: 51
+        width: 10
+        height: 37
+      alignment: 9
+      pivot: {x: -0.7, y: -0.5135135}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b74369a56acdc6343a620f64e1a58703
+      internalID: -2114135504
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_cast_20
+      rect:
+        serializedVersion: 2
+        x: 126
+        y: 51
+        width: 11
+        height: 37
+      alignment: 9
+      pivot: {x: -0.6363636, y: -0.5405405}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 83a432a2bbab6824d9cee63fb7df113a
+      internalID: 690431529
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_cast_21
+      rect:
+        serializedVersion: 2
+        x: 139
+        y: 51
+        width: 11
+        height: 37
+      alignment: 9
+      pivot: {x: -0.6363636, y: -0.5675676}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8fe1efb0ea2ff604a8ed9fb73afe7e49
+      internalID: 1589037575
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_cast_22
+      rect:
+        serializedVersion: 2
+        x: 152
+        y: 51
+        width: 11
+        height: 37
+      alignment: 9
+      pivot: {x: -0.6363636, y: -0.5945946}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 74402747bef638d49b9450f7f0ca3774
+      internalID: 1518695546
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_cast_23
+      rect:
+        serializedVersion: 2
+        x: 359
+        y: 53
+        width: 19
+        height: 35
+      alignment: 9
+      pivot: {x: -0.6315789, y: -0.51428574}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 55e66ecd7c73b214fb6d1e56ef909bb2
+      internalID: 1653065299
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_cast_24
+      rect:
+        serializedVersion: 2
+        x: 837
+        y: 29
+        width: 37
+        height: 19
+      alignment: 9
+      pivot: {x: -0.2972973, y: -0.84210527}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 05a789cae8e1a644b9c1e6780f92f1da
+      internalID: -1151716983
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_cast_25
+      rect:
+        serializedVersion: 2
+        x: 407
+        y: 25
+        width: 34
+        height: 23
+      alignment: 9
+      pivot: {x: -0.2647059, y: -0.5217391}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1576110832481774d91a05a4d18d7a4c
+      internalID: 1498024546
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_cast_26
+      rect:
+        serializedVersion: 2
+        x: 890
+        y: 61
+        width: 30
+        height: 27
+      alignment: 9
+      pivot: {x: -0.26666668, y: -0.2962963}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 41c3cf49a3ff4384bafc6ef8c4dc0575
+      internalID: -2037283611
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 473
+        y: 6
+        width: 33
+        height: 13
+      alignment: 9
+      pivot: {x: 0.36363637, y: -0.7692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e797efee2e1573642be738d9a47073eb
+      internalID: 1878559492
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 338
+        y: 5
+        width: 38
+        height: 14
+      alignment: 9
+      pivot: {x: 0.55263156, y: -0.9285714}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5468e1d6daa93134298b8f33e67266b8
+      internalID: 1167539000
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 508
+        y: 7
+        width: 38
+        height: 12
+      alignment: 9
+      pivot: {x: 0.57894737, y: -1.1666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 85b511755c48cd6449eeff627347b6e6
+      internalID: 304545950
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 143
+        y: 22
+        width: 29
+        height: 26
+      alignment: 9
+      pivot: {x: 0.31034482, y: 0.07692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c9be4ffe6c83e974b879f4cec8ecea4c
+      internalID: 554865305
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 253
+        y: 23
+        width: 28
+        height: 25
+      alignment: 9
+      pivot: {x: -0.2857143, y: 0.12}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bcc97d5564566c246bba1026f3161cd8
+      internalID: -1014522024
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 434
+        y: 6
+        width: 37
+        height: 13
+      alignment: 9
+      pivot: {x: -0.2972973, y: -0.53846157}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4b771b1bd94b4e446b7d199fe372a5a5
+      internalID: -1706899319
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 246
+        y: 4
+        width: 38
+        height: 15
+      alignment: 9
+      pivot: {x: -0.34210527, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 08264886c8fbb5f43b479ddb2e272609
+      internalID: -2052655359
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 348
+        y: 24
+        width: 29
+        height: 24
+      alignment: 9
+      pivot: {x: -0.27586207, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b4eb0762bf957c446a9ad6b0182e03e5
+      internalID: -2006428133
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 754
+        y: 9
+        width: 32
+        height: 10
+      alignment: 9
+      pivot: {x: -0.21875, y: -0.8}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fd0b7781c3f82374fa985b43d7243196
+      internalID: 266028513
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 214
+        y: 3
+        width: 30
+        height: 16
+      alignment: 9
+      pivot: {x: -0.2, y: -1.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ce060c24fc0e4c04a8ff2b0a6d261135
+      internalID: -393884497
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 623
+        y: 8
+        width: 13
+        height: 11
+      alignment: 9
+      pivot: {x: 1.9230769, y: -2.2727273}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fdc4d2ffc9cca3947a4a1055afc511c7
+      internalID: 1679682094
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 788
+        y: 9
+        width: 22
+        height: 10
+      alignment: 9
+      pivot: {x: 2.0454545, y: -1.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 44ed98c8aeed0c64aa3a3c65aa540c9b
+      internalID: 670278166
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 326
+        y: 4
+        width: 10
+        height: 15
+      alignment: 9
+      pivot: {x: 0, y: -0.13333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 764fc3ddb259b8c48bdf833216c3b4a0
+      internalID: -2002003031
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 906
+        y: 10
+        width: 37
+        height: 9
+      alignment: 9
+      pivot: {x: -0.21621622, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 20bc4575a38d35240bc02bad28a8e243
+      internalID: -257638062
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_spin_6
+      rect:
+        serializedVersion: 2
+        x: 826
+        y: 10
+        width: 38
+        height: 9
+      alignment: 9
+      pivot: {x: -0.23684211, y: -1.7777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1fc844f11a58f5f4887f6e85b504cbe3
+      internalID: -2103567921
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 246
+        y: 52
+        width: 15
+        height: 36
+      alignment: 9
+      pivot: {x: -0.73333335, y: -0.2777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c1bccfec6515df14282241d47c2b2fd8
+      internalID: 2118581623
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 225
+        y: 52
+        width: 19
+        height: 36
+      alignment: 9
+      pivot: {x: 0, y: -0.6944444}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0117274210a6e7346aeaeac4c9568c92
+      internalID: -1672854685
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 605
+        y: 58
+        width: 30
+        height: 30
+      alignment: 9
+      pivot: {x: 0.26666668, y: -0.96666664}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c2e17e713ba95f549b09062dcacbd44a
+      internalID: 90647198
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 679
+        y: 9
+        width: 38
+        height: 10
+      alignment: 9
+      pivot: {x: -0.31578946, y: -1.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 64fce4e8d1c816649b0f952792be27a2
+      internalID: 1309745631
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 914
+        y: 29
+        width: 36
+        height: 19
+      alignment: 9
+      pivot: {x: -0.30555555, y: 0.21052632}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 36a55aa5f81ee9840a25cbf898381c95
+      internalID: -399957599
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 952
+        y: 29
+        width: 31
+        height: 19
+      alignment: 9
+      pivot: {x: -0.2580645, y: -0.36842105}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 17a733aba9f48864d80319b9753a3a1c
+      internalID: 1085595049
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 534
+        y: 54
+        width: 19
+        height: 34
+      alignment: 9
+      pivot: {x: -0.36842105, y: 0.32352942}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 41da00892e61f794eb7810e88adfe383
+      internalID: 167214200
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 135
+        y: 3
+        width: 38
+        height: 16
+      alignment: 9
+      pivot: {x: -0.31578946, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c305adbbd036c734eb65c1a7df939f1f
+      internalID: -1178794518
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 509
+        y: 54
+        width: 23
+        height: 34
+      alignment: 9
+      pivot: {x: -0.6086956, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8837fdcc528da064ab0e74ab07b055b0
+      internalID: 825022919
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 283
+        y: 23
+        width: 28
+        height: 25
+      alignment: 9
+      pivot: {x: -0.2857143, y: -0.32}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ef6b36242528ec84bafe4de235e26500
+      internalID: 1474152080
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_shout_0
+      rect:
+        serializedVersion: 2
+        x: 798
+        y: 59
+        width: 24
+        height: 29
+      alignment: 9
+      pivot: {x: -0.33333334, y: -0.13793103}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dae3d2fb8d85e794799bf327e19d6bff
+      internalID: 852846812
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 280
+        y: 52
+        width: 14
+        height: 36
+      alignment: 9
+      pivot: {x: -0.85714287, y: -0.44444445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c4a3c5173a80b83418fb027b8d250f00
+      internalID: 1242200594
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 213
+        y: 51
+        width: 10
+        height: 37
+      alignment: 9
+      pivot: {x: -1, y: -0.5945946}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 32bd6593cf7fca84e9282286d900c99b
+      internalID: 1186634736
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 50
+        width: 10
+        height: 38
+      alignment: 9
+      pivot: {x: -1, y: -0.57894737}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0f0cea39888a25744819112a9602a902
+      internalID: 1047932229
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_shout_4
+      rect:
+        serializedVersion: 2
+        x: 69
+        y: 51
+        width: 14
+        height: 37
+      alignment: 9
+      pivot: {x: -0.85714287, y: -0.4054054}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 680d16720681f784a9214f45cf67cb4c
+      internalID: -275508960
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_dual_idle_0
+      rect:
+        serializedVersion: 2
+        x: 739
+        y: 28
+        width: 31
+        height: 20
+      alignment: 9
+      pivot: {x: -0.19354838, y: 0.05}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c1678053b6c3e12459f659bd118c2a78
+      internalID: 1911559399
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_dual_idle_1
+      rect:
+        serializedVersion: 2
+        x: 772
+        y: 28
+        width: 31
+        height: 20
+      alignment: 9
+      pivot: {x: -0.19354838, y: 0.05}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 53b9d173d62336545af01a9b5d458de1
+      internalID: -1740362976
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_dual_idle_2
+      rect:
+        serializedVersion: 2
+        x: 571
+        y: 27
+        width: 31
+        height: 21
+      alignment: 9
+      pivot: {x: -0.19354838, y: 0.0952381}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d71e6a1646a583947bf35cbdd1da017f
+      internalID: 1968629451
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_dual_ready_0
+      rect:
+        serializedVersion: 2
+        x: 980
+        y: 61
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: -0.30769232, y: -0.18518518}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5f99d28dcd316ad4bb57bb86f501e5d3
+      internalID: -1082149483
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_dual_ready_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 21
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: -0.30769232, y: -0.14814815}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cb796b1b6fb4404408a8be7f78044b62
+      internalID: 265894029
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_dual_ready_2
+      rect:
+        serializedVersion: 2
+        x: 922
+        y: 61
+        width: 27
+        height: 27
+      alignment: 9
+      pivot: {x: -0.25925925, y: -0.14814815}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 909574ee5c1fe0346a1644007b9b5df8
+      internalID: -1815149975
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_dual_walk_0
+      rect:
+        serializedVersion: 2
+        x: 951
+        y: 61
+        width: 27
+        height: 27
+      alignment: 9
+      pivot: {x: -0.25925925, y: -0.18518518}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 01d2afea71ef7cd4c9435cae0a2fd1e9
+      internalID: 1910215547
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_dual_walk_1
+      rect:
+        serializedVersion: 2
+        x: 79
+        y: 22
+        width: 30
+        height: 26
+      alignment: 9
+      pivot: {x: -0.2, y: -0.15384616}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2edda04c73a19e045a4f063554e132cf
+      internalID: 955358745
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_dual_walk_2
+      rect:
+        serializedVersion: 2
+        x: 111
+        y: 22
+        width: 30
+        height: 26
+      alignment: 9
+      pivot: {x: -0.2, y: -0.15384616}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6a35f35cc7111c74185a79c34b725b83
+      internalID: -1452109477
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_dual_walk_3
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 21
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: -0.30769232, y: -0.18518518}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d6e142644ece2c44496597c3060e1a8d
+      internalID: 1646677145
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_dual_walk_4
+      rect:
+        serializedVersion: 2
+        x: 203
+        y: 22
+        width: 23
+        height: 26
+      alignment: 9
+      pivot: {x: -0.3478261, y: -0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 609738fad772d4048b4e3b689d04fa69
+      internalID: -95817798
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_dual_walk_5
+      rect:
+        serializedVersion: 2
+        x: 228
+        y: 22
+        width: 23
+        height: 26
+      alignment: 9
+      pivot: {x: -0.3478261, y: -0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e3e63248d786d2a40a20e0b15053dc9c
+      internalID: -1693962186
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_dual_die_0
+      rect:
+        serializedVersion: 2
+        x: 805
+        y: 28
+        width: 30
+        height: 20
+      alignment: 9
+      pivot: {x: -0.16666667, y: 0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2b5ac1f5784866748b55c6f72af09888
+      internalID: 900037631
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_dual_attack_0
+      rect:
+        serializedVersion: 2
+        x: 85
+        y: 51
+        width: 13
+        height: 37
+      alignment: 9
+      pivot: {x: -0.46153846, y: -0.5135135}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 497da66604638ff4f9cba9ac286863c7
+      internalID: -1977609107
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_dual_attack_1
+      rect:
+        serializedVersion: 2
+        x: 866
+        y: 10
+        width: 38
+        height: 9
+      alignment: 9
+      pivot: {x: -0.28947368, y: -1.8888888}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 31975bcac159db64282300555c7c4944
+      internalID: -774167348
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_dual_attack_2
+      rect:
+        serializedVersion: 2
+        x: 472
+        y: 26
+        width: 34
+        height: 22
+      alignment: 9
+      pivot: {x: -0.2647059, y: 0.045454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 64a4d931703c57641a4d8282a813705d
+      internalID: -615936946
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_dual_attack_3
+      rect:
+        serializedVersion: 2
+        x: 985
+        y: 29
+        width: 30
+        height: 19
+      alignment: 9
+      pivot: {x: -0.2, y: -0.10526316}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 207ba753524008a4caebb847377d8d41
+      internalID: 1587215968
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_dual_attack_4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 29
+        height: 19
+      alignment: 9
+      pivot: {x: -0.1724138, y: -0.6315789}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 71bb5adfe14c01e459291eca8e542ca9
+      internalID: 265895484
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_dual_attack_5
+      rect:
+        serializedVersion: 2
+        x: 443
+        y: 25
+        width: 27
+        height: 23
+      alignment: 9
+      pivot: {x: -0.22222222, y: -0.4347826}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 34f00ccb1f0fe7948906c9afa8fbcd62
+      internalID: 1082731588
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_dual_attack_6
+      rect:
+        serializedVersion: 2
+        x: 379
+        y: 24
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: -0.30769232, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d2ce2c9f4ae90144fa5cfc5cffa68335
+      internalID: -1205826415
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_dual_spin_0
+      rect:
+        serializedVersion: 2
+        x: 719
+        y: 9
+        width: 33
+        height: 10
+      alignment: 9
+      pivot: {x: -0.18181819, y: -1.3}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f085699134525c942aeba8d61ff93847
+      internalID: -43779893
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_dual_spin_1
+      rect:
+        serializedVersion: 2
+        x: 31
+        y: 0
+        width: 28
+        height: 19
+      alignment: 9
+      pivot: {x: -0.25, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fba8bd0349605504b9564890f8d2b623
+      internalID: 564043375
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_dual_spin_2
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 5
+        width: 14
+        height: 14
+      alignment: 9
+      pivot: {x: 1.7857143, y: -1.9285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 43e9f2e0e769f2347b3124505cbac585
+      internalID: -256235740
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_dual_spin_3
+      rect:
+        serializedVersion: 2
+        x: 586
+        y: 7
+        width: 35
+        height: 12
+      alignment: 9
+      pivot: {x: 1.2285714, y: -1.1666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 90607882603a722498da22c8caa88a4f
+      internalID: 500965482
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_dual_spin_4
+      rect:
+        serializedVersion: 2
+        x: 812
+        y: 9
+        width: 12
+        height: 10
+      alignment: 9
+      pivot: {x: 0.083333336, y: -0.9}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2f24f54c1aee664429ec803a8d7121ed
+      internalID: 1001566849
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_dual_spin_5
+      rect:
+        serializedVersion: 2
+        x: 548
+        y: 7
+        width: 36
+        height: 12
+      alignment: 9
+      pivot: {x: -0.22222222, y: -1.1666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1d6c5a3af9c56574ba905ff98b2cf113
+      internalID: -1895789755
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_dual_spin_6
+      rect:
+        serializedVersion: 2
+        x: 378
+        y: 5
+        width: 38
+        height: 14
+      alignment: 9
+      pivot: {x: -0.21052632, y: -1.1428572}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2bcf0b117d5e4b14c82b24f1568bfd0b
+      internalID: 492145492
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_dual_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 263
+        y: 52
+        width: 15
+        height: 36
+      alignment: 9
+      pivot: {x: -0.6666667, y: -0.3611111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 02d57b46464927044b9d555db918325d
+      internalID: 1603157723
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_dual_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 52
+        y: 51
+        width: 15
+        height: 37
+      alignment: 9
+      pivot: {x: -0.26666668, y: -0.6216216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2099f24138e2e2c41916f7382045834d
+      internalID: -599249210
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_dual_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 12
+        y: 51
+        width: 19
+        height: 37
+      alignment: 9
+      pivot: {x: -0.05263158, y: -0.6486486}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c49c0876ec130704a84b2ab636d7e646
+      internalID: 1547630467
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_dual_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 286
+        y: 4
+        width: 38
+        height: 15
+      alignment: 9
+      pivot: {x: -0.31578946, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b54829d4a9e6e0b488edee47337a61a1
+      internalID: 1694236038
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_dual_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 700
+        y: 28
+        width: 37
+        height: 20
+      alignment: 9
+      pivot: {x: -0.27027026, y: 0.05}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2b6e97fd41e7ac14baeea92abd6489ed
+      internalID: 62902034
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_dual_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 540
+        y: 26
+        width: 29
+        height: 22
+      alignment: 9
+      pivot: {x: -0.27586207, y: -0.36363637}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f0bd5c5e37a575c42a2e75544ea08927
+      internalID: -1925082290
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_dual_double_3
+      rect:
+        serializedVersion: 2
+        x: 555
+        y: 57
+        width: 28
+        height: 31
+      alignment: 9
+      pivot: {x: -0.4642857, y: -0.38709676}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 40cb047081bb95241a8dacac6f43e2d7
+      internalID: -680545137
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_dual_double_4
+      rect:
+        serializedVersion: 2
+        x: 872
+        y: 59
+        width: 16
+        height: 29
+      alignment: 9
+      pivot: {x: -0.5, y: -0.51724136}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 948b55d1f3831524b8eff5da594ced24
+      internalID: -24751264
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_dual_double_5
+      rect:
+        serializedVersion: 2
+        x: 585
+        y: 57
+        width: 18
+        height: 31
+      alignment: 9
+      pivot: {x: -0.33333334, y: -0.3548387}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b13150772043ebf49abde8bdf1bf8508
+      internalID: 15818447
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_dual_double_6
+      rect:
+        serializedVersion: 2
+        x: 56
+        y: 21
+        width: 21
+        height: 27
+      alignment: 9
+      pivot: {x: -0.2857143, y: -0.4074074}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 764aec9fb9795344799b944077cb8cc2
+      internalID: -25387716
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_dual_shout_0
+      rect:
+        serializedVersion: 2
+        x: 174
+        y: 22
+        width: 27
+        height: 26
+      alignment: 9
+      pivot: {x: -0.25925925, y: -0.15384616}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cf8cc11a45ad6814c92d34a49683262a
+      internalID: 2145978557
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 51c3d2e54df801348bc42fb4313d2074
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      fang_staff_dual_attack_0: -1977609107
+      fang_staff_dual_attack_1: -774167348
+      fang_staff_dual_attack_2: -615936946
+      fang_staff_dual_attack_3: 1587215968
+      fang_staff_dual_attack_4: 265895484
+      fang_staff_dual_attack_5: 1082731588
+      fang_staff_dual_attack_6: -1205826415
+      fang_staff_dual_die_0: 900037631
+      fang_staff_dual_double_3: -680545137
+      fang_staff_dual_double_4: -24751264
+      fang_staff_dual_double_5: 15818447
+      fang_staff_dual_double_6: -25387716
+      fang_staff_dual_heavy_0: 1603157723
+      fang_staff_dual_heavy_1: -599249210
+      fang_staff_dual_heavy_2: 1547630467
+      fang_staff_dual_heavy_3: 1694236038
+      fang_staff_dual_heavy_4: 62902034
+      fang_staff_dual_heavy_5: -1925082290
+      fang_staff_dual_idle_0: 1911559399
+      fang_staff_dual_idle_1: -1740362976
+      fang_staff_dual_idle_2: 1968629451
+      fang_staff_dual_ready_0: -1082149483
+      fang_staff_dual_ready_1: 265894029
+      fang_staff_dual_ready_2: -1815149975
+      fang_staff_dual_shout_0: 2145978557
+      fang_staff_dual_spin_0: -43779893
+      fang_staff_dual_spin_1: 564043375
+      fang_staff_dual_spin_2: -256235740
+      fang_staff_dual_spin_3: 500965482
+      fang_staff_dual_spin_4: 1001566849
+      fang_staff_dual_spin_5: -1895789755
+      fang_staff_dual_spin_6: 492145492
+      fang_staff_dual_walk_0: 1910215547
+      fang_staff_dual_walk_1: 955358745
+      fang_staff_dual_walk_2: -1452109477
+      fang_staff_dual_walk_3: 1646677145
+      fang_staff_dual_walk_4: -95817798
+      fang_staff_dual_walk_5: -1693962186
+      fang_staff_one_handed_attack_0: -1511980083
+      fang_staff_one_handed_attack_1: -1438452902
+      fang_staff_one_handed_attack_2: -325605968
+      fang_staff_one_handed_attack_3: 435927532
+      fang_staff_one_handed_attack_4: 1580494597
+      fang_staff_one_handed_cast_0: 851422253
+      fang_staff_one_handed_cast_1: -532854459
+      fang_staff_one_handed_cast_10: 2039141744
+      fang_staff_one_handed_cast_11: -928120483
+      fang_staff_one_handed_cast_12: -893094001
+      fang_staff_one_handed_cast_13: 1344121141
+      fang_staff_one_handed_cast_14: -48162334
+      fang_staff_one_handed_cast_15: -471554088
+      fang_staff_one_handed_cast_16: -116110205
+      fang_staff_one_handed_cast_17: -1654352337
+      fang_staff_one_handed_cast_18: -857474539
+      fang_staff_one_handed_cast_19: -2114135504
+      fang_staff_one_handed_cast_2: 408490640
+      fang_staff_one_handed_cast_20: 690431529
+      fang_staff_one_handed_cast_21: 1589037575
+      fang_staff_one_handed_cast_22: 1518695546
+      fang_staff_one_handed_cast_23: 1653065299
+      fang_staff_one_handed_cast_24: -1151716983
+      fang_staff_one_handed_cast_25: 1498024546
+      fang_staff_one_handed_cast_26: -2037283611
+      fang_staff_one_handed_cast_3: 1495466467
+      fang_staff_one_handed_cast_4: 1759954873
+      fang_staff_one_handed_cast_5: -1970601819
+      fang_staff_one_handed_cast_6: 883577427
+      fang_staff_one_handed_cast_7: -337077964
+      fang_staff_one_handed_cast_8: -714097142
+      fang_staff_one_handed_cast_9: -1653738191
+      fang_staff_one_handed_die_0: 321911668
+      fang_staff_one_handed_die_1: -1361399724
+      fang_staff_one_handed_die_2: -1617284763
+      fang_staff_one_handed_die_3: 2136483789
+      fang_staff_one_handed_double_4: 167214200
+      fang_staff_one_handed_double_5: -1178794518
+      fang_staff_one_handed_double_6: 825022919
+      fang_staff_one_handed_double_7: 1474152080
+      fang_staff_one_handed_heavy_0: 2118581623
+      fang_staff_one_handed_heavy_1: -1672854685
+      fang_staff_one_handed_heavy_2: 90647198
+      fang_staff_one_handed_heavy_3: 1309745631
+      fang_staff_one_handed_heavy_4: -399957599
+      fang_staff_one_handed_heavy_5: 1085595049
+      fang_staff_one_handed_idle_0: -1230846162
+      fang_staff_one_handed_idle_1: 581926244
+      fang_staff_one_handed_idle_2: 1814892575
+      fang_staff_one_handed_ready_0: 347583659
+      fang_staff_one_handed_ready_1: -552663702
+      fang_staff_one_handed_ready_2: -1916724361
+      fang_staff_one_handed_shout_0: 852846812
+      fang_staff_one_handed_shout_1: 1242200594
+      fang_staff_one_handed_shout_2: 1186634736
+      fang_staff_one_handed_shout_3: 1047932229
+      fang_staff_one_handed_shout_4: -275508960
+      fang_staff_one_handed_spin_0: 266028513
+      fang_staff_one_handed_spin_1: -393884497
+      fang_staff_one_handed_spin_2: 1679682094
+      fang_staff_one_handed_spin_3: 670278166
+      fang_staff_one_handed_spin_4: -2002003031
+      fang_staff_one_handed_spin_5: -257638062
+      fang_staff_one_handed_spin_6: -2103567921
+      fang_staff_one_handed_sweep_0: 1878559492
+      fang_staff_one_handed_sweep_1: 1167539000
+      fang_staff_one_handed_sweep_2: 304545950
+      fang_staff_one_handed_sweep_3: 554865305
+      fang_staff_one_handed_sweep_4: -1014522024
+      fang_staff_one_handed_sweep_5: -1706899319
+      fang_staff_one_handed_sweep_6: -2052655359
+      fang_staff_one_handed_sweep_7: -2006428133
+      fang_staff_one_handed_walk_0: 1528182714
+      fang_staff_one_handed_walk_1: -1485410751
+      fang_staff_one_handed_walk_3: 344442187
+      fang_staff_one_handed_walk_4: -1883729391
+      fang_staff_one_handed_walk_5: 1210801432
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

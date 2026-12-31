@@ -1,0 +1,3227 @@
+fileFormatVersion: 2
+guid: 17bd56e9c4bff5f4b95c84f696ef1521
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 995847529016853671
+    second: fang_axe_0
+  - first:
+      213: -2827920427639090954
+    second: fang_axe_1
+  - first:
+      213: 2366170957646069736
+    second: fang_axe_2
+  - first:
+      213: -3627876718208351325
+    second: fang_axe_3
+  - first:
+      213: -658835782081134472
+    second: fang_axe_4
+  - first:
+      213: -4154990090632055126
+    second: fang_axe_5
+  - first:
+      213: -5271305907227627097
+    second: fang_axe_6
+  - first:
+      213: -859810126845671035
+    second: fang_axe_7
+  - first:
+      213: 8500923076297982188
+    second: fang_axe_8
+  - first:
+      213: 4219462392799961894
+    second: fang_axe_9
+  - first:
+      213: -8755896002638044074
+    second: fang_axe_10
+  - first:
+      213: 5739381090008982133
+    second: fang_axe_11
+  - first:
+      213: 5569680876102513294
+    second: fang_axe_12
+  - first:
+      213: 2292122284080970166
+    second: fang_axe_13
+  - first:
+      213: 3818511998185566101
+    second: fang_axe_14
+  - first:
+      213: -1089877740064043547
+    second: fang_axe_15
+  - first:
+      213: -5230205899719046779
+    second: fang_axe_16
+  - first:
+      213: -3074746304913197539
+    second: fang_axe_17
+  - first:
+      213: -8922466772978344717
+    second: fang_axe_18
+  - first:
+      213: 6269382077993049979
+    second: fang_axe_19
+  - first:
+      213: -1279036627009271151
+    second: fang_axe_20
+  - first:
+      213: -7561869750002203209
+    second: fang_axe_21
+  - first:
+      213: 997457178437156502
+    second: fang_axe_22
+  - first:
+      213: 1028044320167435598
+    second: fang_axe_23
+  - first:
+      213: -8059373169767743744
+    second: fang_axe_24
+  - first:
+      213: 8612570596190626050
+    second: fang_axe_25
+  - first:
+      213: -2339430316443211736
+    second: fang_axe_26
+  - first:
+      213: -8156624290121460356
+    second: fang_axe_27
+  - first:
+      213: -1484573592236218045
+    second: fang_axe_28
+  - first:
+      213: 7184778379041189673
+    second: fang_axe_29
+  - first:
+      213: -59812534399929801
+    second: fang_axe_30
+  - first:
+      213: 6268152550887143862
+    second: fang_axe_31
+  - first:
+      213: 4716767111155867860
+    second: fang_axe_32
+  - first:
+      213: -1610794954214539890
+    second: fang_axe_33
+  - first:
+      213: -3563743739196950338
+    second: fang_axe_34
+  - first:
+      213: 4866842570428105479
+    second: fang_axe_35
+  - first:
+      213: 8694692817808606358
+    second: fang_axe_36
+  - first:
+      213: 7879228034151909597
+    second: fang_axe_37
+  - first:
+      213: -5879097316333049280
+    second: fang_axe_38
+  - first:
+      213: -2527411956041192158
+    second: fang_axe_39
+  - first:
+      213: 5121734329865855113
+    second: fang_axe_40
+  - first:
+      213: -3190283966550833640
+    second: fang_axe_41
+  - first:
+      213: 7043948705334321968
+    second: fang_axe_42
+  - first:
+      213: 1353338121857900768
+    second: fang_axe_43
+  - first:
+      213: 2956087214720243949
+    second: fang_axe_44
+  - first:
+      213: -6565569475023035097
+    second: fang_axe_45
+  - first:
+      213: -7183412379677648611
+    second: fang_axe_46
+  - first:
+      213: -7121538562675104873
+    second: fang_axe_47
+  - first:
+      213: 6586085607709933511
+    second: fang_axe_48
+  - first:
+      213: 9194011590449679583
+    second: fang_axe_49
+  - first:
+      213: -8067020814388712195
+    second: fang_axe_50
+  - first:
+      213: 3952497918311056716
+    second: fang_axe_51
+  - first:
+      213: 119911779327699195
+    second: fang_axe_52
+  - first:
+      213: 5533164685991026249
+    second: fang_axe_53
+  - first:
+      213: -3356357328850886368
+    second: fang_axe_54
+  - first:
+      213: 4879733507343725078
+    second: fang_axe_55
+  - first:
+      213: -2471963422511415898
+    second: fang_axe_56
+  - first:
+      213: -6375707452862134309
+    second: fang_axe_57
+  - first:
+      213: 3309939959621206070
+    second: fang_axe_58
+  - first:
+      213: 7054773877040200832
+    second: fang_axe_59
+  - first:
+      213: 1622558034901807230
+    second: fang_axe_60
+  - first:
+      213: -5570019863503729447
+    second: fang_axe_61
+  - first:
+      213: -8237742532962008659
+    second: fang_axe_62
+  - first:
+      213: 127246699140397449
+    second: fang_axe_63
+  - first:
+      213: 8484596131488000077
+    second: fang_axe_64
+  - first:
+      213: 8626914310198476661
+    second: fang_axe_65
+  - first:
+      213: -7432725622614308896
+    second: fang_axe_66
+  - first:
+      213: -3956769239126289157
+    second: fang_axe_67
+  - first:
+      213: -3382644556452891951
+    second: fang_axe_68
+  - first:
+      213: 1346297123066129016
+    second: fang_axe_69
+  - first:
+      213: -1552001356407839671
+    second: fang_axe_70
+  - first:
+      213: -2505518912814482511
+    second: fang_axe_71
+  - first:
+      213: -4501815208652674726
+    second: fang_axe_72
+  - first:
+      213: -3350280269593077091
+    second: fang_axe_73
+  - first:
+      213: 8948929622277310714
+    second: fang_axe_74
+  - first:
+      213: -6713967720031514006
+    second: fang_axe_75
+  - first:
+      213: -7824984855760876917
+    second: fang_axe_76
+  - first:
+      213: 266202840461223961
+    second: fang_axe_77
+  - first:
+      213: 9080649258553368378
+    second: fang_axe_78
+  - first:
+      213: 3129509635218272335
+    second: fang_axe_79
+  - first:
+      213: -5937808975074869864
+    second: fang_axe_80
+  - first:
+      213: -6270551941702884788
+    second: fang_axe_81
+  - first:
+      213: 3007900574632195533
+    second: fang_axe_82
+  - first:
+      213: -6560171591404206916
+    second: fang_axe_83
+  - first:
+      213: -4628130915720784705
+    second: fang_axe_84
+  - first:
+      213: -1847254055429225760
+    second: fang_axe_85
+  - first:
+      213: -1495825019130877351
+    second: fang_axe_86
+  - first:
+      213: -1313751336322517043
+    second: fang_axe_87
+  - first:
+      213: -8192209279822741681
+    second: fang_axe_88
+  - first:
+      213: -2319006556172537192
+    second: fang_axe_89
+  - first:
+      213: 5905760612958629343
+    second: fang_axe_90
+  - first:
+      213: -921976936543448113
+    second: fang_axe_91
+  - first:
+      213: 3759586843488325977
+    second: fang_axe_92
+  - first:
+      213: -6788520419387663064
+    second: fang_axe_93
+  - first:
+      213: -6050498883804494698
+    second: fang_axe_94
+  - first:
+      213: 4204776220447256486
+    second: fang_axe_95
+  - first:
+      213: 5497112037723024296
+    second: fang_axe_96
+  - first:
+      213: 3885125573115806123
+    second: fang_axe_97
+  - first:
+      213: 5527701768273627697
+    second: fang_axe_98
+  - first:
+      213: -6692719458973041122
+    second: fang_axe_99
+  - first:
+      213: -623104057719544565
+    second: fang_axe_100
+  - first:
+      213: 5949152451094158175
+    second: fang_axe_101
+  - first:
+      213: -670236088726127698
+    second: fang_axe_102
+  - first:
+      213: 8674170920275688365
+    second: fang_axe_103
+  - first:
+      213: 5096296612829695064
+    second: fang_axe_104
+  - first:
+      213: -5923338183602981968
+    second: fang_axe_105
+  - first:
+      213: -2936387938509509450
+    second: fang_axe_106
+  - first:
+      213: -8607818155767265215
+    second: fang_axe_107
+  - first:
+      213: -596891077742303951
+    second: fang_axe_108
+  - first:
+      213: 638138254834528584
+    second: fang_axe_109
+  - first:
+      213: 1551198274655087185
+    second: fang_axe_110
+  - first:
+      213: 2244623630474398001
+    second: fang_axe_111
+  - first:
+      213: -2233219571022378136
+    second: fang_axe_112
+  - first:
+      213: -7179523191347227420
+    second: fang_axe_113
+  - first:
+      213: 8520900795662952140
+    second: fang_axe_114
+  - first:
+      213: 5382370464073381935
+    second: fang_axe_115
+  - first:
+      213: 1841447112775867597
+    second: fang_axe_116
+  - first:
+      213: 5587981894076709862
+    second: fang_axe_117
+  - first:
+      213: 8582344746987610227
+    second: fang_axe_118
+  - first:
+      213: 8988922198096545181
+    second: fang_axe_119
+  - first:
+      213: 3182044807926800129
+    second: fang_axe_120
+  - first:
+      213: 4944846074548032828
+    second: fang_axe_121
+  - first:
+      213: 6883891294307626757
+    second: fang_axe_122
+  - first:
+      213: 6207406183653406538
+    second: fang_axe_123
+  - first:
+      213: -7476273395718640730
+    second: fang_axe_124
+  - first:
+      213: 1072857567746750071
+    second: fang_axe_125
+  - first:
+      213: 4861742684203671022
+    second: fang_axe_126
+  - first:
+      213: 8097169781095050776
+    second: fang_axe_127
+  - first:
+      213: -4090137220459905443
+    second: fang_axe_128
+  - first:
+      213: 929935118719392344
+    second: fang_axe_129
+  - first:
+      213: 1332194735688065019
+    second: fang_axe_130
+  - first:
+      213: 5100769562524257458
+    second: fang_axe_131
+  - first:
+      213: -1501181202504028938
+    second: fang_axe_132
+  - first:
+      213: -7743790658922272103
+    second: fang_axe_133
+  - first:
+      213: 8794046881970954212
+    second: fang_axe_134
+  - first:
+      213: 9062665289135989824
+    second: fang_axe_135
+  - first:
+      213: 7440166504068469685
+    second: fang_axe_136
+  - first:
+      213: -9220389658997875507
+    second: fang_axe_137
+  - first:
+      213: 4222829450801968727
+    second: fang_axe_138
+  - first:
+      213: 2246560341190655813
+    second: fang_axe_139
+  - first:
+      213: -2561494467695857702
+    second: fang_axe_140
+  - first:
+      213: 2194768053956567556
+    second: fang_axe_141
+  - first:
+      213: -7336765673849430919
+    second: fang_axe_142
+  - first:
+      213: -8876951765137520945
+    second: fang_axe_143
+  - first:
+      213: -8205795486894573511
+    second: fang_axe_144
+  - first:
+      213: 393372916997481035
+    second: fang_axe_145
+  - first:
+      213: 949882437712842217
+    second: fang_axe_146
+  - first:
+      213: -905374944080319644
+    second: fang_axe_147
+  - first:
+      213: -2188578564889507291
+    second: fang_axe_148
+  - first:
+      213: -867701933996454324
+    second: fang_axe_149
+  - first:
+      213: -7550210475805448769
+    second: fang_axe_150
+  - first:
+      213: -7273063907078256079
+    second: fang_axe_151
+  - first:
+      213: 5918771772001041790
+    second: fang_axe_152
+  - first:
+      213: 9188931889963881043
+    second: fang_axe_153
+  - first:
+      213: -1042536670766146864
+    second: fang_axe_154
+  - first:
+      213: -3776525671821989394
+    second: fang_axe_155
+  - first:
+      213: -2231884892138581364
+    second: fang_axe_156
+  - first:
+      213: 5633266342675422887
+    second: fang_axe_157
+  - first:
+      213: -9128220352893697419
+    second: fang_axe_158
+  - first:
+      213: 5131610640576742452
+    second: fang_axe_159
+  - first:
+      213: -6231927868693743646
+    second: fang_axe_160
+  - first:
+      213: 1300343823363199754
+    second: fang_axe_161
+  - first:
+      213: 929184221544544048
+    second: fang_axe_162
+  - first:
+      213: -2065737153641157697
+    second: fang_axe_163
+  - first:
+      213: 106693871701545726
+    second: fang_axe_164
+  - first:
+      213: 1721029604215386447
+    second: fang_axe_165
+  - first:
+      213: -1305801941723666106
+    second: fang_axe_166
+  - first:
+      213: 5472824792503544097
+    second: fang_axe_167
+  - first:
+      213: 4429603520713925855
+    second: fang_axe_168
+  - first:
+      213: -4305202605609377808
+    second: fang_axe_169
+  - first:
+      213: 2445771666795702467
+    second: fang_axe_170
+  - first:
+      213: -449067201574694747
+    second: fang_axe_171
+  - first:
+      213: -1650376756824293249
+    second: fang_axe_172
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: fang_axe_one_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 400
+        y: 24
+        width: 27
+        height: 19
+      alignment: 9
+      pivot: {x: -0.2962963, y: 0.10526316}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 90e48eaab2a7fca449a76c5f77bdd34e
+      internalID: 1112243165
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_idle_1
+      rect:
+        serializedVersion: 2
+        x: 317
+        y: 23
+        width: 27
+        height: 20
+      alignment: 9
+      pivot: {x: -0.2962963, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 287dc80431cbd5a42bfda24176b155f8
+      internalID: -1804885764
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 429
+        y: 24
+        width: 27
+        height: 19
+      alignment: 9
+      pivot: {x: -0.2962963, y: 0.15789473}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e19fabcfb7f335a468c98b34f229dd5f
+      internalID: -1333492740
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_ready_0
+      rect:
+        serializedVersion: 2
+        x: 866
+        y: 48
+        width: 22
+        height: 24
+      alignment: 9
+      pivot: {x: -0.45454547, y: -0.41666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ecda7a38fa2fae54ca3a21aaeea0c895
+      internalID: -841390469
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_ready_1
+      rect:
+        serializedVersion: 2
+        x: 890
+        y: 48
+        width: 22
+        height: 24
+      alignment: 9
+      pivot: {x: -0.45454547, y: -0.375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 572d7ea1e41331d4d8187c6bd8f1356c
+      internalID: -1027784277
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 914
+        y: 48
+        width: 22
+        height: 24
+      alignment: 9
+      pivot: {x: -0.45454547, y: -0.375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e33d36430e7f2984397ea9010c12b3df
+      internalID: 877164217
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_walk_0
+      rect:
+        serializedVersion: 2
+        x: 938
+        y: 48
+        width: 22
+        height: 24
+      alignment: 9
+      pivot: {x: -0.45454547, y: -0.41666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 10acf4002feca5c4d84a8db9f44b5c1f
+      internalID: -602878935
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_walk_1
+      rect:
+        serializedVersion: 2
+        x: 841
+        y: 48
+        width: 23
+        height: 24
+      alignment: 9
+      pivot: {x: -0.47826087, y: -0.375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ed388bea04376b443a0ceca5652b3015
+      internalID: -1381260577
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_walk_4
+      rect:
+        serializedVersion: 2
+        x: 653
+        y: 47
+        width: 21
+        height: 25
+      alignment: 9
+      pivot: {x: -0.42857143, y: -0.36}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b04866483bdad2f45a1b7497d91aaf82
+      internalID: -1292963832
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_walk_5
+      rect:
+        serializedVersion: 2
+        x: 676
+        y: 47
+        width: 21
+        height: 25
+      alignment: 9
+      pivot: {x: -0.42857143, y: -0.36}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cb5f309ab44466d4fbaabb656e805923
+      internalID: 544752946
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 458
+        y: 24
+        width: 27
+        height: 19
+      alignment: 9
+      pivot: {x: -0.22222222, y: 0.2631579}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 41484d77cdba96240bf42ae3f9a5f06d
+      internalID: 982867511
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_die_1
+      rect:
+        serializedVersion: 2
+        x: 85
+        y: 1
+        width: 28
+        height: 17
+      alignment: 9
+      pivot: {x: -0.39285713, y: -0.5882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b949447c081a16a4e9e3b1fb8b8d5527
+      internalID: 1465328593
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_die_2
+      rect:
+        serializedVersion: 2
+        x: 873
+        y: 25
+        width: 25
+        height: 18
+      alignment: 9
+      pivot: {x: -0.28, y: -0.9444444}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 821c63e841404f7478ba712c124d76d6
+      internalID: -2099332786
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_die_3
+      rect:
+        serializedVersion: 2
+        x: 900
+        y: 25
+        width: 25
+        height: 18
+      alignment: 9
+      pivot: {x: -0.24, y: -0.9444444}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2d2778355801dcb4ca29a2513aa5e500
+      internalID: 1897166112
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 47
+        y: 0
+        width: 17
+        height: 18
+      alignment: 9
+      pivot: {x: -0.64705884, y: -1.7777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 48f850a56f4a7df46a256402ae93aaf4
+      internalID: 588421158
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 157
+        y: 46
+        width: 18
+        height: 26
+      alignment: 9
+      pivot: {x: -0.11111111, y: -1.0384616}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c0ed9eaf582612542a682aaf4e6c0216
+      internalID: 2090427231
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 202
+        y: 1
+        width: 25
+        height: 17
+      alignment: 9
+      pivot: {x: -0.84, y: -0.5882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 246fa95ea5f3b92418ea0a8ec0bd5b58
+      internalID: -190702079
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_attack_3
+      rect:
+        serializedVersion: 2
+        x: 630
+        y: 24
+        width: 24
+        height: 19
+      alignment: 9
+      pivot: {x: -0.7916667, y: 0.21052632}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0dd5ee50cf9c9984daa13f586bd45db2
+      internalID: 2104114859
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 927
+        y: 25
+        width: 25
+        height: 18
+      alignment: 9
+      pivot: {x: -0.44, y: -0.5555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8e1bb9dee108ac24a8b3f1832d12ff40
+      internalID: 1391835030
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 521
+        y: 46
+        width: 16
+        height: 26
+      alignment: 9
+      pivot: {x: -0.5625, y: -0.30769232}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 15009acda65a9734d930dd902f8d7914
+      internalID: 1451627628
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 539
+        y: 46
+        width: 16
+        height: 26
+      alignment: 9
+      pivot: {x: -0.5625, y: -0.34615386}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: db82c732fb956cb4baee5ed065b3da9a
+      internalID: 738687959
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 217
+        y: 46
+        width: 17
+        height: 26
+      alignment: 9
+      pivot: {x: -0.47058824, y: -0.3846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a0d775e014c426142a5e2f75452036ae
+      internalID: -1701253419
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_cast_3
+      rect:
+        serializedVersion: 2
+        x: 236
+        y: 46
+        width: 17
+        height: 26
+      alignment: 9
+      pivot: {x: -0.47058824, y: -0.42307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f8c4e522369811a41b84cda51158dd07
+      internalID: -595130932
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_cast_4
+      rect:
+        serializedVersion: 2
+        x: 255
+        y: 46
+        width: 17
+        height: 26
+      alignment: 9
+      pivot: {x: -0.47058824, y: -0.46153846}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6b6b3bf208e9ad747a03a0e24369400a
+      internalID: 1157669817
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 274
+        y: 46
+        width: 17
+        height: 26
+      alignment: 9
+      pivot: {x: -0.47058824, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1c96a765548dd6d419ca23b2e92fa2b0
+      internalID: 1752758459
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_cast_6
+      rect:
+        serializedVersion: 2
+        x: 293
+        y: 46
+        width: 17
+        height: 26
+      alignment: 9
+      pivot: {x: -0.47058824, y: -0.53846157}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 831d0ca53baa7db438c8af0d06bf08b8
+      internalID: 1145892380
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_cast_7
+      rect:
+        serializedVersion: 2
+        x: 312
+        y: 46
+        width: 17
+        height: 26
+      alignment: 9
+      pivot: {x: -0.47058824, y: -0.5769231}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a709fb2c66ab32d4fa9c50d11a84ab16
+      internalID: -520525618
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_cast_8
+      rect:
+        serializedVersion: 2
+        x: 557
+        y: 46
+        width: 16
+        height: 26
+      alignment: 9
+      pivot: {x: -0.5, y: -0.61538464}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d8f99eda5da82844ebc0359e878a4ef6
+      internalID: 1990666802
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_cast_9
+      rect:
+        serializedVersion: 2
+        x: 575
+        y: 46
+        width: 16
+        height: 26
+      alignment: 9
+      pivot: {x: -0.5, y: -0.65384614}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b84cc2bb1e08ff74483f7823f3612a78
+      internalID: -727086123
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_cast_10
+      rect:
+        serializedVersion: 2
+        x: 593
+        y: 46
+        width: 16
+        height: 26
+      alignment: 9
+      pivot: {x: -0.5, y: -0.6923077}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 531f554ba124ea94693eeb0098b39580
+      internalID: 1851997164
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_cast_11
+      rect:
+        serializedVersion: 2
+        x: 611
+        y: 46
+        width: 16
+        height: 26
+      alignment: 9
+      pivot: {x: -0.5, y: -0.7307692}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 188f947436f5675418d04a6783ab55e8
+      internalID: 706709907
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_cast_12
+      rect:
+        serializedVersion: 2
+        x: 331
+        y: 46
+        width: 17
+        height: 26
+      alignment: 9
+      pivot: {x: -0.4117647, y: -0.7692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b1d7cf8259be250449dca130c560c5ce
+      internalID: -2087780094
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_cast_13
+      rect:
+        serializedVersion: 2
+        x: 350
+        y: 46
+        width: 17
+        height: 26
+      alignment: 9
+      pivot: {x: -0.4117647, y: -0.8076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7779ecb0e0d4bf14cb8c7fd8a7535d9e
+      internalID: -122801885
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_cast_14
+      rect:
+        serializedVersion: 2
+        x: 369
+        y: 46
+        width: 17
+        height: 26
+      alignment: 9
+      pivot: {x: -0.4117647, y: -0.84615386}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 65f6077cf9ed746488985001d6b73213
+      internalID: -1925174548
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_cast_15
+      rect:
+        serializedVersion: 2
+        x: 803
+        y: 47
+        width: 17
+        height: 25
+      alignment: 9
+      pivot: {x: -0.4117647, y: -0.92}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c50752b85796e424a8938903965b9e5b
+      internalID: -2080013270
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_cast_16
+      rect:
+        serializedVersion: 2
+        x: 822
+        y: 47
+        width: 17
+        height: 25
+      alignment: 9
+      pivot: {x: -0.4117647, y: -0.96}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a8ed1f15f400f9b419a9fbddcc4da1a1
+      internalID: -120917676
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_cast_17
+      rect:
+        serializedVersion: 2
+        x: 763
+        y: 47
+        width: 18
+        height: 25
+      alignment: 9
+      pivot: {x: -0.33333334, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 42fe4842757f7dd48907dd76acd7c990
+      internalID: -1238056455
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_cast_18
+      rect:
+        serializedVersion: 2
+        x: 388
+        y: 46
+        width: 17
+        height: 26
+      alignment: 9
+      pivot: {x: -0.3529412, y: -0.96153843}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 625bea54258b7f34e932dd939ff38f23
+      internalID: -786858221
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_cast_19
+      rect:
+        serializedVersion: 2
+        x: 407
+        y: 46
+        width: 17
+        height: 26
+      alignment: 9
+      pivot: {x: -0.3529412, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0abbaaf06029d5e42bace3365e3a4076
+      internalID: 636045385
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_cast_20
+      rect:
+        serializedVersion: 2
+        x: 426
+        y: 46
+        width: 17
+        height: 26
+      alignment: 9
+      pivot: {x: -0.3529412, y: -1.0384616}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d29788d4e85a7614980145d9327b5f24
+      internalID: -1648723895
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_cast_21
+      rect:
+        serializedVersion: 2
+        x: 445
+        y: 46
+        width: 17
+        height: 26
+      alignment: 9
+      pivot: {x: -0.3529412, y: -1.0769231}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 69900794c2e0db04691c691c2f13a839
+      internalID: 837927454
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_cast_22
+      rect:
+        serializedVersion: 2
+        x: 783
+        y: 47
+        width: 18
+        height: 25
+      alignment: 9
+      pivot: {x: -0.2777778, y: -1.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b0818cd6ab44a654cac4d2484638c847
+      internalID: 1939986077
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_cast_23
+      rect:
+        serializedVersion: 2
+        x: 464
+        y: 46
+        width: 17
+        height: 26
+      alignment: 9
+      pivot: {x: -0.9411765, y: -0.96153843}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d878fc5f7c243044dbe378e082260156
+      internalID: -370068601
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_cast_24
+      rect:
+        serializedVersion: 2
+        x: 954
+        y: 25
+        width: 25
+        height: 18
+      alignment: 9
+      pivot: {x: -0.76, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5cc78fa9cdd41bd48b35910aa631ecaa
+      internalID: -1395823513
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_cast_25
+      rect:
+        serializedVersion: 2
+        x: 346
+        y: 23
+        width: 25
+        height: 20
+      alignment: 9
+      pivot: {x: -0.6, y: -0.8}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ef65df98f4db1664e93bacf160d62445
+      internalID: -1315312759
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_cast_26
+      rect:
+        serializedVersion: 2
+        x: 95
+        y: 21
+        width: 24
+        height: 22
+      alignment: 9
+      pivot: {x: -0.5, y: -0.59090906}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a703b7caa25547c41bcf663c1772c7f8
+      internalID: 1187382788
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 530
+        y: 3
+        width: 26
+        height: 15
+      alignment: 9
+      pivot: {x: 0.42307693, y: -0.73333335}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d2fda1eefa70a074ab7233fe474cce2e
+      internalID: 1776175088
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 338
+        y: 2
+        width: 27
+        height: 16
+      alignment: 9
+      pivot: {x: 0.6666667, y: -0.875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 79e82d78d6e11dc45966b71bc34ab32c
+      internalID: -1480578589
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 454
+        y: 2
+        width: 26
+        height: 16
+      alignment: 9
+      pivot: {x: 0.7692308, y: -0.8125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 281d4b0e12ce6364ba6a50f88ce127fa
+      internalID: -1337107060
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 294
+        y: 22
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 0.2857143, y: 0.0952381}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 59316addfaf26a446bffd80b7b6b3c84
+      internalID: -142167449
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 23
+        height: 18
+      alignment: 9
+      pivot: {x: -0.5652174, y: 0.11111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4b4403bded770f745a802056e8a0115b
+      internalID: 1759982629
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 367
+        y: 2
+        width: 27
+        height: 16
+      alignment: 9
+      pivot: {x: -0.6666667, y: -0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 669edfdbd3dcdc241991f7795442c424
+      internalID: -134950165
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 703
+        y: 25
+        width: 27
+        height: 18
+      alignment: 9
+      pivot: {x: -0.7407407, y: -0.7222222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: de9545bb177cc614ea29c2e794e3e4e6
+      internalID: -1319720201
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 121
+        y: 21
+        width: 23
+        height: 22
+      alignment: 9
+      pivot: {x: -0.47826087, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ac9973d87e82b52489d3feceb23f8628
+      internalID: 1741711502
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 229
+        y: 1
+        width: 23
+        height: 17
+      alignment: 9
+      pivot: {x: -0.5652174, y: -0.1764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: afc783a10fb740f4b83203363d62888f
+      internalID: -1095794738
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 25
+        y: 0
+        width: 20
+        height: 18
+      alignment: 9
+      pivot: {x: -0.7, y: -0.9444444}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1346218e2af17374c880b62966c6e54a
+      internalID: -1677945675
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 691
+        y: 24
+        width: 10
+        height: 19
+      alignment: 9
+      pivot: {x: 2.3, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 90df033ea02874b46b088578e3bb1def
+      internalID: -339968065
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 279
+        y: 1
+        width: 18
+        height: 17
+      alignment: 9
+      pivot: {x: 2.2777777, y: -0.3529412}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 495ced244efa74441b74c6703e2b7c4e
+      internalID: -675905154
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 318
+        y: 1
+        width: 8
+        height: 17
+      alignment: 9
+      pivot: {x: -0.25, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 19328a771dc9b99409f0b805c078b10b
+      internalID: 1344020368
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 174
+        y: 1
+        width: 26
+        height: 17
+      alignment: 9
+      pivot: {x: -0.5769231, y: -0.3529412}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 14a88269ee3b8b742ab7eb0653e8f351
+      internalID: 799645972
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_spin_6
+      rect:
+        serializedVersion: 2
+        x: 482
+        y: 2
+        width: 26
+        height: 16
+      alignment: 9
+      pivot: {x: -0.65384614, y: -0.625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dd4a121a314d7b74c9eb1d5f32088f2b
+      internalID: -1469507835
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 79
+        y: 45
+        width: 16
+        height: 27
+      alignment: 9
+      pivot: {x: -0.8125, y: -0.6296296}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 395a2214935956d4489d415efdee76b9
+      internalID: -663890283
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 721
+        y: 47
+        width: 19
+        height: 25
+      alignment: 9
+      pivot: {x: 0.05263158, y: -1.28}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: daaf507c9726daf4aae9b999e62ce7d4
+      internalID: -750135172
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 986
+        y: 49
+        width: 23
+        height: 23
+      alignment: 9
+      pivot: {x: 0.3043478, y: -1.4782609}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9987af0efeb0def459bf758d402676f3
+      internalID: -874610353
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 396
+        y: 2
+        width: 27
+        height: 16
+      alignment: 9
+      pivot: {x: -0.7407407, y: -0.375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 65d207dc86eaaff49af6dc40e39d6822
+      internalID: 1707185813
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 145
+        y: 1
+        width: 27
+        height: 17
+      alignment: 9
+      pivot: {x: -0.6666667, y: 0.3529412}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6424d62059bc31c4ebdeca2ba6133315
+      internalID: 1807218695
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 603
+        y: 24
+        width: 25
+        height: 19
+      alignment: 9
+      pivot: {x: -0.44, y: -0.47368422}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5837457ff5bd60a41bbbd33537cb908e
+      internalID: 1665664056
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 742
+        y: 47
+        width: 19
+        height: 25
+      alignment: 9
+      pivot: {x: -0.47368422, y: 0.28}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 246d6adffcc352044b7efc512e53cec2
+      internalID: 472646147
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 981
+        y: 25
+        width: 25
+        height: 18
+      alignment: 9
+      pivot: {x: -0.8, y: -0.8333333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3f207fa421f20964ea2bd631aa1a541b
+      internalID: 637616457
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 115
+        y: 46
+        width: 19
+        height: 26
+      alignment: 9
+      pivot: {x: -1, y: -0.8076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9524aa819d2c5cb4e90ec37ba962e737
+      internalID: -1430454896
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 146
+        y: 21
+        width: 23
+        height: 22
+      alignment: 9
+      pivot: {x: -0.47826087, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e1406e44b6f305c4badd1ef21293aff2
+      internalID: -900490085
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_shout_0
+      rect:
+        serializedVersion: 2
+        x: 962
+        y: 48
+        width: 22
+        height: 24
+      alignment: 9
+      pivot: {x: -0.45454547, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c73ec4aebedcfd34bb62f23c08495b27
+      internalID: -429520448
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 97
+        y: 45
+        width: 16
+        height: 27
+      alignment: 9
+      pivot: {x: -0.8125, y: -0.8148148}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 21e858fd64eb9d840883753add8380e7
+      internalID: 1163876049
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 41
+        y: 45
+        width: 17
+        height: 27
+      alignment: 9
+      pivot: {x: -0.5294118, y: -1.074074}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1f535645605d9124789328894c2eab5a
+      internalID: 347170268
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 60
+        y: 45
+        width: 17
+        height: 27
+      alignment: 9
+      pivot: {x: -0.5294118, y: -1.1111112}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0cc44866ccd14074cab934007c36a3b8
+      internalID: 1302922423
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_shout_4
+      rect:
+        serializedVersion: 2
+        x: 483
+        y: 46
+        width: 17
+        height: 26
+      alignment: 9
+      pivot: {x: -0.7647059, y: -0.88461536}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 13a0a9584a62e514bbdc950750bf7c86
+      internalID: 1587032483
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_dual_idle_0
+      rect:
+        serializedVersion: 2
+        x: 487
+        y: 24
+        width: 27
+        height: 19
+      alignment: 9
+      pivot: {x: -0.2962963, y: 0.10526316}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d8bd138c63d30f549ac3bcdf59db58b9
+      internalID: 456395367
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_dual_idle_1
+      rect:
+        serializedVersion: 2
+        x: 732
+        y: 25
+        width: 27
+        height: 18
+      alignment: 9
+      pivot: {x: -0.2962963, y: 0.11111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e942e5ff347dfe9458936964e68ffa52
+      internalID: -1971319590
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_dual_idle_2
+      rect:
+        serializedVersion: 2
+        x: 516
+        y: 24
+        width: 27
+        height: 19
+      alignment: 9
+      pivot: {x: -0.2962963, y: 0.15789473}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 39eef7d907abac349b3049fc3b1cbcb9
+      internalID: -2112971575
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_dual_ready_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 20
+        width: 22
+        height: 23
+      alignment: 9
+      pivot: {x: -0.45454547, y: -0.39130434}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6c005296f7b9346438d27d7f698fab48
+      internalID: -1762623440
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_dual_ready_1
+      rect:
+        serializedVersion: 2
+        x: 196
+        y: 21
+        width: 22
+        height: 22
+      alignment: 9
+      pivot: {x: -0.45454547, y: -0.4090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e9856dd18eaaa4741be513b51047f97c
+      internalID: 2036947194
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_dual_ready_2
+      rect:
+        serializedVersion: 2
+        x: 24
+        y: 20
+        width: 22
+        height: 23
+      alignment: 9
+      pivot: {x: -0.45454547, y: -0.3478261}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 28231ab04dc5d1142b09010def900c32
+      internalID: 1549013386
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_dual_walk_0
+      rect:
+        serializedVersion: 2
+        x: 220
+        y: 21
+        width: 22
+        height: 22
+      alignment: 9
+      pivot: {x: -0.45454547, y: -0.45454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d76f125605854b94caf4e8465658f238
+      internalID: -185887264
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_dual_walk_1
+      rect:
+        serializedVersion: 2
+        x: 171
+        y: 21
+        width: 23
+        height: 22
+      alignment: 9
+      pivot: {x: -0.47826087, y: -0.4090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0f7e96d3fa8a54c499e55559962f9a9d
+      internalID: -1252581141
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_dual_walk_4
+      rect:
+        serializedVersion: 2
+        x: 72
+        y: 20
+        width: 21
+        height: 23
+      alignment: 9
+      pivot: {x: -0.42857143, y: -0.39130434}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 17a494e9edc813b41bac87986508dfb5
+      internalID: 705491304
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_dual_die_0
+      rect:
+        serializedVersion: 2
+        x: 545
+        y: 24
+        width: 27
+        height: 19
+      alignment: 9
+      pivot: {x: -0.25925925, y: 0.2631579}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eac636b42b22be445a8956d79c0dd25e
+      internalID: -988418892
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_dual_attack_0
+      rect:
+        serializedVersion: 2
+        x: 177
+        y: 46
+        width: 18
+        height: 26
+      alignment: 9
+      pivot: {x: -0.22222222, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a58e0c861eb226b449f49ac4c8b6bf53
+      internalID: 333120747
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_dual_attack_1
+      rect:
+        serializedVersion: 2
+        x: 510
+        y: 2
+        width: 18
+        height: 16
+      alignment: 9
+      pivot: {x: -1.5, y: -0.6875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f8d2d9a0813358d48af2fe43eab909d9
+      internalID: 1026899941
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_dual_attack_2
+      rect:
+        serializedVersion: 2
+        x: 761
+        y: 25
+        width: 26
+        height: 18
+      alignment: 9
+      pivot: {x: -0.61538464, y: 0.11111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1db9c928fcfc6de42a0d1891f87a2867
+      internalID: -346370329
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_dual_attack_3
+      rect:
+        serializedVersion: 2
+        x: 574
+        y: 24
+        width: 27
+        height: 19
+      alignment: 9
+      pivot: {x: -0.2962963, y: -0.05263158}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9ba0f0fdfaf6ca542a6742d4e7d5a4d5
+      internalID: 1142908574
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_dual_attack_4
+      rect:
+        serializedVersion: 2
+        x: 373
+        y: 23
+        width: 25
+        height: 20
+      alignment: 9
+      pivot: {x: -0.2, y: -0.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 41691295bdd33f244b7854f5e46ab978
+      internalID: -1919302667
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_dual_attack_5
+      rect:
+        serializedVersion: 2
+        x: 66
+        y: 0
+        width: 17
+        height: 18
+      alignment: 9
+      pivot: {x: -0.7647059, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8403635adad131f4e86bf7f9ff32d8e9
+      internalID: 283526780
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_dual_attack_6
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 20
+        width: 22
+        height: 23
+      alignment: 9
+      pivot: {x: -0.45454547, y: -0.4347826}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1eabb02bc122ab442a46737e2f8ee560
+      internalID: -219141663
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_dual_spin_0
+      rect:
+        serializedVersion: 2
+        x: 254
+        y: 1
+        width: 23
+        height: 17
+      alignment: 9
+      pivot: {x: -0.5217391, y: -0.4117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: af8b3deecfd19a74fb258744775f75db
+      internalID: -2014068670
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_dual_spin_1
+      rect:
+        serializedVersion: 2
+        x: 656
+        y: 24
+        width: 19
+        height: 19
+      alignment: 9
+      pivot: {x: -0.68421054, y: -1.1052631}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2a954a0c39ae06f4a9009cec281ecee9
+      internalID: 247415873
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_dual_spin_2
+      rect:
+        serializedVersion: 2
+        x: 677
+        y: 24
+        width: 12
+        height: 19
+      alignment: 9
+      pivot: {x: 1.9166666, y: -1.2105263}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 11087b9c239a0ad419f6b81d8b355db3
+      internalID: -1317829710
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_dual_spin_3
+      rect:
+        serializedVersion: 2
+        x: 299
+        y: 1
+        width: 17
+        height: 17
+      alignment: 9
+      pivot: {x: 2.2941177, y: -0.5882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f9d8e29b4f2faf84491fcb834c6c6edc
+      internalID: 160992039
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_dual_spin_4
+      rect:
+        serializedVersion: 2
+        x: 328
+        y: 1
+        width: 8
+        height: 17
+      alignment: 9
+      pivot: {x: -0.25, y: -0.1764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3951845dac0936a458635c3d9e801399
+      internalID: -1257302139
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_dual_spin_5
+      rect:
+        serializedVersion: 2
+        x: 789
+        y: 25
+        width: 26
+        height: 18
+      alignment: 9
+      pivot: {x: -0.53846157, y: -0.5555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7c1b993bff560e44bbb9faa3b4298412
+      internalID: -1833987800
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_dual_spin_6
+      rect:
+        serializedVersion: 2
+        x: 817
+        y: 25
+        width: 26
+        height: 18
+      alignment: 9
+      pivot: {x: -0.61538464, y: -0.7777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e1dfbe6760f7e8d42b25ccfbf269db96
+      internalID: 122257317
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_dual_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 502
+        y: 46
+        width: 17
+        height: 26
+      alignment: 9
+      pivot: {x: -0.7058824, y: -0.8076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 654c00beccf3f564b868cf6a213d2927
+      internalID: 1986529791
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_dual_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 197
+        y: 46
+        width: 18
+        height: 26
+      alignment: 9
+      pivot: {x: -0.16666667, y: -1.1538461}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fe444edcd4913744c8815730555ddf6c
+      internalID: -2026213497
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_dual_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 136
+        y: 46
+        width: 19
+        height: 26
+      alignment: 9
+      pivot: {x: 0.05263158, y: -1.1923077}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 24fb0aead22a57448baf9bcce86724f3
+      internalID: -1688711527
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_dual_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 845
+        y: 25
+        width: 26
+        height: 18
+      alignment: 9
+      pivot: {x: -0.7307692, y: -0.7222222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d09f2327caccc104890471600ba0dec2
+      internalID: 2135345461
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_dual_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 115
+        y: 1
+        width: 28
+        height: 17
+      alignment: 9
+      pivot: {x: -0.60714287, y: 0.11764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bb5fca37073a44449b31b7c95b35160e
+      internalID: 2013110663
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_dual_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 268
+        y: 22
+        width: 24
+        height: 21
+      alignment: 9
+      pivot: {x: -0.41666666, y: -0.47619048}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d36438db971799d46999529d8cec0fec
+      internalID: -2082527050
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_dual_double_0
+      rect:
+        serializedVersion: 2
+        x: 425
+        y: 2
+        width: 27
+        height: 16
+      alignment: 9
+      pivot: {x: 0.6666667, y: -0.875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 508b2efbcf59c034cbdd6012c200741a
+      internalID: 2039419469
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_dual_double_3
+      rect:
+        serializedVersion: 2
+        x: 629
+        y: 47
+        width: 22
+        height: 25
+      alignment: 9
+      pivot: {x: -0.8181818, y: -0.72}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ea6e203e6a9d9d549be5832c16d63890
+      internalID: 1512791956
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_dual_double_4
+      rect:
+        serializedVersion: 2
+        x: 21
+        y: 45
+        width: 18
+        height: 27
+      alignment: 9
+      pivot: {x: -0.44444445, y: -0.5555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 75e183f303f1f5f4e9ccddfe4f129019
+      internalID: 860974713
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_dual_double_5
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 45
+        width: 19
+        height: 27
+      alignment: 9
+      pivot: {x: -0.31578946, y: -0.4814815}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1cb2baa5579888048b9d7c6640896df0
+      internalID: 1937490148
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_dual_double_6
+      rect:
+        serializedVersion: 2
+        x: 699
+        y: 47
+        width: 20
+        height: 25
+      alignment: 9
+      pivot: {x: -0.3, y: -0.48}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d264328d90bf6714c8aa453556ab9bd5
+      internalID: -1664258375
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_dual_shout_0
+      rect:
+        serializedVersion: 2
+        x: 244
+        y: 21
+        width: 22
+        height: 22
+      alignment: 9
+      pivot: {x: -0.45454547, y: -0.36363637}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 59738df319d28a14b952c821ff5db3be
+      internalID: 1854611488
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: f0cdbe09ddd5dce4f92bdea176a215c5
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      fang_axe_dual_attack_0: 333120747
+      fang_axe_dual_attack_1: 1026899941
+      fang_axe_dual_attack_2: -346370329
+      fang_axe_dual_attack_3: 1142908574
+      fang_axe_dual_attack_4: -1919302667
+      fang_axe_dual_attack_5: 283526780
+      fang_axe_dual_attack_6: -219141663
+      fang_axe_dual_die_0: -988418892
+      fang_axe_dual_double_0: 2039419469
+      fang_axe_dual_double_3: 1512791956
+      fang_axe_dual_double_4: 860974713
+      fang_axe_dual_double_5: 1937490148
+      fang_axe_dual_double_6: -1664258375
+      fang_axe_dual_heavy_0: 1986529791
+      fang_axe_dual_heavy_1: -2026213497
+      fang_axe_dual_heavy_2: -1688711527
+      fang_axe_dual_heavy_3: 2135345461
+      fang_axe_dual_heavy_4: 2013110663
+      fang_axe_dual_heavy_5: -2082527050
+      fang_axe_dual_idle_0: 456395367
+      fang_axe_dual_idle_1: -1971319590
+      fang_axe_dual_idle_2: -2112971575
+      fang_axe_dual_ready_0: -1762623440
+      fang_axe_dual_ready_1: 2036947194
+      fang_axe_dual_ready_2: 1549013386
+      fang_axe_dual_shout_0: 1854611488
+      fang_axe_dual_spin_0: -2014068670
+      fang_axe_dual_spin_1: 247415873
+      fang_axe_dual_spin_2: -1317829710
+      fang_axe_dual_spin_3: 160992039
+      fang_axe_dual_spin_4: -1257302139
+      fang_axe_dual_spin_5: -1833987800
+      fang_axe_dual_spin_6: 122257317
+      fang_axe_dual_walk_0: -185887264
+      fang_axe_dual_walk_1: -1252581141
+      fang_axe_dual_walk_4: 705491304
+      fang_axe_one_handed_attack_0: 588421158
+      fang_axe_one_handed_attack_1: 2090427231
+      fang_axe_one_handed_attack_2: -190702079
+      fang_axe_one_handed_attack_3: 2104114859
+      fang_axe_one_handed_attack_4: 1391835030
+      fang_axe_one_handed_cast_0: 1451627628
+      fang_axe_one_handed_cast_1: 738687959
+      fang_axe_one_handed_cast_10: 1851997164
+      fang_axe_one_handed_cast_11: 706709907
+      fang_axe_one_handed_cast_12: -2087780094
+      fang_axe_one_handed_cast_13: -122801885
+      fang_axe_one_handed_cast_14: -1925174548
+      fang_axe_one_handed_cast_15: -2080013270
+      fang_axe_one_handed_cast_16: -120917676
+      fang_axe_one_handed_cast_17: -1238056455
+      fang_axe_one_handed_cast_18: -786858221
+      fang_axe_one_handed_cast_19: 636045385
+      fang_axe_one_handed_cast_2: -1701253419
+      fang_axe_one_handed_cast_20: -1648723895
+      fang_axe_one_handed_cast_21: 837927454
+      fang_axe_one_handed_cast_22: 1939986077
+      fang_axe_one_handed_cast_23: -370068601
+      fang_axe_one_handed_cast_24: -1395823513
+      fang_axe_one_handed_cast_25: -1315312759
+      fang_axe_one_handed_cast_26: 1187382788
+      fang_axe_one_handed_cast_3: -595130932
+      fang_axe_one_handed_cast_4: 1157669817
+      fang_axe_one_handed_cast_5: 1752758459
+      fang_axe_one_handed_cast_6: 1145892380
+      fang_axe_one_handed_cast_7: -520525618
+      fang_axe_one_handed_cast_8: 1990666802
+      fang_axe_one_handed_cast_9: -727086123
+      fang_axe_one_handed_die_0: 982867511
+      fang_axe_one_handed_die_1: 1465328593
+      fang_axe_one_handed_die_2: -2099332786
+      fang_axe_one_handed_die_3: 1897166112
+      fang_axe_one_handed_double_4: 472646147
+      fang_axe_one_handed_double_5: 637616457
+      fang_axe_one_handed_double_6: -1430454896
+      fang_axe_one_handed_double_7: -900490085
+      fang_axe_one_handed_heavy_0: -663890283
+      fang_axe_one_handed_heavy_1: -750135172
+      fang_axe_one_handed_heavy_2: -874610353
+      fang_axe_one_handed_heavy_3: 1707185813
+      fang_axe_one_handed_heavy_4: 1807218695
+      fang_axe_one_handed_heavy_5: 1665664056
+      fang_axe_one_handed_idle_0: 1112243165
+      fang_axe_one_handed_idle_1: -1804885764
+      fang_axe_one_handed_idle_2: -1333492740
+      fang_axe_one_handed_ready_0: -841390469
+      fang_axe_one_handed_ready_1: -1027784277
+      fang_axe_one_handed_ready_2: 877164217
+      fang_axe_one_handed_shout_0: -429520448
+      fang_axe_one_handed_shout_1: 1163876049
+      fang_axe_one_handed_shout_2: 347170268
+      fang_axe_one_handed_shout_3: 1302922423
+      fang_axe_one_handed_shout_4: 1587032483
+      fang_axe_one_handed_spin_0: -1095794738
+      fang_axe_one_handed_spin_1: -1677945675
+      fang_axe_one_handed_spin_2: -339968065
+      fang_axe_one_handed_spin_3: -675905154
+      fang_axe_one_handed_spin_4: 1344020368
+      fang_axe_one_handed_spin_5: 799645972
+      fang_axe_one_handed_spin_6: -1469507835
+      fang_axe_one_handed_sweep_0: 1776175088
+      fang_axe_one_handed_sweep_1: -1480578589
+      fang_axe_one_handed_sweep_2: -1337107060
+      fang_axe_one_handed_sweep_3: -142167449
+      fang_axe_one_handed_sweep_4: 1759982629
+      fang_axe_one_handed_sweep_5: -134950165
+      fang_axe_one_handed_sweep_6: -1319720201
+      fang_axe_one_handed_sweep_7: 1741711502
+      fang_axe_one_handed_walk_0: -602878935
+      fang_axe_one_handed_walk_1: -1381260577
+      fang_axe_one_handed_walk_4: -1292963832
+      fang_axe_one_handed_walk_5: 544752946
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

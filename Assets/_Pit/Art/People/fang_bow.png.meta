@@ -1,0 +1,1031 @@
+fileFormatVersion: 2
+guid: 5957ec2168e4ab54abb055e1f1d6d37b
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -3452968040881631821
+    second: fang_bow_0
+  - first:
+      213: 4712745067095064910
+    second: fang_bow_1
+  - first:
+      213: 6040679115807338583
+    second: fang_bow_2
+  - first:
+      213: -8122011392772900951
+    second: fang_bow_3
+  - first:
+      213: 3449361146570042794
+    second: fang_bow_4
+  - first:
+      213: -6217900689394358811
+    second: fang_bow_5
+  - first:
+      213: -2258181733907448916
+    second: fang_bow_6
+  - first:
+      213: 8386505667679613623
+    second: fang_bow_7
+  - first:
+      213: -170733594450093352
+    second: fang_bow_8
+  - first:
+      213: 6555967836269521131
+    second: fang_bow_9
+  - first:
+      213: -5133635728036113772
+    second: fang_bow_10
+  - first:
+      213: -7491406697599881261
+    second: fang_bow_11
+  - first:
+      213: -1718660079307165208
+    second: fang_bow_12
+  - first:
+      213: -5441205716599265787
+    second: fang_bow_13
+  - first:
+      213: -383198573749634402
+    second: fang_bow_14
+  - first:
+      213: -2338238198719407400
+    second: fang_bow_15
+  - first:
+      213: 6212851176601076644
+    second: fang_bow_16
+  - first:
+      213: 983543855314721680
+    second: fang_bow_17
+  - first:
+      213: -5923395488584681148
+    second: fang_bow_18
+  - first:
+      213: -4932060353238534803
+    second: fang_bow_19
+  - first:
+      213: -2506594657778034381
+    second: fang_bow_20
+  - first:
+      213: 1461977595332425048
+    second: fang_bow_21
+  - first:
+      213: -7873662136080611985
+    second: fang_bow_22
+  - first:
+      213: -7413129551312429034
+    second: fang_bow_23
+  - first:
+      213: -314520241804328756
+    second: fang_bow_24
+  - first:
+      213: -1937102402784983391
+    second: fang_bow_25
+  - first:
+      213: 2988510027089802222
+    second: fang_bow_26
+  - first:
+      213: -8223811503175631573
+    second: fang_bow_27
+  - first:
+      213: -5970543346688413952
+    second: fang_bow_28
+  - first:
+      213: -4931381810105376057
+    second: fang_bow_29
+  - first:
+      213: -4972012046472971628
+    second: fang_bow_30
+  - first:
+      213: 5232221690078873794
+    second: fang_bow_31
+  - first:
+      213: 4010442881808637967
+    second: fang_bow_32
+  - first:
+      213: -3937427812402175251
+    second: fang_bow_33
+  - first:
+      213: -1926512992135647507
+    second: fang_bow_34
+  - first:
+      213: 1881108954500733421
+    second: fang_bow_35
+  - first:
+      213: -415632091105078531
+    second: fang_bow_36
+  - first:
+      213: 8912223655582818805
+    second: fang_bow_37
+  - first:
+      213: -3269297478646708450
+    second: fang_bow_38
+  - first:
+      213: 5495692039679994646
+    second: fang_bow_39
+  - first:
+      213: -2576234801067690077
+    second: fang_bow_40
+  - first:
+      213: -3135042850267171298
+    second: fang_bow_41
+  - first:
+      213: 2299686772769943730
+    second: fang_bow_42
+  - first:
+      213: -7282008768984637896
+    second: fang_bow_43
+  - first:
+      213: -8974055743522983086
+    second: fang_bow_44
+  - first:
+      213: 8143255857535051953
+    second: fang_bow_45
+  - first:
+      213: 2827931711364243823
+    second: fang_bow_46
+  - first:
+      213: 5471438691399991333
+    second: fang_bow_47
+  - first:
+      213: -6043392943792642224
+    second: fang_bow_48
+  - first:
+      213: 6342819537323091583
+    second: fang_bow_49
+  - first:
+      213: 145763727342101488
+    second: fang_bow_50
+  - first:
+      213: -1704177048872638759
+    second: fang_bow_51
+  - first:
+      213: -3399378118880233660
+    second: fang_bow_52
+  - first:
+      213: 8804824914470489458
+    second: fang_bow_53
+  - first:
+      213: 876639596319233762
+    second: fang_bow_54
+  - first:
+      213: 7002177564638103663
+    second: fang_bow_55
+  - first:
+      213: 2382896749382109209
+    second: fang_bow_56
+  - first:
+      213: 4533984324202783188
+    second: fang_bow_57
+  - first:
+      213: -6712031678566764649
+    second: fang_bow_58
+  - first:
+      213: -1353374593861019315
+    second: fang_bow_59
+  - first:
+      213: -1095008353514099269
+    second: fang_bow_60
+  - first:
+      213: -5846944866863361039
+    second: fang_bow_61
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: fang_bow_bow_idle_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 40
+        width: 42
+        height: 45
+      alignment: 9
+      pivot: {x: 0.45238096, y: 0.11111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5d0266dbc0f04a74ca4c641f841a2001
+      internalID: 2064775513
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_bow_bow_idle_1
+      rect:
+        serializedVersion: 2
+        x: 44
+        y: 40
+        width: 42
+        height: 45
+      alignment: 9
+      pivot: {x: 0.45238096, y: 0.11111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f9f3aa6075b51034dbfdf7195dc542a7
+      internalID: 111903712
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_bow_bow_idle_2
+      rect:
+        serializedVersion: 2
+        x: 88
+        y: 40
+        width: 42
+        height: 45
+      alignment: 9
+      pivot: {x: 0.45238096, y: 0.13333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8552594fd3665bd4c850540cee3bd9a1
+      internalID: 1809463879
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_bow_bow_ready_0
+      rect:
+        serializedVersion: 2
+        x: 592
+        y: 45
+        width: 50
+        height: 40
+      alignment: 9
+      pivot: {x: 0.38, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a914c0a89c04b8a4494764950050ee9c
+      internalID: 1268180303
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_bow_bow_ready_1
+      rect:
+        serializedVersion: 2
+        x: 798
+        y: 46
+        width: 50
+        height: 39
+      alignment: 9
+      pivot: {x: 0.38, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: be72d5c0c2768484cb201fecb09d7ab5
+      internalID: -67406060
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_bow_bow_ready_2
+      rect:
+        serializedVersion: 2
+        x: 644
+        y: 45
+        width: 50
+        height: 40
+      alignment: 9
+      pivot: {x: 0.38, y: 0.025}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8e424310c3ce06a4da626f0acc1fccb1
+      internalID: -2067763335
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_bow_bow_walk_0
+      rect:
+        serializedVersion: 2
+        x: 226
+        y: 42
+        width: 43
+        height: 43
+      alignment: 9
+      pivot: {x: 0.44186047, y: 0.069767445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 096e7d47643cfdb41b0151f0fd8d9de7
+      internalID: -470044740
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_bow_bow_walk_1
+      rect:
+        serializedVersion: 2
+        x: 361
+        y: 43
+        width: 45
+        height: 42
+      alignment: 9
+      pivot: {x: 0.42222223, y: 0.071428575}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1f2cb5ddca327a147b804b0a4599ee19
+      internalID: -1251874378
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_bow_bow_walk_3
+      rect:
+        serializedVersion: 2
+        x: 271
+        y: 42
+        width: 43
+        height: 43
+      alignment: 9
+      pivot: {x: 0.44186047, y: 0.069767445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8c6e2714b3d2d7b42a942690d4901552
+      internalID: -339107812
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_bow_bow_walk_4
+      rect:
+        serializedVersion: 2
+        x: 455
+        y: 43
+        width: 42
+        height: 42
+      alignment: 9
+      pivot: {x: 0.45238096, y: 0.071428575}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5f2fd48ea8409fe469a332f4339fb423
+      internalID: 1462551974
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_bow_bow_walk_5
+      rect:
+        serializedVersion: 2
+        x: 499
+        y: 43
+        width: 42
+        height: 42
+      alignment: 9
+      pivot: {x: 0.45238096, y: 0.071428575}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 57c81e83a2cc786418850d58b0aaeab9
+      internalID: -204107507
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_bow_bow_die_0
+      rect:
+        serializedVersion: 2
+        x: 132
+        y: 40
+        width: 42
+        height: 45
+      alignment: 9
+      pivot: {x: 0.47619048, y: 0.17777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cbabd786ea8e2124fbb3748fb926ed8a
+      internalID: -1360877734
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_bow_bow_die_1
+      rect:
+        serializedVersion: 2
+        x: 450
+        y: 4
+        width: 52
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44230768, y: -0.23529412}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b14bb3f219f76964ebf25efe57199e10
+      internalID: -895702563
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_bow_bow_die_2
+      rect:
+        serializedVersion: 2
+        x: 213
+        y: 1
+        width: 49
+        height: 37
+      alignment: 9
+      pivot: {x: 0.36734694, y: 0.08108108}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e0def09f3be5afa43aa7c7eec679ef20
+      internalID: -1668274282
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_bow_bow_die_3
+      rect:
+        serializedVersion: 2
+        x: 850
+        y: 46
+        width: 47
+        height: 39
+      alignment: 9
+      pivot: {x: 0.3617021, y: 0.17948718}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5fb688b61cf2c764ab86d2c087431752
+      internalID: -64244678
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_bow_bow_attack_0
+      rect:
+        serializedVersion: 2
+        x: 696
+        y: 45
+        width: 50
+        height: 40
+      alignment: 9
+      pivot: {x: 0.38, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a2b68430fd920ae40af0a39ff9af1b8b
+      internalID: 1898587834
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_bow_bow_attack_1
+      rect:
+        serializedVersion: 2
+        x: 899
+        y: 47
+        width: 54
+        height: 38
+      alignment: 9
+      pivot: {x: 0.35185185, y: -0.078947365}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 30583a8e1006c9c4ea7b2ac6891a03bb
+      internalID: -976954536
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_bow_bow_attack_2
+      rect:
+        serializedVersion: 2
+        x: 51
+        y: 0
+        width: 48
+        height: 38
+      alignment: 9
+      pivot: {x: 0.39583334, y: -0.078947365}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6deb4acb6c9c67f4c892df1e048881d4
+      internalID: 1392202596
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_bow_bow_attack_3
+      rect:
+        serializedVersion: 2
+        x: 748
+        y: 45
+        width: 48
+        height: 40
+      alignment: 9
+      pivot: {x: 0.39583334, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5a61c2754d9558946b36297cd3367011
+      internalID: -1806511770
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_bow_bow_attack_4
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 43
+        width: 45
+        height: 42
+      alignment: 9
+      pivot: {x: 0.42222223, y: 0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 671848cfe5b25b74c9c5f8068f78b571
+      internalID: -519665548
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_bow_bow_power_shot_0
+      rect:
+        serializedVersion: 2
+        x: 176
+        y: 41
+        width: 48
+        height: 44
+      alignment: 9
+      pivot: {x: 0.39583334, y: 0.13636364}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 46c47f301d8cccb48b36b7a76b55b5b4
+      internalID: -482646317
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_bow_bow_power_shot_1
+      rect:
+        serializedVersion: 2
+        x: 955
+        y: 47
+        width: 54
+        height: 38
+      alignment: 9
+      pivot: {x: 0.37037036, y: -0.05263158}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ef87c2998326c2843936352df8b0372c
+      internalID: -1984135714
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_bow_bow_power_shot_2
+      rect:
+        serializedVersion: 2
+        x: 101
+        y: 1
+        width: 54
+        height: 37
+      alignment: 9
+      pivot: {x: 0.37037036, y: -0.08108108}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 54990153c744b9145999b348748f1d63
+      internalID: -1247807077
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_bow_bow_power_shot_3
+      rect:
+        serializedVersion: 2
+        x: 157
+        y: 1
+        width: 54
+        height: 37
+      alignment: 9
+      pivot: {x: 0.3888889, y: -0.08108108}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d9953ae14ef7f1441af7243ebf3119e2
+      internalID: -807512061
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_bow_bow_power_shot_4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 49
+        height: 38
+      alignment: 9
+      pivot: {x: 0.42857143, y: -0.078947365}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 11ef8aec6a884e54da900583fea597ab
+      internalID: 416066693
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_bow_bow_power_shot_5
+      rect:
+        serializedVersion: 2
+        x: 543
+        y: 44
+        width: 47
+        height: 41
+      alignment: 9
+      pivot: {x: 0.40425533, y: 0.048780486}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dfd5424ca16a57846bb99ae3655fc56d
+      internalID: 519608267
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_bow_bow_shout_0
+      rect:
+        serializedVersion: 2
+        x: 316
+        y: 42
+        width: 43
+        height: 43
+      alignment: 9
+      pivot: {x: 0.44186047, y: 0.11627907}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d32803d64307ba240833f9987c8f73d8
+      internalID: 1767385714
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_bow_bow_shout_1
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 2
+        width: 45
+        height: 36
+      alignment: 9
+      pivot: {x: 0.42222223, y: -0.30555555}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fb63e231a8e59b5499e42aaf627e220e
+      internalID: -1333756054
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_bow_bow_shout_2
+      rect:
+        serializedVersion: 2
+        x: 358
+        y: 2
+        width: 44
+        height: 36
+      alignment: 9
+      pivot: {x: 0.45454547, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 21e873e09698aa64b9e4011185a54c40
+      internalID: -2140694828
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_bow_bow_shout_3
+      rect:
+        serializedVersion: 2
+        x: 404
+        y: 2
+        width: 44
+        height: 36
+      alignment: 9
+      pivot: {x: 0.45454547, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3be0bfaee996e194d8cc1777867ef67a
+      internalID: 1329114736
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_bow_bow_shout_4
+      rect:
+        serializedVersion: 2
+        x: 311
+        y: 2
+        width: 45
+        height: 36
+      alignment: 9
+      pivot: {x: 0.42222223, y: -0.30555555}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 22b51d163d5362c4f8736b3d89e912fa
+      internalID: -1373415414
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 0671459044f32c744b2f44496bd61bba
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      fang_bow_bow_attack_0: 1898587834
+      fang_bow_bow_attack_1: -976954536
+      fang_bow_bow_attack_2: 1392202596
+      fang_bow_bow_attack_3: -1806511770
+      fang_bow_bow_attack_4: -519665548
+      fang_bow_bow_die_0: -1360877734
+      fang_bow_bow_die_1: -895702563
+      fang_bow_bow_die_2: -1668274282
+      fang_bow_bow_die_3: -64244678
+      fang_bow_bow_idle_0: 2064775513
+      fang_bow_bow_idle_1: 111903712
+      fang_bow_bow_idle_2: 1809463879
+      fang_bow_bow_power_shot_0: -482646317
+      fang_bow_bow_power_shot_1: -1984135714
+      fang_bow_bow_power_shot_2: -1247807077
+      fang_bow_bow_power_shot_3: -807512061
+      fang_bow_bow_power_shot_4: 416066693
+      fang_bow_bow_power_shot_5: 519608267
+      fang_bow_bow_ready_0: 1268180303
+      fang_bow_bow_ready_1: -67406060
+      fang_bow_bow_ready_2: -2067763335
+      fang_bow_bow_shout_0: 1767385714
+      fang_bow_bow_shout_1: -1333756054
+      fang_bow_bow_shout_2: -2140694828
+      fang_bow_bow_shout_3: 1329114736
+      fang_bow_bow_shout_4: -1373415414
+      fang_bow_bow_walk_0: -470044740
+      fang_bow_bow_walk_1: -1251874378
+      fang_bow_bow_walk_3: -339107812
+      fang_bow_bow_walk_4: 1462551974
+      fang_bow_bow_walk_5: -204107507
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

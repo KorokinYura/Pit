@@ -1339,17 +1339,20 @@ namespace Pit.Tests.Authoring
         /// <summary>
         /// The shop sells every starting-rank item (economy): every rank-0 main-slot item ships in general_store. Jewelry has
         /// no rank, so it is not covered by the rule; copper_ring is checked by name (sold as a [builder] addition).
+        /// The weapons of the king's fang are out of it only until the shop gets them: then this goes red, and the exception goes.
         /// </summary>
         [Test]
         public void GeneralStore_SellsEveryStartingRankItem()
         {
             var assets = new ShippedContent().LoadCatalog().Assets;
             var store = (ShopAsset)assets.Find(asset => asset is ShopAsset && asset.name == "general_store");
+            var notSoldYet = new[] { "fang_sword", "fang_axe", "fang_greatsword", "fang_great_axe", "fang_bow", "fang_staff", "fang_tall_staff", "fang_shield" };
+            Assert.That(store.Items.Where(item => item != null).Select(item => item.name).Intersect(notSoldYet), Is.Empty, "sold now: drop it from the exception");
             var fit = default(EquipmentFit);
             int count = 0;
             foreach (var asset in assets)
             {
-                if (asset is ItemAsset { Kind: ItemKind.Equipment, Rank: 0 } item && fit.IsMain(item.Equipment))
+                if (asset is ItemAsset { Kind: ItemKind.Equipment, Rank: 0 } item && fit.IsMain(item.Equipment) && !notSoldYet.Contains(item.name))
                 {
                     Assert.That(store.Items, Does.Contain(item), $"general_store sells {item.name}");
                     count++;

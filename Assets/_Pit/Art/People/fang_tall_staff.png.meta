@@ -1,0 +1,1839 @@
+fileFormatVersion: 2
+guid: 0b682d56e71e0524297eb0ea63153725
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 1918580582546778570
+    second: fang_tall_staff_0
+  - first:
+      213: 1839073917856201155
+    second: fang_tall_staff_1
+  - first:
+      213: 3894235262770152855
+    second: fang_tall_staff_2
+  - first:
+      213: 9134542947304648867
+    second: fang_tall_staff_3
+  - first:
+      213: 5466561880497720236
+    second: fang_tall_staff_4
+  - first:
+      213: 5313204640399973265
+    second: fang_tall_staff_5
+  - first:
+      213: 321972300153987473
+    second: fang_tall_staff_6
+  - first:
+      213: -4989357801389218950
+    second: fang_tall_staff_7
+  - first:
+      213: 6339704513520153273
+    second: fang_tall_staff_8
+  - first:
+      213: -6754205539228249890
+    second: fang_tall_staff_9
+  - first:
+      213: -1317586559341457587
+    second: fang_tall_staff_10
+  - first:
+      213: -3125976943389864650
+    second: fang_tall_staff_11
+  - first:
+      213: -2730101354539666581
+    second: fang_tall_staff_12
+  - first:
+      213: 4409046126895444795
+    second: fang_tall_staff_13
+  - first:
+      213: -1123877499584977689
+    second: fang_tall_staff_14
+  - first:
+      213: 6180192491001412396
+    second: fang_tall_staff_15
+  - first:
+      213: -497763941540911632
+    second: fang_tall_staff_16
+  - first:
+      213: 2280472492072267877
+    second: fang_tall_staff_17
+  - first:
+      213: -313592938150202505
+    second: fang_tall_staff_18
+  - first:
+      213: -7605092715292139366
+    second: fang_tall_staff_19
+  - first:
+      213: -7657020544120055954
+    second: fang_tall_staff_20
+  - first:
+      213: 3232917995625634663
+    second: fang_tall_staff_21
+  - first:
+      213: 8088933761703480278
+    second: fang_tall_staff_22
+  - first:
+      213: 2709036534875137967
+    second: fang_tall_staff_23
+  - first:
+      213: -8864927214431330481
+    second: fang_tall_staff_24
+  - first:
+      213: 1264423172938841920
+    second: fang_tall_staff_25
+  - first:
+      213: 1402753055653950847
+    second: fang_tall_staff_26
+  - first:
+      213: 5486211208545204485
+    second: fang_tall_staff_27
+  - first:
+      213: -1474161270053241055
+    second: fang_tall_staff_28
+  - first:
+      213: 4623114911819218612
+    second: fang_tall_staff_29
+  - first:
+      213: -253132807834922510
+    second: fang_tall_staff_30
+  - first:
+      213: -724653325791170447
+    second: fang_tall_staff_31
+  - first:
+      213: -5808150071778628313
+    second: fang_tall_staff_32
+  - first:
+      213: 1974585329144049462
+    second: fang_tall_staff_33
+  - first:
+      213: 7677092389638021974
+    second: fang_tall_staff_34
+  - first:
+      213: 6981794069844983610
+    second: fang_tall_staff_35
+  - first:
+      213: -3931979949991800012
+    second: fang_tall_staff_36
+  - first:
+      213: 3915813967218805144
+    second: fang_tall_staff_37
+  - first:
+      213: 2799516082674386230
+    second: fang_tall_staff_38
+  - first:
+      213: -7249885889341366587
+    second: fang_tall_staff_39
+  - first:
+      213: -1098957528100071909
+    second: fang_tall_staff_40
+  - first:
+      213: 4293299573101871698
+    second: fang_tall_staff_41
+  - first:
+      213: 1040282247327883105
+    second: fang_tall_staff_42
+  - first:
+      213: 5264301271602798717
+    second: fang_tall_staff_43
+  - first:
+      213: 2814480275184818418
+    second: fang_tall_staff_44
+  - first:
+      213: -1372103218368948894
+    second: fang_tall_staff_45
+  - first:
+      213: 4226473886699129295
+    second: fang_tall_staff_46
+  - first:
+      213: -5291645410781713841
+    second: fang_tall_staff_47
+  - first:
+      213: -4255137005223219034
+    second: fang_tall_staff_48
+  - first:
+      213: -8192369360706315824
+    second: fang_tall_staff_49
+  - first:
+      213: -8922417132611070197
+    second: fang_tall_staff_50
+  - first:
+      213: 7231588722869873500
+    second: fang_tall_staff_51
+  - first:
+      213: -1661331055513698115
+    second: fang_tall_staff_52
+  - first:
+      213: -5998194238875577782
+    second: fang_tall_staff_53
+  - first:
+      213: -3383011988322245089
+    second: fang_tall_staff_54
+  - first:
+      213: -6295442100251301231
+    second: fang_tall_staff_55
+  - first:
+      213: -5671787525493992312
+    second: fang_tall_staff_56
+  - first:
+      213: 4514285131646154655
+    second: fang_tall_staff_57
+  - first:
+      213: -7047523873113945100
+    second: fang_tall_staff_58
+  - first:
+      213: -1916261411428594902
+    second: fang_tall_staff_59
+  - first:
+      213: -857933563634318782
+    second: fang_tall_staff_60
+  - first:
+      213: 2262198896443325066
+    second: fang_tall_staff_61
+  - first:
+      213: -3429129015633470017
+    second: fang_tall_staff_62
+  - first:
+      213: -7169993835094451445
+    second: fang_tall_staff_63
+  - first:
+      213: 2748860133753437034
+    second: fang_tall_staff_64
+  - first:
+      213: -653744144162224329
+    second: fang_tall_staff_65
+  - first:
+      213: -8281665197315580853
+    second: fang_tall_staff_66
+  - first:
+      213: -7519398876095222283
+    second: fang_tall_staff_67
+  - first:
+      213: -4688355155913895693
+    second: fang_tall_staff_68
+  - first:
+      213: 293824154045767338
+    second: fang_tall_staff_69
+  - first:
+      213: 1544504126087410579
+    second: fang_tall_staff_70
+  - first:
+      213: 730101951878423203
+    second: fang_tall_staff_71
+  - first:
+      213: 5442855210463687609
+    second: fang_tall_staff_72
+  - first:
+      213: -1709588261893088860
+    second: fang_tall_staff_73
+  - first:
+      213: 5682299378828640615
+    second: fang_tall_staff_74
+  - first:
+      213: 5236445015729662151
+    second: fang_tall_staff_75
+  - first:
+      213: -6653007647315993108
+    second: fang_tall_staff_76
+  - first:
+      213: -5069982304682519364
+    second: fang_tall_staff_77
+  - first:
+      213: -456084140474187538
+    second: fang_tall_staff_78
+  - first:
+      213: -4344592968312967898
+    second: fang_tall_staff_79
+  - first:
+      213: -978248707126272041
+    second: fang_tall_staff_80
+  - first:
+      213: 1065631670397408589
+    second: fang_tall_staff_81
+  - first:
+      213: 5373546290857632796
+    second: fang_tall_staff_82
+  - first:
+      213: 9158371989755587676
+    second: fang_tall_staff_83
+  - first:
+      213: 6198826173276043722
+    second: fang_tall_staff_84
+  - first:
+      213: -4252249872542961250
+    second: fang_tall_staff_85
+  - first:
+      213: 6641529009376269145
+    second: fang_tall_staff_86
+  - first:
+      213: -3595200760879419072
+    second: fang_tall_staff_87
+  - first:
+      213: 9082369426178322862
+    second: fang_tall_staff_88
+  - first:
+      213: -9188257430397974524
+    second: fang_tall_staff_89
+  - first:
+      213: 7768244538280360321
+    second: fang_tall_staff_90
+  - first:
+      213: -6297974252921378283
+    second: fang_tall_staff_91
+  - first:
+      213: -1600561894437974161
+    second: fang_tall_staff_92
+  - first:
+      213: 4047593764663048624
+    second: fang_tall_staff_93
+  - first:
+      213: -8292274833940689510
+    second: fang_tall_staff_94
+  - first:
+      213: -5871791897476586886
+    second: fang_tall_staff_95
+  - first:
+      213: -4385327926565126308
+    second: fang_tall_staff_96
+  - first:
+      213: -5942642343911245507
+    second: fang_tall_staff_97
+  - first:
+      213: 5601247138025610641
+    second: fang_tall_staff_98
+  - first:
+      213: 7796586811625956878
+    second: fang_tall_staff_99
+  - first:
+      213: -5980571278753459402
+    second: fang_tall_staff_100
+  - first:
+      213: -2902368613411246752
+    second: fang_tall_staff_101
+  - first:
+      213: 6283858138189427314
+    second: fang_tall_staff_102
+  - first:
+      213: -5163335584987005376
+    second: fang_tall_staff_103
+  - first:
+      213: -4459827310118444244
+    second: fang_tall_staff_104
+  - first:
+      213: 3283339198922300073
+    second: fang_tall_staff_105
+  - first:
+      213: 4135872265121555808
+    second: fang_tall_staff_106
+  - first:
+      213: 1568285192046057430
+    second: fang_tall_staff_107
+  - first:
+      213: -2743872474107366527
+    second: fang_tall_staff_108
+  - first:
+      213: 7720624534208498977
+    second: fang_tall_staff_109
+  - first:
+      213: -3329642607363405000
+    second: fang_tall_staff_110
+  - first:
+      213: -8026771848222651751
+    second: fang_tall_staff_111
+  - first:
+      213: -2275262946402680547
+    second: fang_tall_staff_112
+  - first:
+      213: 9012454421402653410
+    second: fang_tall_staff_113
+  - first:
+      213: 2361836549659669157
+    second: fang_tall_staff_114
+  - first:
+      213: 5035920582355549950
+    second: fang_tall_staff_115
+  - first:
+      213: 185258136337971019
+    second: fang_tall_staff_116
+  - first:
+      213: 2516844256837726333
+    second: fang_tall_staff_117
+  - first:
+      213: -3574363159690619421
+    second: fang_tall_staff_118
+  - first:
+      213: -4501033017335317366
+    second: fang_tall_staff_119
+  - first:
+      213: 4905560521549504898
+    second: fang_tall_staff_120
+  - first:
+      213: -1493820543596749817
+    second: fang_tall_staff_121
+  - first:
+      213: 4348544969089563922
+    second: fang_tall_staff_122
+  - first:
+      213: -6777256494335325365
+    second: fang_tall_staff_123
+  - first:
+      213: 4544155766558407516
+    second: fang_tall_staff_124
+  - first:
+      213: 1486024475110381972
+    second: fang_tall_staff_125
+  - first:
+      213: -4575687420677743329
+    second: fang_tall_staff_126
+  - first:
+      213: 6256575700504656326
+    second: fang_tall_staff_127
+  - first:
+      213: 326775690851328467
+    second: fang_tall_staff_128
+  - first:
+      213: 5119533575458789248
+    second: fang_tall_staff_129
+  - first:
+      213: -8620229664665524001
+    second: fang_tall_staff_130
+  - first:
+      213: 4011213871765936898
+    second: fang_tall_staff_131
+  - first:
+      213: -137401569593461132
+    second: fang_tall_staff_132
+  - first:
+      213: -5040395581921827327
+    second: fang_tall_staff_133
+  - first:
+      213: -6417420004084010082
+    second: fang_tall_staff_134
+  - first:
+      213: -1965985935580798263
+    second: fang_tall_staff_135
+  - first:
+      213: -5348439125462703000
+    second: fang_tall_staff_136
+  - first:
+      213: 3253986360973669721
+    second: fang_tall_staff_137
+  - first:
+      213: -5659961417343588684
+    second: fang_tall_staff_138
+  - first:
+      213: -1563366202675522104
+    second: fang_tall_staff_139
+  - first:
+      213: 2813674653293267571
+    second: fang_tall_staff_140
+  - first:
+      213: -8553507474390367333
+    second: fang_tall_staff_141
+  - first:
+      213: -8057719958144318356
+    second: fang_tall_staff_142
+  - first:
+      213: -5679613561660659518
+    second: fang_tall_staff_143
+  - first:
+      213: 1733624608249581948
+    second: fang_tall_staff_144
+  - first:
+      213: -2373959573990320720
+    second: fang_tall_staff_145
+  - first:
+      213: 8591997040002453152
+    second: fang_tall_staff_146
+  - first:
+      213: 8888679386773046414
+    second: fang_tall_staff_147
+  - first:
+      213: -4342827704447378147
+    second: fang_tall_staff_148
+  - first:
+      213: 1089079807476969040
+    second: fang_tall_staff_149
+  - first:
+      213: 8361028975392592278
+    second: fang_tall_staff_150
+  - first:
+      213: -5542730149974821189
+    second: fang_tall_staff_151
+  - first:
+      213: -3955880409680924744
+    second: fang_tall_staff_152
+  - first:
+      213: 7982992995077334514
+    second: fang_tall_staff_153
+  - first:
+      213: -2034859421550698166
+    second: fang_tall_staff_154
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: fang_tall_staff_staff_idle_0
+      rect:
+        serializedVersion: 2
+        x: 157
+        y: 30
+        width: 14
+        height: 52
+      alignment: 9
+      pivot: {x: -0.64285713, y: 0.057692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6dab222f56a3c77438302a31859b8522
+      internalID: -156235244
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_tall_staff_staff_idle_1
+      rect:
+        serializedVersion: 2
+        x: 173
+        y: 30
+        width: 14
+        height: 52
+      alignment: 9
+      pivot: {x: -0.64285713, y: 0.07692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 886ea39fc27b2ba4e9ec701536288a58
+      internalID: -1754314239
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_tall_staff_staff_idle_2
+      rect:
+        serializedVersion: 2
+        x: 189
+        y: 30
+        width: 14
+        height: 52
+      alignment: 9
+      pivot: {x: -0.64285713, y: 0.07692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bbe25e75026f44a42b30fed88417e4ba
+      internalID: 1714964005
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_tall_staff_staff_ready_0
+      rect:
+        serializedVersion: 2
+        x: 460
+        y: 31
+        width: 15
+        height: 51
+      alignment: 9
+      pivot: {x: -0.46666667, y: 0.09803922}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 018e1eec7e6702d48b120a49339d6261
+      internalID: -1478099996
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_tall_staff_staff_ready_1
+      rect:
+        serializedVersion: 2
+        x: 477
+        y: 31
+        width: 15
+        height: 51
+      alignment: 9
+      pivot: {x: -0.46666667, y: 0.09803922}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3f97607baf64ea648a44f626abcb735a
+      internalID: -1215788329
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_tall_staff_staff_ready_2
+      rect:
+        serializedVersion: 2
+        x: 494
+        y: 31
+        width: 15
+        height: 51
+      alignment: 9
+      pivot: {x: -0.46666667, y: 0.11764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aa16ffebc7fa6dd44b208ab6762f0e36
+      internalID: -1704617427
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_tall_staff_staff_walk_0
+      rect:
+        serializedVersion: 2
+        x: 661
+        y: 34
+        width: 28
+        height: 48
+      alignment: 9
+      pivot: {x: 0, y: 0.083333336}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5c07bd07ade2d414996952032dc5f0f6
+      internalID: 1242644764
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_tall_staff_staff_walk_1
+      rect:
+        serializedVersion: 2
+        x: 691
+        y: 34
+        width: 28
+        height: 48
+      alignment: 9
+      pivot: {x: 0, y: 0.104166664}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1f74f4d1a9124c84aba4afd094f3d278
+      internalID: 263273732
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_tall_staff_staff_walk_2
+      rect:
+        serializedVersion: 2
+        x: 811
+        y: 34
+        width: 26
+        height: 48
+      alignment: 9
+      pivot: {x: -0.07692308, y: 0.104166664}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aa75dfdd9dcfef640b0e243c9ba9737b
+      internalID: 740033018
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_tall_staff_staff_walk_3
+      rect:
+        serializedVersion: 2
+        x: 721
+        y: 34
+        width: 28
+        height: 48
+      alignment: 9
+      pivot: {x: 0, y: 0.083333336}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b0aecc8018aadc947ba99894b2fbfd66
+      internalID: -347064282
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_tall_staff_staff_walk_4
+      rect:
+        serializedVersion: 2
+        x: 751
+        y: 34
+        width: 28
+        height: 48
+      alignment: 9
+      pivot: {x: 0, y: 0.104166664}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0c6dfd94815c2e04cbbe6d3c35768974
+      internalID: 1978447655
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_tall_staff_staff_walk_5
+      rect:
+        serializedVersion: 2
+        x: 781
+        y: 34
+        width: 28
+        height: 48
+      alignment: 9
+      pivot: {x: 0, y: 0.104166664}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 41a068146f9e9b24ba15bec448bb5650
+      internalID: -243930775
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_tall_staff_staff_die_0
+      rect:
+        serializedVersion: 2
+        x: 445
+        y: 30
+        width: 13
+        height: 52
+      alignment: 9
+      pivot: {x: -0.61538464, y: 0.115384616}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 249d81a491f4de643a36cf72496ec547
+      internalID: -1433761824
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_tall_staff_staff_die_1
+      rect:
+        serializedVersion: 2
+        x: 150
+        y: 7
+        width: 46
+        height: 19
+      alignment: 9
+      pivot: {x: -0.04347826, y: -0.57894737}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 45bb20a7e17ceef4bb2d98e1160c8712
+      internalID: -969289996
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_tall_staff_staff_die_2
+      rect:
+        serializedVersion: 2
+        x: 102
+        y: 3
+        width: 46
+        height: 23
+      alignment: 9
+      pivot: {x: 0.04347826, y: -0.65217394}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c51aab96985cba041bcbd5320412a107
+      internalID: -703846192
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_tall_staff_staff_die_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 45
+        height: 26
+      alignment: 9
+      pivot: {x: 0.06666667, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1df7a23aea6dcb94b9b45a80d1b53a16
+      internalID: -487646079
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_tall_staff_staff_attack_0
+      rect:
+        serializedVersion: 2
+        x: 511
+        y: 31
+        width: 15
+        height: 51
+      alignment: 9
+      pivot: {x: -0.46666667, y: 0.019607844}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ff66c90beb5461045828323bb383421b
+      internalID: -1867116985
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_tall_staff_staff_attack_1
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 29
+        width: 20
+        height: 53
+      alignment: 9
+      pivot: {x: 0, y: -0.0754717}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f26c5f67cba35494ba99865bdd7b4f67
+      internalID: 808954181
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_tall_staff_staff_attack_2
+      rect:
+        serializedVersion: 2
+        x: 47
+        y: 2
+        width: 53
+        height: 24
+      alignment: 9
+      pivot: {x: 0.056603774, y: -0.375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1a64493fc69aab1489f892077ab6cb3a
+      internalID: -1677628426
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_tall_staff_staff_attack_3
+      rect:
+        serializedVersion: 2
+        x: 198
+        y: 10
+        width: 54
+        height: 16
+      alignment: 9
+      pivot: {x: 0.09259259, y: -0.1875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c2f7f7382f6e9794c86f34351628633d
+      internalID: -669997101
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_tall_staff_staff_attack_4
+      rect:
+        serializedVersion: 2
+        x: 878
+        y: 40
+        width: 39
+        height: 42
+      alignment: 9
+      pivot: {x: 0.07692308, y: 0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9d61a357bd2478c46b1aa61e18b255a7
+      internalID: 650707505
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_tall_staff_staff_cast_0
+      rect:
+        serializedVersion: 2
+        x: 545
+        y: 31
+        width: 14
+        height: 51
+      alignment: 9
+      pivot: {x: -0.5, y: 0.15686275}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5d1f588c563a28540a5e4bdfb9eb3b80
+      internalID: -1502909009
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_tall_staff_staff_cast_1
+      rect:
+        serializedVersion: 2
+        x: 561
+        y: 31
+        width: 14
+        height: 51
+      alignment: 9
+      pivot: {x: -0.5, y: 0.13725491}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 72cb0ffb4b910db43a95b58e827f2e9e
+      internalID: 1035215880
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_tall_staff_staff_cast_2
+      rect:
+        serializedVersion: 2
+        x: 577
+        y: 31
+        width: 14
+        height: 51
+      alignment: 9
+      pivot: {x: -0.5, y: 0.11764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d878df638ed09374cba2dea6de0edc19
+      internalID: -1726796336
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_tall_staff_staff_cast_3
+      rect:
+        serializedVersion: 2
+        x: 205
+        y: 30
+        width: 14
+        height: 52
+      alignment: 9
+      pivot: {x: -0.42857143, y: 0.115384616}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 776d94c209ec5984eb2bf3a8a9202d73
+      internalID: 124194807
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_tall_staff_staff_cast_4
+      rect:
+        serializedVersion: 2
+        x: 221
+        y: 30
+        width: 14
+        height: 52
+      alignment: 9
+      pivot: {x: -0.42857143, y: 0.09615385}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0318b4a14e1775342bd24ddae5c139a0
+      internalID: -2004998688
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_tall_staff_staff_cast_5
+      rect:
+        serializedVersion: 2
+        x: 237
+        y: 30
+        width: 14
+        height: 52
+      alignment: 9
+      pivot: {x: -0.42857143, y: 0.07692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1b01ae65947c76c4a995b38484f9e97e
+      internalID: -1569671314
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_tall_staff_staff_cast_6
+      rect:
+        serializedVersion: 2
+        x: 253
+        y: 30
+        width: 14
+        height: 52
+      alignment: 9
+      pivot: {x: -0.35714287, y: 0.057692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7f23a74e2a46b56489b78947ca2de284
+      internalID: -442078203
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_tall_staff_staff_cast_7
+      rect:
+        serializedVersion: 2
+        x: 269
+        y: 30
+        width: 14
+        height: 52
+      alignment: 9
+      pivot: {x: -0.35714287, y: 0.03846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9bbb9bcd59e5c3446a92fea29b449ece
+      internalID: -1262125145
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_tall_staff_staff_cast_8
+      rect:
+        serializedVersion: 2
+        x: 593
+        y: 31
+        width: 14
+        height: 51
+      alignment: 9
+      pivot: {x: -0.35714287, y: 0.019607844}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9ff2a8bd2443227468a65ca2f760eba5
+      internalID: 219986662
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_tall_staff_staff_cast_9
+      rect:
+        serializedVersion: 2
+        x: 285
+        y: 30
+        width: 14
+        height: 52
+      alignment: 9
+      pivot: {x: -0.2857143, y: 0.01923077}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a25ec18dc698efe4e871aa9a244924e7
+      internalID: 60391002
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_tall_staff_staff_cast_10
+      rect:
+        serializedVersion: 2
+        x: 301
+        y: 30
+        width: 14
+        height: 52
+      alignment: 9
+      pivot: {x: -0.2857143, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6f2a88ebf1bd9db4aa639a2a9c790ca2
+      internalID: -1648255150
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_tall_staff_staff_cast_11
+      rect:
+        serializedVersion: 2
+        x: 317
+        y: 30
+        width: 14
+        height: 52
+      alignment: 9
+      pivot: {x: -0.2857143, y: -0.01923077}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f232ebc660606b64fb00487d25df1f3c
+      internalID: -283701164
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_tall_staff_staff_cast_12
+      rect:
+        serializedVersion: 2
+        x: 333
+        y: 30
+        width: 14
+        height: 52
+      alignment: 9
+      pivot: {x: -0.21428572, y: -0.03846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 04653969ee0bbb0498fee60251dbd6a6
+      internalID: 1997326662
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_tall_staff_staff_cast_13
+      rect:
+        serializedVersion: 2
+        x: 349
+        y: 30
+        width: 14
+        height: 52
+      alignment: 9
+      pivot: {x: -0.21428572, y: -0.057692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0e84b4b229ba10d468ab1a2855c19f79
+      internalID: 783950089
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_tall_staff_staff_cast_14
+      rect:
+        serializedVersion: 2
+        x: 72
+        y: 29
+        width: 14
+        height: 53
+      alignment: 9
+      pivot: {x: -0.21428572, y: -0.056603774}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 87cd7e3d05eaaee45b71861899e39046
+      internalID: -246738336
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_tall_staff_staff_cast_15
+      rect:
+        serializedVersion: 2
+        x: 88
+        y: 29
+        width: 14
+        height: 53
+      alignment: 9
+      pivot: {x: -0.14285715, y: -0.0754717}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 73638827326c253449b3d32ff65ab6c0
+      internalID: -224809149
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_tall_staff_staff_cast_16
+      rect:
+        serializedVersion: 2
+        x: 365
+        y: 30
+        width: 14
+        height: 52
+      alignment: 9
+      pivot: {x: -0.14285715, y: -0.09615385}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8f0cfe4ca779cba4992ef5cf26e3eec0
+      internalID: -978243227
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_tall_staff_staff_cast_17
+      rect:
+        serializedVersion: 2
+        x: 381
+        y: 30
+        width: 14
+        height: 52
+      alignment: 9
+      pivot: {x: -0.14285715, y: -0.115384616}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1b7cefd7cbb0d9a4f93e9b5aa6cd2b5e
+      internalID: 790735808
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_tall_staff_staff_cast_18
+      rect:
+        serializedVersion: 2
+        x: 397
+        y: 30
+        width: 14
+        height: 52
+      alignment: 9
+      pivot: {x: -0.071428575, y: -0.13461539}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 54f2a72e0b03b0d41833e025a1e9ecce
+      internalID: 728320982
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_tall_staff_staff_cast_19
+      rect:
+        serializedVersion: 2
+        x: 413
+        y: 30
+        width: 14
+        height: 52
+      alignment: 9
+      pivot: {x: -0.071428575, y: -0.15384616}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bc27a3c8b958253479e2f61b7bae121f
+      internalID: 934157952
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_tall_staff_staff_cast_20
+      rect:
+        serializedVersion: 2
+        x: 429
+        y: 30
+        width: 14
+        height: 52
+      alignment: 9
+      pivot: {x: -0.071428575, y: -0.17307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 26fbc18f53ad2a546ac02b5b62da2857
+      internalID: -2146609721
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_tall_staff_staff_cast_21
+      rect:
+        serializedVersion: 2
+        x: 38
+        y: 29
+        width: 15
+        height: 53
+      alignment: 9
+      pivot: {x: 0, y: -0.16981132}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 53d3225d2ddc5a54c91bd93f420216e0
+      internalID: 617956219
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_tall_staff_staff_cast_22
+      rect:
+        serializedVersion: 2
+        x: 55
+        y: 29
+        width: 15
+        height: 53
+      alignment: 9
+      pivot: {x: 0, y: -0.18867925}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 162a1e344adc3b74c9e98f0dddf64411
+      internalID: -1124369848
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_tall_staff_staff_cast_23
+      rect:
+        serializedVersion: 2
+        x: 609
+        y: 32
+        width: 24
+        height: 50
+      alignment: 9
+      pivot: {x: -0.16666667, y: -0.12}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 517defc0822318d46a79d75d52286831
+      internalID: -766088766
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_tall_staff_staff_cast_24
+      rect:
+        serializedVersion: 2
+        x: 919
+        y: 50
+        width: 49
+        height: 32
+      alignment: 9
+      pivot: {x: 0.020408163, y: -0.21875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 782769d9a857d424192d5870c98be368
+      internalID: 1408661888
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_tall_staff_staff_cast_25
+      rect:
+        serializedVersion: 2
+        x: 970
+        y: 51
+        width: 49
+        height: 31
+      alignment: 9
+      pivot: {x: 0.040816326, y: -0.22580644}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 82f27739f2a9bd54dba03d164f7d325d
+      internalID: -1398216710
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_tall_staff_staff_cast_26
+      rect:
+        serializedVersion: 2
+        x: 839
+        y: 38
+        width: 37
+        height: 44
+      alignment: 9
+      pivot: {x: -0.027027028, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 35e690c0d704a3b4ebac606fad13a8e5
+      internalID: -354578922
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_tall_staff_staff_cast_27
+      rect:
+        serializedVersion: 2
+        x: 635
+        y: 33
+        width: 24
+        height: 49
+      alignment: 9
+      pivot: {x: -0.125, y: 0.08163265}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 194df7e7be39ab54e85bdf406fcd0844
+      internalID: 1091052934
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_tall_staff_staff_shout_0
+      rect:
+        serializedVersion: 2
+        x: 528
+        y: 31
+        width: 15
+        height: 51
+      alignment: 9
+      pivot: {x: -0.46666667, y: 0.11764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ed5076752b9395040a26be770a030b80
+      internalID: -1067026604
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_tall_staff_staff_shout_1
+      rect:
+        serializedVersion: 2
+        x: 120
+        y: 30
+        width: 17
+        height: 52
+      alignment: 9
+      pivot: {x: -0.3529412, y: -0.01923077}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 308805f2fbca03b42b384f53b913c81e
+      internalID: -1761167975
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_tall_staff_staff_shout_2
+      rect:
+        serializedVersion: 2
+        x: 104
+        y: 29
+        width: 14
+        height: 53
+      alignment: 9
+      pivot: {x: -0.35714287, y: -0.1509434}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aa815af36adb03c41b58e439e060f53a
+      internalID: -1097651889
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_tall_staff_staff_shout_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 28
+        width: 14
+        height: 54
+      alignment: 9
+      pivot: {x: -0.35714287, y: -0.14814815}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0946a12936439ba4bbc3518f6c8ca818
+      internalID: 1356800122
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_tall_staff_staff_shout_4
+      rect:
+        serializedVersion: 2
+        x: 139
+        y: 30
+        width: 16
+        height: 52
+      alignment: 9
+      pivot: {x: -0.4375, y: -0.01923077}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2d67a7932fb847449a53c814eaa68dd8
+      internalID: 1063776179
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 7b650cc7fd9a5a24e9d9dd71608d3dd5
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      fang_tall_staff_staff_attack_0: -1867116985
+      fang_tall_staff_staff_attack_1: 808954181
+      fang_tall_staff_staff_attack_2: -1677628426
+      fang_tall_staff_staff_attack_3: -669997101
+      fang_tall_staff_staff_attack_4: 650707505
+      fang_tall_staff_staff_cast_0: -1502909009
+      fang_tall_staff_staff_cast_1: 1035215880
+      fang_tall_staff_staff_cast_10: -1648255150
+      fang_tall_staff_staff_cast_11: -283701164
+      fang_tall_staff_staff_cast_12: 1997326662
+      fang_tall_staff_staff_cast_13: 783950089
+      fang_tall_staff_staff_cast_14: -246738336
+      fang_tall_staff_staff_cast_15: -224809149
+      fang_tall_staff_staff_cast_16: -978243227
+      fang_tall_staff_staff_cast_17: 790735808
+      fang_tall_staff_staff_cast_18: 728320982
+      fang_tall_staff_staff_cast_19: 934157952
+      fang_tall_staff_staff_cast_2: -1726796336
+      fang_tall_staff_staff_cast_20: -2146609721
+      fang_tall_staff_staff_cast_21: 617956219
+      fang_tall_staff_staff_cast_22: -1124369848
+      fang_tall_staff_staff_cast_23: -766088766
+      fang_tall_staff_staff_cast_24: 1408661888
+      fang_tall_staff_staff_cast_25: -1398216710
+      fang_tall_staff_staff_cast_26: -354578922
+      fang_tall_staff_staff_cast_27: 1091052934
+      fang_tall_staff_staff_cast_3: 124194807
+      fang_tall_staff_staff_cast_4: -2004998688
+      fang_tall_staff_staff_cast_5: -1569671314
+      fang_tall_staff_staff_cast_6: -442078203
+      fang_tall_staff_staff_cast_7: -1262125145
+      fang_tall_staff_staff_cast_8: 219986662
+      fang_tall_staff_staff_cast_9: 60391002
+      fang_tall_staff_staff_die_0: -1433761824
+      fang_tall_staff_staff_die_1: -969289996
+      fang_tall_staff_staff_die_2: -703846192
+      fang_tall_staff_staff_die_3: -487646079
+      fang_tall_staff_staff_idle_0: -156235244
+      fang_tall_staff_staff_idle_1: -1754314239
+      fang_tall_staff_staff_idle_2: 1714964005
+      fang_tall_staff_staff_ready_0: -1478099996
+      fang_tall_staff_staff_ready_1: -1215788329
+      fang_tall_staff_staff_ready_2: -1704617427
+      fang_tall_staff_staff_shout_0: -1067026604
+      fang_tall_staff_staff_shout_1: -1761167975
+      fang_tall_staff_staff_shout_2: -1097651889
+      fang_tall_staff_staff_shout_3: 1356800122
+      fang_tall_staff_staff_shout_4: 1063776179
+      fang_tall_staff_staff_walk_0: 1242644764
+      fang_tall_staff_staff_walk_1: 263273732
+      fang_tall_staff_staff_walk_2: 740033018
+      fang_tall_staff_staff_walk_3: -347064282
+      fang_tall_staff_staff_walk_4: 1978447655
+      fang_tall_staff_staff_walk_5: -243930775
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

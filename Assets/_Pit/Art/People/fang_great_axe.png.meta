@@ -1,0 +1,2709 @@
+fileFormatVersion: 2
+guid: 7fbc45f0279dbbb43873277a3921ff31
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 2928125175363378503
+    second: fang_great_axe_0
+  - first:
+      213: 5085307548965768073
+    second: fang_great_axe_1
+  - first:
+      213: 4221595883001660632
+    second: fang_great_axe_2
+  - first:
+      213: -6182658735623641582
+    second: fang_great_axe_3
+  - first:
+      213: -2679285374323449844
+    second: fang_great_axe_4
+  - first:
+      213: -1502458613693404069
+    second: fang_great_axe_5
+  - first:
+      213: -7952380129743281385
+    second: fang_great_axe_6
+  - first:
+      213: 6540834636025759124
+    second: fang_great_axe_7
+  - first:
+      213: -3772700131381587731
+    second: fang_great_axe_8
+  - first:
+      213: 634969537572700249
+    second: fang_great_axe_9
+  - first:
+      213: -7816541735877733178
+    second: fang_great_axe_10
+  - first:
+      213: 1392381631690824529
+    second: fang_great_axe_11
+  - first:
+      213: -577017876401858690
+    second: fang_great_axe_12
+  - first:
+      213: 7513924955105231873
+    second: fang_great_axe_13
+  - first:
+      213: -2468595657097518148
+    second: fang_great_axe_14
+  - first:
+      213: -1993965950254382871
+    second: fang_great_axe_15
+  - first:
+      213: -5598875542203681078
+    second: fang_great_axe_16
+  - first:
+      213: 3441566766476773850
+    second: fang_great_axe_17
+  - first:
+      213: -953706807033007796
+    second: fang_great_axe_18
+  - first:
+      213: 8347636198317971698
+    second: fang_great_axe_19
+  - first:
+      213: -2086858897690810788
+    second: fang_great_axe_20
+  - first:
+      213: 4065692296211218604
+    second: fang_great_axe_21
+  - first:
+      213: 5296776390507268721
+    second: fang_great_axe_22
+  - first:
+      213: 4980344681358613531
+    second: fang_great_axe_23
+  - first:
+      213: 3499889150523575779
+    second: fang_great_axe_24
+  - first:
+      213: -2101441757055153954
+    second: fang_great_axe_25
+  - first:
+      213: -6130285028805884604
+    second: fang_great_axe_26
+  - first:
+      213: 1962372045315631509
+    second: fang_great_axe_27
+  - first:
+      213: -7682728275371230333
+    second: fang_great_axe_28
+  - first:
+      213: 5474740869899470962
+    second: fang_great_axe_29
+  - first:
+      213: -6783918875991116065
+    second: fang_great_axe_30
+  - first:
+      213: -337816618079284876
+    second: fang_great_axe_31
+  - first:
+      213: 4543153726210415144
+    second: fang_great_axe_32
+  - first:
+      213: -6085411042945113885
+    second: fang_great_axe_33
+  - first:
+      213: 1386176213227857268
+    second: fang_great_axe_34
+  - first:
+      213: 7650151469042207262
+    second: fang_great_axe_35
+  - first:
+      213: 6978032504214475748
+    second: fang_great_axe_36
+  - first:
+      213: -6411415598420532405
+    second: fang_great_axe_37
+  - first:
+      213: -1146381535741839198
+    second: fang_great_axe_38
+  - first:
+      213: 2597670574970829418
+    second: fang_great_axe_39
+  - first:
+      213: -1961102503221961751
+    second: fang_great_axe_40
+  - first:
+      213: -6756294422895510016
+    second: fang_great_axe_41
+  - first:
+      213: -6692693653306647763
+    second: fang_great_axe_42
+  - first:
+      213: 7304681019742527594
+    second: fang_great_axe_43
+  - first:
+      213: 2796785125166294446
+    second: fang_great_axe_44
+  - first:
+      213: 1541793500000050137
+    second: fang_great_axe_45
+  - first:
+      213: -7649882369647904349
+    second: fang_great_axe_46
+  - first:
+      213: -8052555159849051206
+    second: fang_great_axe_47
+  - first:
+      213: -6854331952976290615
+    second: fang_great_axe_48
+  - first:
+      213: -7530727027257708728
+    second: fang_great_axe_49
+  - first:
+      213: 6567769708052536004
+    second: fang_great_axe_50
+  - first:
+      213: 3420573317639150915
+    second: fang_great_axe_51
+  - first:
+      213: -7272262701166806288
+    second: fang_great_axe_52
+  - first:
+      213: 8856735579577902951
+    second: fang_great_axe_53
+  - first:
+      213: 7119043518677186955
+    second: fang_great_axe_54
+  - first:
+      213: 6126972276991464778
+    second: fang_great_axe_55
+  - first:
+      213: 1788190467299370646
+    second: fang_great_axe_56
+  - first:
+      213: -4925042424378168751
+    second: fang_great_axe_57
+  - first:
+      213: -6292879867835034026
+    second: fang_great_axe_58
+  - first:
+      213: 3351642101664804396
+    second: fang_great_axe_59
+  - first:
+      213: 3101537683602935813
+    second: fang_great_axe_60
+  - first:
+      213: 7893161282391868604
+    second: fang_great_axe_61
+  - first:
+      213: -8251931783662032079
+    second: fang_great_axe_62
+  - first:
+      213: 8108050027360577011
+    second: fang_great_axe_63
+  - first:
+      213: -7751891872814525225
+    second: fang_great_axe_64
+  - first:
+      213: -5645062493105732975
+    second: fang_great_axe_65
+  - first:
+      213: 1078683267322077922
+    second: fang_great_axe_66
+  - first:
+      213: 2977668184481286241
+    second: fang_great_axe_67
+  - first:
+      213: 4335791097100524927
+    second: fang_great_axe_68
+  - first:
+      213: 876323450421612858
+    second: fang_great_axe_69
+  - first:
+      213: -3111715955882415909
+    second: fang_great_axe_70
+  - first:
+      213: -5972692768162592744
+    second: fang_great_axe_71
+  - first:
+      213: -2355925219786466776
+    second: fang_great_axe_72
+  - first:
+      213: -3743584063115515688
+    second: fang_great_axe_73
+  - first:
+      213: -6333493211603312087
+    second: fang_great_axe_74
+  - first:
+      213: -3104919213518274641
+    second: fang_great_axe_75
+  - first:
+      213: 5323485488931755808
+    second: fang_great_axe_76
+  - first:
+      213: -6046606585863052858
+    second: fang_great_axe_77
+  - first:
+      213: -6203230695512978046
+    second: fang_great_axe_78
+  - first:
+      213: 7899619526940134491
+    second: fang_great_axe_79
+  - first:
+      213: -6288387600208578930
+    second: fang_great_axe_80
+  - first:
+      213: 1774135130675823172
+    second: fang_great_axe_81
+  - first:
+      213: 810263577558307769
+    second: fang_great_axe_82
+  - first:
+      213: -5675923430045036770
+    second: fang_great_axe_83
+  - first:
+      213: 6912290186157175616
+    second: fang_great_axe_84
+  - first:
+      213: 1691419455838892678
+    second: fang_great_axe_85
+  - first:
+      213: 3780175549148761405
+    second: fang_great_axe_86
+  - first:
+      213: -6975646498224818157
+    second: fang_great_axe_87
+  - first:
+      213: -8680988650734377508
+    second: fang_great_axe_88
+  - first:
+      213: -2523152853797628152
+    second: fang_great_axe_89
+  - first:
+      213: 589578156951934455
+    second: fang_great_axe_90
+  - first:
+      213: -770172145760149973
+    second: fang_great_axe_91
+  - first:
+      213: -7113210146936190690
+    second: fang_great_axe_92
+  - first:
+      213: 1243032214448928701
+    second: fang_great_axe_93
+  - first:
+      213: 1996755970828043967
+    second: fang_great_axe_94
+  - first:
+      213: 890487661440021762
+    second: fang_great_axe_95
+  - first:
+      213: 2551095615925966422
+    second: fang_great_axe_96
+  - first:
+      213: 2837032621678090862
+    second: fang_great_axe_97
+  - first:
+      213: 1705708186260945770
+    second: fang_great_axe_98
+  - first:
+      213: -8276952408796952315
+    second: fang_great_axe_99
+  - first:
+      213: -433153073924735546
+    second: fang_great_axe_100
+  - first:
+      213: -2749019871237273964
+    second: fang_great_axe_101
+  - first:
+      213: -7741313421121487151
+    second: fang_great_axe_102
+  - first:
+      213: 5578689705264599813
+    second: fang_great_axe_103
+  - first:
+      213: 8064109885584417536
+    second: fang_great_axe_104
+  - first:
+      213: -8185094066461320297
+    second: fang_great_axe_105
+  - first:
+      213: -297173433179820186
+    second: fang_great_axe_106
+  - first:
+      213: 7645655279699013728
+    second: fang_great_axe_107
+  - first:
+      213: 1858240139379492033
+    second: fang_great_axe_108
+  - first:
+      213: 3231365621689876455
+    second: fang_great_axe_109
+  - first:
+      213: 2928224808590648096
+    second: fang_great_axe_110
+  - first:
+      213: 4112573379234348253
+    second: fang_great_axe_111
+  - first:
+      213: -3154573466004499835
+    second: fang_great_axe_112
+  - first:
+      213: 5691712991700517206
+    second: fang_great_axe_113
+  - first:
+      213: -92426111170626889
+    second: fang_great_axe_114
+  - first:
+      213: -7773020420627706228
+    second: fang_great_axe_115
+  - first:
+      213: 509949657424773169
+    second: fang_great_axe_116
+  - first:
+      213: 3124706186562184673
+    second: fang_great_axe_117
+  - first:
+      213: -8652240177169899901
+    second: fang_great_axe_118
+  - first:
+      213: -4346976352130599785
+    second: fang_great_axe_119
+  - first:
+      213: 1431042214966274539
+    second: fang_great_axe_120
+  - first:
+      213: 5262399179090205658
+    second: fang_great_axe_121
+  - first:
+      213: 2680045088107240245
+    second: fang_great_axe_122
+  - first:
+      213: 4866996948986707275
+    second: fang_great_axe_123
+  - first:
+      213: -8055781716798608592
+    second: fang_great_axe_124
+  - first:
+      213: -1476748186320236251
+    second: fang_great_axe_125
+  - first:
+      213: -3122176715260898185
+    second: fang_great_axe_126
+  - first:
+      213: 1658133789591086589
+    second: fang_great_axe_127
+  - first:
+      213: -403277196212363366
+    second: fang_great_axe_128
+  - first:
+      213: -8614113869932083467
+    second: fang_great_axe_129
+  - first:
+      213: 8176606332040228975
+    second: fang_great_axe_130
+  - first:
+      213: -6470939581993750377
+    second: fang_great_axe_131
+  - first:
+      213: 9051376680348146492
+    second: fang_great_axe_132
+  - first:
+      213: -6582085775074197916
+    second: fang_great_axe_133
+  - first:
+      213: 705987099066433156
+    second: fang_great_axe_134
+  - first:
+      213: 9005234061335645160
+    second: fang_great_axe_135
+  - first:
+      213: 1207972842098052201
+    second: fang_great_axe_136
+  - first:
+      213: -3322785238761190956
+    second: fang_great_axe_137
+  - first:
+      213: 400223299006078958
+    second: fang_great_axe_138
+  - first:
+      213: -609385528914786897
+    second: fang_great_axe_139
+  - first:
+      213: 7578645387141023612
+    second: fang_great_axe_140
+  - first:
+      213: 9053359994748387643
+    second: fang_great_axe_141
+  - first:
+      213: -6306634337585507203
+    second: fang_great_axe_142
+  - first:
+      213: 6977726003698928156
+    second: fang_great_axe_143
+  - first:
+      213: 920495675403658488
+    second: fang_great_axe_144
+  - first:
+      213: 1336663191216628308
+    second: fang_great_axe_145
+  - first:
+      213: -3679435314797540676
+    second: fang_great_axe_146
+  - first:
+      213: -8002512968183766653
+    second: fang_great_axe_147
+  - first:
+      213: 489250655454010827
+    second: fang_great_axe_148
+  - first:
+      213: -2844843388942940407
+    second: fang_great_axe_149
+  - first:
+      213: 8007596850337476935
+    second: fang_great_axe_150
+  - first:
+      213: 8004586892469432487
+    second: fang_great_axe_151
+  - first:
+      213: -1306769959400991125
+    second: fang_great_axe_152
+  - first:
+      213: 8931347763709906665
+    second: fang_great_axe_153
+  - first:
+      213: 410698372827488912
+    second: fang_great_axe_154
+  - first:
+      213: 6615955793937151779
+    second: fang_great_axe_155
+  - first:
+      213: 3288644660486814141
+    second: fang_great_axe_156
+  - first:
+      213: -8506201346083255865
+    second: fang_great_axe_157
+  - first:
+      213: -7078860889259803994
+    second: fang_great_axe_158
+  - first:
+      213: -5930877443258272999
+    second: fang_great_axe_159
+  - first:
+      213: 6621011663045258305
+    second: fang_great_axe_160
+  - first:
+      213: 4864143780281975806
+    second: fang_great_axe_161
+  - first:
+      213: -918933608487002942
+    second: fang_great_axe_162
+  - first:
+      213: -7239461825781408360
+    second: fang_great_axe_163
+  - first:
+      213: -504305997924677863
+    second: fang_great_axe_164
+  - first:
+      213: 2099405029197670037
+    second: fang_great_axe_165
+  - first:
+      213: -7484174532913822442
+    second: fang_great_axe_166
+  - first:
+      213: -6799573954470174870
+    second: fang_great_axe_167
+  - first:
+      213: 6429702786849500226
+    second: fang_great_axe_168
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 678
+        y: 70
+        width: 29
+        height: 40
+      alignment: 9
+      pivot: {x: -0.10344828, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cb89e22ddc4cffe47b0c0d7185e46582
+      internalID: 1949812330
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_idle_1
+      rect:
+        serializedVersion: 2
+        x: 930
+        y: 71
+        width: 29
+        height: 39
+      alignment: 9
+      pivot: {x: -0.10344828, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 08d78f9776f64ea4ba726a3fe60c3662
+      internalID: 927964222
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 709
+        y: 70
+        width: 29
+        height: 40
+      alignment: 9
+      pivot: {x: -0.10344828, y: 0.025}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 17db49c5f7a962542846e71069caa42e
+      internalID: -456319378
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_ready_0
+      rect:
+        serializedVersion: 2
+        x: 319
+        y: 33
+        width: 35
+        height: 32
+      alignment: 9
+      pivot: {x: 0.08571429, y: -0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9ea94d5556e62ec41953abe4e458d93a
+      internalID: 1918711715
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_ready_1
+      rect:
+        serializedVersion: 2
+        x: 356
+        y: 33
+        width: 35
+        height: 32
+      alignment: 9
+      pivot: {x: 0.08571429, y: -0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c27e5ed9095b65a47bc505e874131b49
+      internalID: 1682100296
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 393
+        y: 33
+        width: 35
+        height: 32
+      alignment: 9
+      pivot: {x: 0.08571429, y: -0.09375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b3b7c6abd8618044598fbe93e7f0f153
+      internalID: 1379059629
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_walk_0
+      rect:
+        serializedVersion: 2
+        x: 961
+        y: 71
+        width: 29
+        height: 39
+      alignment: 9
+      pivot: {x: -0.10344828, y: -0.025641026}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f89f0b23698fce34fbacc458304fba6e
+      internalID: 1644226965
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_walk_1
+      rect:
+        serializedVersion: 2
+        x: 864
+        y: 71
+        width: 31
+        height: 39
+      alignment: 9
+      pivot: {x: -0.06451613, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7411c36e6f49bd84f82ee8a9e160932c
+      internalID: 1216458576
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_walk_2
+      rect:
+        serializedVersion: 2
+        x: 897
+        y: 71
+        width: 31
+        height: 39
+      alignment: 9
+      pivot: {x: -0.06451613, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 33fe4e1394968fb4da2fa54939397a89
+      internalID: -1162335108
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_walk_3
+      rect:
+        serializedVersion: 2
+        x: 992
+        y: 71
+        width: 29
+        height: 39
+      alignment: 9
+      pivot: {x: -0.10344828, y: -0.025641026}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c517bb6ef4a22604a96d92f75b618ec9
+      internalID: -1308605236
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_walk_4
+      rect:
+        serializedVersion: 2
+        x: 740
+        y: 70
+        width: 29
+        height: 40
+      alignment: 9
+      pivot: {x: -0.10344828, y: 0.025}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 111eadfee7edde74193100df38abcfc8
+      internalID: 1360750941
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_walk_5
+      rect:
+        serializedVersion: 2
+        x: 771
+        y: 70
+        width: 29
+        height: 40
+      alignment: 9
+      pivot: {x: -0.10344828, y: 0.025}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7973891859dffe54c8ca2a9d6318d94a
+      internalID: 1286683156
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 26
+        width: 28
+        height: 39
+      alignment: 9
+      pivot: {x: -0.071428575, y: 0.07692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2148d7916d07d294690475ccbfea0940
+      internalID: 969855017
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_die_1
+      rect:
+        serializedVersion: 2
+        x: 85
+        y: 1
+        width: 44
+        height: 23
+      alignment: 9
+      pivot: {x: -0.11363637, y: -0.26086956}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 03bffbd35c25ce444b3ae7f14fb3734a
+      internalID: -17158091
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_die_2
+      rect:
+        serializedVersion: 2
+        x: 715
+        y: 39
+        width: 39
+        height: 26
+      alignment: 9
+      pivot: {x: -0.025641026, y: -0.5769231}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2395974cb5a37e74bbf9d591fdd49859
+      internalID: -138398287
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_die_3
+      rect:
+        serializedVersion: 2
+        x: 657
+        y: 38
+        width: 38
+        height: 27
+      alignment: 9
+      pivot: {x: 0, y: -0.5555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0008e783257c33e47ae32f74057dce6b
+      internalID: -1699022343
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 67
+        width: 23
+        height: 43
+      alignment: 9
+      pivot: {x: -0.3043478, y: -0.20930232}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2f442b61fc3a2a14baa339a07201ce22
+      internalID: 1323062981
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 802
+        y: 70
+        width: 26
+        height: 40
+      alignment: 9
+      pivot: {x: 0.23076923, y: -0.35}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 29d574e9fa816014996058406f544e4e
+      internalID: -1493815602
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 946
+        y: 41
+        width: 41
+        height: 24
+      alignment: 9
+      pivot: {x: -0.19512194, y: -0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e718da457edfb5e4ea4488e9a2b8aace
+      internalID: 325175021
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_attack_3
+      rect:
+        serializedVersion: 2
+        x: 361
+        y: 1
+        width: 43
+        height: 23
+      alignment: 9
+      pivot: {x: -0.1627907, y: 0.26086956}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9c7edd689e7d3604d9d8ad0b976edf5a
+      internalID: -401988732
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 841
+        y: 40
+        width: 40
+        height: 25
+      alignment: 9
+      pivot: {x: 0.05, y: -0.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1ad1d7b54d5b7494781b96050fbdd2e9
+      internalID: 115618890
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 77
+        y: 68
+        width: 23
+        height: 42
+      alignment: 9
+      pivot: {x: -0.2173913, y: -0.023809524}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 91a19295ed6966d4686ce2acfbc598fa
+      internalID: 1310847930
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 102
+        y: 68
+        width: 23
+        height: 42
+      alignment: 9
+      pivot: {x: -0.2173913, y: -0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 055f710c6546ae24d81bca0eb57eadba
+      internalID: 767259644
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 127
+        y: 68
+        width: 23
+        height: 42
+      alignment: 9
+      pivot: {x: -0.2173913, y: -0.071428575}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 91242bc77a13665439ac1139b664f2c0
+      internalID: -774394178
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_cast_3
+      rect:
+        serializedVersion: 2
+        x: 504
+        y: 69
+        width: 23
+        height: 41
+      alignment: 9
+      pivot: {x: -0.17391305, y: -0.09756097}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 79806920f196b99449530215076f65ec
+      internalID: 1537477120
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_cast_4
+      rect:
+        serializedVersion: 2
+        x: 654
+        y: 69
+        width: 22
+        height: 41
+      alignment: 9
+      pivot: {x: -0.22727273, y: -0.12195122}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ce5162bd0d0fbf74fb331c15223bea48
+      internalID: -599903483
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 152
+        y: 68
+        width: 23
+        height: 42
+      alignment: 9
+      pivot: {x: -0.17391305, y: -0.11904762}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cc9281f7e87699f47aee5c1855e96093
+      internalID: 1603568508
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_cast_6
+      rect:
+        serializedVersion: 2
+        x: 177
+        y: 68
+        width: 23
+        height: 42
+      alignment: 9
+      pivot: {x: -0.17391305, y: -0.14285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6d59ae13e6484da43bd490dd1cfd2e33
+      internalID: -841173210
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_cast_7
+      rect:
+        serializedVersion: 2
+        x: 327
+        y: 68
+        width: 22
+        height: 42
+      alignment: 9
+      pivot: {x: -0.18181819, y: -0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dc8506cff85f9454c9db468aae4ea4c3
+      internalID: 1243578336
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_cast_8
+      rect:
+        serializedVersion: 2
+        x: 529
+        y: 69
+        width: 23
+        height: 41
+      alignment: 9
+      pivot: {x: -0.13043478, y: -0.19512194}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ca9c38d067747be40ae45450cb731747
+      internalID: 1759692486
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_cast_9
+      rect:
+        serializedVersion: 2
+        x: 554
+        y: 69
+        width: 23
+        height: 41
+      alignment: 9
+      pivot: {x: -0.13043478, y: -0.2195122}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9f359af623f25d5428a93d98d09dfb79
+      internalID: 1745422232
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_cast_10
+      rect:
+        serializedVersion: 2
+        x: 579
+        y: 69
+        width: 23
+        height: 41
+      alignment: 9
+      pivot: {x: -0.13043478, y: -0.24390244}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 056e2cebf22ca0141a98f2b55024b682
+      internalID: -430081553
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_cast_11
+      rect:
+        serializedVersion: 2
+        x: 202
+        y: 68
+        width: 23
+        height: 42
+      alignment: 9
+      pivot: {x: -0.08695652, y: -0.23809524}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8348d052234b90b4784a8a6c2e585fd8
+      internalID: -1176812221
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_cast_12
+      rect:
+        serializedVersion: 2
+        x: 227
+        y: 68
+        width: 23
+        height: 42
+      alignment: 9
+      pivot: {x: -0.08695652, y: -0.26190478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bac29b9ebe1c23148ae65fb688d2fed3
+      internalID: -1125901788
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_cast_13
+      rect:
+        serializedVersion: 2
+        x: 604
+        y: 69
+        width: 23
+        height: 41
+      alignment: 9
+      pivot: {x: -0.08695652, y: -0.29268292}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8302939855072dc4889f6a823c48f1e7
+      internalID: -806857490
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_cast_14
+      rect:
+        serializedVersion: 2
+        x: 426
+        y: 69
+        width: 24
+        height: 41
+      alignment: 9
+      pivot: {x: -0.041666668, y: -0.31707317}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0d4842e13694c794baccee3702564a82
+      internalID: 1486364268
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_cast_15
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 30
+        width: 23
+        height: 35
+      alignment: 9
+      pivot: {x: -0.04347826, y: -0.5714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f36684a802983e344b2f771f6cd87b08
+      internalID: -1666366687
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_cast_16
+      rect:
+        serializedVersion: 2
+        x: 120
+        y: 30
+        width: 24
+        height: 35
+      alignment: 9
+      pivot: {x: 0, y: -0.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e6412a3048262df40acc1d2df7c41a7c
+      internalID: 131415485
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_cast_17
+      rect:
+        serializedVersion: 2
+        x: 452
+        y: 69
+        width: 24
+        height: 41
+      alignment: 9
+      pivot: {x: 0, y: -0.36585367}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2ffb53b4b293ae149a5750a2b57ba7b8
+      internalID: 1155821743
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_cast_18
+      rect:
+        serializedVersion: 2
+        x: 629
+        y: 69
+        width: 23
+        height: 41
+      alignment: 9
+      pivot: {x: 0, y: -0.3902439}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 61a384ffedb47fa4eb02143486a89b0e
+      internalID: 976938254
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_cast_19
+      rect:
+        serializedVersion: 2
+        x: 478
+        y: 69
+        width: 24
+        height: 41
+      alignment: 9
+      pivot: {x: 0.041666668, y: -0.41463414}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7a51fc597e0db7945885e58718c262af
+      internalID: 531826644
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_cast_20
+      rect:
+        serializedVersion: 2
+        x: 146
+        y: 30
+        width: 24
+        height: 35
+      alignment: 9
+      pivot: {x: 0.041666668, y: -0.6857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8bd65c882ee611341aa12f2848493f90
+      internalID: -1872403021
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_cast_21
+      rect:
+        serializedVersion: 2
+        x: 172
+        y: 30
+        width: 24
+        height: 35
+      alignment: 9
+      pivot: {x: 0.041666668, y: -0.6857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4bc023b9f4a9fa4468956fa0a76d6824
+      internalID: 841023407
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_cast_22
+      rect:
+        serializedVersion: 2
+        x: 198
+        y: 30
+        width: 24
+        height: 35
+      alignment: 9
+      pivot: {x: 0.083333336, y: -0.71428573}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2f67940c6704c9442b8c26950a18bd0b
+      internalID: -1540541178
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_cast_23
+      rect:
+        serializedVersion: 2
+        x: 50
+        y: 68
+        width: 25
+        height: 42
+      alignment: 9
+      pivot: {x: -0.32, y: -0.35714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bfa5fce6d1781294ea58e62c47019a36
+      internalID: -1893548944
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_cast_24
+      rect:
+        serializedVersion: 2
+        x: 505
+        y: 35
+        width: 37
+        height: 30
+      alignment: 9
+      pivot: {x: -0.21621622, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8dde4aea4ee46874c86e461a30fed802
+      internalID: -943909277
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_cast_25
+      rect:
+        serializedVersion: 2
+        x: 583
+        y: 37
+        width: 37
+        height: 28
+      alignment: 9
+      pivot: {x: -0.1891892, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 260a7c56eafe3d248b43de93bd6a3963
+      internalID: -1238214121
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_cast_26
+      rect:
+        serializedVersion: 2
+        x: 58
+        y: 27
+        width: 32
+        height: 38
+      alignment: 9
+      pivot: {x: -0.21875, y: -0.21052632}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5b1dcbafff4dfbc4f9ab2041fdb2b617
+      internalID: 1031560714
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_cast_27
+      rect:
+        serializedVersion: 2
+        x: 399
+        y: 69
+        width: 25
+        height: 41
+      alignment: 9
+      pivot: {x: -0.28, y: -0.12195122}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a7849a170b3ec0948bffbbe8478e6029
+      internalID: -1652452146
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 622
+        y: 37
+        width: 33
+        height: 28
+      alignment: 9
+      pivot: {x: 0.57575756, y: -0.17857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: da54bf8f4a52a104e91fa28377898436
+      internalID: 589654492
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 131
+        y: 1
+        width: 44
+        height: 23
+      alignment: 9
+      pivot: {x: 0.72727275, y: -0.3478261}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4306afb68a7989149a868e43078845e8
+      internalID: 2123791169
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 177
+        y: 1
+        width: 44
+        height: 23
+      alignment: 9
+      pivot: {x: 0.75, y: -0.3043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7938d1a67e862994bb5add9c21232760
+      internalID: 1877927977
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 288
+        y: 31
+        width: 29
+        height: 34
+      alignment: 9
+      pivot: {x: 0.41379312, y: 0.38235295}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6d51f860b5b5cf24485742cf4425098f
+      internalID: -629829691
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 915
+        y: 40
+        width: 29
+        height: 25
+      alignment: 9
+      pivot: {x: -0.37931034, y: 0.36}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 672706e27e03a0348adbe39bd14a02e6
+      internalID: 1474264084
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 905
+        y: 2
+        width: 35
+        height: 22
+      alignment: 9
+      pivot: {x: -0.45714286, y: -0.045454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 913428f2858707741b510abf28e7bfac
+      internalID: -1330967126
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 756
+        y: 39
+        width: 39
+        height: 26
+      alignment: 9
+      pivot: {x: -0.17948718, y: -0.46153846}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 70722b66d6dd5c149876119fd3767928
+      internalID: 146631670
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 467
+        y: 34
+        width: 36
+        height: 31
+      alignment: 9
+      pivot: {x: 0.027777778, y: -0.16129032}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dad56cafd683e834e8cd1fabfea5ded0
+      internalID: -2067808899
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 762
+        y: 1
+        width: 37
+        height: 23
+      alignment: 9
+      pivot: {x: 0.027027028, y: 0.04347826}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f05d60d0fc0223b4d8ba4bd0f302f51d
+      internalID: 468656866
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 883
+        y: 40
+        width: 30
+        height: 25
+      alignment: 9
+      pivot: {x: -0.33333334, y: -0.56}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0106fa45cd317d34ea65deb4df55a37a
+      internalID: -1593774729
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 697
+        y: 38
+        width: 16
+        height: 27
+      alignment: 9
+      pivot: {x: 1.25, y: -0.6666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3e660c47369563046aadd0e82d52aeb4
+      internalID: 122054104
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 942
+        y: 2
+        width: 25
+        height: 22
+      alignment: 9
+      pivot: {x: 1.84, y: -0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fa2c1957cd6d230438e1505355e0cd78
+      internalID: 641310629
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 801
+        y: 1
+        width: 12
+        height: 23
+      alignment: 9
+      pivot: {x: 0.5833333, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cd833f72ef8777e4ea3e3e52ab542719
+      internalID: -1837911410
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 676
+        y: 1
+        width: 41
+        height: 23
+      alignment: 9
+      pivot: {x: -0.048780486, y: -0.08695652}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5547ade2914b4204192ada518c1f81af
+      internalID: -847392723
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_spin_6
+      rect:
+        serializedVersion: 2
+        x: 43
+        y: 0
+        width: 40
+        height: 24
+      alignment: 9
+      pivot: {x: -0.15, y: -0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 86c7194de5b55274aaaabdd0d0d1a3c3
+      internalID: 611664937
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 351
+        y: 68
+        width: 22
+        height: 42
+      alignment: 9
+      pivot: {x: -0.045454547, y: -0.0952381}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 882a25188f772ab4e9fcde158e3999a6
+      internalID: -1843322082
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 26
+        width: 26
+        height: 39
+      alignment: 9
+      pivot: {x: 0.42307693, y: -0.7692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 04e8d76612b2c5a44b2c922994e4a4cc
+      internalID: -1785527092
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 249
+        y: 31
+        width: 37
+        height: 34
+      alignment: 9
+      pivot: {x: 0.6486486, y: -0.9705882}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6d430cbc37a567a44bca90bcf9c3f935
+      internalID: 1900796358
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 406
+        y: 1
+        width: 43
+        height: 23
+      alignment: 9
+      pivot: {x: -0.20930232, y: 0.04347826}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d8e422991bf832848b4f97ea222869a8
+      internalID: -658677598
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 815
+        y: 2
+        width: 43
+        height: 22
+      alignment: 9
+      pivot: {x: -0.20930232, y: 0.36363637}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fe89d3ca0b62959498734655a1942734
+      internalID: -442960132
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 223
+        y: 1
+        width: 44
+        height: 23
+      alignment: 9
+      pivot: {x: -0.18181819, y: 0.39130434}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2c21c524664cb4d45892a6cfa357c437
+      internalID: -1322265393
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_heavy_6
+      rect:
+        serializedVersion: 2
+        x: 719
+        y: 1
+        width: 41
+        height: 23
+      alignment: 9
+      pivot: {x: 0.048780486, y: 0.04347826}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d78aaf812725bda4fbd625ffd68684cc
+      internalID: 1098598461
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_double_0
+      rect:
+        serializedVersion: 2
+        x: 375
+        y: 68
+        width: 22
+        height: 42
+      alignment: 9
+      pivot: {x: -0.27272728, y: -0.26190478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c47b1b89e0479a74dabe6908937f6364
+      internalID: 1926812642
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_double_1
+      rect:
+        serializedVersion: 2
+        x: 92
+        y: 27
+        width: 26
+        height: 38
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.65789473}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4915364a3440f1f41abc6b6bf859872b
+      internalID: 2050071421
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_double_2
+      rect:
+        serializedVersion: 2
+        x: 830
+        y: 71
+        width: 32
+        height: 39
+      alignment: 9
+      pivot: {x: -0.21875, y: -0.41025642}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 716ca63d8fedf5f469f0e4da32f3b58a
+      internalID: -640135154
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_double_3
+      rect:
+        serializedVersion: 2
+        x: 451
+        y: 1
+        width: 43
+        height: 23
+      alignment: 9
+      pivot: {x: -0.20930232, y: 0.04347826}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 84cb20f74f6cb614d9e890e7cefa018b
+      internalID: -1992634607
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 797
+        y: 40
+        width: 42
+        height: 25
+      alignment: 9
+      pivot: {x: -0.1904762, y: 0.44}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 795cd8efdb6c49b4089e600289618f8a
+      internalID: -1978322914
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 269
+        y: 1
+        width: 44
+        height: 23
+      alignment: 9
+      pivot: {x: 0, y: 0.3478261}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5332c0340928dfd498e1c6f7df0ae130
+      internalID: -2101418711
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 315
+        y: 1
+        width: 44
+        height: 23
+      alignment: 9
+      pivot: {x: 0.20454545, y: 0.17391305}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a2294ff41fa4d6c40a1569da6a8b7380
+      internalID: -3460211
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 860
+        y: 2
+        width: 43
+        height: 22
+      alignment: 9
+      pivot: {x: 0.3255814, y: 0.045454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ddf0461a79d1e494ba2ce3703a502355
+      internalID: 1875110138
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_double_8
+      rect:
+        serializedVersion: 2
+        x: 496
+        y: 1
+        width: 43
+        height: 23
+      alignment: 9
+      pivot: {x: 0.3488372, y: 0.04347826}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 21ca589ad3957864aa2dda0cb2f7cace
+      internalID: 1571731302
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_double_9
+      rect:
+        serializedVersion: 2
+        x: 541
+        y: 1
+        width: 43
+        height: 23
+      alignment: 9
+      pivot: {x: -0.046511628, y: -0.08695652}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 784d7c0416ccab64980de010ff4b0723
+      internalID: 684867648
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_double_10
+      rect:
+        serializedVersion: 2
+        x: 586
+        y: 1
+        width: 43
+        height: 23
+      alignment: 9
+      pivot: {x: -0.27906978, y: -0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a08e0c61c52ba2f469db769b1e3c7860
+      internalID: -1617922703
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_double_11
+      rect:
+        serializedVersion: 2
+        x: 631
+        y: 1
+        width: 43
+        height: 23
+      alignment: 9
+      pivot: {x: -0.25581396, y: -0.08695652}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 89ad7dc43736e674fb5fd9bd5d740255
+      internalID: 1093212517
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_double_12
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 41
+        height: 24
+      alignment: 9
+      pivot: {x: -0.048780486, y: -0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: abdeafe83216eb343905a170da95a6a1
+      internalID: 1849581339
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_double_13
+      rect:
+        serializedVersion: 2
+        x: 544
+        y: 36
+        width: 37
+        height: 29
+      alignment: 9
+      pivot: {x: 0.054054055, y: -0.1724138}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6d7734a5a5aa53940aab69c50fe4e905
+      internalID: 1961957364
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_shout_0
+      rect:
+        serializedVersion: 2
+        x: 430
+        y: 33
+        width: 35
+        height: 32
+      alignment: 9
+      pivot: {x: 0.08571429, y: -0.09375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cee035ea4ce0fc64d86b3220efb1f935
+      internalID: -5668049
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 68
+        width: 23
+        height: 42
+      alignment: 9
+      pivot: {x: -0.26086956, y: -0.26190478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 99e563ea71bd9e942a7cee3794fc2e3a
+      internalID: 1370103201
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 277
+        y: 68
+        width: 23
+        height: 42
+      alignment: 9
+      pivot: {x: -0.13043478, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 76b7b2753eb6ff645a04c5a4e24d7a31
+      internalID: 696102807
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 25
+        y: 67
+        width: 23
+        height: 43
+      alignment: 9
+      pivot: {x: -0.13043478, y: -0.41860464}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1713bd431cb11d2418ba0f10c44728db
+      internalID: 141909285
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_great_axe_two_handed_shout_4
+      rect:
+        serializedVersion: 2
+        x: 302
+        y: 68
+        width: 23
+        height: 42
+      alignment: 9
+      pivot: {x: -0.3043478, y: -0.26190478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b3de018c02bbd034b8a1c216670ee298
+      internalID: 917240462
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 553f179aa80bc2740b7f655b762c8ceb
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      fang_great_axe_two_handed_attack_0: 1323062981
+      fang_great_axe_two_handed_attack_1: -1493815602
+      fang_great_axe_two_handed_attack_2: 325175021
+      fang_great_axe_two_handed_attack_3: -401988732
+      fang_great_axe_two_handed_attack_4: 115618890
+      fang_great_axe_two_handed_cast_0: 1310847930
+      fang_great_axe_two_handed_cast_1: 767259644
+      fang_great_axe_two_handed_cast_10: -430081553
+      fang_great_axe_two_handed_cast_11: -1176812221
+      fang_great_axe_two_handed_cast_12: -1125901788
+      fang_great_axe_two_handed_cast_13: -806857490
+      fang_great_axe_two_handed_cast_14: 1486364268
+      fang_great_axe_two_handed_cast_15: -1666366687
+      fang_great_axe_two_handed_cast_16: 131415485
+      fang_great_axe_two_handed_cast_17: 1155821743
+      fang_great_axe_two_handed_cast_18: 976938254
+      fang_great_axe_two_handed_cast_19: 531826644
+      fang_great_axe_two_handed_cast_2: -774394178
+      fang_great_axe_two_handed_cast_20: -1872403021
+      fang_great_axe_two_handed_cast_21: 841023407
+      fang_great_axe_two_handed_cast_22: -1540541178
+      fang_great_axe_two_handed_cast_23: -1893548944
+      fang_great_axe_two_handed_cast_24: -943909277
+      fang_great_axe_two_handed_cast_25: -1238214121
+      fang_great_axe_two_handed_cast_26: 1031560714
+      fang_great_axe_two_handed_cast_27: -1652452146
+      fang_great_axe_two_handed_cast_3: 1537477120
+      fang_great_axe_two_handed_cast_4: -599903483
+      fang_great_axe_two_handed_cast_5: 1603568508
+      fang_great_axe_two_handed_cast_6: -841173210
+      fang_great_axe_two_handed_cast_7: 1243578336
+      fang_great_axe_two_handed_cast_8: 1759692486
+      fang_great_axe_two_handed_cast_9: 1745422232
+      fang_great_axe_two_handed_die_0: 969855017
+      fang_great_axe_two_handed_die_1: -17158091
+      fang_great_axe_two_handed_die_2: -138398287
+      fang_great_axe_two_handed_die_3: -1699022343
+      fang_great_axe_two_handed_double_0: 1926812642
+      fang_great_axe_two_handed_double_1: 2050071421
+      fang_great_axe_two_handed_double_10: -1617922703
+      fang_great_axe_two_handed_double_11: 1093212517
+      fang_great_axe_two_handed_double_12: 1849581339
+      fang_great_axe_two_handed_double_13: 1961957364
+      fang_great_axe_two_handed_double_2: -640135154
+      fang_great_axe_two_handed_double_3: -1992634607
+      fang_great_axe_two_handed_double_4: -1978322914
+      fang_great_axe_two_handed_double_5: -2101418711
+      fang_great_axe_two_handed_double_6: -3460211
+      fang_great_axe_two_handed_double_7: 1875110138
+      fang_great_axe_two_handed_double_8: 1571731302
+      fang_great_axe_two_handed_double_9: 684867648
+      fang_great_axe_two_handed_heavy_0: -1843322082
+      fang_great_axe_two_handed_heavy_1: -1785527092
+      fang_great_axe_two_handed_heavy_2: 1900796358
+      fang_great_axe_two_handed_heavy_3: -658677598
+      fang_great_axe_two_handed_heavy_4: -442960132
+      fang_great_axe_two_handed_heavy_5: -1322265393
+      fang_great_axe_two_handed_heavy_6: 1098598461
+      fang_great_axe_two_handed_idle_0: 1949812330
+      fang_great_axe_two_handed_idle_1: 927964222
+      fang_great_axe_two_handed_idle_2: -456319378
+      fang_great_axe_two_handed_ready_0: 1918711715
+      fang_great_axe_two_handed_ready_1: 1682100296
+      fang_great_axe_two_handed_ready_2: 1379059629
+      fang_great_axe_two_handed_shout_0: -5668049
+      fang_great_axe_two_handed_shout_1: 1370103201
+      fang_great_axe_two_handed_shout_2: 696102807
+      fang_great_axe_two_handed_shout_3: 141909285
+      fang_great_axe_two_handed_shout_4: 917240462
+      fang_great_axe_two_handed_spin_0: 468656866
+      fang_great_axe_two_handed_spin_1: -1593774729
+      fang_great_axe_two_handed_spin_2: 122054104
+      fang_great_axe_two_handed_spin_3: 641310629
+      fang_great_axe_two_handed_spin_4: -1837911410
+      fang_great_axe_two_handed_spin_5: -847392723
+      fang_great_axe_two_handed_spin_6: 611664937
+      fang_great_axe_two_handed_sweep_0: 589654492
+      fang_great_axe_two_handed_sweep_1: 2123791169
+      fang_great_axe_two_handed_sweep_2: 1877927977
+      fang_great_axe_two_handed_sweep_3: -629829691
+      fang_great_axe_two_handed_sweep_4: 1474264084
+      fang_great_axe_two_handed_sweep_5: -1330967126
+      fang_great_axe_two_handed_sweep_6: 146631670
+      fang_great_axe_two_handed_sweep_7: -2067808899
+      fang_great_axe_two_handed_walk_0: 1644226965
+      fang_great_axe_two_handed_walk_1: 1216458576
+      fang_great_axe_two_handed_walk_2: -1162335108
+      fang_great_axe_two_handed_walk_3: -1308605236
+      fang_great_axe_two_handed_walk_4: 1360750941
+      fang_great_axe_two_handed_walk_5: 1286683156
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

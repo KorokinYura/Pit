@@ -19,6 +19,8 @@ namespace Pit.Tests.Content
 {
     public sealed class ItemContentTests
     {
+        private readonly string[] _fangWeapons = { "fang_sword", "fang_axe", "fang_greatsword", "fang_great_axe", "fang_bow", "fang_staff", "fang_tall_staff", "fang_shield" };
+
         [Test]
         public void Build_EquipmentKeepsTypeRankAndTaggedModifiers()
         {
@@ -453,6 +455,9 @@ namespace Pit.Tests.Content
                 ("great_axe", WeaponType.TwoHandedAxe), ("wooden_shield", WeaponType.Shield),
                 ("short_bow", WeaponType.PhysicalBow), ("rune_bow", WeaponType.MagicBow),
                 ("wooden_staff", WeaponType.OneHandedStaff), ("tall_staff", WeaponType.TwoHandedStaff),
+                ("fang_sword", WeaponType.OneHandedSword), ("fang_axe", WeaponType.OneHandedAxe),
+                ("fang_greatsword", WeaponType.TwoHandedSword), ("fang_great_axe", WeaponType.TwoHandedAxe), ("fang_bow", WeaponType.PhysicalBow),
+                ("fang_staff", WeaponType.OneHandedStaff), ("fang_tall_staff", WeaponType.TwoHandedStaff), ("fang_shield", WeaponType.Shield),
             };
             var armor = new (string Key, ArmorType Type)[]
             {
@@ -521,6 +526,8 @@ namespace Pit.Tests.Content
                 ("rusty_sword", 15, 5, 100, 0, 0), ("iron_sword", 20, 7, 100, 1, 0), ("long_sword", 23, 8, 100, 2, 0),
                 ("great_axe", 30, 10, 80, 3, 0), ("short_bow", 30, 12, 50, 0, 0), ("rune_bow", 40, 24, 50, 3, 1),
                 ("wooden_staff", 5, 16, 100, 0, 0), ("tall_staff", 6, 18, 80, 0, 0),
+                ("fang_sword", 18, 6, 100, 0, 0), ("fang_axe", 18, 6, 100, 0, 0), ("fang_greatsword", 27, 9, 80, 0, 0), ("fang_great_axe", 27, 9, 80, 0, 0),
+                ("fang_bow", 36, 14, 50, 0, 0), ("fang_staff", 5, 19, 100, 0, 0), ("fang_tall_staff", 7, 22, 80, 0, 0),
             };
             foreach (var (key, attack, magicAttack, speed, attackPerLevel, magicPerLevel) in expected)
             {
@@ -541,6 +548,50 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>
+        /// The weapons of the king's fang, one of each kind but the spear and the magic bow, are of one step of rank 0: one price, the
+        /// shield's a lower one, and a shot as the short bow's. Attack and speed: ShippedWeapons_AttackMagicAttackAndSpeed.
+        /// </summary>
+        [Test]
+        public void ShippedFangWeapons_OneStepOfRankZero()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            var shot = content.Items[ItemIndex(ref content, "short_bow")].BasicAttackSkillId;
+            foreach (string key in _fangWeapons)
+            {
+                ref var item = ref content.Items[ItemIndex(ref content, key)];
+                bool isShield = item.Weapon == WeaponType.Shield;
+                Assert.That((item.Kind, item.Rank, item.MaxEnhancementLevel, item.IsSellable), Is.EqualTo((ItemKind.Equipment, 0, 0, true)), key);
+                Assert.That(item.Price, Is.EqualTo(isShield ? 700 : 900), key);
+                Assert.That(item.BasicAttackSkillId, Is.EqualTo(item.Weapon == WeaponType.PhysicalBow ? shot : default), key);
+                var stats = item.Modifiers.ToArray().Select(modifier => modifier.Stat);
+                Assert.That(stats, Is.EqualTo(isShield ? new[] { StatType.Defense } : new[] { StatType.Attack, StatType.MagicAttack }), key);
+            }
+
+            Assert.That(FlatOf(ref content.Items[ItemIndex(ref content, "fang_shield")], StatType.Defense), Is.EqualTo(18));
+        }
+
+        /// <summary>
+        /// For now no enemy drops a weapon of the fang, by a line of its table or by the roll for whole items, no shop sells it and no quest gives it.
+        /// No lasting rule: every step of rank 0 is to be sold and dropped (items and enhancement, Ranks), so this goes once the shop and the drops get them.
+        /// </summary>
+        [Test]
+        public void ShippedFangWeapons_NeitherDroppedNorSoldNorGiven()
+        {
+            var content = new ShippedContent().Create();
+            Assert.That(content.Items.Select(item => item.Key), Is.SupersetOf(_fangWeapons), "precondition: they ship");
+            Assert.That(content.LootTables.SelectMany(table => table.Rolls), Is.Not.Empty, "precondition: whole items are rolled for");
+            foreach (var table in content.LootTables)
+            {
+                Assert.That(table.Rolls.SelectMany(roll => roll.Items).Intersect(_fangWeapons), Is.Empty, $"{table.Key}: the roll");
+                Assert.That(table.Entries.Select(entry => entry.Item).Intersect(_fangWeapons), Is.Empty, table.Key);
+            }
+
+            Assert.That(content.Shops.SelectMany(shop => shop.Items).Intersect(_fangWeapons), Is.Empty);
+            Assert.That(content.Quests.SelectMany(quest => quest.RewardItems).Select(reward => reward.Item).Intersect(_fangWeapons), Is.Empty);
+        }
+
+        /// <summary>
         /// A weapon's type gives its speed. In one step a two-handed weapon hits harder and slower than a one-handed one, and a bow
         /// hardest and slowest (Yura, 2026-12-26). Staves, whose blow is weak, are compared only among themselves. The
         /// rule is about a step, but nothing marks the steps inside a rank, so this compares the whole rank: a later step that
@@ -554,7 +605,9 @@ namespace Pit.Tests.Content
             var speeds = new Dictionary<WeaponType, int>
             {
                 [WeaponType.OneHandedSword] = 100,
+                [WeaponType.OneHandedAxe] = 100,
                 [WeaponType.OneHandedStaff] = 100,
+                [WeaponType.TwoHandedSword] = 80,
                 [WeaponType.TwoHandedAxe] = 80,
                 [WeaponType.TwoHandedStaff] = 80,
                 [WeaponType.PhysicalBow] = 50,
