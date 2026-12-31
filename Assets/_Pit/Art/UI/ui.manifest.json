@@ -8780,6 +8780,127 @@
           0.5,
           0.5
         ]
+      },
+      "fang_sword": {
+        "file": "Icons/Items/fang_sword.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "fang_axe": {
+        "file": "Icons/Items/fang_axe.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "fang_greatsword": {
+        "file": "Icons/Items/fang_greatsword.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "fang_great_axe": {
+        "file": "Icons/Items/fang_great_axe.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "fang_bow": {
+        "file": "Icons/Items/fang_bow.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "fang_staff": {
+        "file": "Icons/Items/fang_staff.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "fang_tall_staff": {
+        "file": "Icons/Items/fang_tall_staff.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "fang_shield": {
+        "file": "Icons/Items/fang_shield.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "boar_meat": {
+        "file": "Icons/Items/boar_meat.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "boar_tusk": {
+        "file": "Icons/Items/boar_tusk.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "torn_collar": {
+        "file": "Icons/Items/torn_collar.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
       }
     },
     "skills": {

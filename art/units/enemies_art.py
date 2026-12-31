@@ -1,5 +1,5 @@
 """Writes the sheets of whoever has one fixed look, a folder a side, each with its manifest: the enemies' into <art root>/Enemies/
-(enemies.manifest.json), the duke's soldiers' into <art root>/Soldiers/ (soldiers.manifest.json).
+(enemies.manifest.json), the duke's soldiers' into Soldiers/ (soldiers.manifest.json), the people's to talk to into Folk/ (folk.manifest.json).
 
 Usage: python3 -I enemies_art.py <art root>
 
@@ -17,6 +17,7 @@ from PIL import Image
 sys.path.insert(0, str(Path(__file__).parent))
 import bandits
 import creatures
+import folk
 import motions
 import people_art
 import sheets
@@ -44,7 +45,7 @@ def _beast(name, width, bottom, top):
 
 
 def _person(troop, name):
-    """troop: the module that draws them (bandits, soldiers)."""
+    """troop: the module that draws them (bandits, soldiers, folk)."""
     motion_set = troop.LOOKS[name].motion_set
     clips, hit_frames, rates = (_of_clips(troop.CLIPS, by_clip) for by_clip in
                                 (motions.CLIPS[motion_set], motions.HIT_FRAMES[motion_set], people_art.frame_rates(motion_set)))
@@ -58,8 +59,10 @@ def _of_clips(clips, by_clip):
 
 ENEMIES = {"rat": _beast("rat", 42, -3, 18), "big_rat": _beast("big_rat", 58, -4, 24), "rat_king": _beast("rat_king", 82, -5, 37),
            "wolf": _beast("wolf", 54, -3, 38), "fox": _beast("fox", 46, -3, 31), "viper": _beast("viper", 42, -2, 19),
+           "wild_dog": _beast("wild_dog", 48, -3, 30), "young_boar": _beast("young_boar", 38, -3, 21), "boar": _beast("boar", 62, -4, 31),
            **{name: _person(bandits, name) for name in bandits.LOOKS}}
 SOLDIERS = {name: _person(soldiers, name) for name in soldiers.LOOKS}
+FOLK = {name: _person(folk, name) for name in folk.LOOKS}
 
 
 def _draw(sheet, clip, i):
@@ -90,6 +93,7 @@ def _write_folder(art_root, folder, table):
 def write(art_root):
     _write_folder(art_root, "Enemies", ENEMIES)
     _write_folder(art_root, "Soldiers", SOLDIERS)
+    _write_folder(art_root, "Folk", FOLK)
 
 
 if __name__ == "__main__":

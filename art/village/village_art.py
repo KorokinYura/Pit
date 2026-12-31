@@ -976,7 +976,7 @@ def post3d(p, u, v, height, lean=(0.0, 0.0), seed=0, snapped=False):
             beam(p, top + np.array([du, dv, 0], np.float32), top + np.array([du * 0.6, dv * 0.6, dz], np.float32), 0.9, 0.9, WOOD, seed=seed + k)
 
 
-def fence3d(direction, variant="whole", seed=0):
+def fence_prop(direction, variant="whole", seed=0):
     """A rail fence through the cell along u (x, '/') or v (y, '\\'): posts at the ends and the middle, two rails."""
     sw = (lambda u, v: (u, v)) if direction == "x" else (lambda u, v: (v, u))
     P = lambda u, v, z: (*sw(u, v), z)
@@ -1005,7 +1005,11 @@ def fence3d(direction, variant="whole", seed=0):
         post3d(p, *sw(0.0, 0.0), 22, lean=sw(1.8, 0.0), seed=seed)
         rail(0.5, 4.5, 16.0, seed + 5)
         beam(p, P(-20.0, -6.0, 0.8), P(-4.0, -9.0, 0.8), 2.6, 1.6, WOOD, seed=seed + 7, light=0.05)
-    return fit(p.render(), 64, 72)
+    return p
+
+
+def fence3d(direction, variant="whole", seed=0):
+    return fit(fence_prop(direction, variant, seed).render(), 64, 72)
 
 
 def log3d(seed):
@@ -1132,6 +1136,24 @@ def num(v):
     return int(round(v)) if abs(v - round(v)) < 1e-6 else round(float(v), 2)
 
 
+def cropped(building):
+    """(picture, footprint, front corner) of a house: cropped to its drawing, with whole cells' room below the front corner,
+    so every strip's pivot stays inside its image."""
+    full = building.render().image()
+    size = (building.H, building.W) if building.mirror else (building.W, building.H)
+    front_x = (full.width - building.ox) if building.mirror else building.ox
+    x0, y0, x1, y1 = full.getbbox()
+    return full.crop((x0, y0, x1, max(y1, int(building.oy) + 2))), size, (front_x - x0, building.oy - y0)
+
+
+def building_entry(kind, sheet, img, size, front):
+    """A building in a manifest, cut into strips, one per front-edge cell."""
+    strips = [{"name": name, "rect": list(rect), "pivot": [num(pivot[0]), num(pivot[1])], "cell": list(cell)}
+              for name, rect, pivot, cell in cut_strips(img, *size, *front)]
+    return {"footprint": list(size), "kind": kind, "sheet": sheet, "w": img.width, "h": img.height,
+            "front_corner": [num(front[0]), num(img.height - front[1])], "strips": strips}
+
+
 # ---------------- the written set ----------------
 
 class Village:
@@ -1143,14 +1165,7 @@ class Village:
                          "ground": {}, "notes": NOTES}
 
     def add_building(self, building, kind):
-        """A house: cropped to its drawing, with whole cells' room below the front corner, so every strip's pivot
-        stays inside its image."""
-        full = building.render().image()
-        size = (building.H, building.W) if building.mirror else (building.W, building.H)
-        front_x = (full.width - building.ox) if building.mirror else building.ox
-        x0, y0, x1, y1 = full.getbbox()
-        img = full.crop((x0, y0, x1, max(y1, int(building.oy) + 2)))
-        self.add_strips(building.key, kind, img, size, (front_x - x0, building.oy - y0))
+        self.add_strips(building.key, kind, *cropped(building))
 
     def add_strips(self, key, kind, img, size, front):
         """A building's sheet: its strips, one per front-edge cell, and for a kind the player clicks its lit copy."""
@@ -1161,15 +1176,12 @@ class Village:
         if has_hover:
             sheet.paste(lit(img), (shift, 0))
         self.save(sheet, f"Village/Buildings/{key}.png")
-        strips = []
-        for name, rect, pivot, cell in cut_strips(img, *size, *front):
-            strip = {"name": name, "rect": list(rect), "pivot": [num(pivot[0]), num(pivot[1])], "cell": list(cell)}
-            if has_hover:
-                strip["hover_rect"] = [rect[0] + shift, 0, rect[2], rect[3]]
-            strips.append(strip)
-        self.manifest["buildings"][key] = {
-            "footprint": list(size), "kind": kind, "sheet": f"Buildings/{key}.png", "w": img.width, "h": img.height,
-            "front_corner": [num(front[0]), num(img.height - front[1])], "strips": strips}
+        entry = building_entry(kind, f"Buildings/{key}.png", img, size, front)
+        if has_hover:
+            for strip in entry["strips"]:
+                x, _, width, height = strip["rect"]
+                strip["hover_rect"] = [x + shift, 0, width, height]
+        self.manifest["buildings"][key] = entry
 
     def add_sprite(self, group, name, sprite, pivot, layer=None):
         img = sprite.image() if isinstance(sprite, Canvas) else sprite

@@ -16,13 +16,14 @@ import bandits
 import creatures
 import enemies_art
 import figure
+import folk
 import motions
 import people_art
 import sheets
 import solid
 
-# Their radii in units (EnemyAsset.BodyRadius); the big rat, the fox and the viper have no asset yet, theirs must get these.
-BEASTS = {"rat": .3, "big_rat": .42, "rat_king": .6, "wolf": .39, "fox": .33, "viper": .3}
+# Their radii in units (EnemyAsset.BodyRadius); the fields' three have no asset yet, theirs must get these.
+BEASTS = {"rat": .3, "big_rat": .42, "rat_king": .6, "wolf": .39, "fox": .33, "viper": .3, "wild_dog": .36, "young_boar": .28, "boar": .45}
 CLIPS = {"idle": 4, "walk": 6, "attack": 5, "die": 4}
 SHUT = {("die", 2), ("die", 3)}      # the frames whose eyes are shut
 CROWN_OFF = ("rat_king", "die", 3)     # the one frame in two pieces: the king and the crown that fell off him
@@ -30,6 +31,7 @@ FRAMES = [(name, clip, i) for name in BEASTS for clip, count in CLIPS.items() fo
 BANDITS = {"bandit": "one_handed", "bandit_shaved": "one_handed", "bandit_bandana": "one_handed", "bandit_archer": "bow"}   # their sets of motions
 SOLDIERS = {"soldier": "one_handed", "soldier_shield": "one_handed", "soldier_archer": "bow", "soldier_knight": "one_handed", "sergeant_bruna": "one_handed"}
 PEOPLE = {**BANDITS, **SOLDIERS}
+FOLK = ("marta",)
 PERSON_CLIPS = ("idle", "ready", "walk", "attack", "die")
 
 
@@ -228,6 +230,21 @@ def shown(name, clip, i, is_wanted):
     parts = look.wear(shape)
     owner = solid.render(parts, stand=solid.Stand.of(figure.bare(shape))).owner
     return np.isin(owner, [k for k, part in enumerate(parts) if is_wanted(part)])
+
+
+class FolkTests(unittest.TestCase):
+    def test_each_only_stands_and_wears_the_dyed_clothes(self):
+        entries, _ = written()
+        for name in FOLK:
+            self.assertEqual({clip: len(indices) for clip, indices in entries[name]["clips"].items()}, {"idle": motions.CLIPS["one_handed"]["idle"]}, name)
+            for i in entries[name]["clips"]["idle"]:
+                picture = read_back(name, "idle", i)
+                self.assertEqual(len(pieces(picture[..., 3] > 0)), 1, (name, i))
+            colors = {tuple(color) for color in read_back(name, "idle", 0)[..., :3].reshape(-1, 3)}
+            self.assertTrue({tuple(tone) for tone in solid.RAMPS["undyed_madder"].astype(int)} & colors, name)
+
+    def test_the_sheets_are_the_looks(self):
+        self.assertEqual(set(folk.LOOKS), set(FOLK))
 
 
 class BanditsTests(unittest.TestCase):

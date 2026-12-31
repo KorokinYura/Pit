@@ -25,8 +25,12 @@ def _held(figure, side, pieces):
     return figure.settle([Part(ramp, placed(shape, figure.hand[side], axes), layer, bias, is_lined=is_lined, keeps_lone_pixels=True) for ramp, shape, bias, is_lined in pieces])
 
 
+def _blade_shape(reach, half_width):
+    return lambda p: np.maximum.reduce([(np.abs(p[..., 0]) + (p[..., 1] - reach) * .5) * .85, np.abs(p[..., 0]) - half_width, np.abs(p[..., 2]) - .6, 2 - p[..., 1]])
+
+
 def _blade(reach, half_width, metal):
-    edge = lambda p: np.maximum.reduce([(np.abs(p[..., 0]) + (p[..., 1] - reach) * .5) * .85, np.abs(p[..., 0]) - half_width, np.abs(p[..., 2]) - .6, 2 - p[..., 1]])
+    edge = _blade_shape(reach, half_width)
     return [(metal, both(edge, lambda p: p[..., 0]), .30, False), (metal, both(edge, lambda p: -p[..., 0]), -.12, False)]
 
 
@@ -125,14 +129,109 @@ def rune_bow(figure, side):
     return figure.settle(_bow(figure, "wood_violet", "cord_pale", "steel") + _quiver(figure))
 
 
+class _RoundShield:
+    """The shapes of a round shield of planks on the arm."""
+    def __init__(self, figure, radius):
+        self.center, self.axes, self.radius = figure.hand[NEAR] + vec(-1.0, 1.2, 4.0), rotation(-14, 4), radius
+
+    def put(self, shape):
+        return placed(shape, self.center, self.axes)
+
+    def dish(self, raised=0):
+        """The bowed face, `raised` toward the enemy."""
+        return lambda p: np.maximum(self._out(p) - self.radius, np.abs(p[..., 2] + self._out(p) ** 2 * .02 - raised) - .9)
+
+    def rim(self, p):
+        return np.maximum(np.abs(self._out(p) - self.radius) - 1.2, np.abs(p[..., 2] + 1.3) - 1.3)
+
+    def planks(self, p, x, y):
+        """The texture: a dark gap between the planks."""
+        return -.20 * (np.abs(np.mod(((p - self.center) @ self.axes)[..., 0] + 1.7, 3.4) - 1.7) > 1.25)
+
+    def _out(self, p):
+        return np.sqrt(p[..., 0] ** 2 + p[..., 1] ** 2)
+
+
 def wooden_shield(figure, side):
-    center, axes = figure.hand[NEAR] + vec(-1.0, 1.2, 4.0), rotation(-14, 4)
-    out = lambda p: np.sqrt(p[..., 0] ** 2 + p[..., 1] ** 2)
-    dish = lambda p: np.maximum(out(p) - 8.4, np.abs(p[..., 2] + out(p) ** 2 * .02) - .9)
-    rim = lambda p: np.maximum(np.abs(out(p) - 8.4) - 1.2, np.abs(p[..., 2] + 1.3) - 1.3)
-    planks = lambda p, x, y: -.20 * (np.abs(np.mod(((p - center) @ axes)[..., 0] + 1.7, 3.4) - 1.7) > 1.25)
-    return figure.settle([Part("wood", placed(dish, center, axes), "OffHand", bias=-.06, texture=planks), Part("iron", placed(rim, center, axes), "OffHand"),
-                          Part("steel", placed(ellipsoid((0, 0, .7), (2.8, 2.8, 2.4)), center, axes), "OffHand")])
+    shield = _RoundShield(figure, 8.4)
+    return figure.settle([Part("wood", shield.put(shield.dish()), "OffHand", bias=-.06, texture=shield.planks), Part("iron", shield.put(shield.rim), "OffHand"),
+                          Part("steel", shield.put(ellipsoid((0, 0, .7), (2.8, 2.8, 2.4))), "OffHand")])
+
+
+# ---------- made of the rat king's fang ----------
+
+def _tooth(points, radii):
+    """The fang: a curved ivory tooth, lighter toward its point."""
+    return ("ivory", chain(points, radii), .12, True)
+
+
+def _fang_grip(low, high, thick=1.5):
+    return ("scarf", capsule((0, low, 0), (0, high, 0), thick), .04, True)
+
+
+def _fang_edge(reach, half_width):
+    """A blade of dark iron whose leading edge is the fang, ground down and riveted on."""
+    bend = lambda p: 1.2 + half_width * .6 + 1.7 * np.sin(np.clip((p[..., 1] - 4) / (reach - 3), 0, 1) * np.pi)
+    tooth = lambda p: np.maximum.reduce([(p[..., 0] - bend(p)) * .8, -p[..., 0] + .2, np.abs(p[..., 2]) - .9, 4.4 - p[..., 1], (p[..., 1] - reach + 1 + p[..., 0] * .6) * .8])
+    return [("iron", _blade_shape(reach, half_width), .04, True), ("ivory", tooth, .14, False)]
+
+
+def fang_sword(figure, side):
+    return _held(figure, side, _fang_edge(20, 1.7) + _hilt("iron", 3.4) + [_fang_grip(-3, 1.6, 1.3)])
+
+
+def fang_greatsword(figure, side):
+    grip = [("iron", capsule((-5.4, 6.4, 0), (5.4, 6.4, 0), 1.3), .06, True), ("iron", ellipsoid((0, -12.6, 0), (2, 2, 2)), .08, True), _fang_grip(-11.4, 5.6, 1.35)]
+    raised = [(ramp, placed(shape, (0, 4.4, 0)), bias, is_lined) for ramp, shape, bias, is_lined in _fang_edge(29, 2.5)]
+    return _held(figure, side, raised + grip)
+
+
+def fang_axe(figure, side):
+    """The fang for a beak, an iron plate behind it for the weight."""
+    plate = lambda p: np.maximum.reduce([length((p - vec(-5.0, 15.2, 0)) * vec(1, 1, 0)) - 4.4, np.abs(p[..., 2]) - .8, p[..., 0] + .6, -p[..., 0] - 5.2])
+    return _held(figure, side, [("wood", capsule((0, -4.6, 0), (0, 18.4, 0), 1.1), 0, True), ("iron", plate, .06, True),
+                                _tooth([(.6, 15.8, .2), (4.4, 16.2, .2), (7.6, 14.2, .2), (9.0, 10.8, .2)], [2.0, 1.75, 1.2, .4]),
+                                ("iron", box((0, 15.4, 0), (1.6, 2.2, 1.6)), .04, True), _fang_grip(-3.8, 2.0)])
+
+
+def fang_great_axe(figure, side):
+    head = lambda p: np.maximum.reduce([length((p - vec(-8.6, 20.4, 0)) * vec(1, 1, 0)) - 8.8, np.abs(p[..., 2]) - .8, p[..., 0] + 1.0, -p[..., 0] - 7.8])
+    return _held(figure, side, [("wood", capsule((0, -11, 0), (0, 26, 0), 1.2), 0, True), ("iron", head, .08, True),
+                                _tooth([(.8, 21.4, .2), (6.0, 22.4, .2), (10.4, 20.2, .2), (12.6, 15.4, .2)], [2.7, 2.4, 1.6, .5]),
+                                ("iron", box((0, 20.4, 0), (1.9, 3.2, 1.7)), 0, True), _fang_grip(-9, -2), _fang_grip(3, 8)])
+
+
+def fang_bow(figure, side):
+    return figure.settle(_bow(figure, "leather_dark", "cord", "ivory") + _quiver(figure))
+
+
+def fang_staff(figure, side):
+    """The fang curls over a red stone like a crook."""
+    glow = figure.pose.glow
+    return _held(figure, side, [("wood", chain([(0, -12, 0), (.5, -4, 0), (-.4, 6, 0), (0, 13, 0)], [1.2, 1.25, 1.3, 1.5]), 0, True),
+                                _tooth([(-.2, 13.4, 0), (-2.6, 17.4, 0), (-1.2, 21.8, 0), (3.2, 22.8, 0)], [1.8, 1.6, 1.2, .4]),
+                                ("iron", capsule((0, 11.4, 0), (0, 13.6, 0), 1.9), .05, True), _fang_grip(-2.6, 2.6),
+                                ("red", ellipsoid((1.6, 18.0, .4), (1.7 + glow * .5, 2.1 + glow * .5, 1.6 + glow * .5)), .3 + glow * .5, True)])
+
+
+def fang_tall_staff(figure, side):
+    glow = figure.pose.glow
+    shaft = chain([(0, -19, 0), (.7, -11, 0), (-.6, -2, 0), (.5, 8, 0), (0, 17, 0)], [1.3, 1.4, 1.5, 1.6, 1.9])
+    return _held(figure, side, [("wood", shaft, 0, True), ("iron", capsule((0, -20.4, 0), (.1, -17.4, 0), 1.7), .05, True), _fang_grip(-9, 1.6, 1.9),
+                                _tooth([(-.2, 17, 0), (-4.4, 21.8, 0), (-3.6, 28.0, 0), (2.8, 30.2, 0)], [2.5, 2.2, 1.6, .5]),
+                                _tooth([(.8, 17.4, .4), (3.8, 19.4, .4), (5.0, 22.8, .4)], [1.7, 1.3, .4]),
+                                ("iron", capsule((0, 14.6, 0), (0, 17.6, 0), 2.6), .05, True),
+                                ("red", ellipsoid((.6, 23.6, .5), (2.4 + glow * .5, 3.2 + glow * .5, 2.3 + glow * .5)), .3 + glow * .5, True)])
+
+
+def fang_shield(figure, side):
+    """Planks with an iron cross, the fang standing out of the middle."""
+    shield = _RoundShield(figure, 8.8)
+    put = shield.put
+    bars = lambda p: np.minimum(np.abs(p[..., 0]), np.abs(p[..., 1])) - 1.0
+    return figure.settle([Part("scarf", put(shield.dish()), "OffHand", bias=-.02, texture=shield.planks), Part("iron", put(shield.rim), "OffHand"),
+                          Part("iron", put(both(shield.dish(.5), bars)), "OffHand", bias=.05, is_lined=False), Part("iron", put(ellipsoid((0, 0, .7), (3.2, 3.2, 1.8))), "OffHand"),
+                          Part("ivory", put(chain([(0, -.4, 1.6), (1.0, -1.0, 4.6), (3.0, -3.2, 7.6)], [2.1, 1.7, .5])), "OffHand", bias=.14)])
 
 
 # item: (drawer, the sets in the leading hand, the sets in the other hand)
@@ -146,4 +245,12 @@ HELD = {
     "short_bow": (short_bow, ("bow",), ()),
     "rune_bow": (rune_bow, ("bow",), ()),
     "wooden_shield": (wooden_shield, (), ("one_handed", "spear_shield")),
+    "fang_sword": (fang_sword, ONE_HAND, ("one_handed", "dual")),
+    "fang_axe": (fang_axe, ONE_HAND, ("one_handed", "dual")),
+    "fang_greatsword": (fang_greatsword, ("two_handed",), ()),
+    "fang_great_axe": (fang_great_axe, ("two_handed",), ()),
+    "fang_bow": (fang_bow, ("bow",), ()),
+    "fang_staff": (fang_staff, ONE_HAND, ("one_handed", "dual")),
+    "fang_tall_staff": (fang_tall_staff, ("staff",), ()),
+    "fang_shield": (fang_shield, (), ("one_handed", "spear_shield")),
 }
