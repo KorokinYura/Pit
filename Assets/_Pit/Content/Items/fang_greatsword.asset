@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: fang_greatsword
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.ItemAsset
   DisplayName: Fang greatsword
-  Description: A heavy two-handed sword, its long edge ground from the rat king's fang.
+  Description: A heavy two-handed sword, its long blade ground whole from the rat king's fang.
   Icon: {fileID: 21300000, guid: 694ca827fbde9184380680b16514672c, type: 3}
   FormerKeys: []
   Kind: 10
@@ -62,7 +62,7 @@ MonoBehaviour:
             - {fileID: 1083843107, guid: 3545a3c0fa769844fb66ea183a1f3134, type: 3}
             - {fileID: -461594099, guid: 3545a3c0fa769844fb66ea183a1f3134, type: 3}
             - {fileID: 1320867985, guid: 3545a3c0fa769844fb66ea183a1f3134, type: 3}
-            - {fileID: -176955480, guid: 3545a3c0fa769844fb66ea183a1f3134, type: 3}
+            - {fileID: 1320867985, guid: 3545a3c0fa769844fb66ea183a1f3134, type: 3}
             FramesPerSecond: 10
           Die:
             Frames:

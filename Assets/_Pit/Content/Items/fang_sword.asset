@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: fang_sword
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.ItemAsset
   DisplayName: Fang sword
-  Description: A broad one-handed sword, its edge ground from the rat king's fang.
+  Description: A curved one-handed sword, its whole blade ground from the rat king's fang.
   Icon: {fileID: 21300000, guid: 9a637cbe94a12ea49bd6e25c0e5f16fc, type: 3}
   FormerKeys: []
   Kind: 10
@@ -62,7 +62,7 @@ MonoBehaviour:
             - {fileID: 902286857, guid: 9e902cbc07c689149a8b2d92b0ff9df9, type: 3}
             - {fileID: -170401862, guid: 9e902cbc07c689149a8b2d92b0ff9df9, type: 3}
             - {fileID: 723152201, guid: 9e902cbc07c689149a8b2d92b0ff9df9, type: 3}
-            - {fileID: -1327105357, guid: 9e902cbc07c689149a8b2d92b0ff9df9, type: 3}
+            - {fileID: 723152201, guid: 9e902cbc07c689149a8b2d92b0ff9df9, type: 3}
             FramesPerSecond: 10
           Die:
             Frames:
@@ -196,7 +196,7 @@ MonoBehaviour:
             - {fileID: 1639541094, guid: 9e902cbc07c689149a8b2d92b0ff9df9, type: 3}
             - {fileID: -1765842033, guid: 9e902cbc07c689149a8b2d92b0ff9df9, type: 3}
             - {fileID: -1960359694, guid: 9e902cbc07c689149a8b2d92b0ff9df9, type: 3}
-            - {fileID: -1960359694, guid: 9e902cbc07c689149a8b2d92b0ff9df9, type: 3}
+            - {fileID: 1096847849, guid: 9e902cbc07c689149a8b2d92b0ff9df9, type: 3}
             FramesPerSecond: 10
           Die:
             Frames:
@@ -289,7 +289,7 @@ MonoBehaviour:
           - Motion: 60
             Clip:
               Frames:
-              - {fileID: 1427006587, guid: 9e902cbc07c689149a8b2d92b0ff9df9, type: 3}
+              - {fileID: 1692307503, guid: 9e902cbc07c689149a8b2d92b0ff9df9, type: 3}
               - {fileID: -966399848, guid: 9e902cbc07c689149a8b2d92b0ff9df9, type: 3}
               - {fileID: -339568408, guid: 9e902cbc07c689149a8b2d92b0ff9df9, type: 3}
               - {fileID: -32731101, guid: 9e902cbc07c689149a8b2d92b0ff9df9, type: 3}
@@ -430,7 +430,7 @@ MonoBehaviour:
               - {fileID: -961694774, guid: 18504ac74b2df504ebf75d98233c9d82, type: 3}
               - {fileID: -2040063590, guid: 18504ac74b2df504ebf75d98233c9d82, type: 3}
               - {fileID: 1427662577, guid: 18504ac74b2df504ebf75d98233c9d82, type: 3}
-              - {fileID: -1691053980, guid: 18504ac74b2df504ebf75d98233c9d82, type: 3}
+              - {fileID: 977431135, guid: 18504ac74b2df504ebf75d98233c9d82, type: 3}
               - {fileID: -1898966481, guid: 18504ac74b2df504ebf75d98233c9d82, type: 3}
               - {fileID: 1024372022, guid: 18504ac74b2df504ebf75d98233c9d82, type: 3}
               FramesPerSecond: 12

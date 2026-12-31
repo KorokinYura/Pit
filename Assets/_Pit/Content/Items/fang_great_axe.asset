@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: fang_great_axe
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.ItemAsset
   DisplayName: Fang great axe
-  Description: A heavy two-handed axe that carries the whole of the rat king's fang.
+  Description: A heavy two-handed axe with a wide blade cut from the rat king's fang.
   Icon: {fileID: 21300000, guid: 4990f05f23d7bae48a0d877c63c7bdef, type: 3}
   FormerKeys: []
   Kind: 10

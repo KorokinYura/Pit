@@ -622,12 +622,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_idle_0
       rect:
         serializedVersion: 2
-        x: 678
-        y: 70
-        width: 29
-        height: 40
+        x: 833
+        y: 68
+        width: 31
+        height: 35
       alignment: 9
-      pivot: {x: -0.10344828, y: 0}
+      pivot: {x: -0.09677419, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -644,12 +644,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_idle_1
       rect:
         serializedVersion: 2
-        x: 930
-        y: 71
-        width: 29
-        height: 39
+        x: 866
+        y: 68
+        width: 31
+        height: 35
       alignment: 9
-      pivot: {x: -0.10344828, y: 0}
+      pivot: {x: -0.09677419, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -666,12 +666,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_idle_2
       rect:
         serializedVersion: 2
-        x: 709
-        y: 70
-        width: 29
-        height: 40
+        x: 899
+        y: 68
+        width: 31
+        height: 35
       alignment: 9
-      pivot: {x: -0.10344828, y: 0.025}
+      pivot: {x: -0.09677419, y: 0.028571429}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -688,12 +688,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_ready_0
       rect:
         serializedVersion: 2
-        x: 319
-        y: 33
-        width: 35
-        height: 32
+        x: 309
+        y: 30
+        width: 41
+        height: 26
       alignment: 9
-      pivot: {x: 0.08571429, y: -0.125}
+      pivot: {x: 0.07317073, y: -0.15384616}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -710,12 +710,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_ready_1
       rect:
         serializedVersion: 2
-        x: 356
-        y: 33
-        width: 35
-        height: 32
+        x: 395
+        y: 31
+        width: 41
+        height: 25
       alignment: 9
-      pivot: {x: 0.08571429, y: -0.125}
+      pivot: {x: 0.07317073, y: -0.16}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -732,12 +732,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_ready_2
       rect:
         serializedVersion: 2
-        x: 393
-        y: 33
-        width: 35
-        height: 32
+        x: 352
+        y: 30
+        width: 41
+        height: 26
       alignment: 9
-      pivot: {x: 0.08571429, y: -0.09375}
+      pivot: {x: 0.07317073, y: -0.115384616}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -754,12 +754,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_walk_0
       rect:
         serializedVersion: 2
-        x: 961
-        y: 71
-        width: 29
-        height: 39
+        x: 36
+        y: 22
+        width: 32
+        height: 34
       alignment: 9
-      pivot: {x: -0.10344828, y: -0.025641026}
+      pivot: {x: -0.09375, y: -0.029411765}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -776,12 +776,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_walk_1
       rect:
         serializedVersion: 2
-        x: 864
-        y: 71
-        width: 31
-        height: 39
+        x: 965
+        y: 69
+        width: 34
+        height: 34
       alignment: 9
-      pivot: {x: -0.06451613, y: 0}
+      pivot: {x: -0.05882353, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -798,12 +798,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_walk_2
       rect:
         serializedVersion: 2
-        x: 897
-        y: 71
-        width: 31
-        height: 39
+        x: 0
+        y: 22
+        width: 34
+        height: 34
       alignment: 9
-      pivot: {x: -0.06451613, y: 0}
+      pivot: {x: -0.05882353, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -820,12 +820,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_walk_3
       rect:
         serializedVersion: 2
-        x: 992
-        y: 71
-        width: 29
-        height: 39
+        x: 70
+        y: 22
+        width: 32
+        height: 34
       alignment: 9
-      pivot: {x: -0.10344828, y: -0.025641026}
+      pivot: {x: -0.09375, y: -0.029411765}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -842,12 +842,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_walk_4
       rect:
         serializedVersion: 2
-        x: 740
-        y: 70
-        width: 29
-        height: 40
+        x: 709
+        y: 67
+        width: 31
+        height: 36
       alignment: 9
-      pivot: {x: -0.10344828, y: 0.025}
+      pivot: {x: -0.09677419, y: 0.027777778}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -864,12 +864,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_walk_5
       rect:
         serializedVersion: 2
-        x: 771
-        y: 70
-        width: 29
-        height: 40
+        x: 742
+        y: 67
+        width: 31
+        height: 36
       alignment: 9
-      pivot: {x: -0.10344828, y: 0.025}
+      pivot: {x: -0.09677419, y: 0.027777778}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -886,12 +886,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_die_0
       rect:
         serializedVersion: 2
-        x: 0
-        y: 26
-        width: 28
-        height: 39
+        x: 932
+        y: 68
+        width: 31
+        height: 35
       alignment: 9
-      pivot: {x: -0.071428575, y: 0.07692308}
+      pivot: {x: -0.06451613, y: 0.08571429}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -908,12 +908,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_die_1
       rect:
         serializedVersion: 2
-        x: 85
-        y: 1
-        width: 44
-        height: 23
+        x: 481
+        y: 31
+        width: 40
+        height: 25
       alignment: 9
-      pivot: {x: -0.11363637, y: -0.26086956}
+      pivot: {x: -0.125, y: -0.16}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -930,12 +930,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_die_2
       rect:
         serializedVersion: 2
-        x: 715
-        y: 39
-        width: 39
-        height: 26
+        x: 297
+        y: 2
+        width: 44
+        height: 18
       alignment: 9
-      pivot: {x: -0.025641026, y: -0.5769231}
+      pivot: {x: -0.022727273, y: -0.8888889}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -952,12 +952,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_die_3
       rect:
         serializedVersion: 2
-        x: 657
-        y: 38
-        width: 38
-        height: 27
+        x: 956
+        y: 36
+        width: 44
+        height: 20
       alignment: 9
-      pivot: {x: 0, y: -0.5555556}
+      pivot: {x: 0, y: -0.75}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -974,12 +974,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_attack_0
       rect:
         serializedVersion: 2
-        x: 0
-        y: 67
-        width: 23
-        height: 43
+        x: 506
+        y: 63
+        width: 24
+        height: 40
       alignment: 9
-      pivot: {x: -0.3043478, y: -0.20930232}
+      pivot: {x: -0.33333334, y: -0.225}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -996,12 +996,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_attack_1
       rect:
         serializedVersion: 2
-        x: 802
-        y: 70
-        width: 26
-        height: 40
+        x: 0
+        y: 58
+        width: 18
+        height: 45
       alignment: 9
-      pivot: {x: 0.23076923, y: -0.35}
+      pivot: {x: -0.055555556, y: -0.31111112}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1018,12 +1018,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_attack_2
       rect:
         serializedVersion: 2
-        x: 946
-        y: 41
-        width: 41
-        height: 24
+        x: 380
+        y: 3
+        width: 45
+        height: 17
       alignment: 9
-      pivot: {x: -0.19512194, y: -0.25}
+      pivot: {x: -0.17777778, y: -0.4117647}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1040,12 +1040,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_attack_3
       rect:
         serializedVersion: 2
-        x: 361
-        y: 1
-        width: 43
+        x: 698
+        y: 33
+        width: 39
         height: 23
       alignment: 9
-      pivot: {x: -0.1627907, y: 0.26086956}
+      pivot: {x: -0.17948718, y: 0.3478261}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1062,12 +1062,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_attack_4
       rect:
         serializedVersion: 2
-        x: 841
-        y: 40
-        width: 40
-        height: 25
+        x: 427
+        y: 3
+        width: 45
+        height: 17
       alignment: 9
-      pivot: {x: 0.05, y: -0.04}
+      pivot: {x: 0.044444446, y: -0.11764706}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1084,12 +1084,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_cast_0
       rect:
         serializedVersion: 2
-        x: 77
-        y: 68
-        width: 23
-        height: 42
+        x: 358
+        y: 62
+        width: 20
+        height: 41
       alignment: 9
-      pivot: {x: -0.2173913, y: -0.023809524}
+      pivot: {x: -0.45, y: -0.024390243}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1106,12 +1106,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_cast_1
       rect:
         serializedVersion: 2
-        x: 102
-        y: 68
-        width: 23
-        height: 42
+        x: 380
+        y: 62
+        width: 20
+        height: 41
       alignment: 9
-      pivot: {x: -0.2173913, y: -0.04761905}
+      pivot: {x: -0.45, y: -0.048780486}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1128,12 +1128,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_cast_2
       rect:
         serializedVersion: 2
-        x: 127
-        y: 68
-        width: 23
-        height: 42
+        x: 424
+        y: 62
+        width: 19
+        height: 41
       alignment: 9
-      pivot: {x: -0.2173913, y: -0.071428575}
+      pivot: {x: -0.47368422, y: -0.07317073}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1150,12 +1150,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_cast_3
       rect:
         serializedVersion: 2
-        x: 504
-        y: 69
-        width: 23
+        x: 445
+        y: 62
+        width: 19
         height: 41
       alignment: 9
-      pivot: {x: -0.17391305, y: -0.09756097}
+      pivot: {x: -0.47368422, y: -0.09756097}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1172,12 +1172,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_cast_4
       rect:
         serializedVersion: 2
-        x: 654
-        y: 69
-        width: 22
+        x: 466
+        y: 62
+        width: 19
         height: 41
       alignment: 9
-      pivot: {x: -0.22727273, y: -0.12195122}
+      pivot: {x: -0.47368422, y: -0.12195122}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1194,12 +1194,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_cast_5
       rect:
         serializedVersion: 2
-        x: 152
-        y: 68
-        width: 23
+        x: 178
+        y: 61
+        width: 18
         height: 42
       alignment: 9
-      pivot: {x: -0.17391305, y: -0.11904762}
+      pivot: {x: -0.5, y: -0.11904762}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1216,12 +1216,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_cast_6
       rect:
         serializedVersion: 2
-        x: 177
-        y: 68
-        width: 23
+        x: 198
+        y: 61
+        width: 18
         height: 42
       alignment: 9
-      pivot: {x: -0.17391305, y: -0.14285715}
+      pivot: {x: -0.5, y: -0.14285715}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1238,12 +1238,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_cast_7
       rect:
         serializedVersion: 2
-        x: 327
-        y: 68
-        width: 22
+        x: 218
+        y: 61
+        width: 18
         height: 42
       alignment: 9
-      pivot: {x: -0.18181819, y: -0.16666667}
+      pivot: {x: -0.5, y: -0.16666667}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1260,12 +1260,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_cast_8
       rect:
         serializedVersion: 2
-        x: 529
-        y: 69
-        width: 23
-        height: 41
+        x: 278
+        y: 61
+        width: 17
+        height: 42
       alignment: 9
-      pivot: {x: -0.13043478, y: -0.19512194}
+      pivot: {x: -0.5294118, y: -0.1904762}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1282,12 +1282,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_cast_9
       rect:
         serializedVersion: 2
-        x: 554
-        y: 69
-        width: 23
-        height: 41
+        x: 297
+        y: 61
+        width: 17
+        height: 42
       alignment: 9
-      pivot: {x: -0.13043478, y: -0.2195122}
+      pivot: {x: -0.5294118, y: -0.21428572}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1304,12 +1304,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_cast_10
       rect:
         serializedVersion: 2
-        x: 579
-        y: 69
-        width: 23
+        x: 487
+        y: 62
+        width: 17
         height: 41
       alignment: 9
-      pivot: {x: -0.13043478, y: -0.24390244}
+      pivot: {x: -0.5294118, y: -0.24390244}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1326,12 +1326,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_cast_11
       rect:
         serializedVersion: 2
-        x: 202
-        y: 68
-        width: 23
-        height: 42
+        x: 61
+        y: 60
+        width: 18
+        height: 43
       alignment: 9
-      pivot: {x: -0.08695652, y: -0.23809524}
+      pivot: {x: -0.44444445, y: -0.23255815}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1348,12 +1348,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_cast_12
       rect:
         serializedVersion: 2
-        x: 227
-        y: 68
-        width: 23
+        x: 316
+        y: 61
+        width: 17
         height: 42
       alignment: 9
-      pivot: {x: -0.08695652, y: -0.26190478}
+      pivot: {x: -0.47058824, y: -0.26190478}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1370,12 +1370,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_cast_13
       rect:
         serializedVersion: 2
-        x: 604
-        y: 69
-        width: 23
-        height: 41
+        x: 121
+        y: 60
+        width: 17
+        height: 43
       alignment: 9
-      pivot: {x: -0.08695652, y: -0.29268292}
+      pivot: {x: -0.47058824, y: -0.27906978}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1392,12 +1392,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_cast_14
       rect:
         serializedVersion: 2
-        x: 426
-        y: 69
-        width: 24
-        height: 41
+        x: 238
+        y: 61
+        width: 18
+        height: 42
       alignment: 9
-      pivot: {x: -0.041666668, y: -0.31707317}
+      pivot: {x: -0.3888889, y: -0.30952382}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1414,12 +1414,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_cast_15
       rect:
         serializedVersion: 2
-        x: 224
-        y: 30
-        width: 23
-        height: 35
+        x: 795
+        y: 67
+        width: 17
+        height: 36
       alignment: 9
-      pivot: {x: -0.04347826, y: -0.5714286}
+      pivot: {x: -0.4117647, y: -0.5555556}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1436,12 +1436,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_cast_16
       rect:
         serializedVersion: 2
-        x: 120
-        y: 30
-        width: 24
-        height: 35
+        x: 814
+        y: 67
+        width: 17
+        height: 36
       alignment: 9
-      pivot: {x: 0, y: -0.6}
+      pivot: {x: -0.4117647, y: -0.5833333}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1458,12 +1458,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_cast_17
       rect:
         serializedVersion: 2
-        x: 452
-        y: 69
-        width: 24
-        height: 41
+        x: 81
+        y: 60
+        width: 18
+        height: 43
       alignment: 9
-      pivot: {x: 0, y: -0.36585367}
+      pivot: {x: -0.33333334, y: -0.3488372}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1480,12 +1480,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_cast_18
       rect:
         serializedVersion: 2
-        x: 629
-        y: 69
-        width: 23
-        height: 41
+        x: 140
+        y: 60
+        width: 17
+        height: 43
       alignment: 9
-      pivot: {x: 0, y: -0.3902439}
+      pivot: {x: -0.3529412, y: -0.37209302}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1502,12 +1502,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_cast_19
       rect:
         serializedVersion: 2
-        x: 478
-        y: 69
-        width: 24
-        height: 41
+        x: 159
+        y: 60
+        width: 17
+        height: 43
       alignment: 9
-      pivot: {x: 0.041666668, y: -0.41463414}
+      pivot: {x: -0.3529412, y: -0.39534885}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1524,12 +1524,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_cast_20
       rect:
         serializedVersion: 2
-        x: 146
-        y: 30
-        width: 24
-        height: 35
+        x: 775
+        y: 67
+        width: 18
+        height: 36
       alignment: 9
-      pivot: {x: 0.041666668, y: -0.6857143}
+      pivot: {x: -0.2777778, y: -0.6666667}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1546,12 +1546,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_cast_21
       rect:
         serializedVersion: 2
-        x: 172
-        y: 30
-        width: 24
-        height: 35
+        x: 642
+        y: 65
+        width: 17
+        height: 38
       alignment: 9
-      pivot: {x: 0.041666668, y: -0.6857143}
+      pivot: {x: -0.29411766, y: -0.6315789}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1568,12 +1568,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_cast_22
       rect:
         serializedVersion: 2
-        x: 198
-        y: 30
-        width: 24
-        height: 35
+        x: 690
+        y: 66
+        width: 17
+        height: 37
       alignment: 9
-      pivot: {x: 0.083333336, y: -0.71428573}
+      pivot: {x: -0.29411766, y: -0.6756757}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1590,12 +1590,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_cast_23
       rect:
         serializedVersion: 2
-        x: 50
-        y: 68
-        width: 25
-        height: 42
+        x: 613
+        y: 65
+        width: 27
+        height: 38
       alignment: 9
-      pivot: {x: -0.32, y: -0.35714287}
+      pivot: {x: -0.2962963, y: -0.39473686}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1612,12 +1612,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_cast_24
       rect:
         serializedVersion: 2
-        x: 505
-        y: 35
-        width: 37
-        height: 30
+        x: 608
+        y: 33
+        width: 43
+        height: 23
       alignment: 9
-      pivot: {x: -0.21621622, y: -0.4}
+      pivot: {x: -0.18604651, y: -0.5217391}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1634,12 +1634,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_cast_25
       rect:
         serializedVersion: 2
-        x: 583
-        y: 37
-        width: 37
-        height: 28
+        x: 739
+        y: 34
+        width: 43
+        height: 22
       alignment: 9
-      pivot: {x: -0.1891892, y: -0.42857143}
+      pivot: {x: -0.1627907, y: -0.54545456}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1656,12 +1656,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_cast_26
       rect:
         serializedVersion: 2
-        x: 58
-        y: 27
-        width: 32
-        height: 38
+        x: 142
+        y: 24
+        width: 35
+        height: 32
       alignment: 9
-      pivot: {x: -0.21875, y: -0.21052632}
+      pivot: {x: -0.2, y: -0.25}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1678,12 +1678,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_cast_27
       rect:
         serializedVersion: 2
-        x: 399
-        y: 69
-        width: 25
-        height: 41
+        x: 661
+        y: 66
+        width: 27
+        height: 37
       alignment: 9
-      pivot: {x: -0.28, y: -0.12195122}
+      pivot: {x: -0.25925925, y: -0.13513513}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1700,12 +1700,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_sweep_0
       rect:
         serializedVersion: 2
-        x: 622
-        y: 37
-        width: 33
-        height: 28
+        x: 179
+        y: 24
+        width: 27
+        height: 32
       alignment: 9
-      pivot: {x: 0.57575756, y: -0.17857143}
+      pivot: {x: 0.4814815, y: -0.15625}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1722,12 +1722,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_sweep_1
       rect:
         serializedVersion: 2
-        x: 131
-        y: 1
-        width: 44
-        height: 23
+        x: 784
+        y: 34
+        width: 41
+        height: 22
       alignment: 9
-      pivot: {x: 0.72727275, y: -0.3478261}
+      pivot: {x: 0.70731705, y: -0.45454547}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1744,12 +1744,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_sweep_2
       rect:
         serializedVersion: 2
-        x: 177
-        y: 1
-        width: 44
-        height: 23
+        x: 0
+        y: 0
+        width: 43
+        height: 20
       alignment: 9
-      pivot: {x: 0.75, y: -0.3043478}
+      pivot: {x: 0.74418604, y: -0.55}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1766,12 +1766,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_sweep_3
       rect:
         serializedVersion: 2
-        x: 288
-        y: 31
-        width: 29
-        height: 34
+        x: 247
+        y: 29
+        width: 33
+        height: 27
       alignment: 9
-      pivot: {x: 0.41379312, y: 0.38235295}
+      pivot: {x: 0.4848485, y: 0.22222222}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1788,12 +1788,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_sweep_4
       rect:
         serializedVersion: 2
-        x: 915
-        y: 40
-        width: 29
-        height: 25
+        x: 282
+        y: 29
+        width: 25
+        height: 27
       alignment: 9
-      pivot: {x: -0.37931034, y: 0.36}
+      pivot: {x: -0.44, y: 0.4074074}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1810,12 +1810,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_sweep_5
       rect:
         serializedVersion: 2
-        x: 905
+        x: 343
         y: 2
         width: 35
-        height: 22
+        height: 18
       alignment: 9
-      pivot: {x: -0.45714286, y: -0.045454547}
+      pivot: {x: -0.45714286, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1832,12 +1832,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_sweep_6
       rect:
         serializedVersion: 2
-        x: 756
-        y: 39
-        width: 39
-        height: 26
+        x: 90
+        y: 1
+        width: 45
+        height: 19
       alignment: 9
-      pivot: {x: -0.17948718, y: -0.46153846}
+      pivot: {x: -0.15555556, y: -0.6315789}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1854,12 +1854,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_sweep_7
       rect:
         serializedVersion: 2
-        x: 467
-        y: 34
-        width: 36
-        height: 31
+        x: 523
+        y: 32
+        width: 41
+        height: 24
       alignment: 9
-      pivot: {x: 0.027777778, y: -0.16129032}
+      pivot: {x: 0.024390243, y: -0.20833333}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1876,12 +1876,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_spin_0
       rect:
         serializedVersion: 2
-        x: 762
-        y: 1
-        width: 37
-        height: 23
+        x: 842
+        y: 3
+        width: 40
+        height: 17
       alignment: 9
-      pivot: {x: 0.027027028, y: 0.04347826}
+      pivot: {x: 0.025, y: 0.05882353}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1898,12 +1898,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_spin_1
       rect:
         serializedVersion: 2
-        x: 883
-        y: 40
-        width: 30
-        height: 25
+        x: 181
+        y: 1
+        width: 32
+        height: 19
       alignment: 9
-      pivot: {x: -0.33333334, y: -0.56}
+      pivot: {x: -0.3125, y: -0.7368421}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1920,12 +1920,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_spin_2
       rect:
         serializedVersion: 2
-        x: 697
-        y: 38
-        width: 16
-        height: 27
+        x: 215
+        y: 1
+        width: 18
+        height: 19
       alignment: 9
-      pivot: {x: 1.25, y: -0.6666667}
+      pivot: {x: 1.2222222, y: -1}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1942,12 +1942,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_spin_3
       rect:
         serializedVersion: 2
-        x: 942
-        y: 2
-        width: 25
-        height: 22
+        x: 884
+        y: 4
+        width: 28
+        height: 16
       alignment: 9
-      pivot: {x: 1.84, y: -0.27272728}
+      pivot: {x: 1.75, y: -0.375}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1964,12 +1964,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_spin_4
       rect:
         serializedVersion: 2
-        x: 801
+        x: 235
         y: 1
-        width: 12
-        height: 23
+        width: 13
+        height: 19
       alignment: 9
-      pivot: {x: 0.5833333, y: 0.13043478}
+      pivot: {x: 0.53846157, y: 0.21052632}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1986,12 +1986,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_spin_5
       rect:
         serializedVersion: 2
-        x: 676
-        y: 1
-        width: 41
-        height: 23
+        x: 797
+        y: 3
+        width: 43
+        height: 17
       alignment: 9
-      pivot: {x: -0.048780486, y: -0.08695652}
+      pivot: {x: -0.046511628, y: -0.11764706}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2008,12 +2008,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_spin_6
       rect:
         serializedVersion: 2
-        x: 43
-        y: 0
-        width: 40
-        height: 24
+        x: 521
+        y: 3
+        width: 44
+        height: 17
       alignment: 9
-      pivot: {x: -0.15, y: -0.25}
+      pivot: {x: -0.13636364, y: -0.3529412}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2030,12 +2030,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_heavy_0
       rect:
         serializedVersion: 2
-        x: 351
-        y: 68
-        width: 22
-        height: 42
+        x: 402
+        y: 62
+        width: 20
+        height: 41
       alignment: 9
-      pivot: {x: -0.045454547, y: -0.0952381}
+      pivot: {x: -0.2, y: -0.09756097}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2052,12 +2052,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_heavy_1
       rect:
         serializedVersion: 2
-        x: 30
-        y: 26
-        width: 26
-        height: 39
+        x: 20
+        y: 58
+        width: 18
+        height: 45
       alignment: 9
-      pivot: {x: 0.42307693, y: -0.7692308}
+      pivot: {x: 0.22222222, y: -0.6666667}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2074,12 +2074,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_heavy_2
       rect:
         serializedVersion: 2
-        x: 249
-        y: 31
-        width: 37
-        height: 34
+        x: 580
+        y: 65
+        width: 31
+        height: 38
       alignment: 9
-      pivot: {x: 0.6486486, y: -0.9705882}
+      pivot: {x: 0.58064514, y: -0.8684211}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2096,12 +2096,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_heavy_3
       rect:
         serializedVersion: 2
-        x: 406
+        x: 137
         y: 1
-        width: 43
-        height: 23
+        width: 42
+        height: 19
       alignment: 9
-      pivot: {x: -0.20930232, y: 0.04347826}
+      pivot: {x: -0.21428572, y: 0.10526316}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2118,12 +2118,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_heavy_4
       rect:
         serializedVersion: 2
-        x: 815
-        y: 2
-        width: 43
-        height: 22
+        x: 870
+        y: 35
+        width: 41
+        height: 21
       alignment: 9
-      pivot: {x: -0.20930232, y: 0.36363637}
+      pivot: {x: -0.2195122, y: 0.47619048}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2140,12 +2140,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_heavy_5
       rect:
         serializedVersion: 2
-        x: 223
-        y: 1
-        width: 44
-        height: 23
+        x: 827
+        y: 34
+        width: 41
+        height: 22
       alignment: 9
-      pivot: {x: -0.18181819, y: 0.39130434}
+      pivot: {x: -0.19512194, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2162,12 +2162,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_heavy_6
       rect:
         serializedVersion: 2
-        x: 719
-        y: 1
-        width: 41
-        height: 23
+        x: 474
+        y: 3
+        width: 45
+        height: 17
       alignment: 9
-      pivot: {x: 0.048780486, y: 0.04347826}
+      pivot: {x: 0.044444446, y: 0.05882353}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2184,12 +2184,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_double_0
       rect:
         serializedVersion: 2
-        x: 375
-        y: 68
-        width: 22
-        height: 42
+        x: 335
+        y: 62
+        width: 21
+        height: 41
       alignment: 9
-      pivot: {x: -0.27272728, y: -0.26190478}
+      pivot: {x: -0.3809524, y: -0.2682927}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2206,12 +2206,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_double_1
       rect:
         serializedVersion: 2
-        x: 92
-        y: 27
-        width: 26
-        height: 38
+        x: 40
+        y: 59
+        width: 19
+        height: 44
       alignment: 9
-      pivot: {x: 0.46153846, y: -0.65789473}
+      pivot: {x: 0.2631579, y: -0.5681818}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2228,12 +2228,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_double_2
       rect:
         serializedVersion: 2
-        x: 830
-        y: 71
-        width: 32
-        height: 39
+        x: 104
+        y: 23
+        width: 36
+        height: 33
       alignment: 9
-      pivot: {x: -0.21875, y: -0.41025642}
+      pivot: {x: -0.19444445, y: -0.4848485}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2250,12 +2250,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_double_3
       rect:
         serializedVersion: 2
-        x: 451
-        y: 1
-        width: 43
-        height: 23
+        x: 913
+        y: 35
+        width: 41
+        height: 21
       alignment: 9
-      pivot: {x: -0.20930232, y: 0.04347826}
+      pivot: {x: -0.2195122, y: 0.0952381}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2272,12 +2272,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_double_4
       rect:
         serializedVersion: 2
-        x: 797
-        y: 40
-        width: 42
-        height: 25
+        x: 208
+        y: 28
+        width: 37
+        height: 28
       alignment: 9
-      pivot: {x: -0.1904762, y: 0.44}
+      pivot: {x: -0.21621622, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2294,12 +2294,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_double_5
       rect:
         serializedVersion: 2
-        x: 269
-        y: 1
-        width: 44
-        height: 23
+        x: 566
+        y: 32
+        width: 40
+        height: 24
       alignment: 9
-      pivot: {x: 0, y: 0.3478261}
+      pivot: {x: 0, y: 0.41666666}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2316,12 +2316,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_double_6
       rect:
         serializedVersion: 2
-        x: 315
-        y: 1
-        width: 44
-        height: 23
+        x: 45
+        y: 0
+        width: 43
+        height: 20
       alignment: 9
-      pivot: {x: 0.20454545, y: 0.17391305}
+      pivot: {x: 0.20930232, y: 0.25}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2338,12 +2338,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_double_7
       rect:
         serializedVersion: 2
-        x: 860
-        y: 2
-        width: 43
-        height: 22
+        x: 567
+        y: 3
+        width: 44
+        height: 17
       alignment: 9
-      pivot: {x: 0.3255814, y: 0.045454547}
+      pivot: {x: 0.3181818, y: 0.05882353}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2360,12 +2360,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_double_8
       rect:
         serializedVersion: 2
-        x: 496
-        y: 1
-        width: 43
-        height: 23
+        x: 613
+        y: 3
+        width: 44
+        height: 17
       alignment: 9
-      pivot: {x: 0.3488372, y: 0.04347826}
+      pivot: {x: 0.3409091, y: 0.05882353}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2382,12 +2382,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_double_9
       rect:
         serializedVersion: 2
-        x: 541
-        y: 1
-        width: 43
-        height: 23
+        x: 659
+        y: 3
+        width: 44
+        height: 17
       alignment: 9
-      pivot: {x: -0.046511628, y: -0.08695652}
+      pivot: {x: -0.045454547, y: -0.11764706}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2404,12 +2404,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_double_10
       rect:
         serializedVersion: 2
-        x: 586
-        y: 1
-        width: 43
-        height: 23
+        x: 705
+        y: 3
+        width: 44
+        height: 17
       alignment: 9
-      pivot: {x: -0.27906978, y: -0.13043478}
+      pivot: {x: -0.27272728, y: -0.1764706}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2426,12 +2426,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_double_11
       rect:
         serializedVersion: 2
-        x: 631
-        y: 1
-        width: 43
-        height: 23
+        x: 751
+        y: 3
+        width: 44
+        height: 17
       alignment: 9
-      pivot: {x: -0.25581396, y: -0.08695652}
+      pivot: {x: -0.25, y: -0.11764706}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2448,12 +2448,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_double_12
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
-        width: 41
-        height: 24
+        x: 250
+        y: 2
+        width: 45
+        height: 18
       alignment: 9
-      pivot: {x: -0.048780486, y: -0.16666667}
+      pivot: {x: -0.044444446, y: -0.22222222}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2470,12 +2470,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_double_13
       rect:
         serializedVersion: 2
-        x: 544
-        y: 36
-        width: 37
-        height: 29
+        x: 653
+        y: 33
+        width: 43
+        height: 23
       alignment: 9
-      pivot: {x: 0.054054055, y: -0.1724138}
+      pivot: {x: 0.046511628, y: -0.2173913}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2492,12 +2492,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_shout_0
       rect:
         serializedVersion: 2
-        x: 430
-        y: 33
-        width: 35
-        height: 32
+        x: 438
+        y: 31
+        width: 41
+        height: 25
       alignment: 9
-      pivot: {x: 0.08571429, y: -0.09375}
+      pivot: {x: 0.07317073, y: -0.12}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2514,12 +2514,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_shout_1
       rect:
         serializedVersion: 2
-        x: 252
-        y: 68
-        width: 23
-        height: 42
+        x: 532
+        y: 63
+        width: 22
+        height: 40
       alignment: 9
-      pivot: {x: -0.26086956, y: -0.26190478}
+      pivot: {x: -0.36363637, y: -0.275}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2536,12 +2536,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_shout_2
       rect:
         serializedVersion: 2
-        x: 277
-        y: 68
-        width: 23
+        x: 258
+        y: 61
+        width: 18
         height: 42
       alignment: 9
-      pivot: {x: -0.13043478, y: -0.42857143}
+      pivot: {x: -0.5, y: -0.42857143}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2558,12 +2558,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_shout_3
       rect:
         serializedVersion: 2
-        x: 25
-        y: 67
-        width: 23
+        x: 101
+        y: 60
+        width: 18
         height: 43
       alignment: 9
-      pivot: {x: -0.13043478, y: -0.41860464}
+      pivot: {x: -0.5, y: -0.41860464}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2580,12 +2580,12 @@ TextureImporter:
       name: fang_great_axe_two_handed_shout_4
       rect:
         serializedVersion: 2
-        x: 302
-        y: 68
-        width: 23
-        height: 42
+        x: 556
+        y: 63
+        width: 22
+        height: 40
       alignment: 9
-      pivot: {x: -0.3043478, y: -0.26190478}
+      pivot: {x: -0.4090909, y: -0.275}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []

@@ -727,12 +727,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_idle_0
       rect:
         serializedVersion: 2
-        x: 694
-        y: 59
-        width: 27
-        height: 41
+        x: 595
+        y: 56
+        width: 24
+        height: 43
       alignment: 9
-      pivot: {x: -0.074074075, y: 0.048780486}
+      pivot: {x: -0.083333336, y: 0.046511628}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -749,12 +749,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_idle_1
       rect:
         serializedVersion: 2
-        x: 607
-        y: 58
-        width: 27
+        x: 703
+        y: 57
+        width: 24
         height: 42
       alignment: 9
-      pivot: {x: -0.074074075, y: 0.071428575}
+      pivot: {x: -0.083333336, y: 0.04761905}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -771,12 +771,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_idle_2
       rect:
         serializedVersion: 2
-        x: 723
-        y: 59
-        width: 27
-        height: 41
+        x: 621
+        y: 56
+        width: 24
+        height: 43
       alignment: 9
-      pivot: {x: -0.074074075, y: 0.07317073}
+      pivot: {x: -0.083333336, y: 0.069767445}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -793,12 +793,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_ready_0
       rect:
         serializedVersion: 2
-        x: 34
-        y: 20
-        width: 41
-        height: 30
+        x: 951
+        y: 67
+        width: 38
+        height: 32
       alignment: 9
-      pivot: {x: 0.14634146, y: -0.1}
+      pivot: {x: 0.13157895, y: -0.09375}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -815,12 +815,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_ready_1
       rect:
         serializedVersion: 2
-        x: 163
-        y: 20
-        width: 40
-        height: 30
+        x: 0
+        y: 16
+        width: 38
+        height: 32
       alignment: 9
-      pivot: {x: 0.15, y: -0.06666667}
+      pivot: {x: 0.13157895, y: -0.0625}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -837,12 +837,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_ready_2
       rect:
         serializedVersion: 2
-        x: 77
-        y: 20
-        width: 41
-        height: 30
+        x: 40
+        y: 16
+        width: 38
+        height: 32
       alignment: 9
-      pivot: {x: 0.14634146, y: -0.06666667}
+      pivot: {x: 0.13157895, y: -0.0625}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -859,12 +859,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_walk_0
       rect:
         serializedVersion: 2
-        x: 781
-        y: 60
-        width: 29
-        height: 40
+        x: 647
+        y: 57
+        width: 26
+        height: 42
       alignment: 9
-      pivot: {x: -0.03448276, y: 0.025}
+      pivot: {x: -0.03846154, y: 0.023809524}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -881,12 +881,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_walk_1
       rect:
         serializedVersion: 2
-        x: 879
-        y: 61
-        width: 30
-        height: 39
+        x: 784
+        y: 58
+        width: 26
+        height: 41
       alignment: 9
-      pivot: {x: -0.033333335, y: 0.051282052}
+      pivot: {x: -0.07692308, y: 0.048780486}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -903,12 +903,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_walk_2
       rect:
         serializedVersion: 2
-        x: 911
-        y: 61
-        width: 30
-        height: 39
+        x: 755
+        y: 58
+        width: 27
+        height: 41
       alignment: 9
-      pivot: {x: -0.033333335, y: 0.051282052}
+      pivot: {x: -0.037037037, y: 0.048780486}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -925,12 +925,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_walk_3
       rect:
         serializedVersion: 2
-        x: 812
-        y: 60
-        width: 29
-        height: 40
+        x: 675
+        y: 57
+        width: 26
+        height: 42
       alignment: 9
-      pivot: {x: -0.03448276, y: 0.025}
+      pivot: {x: -0.03846154, y: 0.023809524}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -947,12 +947,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_walk_4
       rect:
         serializedVersion: 2
-        x: 636
-        y: 58
-        width: 27
+        x: 729
+        y: 57
+        width: 24
         height: 42
       alignment: 9
-      pivot: {x: -0.074074075, y: 0.071428575}
+      pivot: {x: -0.083333336, y: 0.04761905}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -966,37 +966,15 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: fang_greatsword_two_handed_walk_5
-      rect:
-        serializedVersion: 2
-        x: 665
-        y: 58
-        width: 27
-        height: 42
-      alignment: 9
-      pivot: {x: -0.074074075, y: 0.071428575}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: be9b494004e308246a46e65e9a17e57b
-      internalID: -176955480
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: fang_greatsword_two_handed_die_0
       rect:
         serializedVersion: 2
-        x: 752
-        y: 59
-        width: 27
-        height: 41
+        x: 568
+        y: 56
+        width: 25
+        height: 43
       alignment: 9
-      pivot: {x: 0, y: 0.12195122}
+      pivot: {x: 0, y: 0.11627907}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1013,12 +991,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_die_1
       rect:
         serializedVersion: 2
-        x: 733
-        y: 31
-        width: 48
-        height: 19
+        x: 589
+        y: 30
+        width: 49
+        height: 18
       alignment: 9
-      pivot: {x: -0.041666668, y: -0.57894737}
+      pivot: {x: -0.040816326, y: -0.6666667}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1035,12 +1013,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_die_2
       rect:
         serializedVersion: 2
-        x: 595
-        y: 29
-        width: 47
-        height: 21
+        x: 504
+        y: 26
+        width: 46
+        height: 22
       alignment: 9
-      pivot: {x: 0.04255319, y: -0.71428573}
+      pivot: {x: 0.04347826, y: -0.72727275}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1057,12 +1035,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_die_3
       rect:
         serializedVersion: 2
-        x: 500
-        y: 26
-        width: 45
-        height: 24
+        x: 326
+        y: 22
+        width: 44
+        height: 26
       alignment: 9
-      pivot: {x: 0.044444446, y: -0.5416667}
+      pivot: {x: 0.045454547, y: -0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1079,12 +1057,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_attack_0
       rect:
         serializedVersion: 2
-        x: 473
-        y: 54
-        width: 17
-        height: 46
+        x: 125
+        y: 52
+        width: 16
+        height: 47
       alignment: 9
-      pivot: {x: -0.4117647, y: -0.1521739}
+      pivot: {x: -0.4375, y: -0.14893617}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1101,12 +1079,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_attack_1
       rect:
         serializedVersion: 2
-        x: 152
-        y: 53
-        width: 20
+        x: 101
+        y: 52
+        width: 22
         height: 47
       alignment: 9
-      pivot: {x: 0.05, y: -0.25531915}
+      pivot: {x: 0.13636364, y: -0.25531915}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1123,12 +1101,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_attack_2
       rect:
         serializedVersion: 2
-        x: 381
-        y: 1
+        x: 52
+        y: 0
         width: 49
-        height: 15
+        height: 14
       alignment: 9
-      pivot: {x: -0.10204082, y: -0.73333335}
+      pivot: {x: -0.10204082, y: -0.85714287}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1145,12 +1123,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_attack_3
       rect:
         serializedVersion: 2
-        x: 783
+        x: 711
         y: 31
         width: 48
-        height: 19
+        height: 17
       alignment: 9
-      pivot: {x: -0.0625, y: 0.05263158}
+      pivot: {x: -0.083333336, y: -0.05882353}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1167,12 +1145,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_attack_4
       rect:
         serializedVersion: 2
-        x: 585
-        y: 1
+        x: 811
+        y: 32
         width: 48
-        height: 15
+        height: 16
       alignment: 9
-      pivot: {x: 0.083333336, y: -0.33333334}
+      pivot: {x: 0.083333336, y: -0.375}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1189,12 +1167,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_cast_0
       rect:
         serializedVersion: 2
-        x: 528
-        y: 54
-        width: 15
-        height: 46
+        x: 240
+        y: 52
+        width: 13
+        height: 47
       alignment: 9
-      pivot: {x: -0.4, y: 0.02173913}
+      pivot: {x: -0.53846157, y: 0.021276595}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1211,12 +1189,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_cast_1
       rect:
         serializedVersion: 2
-        x: 196
-        y: 53
-        width: 16
+        x: 255
+        y: 52
+        width: 13
         height: 47
       alignment: 9
-      pivot: {x: -0.3125, y: 0}
+      pivot: {x: -0.53846157, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1233,12 +1211,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_cast_2
       rect:
         serializedVersion: 2
-        x: 492
-        y: 54
-        width: 16
-        height: 46
+        x: 160
+        y: 52
+        width: 14
+        height: 47
       alignment: 9
-      pivot: {x: -0.3125, y: -0.02173913}
+      pivot: {x: -0.42857143, y: -0.021276595}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1255,12 +1233,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_cast_3
       rect:
         serializedVersion: 2
-        x: 250
-        y: 53
-        width: 15
+        x: 176
+        y: 52
+        width: 14
         height: 47
       alignment: 9
-      pivot: {x: -0.33333334, y: -0.021276595}
+      pivot: {x: -0.42857143, y: -0.04255319}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1277,12 +1255,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_cast_4
       rect:
         serializedVersion: 2
-        x: 267
-        y: 53
-        width: 15
-        height: 47
+        x: 14
+        y: 51
+        width: 13
+        height: 48
       alignment: 9
-      pivot: {x: -0.33333334, y: -0.04255319}
+      pivot: {x: -0.46153846, y: -0.041666668}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1299,12 +1277,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_cast_5
       rect:
         serializedVersion: 2
-        x: 284
-        y: 53
-        width: 15
+        x: 270
+        y: 52
+        width: 13
         height: 47
       alignment: 9
-      pivot: {x: -0.33333334, y: -0.06382979}
+      pivot: {x: -0.46153846, y: -0.06382979}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1321,12 +1299,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_cast_6
       rect:
         serializedVersion: 2
-        x: 18
+        x: 285
         y: 52
-        width: 15
-        height: 48
+        width: 13
+        height: 47
       alignment: 9
-      pivot: {x: -0.33333334, y: -0.083333336}
+      pivot: {x: -0.46153846, y: -0.08510638}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1343,12 +1321,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_cast_7
       rect:
         serializedVersion: 2
-        x: 510
-        y: 54
-        width: 16
-        height: 46
+        x: 192
+        y: 52
+        width: 14
+        height: 47
       alignment: 9
-      pivot: {x: -0.25, y: -0.10869565}
+      pivot: {x: -0.35714287, y: -0.10638298}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1365,12 +1343,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_cast_8
       rect:
         serializedVersion: 2
-        x: 301
-        y: 53
-        width: 15
+        x: 300
+        y: 52
+        width: 13
         height: 47
       alignment: 9
-      pivot: {x: -0.33333334, y: -0.12765957}
+      pivot: {x: -0.3846154, y: -0.12765957}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1387,12 +1365,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_cast_9
       rect:
         serializedVersion: 2
-        x: 335
-        y: 53
-        width: 14
+        x: 315
+        y: 52
+        width: 13
         height: 47
       alignment: 9
-      pivot: {x: -0.35714287, y: -0.12765957}
+      pivot: {x: -0.3846154, y: -0.14893617}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1409,12 +1387,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_cast_10
       rect:
         serializedVersion: 2
-        x: 35
-        y: 52
-        width: 14
+        x: 29
+        y: 51
+        width: 13
         height: 48
       alignment: 9
-      pivot: {x: -0.35714287, y: -0.14583333}
+      pivot: {x: -0.3846154, y: -0.14583333}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1431,12 +1409,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_cast_11
       rect:
         serializedVersion: 2
-        x: 351
-        y: 53
-        width: 14
-        height: 47
+        x: 44
+        y: 51
+        width: 13
+        height: 48
       alignment: 9
-      pivot: {x: -0.35714287, y: -0.17021276}
+      pivot: {x: -0.3846154, y: -0.16666667}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1453,12 +1431,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_cast_12
       rect:
         serializedVersion: 2
-        x: 367
-        y: 53
-        width: 14
+        x: 330
+        y: 52
+        width: 13
         height: 47
       alignment: 9
-      pivot: {x: -0.35714287, y: -0.19148937}
+      pivot: {x: -0.3846154, y: -0.19148937}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1475,12 +1453,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_cast_13
       rect:
         serializedVersion: 2
-        x: 383
-        y: 53
-        width: 14
+        x: 345
+        y: 52
+        width: 13
         height: 47
       alignment: 9
-      pivot: {x: -0.35714287, y: -0.21276596}
+      pivot: {x: -0.3846154, y: -0.21276596}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1497,12 +1475,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_cast_14
       rect:
         serializedVersion: 2
-        x: 545
-        y: 54
-        width: 13
-        height: 46
+        x: 405
+        y: 52
+        width: 12
+        height: 47
       alignment: 9
-      pivot: {x: -0.3846154, y: -0.23913044}
+      pivot: {x: -0.41666666, y: -0.23404256}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1519,12 +1497,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_cast_15
       rect:
         serializedVersion: 2
-        x: 67
+        x: 419
         y: 52
-        width: 13
-        height: 48
+        width: 12
+        height: 47
       alignment: 9
-      pivot: {x: -0.3846154, y: -0.22916667}
+      pivot: {x: -0.41666666, y: -0.25531915}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1541,12 +1519,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_cast_16
       rect:
         serializedVersion: 2
-        x: 459
-        y: 53
+        x: 74
+        y: 51
         width: 12
-        height: 47
+        height: 48
       alignment: 9
-      pivot: {x: -0.5, y: -0.25531915}
+      pivot: {x: -0.41666666, y: -0.25}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1563,12 +1541,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_cast_17
       rect:
         serializedVersion: 2
-        x: 82
+        x: 433
         y: 52
-        width: 13
-        height: 48
+        width: 12
+        height: 47
       alignment: 9
-      pivot: {x: -0.3846154, y: -0.27083334}
+      pivot: {x: -0.41666666, y: -0.27659574}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1585,12 +1563,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_cast_18
       rect:
         serializedVersion: 2
-        x: 399
-        y: 53
+        x: 360
+        y: 52
         width: 13
         height: 47
       alignment: 9
-      pivot: {x: -0.3846154, y: -0.29787233}
+      pivot: {x: -0.30769232, y: -0.29787233}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1607,12 +1585,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_cast_19
       rect:
         serializedVersion: 2
-        x: 414
-        y: 53
-        width: 13
+        x: 447
+        y: 52
+        width: 12
         height: 47
       alignment: 9
-      pivot: {x: -0.3846154, y: -0.31914893}
+      pivot: {x: -0.33333334, y: -0.31914893}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1629,12 +1607,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_cast_20
       rect:
         serializedVersion: 2
-        x: 429
-        y: 53
-        width: 13
+        x: 461
+        y: 52
+        width: 12
         height: 47
       alignment: 9
-      pivot: {x: -0.30769232, y: -0.34042552}
+      pivot: {x: -0.33333334, y: -0.34042552}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1651,12 +1629,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_cast_21
       rect:
         serializedVersion: 2
-        x: 444
-        y: 53
+        x: 375
+        y: 52
         width: 13
         height: 47
       alignment: 9
-      pivot: {x: -0.30769232, y: -0.34042552}
+      pivot: {x: -0.23076923, y: -0.3617021}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1673,12 +1651,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_cast_22
       rect:
         serializedVersion: 2
-        x: 97
-        y: 52
+        x: 59
+        y: 51
         width: 13
         height: 48
       alignment: 9
-      pivot: {x: -0.30769232, y: -0.35416666}
+      pivot: {x: -0.23076923, y: -0.35416666}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1695,12 +1673,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_cast_23
       rect:
         serializedVersion: 2
-        x: 560
-        y: 55
-        width: 21
-        height: 45
+        x: 525
+        y: 53
+        width: 19
+        height: 46
       alignment: 9
-      pivot: {x: -0.33333334, y: -0.2888889}
+      pivot: {x: -0.36842105, y: -0.2826087}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1717,12 +1695,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_cast_24
       rect:
         serializedVersion: 2
-        x: 283
-        y: 22
-        width: 43
-        height: 28
+        x: 161
+        y: 19
+        width: 42
+        height: 29
       alignment: 9
-      pivot: {x: -0.13953489, y: -0.35714287}
+      pivot: {x: -0.14285715, y: -0.37931034}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1739,12 +1717,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_cast_25
       rect:
         serializedVersion: 2
-        x: 363
-        y: 24
-        width: 43
-        height: 26
+        x: 205
+        y: 20
+        width: 42
+        height: 28
       alignment: 9
-      pivot: {x: -0.11627907, y: -0.3846154}
+      pivot: {x: -0.11904762, y: -0.35714287}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1761,12 +1739,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_cast_26
       rect:
         serializedVersion: 2
-        x: 943
-        y: 62
-        width: 33
-        height: 38
+        x: 812
+        y: 59
+        width: 31
+        height: 40
       alignment: 9
-      pivot: {x: -0.15151516, y: -0.15789473}
+      pivot: {x: -0.16129032, y: -0.15}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1783,12 +1761,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_cast_27
       rect:
         serializedVersion: 2
-        x: 583
-        y: 56
-        width: 22
-        height: 44
+        x: 546
+        y: 54
+        width: 20
+        height: 45
       alignment: 9
-      pivot: {x: -0.22727273, y: -0.06818182}
+      pivot: {x: -0.25, y: -0.06666667}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1805,12 +1783,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_sweep_0
       rect:
         serializedVersion: 2
-        x: 249
-        y: 21
+        x: 292
+        y: 20
         width: 32
-        height: 29
+        height: 28
       alignment: 9
-      pivot: {x: 0.5, y: -0.13793103}
+      pivot: {x: 0.53125, y: -0.14285715}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1827,12 +1805,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_sweep_1
       rect:
         serializedVersion: 2
-        x: 935
+        x: 861
         y: 33
-        width: 48
-        height: 17
+        width: 49
+        height: 15
       alignment: 9
-      pivot: {x: 0.7083333, y: -0.47058824}
+      pivot: {x: 0.71428573, y: -0.6}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1849,12 +1827,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_sweep_2
       rect:
         serializedVersion: 2
-        x: 432
-        y: 1
+        x: 103
+        y: 0
         width: 49
-        height: 15
+        height: 14
       alignment: 9
-      pivot: {x: 0.7346939, y: -0.53333336}
+      pivot: {x: 0.7346939, y: -0.64285713}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1871,12 +1849,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_sweep_3
       rect:
         serializedVersion: 2
-        x: 0
-        y: 18
-        width: 32
-        height: 32
+        x: 877
+        y: 65
+        width: 31
+        height: 34
       alignment: 9
-      pivot: {x: 0.40625, y: 0.28125}
+      pivot: {x: 0.38709676, y: 0.32352942}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1893,12 +1871,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_sweep_4
       rect:
         serializedVersion: 2
-        x: 328
-        y: 23
-        width: 33
-        height: 27
+        x: 420
+        y: 24
+        width: 34
+        height: 24
       alignment: 9
-      pivot: {x: -0.21212122, y: 0.22222222}
+      pivot: {x: -0.20588236, y: 0.125}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1915,12 +1893,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_sweep_5
       rect:
         serializedVersion: 2
-        x: 69
+        x: 358
         y: 1
         width: 50
-        height: 15
+        height: 13
       alignment: 9
-      pivot: {x: -0.1, y: -0.46666667}
+      pivot: {x: -0.1, y: -0.61538464}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1937,12 +1915,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_sweep_6
       rect:
         serializedVersion: 2
-        x: 547
-        y: 28
+        x: 372
+        y: 24
         width: 46
-        height: 22
+        height: 24
       alignment: 9
-      pivot: {x: -0.10869565, y: -0.5}
+      pivot: {x: -0.10869565, y: -0.45833334}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1959,12 +1937,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_sweep_7
       rect:
         serializedVersion: 2
-        x: 205
-        y: 21
-        width: 42
-        height: 29
+        x: 120
+        y: 17
+        width: 39
+        height: 31
       alignment: 9
-      pivot: {x: 0.0952381, y: -0.10344828}
+      pivot: {x: 0.07692308, y: -0.09677419}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1981,12 +1959,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_spin_0
       rect:
         serializedVersion: 2
-        x: 734
+        x: 611
         y: 1
         width: 43
-        height: 15
+        height: 13
       alignment: 9
-      pivot: {x: 0.069767445, y: -0.4}
+      pivot: {x: 0.069767445, y: -0.53846157}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2003,12 +1981,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_spin_1
       rect:
         serializedVersion: 2
-        x: 694
-        y: 30
-        width: 37
-        height: 20
+        x: 552
+        y: 26
+        width: 35
+        height: 22
       alignment: 9
-      pivot: {x: -0.1891892, y: -0.7}
+      pivot: {x: -0.22857143, y: -0.6363636}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2025,12 +2003,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_spin_2
       rect:
         serializedVersion: 2
-        x: 914
-        y: 2
+        x: 690
+        y: 30
         width: 19
-        height: 14
+        height: 18
       alignment: 9
-      pivot: {x: 1.2105263, y: -1.8571428}
+      pivot: {x: 1.2105263, y: -1.3333334}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2047,12 +2025,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_spin_3
       rect:
         serializedVersion: 2
-        x: 779
+        x: 656
         y: 1
         width: 30
-        height: 15
+        height: 13
       alignment: 9
-      pivot: {x: 1.7, y: -0.8}
+      pivot: {x: 1.7, y: -1}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2069,12 +2047,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_spin_4
       rect:
         serializedVersion: 2
-        x: 51
-        y: 0
+        x: 963
+        y: 33
         width: 16
-        height: 16
+        height: 15
       alignment: 9
-      pivot: {x: 0.625, y: -0.25}
+      pivot: {x: 0.625, y: -0.26666668}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2091,12 +2069,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_spin_5
       rect:
         serializedVersion: 2
-        x: 685
+        x: 562
         y: 1
         width: 47
-        height: 15
+        height: 13
       alignment: 9
-      pivot: {x: 0, y: -0.53333336}
+      pivot: {x: 0, y: -0.6923077}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2113,12 +2091,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_spin_6
       rect:
         serializedVersion: 2
-        x: 811
-        y: 2
-        width: 50
+        x: 154
+        y: 0
+        width: 49
         height: 14
       alignment: 9
-      pivot: {x: -0.04, y: -0.78571427}
+      pivot: {x: -0.040816326, y: -0.85714287}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2135,12 +2113,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_heavy_0
       rect:
         serializedVersion: 2
-        x: 0
+        x: 390
         y: 52
-        width: 16
-        height: 48
+        width: 13
+        height: 47
       alignment: 9
-      pivot: {x: 0, y: -0.020833334}
+      pivot: {x: -0.15384616, y: -0.04255319}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2157,12 +2135,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_heavy_1
       rect:
         serializedVersion: 2
-        x: 174
+        x: 501
         y: 53
-        width: 20
-        height: 47
+        width: 22
+        height: 46
       alignment: 9
-      pivot: {x: 0.3, y: -0.59574467}
+      pivot: {x: 0.36363637, y: -0.6086956}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2179,12 +2157,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_heavy_2
       rect:
         serializedVersion: 2
-        x: 978
-        y: 65
-        width: 37
-        height: 35
+        x: 910
+        y: 66
+        width: 39
+        height: 33
       alignment: 9
-      pivot: {x: 0.5945946, y: -0.9142857}
+      pivot: {x: 0.61538464, y: -0.969697}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2201,12 +2179,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_heavy_3
       rect:
         serializedVersion: 2
-        x: 121
-        y: 1
+        x: 0
+        y: 0
         width: 50
-        height: 15
+        height: 14
       alignment: 9
-      pivot: {x: -0.12, y: -0.4}
+      pivot: {x: -0.12, y: -0.42857143}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2223,12 +2201,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_heavy_4
       rect:
         serializedVersion: 2
-        x: 0
+        x: 205
         y: 0
         width: 49
-        height: 16
+        height: 14
       alignment: 9
-      pivot: {x: -0.12244898, y: 0.125}
+      pivot: {x: -0.12244898, y: 0.071428575}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2245,12 +2223,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_heavy_5
       rect:
         serializedVersion: 2
-        x: 833
+        x: 912
         y: 33
         width: 49
-        height: 17
+        height: 15
       alignment: 9
-      pivot: {x: -0.10204082, y: 0.1764706}
+      pivot: {x: -0.12244898, y: 0.13333334}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2267,12 +2245,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_heavy_6
       rect:
         serializedVersion: 2
-        x: 863
-        y: 2
-        width: 49
-        height: 14
+        x: 512
+        y: 1
+        width: 48
+        height: 13
       alignment: 9
-      pivot: {x: 0.08163265, y: -0.2857143}
+      pivot: {x: 0.083333336, y: -0.3846154}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2289,12 +2267,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_double_0
       rect:
         serializedVersion: 2
-        x: 318
-        y: 53
-        width: 15
+        x: 208
+        y: 52
+        width: 14
         height: 47
       alignment: 9
-      pivot: {x: -0.4, y: -0.19148937}
+      pivot: {x: -0.42857143, y: -0.19148937}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2311,12 +2289,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_double_1
       rect:
         serializedVersion: 2
-        x: 127
+        x: 475
         y: 53
-        width: 23
-        height: 47
+        width: 24
+        height: 46
       alignment: 9
-      pivot: {x: 0.3043478, y: -0.4680851}
+      pivot: {x: 0.375, y: -0.47826087}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2333,12 +2311,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_double_2
       rect:
         serializedVersion: 2
-        x: 843
-        y: 61
-        width: 34
-        height: 39
+        x: 845
+        y: 59
+        width: 30
+        height: 40
       alignment: 9
-      pivot: {x: -0.14705883, y: -0.35897437}
+      pivot: {x: -0.2, y: -0.375}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2355,12 +2333,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_double_3
       rect:
         serializedVersion: 2
-        x: 884
-        y: 33
+        x: 256
+        y: 0
         width: 49
-        height: 17
+        height: 14
       alignment: 9
-      pivot: {x: -0.10204082, y: -0.29411766}
+      pivot: {x: -0.10204082, y: -0.42857143}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2377,12 +2355,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_double_4
       rect:
         serializedVersion: 2
-        x: 453
+        x: 456
         y: 25
-        width: 45
-        height: 25
+        width: 46
+        height: 23
       alignment: 9
-      pivot: {x: -0.11111111, y: 0.32}
+      pivot: {x: -0.10869565, y: 0.26086956}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2399,12 +2377,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_double_5
       rect:
         serializedVersion: 2
-        x: 644
+        x: 640
         y: 30
         width: 48
-        height: 20
+        height: 18
       alignment: 9
-      pivot: {x: 0.041666668, y: 0.2}
+      pivot: {x: 0.041666668, y: 0.11111111}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2421,12 +2399,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_double_6
       rect:
         serializedVersion: 2
-        x: 483
-        y: 1
+        x: 307
+        y: 0
         width: 49
-        height: 15
+        height: 14
       alignment: 9
-      pivot: {x: 0.2244898, y: -0.2}
+      pivot: {x: 0.2244898, y: -0.21428572}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2443,12 +2421,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_double_7
       rect:
         serializedVersion: 2
-        x: 173
+        x: 410
         y: 1
-        width: 50
-        height: 15
+        width: 49
+        height: 13
       alignment: 9
-      pivot: {x: 0.34, y: -0.33333334}
+      pivot: {x: 0.3265306, y: -0.46153846}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2465,12 +2443,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_double_8
       rect:
         serializedVersion: 2
-        x: 225
-        y: 1
+        x: 688
+        y: 2
         width: 50
-        height: 15
+        height: 12
       alignment: 9
-      pivot: {x: 0.36, y: -0.33333334}
+      pivot: {x: 0.36, y: -0.5833333}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2487,12 +2465,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_double_9
       rect:
         serializedVersion: 2
-        x: 277
-        y: 1
-        width: 50
-        height: 15
+        x: 792
+        y: 2
+        width: 49
+        height: 12
       alignment: 9
-      pivot: {x: 0.02, y: -0.53333336}
+      pivot: {x: 0, y: -0.75}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2509,12 +2487,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_double_10
       rect:
         serializedVersion: 2
-        x: 534
-        y: 1
-        width: 49
-        height: 15
+        x: 740
+        y: 2
+        width: 50
+        height: 12
       alignment: 9
-      pivot: {x: -0.18367347, y: -0.6}
+      pivot: {x: -0.18, y: -0.8333333}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2531,12 +2509,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_double_11
       rect:
         serializedVersion: 2
-        x: 329
+        x: 461
         y: 1
-        width: 50
-        height: 15
+        width: 49
+        height: 13
       alignment: 9
-      pivot: {x: -0.16, y: -0.53333336}
+      pivot: {x: -0.18367347, y: -0.6923077}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2553,12 +2531,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_double_12
       rect:
         serializedVersion: 2
-        x: 635
-        y: 1
+        x: 761
+        y: 31
         width: 48
-        height: 15
+        height: 17
       alignment: 9
-      pivot: {x: 0, y: -0.53333336}
+      pivot: {x: 0, y: -0.47058824}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2575,12 +2553,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_double_13
       rect:
         serializedVersion: 2
-        x: 408
-        y: 24
-        width: 43
-        height: 26
+        x: 249
+        y: 20
+        width: 41
+        height: 28
       alignment: 9
-      pivot: {x: 0.093023255, y: -0.15384616}
+      pivot: {x: 0.09756097, y: -0.14285715}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2597,12 +2575,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_shout_0
       rect:
         serializedVersion: 2
-        x: 120
-        y: 20
-        width: 41
-        height: 30
+        x: 80
+        y: 16
+        width: 38
+        height: 32
       alignment: 9
-      pivot: {x: 0.14634146, y: -0.033333335}
+      pivot: {x: 0.13157895, y: -0.03125}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2619,12 +2597,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_shout_1
       rect:
         serializedVersion: 2
-        x: 214
-        y: 53
-        width: 16
+        x: 143
+        y: 52
+        width: 15
         height: 47
       alignment: 9
-      pivot: {x: -0.375, y: -0.17021276}
+      pivot: {x: -0.46666667, y: -0.19148937}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2641,12 +2619,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_shout_2
       rect:
         serializedVersion: 2
-        x: 112
-        y: 52
-        width: 13
-        height: 48
+        x: 0
+        y: 50
+        width: 12
+        height: 49
       alignment: 9
-      pivot: {x: -0.53846157, y: -0.3125}
+      pivot: {x: -0.5833333, y: -0.30612245}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2663,12 +2641,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_shout_3
       rect:
         serializedVersion: 2
-        x: 51
-        y: 52
-        width: 14
+        x: 88
+        y: 51
+        width: 11
         height: 48
       alignment: 9
-      pivot: {x: -0.42857143, y: -0.33333334}
+      pivot: {x: -0.6363636, y: -0.33333334}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2685,12 +2663,12 @@ TextureImporter:
       name: fang_greatsword_two_handed_shout_4
       rect:
         serializedVersion: 2
-        x: 232
-        y: 53
-        width: 16
+        x: 224
+        y: 52
+        width: 14
         height: 47
       alignment: 9
-      pivot: {x: -0.4375, y: -0.17021276}
+      pivot: {x: -0.5714286, y: -0.19148937}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2806,7 +2784,6 @@ TextureImporter:
       fang_greatsword_two_handed_walk_2: 1083843107
       fang_greatsword_two_handed_walk_3: -461594099
       fang_greatsword_two_handed_walk_4: 1320867985
-      fang_greatsword_two_handed_walk_5: -176955480
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

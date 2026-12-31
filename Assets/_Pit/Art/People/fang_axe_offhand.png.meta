@@ -772,12 +772,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_idle_0
       rect:
         serializedVersion: 2
-        x: 902
-        y: 52
-        width: 22
-        height: 22
+        x: 320
+        y: 56
+        width: 18
+        height: 26
       alignment: 9
-      pivot: {x: 1.0909091, y: -0.27272728}
+      pivot: {x: 1.1111112, y: -0.23076923}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -794,12 +794,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_idle_1
       rect:
         serializedVersion: 2
-        x: 926
-        y: 52
-        width: 22
-        height: 22
+        x: 340
+        y: 56
+        width: 18
+        height: 26
       alignment: 9
-      pivot: {x: 1.0909091, y: -0.27272728}
+      pivot: {x: 1.1111112, y: -0.23076923}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -816,12 +816,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_idle_2
       rect:
         serializedVersion: 2
-        x: 276
-        y: 51
-        width: 22
-        height: 23
+        x: 360
+        y: 56
+        width: 18
+        height: 26
       alignment: 9
-      pivot: {x: 1.0909091, y: -0.2173913}
+      pivot: {x: 1.1111112, y: -0.1923077}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -838,12 +838,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_ready_0
       rect:
         serializedVersion: 2
-        x: 950
-        y: 52
-        width: 22
-        height: 22
+        x: 380
+        y: 56
+        width: 18
+        height: 26
       alignment: 9
-      pivot: {x: 1.0909091, y: -0.27272728}
+      pivot: {x: 1.1111112, y: -0.23076923}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -860,12 +860,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_ready_1
       rect:
         serializedVersion: 2
-        x: 300
-        y: 51
-        width: 22
-        height: 23
+        x: 108
+        y: 55
+        width: 18
+        height: 27
       alignment: 9
-      pivot: {x: 1.0909091, y: -0.2173913}
+      pivot: {x: 1.1111112, y: -0.18518518}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -882,12 +882,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_ready_2
       rect:
         serializedVersion: 2
-        x: 974
-        y: 52
-        width: 22
-        height: 22
+        x: 400
+        y: 56
+        width: 18
+        height: 26
       alignment: 9
-      pivot: {x: 1.0909091, y: -0.22727273}
+      pivot: {x: 1.1111112, y: -0.1923077}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -904,12 +904,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_walk_0
       rect:
         serializedVersion: 2
-        x: 324
-        y: 51
-        width: 22
-        height: 23
+        x: 128
+        y: 55
+        width: 18
+        height: 27
       alignment: 9
-      pivot: {x: 1.0909091, y: -0.26086956}
+      pivot: {x: 1.1111112, y: -0.22222222}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -926,12 +926,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_walk_1
       rect:
         serializedVersion: 2
-        x: 348
-        y: 51
-        width: 22
-        height: 23
+        x: 148
+        y: 55
+        width: 18
+        height: 27
       alignment: 9
-      pivot: {x: 1.1363636, y: -0.2173913}
+      pivot: {x: 1.1666666, y: -0.18518518}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -948,12 +948,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_walk_2
       rect:
         serializedVersion: 2
-        x: 372
-        y: 51
-        width: 22
-        height: 23
+        x: 168
+        y: 55
+        width: 18
+        height: 27
       alignment: 9
-      pivot: {x: 1.1363636, y: -0.2173913}
+      pivot: {x: 1.1666666, y: -0.18518518}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -970,12 +970,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_walk_4
       rect:
         serializedVersion: 2
-        x: 396
-        y: 51
-        width: 22
-        height: 23
+        x: 188
+        y: 55
+        width: 18
+        height: 27
       alignment: 9
-      pivot: {x: 1.0454545, y: -0.2173913}
+      pivot: {x: 1.0555556, y: -0.18518518}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -992,12 +992,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_die_0
       rect:
         serializedVersion: 2
-        x: 432
-        y: 23
-        width: 21
-        height: 22
+        x: 420
+        y: 56
+        width: 18
+        height: 26
       alignment: 9
-      pivot: {x: 1.1904762, y: -0.13636364}
+      pivot: {x: 1.2222222, y: -0.115384616}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1014,12 +1014,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_die_1
       rect:
         serializedVersion: 2
-        x: 43
-        y: 48
-        width: 18
-        height: 26
+        x: 13
+        y: 53
+        width: 13
+        height: 29
       alignment: 9
-      pivot: {x: 0.5, y: 0.46153846}
+      pivot: {x: 0.61538464, y: 0.51724136}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1036,12 +1036,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_die_2
       rect:
         serializedVersion: 2
-        x: 825
-        y: 52
-        width: 25
-        height: 22
+        x: 582
+        y: 26
+        width: 22
+        height: 24
       alignment: 9
-      pivot: {x: -0.12, y: 0.8181818}
+      pivot: {x: -0.13636364, y: 0.8333333}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1058,12 +1058,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_die_3
       rect:
         serializedVersion: 2
-        x: 260
-        y: 1
-        width: 26
-        height: 20
+        x: 963
+        y: 28
+        width: 23
+        height: 22
       alignment: 9
-      pivot: {x: -0.15384616, y: 0.9}
+      pivot: {x: -0.17391305, y: 0.90909094}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1080,12 +1080,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_attack_0
       rect:
         serializedVersion: 2
-        x: 998
-        y: 52
-        width: 22
-        height: 22
+        x: 440
+        y: 56
+        width: 18
+        height: 26
       alignment: 9
-      pivot: {x: 1.1363636, y: -0.27272728}
+      pivot: {x: 1.1666666, y: -0.23076923}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1102,12 +1102,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_attack_1
       rect:
         serializedVersion: 2
-        x: 0
-        y: 23
-        width: 22
-        height: 22
+        x: 460
+        y: 56
+        width: 18
+        height: 26
       alignment: 9
-      pivot: {x: 1.1818181, y: -0.27272728}
+      pivot: {x: 1.2222222, y: -0.23076923}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1124,12 +1124,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_attack_2
       rect:
         serializedVersion: 2
-        x: 455
-        y: 23
-        width: 21
-        height: 22
+        x: 480
+        y: 56
+        width: 18
+        height: 26
       alignment: 9
-      pivot: {x: 1, y: -0.27272728}
+      pivot: {x: 1, y: -0.23076923}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1146,12 +1146,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_attack_3
       rect:
         serializedVersion: 2
-        x: 478
-        y: 23
-        width: 21
-        height: 22
+        x: 500
+        y: 56
+        width: 18
+        height: 26
       alignment: 9
-      pivot: {x: 1, y: -0.27272728}
+      pivot: {x: 1, y: -0.23076923}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1168,12 +1168,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_attack_4
       rect:
         serializedVersion: 2
-        x: 501
-        y: 23
-        width: 21
-        height: 22
+        x: 520
+        y: 56
+        width: 18
+        height: 26
       alignment: 9
-      pivot: {x: 1.0952381, y: -0.27272728}
+      pivot: {x: 1.1111112, y: -0.23076923}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1190,12 +1190,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_cast_0
       rect:
         serializedVersion: 2
-        x: 24
-        y: 23
-        width: 22
-        height: 22
+        x: 540
+        y: 56
+        width: 18
+        height: 26
       alignment: 9
-      pivot: {x: 0.54545456, y: -0.27272728}
+      pivot: {x: 0.44444445, y: -0.23076923}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1212,12 +1212,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_cast_1
       rect:
         serializedVersion: 2
-        x: 48
-        y: 23
-        width: 22
-        height: 22
+        x: 560
+        y: 56
+        width: 18
+        height: 26
       alignment: 9
-      pivot: {x: 0.54545456, y: -0.27272728}
+      pivot: {x: 0.44444445, y: -0.23076923}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1234,12 +1234,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_cast_2
       rect:
         serializedVersion: 2
-        x: 420
-        y: 51
-        width: 22
-        height: 23
+        x: 580
+        y: 56
+        width: 18
+        height: 26
       alignment: 9
-      pivot: {x: 0.54545456, y: -0.26086956}
+      pivot: {x: 0.44444445, y: -0.23076923}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1256,12 +1256,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_cast_3
       rect:
         serializedVersion: 2
-        x: 72
-        y: 23
-        width: 22
-        height: 22
+        x: 600
+        y: 56
+        width: 18
+        height: 26
       alignment: 9
-      pivot: {x: 0.54545456, y: -0.3181818}
+      pivot: {x: 0.44444445, y: -0.26923078}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1278,12 +1278,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_cast_4
       rect:
         serializedVersion: 2
-        x: 96
-        y: 23
-        width: 22
-        height: 22
+        x: 620
+        y: 56
+        width: 18
+        height: 26
       alignment: 9
-      pivot: {x: 0.54545456, y: -0.3181818}
+      pivot: {x: 0.44444445, y: -0.26923078}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1300,12 +1300,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_cast_5
       rect:
         serializedVersion: 2
-        x: 444
-        y: 51
-        width: 22
-        height: 23
+        x: 640
+        y: 56
+        width: 18
+        height: 26
       alignment: 9
-      pivot: {x: 0.54545456, y: -0.3043478}
+      pivot: {x: 0.44444445, y: -0.26923078}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1322,12 +1322,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_cast_6
       rect:
         serializedVersion: 2
-        x: 120
-        y: 23
-        width: 22
-        height: 22
+        x: 660
+        y: 56
+        width: 18
+        height: 26
       alignment: 9
-      pivot: {x: 0.54545456, y: -0.36363637}
+      pivot: {x: 0.44444445, y: -0.30769232}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1344,12 +1344,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_cast_7
       rect:
         serializedVersion: 2
-        x: 144
-        y: 23
-        width: 22
-        height: 22
+        x: 680
+        y: 56
+        width: 18
+        height: 26
       alignment: 9
-      pivot: {x: 0.54545456, y: -0.36363637}
+      pivot: {x: 0.44444445, y: -0.30769232}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1366,12 +1366,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_cast_8
       rect:
         serializedVersion: 2
-        x: 468
-        y: 51
-        width: 22
-        height: 23
+        x: 700
+        y: 56
+        width: 18
+        height: 26
       alignment: 9
-      pivot: {x: 0.54545456, y: -0.3478261}
+      pivot: {x: 0.44444445, y: -0.30769232}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1388,12 +1388,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_cast_9
       rect:
         serializedVersion: 2
-        x: 168
-        y: 23
-        width: 22
-        height: 22
+        x: 720
+        y: 56
+        width: 18
+        height: 26
       alignment: 9
-      pivot: {x: 0.54545456, y: -0.4090909}
+      pivot: {x: 0.44444445, y: -0.34615386}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1410,12 +1410,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_cast_10
       rect:
         serializedVersion: 2
-        x: 192
-        y: 23
-        width: 22
-        height: 22
+        x: 740
+        y: 56
+        width: 18
+        height: 26
       alignment: 9
-      pivot: {x: 0.54545456, y: -0.4090909}
+      pivot: {x: 0.44444445, y: -0.34615386}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1432,12 +1432,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_cast_11
       rect:
         serializedVersion: 2
-        x: 492
-        y: 51
-        width: 22
-        height: 23
+        x: 760
+        y: 56
+        width: 18
+        height: 26
       alignment: 9
-      pivot: {x: 0.54545456, y: -0.39130434}
+      pivot: {x: 0.44444445, y: -0.34615386}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1454,12 +1454,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_cast_12
       rect:
         serializedVersion: 2
-        x: 216
-        y: 23
-        width: 22
-        height: 22
+        x: 780
+        y: 56
+        width: 18
+        height: 26
       alignment: 9
-      pivot: {x: 0.54545456, y: -0.45454547}
+      pivot: {x: 0.44444445, y: -0.3846154}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1476,12 +1476,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_cast_13
       rect:
         serializedVersion: 2
-        x: 524
-        y: 23
-        width: 21
-        height: 22
+        x: 800
+        y: 56
+        width: 18
+        height: 26
       alignment: 9
-      pivot: {x: 0.52380955, y: -0.45454547}
+      pivot: {x: 0.44444445, y: -0.3846154}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1498,12 +1498,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_cast_14
       rect:
         serializedVersion: 2
-        x: 516
-        y: 51
-        width: 22
-        height: 23
+        x: 820
+        y: 56
+        width: 18
+        height: 26
       alignment: 9
-      pivot: {x: 0.54545456, y: -0.4347826}
+      pivot: {x: 0.44444445, y: -0.3846154}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1520,12 +1520,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_cast_15
       rect:
         serializedVersion: 2
-        x: 240
-        y: 23
-        width: 22
-        height: 22
+        x: 840
+        y: 56
+        width: 18
+        height: 26
       alignment: 9
-      pivot: {x: 0.54545456, y: -0.5}
+      pivot: {x: 0.44444445, y: -0.42307693}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1542,12 +1542,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_cast_16
       rect:
         serializedVersion: 2
-        x: 547
-        y: 23
-        width: 21
-        height: 22
+        x: 860
+        y: 56
+        width: 18
+        height: 26
       alignment: 9
-      pivot: {x: 0.52380955, y: -0.5}
+      pivot: {x: 0.44444445, y: -0.42307693}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1564,12 +1564,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_cast_17
       rect:
         serializedVersion: 2
-        x: 540
-        y: 51
-        width: 22
-        height: 23
+        x: 880
+        y: 56
+        width: 18
+        height: 26
       alignment: 9
-      pivot: {x: 0.54545456, y: -0.47826087}
+      pivot: {x: 0.44444445, y: -0.42307693}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1586,12 +1586,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_cast_18
       rect:
         serializedVersion: 2
-        x: 264
-        y: 23
-        width: 22
-        height: 22
+        x: 900
+        y: 56
+        width: 18
+        height: 26
       alignment: 9
-      pivot: {x: 0.54545456, y: -0.54545456}
+      pivot: {x: 0.44444445, y: -0.46153846}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1608,12 +1608,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_cast_19
       rect:
         serializedVersion: 2
-        x: 570
-        y: 23
-        width: 21
-        height: 22
+        x: 920
+        y: 56
+        width: 18
+        height: 26
       alignment: 9
-      pivot: {x: 0.52380955, y: -0.54545456}
+      pivot: {x: 0.44444445, y: -0.46153846}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1630,12 +1630,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_cast_20
       rect:
         serializedVersion: 2
-        x: 564
-        y: 51
-        width: 22
-        height: 23
+        x: 940
+        y: 56
+        width: 18
+        height: 26
       alignment: 9
-      pivot: {x: 0.54545456, y: -0.5217391}
+      pivot: {x: 0.44444445, y: -0.46153846}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1652,12 +1652,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_cast_21
       rect:
         serializedVersion: 2
-        x: 288
-        y: 23
-        width: 22
-        height: 22
+        x: 960
+        y: 56
+        width: 18
+        height: 26
       alignment: 9
-      pivot: {x: 0.54545456, y: -0.59090906}
+      pivot: {x: 0.44444445, y: -0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1674,12 +1674,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_cast_22
       rect:
         serializedVersion: 2
-        x: 593
-        y: 23
-        width: 21
-        height: 22
+        x: 980
+        y: 56
+        width: 18
+        height: 26
       alignment: 9
-      pivot: {x: 0.52380955, y: -0.59090906}
+      pivot: {x: 0.44444445, y: -0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1696,12 +1696,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_cast_23
       rect:
         serializedVersion: 2
-        x: 756
-        y: 51
-        width: 21
-        height: 23
+        x: 1000
+        y: 56
+        width: 18
+        height: 26
       alignment: 9
-      pivot: {x: 0.7619048, y: -0.5217391}
+      pivot: {x: 0.7222222, y: -0.46153846}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1718,12 +1718,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_cast_24
       rect:
         serializedVersion: 2
-        x: 616
-        y: 23
-        width: 21
-        height: 22
+        x: 0
+        y: 24
+        width: 18
+        height: 26
       alignment: 9
-      pivot: {x: 1.0952381, y: -0.5}
+      pivot: {x: 1.1111112, y: -0.42307693}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1740,12 +1740,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_cast_25
       rect:
         serializedVersion: 2
-        x: 639
-        y: 23
-        width: 21
-        height: 22
+        x: 20
+        y: 24
+        width: 18
+        height: 26
       alignment: 9
-      pivot: {x: 1.0952381, y: -0.4090909}
+      pivot: {x: 1.1111112, y: -0.34615386}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1762,12 +1762,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_cast_26
       rect:
         serializedVersion: 2
-        x: 312
-        y: 23
-        width: 22
-        height: 22
+        x: 40
+        y: 24
+        width: 18
+        height: 26
       alignment: 9
-      pivot: {x: 1.0909091, y: -0.3181818}
+      pivot: {x: 1.1111112, y: -0.26923078}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1784,12 +1784,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_sweep_0
       rect:
         serializedVersion: 2
-        x: 588
-        y: 51
-        width: 22
-        height: 23
+        x: 60
+        y: 24
+        width: 18
+        height: 26
       alignment: 9
-      pivot: {x: 1.2727273, y: -0.26086956}
+      pivot: {x: 1.3333334, y: -0.23076923}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1806,12 +1806,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_sweep_1
       rect:
         serializedVersion: 2
-        x: 336
-        y: 23
-        width: 22
-        height: 22
+        x: 80
+        y: 24
+        width: 18
+        height: 26
       alignment: 9
-      pivot: {x: 1.4090909, y: -0.3181818}
+      pivot: {x: 1.5, y: -0.26923078}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1828,12 +1828,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_sweep_2
       rect:
         serializedVersion: 2
-        x: 662
-        y: 23
-        width: 21
-        height: 22
+        x: 100
+        y: 24
+        width: 18
+        height: 26
       alignment: 9
-      pivot: {x: 1.4761904, y: -0.3181818}
+      pivot: {x: 1.5555556, y: -0.26923078}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1850,12 +1850,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_sweep_3
       rect:
         serializedVersion: 2
-        x: 360
-        y: 23
-        width: 22
-        height: 22
+        x: 120
+        y: 24
+        width: 18
+        height: 26
       alignment: 9
-      pivot: {x: 1.2727273, y: -0.3181818}
+      pivot: {x: 1.3333334, y: -0.26923078}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1872,12 +1872,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_sweep_4
       rect:
         serializedVersion: 2
-        x: 685
-        y: 23
-        width: 21
-        height: 22
+        x: 140
+        y: 24
+        width: 18
+        height: 26
       alignment: 9
-      pivot: {x: 1.1904762, y: -0.3181818}
+      pivot: {x: 1.2222222, y: -0.26923078}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1894,12 +1894,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_sweep_5
       rect:
         serializedVersion: 2
-        x: 384
-        y: 23
-        width: 22
-        height: 22
+        x: 160
+        y: 24
+        width: 18
+        height: 26
       alignment: 9
-      pivot: {x: 0.95454544, y: -0.27272728}
+      pivot: {x: 0.9444444, y: -0.23076923}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1916,12 +1916,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_sweep_6
       rect:
         serializedVersion: 2
-        x: 708
-        y: 23
-        width: 21
-        height: 22
+        x: 180
+        y: 24
+        width: 18
+        height: 26
       alignment: 9
-      pivot: {x: 1, y: -0.27272728}
+      pivot: {x: 1, y: -0.23076923}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1938,12 +1938,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_sweep_7
       rect:
         serializedVersion: 2
-        x: 731
-        y: 23
-        width: 21
-        height: 22
+        x: 200
+        y: 24
+        width: 18
+        height: 26
       alignment: 9
-      pivot: {x: 1.0952381, y: -0.27272728}
+      pivot: {x: 1.1111112, y: -0.23076923}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1960,12 +1960,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_spin_0
       rect:
         serializedVersion: 2
-        x: 190
-        y: 50
-        width: 21
-        height: 24
+        x: 58
+        y: 54
+        width: 18
+        height: 28
       alignment: 9
-      pivot: {x: 1.2857143, y: -0.20833333}
+      pivot: {x: 1.3333334, y: -0.17857143}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1982,12 +1982,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_spin_1
       rect:
         serializedVersion: 2
-        x: 933
-        y: 23
-        width: 15
-        height: 22
+        x: 568
+        y: 25
+        width: 12
+        height: 25
       alignment: 9
-      pivot: {x: 0.6666667, y: -0.18181819}
+      pivot: {x: 0.5833333, y: -0.16}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2004,12 +2004,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_spin_2
       rect:
         serializedVersion: 2
-        x: 915
-        y: 23
-        width: 16
-        height: 22
+        x: 924
+        y: 26
+        width: 14
+        height: 24
       alignment: 9
-      pivot: {x: -0.5, y: -0.36363637}
+      pivot: {x: -0.5714286, y: -0.33333334}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2026,12 +2026,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_spin_3
       rect:
         serializedVersion: 2
-        x: 751
-        y: 9
-        width: 11
-        height: 12
+        x: 321
+        y: 7
+        width: 9
+        height: 15
       alignment: 9
-      pivot: {x: -0.54545456, y: -1.9166666}
+      pivot: {x: -0.5555556, y: -1.6}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2048,12 +2048,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_spin_4
       rect:
         serializedVersion: 2
-        x: 156
-        y: 48
-        width: 12
-        height: 26
+        x: 0
+        y: 52
+        width: 11
+        height: 30
       alignment: 9
-      pivot: {x: 1.5833334, y: -0.30769232}
+      pivot: {x: 1.6363636, y: -0.26666668}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2070,12 +2070,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_spin_5
       rect:
         serializedVersion: 2
-        x: 779
-        y: 51
-        width: 21
-        height: 23
+        x: 208
+        y: 55
+        width: 18
+        height: 27
       alignment: 9
-      pivot: {x: 1.2380953, y: -0.2173913}
+      pivot: {x: 1.2777778, y: -0.18518518}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2092,12 +2092,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_spin_6
       rect:
         serializedVersion: 2
-        x: 612
-        y: 51
-        width: 22
-        height: 23
+        x: 228
+        y: 55
+        width: 18
+        height: 27
       alignment: 9
-      pivot: {x: 1.0909091, y: -0.2173913}
+      pivot: {x: 1.1111112, y: -0.18518518}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2114,12 +2114,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_heavy_0
       rect:
         serializedVersion: 2
-        x: 636
-        y: 51
-        width: 22
-        height: 23
+        x: 248
+        y: 55
+        width: 18
+        height: 27
       alignment: 9
-      pivot: {x: 1.1363636, y: -0.17391305}
+      pivot: {x: 1.1666666, y: -0.14814815}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2136,12 +2136,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_heavy_1
       rect:
         serializedVersion: 2
-        x: 754
-        y: 23
-        width: 21
-        height: 22
+        x: 220
+        y: 24
+        width: 18
+        height: 26
       alignment: 9
-      pivot: {x: 1.2380953, y: -0.3181818}
+      pivot: {x: 1.2777778, y: -0.26923078}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2158,12 +2158,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_heavy_2
       rect:
         serializedVersion: 2
-        x: 660
-        y: 51
-        width: 22
-        height: 23
+        x: 240
+        y: 24
+        width: 18
+        height: 26
       alignment: 9
-      pivot: {x: 1.2272727, y: -0.3043478}
+      pivot: {x: 1.2777778, y: -0.26923078}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2180,12 +2180,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_heavy_3
       rect:
         serializedVersion: 2
-        x: 802
-        y: 51
-        width: 21
-        height: 23
+        x: 260
+        y: 24
+        width: 18
+        height: 26
       alignment: 9
-      pivot: {x: 0.95238096, y: -0.2173913}
+      pivot: {x: 0.9444444, y: -0.1923077}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2202,12 +2202,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_heavy_4
       rect:
         serializedVersion: 2
-        x: 408
-        y: 23
-        width: 22
-        height: 22
+        x: 280
+        y: 24
+        width: 18
+        height: 26
       alignment: 9
-      pivot: {x: 0.90909094, y: -0.13636364}
+      pivot: {x: 0.8888889, y: -0.115384616}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2224,12 +2224,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_heavy_5
       rect:
         serializedVersion: 2
-        x: 684
-        y: 51
-        width: 22
-        height: 23
+        x: 300
+        y: 24
+        width: 18
+        height: 26
       alignment: 9
-      pivot: {x: 1.0454545, y: -0.2173913}
+      pivot: {x: 1.0555556, y: -0.1923077}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2246,12 +2246,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_double_4
       rect:
         serializedVersion: 2
-        x: 777
-        y: 23
-        width: 21
-        height: 22
+        x: 320
+        y: 24
+        width: 18
+        height: 26
       alignment: 9
-      pivot: {x: 1.0476191, y: -0.27272728}
+      pivot: {x: 1.0555556, y: -0.23076923}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2268,12 +2268,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_double_5
       rect:
         serializedVersion: 2
-        x: 800
-        y: 23
-        width: 21
-        height: 22
+        x: 340
+        y: 24
+        width: 18
+        height: 26
       alignment: 9
-      pivot: {x: 1, y: -0.27272728}
+      pivot: {x: 1, y: -0.23076923}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2290,12 +2290,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_double_6
       rect:
         serializedVersion: 2
-        x: 823
-        y: 23
-        width: 21
-        height: 22
+        x: 360
+        y: 24
+        width: 18
+        height: 26
       alignment: 9
-      pivot: {x: 1.0476191, y: -0.27272728}
+      pivot: {x: 1.0555556, y: -0.23076923}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2312,12 +2312,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_double_7
       rect:
         serializedVersion: 2
-        x: 846
-        y: 23
-        width: 21
-        height: 22
+        x: 380
+        y: 24
+        width: 18
+        height: 26
       alignment: 9
-      pivot: {x: 1.0952381, y: -0.27272728}
+      pivot: {x: 1.1111112, y: -0.23076923}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2334,12 +2334,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_shout_0
       rect:
         serializedVersion: 2
-        x: 708
-        y: 51
-        width: 22
-        height: 23
+        x: 268
+        y: 55
+        width: 18
+        height: 27
       alignment: 9
-      pivot: {x: 1.0909091, y: -0.17391305}
+      pivot: {x: 1.1111112, y: -0.14814815}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2356,12 +2356,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_shout_1
       rect:
         serializedVersion: 2
-        x: 869
-        y: 23
-        width: 21
-        height: 22
+        x: 400
+        y: 24
+        width: 18
+        height: 26
       alignment: 9
-      pivot: {x: 1.1428572, y: -0.27272728}
+      pivot: {x: 1.1666666, y: -0.23076923}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2378,12 +2378,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_shout_2
       rect:
         serializedVersion: 2
-        x: 892
-        y: 23
-        width: 21
-        height: 22
+        x: 420
+        y: 24
+        width: 18
+        height: 26
       alignment: 9
-      pivot: {x: 1.1904762, y: -0.3181818}
+      pivot: {x: 1.2222222, y: -0.26923078}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2400,12 +2400,12 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_shout_3
       rect:
         serializedVersion: 2
-        x: 732
-        y: 51
-        width: 22
-        height: 23
+        x: 440
+        y: 24
+        width: 18
+        height: 26
       alignment: 9
-      pivot: {x: 1.1818181, y: -0.3043478}
+      pivot: {x: 1.2222222, y: -0.26923078}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2422,12 +2422,12 @@ TextureImporter:
       name: fang_axe_offhand_dual_idle_0
       rect:
         serializedVersion: 2
-        x: 423
-        y: 2
-        width: 25
-        height: 19
+        x: 138
+        y: 7
+        width: 29
+        height: 15
       alignment: 9
-      pivot: {x: 1.16, y: 0.21052632}
+      pivot: {x: 1.137931, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2444,12 +2444,12 @@ TextureImporter:
       name: fang_axe_offhand_dual_idle_1
       rect:
         serializedVersion: 2
-        x: 532
-        y: 3
-        width: 25
-        height: 18
+        x: 169
+        y: 7
+        width: 29
+        height: 15
       alignment: 9
-      pivot: {x: 1.16, y: 0.22222222}
+      pivot: {x: 1.137931, y: 0.06666667}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2466,12 +2466,12 @@ TextureImporter:
       name: fang_axe_offhand_dual_idle_2
       rect:
         serializedVersion: 2
-        x: 450
-        y: 2
-        width: 25
-        height: 19
+        x: 200
+        y: 7
+        width: 29
+        height: 15
       alignment: 9
-      pivot: {x: 1.16, y: 0.2631579}
+      pivot: {x: 1.137931, y: 0.06666667}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2488,12 +2488,12 @@ TextureImporter:
       name: fang_axe_offhand_dual_ready_0
       rect:
         serializedVersion: 2
-        x: 950
-        y: 24
-        width: 24
-        height: 21
+        x: 606
+        y: 26
+        width: 21
+        height: 24
       alignment: 9
-      pivot: {x: 1.125, y: -0.2857143}
+      pivot: {x: 1.1428572, y: -0.25}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2510,12 +2510,12 @@ TextureImporter:
       name: fang_axe_offhand_dual_ready_1
       rect:
         serializedVersion: 2
-        x: 976
-        y: 24
-        width: 24
-        height: 21
+        x: 629
+        y: 26
+        width: 21
+        height: 24
       alignment: 9
-      pivot: {x: 1.125, y: -0.23809524}
+      pivot: {x: 1.1428572, y: -0.20833333}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2532,12 +2532,12 @@ TextureImporter:
       name: fang_axe_offhand_dual_ready_2
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
-        width: 24
-        height: 21
+        x: 652
+        y: 26
+        width: 21
+        height: 24
       alignment: 9
-      pivot: {x: 1.125, y: -0.23809524}
+      pivot: {x: 1.1428572, y: -0.20833333}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2554,12 +2554,12 @@ TextureImporter:
       name: fang_axe_offhand_dual_walk_0
       rect:
         serializedVersion: 2
-        x: 26
-        y: 0
-        width: 24
-        height: 21
+        x: 675
+        y: 26
+        width: 21
+        height: 24
       alignment: 9
-      pivot: {x: 1.125, y: -0.2857143}
+      pivot: {x: 1.1428572, y: -0.25}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2576,12 +2576,12 @@ TextureImporter:
       name: fang_axe_offhand_dual_walk_1
       rect:
         serializedVersion: 2
-        x: 52
-        y: 0
-        width: 24
-        height: 21
+        x: 698
+        y: 26
+        width: 21
+        height: 24
       alignment: 9
-      pivot: {x: 1.1666666, y: -0.23809524}
+      pivot: {x: 1.1904762, y: -0.20833333}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2598,12 +2598,12 @@ TextureImporter:
       name: fang_axe_offhand_dual_walk_2
       rect:
         serializedVersion: 2
-        x: 78
-        y: 0
-        width: 24
-        height: 21
+        x: 721
+        y: 26
+        width: 21
+        height: 24
       alignment: 9
-      pivot: {x: 1.1666666, y: -0.23809524}
+      pivot: {x: 1.1904762, y: -0.20833333}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2620,12 +2620,12 @@ TextureImporter:
       name: fang_axe_offhand_dual_walk_4
       rect:
         serializedVersion: 2
-        x: 104
-        y: 0
-        width: 24
-        height: 21
+        x: 744
+        y: 26
+        width: 21
+        height: 24
       alignment: 9
-      pivot: {x: 1.0833334, y: -0.23809524}
+      pivot: {x: 1.0952381, y: -0.20833333}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2642,12 +2642,12 @@ TextureImporter:
       name: fang_axe_offhand_dual_walk_5
       rect:
         serializedVersion: 2
-        x: 130
-        y: 0
-        width: 24
-        height: 21
+        x: 767
+        y: 26
+        width: 21
+        height: 24
       alignment: 9
-      pivot: {x: 1.0833334, y: -0.23809524}
+      pivot: {x: 1.0952381, y: -0.20833333}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2664,12 +2664,12 @@ TextureImporter:
       name: fang_axe_offhand_dual_die_0
       rect:
         serializedVersion: 2
-        x: 477
-        y: 2
-        width: 25
-        height: 19
+        x: 231
+        y: 7
+        width: 29
+        height: 15
       alignment: 9
-      pivot: {x: 1.2, y: 0.36842105}
+      pivot: {x: 1.1724138, y: 0.2}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2686,12 +2686,12 @@ TextureImporter:
       name: fang_axe_offhand_dual_attack_0
       rect:
         serializedVersion: 2
-        x: 288
-        y: 1
-        width: 25
-        height: 20
+        x: 0
+        y: 0
+        width: 22
+        height: 22
       alignment: 9
-      pivot: {x: 1.2, y: -0.35}
+      pivot: {x: 1.2272727, y: -0.3181818}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2708,12 +2708,12 @@ TextureImporter:
       name: fang_axe_offhand_dual_attack_1
       rect:
         serializedVersion: 2
-        x: 852
-        y: 52
-        width: 23
-        height: 22
+        x: 524
+        y: 25
+        width: 20
+        height: 25
       alignment: 9
-      pivot: {x: 1.1304348, y: -0.4090909}
+      pivot: {x: 1.15, y: -0.36}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2730,12 +2730,12 @@ TextureImporter:
       name: fang_axe_offhand_dual_attack_2
       rect:
         serializedVersion: 2
-        x: 256
-        y: 50
-        width: 18
-        height: 24
+        x: 78
+        y: 54
+        width: 13
+        height: 28
       alignment: 9
-      pivot: {x: 1.2777778, y: -0.7916667}
+      pivot: {x: 1.4615384, y: -0.6785714}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2752,12 +2752,12 @@ TextureImporter:
       name: fang_axe_offhand_dual_attack_3
       rect:
         serializedVersion: 2
-        x: 83
-        y: 48
-        width: 17
-        height: 26
+        x: 28
+        y: 53
+        width: 13
+        height: 29
       alignment: 9
-      pivot: {x: 1.0588236, y: -0.8076923}
+      pivot: {x: 1.0769231, y: -0.7241379}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2774,12 +2774,12 @@ TextureImporter:
       name: fang_axe_offhand_dual_attack_4
       rect:
         serializedVersion: 2
-        x: 649
-        y: 5
-        width: 26
-        height: 16
+        x: 384
+        y: 9
+        width: 29
+        height: 13
       alignment: 9
-      pivot: {x: -0.5769231, y: -0.375}
+      pivot: {x: -0.51724136, y: -0.46153846}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2796,12 +2796,12 @@ TextureImporter:
       name: fang_axe_offhand_dual_attack_5
       rect:
         serializedVersion: 2
-        x: 504
+        x: 50
         y: 3
-        width: 26
-        height: 18
+        width: 24
+        height: 19
       alignment: 9
-      pivot: {x: -0.5, y: 0.33333334}
+      pivot: {x: -0.5416667, y: 0.36842105}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2818,12 +2818,12 @@ TextureImporter:
       name: fang_axe_offhand_dual_attack_6
       rect:
         serializedVersion: 2
-        x: 63
-        y: 48
-        width: 18
-        height: 26
+        x: 882
+        y: 26
+        width: 19
+        height: 24
       alignment: 9
-      pivot: {x: 0.33333334, y: -0.115384616}
+      pivot: {x: 0.31578946, y: -0.125}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2840,12 +2840,12 @@ TextureImporter:
       name: fang_axe_offhand_dual_spin_0
       rect:
         serializedVersion: 2
-        x: 705
+        x: 76
         y: 5
-        width: 24
-        height: 16
+        width: 23
+        height: 17
       alignment: 9
-      pivot: {x: 0.041666668, y: 0.25}
+      pivot: {x: 0.04347826, y: 0.29411766}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2862,12 +2862,12 @@ TextureImporter:
       name: fang_axe_offhand_dual_spin_1
       rect:
         serializedVersion: 2
-        x: 559
-        y: 4
+        x: 415
+        y: 9
         width: 20
-        height: 17
+        height: 13
       alignment: 9
-      pivot: {x: -0.75, y: -0.3529412}
+      pivot: {x: -0.75, y: -0.46153846}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2884,12 +2884,12 @@ TextureImporter:
       name: fang_axe_offhand_dual_spin_2
       rect:
         serializedVersion: 2
-        x: 764
-        y: 17
-        width: 5
+        x: 437
+        y: 18
+        width: 2
         height: 4
       alignment: 9
-      pivot: {x: 1.6, y: -6.5}
+      pivot: {x: 4, y: -3.75}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2906,12 +2906,12 @@ TextureImporter:
       name: fang_axe_offhand_dual_spin_3
       rect:
         serializedVersion: 2
-        x: 731
-        y: 5
+        x: 332
+        y: 8
         width: 18
-        height: 16
+        height: 14
       alignment: 9
-      pivot: {x: 2.1111112, y: -0.3125}
+      pivot: {x: 2.1111112, y: -0.2857143}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2928,12 +2928,12 @@ TextureImporter:
       name: fang_axe_offhand_dual_spin_4
       rect:
         serializedVersion: 2
-        x: 581
-        y: 4
+        x: 101
+        y: 5
         width: 7
         height: 17
       alignment: 9
-      pivot: {x: 1.5714285, y: 0.29411766}
+      pivot: {x: 1.5714285, y: 0.3529412}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2950,12 +2950,12 @@ TextureImporter:
       name: fang_axe_offhand_dual_spin_5
       rect:
         serializedVersion: 2
-        x: 677
-        y: 5
+        x: 110
+        y: 6
         width: 26
         height: 16
       alignment: 9
-      pivot: {x: -0.115384616, y: 0.125}
+      pivot: {x: -0.115384616, y: 0.1875}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2972,10 +2972,10 @@ TextureImporter:
       name: fang_axe_offhand_dual_spin_6
       rect:
         serializedVersion: 2
-        x: 620
-        y: 5
+        x: 292
+        y: 7
         width: 27
-        height: 16
+        height: 15
       alignment: 9
       pivot: {x: -0.25925925, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -2994,12 +2994,12 @@ TextureImporter:
       name: fang_axe_offhand_dual_heavy_0
       rect:
         serializedVersion: 2
-        x: 102
-        y: 48
-        width: 17
-        height: 26
+        x: 43
+        y: 53
+        width: 13
+        height: 29
       alignment: 9
-      pivot: {x: 1.4705882, y: -0.61538464}
+      pivot: {x: 1.6153846, y: -0.55172414}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -3016,12 +3016,12 @@ TextureImporter:
       name: fang_axe_offhand_dual_heavy_1
       rect:
         serializedVersion: 2
-        x: 139
-        y: 48
-        width: 15
+        x: 460
+        y: 24
+        width: 16
         height: 26
       alignment: 9
-      pivot: {x: 1.2666667, y: -1.0384616}
+      pivot: {x: 1.125, y: -1.0384616}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -3038,12 +3038,12 @@ TextureImporter:
       name: fang_axe_offhand_dual_heavy_2
       rect:
         serializedVersion: 2
-        x: 121
-        y: 48
-        width: 16
-        height: 26
+        x: 306
+        y: 55
+        width: 12
+        height: 27
       alignment: 9
-      pivot: {x: 1.3125, y: -1.0769231}
+      pivot: {x: 1.4166666, y: -1.037037}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -3060,12 +3060,12 @@ TextureImporter:
       name: fang_axe_offhand_dual_heavy_3
       rect:
         serializedVersion: 2
-        x: 590
-        y: 5
+        x: 262
+        y: 7
         width: 28
-        height: 16
+        height: 15
       alignment: 9
-      pivot: {x: -0.35714287, y: 0}
+      pivot: {x: -0.35714287, y: 0.06666667}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -3082,12 +3082,12 @@ TextureImporter:
       name: fang_axe_offhand_dual_heavy_4
       rect:
         serializedVersion: 2
-        x: 315
-        y: 1
-        width: 25
-        height: 20
+        x: 988
+        y: 28
+        width: 23
+        height: 22
       alignment: 9
-      pivot: {x: -0.44, y: 0.45}
+      pivot: {x: -0.47826087, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -3104,12 +3104,12 @@ TextureImporter:
       name: fang_axe_offhand_dual_heavy_5
       rect:
         serializedVersion: 2
-        x: 235
-        y: 50
-        width: 19
-        height: 24
+        x: 93
+        y: 54
+        width: 13
+        height: 28
       alignment: 9
-      pivot: {x: 0.8947368, y: -0.16666667}
+      pivot: {x: 1, y: -0.14285715}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -3126,12 +3126,12 @@ TextureImporter:
       name: fang_axe_offhand_dual_double_0
       rect:
         serializedVersion: 2
-        x: 213
-        y: 50
-        width: 20
-        height: 24
+        x: 288
+        y: 55
+        width: 16
+        height: 27
       alignment: 9
-      pivot: {x: 1.4, y: -0.41666666}
+      pivot: {x: 1.5, y: -0.37037036}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -3148,12 +3148,12 @@ TextureImporter:
       name: fang_axe_offhand_dual_double_1
       rect:
         serializedVersion: 2
-        x: 877
-        y: 52
-        width: 23
-        height: 22
+        x: 546
+        y: 25
+        width: 20
+        height: 25
       alignment: 9
-      pivot: {x: 1.173913, y: -0.54545456}
+      pivot: {x: 1.2, y: -0.48}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -3170,12 +3170,12 @@ TextureImporter:
       name: fang_axe_offhand_dual_double_2
       rect:
         serializedVersion: 2
-        x: 367
+        x: 24
         y: 2
-        width: 26
-        height: 19
+        width: 24
+        height: 20
       alignment: 9
-      pivot: {x: 1.1153846, y: -0.57894737}
+      pivot: {x: 1.125, y: -0.55}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -3192,12 +3192,12 @@ TextureImporter:
       name: fang_axe_offhand_dual_double_3
       rect:
         serializedVersion: 2
-        x: 22
-        y: 47
-        width: 19
-        height: 27
+        x: 478
+        y: 25
+        width: 21
+        height: 25
       alignment: 9
-      pivot: {x: 1, y: 0.44444445}
+      pivot: {x: 1, y: 0.4}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -3214,12 +3214,12 @@ TextureImporter:
       name: fang_axe_offhand_dual_double_4
       rect:
         serializedVersion: 2
-        x: 342
-        y: 1
-        width: 23
-        height: 20
+        x: 940
+        y: 27
+        width: 21
+        height: 23
       alignment: 9
-      pivot: {x: -0.47826087, y: 0.4}
+      pivot: {x: -0.52380955, y: 0.47826087}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -3236,12 +3236,12 @@ TextureImporter:
       name: fang_axe_offhand_dual_double_5
       rect:
         serializedVersion: 2
-        x: 395
-        y: 2
-        width: 26
-        height: 19
+        x: 352
+        y: 9
+        width: 30
+        height: 13
       alignment: 9
-      pivot: {x: -0.5769231, y: -0.57894737}
+      pivot: {x: -0.5, y: -1}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -3258,12 +3258,12 @@ TextureImporter:
       name: fang_axe_offhand_dual_double_6
       rect:
         serializedVersion: 2
-        x: 0
-        y: 47
-        width: 20
-        height: 27
+        x: 501
+        y: 25
+        width: 21
+        height: 25
       alignment: 9
-      pivot: {x: -0.65, y: -0.6666667}
+      pivot: {x: -0.61904764, y: -0.72}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -3280,12 +3280,12 @@ TextureImporter:
       name: fang_axe_offhand_dual_double_7
       rect:
         serializedVersion: 2
-        x: 170
-        y: 49
-        width: 18
-        height: 25
+        x: 903
+        y: 26
+        width: 19
+        height: 24
       alignment: 9
-      pivot: {x: 0.33333334, y: -0.2}
+      pivot: {x: 0.31578946, y: -0.20833333}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -3302,12 +3302,12 @@ TextureImporter:
       name: fang_axe_offhand_dual_shout_0
       rect:
         serializedVersion: 2
-        x: 156
-        y: 0
-        width: 24
-        height: 21
+        x: 790
+        y: 26
+        width: 21
+        height: 24
       alignment: 9
-      pivot: {x: 1.125, y: -0.1904762}
+      pivot: {x: 1.1428572, y: -0.16666667}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -3324,12 +3324,12 @@ TextureImporter:
       name: fang_axe_offhand_dual_shout_1
       rect:
         serializedVersion: 2
-        x: 182
-        y: 0
-        width: 24
-        height: 21
+        x: 813
+        y: 26
+        width: 21
+        height: 24
       alignment: 9
-      pivot: {x: 1.1666666, y: -0.2857143}
+      pivot: {x: 1.1904762, y: -0.25}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -3346,12 +3346,12 @@ TextureImporter:
       name: fang_axe_offhand_dual_shout_2
       rect:
         serializedVersion: 2
-        x: 208
-        y: 0
-        width: 24
-        height: 21
+        x: 836
+        y: 26
+        width: 21
+        height: 24
       alignment: 9
-      pivot: {x: 1.2083334, y: -0.33333334}
+      pivot: {x: 1.2380953, y: -0.29166666}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -3368,12 +3368,12 @@ TextureImporter:
       name: fang_axe_offhand_dual_shout_3
       rect:
         serializedVersion: 2
-        x: 234
-        y: 0
-        width: 24
-        height: 21
+        x: 859
+        y: 26
+        width: 21
+        height: 24
       alignment: 9
-      pivot: {x: 1.2083334, y: -0.33333334}
+      pivot: {x: 1.2380953, y: -0.29166666}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []

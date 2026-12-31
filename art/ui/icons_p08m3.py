@@ -3,7 +3,7 @@ import math
 
 import numpy as np
 
-from icons import DARK_LEATHER, IRON, N, OL, STEEL, WOOD, blade_lanes, paint, put
+from icons import DARK_LEATHER, LEATHER, N, OL, STEEL, WOOD, blade_lanes, paint, put
 from icons_p06m5 import bow
 from icons_p06m6 import CLOTH, over
 from icons_p08m2 import IVORY
@@ -36,78 +36,80 @@ def wrap(c, start, end, width):
     c.fill(grip & ((np.floor(xx) - np.floor(yy)) % 4 == 0), WRAP[-1])
 
 
-def socket(c, start, end, width):
-    ring = capsule(N, N, [start, end], width)
-    over(c, ring)
-    paint(c, ring, IRON)
+def lash(c, start, end, width):
+    """Dark leather wound round a joint."""
+    band = capsule(N, N, [start, end], width)
+    over(c, band)
+    paint(c, band, DARK_LEATHER)
 
 
-def _fang_blade(c, low, high, half):
-    """Iron whose edge toward the top left is the fang, ground down."""
+def _fang_blade(c, low, high, half, bend, cracks):
+    """The whole fang ground to a blade: bowed toward its edge at the lower right, the back lit, a long point."""
     s, k = sk(N, N)
-    far = high - s
-    iron = (s >= low) & (s <= high) & (k >= 31) & (k <= 31 + half) & (k - 31 <= far / 1.4)
-    blade_lanes(c, iron, k, 31, [STEEL[1], STEEL[3], STEEL[2], STEEL[4], STEEL[4]])
-    belly = half + 1.9 * np.sin(np.clip((s - low) / (high - low), 0, 1) * np.pi)
-    ivory = (s >= low + 3) & (s <= high) & (k < 31) & (31 - k <= belly) & (31 - k <= far / 1.3)
-    c.fill(ivory, IVORY[1])
-    c.fill(ivory & (k == 30), IVORY[2])
-    c.fill(ivory & (31 - k > belly - 1.6), IVORY[0])
+    along = np.clip((s - low) / (high - low), 0, 1)
+    across = k - 31 - bend * (np.sin(along * np.pi) - .9 * along ** 2)
+    width = half * np.sqrt(np.clip(1.04 - along ** 2.2, 0, 1))
+    blade = (s >= low) & (s <= high) & (np.abs(across) <= width)
+    c.fill(blade, IVORY[1])
+    c.fill(blade & (across < -width * .1), IVORY[0])
+    c.fill(blade & (across > width * .55), IVORY[2])
+    c.fill(blade & (s < low + 7) & (across > -width * .5), IVORY[2])
+    c.fill(blade & (s < low + 4), IVORY[3])
+    for x, y in cracks:
+        put(c, [(x, y), (x + 1, y), (x + 2, y + 1)], IVORY[3])
 
 
-def _sword(blade, guard, grip, pommel, pommel_size):
-    """blade: (low, high, half); guard: (low s, high s, low k, high k)."""
+def _sword(blade, guard, grip, knob):
+    """blade: (low, high, half, bend, [cracks]); guard: (start, end); grip: (start, end, width); knob: (x, y, radius)."""
     c = Canvas(N, N)
-    s, k = sk(N, N)
     _fang_blade(c, *blade)
-    near, far, low, high = guard
-    paint(c, (s >= near) & (s <= far) & (k >= low) & (k <= high), STEEL[1:5])
+    lash(c, *guard, 1.7)
     wrap(c, *grip)
-    knob = ellipse(N, N, *pommel, pommel_size, pommel_size)
-    over(c, knob)
-    paint(c, knob, IRON)
+    end = ellipse(N, N, *knob, knob[-1])
+    over(c, end)
+    paint(c, end, IVORY)
     c.outline(OL)
     return c
 
 
 def fang_sword():
-    """A short broad sword: dark iron, its edge the fang."""
-    return _sword((-5, 25, 3), (-8, -6, 25, 37), ((6.6, 25.4), (11.2, 20.8), 1.6), (4.6, 27.4), 2.6)
+    """A short curved blade, all of it the fang, in a leather guard."""
+    return _sword((-7, 23, 5, 3.4, [(15, 16), (19, 11)]), ((8.6, 18.6), (13.4, 23.4)), ((6.6, 25.4), (10.6, 21.4), 1.6), (4.8, 27.2, 2.4))
 
 
 def fang_greatsword():
-    """The two-handed one: a wide long blade, a straight iron guard, a long red grip."""
-    return _sword((-8, 30, 4), (-11, -9, 21, 41), ((3.8, 28.2), (9.4, 22.6), 1.5), (2.8, 29.2), 2.2)
+    """The two-handed one: a long broad fang, a long red grip."""
+    return _sword((-10, 26, 6, 4, [(12, 18), (17, 14), (20, 8)]), ((6.2, 18.8), (13.2, 25.8)), ((3.8, 28.2), (9.2, 22.8), 1.5), (2.8, 29.2, 2.1))
 
 
-def _axe(low, high, reach, half, fang_points, thick, grips):
+def _axe(low, high, at, size, grip):
+    """The fang cut to a blade on the upper left of the haft, its point hooking down like a beard."""
     c = Canvas(N, N)
     s, k = sk(N, N)
     haft = (s >= low) & (s <= high) & (k >= 30) & (k <= 32)
     blade_lanes(c, haft, k, 30, WOOD[:3])
-    at = high - 9
-    d = 31 - k
-    plate = (d >= 2) & (np.abs(s - at) <= 3 + .035 * d * d) & (((s - at) / (reach * .72)) ** 2 + (d / reach) ** 2 <= 1)
-    paint(c, plate, STEEL[1:5], cuts=(.3, .6, .86))
-    c.fill(plate & ~(((s - at) / (reach * .62)) ** 2 + (d / (reach - 2.6)) ** 2 <= 1), STEEL[0])
-    fang(c, fang_points, thick)
-    block = (np.abs(s - at) <= half) & (k >= 28) & (k <= 34)
-    over(c, block)
-    paint(c, block, IRON)
-    for start, end in grips:
-        wrap(c, start, end, 1.6)
+    out, up = (31 - k) / 1.414, (s - at) / 1.414        # away from the haft, up along it
+    far = np.hypot(out - .6 * size, up - .6 * size)
+    bit = (out >= .8) & (far <= 8.2 * size) & (np.hypot(out - .4 * size, up + 6.4 * size) >= 4.6 * size) & (np.hypot(out - 1.2 * size, up - 8 * size) >= 5 * size)
+    c.fill(bit, IVORY[1])
+    c.fill(bit & (far < 4.2 * size), IVORY[2])
+    c.fill(bit & (far < 2.8 * size), IVORY[3])
+    c.fill(bit & (far > 6.7 * size), IVORY[0])
+    middle = lambda along: (15.5 + along / 2, 15.5 - along / 2)
+    lash(c, middle(at - 3.4 * size), middle(at + 3.4 * size), 2.3)
+    wrap(c, *grip, 1.6)
     c.outline(OL)
     return c
 
 
 def fang_axe():
-    """A one-handed axe: a small iron blade, the fang hooking down on the other side."""
-    return _axe(-22, 15, 11.5, 4, [(21, 13.6), (25.2, 16.2), (26.2, 21.4), (23.2, 26.6)], 3.0, [((5.4, 26.6), (10, 22))])
+    """A small blade on a short haft."""
+    return _axe(-22, 14, 4, 1.35, ((5.4, 26.6), (10, 22)))
 
 
 def fang_great_axe():
-    """The two-handed one: a wide blade and the whole length of the fang."""
-    return _axe(-28, 18, 19, 5, [(22, 12), (27.4, 15), (28.6, 22), (24.4, 29.6)], 3.6, [((3.6, 28.4), (8, 24)), ((11.6, 20.4), (14, 18))])
+    """The two-handed one: a wide blade on a long haft."""
+    return _axe(-28, 18, 5, 1.7, ((3.6, 28.4), (8, 24)))
 
 
 def fang_bow():
@@ -134,44 +136,42 @@ def fang_staff():
     wrap(c, (8.6, 23.4), (13, 19), 2.0)
     _ruby(c, 23.2, 11.4, 3.2, 3.4)
     fang(c, [(18.6, 12.6), (18.6, 6.8), (23, 3.4), (28.4, 5.2)], 2.9)
-    socket(c, (16.8, 12.2), (20.0, 15.4), 1.3)
+    lash(c, (16.8, 12.2), (20.0, 15.4), 1.3)
     c.outline(OL)
     return c
 
 
 def fang_tall_staff():
-    """The two-handed one: iron-shod, a long fang and a splinter of it clasping a big red stone."""
+    """The two-handed one: ivory-shod, a long fang and a splinter of it clasping a big red stone."""
     c = Canvas(N, N)
     paint(c, capsule(N, N, [(1.8, 30.2), (7, 24.4), (11.4, 20.8), (17, 14.6)], 1.4, 2.1), WOOD)
-    socket(c, (2, 30), (4.4, 27.4), 1.5)
+    paint(c, capsule(N, N, [(1.6, 30.4), (4.6, 27.2)], .9, 1.8), IVORY)
     wrap(c, (7.6, 24), (13, 18.8), 2.1)
     _ruby(c, 22.8, 9.6, 4.2, 4.4)
     fang(c, [(17, 13.4), (15.6, 6.4), (20.4, 2.4), (27.4, 2.8)], 3.2)
     fang(c, [(19.4, 15.6), (24.8, 16.6), (28.8, 12.8)], 2.3)
-    socket(c, (14.8, 13.6), (18.6, 17.4), 1.4)
+    lash(c, (14.8, 13.6), (18.6, 17.4), 1.4)
     c.outline(OL)
     return c
 
 
 def fang_shield():
-    """Red planks, an iron rim and cross, the fang a spike in the middle."""
+    """Red planks in a leather rim, four splinters of the fang round its stump in the middle."""
     c = Canvas(N, N)
     yy, xx = grid(N, N)
     d = np.hypot(xx - 16, yy - 16)
-    wood = d <= 12.4
+    wood = d <= 12.2
     paint(c, wood, WRAP)
     c.fill(wood & (np.floor(xx) % 6 == 3), WRAP[3])
-    rim = (d <= 14.6) & ~wood
-    c.fill(rim, IRON[1])
-    c.fill(rim & (xx + yy < 30), IRON[0])
-    c.fill(rim & (xx + yy > 34), IRON[2])
-    for bar, light in ((np.abs(xx - 16) < 1.6, xx < 15.6), (np.abs(yy - 16) < 1.6, yy < 15.6)):
-        c.fill(bar & wood, IRON[2])
-        c.fill(bar & wood & light, IRON[0])
-    boss = ellipse(N, N, 16, 16, 5.4, 5.4)
+    rim = (d <= 14.8) & ~wood
+    c.fill(rim, LEATHER[1])
+    c.fill(rim & (xx + yy < 28), LEATHER[0])
+    c.fill(rim & (xx + yy > 36), LEATHER[2])
+    for x, y in ((0, -1), (-1, 0), (1, 0), (0, 1)):
+        fang(c, [(16 + 3 * x, 16 + 3 * y), (16 + 11 * x, 16 + 11 * y)], 2.2)
+    boss = ellipse(N, N, 16, 16, 4.2, 4.2)
     over(c, boss)
-    paint(c, boss, STEEL[1:5])
-    fang(c, [(15.4, 14.6), (18.6, 17.6), (20.2, 22), (19.4, 27)], 3.3, .5)
+    paint(c, boss, IVORY)
     c.outline(OL)
     return c
 

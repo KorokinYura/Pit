@@ -757,12 +757,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_idle_0
       rect:
         serializedVersion: 2
-        x: 654
-        y: 46
-        width: 18
-        height: 21
+        x: 214
+        y: 50
+        width: 20
+        height: 22
       alignment: 9
-      pivot: {x: 1.1111112, y: -0.2857143}
+      pivot: {x: 1.1, y: -0.27272728}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -779,12 +779,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_idle_1
       rect:
         serializedVersion: 2
-        x: 674
-        y: 46
-        width: 18
+        x: 284
+        y: 21
+        width: 20
         height: 21
       alignment: 9
-      pivot: {x: 1.1111112, y: -0.2857143}
+      pivot: {x: 1.1, y: -0.2857143}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -801,12 +801,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_idle_2
       rect:
         serializedVersion: 2
-        x: 694
-        y: 46
-        width: 18
-        height: 21
+        x: 236
+        y: 50
+        width: 20
+        height: 22
       alignment: 9
-      pivot: {x: 1.1111112, y: -0.23809524}
+      pivot: {x: 1.1, y: -0.22727273}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -823,12 +823,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_ready_0
       rect:
         serializedVersion: 2
-        x: 714
-        y: 46
-        width: 18
-        height: 21
+        x: 258
+        y: 50
+        width: 20
+        height: 22
       alignment: 9
-      pivot: {x: 1.1111112, y: -0.2857143}
+      pivot: {x: 1.1, y: -0.27272728}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -845,12 +845,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_ready_1
       rect:
         serializedVersion: 2
-        x: 213
-        y: 45
-        width: 18
+        x: 280
+        y: 50
+        width: 20
         height: 22
       alignment: 9
-      pivot: {x: 1.1111112, y: -0.22727273}
+      pivot: {x: 1.1, y: -0.22727273}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -867,12 +867,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_ready_2
       rect:
         serializedVersion: 2
-        x: 734
-        y: 46
-        width: 18
-        height: 21
+        x: 302
+        y: 50
+        width: 20
+        height: 22
       alignment: 9
-      pivot: {x: 1.1111112, y: -0.23809524}
+      pivot: {x: 1.1, y: -0.22727273}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -889,12 +889,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_walk_0
       rect:
         serializedVersion: 2
-        x: 233
-        y: 45
-        width: 18
+        x: 324
+        y: 50
+        width: 20
         height: 22
       alignment: 9
-      pivot: {x: 1.1111112, y: -0.27272728}
+      pivot: {x: 1.1, y: -0.27272728}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -911,12 +911,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_walk_1
       rect:
         serializedVersion: 2
-        x: 253
-        y: 45
-        width: 18
-        height: 22
+        x: 306
+        y: 21
+        width: 20
+        height: 21
       alignment: 9
-      pivot: {x: 1.1666666, y: -0.22727273}
+      pivot: {x: 1.15, y: -0.2857143}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -933,12 +933,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_walk_2
       rect:
         serializedVersion: 2
-        x: 273
-        y: 45
-        width: 18
-        height: 22
+        x: 328
+        y: 21
+        width: 20
+        height: 21
       alignment: 9
-      pivot: {x: 1.1666666, y: -0.22727273}
+      pivot: {x: 1.15, y: -0.2857143}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -955,12 +955,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_walk_4
       rect:
         serializedVersion: 2
-        x: 293
-        y: 45
-        width: 18
-        height: 22
+        x: 350
+        y: 21
+        width: 20
+        height: 21
       alignment: 9
-      pivot: {x: 1.0555556, y: -0.22727273}
+      pivot: {x: 1.05, y: -0.2857143}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -977,12 +977,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_die_0
       rect:
         serializedVersion: 2
-        x: 260
-        y: 17
-        width: 17
-        height: 21
+        x: 346
+        y: 50
+        width: 20
+        height: 22
       alignment: 9
-      pivot: {x: 1.2352941, y: -0.14285715}
+      pivot: {x: 1.2, y: -0.13636364}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -999,12 +999,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_die_1
       rect:
         serializedVersion: 2
-        x: 40
-        y: 41
+        x: 38
+        y: 45
         width: 11
-        height: 26
+        height: 27
       alignment: 9
-      pivot: {x: 0.54545456, y: 0.46153846}
+      pivot: {x: 0.45454547, y: 0.4814815}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1021,12 +1021,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_die_2
       rect:
         serializedVersion: 2
-        x: 569
-        y: 19
-        width: 22
-        height: 19
+        x: 913
+        y: 24
+        width: 24
+        height: 18
       alignment: 9
-      pivot: {x: -0.13636364, y: 0.7894737}
+      pivot: {x: -0.125, y: 0.7777778}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1043,12 +1043,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_die_3
       rect:
         serializedVersion: 2
-        x: 901
-        y: 21
-        width: 23
-        height: 17
+        x: 205
+        y: 2
+        width: 25
+        height: 16
       alignment: 9
-      pivot: {x: -0.17391305, y: 0.88235295}
+      pivot: {x: -0.16, y: 0.875}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1065,12 +1065,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_attack_0
       rect:
         serializedVersion: 2
-        x: 754
-        y: 46
-        width: 18
-        height: 21
+        x: 368
+        y: 50
+        width: 20
+        height: 22
       alignment: 9
-      pivot: {x: 1.1666666, y: -0.2857143}
+      pivot: {x: 1.15, y: -0.27272728}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1087,12 +1087,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_attack_1
       rect:
         serializedVersion: 2
-        x: 774
-        y: 46
-        width: 18
-        height: 21
+        x: 390
+        y: 50
+        width: 20
+        height: 22
       alignment: 9
-      pivot: {x: 1.2222222, y: -0.2857143}
+      pivot: {x: 1.2, y: -0.27272728}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1109,12 +1109,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_attack_2
       rect:
         serializedVersion: 2
-        x: 279
-        y: 17
-        width: 17
-        height: 21
+        x: 412
+        y: 50
+        width: 20
+        height: 22
       alignment: 9
-      pivot: {x: 1, y: -0.2857143}
+      pivot: {x: 1, y: -0.27272728}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1131,12 +1131,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_attack_3
       rect:
         serializedVersion: 2
-        x: 298
-        y: 17
-        width: 17
-        height: 21
+        x: 434
+        y: 50
+        width: 20
+        height: 22
       alignment: 9
-      pivot: {x: 1, y: -0.2857143}
+      pivot: {x: 1, y: -0.27272728}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1153,12 +1153,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_attack_4
       rect:
         serializedVersion: 2
-        x: 794
-        y: 46
-        width: 18
-        height: 21
+        x: 456
+        y: 50
+        width: 20
+        height: 22
       alignment: 9
-      pivot: {x: 1.0555556, y: -0.2857143}
+      pivot: {x: 1.05, y: -0.27272728}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1175,12 +1175,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_cast_0
       rect:
         serializedVersion: 2
-        x: 814
-        y: 46
-        width: 18
+        x: 372
+        y: 21
+        width: 20
         height: 21
       alignment: 9
-      pivot: {x: 0.44444445, y: -0.2857143}
+      pivot: {x: 0.5, y: -0.2857143}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1197,12 +1197,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_cast_1
       rect:
         serializedVersion: 2
-        x: 834
-        y: 46
-        width: 18
-        height: 21
+        x: 478
+        y: 50
+        width: 20
+        height: 22
       alignment: 9
-      pivot: {x: 0.44444445, y: -0.2857143}
+      pivot: {x: 0.5, y: -0.27272728}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1219,12 +1219,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_cast_2
       rect:
         serializedVersion: 2
-        x: 313
-        y: 45
-        width: 18
+        x: 500
+        y: 50
+        width: 20
         height: 22
       alignment: 9
-      pivot: {x: 0.44444445, y: -0.27272728}
+      pivot: {x: 0.5, y: -0.27272728}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1241,12 +1241,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_cast_3
       rect:
         serializedVersion: 2
-        x: 854
-        y: 46
-        width: 18
+        x: 394
+        y: 21
+        width: 20
         height: 21
       alignment: 9
-      pivot: {x: 0.44444445, y: -0.33333334}
+      pivot: {x: 0.5, y: -0.33333334}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1263,12 +1263,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_cast_4
       rect:
         serializedVersion: 2
-        x: 874
-        y: 46
-        width: 18
-        height: 21
+        x: 522
+        y: 50
+        width: 20
+        height: 22
       alignment: 9
-      pivot: {x: 0.44444445, y: -0.33333334}
+      pivot: {x: 0.5, y: -0.3181818}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1285,12 +1285,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_cast_5
       rect:
         serializedVersion: 2
-        x: 333
-        y: 45
-        width: 18
+        x: 544
+        y: 50
+        width: 20
         height: 22
       alignment: 9
-      pivot: {x: 0.44444445, y: -0.3181818}
+      pivot: {x: 0.5, y: -0.3181818}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1307,12 +1307,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_cast_6
       rect:
         serializedVersion: 2
-        x: 894
-        y: 46
-        width: 18
+        x: 416
+        y: 21
+        width: 20
         height: 21
       alignment: 9
-      pivot: {x: 0.44444445, y: -0.3809524}
+      pivot: {x: 0.5, y: -0.3809524}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1329,12 +1329,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_cast_7
       rect:
         serializedVersion: 2
-        x: 914
-        y: 46
-        width: 18
-        height: 21
+        x: 566
+        y: 50
+        width: 20
+        height: 22
       alignment: 9
-      pivot: {x: 0.44444445, y: -0.3809524}
+      pivot: {x: 0.5, y: -0.36363637}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1351,12 +1351,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_cast_8
       rect:
         serializedVersion: 2
-        x: 353
-        y: 45
-        width: 18
+        x: 588
+        y: 50
+        width: 20
         height: 22
       alignment: 9
-      pivot: {x: 0.44444445, y: -0.36363637}
+      pivot: {x: 0.5, y: -0.36363637}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1373,12 +1373,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_cast_9
       rect:
         serializedVersion: 2
-        x: 934
-        y: 46
-        width: 18
+        x: 438
+        y: 21
+        width: 20
         height: 21
       alignment: 9
-      pivot: {x: 0.44444445, y: -0.42857143}
+      pivot: {x: 0.5, y: -0.42857143}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1395,12 +1395,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_cast_10
       rect:
         serializedVersion: 2
-        x: 954
-        y: 46
-        width: 18
-        height: 21
+        x: 610
+        y: 50
+        width: 20
+        height: 22
       alignment: 9
-      pivot: {x: 0.44444445, y: -0.42857143}
+      pivot: {x: 0.5, y: -0.4090909}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1417,12 +1417,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_cast_11
       rect:
         serializedVersion: 2
-        x: 373
-        y: 45
-        width: 18
+        x: 632
+        y: 50
+        width: 20
         height: 22
       alignment: 9
-      pivot: {x: 0.44444445, y: -0.4090909}
+      pivot: {x: 0.5, y: -0.4090909}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1439,12 +1439,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_cast_12
       rect:
         serializedVersion: 2
-        x: 974
-        y: 46
-        width: 18
+        x: 460
+        y: 21
+        width: 20
         height: 21
       alignment: 9
-      pivot: {x: 0.44444445, y: -0.47619048}
+      pivot: {x: 0.5, y: -0.47619048}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1461,12 +1461,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_cast_13
       rect:
         serializedVersion: 2
-        x: 994
-        y: 46
-        width: 18
-        height: 21
+        x: 654
+        y: 50
+        width: 20
+        height: 22
       alignment: 9
-      pivot: {x: 0.44444445, y: -0.47619048}
+      pivot: {x: 0.5, y: -0.45454547}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1483,12 +1483,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_cast_14
       rect:
         serializedVersion: 2
-        x: 393
-        y: 45
-        width: 18
+        x: 676
+        y: 50
+        width: 20
         height: 22
       alignment: 9
-      pivot: {x: 0.44444445, y: -0.45454547}
+      pivot: {x: 0.5, y: -0.45454547}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1505,12 +1505,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_cast_15
       rect:
         serializedVersion: 2
-        x: 0
-        y: 17
-        width: 18
+        x: 482
+        y: 21
+        width: 20
         height: 21
       alignment: 9
-      pivot: {x: 0.44444445, y: -0.52380955}
+      pivot: {x: 0.5, y: -0.52380955}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1527,12 +1527,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_cast_16
       rect:
         serializedVersion: 2
-        x: 317
-        y: 17
-        width: 17
-        height: 21
+        x: 698
+        y: 50
+        width: 20
+        height: 22
       alignment: 9
-      pivot: {x: 0.4117647, y: -0.52380955}
+      pivot: {x: 0.5, y: -0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1549,12 +1549,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_cast_17
       rect:
         serializedVersion: 2
-        x: 413
-        y: 45
-        width: 18
+        x: 720
+        y: 50
+        width: 20
         height: 22
       alignment: 9
-      pivot: {x: 0.44444445, y: -0.5}
+      pivot: {x: 0.5, y: -0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1571,12 +1571,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_cast_18
       rect:
         serializedVersion: 2
-        x: 20
-        y: 17
-        width: 18
+        x: 504
+        y: 21
+        width: 20
         height: 21
       alignment: 9
-      pivot: {x: 0.44444445, y: -0.5714286}
+      pivot: {x: 0.5, y: -0.5714286}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1593,12 +1593,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_cast_19
       rect:
         serializedVersion: 2
-        x: 336
-        y: 17
-        width: 17
-        height: 21
+        x: 742
+        y: 50
+        width: 20
+        height: 22
       alignment: 9
-      pivot: {x: 0.4117647, y: -0.5714286}
+      pivot: {x: 0.5, y: -0.54545456}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1615,12 +1615,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_cast_20
       rect:
         serializedVersion: 2
-        x: 433
-        y: 45
-        width: 18
+        x: 764
+        y: 50
+        width: 20
         height: 22
       alignment: 9
-      pivot: {x: 0.44444445, y: -0.54545456}
+      pivot: {x: 0.5, y: -0.54545456}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1637,12 +1637,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_cast_21
       rect:
         serializedVersion: 2
-        x: 40
-        y: 17
-        width: 18
+        x: 526
+        y: 21
+        width: 20
         height: 21
       alignment: 9
-      pivot: {x: 0.44444445, y: -0.61904764}
+      pivot: {x: 0.5, y: -0.61904764}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1659,12 +1659,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_cast_22
       rect:
         serializedVersion: 2
-        x: 355
-        y: 17
-        width: 17
-        height: 21
+        x: 786
+        y: 50
+        width: 20
+        height: 22
       alignment: 9
-      pivot: {x: 0.4117647, y: -0.61904764}
+      pivot: {x: 0.5, y: -0.59090906}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1681,12 +1681,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_cast_23
       rect:
         serializedVersion: 2
-        x: 60
-        y: 17
-        width: 18
-        height: 21
+        x: 220
+        y: 20
+        width: 19
+        height: 22
       alignment: 9
-      pivot: {x: 0.6666667, y: -0.5714286}
+      pivot: {x: 0.7368421, y: -0.54545456}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1703,12 +1703,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_cast_24
       rect:
         serializedVersion: 2
-        x: 80
-        y: 17
-        width: 18
+        x: 548
+        y: 21
+        width: 20
         height: 21
       alignment: 9
-      pivot: {x: 1.0555556, y: -0.52380955}
+      pivot: {x: 1.05, y: -0.52380955}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1725,12 +1725,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_cast_25
       rect:
         serializedVersion: 2
-        x: 374
-        y: 17
-        width: 17
+        x: 570
+        y: 21
+        width: 20
         height: 21
       alignment: 9
-      pivot: {x: 1.117647, y: -0.42857143}
+      pivot: {x: 1.1, y: -0.42857143}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1747,12 +1747,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_cast_26
       rect:
         serializedVersion: 2
-        x: 100
-        y: 17
-        width: 18
-        height: 21
+        x: 808
+        y: 50
+        width: 20
+        height: 22
       alignment: 9
-      pivot: {x: 1.1111112, y: -0.33333334}
+      pivot: {x: 1.1, y: -0.3181818}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1769,12 +1769,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_sweep_0
       rect:
         serializedVersion: 2
-        x: 453
-        y: 45
-        width: 18
+        x: 830
+        y: 50
+        width: 20
         height: 22
       alignment: 9
-      pivot: {x: 1.3333334, y: -0.27272728}
+      pivot: {x: 1.3, y: -0.27272728}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1791,12 +1791,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_sweep_1
       rect:
         serializedVersion: 2
-        x: 473
-        y: 45
-        width: 18
-        height: 22
+        x: 592
+        y: 21
+        width: 20
+        height: 21
       alignment: 9
-      pivot: {x: 1.5, y: -0.27272728}
+      pivot: {x: 1.45, y: -0.33333334}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1813,12 +1813,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_sweep_2
       rect:
         serializedVersion: 2
-        x: 120
-        y: 17
-        width: 18
+        x: 614
+        y: 21
+        width: 20
         height: 21
       alignment: 9
-      pivot: {x: 1.5, y: -0.33333334}
+      pivot: {x: 1.45, y: -0.33333334}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1835,12 +1835,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_sweep_3
       rect:
         serializedVersion: 2
-        x: 493
-        y: 45
-        width: 18
-        height: 22
+        x: 636
+        y: 21
+        width: 20
+        height: 21
       alignment: 9
-      pivot: {x: 1.3333334, y: -0.27272728}
+      pivot: {x: 1.3, y: -0.33333334}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1857,12 +1857,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_sweep_4
       rect:
         serializedVersion: 2
-        x: 393
-        y: 17
-        width: 17
+        x: 680
+        y: 21
+        width: 19
         height: 21
       alignment: 9
-      pivot: {x: 1.2352941, y: -0.33333334}
+      pivot: {x: 1.2105263, y: -0.33333334}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1879,12 +1879,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_sweep_5
       rect:
         serializedVersion: 2
-        x: 140
-        y: 17
-        width: 18
-        height: 21
+        x: 852
+        y: 50
+        width: 20
+        height: 22
       alignment: 9
-      pivot: {x: 0.9444444, y: -0.2857143}
+      pivot: {x: 0.95, y: -0.27272728}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1901,12 +1901,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_sweep_6
       rect:
         serializedVersion: 2
-        x: 160
-        y: 17
-        width: 18
-        height: 21
+        x: 874
+        y: 50
+        width: 20
+        height: 22
       alignment: 9
-      pivot: {x: 0.9444444, y: -0.2857143}
+      pivot: {x: 0.95, y: -0.27272728}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1923,12 +1923,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_sweep_7
       rect:
         serializedVersion: 2
-        x: 412
-        y: 17
-        width: 17
-        height: 21
+        x: 896
+        y: 50
+        width: 20
+        height: 22
       alignment: 9
-      pivot: {x: 1.117647, y: -0.2857143}
+      pivot: {x: 1.1, y: -0.27272728}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1945,12 +1945,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_spin_0
       rect:
         serializedVersion: 2
-        x: 115
-        y: 43
-        width: 17
+        x: 171
+        y: 48
+        width: 19
         height: 24
       alignment: 9
-      pivot: {x: 1.3529412, y: -0.20833333}
+      pivot: {x: 1.3157895, y: -0.20833333}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1967,12 +1967,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_spin_1
       rect:
         serializedVersion: 2
-        x: 861
-        y: 19
-        width: 12
+        x: 898
+        y: 23
+        width: 13
         height: 19
       alignment: 9
-      pivot: {x: 0.5833333, y: -0.21052632}
+      pivot: {x: 0.61538464, y: -0.21052632}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1989,12 +1989,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_spin_2
       rect:
         serializedVersion: 2
-        x: 844
-        y: 19
-        width: 15
-        height: 19
+        x: 50
+        y: 0
+        width: 16
+        height: 18
       alignment: 9
-      pivot: {x: -0.46666667, y: -0.42105263}
+      pivot: {x: -0.4375, y: -0.44444445}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2011,12 +2011,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_spin_3
       rect:
         serializedVersion: 2
-        x: 219
-        y: 3
-        width: 9
+        x: 381
+        y: 6
+        width: 11
         height: 12
       alignment: 9
-      pivot: {x: -0.5555556, y: -1.9166666}
+      pivot: {x: -0.45454547, y: -1.9166666}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2033,12 +2033,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_spin_4
       rect:
         serializedVersion: 2
-        x: 53
-        y: 41
-        width: 10
-        height: 26
+        x: 51
+        y: 45
+        width: 11
+        height: 27
       alignment: 9
-      pivot: {x: 1.7, y: -0.30769232}
+      pivot: {x: 1.6363636, y: -0.2962963}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2055,12 +2055,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_spin_5
       rect:
         serializedVersion: 2
-        x: 513
-        y: 45
-        width: 18
-        height: 22
+        x: 192
+        y: 49
+        width: 20
+        height: 23
       alignment: 9
-      pivot: {x: 1.2222222, y: -0.22727273}
+      pivot: {x: 1.2, y: -0.2173913}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2077,12 +2077,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_spin_6
       rect:
         serializedVersion: 2
-        x: 533
-        y: 45
-        width: 18
+        x: 918
+        y: 50
+        width: 20
         height: 22
       alignment: 9
-      pivot: {x: 1.1111112, y: -0.22727273}
+      pivot: {x: 1.1, y: -0.22727273}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2099,12 +2099,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_heavy_0
       rect:
         serializedVersion: 2
-        x: 553
-        y: 45
-        width: 18
+        x: 940
+        y: 50
+        width: 20
         height: 22
       alignment: 9
-      pivot: {x: 1.1666666, y: -0.18181819}
+      pivot: {x: 1.15, y: -0.18181819}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2121,12 +2121,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_heavy_1
       rect:
         serializedVersion: 2
-        x: 180
-        y: 17
-        width: 18
-        height: 21
+        x: 962
+        y: 50
+        width: 20
+        height: 22
       alignment: 9
-      pivot: {x: 1.2222222, y: -0.33333334}
+      pivot: {x: 1.2, y: -0.3181818}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2143,12 +2143,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_heavy_2
       rect:
         serializedVersion: 2
-        x: 573
-        y: 45
-        width: 18
+        x: 984
+        y: 50
+        width: 20
         height: 22
       alignment: 9
-      pivot: {x: 1.2777778, y: -0.3181818}
+      pivot: {x: 1.25, y: -0.3181818}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2165,12 +2165,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_heavy_3
       rect:
         serializedVersion: 2
-        x: 431
-        y: 17
-        width: 17
-        height: 21
+        x: 0
+        y: 20
+        width: 20
+        height: 22
       alignment: 9
-      pivot: {x: 0.9411765, y: -0.23809524}
+      pivot: {x: 0.95, y: -0.22727273}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2187,12 +2187,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_heavy_4
       rect:
         serializedVersion: 2
-        x: 200
-        y: 17
-        width: 18
+        x: 658
+        y: 21
+        width: 20
         height: 21
       alignment: 9
-      pivot: {x: 0.8888889, y: -0.14285715}
+      pivot: {x: 0.9, y: -0.14285715}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2209,12 +2209,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_heavy_5
       rect:
         serializedVersion: 2
-        x: 220
-        y: 17
-        width: 18
-        height: 21
+        x: 22
+        y: 20
+        width: 20
+        height: 22
       alignment: 9
-      pivot: {x: 1.0555556, y: -0.23809524}
+      pivot: {x: 1.05, y: -0.22727273}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2231,12 +2231,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_double_4
       rect:
         serializedVersion: 2
-        x: 450
-        y: 17
-        width: 17
-        height: 21
+        x: 44
+        y: 20
+        width: 20
+        height: 22
       alignment: 9
-      pivot: {x: 1.0588236, y: -0.2857143}
+      pivot: {x: 1.05, y: -0.27272728}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2253,12 +2253,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_double_6
       rect:
         serializedVersion: 2
-        x: 240
-        y: 17
-        width: 18
-        height: 21
+        x: 88
+        y: 20
+        width: 20
+        height: 22
       alignment: 9
-      pivot: {x: 1, y: -0.2857143}
+      pivot: {x: 1, y: -0.27272728}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2275,12 +2275,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_double_7
       rect:
         serializedVersion: 2
-        x: 469
-        y: 17
-        width: 17
-        height: 21
+        x: 110
+        y: 20
+        width: 20
+        height: 22
       alignment: 9
-      pivot: {x: 1.117647, y: -0.2857143}
+      pivot: {x: 1.1, y: -0.27272728}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2297,12 +2297,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_shout_0
       rect:
         serializedVersion: 2
-        x: 593
-        y: 45
-        width: 18
+        x: 132
+        y: 20
+        width: 20
         height: 22
       alignment: 9
-      pivot: {x: 1.1111112, y: -0.18181819}
+      pivot: {x: 1.1, y: -0.18181819}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2319,12 +2319,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_shout_1
       rect:
         serializedVersion: 2
-        x: 488
-        y: 17
-        width: 17
-        height: 21
+        x: 154
+        y: 20
+        width: 20
+        height: 22
       alignment: 9
-      pivot: {x: 1.1764706, y: -0.2857143}
+      pivot: {x: 1.15, y: -0.27272728}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2341,12 +2341,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_shout_2
       rect:
         serializedVersion: 2
-        x: 507
-        y: 17
-        width: 17
-        height: 21
+        x: 176
+        y: 20
+        width: 20
+        height: 22
       alignment: 9
-      pivot: {x: 1.2352941, y: -0.33333334}
+      pivot: {x: 1.2, y: -0.3181818}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2363,12 +2363,12 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_shout_3
       rect:
         serializedVersion: 2
-        x: 613
-        y: 45
-        width: 18
+        x: 198
+        y: 20
+        width: 20
         height: 22
       alignment: 9
-      pivot: {x: 1.2222222, y: -0.3181818}
+      pivot: {x: 1.2, y: -0.3181818}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2385,12 +2385,12 @@ TextureImporter:
       name: fang_sword_offhand_dual_idle_0
       rect:
         serializedVersion: 2
-        x: 961
-        y: 23
+        x: 124
+        y: 1
         width: 25
-        height: 15
+        height: 17
       alignment: 9
-      pivot: {x: 1.16, y: 0}
+      pivot: {x: 1.16, y: 0.11764706}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2407,12 +2407,12 @@ TextureImporter:
       name: fang_sword_offhand_dual_idle_1
       rect:
         serializedVersion: 2
-        x: 988
-        y: 23
+        x: 151
+        y: 1
         width: 25
-        height: 15
+        height: 17
       alignment: 9
-      pivot: {x: 1.16, y: 0}
+      pivot: {x: 1.16, y: 0.11764706}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2429,12 +2429,12 @@ TextureImporter:
       name: fang_sword_offhand_dual_idle_2
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
+        x: 178
+        y: 1
         width: 25
-        height: 15
+        height: 17
       alignment: 9
-      pivot: {x: 1.16, y: 0.06666667}
+      pivot: {x: 1.16, y: 0.1764706}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2451,12 +2451,12 @@ TextureImporter:
       name: fang_sword_offhand_dual_ready_0
       rect:
         serializedVersion: 2
-        x: 617
-        y: 19
-        width: 21
-        height: 19
+        x: 965
+        y: 24
+        width: 23
+        height: 18
       alignment: 9
-      pivot: {x: 1.1428572, y: -0.31578946}
+      pivot: {x: 1.1304348, y: -0.33333334}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2473,12 +2473,12 @@ TextureImporter:
       name: fang_sword_offhand_dual_ready_1
       rect:
         serializedVersion: 2
-        x: 640
-        y: 19
-        width: 21
+        x: 724
+        y: 23
+        width: 23
         height: 19
       alignment: 9
-      pivot: {x: 1.1428572, y: -0.2631579}
+      pivot: {x: 1.1304348, y: -0.2631579}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2495,12 +2495,12 @@ TextureImporter:
       name: fang_sword_offhand_dual_ready_2
       rect:
         serializedVersion: 2
-        x: 663
-        y: 19
-        width: 21
-        height: 19
+        x: 990
+        y: 24
+        width: 23
+        height: 18
       alignment: 9
-      pivot: {x: 1.1428572, y: -0.2631579}
+      pivot: {x: 1.1304348, y: -0.2777778}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2517,12 +2517,12 @@ TextureImporter:
       name: fang_sword_offhand_dual_walk_0
       rect:
         serializedVersion: 2
-        x: 686
-        y: 19
-        width: 21
+        x: 749
+        y: 23
+        width: 23
         height: 19
       alignment: 9
-      pivot: {x: 1.1428572, y: -0.31578946}
+      pivot: {x: 1.1304348, y: -0.31578946}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2539,12 +2539,12 @@ TextureImporter:
       name: fang_sword_offhand_dual_walk_1
       rect:
         serializedVersion: 2
-        x: 709
-        y: 19
-        width: 21
+        x: 774
+        y: 23
+        width: 23
         height: 19
       alignment: 9
-      pivot: {x: 1.1904762, y: -0.2631579}
+      pivot: {x: 1.173913, y: -0.2631579}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2561,12 +2561,12 @@ TextureImporter:
       name: fang_sword_offhand_dual_walk_4
       rect:
         serializedVersion: 2
-        x: 732
-        y: 19
-        width: 21
+        x: 799
+        y: 23
+        width: 23
         height: 19
       alignment: 9
-      pivot: {x: 1.0952381, y: -0.2631579}
+      pivot: {x: 1.0869565, y: -0.2631579}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2583,12 +2583,12 @@ TextureImporter:
       name: fang_sword_offhand_dual_die_0
       rect:
         serializedVersion: 2
-        x: 27
-        y: 0
-        width: 25
-        height: 15
+        x: 68
+        y: 1
+        width: 26
+        height: 17
       alignment: 9
-      pivot: {x: 1.2, y: 0.2}
+      pivot: {x: 1.1923077, y: 0.29411766}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2605,12 +2605,12 @@ TextureImporter:
       name: fang_sword_offhand_dual_attack_0
       rect:
         serializedVersion: 2
-        x: 593
-        y: 19
-        width: 22
-        height: 19
+        x: 939
+        y: 24
+        width: 24
+        height: 18
       alignment: 9
-      pivot: {x: 1.2272727, y: -0.31578946}
+      pivot: {x: 1.2083334, y: -0.33333334}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2627,12 +2627,12 @@ TextureImporter:
       name: fang_sword_offhand_dual_attack_1
       rect:
         serializedVersion: 2
-        x: 633
-        y: 46
-        width: 19
+        x: 261
+        y: 21
+        width: 21
         height: 21
       alignment: 9
-      pivot: {x: 1.1578947, y: -0.42857143}
+      pivot: {x: 1.1428572, y: -0.42857143}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2649,12 +2649,12 @@ TextureImporter:
       name: fang_sword_offhand_dual_attack_2
       rect:
         serializedVersion: 2
-        x: 166
-        y: 43
-        width: 13
-        height: 24
+        x: 138
+        y: 47
+        width: 15
+        height: 25
       alignment: 9
-      pivot: {x: 1.4615384, y: -0.7916667}
+      pivot: {x: 1.4, y: -0.76}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2672,11 +2672,11 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 40
-        width: 11
-        height: 27
+        y: 44
+        width: 10
+        height: 28
       alignment: 9
-      pivot: {x: 1.3636364, y: -0.7777778}
+      pivot: {x: 1.5, y: -0.75}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2693,12 +2693,12 @@ TextureImporter:
       name: fang_sword_offhand_dual_attack_4
       rect:
         serializedVersion: 2
-        x: 230
-        y: 4
+        x: 478
+        y: 9
         width: 28
-        height: 11
+        height: 9
       alignment: 9
-      pivot: {x: -0.5, y: -0.90909094}
+      pivot: {x: -0.53571427, y: -1.2222222}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2715,12 +2715,12 @@ TextureImporter:
       name: fang_sword_offhand_dual_attack_5
       rect:
         serializedVersion: 2
-        x: 54
-        y: 0
-        width: 24
-        height: 15
+        x: 232
+        y: 4
+        width: 26
+        height: 14
       alignment: 9
-      pivot: {x: -0.5416667, y: 0.13333334}
+      pivot: {x: -0.5, y: 0.071428575}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2737,12 +2737,12 @@ TextureImporter:
       name: fang_sword_offhand_dual_attack_6
       rect:
         serializedVersion: 2
-        x: 134
-        y: 43
-        width: 14
-        height: 24
+        x: 110
+        y: 46
+        width: 12
+        height: 26
       alignment: 9
-      pivot: {x: 0.5, y: -0.125}
+      pivot: {x: 0.5, y: -0.115384616}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2759,12 +2759,12 @@ TextureImporter:
       name: fang_sword_offhand_dual_spin_0
       rect:
         serializedVersion: 2
-        x: 80
-        y: 1
-        width: 23
-        height: 14
+        x: 326
+        y: 5
+        width: 24
+        height: 13
       alignment: 9
-      pivot: {x: 0.04347826, y: 0}
+      pivot: {x: 0.041666668, y: -0.07692308}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2781,12 +2781,12 @@ TextureImporter:
       name: fang_sword_offhand_dual_spin_1
       rect:
         serializedVersion: 2
-        x: 260
-        y: 4
-        width: 20
-        height: 11
+        x: 455
+        y: 8
+        width: 21
+        height: 10
       alignment: 9
-      pivot: {x: -0.75, y: -0.90909094}
+      pivot: {x: -0.71428573, y: -1.1}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2803,8 +2803,8 @@ TextureImporter:
       name: fang_sword_offhand_dual_spin_2
       rect:
         serializedVersion: 2
-        x: 304
-        y: 14
+        x: 531
+        y: 17
         width: 1
         height: 1
       alignment: 9
@@ -2825,12 +2825,12 @@ TextureImporter:
       name: fang_sword_offhand_dual_spin_3
       rect:
         serializedVersion: 2
-        x: 282
-        y: 5
-        width: 20
-        height: 10
+        x: 508
+        y: 9
+        width: 21
+        height: 9
       alignment: 9
-      pivot: {x: 1.85, y: -0.9}
+      pivot: {x: 1.8095238, y: -1.1111112}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2847,12 +2847,12 @@ TextureImporter:
       name: fang_sword_offhand_dual_spin_4
       rect:
         serializedVersion: 2
-        x: 952
-        y: 22
+        x: 288
+        y: 4
         width: 7
-        height: 16
+        height: 14
       alignment: 9
-      pivot: {x: 1.5714285, y: 0.0625}
+      pivot: {x: 1.5714285, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2869,12 +2869,12 @@ TextureImporter:
       name: fang_sword_offhand_dual_spin_5
       rect:
         serializedVersion: 2
-        x: 134
-        y: 2
-        width: 26
-        height: 13
+        x: 352
+        y: 6
+        width: 27
+        height: 12
       alignment: 9
-      pivot: {x: -0.115384616, y: -0.15384616}
+      pivot: {x: -0.11111111, y: -0.25}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2891,12 +2891,12 @@ TextureImporter:
       name: fang_sword_offhand_dual_spin_6
       rect:
         serializedVersion: 2
-        x: 190
-        y: 3
-        width: 27
-        height: 12
+        x: 425
+        y: 7
+        width: 28
+        height: 11
       alignment: 9
-      pivot: {x: -0.25925925, y: -0.41666666}
+      pivot: {x: -0.25, y: -0.54545456}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2913,12 +2913,12 @@ TextureImporter:
       name: fang_sword_offhand_dual_heavy_0
       rect:
         serializedVersion: 2
-        x: 102
-        y: 42
-        width: 11
-        height: 25
+        x: 24
+        y: 45
+        width: 12
+        height: 27
       alignment: 9
-      pivot: {x: 1.9090909, y: -0.64}
+      pivot: {x: 1.8333334, y: -0.5925926}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2935,12 +2935,12 @@ TextureImporter:
       name: fang_sword_offhand_dual_heavy_1
       rect:
         serializedVersion: 2
-        x: 25
-        y: 41
-        width: 13
-        height: 26
+        x: 64
+        y: 45
+        width: 11
+        height: 27
       alignment: 9
-      pivot: {x: 1.5384616, y: -1.0384616}
+      pivot: {x: 1.7272727, y: -1}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -2957,10 +2957,10 @@ TextureImporter:
       name: fang_sword_offhand_dual_heavy_2
       rect:
         serializedVersion: 2
-        x: 13
-        y: 40
+        x: 12
+        y: 44
         width: 10
-        height: 27
+        height: 28
       alignment: 9
       pivot: {x: 2, y: -1}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -2979,12 +2979,12 @@ TextureImporter:
       name: fang_sword_offhand_dual_heavy_3
       rect:
         serializedVersion: 2
-        x: 105
-        y: 2
-        width: 27
-        height: 13
+        x: 394
+        y: 7
+        width: 29
+        height: 11
       alignment: 9
-      pivot: {x: -0.37037036, y: -0.30769232}
+      pivot: {x: -0.3448276, y: -0.45454547}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -3001,12 +3001,12 @@ TextureImporter:
       name: fang_sword_offhand_dual_heavy_4
       rect:
         serializedVersion: 2
-        x: 875
-        y: 20
-        width: 24
-        height: 18
+        x: 96
+        y: 1
+        width: 26
+        height: 17
       alignment: 9
-      pivot: {x: -0.41666666, y: 0.33333334}
+      pivot: {x: -0.3846154, y: 0.29411766}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -3023,12 +3023,12 @@ TextureImporter:
       name: fang_sword_offhand_dual_heavy_5
       rect:
         serializedVersion: 2
-        x: 181
-        y: 43
-        width: 12
-        height: 24
+        x: 155
+        y: 47
+        width: 14
+        height: 25
       alignment: 9
-      pivot: {x: 1, y: -0.16666667}
+      pivot: {x: 1, y: -0.16}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -3045,12 +3045,12 @@ TextureImporter:
       name: fang_sword_offhand_dual_double_0
       rect:
         serializedVersion: 2
-        x: 195
-        y: 44
-        width: 16
-        height: 23
+        x: 241
+        y: 20
+        width: 18
+        height: 22
       alignment: 9
-      pivot: {x: 1.5, y: -0.4347826}
+      pivot: {x: 1.4444444, y: -0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -3067,12 +3067,12 @@ TextureImporter:
       name: fang_sword_offhand_dual_double_1
       rect:
         serializedVersion: 2
-        x: 548
-        y: 18
-        width: 19
+        x: 701
+        y: 22
+        width: 21
         height: 20
       alignment: 9
-      pivot: {x: 1.2105263, y: -0.6}
+      pivot: {x: 1.1904762, y: -0.6}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -3089,12 +3089,12 @@ TextureImporter:
       name: fang_sword_offhand_dual_double_2
       rect:
         serializedVersion: 2
-        x: 926
-        y: 22
-        width: 24
-        height: 16
+        x: 260
+        y: 4
+        width: 26
+        height: 14
       alignment: 9
-      pivot: {x: 1.0833334, y: -0.6875}
+      pivot: {x: 1.0769231, y: -0.78571427}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -3111,12 +3111,12 @@ TextureImporter:
       name: fang_sword_offhand_dual_double_3
       rect:
         serializedVersion: 2
-        x: 65
-        y: 42
-        width: 17
-        height: 25
+        x: 77
+        y: 46
+        width: 15
+        height: 26
       alignment: 9
-      pivot: {x: 0.9411765, y: 0.4}
+      pivot: {x: 1, y: 0.42307693}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -3133,12 +3133,12 @@ TextureImporter:
       name: fang_sword_offhand_dual_double_4
       rect:
         serializedVersion: 2
-        x: 526
-        y: 18
-        width: 20
-        height: 20
+        x: 874
+        y: 23
+        width: 22
+        height: 19
       alignment: 9
-      pivot: {x: -0.55, y: 0.3}
+      pivot: {x: -0.5, y: 0.2631579}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -3155,12 +3155,12 @@ TextureImporter:
       name: fang_sword_offhand_dual_double_5
       rect:
         serializedVersion: 2
-        x: 162
-        y: 2
-        width: 26
+        x: 297
+        y: 5
+        width: 27
         height: 13
       alignment: 9
-      pivot: {x: -0.5769231, y: -1}
+      pivot: {x: -0.5555556, y: -1.0769231}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -3177,12 +3177,12 @@ TextureImporter:
       name: fang_sword_offhand_dual_double_6
       rect:
         serializedVersion: 2
-        x: 84
-        y: 42
-        width: 16
-        height: 25
+        x: 94
+        y: 46
+        width: 14
+        height: 26
       alignment: 9
-      pivot: {x: -0.8125, y: -0.72}
+      pivot: {x: -0.9285714, y: -0.6923077}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -3199,12 +3199,12 @@ TextureImporter:
       name: fang_sword_offhand_dual_double_7
       rect:
         serializedVersion: 2
-        x: 150
-        y: 43
-        width: 14
-        height: 24
+        x: 124
+        y: 46
+        width: 12
+        height: 26
       alignment: 9
-      pivot: {x: 0.5, y: -0.20833333}
+      pivot: {x: 0.5, y: -0.1923077}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -3221,12 +3221,12 @@ TextureImporter:
       name: fang_sword_offhand_dual_shout_0
       rect:
         serializedVersion: 2
-        x: 755
-        y: 19
-        width: 21
+        x: 824
+        y: 23
+        width: 23
         height: 19
       alignment: 9
-      pivot: {x: 1.1428572, y: -0.21052632}
+      pivot: {x: 1.1304348, y: -0.21052632}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -3243,12 +3243,12 @@ TextureImporter:
       name: fang_sword_offhand_dual_shout_1
       rect:
         serializedVersion: 2
-        x: 778
-        y: 19
-        width: 20
-        height: 19
+        x: 0
+        y: 0
+        width: 23
+        height: 18
       alignment: 9
-      pivot: {x: 1.2, y: -0.31578946}
+      pivot: {x: 1.173913, y: -0.33333334}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -3265,12 +3265,12 @@ TextureImporter:
       name: fang_sword_offhand_dual_shout_2
       rect:
         serializedVersion: 2
-        x: 800
-        y: 19
-        width: 20
-        height: 19
+        x: 25
+        y: 0
+        width: 23
+        height: 18
       alignment: 9
-      pivot: {x: 1.25, y: -0.36842105}
+      pivot: {x: 1.2173913, y: -0.3888889}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -3287,12 +3287,12 @@ TextureImporter:
       name: fang_sword_offhand_dual_shout_3
       rect:
         serializedVersion: 2
-        x: 822
-        y: 19
-        width: 20
+        x: 849
+        y: 23
+        width: 23
         height: 19
       alignment: 9
-      pivot: {x: 1.25, y: -0.36842105}
+      pivot: {x: 1.2173913, y: -0.36842105}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -3301,6 +3301,28 @@ TextureImporter:
       bones: []
       spriteID: 92d3fb35f2ff0ca47a6d5dc95d26d0af
       internalID: -71904892
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_one_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 66
+        y: 20
+        width: 20
+        height: 22
+      alignment: 9
+      pivot: {x: 0.95, y: -0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d00030154cadfdc42a7986d80f6636a3
+      internalID: 977431135
       vertices: []
       indices: 
       edges: []
@@ -3398,6 +3420,7 @@ TextureImporter:
       fang_sword_offhand_one_handed_die_2: -277767525
       fang_sword_offhand_one_handed_die_3: -1819504314
       fang_sword_offhand_one_handed_double_4: 1427662577
+      fang_sword_offhand_one_handed_double_5: 977431135
       fang_sword_offhand_one_handed_double_6: -1898966481
       fang_sword_offhand_one_handed_double_7: 1024372022
       fang_sword_offhand_one_handed_heavy_0: 1054487560
