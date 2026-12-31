@@ -131,6 +131,38 @@ namespace Pit.Tests.UI.Quests
             }
         }
 
+        /// <summary>"From Marta, Fields": who gives it and where that one stands, on one line.</summary>
+        [Test]
+        public void ShippedGivers_SaidWithTheirLocation_FitTheirLine()
+        {
+            Restage(Catalog(), new ShippedContent().Create());
+            var view = OpenTaken("nobodys_dogs");
+            Assert.That(FirstLine(view), Is.EqualTo("From Marta, Fields"));
+            OpenTaken("report_to_the_sergeant");
+            Assert.That(FirstLine(view), Is.EqualTo("From Sergeant Bruna, Outpost"));
+
+            var given = _stage.Panel.Quests.Snapshot.Value.Quests.Where(quest => !quest.Giver.IsNone).Select(quest => quest.Id).ToList();
+            foreach (var asset in new ShippedContent().LoadCatalog().Assets.OfType<QuestAsset>().Where(quest => given.Contains(new ContentId(quest.name))))
+            {
+                OpenTaken(asset.name);
+                Assert.That(view.Chosen, Is.EqualTo(new ContentId(asset.name)), "precondition");
+                AssertFits(view.Description, FirstLine(view));
+            }
+        }
+
+        [Test]
+        public void GiverInTheVillage_SaidWithoutIt()
+        {
+            Restage(Catalog(), new ShippedContent().Create());
+            var view = OpenTaken("nobodys_dogs");
+            var facts = new QuestFacts(new ContentId("nobodys_dogs"), false, new QuestObjective[0], 0, new QuestReward[0], 0, new ContentId("marta"));
+
+            view.DrawDetails(new QuestFacts[0], -1, default, 0);
+            view.DrawDetails(new[] { facts }, 0, new QuestRow(0, QuestState.Taken, default), 1);
+
+            Assert.That(FirstLine(view), Is.EqualTo("From Marta"));
+        }
+
         /// <summary>The line doesn't say that the dead and other groups don't count.</summary>
         [Test]
         public void VisitLine_TooltipSaysWhoCounts_HireLineNothing()
@@ -314,6 +346,12 @@ namespace Pit.Tests.UI.Quests
         private (string Name, string Body) Tip()
         {
             return (_stage.Panel.Tooltip.Name.text, _stage.Panel.Tooltip.Description.text);
+        }
+
+        /// <summary>The first line under the quest's name.</summary>
+        private string FirstLine(QuestsView view)
+        {
+            return view.Description.text.Split('\n')[0];
         }
 
         private QuestsView OpenTaken(string quest)

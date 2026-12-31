@@ -332,7 +332,8 @@ namespace Pit.UI.Quests
             if (!facts.Giver.IsNone)
             {
                 // Where it is taken and claimed; an empty description leaves the giver alone on the line.
-                description = $"From {_assets.NpcName(facts.Giver)}\n{description}".TrimEnd();
+                string place = facts.GiverLocation.IsNone ? "" : $", {_assets.LocationName(facts.GiverLocation)}";
+                description = $"From {_assets.NpcName(facts.Giver)}{place}\n{description}".TrimEnd();
             }
 
             Description.SetText(description);

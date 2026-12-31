@@ -130,10 +130,28 @@ namespace Pit.Presentation.Roster
                 }
 
                 _indices.Add(id, quests.Count);
-                quests.Add(new QuestFacts(id, quest.IsRepeatable, objectives, quest.RewardGold, rewards, quest.RewardActiveCharacterSlots, quest.GiverId, quest.IsTraining, quest.OpensLocations.ToArray(), quest.RewardFreeHires, quest.RequiredLevel));
+                quests.Add(new QuestFacts(id, quest.IsRepeatable, objectives, quest.RewardGold, rewards, quest.RewardActiveCharacterSlots, quest.GiverId, quest.IsTraining, quest.OpensLocations.ToArray(), quest.RewardFreeHires, quest.RequiredLevel, LocationOf(quest.GiverId, ref content)));
             }
 
             _isChanged = true;
+        }
+
+        /// <summary>The location outside the village where this NPC stands; none for none.</summary>
+        private ContentId LocationOf(ContentId npc, ref ContentBlob content)
+        {
+            for (int l = 0; l < content.Locations.Length && !npc.IsNone; l++)
+            {
+                ref var location = ref content.Locations[l];
+                for (int n = 0; n < location.Npcs.Length && !location.IsHub; n++)
+                {
+                    if (location.Npcs[n].Id == npc)
+                    {
+                        return location.Id;
+                    }
+                }
+            }
+
+            return default;
         }
 
         private void Fill(Entity log, ref ContentBlob content, in SimConfig config, int highestLevel)

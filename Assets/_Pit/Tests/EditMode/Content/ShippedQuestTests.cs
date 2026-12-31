@@ -112,7 +112,7 @@ namespace Pit.Tests.Content
         /// and the stash, Marta's items are in the bag of whoever claims, locked.
         /// </summary>
         [TestCase("bread_for_an_army", "boar", 20, 300, 0)]
-        [TestCase("meat_will_do", "boar_meat", 12, 400, 0)]
+        [TestCase("meat_will_do", "boar_meat", 30, 400, 0)]
         [TestCase("boars_again", "boar", 15, 120, 0)]
         [TestCase("nobodys_dogs", "wild_dog", 15, 250, 3)]
         [TestCase("tusks_for_the_fence", "boar_tusk", 8, 200, 0)]

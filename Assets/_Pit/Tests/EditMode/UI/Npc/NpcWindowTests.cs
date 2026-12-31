@@ -523,7 +523,7 @@ namespace Pit.Tests.UI.Npc
             var view = _stage.Panel.Ui.Canvas.GetComponentsInChildren<QuestsView>().Single();
             Assert.That(view.Chosen, Is.EqualTo(new ContentId(Report)), "precondition");
 
-            Assert.That(view.Description.text, Is.EqualTo($"From {GuardName}\nReport description."));
+            Assert.That(view.Description.text, Is.EqualTo($"From {GuardName}, Arena\nReport description."));
             Assert.That((view.Claim.gameObject.activeSelf, view.Abandon.gameObject.activeSelf, view.Take.gameObject.activeSelf), Is.EqualTo((false, true, false)));
             Assert.That(((RectTransform)view.Abandon.transform).anchoredPosition, Is.EqualTo(((RectTransform)view.Claim.transform).anchoredPosition), "no hole at the right");
             Assert.That(_stage.Panel.View.QuestsMark.gameObject.activeSelf, Is.EqualTo(isReady), "the mark counts it");
@@ -535,6 +535,24 @@ namespace Pit.Tests.UI.Npc
             Assert.That(view.Take.gameObject.activeSelf, Is.False);
             view.TakeClicked!.Invoke();
             Assert.That(Sent.Takes, Is.Empty);
+        }
+
+        /// <summary>Who gives it and where costs a steady frame nothing.</summary>
+        [Test]
+        public void QuestsWindow_SteadyFrames_NoAllocation()
+        {
+            Sim.TakeQuest(Report, Hero);
+            Frame();
+            var window = Windows.Open(WindowId.Quests);
+            Frame();
+            Assert.That(_stage.Panel.Ui.Canvas.GetComponentsInChildren<QuestsView>().Single().Chosen, Is.EqualTo(new ContentId(Report)), "precondition");
+            float now = 1f;
+            for (int i = 0; i < 5; i++)
+            {
+                window.Refresh(now += 0.05f);
+            }
+
+            Assert.That(() => window.Refresh(now += 0.05f), Is.Not.AllocatingGCMemory());
         }
 
         /// <summary>It has no Take whose tooltip could say the level: the quests window's line does.</summary>

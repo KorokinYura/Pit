@@ -131,6 +131,23 @@ namespace Pit.Tests.Presentation
             AssertOffersWhatIsTaken(sim, reader);
         }
 
+        /// <summary>Where the guard stands, but for the village, which goes without saying; none for a quest of the board.</summary>
+        [Test]
+        public void GiverLocation_OutsideTheVillageOnly([Values] bool isVillage)
+        {
+            using var sim = new SimTestWorld(new NpcContent().Create(), decisions: false, ticks: 1);
+            ref var content = ref sim.GetSingleton<ContentDatabase>().Blob.Value;
+            var arena = new ContentId(NpcContent.Arena);
+            // The content build refuses an NPC in the hub, so the guard's place is made one here.
+            content.Locations[content.FindLocation(arena)].IsHub = isVillage;
+            var reader = new QuestsReader(sim.World, new ContentAssetIndex(Catalog(new[] { NpcContent.Quest, "rat_hunt" })));
+            reader.Read();
+
+            var given = Quest(reader, NpcContent.Quest);
+            Assert.That((given.Giver, given.GiverLocation), Is.EqualTo((new ContentId(NpcContent.Guard), isVillage ? default : arena)));
+            Assert.That(Quest(reader, "rat_hunt").GiverLocation.IsNone, Is.True, "the board's");
+        }
+
         /// <summary>The level read costs no allocation, with the characters written in every tick too.</summary>
         [Test]
         public void NeedsLevel_NoAllocation_OverTicks()

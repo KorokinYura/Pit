@@ -24,7 +24,7 @@ MonoBehaviour:
     Location: {fileID: 0}
     Item: {fileID: 11400000, guid: ebfc9434322b8c442b02ff99c2b76835, type: 2}
     Npc: {fileID: 0}
-    Count: 12
+    Count: 30
   Requires: {fileID: 11400000, guid: d024f47068664fad868a654117ba096b, type: 2}
   RequiredLevel: 6
   IsRepeatable: 0
