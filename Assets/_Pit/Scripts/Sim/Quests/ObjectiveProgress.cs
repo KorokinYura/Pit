@@ -9,8 +9,8 @@ using Unity.Mathematics;
 namespace Pit.Sim.Quests
 {
     /// <summary>
-    /// How far a quest objective is right now: Kill, TalkTo, HitEnemy, Autobattle and Craft by what was counted so far, BringItems by the
-    /// stash's count of the item, ReachLevel by the highest level among hired characters, WearItem and LearnSkill by what one of
+    /// How far a quest objective is right now: Kill, TalkTo, HitEnemy, Autobattle, Craft and Visit by what was counted so far, BringItems by the
+    /// stash's count of the item, Hire by how many characters there are, ReachLevel by the highest level among hired characters, WearItem and LearnSkill by what one of
     /// them wears and knows. Shared by the live progress and the claim check.
     /// </summary>
     public struct ObjectiveProgress
@@ -44,7 +44,7 @@ namespace Pit.Sim.Quests
             _highestLevel = highest;
         }
 
-        /// <summary>The objective's current value, uncapped; <paramref name="counted"/> is used by the kinds that count events (<see cref="IsCounted"/>).</summary>
+        /// <summary>The objective's current value, uncapped; <paramref name="counted"/> is used by the kinds kept in the quest log (<see cref="IsCounted"/>).</summary>
         public int Calculate(ref QuestObjectiveBlob objective, int counted)
         {
             if (IsCounted(objective.Kind))
@@ -56,6 +56,7 @@ namespace Pit.Sim.Quests
             {
                 QuestObjectiveKind.BringItems => _stash.CountOf(objective.ItemId),
                 QuestObjectiveKind.ReachLevel => _highestLevel,
+                QuestObjectiveKind.Hire => _characters.Length,
                 QuestObjectiveKind.WearItem => IsWorn(objective.ItemId) ? 1 : 0,
                 QuestObjectiveKind.LearnSkill => IsAnyLearned() ? 1 : 0,
                 _ => 0,
@@ -65,7 +66,7 @@ namespace Pit.Sim.Quests
         /// <summary>Counted as it happens and kept in the quest log; the other kinds are read from the world.</summary>
         private bool IsCounted(QuestObjectiveKind kind)
         {
-            return kind is QuestObjectiveKind.Kill or QuestObjectiveKind.TalkTo or QuestObjectiveKind.HitEnemy or QuestObjectiveKind.Autobattle or QuestObjectiveKind.Craft;
+            return kind is QuestObjectiveKind.Kill or QuestObjectiveKind.TalkTo or QuestObjectiveKind.HitEnemy or QuestObjectiveKind.Autobattle or QuestObjectiveKind.Craft or QuestObjectiveKind.Visit;
         }
 
         private bool IsWorn(ContentId itemId)

@@ -868,6 +868,7 @@ namespace Pit.Tests.Authoring
             quest.Requires = first;
             quest.RewardGold = 30;
             quest.RewardActiveCharacterSlots = 1;
+            quest.RewardFreeHires = 2;
             quest.RewardItems.Add(new QuestRewardEntry { Item = tail, Count = 2 });
             quest.Giver = Create<NpcAsset>("guard");
             quest.DoneLines.Add("Good.");
@@ -888,7 +889,7 @@ namespace Pit.Tests.Authoring
             Assert.That(definition.Objectives[1].Item, Is.EqualTo("rat_tail"));
             Assert.That(definition.Objectives[1].Enemy, Is.Null);
             Assert.That(definition.RewardGold, Is.EqualTo(30));
-            Assert.That(definition.RewardActiveCharacterSlots, Is.EqualTo(1));
+            Assert.That((definition.RewardActiveCharacterSlots, definition.RewardFreeHires), Is.EqualTo((1, 2)));
             Assert.That(definition.RewardItems[0].Item, Is.EqualTo("rat_tail"));
             Assert.That(definition.RewardItems[0].Count, Is.EqualTo(2));
             Assert.That((definition.Objectives[1].Npc, definition.Objectives[2].Npc), Is.EqualTo(((string?)null, "guard")));

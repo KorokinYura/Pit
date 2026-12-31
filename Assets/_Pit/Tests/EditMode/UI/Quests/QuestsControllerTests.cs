@@ -460,6 +460,12 @@ namespace Pit.Tests.UI.Quests
             Begin("without_thinking");
             Assert.That((view.RewardHeader.gameObject.activeSelf, Opens()), Is.EqualTo((true, "")));
 
+            Begin("something_to_hold");
+            var hire = ShownRewards(view).Single();
+            Assert.That((hire.Name.text, hire.Amount.text, hire.Mark.gameObject.activeSelf), Is.EqualTo(("Free hire", "+1", true)));
+            Assert.That(hire.Mark.sprite, Is.SameAs(view.RewardCharacters), "the character places' icon");
+            Assert.That(Opens(), Is.EqualTo("Opens Fields"));
+
             void Begin(string quest)
             {
                 var taken = stage.Sim.EntityManager.GetBuffer<ActiveQuest>(stage.Sim.QuestLogEntity);

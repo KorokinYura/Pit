@@ -10,7 +10,7 @@ namespace Pit.Presentation.Roster
         private readonly List<QuestReward> _rewardItems;
         private readonly List<ContentId> _opensLocations;
 
-        public QuestFacts(ContentId id, bool isRepeatable, IEnumerable<QuestObjective> objectives, int rewardGold, IEnumerable<QuestReward> rewardItems, int rewardSlots, ContentId giver = default, bool isTraining = false, IEnumerable<ContentId>? opensLocations = null)
+        public QuestFacts(ContentId id, bool isRepeatable, IEnumerable<QuestObjective> objectives, int rewardGold, IEnumerable<QuestReward> rewardItems, int rewardSlots, ContentId giver = default, bool isTraining = false, IEnumerable<ContentId>? opensLocations = null, int rewardFreeHires = 0)
         {
             Id = id;
             IsRepeatable = isRepeatable;
@@ -18,6 +18,7 @@ namespace Pit.Presentation.Roster
             RewardGold = rewardGold;
             _rewardItems = new List<QuestReward>(rewardItems);
             RewardSlots = rewardSlots;
+            RewardFreeHires = rewardFreeHires;
             Giver = giver;
             IsTraining = isTraining;
             _opensLocations = new List<ContentId>(opensLocations ?? new ContentId[0]);
@@ -37,6 +38,9 @@ namespace Pit.Presentation.Roster
 
         /// <summary>The active character slots it adds.</summary>
         public int RewardSlots { get; }
+
+        /// <summary>The hires that cost nothing it adds.</summary>
+        public int RewardFreeHires { get; }
 
         /// <summary>Opened by its claim, in the quest's order.</summary>
         public IReadOnlyList<ContentId> OpensLocations => _opensLocations;

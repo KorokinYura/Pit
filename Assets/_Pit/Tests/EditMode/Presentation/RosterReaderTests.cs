@@ -384,6 +384,21 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
+        public void FreeHires_AreTheWallets_ChangeIsSeen()
+        {
+            _sim.Tick();
+            Read();
+            Assert.That(Snapshot.FreeHires, Is.Zero);
+            uint version = _reader.Snapshot.Version;
+
+            _sim.FreeHires = 1;
+            ReadNextTick();
+
+            Assert.That(Snapshot.FreeHires, Is.EqualTo(1));
+            Assert.That(_reader.Snapshot.Version, Is.GreaterThan(version));
+        }
+
+        [Test]
         public void UnchangedWorld_SnapshotNotReplaced()
         {
             var group = _sim.CreateGroup(Hire("a"));

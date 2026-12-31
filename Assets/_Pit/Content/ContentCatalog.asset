@@ -80,6 +80,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: dd25dc1aae3ef7c4a9e2c16aed33d398, type: 2}
   - {fileID: 11400000, guid: e4472595be560734bac1285d7a8a0391, type: 2}
   - {fileID: 11400000, guid: 9246bec1628741409a4c162ad8d1abda, type: 2}
+  - {fileID: 11400000, guid: 70477f59a8154d0fb1df75509ac0ed0e, type: 2}
   - {fileID: 11400000, guid: 63cac298c969ffa4682c2932c7b708cc, type: 2}
   - {fileID: 11400000, guid: 701523a94ffa4c5eb2d7c914d0fd2a14, type: 2}
   - {fileID: 11400000, guid: 31372d6acae2474a81b8929dd55410d8, type: 2}

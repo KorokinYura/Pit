@@ -30,7 +30,7 @@ namespace Pit.ContentAssets
         public List<QuestObjectiveEntry> Objectives = new List<QuestObjectiveEntry>();
         [Tooltip("A quest that must be completed first; empty for none.")]
         public QuestAsset? Requires;
-        [Tooltip("Can be taken again after it is claimed. A repeatable quest can't raise the active character limit.")]
+        [Tooltip("Can be taken again after it is claimed. A repeatable quest can't raise the active character limit or give free hires.")]
         public bool IsRepeatable;
         [Tooltip("A step of the training: it can't be abandoned or repeated. All of them are one chain; the one without Requires is taken when a game begins. Those without a Giver come after those with one and are taken by themselves when their Requires is claimed.")]
         public bool IsTraining;
@@ -40,6 +40,9 @@ namespace Pit.ContentAssets
         public int RewardGold;
         [Min(0)]
         public int RewardActiveCharacterSlots;
+        [Tooltip("Hires of any class that cost nothing, on top of the game's own (FreeHires of the config). A repeatable quest can't give one.")]
+        [Min(0)]
+        public int RewardFreeHires;
         public List<QuestRewardEntry> RewardItems = new List<QuestRewardEntry>();
         [Tooltip("The locations its claim opens; the hub opens the village and Recall.")]
         public List<LocationAsset> OpensLocations = new List<LocationAsset>();

@@ -478,6 +478,7 @@ namespace Pit.Sim.Content
         public bool IsRepeatable;
         public int RewardGold;
         public int RewardActiveCharacterSlots;
+        public int RewardFreeHires;
         public List<QuestRewardDefinition> RewardItems = new List<QuestRewardDefinition>();
         /// <summary>A step of the training; its quests are one chain.</summary>
         public bool IsTraining;
@@ -492,13 +493,13 @@ namespace Pit.Sim.Content
         public QuestObjectiveKind Kind;
         /// <summary>Kill and HitEnemy only.</summary>
         public string? Enemy;
-        /// <summary>Kill only; null = any location.</summary>
+        /// <summary>Kill (null = any location) and Visit only.</summary>
         public string? Location;
         /// <summary>BringItems, WearItem and Craft only.</summary>
         public string? Item;
         /// <summary>TalkTo only.</summary>
         public string? Npc;
-        /// <summary>Kills, items, hits, crafts, or the level to reach; 1 for the others.</summary>
+        /// <summary>Kills, items, hits, crafts, the level to reach, or characters; 1 for the others.</summary>
         public int Count = 1;
     }
 

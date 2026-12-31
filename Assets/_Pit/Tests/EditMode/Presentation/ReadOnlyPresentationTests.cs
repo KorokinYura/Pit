@@ -951,7 +951,7 @@ namespace Pit.Tests.Presentation
                 container.Resolve<Controls>().Start();
             }
 
-            for (int tick = 0; tick < Ticks; tick++)
+            for (int tick = 0; tick < (steps.Length + 1) * stepTicks; tick++)
             {
                 int step = tick / stepTicks;
                 if (tick % stepTicks == 0)

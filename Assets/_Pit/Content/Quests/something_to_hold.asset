@@ -31,6 +31,7 @@ MonoBehaviour:
   IsRetired: 0
   RewardGold: 0
   RewardActiveCharacterSlots: 0
+  RewardFreeHires: 1
   RewardItems: []
   OpensLocations:
   - {fileID: 11400000, guid: 82301a920efabdd4b9f0922917a9b2d7, type: 2}

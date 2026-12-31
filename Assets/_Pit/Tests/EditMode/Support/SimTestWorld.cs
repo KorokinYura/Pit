@@ -223,7 +223,14 @@ namespace Pit.Tests.Support
         public long Gold
         {
             get => GetSingleton<PlayerWallet>().Gold;
-            set => SetSingleton(new PlayerWallet { Gold = value });
+            set => SetSingleton(new PlayerWallet { Gold = value, FreeHires = FreeHires });
+        }
+
+        /// <summary>The wallet's free hires, without the economy's own.</summary>
+        public int FreeHires
+        {
+            get => GetSingleton<PlayerWallet>().FreeHires;
+            set => SetSingleton(new PlayerWallet { Gold = Gold, FreeHires = value });
         }
 
         public int CountEntitiesWith<T>()

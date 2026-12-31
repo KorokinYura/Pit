@@ -199,8 +199,8 @@ namespace Pit.UI.Tavern
             if (read.HasEconomy)
             {
                 var economy = read.Economy;
-                long cost = economy.CalculateHireCost(read.HiredCount);
-                _view.DrawPrice(cost, read.Gold < cost, economy.FreeHiresLeft(read.HiredCount));
+                long cost = economy.CalculateHireCost(read.HiredCount, read.FreeHires);
+                _view.DrawPrice(cost, read.Gold < cost, economy.FreeHiresLeft(read.HiredCount, read.FreeHires));
             }
 
             DrawHire();

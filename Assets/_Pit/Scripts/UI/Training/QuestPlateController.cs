@@ -177,7 +177,7 @@ namespace Pit.UI.Training
                 var objective = quest.Objectives[o];
                 if (!isSame)
                 {
-                    _view.DrawObjective(o, _lines.AppendNeed(_text.Clear(), objective));
+                    _view.DrawObjective(o, _lines.AppendShortNeed(_text.Clear(), objective));
                 }
 
                 if (!isSame || progress[o] != _progress[o])

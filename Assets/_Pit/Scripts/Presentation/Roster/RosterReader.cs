@@ -112,7 +112,9 @@ namespace Pit.Presentation.Roster
 
             _next.Clear();
             _next.ActiveLimit = limit.Value;
-            _next.Gold = _wallet.TryGetSingleton<PlayerWallet>(out var wallet) ? wallet.Gold : 0;
+            var wallet = _wallet.TryGetSingleton<PlayerWallet>(out var found) ? found : default;
+            _next.Gold = wallet.Gold;
+            _next.FreeHires = wallet.FreeHires;
             ReadGroups(config, leveling);
             ReadPool(config, leveling);
             if (_next.IsSameAs(Snapshot.Value))

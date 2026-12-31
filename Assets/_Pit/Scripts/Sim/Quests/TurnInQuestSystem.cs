@@ -15,8 +15,8 @@ namespace Pit.Sim.Quests
 {
     /// <summary>
     /// Claims finished quests: from anywhere, or beside the NPC that gave the quest (QuestGivers). Objectives are checked now: Kill, TalkTo, HitEnemy,
-    /// Autobattle and Craft by their stored progress, BringItems by the stash's count, ReachLevel, WearItem and LearnSkill by the hired characters. A claim takes the brought items from the
-    /// stash, adds the reward items to it, or locked to the bag of the character who claims from an NPC, pays the reward gold, raises the active character limit, opens the quest's locations, and moves the quest
+    /// Autobattle, Craft and Visit by their stored progress, BringItems by the stash's count, ReachLevel, WearItem, LearnSkill and Hire by the hired characters. A claim takes the brought items from the
+    /// stash, adds the reward items to it, or locked to the bag of the character who claims from an NPC, pays the reward gold and free hires, raises the active character limit, opens the quest's locations, and moves the quest
     /// from the active list to the completed one. The training quest after it that no NPC gives is taken with the claim, into a full log too. Rejects a quest that is not active or not finished,
     /// and one whose reward items don't all fit the stash once the brought items are gone: it stays finished. The bag
     /// has to have the room before, since the brought items free none there. Requests are
@@ -128,7 +128,9 @@ namespace Pit.Sim.Quests
                     TakeBrought(ref quest, new InventoryEditor(inventories[stashEntity], content, stashCapacity));
                 }
 
-                SystemAPI.GetSingletonRW<PlayerWallet>().ValueRW.Gold += quest.RewardGold;
+                ref var wallet = ref SystemAPI.GetSingletonRW<PlayerWallet>().ValueRW;
+                wallet.Gold += quest.RewardGold;
+                wallet.FreeHires += quest.RewardFreeHires;
                 SystemAPI.GetSingletonRW<ActiveCharacterLimit>().ValueRW.Value += quest.RewardActiveCharacterSlots;
                 if (quest.OpensLocations.Length > 0)
                 {
@@ -223,7 +225,7 @@ namespace Pit.Sim.Quests
             }
         }
 
-        /// <summary>What is counted (kills, talks, hits, crafts) by its stored progress; the others are checked now, as items may have moved earlier in the tick.</summary>
+        /// <summary>What is counted (kills, talks, hits, crafts, visits) by its stored progress; the others are checked now, as items may have moved earlier in the tick.</summary>
         private bool IsFinished(ref QuestBlob quest, ActiveQuest active, ref ObjectiveProgress progress)
         {
             for (int o = 0; o < quest.Objectives.Length; o++)

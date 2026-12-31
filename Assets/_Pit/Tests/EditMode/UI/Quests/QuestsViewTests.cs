@@ -114,6 +114,36 @@ namespace Pit.Tests.UI.Quests
             }
         }
 
+        /// <summary>At its full count, the longest it gets.</summary>
+        [Test]
+        public void ShippedObjectives_FitTheirLine()
+        {
+            Restage(Catalog(), new ShippedContent().Create());
+            var line = OpenTaken("two_is_a_company").Lines[0];
+            var lines = new QuestLines(_stage.Panel.Assets);
+            var quests = _stage.Panel.Quests.Snapshot.Value.Quests;
+            Assert.That(quests, Is.Not.Empty, "precondition");
+
+            foreach (var objective in quests.SelectMany(quest => quest.Objectives))
+            {
+                AssertFits(line.Text, lines.AppendObjective(new StringBuilder(), objective, objective.Count, true).ToString());
+            }
+        }
+
+        /// <summary>The line doesn't say that the dead and other groups don't count.</summary>
+        [Test]
+        public void VisitLine_TooltipSaysWhoCounts_HireLineNothing()
+        {
+            Restage(Catalog(), new ShippedContent().Create());
+            var view = OpenTaken("two_is_a_company");
+
+            _stage.Panel.Hover(view.Lines[0].Tip);
+            Assert.That(_stage.Panel.Tooltip.gameObject.activeSelf, Is.False);
+
+            _stage.Panel.Hover(view.Lines[1].Tip);
+            Assert.That(Tip().Body, Is.EqualTo("Living characters of one group, there at the same time."));
+        }
+
         /// <summary>Review Focus 4: a row given another quest under a still pointer says that one's name, and nothing once emptied.</summary>
         [Test]
         public void Row_AnotherQuestUnderStillPointer_TooltipFollows()
@@ -283,6 +313,17 @@ namespace Pit.Tests.UI.Quests
         private (string Name, string Body) Tip()
         {
             return (_stage.Panel.Tooltip.Name.text, _stage.Panel.Tooltip.Description.text);
+        }
+
+        private QuestsView OpenTaken(string quest)
+        {
+            var taken = _stage.Sim.EntityManager.GetBuffer<ActiveQuest>(_stage.Sim.QuestLogEntity);
+            taken.Clear();
+            taken.Add(new ActiveQuest { QuestId = new ContentId(quest) });
+            _stage.Refresh();
+            _stage.Panel.Windows.Open(WindowId.Quests);
+            _stage.Refresh();
+            return View();
         }
 
         private QuestsView OpenOnBoard()

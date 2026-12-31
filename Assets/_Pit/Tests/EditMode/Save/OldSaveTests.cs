@@ -11,6 +11,7 @@ using Pit.Sim.Quests;
 using Pit.Sim.Roster;
 using Pit.Tests.Support;
 using Unity.Entities;
+using Unity.Mathematics;
 
 namespace Pit.Tests.Save
 {
@@ -22,6 +23,7 @@ namespace Pit.Tests.Save
     {
         private const string Outpost = "outpost";
         private const string Craft = "something_to_hold";
+        private const string Company = "two_is_a_company";
         /// <summary>The filled slots a stash of <see cref="LoadedSmall"/> takes.</summary>
         private const int SmallStash = 5;
         /// <summary>From before the demo; all of them fill the log of <see cref="LoadedSmall"/>.</summary>
@@ -180,6 +182,7 @@ namespace Pit.Tests.Save
             Assert.That(sim.RejectionReasons(), Is.Empty);
             Assert.That(sim.CompletedQuests, Has.Member(new ContentId(Craft)));
             Assert.That(sim.OpenOf("fields"), Is.EqualTo(new[] { "fields" }));
+            Assert.That(sim.FreeHires, Is.EqualTo(1));
         }
 
         /// <summary>What it kept counts, wherever it lies, and is left there; more than the king gives is no reason to give less of the rest.</summary>
@@ -243,21 +246,95 @@ namespace Pit.Tests.Save
             Assert.That(KingsRewards(sim), Is.EqualTo(isCrafted ? (0, 0, 0) : (1, 2, 2)));
         }
 
-        /// <summary>Claimed, the step is behind it: nothing is taken or given again.</summary>
+        /// <summary>
+        /// Made before the last step was built, when the craft gave no free hire: the save gets both, and nothing of the king's again. A
+        /// character hired before counts, and the hire stays for another.
+        /// </summary>
         [Test]
-        public void SaveAfterTheCraft_GetsNothing()
+        public void SaveAfterTheCraft_GetsTheCompany([Values] bool hasTwo)
         {
             var save = SaveAfterTheKing();
             save.CompletedQuests.Add(Id(Craft));
+            if (hasTwo)
+            {
+                save.Characters.Add(new CharacterRecord { Id = 90, Name = "Mira", ClassId = Id("warrior"), Level = 1 });
+            }
+
+            using var sim = Loaded(_serializer.Serialize(save), out var report);
+            sim.Tick(2);
+
+            Assert.That(report.Warnings, Is.Empty);
+            Assert.That(TakenKeys(sim), Is.EqualTo(new[] { Id(Company) }));
+            Assert.That(sim.ActiveQuests[0].Progress.x, Is.EqualTo(hasTwo ? 2 : 1));
+            Assert.That(sim.FreeHires, Is.EqualTo(1));
+            Assert.That(KingsRewards(sim), Is.EqualTo((0, 0, 0)));
+
+            string again = _serializer.Serialize(_writer.Write(sim.World));
+            using var second = Loaded(again, out _);
+            Assert.That((second.FreeHires, second.ActiveQuests.Length), Is.EqualTo((1, 1)), "given once");
+        }
+
+        /// <summary>A save that knows the free hires has had its one with the claim, used or not: a step built later brings no second.</summary>
+        [Test]
+        public void SaveWithFreeHires_BeforeALaterStep_GetsNoMore([Values(0, 1)] int left)
+        {
+            var save = SaveAfterTheKing();
+            save.CompletedQuests.Add(Id(Craft));
+            save.FreeHires = left;
+
+            using var sim = Loaded(_serializer.Serialize(save), out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            Assert.That(TakenKeys(sim), Is.EqualTo(new[] { Id(Company) }), "precondition: a step it never had");
+            Assert.That(sim.FreeHires, Is.EqualTo(left));
+        }
+
+        /// <summary>The visit is behind them once met: saved and loaded in the village, the step is claimed there.</summary>
+        [Test]
+        public void MetVisit_SavedAndLoaded_ClaimedFromTheVillage()
+        {
+            var save = SaveAfterTheKing();
+            save.CompletedQuests.Add(Id(Craft));
+            save.OpenedLocations!.Add(Id("fields"));
+            save.Characters.Add(new CharacterRecord { Id = 90, Name = "Mira", ClassId = Id("healer"), Level = 1 });
+            save.Groups.Clear();
+            string again;
+            using (var first = Loaded(_serializer.Serialize(save), out _))
+            {
+                var group = first.CreateGroup(first.FindCharacter("Bran"), first.FindCharacter("Mira"));
+                first.SendGroup(group, "fields");
+                first.Tick();
+                first.Recall(group);
+                Assert.That(first.RejectionReasons(), Is.Empty, "precondition");
+                Assert.That(first.ActiveQuests.Single().Progress.xy, Is.EqualTo(new int2(2, 2)), "precondition: met");
+                again = _serializer.Serialize(_writer.Write(first.World));
+            }
+
+            using var sim = Loaded(again, out var report);
+            sim.Tick(2);
+            Assert.That(sim.ActiveQuests.Single().Progress.xy, Is.EqualTo(new int2(2, 2)));
+            sim.TurnInQuest(Company);
+
+            Assert.That(report.Warnings, Is.Empty);
+            Assert.That(sim.RejectionReasons(), Is.Empty);
+            Assert.That(sim.CompletedQuests, Has.Member(new ContentId(Company)));
+        }
+
+        /// <summary>Claimed, the last step is behind it: nothing is taken or given again.</summary>
+        [Test]
+        public void SaveAfterTheCompany_GetsNothing()
+        {
+            var save = SaveAfterTheKing();
+            save.CompletedQuests.AddRange(new[] { Craft, Company }.Select(Id));
 
             using var sim = Loaded(_serializer.Serialize(save), out var report);
 
             Assert.That(report.Warnings, Is.Empty);
             Assert.That(sim.ActiveQuests, Is.Empty);
-            Assert.That(KingsRewards(sim), Is.EqualTo((0, 0, 0)));
+            Assert.That((KingsRewards(sim), sim.FreeHires), Is.EqualTo(((0, 0, 0), 0)));
         }
 
-        /// <summary>A later step without a giver, missing in a save made before it was built, is taken; only the NPC's last rewards are ever made up for.</summary>
+        /// <summary>A later step without a giver, missing in a save made before it was built, is taken; of the rewards before it only an NPC's items and the free hires are made up for.</summary>
         [Test]
         public void SaveBeforeALaterStep_TakesIt_GivesNothing()
         {
@@ -485,6 +562,8 @@ namespace Pit.Tests.Save
             save.ActiveQuests.Clear();
             save.CompletedQuests.AddRange(KingsAndBefore());
             save.OpenedLocations = Shipped.Where(key => key != "fields").Select(Id).ToList();
+            // That build knew no free hires.
+            save.FreeHires = null;
             return save;
         }
 

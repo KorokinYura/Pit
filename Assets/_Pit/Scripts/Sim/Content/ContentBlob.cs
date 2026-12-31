@@ -807,6 +807,7 @@ namespace Pit.Sim.Content
         public bool IsRepeatable;
         public int RewardGold;
         public int RewardActiveCharacterSlots;
+        public int RewardFreeHires;
         public BlobArray<QuestRewardBlob> RewardItems;
         /// <summary>A step of the training: it can't be abandoned, and windows and the quest plate follow it.</summary>
         public bool IsTraining;
@@ -822,7 +823,7 @@ namespace Pit.Sim.Content
     {
         public QuestObjectiveKind Kind;
         public ContentId EnemyId;
-        /// <summary>None for any location.</summary>
+        /// <summary>A Kill's: none for any location. A Visit's.</summary>
         public ContentId LocationId;
         /// <summary>TalkTo only.</summary>
         public ContentId NpcId;

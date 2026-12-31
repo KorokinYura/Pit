@@ -5,12 +5,6 @@
 - A quest's text says why, its objectives say what and how many. So a text names no numbers.
 - **NPC** lines are said one after another before the quest is taken, **Met** when a character talks to the NPC while the quest is taken, **Done** when it is claimed at the NPC. A main quest has a short order for a text, signed by Odo.
 
-## The training
-
-### `two_is_a_company`: Two is a company
-
-One sellsword is a nuisance. Two is a company. Hire another in the tavern and go to the fields together. The duke pays for this one. Only this one. Odo
-
 ## The main chain
 
 ### `bread_for_an_army`: Bread for an army

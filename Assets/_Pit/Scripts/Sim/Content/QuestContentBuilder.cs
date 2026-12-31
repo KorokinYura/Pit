@@ -35,14 +35,15 @@ namespace Pit.Sim.Content
                 entry.IsRepeatable = definition.IsRepeatable;
                 entry.RewardGold = definition.RewardGold;
                 entry.RewardActiveCharacterSlots = definition.RewardActiveCharacterSlots;
+                entry.RewardFreeHires = definition.RewardFreeHires;
                 entry.IsTraining = definition.IsTraining;
                 entry.IsRetired = definition.IsRetired;
                 BuildOpenedLocations(ref builder, ref entry, definition, ids);
-                bool hasBadRewards = definition.RewardGold < 0 || definition.RewardActiveCharacterSlots < 0
-                    || (definition.IsRepeatable && definition.RewardActiveCharacterSlots > 0);
+                bool hasBadRewards = definition.RewardGold < 0 || definition.RewardActiveCharacterSlots < 0 || definition.RewardFreeHires < 0
+                    || (definition.IsRepeatable && (definition.RewardActiveCharacterSlots > 0 || definition.RewardFreeHires > 0));
                 if (definition.Objectives.Count == 0 || definition.Objectives.Count > ActiveQuest.MaxObjectives || hasBadRewards)
                 {
-                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Quest '{definition.Key}' needs 1…{ActiveQuest.MaxObjectives} objectives, non-negative rewards and no character slots if repeatable.");
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Quest '{definition.Key}' needs 1…{ActiveQuest.MaxObjectives} objectives, non-negative rewards and no character slots or free hires if repeatable.");
                 }
 
                 var objectives = builder.Allocate(ref entry.Objectives, definition.Objectives.Count);
@@ -79,8 +80,9 @@ namespace Pit.Sim.Content
 
         /// <summary>
         /// Each kind names what it counts and nothing else: Kill an enemy (and maybe a location), HitEnemy an enemy, BringItems an
-        /// item, WearItem equipment, Craft an item a recipe takes, TalkTo an NPC, the others nothing. Count is at least 1, a level at least 2 since every
-        /// character starts at level 1, and 1 for what is done or not.
+        /// item, WearItem equipment, Craft an item a recipe takes, TalkTo an NPC, Visit a location where characters are units, the others nothing. Count is at least 1,
+        /// a level at least 2 since every character starts at level 1, Hire and Visit at least 2 since one is always there, and 1 for what is
+        /// done or not.
         /// </summary>
         private QuestObjectiveBlob BuildObjective(QuestObjectiveDefinition definition, List<ItemDefinition> itemDefinitions, List<RecipeDefinition> recipeDefinitions, KnownIds ids, string questKey)
         {
@@ -103,6 +105,8 @@ namespace Pit.Sim.Content
                 QuestObjectiveKind.HitEnemy => named == (true, false, false, false) && objective.Count >= 1,
                 QuestObjectiveKind.WearItem => named == (false, false, true, false) && objective.Count == 1 && IsEquipment(definition.Item, itemDefinitions),
                 QuestObjectiveKind.Craft => named == (false, false, true, false) && objective.Count >= 1 && IsIngredient(definition.Item, recipeDefinitions),
+                QuestObjectiveKind.Hire => named == (false, false, false, false) && objective.Count >= 2,
+                QuestObjectiveKind.Visit => named == (false, true, false, false) && objective.Count >= 2 && !ids.Hubs.Contains(objective.LocationId),
                 QuestObjectiveKind.LearnSkill or QuestObjectiveKind.Autobattle => named == (false, false, false, false) && objective.Count == 1,
                 _ => false,
             };

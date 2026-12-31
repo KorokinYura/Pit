@@ -37,7 +37,7 @@ namespace Pit.Tests.UI.Training
         }
 
         [Test]
-        public void EachStep_ShowsWhatWasTaught([Range(0, 8)] int step)
+        public void EachStep_ShowsWhatWasTaught([Range(0, 10)] int step)
         {
             Begin(step, true);
 

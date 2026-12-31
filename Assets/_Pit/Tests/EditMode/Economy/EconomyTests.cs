@@ -161,9 +161,9 @@ namespace Pit.Tests.Economy
         public void HireCost_FreeHiresThenCost()
         {
             var rules = Rules();
-            Assert.That(rules.CalculateHireCost(0), Is.EqualTo(0));
-            Assert.That(rules.CalculateHireCost(1), Is.EqualTo(1000));
-            Assert.That(rules.CalculateHireCost(5), Is.EqualTo(1000));
+            Assert.That(rules.CalculateHireCost(0, 0), Is.EqualTo(0));
+            Assert.That(rules.CalculateHireCost(1, 0), Is.EqualTo(1000));
+            Assert.That(rules.CalculateHireCost(5, 0), Is.EqualTo(1000));
         }
 
         /// <summary>The plan's authoring economy, which charges for hiring unlike TestConfig.</summary>

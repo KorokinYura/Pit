@@ -235,7 +235,7 @@ namespace Pit.Tests.Presentation
             Assert.That(hunt.Objectives, Is.EqualTo(new[] { new QuestObjective(QuestObjectiveKind.Kill, new ContentId("rat"), new ContentId("field"), default, 3) }));
             Assert.That(hunt.RewardItems, Is.EqualTo(new[] { new QuestReward(new ContentId("rage_potion"), 1) }));
             var king = Quest("king_slayer");
-            Assert.That((king.IsRepeatable, king.RewardGold, king.RewardSlots), Is.EqualTo((false, 100, 1)));
+            Assert.That((king.IsRepeatable, king.RewardGold, king.RewardSlots, king.RewardFreeHires), Is.EqualTo((false, 100, 1, 0)));
         }
 
         /// <summary>Review Focus 3: a steady frame reads and allocates nothing, with quests taken of every kind.</summary>

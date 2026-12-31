@@ -19,6 +19,8 @@ namespace Pit.Save.Records
         public ulong NextPersistentId;
         public uint RandomState;
         public long Gold;
+        /// <summary>The wallet's, from quests; null in a save from before there were any, which may be owed one (OwedSteps).</summary>
+        public int? FreeHires;
         public int ActiveCharacterLimit;
         /// <summary>Ordered by PersistentId.</summary>
         public List<CharacterRecord> Characters = new List<CharacterRecord>();

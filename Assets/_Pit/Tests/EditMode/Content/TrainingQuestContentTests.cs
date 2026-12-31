@@ -76,6 +76,18 @@ namespace Pit.Tests.Content
             Assert.That((built.Objectives[0].Kind, built.Objectives[0].ItemId, built.Objectives[0].Count), Is.EqualTo((QuestObjectiveKind.Craft, new ContentId("leather"), 2)));
         }
 
+        [Test]
+        public void Build_HireAndVisit_Kept()
+        {
+            using var blob = new ContentBlobBuilder().Build(_training.Create(
+                new QuestObjectiveDefinition { Kind = QuestObjectiveKind.Hire, Count = 2 },
+                new QuestObjectiveDefinition { Kind = QuestObjectiveKind.Visit, Location = "field", Count = 3 }));
+
+            ref var built = ref blob.Value.Quests[blob.Value.FindQuest(new ContentId(TrainingContent.Second))];
+            Assert.That((built.Objectives[0].Kind, built.Objectives[0].Count), Is.EqualTo((QuestObjectiveKind.Hire, 2)));
+            Assert.That((built.Objectives[1].Kind, built.Objectives[1].LocationId, built.Objectives[1].Count), Is.EqualTo((QuestObjectiveKind.Visit, new ContentId("field"), 3)));
+        }
+
         /// <summary>One that is taken by itself starts at zero, so a king killed before it would be waited for.</summary>
         [Test]
         public void Build_StepWithoutAGiver_KillInALocation_Throws()
@@ -114,6 +126,13 @@ namespace Pit.Tests.Content
             yield return new QuestObjectiveDefinition { Kind = QuestObjectiveKind.Craft };
             yield return new QuestObjectiveDefinition { Kind = QuestObjectiveKind.Craft, Item = "leather", Count = 0 };
             yield return new QuestObjectiveDefinition { Kind = QuestObjectiveKind.Craft, Item = "leather", Enemy = "rat" };
+            yield return new QuestObjectiveDefinition { Kind = QuestObjectiveKind.Hire };
+            yield return new QuestObjectiveDefinition { Kind = QuestObjectiveKind.Hire, Count = 2, Location = "field" };
+            yield return new QuestObjectiveDefinition { Kind = QuestObjectiveKind.Visit, Count = 2 };
+            yield return new QuestObjectiveDefinition { Kind = QuestObjectiveKind.Visit, Count = 1, Location = "field" };
+            yield return new QuestObjectiveDefinition { Kind = QuestObjectiveKind.Visit, Count = 2, Location = "field", Enemy = "rat" };
+            // Nobody is a unit there.
+            yield return new QuestObjectiveDefinition { Kind = QuestObjectiveKind.Visit, Count = 2, Location = "hub" };
             // No recipe takes it, though one makes it.
             yield return new QuestObjectiveDefinition { Kind = QuestObjectiveKind.Craft, Item = "long_sword" };
         }

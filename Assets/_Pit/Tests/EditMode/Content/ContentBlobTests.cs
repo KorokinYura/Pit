@@ -65,6 +65,25 @@ namespace Pit.Tests.Content
             Assert.That(content.GivesQuest(default), Is.False);
         }
 
+        /// <summary>Not a repeatable one's: it would be a free hire a claim.</summary>
+        [Test]
+        public void Build_QuestsFreeHires_Kept_NoneNegativeOrRepeatable()
+        {
+            var definitions = new TestContent().Create();
+            definitions.Quests.Find(quest => quest.Key == "king_slayer").RewardFreeHires = 2;
+            using var blob = new ContentBlobBuilder().Build(definitions);
+            ref var content = ref blob.Value;
+            Assert.That(content.Quests[content.FindQuest(new ContentId("king_slayer"))].RewardFreeHires, Is.EqualTo(2));
+            Assert.That(content.Quests[content.FindQuest(new ContentId("rat_hunt"))].RewardFreeHires, Is.Zero);
+
+            foreach (var (key, hires) in new[] { ("king_slayer", -1), ("rat_hunt", 1) })
+            {
+                var broken = new TestContent().Create();
+                broken.Quests.Find(quest => quest.Key == key).RewardFreeHires = hires;
+                Assert.That(() => new ContentBlobBuilder().Build(broken), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains(key));
+            }
+        }
+
         /// <summary>A retired quest may require a retired one, or a live one.</summary>
         [Test]
         public void Build_RetiredQuests_Kept()

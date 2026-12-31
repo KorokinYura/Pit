@@ -29,7 +29,7 @@ The living design of Pit, split by system. It says what the game's rules **are n
 | [character-graphics.md](character-graphics.md) | Character graphics in the new look (one drawn side, bare body with hair and beard layers, cloak, the redrawn enemies, bodies lying until Rejoin, Recall or a resurrection), map graphics (ground blends, see-through props) |
 | [weapon-motions.md](weapon-motions.md) | Stances and strikes by weapon, built and planned |
 | [demo.md](demo.md), [demo-story.md](demo-story.md), [demo-texts.md](demo-texts.md) | Planned: the demo for friends (locations, bosses, siege, sound), its story and quests, their texts |
-| [new-game-and-tutorial.md](new-game-and-tutorial.md) | The main menu with the save slots, the start of a new game, the training with its quest plate; planned: the training's last step |
+| [new-game-and-tutorial.md](new-game-and-tutorial.md) | The main menu with the save slots, the start of a new game, the training with its quest plate |
 | [tracking.md](tracking.md) | Planned: the group report and the bestiary |
 
 ## 1. Concept

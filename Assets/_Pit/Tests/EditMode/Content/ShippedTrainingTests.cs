@@ -23,7 +23,7 @@ namespace Pit.Tests.Content
     {
         private static readonly string[] Chain =
         {
-            "report_to_the_sergeant", "straw_man", "rats_in_the_stores", "worth_teaching", "without_thinking", "no_water_today", "nothing_stays_buried", "fat_on_our_bread", "the_rat_king", "something_to_hold",
+            "report_to_the_sergeant", "straw_man", "rats_in_the_stores", "worth_teaching", "without_thinking", "no_water_today", "nothing_stays_buried", "fat_on_our_bread", "the_rat_king", "something_to_hold", "two_is_a_company",
         };
 
         private readonly ContentDefinitions _content = new ShippedContent().Create();
@@ -51,6 +51,8 @@ namespace Pit.Tests.Content
                 (Chain[7], QuestObjectiveKind.Kill, "big_rat", null),
                 (Chain[8], QuestObjectiveKind.Kill, "rat_king", (string?)"cellar"),
                 (Chain[9], QuestObjectiveKind.Craft, "kings_fang", null),
+                (Chain[10], QuestObjectiveKind.Hire, null, null),
+                (Chain[10], QuestObjectiveKind.Visit, null, "fields"),
             }));
         }
 
@@ -64,6 +66,17 @@ namespace Pit.Tests.Content
             Assert.That(Quest(9).OpensLocations, Is.EqualTo(new[] { "fields" }));
             Assert.That(_content.Quests.SelectMany(quest => quest.OpensLocations), Has.None.EqualTo("field"), "the old field is of the old saves");
             Assert.That(Training().Take(8).SelectMany(quest => quest.OpensLocations), Is.Empty);
+        }
+
+        /// <summary>The free hire comes before the step that asks for a companion, and only there; the last claim pays for the way on. [Yura]</summary>
+        [Test]
+        public void Rewards_TheFreeHireInTime_ThenGoldAndPotions()
+        {
+            Assert.That(_content.Quests.Where(quest => quest.RewardFreeHires > 0).Select(quest => (quest.Key, quest.RewardFreeHires)), Is.EqualTo(new[] { (Chain[9], 1) }));
+            Assert.That(Quest(10).Objectives.Select(objective => objective.Count), Is.EqualTo(new[] { 2, 2 }));
+            Assert.That(Quest(10).RewardGold, Is.EqualTo(300));
+            Assert.That(Quest(10).RewardItems.Select(reward => (reward.Item, reward.Count)), Is.EqualTo(new[] { ("heal_potion", 5) }));
+            Assert.That(Quest(10).OpensLocations, Is.Empty);
         }
 
         /// <summary>The kills asked for, without one more: level 5 before the king. [Yura]</summary>

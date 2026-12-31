@@ -1,7 +1,5 @@
 # New game and tutorial
 
-Built, but the last step of [the training](#the-training), planned for the [demo](demo.md).
-
 ## The main menu
 
 - The game opens on a menu: Continue, New game, Settings, Credits, Exit. **[Yura]** Continue loads the slot played last and is off when there is none.
@@ -24,7 +22,7 @@ Built, but the last step of [the training](#the-training), planned for the [demo
 
 ## The training
 
-A chain of quests. An NPC of the camp explains each step in a few lines and gives a reward. The order may change while it is tried. **[Yura]** Who gives which: [demo-story.md](demo-story.md#who-gives-which-quest). The texts are the quests' own (`QuestAsset`), those of the last one [demo-texts.md](demo-texts.md#the-training)'s. The first quest is taken by itself, and none of them can be abandoned.
+A chain of quests. An NPC of the camp explains each step in a few lines and gives a reward. The order may change while it is tried. **[Yura]** Who gives which: [demo-story.md](demo-story.md#who-gives-which-quest). The texts are the quests' own (`QuestAsset`). The first quest is taken by itself, and none of them can be abandoned.
 
 | # | Quest | What it teaches |
 |---|---|---|
@@ -49,12 +47,12 @@ A chain of quests. An NPC of the camp explains each step in a few lines and give
 - Step 5 gives a few potions for the vipers. Step 8 gives ten health and ten mana potions, more than the rat king takes, so that some are left for later. **[Yura]** The big rats also drop a potion now and then, so that a character that has used up its own can go on without the shop.
 - Every recipe of the fang takes the same other ingredients. The king's quest gives them with the first fang and the king always drops some, so the first craft never needs farming elsewhere.
 - **Buttons appear step by step:** a window's button and key come with the quest that teaches it, but the groups window is there from the start, since only it has Rejoin. After the training all are there. **[Yura]** The inventory and the stats come with step 3, where the auto-attack's box is taught, the skills with step 4 (`UiConfig.TrainingSteps`). A character that has no quest left in the training sees them all, so a save never locks a window.
-- The group reaches the rat cellar by a passage in the ruins, which it finds by walking up to the door, and leaves it by one back ([world](world-and-locations.md#opening-locations)). Claiming the king's quest opens the village: from then on Recall and sending work. The quest of step 10 opens the fields; planned: it gives the free hire too.
+- The group reaches the rat cellar by a passage in the ruins, which it finds by walking up to the door, and leaves it by one back ([world](world-and-locations.md#opening-locations)). Claiming the king's quest opens the village: from then on Recall and sending work. The quest of step 10 opens the fields and gives the free hire.
 - The rat cellar is an ordinary location: no key, Rejoin works, and the king respawns after ten minutes (its zone's `RespawnTicks`), so a new player can't get stuck. **[Yura]**
 - The quests' gold, the king's stats and the zones' respawns are content. **[Yura]**
 - **The quest plate:** a small plate in the screen's top right corner shows the training quest's name, its objectives with their counters and, below them, the controls the step needs, each a mouse button or a key and what it does. **[Yura]** The keys are read from the input actions. Bruna's lines never name a control.
 - Once the objectives are met, and between two quests, the plate says only to talk to the sergeant. While the selected character is on autobattle, controls that do nothing then (orders, skills used by hand) give way to how to end it. A control that only leads to the objective's location is left out once the watched group is there. When nobody in the watched group lives, its one control is the groups window, for Rejoin. The plate takes no click, windows open clear of it, and the statistics stand left of it.
-- The training can't be skipped in the game; the debug panel's Complete training does it. Its progress is the quest log, saved like any quest. A save from before the demo has it completed. One whose last quest claimed was the king's, from before step 10 was built, gets that step as it loads, and in the stash whatever it holds fewer of than the king's quest gives.
+- The training can't be skipped in the game; the debug panel's Complete training does it. Its progress is the quest log, saved like any quest. A save from before the demo has it completed. One whose last quest claimed was the king's, from before step 10 was built, gets that step as it loads, and in the stash whatever it holds fewer of than the king's quest gives. One that claimed step 10 before step 11 was built gets step 11 and the free hire.
 - The last two steps are Odo's: each is taken by itself when the one before it is claimed, and is claimed from the quests window. Planned: the plate names that window once the step is met (now it keeps showing the met objective).
-- Planned for the last step: hiring and going to a location as a group as objectives, and a free hire as a reward: any class, at level 1, as every hire. **[Yura]**
+- The last step asks to hire and to go to a location as a group; the free hire is of any class, at level 1, as every hire. **[Yura]** A character hired earlier counts as the second one. With the last claim the training is over.
 - A character on autobattle in the cellar goes for the king by itself once the big rats are dead. **[Yura]**

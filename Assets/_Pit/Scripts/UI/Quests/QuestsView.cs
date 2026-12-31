@@ -27,6 +27,7 @@ namespace Pit.UI.Quests
         private const string RepeatableText = "Repeatable";
         private const string BringHint = "Counted in the stash, plain stacks only (enhanced items don't count, locked ones do); taken from it when the quest is claimed.";
         private const string LevelHint = "Any hired character's level.";
+        private const string VisitHint = "Living characters of one group, there at the same time.";
 
         public WindowView Frame = null!;
         [Tooltip("On the title band: the title in full when it is cut.")]
@@ -501,6 +502,8 @@ namespace Pit.UI.Quests
                     return BringHint;
                 case QuestObjectiveKind.ReachLevel:
                     return LevelHint;
+                case QuestObjectiveKind.Visit:
+                    return VisitHint;
                 default:
                     return "";
             }

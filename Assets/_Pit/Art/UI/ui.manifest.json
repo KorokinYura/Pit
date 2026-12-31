@@ -3752,7 +3752,7 @@
         "top": 0
       },
       "imageType": "Simple",
-      "note": "32x32: the character slots' reward row icon (a figure and a gold +)"
+      "note": "32x32: the reward row icon of the character slots and of the free hires (a figure and a gold +)"
     },
     {
       "name": "slot_big",
@@ -6178,7 +6178,7 @@
         {
           "part": "rewards",
           "lines": "3 per row",
-          "note": "Yura 2026-12-17, 11:39 (his reference): one row per reward, each 36 px (3 lines) as rewardRow; the gold first, then the items in the quest's order, then the character slots"
+          "note": "Yura 2026-12-17, 11:39 (his reference): one row per reward, each 36 px (3 lines) as rewardRow; the gold first, then the items in the quest's order, then the character slots. Builder: the free hires come last"
         }
       ],
       "rewardRow": {
@@ -6188,14 +6188,14 @@
         "slot": {
           "x": 0,
           "y": 0,
-          "note": "the bag's slot; the item's icon, tooltip and card (no padlock); gold and character slots: slot_back in colors.emptySlot with reward_gold / reward_characters"
+          "note": "the bag's slot; the item's icon, tooltip and card (no padlock); gold, character slots and free hires: slot_back in colors.emptySlot with reward_gold / reward_characters (both of the last two)"
         },
         "name": {
           "x": 42,
           "y": 4,
           "h": 12,
           "color": "text",
-          "note": "the item's name in its rarity's text color; 'Gold'; 'Character slots'; cut with an ellipsis"
+          "note": "the item's name in its rarity's text color; 'Gold'; 'Character slots'; 'Free hire'; cut with an ellipsis"
         },
         "amount": {
           "x": 42,
@@ -6203,7 +6203,7 @@
           "h": 12,
           "color": "digits",
           "widest": "99,999,999",
-          "note": "the gold grouped (NumberText.AppendAmount); an item's count; '+N' character slots"
+          "note": "the gold grouped (NumberText.AppendAmount); an item's count; '+N' character slots or free hires"
         }
       }
     },

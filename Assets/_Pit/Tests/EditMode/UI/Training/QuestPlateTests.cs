@@ -69,7 +69,7 @@ namespace Pit.Tests.UI.Training
 
         /// <summary>The quest's name, a row per objective with its counter, and the step's controls; every text fits its room.</summary>
         [Test]
-        public void EveryStep_SaysItsQuest_FitsThePlate([NUnit.Framework.Range(0, 9)] int step)
+        public void EveryStep_SaysItsQuest_FitsThePlate([NUnit.Framework.Range(0, 10)] int step)
         {
             HireByHand();
             Begin(step);
@@ -172,6 +172,16 @@ namespace Pit.Tests.UI.Training
             Assert.That((View.Objectives[0].Words.text, View.Objectives[0].Counter.text), Is.EqualTo(("Craft with King's fang", "1/1")));
         }
 
+        [Test]
+        public void LastStep_SaysBothInShortWords()
+        {
+            HireByHand();
+            Begin(10);
+            Frame();
+
+            Assert.That((View.Title.text, View.Objectives[0].Words.text, View.Objectives[1].Words.text), Is.EqualTo(("Two is a company", "Have 2 characters", "Go to Fields together")));
+        }
+
         /// <summary>On autobattle the lines that need manual control give way to how to end it; the others stay, and nothing is added where none gave way.</summary>
         [TestCase(0, new[] { "Autobattle off", "Drag the view", "Back to the character" })]
         [TestCase(1, new[] { "Autobattle off" })]
@@ -265,7 +275,7 @@ namespace Pit.Tests.UI.Training
 
         /// <summary>A load goes on with the plate as it was.</summary>
         [Test]
-        public void LoadedInEveryStep_SaysTheSame([NUnit.Framework.Range(0, 9)] int step)
+        public void LoadedInEveryStep_SaysTheSame([NUnit.Framework.Range(0, 10)] int step)
         {
             Hire();
             Begin(step, HalfOf(Config.TrainingSteps[step].Quest));
@@ -399,7 +409,7 @@ namespace Pit.Tests.UI.Training
                 progress[i] = quest.Objectives[i].Kind switch
                 {
                     QuestObjectiveKind.Kill or QuestObjectiveKind.HitEnemy => quest.Objectives[i].Count / 2,
-                    QuestObjectiveKind.ReachLevel => 1,
+                    QuestObjectiveKind.ReachLevel or QuestObjectiveKind.Hire => 1,
                     _ => 0,
                 };
             }

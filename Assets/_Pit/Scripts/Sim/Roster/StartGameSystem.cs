@@ -73,7 +73,7 @@ namespace Pit.Sim.Roster
                 }
 
                 var request = requests[i].Request;
-                var answer = rule.Check(request.Name, request.ClassId, true, request.Look, ref content.Value, economy, 0, wallet.Gold, out int classIndex);
+                var answer = rule.Check(request.Name, request.ClassId, true, request.Look, ref content.Value, economy, 0, wallet, out int classIndex);
                 if (answer != HireCheck.Allowed)
                 {
                     rejections.Reject(rule.ReasonOf(answer));
@@ -81,7 +81,7 @@ namespace Pit.Sim.Roster
                 }
 
                 ref var characterClass = ref content.Value.Classes[classIndex];
-                wallet.Gold -= economy.CalculateHireCost(0);
+                economy.PayHire(ref wallet, 0);
                 var stats = leveling.CalculateBaseStats(characterClass.BaseStats, characterClass.GrowthPerLevel, 1);
                 var character = characters.CreateNew(ids.Allocate(), default(CharacterNames).Trim(request.Name), ref characterClass, stats, request.Look, config, decisions);
                 commands.SetComponent(character, new Control { Mode = ControlMode.Manual });

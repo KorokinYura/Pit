@@ -365,6 +365,12 @@ MonoBehaviour:
       Text: 'Groups: Recall to village'
       NeedsManual: 0
     Windows: 
+  - Quest: {fileID: 11400000, guid: 70477f59a8154d0fb1df75509ac0ed0e, type: 2}
+    Controls:
+    - Action: Ui/OpenGroups
+      Text: 'Groups: add and send'
+      NeedsManual: 0
+    Windows: 
   TalkControl:
     Action: World/Order
     Text: Talk

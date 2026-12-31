@@ -45,6 +45,7 @@ namespace Pit.Tests.Support
             _hash = OffsetBasis;
             Add((ulong)sim.CurrentTick);
             Add(sim.GetSingleton<PlayerWallet>().Gold);
+            Add(sim.GetSingleton<PlayerWallet>().FreeHires);
             Add((ulong)sim.GetSingleton<SimRandom>().Value.state);
             Add(sim.GetSingleton<PersistentIdAllocator>().NextValue);
             var world = sim.World.Unmanaged;

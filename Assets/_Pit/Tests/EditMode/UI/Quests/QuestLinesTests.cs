@@ -94,6 +94,19 @@ namespace Pit.Tests.UI.Quests
             Assert.That(Objective(objective, 1), Is.EqualTo($"{need}: 1/{count}"));
         }
 
+        /// <summary>Their number is in the words, so a quest that isn't taken has none after them; the plate says a visit shorter.</summary>
+        [Test]
+        public void HireAndVisit_Words()
+        {
+            var hire = new QuestObjective(QuestObjectiveKind.Hire, default, default, default, 2);
+            var visit = new QuestObjective(QuestObjectiveKind.Visit, default, new ContentId("field"), default, 2);
+
+            Assert.That((Objective(hire, 1), Objective(hire, 0, false)), Is.EqualTo(("Have 2 characters: 1/2", "Have 2 characters")));
+            Assert.That((Objective(visit, 1), Objective(visit, 0, false)), Is.EqualTo(("Go to Field with 2 characters: 1/2", "Go to Field with 2 characters")));
+            Assert.That(_lines.AppendShortNeed(_text.Clear(), hire).ToString(), Is.EqualTo("Have 2 characters"));
+            Assert.That(_lines.AppendShortNeed(_text.Clear(), visit).ToString(), Is.EqualTo("Go to Field together"));
+        }
+
         [Test]
         public void OpenedLocations_AreAReward_InOneLine()
         {
@@ -105,16 +118,17 @@ namespace Pit.Tests.UI.Quests
         }
 
         [Test]
-        public void Rewards_OneRowEach_GoldItemsSlots_InOrder_EmptyPartsLeftOut()
+        public void Rewards_OneRowEach_GoldItemsSlotsFreeHires_InOrder_EmptyPartsLeftOut()
         {
             var full = new QuestFacts(new ContentId("full"), false, new QuestObjective[0], 1234,
-                new[] { new QuestReward(new ContentId("rage_potion"), 2), new QuestReward(new ContentId("rat_tail"), 1500) }, 1);
+                new[] { new QuestReward(new ContentId("rage_potion"), 2), new QuestReward(new ContentId("rat_tail"), 1500) }, 1, rewardFreeHires: 1);
             Assert.That(Rewards(full), Is.EqualTo(new[]
             {
                 (QuestRewardKind.Gold, default(ContentId), "Gold", "1,234"),
                 (QuestRewardKind.Item, new ContentId("rage_potion"), "Rage potion", "2"),
                 (QuestRewardKind.Item, new ContentId("rat_tail"), "Rat tail", "1,500"),
                 (QuestRewardKind.CharacterSlots, default(ContentId), "Character slots", "+1"),
+                (QuestRewardKind.FreeHires, default(ContentId), "Free hire", "+1"),
             }));
 
             var itemsOnly = new QuestFacts(new ContentId("items"), true, new QuestObjective[0], 0, new[] { new QuestReward(new ContentId("rage_potion"), 1) }, 0);
@@ -123,6 +137,8 @@ namespace Pit.Tests.UI.Quests
             Assert.That(Rewards(goldOnly).Select(row => row.Item3), Is.EqualTo(new[] { "Gold" }));
             var slotsOnly = new QuestFacts(new ContentId("slots"), false, new QuestObjective[0], 0, new QuestReward[0], 2);
             Assert.That(Rewards(slotsOnly).Select(row => row.Item4), Is.EqualTo(new[] { "+2" }));
+            var hiresOnly = new QuestFacts(new ContentId("hires"), false, new QuestObjective[0], 0, new QuestReward[0], 0, rewardFreeHires: 2);
+            Assert.That(Rewards(hiresOnly).Select(row => (row.Item3, row.Item4)), Is.EqualTo(new[] { ("Free hire", "+2") }));
             Assert.That(_lines.RewardCount(new QuestFacts(new ContentId("none"), false, new QuestObjective[0], 0, new QuestReward[0], 0)), Is.EqualTo(0));
 
             _lines.AppendRewardName(_text.Clear(), _lines.RewardAt(full, 1));

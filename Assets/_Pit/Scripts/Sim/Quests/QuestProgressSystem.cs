@@ -20,10 +20,11 @@ namespace Pit.Sim.Quests
     /// credited to the player (KillCredit, the same rule as KillRewardSystem) adds one to the objectives naming that
     /// enemy, anywhere or in the death's location; the victim still exists until EnemyDeathSystem. TalkTo counts the tick's
     /// talks, HitEnemy and Autobattle its blows by characters, Craft the runs of its recipes that take the item, one made in the
-    /// tick of the take too. BringItems, ReachLevel, WearItem and LearnSkill follow the stash
-    /// and the characters (ObjectiveProgress). A tick without deaths, talks, crafts and hits a taken quest asks for, on which nothing the
-    /// pass reads changed since the last update, returns before it. The quest log and the stash are only read, and a quest is
-    /// written only when its capped progress changed, so a steady tick moves neither's change version. Levels gained this
+    /// tick of the take too. Visit keeps the most living members of one group that ever stood in its location at once (GroupsTogether),
+    /// looked at every tick while it isn't met. BringItems, ReachLevel, WearItem, LearnSkill and Hire follow the stash
+    /// and the characters (ObjectiveProgress). A tick without deaths, talks, crafts, hits a taken quest asks for or more
+    /// at a Visit's location than ever, on which nothing the pass reads changed since the last update, returns before it. The quest log
+    /// and the stash are only read, and a quest is written only when its capped progress changed, so a steady tick moves neither's change version. Levels gained this
     /// tick show on the next one, since LevelUpSystem runs later in the group; claiming checks the live level, so nothing
     /// waits on it.
     /// </summary>
@@ -37,6 +38,7 @@ namespace Pit.Sim.Quests
         private EntityQuery _hits;
         private EntityQuery _crafts;
         private EntityQuery _characters;
+        private EntityQuery _groups;
         private int _fullPasses;
 
         /// <summary>Read-only diagnostics: how many updates went through the quests, not returning early. Never used for work.</summary>
@@ -50,6 +52,7 @@ namespace Pit.Sim.Quests
             _hits = SystemAPI.QueryBuilder().WithAll<HitEvent>().Build();
             _crafts = SystemAPI.QueryBuilder().WithAll<ItemCraftedEvent>().Build();
             _characters = SystemAPI.QueryBuilder().WithAll<Character>().Build();
+            _groups = SystemAPI.QueryBuilder().WithAll<Group, GroupMemberEntry>().Build();
             state.RequireForUpdate<QuestLog>();
             state.RequireForUpdate<ContentDatabase>();
             state.RequireForUpdate<SharedStash>();
@@ -73,7 +76,15 @@ namespace Pit.Sim.Quests
             // Events are asked every tick, since each lives for one; a fight's hits count only for a quest that asks for them.
             var content = SystemAPI.GetSingleton<ContentDatabase>().Blob;
             bool hasHits = !_hits.IsEmpty && AsksForHits(active, ref content.Value);
-            if (_deaths.IsEmpty && _talks.IsEmpty && _crafts.IsEmpty && !hasHits && !IsAnyInputChanged(ref state, log))
+            var together = new GroupsTogether(
+                _groups,
+                new LocationLookup(SystemAPI.GetSingletonBuffer<LocationEntry>(true)),
+                SystemAPI.GetComponentLookup<Location>(true),
+                SystemAPI.GetComponentLookup<Group>(true),
+                SystemAPI.GetBufferLookup<GroupMemberEntry>(true),
+                new LivingUnits(SystemAPI.GetComponentLookup<Team>(true), SystemAPI.GetComponentLookup<Dead>(true), state.EntityManager));
+            bool hasMoreTogether = HasMoreTogether(active, ref together, ref content.Value);
+            if (_deaths.IsEmpty && _talks.IsEmpty && _crafts.IsEmpty && !hasHits && !hasMoreTogether && !IsAnyInputChanged(ref state, log))
             {
                 return;
             }
@@ -107,6 +118,8 @@ namespace Pit.Sim.Quests
                         QuestObjectiveKind.HitEnemy => CountBlows(blows, objective.EnemyId),
                         QuestObjectiveKind.Autobattle => CountAutoBlows(blows),
                         QuestObjectiveKind.Craft => CountRuns(crafts, objective.ItemId, ref content.Value),
+                        // Only what is more than ever: the most is kept.
+                        QuestObjectiveKind.Visit => math.max(0, together.CountMost(objective.LocationId) - quest.Progress[o]),
                         _ => 0,
                     };
                     quest.Progress[o] = math.min(objective.Count, progress.Calculate(ref objective, counted));
@@ -141,6 +154,31 @@ namespace Pit.Sim.Quests
                 for (int o = 0; o < objectives.Length && o < ActiveQuest.MaxObjectives; o++)
                 {
                     if (objectives[o].Kind is QuestObjectiveKind.HitEnemy or QuestObjectiveKind.Autobattle && active[q].Progress[o] < objectives[o].Count)
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>Whether more of one group stand at an unmet Visit's location than its quest has seen: no change version tells it.</summary>
+        private bool HasMoreTogether(DynamicBuffer<ActiveQuest> active, ref GroupsTogether together, ref ContentBlob content)
+        {
+            for (int q = 0; q < active.Length; q++)
+            {
+                int questIndex = content.FindQuest(active[q].QuestId);
+                if (questIndex < 0)
+                {
+                    continue;
+                }
+
+                ref var objectives = ref content.Quests[questIndex].Objectives;
+                for (int o = 0; o < objectives.Length && o < ActiveQuest.MaxObjectives; o++)
+                {
+                    int seen = active[q].Progress[o];
+                    if (objectives[o].Kind == QuestObjectiveKind.Visit && seen < objectives[o].Count && together.CountMost(objectives[o].LocationId) > seen)
                     {
                         return true;
                     }

@@ -13,12 +13,12 @@ namespace Pit.Sim.Roster
 {
     /// <summary>
     /// Hires characters into the pool when HireRule allows it (a name, a known class, a starter class for the first
-    /// character, a valid chosen look, the gold), asked with the count and the gold the requests before it left, so a
+    /// character, a valid chosen look, the gold), asked with the count and the wallet the requests before it left, so a
     /// refusal says RosterRefusals' words and pays nothing. A hire gets level 1 stats from the class, wears its starting
     /// gear for free (see CharacterFactory.CreateNew), keeps its name without the spaces around it, and takes its chosen
     /// look, or without one a look rolled from its own seed (AppearanceOptions.RollFor), so a hire never draws from
-    /// SimRandom. A new game's first character comes from StartGameSystem. Each hire pays EconomyRules.CalculateHireCost
-    /// from the wallet. Requests are handled in class, name and look order (Appearance.CompareTo), rolled before chosen,
+    /// SimRandom. A new game's first character comes from StartGameSystem. Each hire pays from the
+    /// wallet (EconomyRules.PayHire). Requests are handled in class, name and look order (Appearance.CompareTo), rolled before chosen,
     /// so who is hired when gold runs short never depends on entity indices (several requests in one tick are a batch;
     /// the UI sends one per click).
     /// </summary>
@@ -66,7 +66,7 @@ namespace Pit.Sim.Roster
             for (int i = 0; i < requests.Length; i++)
             {
                 var request = requests[i];
-                var answer = rule.Check(request.Name, request.ClassId, request.IsLookChosen, request.Look, ref content.Value, economy, hiredCount, wallet.Gold, out int classIndex);
+                var answer = rule.Check(request.Name, request.ClassId, request.IsLookChosen, request.Look, ref content.Value, economy, hiredCount, wallet, out int classIndex);
                 if (answer != HireCheck.Allowed)
                 {
                     rejections.Reject(rule.ReasonOf(answer));
@@ -74,7 +74,7 @@ namespace Pit.Sim.Roster
                 }
 
                 ref var characterClass = ref content.Value.Classes[classIndex];
-                wallet.Gold -= economy.CalculateHireCost(hiredCount);
+                economy.PayHire(ref wallet, hiredCount);
                 var stats = leveling.CalculateBaseStats(characterClass.BaseStats, characterClass.GrowthPerLevel, 1);
                 ulong persistentId = ids.Allocate();
                 var appearance = request.IsLookChosen ? request.Look : content.Value.Appearance.RollFor(persistentId, config.RandomSeed);

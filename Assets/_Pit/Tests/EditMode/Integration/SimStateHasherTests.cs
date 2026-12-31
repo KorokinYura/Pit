@@ -443,6 +443,15 @@ namespace Pit.Tests.Integration
             AssertChangesHash(sim, "charge end", () => entities.SetComponentData(boar, new Charge { EndTick = 5 }));
         }
 
+        [Test]
+        public void Wallet_ChangesHash()
+        {
+            using var sim = new SimTestWorld(ticks: 1);
+
+            AssertChangesHash(sim, "gold", () => sim.Gold++);
+            AssertChangesHash(sim, "free hires", () => sim.FreeHires++);
+        }
+
         private void AssertChangesHash(SimTestWorld sim, string what, Action change)
         {
             var before = new SimStateHasher().Hash(sim);

@@ -364,6 +364,7 @@ namespace Pit.Authoring
                 IsRepeatable = asset.IsRepeatable,
                 RewardGold = asset.RewardGold,
                 RewardActiveCharacterSlots = asset.RewardActiveCharacterSlots,
+                RewardFreeHires = asset.RewardFreeHires,
                 IsTraining = asset.IsTraining,
                 IsRetired = asset.IsRetired,
             };

@@ -11,12 +11,13 @@ namespace Pit.UI.Quests
     /// The quests window's objective lines and reward rows, written into a reused <see cref="StringBuilder"/> with no
     /// allocation once warm: "Kill Rat: 2/3", "Kill Rat in Field: 2/3", "Bring Rat tail: 1/5", "Reach level 5: 3/5" for a
     /// taken quest, the need only ("Kill Rat: 3", "Reach level 5") for the others; one reward row each for the gold, every
-    /// item in the quest's order and the character slots, a part the quest doesn't give left out.
+    /// item in the quest's order, the character slots and the free hires, a part the quest doesn't give left out.
     /// </summary>
     public sealed class QuestLines
     {
         private const string Gold = "Gold";
         private const string CharacterSlots = "Character slots";
+        private const string FreeHire = "Free hire";
         private readonly ContentAssetIndex _assets;
 
         public QuestLines(ContentAssetIndex assets)
@@ -73,9 +74,23 @@ namespace Pit.UI.Quests
                 case QuestObjectiveKind.Autobattle:
                     text.Append("Hit an enemy on autobattle");
                     break;
+                case QuestObjectiveKind.Hire:
+                    AppendCharacters(text.Append("Have "), objective.Count);
+                    break;
+                case QuestObjectiveKind.Visit:
+                    AppendCharacters(text.Append("Go to ").Append(_assets.LocationName(objective.LocationId)).Append(" with "), objective.Count);
+                    break;
             }
 
             return text;
+        }
+
+        /// <summary>What it asks as the quest plate says it, which has room for a short line only.</summary>
+        public StringBuilder AppendShortNeed(StringBuilder text, in QuestObjective objective)
+        {
+            return objective.Kind == QuestObjectiveKind.Visit
+                ? text.Append("Go to ").Append(_assets.LocationName(objective.LocationId)).Append(" together")
+                : AppendNeed(text, objective);
         }
 
         /// <summary>"Talk to Sergeant Bruna".</summary>
@@ -91,7 +106,13 @@ namespace Pit.UI.Quests
             return default(NumberText).AppendWhole(text.Append('/'), objective.Count);
         }
 
-        /// <summary>Whether what it asks has a number of its own; the level is in the words, and the others are done or not.</summary>
+        /// <summary>"2 characters"; the content build refuses fewer.</summary>
+        private StringBuilder AppendCharacters(StringBuilder text, int count)
+        {
+            return default(NumberText).AppendWhole(text, count).Append(" characters");
+        }
+
+        /// <summary>Whether what it asks has a number of its own; the level and the characters are in the words, and the others are done or not.</summary>
         private bool HasNumber(QuestObjectiveKind kind)
         {
             return kind is QuestObjectiveKind.Kill or QuestObjectiveKind.BringItems or QuestObjectiveKind.HitEnemy or QuestObjectiveKind.Craft;
@@ -117,10 +138,10 @@ namespace Pit.UI.Quests
 
         public int RewardCount(QuestFacts quest)
         {
-            return (quest.RewardGold > 0 ? 1 : 0) + quest.RewardItems.Count + (quest.RewardSlots > 0 ? 1 : 0);
+            return (quest.RewardGold > 0 ? 1 : 0) + quest.RewardItems.Count + (quest.RewardSlots > 0 ? 1 : 0) + (quest.RewardFreeHires > 0 ? 1 : 0);
         }
 
-        /// <param name="index">From 0 to <see cref="RewardCount"/>, the gold first, then the items, then the character slots.</param>
+        /// <param name="index">From 0 to <see cref="RewardCount"/>, the gold first, then the items, the character slots and the free hires.</param>
         public QuestRewardRow RewardAt(QuestFacts quest, int index)
         {
             if (quest.RewardGold > 0)
@@ -139,7 +160,9 @@ namespace Pit.UI.Quests
                 return new QuestRewardRow(QuestRewardKind.Item, item.ItemId, item.Count);
             }
 
-            return new QuestRewardRow(QuestRewardKind.CharacterSlots, default, quest.RewardSlots);
+            return index == quest.RewardItems.Count && quest.RewardSlots > 0
+                ? new QuestRewardRow(QuestRewardKind.CharacterSlots, default, quest.RewardSlots)
+                : new QuestRewardRow(QuestRewardKind.FreeHires, default, quest.RewardFreeHires);
         }
 
         public StringBuilder AppendRewardName(StringBuilder text, in QuestRewardRow reward)
@@ -148,14 +171,15 @@ namespace Pit.UI.Quests
             {
                 QuestRewardKind.Gold => text.Append(Gold),
                 QuestRewardKind.Item => text.Append(_assets.ItemName(reward.ItemId)),
+                QuestRewardKind.FreeHires => text.Append(FreeHire),
                 _ => text.Append(CharacterSlots),
             };
         }
 
-        /// <summary>The gold grouped as the top bar writes it, an item's count, "+N" character slots.</summary>
+        /// <summary>The gold grouped as the top bar writes it, an item's count, "+N" character slots or free hires.</summary>
         public StringBuilder AppendRewardAmount(StringBuilder text, in QuestRewardRow reward)
         {
-            return reward.Kind == QuestRewardKind.CharacterSlots ? default(NumberText).AppendWhole(text.Append('+'), reward.Amount) : default(NumberText).AppendAmount(text, reward.Amount);
+            return reward.Kind is QuestRewardKind.CharacterSlots or QuestRewardKind.FreeHires ? default(NumberText).AppendWhole(text.Append('+'), reward.Amount) : default(NumberText).AppendAmount(text, reward.Amount);
         }
     }
 }

@@ -31,12 +31,19 @@ namespace Pit.Save.Load
                 if (quests[q].IsTraining && quests[q].GiverId.IsNone && isBehind && !save.ActiveQuests.Exists(record => record?.QuestId == id))
                 {
                     _quests.Add(q);
+                    FreeHires += quests[_content.Value.FindQuest(quests[q].RequiredQuestId)].RewardFreeHires;
                 }
             }
         }
 
         /// <summary>Their indices in the content.</summary>
         public IReadOnlyList<int> Quests => _quests;
+
+        /// <summary>
+        /// The free hires of the quests before them, for a save from before there were any: its claim gave none. One that knows them got
+        /// them with the claim.
+        /// </summary>
+        public int FreeHires { get; }
 
         /// <summary>
         /// The first step after the last NPC's needs what that NPC's quest gives now, and the save may be from before it gave that, or

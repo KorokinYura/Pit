@@ -17,6 +17,7 @@ using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Economy;
 using Pit.Sim.Items;
+using Pit.Sim.Progression;
 using Pit.Sim.Quests;
 using Pit.Sim.Roster;
 using Pit.Sim.Units;
@@ -885,14 +886,15 @@ namespace Pit.Tests.PlayMode
             Assert.That(roster.Snapshot.Value.Pool.Count, Is.EqualTo(HubCharacters), $"{HubCharacters} characters in the hub");
         }
 
-        /// <summary>What this many more characters cost, each the price of its own hire.</summary>
+        /// <summary>What this many more characters cost, the free hires first.</summary>
         private int HireCost(int count)
         {
             var entityManager = _game.World.EntityManager;
             using var rules = entityManager.CreateEntityQuery(ComponentType.ReadOnly<EconomyRules>());
             int hiredCount = Characters().Length;
             var economy = rules.GetSingleton<EconomyRules>();
-            return Enumerable.Range(0, Mathf.Max(0, count)).Sum(i => economy.CalculateHireCost(hiredCount + i));
+            using var wallets = entityManager.CreateEntityQuery(ComponentType.ReadOnly<PlayerWallet>());
+            return Mathf.Max(0, count - economy.FreeHiresLeft(hiredCount, wallets.GetSingleton<PlayerWallet>().FreeHires)) * economy.HireCost;
         }
 
         private Entity[] Characters()

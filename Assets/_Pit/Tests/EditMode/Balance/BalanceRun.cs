@@ -99,7 +99,7 @@ namespace Pit.Tests.Balance
             var characters = new Entity[setup.Characters];
             for (int i = 0; i < characters.Length; i++)
             {
-                sim.Gold = economy.CalculateHireCost(i);
+                sim.Gold = economy.CalculateHireCost(i, 0);
                 characters[i] = sim.Hire($"{setup.ClassKey} {i + 1}", setup.ClassKey);
                 if (characters[i] == Entity.Null)
                 {
