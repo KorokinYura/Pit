@@ -697,8 +697,9 @@ RAT_GAIT = Gait(spread={(FRONT, FAR_SIDE): (1.6, 0), (HIND, FAR_SIDE): (1.4, 0)}
 WOLF_GAIT = Gait(spread={(FRONT, FAR_SIDE): (2.6, 0), (HIND, FAR_SIDE): (3.0, 0), (FRONT, NEAR): (-.6, 0), (HIND, NEAR): (-.8, 0)},
                  stride=4.4, step=2.6, reach=1.35, collapse=3.4)
 BOAR_GAIT = Gait(spread={(FRONT, FAR_SIDE): (2.2, 0), (HIND, FAR_SIDE): (2.4, 0), (HIND, NEAR): (-.4, 0)}, stride=3.4, step=2.2, reach=1.1, collapse=3.0)
+YOUNG_BOAR_GAIT = replace(BOAR_GAIT, spread={**BOAR_GAIT.spread, (HIND, NEAR): (1.0, 0)})      # a small patch of water covers its feet
 BEASTS = {"rat": (rat, RAT_GAIT), "big_rat": (big_rat, RAT_GAIT), "rat_king": (rat_king, RAT_GAIT), "wolf": (wolf, WOLF_GAIT), "fox": (fox, WOLF_GAIT),
-          "viper": (viper, Slither()), "wild_dog": (wild_dog, WOLF_GAIT), "boar": (boar, BOAR_GAIT), "young_boar": (young_boar, BOAR_GAIT)}
+          "viper": (viper, Slither()), "wild_dog": (wild_dog, WOLF_GAIT), "boar": (boar, BOAR_GAIT), "young_boar": (young_boar, YOUNG_BOAR_GAIT)}
 
 
 def model(name, clip, i):

@@ -4,12 +4,12 @@ import math
 import numpy as np
 
 from icons import DARK_LEATHER, IRON, N, OL, STEEL, WOOD, blade_lanes, paint, put
-from icons_p06m5 import bow, tilted
-from icons_p06m6 import over
+from icons_p06m5 import bow
+from icons_p06m6 import CLOTH, over
 from icons_p08m2 import IVORY
 from pix import Canvas, capsule, edge, ellipse, grid, polygon, sk
 
-WRAP = [(206, 92, 70), (158, 56, 46), (104, 34, 34), (66, 22, 28)]     # the red cloth round every grip of the set
+WRAP = CLOTH      # the red cloth round every grip of the set
 RUBY = [(255, 196, 168), (226, 84, 62), (164, 38, 40), (98, 18, 32)]
 MEAT = [(244, 148, 124), (206, 84, 72), (154, 48, 50), (100, 26, 36)]
 FAT = [(255, 240, 214), (232, 200, 166)]
@@ -43,7 +43,7 @@ def socket(c, start, end, width):
 
 
 def _fang_blade(c, low, high, half):
-    """Iron whose edge toward the top left is the fang, ground down; two rivets hold it."""
+    """Iron whose edge toward the top left is the fang, ground down."""
     s, k = sk(N, N)
     far = high - s
     iron = (s >= low) & (s <= high) & (k >= 31) & (k <= 31 + half) & (k - 31 <= far / 1.4)
@@ -53,38 +53,31 @@ def _fang_blade(c, low, high, half):
     c.fill(ivory, IVORY[1])
     c.fill(ivory & (k == 30), IVORY[2])
     c.fill(ivory & (31 - k > belly - 1.6), IVORY[0])
-    for at in (low + 7, (low + high) // 2 + 2):
-        c.fill((s == at + (at % 2 == 0)) & (k == 32), IVORY[2])
+
+
+def _sword(blade, guard, grip, pommel, pommel_size):
+    """blade: (low, high, half); guard: (low s, high s, low k, high k)."""
+    c = Canvas(N, N)
+    s, k = sk(N, N)
+    _fang_blade(c, *blade)
+    near, far, low, high = guard
+    paint(c, (s >= near) & (s <= far) & (k >= low) & (k <= high), STEEL[1:5])
+    wrap(c, *grip)
+    knob = ellipse(N, N, *pommel, pommel_size, pommel_size)
+    over(c, knob)
+    paint(c, knob, IRON)
+    c.outline(OL)
+    return c
 
 
 def fang_sword():
     """A short broad sword: dark iron, its edge the fang."""
-    c = Canvas(N, N)
-    s, k = sk(N, N)
-    _fang_blade(c, -5, 25, 3)
-    guard = (s >= -8) & (s <= -6) & (k >= 25) & (k <= 37)
-    paint(c, guard, STEEL[1:5])
-    wrap(c, (6.6, 25.4), (11.2, 20.8), 1.6)
-    pommel = ellipse(N, N, 4.6, 27.4, 2.6, 2.6)
-    over(c, pommel)
-    paint(c, pommel, IRON)
-    c.outline(OL)
-    return c
+    return _sword((-5, 25, 3), (-8, -6, 25, 37), ((6.6, 25.4), (11.2, 20.8), 1.6), (4.6, 27.4), 2.6)
 
 
 def fang_greatsword():
     """The two-handed one: a wide long blade, a straight iron guard, a long red grip."""
-    c = Canvas(N, N)
-    s, k = sk(N, N)
-    _fang_blade(c, -8, 30, 4)
-    guard = (s >= -11) & (s <= -9) & (k >= 21) & (k <= 41)
-    paint(c, guard, STEEL[1:5])
-    wrap(c, (3.8, 28.2), (9.4, 22.6), 1.5)
-    pommel = ellipse(N, N, 2.8, 29.2, 2.2, 2.2)
-    over(c, pommel)
-    paint(c, pommel, IRON)
-    c.outline(OL)
-    return c
+    return _sword((-8, 30, 4), (-11, -9, 21, 41), ((3.8, 28.2), (9.4, 22.6), 1.5), (2.8, 29.2), 2.2)
 
 
 def _axe(low, high, reach, half, fang_points, thick, grips):

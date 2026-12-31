@@ -166,18 +166,6 @@
    ]
   },
   {
-   "key": "marta",
-   "body": "Female",
-   "hair": "hair_tail",
-   "beard": null,
-   "skin": "skin_light",
-   "outfit": [
-    {"slot": "Armor", "sheet": "villager_shirt_apron", "tint": [255, 246, 226]},
-    {"slot": "Helmet", "sheet": "villager_headscarf", "tint": [206, 128, 104]},
-    {"slot": "Boots", "sheet": "villager_trousers_shoes", "tint": [255, 255, 255]}
-   ]
-  },
-  {
    "key": "woodcutter",
    "body": "Male",
    "hair": "hair_short",

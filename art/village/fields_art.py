@@ -11,7 +11,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import numpy as np  # noqa: E402
 
-from village_art import (BURLAP, THATCH, TIMBER, WOOD, Building, Prop3D, beam, cut_strips, ellipsoid_pts, fit, num, post3d, ramp, rod)  # noqa: E402
+from village_art import (BURLAP, THATCH, TIMBER, WOOD, Building, Prop3D, beam, building_entry, cropped, ellipsoid_pts, fence_prop, fit, num, ramp, rod)  # noqa: E402
 
 IVORY = ramp("#6a6252", "#8f8670", "#b5ac94", "#d3cbb4", "#e8e2cf", "#f6f2e4")
 RAGS = ramp("#1f1d20", "#302c2f", "#443d3d", "#594f4b", "#6f635b", "#86786c")
@@ -57,16 +57,9 @@ def empty_barn():
 
 
 def tusk_fence(direction, seed):
-    """The rail fence with a pair of boar tusks tied to every post, points up."""
+    """The village's rail fence with a pair of boar tusks tied to its top rail on either side of the middle post, points up."""
     sw = (lambda u, v: (u, v)) if direction == "x" else (lambda u, v: (v, u))
-    p = Prop3D()
-    for t in np.arange(-16, 16, .5):
-        for s in np.arange(-.5, 3.0, .5):
-            p.shadow.append(sw(t + 1.0, s))
-    for k, u in enumerate((-16.0, 0.0, 16.0)):
-        post3d(p, *sw(u, 0.0), 22 + (2 if u == 0 else 0), seed=seed + k)
-    for z, n in ((16.5, 5), (8.5, 6)):
-        beam(p, (*sw(-17.5, -2.4), z), (*sw(17.5, -2.4), z - .3), 2.6, 1.6, WOOD, seed=seed + n, light=.08)
+    p = fence_prop(direction, seed=seed)
     for u in (-8.0, 8.0):
         rod(p, (*sw(u - 2.2, -3.6), 17.0), (*sw(u + 2.2, -3.6), 17.0), 1.7, BURLAP)
         for side in (-1, 1):
@@ -85,21 +78,22 @@ def scarecrow(seed):
     rod(p, (-19 * a, 19 * a, 37), (19 * a, -19 * a, 34), 1.3, WOOD)
     rags = lambda th, t: .10 * np.sin(th * 5 + t * 6) - .04
 
-    def cloth(center, radii, n, pal, tex):
+    def cloth(center, radii, n, pal, is_coat=False):
+        """A coat has a ragged hem and a patch."""
         pts, nrm, d = ellipsoid_pts(np.array(center, np.float32), radii, n=n, rng=rng, lump=lambda d: 1 + .05 * np.sin(d[:, 0] * 9 - d[:, 1] * 9 + d[:, 2] * 3))
         across = (pts[:, 0] - pts[:, 1]) * a
         hem = center[2] - radii[2] * .55 + 1.8 * np.sin(across * 1.5) + 1.2 * np.sin(across * .7 + 1)
-        keep = pts[:, 2] > hem if tex == "coat" else np.ones(len(pts), bool)
+        keep = pts[:, 2] > hem if is_coat else np.ones(len(pts), bool)
         fold = .10 * np.sin(across * 1.7) - .02
-        patch = (np.abs(across + 3) < 2.2) & (np.abs(pts[:, 2] - center[2] + 1) < 2.4) & (tex == "coat")
+        patch = (np.abs(across + 3) < 2.2) & (np.abs(pts[:, 2] - center[2] + 1) < 2.4) & is_coat
         p.solid(pts[keep & ~patch], nrm[keep & ~patch], None, pal, fold[keep & ~patch])
         if patch.any():
             p.solid(pts[patch], nrm[patch], None, BURLAP, 0)
-    cloth((0, 0, 26), (7.6, 7.6, 14.5), 30000, RAGS, "coat")
+    cloth((0, 0, 26), (7.6, 7.6, 14.5), 30000, RAGS, is_coat=True)
     for s in (-1, 1):
         rod(p, (s * 3 * a, -s * 3 * a, 35.5 - s), (s * 15 * a, -s * 15 * a, 35.6 - s * 1.4), 2.7, RAGS, rags)
         rod(p, (s * 14 * a, -s * 14 * a, 35.4 - s * 1.4), (s * 20 * a, -s * 20 * a, 33 - s), 1.7, THATCH, lambda th, t: .15 * np.sin(th * 9), rfun=lambda t: 1.4 + 1.3 * t)
-    cloth((0, 0, 45), (5.6, 5.6, 6.2), 14000, BURLAP, "sack")
+    cloth((0, 0, 45), (5.6, 5.6, 6.2), 14000, BURLAP)
     for x, z in ((-2.4, 46.5), (1.6, 46.2)):        # two charcoal eyes
         for dx in np.arange(-.8, .9, .3):
             for dz in np.arange(-.8, .9, .3):
@@ -147,25 +141,14 @@ OBJECTS = {"tusk_fence": partial(tusk_fence, "x", 3), "tusk_fence_y": partial(tu
            "wheat_shock_a": partial(wheat_shock, 6), "wheat_shock_b": partial(wheat_shock, 7)}
 
 
-def _add_house(out, manifest, house):
-    """A sheet with the house as the village's plain houses are cut: a strip for each cell of its two front edges."""
-    full = house.render().image()
-    x0, y0, x1, y1 = full.getbbox()
-    image = full.crop((x0, y0, x1, max(y1, int(house.oy) + 2)))
-    front = house.ox - x0, house.oy - y0
-    image.save(out / f"{house.key}.png")
-    strips = [{"name": name, "rect": list(rect), "pivot": [num(value) for value in pivot], "cell": list(cell)}
-              for name, rect, pivot, cell in cut_strips(image, house.W, house.H, *front)]
-    manifest["buildings"][house.key] = {"footprint": [house.W, house.H], "kind": "None", "sheet": f"{house.key}.png", "w": image.width, "h": image.height,
-                                        "front_corner": [num(front[0]), num(image.height - front[1])], "strips": strips}
-
-
 def write(art_root):
     out = Path(art_root) / "Fields"
     out.mkdir(parents=True, exist_ok=True)
     manifest = {"pixelsPerUnit": 64, "filter": "point", "buildings": {}, "objects": {}}
     for house in (empty_farmhouse(), empty_barn()):
-        _add_house(out, manifest, house)
+        image, size, front = cropped(house)
+        image.save(out / f"{house.key}.png")
+        manifest["buildings"][house.key] = building_entry("None", f"{house.key}.png", image, size, front)
     for name, draw in OBJECTS.items():
         canvas, pivot = draw()
         image = canvas.image()

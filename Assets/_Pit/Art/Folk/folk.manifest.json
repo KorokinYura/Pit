@@ -1,0 +1,17 @@
+{
+ "pixelsPerUnit": 64,
+ "filter": "point",
+ "sheets": {
+  "marta": {
+   "sprites": [
+    {"name": "marta_idle_0", "rect": [0, 0, 31, 53], "pivot": [13, 3]},
+    {"name": "marta_idle_1", "rect": [33, 0, 31, 53], "pivot": [13, 3]},
+    {"name": "marta_idle_2", "rect": [66, 1, 31, 52], "pivot": [13, 3]}
+   ],
+   "clips": {"idle": [0, 1, 2, 1]},
+   "hitFrames": {},
+   "frameRates": {"idle": 4},
+   "frame": [-20.5, -5, 41, 59]
+  }
+ }
+}

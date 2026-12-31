@@ -25,8 +25,12 @@ def _held(figure, side, pieces):
     return figure.settle([Part(ramp, placed(shape, figure.hand[side], axes), layer, bias, is_lined=is_lined, keeps_lone_pixels=True) for ramp, shape, bias, is_lined in pieces])
 
 
+def _blade_shape(reach, half_width):
+    return lambda p: np.maximum.reduce([(np.abs(p[..., 0]) + (p[..., 1] - reach) * .5) * .85, np.abs(p[..., 0]) - half_width, np.abs(p[..., 2]) - .6, 2 - p[..., 1]])
+
+
 def _blade(reach, half_width, metal):
-    edge = lambda p: np.maximum.reduce([(np.abs(p[..., 0]) + (p[..., 1] - reach) * .5) * .85, np.abs(p[..., 0]) - half_width, np.abs(p[..., 2]) - .6, 2 - p[..., 1]])
+    edge = _blade_shape(reach, half_width)
     return [(metal, both(edge, lambda p: p[..., 0]), .30, False), (metal, both(edge, lambda p: -p[..., 0]), -.12, False)]
 
 
@@ -125,14 +129,33 @@ def rune_bow(figure, side):
     return figure.settle(_bow(figure, "wood_violet", "cord_pale", "steel") + _quiver(figure))
 
 
+class _RoundShield:
+    """The shapes of a round shield of planks on the arm."""
+    def __init__(self, figure, radius):
+        self.center, self.axes, self.radius = figure.hand[NEAR] + vec(-1.0, 1.2, 4.0), rotation(-14, 4), radius
+
+    def put(self, shape):
+        return placed(shape, self.center, self.axes)
+
+    def dish(self, raised=0):
+        """The bowed face, `raised` toward the enemy."""
+        return lambda p: np.maximum(self._out(p) - self.radius, np.abs(p[..., 2] + self._out(p) ** 2 * .02 - raised) - .9)
+
+    def rim(self, p):
+        return np.maximum(np.abs(self._out(p) - self.radius) - 1.2, np.abs(p[..., 2] + 1.3) - 1.3)
+
+    def planks(self, p, x, y):
+        """The texture: a dark gap between the planks."""
+        return -.20 * (np.abs(np.mod(((p - self.center) @ self.axes)[..., 0] + 1.7, 3.4) - 1.7) > 1.25)
+
+    def _out(self, p):
+        return np.sqrt(p[..., 0] ** 2 + p[..., 1] ** 2)
+
+
 def wooden_shield(figure, side):
-    center, axes = figure.hand[NEAR] + vec(-1.0, 1.2, 4.0), rotation(-14, 4)
-    out = lambda p: np.sqrt(p[..., 0] ** 2 + p[..., 1] ** 2)
-    dish = lambda p: np.maximum(out(p) - 8.4, np.abs(p[..., 2] + out(p) ** 2 * .02) - .9)
-    rim = lambda p: np.maximum(np.abs(out(p) - 8.4) - 1.2, np.abs(p[..., 2] + 1.3) - 1.3)
-    planks = lambda p, x, y: -.20 * (np.abs(np.mod(((p - center) @ axes)[..., 0] + 1.7, 3.4) - 1.7) > 1.25)
-    return figure.settle([Part("wood", placed(dish, center, axes), "OffHand", bias=-.06, texture=planks), Part("iron", placed(rim, center, axes), "OffHand"),
-                          Part("steel", placed(ellipsoid((0, 0, .7), (2.8, 2.8, 2.4)), center, axes), "OffHand")])
+    shield = _RoundShield(figure, 8.4)
+    return figure.settle([Part("wood", shield.put(shield.dish()), "OffHand", bias=-.06, texture=shield.planks), Part("iron", shield.put(shield.rim), "OffHand"),
+                          Part("steel", shield.put(ellipsoid((0, 0, .7), (2.8, 2.8, 2.4))), "OffHand")])
 
 
 # ---------- made of the rat king's fang ----------
@@ -148,10 +171,9 @@ def _fang_grip(low, high, thick=1.5):
 
 def _fang_edge(reach, half_width):
     """A blade of dark iron whose leading edge is the fang, ground down and riveted on."""
-    metal = lambda p: np.maximum.reduce([(np.abs(p[..., 0]) + (p[..., 1] - reach) * .5) * .85, np.abs(p[..., 0]) - half_width, np.abs(p[..., 2]) - .6, 2 - p[..., 1]])
     bend = lambda p: 1.2 + half_width * .6 + 1.7 * np.sin(np.clip((p[..., 1] - 4) / (reach - 3), 0, 1) * np.pi)
     tooth = lambda p: np.maximum.reduce([(p[..., 0] - bend(p)) * .8, -p[..., 0] + .2, np.abs(p[..., 2]) - .9, 4.4 - p[..., 1], (p[..., 1] - reach + 1 + p[..., 0] * .6) * .8])
-    return [("iron", metal, .04, True), ("ivory", tooth, .14, False)]
+    return [("iron", _blade_shape(reach, half_width), .04, True), ("ivory", tooth, .14, False)]
 
 
 def fang_sword(figure, side):
@@ -204,15 +226,11 @@ def fang_tall_staff(figure, side):
 
 def fang_shield(figure, side):
     """Planks with an iron cross, the fang standing out of the middle."""
-    center, axes = figure.hand[NEAR] + vec(-1.0, 1.2, 4.0), rotation(-14, 4)
-    out = lambda p: np.sqrt(p[..., 0] ** 2 + p[..., 1] ** 2)
-    dish = lambda g: lambda p: np.maximum(out(p) - 8.8, np.abs(p[..., 2] + out(p) ** 2 * .02 - g) - .9)
-    rim = lambda p: np.maximum(np.abs(out(p) - 8.8) - 1.2, np.abs(p[..., 2] + 1.3) - 1.3)
+    shield = _RoundShield(figure, 8.8)
+    put = shield.put
     bars = lambda p: np.minimum(np.abs(p[..., 0]), np.abs(p[..., 1])) - 1.0
-    planks = lambda p, x, y: -.20 * (np.abs(np.mod(((p - center) @ axes)[..., 0] + 1.7, 3.4) - 1.7) > 1.25)
-    put = lambda shape: placed(shape, center, axes)
-    return figure.settle([Part("scarf", put(dish(0)), "OffHand", bias=-.02, texture=planks), Part("iron", put(rim), "OffHand"),
-                          Part("iron", put(both(dish(.5), bars)), "OffHand", bias=.05, is_lined=False), Part("iron", put(ellipsoid((0, 0, .7), (3.2, 3.2, 1.8))), "OffHand"),
+    return figure.settle([Part("scarf", put(shield.dish()), "OffHand", bias=-.02, texture=shield.planks), Part("iron", put(shield.rim), "OffHand"),
+                          Part("iron", put(both(shield.dish(.5), bars)), "OffHand", bias=.05, is_lined=False), Part("iron", put(ellipsoid((0, 0, .7), (3.2, 3.2, 1.8))), "OffHand"),
                           Part("ivory", put(chain([(0, -.4, 1.6), (1.0, -1.0, 4.6), (3.0, -3.2, 7.6)], [2.1, 1.7, .5])), "OffHand", bias=.14)])
 
 
