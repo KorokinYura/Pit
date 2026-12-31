@@ -3929,7 +3929,8 @@ namespace Pit.Tests.Performance
         /// <summary>
         /// The shipped field and the shipped config (both from the Simulation subscene), its zones filled on the first tick
         /// (the spawn tick, timed). Of the shipped content only the warrior's MaxHp is changed, so that nobody dies during a
-        /// measurement, and the temperaments: every enemy is aggressive, so that its zone fights.
+        /// measurement, the temperaments: every enemy is aggressive, so that its zone fights, and the other locations' zones, which are
+        /// empty: nothing freezes here, so their enemies would be awake in every tick.
         /// Four groups of four warriors fight in four zones (the first rat zone, the first and last wolf zones and the first
         /// bandit zone in content order), each teleported onto its zone's cells nearest the zone's middle. Four walkers form
         /// the watched group in manual control (only the watched group takes orders), one starting in each of those
@@ -4026,6 +4027,7 @@ namespace Pit.Tests.Performance
                     content.Classes.Find(characterClass => characterClass.Key == "warrior").BaseStats.MaxHp = SturdyMaxHp;
                     content.Skills.Find(skill => skill.Key == UnmetSkill).Weapons = WeaponType.Spear;
                     _costlySkillMana = content.Skills.Find(skill => skill.Key == CostlySkill).ManaCost;
+                    content.Locations.FindAll(location => location.Key != FieldKey).ForEach(location => location.SpawnZones.Clear());
                     if (longWaysRound || groupsRoundObstacles || zonesRoundObstacles)
                     {
                         new WalledCamp().WallUp(content.Locations.Find(location => location.Key == FieldKey));
@@ -4069,6 +4071,7 @@ namespace Pit.Tests.Performance
                     SpawnTickMs = stopwatch.Elapsed.TotalMilliseconds;
                     measured.Add(SpawnTickMs);
                     SpawnedEnemies = CountInField(ComponentType.ReadOnly<EnemyUnit>());
+                    Assert.That(_sim.CountEntitiesWith<EnemyUnit>(), Is.EqualTo(SpawnedEnemies), "precondition: no other location has enemies");
 
                     _sim.Gold = 1_000_000_000L;
                     // One more for the order at a target no way leads to.

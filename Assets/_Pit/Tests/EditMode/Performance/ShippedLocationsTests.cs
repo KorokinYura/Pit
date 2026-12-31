@@ -123,6 +123,55 @@ namespace Pit.Tests.Performance
         }
 
         /// <summary>
+        /// One tick in which a group enters a location for the first time, another returns to a frozen one and a third freezes, left long
+        /// enough ago: the three locations with the most enemies, the dearest visit to the largest, loot on the ground of the other two. The
+        /// median of the rounds, each in a new world, is under the ceiling.
+        /// </summary>
+        [Test]
+        public void EntryReturnAndFreezeInOneTick_UnderSpawnCeiling()
+        {
+            using var subscene = new SimulationSubscene();
+            var content = SturdyContent(subscene);
+            var settings = subscene.Find<SimConfigAuthoring>();
+            var largest = content.Locations.Where(location => !location.IsHub).OrderByDescending(PlacesIn).Take(3).ToList();
+            var (entered, returnedTo, left) = (largest[0], largest[1], largest[2]);
+            var ms = new List<double>();
+            using var measured = new MeasuredTime();
+            for (int round = 0; round < Rounds; round++)
+            {
+                using var sim = FreezingWorld(content, settings);
+                sim.ActiveCharacterLimit = largest.Count * GroupSize;
+                var newcomers = NewGroup(sim, "newcomer");
+                var returning = NewGroup(sim, "returning");
+                var leaving = NewGroup(sim, "leaving");
+                VisitAndRecall(sim, returning, returnedTo);
+                // The recall's tick is the first one without a group.
+                sim.Tick(settings.FreezeDelayTicks + 1);
+                VisitAndRecall(sim, leaving, left);
+                sim.Tick(settings.FreezeDelayTicks);
+                Assert.That(largest.Select(location => IsFrozen(sim, location)), Is.EqualTo(new[] { true, true, false }), "precondition: the third is the only one awake");
+                Assert.That(EnemiesIn(sim, entered.Key, EntityQueryOptions.IncludeDisabledEntities), Is.Zero, "precondition: nobody was ever in the first");
+                Assert.That(EnemiesIn(sim, returnedTo.Key), Is.Zero, "precondition: the second's enemies wait");
+                Assert.That(EnemiesIn(sim, left.Key), Is.EqualTo(PlacesIn(left)), "precondition: the third's don't yet");
+
+                sim.Queue(new SendGroupRequest { Group = newcomers, LocationId = new ContentId(entered.Key) });
+                sim.Queue(new SendGroupRequest { Group = returning, LocationId = new ContentId(returnedTo.Key) });
+                ms.Add(MeasureTick(sim, measured));
+
+                Assert.That(sim.RejectionReasons(), Is.Empty);
+                Assert.That(largest.Select(location => IsFrozen(sim, location)), Is.EqualTo(new[] { false, false, true }), "two thawed and one froze in this tick");
+                Assert.That(EnemiesIn(sim, entered.Key), Is.EqualTo(PlacesIn(entered)), "the first's enemies were made");
+                Assert.That(EnemiesIn(sim, returnedTo.Key), Is.EqualTo(PlacesIn(returnedTo)), "the second's are back");
+                Assert.That(EnemiesIn(sim, left.Key), Is.Zero, "the third's wait");
+                Assert.That(sim.CountEntitiesWith<GroundItem>(), Is.EqualTo(LootPerLocation), "of the loot only the second's lies there");
+            }
+
+            double median = ms.OrderBy(value => value).ElementAt(ms.Count / 2);
+            TestContext.WriteLine($"[Stress] in one tick {GroupSize} characters enter {entered.Key} for the first time ({PlacesIn(entered)} enemies made), {GroupSize} return to the frozen {returnedTo.Key} ({PlacesIn(returnedTo)}) and {left.Key} freezes ({PlacesIn(left)}), {LootPerLocation} items in each of these two: median of {Rounds} rounds {median:F3} ms, worst {ms.Max():F3} ms");
+            Assert.That(median, Is.LessThan(StressTests.SpawnTickCeilingMs), "an entry, a return and a freeze in one tick");
+        }
+
+        /// <summary>
         /// What QuestProgressSystem's look at an unmet Visit costs a tick: two worlds side by side, the training's quest taken in both, in one
         /// without its Visit. Everyone stands in the fields among calm enemies, and the Visit asks for one more than a group has, so each tick
         /// counts every group's living members. The roster of the training's end and one far larger. Printed, no ceiling.
@@ -401,6 +450,20 @@ namespace Pit.Tests.Performance
             }
 
             sim.Tick(freezeDelayTicks);
+        }
+
+        /// <summary>A group enters, loot falls, and its recall waits for the next tick.</summary>
+        private void VisitAndRecall(SimTestWorld sim, Entity group, LocationDefinition location)
+        {
+            sim.SendGroup(group, location.Key);
+            Assert.That(sim.RejectionReasons(), Is.Empty, "precondition: sent");
+            Drop(sim, location, LootPerLocation);
+            sim.Queue(new RecallGroupRequest { Group = group });
+        }
+
+        private bool IsFrozen(SimTestWorld sim, LocationDefinition location)
+        {
+            return sim.EntityManager.IsComponentEnabled<Frozen>(sim.GetLocation(location.Key));
         }
 
         /// <summary>Measures four ticks: the groups' first entry, the freeze after they left, a quiet one after it, their return.</summary>
