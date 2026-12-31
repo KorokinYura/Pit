@@ -120,7 +120,7 @@ Only the questions that Yura has not answered yet. Undecided things are not desc
 - The stash window's own sort order: the orders it offers and the first one are built as a **[builder]** default, not confirmed by Yura. The order is only the window's, the stash's slots don't move. (See interface-village-windows, The stash window.)
 - The windows' 60 fps run on a quieter PC and whether the reopening frames call for a canvas per window (the windows' p99 ceilings were set with Yura's OK on 2026-12-19, `docs/architecture/measurements.md`). (See interface and graphics.)
 - A click on a village walker is lost where a prop's sprite rectangle (not its drawn pixels) is in front of it. (See world and locations.)
-- Deferred by Yura until there is more content (2026-12-19): a source for `great_axe` and a source for coal and iron ore (so the long sword and what needs them can be crafted). (See items.) They come with the demo (`docs/plans/roadmap.md`). So does a use for `treated_leather`: it can be crafted, but nothing takes it.
+- Deferred by Yura until there is more content (2026-12-19): a source for `great_axe` and a source for coal (so the long sword and what needs them can be crafted). (See items.) They come with the demo (`docs/plans/roadmap.md`). So does a use for `treated_leather`: it can be crafted, but nothing takes it.
 - The charge's raises change only its `Range`: is that enough for a level? (See [skills.md](skills.md), Charge.)
 - The force wave's `ManaCost` stays on every level while its `CooldownTicks` falls: should the cost change too? (See [skills.md](skills.md), Force wave.)
 - A stunned character can still change its gear and hand items over, learn, raise and enhance: should a stun stop these? (See [combat.md](combat.md), Stun.)

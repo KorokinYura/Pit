@@ -551,7 +551,7 @@ namespace Pit.Tests.Content
                 ("great_axe", 30, 10, 80, 3, 0), ("short_bow", 30, 12, 50, 0, 0), ("rune_bow", 40, 24, 50, 3, 1),
                 ("wooden_staff", 5, 16, 100, 0, 0), ("tall_staff", 6, 18, 80, 0, 0),
                 ("fang_sword", 18, 6, 100, 0, 0), ("fang_axe", 18, 6, 100, 0, 0), ("fang_greatsword", 27, 9, 80, 0, 0), ("fang_great_axe", 27, 9, 80, 0, 0),
-                ("fang_bow", 36, 14, 50, 0, 0), ("fang_staff", 5, 19, 100, 0, 0), ("fang_tall_staff", 7, 22, 80, 0, 0),
+                ("fang_bow", 36, 14, 50, 0, 0), ("fang_staff", 5, 19, 100, 0, 0), ("fang_tall_staff", 7, 21, 80, 0, 0),
             };
             foreach (var (key, attack, magicAttack, speed, attackPerLevel, magicPerLevel) in expected)
             {

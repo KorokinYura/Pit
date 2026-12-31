@@ -32,7 +32,7 @@ MonoBehaviour:
     Flat: 7
     Percent: 0
   - Stat: 130
-    Flat: 22
+    Flat: 21
     Percent: 0
   MaxEnhancementLevel: 0
   EnhancementModifiers: []
