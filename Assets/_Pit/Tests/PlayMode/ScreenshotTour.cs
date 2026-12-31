@@ -516,8 +516,7 @@ namespace Pit.Tests.PlayMode
             yield return StartInField();
             FreezeDecisions();
             CapLevels(4);
-            TakeAlone(bread);
-            WriteLog(Array.Empty<ActiveQuest>(), QuestsBefore(bread));
+            LeaveTrainingBehind();
             yield return _game.NextTick();
             yield return OpenByKey(Key.J);
             yield return Frames(3);
@@ -546,6 +545,31 @@ namespace Pit.Tests.PlayMode
         public IEnumerator Forge()
         {
             yield return ShootBuildingWindow(BuildingKind.Forge, WindowId.Forge, "10-forge");
+        }
+
+        /// <summary>
+        /// The forge with every recipe that takes the rat king's fang, found by the word their names share, and what one of them takes in
+        /// the stash, so that Make is on. The stash is put back after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator ForgeFangWeapons()
+        {
+            yield return StartInVillage();
+            var recipes = FangRecipes();
+            StoreIngredients(recipes[0].Id);
+            yield return _game.NextTick();
+            _game.Container.Resolve<BuildingOpeners>().Open(BuildingKind.Forge);
+            yield return Frames(3);
+            var view = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<Pit.UI.Forge.ForgeView>();
+            string shared = _game.Container.Resolve<ContentAssetIndex>().ItemName(recipes[0].Result).Split(' ')[0];
+            view.Search.Field.text = shared;
+            yield return Frames(3);
+            var rows = view.Rows.Where(row => row.gameObject.activeSelf).ToList();
+            Assert.That(rows.Select(row => row.Recipe), Is.EquivalentTo(recipes.Select(recipe => recipe.Id)), "the fang's recipes and no other");
+            Click(rows.Single(row => row.Recipe == recipes[0].Id).Button);
+            yield return Frames(3);
+            Assert.That((view.Chosen, view.Make.interactable), Is.EqualTo((recipes[0].Id, true)), "one of them can be made");
+            yield return ShootWindow(WindowId.Forge, Entity.Null, "152-forge-fang-weapons");
         }
 
         /// <summary>The Hire tab as it opens, then with the list's last class chosen: its stats and its starting gear, worn.</summary>
@@ -2111,6 +2135,36 @@ namespace Pit.Tests.PlayMode
             var (quest, giver, location) = FirstTraining();
             yield return EnterLocation(location);
             TakeAlone(quest);
+            yield return TalkTo(giver);
+            // A hidden one is inactive, so not found.
+            Assert.That(Object.FindAnyObjectByType<QuestPlateView>(), Is.Not.Null, "the quest plate is shown");
+            yield return ShootWindow(WindowId.Npc, Entity.Null, "136-conversation");
+        }
+
+        /// <summary>
+        /// Marta's window over her farmyard, the training behind the player: the first quest she offers, with Take. The quest
+        /// log and the hero's orders are put back after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator MartaOffers()
+        {
+            var marta = new ContentId("marta");
+            yield return StartInField();
+            yield return EnterLocation(new ContentId("fields"));
+            LeaveTrainingBehind();
+            yield return TalkTo(marta);
+            var view = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<Pit.UI.Npc.NpcView>();
+            var assets = _game.Container.Resolve<ContentAssetIndex>();
+            Assert.That(view.Frame.Title.text, Is.EqualTo(assets.NpcName(marta)), "her window");
+            Assert.That(view.QuestName.text, Is.EqualTo(assets.QuestName(new ContentId("nobodys_dogs"))), "her first quest");
+            Assert.That(view.Take.gameObject.activeInHierarchy, Is.True, "it can be taken");
+            Assert.That(View().Shows(NpcOf(marta).LocalPosition), Is.True, "she is on the screen");
+            yield return ShootWindow(WindowId.Npc, Entity.Null, "151-marta-offers");
+        }
+
+        /// <summary>The hero, under manual control, is put before the NPC and sent to it, until its window is open. The tear-down gives the hero back to itself.</summary>
+        private IEnumerator TalkTo(ContentId giver)
+        {
             var entityManager = _game.World.EntityManager;
             var sender = _game.Container.Resolve<ISimCommandSender>();
             var hero = entityManager.GetBuffer<GroupMemberEntry>(_group, true)[0].Character;
@@ -2124,9 +2178,6 @@ namespace Pit.Tests.PlayMode
             sender.OrderApproach(hero, npc.Entity);
             var windows = _game.Container.Resolve<WindowStack>();
             yield return WaitUntil(() => windows.IsOpen(WindowId.Npc), "the conversation is open");
-            // A hidden one is inactive, so not found.
-            Assert.That(Object.FindAnyObjectByType<QuestPlateView>(), Is.Not.Null, "the quest plate is shown");
-            yield return ShootWindow(WindowId.Npc, Entity.Null, "136-conversation");
         }
 
         /// <summary>The way down into the first location that ends in walls, from where the training begins: the ruins with the mark over their door, without the canvas.</summary>
@@ -2232,6 +2283,31 @@ namespace Pit.Tests.PlayMode
             yield return ChargeAcross(boar, hero, new ContentId("boar_charge"));
             AssertOpenWindows(0);
             Shoot("141-fields-charge");
+        }
+
+        /// <summary>
+        /// The hero at the entry of the fields, as close as the camera goes, the fang's weapon of its own weapon's type in its hand; its
+        /// middle enlarged too. The hero's gear is put back after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator FieldsFangWeapon()
+        {
+            yield return StartInFields();
+            HideCanvas();
+            var hero = Selected();
+            var weapon = HoldFangWeapon(hero);
+            yield return _game.NextTick();
+            var place = _game.World.EntityManager.GetComponentData<LocalTransform>(hero).Position.xy - _game.Container.Resolve<WatchedLocation>().Origin;
+            yield return LookAtBuilt(_game.Container.Resolve<PresentationConfig>().MinZoom, place);
+
+            Assert.That(View().Shows(place), Is.True, "the hero is on the screen");
+            Assert.That(_game.Container.Resolve<UnitViews>().TryGetView(hero, out var view), Is.True, "the hero is drawn");
+            Assert.That(_game.Container.Resolve<ContentAssetIndex>().TryGetItem(weapon, out var asset), Is.True);
+            var frames = asset!.Look.Worn.Sets.SelectMany(gear => gear.Clips.Idle.Frames.Concat(gear.Clips.Ready.Frames)).ToList();
+            var drawn = view!.Renderers[(int)UnitLayer.MainHand];
+            Assert.That((drawn.enabled, frames.Contains(drawn.sprite)), Is.EqualTo((true, true)), "the fang's weapon in its hand");
+            AssertOpenWindows(0);
+            ShootClose("153-fields-fang-weapon", new Vector2Int(300, 300));
         }
 
         /// <summary>
@@ -3136,6 +3212,88 @@ namespace Pit.Tests.PlayMode
                     entityManager.SetComponentEnabled<PermanentStatsChanged>(hero, true);
                 }
             };
+        }
+
+        /// <summary>The recipes that take what the training asks to craft with, the rat king's fang, and what each makes.</summary>
+        private List<(ContentId Id, ContentId Result)> FangRecipes()
+        {
+            using var query = _game.World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var content = ref query.GetSingleton<ContentDatabase>().Blob.Value;
+            ContentId fang = default;
+            for (int q = 0; q < content.Quests.Length; q++)
+            {
+                ref var objectives = ref content.Quests[q].Objectives;
+                for (int o = 0; o < objectives.Length && content.Quests[q].IsTraining; o++)
+                {
+                    fang = objectives[o].Kind == QuestObjectiveKind.Craft ? objectives[o].ItemId : fang;
+                }
+            }
+
+            var recipes = new List<(ContentId Id, ContentId Result)>();
+            for (int r = 0; r < content.Recipes.Length; r++)
+            {
+                ref var recipe = ref content.Recipes[r];
+                for (int i = 0; i < recipe.Ingredients.Length; i++)
+                {
+                    if (recipe.Ingredients[i].ItemId == fang)
+                    {
+                        recipes.Add((recipe.Id, recipe.ResultItemId));
+                    }
+                }
+            }
+
+            Assert.That(recipes, Is.Not.Empty, "a recipe that takes the fang");
+            return recipes;
+        }
+
+        /// <summary>A setup shortcut: what one run of the recipe takes, on top of what the stash has; the tear-down puts the stash back.</summary>
+        private void StoreIngredients(ContentId recipe)
+        {
+            var entityManager = _game.World.EntityManager;
+            using var contentQuery = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            using var stashQuery = entityManager.CreateEntityQuery(ComponentType.ReadOnly<SharedStash>());
+            var stash = stashQuery.GetSingletonEntity();
+            var slots = entityManager.GetBuffer<InventorySlot>(stash);
+            var previous = slots.AsNativeArray().ToArray();
+            _restore += () => entityManager.GetBuffer<InventorySlot>(stash).CopyFrom(previous);
+            ref var content = ref contentQuery.GetSingleton<ContentDatabase>().Blob.Value;
+            ref var ingredients = ref content.Recipes[content.FindRecipe(recipe)].Ingredients;
+            for (int i = 0; i < ingredients.Length; i++)
+            {
+                slots.Add(new InventorySlot { ItemId = ingredients[i].ItemId, Count = ingredients[i].Count });
+            }
+        }
+
+        /// <summary>A setup shortcut, as <see cref="HoldBow"/>: the fang's weapon of the type the hero holds, in its place.</summary>
+        private ContentId HoldFangWeapon(Entity hero)
+        {
+            var entityManager = _game.World.EntityManager;
+            using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var content = ref query.GetSingleton<ContentDatabase>().Blob.Value;
+            int hand = default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand);
+            var equipment = entityManager.GetBuffer<EquipmentSlot>(hero);
+            var previous = equipment[hand];
+            Assert.That(previous.ItemId.IsNone, Is.False, "the hero holds a weapon");
+            var held = content.Items[content.FindItem(previous.ItemId)].Weapon;
+            ContentId weapon = default;
+            foreach (var (_, result) in FangRecipes())
+            {
+                weapon = content.Items[content.FindItem(result)].Weapon == held ? result : weapon;
+            }
+
+            Assert.That(weapon.IsNone, Is.False, $"a fang weapon of the type {held}");
+            _restore += () =>
+            {
+                if (entityManager.Exists(hero))
+                {
+                    var worn = entityManager.GetBuffer<EquipmentSlot>(hero);
+                    worn[hand] = previous;
+                    entityManager.SetComponentEnabled<PermanentStatsChanged>(hero, true);
+                }
+            };
+            equipment[hand] = new EquipmentSlot { Kind = EquipmentSlotKind.MainHand, ItemId = weapon };
+            entityManager.SetComponentEnabled<PermanentStatsChanged>(hero, true);
+            return weapon;
         }
 
         private void Arm(DynamicBuffer<EquipmentSlot> equipment, ContentId weapon)
@@ -4663,6 +4821,14 @@ namespace Pit.Tests.PlayMode
             _restore += () => WriteLog(taken, completed);
         }
 
+        /// <summary>A setup shortcut: the whole training claimed and nothing taken; the tear-down puts back what was in the quest log.</summary>
+        private void LeaveTrainingBehind()
+        {
+            var first = new ContentId("bread_for_an_army");
+            TakeAlone(first);
+            WriteLog(Array.Empty<ActiveQuest>(), QuestsBefore(first));
+        }
+
         /// <summary>A setup shortcut: nobody is above this level; the tear-down puts the levels back.</summary>
         private void CapLevels(int level)
         {
@@ -5187,9 +5353,10 @@ namespace Pit.Tests.PlayMode
             return default;
         }
 
+        /// <summary>A character's charge: a beast's needs no weapon.</summary>
         private bool IsCharge(ref SkillBlob skill)
         {
-            return skill.IsCharge;
+            return skill.IsCharge && skill.Weapons != WeaponType.None;
         }
 
         private bool PushesAround(ref SkillBlob skill)
