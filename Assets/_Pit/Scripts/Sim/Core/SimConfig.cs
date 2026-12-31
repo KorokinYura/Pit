@@ -28,6 +28,8 @@ namespace Pit.Sim.Core
         /// <summary>Largest offset of a dropped item from the victim's position, on each axis.</summary>
         public float LootScatter;
         public float LocationSpacing;
+        /// <summary>How many ticks a location stays awake after its last group left (FreezeLocationsSystem); 0: none ever freezes.</summary>
+        public int FreezeDelayTicks;
         /// <summary>A new character's HealThreshold: below this percent of MaxHp autobattle drinks a healing potion.</summary>
         public int DefaultHealThresholdPercent;
         /// <summary>A new character's ManaThreshold: below this percent of MaxMana autobattle drinks a mana potion.</summary>

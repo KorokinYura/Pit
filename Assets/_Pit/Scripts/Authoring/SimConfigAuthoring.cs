@@ -32,6 +32,9 @@ namespace Pit.Authoring
         public uint RandomSeed = 1;
         [Min(1f)]
         public float LocationSpacing = 1000f;
+        [Min(0)]
+        [Tooltip("How many ticks after its last group left a location stands still: nobody in it moves or fights until a group comes. Long enough for its enemies to walk home. 0: no location ever does.")]
+        public int FreezeDelayTicks = 300;
 
         [Header("A new game")]
         [Tooltip("Where the first character begins, at the location's entry; a new game has only this location open. Not the hub. Empty: every location is open and the first group stays in the hub.")]
@@ -288,7 +291,7 @@ namespace Pit.Authoring
             }
         }
 
-        /// <summary>Throws ArgumentException unless HandOverDistance &gt; 0, TalkRange is finite and ≥ √2, PassageRange is finite and &gt; 0, 0 ≤ DefaultManaThresholdPercent ≤ 100 and RiseTicks ≥ 1.</summary>
+        /// <summary>Throws ArgumentException unless HandOverDistance &gt; 0, TalkRange is finite and ≥ √2, PassageRange is finite and &gt; 0, 0 ≤ DefaultManaThresholdPercent ≤ 100, RiseTicks ≥ 1 and FreezeDelayTicks ≥ 0.</summary>
         public SimConfig CreateSimConfig()
         {
             if (!(HandOverDistance > 0f))
@@ -316,6 +319,11 @@ namespace Pit.Authoring
                 throw new ArgumentException($"SimConfigAuthoring needs RiseTicks ({RiseTicks}) >= 1.");
             }
 
+            if (FreezeDelayTicks < 0)
+            {
+                throw new ArgumentException($"SimConfigAuthoring needs FreezeDelayTicks ({FreezeDelayTicks}) >= 0.");
+            }
+
             return new SimConfig
             {
                 TicksPerSecond = TicksPerSecond,
@@ -329,6 +337,7 @@ namespace Pit.Authoring
                 PickupRadius = PickupRadius,
                 LootScatter = LootScatter,
                 LocationSpacing = LocationSpacing,
+                FreezeDelayTicks = FreezeDelayTicks,
                 DefaultHealThresholdPercent = DefaultHealThresholdPercent,
                 DefaultManaThresholdPercent = DefaultManaThresholdPercent,
                 MaxActiveQuests = MaxActiveQuests,

@@ -101,9 +101,14 @@ Content: `Assets/_Pit/Content/Enemies/` (stats, body radius, skills, experience,
 ## Groups in locations
 
 - A group is sent from the hub into a location and arrives instantly at the location's entry point, in formation, with full health and mana. **[builder]**
-- A group farms until the player recalls it. Recalling is instant and works from anywhere. Dead members come back with Rejoin, at the entry point like a sent group, or with a resurrection, where they lie (see characters). **[builder; death and Rejoin: Yura, 2026-12-05]** A group whose every member died stays in its location too, its members lying there, until Rejoin or Recall. **[Yura, 2026-12-08]** Its location goes on being simulated like any location with a group in it. **[builder]**
+- A group farms until the player recalls it. Recalling is instant and works from anywhere. Dead members come back with Rejoin, at the entry point like a sent group, or with a resurrection, where they lie (see characters). **[builder; death and Rejoin: Yura, 2026-12-05]** A group whose every member died stays in its location too, its members lying there, until Rejoin or Recall. **[Yura, 2026-12-08]**
 - Different groups can be in different locations at the same time, and several groups may share one location. **[Yura]**
 - A character that dies stays in its group's location, dead: its body lies where it died until Rejoin, Recall or a resurrection (Plan 06 M7), which raises it there (see characters, Death). **[Yura, 2026-12-07]**
+
+### Freezing empty locations
+
+- A combat location with no group in it is frozen: nobody in it moves or fights until a group enters. **[Yura]** It freezes a short time after the last group left (`FreezeDelayTicks`), so that its enemies are home. A group there keeps it running, watched or not, wiped out or not. In a new or loaded game every location starts frozen.
+- Respawn timers run on in it, a boss's too, and whoever is due stands there when a group enters; the loot on the ground waits. **[Yura]** An enemy's health and effects wait too, its cooldowns and its anger run out.
 
 ## The hub
 
@@ -159,11 +164,6 @@ Built: the NPCs, and locations opened by quests and passages; the order: `docs/p
 - Besides static locations with painted maps there are **dynamic** ones, dungeons whose map is generated, so the world has both. **[Yura]** A dungeon is a location of its own, entered through the UI (the send window, see interface, final-version interface), not through a passage in another location. **[Yura, 2026-12-08]**
 - **[builder]** A generated map is put together from painted pieces in the content (rooms and corridors drawn like any map, with spawn zones, each passing the bake checks). The generator joins the pieces so that the whole map keeps the painted maps' guarantees: the entry is on a walkable cell, the map is one connected region, zones of different enemies are as far apart as in the big field (above), and a wide enemy meets no one-cell passage and has no wall beside its zone (see Enemies and spawning). Its seed is drawn from the simulation's seeded random. Every entry makes the group its own instance, as boss locations do, with a new map generated from a seed when the instance is created; two groups never share one, and the map is not saved (after a load the group is back in the hub, as after a boss run). A dungeon is open from the start or opened by a quest reward, never by a passage. Entering takes no key, so the send window shows no key requirement and there is no auto re-entry. A run lasts while the group is in its instance and ends when the player recalls the group or it is wiped out (as in a boss run); the instance is then removed, and the next send generates a new map.
 - **The cave under the mine** (after the demo) is such a dungeon ([the story](demo-story.md#the-dead-in-the-mine)). It has a goal, and an entry is one floor. A passed floor lets the next entry go one floor deeper, where the enemies are stronger and the drops better. **[Yura]**
-
-### Freezing empty locations
-
-- A combat location with no group in it is frozen: nobody in it moves or fights until a group enters. **[Yura]** It freezes a short time after the last group left (`FreezeDelayTicks`), so that its enemies are home. A group there keeps it running, watched or not, wiped out or not.
-- Respawn timers run on in it, a boss's too, and whoever is due stands there when a group enters; the loot on the ground waits. **[Yura]** An enemy's health and effects wait too, its cooldowns and its anger run out.
 
 ### Hub building upgrades
 

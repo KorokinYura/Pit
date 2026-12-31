@@ -27,7 +27,7 @@ namespace Pit.Tests.Support
     /// A 64-bit FNV-1a hash of the gameplay state: tick, gold, the active character limit, the stash, every character
     /// (level, xp, control mode, skill bar, inventory with locks, equipment, known skills with their levels, switched-on toggles with their sleep, heal and mana thresholds, search distance, the basic attack setting, appearance, fallen and the tick of its last fall, its body's location, position and rise, on its way back to its group, health, mana with its fraction, position, swing, manual order),
     /// every group (target mode, location, members in order), the opened locations, every item instance (item, enhancement level), the buyback list, the quest log with progress per objective,
-    /// every enemy (location, health, position, effects, cooldowns, swing, last attacker with the tick of its hit, its target, whether it was led out and the healing not shown yet), every projectile in flight, spawn slot timers, every ground item, the random
+    /// every enemy (location, health, position, effects, cooldowns, swing, last attacker with the tick of its hit, its target, whether it was led out and the healing not shown yet), every projectile in flight, those of frozen locations too, since when each location is empty and frozen, spawn slot timers, every ground item, the random
     /// state and the id allocator and the watched group; entities ordered by PersistentId, slots by index. Positions are
     /// compared bit for bit; a unit's effects count with their level and strength, its swing with its level, aim,
     /// direction, hits left, hit index, extra area, main hand share and whether it follows its target, its manual order with the use that waits and its aim.
@@ -154,6 +154,10 @@ namespace Pit.Tests.Support
             AddProjectiles(sim);
             foreach (var location in SortedByLocationIndex(sim))
             {
+                var rest = sim.EntityManager.GetComponentData<LocationRest>(location);
+                Add((ulong)rest.LeftTick);
+                Add((ulong)rest.FrozenTick);
+                Add(sim.EntityManager.IsComponentEnabled<Frozen>(location) ? 1 : 0);
                 foreach (var slot in sim.EntityManager.GetBuffer<SpawnSlotState>(location))
                 {
                     Add(slot.Zone);
@@ -291,7 +295,7 @@ namespace Pit.Tests.Support
         private void AddProjectiles(SimTestWorld sim)
         {
             var entities = sim.EntityManager;
-            using var query = entities.CreateEntityQuery(ComponentType.ReadOnly<Projectile>());
+            using var query = new EntityQueryBuilder(Allocator.Temp).WithAll<Projectile>().WithOptions(EntityQueryOptions.IncludeDisabledEntities).Build(entities);
             using var flying = query.ToEntityArray(Allocator.Temp);
             Add(flying.Length);
             foreach (var entity in flying.ToArray().OrderBy(e => entities.GetComponentData<Projectile>(e).LaunchTick).ThenBy(e => entities.GetComponentData<Projectile>(e).SourceId).ThenBy(e => entities.GetComponentData<Projectile>(e).TargetId).ThenBy(e => entities.GetComponentData<Projectile>(e).SkillId.Value))
@@ -512,7 +516,8 @@ namespace Pit.Tests.Support
 
         private List<Entity> SortedByPersistentId<T>(SimTestWorld sim) where T : unmanaged, IComponentData
         {
-            using var query = sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<T>(), ComponentType.ReadOnly<PersistentId>());
+            // Whoever waits in a frozen location counts too.
+            using var query = new EntityQueryBuilder(Allocator.Temp).WithAll<T, PersistentId>().WithOptions(EntityQueryOptions.IncludeDisabledEntities).Build(sim.EntityManager);
             using var entities = query.ToEntityArray(Allocator.Temp);
             var sorted = new List<Entity>(entities.ToArray());
             sorted.Sort((a, b) => sim.EntityManager.GetComponentData<PersistentId>(a).Value.CompareTo(sim.EntityManager.GetComponentData<PersistentId>(b).Value));
