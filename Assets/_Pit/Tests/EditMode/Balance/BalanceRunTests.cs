@@ -166,9 +166,10 @@ namespace Pit.Tests.Balance
 
                 Assert.That(settings, Is.Not.Null);
                 // The defaults are the plan's values, as in SimConfigAuthoringTests: TestConfig's, except the game starts
-                // with 3 active characters and hiring costs gold.
+                // with 3 active characters, hiring costs gold and empty locations freeze.
                 var expected = new TestConfig().CreateSimConfig();
                 expected.StartingActiveCharacterLimit = 3;
+                expected.FreezeDelayTicks = 300;
                 Assert.That(settings!.CreateSimConfig(), Is.EqualTo(expected));
                 Assert.That(settings.CreateEconomyRules().HireCost, Is.EqualTo(1000));
                 // Values set on the component are what the interface hands out.
