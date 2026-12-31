@@ -162,8 +162,8 @@ Built: the NPCs, and locations opened by quests and passages; the order: `docs/p
 
 ### Freezing empty locations
 
-- A combat location with no group in it is frozen, a short time after the last one left: nobody in it moves or fights until a group enters. **[Yura]** So the tick costs what the farmed locations cost, whatever the size of the world. A group there keeps it running, watched or not, wiped out or not.
-- Respawn timers run on in it, a boss's too, and whoever is due stands there when a group enters; the loot on the ground waits. **[Yura]**
+- A combat location with no group in it is frozen: nobody in it moves or fights until a group enters. **[Yura]** It freezes a short time after the last group left (`FreezeDelayTicks`), so that its enemies are home. A group there keeps it running, watched or not, wiped out or not.
+- Respawn timers run on in it, a boss's too, and whoever is due stands there when a group enters; the loot on the ground waits. **[Yura]** An enemy's health and effects wait too, its cooldowns and its anger run out.
 
 ### Hub building upgrades
 
