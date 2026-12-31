@@ -1,9 +1,12 @@
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
+using Pit.Authoring;
 using Pit.Presentation.Input;
 using Pit.Sim.Content;
+using Pit.Sim.Items;
 using Pit.Sim.Quests;
+using Pit.Sim.Stats;
 using Pit.Tests.Support;
 using Pit.UI;
 using Pit.UI.Windowing;
@@ -20,17 +23,19 @@ namespace Pit.Tests.Content
     {
         private static readonly string[] Chain =
         {
-            "report_to_the_sergeant", "straw_man", "rats_in_the_stores", "worth_teaching", "without_thinking", "no_water_today", "nothing_stays_buried", "fat_on_our_bread", "the_rat_king",
+            "report_to_the_sergeant", "straw_man", "rats_in_the_stores", "worth_teaching", "without_thinking", "no_water_today", "nothing_stays_buried", "fat_on_our_bread", "the_rat_king", "something_to_hold",
         };
 
         private readonly ContentDefinitions _content = new ShippedContent().Create();
         private readonly UiConfig _config = AssetDatabase.LoadAssetAtPath<UiConfig>(UiStage.ConfigPath);
 
+        /// <summary>The sergeant's nine in the outpost, then the quartermaster's, whom nobody meets.</summary>
         [Test]
-        public void Chain_InOrder_FromTheSergeant()
+        public void Chain_InOrder_TheSergeantsThenOdos()
         {
             Assert.That(Training().Select(quest => quest.Key), Is.EqualTo(Chain));
-            Assert.That(Training().Select(quest => quest.Giver).Distinct(), Is.EqualTo(new[] { "sergeant_bruna" }));
+            Assert.That(Training().Select(quest => quest.Giver).Distinct(), Is.EqualTo(new[] { "sergeant_bruna", null }));
+            Assert.That(Training().Count(quest => quest.Giver != null), Is.EqualTo(9));
             Assert.That(Training().SelectMany(quest => quest.Objectives.Select(objective => (quest.Key, objective.Kind, objective.Enemy ?? objective.Item ?? objective.Npc, objective.Location))), Is.EqualTo(new[]
             {
                 (Chain[0], QuestObjectiveKind.TalkTo, "sergeant_bruna", null),
@@ -45,16 +50,19 @@ namespace Pit.Tests.Content
                 (Chain[6], QuestObjectiveKind.Kill, "fox", null),
                 (Chain[7], QuestObjectiveKind.Kill, "big_rat", null),
                 (Chain[8], QuestObjectiveKind.Kill, "rat_king", (string?)"cellar"),
+                (Chain[9], QuestObjectiveKind.Craft, "kings_fang", null),
             }));
         }
 
-        /// <summary>The cloak comes with the claim before the step that asks to wear it, and the king's claim opens the village.</summary>
+        /// <summary>The cloak comes with the claim before the step that asks to wear it, the king's claim opens the village and gives what a weapon of his fang takes, and the craft opens the fields.</summary>
         [Test]
-        public void Rewards_TheCloakInTime_TheKingOpensTheVillage()
+        public void Rewards_TheCloakInTime_TheKingOpensTheVillage_TheCraftTheFields()
         {
             Assert.That(Quest(2).RewardItems.Select(reward => reward.Item), Is.EqualTo(new[] { "cloth_cloak" }));
-            Assert.That(Quest(8).RewardItems.Select(reward => (reward.Item, reward.Count)), Is.EqualTo(new[] { ("kings_fang", 1) }));
-            Assert.That(Quest(8).OpensLocations, Is.EquivalentTo(new[] { "hub", "field" }));
+            Assert.That(Quest(8).RewardItems.Select(reward => (reward.Item, reward.Count)), Is.EqualTo(new[] { ("kings_fang", 1), ("iron_ore", 2), ("leather", 2) }));
+            Assert.That(Quest(8).OpensLocations, Is.EqualTo(new[] { "hub" }));
+            Assert.That(Quest(9).OpensLocations, Is.EqualTo(new[] { "fields" }));
+            Assert.That(_content.Quests.SelectMany(quest => quest.OpensLocations), Has.None.EqualTo("field"), "the old field is of the old saves");
             Assert.That(Training().Take(8).SelectMany(quest => quest.OpensLocations), Is.Empty);
         }
 
@@ -116,23 +124,63 @@ namespace Pit.Tests.Content
             Assert.That(starter.Skills.Where(skill => skill != starter.BasicAttackSkill), Is.Not.Empty);
         }
 
-        /// <summary>Their gold and places in the log stay out of the training.</summary>
+        /// <summary>
+        /// Every class can wear a weapon of the king's fang of its starting weapon's type, so the skills it starts with work with it too, and it is
+        /// stronger: more of an attack and no less of the other.
+        /// </summary>
         [Test]
-        public void BoardQuests_WaitForTheKing()
+        public void EveryStarterClass_HasAStrongerWeaponOfTheFang()
         {
-            var board = _content.Quests.Where(quest => !quest.IsTraining && string.IsNullOrEmpty(quest.Giver)).ToList();
+            var starters = _content.Classes.FindAll(candidate => candidate.IsStarter);
 
-            Assert.That(board, Is.Not.Empty);
-            foreach (var quest in board)
+            Assert.That(starters, Is.Not.Empty, "precondition");
+            starters.ForEach(AssertStrongerWeaponOfTheFang);
+        }
+
+        private void AssertStrongerWeaponOfTheFang(ClassDefinition starter)
+        {
+            var own = starter.StartingGear.Select(Item).Single(item => item.AttackSpeed > 0);
+            var fang = FangRecipes().Select(recipe => Item(recipe.Result)).Single(item => item.Weapon == own.Weapon);
+
+            foreach (var skill in starter.Skills.Select(key => _content.Skills.Find(skill => skill.Key == key)))
             {
-                var first = quest;
-                while (_content.Quests.Find(candidate => candidate.Key == first.Requires) is { IsTraining: false } before)
-                {
-                    first = before;
-                }
-
-                Assert.That(first.Requires, Is.EqualTo(Chain[8]), quest.Key);
+                Assert.That(skill.Weapons == WeaponType.None || (skill.Weapons & fang.Weapon) != WeaponType.None, Is.True, $"{starter.Key}: {skill.Key}");
             }
+
+            var gains = new[] { StatType.Attack, StatType.MagicAttack }.Select(stat => FlatOf(fang, stat) - FlatOf(own, stat)).ToArray();
+            Assert.That(gains, Is.All.GreaterThanOrEqualTo(0), starter.Key);
+            Assert.That(gains.Sum(), Is.Positive, starter.Key);
+
+            using var sim = new SimTestWorld(new ShippedContent().Create(), decisions: false, ticks: 1);
+            var hero = sim.Hire("Bran", starter.Key);
+            sim.Put(sim.InventoryOf(hero), 0, fang.Key, 1);
+            sim.MoveItem(sim.InventoryOf(hero), 0, sim.EquipmentOf(hero), default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand));
+            Assert.That(sim.RejectionReasons(), Is.Empty, starter.Key);
+        }
+
+        /// <summary>Of rank 0: no weapon of the fang can be dismantled, and none takes a crystal.</summary>
+        [Test]
+        public void FangRecipes_MakeNoCrystals()
+        {
+            using var subscene = new SimulationSubscene();
+            var economy = subscene.Find<SimConfigAuthoring>().CreateEconomyRules();
+            using var blob = new ContentBlobBuilder().Build(_content, economy);
+            var rule = new DismantleRule(blob, economy);
+
+            Assert.That(rule.CrystalsOf(new ContentId("long_sword")), Is.Positive, "precondition: the rule gives crystals");
+            Assert.That(FangRecipes(), Has.Count.EqualTo(8));
+            foreach (var recipe in FangRecipes())
+            {
+                Assert.That(rule.CrystalsOf(new ContentId(recipe.Result)), Is.Zero, recipe.Key);
+                Assert.That(recipe.Ingredients.Select(ingredient => ingredient.Item), Has.No.Member("crystal"), recipe.Key);
+            }
+        }
+
+        /// <summary>The board's quests from before the demo are only for the saves that have them.</summary>
+        [Test]
+        public void OldBoardQuests_AreRetired()
+        {
+            Assert.That(_content.Quests.Where(quest => quest.IsRetired).Select(quest => quest.Key), Is.EquivalentTo(new[] { "king_slayer", "veteran", "rat_hunt", "tail_collector" }));
         }
 
         [Test]
@@ -183,6 +231,22 @@ namespace Pit.Tests.Content
 
             Assert.That(chain, Has.Count.EqualTo(_content.Quests.Count(quest => quest.IsTraining)), "one chain");
             return chain;
+        }
+
+        /// <summary>The recipes that take the king's fang.</summary>
+        private List<RecipeDefinition> FangRecipes()
+        {
+            return _content.Recipes.Where(recipe => recipe.Ingredients.Any(ingredient => ingredient.Item == "kings_fang")).ToList();
+        }
+
+        private ItemDefinition Item(string key)
+        {
+            return _content.Items.Find(item => item.Key == key);
+        }
+
+        private int FlatOf(ItemDefinition item, StatType stat)
+        {
+            return item.Modifiers.Where(modifier => modifier.Stat == stat).Sum(modifier => modifier.Flat);
         }
 
         private QuestDefinition Quest(int index)

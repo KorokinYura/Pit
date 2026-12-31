@@ -359,6 +359,12 @@ MonoBehaviour:
       NeedsManual: 1
       LeadsToObjective: 1
     Windows: 
+  - Quest: {fileID: 11400000, guid: 9246bec1628741409a4c162ad8d1abda, type: 2}
+    Controls:
+    - Action: Ui/OpenGroups
+      Text: 'Groups: Recall to village'
+      NeedsManual: 0
+    Windows: 
   TalkControl:
     Action: World/Order
     Text: Talk

@@ -104,6 +104,9 @@ namespace Pit.Sim.Quests
                 case QuestTake.Completed:
                     reason = QuestRefusals.Completed;
                     break;
+                case QuestTake.Retired:
+                    reason = QuestRefusals.Retired;
+                    break;
                 case QuestTake.NeedsQuest:
                     reason = QuestRefusals.NeedsQuest;
                     break;

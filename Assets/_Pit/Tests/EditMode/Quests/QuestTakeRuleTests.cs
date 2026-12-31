@@ -41,6 +41,38 @@ namespace Pit.Tests.Quests
             Assert.That(Check(sim, config, "missing_quest"), Is.EqualTo(QuestTake.Unknown), "Unknown first");
         }
 
+        /// <summary>Nobody begins one, a repeatable one completed before neither; only the next of a retired chain is still there.</summary>
+        [Test]
+        public void Retired_NotTakenAgain_ButForAChainBegunBefore()
+        {
+            using var sim = new SimTestWorld(WithRetired("rat_hunt", "king_slayer", "veteran"), ticks: 1);
+            var config = sim.GetSingleton<SimConfig>();
+
+            Assert.That(Check(sim, config, "rat_hunt"), Is.EqualTo(QuestTake.Retired));
+            Assert.That(Check(sim, config, "king_slayer"), Is.EqualTo(QuestTake.Retired), "its chain wasn't begun; Retired before NeedsQuest");
+            Assert.That(Check(sim, config, "tail_collector"), Is.EqualTo(QuestTake.Allowed), "not retired");
+            AssertRefused(sim, "veteran", QuestRefusals.Retired);
+            Assert.That(QuestRefusals.Retired, Is.EqualTo("The quest is no longer given."));
+
+            Completed(sim).Add(new CompletedQuest { QuestId = new ContentId("rat_hunt") });
+            Completed(sim).Add(new CompletedQuest { QuestId = new ContentId("veteran") });
+            Assert.That(Check(sim, config, "rat_hunt"), Is.EqualTo(QuestTake.Retired), "repeatable, not again");
+            Assert.That(Check(sim, config, "veteran"), Is.EqualTo(QuestTake.Completed), "Completed before Retired");
+            Assert.That(Check(sim, config, "king_slayer"), Is.EqualTo(QuestTake.Allowed), "the chain goes on");
+            Active(sim).Add(new ActiveQuest { QuestId = new ContentId("rat_hunt") });
+            Assert.That(Check(sim, config, "rat_hunt"), Is.EqualTo(QuestTake.Taken));
+        }
+
+        /// <summary>One whose required quest is a live one waits for no chain of old.</summary>
+        [Test]
+        public void Retired_AfterALiveQuest_NotTaken()
+        {
+            using var sim = new SimTestWorld(WithRetired("king_slayer"), ticks: 1);
+            Completed(sim).Add(new CompletedQuest { QuestId = new ContentId("rat_hunt") });
+
+            Assert.That(Check(sim, sim.GetSingleton<SimConfig>(), "king_slayer"), Is.EqualTo(QuestTake.Retired));
+        }
+
         /// <summary>The place is no business of the rule: the quests window lists what an NPC gives from anywhere (QuestGivers asks the place).</summary>
         [Test]
         public void QuestOfAnNpc_AllowedWithoutAskingThePlace()
@@ -70,6 +102,17 @@ namespace Pit.Tests.Quests
 
             Assert.That((QuestRefusals.Unknown, QuestRefusals.Taken, QuestRefusals.Completed, QuestRefusals.NeedsQuest, QuestRefusals.LogFull), Is.EqualTo((
                 "Unknown quest.", "The quest is already taken.", "The quest is already completed.", "The quest needs another quest completed first.", "The quest log is full.")));
+        }
+
+        private ContentDefinitions WithRetired(params string[] quests)
+        {
+            var content = new TestContent().Create();
+            foreach (string key in quests)
+            {
+                content.Quests.Find(quest => quest.Key == key).IsRetired = true;
+            }
+
+            return content;
         }
 
         private QuestTake Check(SimTestWorld sim, SimConfig config, string questKey)

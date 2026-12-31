@@ -32,8 +32,10 @@ namespace Pit.ContentAssets
         public QuestAsset? Requires;
         [Tooltip("Can be taken again after it is claimed. A repeatable quest can't raise the active character limit.")]
         public bool IsRepeatable;
-        [Tooltip("A step of the training: it can't be abandoned or repeated and needs a Giver. All of them are one chain; the one without Requires is taken when a game begins.")]
+        [Tooltip("A step of the training: it can't be abandoned or repeated. All of them are one chain; the one without Requires is taken when a game begins. Those without a Giver come after those with one and are taken by themselves when their Requires is claimed.")]
         public bool IsTraining;
+        [Tooltip("No longer given: kept for old saves, where a taken one goes on and one that requires a completed retired one can still be taken. No other quest may require it.")]
+        public bool IsRetired;
         [Min(0)]
         public int RewardGold;
         [Min(0)]

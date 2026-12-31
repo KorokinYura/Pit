@@ -69,7 +69,7 @@ namespace Pit.Tests.UI.Training
 
         /// <summary>The quest's name, a row per objective with its counter, and the step's controls; every text fits its room.</summary>
         [Test]
-        public void EveryStep_SaysItsQuest_FitsThePlate([NUnit.Framework.Range(0, 8)] int step)
+        public void EveryStep_SaysItsQuest_FitsThePlate([NUnit.Framework.Range(0, 9)] int step)
         {
             HireByHand();
             Begin(step);
@@ -156,6 +156,20 @@ namespace Pit.Tests.UI.Training
             Panel.Sim.SetControlMode(_hero, ControlMode.Manual);
             Frame();
             Assert.That(ShownWords(), Is.EqualTo(new[] { "Talk" }));
+        }
+
+        /// <summary>A step no NPC gave stays as it is once it is met: there is nobody to talk to.</summary>
+        [Test]
+        public void MetStepWithoutGiver_KeepsItsObjective()
+        {
+            HireByHand();
+            Begin(9);
+            Frame();
+            Assert.That((View.Title.text, View.Objectives[0].Words.text, View.Objectives[0].Counter.text), Is.EqualTo(("Something to hold", "Craft with King's fang", "0/1")));
+
+            Begin(9, new int4(1, 0, 0, 0));
+            Frame();
+            Assert.That((View.Objectives[0].Words.text, View.Objectives[0].Counter.text), Is.EqualTo(("Craft with King's fang", "1/1")));
         }
 
         /// <summary>On autobattle the lines that need manual control give way to how to end it; the others stay, and nothing is added where none gave way.</summary>
@@ -251,7 +265,7 @@ namespace Pit.Tests.UI.Training
 
         /// <summary>A load goes on with the plate as it was.</summary>
         [Test]
-        public void LoadedInEveryStep_SaysTheSame([NUnit.Framework.Range(0, 8)] int step)
+        public void LoadedInEveryStep_SaysTheSame([NUnit.Framework.Range(0, 9)] int step)
         {
             Hire();
             Begin(step, HalfOf(Config.TrainingSteps[step].Quest));

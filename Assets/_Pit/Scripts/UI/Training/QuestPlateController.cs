@@ -17,7 +17,7 @@ namespace Pit.UI.Training
 {
     /// <summary>
     /// The quest plate, there while the game has a character and the training isn't finished: the taken quest with its counters
-    /// and the step's controls; once its objectives are met, or while none is taken, whom to talk to. Controls that do nothing
+    /// and the step's controls; once its objectives are met, or while none is taken, whom to talk to; a met step no NPC gave stays as it is. Controls that do nothing
     /// give way to the one that helps: on autobattle those that need manual control (<see cref="StepControls"/>), and all of them once
     /// nobody in the watched group lives; one that leads to where the group is already is left out. The keys are those bound to the input actions. It writes only what changed. The
     /// statistics stand beside it.
@@ -89,7 +89,7 @@ namespace Pit.UI.Training
             _seen = now;
             if (now.HasCharacter && _training.TryFindCurrent(out var quest, out var row))
             {
-                bool isTaken = row.State == QuestState.Taken;
+                bool isTaken = row.State == QuestState.Taken || quest.Giver.IsNone;
                 Draw(quest, isTaken, now.IsWipedOut ? _rejoin : ControlsOf(quest.Id, isTaken).While(now.IsAuto, HasObjectiveIn(quest, now.Location)), row.Progress);
                 _statistics.StandBeside(_view.WidthFromEdge);
             }

@@ -6,7 +6,7 @@ namespace Pit.Sim.Quests
 {
     /// <summary>
     /// Whether a quest can be taken now, over the quest log's buffers and the config: an unknown quest, one already taken,
-    /// a one-time quest completed before, one whose required quest is not completed, and a full log are refused, in that
+    /// a one-time quest completed before, a retired one (but for the next of a retired chain begun before), one whose required quest is not completed, and a full log are refused, in that
     /// order. TakeQuestSystem and the quests window's read (QuestsReader) ask this one call, so the window offers only
     /// what the simulation takes; AbandonQuestSystem and TurnInQuestSystem find a taken quest with it. The buffers are
     /// read when asked, so a quest added to them since is seen.
@@ -43,12 +43,24 @@ namespace Pit.Sim.Quests
                 return QuestTake.Completed;
             }
 
+            if (quest.IsRetired && !FollowsRetired(ref quest, ref content))
+            {
+                return QuestTake.Retired;
+            }
+
             if (!quest.RequiredQuestId.IsNone && !IsCompleted(quest.RequiredQuestId))
             {
                 return QuestTake.NeedsQuest;
             }
 
             return _active.Length >= _maxActive ? QuestTake.LogFull : QuestTake.Allowed;
+        }
+
+        /// <summary>Whether the quest it requires is a retired one, and completed.</summary>
+        private bool FollowsRetired(ref QuestBlob quest, ref ContentBlob content)
+        {
+            int required = content.FindQuest(quest.RequiredQuestId);
+            return required >= 0 && content.Quests[required].IsRetired && IsCompleted(quest.RequiredQuestId);
         }
 
         public bool IsTaken(ContentId questId)

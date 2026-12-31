@@ -78,12 +78,13 @@ namespace Pit.Tests.UI.Quests
             Assert.That(Objective(Reach(5), 0, false), Is.EqualTo("Reach level 5"));
         }
 
-        /// <summary>What the training asks; not taken, only the hits have a number worth saying.</summary>
+        /// <summary>What the training asks; not taken, only the hits and the crafts have a number worth saying.</summary>
         [TestCase(QuestObjectiveKind.TalkTo, 1, "Talk to Sergeant Bruna", "Talk to Sergeant Bruna")]
         [TestCase(QuestObjectiveKind.HitEnemy, 10, "Hit Rat", "Hit Rat: 10")]
         [TestCase(QuestObjectiveKind.WearItem, 1, "Wear Rat tail", "Wear Rat tail")]
         [TestCase(QuestObjectiveKind.LearnSkill, 1, "Learn a skill", "Learn a skill")]
         [TestCase(QuestObjectiveKind.Autobattle, 1, "Hit an enemy on autobattle", "Hit an enemy on autobattle")]
+        [TestCase(QuestObjectiveKind.Craft, 2, "Craft with Rat tail", "Craft with Rat tail: 2")]
         public void TrainingObjective_Words(QuestObjectiveKind kind, int count, string need, string notTaken)
         {
             var objective = new QuestObjective(kind, new ContentId("rat"), default, new ContentId("rat_tail"), count, new ContentId("sergeant_bruna"));

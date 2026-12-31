@@ -1229,19 +1229,30 @@ namespace Pit.Tests.Content
             Assert.That((stats.MaxHp, stats.Attack, stats.MagicAttack, stats.Defense, stats.MagicDefense), Is.EqualTo((1000, 5, 5, 120, 120)));
         }
 
-        /// <summary>The king's fang: a part no recipe asks for yet, given by his quest and seldom found on him again.</summary>
+        /// <summary>
+        /// The king's fang: a part of each of its weapons, never sold, given by his quest and seldom found on him again. Every one of them takes the
+        /// same, and the king always has some of the rest, so no first craft needs farming elsewhere.
+        /// </summary>
         [Test]
-        public void KingsFang_APartOfNoRecipe()
+        public void KingsFang_APartOfItsWeapons()
         {
             var content = new ShippedContent().Create();
             var fang = content.Items.Single(item => item.Key == "kings_fang");
             var blade = content.Items.Single(item => item.Key == "long_sword_blade");
 
-            Assert.That((fang.Kind, fang.MaxStack, fang.Price, fang.IsSellable), Is.EqualTo((ItemKind.Part, blade.MaxStack, blade.Price, true)));
-            Assert.That(content.Recipes.SelectMany(recipe => recipe.Ingredients).Select(ingredient => ingredient.Item), Has.No.Member("kings_fang"));
+            Assert.That((fang.Kind, fang.MaxStack, fang.Price, fang.IsSellable), Is.EqualTo((ItemKind.Part, blade.MaxStack, blade.Price, false)));
+            var recipes = content.Recipes.Where(recipe => recipe.Ingredients.Any(ingredient => ingredient.Item == "kings_fang")).ToList();
+            Assert.That(recipes.Select(recipe => (recipe.Key, recipe.Result, recipe.ResultCount)), Is.EquivalentTo(_fangWeapons.Select(key => (key, key, 1))));
+            foreach (var recipe in recipes)
+            {
+                Assert.That(recipe.Ingredients.Select(ingredient => (ingredient.Item, ingredient.Count)), Is.EqualTo(new[] { ("kings_fang", 1), ("iron_ore", 2), ("leather", 2) }), recipe.Key);
+            }
+
             Assert.That(content.Quests.Where(quest => quest.RewardItems.Any(reward => reward.Item == "kings_fang")).Select(quest => quest.Key), Is.EqualTo(new[] { "the_rat_king" }));
             var dropped = content.LootTables.SelectMany(table => table.Entries.Where(entry => entry.Item == "kings_fang").Select(entry => (table.Key, entry.ChancePermille)));
             Assert.That(dropped, Is.EqualTo(new[] { ("rat_king_loot", 50) }));
+            var always = content.LootTables.Single(table => table.Key == "rat_king_loot").Entries.Where(entry => entry.Item is "iron_ore" or "leather");
+            Assert.That(always.Select(entry => (entry.Item, entry.ChancePermille, entry.Min, entry.Max)), Is.EquivalentTo(new[] { ("iron_ore", 1000, 1, 2), ("leather", 1000, 1, 2) }));
         }
 
         /// <summary>The rat king resists a sure debuff 3 times of 10 (Yura, 2026-12-23): by the shipped config a resist of 43 lands 100 of 143.</summary>

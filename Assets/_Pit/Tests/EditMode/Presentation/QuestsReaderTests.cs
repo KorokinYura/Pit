@@ -77,6 +77,29 @@ namespace Pit.Tests.Presentation
             Assert.That(Rows(Tab.Available), Is.EqualTo(new[] { Row("rat_hunt", QuestState.Takeable), Row("king_slayer", QuestState.Takeable) }), "repeatable again; the chain unlocked");
         }
 
+        /// <summary>One no longer given isn't offered; taken in an old save it is listed until it is claimed, then among the completed.</summary>
+        [Test]
+        public void Retired_NotOffered_ListedWhileTakenAndCompleted()
+        {
+            var content = new TestContent().Create();
+            content.Quests.Find(quest => quest.Key == "veteran").IsRetired = true;
+            using var sim = new SimTestWorld(content, decisions: false, ticks: 1);
+            var reader = new QuestsReader(sim.World, new ContentAssetIndex(Catalog(CatalogOrder)));
+            reader.Read();
+            Assert.That(reader.Snapshot.Value.Available.Select(row => reader.Snapshot.Value.Quests[row.Quest].Id), Is.EqualTo(new[] { new ContentId("tail_collector"), new ContentId("rat_hunt") }));
+
+            sim.SetLevel(sim.Hire("hero", "warrior"), 3);
+            sim.EntityManager.GetBuffer<ActiveQuest>(sim.QuestLogEntity).Add(new ActiveQuest { QuestId = new ContentId("veteran") });
+            sim.Tick();
+            reader.Read();
+            Assert.That(reader.Snapshot.Value.Taken.Select(row => (reader.Snapshot.Value.Quests[row.Quest].Id, row.State)), Is.EqualTo(new[] { (new ContentId("veteran"), QuestState.Ready) }));
+
+            sim.TurnInQuest("veteran");
+            reader.Read();
+            Assert.That(sim.RejectionReasons(), Is.Empty);
+            Assert.That(reader.Snapshot.Value.Completed.Select(row => reader.Snapshot.Value.Quests[row.Quest].Id), Is.EqualTo(new[] { new ContentId("veteran") }));
+        }
+
         /// <summary>Review Focus 5: a quest the window offers is taken, one it doesn't is refused.</summary>
         [Test]
         public void Available_EqualsWhatTakeQuestSystemTakes()

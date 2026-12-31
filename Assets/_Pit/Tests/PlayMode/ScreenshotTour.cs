@@ -485,11 +485,16 @@ namespace Pit.Tests.PlayMode
             yield return ShootOpenedByKey(Key.G, WindowId.Groups, Entity.Null, "06-groups");
         }
 
-        /// <summary>The first quest's text fits its place, so its scroll bar is hidden.</summary>
+        /// <summary>
+        /// The training's first quest taken, the only one: its text fits its place, so its scroll bar is hidden. The quest log is
+        /// put back after.
+        /// </summary>
         [UnityTest]
         public IEnumerator Quests()
         {
             yield return StartInField();
+            TakeAlone(FirstTraining().Quest);
+            yield return _game.NextTick();
             yield return ShootOpenedByKey(Key.J, WindowId.Quests, Entity.Null, "07-quests");
             yield return AssertBarOnlyWhileTaller(_game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<Pit.UI.Quests.QuestsView>().DetailsScroll);
         }

@@ -26,7 +26,7 @@ namespace Pit.Tests.Integration
         private const string Outpost = "outpost";
         private const string Cellar = "cellar";
         private const string King = "rat_king";
-        /// <summary>The king's step, the last one.</summary>
+        /// <summary>The king's step, the sergeant's last one.</summary>
         private const int KingStep = 8;
         private const string Bruna = "sergeant_bruna";
         private const string Cloak = "cloth_cloak";
@@ -72,11 +72,11 @@ namespace Pit.Tests.Integration
 
             Assert.That(sim.EntityManager.GetComponentData<Character>(run.Hero).Level, Is.GreaterThanOrEqualTo(5));
             Assert.That(run.GoldGiven, Is.EqualTo(1400));
-            Assert.That(sim.OpenOf("hub", "field"), Is.Empty, "only the king opens them");
+            Assert.That(sim.OpenOf("hub"), Is.Empty, "only the king opens it");
 
             run.Play(KingStep);
             TestContext.Out.WriteLine($"{classKey} step {KingStep + 1}: {run.Describe()}");
-            Assert.That(sim.OpenOf("hub", "field", Cellar), Is.EqualTo(new[] { "hub", "field", Cellar }));
+            Assert.That(sim.OpenOf("hub", "field", "fields", Cellar), Is.EqualTo(new[] { "hub", Cellar }));
             Assert.That(sim.CountOf(run.Hero, "kings_fang") + sim.CountOf(sim.Stash, "kings_fang"), Is.Positive);
         }
 
@@ -133,7 +133,7 @@ namespace Pit.Tests.Integration
             sim.TurnInQuest(Quest(KingStep).Key, hero);
 
             Assert.That(sim.RejectionReasons(), Is.Empty);
-            Assert.That(sim.OpenOf("hub", "field"), Is.EqualTo(new[] { "hub", "field" }));
+            Assert.That(sim.OpenOf("hub", "field"), Is.EqualTo(new[] { "hub" }));
         }
 
         /// <summary>Dead with no gold and no potion, and buying none: Rejoin brings the group back, and nothing of the training needs either.</summary>
@@ -201,7 +201,7 @@ namespace Pit.Tests.Integration
             sim.TurnInQuest(quest.Key, hero);
             Assert.That(sim.RejectionReasons(), Is.Empty);
             Assert.That(sim.CompletedQuests, Has.Member(new ContentId(quest.Key)));
-            Assert.That(sim.OpenOf("hub", "field"), Is.EqualTo(step == KingStep ? new[] { "hub", "field" } : new string[0]));
+            Assert.That(sim.OpenOf("hub", "field"), Is.EqualTo(step == KingStep ? new[] { "hub" } : new string[0]));
         }
 
         /// <summary>With one quest claimed and the next not taken, the load takes nothing by itself, and the sergeant has the next one.</summary>

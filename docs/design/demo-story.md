@@ -121,7 +121,7 @@ Each comes on the board once its location's first main quest is done, the swamp'
 
 ### The old board quests
 
-- The four quests of the board from before the demo (`king_slayer`, `veteran`, `rat_hunt`, `tail_collector`) and the old `field` are planned to leave new games. An old save loses nothing: it finishes the chain it began, and keeps the field it has open. **[Yura]**
+- The four quests of the board from before the demo (`king_slayer`, `veteran`, `rat_hunt`, `tail_collector`) and the old `field` are not in new games. An old save loses nothing: it finishes the chain it began, and keeps the field it has open. **[Yura]**
 
 ## The dead in the mine
 

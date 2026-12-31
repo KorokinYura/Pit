@@ -141,7 +141,7 @@ namespace Pit.Sim.Content
                 _items.BuildRecipes(ref builder, ref root, definitions.Recipes, definitions.Items, ids);
                 _items.RejectBadCrystals(definitions, economy, ids);
                 _skills.RejectLongEnemyReach(definitions, decisions);
-                _quests.BuildQuests(ref builder, ref root, definitions.Quests, definitions.Items, ids);
+                _quests.BuildQuests(ref builder, ref root, definitions.Quests, definitions.Items, definitions.Recipes, ids);
                 _classes.BuildAppearance(ref builder, ref root.Appearance, definitions.Appearance);
                 _classes.RejectNoStarterClass(definitions.Classes);
                 return builder.CreateBlobAssetReference<ContentBlob>(Allocator.Persistent);

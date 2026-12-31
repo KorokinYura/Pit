@@ -7,10 +7,6 @@
 
 ## The training
 
-### `something_to_hold`: Something to hold
-
-The sergeant writes that you have a fang the size of a knife. Have the forge make a proper weapon of it. You will need it. Odo
-
 ### `two_is_a_company`: Two is a company
 
 One sellsword is a nuisance. Two is a company. Hire another in the tavern and go to the fields together. The duke pays for this one. Only this one. Odo

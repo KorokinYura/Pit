@@ -10,7 +10,8 @@ using Unity.Mathematics;
 namespace Pit.Save.Load
 {
     /// <summary>
-    /// Restores the quest log: the taken quests with their progress and the completed ones. An old save has the training behind it.
+    /// Restores the quest log: the taken quests with their progress and the completed ones. An old save has the training behind it. The log's limit drops
+    /// no quest of the training.
     /// </summary>
     internal sealed class QuestRestorer
     {
@@ -18,11 +19,13 @@ namespace Pit.Save.Load
         private readonly EntityCommandBuffer _commands;
         private readonly BlobAssetReference<ContentBlob> _content;
         private readonly SimConfig _config;
+        private readonly OwedSteps _owed;
         private readonly bool _isOld;
 
         /// <param name="isOld">The save is from before the training.</param>
-        public QuestRestorer(LoadContext context, bool isOld)
+        public QuestRestorer(LoadContext context, OwedSteps owed, bool isOld)
         {
+            _owed = owed;
             _context = context;
             _commands = context.Commands;
             _content = context.Content;
@@ -44,7 +47,7 @@ namespace Pit.Save.Load
                     continue;
                 }
 
-                if (active.Length >= _config.MaxActiveQuests)
+                if (active.Length >= _config.MaxActiveQuests && !_content.Value.Quests[questIndex].IsTraining)
                 {
                     _context.Warn($"Only {_config.MaxActiveQuests} quests can be taken at once; quest {record.QuestId} is dropped.");
                     continue;
@@ -81,7 +84,8 @@ namespace Pit.Save.Load
 
         /// <summary>
         /// An old save gets every quest of the training as completed. A newer one that has none, neither taken nor completed, is
-        /// from a build between the closed village and the training: it begins with the first, which nobody could give it.
+        /// from a build between the closed village and the training: it begins with the first, which nobody could give it. One behind which a step no NPC
+        /// gives was built since gets that step.
         /// </summary>
         private void RestoreTraining(DynamicBuffer<ActiveQuest> active, DynamicBuffer<CompletedQuest> completed, HashSet<int> taken, HashSet<int> done)
         {
@@ -106,6 +110,11 @@ namespace Pit.Save.Load
             if (!_isOld && !hasAny && root >= 0)
             {
                 active.Add(new ActiveQuest { QuestId = quests[root].Id });
+            }
+
+            foreach (int q in _owed.Quests)
+            {
+                active.Add(new ActiveQuest { QuestId = quests[q].Id });
             }
         }
     }

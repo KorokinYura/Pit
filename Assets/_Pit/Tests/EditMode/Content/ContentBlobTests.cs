@@ -65,6 +65,23 @@ namespace Pit.Tests.Content
             Assert.That(content.GivesQuest(default), Is.False);
         }
 
+        /// <summary>A retired quest may require a retired one, or a live one.</summary>
+        [Test]
+        public void Build_RetiredQuests_Kept()
+        {
+            var definitions = new TestContent().Create();
+            foreach (string key in new[] { "rat_hunt", "king_slayer" })
+            {
+                definitions.Quests.Find(quest => quest.Key == key).IsRetired = true;
+            }
+
+            using var blob = new ContentBlobBuilder().Build(definitions);
+            ref var content = ref blob.Value;
+            Assert.That(content.Quests[content.FindQuest(new ContentId("rat_hunt"))].IsRetired, Is.True);
+            Assert.That(content.Quests[content.FindQuest(new ContentId("king_slayer"))].IsRetired, Is.True);
+            Assert.That(content.Quests[content.FindQuest(new ContentId("veteran"))].IsRetired, Is.False);
+        }
+
         [Test]
         public void Build_KeepsKeys()
         {

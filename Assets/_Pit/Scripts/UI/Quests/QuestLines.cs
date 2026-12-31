@@ -64,6 +64,9 @@ namespace Pit.UI.Quests
                 case QuestObjectiveKind.WearItem:
                     text.Append("Wear ").Append(_assets.ItemName(objective.ItemId));
                     break;
+                case QuestObjectiveKind.Craft:
+                    text.Append("Craft with ").Append(_assets.ItemName(objective.ItemId));
+                    break;
                 case QuestObjectiveKind.LearnSkill:
                     text.Append("Learn a skill");
                     break;
@@ -91,7 +94,7 @@ namespace Pit.UI.Quests
         /// <summary>Whether what it asks has a number of its own; the level is in the words, and the others are done or not.</summary>
         private bool HasNumber(QuestObjectiveKind kind)
         {
-            return kind is QuestObjectiveKind.Kill or QuestObjectiveKind.BringItems or QuestObjectiveKind.HitEnemy;
+            return kind is QuestObjectiveKind.Kill or QuestObjectiveKind.BringItems or QuestObjectiveKind.HitEnemy or QuestObjectiveKind.Craft;
         }
 
         /// <summary>Whether it gives anything: rows, or locations it opens.</summary>

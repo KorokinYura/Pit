@@ -21,7 +21,12 @@ namespace Pit.Tests.Save
     public sealed class OldSaveTests
     {
         private const string Outpost = "outpost";
-        private static readonly string[] Shipped = { "hub", "field", "cellar", Outpost };
+        private const string Craft = "something_to_hold";
+        /// <summary>The filled slots a stash of <see cref="LoadedSmall"/> takes.</summary>
+        private const int SmallStash = 5;
+        /// <summary>From before the demo; all of them fill the log of <see cref="LoadedSmall"/>.</summary>
+        private static readonly string[] OldQuests = { "king_slayer", "veteran", "rat_hunt", "tail_collector" };
+        private static readonly string[] Shipped = { "hub", "field", "cellar", Outpost, "fields" };
         private static readonly string[] TestKeys = { "field", "cellar", "arena", "hub" };
 
         private readonly SaveWriter _writer = new SaveWriter();
@@ -142,6 +147,166 @@ namespace Pit.Tests.Save
 
             Assert.That(report.Warnings, Is.Empty);
             Assert.That(sim.ActiveQuests.Select(quest => quest.QuestId.Value), Is.EqualTo(isBegun ? new int[0] : new[] { Id("report_to_the_sergeant") }));
+        }
+
+        /// <summary>
+        /// Review Focus 1 of the village's plan: a save whose training ended with the king gets the step after it, taken into a full log too, and what
+        /// it misses of the king's rewards, over a full stash too; silently, and the step can be finished.
+        /// </summary>
+        [Test]
+        public void SaveAfterTheKing_GetsTheCraft([Values] bool isFull)
+        {
+            var save = SaveAfterTheKing();
+            if (isFull)
+            {
+                save.ActiveQuests.AddRange(OldQuests.Select(key => new QuestRecord { QuestId = Id(key), Progress = { 0 } }));
+                for (int slot = 0; slot < SmallStash; slot++)
+                {
+                    save.Stash.Add(new ItemSlotRecord { Slot = slot, ItemId = Id("rusty_sword"), Count = 1 });
+                }
+            }
+
+            using var sim = LoadedSmall(_serializer.Serialize(save), out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            Assert.That(TakenKeys(sim), Is.EqualTo((isFull ? OldQuests : new string[0]).Append(Craft).Select(Id)));
+            Assert.That(KingsRewards(sim), Is.EqualTo((1, 2, 2)));
+            Assert.That(sim.CountOf(sim.Stash, "rusty_sword"), Is.EqualTo(isFull ? SmallStash : 0), "nothing gave way");
+            Assert.That(sim.OpenOf(Shipped), Is.EqualTo(new[] { "hub", "field", "cellar", Outpost }), "the old field stays, the fields wait");
+
+            sim.Craft("fang_sword");
+            sim.TurnInQuest(Craft);
+
+            Assert.That(sim.RejectionReasons(), Is.Empty);
+            Assert.That(sim.CompletedQuests, Has.Member(new ContentId(Craft)));
+            Assert.That(sim.OpenOf("fields"), Is.EqualTo(new[] { "fields" }));
+        }
+
+        /// <summary>What it kept counts, wherever it lies, and is left there; more than the king gives is no reason to give less of the rest.</summary>
+        [Test]
+        public void SaveAfterTheKing_HoldsSome_GetsTheRest()
+        {
+            var save = SaveAfterTheKing();
+            save.Characters[0].Inventory.Add(new ItemSlotRecord { Slot = 9, ItemId = Id("kings_fang"), Count = 1, IsLocked = true });
+            save.Characters[0].Inventory.Add(new ItemSlotRecord { Slot = 10, ItemId = Id("leather"), Count = 1 });
+            save.Stash.Add(new ItemSlotRecord { Slot = 0, ItemId = Id("leather"), Count = 1 });
+            save.Stash.Add(new ItemSlotRecord { Slot = 1, ItemId = Id("iron_ore"), Count = 1 });
+
+            using var sim = Loaded(_serializer.Serialize(save), out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            Assert.That(sim.CountOf(sim.FindCharacter("Bran"), "kings_fang"), Is.EqualTo(1));
+            Assert.That(KingsRewards(sim), Is.EqualTo((0, 2, 1)));
+        }
+
+        /// <summary>A save from before the demo that a build with the training saved again: the old chain goes on beside the step.</summary>
+        [Test]
+        public void SaveFromBeforeTheDemo_SavedByTheTrainingsBuild_GetsTheCraftToo()
+        {
+            var save = SaveFromBeforeTheDemo();
+            save.CompletedQuests.AddRange(KingsAndBefore());
+            save.OpenedLocations = Shipped.Where(key => key != "fields").Select(Id).ToList();
+
+            using var sim = Loaded(_serializer.Serialize(save), out var report);
+
+            Assert.That(TakenKeys(sim), Is.EqualTo(new[] { Id("king_slayer"), Id(Craft) }));
+            // The blade's recipe has ore enough for both.
+            Assert.That(KingsRewards(sim), Is.EqualTo((1, 3, 2)));
+            Assert.That(sim.CountOf(sim.Stash, "long_sword_blade"), Is.EqualTo(1));
+            Assert.That(report.Warnings, Has.None.Contains("quest").And.None.Contains("stash"), "only of the skills its characters no longer have");
+        }
+
+        /// <summary>Given once: the save after it has the step, begun or met, and goes on from there with a full log too.</summary>
+        [Test]
+        public void SaveAfterTheKing_LoadedTwice_GivesOnce([Values] bool isCrafted)
+        {
+            var save = SaveAfterTheKing();
+            save.ActiveQuests.AddRange(OldQuests.Select(key => new QuestRecord { QuestId = Id(key), Progress = { 0 } }));
+            string again;
+            using (var first = LoadedSmall(_serializer.Serialize(save), out _))
+            {
+                if (isCrafted)
+                {
+                    first.Craft("fang_bow");
+                    Assert.That(first.RejectionReasons(), Is.Empty, "precondition");
+                }
+
+                again = _serializer.Serialize(_writer.Write(first.World));
+            }
+
+            using var sim = LoadedSmall(again, out var report);
+            sim.Tick(2);
+
+            Assert.That(report.Warnings, Is.Empty);
+            Assert.That(TakenKeys(sim), Is.EqualTo(OldQuests.Append(Craft).Select(Id)));
+            Assert.That(sim.ActiveQuests.Last().Progress.x, Is.EqualTo(isCrafted ? 1 : 0));
+            Assert.That(KingsRewards(sim), Is.EqualTo(isCrafted ? (0, 0, 0) : (1, 2, 2)));
+        }
+
+        /// <summary>Claimed, the step is behind it: nothing is taken or given again.</summary>
+        [Test]
+        public void SaveAfterTheCraft_GetsNothing()
+        {
+            var save = SaveAfterTheKing();
+            save.CompletedQuests.Add(Id(Craft));
+
+            using var sim = Loaded(_serializer.Serialize(save), out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            Assert.That(sim.ActiveQuests, Is.Empty);
+            Assert.That(KingsRewards(sim), Is.EqualTo((0, 0, 0)));
+        }
+
+        /// <summary>A later step without a giver, missing in a save made before it was built, is taken; only the NPC's last rewards are ever made up for.</summary>
+        [Test]
+        public void SaveBeforeALaterStep_TakesIt_GivesNothing()
+        {
+            var training = new TrainingContent();
+            var content = training.Create();
+            training.AddStepWithoutGiver(content, "step", TrainingContent.Last).RewardItems.Add(new QuestRewardDefinition { Item = "heal_potion", Count = 2 });
+            training.AddStepWithoutGiver(content, "next", "step");
+            SaveGame save;
+            using (var original = new SimTestWorld(content, decisions: false, ticks: 1, startLocation: "arena"))
+            {
+                original.StartGame("Bran", "warrior");
+                save = _writer.Write(original.World);
+            }
+
+            save.ActiveQuests.Clear();
+            save.CompletedQuests.AddRange(new[] { TrainingContent.First, TrainingContent.Second, TrainingContent.Last, "step" }.Select(Id));
+
+            using var sim = Loaded(_serializer.Serialize(save), content, "arena", out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            Assert.That(TakenKeys(sim), Is.EqualTo(new[] { Id("next") }));
+            Assert.That(sim.CountOf(sim.Stash, "heal_potion"), Is.Zero);
+        }
+
+        /// <summary>Review Focus 2: with the first quest of the old chain done, the second is still given, claimed and pays; no other old one is.</summary>
+        [Test]
+        public void SaveFromBeforeTheDemo_FinishesItsChain([Values] bool isTaken)
+        {
+            var save = SaveFromBeforeTheDemo();
+            if (!isTaken)
+            {
+                save.ActiveQuests.Clear();
+            }
+
+            using var sim = Loaded(Old(save), out _);
+            sim.TakeQuest("rat_hunt");
+            Assert.That(sim.RejectionReasons(), Is.EqualTo(new[] { QuestRefusals.Retired }));
+            if (!isTaken)
+            {
+                sim.TakeQuest("king_slayer");
+                Assert.That(sim.RejectionReasons(), Is.Empty);
+            }
+
+            sim.EntityManager.GetBuffer<ActiveQuest>(sim.QuestLogEntity).ElementAt(0).Progress.x = 1;
+            sim.TurnInQuest("king_slayer");
+
+            Assert.That(sim.RejectionReasons(), Is.Empty);
+            Assert.That(sim.CountOf(sim.Stash, "long_sword_blade"), Is.EqualTo(2));
+            Assert.That(sim.GetSingleton<ActiveCharacterLimit>().Value, Is.EqualTo(6));
         }
 
         /// <summary>Closed in the outpost, the game goes on there with the hub still closed.</summary>
@@ -303,6 +468,43 @@ namespace Pit.Tests.Save
             return save;
         }
 
+        /// <summary>
+        /// What a build whose training ended with the king saved after his claim: the village and the old field are open, nothing is taken, and the
+        /// fang is gone (it could be sold then).
+        /// </summary>
+        private SaveGame SaveAfterTheKing()
+        {
+            SaveGame save;
+            using (var original = new SimTestWorld(new ShippedContent().Create(), decisions: false, ticks: 1, startLocation: Outpost))
+            {
+                original.StartGame("Bran", "warrior");
+                original.Tick();
+                save = _writer.Write(original.World);
+            }
+
+            save.ActiveQuests.Clear();
+            save.CompletedQuests.AddRange(KingsAndBefore());
+            save.OpenedLocations = Shipped.Where(key => key != "fields").Select(Id).ToList();
+            return save;
+        }
+
+        /// <summary>The training's quests that the sergeant gives.</summary>
+        private IEnumerable<int> KingsAndBefore()
+        {
+            return new ShippedContent().Create().Quests.Where(quest => quest.IsTraining && quest.Giver != null).Select(quest => Id(quest.Key));
+        }
+
+        private IEnumerable<int> TakenKeys(SimTestWorld sim)
+        {
+            return sim.ActiveQuests.Select(quest => quest.QuestId.Value);
+        }
+
+        /// <summary>What the stash has of the king's rewards.</summary>
+        private (int Fangs, int Ore, int Leather) KingsRewards(SimTestWorld sim)
+        {
+            return (sim.CountOf(sim.Stash, "kings_fang"), sim.CountOf(sim.Stash, "iron_ore"), sim.CountOf(sim.Stash, "leather"));
+        }
+
         /// <summary>The save as the game before the demo wrote it: without the list of open locations.</summary>
         private string Old(SaveGame save)
         {
@@ -332,17 +534,26 @@ namespace Pit.Tests.Save
             return Loaded(json, new ShippedContent().Create(), Outpost, out report);
         }
 
+        /// <summary>The shipped content with room for the old quests alone in the log and a stash of <see cref="SmallStash"/>.</summary>
+        private SimTestWorld LoadedSmall(string json, out SaveLoadReport report)
+        {
+            return Loaded(json, new ShippedContent().Create(), Outpost, out report, SmallStash, OldQuests.Length);
+        }
+
         private SimTestWorld LoadedOnTestContent(string json, out SaveLoadReport report)
         {
             return Loaded(json, new TestContent().Create(), "arena", out report);
         }
 
         /// <summary>A new game's world after its first tick, with the save loaded into it.</summary>
-        private SimTestWorld Loaded(string json, ContentDefinitions content, string startLocation, out SaveLoadReport report)
+        private SimTestWorld Loaded(string json, ContentDefinitions content, string startLocation, out SaveLoadReport report, int? stashCapacity = null, int? maxActiveQuests = null)
         {
-            var sim = new SimTestWorld(content, decisions: false, ticks: 1, startLocation: startLocation);
+            var sim = new SimTestWorld(content, decisions: false, ticks: 1, stashCapacity: stashCapacity, startLocation: startLocation);
             try
             {
+                var config = sim.GetSingleton<SimConfig>();
+                config.MaxActiveQuests = maxActiveQuests ?? config.MaxActiveQuests;
+                sim.SetSingleton(config);
                 report = _loader.Load(sim.World, _serializer.Deserialize(json));
             }
             catch

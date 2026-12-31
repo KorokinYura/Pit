@@ -34,7 +34,7 @@ namespace Pit.UI.Npc
         private readonly TickClock _clock;
         private readonly TickHold<ContentId> _hold;
         private readonly WindowLine _message;
-        private readonly OwnReasons _own = new OwnReasons(QuestRefusals.Unknown, QuestRefusals.Taken, QuestRefusals.Completed, QuestRefusals.NeedsQuest,
+        private readonly OwnReasons _own = new OwnReasons(QuestRefusals.Unknown, QuestRefusals.Taken, QuestRefusals.Completed, QuestRefusals.Retired, QuestRefusals.NeedsQuest,
             QuestRefusals.LogFull, QuestRefusals.NotTaken, QuestRefusals.NotFinished, QuestRefusals.StashFull, QuestRefusals.BagFull, QuestRefusals.FarFromGiver);
         private readonly List<CardSlot> _rewardSlots = new List<CardSlot>();
         // The talk shown; null before the first.

@@ -29,7 +29,7 @@ The living design of Pit, split by system. It says what the game's rules **are n
 | [character-graphics.md](character-graphics.md) | Character graphics in the new look (one drawn side, bare body with hair and beard layers, cloak, the redrawn enemies, bodies lying until Rejoin, Recall or a resurrection), map graphics (ground blends, see-through props) |
 | [weapon-motions.md](weapon-motions.md) | Stances and strikes by weapon, built and planned |
 | [demo.md](demo.md), [demo-story.md](demo-story.md), [demo-texts.md](demo-texts.md) | Planned: the demo for friends (locations, bosses, siege, sound), its story and quests, their texts |
-| [new-game-and-tutorial.md](new-game-and-tutorial.md) | The main menu with the save slots, the start of a new game, the training with its quest plate; planned: the training's last steps |
+| [new-game-and-tutorial.md](new-game-and-tutorial.md) | The main menu with the save slots, the start of a new game, the training with its quest plate; planned: the training's last step |
 | [tracking.md](tracking.md) | Planned: the group report and the bestiary |
 
 ## 1. Concept
@@ -113,7 +113,7 @@ Pit is Yura's personal game, made for Yura and, with the [demo](demo.md), for fr
 
 Only the questions that Yura has not answered yet. Undecided things are not described anywhere else in this document.
 
-- The demo: where do the first aggressive enemies live, and what jewelry is in it? (See [demo.md](demo.md).)
+- The demo: what jewelry is in it? (See [demo.md](demo.md).)
 - Is the rat king right for a mage, after the mage's longer casts and the viper's attack? (See [new-game-and-tutorial.md](new-game-and-tutorial.md).)
 - Is a game that New game replaces kept aside, beyond its one backup? (See [new-game-and-tutorial.md](new-game-and-tutorial.md), The main menu.)
 - Monster tiers: does a tier raise an enemy's damage a little, or not at all? The grade steps of damage-type vulnerabilities and resistances. (See combat.)

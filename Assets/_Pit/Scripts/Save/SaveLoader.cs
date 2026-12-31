@@ -70,7 +70,8 @@ namespace Pit.Save
             bool isOld = save.OpenedLocations == null && save.Characters.Count > 0;
             var characters = new CharacterRestorer(context, isOld);
             var stash = new StashRestorer(context);
-            var quests = new QuestRestorer(context, isOld);
+            var owed = new OwedSteps(context, save, isOld);
+            var quests = new QuestRestorer(context, owed, isOld);
             var groups = new GroupRestorer(context);
 
             new FormerItems(context.Content).Replace(save);
@@ -82,6 +83,7 @@ namespace Pit.Save
                 characters.RestoreCharacter(character);
             }
 
+            owed.MakeUpRewards(save);
             stash.RestoreStash(save.Stash);
             stash.RestoreBuyback(save.Buyback);
             quests.RestoreQuests(save);

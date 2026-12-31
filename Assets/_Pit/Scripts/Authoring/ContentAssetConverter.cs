@@ -365,6 +365,7 @@ namespace Pit.Authoring
                 RewardGold = asset.RewardGold,
                 RewardActiveCharacterSlots = asset.RewardActiveCharacterSlots,
                 IsTraining = asset.IsTraining,
+                IsRetired = asset.IsRetired,
             };
             foreach (var objective in asset.Objectives)
             {

@@ -481,6 +481,8 @@ namespace Pit.Sim.Content
         public List<QuestRewardDefinition> RewardItems = new List<QuestRewardDefinition>();
         /// <summary>A step of the training; its quests are one chain.</summary>
         public bool IsTraining;
+        /// <summary>No longer given; kept for the saves that have it.</summary>
+        public bool IsRetired;
         /// <summary>The locations its claim opens.</summary>
         public List<string> OpensLocations = new List<string>();
     }
@@ -492,11 +494,11 @@ namespace Pit.Sim.Content
         public string? Enemy;
         /// <summary>Kill only; null = any location.</summary>
         public string? Location;
-        /// <summary>BringItems and WearItem only.</summary>
+        /// <summary>BringItems, WearItem and Craft only.</summary>
         public string? Item;
         /// <summary>TalkTo only.</summary>
         public string? Npc;
-        /// <summary>Kills, items, hits, or the level to reach; 1 for the others.</summary>
+        /// <summary>Kills, items, hits, crafts, or the level to reach; 1 for the others.</summary>
         public int Count = 1;
     }
 

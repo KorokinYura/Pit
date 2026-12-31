@@ -14,6 +14,8 @@ namespace Pit.Sim.Quests
         public const string Taken = "The quest is already taken.";
         /// <summary>QuestTake.Completed: a one-time quest.</summary>
         public const string Completed = "The quest is already completed.";
+        /// <summary>QuestTake.Retired.</summary>
+        public const string Retired = "The quest is no longer given.";
         /// <summary>QuestTake.NeedsQuest: its required quest is not completed yet.</summary>
         public const string NeedsQuest = "The quest needs another quest completed first.";
         /// <summary>QuestTake.LogFull: SimConfig.MaxActiveQuests are taken.</summary>

@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 241a6fa0564144c4fb2faafcbc1e446a, type: 3}
+  m_Name: fang_shield
+  m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.RecipeAsset
+  Ingredients:
+  - Item: {fileID: 11400000, guid: ecd78ce5f3d64aac8aba7be7da1747eb, type: 2}
+    Count: 1
+  - Item: {fileID: 11400000, guid: 713d9f135ab74544bab17932e9dcaea1, type: 2}
+    Count: 2
+  - Item: {fileID: 11400000, guid: 42c4788ff2da5654f8d2235f77bcabe3, type: 2}
+    Count: 2
+  Result: {fileID: 11400000, guid: 04c23f8d563c8ba4b8cc9234d8a9487f, type: 2}
+  ResultCount: 1

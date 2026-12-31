@@ -495,12 +495,7 @@ namespace Pit.Tests.PlayMode
             SetZoom(container.Resolve<PresentationConfig>().DefaultZoom);
             var commands = container.Resolve<ISimCommandSender>();
             commands.ObserveGroup(Entity.Null);
-            if (!IsQuestActive(BringQuest))
-            {
-                container.Resolve<IQuestCommandSender>().Take(new ContentId(BringQuest));
-                _hasTakenQuest = true;
-            }
-
+            TakeBringQuest();
             float deadline = Time.realtimeSinceStartup + HireSeconds;
             while (!watched.IsHub && Time.realtimeSinceStartup < deadline)
             {
@@ -586,8 +581,8 @@ namespace Pit.Tests.PlayMode
 
         /// <summary>
         /// The village's other windows in the hub view while the hero fights in the field (Review fixes Task 2): the quests
-        /// and the settings windows (free ones) stay open beside the tavern, then beside the shop on its Buy tab, then on
-        /// Buyback with its list full (a global window closes the other). Each of the three is measured on its own after a
+        /// window, on the Bring quest, and the settings one (free ones) stay open beside the tavern, then beside the shop on its Buy tab,
+        /// then on Buyback with its list full (a global window closes the other). Each of the three is measured on its own after a
         /// warm-up, its opening frame printed, and held to the frame ceiling and the windows' p99 ceiling.
         /// </summary>
         [UnityTest]
@@ -598,6 +593,10 @@ namespace Pit.Tests.PlayMode
             _camera = container.Resolve<PresentationScene>().Camera;
             _camera.aspect = (float)_width / _height;
             var windows = container.Resolve<WindowStack>();
+            TakeBringQuest();
+            // The frame that ran the tick reads the quest log at its end, and the window opens on what was read.
+            yield return _game.NextTick();
+            yield return null;
             var sales = FillBuyback();
             var tickSets = new List<(string Label, double Average, double P99)>();
             try
@@ -612,6 +611,7 @@ namespace Pit.Tests.PlayMode
                 yield return MeasureWindows("the shop on Buyback", tickSets, () => shop.Tabs[(int)ShopTab.Buyback].onClick.Invoke());
                 Assert.That(shop.Tab, Is.EqualTo(ShopTab.Buyback));
                 Assert.That(shop.Goods.Views.Count(slot => slot.gameObject.activeSelf && !slot.Item.IsNone), Is.EqualTo(BuybackCapacity()), "every recent sale is shown");
+                Assert.That(windows.Layer.GetComponentInChildren<Pit.UI.Quests.QuestsView>().Chosen, Is.EqualTo(new ContentId(BringQuest)), "the quests window shows the quest");
                 Assert.That(windows.IsOpen(WindowId.Shop) && windows.IsOpen(WindowId.Quests) && windows.IsOpen(WindowId.Settings), Is.True, "the windows stayed open");
                 Assert.That(_game.HasLivingMember(_heroGroup), Is.True, "the hero kept fighting in the field");
             }
@@ -735,6 +735,24 @@ namespace Pit.Tests.PlayMode
         {
             using var query = _game.World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<EconomyRules>());
             return query.GetSingleton<EconomyRules>().BuybackCapacity;
+        }
+
+        /// <summary>
+        /// A setup shortcut, as a save from before the demo has it: the board no longer gives this quest, which is retired. The
+        /// tear-down abandons it.
+        /// </summary>
+        private void TakeBringQuest()
+        {
+            if (IsQuestActive(BringQuest))
+            {
+                return;
+            }
+
+            _hasTakenQuest = true;
+            var entityManager = _game.World.EntityManager;
+            entityManager.CompleteAllTrackedJobs();
+            using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<QuestLog>());
+            entityManager.GetBuffer<ActiveQuest>(query.GetSingletonEntity()).Add(new ActiveQuest { QuestId = new ContentId(BringQuest) });
         }
 
         /// <summary>Whether the quest log holds the quest as taken.</summary>

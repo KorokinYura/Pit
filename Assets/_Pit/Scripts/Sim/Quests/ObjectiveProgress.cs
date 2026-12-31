@@ -9,7 +9,7 @@ using Unity.Mathematics;
 namespace Pit.Sim.Quests
 {
     /// <summary>
-    /// How far a quest objective is right now: Kill, TalkTo, HitEnemy and Autobattle by what was counted so far, BringItems by the
+    /// How far a quest objective is right now: Kill, TalkTo, HitEnemy, Autobattle and Craft by what was counted so far, BringItems by the
     /// stash's count of the item, ReachLevel by the highest level among hired characters, WearItem and LearnSkill by what one of
     /// them wears and knows. Shared by the live progress and the claim check.
     /// </summary>
@@ -65,7 +65,7 @@ namespace Pit.Sim.Quests
         /// <summary>Counted as it happens and kept in the quest log; the other kinds are read from the world.</summary>
         private bool IsCounted(QuestObjectiveKind kind)
         {
-            return kind is QuestObjectiveKind.Kill or QuestObjectiveKind.TalkTo or QuestObjectiveKind.HitEnemy or QuestObjectiveKind.Autobattle;
+            return kind is QuestObjectiveKind.Kill or QuestObjectiveKind.TalkTo or QuestObjectiveKind.HitEnemy or QuestObjectiveKind.Autobattle or QuestObjectiveKind.Craft;
         }
 
         private bool IsWorn(ContentId itemId)

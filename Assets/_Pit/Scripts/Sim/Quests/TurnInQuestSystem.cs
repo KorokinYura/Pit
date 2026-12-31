@@ -14,10 +14,10 @@ using Unity.Transforms;
 namespace Pit.Sim.Quests
 {
     /// <summary>
-    /// Claims finished quests: from anywhere, or beside the NPC that gave the quest (QuestGivers). Objectives are checked now: Kill, TalkTo, HitEnemy and
-    /// Autobattle by their stored progress, BringItems by the stash's count, ReachLevel, WearItem and LearnSkill by the hired characters. A claim takes the brought items from the
+    /// Claims finished quests: from anywhere, or beside the NPC that gave the quest (QuestGivers). Objectives are checked now: Kill, TalkTo, HitEnemy,
+    /// Autobattle and Craft by their stored progress, BringItems by the stash's count, ReachLevel, WearItem and LearnSkill by the hired characters. A claim takes the brought items from the
     /// stash, adds the reward items to it, or locked to the bag of the character who claims from an NPC, pays the reward gold, raises the active character limit, opens the quest's locations, and moves the quest
-    /// from the active list to the completed one. Rejects a quest that is not active or not finished,
+    /// from the active list to the completed one. The training quest after it that no NPC gives is taken with the claim, into a full log too. Rejects a quest that is not active or not finished,
     /// and one whose reward items don't all fit the stash once the brought items are gone: it stays finished. The bag
     /// has to have the room before, since the brought items free none there. Requests are
     /// applied in the order of OrderedQuestRequest, so two claims needing the same items are settled deterministically.
@@ -145,6 +145,8 @@ namespace Pit.Sim.Quests
                 {
                     completedLogs[log].Add(new CompletedQuest { QuestId = questId });
                 }
+
+                TakeNextStep(questId, rule, logs[log], ref content.Value);
             }
 
             requests.Dispose();
@@ -152,6 +154,19 @@ namespace Pit.Sim.Quests
             commands.DestroyEntity(_requests, EntityQueryCaptureMode.AtPlayback);
             commands.Playback(state.EntityManager);
             commands.Dispose();
+        }
+
+        /// <summary>The log's limit never stops it: nobody could give it later.</summary>
+        private void TakeNextStep(ContentId claimed, in QuestTakeRule rule, DynamicBuffer<ActiveQuest> active, ref ContentBlob content)
+        {
+            for (int q = 0; q < content.Quests.Length; q++)
+            {
+                ref var quest = ref content.Quests[q];
+                if (quest.IsTraining && quest.GiverId.IsNone && quest.RequiredQuestId == claimed && !rule.IsTaken(quest.Id) && !rule.IsCompleted(quest.Id))
+                {
+                    active.Add(new ActiveQuest { QuestId = quest.Id });
+                }
+            }
         }
 
         /// <summary>The brought items out of the stash and all the reward items into it, or nothing.</summary>
@@ -208,7 +223,7 @@ namespace Pit.Sim.Quests
             }
         }
 
-        /// <summary>What is counted (kills, talks, hits) by its stored progress; the others are checked now, as items may have moved earlier in the tick.</summary>
+        /// <summary>What is counted (kills, talks, hits, crafts) by its stored progress; the others are checked now, as items may have moved earlier in the tick.</summary>
         private bool IsFinished(ref QuestBlob quest, ActiveQuest active, ref ObjectiveProgress progress)
         {
             for (int o = 0; o < quest.Objectives.Length; o++)

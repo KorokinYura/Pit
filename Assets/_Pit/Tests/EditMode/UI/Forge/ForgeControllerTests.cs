@@ -161,8 +161,8 @@ namespace Pit.Tests.UI.Forge
             var view = Open();
 
             var rows = ShownRows(view);
-            Assert.That(rows.Select(row => row.Recipe), Is.EqualTo(_stage.Panel.Assets.RecipeIds), "the catalog's order");
-            Assert.That(rows.Select(row => row.Name.text), Is.EqualTo(_stage.Panel.Assets.RecipeIds.Select(id => _stage.Panel.Assets.ItemName(id))), "by the result's name");
+            Assert.That(rows.Select(row => row.Recipe), Is.EqualTo(Listed()), "the catalog's order");
+            Assert.That(rows.Select(row => row.Name.text), Is.EqualTo(Listed().Select(id => _stage.Panel.Assets.ItemName(id))), "by the result's name");
             var leather = rows.Single(row => row.Recipe == TreatedLeather);
             var sword = rows.Single(row => row.Recipe == LongSword);
             Assert.That(leather.Name.color, Is.Not.EqualTo(Config.DisabledTextColor), "the stash makes it");
@@ -693,16 +693,23 @@ namespace Pit.Tests.UI.Forge
             return View();
         }
 
+        /// <summary>The catalog's recipes that the simulation has, in the catalog's order.</summary>
+        private List<ContentId> Listed()
+        {
+            var content = Sim.GetSingleton<ContentDatabase>().Blob;
+            return _stage.Panel.Assets.RecipeIds.Where(id => content.Value.FindRecipe(id) >= 0).ToList();
+        }
+
         private void AssertFresh(ForgeView view)
         {
             Assert.That(view.Tab, Is.EqualTo(ForgeTab.Craft));
-            Assert.That(view.Chosen, Is.EqualTo(_stage.Panel.Assets.RecipeIds[0]), "the first recipe");
+            Assert.That(view.Chosen, Is.EqualTo(Listed()[0]), "the first recipe");
             Assert.That((view.Count.Value, view.Count.Field.text), Is.EqualTo((1, "1")));
             Assert.That(view.Filters[0].IsChosen, Is.True, "All");
             Assert.That(view.Search.Text, Is.Empty);
             Assert.That(view.Message.text, Is.Empty);
             Assert.That(view.ListScroll.content.anchoredPosition, Is.EqualTo(Vector2.zero));
-            Assert.That(ShownRecipes(view), Is.EqualTo(_stage.Panel.Assets.RecipeIds));
+            Assert.That(ShownRecipes(view), Is.EqualTo(Listed()));
             Assert.That(view.CraftPage.activeSelf, Is.True);
             Assert.That(view.DismantlePage.activeSelf, Is.False);
         }

@@ -10,6 +10,8 @@ namespace Pit.Sim.Quests
         Taken = 20,
         /// <summary>A one-time quest completed before.</summary>
         Completed = 30,
+        /// <summary>No longer given (QuestBlob.IsRetired), and not the next of a retired chain begun before.</summary>
+        Retired = 35,
         /// <summary>Its required quest is not completed yet.</summary>
         NeedsQuest = 40,
         /// <summary>SimConfig.MaxActiveQuests are taken.</summary>
