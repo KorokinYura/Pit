@@ -150,5 +150,6 @@ VILLAGERS = [
     _villager("woman_headscarf", "Female", "hair_long", None, "skin_light", villager_tunic_long, WOAD, villager_headscarf, MADDER),
     _villager("old_man", "Male", "hair_shaved", "beard_full", "skin_light", villager_tunic_long, ASH, villager_cap, ASH),
     _villager("milkmaid", "Female", "hair_tail", None, "skin_tan", villager_shirt_apron, WOAD, villager_headscarf, UNDYED),
+    _villager("marta", "Female", "hair_tail", None, "skin_light", villager_shirt_apron, UNDYED, villager_headscarf, MADDER),
     _villager("woodcutter", "Male", "hair_short", None, "skin_dark", villager_tunic_short, MADDER, villager_cap, WOAD),
 ]
