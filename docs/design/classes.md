@@ -67,17 +67,15 @@ Magic; any weapon; a robe; a starter class. **Built**, with all it knows and lea
 
 ### Shaman (`shaman`)
 
-To settle with Yura before it is built: its Bloodlust and Stoneskin, and the Runekeeper's runes, do much of what the Cleric's two blessings do.
-
 Magic; a two-handed staff; a robe; slow casts of 2 to 3 s.
 
 - Active: **Spirit strike**, **Bloodlust** (attack and cast speed of the whole group, 10 s), **Stoneskin** (defense of the whole group, 10 s), **Curse of weakness** (enemies in a circle deal less damage), **Curse of frailty** (they have less defense), **Poison cloud** (an area).
 - Passive: two.
 - **Its buffs are its own**: they share no exclusive group with another class's, so they add up with the Runekeeper's. **[Yura, 2026-12-24]** (With the rule "at an equal level the longer one stays" a buff of 10 s would nearly always lose to one of 5 minutes.)
 
-### Cleric (`healer`, called Healer until Plan 07 M3)
+### Cleric (`healer`)
 
-Magic; any weapon; a robe; not a starter class. Its first version (Heal, Resurrection, Holy bolt) is built; the rest comes with Plan 07 M3. **[Yura, 2027-01-01]** for the name and all that is marked so below; the key stays `healer`.
+Magic; any weapon; a robe; not a starter class. Its first version (Heal, Resurrection, Holy bolt) is built; the rest comes with Plan 07 M3. The name: **[Yura]**; the key stays `healer`.
 
 - **Its peculiarity:** its mana holds the whole group: it keeps it alive, strong and supplied with mana, and hardly hits. **[Yura]**
 - **It uses its skills with any weapon, or none.** **[Yura, 2026-12-28]** It starts with a one-handed staff, which its own passive makes the best for healing.
@@ -88,21 +86,21 @@ Magic; any weapon; a robe; not a starter class. Its first version (Heal, Resurre
 
 **Healing:**
 
-- Its healing spells are cheap: about a third of what they cost before Plan 07 M3. **[Yura]** Resurrection is counted among them. **[builder]**
+- Its healing spells are cheap **[Yura]**, Resurrection too **[builder]**.
 - Its casts are long enough to be felt, so that cast speed matters: Holy bolt and Renewal are the shortest, so that they hold up no heal, Resurrection is the longest. **[Yura]** A light grows in front of it while it casts, as the mage's spells do. **[Yura]**
-- **Group heal** heals the Cleric and every member near it. On autobattle it waits until at least two of them are below their own heal thresholds; one wounded is Heal's. **[Yura]**
-- **Renewal** heals one ally over time. On autobattle only one below its heal threshold who has none yet gets it. Of two on one unit the stronger stays, as of two bleedings. **[Yura]** It counts from the Cleric's magic attack when it lands and comes by the clock, as [damage over time](combat.md#damage-over-time) does. **[builder]**
+- **Group heal** heals the Cleric and every member near it. On autobattle it waits until at least two of them are below their own heal thresholds; one wounded is Heal's. **[Yura]** As for every looped skill the order of the slots decides, so it has to stand left of Heal and Holy bolt to go first. **[builder]**
+- **Renewal** heals one ally over time. On autobattle only one below its heal threshold who has none yet gets it, whether or not an enemy is near. Of two on one unit the stronger stays, as of two bleedings. **[Yura]** It counts from the Cleric's magic attack when it lands and comes by the clock, as [damage over time](combat.md#damage-over-time) does. **[builder]**
 
 **Mana transfer:**
 
 - It gives an ally a fixed number of points, twice what it costs; both grow with the level. **[Yura]** The next cast waits, so it doesn't cover all a mage can spend. **[builder]**
-- Never on itself or on another who knows it: two Clerics would have endless mana. **[builder, Yura didn't object]**
-- On autobattle it goes to the ally with the lowest share of mana among those below their own mana threshold, and only while the Cleric's own mana is not below its own. **[builder, Yura didn't object]**
+- Never on itself or on another who knows it: two Clerics would have endless mana. **[builder]**
+- On autobattle it goes to the ally with the lowest share of mana among those below their own mana threshold, and only while the Cleric's own mana is not below its own. **[builder]**
 
 **The two blessings:**
 
 - **Blessing of war** raises physical and magic attack, attack speed and cast speed; **Blessing of protection** physical and magic defense. **[Yura]**
-- Each goes to the whole group and lasts minutes, so it takes little of the time and mana that healing needs. **[builder]**
+- Each goes to the whole group and lasts long, so that the two together take well under half of the mana that comes back meanwhile. **[builder]**
 - They belong to no exclusive group: they add up with Battle cry, a rage potion and each other. In one group with Battle cry, a higher cry would take the mage's magic attack away. **[builder]**
 
 **The passives:**
