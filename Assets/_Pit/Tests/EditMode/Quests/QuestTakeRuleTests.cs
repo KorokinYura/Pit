@@ -73,6 +73,27 @@ namespace Pit.Tests.Quests
             Assert.That(Check(sim, sim.GetSingleton<SimConfig>(), "king_slayer"), Is.EqualTo(QuestTake.Retired));
         }
 
+        /// <summary>One level below and at it; a quest it waits for comes first, and it comes before a full log.</summary>
+        [Test]
+        public void RequiredLevel_AskedAfterTheRequiredQuest_BeforeTheLogsRoom()
+        {
+            using var sim = new SimTestWorld(WithLevel("king_slayer", 3), ticks: 1);
+            var config = sim.GetSingleton<SimConfig>();
+
+            Assert.That(Check(sim, config, "king_slayer", 2), Is.EqualTo(QuestTake.NeedsQuest));
+            Completed(sim).Add(new CompletedQuest { QuestId = new ContentId("rat_hunt") });
+            Assert.That(Check(sim, config, "king_slayer", 2), Is.EqualTo(QuestTake.NeedsLevel));
+            Assert.That(Check(sim, config, "king_slayer", 3), Is.EqualTo(QuestTake.Allowed));
+            Assert.That(Check(sim, config, "king_slayer", 4), Is.EqualTo(QuestTake.Allowed));
+            Assert.That(Check(sim, config, "rat_hunt", 0), Is.EqualTo(QuestTake.Allowed), "asks for none");
+
+            config.MaxActiveQuests = 0;
+            Assert.That(Check(sim, config, "king_slayer", 2), Is.EqualTo(QuestTake.NeedsLevel));
+            Assert.That(Check(sim, config, "king_slayer", 3), Is.EqualTo(QuestTake.LogFull));
+            Active(sim).Add(new ActiveQuest { QuestId = new ContentId("king_slayer") });
+            Assert.That(Check(sim, config, "king_slayer", 2), Is.EqualTo(QuestTake.Taken), "one taken stays so");
+        }
+
         /// <summary>The place is no business of the rule: the quests window lists what an NPC gives from anywhere (QuestGivers asks the place).</summary>
         [Test]
         public void QuestOfAnNpc_AllowedWithoutAskingThePlace()
@@ -115,12 +136,19 @@ namespace Pit.Tests.Quests
             return content;
         }
 
-        private QuestTake Check(SimTestWorld sim, SimConfig config, string questKey)
+        private ContentDefinitions WithLevel(string questKey, int level)
+        {
+            var content = new TestContent().Create();
+            content.Quests.Find(quest => quest.Key == questKey).RequiredLevel = level;
+            return content;
+        }
+
+        private QuestTake Check(SimTestWorld sim, SimConfig config, string questKey, int highestLevel = 1)
         {
             var log = sim.QuestLogEntity;
             var rule = new QuestTakeRule(sim.EntityManager.GetBuffer<ActiveQuest>(log, true), sim.EntityManager.GetBuffer<CompletedQuest>(log, true), config);
             var content = sim.GetSingleton<ContentDatabase>().Blob;
-            return rule.Check(new ContentId(questKey), ref content.Value);
+            return rule.Check(new ContentId(questKey), highestLevel, ref content.Value);
         }
 
         private DynamicBuffer<ActiveQuest> Active(SimTestWorld sim)

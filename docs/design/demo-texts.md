@@ -7,14 +7,6 @@
 
 ## The main chain
 
-### `bread_for_an_army`: Bread for an army
-
-The wheat stands, and nobody cuts it, because there are boars in it. An army that isn't fed goes home. Clear the boars out. Try not to trample the wheat. Odo
-
-### `meat_will_do`: Meat will do
-
-The bread will take a week. The men won't wait a week. Bring the boars as well. Odo
-
 ### `timber`: Timber
 
 A ram needs an oak, and an oak needs a woodcutter who is still alive. Ours won't leave their camp because of the wolves. Give them a reason to. Odo
@@ -74,20 +66,6 @@ The duke sends his thanks. Odo sends the bill for the nails.
 No description.
 
 ## Side quests
-
-### `nobodys_dogs`: Nobody's dogs
-
-The dogs of the empty farms have gone wild. Marta wants them gone, and doesn't want to watch.
-
-- **NPC:** They were good dogs. When the war came, the neighbors took the sheep and left. The dogs had nothing to guard, and then nothing to eat.
-- **Done:** Did one of them have a white ear? No. Don't tell me.
-
-### `tusks_for_the_fence`: Tusks for the fence
-
-Marta hangs boar tusks on her fence. Bring her more.
-
-- **NPC:** It doesn't scare the boars. It makes me feel better.
-- **Done:** Thank you. They'll go up tonight.
 
 ### `webs_in_the_crowns`: Webs in the crowns
 
@@ -154,7 +132,6 @@ The brutes break the carts, and sometimes the drivers. Finn wants fewer of them 
 
 ## Repeatable quests
 
-- `boars_again`, **Boars again:** There are always more boars. There is never more wheat. Odo
 - `wolves_again`, **Wolves again:** The wolves come back as fast as the trees go down. Keep the cutters working. Odo
 - `another_cart`, **Another cart:** The dead still turn up for work. Bring what they dig. Odo
 - `road_duty`, **Road duty:** Somebody is always ready to collect a toll. Remind them whose road it is. Odo

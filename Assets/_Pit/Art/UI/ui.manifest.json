@@ -6078,6 +6078,7 @@
           "color": "text",
           "chosen": "title",
           "ready": "success",
+          "dim": "disabled",
           "right": 18,
           "note": "cut with an ellipsis 18 px short of the row's right (the mark's room), whole in a FullNameTip"
         },
@@ -6236,7 +6237,7 @@
       "color": "warning",
       "claimed": "success",
       "widest": "The quest needs another quest completed first.",
-      "note": "inside details, over the buttons: the window's line (refusals, 'Claimed: <quest>.')"
+      "note": "inside details, over the buttons: the window's line (refusals, 'Claimed: <quest>.', else 'Needs level N' of the chosen quest)"
     }
   },
   "forge": {

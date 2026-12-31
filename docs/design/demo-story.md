@@ -1,6 +1,6 @@
 # The demo's story
 
-**Planned, but the outpost's soldiers, the training and Marta, who has no quests yet.** The story, the people and the quests of the [demo](demo.md). The English texts: [demo-texts.md](demo-texts.md).
+**Planned, but the outpost's soldiers, the training, and Marta with the quests of the fields (`meat_will_do` opens nothing until the old forest is built).** The story, the people and the quests of the [demo](demo.md). The English texts: [demo-texts.md](demo-texts.md).
 
 ## What happened
 

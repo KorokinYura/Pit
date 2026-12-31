@@ -144,6 +144,7 @@ namespace Pit.Tests.Content
             yield return Broken("retired", content => Find(content, TrainingContent.Last).IsRetired = true);
             yield return Broken("a live quest after a retired one", content => Find(content, "rat_hunt").IsRetired = true);
             yield return Broken("repeatable", content => Find(content, TrainingContent.Second).IsRepeatable = true);
+            yield return Broken("asks for a level", content => Find(content, TrainingContent.Second).RequiredLevel = 1);
             yield return Broken("a second beginning", content => Find(content, TrainingContent.Second).Requires = null);
             yield return Broken("requires a quest outside the training", content => Find(content, TrainingContent.Second).Requires = "rat_hunt");
             yield return Broken("two after one", content => Find(content, TrainingContent.Last).Requires = TrainingContent.First);

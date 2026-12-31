@@ -48,7 +48,7 @@ namespace Pit.Presentation.Roster
             _quests.Read();
         }
 
-        /// <summary>The training's taken quest, else the one that can be taken next; false after the training.</summary>
+        /// <summary>The training's taken quest, else the one that can be taken next (none of them waits for a level); false after the training.</summary>
         public bool TryFindCurrent(out QuestFacts quest, out QuestRow row)
         {
             var read = _quests.Snapshot.Value;

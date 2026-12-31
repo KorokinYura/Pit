@@ -108,7 +108,8 @@ namespace Pit.Sim.Roster
             var log = SystemAPI.GetSingletonEntity<QuestLog>();
             var active = SystemAPI.GetBuffer<ActiveQuest>(log);
             var questId = content.Quests[root].Id;
-            if (new QuestTakeRule(active, SystemAPI.GetBuffer<CompletedQuest>(log), config).Check(questId, ref content) == QuestTake.Allowed)
+            // Level 0: a training quest asks for none.
+            if (new QuestTakeRule(active, SystemAPI.GetBuffer<CompletedQuest>(log), config).Check(questId, 0, ref content) == QuestTake.Allowed)
             {
                 active.Add(new ActiveQuest { QuestId = questId });
             }

@@ -6,7 +6,7 @@ namespace Pit.Presentation.Roster
 {
     /// <summary>
     /// What an NPC has to say about the quests it gives, from the quests' read (<see cref="QuestsReader"/>, as of its last
-    /// read). Allocates nothing.
+    /// read). One that waits for a level (QuestState.NeedsLevel) it keeps to itself. Allocates nothing.
     /// </summary>
     public sealed class NpcQuests
     {
@@ -75,7 +75,7 @@ namespace Pit.Presentation.Roster
         {
             for (int i = 0; i < rows.Count; i++)
             {
-                if (FactsOf(rows[i]).Id == quest)
+                if (FactsOf(rows[i]).Id == quest && rows[i].State != QuestState.NeedsLevel)
                 {
                     found = rows[i];
                     return true;
@@ -86,13 +86,13 @@ namespace Pit.Presentation.Roster
             return false;
         }
 
-        /// <param name="state">None for any.</param>
+        /// <param name="state">None for any but NeedsLevel.</param>
         private bool TryFindIn(IReadOnlyList<QuestRow> rows, ContentId npc, QuestState state, bool needsLines, out QuestRow found)
         {
             for (int i = 0; i < rows.Count; i++)
             {
                 var row = rows[i];
-                bool isWanted = !npc.IsNone && FactsOf(row).Giver == npc && (state == QuestState.None || row.State == state);
+                bool isWanted = !npc.IsNone && FactsOf(row).Giver == npc && (state == QuestState.None ? row.State != QuestState.NeedsLevel : row.State == state);
                 if (isWanted && (!needsLines || LinesOf(row).Count > 0))
                 {
                     found = row;

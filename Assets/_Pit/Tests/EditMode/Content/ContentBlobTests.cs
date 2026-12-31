@@ -84,6 +84,20 @@ namespace Pit.Tests.Content
             }
         }
 
+        [Test]
+        public void Build_QuestsRequiredLevel_Kept_NotNegative()
+        {
+            var definitions = new TestContent().Create();
+            definitions.Quests.Find(quest => quest.Key == "king_slayer").RequiredLevel = 6;
+            using var blob = new ContentBlobBuilder().Build(definitions);
+            ref var content = ref blob.Value;
+            Assert.That(content.Quests[content.FindQuest(new ContentId("king_slayer"))].RequiredLevel, Is.EqualTo(6));
+            Assert.That(content.Quests[content.FindQuest(new ContentId("rat_hunt"))].RequiredLevel, Is.Zero);
+
+            definitions.Quests.Find(quest => quest.Key == "king_slayer").RequiredLevel = -1;
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("king_slayer"));
+        }
+
         /// <summary>A retired quest may require a retired one, or a live one.</summary>
         [Test]
         public void Build_RetiredQuests_Kept()

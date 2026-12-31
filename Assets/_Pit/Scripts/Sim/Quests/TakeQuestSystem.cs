@@ -2,6 +2,7 @@ using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Economy;
 using Pit.Sim.Locations;
+using Pit.Sim.Roster;
 using Pit.Sim.Units;
 using Unity.Burst;
 using Unity.Collections;
@@ -21,12 +22,14 @@ namespace Pit.Sim.Quests
     {
         private EntityQuery _requests;
         private EntityQuery _npcs;
+        private EntityQuery _characters;
 
         [BurstCompile]
         public void OnCreate(ref SystemState state)
         {
             _requests = SystemAPI.QueryBuilder().WithAll<TakeQuestRequest>().Build();
             _npcs = SystemAPI.QueryBuilder().WithAll<Npc, LocalTransform, LocationId>().Build();
+            _characters = SystemAPI.QueryBuilder().WithAll<Character>().Build();
             state.RequireForUpdate(_requests);
             state.RequireForUpdate<ContentDatabase>();
             state.RequireForUpdate<SimConfig>();
@@ -63,11 +66,13 @@ namespace Pit.Sim.Quests
             }
 
             ordered.Sort();
+            var characters = _characters.ToComponentDataArray<Character>(Allocator.Temp);
+            int highestLevel = new HighestLevel(characters).Value;
             for (int i = 0; i < ordered.Length; i++)
             {
                 var questId = ordered[i].QuestId;
                 int index = content.Value.FindQuest(questId);
-                var answer = rule.Check(questId, ref content.Value);
+                var answer = rule.Check(questId, highestLevel, ref content.Value);
                 if (answer == QuestTake.Allowed && givers.IsFarFromGiver(ordered[i].Character, ref content.Value.Quests[index]))
                 {
                     answer = QuestTake.FarFromGiver;
@@ -84,6 +89,7 @@ namespace Pit.Sim.Quests
 
             requests.Dispose();
             ordered.Dispose();
+            characters.Dispose();
             commands.DestroyEntity(_requests, EntityQueryCaptureMode.AtPlayback);
             commands.Playback(state.EntityManager);
             commands.Dispose();
@@ -109,6 +115,9 @@ namespace Pit.Sim.Quests
                     break;
                 case QuestTake.NeedsQuest:
                     reason = QuestRefusals.NeedsQuest;
+                    break;
+                case QuestTake.NeedsLevel:
+                    reason = QuestRefusals.NeedsLevel;
                     break;
                 case QuestTake.LogFull:
                     reason = QuestRefusals.LogFull;

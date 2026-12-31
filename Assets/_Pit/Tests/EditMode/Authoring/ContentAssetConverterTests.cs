@@ -866,6 +866,7 @@ namespace Pit.Tests.Authoring
             quest.Objectives.Add(new QuestObjectiveEntry { Kind = QuestObjectiveKind.Kill, Enemy = rat, Location = field, Count = 3 });
             quest.Objectives.Add(new QuestObjectiveEntry { Kind = QuestObjectiveKind.BringItems, Item = tail, Count = 2 });
             quest.Requires = first;
+            quest.RequiredLevel = 6;
             quest.RewardGold = 30;
             quest.RewardActiveCharacterSlots = 1;
             quest.RewardFreeHires = 2;
@@ -880,7 +881,7 @@ namespace Pit.Tests.Authoring
             var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { rat, field, tail, first, quest });
 
             var definition = content.Quests.Find(candidate => candidate.Key == "rat_quest");
-            Assert.That((definition.Requires, definition.Giver), Is.EqualTo(("first", "guard")));
+            Assert.That((definition.Requires, definition.RequiredLevel, definition.Giver), Is.EqualTo(("first", 6, "guard")));
             Assert.That(definition.Objectives[0].Kind, Is.EqualTo(QuestObjectiveKind.Kill));
             Assert.That(definition.Objectives[0].Enemy, Is.EqualTo("rat"));
             Assert.That(definition.Objectives[0].Location, Is.EqualTo("field"));
@@ -897,7 +898,7 @@ namespace Pit.Tests.Authoring
             Assert.That(definition.OpensLocations, Is.EqualTo(new[] { "field" }));
             var plain = content.Quests.Find(candidate => candidate.Key == "first");
             Assert.That(plain.IsTraining || plain.IsRetired || plain.OpensLocations.Count > 0, Is.False);
-            Assert.That((plain.Requires, plain.Giver), Is.EqualTo(((string?)null, (string?)null)));
+            Assert.That((plain.Requires, plain.RequiredLevel, plain.Giver), Is.EqualTo(((string?)null, 0, (string?)null)));
         }
 
         /// <summary>Only an NPC says a quest's lines, it always has something to say at the claim, and no line is blank.</summary>

@@ -19,7 +19,10 @@ namespace Pit.Presentation.Roster
         /// <summary>The quests in the log, in the catalog's order: Taken, or Ready to claim.</summary>
         public IReadOnlyList<QuestRow> Taken => TakenRows;
 
-        /// <summary>The quests in the catalog's order that QuestTakeRule allows now (Takeable) or once the log has room (LogFull).</summary>
+        /// <summary>
+        /// The quests in the catalog's order that QuestTakeRule allows now (Takeable) or once the log has room (LogFull), then, in that
+        /// order too, those that wait for a character of their level (NeedsLevel).
+        /// </summary>
         public IReadOnlyList<QuestRow> Available => AvailableRows;
 
         /// <summary>The quests completed at least once, newest first completion first.</summary>

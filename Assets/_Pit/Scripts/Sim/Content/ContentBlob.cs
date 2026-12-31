@@ -802,6 +802,8 @@ namespace Pit.Sim.Content
         public BlobArray<QuestObjectiveBlob> Objectives;
         /// <summary>None when the quest needs no other quest first.</summary>
         public ContentId RequiredQuestId;
+        /// <summary>The level the player's highest character must have before it can be taken (QuestTakeRule); 0 for none.</summary>
+        public int RequiredLevel;
         /// <summary>The NPC it is taken from and claimed at (QuestGivers); none for a quest of the board.</summary>
         public ContentId GiverId;
         public bool IsRepeatable;

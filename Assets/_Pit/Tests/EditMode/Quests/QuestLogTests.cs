@@ -5,6 +5,7 @@ using NUnit.Framework;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Quests;
+using Pit.Sim.Roster;
 using Pit.Tests.Support;
 using Unity.Mathematics;
 
@@ -96,6 +97,37 @@ namespace Pit.Tests.Quests
             sim.TakeQuest("rat_hunt");
             Assert.That(Rejections(sim), Is.EqualTo(0), "repeatable");
             Assert.That(sim.ActiveQuests.Single().QuestId, Is.EqualTo(new ContentId("rat_hunt")));
+        }
+
+        /// <summary>The highest character counts, wherever it is: in the pool while the others are out, and dead.</summary>
+        [Test]
+        public void Take_RequiredLevel_OfTheHighestCharacter([Values] Highest highest)
+        {
+            var content = new TestContent().Create();
+            Quest(content, "veteran").RequiredLevel = 3;
+            using var sim = new SimTestWorld(content, decisions: false, ticks: 1);
+            sim.TakeQuest("veteran");
+            Assert.That(RejectionReason(sim), Is.EqualTo("The quest needs a higher level."), "nobody hired");
+
+            var veteran = sim.Hire("veteran", "warrior");
+            var other = sim.Hire("other", "warrior");
+            sim.SendGroup(sim.CreateGroup(highest == Highest.InThePool ? other : veteran), "field");
+            sim.SetLevel(veteran, 2);
+            sim.TakeQuest("veteran");
+            Assert.That(RejectionReason(sim), Is.EqualTo("The quest needs a higher level."), "one level below");
+            Assert.That(sim.ActiveQuests, Is.Empty);
+
+            sim.SetLevel(veteran, 3);
+            if (highest == Highest.Dead)
+            {
+                sim.RequestDamage(veteran, 100_000);
+                sim.Tick();
+                Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(veteran), Is.True, "precondition: dead");
+            }
+
+            sim.TakeQuest("veteran");
+            Assert.That(Rejections(sim), Is.Zero);
+            Assert.That(sim.ActiveQuests.Single().QuestId, Is.EqualTo(new ContentId("veteran")));
         }
 
         [Test]
@@ -365,6 +397,13 @@ namespace Pit.Tests.Quests
 
             Assert.That(Rejections(sim), Is.Zero);
             Assert.That(sim.ActiveQuests, Is.Empty);
+        }
+
+        public enum Highest
+        {
+            InThePool,
+            Out,
+            Dead,
         }
 
         private SimTestWorld Started()

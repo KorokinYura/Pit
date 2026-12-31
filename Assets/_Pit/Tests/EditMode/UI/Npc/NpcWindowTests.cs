@@ -53,9 +53,15 @@ namespace Pit.Tests.UI.Npc
         [SetUp]
         public void SetUp()
         {
+            CreateStage(0);
+        }
+
+        /// <param name="letterLevel">The level the letter asks for.</param>
+        private void CreateStage(int letterLevel)
+        {
             _npcs = new NpcContent();
             var content = _npcs.Create();
-            _npcs.AddQuest(content, Letter, NpcContent.Guard);
+            _npcs.AddQuest(content, Letter, NpcContent.Guard).RequiredLevel = letterLevel;
             var catalog = Object.Instantiate(new ShippedContent().LoadCatalog());
             _created.Add(catalog);
             var guard = Create<NpcAsset>(NpcContent.Guard);
@@ -86,6 +92,8 @@ namespace Pit.Tests.UI.Npc
         public void TearDown()
         {
             _stage?.Dispose();
+            // A stage that fails to be made leaves nothing to dispose again.
+            _stage = null!;
             _created.ForEach(Object.DestroyImmediate);
             _created.Clear();
         }
@@ -527,6 +535,53 @@ namespace Pit.Tests.UI.Npc
             Assert.That(view.Take.gameObject.activeSelf, Is.False);
             view.TakeClicked!.Invoke();
             Assert.That(Sent.Takes, Is.Empty);
+        }
+
+        /// <summary>It has no Take whose tooltip could say the level: the quests window's line does.</summary>
+        [Test]
+        public void QuestsWindow_NeedsLevel_SaysTheLevel()
+        {
+            TearDown();
+            CreateStage(6);
+            Windows.Open(WindowId.Quests);
+            var view = _stage.Panel.Ui.Canvas.GetComponentsInChildren<QuestsView>().Single();
+            _stage.Click(view.Tabs[(int)QuestsTab.Available]);
+            Frame();
+            var row = view.Rows.Single(shown => shown.gameObject.activeSelf && shown.Quest == new ContentId(Letter));
+            _stage.Click(row.Button);
+            Frame();
+
+            Assert.That(row.Name.color, Is.EqualTo(_stage.Panel.Ui.Config.DisabledTextColor));
+            Assert.That(view.Take.gameObject.activeSelf, Is.False);
+            Assert.That(view.Message.text, Is.EqualTo("Needs level 6"));
+
+            Sim.SetLevel(Hero, 6);
+            Tick();
+            Assert.That(view.Chosen, Is.EqualTo(new ContentId(Letter)), "still chosen");
+            Assert.That(view.Message.text, Is.Empty);
+        }
+
+        /// <summary>Every word a take or a claim can be refused with is the window's own; an abandon isn't ordered here.</summary>
+        [Test]
+        public void Refusal_EveryWordOfATakeOrAClaim_ShownAsOwn()
+        {
+            var words = typeof(QuestRefusals).GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)
+                .Where(field => field.IsLiteral && field.FieldType == typeof(string))
+                .Select(field => (string)field.GetRawConstantValue())
+                .Where(word => word != QuestRefusals.Training)
+                .ToList();
+            Assert.That(words, Has.Count.GreaterThanOrEqualTo(8), "precondition: the words are found");
+            Talk();
+            var view = View();
+            _stage.Click(view.Next);
+            foreach (var word in words)
+            {
+                _stage.Click(view.Take);
+                Sent.Clear();
+                _stage.Rejections.Say(word);
+                Tick();
+                Assert.That(view.Message.text, Is.EqualTo(word), word);
+            }
         }
 
         /// <summary>The hero talks to the guard, and the frame that shows it.</summary>

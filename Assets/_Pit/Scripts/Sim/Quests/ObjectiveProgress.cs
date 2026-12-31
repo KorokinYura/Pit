@@ -4,7 +4,6 @@ using Pit.Sim.Roster;
 using Pit.Sim.Skills;
 using Unity.Collections;
 using Unity.Entities;
-using Unity.Mathematics;
 
 namespace Pit.Sim.Quests
 {
@@ -35,13 +34,7 @@ namespace Pit.Sim.Quests
             // Temp: gone with the tick.
             _characters = characters.ToEntityArray(Allocator.Temp);
             _levels = characters.ToComponentDataArray<Character>(Allocator.Temp);
-            int highest = 0;
-            for (int i = 0; i < _levels.Length; i++)
-            {
-                highest = math.max(highest, _levels[i].Level);
-            }
-
-            _highestLevel = highest;
+            _highestLevel = new HighestLevel(_levels).Value;
         }
 
         /// <summary>The objective's current value, uncapped; <paramref name="counted"/> is used by the kinds kept in the quest log (<see cref="IsCounted"/>).</summary>

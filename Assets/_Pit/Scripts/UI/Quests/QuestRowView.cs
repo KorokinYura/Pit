@@ -1,3 +1,4 @@
+using Pit.Presentation.Roster;
 using Pit.Sim.Content;
 using Pit.UI.Common;
 using Pit.UI.Windowing;
@@ -9,8 +10,8 @@ namespace Pit.UI.Quests
 {
     /// <summary>
     /// One row of the quests window's list, on its prefab: the quest's name, cut with an ellipsis before the mark and whole
-    /// in its tooltip, in the ready color while the quest can be claimed, else the chosen row's or the text color; the mark
-    /// at its right while ready. It draws only what changed.
+    /// in its tooltip, in the ready color while the quest can be claimed, gray while it waits for a level, else the chosen row's or the
+    /// text color; the mark at its right while ready. It draws only what changed.
     /// </summary>
     public sealed class QuestRowView : MonoBehaviour, IViewReset
     {
@@ -23,7 +24,7 @@ namespace Pit.UI.Quests
 
         private UiConfig _config = null!;
         private string _name = "";
-        private bool _isReady;
+        private QuestState _state;
         private bool _isChosen;
         private bool _isDrawn;
 
@@ -39,7 +40,7 @@ namespace Pit.UI.Quests
         }
 
         /// <param name="name">A kept string: compared by reference.</param>
-        public void Show(ContentId quest, string name, bool isReady, bool isChosen)
+        public void Show(ContentId quest, string name, QuestState state, bool isChosen)
         {
             Quest = quest;
             if (!ReferenceEquals(name, _name))
@@ -49,18 +50,17 @@ namespace Pit.UI.Quests
                 NameTip.Refresh();
             }
 
-            if (_isDrawn && isReady == _isReady && isChosen == _isChosen)
+            if (_isDrawn && state == _state && isChosen == _isChosen)
             {
                 return;
             }
 
             _isDrawn = true;
-            _isReady = isReady;
+            _state = state;
             _isChosen = isChosen;
             Button.Choose(isChosen);
-            // Ready wins over chosen: the row says it can be claimed whichever is chosen.
-            Name.color = isReady ? _config.SuccessColor : isChosen ? _config.TitleColor : _config.TextColor;
-            Mark.gameObject.SetActive(isReady);
+            Name.color = ColorOf(state, isChosen);
+            Mark.gameObject.SetActive(state == QuestState.Ready);
         }
 
         /// <summary>Nothing drawn: the next show writes everything.</summary>
@@ -73,6 +73,20 @@ namespace Pit.UI.Quests
             _isDrawn = false;
             Button.Choose(false);
             Mark.gameObject.SetActive(false);
+        }
+
+        /// <summary>Ready and waiting for a level win over chosen: the row says so whichever is chosen.</summary>
+        private Color ColorOf(QuestState state, bool isChosen)
+        {
+            switch (state)
+            {
+                case QuestState.Ready:
+                    return _config.SuccessColor;
+                case QuestState.NeedsLevel:
+                    return _config.DisabledTextColor;
+                default:
+                    return isChosen ? _config.TitleColor : _config.TextColor;
+            }
         }
     }
 }

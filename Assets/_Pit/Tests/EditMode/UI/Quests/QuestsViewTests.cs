@@ -3,6 +3,7 @@ using System.Linq;
 using System.Text;
 using NUnit.Framework;
 using Pit.ContentAssets;
+using Pit.Presentation.Roster;
 using Pit.Sim.Content;
 using Pit.Sim.Quests;
 using Pit.Tests.Support;
@@ -150,11 +151,11 @@ namespace Pit.Tests.UI.Quests
         {
             string longName = new string('W', 60);
             var row = OpenOnBoard().Rows[0];
-            row.Show(new ContentId("one"), longName + "1", false, false);
+            row.Show(new ContentId("one"), longName + "1", QuestState.Takeable, false);
             _stage.Panel.Hover(row.NameTip);
             Assert.That(_stage.Panel.Tooltip.Name.text, Is.EqualTo(longName + "1"), "precondition: cut, whole in its tooltip");
 
-            row.Show(new ContentId("two"), longName + "2", false, false);
+            row.Show(new ContentId("two"), longName + "2", QuestState.Takeable, false);
             Assert.That(_stage.Panel.Tooltip.Name.text, Is.EqualTo(longName + "2"));
 
             row.Forget();

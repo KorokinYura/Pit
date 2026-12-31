@@ -30,6 +30,9 @@ namespace Pit.ContentAssets
         public List<QuestObjectiveEntry> Objectives = new List<QuestObjectiveEntry>();
         [Tooltip("A quest that must be completed first; empty for none.")]
         public QuestAsset? Requires;
+        [Tooltip("The level one of the player's characters must have reached before the quest can be taken, the dead and those in the village too; 0 for none. A quest of the training has none.")]
+        [Min(0)]
+        public int RequiredLevel;
         [Tooltip("Can be taken again after it is claimed. A repeatable quest can't raise the active character limit or give free hires.")]
         public bool IsRepeatable;
         [Tooltip("A step of the training: it can't be abandoned or repeated. All of them are one chain; the one without Requires is taken when a game begins. Those without a Giver come after those with one and are taken by themselves when their Requires is claimed.")]

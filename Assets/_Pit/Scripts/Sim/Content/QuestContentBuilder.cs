@@ -31,6 +31,7 @@ namespace Pit.Sim.Content
                 ref var entry = ref array[i];
                 entry.Id = new ContentId(definition.Key);
                 entry.RequiredQuestId = _keys.ResolveOptional(definition.Requires, ids.Quests, "quest", definition.Key);
+                entry.RequiredLevel = definition.RequiredLevel;
                 entry.GiverId = _keys.ResolveOptional(definition.Giver, ids.Npcs, "NPC standing in a location", definition.Key);
                 entry.IsRepeatable = definition.IsRepeatable;
                 entry.RewardGold = definition.RewardGold;
@@ -44,6 +45,11 @@ namespace Pit.Sim.Content
                 if (definition.Objectives.Count == 0 || definition.Objectives.Count > ActiveQuest.MaxObjectives || hasBadRewards)
                 {
                     throw new ArgumentOutOfRangeException(nameof(definitions), $"Quest '{definition.Key}' needs 1…{ActiveQuest.MaxObjectives} objectives, non-negative rewards and no character slots or free hires if repeatable.");
+                }
+
+                if (definition.RequiredLevel < 0)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Quest '{definition.Key}' has RequiredLevel {definition.RequiredLevel}; it is 0, for none, or more.");
                 }
 
                 var objectives = builder.Allocate(ref entry.Objectives, definition.Objectives.Count);
@@ -144,7 +150,7 @@ namespace Pit.Sim.Content
 
         /// <summary>
         /// The training's quests are one chain: one of them requires nothing, and each other one requires a training quest no other
-        /// requires. None is repeatable or retired. The first has a giver, whom the plate names, and none has one after a quest without: such a
+        /// requires. None is repeatable or retired or asks for a level. The first has a giver, whom the plate names, and none has one after a quest without: such a
         /// quest is taken at the claim before it (TurnInQuestSystem). After <see cref="RejectChainLoops"/>.
         /// </summary>
         private void RejectBrokenTraining(List<QuestDefinition> definitions)
@@ -159,9 +165,9 @@ namespace Pit.Sim.Content
                 bool isChained = isRoot || (before != null && required.Add(before.Key));
                 bool isGiven = !string.IsNullOrEmpty(quest.Giver);
                 bool hasRightGiver = isRoot ? isGiven : !isGiven || !string.IsNullOrEmpty(before?.Giver);
-                if (quest.IsRepeatable || quest.IsRetired || !hasRightGiver || !isChained)
+                if (quest.IsRepeatable || quest.IsRetired || quest.RequiredLevel != 0 || !hasRightGiver || !isChained)
                 {
-                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Training quest '{quest.Key}' can't be repeatable or retired, needs a giver when it is the first, can't have one after a quest without, and requires a training quest no other one requires.");
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Training quest '{quest.Key}' can't be repeatable or retired or ask for a level, needs a giver when it is the first, can't have one after a quest without, and requires a training quest no other one requires.");
                 }
 
                 // Taken by itself, it starts at zero (TurnInQuestSystem, QuestRestorer) and would miss one killed before.

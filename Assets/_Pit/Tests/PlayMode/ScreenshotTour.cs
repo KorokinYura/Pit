@@ -505,6 +505,31 @@ namespace Pit.Tests.PlayMode
             yield return AssertBarOnlyWhileTaller(_game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<Pit.UI.Quests.QuestsView>().DetailsScroll);
         }
 
+        /// <summary>
+        /// The training behind the player and nobody at level 5: the main chain's first quest chosen, gray, the level it needs on the
+        /// window's line, and Marta's two among the quests that can be taken. The levels and the quest log are put back after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator QuestWaitingForALevel()
+        {
+            var bread = new ContentId("bread_for_an_army");
+            yield return StartInField();
+            FreezeDecisions();
+            CapLevels(4);
+            TakeAlone(bread);
+            WriteLog(Array.Empty<ActiveQuest>(), QuestsBefore(bread));
+            yield return _game.NextTick();
+            yield return OpenByKey(Key.J);
+            yield return Frames(3);
+            var view = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<Pit.UI.Quests.QuestsView>();
+            var rows = view.Rows.Where(row => row.gameObject.activeSelf).ToList();
+            Assert.That(rows.Select(row => row.Quest), Is.SupersetOf(new[] { new ContentId("nobodys_dogs"), new ContentId("tusks_for_the_fence") }), "Marta's");
+            Click(rows.Single(row => row.Quest == bread).Button);
+            yield return Frames(3);
+            Assert.That((view.Chosen, view.Message.text), Is.EqualTo((bread, "Needs level 5")));
+            yield return ShootWindow(WindowId.Quests, Entity.Null, "150-quest-needs-level");
+        }
+
         [UnityTest]
         public IEnumerator Stash()
         {
@@ -4636,6 +4661,24 @@ namespace Pit.Tests.PlayMode
             var completed = _game.World.EntityManager.GetBuffer<CompletedQuest>(log, true).AsNativeArray().ToArray();
             WriteLog(quest, default);
             _restore += () => WriteLog(taken, completed);
+        }
+
+        /// <summary>A setup shortcut: nobody is above this level; the tear-down puts the levels back.</summary>
+        private void CapLevels(int level)
+        {
+            var entityManager = _game.World.EntityManager;
+            using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<Character>());
+            foreach (var character in query.ToEntityArray(Allocator.Temp).ToArray())
+            {
+                var before = entityManager.GetComponentData<Character>(character);
+                if (before.Level <= level)
+                {
+                    continue;
+                }
+
+                entityManager.SetComponentData(character, new Character { ClassId = before.ClassId, Level = level, Xp = before.Xp });
+                _restore += () => entityManager.SetComponentData(character, before);
+            }
         }
 
         /// <summary>The quest log as it is once this quest is taken and has this progress, those it comes after claimed. After <see cref="TakeAlone"/>, which puts it back.</summary>

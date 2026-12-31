@@ -251,7 +251,7 @@ namespace Pit.UI.Quests
 
         /// <summary>
         /// The tab's rows by whole rows from the list's scroll, never an empty row under the last; the chosen one chosen, a
-        /// ready one in the ready color with its mark; the empty text while there is none. Drawn again only when the read's
+        /// ready one in the ready color with its mark, one that waits for a level gray; the empty text while there is none. Drawn again only when the read's
         /// version, the scroll's first row or the chosen quest changed.
         /// </summary>
         public void DrawList(IReadOnlyList<QuestRow> rows, IReadOnlyList<QuestFacts> quests, ContentId chosen, uint version)
@@ -272,7 +272,7 @@ namespace Pit.UI.Quests
 
                 var row = rows[place];
                 var id = quests[row.Quest].Id;
-                _list.Rows[i].Show(id, _assets.QuestName(id), row.State == QuestState.Ready, id == chosen);
+                _list.Rows[i].Show(id, _assets.QuestName(id), row.State, id == chosen);
             }
         }
 

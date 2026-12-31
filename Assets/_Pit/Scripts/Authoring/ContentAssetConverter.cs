@@ -360,6 +360,7 @@ namespace Pit.Authoring
             {
                 Key = asset.name,
                 Requires = asset.Requires != null ? asset.Requires.name : null,
+                RequiredLevel = asset.RequiredLevel,
                 Giver = asset.Giver != null ? asset.Giver.name : null,
                 IsRepeatable = asset.IsRepeatable,
                 RewardGold = asset.RewardGold,

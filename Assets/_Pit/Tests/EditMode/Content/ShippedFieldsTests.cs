@@ -180,13 +180,14 @@ namespace Pit.Tests.Content
 
         /// <summary>At the far edge of the wheat: farther from the entry than every boar's place.</summary>
         [Test]
-        public void Marta_BehindTheWheat_WithNothingToSayYet()
+        public void Marta_BehindTheWheat_WithQuestsToGive()
         {
             var marta = Marta();
             var entry = Fields().EntryPosition;
 
             Assert.That((marta.Npc!.name, marta.Npc.DisplayName), Is.EqualTo(("marta", "Marta")));
             Assert.That(marta.Npc.Remarks, Is.Empty);
+            Assert.That(_blob.Value.GivesQuest(new ContentId("marta")), Is.True);
             foreach (var zone in ZonesByDistance().Where(zone => zone.Enemy == Boar))
             {
                 float farthest = zone.Cells.Max(cell => math.distance((float2)cell, entry));

@@ -20,7 +20,8 @@ namespace Pit.UI.Quests
     /// that quest left it. Take, Claim and Abandon (asked first) send the chosen quest's id, the quest's buttons held until
     /// a tick has run (a double click sends one); the window decides from the read once the hold lets go: a take still
     /// not taken or a claim still taken says the newest of its own system's words among the tick's rejections, or a
-    /// generic line when they were lost (a frame that ran several ticks), and a claimed quest says "Claimed". Claim is on
+    /// generic line when they were lost (a frame that ran several ticks), and a claimed quest says "Claimed". With nothing said,
+    /// the line has the level the chosen quest waits for. Claim is on
     /// while every objective is met by the shown progress; the simulation checks again. A quest an NPC gives can only be
     /// abandoned here, one of the training not even that.
     /// </summary>
@@ -41,12 +42,15 @@ namespace Pit.UI.Quests
         private readonly TickHold<ContentId> _hold;
         private readonly WindowLine _line;
         private readonly OwnReasons _own = new OwnReasons(QuestRefusals.Unknown, QuestRefusals.Taken, QuestRefusals.Completed, QuestRefusals.Retired, QuestRefusals.NeedsQuest,
-            QuestRefusals.LogFull, QuestRefusals.NotTaken, QuestRefusals.Training, QuestRefusals.NotFinished, QuestRefusals.StashFull, QuestRefusals.BagFull, QuestRefusals.FarFromGiver);
+            QuestRefusals.NeedsLevel, QuestRefusals.LogFull, QuestRefusals.NotTaken, QuestRefusals.Training, QuestRefusals.NotFinished, QuestRefusals.StashFull, QuestRefusals.BagFull, QuestRefusals.FarFromGiver);
         // The orders whose tick has not been decided yet.
         private readonly List<(ContentId Quest, bool IsClaim)> _waiting = new List<(ContentId Quest, bool IsClaim)>();
         // In QuestsTab's order: the quest chosen on each tab; none for the first row.
         private readonly ContentId[] _chosen = new ContentId[Enum.GetValues(typeof(QuestsTab)).Length];
         private readonly List<CardSlot> _rewardSlots = new List<CardSlot>();
+        // The words for the level last asked for, kept: the view compares them by reference.
+        private int _neededLevel;
+        private string _needsLevel = "";
         private bool _isClosed;
 
         public QuestsController(QuestsView view, QuestsReader reader, TickClock clock, IQuestCommandSender sender, Rejections rejections, ContentAssetIndex assets, UiConfig config, ConfirmDialog confirm, ItemCard card)
@@ -125,6 +129,18 @@ namespace Pit.UI.Quests
             _view.DrawList(rows, read.Quests, id, version);
             _view.DrawDetails(read.Quests, chosen >= 0 ? row.Quest : -1, row, version);
             DrawButtons(chosen >= 0, id, row.State);
+            DrawLine(id, row.State);
+        }
+
+        /// <summary>What was said last, while it lasts; else the level the chosen quest waits for: an NPC's quest has no Take to say it.</summary>
+        private void DrawLine(ContentId id, QuestState state)
+        {
+            if (_line.Text.Length == 0 && state == QuestState.NeedsLevel)
+            {
+                _view.DrawMessage(WhyNotTaken(id, state), false);
+                return;
+            }
+
             _view.DrawMessage(_line.Text, _line.IsSuccess);
         }
 
@@ -132,7 +148,6 @@ namespace Pit.UI.Quests
         {
             bool isHeld = hasQuest && _hold.IsHeld(id);
             bool isReady = state == QuestState.Ready;
-            bool isLogFull = state == QuestState.LogFull;
             _view.DrawButtons(
                 hasQuest,
                 hasQuest && IsOfNpc(id),
@@ -141,7 +156,32 @@ namespace Pit.UI.Quests
                 isHeld || isReady ? "" : NotMet,
                 !isHeld,
                 state == QuestState.Takeable && !isHeld,
-                !isHeld && isLogFull ? QuestRefusals.LogFull : "");
+                isHeld ? "" : WhyNotTaken(id, state));
+        }
+
+        /// <summary>Why the chosen quest can't be taken now; empty when nothing stands in its way.</summary>
+        private string WhyNotTaken(ContentId id, QuestState state)
+        {
+            switch (state)
+            {
+                case QuestState.LogFull:
+                    return QuestRefusals.LogFull;
+                case QuestState.NeedsLevel:
+                    return NeedsLevel(FactsOf(id)!.RequiredLevel);
+                default:
+                    return "";
+            }
+        }
+
+        private string NeedsLevel(int level)
+        {
+            if (level != _neededLevel)
+            {
+                _neededLevel = level;
+                _needsLevel = $"Needs level {level}";
+            }
+
+            return _needsLevel;
         }
 
         /// <summary>Each order whose tick has run: what the read says of it now, and the tick's own words for a refusal.</summary>
