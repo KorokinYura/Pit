@@ -2210,6 +2210,71 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
+        /// The quest plate through Odo's two steps, the group in the village: the way to the first weapon, the companion, and a
+        /// finished step.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator PlateInVillage()
+        {
+            yield return StartRecalled();
+            TakeAlone(new ContentId("something_to_hold"));
+            yield return ShootPlate("something_to_hold", default, 4, "144-plate-craft");
+            yield return ShootPlate("two_is_a_company", default, 3, "145-plate-company");
+            yield return ShootPlate("something_to_hold", new int4(1, 0, 0, 0), 1, "146-plate-claim");
+        }
+
+        /// <summary>The quest plate in the training's last step, the hero alone in the fields and the companion in the village: the hero has to be recalled.</summary>
+        [UnityTest]
+        public IEnumerator PlateWithCompanionAtHome()
+        {
+            yield return StartInFields();
+            HireCompanion(_game.World.EntityManager.GetBuffer<GroupMemberEntry>(_group, true)[0].Character);
+            TakeAlone(new ContentId("two_is_a_company"));
+            yield return ShootPlate("two_is_a_company", new int4(2, 0, 0, 0), 2, "149-plate-companion-at-home");
+            Assert.That(Object.FindAnyObjectByType<QuestPlateView>().Controls[0].Words.text, Is.EqualTo("Groups: Recall to village"));
+        }
+
+        /// <summary>
+        /// The stash and, beside it, the hero's bag, then the skills in the bag's place, during the training: all clear of the quest
+        /// plate, the skills over a part of the stash.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator StashAndHeroWindowsUnderThePlate()
+        {
+            yield return StartRecalled();
+            TakeAlone(new ContentId("something_to_hold"));
+            yield return _game.NextTick();
+            var hero = _game.World.EntityManager.GetBuffer<GroupMemberEntry>(_group, true)[0].Character;
+            Assert.That(_game.Container.Resolve<Selection>().TrySelect(hero), Is.True, "the hero is selected in the village");
+            _game.Container.Resolve<BuildingOpeners>().Open(BuildingKind.Storehouse);
+            yield return Frames(3);
+            yield return OpenByKey(Key.I);
+            yield return Frames(3);
+
+            var windows = _game.Container.Resolve<WindowStack>();
+            Assert.That((windows.IsOpen(WindowId.Stash), windows.IsOpen(WindowId.Inventory, hero)), Is.EqualTo((true, true)), "both are open");
+            AssertWindowsClearOfPlate();
+            Shoot("147-stash-and-bag-in-training");
+
+            windows.Close(WindowId.Inventory, hero);
+            yield return OpenSkills(hero);
+            AssertWindowsClearOfPlate();
+            Shoot("148-stash-and-skills-in-training");
+        }
+
+        /// <summary>The stash and one window beside it.</summary>
+        private void AssertWindowsClearOfPlate()
+        {
+            AssertOpenWindows(2);
+            var plate = Object.FindAnyObjectByType<QuestPlateView>();
+            Assert.That(plate, Is.Not.Null, "the quest plate is shown");
+            foreach (var window in _game.Container.Resolve<WindowStack>().Layer.GetComponentsInChildren<WindowView>())
+            {
+                Assert.That(OnCanvas(window.Rect).Overlaps(OnCanvas(plate.Rect)), Is.False, $"{window.Title.text} is clear of the plate");
+            }
+        }
+
+        /// <summary>
         /// The field's lowest tall grass around the hero; then its highest, with small and large enemies around the hero, one of
         /// them just killed, and an item among them; both at the default zoom, without the canvas. Staged as <see cref="Areas"/>.
         /// </summary>
@@ -2628,6 +2693,34 @@ namespace Pit.Tests.PlayMode
             yield return WaitUntil(() => watched.IsHub, "the hub view is watched");
             yield return _game.FadeEnd();
             yield return Play(SettleSeconds);
+        }
+
+        /// <summary>The group itself in the village, watched there; the next stop sends it to the field again.</summary>
+        private IEnumerator StartRecalled()
+        {
+            yield return StartInField();
+            var watched = _game.Container.Resolve<WatchedLocation>();
+            _isGroupAway = true;
+            _game.Container.Resolve<ISimCommandSender>().RecallGroup(_group);
+            yield return WaitUntil(() => watched.IsHub, "the group is recalled");
+            yield return _game.FadeEnd();
+            yield return Play(SettleSeconds);
+        }
+
+        /// <summary>The quest plate over the watched place, with no window open, in this step of the training. After <see cref="TakeAlone"/>.</summary>
+        private IEnumerator ShootPlate(string quest, int4 progress, int controls, string name)
+        {
+            var id = new ContentId(quest);
+            WriteLog(id, progress);
+            yield return _game.NextTick();
+            yield return Frames(3);
+            AssertOpenWindows(0);
+            // A hidden one is inactive, so not found.
+            var plate = Object.FindAnyObjectByType<QuestPlateView>();
+            Assert.That(plate, Is.Not.Null, "the quest plate is shown");
+            Assert.That(plate.Title.text, Is.EqualTo(_game.Container.Resolve<ContentAssetIndex>().QuestName(id)));
+            Assert.That(plate.Controls.Count(row => row.gameObject.activeSelf), Is.EqualTo(controls), "the controls it says");
+            Shoot(name);
         }
 
         private IEnumerator ShootOpenedByKey(Key key, WindowId id, Entity character, string name)
@@ -3257,24 +3350,13 @@ namespace Pit.Tests.PlayMode
         private Entity LayDeadMember(Entity hero, string name, float2 offset)
         {
             var entityManager = _game.World.EntityManager;
-            using var rules = entityManager.CreateEntityQuery(ComponentType.ReadOnly<SimConfig>());
-            using var statRules = entityManager.CreateEntityQuery(ComponentType.ReadOnly<StatRules>());
-            using var decisions = entityManager.CreateEntityQuery(ComponentType.ReadOnly<DecisionRules>());
             using var clock = entityManager.CreateEntityQuery(ComponentType.ReadOnly<SimClock>());
-            using var contentQuery = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
-            using var ids = entityManager.CreateEntityQuery(ComponentType.ReadWrite<PersistentIdAllocator>());
-            var content = contentQuery.GetSingleton<ContentDatabase>().Blob;
-            ref var characterClass = ref content.Value.Classes[content.Value.FindClass(entityManager.GetComponentData<Character>(hero).ClassId)];
-            var config = rules.GetSingleton<SimConfig>();
-            ulong id = ids.GetSingletonRW<PersistentIdAllocator>().ValueRW.Allocate();
-            var look = content.Value.Appearance.RollFor(id, config.RandomSeed);
-            var stats = entityManager.GetComponentData<BaseStats>(hero).Value;
             var place = entityManager.GetComponentData<LocalTransform>(hero).Position.xy + offset;
             int location = entityManager.GetSharedComponent<LocationId>(hero).Index;
             var group = entityManager.GetComponentData<GroupMember>(hero).Group;
 
             using var commands = new EntityCommandBuffer(Unity.Collections.Allocator.Temp);
-            var member = new CharacterFactory(commands, content, statRules.GetSingleton<StatRules>()).CreateNew(id, name, ref characterClass, stats, look, config, decisions.GetSingleton<DecisionRules>());
+            var member = CreateLike(hero, name, commands);
             commands.SetComponent(member, new GroupMember { Group = group });
             commands.AppendToBuffer(group, new GroupMemberEntry { Character = member });
             // Fall reads nothing, so it gets no lookup.
@@ -3308,6 +3390,41 @@ namespace Pit.Tests.PlayMode
                 entityManager.DestroyEntity(member);
             };
             return member;
+        }
+
+        /// <summary>A setup shortcut: a new character of the hero's class in the village, in no group. The tear-down takes it away.</summary>
+        private void HireCompanion(Entity hero)
+        {
+            var entityManager = _game.World.EntityManager;
+            using var commands = new EntityCommandBuffer(Unity.Collections.Allocator.Temp);
+            var companion = CreateLike(hero, "Companion", commands);
+            commands.Playback(entityManager);
+            Assert.That(entityManager.Exists(companion), Is.True, "the companion is there");
+            _restore += () =>
+            {
+                if (entityManager.Exists(companion))
+                {
+                    entityManager.DestroyEntity(companion);
+                }
+            };
+        }
+
+        /// <summary>Records a new character of the hero's class and base stats, in no group.</summary>
+        private Entity CreateLike(Entity hero, string name, EntityCommandBuffer commands)
+        {
+            var entityManager = _game.World.EntityManager;
+            using var rules = entityManager.CreateEntityQuery(ComponentType.ReadOnly<SimConfig>());
+            using var statRules = entityManager.CreateEntityQuery(ComponentType.ReadOnly<StatRules>());
+            using var decisions = entityManager.CreateEntityQuery(ComponentType.ReadOnly<DecisionRules>());
+            using var contentQuery = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            using var ids = entityManager.CreateEntityQuery(ComponentType.ReadWrite<PersistentIdAllocator>());
+            var content = contentQuery.GetSingleton<ContentDatabase>().Blob;
+            ref var characterClass = ref content.Value.Classes[content.Value.FindClass(entityManager.GetComponentData<Character>(hero).ClassId)];
+            var config = rules.GetSingleton<SimConfig>();
+            ulong id = ids.GetSingletonRW<PersistentIdAllocator>().ValueRW.Allocate();
+            var look = content.Value.Appearance.RollFor(id, config.RandomSeed);
+            var stats = entityManager.GetComponentData<BaseStats>(hero).Value;
+            return new CharacterFactory(commands, content, statRules.GetSingleton<StatRules>()).CreateNew(id, name, ref characterClass, stats, look, config, decisions.GetSingleton<DecisionRules>());
         }
 
         /// <summary>
@@ -4511,33 +4628,60 @@ namespace Pit.Tests.PlayMode
             return default;
         }
 
-        /// <summary>A setup shortcut: the quest log as it is once this quest, which needs no other, is taken; the tear-down puts back what was in it.</summary>
+        /// <summary>A setup shortcut: <see cref="WriteLog(ContentId, int4)"/>; the tear-down puts back what was in the quest log.</summary>
         private void TakeAlone(ContentId quest)
         {
-            var entityManager = _game.World.EntityManager;
-            using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<QuestLog>());
-            var log = query.GetSingletonEntity();
-            var taken = entityManager.GetBuffer<ActiveQuest>(log, true).AsNativeArray().ToArray();
-            var completed = entityManager.GetBuffer<CompletedQuest>(log, true).AsNativeArray().ToArray();
-            Write(new[] { new ActiveQuest { QuestId = quest } }, Array.Empty<CompletedQuest>());
-            _restore += () => Write(taken, completed);
+            var log = QuestLogEntity();
+            var taken = _game.World.EntityManager.GetBuffer<ActiveQuest>(log, true).AsNativeArray().ToArray();
+            var completed = _game.World.EntityManager.GetBuffer<CompletedQuest>(log, true).AsNativeArray().ToArray();
+            WriteLog(quest, default);
+            _restore += () => WriteLog(taken, completed);
+        }
 
-            void Write(ActiveQuest[] active, CompletedQuest[] done)
+        /// <summary>The quest log as it is once this quest is taken and has this progress, those it comes after claimed. After <see cref="TakeAlone"/>, which puts it back.</summary>
+        private void WriteLog(ContentId quest, int4 progress)
+        {
+            WriteLog(new[] { new ActiveQuest { QuestId = quest, Progress = progress } }, QuestsBefore(quest));
+        }
+
+        private void WriteLog(ActiveQuest[] taken, CompletedQuest[] completed)
+        {
+            var log = QuestLogEntity();
+            var actives = _game.World.EntityManager.GetBuffer<ActiveQuest>(log);
+            actives.Clear();
+            foreach (var one in taken)
             {
-                var actives = entityManager.GetBuffer<ActiveQuest>(log);
-                actives.Clear();
-                foreach (var one in active)
-                {
-                    actives.Add(one);
-                }
-
-                var dones = entityManager.GetBuffer<CompletedQuest>(log);
-                dones.Clear();
-                foreach (var one in done)
-                {
-                    dones.Add(one);
-                }
+                actives.Add(one);
             }
+
+            var dones = _game.World.EntityManager.GetBuffer<CompletedQuest>(log);
+            dones.Clear();
+            foreach (var one in completed)
+            {
+                dones.Add(one);
+            }
+        }
+
+        private Entity QuestLogEntity()
+        {
+            using var query = _game.World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<QuestLog>());
+            return query.GetSingletonEntity();
+        }
+
+        /// <summary>The quests that had to be claimed before this one, the first of them first.</summary>
+        private CompletedQuest[] QuestsBefore(ContentId quest)
+        {
+            using var query = _game.World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var content = ref query.GetSingleton<ContentDatabase>().Blob.Value;
+            var before = new List<CompletedQuest>();
+            var required = content.Quests[content.FindQuest(quest)].RequiredQuestId;
+            while (!required.IsNone)
+            {
+                before.Insert(0, new CompletedQuest { QuestId = required });
+                required = content.Quests[content.FindQuest(required)].RequiredQuestId;
+            }
+
+            return before.ToArray();
         }
 
         private bool HasEnemies(int location)
