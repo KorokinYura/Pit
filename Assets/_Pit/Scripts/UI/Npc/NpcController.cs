@@ -16,8 +16,9 @@ namespace Pit.UI.Npc
     /// What an NPC says about the quest at hand (<see cref="NpcQuests"/>), one line after another, then Take or Claim for the
     /// character that came up to it. When the quest at hand changes, by the player's order or by itself, it goes on to the next one to
     /// claim or to take, and closes when there is none, but stays with "Claimed" after the last claim; a new talk begins anew. A refused order changes nothing it says: the
-    /// refusal stands on a line of its own. Take and Claim take no click for a moment after another quest came
-    /// (<see cref="UiConfig.MenuClickDelaySeconds"/>), or a double click would order that one too. It closes when the talk can't go on (<see cref="NpcTalk.IsGoingOn"/>).
+    /// refusal stands on a line of its own. Take and Claim take no click for a moment after what it talks about changed,
+    /// also from the offer to the claim of one quest (<see cref="UiConfig.MenuClickDelaySeconds"/>), or a double click would order the
+    /// next thing unread. It closes when the talk can't go on (<see cref="NpcTalk.IsGoingOn"/>).
     /// </summary>
     public sealed class NpcController : IWindow
     {
@@ -128,8 +129,8 @@ namespace Pit.UI.Npc
                 }
 
                 var quest = _quests.FactsOf(row).Id;
-                // Not the window's first quest: no click has landed on its buttons yet.
-                if (_number != null && quest != _quest)
+                // Not the first thing the window says: no click has landed on its buttons yet.
+                if (_number != null && (quest != _quest || !IsSameMatter(row.State)))
                 {
                     _heldUntil = _now + _clickDelay;
                 }
@@ -236,7 +237,7 @@ namespace Pit.UI.Npc
             }
         }
 
-        /// <summary>Whether an order may go out for the quest in this state; it is held then, so a double click sends one, and none for a quest that has just come.</summary>
+        /// <summary>Whether an order may go out for the quest in this state; it is held then, so a double click sends one, and none for what has just come.</summary>
         private bool TryOrder(QuestState needed)
         {
             if (_isClosed || !_isLastLine || _state != needed || _now < _heldUntil || _hold.IsHeld(_quest))

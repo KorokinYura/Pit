@@ -240,7 +240,7 @@ namespace Pit.Tests.PlayMode
                     yield return Watch($"the fields entered at zoom {zoom}", EntryOf(map), zoom, StepFrames, true);
                     yield return DrawAnew(map);
                     yield return Watch($"the fields entered in the wheat at zoom {zoom}", place, zoom, StepFrames, true);
-                    Assert.That(StripsOf(map), Is.Not.Empty, "the wheat was built");
+                    Assert.That(HasStripOver(map, place), Is.True, "the wheat was built");
                 }
 
                 yield return WatchTheSwitches(map, place);
@@ -336,7 +336,7 @@ namespace Pit.Tests.PlayMode
                 // What the game and the test runner make in every frame.
                 long others = garbage.Min();
                 TestContext.WriteLine($"[Perf] a pan over {name}, {Name(cells)}, at zoom {zoom}, {PanCellsPerSecond} cells a second: {buildMs.Count} frames, {buildMs.Count(ms => ms > 0.05)} of them building; the strips' part {buildMs.Average():F3} ms on average, worst {buildMs.Max():F2} ms; a band already in sight built in {late} frames; garbage over the cheapest frame's {others / 1024.0:F1} KB: {garbage.Average(bytes => bytes - others) / 1024.0:F1} KB on average, worst {(garbage.Max() - others) / 1024.0:F1} KB");
-                Assert.That(StripsOf(map), Is.Not.Empty, "the pan went over grass");
+                Assert.That(HasStripOver(map, map.Decor.GetCellCenterWorld(middle)), Is.True, "the pan went over the meadow");
                 _strips.Clear();
                 Object.Destroy(map.gameObject);
                 yield return null;
@@ -346,6 +346,12 @@ namespace Pit.Tests.PlayMode
         private MeshRenderer[] StripsOf(LocationMap map)
         {
             return map.GetComponentsInChildren<MeshRenderer>(true).Where(renderer => renderer.name == "Strip").ToArray();
+        }
+
+        /// <summary>A strip of what grows at this place is built, shown or not; the map may have others.</summary>
+        private bool HasStripOver(LocationMap map, Vector2 place)
+        {
+            return StripsOf(map).Any(strip => strip.bounds.Contains(new Vector3(place.x, place.y, strip.bounds.center.z)));
         }
 
         /// <summary>Builds all that is near the camera, whatever it takes.</summary>

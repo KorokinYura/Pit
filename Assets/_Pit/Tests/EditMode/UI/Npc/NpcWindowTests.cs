@@ -250,6 +250,26 @@ namespace Pit.Tests.UI.Npc
             Assert.That(Sent.Takes, Is.EqualTo(new[] { new ContentId(Letter) }), "a click after a moment");
         }
 
+        /// <summary>What it asks for is in the stash already, so its Claim stands where its Take was clicked: the double click doesn't claim it unread.</summary>
+        [Test]
+        public void OneLineOffer_MetAlready_DoubleClickOnTake_DoesNotClaim()
+        {
+            _report.OfferLines.RemoveAt(1);
+            _report.DoneLines.RemoveAt(1);
+            Sim.Give(Sim.Stash, "rat_tail", 1);
+            Talk();
+            _stage.Click(View().Take);
+            Deliver();
+            Assert.That((View().QuestName.text, View().Claim.gameObject.activeSelf), Is.EqualTo(("Report", true)), "precondition");
+
+            _stage.Click(View().Claim);
+            Assert.That(Sent.TurnIns, Is.Empty, "the same double click");
+
+            Frame();
+            _stage.Click(View().Claim);
+            Assert.That(Sent.TurnIns, Is.EqualTo(new[] { new ContentId(Report) }), "a click after a moment");
+        }
+
         [Test]
         public void OneLineClaims_DoubleClickOnClaim_ClaimsOnlyTheFirst()
         {
