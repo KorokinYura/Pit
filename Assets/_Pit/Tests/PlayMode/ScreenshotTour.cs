@@ -67,7 +67,8 @@ namespace Pit.Tests.PlayMode
     /// Pictures of the real game for agents to look at: the fight, the village and every window, one stop each, at
     /// 1920×1080 in TestResults/screenshots/. A stop checks that what it shows is open, not how it looks. Run it only with
     /// tools/run-editmode-tests.ps1 -Screenshots: a normal PlayMode run leaves the category out. It names no class,
-    /// location or item, so new content changes the pictures and breaks no stop.
+    /// location or item, so new content changes the pictures and breaks no stop; but the stops of the fields are of that place
+    /// and its beasts.
     /// </summary>
     [Explicit("Run with tools/run-editmode-tests.ps1 -Screenshots")]
     [Category("Screenshots")]
@@ -111,6 +112,11 @@ namespace Pit.Tests.PlayMode
         private const int LineSteps = 9;
         // How far to the side it moves in a tick, in cell widths.
         private const float LineStep = 0.12f;
+        // A charge gives up after so many ticks.
+        private const int MostChargeTicks = 30;
+        private const string YoungBoar = "young_boar";
+        private const string Boar = "boar";
+        private const string WildDog = "wild_dog";
         // How much of a picture's middle ShootClose enlarges (its pixels), and how many times.
         private const int CloseScale = 3;
         private readonly Vector2Int _closeWide = new Vector2Int(640, 260);
@@ -852,35 +858,17 @@ namespace Pit.Tests.PlayMode
         [UnityTest]
         public IEnumerator ChargeOnTheWay()
         {
-            const int StepsDrawn = 3;
-            const int MostTicks = 30;
             yield return StartInField();
             var hero = Selected();
             yield return StageFight(hero);
             ZoomIn();
             var entityManager = _game.World.EntityManager;
-            var charge = FirstSkill(IsCharge, "a charge");
             var enemy = SpawnSturdyEnemies(hero, new[] { (0, OnScreen(3f, 0f)) })[0];
-            // The new one is drawn, and the physics knows it.
-            yield return _game.NextTick();
-            yield return _game.NextTick();
-            using var clock = entityManager.CreateEntityQuery(ComponentType.ReadOnly<SimClock>());
-            uint tick = clock.GetSingleton<SimClock>().Tick;
-            entityManager.SetComponentData(hero, new Charge { Target = enemy, SkillId = charge, Level = 1, EndTick = tick + MostTicks });
-            entityManager.SetComponentEnabled<Charge>(hero, true);
-            for (int i = 0; i < StepsDrawn; i++)
-            {
-                yield return _game.NextTick();
-            }
-
-            yield return Step(BlowSeconds);
-            Assert.That(entityManager.IsComponentEnabled<Charge>(hero), Is.True, "still on the way");
-            var streaks = _game.Container.Resolve<PresentationConfig>().HitEffects.ChargeStreaks;
-            Assert.That(IsDrawn(streaks[(SkillAsset.DrawnConeWays - 1) / 2]), Is.True, "the streaks of a way to the right");
+            yield return ChargeAcross(hero, enemy, FirstSkill(IsCharge, "a charge"));
             Shoot("95-charge");
 
             // To its end, so the next stop's hero has its usual body.
-            for (int i = 0; i < MostTicks && (entityManager.IsComponentEnabled<Charge>(hero) || entityManager.IsComponentEnabled<Swing>(hero)); i++)
+            for (int i = 0; i < MostChargeTicks && (entityManager.IsComponentEnabled<Charge>(hero) || entityManager.IsComponentEnabled<Swing>(hero)); i++)
             {
                 yield return _game.NextTick();
             }
@@ -2141,6 +2129,87 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
+        /// The fields as they are, nobody deciding, without the canvas: the entry with the young boars nearest to it, the dog pack
+        /// nearest to its empty farm, and Marta in her farmyard.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator Fields()
+        {
+            yield return StartInFields();
+            HideCanvas();
+            float zoom = _game.Container.Resolve<PresentationConfig>().DefaultZoom;
+            yield return WaitUntil(() => PlacesOf(YoungBoar).Count > 0 && PlacesOf(WildDog).Count > 0, "the beasts stand in the fields");
+            var view = View();
+
+            var hero = _game.World.EntityManager.GetComponentData<LocalTransform>(Selected()).Position.xy - _game.Container.Resolve<WatchedLocation>().Origin;
+            var nearest = PlacesOf(YoungBoar).OrderBy(place => math.distancesq(place, hero)).First();
+            yield return LookAtBuilt(zoom, (hero + nearest) / 2f);
+            Assert.That(view.Shows(hero) && view.Shows(nearest), Is.True, "the group at the entry and a young boar are on the screen");
+            Shoot("139-fields-entry");
+
+            var farms = CellsOfWalls("empty_");
+            var (dog, farm) = PlacesOf(WildDog).SelectMany(place => farms, (place, cell) => (place, cell)).OrderBy(pair => math.distancesq(pair.place, pair.cell)).First();
+            yield return LookAtBuilt(zoom, (dog + farm) / 2f);
+            Assert.That(PlacesOf(WildDog).Count(place => view.Shows(place)), Is.GreaterThan(1), "a pack is on the screen");
+            Assert.That(view.Shows(farm), Is.True, "at the empty farm");
+            Shoot("142-fields-dogs");
+
+            var marta = NpcOf(new ContentId("marta"));
+            yield return LookAtBuilt(zoom, marta.LocalPosition);
+            Assert.That(view.Shows(marta.LocalPosition) && marta.View.Root.activeInHierarchy, Is.True, "Marta is on the screen");
+            AssertOpenWindows(0);
+            Shoot("143-fields-marta");
+        }
+
+        /// <summary>
+        /// The hero in the middle of the fields' wheat fights boars that came at it from all sides, as close as the camera goes: the
+        /// stalks they trod down and the soil between them. Staged as <see cref="Areas"/>, but both sides decide for themselves, so
+        /// the picture differs from run to run.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator FieldsWheat()
+        {
+            const float TrampleSeconds = 3f;
+            yield return StartInFields();
+            var hero = Selected();
+            var wheat = MiddleOfClumps(tile => tile.IsSown);
+            yield return StageFight(hero, grid => grid.ToWorld((int2)wheat));
+            yield return LookAtBuilt(_game.Container.Resolve<PresentationConfig>().MinZoom, wheat);
+            Time.timeScale = 0f;
+
+            _restore += _game.MakeEnemiesAggressive();
+            _restore += _game.MakeGroupSturdy(_group);
+            int boar = KindOf(Boar);
+            SpawnSturdyEnemies(hero, new[] { (boar, OnScreen(3f, 0f)), (boar, OnScreen(-3f, 0.5f)), (boar, OnScreen(0.5f, 2.5f)), (boar, OnScreen(-0.5f, -2.5f)) });
+            // The new ones are drawn, the physics knows them, and the hero's stats are counted again.
+            yield return _game.NextTick();
+            yield return _game.NextTick();
+            _game.RestoreHealth(_group);
+            _game.SetDecisions(true);
+            yield return Step(TrampleSeconds);
+            Assert.That(_game.HasEnemyWithATarget(_game.Container.Resolve<WatchedLocation>().Index), Is.True, "the boars fight");
+            Assert.That(View().Shows(wheat), Is.True, "in the wheat");
+            AssertOpenWindows(0);
+            Shoot("140-fields-wheat");
+        }
+
+        /// <summary>A boar halfway on its charge at the hero, from the right, over ground no tall plant hides, staged as <see cref="ChargeOnTheWay"/>.</summary>
+        [UnityTest]
+        public IEnumerator FieldsCharge()
+        {
+            yield return StartInFields();
+            var hero = Selected();
+            var ground = _game.PaintedMap().Decor;
+            yield return StageFight(hero, grid => BeforeOpenGround(grid, 4, cell => ground.GetTile(new Vector3Int(cell.x, cell.y, 0)) is not MapTile { Clumps: { Length: > 0 } }));
+            ZoomIn();
+            yield return _game.SettleMeadows();
+            var boar = SpawnSturdyEnemies(hero, new[] { (KindOf(Boar), OnScreen(3.3f, 0f)) })[0];
+            yield return ChargeAcross(boar, hero, new ContentId("boar_charge"));
+            AssertOpenWindows(0);
+            Shoot("141-fields-charge");
+        }
+
+        /// <summary>
         /// The field's lowest tall grass around the hero; then its highest, with small and large enemies around the hero, one of
         /// them just killed, and an item among them; both at the default zoom, without the canvas. Staged as <see cref="Areas"/>.
         /// </summary>
@@ -2521,6 +2590,14 @@ namespace Pit.Tests.PlayMode
             CloseWindows();
             ShowOnCamera();
             yield return Play(SettleSeconds);
+        }
+
+        /// <summary>The group at the entry of the fields, watched, where nobody decides anything until the tear-down, which recalls it.</summary>
+        private IEnumerator StartInFields()
+        {
+            yield return StartInField();
+            FreezeDecisions();
+            yield return EnterLocation(new ContentId("fields"));
         }
 
         /// <summary>A setup shortcut: full health for every living member of the watched group; nothing while none is watched in a location.</summary>
@@ -4023,6 +4100,35 @@ namespace Pit.Tests.PlayMode
             return cells;
         }
 
+        /// <summary>The middles, as local positions, of the painted map's cells with a wall tile whose name starts so.</summary>
+        private List<float2> CellsOfWalls(string name)
+        {
+            var walls = _game.PaintedMap().Walls;
+            var cells = new List<float2>();
+            foreach (var cell in walls.cellBounds.allPositionsWithin)
+            {
+                if (walls.GetTile(cell) is { } tile && tile.name.StartsWith(name, StringComparison.Ordinal))
+                {
+                    cells.Add(new float2(cell.x, cell.y) + 0.5f);
+                }
+            }
+
+            Assert.That(cells, Is.Not.Empty, "such walls on the map");
+            return cells;
+        }
+
+        /// <summary>Where the watched location's living enemies of this kind stand, as local positions.</summary>
+        private List<float2> PlacesOf(string enemy)
+        {
+            var entityManager = _game.World.EntityManager;
+            var watched = _game.Container.Resolve<WatchedLocation>();
+            var kind = new ContentId(enemy);
+            return _game.Living(watched.Index)
+                .Where(unit => entityManager.HasComponent<EnemyUnit>(unit) && entityManager.GetComponentData<EnemyUnit>(unit).DefinitionId == kind)
+                .Select(unit => entityManager.GetComponentData<LocalTransform>(unit).Position.xy - watched.Origin)
+                .ToList();
+        }
+
         /// <summary>The middle, as a local position, of the cell nearest to the middle of them all.</summary>
         private float2 MiddleOf(List<int2> cells)
         {
@@ -4171,6 +4277,13 @@ namespace Pit.Tests.PlayMode
             var view = View();
             view.LookAt(place);
             yield return view.Settle(() => null);
+        }
+
+        /// <summary>As <see cref="LookAt"/>, until the tall plants there are built too.</summary>
+        private IEnumerator LookAtBuilt(float zoom, float2 place)
+        {
+            yield return LookAt(zoom, place);
+            yield return _game.SettleMeadows();
         }
 
         private MapScreen View()
@@ -4538,7 +4651,8 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>The cell nearest the map's middle with open ground around it and that many cells on to the right on the screen; in world positions.</summary>
-        private float2 BeforeOpenGround(NavGridView grid, int steps)
+        /// <param name="isWanted">What each cell of that ground has to be too; any by default.</param>
+        private float2 BeforeOpenGround(NavGridView grid, int steps, Func<int2, bool>? isWanted = null)
         {
             var right = (int2)OnScreen(1f, 0f);
             var best = new int2(-1);
@@ -4549,7 +4663,7 @@ namespace Pit.Tests.PlayMode
                 {
                     var cell = new int2(x, y);
                     float distance = math.distance((float2)cell, (float2)grid.Size / 2f);
-                    if (distance < least && IsOpenRow(grid, cell, right, steps))
+                    if (distance < least && IsOpenRow(grid, cell, right, steps, isWanted))
                     {
                         least = distance;
                         best = cell;
@@ -4561,11 +4675,11 @@ namespace Pit.Tests.PlayMode
             return grid.ToWorld(best);
         }
 
-        private bool IsOpenRow(NavGridView grid, int2 cell, int2 way, int steps)
+        private bool IsOpenRow(NavGridView grid, int2 cell, int2 way, int steps, Func<int2, bool>? isWanted)
         {
             for (int step = 0; step <= steps; step++)
             {
-                if (!IsOpenAround(grid, cell + (step * way), 1))
+                if (!IsOpenAround(grid, cell + (step * way), 1, isWanted))
                 {
                     return false;
                 }
@@ -4574,13 +4688,14 @@ namespace Pit.Tests.PlayMode
             return true;
         }
 
-        private bool IsOpenAround(NavGridView grid, int2 cell, int radius)
+        private bool IsOpenAround(NavGridView grid, int2 cell, int radius, Func<int2, bool>? isWanted = null)
         {
             for (int y = -radius; y <= radius; y++)
             {
                 for (int x = -radius; x <= radius; x++)
                 {
-                    if (!grid.IsWalkable(cell + new int2(x, y)))
+                    var near = cell + new int2(x, y);
+                    if (!grid.IsWalkable(near) || (isWanted != null && !isWanted(near)))
                     {
                         return false;
                     }
@@ -4642,6 +4757,30 @@ namespace Pit.Tests.PlayMode
             {
                 yield return _game.NextTick();
             }
+        }
+
+        /// <summary>The unit runs at the target, straight to a side of the screen, and stops halfway with the streaks behind it drawn; the charge isn't over.</summary>
+        private IEnumerator ChargeAcross(Entity unit, Entity target, ContentId skill)
+        {
+            const int StepsDrawn = 3;
+            var entityManager = _game.World.EntityManager;
+            // The new one is drawn, and the physics knows it.
+            yield return _game.NextTick();
+            yield return _game.NextTick();
+            using var clock = entityManager.CreateEntityQuery(ComponentType.ReadOnly<SimClock>());
+            uint tick = clock.GetSingleton<SimClock>().Tick;
+            entityManager.SetComponentData(unit, new Charge { Target = target, SkillId = skill, Level = 1, EndTick = tick + MostChargeTicks });
+            entityManager.SetComponentEnabled<Charge>(unit, true);
+            for (int i = 0; i < StepsDrawn; i++)
+            {
+                yield return _game.NextTick();
+            }
+
+            yield return Step(BlowSeconds);
+            Assert.That(entityManager.IsComponentEnabled<Charge>(unit), Is.True, "still on the way");
+            var streaks = _game.Container.Resolve<PresentationConfig>().HitEffects.ChargeStreaks;
+            // Drawn to the right, mirrored for the left.
+            Assert.That(IsDrawn(streaks[(SkillAsset.DrawnConeWays - 1) / 2]), Is.True, "the streaks of a way to the side");
         }
 
         /// <summary>The unit's drawn view plays the motion, on one of the frames its wind-up shows in the last tick before the hit.</summary>
