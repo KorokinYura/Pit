@@ -9462,6 +9462,314 @@
           0.5,
           0.5
         ]
+      },
+      "battered_helmet": {
+        "file": "Icons/Items/battered_helmet.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "militia_robe": {
+        "file": "Icons/Items/militia_robe.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "militia_hood": {
+        "file": "Icons/Items/militia_hood.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "boarhide_armor": {
+        "file": "Icons/Items/boarhide_armor.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "boarhide_cap": {
+        "file": "Icons/Items/boarhide_cap.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "militia_armor": {
+        "file": "Icons/Items/militia_armor.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "militia_helmet": {
+        "file": "Icons/Items/militia_helmet.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "militia_gloves": {
+        "file": "Icons/Items/militia_gloves.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "militia_boots": {
+        "file": "Icons/Items/militia_boots.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "militia_cloak": {
+        "file": "Icons/Items/militia_cloak.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "greywatch_robe": {
+        "file": "Icons/Items/greywatch_robe.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "greywatch_hood": {
+        "file": "Icons/Items/greywatch_hood.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "greywatch_leathers": {
+        "file": "Icons/Items/greywatch_leathers.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "greywatch_cap": {
+        "file": "Icons/Items/greywatch_cap.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "greywatch_armor": {
+        "file": "Icons/Items/greywatch_armor.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "greywatch_helmet": {
+        "file": "Icons/Items/greywatch_helmet.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "greywatch_gloves": {
+        "file": "Icons/Items/greywatch_gloves.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "greywatch_boots": {
+        "file": "Icons/Items/greywatch_boots.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "greywatch_cloak": {
+        "file": "Icons/Items/greywatch_cloak.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "recipe_greywatch_robe": {
+        "file": "Icons/Items/recipe_greywatch_robe.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "recipe_greywatch_hood": {
+        "file": "Icons/Items/recipe_greywatch_hood.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "recipe_greywatch_leathers": {
+        "file": "Icons/Items/recipe_greywatch_leathers.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "recipe_greywatch_cap": {
+        "file": "Icons/Items/recipe_greywatch_cap.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "recipe_greywatch_armor": {
+        "file": "Icons/Items/recipe_greywatch_armor.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "recipe_greywatch_helmet": {
+        "file": "Icons/Items/recipe_greywatch_helmet.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "recipe_greywatch_gloves": {
+        "file": "Icons/Items/recipe_greywatch_gloves.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "recipe_greywatch_boots": {
+        "file": "Icons/Items/recipe_greywatch_boots.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "recipe_greywatch_cloak": {
+        "file": "Icons/Items/recipe_greywatch_cloak.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
       }
     },
     "skills": {

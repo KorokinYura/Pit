@@ -345,5 +345,3 @@ HAIRSTYLES = {"male": (hair_short, hair_cropped, hair_shaved, hair_topknot, hair
 BEARDS = (beard_full, beard_short, beard_mustache)
 HEADGEAR = (leather_cap, iron_helmet, cloth_hood)
 ARMOR = (cloth_armor, leather_armor, battered_cuirass, iron_armor)
-OTHER = (cloth_gloves, cloth_boots, cloth_cloak, cloth_cloak_over)
-WORN = {draw.__name__: draw for group in (*HAIRSTYLES.values(), BEARDS, HEADGEAR, ARMOR, OTHER) for draw in group}

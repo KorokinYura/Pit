@@ -395,8 +395,10 @@ def greywatch_steel():
 SEPIA = [(150, 108, 66), (104, 68, 42), (64, 38, 28)]
 
 
-def recipe(draw):
-    """The recipe of a weapon: a smith's sheet with the weapon's own icon drawn on it in brown ink, at half its size."""
+def recipe(draw, tones=(130, 62)):
+    """The recipe of a thing: a smith's sheet with its own icon drawn on it in brown ink, at half its size.
+
+    tones: how light the icon is where the ink is pale, and where it is no longer the darkest; lower for dark things."""
     def glyph(c, s, k, ink):
         icon = draw().rgba
         for y in range(16):
@@ -405,7 +407,7 @@ def recipe(draw):
                 solid = block[block[:, 3] > 0]
                 if len(solid) >= 2:
                     light = solid[:, :3].mean()
-                    c.fill_px(x + 8, y + 8, ink[0] if light > 130 else ink[1] if light > 62 else ink[2])
+                    c.fill_px(x + 8, y + 8, ink[0] if light > tones[0] else ink[1] if light > tones[1] else ink[2])
     return scroll(f"recipe_{draw.__name__}", SEPIA, glyph, seal=[CASTLE[1], CASTLE[2], CASTLE[3]])
 
 

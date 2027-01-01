@@ -354,4 +354,5 @@ greywatch_cloak, greywatch_cloak_over = _cloak_pair("greywatch_cloak", "Dark woo
 
 HEADGEAR = (battered_helmet, militia_hood, boarhide_cap, militia_helmet, greywatch_hood, greywatch_cap, greywatch_helmet)
 ARMOR = (militia_robe, boarhide_armor, militia_armor, greywatch_robe, greywatch_leathers, greywatch_armor)
-OTHER = (militia_gloves, militia_boots, militia_cloak, militia_cloak_over, greywatch_gloves, greywatch_boots, greywatch_cloak, greywatch_cloak_over)
+GLOVES, BOOTS = (militia_gloves, greywatch_gloves), (militia_boots, greywatch_boots)
+CLOAKS = ((militia_cloak, militia_cloak_over), (greywatch_cloak, greywatch_cloak_over))      # (behind the body, over the shoulders)
