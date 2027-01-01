@@ -23,6 +23,8 @@ HERO = {   # who shows each set's moves: (body, skin, sheets)
     "one_handed": ("body_male", "skin_fair", ["hair_short", "beard_short", "leather_armor", "cloth_gloves", "cloth_boots", "iron_sword", "wooden_shield"]),
     "dual": ("body_female", "skin_light", ["hair_tail", "leather_armor", "cloth_boots", "cloth_cloak", "cloth_cloak_over", "long_sword", "iron_sword_offhand"]),
     "two_handed": ("body_male", "skin_tan", ["iron_helmet", "beard_full", "iron_armor", "cloth_gloves", "cloth_boots", "great_axe"]),
+    "spear": ("body_male", "skin_tan", ["hair_shaggy", "leather_armor", "cloth_boots", "militia_spear"]),
+    "spear_shield": ("body_male", "skin_fair", ["hair_short", "beard_short", "battered_cuirass", "cloth_gloves", "cloth_boots", "old_spear", "wooden_shield"]),
     "bow": ("body_female", "skin_fair", ["cloth_hood", "leather_armor", "cloth_gloves", "cloth_boots", "short_bow"]),
     "staff": ("body_female", "skin_light", ["hair_long", "cloth_armor", "cloth_boots", "tall_staff"]),
 }

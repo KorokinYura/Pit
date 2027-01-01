@@ -196,6 +196,12 @@ _THRUST = [_lunge(.2, main_hand=(6, 19, 9), main_way=(80, 0), grip=15, yaw=38, l
            _lunge(1.4, main_hand=(18.6, 20.4, 7), main_way=(89, 0), grip=15, lean=3.8),
            _lunge(1.4, main_hand=(18, 20, 7), main_way=(89, 0), grip=15, lean=3.4),
            _lunge(.5, main_hand=(11, 18.4, 9), main_way=(76, 2), grip=15, yaw=32, lean=.8)]
+_LONG_THRUST = [_lunge(.3, main_hand=(5, 18.6, 9), main_way=(82, 0), grip=15, yaw=40, lean=-1.6, bob=-1.2),
+                _lunge(.2, main_hand=(.6, 19.6, 9), main_way=(86, 0), grip=13, yaw=50, lean=-3, bob=-2),
+                _lunge(.2, main_hand=(0, 19.8, 9), main_way=(87, 0), grip=13, yaw=52, lean=-3.4, bob=-2.2),
+                _lunge(2, main_hand=(17.6, 20, 6), main_way=(90, 0), grip=16, yaw=14, lean=5, bob=-2.6),
+                _lunge(2, main_hand=(17, 19.8, 6), main_way=(90, 0), grip=16, yaw=14, lean=4.8, bob=-2.6),
+                _lunge(.6, main_hand=(11, 18, 9), main_way=(76, 2), grip=15, yaw=32, lean=1)]
 _GUARDED_THRUST = [_lunge(.2, main_hand=(9, 22, -4), main_way=(78, 0), yaw=22, lean=-1.2),
                    _lunge(.1, main_hand=(4, 23.4, -6), main_way=(85, 0), yaw=14, lean=-2.2),
                    _lunge(1.4, main_hand=(20, 21.6, 1), main_way=(89, 0), yaw=6, lean=3.4),
@@ -206,6 +212,31 @@ _BASH = [_lunge(.1, main_hand=(14, 16.6, -3), main_way=(6, -4), off_hand=(-9.4, 
          _lunge(1.4, main_hand=(7, 17, -8), main_way=(-8, -8), off_hand=(15.6, 20.4, 13), yaw=62, lean=4),
          _lunge(1.5, main_hand=(7, 17, -8), main_way=(-8, -8), off_hand=(16.6, 20, 13), yaw=64, lean=4.2),
          _lunge(.5, main_hand=(14, 17, -2), main_way=(8, 0), off_hand=(-1, 16.6, 13), yaw=38, lean=1)]
+# One long push from far behind, the body low behind the shield; the point is held out a moment.
+_GUARDED_LONG_THRUST = [_lunge(.3, main_hand=(8, 21, -5), main_way=(80, 0), off_hand=(-2, 17.6, 12), yaw=22, lean=-1.6, bob=-1.2),
+                        _lunge(.2, main_hand=(2, 23, -7), main_way=(86, 0), off_hand=(1, 18.6, 13), yaw=10, lean=-3, bob=-2),
+                        _lunge(.2, main_hand=(1, 23.2, -7), main_way=(87, 0), off_hand=(1.4, 18.8, 13), yaw=8, lean=-3.4, bob=-2.2),
+                        _lunge(2, main_hand=(18.6, 21, 1), main_way=(90, 0), off_hand=(-10, 16, 7), yaw=2, lean=5, bob=-2.6),
+                        _lunge(2, main_hand=(18, 20.8, 1), main_way=(90, 0), off_hand=(-10, 16, 7), yaw=2, lean=4.8, bob=-2.6),
+                        _lunge(.6, main_hand=(16, 18.8, 1), main_way=(54, 2), yaw=20, lean=1)]
+# The pole held out at the hip goes round in front of the body, on the viewer's side.
+_GUARDED_SWEEP = [_lunge(.1, main_hand=(8, 19, 11), main_way=(-50, 26), yaw=4, lean=-.8, off_hand=(-10, 15, 3), main_elbow=ELBOW_OUT),
+                  _lunge(0, main_hand=(5, 20.6, 11), main_way=(-76, 8), yaw=-12, lean=-2, off_hand=(-12, 14, 0), main_elbow=ELBOW_OUT),
+                  _lunge(0, main_hand=(4.4, 20.8, 11), main_way=(-80, 6), yaw=-16, lean=-2.4, off_hand=(-12.2, 14, 0), main_elbow=ELBOW_OUT),
+                  _lunge(.7, main_hand=(9, 18.4, 13.4), main_way=(-120, 40), yaw=-6, lean=.6, off_hand=(-12, 14.4, 2), main_elbow=ELBOW_OUT),
+                  _lunge(1.1, main_hand=(15, 18, 12), main_way=(122, 42), yaw=6, lean=2.2, off_hand=(-11, 15, 4), main_elbow=ELBOW_OUT),
+                  _lunge(1.3, main_hand=(20, 19, 7), main_way=(98, 12), yaw=14, lean=3.2, off_hand=(-9, 15.6, 7)),
+                  _lunge(1.2, main_hand=(21.6, 21.4, 1), main_way=(76, -8), yaw=18, lean=2.6),
+                  _lunge(.4, main_hand=(16, 20, 1), main_way=(36, 2), yaw=24, lean=.6)]
+# What a shield does when it stops a blow: up and forward at once, a jolt back, down again. The weapon stays where it is held.
+_BLOCK_HANDS = [((1.6, 21.6, 13.6), 12, 1.0, -.8), ((-.6, 20.6, 12.4), 16, -2.2, -1.2), ((-5, 17, 11), 24, -.6, -.4)]
+
+
+def _block(name, i):
+    off_hand, yaw, lean, bob = _BLOCK_HANDS[i]
+    return replace(READY[name], off_hand=off_hand, yaw=yaw, lean=lean, bob=bob)
+
+
 _SHOT = [_lunge(.4, main_hand=(18.6, 20, 1), off_hand=(4, 19.6, 10), draw=.35, yaw=26),
          _lunge(.7, main_hand=(23, 23, 0), off_hand=(-1.4, 23.4, 10), draw=1, yaw=14, lean=-.6),
          _lunge(.7, main_hand=(23, 23, 0), off_hand=(-7.6, 24.8, 7), draw=0, yaw=14, lean=-1),
@@ -281,22 +312,26 @@ _STRIKES = {
     "one_handed": {"attack": (_BLOW, [2]), "cast": (_HAND_CAST, [WIND_UP]), **_BLADES["one_handed"]},
     "dual": {"attack": (_DUAL_BLOWS, [1, 4]), "cast": (_HAND_CAST, [WIND_UP]), **_BLADES["dual"]},
     "two_handed": {"attack": (_TWO_SWING, [2]), "cast": (_STAFF_CAST, [WIND_UP]), **_BLADES["two_handed"]},
-    "spear": {"attack": (_THRUST, [2]), "cast": (_STAFF_CAST, [WIND_UP])},
-    "spear_shield": {"attack": (_GUARDED_THRUST, [2]), "cast": (_HAND_CAST, [WIND_UP]), "bash": (_BASH, [2])},
+    "spear": {"attack": (_THRUST, [2]), "cast": (_STAFF_CAST, [WIND_UP]), "thrust": (_LONG_THRUST, [3]), "sweep": (_TWO_SWEEP, [5])},
+    "spear_shield": {"attack": (_GUARDED_THRUST, [2]), "cast": (_HAND_CAST, [WIND_UP]), "bash": (_BASH, [2]),
+                     "thrust": (_GUARDED_LONG_THRUST, [3]), "sweep": (_GUARDED_SWEEP, [5])},
     "bow": {"attack": (_SHOT, [2]), "power_shot": (_POWER_SHOT, [4])},
     "staff": {"attack": (_STAFF_SWING, [2]), "cast": (_STAFF_CAST, [WIND_UP])},
 }
+_SHIELDED = ("one_handed", "spear_shield")      # the sets a shield is held in: they have the clip of a block, which hits nobody
 _LOOPS = {"idle": (_idle, 4), "ready": (_ready, 4), "walk": (_walk, 6), "die": (_die, 4)}
 
 SETS = tuple(_STRIKES)
-CLIPS = {name: {**{clip: count for clip, (_, count) in _LOOPS.items()}, **{clip: len(poses) for clip, (poses, _) in _STRIKES[name].items()}, "shout": 5}
-         for name in SETS}
+CLIPS = {name: {**{clip: count for clip, (_, count) in _LOOPS.items()}, **{clip: len(poses) for clip, (poses, _) in _STRIKES[name].items()}, "shout": 5,
+                **({"block": len(_BLOCK_HANDS)} if name in _SHIELDED else {})} for name in SETS}
 HIT_FRAMES = {name: {**{clip: hits for clip, (_, hits) in _STRIKES[name].items()}, "shout": [2]} for name in SETS}
 
 
 def pose(name, clip, i):
     if clip in _LOOPS:
         return _LOOPS[clip][0](name, i)
+    if clip == "block":
+        return _block(name, i)
     return _shout(name)[i] if clip == "shout" else _STRIKES[name][clip][0][i]
 
 

@@ -218,6 +218,12 @@ def fang_great_axe(figure, side):
                                 _fang_grip(-9, -2), _fang_grip(3, 8)])
 
 
+def fang_spear(figure, side):
+    """The fang straightened to a point, lashed on with leather, red cloth under it."""
+    point = [("ivory", chain([(0, 19, 0), (.9, 25, 0), (0, 32, 0)], [2.3, 2.0, .4]), .16, True), ("ivory", chain([(-1.0, 20, .3), (-.3, 25, .3), (-.4, 29, .3)], [1.2, 1.0, .3]), -.16, False)]
+    return _held(figure, side, [("wood", capsule((0, -19.4, 0), (0, 20, 0), 1.15), 0, True), *point, _lashing(17.6, 20.8, 1.9), _fang_grip(-3, 3, 1.5), _fang_grip(15, 17.4, 1.5)])
+
+
 def fang_bow(figure, side):
     return figure.settle(_bow(figure, "leather_dark", "cord", "ivory") + _quiver(figure))
 
@@ -255,6 +261,7 @@ HELD = {
     "fang_axe": (fang_axe, ONE_HAND, ("one_handed", "dual")),
     "fang_greatsword": (fang_greatsword, ("two_handed",), ()),
     "fang_great_axe": (fang_great_axe, ("two_handed",), ()),
+    "fang_spear": (fang_spear, ("spear", "spear_shield"), ()),
     "fang_bow": (fang_bow, ("bow",), ()),
     "fang_staff": (fang_staff, ONE_HAND, ("one_handed", "dual")),
     "fang_tall_staff": (fang_tall_staff, ("staff",), ()),

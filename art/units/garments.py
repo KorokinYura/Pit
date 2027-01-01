@@ -261,6 +261,24 @@ def leather_armor(figure):
     return suit.done()
 
 
+def battered_cuirass(figure):
+    """The first heavy armor: a dented breastplate over a quilted linen coat, a plate on each shoulder. The head, the arms and the legs are open."""
+    quilt = lambda p, x, y: -.16 * (np.abs(np.mod(p[..., 0] + p[..., 1] * .5, 4) - 2) > 1.55)
+    suit = Suit(figure, "linen", hem=6.8, texture=quilt)
+    bob, lean = figure.pose.bob, figure.pose.lean
+    neck = ellipsoid((lean, 29.4 + bob, 4.4), (4.2, 3.8, 5))
+    suit.add("iron", cut(suit.over_torso(2.0, band(15.4 + bob * .8, 27.2 + bob)), neck), bias=.10)
+    suit.add("iron", suit.over_torso(2.5, rib(lean * .7, .5), band(16.4 + bob, 25 + bob), in_front), bias=.26, is_lined=False)
+    suit.add("iron", suit.over_torso(2.9, band(13.4 + bob * .7, 15.6 + bob * .8)), bias=-.04)
+    suit.girdle("leather_dark", 1.0)
+    for side in SIDES:
+        x, y, z = figure.shoulder_in_body(side)
+        suit.add("leather_dark", suit.over_torso(2.6, rib(x * .6, .9), band(23 + bob, 27.6 + bob)), bias=.04)
+        plate = cut(ellipsoid((0, 0, 0), (4.7, 4.1, 4.7)), box((0, -4.5, 0), (7, 3.3, 7)))
+        suit.add("iron", placed(plate, (x, y + .3, z), rotation(roll=-side * 28)), bias=.06)
+    return suit.done()
+
+
 def iron_armor(figure):
     suit = Suit(figure, "mail", hem=8.6, texture=mail_rings, forearm="mail", legs="mail")
     bob, lean = figure.pose.bob, figure.pose.lean
@@ -326,6 +344,6 @@ def cloth_cloak_over(figure):
 HAIRSTYLES = {"male": (hair_short, hair_cropped, hair_shaved, hair_topknot, hair_shaggy), "female": (hair_long, hair_tail, hair_braids, hair_pixie, hair_bob)}
 BEARDS = (beard_full, beard_short, beard_mustache)
 HEADGEAR = (leather_cap, iron_helmet, cloth_hood)
-ARMOR = (cloth_armor, leather_armor, iron_armor)
+ARMOR = (cloth_armor, leather_armor, battered_cuirass, iron_armor)
 OTHER = (cloth_gloves, cloth_boots, cloth_cloak, cloth_cloak_over)
 WORN = {draw.__name__: draw for group in (*HAIRSTYLES.values(), BEARDS, HEADGEAR, ARMOR, OTHER) for draw in group}
