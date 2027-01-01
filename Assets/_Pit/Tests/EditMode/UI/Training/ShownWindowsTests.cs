@@ -8,6 +8,7 @@ using Pit.Sim.Quests;
 using Pit.Tests.Support;
 using Pit.UI;
 using Pit.UI.BottomBar;
+using Pit.UI.GroupPanel;
 using Pit.UI.Training;
 using Pit.UI.Windowing;
 using VContainer;
@@ -18,7 +19,7 @@ namespace Pit.Tests.UI.Training
     /// <summary>The windows of the shipped training come with their step and never go again.</summary>
     public sealed class ShownWindowsTests
     {
-        private static readonly WindowId[] Taught = { WindowId.Inventory, WindowId.Stats, WindowId.Skills };
+        private static readonly WindowId[] Taught = { WindowId.Inventory, WindowId.Stats, WindowId.Skills, WindowId.Wiki };
 
         private GroupPanelStage _stage = null!;
         private ShownWindows _windows = null!;
@@ -41,7 +42,7 @@ namespace Pit.Tests.UI.Training
         {
             Begin(step, true);
 
-            var expected = step < 2 ? new WindowId[0] : step < 3 ? new[] { WindowId.Inventory, WindowId.Stats } : Taught;
+            var expected = step < 2 ? new WindowId[0] : step < 3 ? new[] { WindowId.Inventory, WindowId.Stats } : step < 5 ? new[] { WindowId.Inventory, WindowId.Stats, WindowId.Skills } : Taught;
             Assert.That(Taught.Where(_windows.IsShown), Is.EqualTo(expected));
             Assert.That(_windows.IsShown(WindowId.Groups), Is.True, "the only place of Rejoin");
             Assert.That(_windows.FreeWindowFirstPlace, Is.EqualTo(_stage.Ui.Config.TrainingWindowFirstPlace));
@@ -104,7 +105,7 @@ namespace Pit.Tests.UI.Training
             sim.SendGroup(group, "outpost");
             sim.Observe(group);
 
-            for (int step = 0; step < 4; step++)
+            for (int step = 0; step < 6; step++)
             {
                 Begin(sim, step, true);
                 sim.Tick();
@@ -113,9 +114,34 @@ namespace Pit.Tests.UI.Training
 
                 bool hasBag = step >= 2;
                 bool hasSkills = step >= 3;
-                Assert.That(Taught.Select(windows.CanOpen), Is.EqualTo(new[] { hasBag, hasBag, hasSkills }), $"step {step + 1}, the stack");
+                Assert.That(Taught.Select(windows.CanOpen), Is.EqualTo(new[] { hasBag, hasBag, hasSkills, step >= 5 }), $"step {step + 1}, the stack");
                 Assert.That(new[] { bar.InventoryButton, bar.StatsButton, bar.SkillsButton }.Select(button => button.gameObject.activeSelf), Is.EqualTo(new[] { hasBag, hasBag, hasSkills }), $"step {step + 1}, the bar");
                 Assert.That(windows.TryOpen(WindowId.Skills, hero), Is.EqualTo(hasSkills));
+            }
+        }
+
+        /// <summary>The wiki's button over the groups, and its key with it.</summary>
+        [Test]
+        public void Button_IsHiddenUntilItsTrainingStep()
+        {
+            using var sim = new SimTestWorld(new ShippedContent().Create(), decisions: false, ticks: 1);
+            using var rig = new PresentationRig();
+            using var ui = new UiStage();
+            ui.UseShippedWindows();
+            using var container = new GameContainer(sim, rig, ui).Builder.Build();
+            var loops = container.Resolve<IReadOnlyList<ILateTickable>>();
+            var panel = container.Resolve<GroupPanelView>();
+            var hero = sim.Hire("hero", "warrior");
+            sim.SendGroup(sim.CreateGroup(hero), "outpost");
+
+            for (int step = 4; step < 7; step++)
+            {
+                Begin(sim, step, true);
+                sim.Tick();
+                loops.OfType<PresentationLoop>().Single().LateTick();
+                loops.OfType<UiLoop>().Single().LateTick();
+
+                Assert.That(panel.WikiButton.gameObject.activeSelf, Is.EqualTo(step >= 5), $"step {step + 1}");
             }
         }
 

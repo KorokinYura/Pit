@@ -241,7 +241,7 @@ namespace Pit.Tests.UI
             Assert.That(quests["buttons"]!["taken"]!.Select(label => (string)label!), Is.EqualTo(new[] { "Abandon", "Claim" }));
             Assert.That(manifest["forge"], Is.Not.Null);
             var header = manifest["groupPanel"]!["header"]!;
-            Assert.That(header["buttons"]!.Select(button => (string)button!), Is.EqualTo(new[] { "hub", "groups", "quests" }));
+            Assert.That(header["buttons"]!.Select(button => (string)button!), Is.EqualTo(new[] { "hub", "groups", "quests", "wiki" }));
             Assert.That((string)header["mark"]!["sprite"]!, Is.EqualTo("quest_ready"));
             var added = new[]
             {
@@ -376,6 +376,43 @@ namespace Pit.Tests.UI
             named = named.Concat(manifest["skills"]!["tabs"]!["sprites"]!.Select(name => (string)name!));
             AssertImported(manifest, named);
             Assert.That(AssetDatabase.LoadAssetAtPath<Sprite>($"{ArtRoot}/{manifest["icons"]!["skills"]!["dual_wield"]!["file"]}"), Is.Not.Null, "Dual wield's icon");
+        }
+
+        /// <summary>
+        /// Version 32 (the wiki): its button's four looks, drawn as the quests button, the small slot with its back inside it,
+        /// and every sprite the wiki's block names imported.
+        /// </summary>
+        [Test]
+        public void Manifest_V32_WikiButtonAndSmallSlot()
+        {
+            var manifest = JObject.Parse(File.ReadAllText(ManifestPath));
+            Assert.That((int)manifest["version"]!, Is.GreaterThanOrEqualTo(32));
+            var looks = new[] { "button_wiki", "button_wiki_hover", "button_wiki_pressed", "button_wiki_disabled" };
+            AssertImported(manifest, looks);
+            var quests = AssetDatabase.LoadAssetAtPath<Sprite>($"{UiFolder}/button_quests.png");
+            foreach (string name in looks)
+            {
+                var sprite = AssetDatabase.LoadAssetAtPath<Sprite>($"{UiFolder}/{name}.png");
+                Assert.That((sprite.rect.size, sprite.border), Is.EqualTo((quests.rect.size, quests.border)), name);
+            }
+
+            var wiki = (JObject)manifest["wiki"]!;
+            var named = wiki.Descendants().OfType<JProperty>()
+                .Where(property => property.Name is "sprite" or "sprites" or "back")
+                .SelectMany(property => property.Value is JArray names ? names.AsEnumerable() : new[] { property.Value })
+                .Where(value => value.Type == JTokenType.String)
+                .Select(value => (string)value!)
+                .ToList();
+            Assert.That(named, Is.SupersetOf(new[] { "slot_small", "slot_small_back" }));
+            AssertImported(manifest, named);
+
+            var slot = wiki["slot"]!;
+            var frame = AssetDatabase.LoadAssetAtPath<Sprite>($"{UiFolder}/slot_small.png");
+            var back = AssetDatabase.LoadAssetAtPath<Sprite>($"{UiFolder}/slot_small_back.png");
+            var size = new Vector2((float)slot["w"]!, (float)slot["h"]!);
+            var inset = new Vector2((float)slot["back"]!["x"]!, (float)slot["back"]!["y"]!);
+            Assert.That(frame.rect.size, Is.EqualTo(size), "the slot the block places");
+            Assert.That(back.rect.size, Is.EqualTo(size - (2f * inset)), "the back centered in it");
         }
 
         /// <summary>Every named sprite is in the manifest's list and imported as a sprite.</summary>

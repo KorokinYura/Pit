@@ -19,6 +19,7 @@ What is being built now and what comes next. The rules are in `docs/design/`, ho
 | 08 — the demo | in progress: [the plan](2026-12-26-08-demo.md). It takes in the old outlines of items and crafting and of the start and the world. M1 (the rules of enemies), M2 (the start) and M3 (the village, crafting, the fields, the weapons of rank 0) are done; next is M4 (lairs, [the forest](2027-01-01-08-m4-old-forest.md), then [the armor](2027-01-01-08-m4-rank0-armor.md)), after Plan 07 M4; the order of the two plans is in its table |
 | 09 — characters redrawn | done; its plan is in git at 921650ea |
 | 10 — damage and base stats | done; its plan is in git at 7a8d887e |
+| 11 — the wiki | done; its plan is in git at b00d75b1 |
 | Balance pass | at the demo's end (Plan 08 M8); notes for it: [balance-report.md](../architecture/balance-report.md) |
 
 Plan 07 also shows the shared skill book rule (one book teaches skills of several classes): the Rare spellbook teaches the warrior's Crushing blow (Whirlwind) and the mage's Ice spikes.
