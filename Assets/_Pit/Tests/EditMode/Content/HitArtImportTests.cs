@@ -15,8 +15,8 @@ namespace Pit.Tests.Content
 {
     /// <summary>
     /// The hit effects' art is imported and cut as its two manifests say and packed into one atlas of its own, and the shipped
-    /// clips play whole sheets of it: the config's trails, stars, blood, dust, heal, rise, streaks of a charge and dust of a push, each damage over time's own and each
-    /// skill's area, cast, fall and hit.
+    /// clips play whole sheets of it: the config's trails, stars, blood, dust, lights of a heal and of mana, rise, streaks of a charge and
+    /// dust of a push, each damage and healing over time's own, each landing's light and each skill's area, cast, fall and hit.
     /// </summary>
     public sealed class HitArtImportTests
     {
@@ -114,7 +114,8 @@ namespace Pit.Tests.Content
             AssertPlays(clips.Blood[1], "blood_1");
             AssertPlays(clips.BloodCrit, "blood_crit");
             AssertPlays(clips.Dust, "dust");
-            AssertPlays(clips.Heal, "heal");
+            AssertStands(clips.Heal, "heal_parts");
+            AssertStands(clips.Mana, "mana_gained_parts");
             AssertPlays(clips.Rise, "rise");
             Assert.That(clips.ChargeStreaks, Has.Length.EqualTo(SkillAsset.DrawnConeWays));
             for (int way = 0; way < clips.ChargeStreaks.Length; way++)
@@ -136,9 +137,36 @@ namespace Pit.Tests.Content
             AssertPlays(effects.Single(effect => effect.name == "poison").TickClip, "poison");
             AssertPlays(effects.Single(effect => effect.name == "bleeding").TickClip, "bleeding");
             AssertPlaysSpell(effects.Single(effect => effect.name == "burning").TickClip, "burning");
+            AssertPlaysSpell(effects.Single(effect => effect.name == "renewal_fx").TickClip, "renewal_tick");
             foreach (var effect in effects.Where(Hits))
             {
                 Assert.That(effect.TickClip.IsComplete, Is.True, effect.name);
+            }
+        }
+
+        /// <summary>The Cleric's effects alone light up whom they land on.</summary>
+        [Test]
+        public void Landings_TheirOwnLights()
+        {
+            var lights = new ShippedContent().LoadCatalog().Assets.OfType<EffectAsset>().Where(effect => !effect.LandingClip.IsEmpty).ToDictionary(effect => effect.name, effect => effect.LandingClip);
+
+            Assert.That(lights.Keys, Is.EquivalentTo(new[] { "renewal_fx", "war_blessing_fx", "guard_blessing_fx" }));
+            AssertStands(lights["renewal_fx"], "renewal_begins_parts");
+            AssertStands(lights["war_blessing_fx"], "war_blessing_parts");
+            AssertStands(lights["guard_blessing_fx"], "guard_blessing_parts");
+        }
+
+        /// <summary>The circle of a light on a unit lies on the ground under it, what climbs goes behind and before its body.</summary>
+        [Test]
+        public void LightsOnAUnit_CircleOnTheGround_StripsBehindAndBeforeTheBody()
+        {
+            var clips = new ShippedPresentation().LoadConfig().HitEffects;
+            var lights = new ShippedContent().LoadCatalog().Assets.OfType<EffectAsset>().Where(effect => !effect.LandingClip.IsEmpty).Select(effect => effect.LandingClip).Append(clips.Heal).Append(clips.Mana);
+            foreach (var light in lights)
+            {
+                Assert.That(light.IsComplete, Is.True);
+                Assert.That(light.Ground, Is.Not.Empty, "the circle");
+                Assert.That(light.Strips.Select(strip => strip.Place > 0f), Is.EqualTo(new[] { true, false }), light.Ground[0].name);
             }
         }
 
@@ -218,15 +246,35 @@ namespace Pit.Tests.Content
             Assert.That(areas.Where(skill => skill.ConeClips.Append(skill.AreaClip).All(clip => clip.Strips.Length == 0)).Select(skill => skill.name), Is.EquivalentTo(new[] { "taunt", "force_wave" }));
         }
 
-        /// <summary>Every spell of the mage is born in front of it, where the art says; Spark and an ice spike break up on whom they hit.</summary>
+        /// <summary>
+        /// Every spell of the mage and the Cleric is born in front of it, where the art says; Spark and an ice spike break up on
+        /// whom they hit.
+        /// </summary>
         [Test]
         public void Spells_CastAndHitClips()
         {
+            var sheets = new Dictionary<string, string>
+            {
+                ["spark"] = "cast_spark",
+                ["fireball"] = "cast_fireball",
+                ["force_wave"] = "cast_force",
+                ["ring_of_frost"] = "cast_ice",
+                ["ice_spikes"] = "cast_ice",
+                ["meteor"] = "cast_meteor",
+                ["holy_bolt"] = "cast_bolt",
+                ["mana_transfer"] = "cast_mana",
+                ["heal"] = "cast_light",
+                ["resurrection"] = "cast_light",
+                ["renewal"] = "cast_light",
+                ["group_heal"] = "cast_light",
+                ["war_blessing"] = "cast_light",
+                ["guard_blessing"] = "cast_light",
+            };
             var manifest = SpellsManifest();
             var skills = new ShippedContent().LoadCatalog().Assets.OfType<SkillAsset>().ToList();
             var casts = skills.Where(skill => skill.CastClip.Length > 0).ToDictionary(skill => skill.name, skill => skill.CastClip);
-            Assert.That(casts.Keys, Is.EquivalentTo(new[] { "spark", "fireball", "force_wave", "ring_of_frost", "meteor", "ice_spikes" }));
-            foreach (var (skill, sheet) in new[] { ("spark", "cast_spark"), ("fireball", "cast_fireball"), ("force_wave", "cast_force"), ("ring_of_frost", "cast_ice"), ("ice_spikes", "cast_ice"), ("meteor", "cast_meteor") })
+            Assert.That(casts.Keys, Is.EquivalentTo(sheets.Keys));
+            foreach (var (skill, sheet) in sheets)
             {
                 Assert.That(casts[skill], Is.EqualTo(FramesOf(sheet, Spells(manifest)[sheet]["strips"]!.Single()["frames"]!)), skill);
                 Assert.That(manifest["byCast"]!.Select(name => (string?)name), Has.Member(sheet), "made to be shown by the share of the cast");

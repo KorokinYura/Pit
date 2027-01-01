@@ -1,0 +1,1135 @@
+fileFormatVersion: 2
+guid: c6cdfab47adbe2d4c82f24cb2f6f9588
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 4490075275110779379
+    second: renewal_begins_parts_0
+  - first:
+      213: -5824144878668538078
+    second: renewal_begins_parts_1
+  - first:
+      213: -3558982381072353516
+    second: renewal_begins_parts_2
+  - first:
+      213: -3678927154033904413
+    second: renewal_begins_parts_3
+  - first:
+      213: 9060903888186582598
+    second: renewal_begins_parts_4
+  - first:
+      213: -7573479009324082178
+    second: renewal_begins_parts_5
+  - first:
+      213: 7316559685412730984
+    second: renewal_begins_parts_6
+  - first:
+      213: 5088619876074890288
+    second: renewal_begins_parts_7
+  - first:
+      213: -4484634323145331604
+    second: renewal_begins_parts_8
+  - first:
+      213: 8528489113463766141
+    second: renewal_begins_parts_9
+  - first:
+      213: -1328803677871454174
+    second: renewal_begins_parts_10
+  - first:
+      213: -188679200360795973
+    second: renewal_begins_parts_11
+  - first:
+      213: -11819485058886407
+    second: renewal_begins_parts_12
+  - first:
+      213: -4308646631782811869
+    second: renewal_begins_parts_13
+  - first:
+      213: -2263312781587735210
+    second: renewal_begins_parts_14
+  - first:
+      213: -4313582911989895818
+    second: renewal_begins_parts_15
+  - first:
+      213: -3460964260081304035
+    second: renewal_begins_parts_16
+  - first:
+      213: -7563061030895370987
+    second: renewal_begins_parts_17
+  - first:
+      213: 9121188563850414258
+    second: renewal_begins_parts_18
+  - first:
+      213: 3528137918672601550
+    second: renewal_begins_parts_19
+  - first:
+      213: 8424942437314483975
+    second: renewal_begins_parts_20
+  - first:
+      213: 2337679423457883274
+    second: renewal_begins_parts_21
+  - first:
+      213: -6471601648627656403
+    second: renewal_begins_parts_22
+  - first:
+      213: 2473981149148901166
+    second: renewal_begins_parts_23
+  - first:
+      213: -8535549609530450965
+    second: renewal_begins_parts_24
+  - first:
+      213: 682512302652989943
+    second: renewal_begins_parts_25
+  - first:
+      213: 2481873991137471907
+    second: renewal_begins_parts_26
+  - first:
+      213: -8131448010740106408
+    second: renewal_begins_parts_27
+  - first:
+      213: 5978005468549191912
+    second: renewal_begins_parts_28
+  - first:
+      213: -1424841419142536842
+    second: renewal_begins_parts_29
+  - first:
+      213: 1090141184443282002
+    second: renewal_begins_parts_30
+  - first:
+      213: -2419187026216669796
+    second: renewal_begins_parts_31
+  - first:
+      213: -941284811937730631
+    second: renewal_begins_parts_32
+  - first:
+      213: -6594014582809481706
+    second: renewal_begins_parts_33
+  - first:
+      213: -1699807165602076946
+    second: renewal_begins_parts_34
+  - first:
+      213: -1804275905250047683
+    second: renewal_begins_parts_35
+  - first:
+      213: -2042921931933538589
+    second: renewal_begins_parts_36
+  - first:
+      213: -1986483963330221260
+    second: renewal_begins_parts_37
+  - first:
+      213: -8257931680380118451
+    second: renewal_begins_parts_38
+  - first:
+      213: -3516269045062848920
+    second: renewal_begins_parts_39
+  - first:
+      213: 2459072094780718966
+    second: renewal_begins_parts_40
+  - first:
+      213: 31450134528262964
+    second: renewal_begins_parts_41
+  - first:
+      213: -1166322510117632528
+    second: renewal_begins_parts_42
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: renewal_begins_parts_ground_0
+      rect:
+        serializedVersion: 2
+        x: 470
+        y: 36
+        width: 56
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5567c5af10decce4b90df39905a40457
+      internalID: -435229345
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: renewal_begins_parts_ground_1
+      rect:
+        serializedVersion: 2
+        x: 528
+        y: 36
+        width: 56
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cfe1bf1954d8961419c1a991ef6e61be
+      internalID: 1773362282
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: renewal_begins_parts_ground_2
+      rect:
+        serializedVersion: 2
+        x: 42
+        y: 1
+        width: 56
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5185185}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6a2aa6cd8e442834f87b04ae75e46c02
+      internalID: -990602342
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: renewal_begins_parts_ground_3
+      rect:
+        serializedVersion: 2
+        x: 586
+        y: 36
+        width: 56
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bdf8391b41ec2dc4cbcab8ade0c36051
+      internalID: -1710757351
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: renewal_begins_parts_ground_4
+      rect:
+        serializedVersion: 2
+        x: 644
+        y: 36
+        width: 56
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a5223c754718bdc4eb3616991eca230f
+      internalID: 991312689
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: renewal_begins_parts_ground_5
+      rect:
+        serializedVersion: 2
+        x: 100
+        y: 1
+        width: 56
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5185185}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d65a6c9036ea70946996e5b8ec905f87
+      internalID: 730324650
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: renewal_begins_parts_ground_6
+      rect:
+        serializedVersion: 2
+        x: 702
+        y: 36
+        width: 56
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: af3d07af2b21fed4fb443a734273831b
+      internalID: -1797147881
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: renewal_begins_parts_ground_7
+      rect:
+        serializedVersion: 2
+        x: 760
+        y: 36
+        width: 56
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2b25bbfd15b06eb49bbd5c2a4765bea1
+      internalID: 1714222106
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: renewal_begins_parts_ground_8
+      rect:
+        serializedVersion: 2
+        x: 818
+        y: 36
+        width: 56
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8dd7f60032e5294478806cc36e7c8a47
+      internalID: -1425370402
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: renewal_begins_parts_ground_9
+      rect:
+        serializedVersion: 2
+        x: 758
+        y: 27
+        width: 1
+        height: 1
+      alignment: 9
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c2a979e4dc3c6c3408ec2182e14239fd
+      internalID: 725541511
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: renewal_begins_parts_1_1
+      rect:
+        serializedVersion: 2
+        x: 614
+        y: 19
+        width: 46
+        height: 9
+      alignment: 9
+      pivot: {x: 0.5, y: 1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 72026efb7ba0cd1469e4dbba41e2b0d2
+      internalID: 884167510
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: renewal_begins_parts_1_2
+      rect:
+        serializedVersion: 2
+        x: 662
+        y: 19
+        width: 46
+        height: 9
+      alignment: 9
+      pivot: {x: 0.5, y: 0.44444445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0f64b71a740a5d74790ad5bfe06e1e29
+      internalID: -1676364958
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: renewal_begins_parts_1_3
+      rect:
+        serializedVersion: 2
+        x: 710
+        y: 19
+        width: 46
+        height: 9
+      alignment: 9
+      pivot: {x: 0.5, y: -0.11111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bc65ee1e1ae426d41aa474dea9f40da4
+      internalID: 323903697
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: renewal_begins_parts_1_4
+      rect:
+        serializedVersion: 2
+        x: 568
+        y: 11
+        width: 44
+        height: 17
+      alignment: 9
+      pivot: {x: 0.5, y: 0.11764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e421d63a5713d0f43b2dee951364383e
+      internalID: -877349963
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: renewal_begins_parts_1_5
+      rect:
+        serializedVersion: 2
+        x: 476
+        y: 10
+        width: 44
+        height: 18
+      alignment: 9
+      pivot: {x: 0.5, y: -0.11111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a43b7c3a84b795841baf71ef96a913f8
+      internalID: -99402242
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: renewal_begins_parts_1_6
+      rect:
+        serializedVersion: 2
+        x: 522
+        y: 10
+        width: 44
+        height: 18
+      alignment: 9
+      pivot: {x: 0.5, y: -0.3888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7445ab161054d314481469f7efcfc2d1
+      internalID: -1061099232
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: renewal_begins_parts_1_7
+      rect:
+        serializedVersion: 2
+        x: 432
+        y: 9
+        width: 42
+        height: 19
+      alignment: 9
+      pivot: {x: 0.5, y: -0.57894737}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c6a42dea4e6d7ab40a3ce88420ccd00d
+      internalID: 1172967994
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: renewal_begins_parts_1_8
+      rect:
+        serializedVersion: 2
+        x: 344
+        y: 34
+        width: 42
+        height: 30
+      alignment: 9
+      pivot: {x: 0.5, y: -0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d90a61cb2371dd64086b46e8d4faf760
+      internalID: 1108633678
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: renewal_begins_parts_1_9
+      rect:
+        serializedVersion: 2
+        x: 202
+        y: 33
+        width: 40
+        height: 31
+      alignment: 9
+      pivot: {x: 0.5, y: -0.29032257}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0fd9870867b6d2646a4f97aea4fd7cdb
+      internalID: -969643198
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: renewal_begins_parts_1_10
+      rect:
+        serializedVersion: 2
+        x: 160
+        y: 32
+        width: 40
+        height: 32
+      alignment: 9
+      pivot: {x: 0.5, y: -0.4375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d9be567db7fd0034aa9891ccae32486a
+      internalID: -1757019622
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: renewal_begins_parts_1_11
+      rect:
+        serializedVersion: 2
+        x: 78
+        y: 31
+        width: 40
+        height: 33
+      alignment: 9
+      pivot: {x: 0.5, y: -0.54545456}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aa34389717329f94e9a9aaa492e37196
+      internalID: -1088121284
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: renewal_begins_parts_1_12
+      rect:
+        serializedVersion: 2
+        x: 120
+        y: 31
+        width: 38
+        height: 33
+      alignment: 9
+      pivot: {x: 0.5, y: -0.6969697}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6b8251ad9b48b2c48a7334aba2c63da5
+      internalID: 1005882621
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: renewal_begins_parts_1_13
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 30
+        width: 38
+        height: 34
+      alignment: 9
+      pivot: {x: 0.5, y: -0.7941176}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c3e75c13331080e43bb6addfaa780e29
+      internalID: -1638688854
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: renewal_begins_parts_1_14
+      rect:
+        serializedVersion: 2
+        x: 40
+        y: 30
+        width: 36
+        height: 34
+      alignment: 9
+      pivot: {x: 0.5, y: -0.9411765}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 743fbce655897d84a9dfa24e078689f1
+      internalID: -328897780
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: renewal_begins_parts_2_1
+      rect:
+        serializedVersion: 2
+        x: 244
+        y: 34
+        width: 48
+        height: 30
+      alignment: 9
+      pivot: {x: 0.5, y: 0.46666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f30ca5203a510d347947546d0d2c29e8
+      internalID: -717663029
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: renewal_begins_parts_2_2
+      rect:
+        serializedVersion: 2
+        x: 294
+        y: 34
+        width: 48
+        height: 30
+      alignment: 9
+      pivot: {x: 0.5, y: 0.3}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bb415481d88579048a057b2b1dc9f34e
+      internalID: -1994162133
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: renewal_begins_parts_2_3
+      rect:
+        serializedVersion: 2
+        x: 876
+        y: 36
+        width: 48
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5, y: 0.10714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6a4e4f02fa6aaec4f97b7cd4216cf2e9
+      internalID: -236719944
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: renewal_begins_parts_2_4
+      rect:
+        serializedVersion: 2
+        x: 926
+        y: 36
+        width: 46
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5, y: -0.071428575}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 820dc69483896f24bb0aa5a9dc4876c8
+      internalID: 1912546818
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: renewal_begins_parts_2_5
+      rect:
+        serializedVersion: 2
+        x: 158
+        y: 1
+        width: 46
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5, y: -0.25925925}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 624d91ef49e6fc7418f7c34da761bbfe
+      internalID: -507196947
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: renewal_begins_parts_2_6
+      rect:
+        serializedVersion: 2
+        x: 294
+        y: 2
+        width: 44
+        height: 26
+      alignment: 9
+      pivot: {x: 0.5, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2b926fcf0a2f26342943138f1c8a8d72
+      internalID: -1653367631
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: renewal_begins_parts_2_7
+      rect:
+        serializedVersion: 2
+        x: 340
+        y: 3
+        width: 44
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5, y: -0.72}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1e0abced60ff28f418521cb55a9b176c
+      internalID: 1139742387
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: renewal_begins_parts_2_8
+      rect:
+        serializedVersion: 2
+        x: 386
+        y: 3
+        width: 44
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5, y: -0.88}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 852a0cb37184424488a22a134095f3d6
+      internalID: -710679509
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: renewal_begins_parts_2_9
+      rect:
+        serializedVersion: 2
+        x: 206
+        y: 1
+        width: 42
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5, y: -0.962963}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f99687705413784489b064bd1fb96e14
+      internalID: 750612863
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: renewal_begins_parts_2_10
+      rect:
+        serializedVersion: 2
+        x: 250
+        y: 1
+        width: 42
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5, y: -1.1481482}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bcb3881232c494c4cb6f13eed29c39d2
+      internalID: -742645139
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: renewal_begins_parts_2_11
+      rect:
+        serializedVersion: 2
+        x: 974
+        y: 36
+        width: 42
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5, y: -1.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: db0a26d071a30624280c771565ec1eef
+      internalID: 820295410
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: renewal_begins_parts_2_12
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 40
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5, y: -1.4285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 52152aae4a6f9e149a9dfe1a6227e04c
+      internalID: -1950755794
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: renewal_begins_parts_2_13
+      rect:
+        serializedVersion: 2
+        x: 428
+        y: 35
+        width: 40
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5, y: -1.5172414}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 52d574df1f63fd64192d9826cbfab4ed
+      internalID: 573544433
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: renewal_begins_parts_2_14
+      rect:
+        serializedVersion: 2
+        x: 388
+        y: 34
+        width: 38
+        height: 30
+      alignment: 9
+      pivot: {x: 0.5, y: -1.6333333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a4a76732edbe0134d9ea68aea6a2e620
+      internalID: 1921671127
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 6e4c60f1eb7d7cf4391880571fd87a85
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      renewal_begins_parts_1_1: 884167510
+      renewal_begins_parts_1_10: -1757019622
+      renewal_begins_parts_1_11: -1088121284
+      renewal_begins_parts_1_12: 1005882621
+      renewal_begins_parts_1_13: -1638688854
+      renewal_begins_parts_1_14: -328897780
+      renewal_begins_parts_1_2: -1676364958
+      renewal_begins_parts_1_3: 323903697
+      renewal_begins_parts_1_4: -877349963
+      renewal_begins_parts_1_5: -99402242
+      renewal_begins_parts_1_6: -1061099232
+      renewal_begins_parts_1_7: 1172967994
+      renewal_begins_parts_1_8: 1108633678
+      renewal_begins_parts_1_9: -969643198
+      renewal_begins_parts_2_1: -717663029
+      renewal_begins_parts_2_10: -742645139
+      renewal_begins_parts_2_11: 820295410
+      renewal_begins_parts_2_12: -1950755794
+      renewal_begins_parts_2_13: 573544433
+      renewal_begins_parts_2_14: 1921671127
+      renewal_begins_parts_2_2: -1994162133
+      renewal_begins_parts_2_3: -236719944
+      renewal_begins_parts_2_4: 1912546818
+      renewal_begins_parts_2_5: -507196947
+      renewal_begins_parts_2_6: -1653367631
+      renewal_begins_parts_2_7: 1139742387
+      renewal_begins_parts_2_8: -710679509
+      renewal_begins_parts_2_9: 750612863
+      renewal_begins_parts_ground_0: -435229345
+      renewal_begins_parts_ground_1: 1773362282
+      renewal_begins_parts_ground_2: -990602342
+      renewal_begins_parts_ground_3: -1710757351
+      renewal_begins_parts_ground_4: 991312689
+      renewal_begins_parts_ground_5: 730324650
+      renewal_begins_parts_ground_6: -1797147881
+      renewal_begins_parts_ground_7: 1714222106
+      renewal_begins_parts_ground_8: -1425370402
+      renewal_begins_parts_ground_9: 725541511
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

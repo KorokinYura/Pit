@@ -12,7 +12,8 @@ using UnityEngine;
 namespace Pit.Presentation.Hits
 {
     /// <summary>
-    /// The drawn effects of the tick's hits, areas, heals and rises (<see cref="CombatEvents"/>), clips of
+    /// The drawn effects of the tick's hits, areas, heals, restored mana and rises (<see cref="CombatEvents"/>) and of the
+    /// effects that landed in it (<see cref="UnitViews.Landings"/>), clips of
     /// <see cref="PresentationConfig.HitEffects"/> and of the content that play once where they started, on scaled time. A
     /// hit: a star and blood on the one who is hit, <see cref="PresentationConfig.HitHeightShare"/> up its body, and dust at
     /// its feet, all the way the hit drives them (<see cref="HitWays"/>); with a blow's the attacker's trail
@@ -23,24 +24,27 @@ namespace Pit.Presentation.Hits
     /// cone's for the way it points on the screen (<see cref="SkillAsset.ConeClips"/>); it is the trail of the swing that
     /// landed it, so that attacker has no other. A crit has its own star and blood, and one crit makes the whole trail a
     /// crit's. A hit of damage or healing over time: only its effect's clip (<see cref="EffectAsset.TickClip"/>) at the feet. A
-    /// cast heal, no regeneration: its light at the feet. A heal of either kind shows on the living alone: one that fell in the
+    /// cast heal, mana from a skill or a potion, neither when it regenerated, and an effect that lands or starts anew
+    /// (<see cref="EffectAsset.LandingClip"/>): a light at the feet, drawn as an area is, its circle on the ground under the unit,
+    /// what climbs behind and before the body. Whom it helps is lit alive alone: one that fell in the
     /// same tick has none. One who is hit and isn't drawn has the hit's where the event says, on a body of the fallback look's
     /// height. A dead member that starts to get up: a light where its body lies.
-    /// All but the areas are on the overlay layer below the health bars: the debris (blood, dust, damage and healing over time)
-    /// undermost, over it the trails, shots' own hits, heals and rises, over them the stars, so a trail never hides where the
+    /// All but the areas and the lights on a unit are on the overlay layer below the health bars: the debris (blood, dust, damage and healing over time)
+    /// undermost, over it the trails, shots' own hits and rises, over them the stars, so a trail never hides where the
     /// blow lands. An area's strips (<see cref="AreaClip.Strips"/>) stand among the units, each sorted at its own place as a
     /// unit is at its feet and drawn with the units' material; its ground part is on the ground layer at
     /// <see cref="PresentationConfig.AimOrder"/>, under loot, shadows, units and bodies, and drawn with
     /// <see cref="PresentationConfig.GroundAreaMaterial"/>, so no tall grass covers its edge; so is what <see cref="MoveTrails"/>
     /// leaves on the ground (<see cref="LeaveOnGround"/>), which counts as debris. A clip that isn't filled in, checked
     /// once at the start, is not shown. New debris stops at <see cref="PresentationConfig.HitDebrisMax"/> effects in the
-    /// watched location, on the screen or not, everything at <see cref="PresentationConfig.HitEffectMax"/>; an area is one
+    /// watched location, on the screen or not, everything at <see cref="PresentationConfig.HitEffectMax"/>, and of one tick the
+    /// areas and the lights take the places left before the trails and the stars do; an area or a light is one
     /// effect, however many parts it has. The objects are pooled; a change of the watched location releases all.
     /// </summary>
     public sealed class HitEffects : IDisposable
     {
         // Orders above PresentationConfig.HitEffectOrder, the debris'.
-        private const int LightStep = 1;
+        private const int UpperStep = 1;
         private const int StarStep = 2;
         // A way this near the vertical is neither side: straight above or below, but for rounding.
         private const float SideThreshold = 1e-4f;
@@ -75,7 +79,8 @@ namespace Pit.Presentation.Hits
         private readonly SpriteClip? _impactCrit;
         private readonly SpriteClip? _bloodCrit;
         private readonly SpriteClip? _dust;
-        private readonly SpriteClip? _heal;
+        private readonly AreaClip? _heal;
+        private readonly AreaClip? _mana;
         private readonly SpriteClip? _rise;
         private readonly SpriteClip[] _blood;
         // The config's sorting layers by id: a renderer's layer name is a new string at every read.
@@ -111,6 +116,7 @@ namespace Pit.Presentation.Hits
             _bloodCrit = Filled(clips.BloodCrit);
             _dust = Filled(clips.Dust);
             _heal = Filled(clips.Heal);
+            _mana = Filled(clips.Mana);
             _rise = Filled(clips.Rise);
             _blood = Array.FindAll(clips.Blood, blood => blood.IsComplete);
             _overlayLayer = SortingLayer.NameToID(config.OverlayLayer);
@@ -138,12 +144,14 @@ namespace Pit.Presentation.Hits
 
             // First, so an effect that is over takes no place of a new one.
             Animate(now);
-            // The debris last: in a crowded tick the areas, trails and stars take the places left.
+            // In a crowded tick the first take the places left: what comes seldom and is looked for, then a blow's, the debris last.
             ShowAreas(now);
+            ShowHeals(now);
+            ShowMana(now);
+            ShowLandings(now);
+            ShowRises(now);
             ShowTrails(now);
             ShowStars(now);
-            ShowHeals(now);
-            ShowRises(now);
             ShowDebris(now);
         }
 
@@ -238,7 +246,7 @@ namespace Pit.Presentation.Hits
                 // Drawn as a cast or a shout, no weapon is swung; a bow has no trail of its own.
                 if (_units.TryGetDrawn(attacker, out var view) && SwingsWeapon(view) && TrailOf(view.Trail, isCritical) is { } clip)
                 {
-                    ShowLight(clip, view.Position, _facing.IsMirrored(view.Facing), LightStep, now);
+                    ShowOverUnits(clip, view.Position, _facing.IsMirrored(view.Facing), UpperStep, now);
                 }
             }
 
@@ -269,10 +277,10 @@ namespace Pit.Presentation.Hits
                     var feet = FeetOf(hit.Target, hit.Position, out var look);
                     var struck = StruckPoint(feet, look);
                     bool isMirrored = IsBlownLeft(hit, feet);
-                    ShowLight(hit.IsCritical ? _impactCrit : _impact, struck, isMirrored, StarStep, now);
+                    ShowOverUnits(hit.IsCritical ? _impactCrit : _impact, struck, isMirrored, StarStep, now);
                     if (hit.IsShot)
                     {
-                        ShowLight(_assets.HitClip(hit.SkillId), struck, isMirrored, LightStep, now);
+                        ShowOverUnits(_assets.HitClip(hit.SkillId), struck, isMirrored, UpperStep, now);
                     }
                 }
             }
@@ -287,8 +295,40 @@ namespace Pit.Presentation.Hits
                 // Only the living, as their flash: one healed and then killed in the same tick just falls.
                 if (!heal.IsRegeneration && !heal.IsOverTime && _units.TryGetView(heal.Target, out var view))
                 {
-                    ShowLight(_heal, view.Position, false, LightStep, now);
+                    ShowLightOn(view, _heal, now);
                 }
+            }
+        }
+
+        private void ShowMana(float now)
+        {
+            var restores = _events.Restores;
+            for (int i = 0; i < restores.Count; i++)
+            {
+                var restore = restores[i];
+                if (!restore.IsRegeneration && _units.TryGetView(restore.Target, out var view))
+                {
+                    ShowLightOn(view, _mana, now);
+                }
+            }
+        }
+
+        private void ShowLandings(float now)
+        {
+            var landings = _units.Landings;
+            for (int i = 0; i < landings.Count; i++)
+            {
+                var landing = landings[i];
+                ShowLightOn(landing.View, _assets.LandingClip(landing.EffectId), now);
+            }
+        }
+
+        /// <summary>A light on a unit, where its feet are drawn now; it stays there, as every effect.</summary>
+        private void ShowLightOn(UnitView view, AreaClip? clip, float now)
+        {
+            if (clip != null)
+            {
+                ShowArea(clip, view.Position, false, now);
             }
         }
 
@@ -297,7 +337,7 @@ namespace Pit.Presentation.Hits
             var rises = _events.Rises;
             for (int i = 0; i < rises.Count; i++)
             {
-                ShowLight(_rise, _projection.ToView(rises[i].Position - _watched.Origin), false, LightStep, now);
+                ShowOverUnits(_rise, _projection.ToView(rises[i].Position - _watched.Origin), false, UpperStep, now);
             }
         }
 
@@ -377,7 +417,7 @@ namespace Pit.Presentation.Hits
         }
 
         /// <param name="step">How far above the debris it is drawn.</param>
-        private void ShowLight(SpriteClip? clip, Vector3 place, bool isMirrored, int step, float now)
+        private void ShowOverUnits(SpriteClip? clip, Vector3 place, bool isMirrored, int step, float now)
         {
             Show(clip, place, isMirrored, _overlayLayer, _config.HitEffectOrder + step, _config.HitEffectMax, now);
         }
@@ -481,6 +521,11 @@ namespace Pit.Presentation.Hits
         }
 
         private SpriteClip? Filled(SpriteClip clip)
+        {
+            return clip.IsComplete ? clip : null;
+        }
+
+        private AreaClip? Filled(AreaClip clip)
         {
             return clip.IsComplete ? clip : null;
         }
