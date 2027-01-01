@@ -44,7 +44,7 @@ namespace Pit.Sim.Roster
         public Entity Character;
     }
 
-    /// <summary>Puts a character into a group in the hub, or back into the pool with Entity.Null; in the hub only.</summary>
+    /// <summary>Puts a character that is in the hub into a group, also one out in a location, or back into the pool with Entity.Null.</summary>
     public struct MoveMemberRequest : IComponentData
     {
         public Entity Character;

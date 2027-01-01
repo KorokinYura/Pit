@@ -1419,6 +1419,33 @@ namespace Pit.Tests.Save
             Assert.That(members, Is.EqualTo(new[] { sim.FindCharacter("a"), sim.FindCharacter("c"), sim.FindCharacter("b") }));
         }
 
+        /// <summary>Saved on its way to its group; after the load nobody is on the way and it stands with the others.</summary>
+        [Test]
+        public void JoinedMemberOnItsWay_RoundTripWithItsGroup()
+        {
+            var save = SaveOf(world =>
+            {
+                world.DisableDecisions();
+                var (a, b) = (world.Hire("a", "warrior"), world.Hire("b", "warrior"));
+                var group = world.CreateGroup(b);
+                world.SendGroup(group, "arena");
+                world.Teleport(b, new float2(8.5f, 8.5f));
+                world.MoveMember(a, group);
+                Assert.That(world.EntityManager.IsComponentEnabled<Rejoining>(a), Is.True, "precondition: on its way");
+            });
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
+            sim.Tick(2);
+
+            Assert.That(report.Warnings, Is.Empty);
+            var (joined, other) = (sim.FindCharacter("a"), sim.FindCharacter("b"));
+            var members = sim.EntityManager.GetBuffer<GroupMemberEntry>(GroupOf(sim, "a")).AsNativeArray().ToArray().Select(member => member.Character);
+            Assert.That(members, Is.EqualTo(new[] { other, joined }));
+            Assert.That(sim.EntityManager.GetComponentData<Group>(GroupOf(sim, "a")).Location, Is.EqualTo(sim.GetLocation("arena")));
+            Assert.That(sim.EntityManager.HasComponent<LocalTransform>(joined), Is.True);
+            Assert.That(sim.EntityManager.IsComponentEnabled<Rejoining>(joined), Is.False);
+        }
+
         [Test]
         public void GroupName_RoundTrip()
         {

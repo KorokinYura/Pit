@@ -81,9 +81,9 @@ namespace Pit.Sim.Roster
     }
 
     /// <summary>
-    /// Enabled while the character, back from a Rejoin or a resurrection, is on its way to its group: it leads only when every living
+    /// Enabled while the character, back from a Rejoin or a resurrection or new in a group that is out, is on its way to its group: it leads only when every living
     /// member of its group is on its way (GroupLeaders) and, on autobattle, decides as a member in defend mode.
-    /// RejoinRaise and ReviveSystem enable it on each member they raise; RejoinArrivalSystem disables it once the member is back with
+    /// RejoinRaise and ReviveSystem enable it on each member they raise, MoveMemberSystem on who joins; RejoinArrivalSystem disables it once the member is back with
     /// its group; FallenMembers.Fall and RecallGroupSystem disable it when the member stops being a unit. Added disabled
     /// at hire (CharacterFactory). Not saved: after a load nobody is on the way.
     /// </summary>

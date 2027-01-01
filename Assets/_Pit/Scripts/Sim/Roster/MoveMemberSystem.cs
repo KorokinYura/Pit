@@ -2,6 +2,10 @@ using System;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Locations;
+using Pit.Sim.Movement;
+using Pit.Sim.Physics;
+using Pit.Sim.Stats;
+using Pit.Sim.Units;
 using Unity.Burst;
 using Unity.Collections;
 using Unity.Entities;
@@ -9,13 +13,16 @@ using Unity.Entities;
 namespace Pit.Sim.Roster
 {
     /// <summary>
-    /// Moves a character in the hub into a hub group, where it goes last, or to the pool; a group left empty is
-    /// destroyed, as by a disband. Rejected when the character or the group doesn't exist, either group is in a location
-    /// or waits to go back into one after a load (ReenterLocation), the hub isn't open, the character is fallen or already there, or a move
+    /// Moves a character in the hub into a group, where it goes last, or to the pool; a group left empty is
+    /// destroyed, as by a disband. Who joins a group that is in a location becomes a unit there and starts on its way to the
+    /// group, as a rejoined member does (EntryFormation, Rejoining); those who join one group in a tick share a formation.
+    /// Rejected when the character or the group doesn't exist, the character's group is in a location, either group
+    /// waits to go back into one after a load (ReenterLocation), the hub isn't open, the character is fallen or already there, or a move
     /// from the pool would pass the ActiveCharacterLimit. Requests are handled by the character's PersistentId, then the
     /// target's, the pool first; the first valid one for a character is applied and its later ones are rejected. The
     /// members are written in place, so a later request of the tick, and the limit, see the moves before it. A watched
-    /// group left empty asks for the hub view, as DisbandGroupSystem does.
+    /// group left empty asks for the hub view, as DisbandGroupSystem does. Runs before every command that moves or ends a
+    /// group, so those find who joined out in the location: a recall brings it back, a passage takes it along.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
     [UpdateAfter(typeof(CreateGroupSystem))]
@@ -31,6 +38,8 @@ namespace Pit.Sim.Roster
             state.RequireForUpdate<ActiveCharacterLimit>();
             state.RequireForUpdate<ContentDatabase>();
             state.RequireForUpdate<OpenedLocations>();
+            state.RequireForUpdate<MovementRules>();
+            state.RequireForUpdate<ColliderLibrary>();
         }
 
         [BurstCompile]
@@ -58,6 +67,7 @@ namespace Pit.Sim.Roster
             var moved = new NativeHashSet<Entity>(requests.Length, Allocator.Temp);
             // Groups this tick's moves left empty; they are destroyed at the playback.
             var emptied = new NativeHashSet<Entity>(requests.Length, Allocator.Temp);
+            var joined = new NativeList<Entity>(requests.Length, Allocator.Temp);
             var rules = new MoveRules
             {
                 IsHubOpen = new OpenedLocationLookup(SystemAPI.GetSingletonBuffer<OpenedLocation>(true)).IsHubOpen(ref SystemAPI.GetSingleton<ContentDatabase>().Blob.Value),
@@ -105,14 +115,63 @@ namespace Pit.Sim.Roster
                 members[character] = new GroupMember { Group = to };
                 moved.Add(character);
                 activeCount = activeAfter;
+                if (rules.IsInLocation(to))
+                {
+                    joined.Add(character);
+                }
+            }
+
+            if (!joined.IsEmpty)
+            {
+                PlaceJoined(ref state, joined.AsArray(), members, commands);
             }
 
             requests.Dispose();
             moved.Dispose();
             emptied.Dispose();
+            joined.Dispose();
             commands.DestroyEntity(_requests, EntityQueryCaptureMode.AtPlayback);
             commands.Playback(state.EntityManager);
             commands.Dispose();
+        }
+
+        /// <summary>Makes those who joined a group in a location units at its entry, a formation a group, on their way to the group.</summary>
+        private void PlaceJoined(ref SystemState state, NativeArray<Entity> joined, ComponentLookup<GroupMember> members, EntityCommandBuffer commands)
+        {
+            var groups = SystemAPI.GetComponentLookup<Group>(true);
+            var locations = SystemAPI.GetComponentLookup<Location>(true);
+            var formation = new EntryFormation(
+                SystemAPI.GetSingleton<ContentDatabase>().Blob,
+                new ColliderLibraryEditor(SystemAPI.GetSingletonBuffer<ColliderLibraryEntry>()),
+                new UnitFactory(commands),
+                SystemAPI.GetComponentLookup<Character>(true),
+                SystemAPI.GetComponentLookup<FinalStats>(true),
+                SystemAPI.GetSingleton<MovementRules>().FormationGap);
+            var placed = new NativeHashSet<Entity>(joined.Length, Allocator.Temp);
+            var arriving = new NativeList<Entity>(joined.Length, Allocator.Temp);
+            for (int i = 0; i < joined.Length; i++)
+            {
+                var group = members[joined[i]].Group;
+                if (!placed.Add(group))
+                {
+                    continue;
+                }
+
+                arriving.Clear();
+                for (int j = i; j < joined.Length; j++)
+                {
+                    if (members[joined[j]].Group == group)
+                    {
+                        arriving.Add(joined[j]);
+                        commands.SetComponentEnabled<Rejoining>(joined[j], true);
+                    }
+                }
+
+                formation.Place(arriving.AsArray(), locations[groups[group].Location]);
+            }
+
+            placed.Dispose();
+            arriving.Dispose();
         }
 
         /// <summary>Takes the character out, the others keeping their order, and returns how many are left.</summary>
@@ -202,7 +261,7 @@ namespace Pit.Sim.Roster
                 }
 
                 var from = Members[character].Group;
-                if (IsInLocation(from) || IsInLocation(to))
+                if (IsInLocation(from))
                 {
                     reason = "Only in the village.";
                     return false;
@@ -235,7 +294,7 @@ namespace Pit.Sim.Roster
                 return true;
             }
 
-            private bool IsInLocation(Entity group)
+            public bool IsInLocation(Entity group)
             {
                 return group != Entity.Null && Groups[group].Location != Entity.Null;
             }

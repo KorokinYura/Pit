@@ -486,6 +486,23 @@ namespace Pit.Tests.Presentation
             AssertTargetOnView(_hero);
         }
 
+        [Test]
+        public void WatchedGroupWiped_OneJoinsIt_CameraOnIt()
+        {
+            DrawHeroInTheMiddle();
+            _sim.RequestDamage(_hero, 100000);
+            _sim.Tick();
+            Draw(alpha: 1f);
+            PanBy(new float2(4f, 4f));
+            var joined = _sim.Hire("joined", "warrior");
+
+            _sim.MoveMember(joined, _watched.Group);
+            Draw(alpha: 1f);
+
+            Assert.That(_selection.Selected, Is.EqualTo(joined), "precondition");
+            AssertTargetOnView(joined);
+        }
+
         /// <summary>
         /// Recalled and sent on between two frames, the group keeps its selected character: the place the player panned to
         /// was the other map's, so the camera follows again.
