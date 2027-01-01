@@ -38,19 +38,20 @@ namespace Pit.Tests.Save
             var save = SaveOf(original =>
             {
                 original.Hire("a", "warrior");
+                var player = new TestDiscoveries(original);
                 foreach (var (id, kills) in enemies)
                 {
-                    ListOf<MetEnemy>(original).Add(new MetEnemy { EnemyId = new ContentId(id), Kills = kills });
+                    player.Buffer<MetEnemy>().Add(new MetEnemy { EnemyId = new ContentId(id), Kills = kills });
                 }
 
                 foreach (var (enemy, item) in drops)
                 {
-                    ListOf<FoundDrop>(original).Add(new FoundDrop { EnemyId = new ContentId(enemy), ItemId = new ContentId(item) });
+                    player.Buffer<FoundDrop>().Add(new FoundDrop { EnemyId = new ContentId(enemy), ItemId = new ContentId(item) });
                 }
 
                 foreach (int item in items)
                 {
-                    ListOf<FoundItem>(original).Add(new FoundItem { ItemId = new ContentId(item) });
+                    player.Buffer<FoundItem>().Add(new FoundItem { ItemId = new ContentId(item) });
                 }
             });
             AssertHolds(save, enemies.Reverse(), drops.Reverse(), items.Reverse());
@@ -222,23 +223,17 @@ namespace Pit.Tests.Save
 
         private (int Enemy, int Kills)[] Met(SimTestWorld sim)
         {
-            return ListOf<MetEnemy>(sim).AsNativeArray().Select(met => (met.EnemyId.Value, met.Kills)).ToArray();
+            return new TestDiscoveries(sim).Buffer<MetEnemy>().AsNativeArray().Select(met => (met.EnemyId.Value, met.Kills)).ToArray();
         }
 
         private (int Enemy, int Item)[] Drops(SimTestWorld sim)
         {
-            return ListOf<FoundDrop>(sim).AsNativeArray().Select(drop => (drop.EnemyId.Value, drop.ItemId.Value)).ToArray();
+            return new TestDiscoveries(sim).Buffer<FoundDrop>().AsNativeArray().Select(drop => (drop.EnemyId.Value, drop.ItemId.Value)).ToArray();
         }
 
         private int[] Items(SimTestWorld sim)
         {
-            return ListOf<FoundItem>(sim).AsNativeArray().Select(item => item.ItemId.Value).ToArray();
-        }
-
-        private DynamicBuffer<T> ListOf<T>(SimTestWorld sim) where T : unmanaged, IBufferElementData
-        {
-            using var query = sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<Discoveries>());
-            return sim.EntityManager.GetBuffer<T>(query.GetSingletonEntity());
+            return new TestDiscoveries(sim).Buffer<FoundItem>().AsNativeArray().Select(item => item.ItemId.Value).ToArray();
         }
 
         private MetEnemyRecord Enemy(string key, int kills)

@@ -75,16 +75,12 @@ namespace Pit.UI.Wiki
                 if (showsAll != _showsAll)
                 {
                     _showsAll = showsAll;
-                    Version++;
                     OpenVersion++;
                 }
             }
         }
 
-        /// <summary>Grows only when an answer, or a fact of <see cref="WikiFacts"/>, may have changed.</summary>
-        public uint Version { get; private set; }
-
-        /// <summary><see cref="Version"/> without the kills: it stays when only a count of <see cref="KillsOf"/> changed.</summary>
+        /// <summary>Grows only when an answer, or a fact of <see cref="WikiFacts"/>, may have changed; it stays when only a count of <see cref="KillsOf"/> did.</summary>
         public uint OpenVersion { get; private set; }
 
         public void Read()
@@ -98,7 +94,7 @@ namespace Pit.UI.Wiki
             ref var blob = ref content.Blob.Value;
             bool isNewContent = _facts.Version != _readFacts;
             _readFacts = _facts.Version;
-            bool isOpenChanged = ReadMet(discoveries, out bool areKillsChanged);
+            bool isOpenChanged = ReadMet(discoveries);
             isOpenChanged |= ReadDrops(discoveries);
             isOpenChanged |= ReadItems(discoveries);
             isOpenChanged |= ReadPlaces(ref blob, isNewContent);
@@ -107,11 +103,6 @@ namespace Pit.UI.Wiki
             if (isOpenChanged)
             {
                 OpenVersion++;
-            }
-
-            if (isOpenChanged || areKillsChanged)
-            {
-                Version++;
             }
         }
 
@@ -136,9 +127,10 @@ namespace Pit.UI.Wiki
             return _kills.TryGetValue(enemy, out int kills) ? kills : 0;
         }
 
+        /// <summary>Whether the item dropped from the enemy; only a damaged save lists one of an enemy not met, and it stays closed.</summary>
         public bool IsDropOpen(ContentId enemy, ContentId item)
         {
-            return _showsAll || _drops.Contains((enemy, item));
+            return IsMet(enemy) && (_showsAll || _drops.Contains((enemy, item)));
         }
 
         /// <summary>Found, or, from the moment the village is open, sold there or in a recipe the player knows.</summary>
@@ -188,9 +180,8 @@ namespace Pit.UI.Wiki
         }
 
         /// <summary>The met enemies with their kills; true when other ones are met than before.</summary>
-        private bool ReadMet(Entity discoveries, out bool areKillsChanged)
+        private bool ReadMet(Entity discoveries)
         {
-            areKillsChanged = false;
             if (!_metVersion.MayDiffer(_entityManager, discoveries))
             {
                 return false;
@@ -200,18 +191,13 @@ namespace Pit.UI.Wiki
             bool areOthers = met.Length != _kills.Count;
             foreach (var enemy in met)
             {
-                bool wasMet = _kills.TryGetValue(enemy.EnemyId, out int kills);
-                areOthers |= !wasMet;
-                areKillsChanged |= kills != enemy.Kills;
+                areOthers |= !_kills.ContainsKey(enemy.EnemyId);
             }
 
-            if (areOthers || areKillsChanged)
+            _kills.Clear();
+            foreach (var enemy in met)
             {
-                _kills.Clear();
-                foreach (var enemy in met)
-                {
-                    _kills[enemy.EnemyId] = enemy.Kills;
-                }
+                _kills[enemy.EnemyId] = enemy.Kills;
             }
 
             return areOthers;

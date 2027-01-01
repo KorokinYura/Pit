@@ -149,19 +149,6 @@ namespace Pit.Tests.UI.Wiki
             Assert.That((Knowledge.IsMet(Id(King)), Knowledge.KillsOf(Id(King))), Is.EqualTo((false, 0)));
         }
 
-        [Test]
-        public void Kill_Counted_VersionGrows()
-        {
-            _stage.Meet(Rat, 1);
-            _stage.Read();
-            uint version = Knowledge.Version;
-
-            _stage.Buffer<MetEnemy>().ElementAt(0).Kills++;
-            _stage.Read();
-
-            Assert.That((Knowledge.KillsOf(Id(Rat)), Knowledge.Version), Is.EqualTo((2, version + 1)));
-        }
-
         /// <summary>In a fight the window draws only the kills again.</summary>
         [Test]
         public void Kill_Counted_KeepsTheOpenVersion_ANewEnemyMovesIt()
@@ -171,7 +158,7 @@ namespace Pit.Tests.UI.Wiki
             uint version = Knowledge.OpenVersion;
             _stage.Buffer<MetEnemy>().ElementAt(0).Kills++;
             _stage.Read();
-            Assert.That(Knowledge.OpenVersion, Is.EqualTo(version), "a kill");
+            Assert.That((Knowledge.KillsOf(Id(Rat)), Knowledge.OpenVersion), Is.EqualTo((2, version)), "a kill");
 
             _stage.Meet(King);
             _stage.Read();
@@ -216,10 +203,25 @@ namespace Pit.Tests.UI.Wiki
         [Test]
         public void Drop_OpensForItsEnemyAlone()
         {
+            _stage.Meet(Rat);
+            _stage.Meet(King);
             _stage.FindDrop(Rat, "rusty_sword");
             _stage.Read();
 
             Assert.That((Knowledge.IsDropOpen(Id(Rat), Id("rusty_sword")), Knowledge.IsDropOpen(Id(King), Id("rusty_sword")), Knowledge.IsDropOpen(Id(Rat), Id("rat_tail"))), Is.EqualTo((true, false, false)));
+        }
+
+        /// <summary>Only a damaged save lists one; its enemy's page is closed.</summary>
+        [Test]
+        public void Drop_OfAnEnemyNotMet_IsClosed()
+        {
+            _stage.FindDrop(Rat, "rusty_sword");
+            _stage.Read();
+            Assert.That(Knowledge.IsDropOpen(Id(Rat), Id("rusty_sword")), Is.False);
+
+            _stage.Meet(Rat);
+            _stage.Read();
+            Assert.That(Knowledge.IsDropOpen(Id(Rat), Id("rusty_sword")), Is.True);
         }
 
         [Test]
@@ -268,24 +270,24 @@ namespace Pit.Tests.UI.Wiki
             content.Recipes.Find(recipe => recipe.Key == RecipeContent.Cap).Result = "fur_cloak";
             using var stage = new WikiStage(content);
             Assert.That((stage.Knowledge.IsRecipeKnown(Id(RecipeContent.Cap)), stage.Knowledge.IsItemOpen(Id("fur_cloak"))), Is.EqualTo((false, false)));
-            uint version = stage.Knowledge.Version;
+            uint version = stage.Knowledge.OpenVersion;
 
             stage.Buffer<LearnedRecipe>().Add(new LearnedRecipe { RecipeId = Id(RecipeContent.Cap) });
             stage.Read();
 
             Assert.That((stage.Knowledge.IsRecipeKnown(Id(RecipeContent.Cap)), stage.Knowledge.IsItemOpen(Id("fur_cloak"))), Is.EqualTo((true, true)));
-            Assert.That(stage.Knowledge.Version, Is.EqualTo(version + 1));
+            Assert.That(stage.Knowledge.OpenVersion, Is.EqualTo(version + 1));
         }
 
         [Test]
         public void Places_OpenOnes()
         {
             Assert.That((Knowledge.IsPlaceOpen(Id("arena")), Knowledge.IsPlaceOpen(Id(Village))), Is.EqualTo((true, false)));
-            uint version = Knowledge.Version;
+            uint version = Knowledge.OpenVersion;
 
             OpenVillage();
 
-            Assert.That((Knowledge.IsPlaceOpen(Id(Village)), Knowledge.Version), Is.EqualTo((true, version + 1)));
+            Assert.That((Knowledge.IsPlaceOpen(Id(Village)), Knowledge.OpenVersion), Is.EqualTo((true, version + 1)));
         }
 
         [Test]
@@ -308,33 +310,33 @@ namespace Pit.Tests.UI.Wiki
         {
             _stage.TakenQuests.Add(new ActiveQuest { QuestId = Id("rat_hunt") });
             _stage.Read();
-            uint version = Knowledge.Version;
+            uint version = Knowledge.OpenVersion;
 
             _stage.TakenQuests.ElementAt(0).Progress = new int4(2, 0, 0, 0);
             _stage.CompletedQuests.Add(new CompletedQuest { QuestId = Id("rat_hunt") });
             _stage.Read();
 
-            Assert.That(Knowledge.Version, Is.EqualTo(version));
+            Assert.That(Knowledge.OpenVersion, Is.EqualTo(version));
         }
 
         [Test]
         public void ShowsAll_WithoutCanShowAll_StaysOff()
         {
-            uint version = Knowledge.Version;
+            uint version = Knowledge.OpenVersion;
 
             Knowledge.ShowsAll = true;
 
-            Assert.That((Knowledge.ShowsAll, Knowledge.IsItemOpen(Id("great_axe")), Knowledge.Version), Is.EqualTo((false, false, version)));
+            Assert.That((Knowledge.ShowsAll, Knowledge.IsItemOpen(Id("great_axe")), Knowledge.OpenVersion), Is.EqualTo((false, false, version)));
         }
 
         [Test]
         public void ShowsAll_OpensEverything()
         {
-            uint version = Knowledge.Version;
+            uint version = Knowledge.OpenVersion;
 
             ShowAll();
 
-            Assert.That(Knowledge.Version, Is.EqualTo(version + 1));
+            Assert.That(Knowledge.OpenVersion, Is.EqualTo(version + 1));
             Assert.That(OpenAnswers(), Has.All.True);
             Assert.That(Knowledge.KillsOf(Id(Rat)), Is.Zero, "no kill is made up");
         }
@@ -343,12 +345,12 @@ namespace Pit.Tests.UI.Wiki
         public void ShowsAll_SwitchedOff_ClosesAgain()
         {
             ShowAll();
-            uint version = Knowledge.Version;
+            uint version = Knowledge.OpenVersion;
 
             Knowledge.ShowsAll = false;
 
             Assert.That(OpenAnswers(), Has.All.False);
-            Assert.That(Knowledge.Version, Is.EqualTo(version + 1));
+            Assert.That(Knowledge.OpenVersion, Is.EqualTo(version + 1));
         }
 
         [Test]
@@ -368,14 +370,13 @@ namespace Pit.Tests.UI.Wiki
         {
             FillAll();
             _stage.Read();
-            uint version = Knowledge.Version;
-            uint openVersion = Knowledge.OpenVersion;
+            uint version = Knowledge.OpenVersion;
 
             _stage.Sim.Tick();
             _stage.Read();
             _stage.Read();
 
-            Assert.That((Knowledge.Version, Knowledge.OpenVersion), Is.EqualTo((version, openVersion)));
+            Assert.That(Knowledge.OpenVersion, Is.EqualTo(version));
         }
 
         [Test]
@@ -392,16 +393,15 @@ namespace Pit.Tests.UI.Wiki
 
         /// <summary>The facts made again change answers though no list, place, quest or recipe did.</summary>
         [Test]
-        public void StartLocationChanged_ListsItsPlace_BothVersionsGrow()
+        public void StartLocationChanged_ListsItsPlace_TheVersionGrows()
         {
             Assert.That(Knowledge.IsPlaceListed(Id("cellar")), Is.False, "precondition: nothing leads there");
-            uint version = Knowledge.Version;
-            uint openVersion = Knowledge.OpenVersion;
+            uint version = Knowledge.OpenVersion;
             _stage.Sim.SetSingleton(new StartLocation { LocationId = Id("cellar") });
 
             _stage.Read();
 
-            Assert.That((Knowledge.IsPlaceListed(Id("cellar")), Knowledge.Version, Knowledge.OpenVersion), Is.EqualTo((true, version + 1, openVersion + 1)));
+            Assert.That((Knowledge.IsPlaceListed(Id("cellar")), Knowledge.OpenVersion), Is.EqualTo((true, version + 1)));
         }
 
         /// <summary>A loaded save puts its own lists in place of the game's, as many entries or fewer.</summary>
@@ -410,7 +410,7 @@ namespace Pit.Tests.UI.Wiki
         {
             FillAll();
             _stage.Read();
-            uint version = Knowledge.Version;
+            uint version = Knowledge.OpenVersion;
 
             _stage.Buffer<MetEnemy>().Clear();
             _stage.Meet(King, 1);
@@ -418,7 +418,7 @@ namespace Pit.Tests.UI.Wiki
             _stage.Read();
 
             Assert.That((Knowledge.IsMet(Id(Rat)), Knowledge.IsMet(Id(King)), Knowledge.IsItemOpen(Id("great_axe"))), Is.EqualTo((false, true, false)));
-            Assert.That(Knowledge.Version, Is.EqualTo(version + 1), "one read, one step");
+            Assert.That(Knowledge.OpenVersion, Is.EqualTo(version + 1), "one read, one step");
         }
 
         [Test]
@@ -426,12 +426,24 @@ namespace Pit.Tests.UI.Wiki
         {
             FillAll();
             _stage.Sim.Tick();
-            uint before = ChangeVersionOf<MetEnemy>() + ChangeVersionOf<FoundDrop>() + ChangeVersionOf<FoundItem>() + ChangeVersionOf<ActiveQuest>() + ChangeVersionOf<CompletedQuest>();
+            var versions = Versions();
 
             _stage.Read();
 
             Assert.That(Knowledge.IsMet(Id(Rat)), Is.True, "precondition: read");
-            Assert.That(ChangeVersionOf<MetEnemy>() + ChangeVersionOf<FoundDrop>() + ChangeVersionOf<FoundItem>() + ChangeVersionOf<ActiveQuest>() + ChangeVersionOf<CompletedQuest>(), Is.EqualTo(before));
+            Assert.That(Versions(), Is.EqualTo(versions));
+
+            uint[] Versions()
+            {
+                var sim = _stage.Sim;
+                using var query = sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<Discoveries>());
+                var lists = query.GetSingletonEntity();
+                return new[]
+                {
+                    sim.ChangeVersionOf<MetEnemy>(lists), sim.ChangeVersionOf<FoundDrop>(lists), sim.ChangeVersionOf<FoundItem>(lists),
+                    sim.ChangeVersionOf<ActiveQuest>(sim.QuestLogEntity), sim.ChangeVersionOf<CompletedQuest>(sim.QuestLogEntity),
+                };
+            }
         }
 
         [Test]
@@ -445,7 +457,7 @@ namespace Pit.Tests.UI.Wiki
                 var knowledge = new WikiKnowledge(world, new WikiFacts(world, assets), new KnownRecipes(world), new SendableLocations(world, assets), new QuestsReader(world, assets));
                 knowledge.Read();
 
-                Assert.That((knowledge.IsListed(Id(Rat)), knowledge.IsItemOpen(Id("iron_sword")), knowledge.Version, knowledge.OpenVersion), Is.EqualTo((false, false, 0u, 0u)));
+                Assert.That((knowledge.IsListed(Id(Rat)), knowledge.IsItemOpen(Id("iron_sword")), knowledge.OpenVersion), Is.EqualTo((false, false, 0u)));
             }
             finally
             {
@@ -491,14 +503,6 @@ namespace Pit.Tests.UI.Wiki
             _stage.FindItem("great_axe");
             _stage.TakenQuests.Add(new ActiveQuest { QuestId = Id("rat_hunt") });
             _stage.CompletedQuests.Add(new CompletedQuest { QuestId = Id("veteran") });
-        }
-
-        private uint ChangeVersionOf<T>() where T : unmanaged, IBufferElementData
-        {
-            var entities = _stage.Sim.EntityManager;
-            using var query = entities.CreateEntityQuery(ComponentType.ReadOnly<T>());
-            var type = entities.GetBufferTypeHandle<T>(true);
-            return entities.GetChunk(query.GetSingletonEntity()).GetChangeVersion(ref type);
         }
     }
 }

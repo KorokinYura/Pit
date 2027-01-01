@@ -224,9 +224,11 @@ namespace Pit.Tests.UI.Wiki
             Show("crystal");
 
             Assert.That(Labels(), Is.EqualTo(new[] { "Dismantling", "Used in" }));
-            Assert.That(Shown.TextsUnder("Dismantling"), Is.EqualTo(new[] { ("Dismantling equipment of rank 1 or higher gives it.", "") }));
-            var words = Shown.LinesUnder("Dismantling")[0].Text;
-            Assert.That(words.preferredWidth, Is.LessThanOrEqualTo(words.rectTransform.rect.width), "never cut");
+            Assert.That(Shown.TextsUnder("Dismantling"), Is.EqualTo(new[]
+            {
+                ("Dismantling equipment of rank 1 or higher gives it.", ""), ("Equipment that breaks while being enhanced gives it too.", ""),
+            }));
+            Assert.That(Shown.LinesUnder("Dismantling").Select(line => line.Text.preferredWidth - line.Text.rectTransform.rect.width), Is.All.LessThanOrEqualTo(0f), "never cut");
         }
 
         /// <summary>It says so right under its head, and still says what the item is for.</summary>

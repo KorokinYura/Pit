@@ -8361,7 +8361,10 @@
         "right": 0,
         "color": "digits"
       },
-      "dismantling": "Dismantling equipment of rank 1 or higher gives it.",
+      "dismantling": [
+        "Dismantling equipment of rank 1 or higher gives it.",
+        "Equipment that breaks while being enhanced gives it too."
+      ],
       "noSource": {
         "text": "No known source.",
         "color": "disabled",

@@ -210,6 +210,7 @@ namespace Pit.Tests.Discovery
             using var sim = new SimTestWorld(Dropping(ratDrops: Tail, kingDrops: Tail), decisions: false);
             var hero = sim.HireInArena();
             Kill(sim, Spawn(sim, Rat), hero);
+            Assert.That(Drops(sim), Is.EqualTo(new[] { (new ContentId(Rat), new ContentId(Tail)) }), "precondition: the first one is listed");
             var versions = Versions();
 
             Kill(sim, Spawn(sim, Rat), hero);

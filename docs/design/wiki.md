@@ -26,7 +26,7 @@
 - **An item's entry** shows its stats, who drops it and how it is made. **[Yura]** Also its picture, whether the shop sells it, which quests give it and which recipes use it.
   - Its stats are the text of its card, the same as everywhere: the price is there, and the names of a set's pieces and of what a recipe item teaches show though they may be closed here.
   - Who drops it: a line per enemy with the chance, the likeliest first, then "???" for each whose drop isn't open; an enemy the list leaves out is left out here too. A quest that is neither taken now nor completed is "???"; quests no longer given are left out. Only recipes the player knows are shown.
-  - Crystals say that dismantling equipment of rank 1 or higher gives them. An item with no source to show says "No known source."
+  - Crystals say that dismantling equipment of rank 1 or higher gives them, and equipment that breaks while being enhanced. An item with no source to show says "No known source."
 - The chance on an item's entry is that of one kill to drop it, all its ways together. At 1% and above it has at most one decimal, below it two significant digits.
 - Enemies have no level, and the list has no order of its own. **[Yura]**
 

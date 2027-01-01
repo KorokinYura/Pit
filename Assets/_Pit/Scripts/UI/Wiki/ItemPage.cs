@@ -17,6 +17,7 @@ namespace Pit.UI.Wiki
     public sealed class ItemPage : WikiPage
     {
         private const string FromDismantling = "Dismantling equipment of rank 1 or higher gives it.";
+        private const string FromBreaking = "Equipment that breaks while being enhanced gives it too.";
         private const string NoSource = "No known source.";
 
         [Tooltip("The big slot's background, tinted by the rarity.")]
@@ -157,7 +158,7 @@ namespace Pit.UI.Wiki
                     AddSource("Dropped by", "Chance per kill");
                 }
 
-                if (_knowledge.IsMet(enemy) && _knowledge.IsDropOpen(enemy, item))
+                if (_knowledge.IsDropOpen(enemy, item))
                 {
                     Column.AddLine().ShowLink(_assets.EnemyName(enemy), enemy, WikiTab.Enemies, _chances.Of(sources[i].Chance));
                 }
@@ -202,6 +203,7 @@ namespace Pit.UI.Wiki
             {
                 AddSource("Dismantling");
                 Column.AddLine().ShowPlain(FromDismantling);
+                Column.AddLine().ShowPlain(FromBreaking);
             }
         }
 

@@ -31,7 +31,7 @@ A chain of quests. An NPC of the camp explains each step in a few lines and give
 | 3 | Kill a few rats | picking up loot, the inventory, the auto-attack, holding a place |
 | 4 | Put on the reward of step 3, reach level 2 and learn a skill | wearing gear, learning a skill, putting it on the skill bar |
 | 5 | Kill more rats | autobattle, looping skills |
-| 6 | Kill vipers | poison, potions |
+| 6 | Kill vipers | poison, potions, the wiki |
 | 7 | Kill foxes | enemies that help their own |
 | 8 | Kill big rats | enemies that attack first |
 | 9 | Kill the rat king in its cellar | a boss |

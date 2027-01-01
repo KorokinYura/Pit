@@ -156,7 +156,8 @@ def wiki_block():
                    "note": "a part's header, two lines high with the room around it; right: 'Chance per kill' over Drops and "
                            "Dropped by, a rare list's chance over it ('?' while all of it is closed)"},
         "lines": {"x": 6, "w": 294, "pitch": LINE, "color": "text", "value": {"right": 0, "color": "digits"},
-                  "dismantling": "Dismantling equipment of rank 1 or higher gives it.",
+                  "dismantling": ["Dismantling equipment of rank 1 or higher gives it.",
+                                  "Equipment that breaks while being enhanced gives it too."],
                   "noSource": {"text": "No known source.", "color": "disabled", "note": "right under the item's head"},
                   "note": "plain lines: behavior (one wrapped text, 'Fights alone.' in it when nobody helps), then a line "
                           "each: the helpers, places, the seller (no price, the card has it), who drops an item with the "

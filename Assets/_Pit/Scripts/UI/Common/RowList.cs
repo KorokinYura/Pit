@@ -7,7 +7,7 @@ using UnityEngine;
 namespace Pit.UI.Common
 {
     /// <summary>
-    /// A list of pooled rows, one pitch apart down its scroll's content (the quests' and the forge's recipes): only the rows
+    /// A list of pooled rows, one pitch apart down its scroll's content: only the rows
     /// shown at once exist, made once, moved and drawn again when the list scrolls by a row or what it shows changed, and a
     /// scrolled list never shows an empty row under its last. A plain class a view makes in its Attach from its own
     /// serialized fields, as <see cref="SlotGrid"/>; it says which place each row shows, its owner draws them.

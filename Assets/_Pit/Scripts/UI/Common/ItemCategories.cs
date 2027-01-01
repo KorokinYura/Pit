@@ -72,7 +72,7 @@ namespace Pit.UI.Common
 
         /// <summary>
         /// Whether a filter shows an item: All shows everything without a lookup, any other its own category's items. The
-        /// filter's one rule, for the Sell tab's order and Buy's goods.
+        /// filter's one rule.
         /// </summary>
         public bool Shows(ItemCategory filter, ContentId item)
         {

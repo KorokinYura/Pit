@@ -605,7 +605,7 @@ namespace Pit.Tests.PlayMode
             Assert.That(view.Details.GetComponentsInChildren<ValueLineView>().Select(line => line.Name.Text.text == WikiEntry.ClosedName).Distinct().Count(), Is.EqualTo(2), "open lines and closed ones");
             yield return ShootWindow(WindowId.Wiki, Entity.Null, "174-wiki-item");
 
-            // Of those a new game can make of several things, the one with the longest card, a set's piece if there is one.
+            // Of those a new game can make of several things, the one with the longest card.
             var words = _game.Container.Resolve<ItemText>();
             var body = new StringBuilder();
             int LengthOf(ContentId id)
@@ -5402,26 +5402,9 @@ namespace Pit.Tests.PlayMode
         private void WriteDiscoveries(Entity discoveries, MetEnemy[] met, FoundDrop[] found, FoundItem[] items)
         {
             var entityManager = _game.World.EntityManager;
-            var enemies = entityManager.GetBuffer<MetEnemy>(discoveries);
-            enemies.Clear();
-            foreach (var enemy in met)
-            {
-                enemies.Add(enemy);
-            }
-
-            var drops = entityManager.GetBuffer<FoundDrop>(discoveries);
-            drops.Clear();
-            foreach (var drop in found)
-            {
-                drops.Add(drop);
-            }
-
-            var open = entityManager.GetBuffer<FoundItem>(discoveries);
-            open.Clear();
-            foreach (var item in items)
-            {
-                open.Add(item);
-            }
+            entityManager.GetBuffer<MetEnemy>(discoveries).CopyFrom(met);
+            entityManager.GetBuffer<FoundDrop>(discoveries).CopyFrom(found);
+            entityManager.GetBuffer<FoundItem>(discoveries).CopyFrom(items);
         }
 
         /// <summary>The header as a build without the dev tools has it; the tear-down puts the wrench back.</summary>
