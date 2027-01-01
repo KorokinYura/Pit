@@ -290,6 +290,43 @@ namespace Pit.Tests.UI
             Assert.That(window.Equipment[MainHand].Slot.Lit.enabled, Is.True);
         }
 
+        /// <summary>
+        /// The off hand beside a two-handed weapon lights for a shield, with the right to hold both or without it, and the drop
+        /// is one move: with the right both stay, else the weapon goes to the bag. A sword stays unlit: that right is a shield's.
+        /// </summary>
+        [Test]
+        public void DragShield_TwoHandedHeld_OffHandLit_OneMove([Values] bool mayHoldBoth)
+        {
+            _stage.Dispose();
+            _stage = new InventoryStage(hasEnhancement: true, content: new TestContent().CreateWithGuardian());
+            if (mayHoldBoth)
+            {
+                Sim.EntityManager.GetBuffer<KnownSkill>(_stage.Hero).Add(new KnownSkill { SkillId = new ContentId(TestContent.SpearAndShield), Level = 1 });
+            }
+
+            Sim.Equip(_stage.Hero, TestContent.Spear, MainHand);
+            Sim.Put(_stage.Bag, 1, "iron_sword", 1);
+            Sim.Put(_stage.Bag, 2, "wooden_shield", 1);
+            var window = _stage.Open();
+            var offHand = window.Equipment[OffHand];
+            Assert.That(offHand.Slot.Dim.enabled, Is.EqualTo(!mayHoldBoth), "the spear's darker copy");
+
+            _stage.BeginDrag(window.Bag[1]);
+            Assert.That(offHand.Slot.Lit.enabled, Is.False, "a sword");
+            _stage.DropOn(window.Bag[1], window.Bag[1].Slot);
+            _stage.BeginDrag(window.Bag[2]);
+            Assert.That(offHand.Slot.Lit.enabled, Is.True, "a shield");
+            _stage.DropOn(window.Bag[2], offHand.Slot);
+            AssertMoved(_stage.Move(_stage.Bag, 2, "wooden_shield", _stage.Worn, OffHand));
+            _stage.Handle(_stage.Sent.Moves[0]);
+
+            var spear = new ContentId(TestContent.Spear);
+            Assert.That(offHand.Item.Id, Is.EqualTo(new ContentId("wooden_shield")));
+            Assert.That(offHand.Slot.Dim.enabled, Is.False);
+            Assert.That(window.Equipment[MainHand].Item.Id, Is.EqualTo(mayHoldBoth ? spear : default));
+            Assert.That(window.Bag[2].Item.Id, Is.EqualTo(mayHoldBoth ? default : spear));
+        }
+
         [Test]
         public void DropScrollOnItem_MovesAsItem_MergesOrSwaps()
         {

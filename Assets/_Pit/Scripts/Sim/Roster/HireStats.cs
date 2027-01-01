@@ -21,7 +21,7 @@ namespace Pit.Sim.Roster
             var equipment = new NativeArray<EquipmentSlot>(default(EquipmentLayout).Count, Allocator.Temp);
             default(StartingGear).Wear(ref characterClass, equipment);
 
-            // Fresh gear has no enhancement, and no class starts with a passive skill (the content builder refuses one).
+            // Fresh gear has no enhancement, and a passive a class starts with has no modifiers (the content builder refuses one).
             var modifiers = new NativeList<StatModifier>(Allocator.Temp);
             var weapons = default(PermanentStats).Collect(equipment, default, default, ref content, modifiers);
             var baseStats = leveling.CalculateBaseStats(characterClass.BaseStats, characterClass.GrowthPerLevel, 1);

@@ -340,6 +340,13 @@ namespace Pit.Tests.UI
         }
 
         [Test]
+        public void ContentFacts_ShieldBeside_NamesTheWeapons()
+        {
+            AssertLines(_facts.Skill(Id("spear_guard")), "A shield fits the off hand beside: spear.");
+            AssertLines(_facts.Skill(Id("great_guard")), "A shield fits the off hand beside: two-handed sword, spear.");
+        }
+
+        [Test]
         public void Skill_CooldownNotWhole_OneDecimal()
         {
             AssertLines(_facts.Skill(Id("jab")), "Physical damage 80%", "Range 1.2", "Cooldown 2.5 s");
@@ -1141,6 +1148,8 @@ namespace Pit.Tests.UI
                 Weapons = WeaponType.OneHandedSword | WeaponType.TwoHandedAxe | WeaponType.Spear | WeaponType.Shield | WeaponType.PhysicalBow | WeaponType.MagicBow
                     | WeaponType.OneHandedStaff | WeaponType.TwoHandedStaff,
             });
+            content.Skills.Add(new SkillDefinition { Key = "spear_guard", IsPassive = true, ShieldBeside = WeaponType.Spear });
+            content.Skills.Add(new SkillDefinition { Key = "great_guard", IsPassive = true, ShieldBeside = WeaponType.Spear | WeaponType.TwoHandedSword });
             content.Skills.Add(new SkillDefinition
             {
                 Key = "keen_eye",

@@ -3314,6 +3314,10 @@ namespace Pit.Tests.Content
             var packMule = new TestContent().Create();
             Skill(packMule, "pack_mule").Armors = ArmorType.Light;
             AssertSkillThrows(packMule, "pack_mule");
+
+            var beside = new TestContent().CreateWithGuardian();
+            Skill(beside, TestContent.SpearAndShield).Weapons = WeaponType.Spear;
+            AssertSkillThrows(beside, TestContent.SpearAndShield);
         }
 
         /// <summary>Active skills are bound only to weapon types (Yura, 2026-12-21).</summary>
@@ -3548,6 +3552,39 @@ namespace Pit.Tests.Content
             var dualWield = new TestContent().Create();
             Skill(dualWield, "dual_wield").Raises.Add(new SkillLevelDefinition());
             AssertSkillThrows(dualWield, "dual_wield");
+
+            var beside = new TestContent().CreateWithGuardian();
+            Skill(beside, TestContent.SpearAndShield).Raises.Add(new SkillLevelDefinition());
+            AssertSkillThrows(beside, TestContent.SpearAndShield);
+        }
+
+        /// <summary>A shield stands beside two-handed melee weapons only: one hand leaves room for it anyway, and a bow has none.</summary>
+        [Test]
+        public void Build_ShieldBeside_TwoHandedMeleeTypesOnly()
+        {
+            foreach (var types in new[] { WeaponType.Spear, WeaponType.TwoHandedSword | WeaponType.TwoHandedAxe | WeaponType.TwoHandedStaff })
+            {
+                var definitions = new TestContent().Create();
+                Skill(definitions, "dual_wield").ShieldBeside = types;
+                using var blob = new ContentBlobBuilder().Build(definitions);
+                Assert.That(blob.Value.Skills[blob.Value.FindSkill(new ContentId("dual_wield"))].ShieldBeside, Is.EqualTo(types));
+            }
+
+            foreach (var type in new[] { WeaponType.OneHandedSword, WeaponType.OneHandedAxe, WeaponType.OneHandedStaff, WeaponType.Shield, WeaponType.PhysicalBow, WeaponType.MagicBow, (WeaponType)1024 })
+            {
+                var definitions = new TestContent().Create();
+                Skill(definitions, "dual_wield").ShieldBeside = WeaponType.Spear | type;
+                AssertRefusedWith(definitions, "dual_wield", "ShieldBeside");
+            }
+        }
+
+        [Test]
+        public void Build_ShieldBesideOnActiveSkill_Throws()
+        {
+            var definitions = new TestContent().Create();
+            Skill(definitions, "whirlwind").ShieldBeside = WeaponType.Spear;
+
+            AssertSkillThrows(definitions, "whirlwind");
         }
 
         /// <summary>

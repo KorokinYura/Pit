@@ -87,6 +87,23 @@ namespace Pit.Tests.UI.NewGame
             }
         }
 
+        /// <summary>A passive the class starts with is one of its card's skills, told in full as the others are.</summary>
+        [Test]
+        public void StartingPassive_OnTheCard_WithItsTooltip()
+        {
+            TearDown();
+            var (catalog, content) = new TavernContent().Create(_copies);
+            content.Classes.Find(definition => definition.Key == TavernContent.Warrior).Skills.Add("dual_wield");
+            Stage(catalog, content);
+
+            var card = View.Cards.Single();
+            Assert.That(card.Skills, Has.Count.EqualTo(2), "Battle cry and the passive");
+            _stage.Hover(card.Skills[1]);
+
+            Assert.That(_stage.Tooltip.Name.text, Does.Contain("Dual wield"));
+            Assert.That(_stage.Tooltip.Description.text, Does.Contain("A one-handed weapon fits the off hand."));
+        }
+
         /// <summary>The widest shipped texts fit their places: nothing of a card is cut.</summary>
         [Test]
         public void Shipped_CardTexts_FitTheirPlaces()

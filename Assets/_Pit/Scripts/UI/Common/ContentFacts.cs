@@ -491,6 +491,11 @@ namespace Pit.UI.Common
                 NewLine().Append("A one-handed weapon fits the off hand.");
             }
 
+            if (skill.ShieldBeside != WeaponType.None)
+            {
+                default(GearNames).AppendWeapons(NewLine().Append("A shield fits the off hand beside: "), skill.ShieldBeside).Append('.');
+            }
+
             if (!skill.UpgradedSkillId.IsNone)
             {
                 AppendUpgrade(ref blob, ref skill, ref blob.Skills[blob.FindSkill(skill.UpgradedSkillId)]);

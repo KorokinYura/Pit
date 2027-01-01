@@ -144,15 +144,36 @@ namespace Pit.Tests.Content
             Assert.That((gear[0].Slot, gear[1].Slot), Is.EqualTo((layout.SlotOf(EquipmentSlotKind.Cloak), layout.SlotOf(EquipmentSlotKind.Helmet))));
         }
 
-        /// <summary>No class starts with Dual wield, so no starting gear puts a weapon into the off hand.</summary>
+        /// <summary>Starting gear puts a weapon into the off hand only for a class that starts with a passive that allows it.</summary>
         [Test]
-        public void Content_StartingGearTwoWeapons_Refused()
+        public void Content_StartingGearTwoWeapons_OnlyWithAStartingPassiveForIt()
         {
             var definitions = new TestContent().Create();
             Class(definitions, "warrior").StartingGear.AddRange(new[] { "rusty_sword", "rusty_sword" });
 
             Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>()
-                .With.Message.StartsWith("Class 'warrior' starts with a weapon in the off hand, but no class starts with Dual wield."));
+                .With.Message.StartsWith("Class 'warrior' starts with a weapon in the off hand, but with no skill that allows one there (AllowsDualWield)."));
+
+            Class(definitions, "warrior").Skills.Add("dual_wield");
+            Assert.That(StartingSlots(definitions, "warrior"), Is.EqualTo(new[] { 0, 1 }));
+        }
+
+        /// <summary>The hands of the starting gear follow the class's starting skills, in either order of the list.</summary>
+        [Test]
+        public void Content_StartingSpearAndShield_OnlyWithAStartingPassiveForIt()
+        {
+            var definitions = new TestContent().CreateWithGuardian();
+            Assert.That(StartingSlots(definitions, "guardian"), Is.EqualTo(new[] { 0, 1 }));
+
+            Class(definitions, "guardian").StartingGear = new List<string> { "wooden_shield", "leather_cap", TestContent.Spear };
+            Assert.That(StartingSlots(definitions, "guardian"), Is.EqualTo(new[] { 1, 2, 0 }));
+
+            Class(definitions, "warrior").StartingGear.AddRange(new[] { TestContent.Spear, "wooden_shield" });
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("'warrior'").And.Message.Contains("no free slot"));
+
+            var greatAxe = new TestContent().CreateWithGuardian();
+            Item(greatAxe, TestContent.Spear).Weapon = WeaponType.TwoHandedAxe;
+            Assert.That(() => new ContentBlobBuilder().Build(greatAxe), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("'guardian'").And.Message.Contains("no free slot"), "a type the passive doesn't name");
         }
 
         [Test]
@@ -2301,6 +2322,13 @@ namespace Pit.Tests.Content
         private ItemDefinition Item(ContentDefinitions definitions, string key)
         {
             return definitions.Items.Find(item => item.Key == key);
+        }
+
+        /// <summary>The slots a class's starting gear takes, in the list's order.</summary>
+        private int[] StartingSlots(ContentDefinitions definitions, string classKey)
+        {
+            using var blob = new ContentBlobBuilder().Build(definitions);
+            return blob.Value.Classes[blob.Value.FindClass(new ContentId(classKey))].StartingGear.ToArray().Select(gear => gear.Slot).ToArray();
         }
 
         private void AssertBuildThrows(ContentDefinitions definitions, string key)

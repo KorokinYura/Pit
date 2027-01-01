@@ -419,6 +419,8 @@ namespace Pit.Sim.Content
         public int InventorySlotBonus;
         /// <summary>A passive: while it is known, a one-handed weapon fits the off hand.</summary>
         public bool AllowsDualWield;
+        /// <summary>A passive: the two-handed weapons its owner may hold with a shield; None for none (HandRights).</summary>
+        public WeaponType ShieldBeside;
         /// <summary>A passive: the skill it upgrades while it is known and its requirements are met (SkillUpgrades); none for no upgrade.</summary>
         public ContentId UpgradedSkillId;
         /// <summary>An upgrade: hits added to each use of the upgraded skill.</summary>

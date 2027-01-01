@@ -1,3 +1,4 @@
+using System.Linq;
 using NUnit.Framework;
 using Pit.Sim.Content;
 using Pit.Sim.Items;
@@ -260,6 +261,37 @@ namespace Pit.Tests.Items
             Assert.That(fit.Fits(EquipmentType.Helmet, EquipmentSlotKind.Helmet), Is.True);
             Assert.That(fit.Fits(EquipmentType.Helmet, EquipmentSlotKind.Armor), Is.False);
             Assert.That(fit.Fits(EquipmentType.None, EquipmentSlotKind.MainHand), Is.False);
+        }
+
+        /// <summary>Which hands may stand together: without a right, with Dual wield, with a shield beside a spear, and with both.</summary>
+        [Test]
+        public void AreHandsValid_ByTheRights()
+        {
+            var none = default(HandRights);
+            var dual = new HandRights { DualWield = true };
+            var beside = new HandRights { ShieldBeside = WeaponType.Spear };
+            var both = new HandRights { DualWield = true, ShieldBeside = WeaponType.Spear };
+            var cases = new (WeaponType Main, WeaponType Off, HandRights[] Allowed)[]
+            {
+                (WeaponType.None, WeaponType.None, new[] { none, dual, beside, both }),
+                (WeaponType.Spear, WeaponType.None, new[] { none, dual, beside, both }),
+                (WeaponType.None, WeaponType.Shield, new[] { none, dual, beside, both }),
+                (WeaponType.OneHandedSword, WeaponType.Shield, new[] { none, dual, beside, both }),
+                (WeaponType.None, WeaponType.OneHandedSword, new[] { dual, both }),
+                (WeaponType.OneHandedSword, WeaponType.OneHandedAxe, new[] { dual, both }),
+                (WeaponType.Spear, WeaponType.Shield, new[] { beside, both }),
+                (WeaponType.Spear, WeaponType.OneHandedSword, new HandRights[0]),
+                (WeaponType.TwoHandedSword, WeaponType.Shield, new HandRights[0]),
+                (WeaponType.PhysicalBow, WeaponType.Shield, new HandRights[0]),
+            };
+            var fit = default(EquipmentFit);
+            foreach (var (main, off, allowed) in cases)
+            {
+                foreach (var rights in new[] { none, dual, beside, both })
+                {
+                    Assert.That(fit.AreHandsValid(fit.EquipmentTypeOf(main), main, fit.EquipmentTypeOf(off), rights), Is.EqualTo(allowed.Contains(rights)), $"{main} and {off}, dual wield {rights.DualWield}, a shield beside {rights.ShieldBeside}");
+                }
+            }
         }
 
         [Test]

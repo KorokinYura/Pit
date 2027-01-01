@@ -101,14 +101,16 @@ namespace Pit.Presentation.Items
             return isChanged;
         }
 
-        /// <summary>The hand rules' facts the window draws with, from EquipmentFit (no copy of the rule here).</summary>
+        /// <summary>The hand rules' facts the window draws with, from EquipmentFit (no copy of the rule here); after ReadEquipment.</summary>
         private bool ReadHands(ItemsSnapshot items, ContentId mainHand, ref ContentBlob blob)
         {
             var fit = default(EquipmentFit);
             int mainHandItem = mainHand.IsNone ? -1 : blob.FindItem(mainHand);
-            bool isOffHandBlocked = mainHandItem >= 0 && fit.BlocksOffHand(blob.Items[mainHandItem].Equipment);
-            bool mayDualWield = fit.AllowsDualWield(ref blob, _entityManager.GetBuffer<KnownSkill>(_character, true));
-            return items.SetHands(mayDualWield, isOffHandBlocked);
+            bool isOffHandEmpty = items.Equipment[default(EquipmentLayout).SlotOf(EquipmentSlotKind.OffHand)].Id.IsNone;
+            var rights = fit.RightsOf(ref blob, _entityManager.GetBuffer<KnownSkill>(_character, true));
+            bool isOffHandBlocked = isOffHandEmpty && mainHandItem >= 0
+                && !fit.AreHandsValid(blob.Items[mainHandItem].Equipment, blob.Items[mainHandItem].Weapon, EquipmentType.Shield, rights);
+            return items.SetHands(rights, isOffHandBlocked);
         }
 
         /// <summary>The set pieces worn, asked of SetPieces (no count of them here).</summary>

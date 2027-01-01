@@ -1,22 +1,21 @@
 #nullable enable
 using System;
-using System.Collections.Generic;
 using System.Globalization;
 using Pit.Sim.Stats;
 
 namespace Pit.Sim.Content
 {
     /// <summary>
-    /// The bake checks a class and an enemy share: their stats, their body and the skills they list.
+    /// The bake checks a class and an enemy share: their stats, their body and their basic attack.
     /// </summary>
     internal sealed class UnitContentChecks
     {
-        /// <summary>A passive skill is never used, so it can't be a basic attack or a skill a unit uses.</summary>
-        public void RejectPassive(string basicAttackKey, List<string> skillKeys, KnownIds ids, string ownerKey)
+        /// <summary>A passive skill is never used, so it can't be a basic attack.</summary>
+        public void RejectPassiveAttack(string basicAttackKey, KnownIds ids, string ownerKey)
         {
-            if (ids.PassiveSkills.Contains(new ContentId(basicAttackKey)) || skillKeys.Exists(key => ids.PassiveSkills.Contains(new ContentId(key))))
+            if (ids.PassiveSkills.Contains(new ContentId(basicAttackKey)))
             {
-                throw new ArgumentOutOfRangeException(nameof(skillKeys), $"'{ownerKey}' lists a passive skill as a basic attack or a skill; passive skills are only learned.");
+                throw new ArgumentOutOfRangeException(nameof(basicAttackKey), $"'{ownerKey}' has the passive skill '{basicAttackKey}' as its basic attack; a passive skill is never used.");
             }
         }
 

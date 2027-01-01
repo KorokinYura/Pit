@@ -113,7 +113,7 @@ namespace Pit.Sim.Content
             try
             {
                 ref var root = ref builder.ConstructRoot<ContentBlob>();
-                _classes.BuildClasses(ref builder, ref root, definitions.Classes, definitions.Items, ids);
+                _classes.BuildClasses(ref builder, ref root, definitions.Classes, definitions.Items, definitions.Skills, ids);
                 _skills.BuildSkills(ref builder, ref root, definitions.Skills, ids);
                 _effects.BuildEffects(ref builder, ref root, definitions.Effects, ids);
                 _effects.RejectBadChances(definitions);

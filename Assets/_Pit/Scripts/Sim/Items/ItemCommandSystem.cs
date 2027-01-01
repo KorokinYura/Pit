@@ -25,8 +25,8 @@ namespace Pit.Sim.Items
     /// split inside it. Only a character's own inventory or equipment
     /// can equip it: the whole stack moves and displaces what the slot holds (and the other hand when two-handed rules
     /// demand it) back into the source container. A move that can't be completed, or that would break the hands
-    /// (EquipmentFit.AreHandsValid: a two-handed weapon next to an off-hand item, or a weapon in the off hand of a
-    /// character that knows no dual-wield skill), is rejected and leaves every container as it was. Changed equipment
+    /// (EquipmentFit.AreHandsValid: a two-handed weapon next to an off-hand item, or a weapon in the off hand, without
+    /// the known skill that allows it), is rejected and leaves every container as it was. Changed equipment
     /// flags the owner's permanent stats. A fallen character takes no orders: any move from or to its containers is
     /// rejected (only the unload, UnloadInventorySystem, moves its items).
     /// </summary>
@@ -163,6 +163,8 @@ namespace Pit.Sim.Items
         /// </summary>
         private struct ItemMover
         {
+            private const string NoRoomForDisplaced = "No room for the replaced items.";
+
             /// <summary>The containers read-only, for every read.</summary>
             public ItemContainers Seen;
             /// <summary>The containers read-write, only through Write and Edit.</summary>
@@ -240,12 +242,12 @@ namespace Pit.Sim.Items
                 bool isMoved = TryApply(request, stack, count, out reason);
 
                 // Displaced items return to the source by slot fit alone, which can't see the other hand.
-                if (isMoved && (!AreHandsValid(from, true) || !AreHandsValid(to, true)))
+                if (isMoved && (!AreHandsValid(from, mayDualWieldAnyway: true) || !AreHandsValid(to, mayDualWieldAnyway: true)))
                 {
                     reason = "A two-handed weapon needs a free off hand.";
                     isMoved = false;
                 }
-                else if (isMoved && (!IsOffHandAllowed(from) || !IsOffHandAllowed(to)))
+                else if (isMoved && (!AreHandsValid(from) || !AreHandsValid(to)))
                 {
                     reason = ItemRefusals.OffHandWeapon;
                     isMoved = false;
@@ -327,10 +329,9 @@ namespace Pit.Sim.Items
             }
 
             /// <summary>
-            /// Puts the whole stack into an equipment slot. Displaced: the slot's item, the off-hand item for a two-handed
-            /// weapon in the main hand, and a two-handed main-hand weapon for anything in the off hand. The first displaced
-            /// item takes the source slot if it fits there; the rest go anywhere into the source container, which belongs
-            /// to the same character.
+            /// Puts the whole stack into an equipment slot. Displaced: the slot's item, and the other hand's when the two
+            /// can't stand together (MayStandBeside). The first displaced item takes the source slot if it fits there; the
+            /// rest go anywhere into the source container, which belongs to the same character.
             /// </summary>
             private bool TryEquip(in ItemContainerRef from, int fromSlot, in ItemStack stack, in ItemContainerRef to, int toSlot, out FixedString128Bytes reason)
             {
@@ -341,35 +342,41 @@ namespace Pit.Sim.Items
                     return false;
                 }
 
-                bool isSameContainer = from.Equals(to);
+                var kind = SeenEquipment[to.Owner][toSlot].Kind;
+                var rights = RightsOf(to.Owner);
                 var displacedSlots = new FixedList32Bytes<int>();
                 if (!Seen.Get(to, toSlot).IsEmpty)
                 {
                     displacedSlots.Add(toSlot);
                 }
 
-                var kind = SeenEquipment[to.Owner][toSlot].Kind;
-                if (kind == EquipmentSlotKind.MainHand && TypeOf(stack.ItemId) == EquipmentType.TwoHandedWeapon)
+                int otherHand = FindOtherHand(to, kind);
+                bool isOwnSlot = from.Equals(to) && otherHand == fromSlot;
+                if (otherHand >= 0 && !isOwnSlot && !MayStandBeside(to, otherHand, kind, stack.ItemId, rights))
                 {
-                    AddDisplaced(ref displacedSlots, to, FindSlot(to, EquipmentSlotKind.OffHand), isSameContainer ? fromSlot : -1, false);
-                }
-                else if (kind == EquipmentSlotKind.OffHand)
-                {
-                    AddDisplaced(ref displacedSlots, to, FindSlot(to, EquipmentSlotKind.MainHand), isSameContainer ? fromSlot : -1, true);
-                }
-
-                if (kind == EquipmentSlotKind.OffHand
-                    && !default(EquipmentFit).AreHandsValid(EquipmentType.None, TypeOf(stack.ItemId), MayDualWield(to.Owner))
-                    && IsDisplacedIntoSource(from, fromSlot, to, displacedSlots))
-                {
-                    reason = ItemRefusals.OffHandWeapon;
-                    return false;
+                    displacedSlots.Add(otherHand);
                 }
 
                 var displaced = new FixedList128Bytes<ItemStack>();
                 for (int i = 0; i < displacedSlots.Length; i++)
                 {
                     displaced.Add(Seen.Get(to, displacedSlots[i]));
+                }
+
+                if (!HasRoomFor(from, fromSlot, displaced))
+                {
+                    reason = NoRoomForDisplaced;
+                    return false;
+                }
+
+                if (kind == EquipmentSlotKind.OffHand && !default(EquipmentFit).AreHandsValid(EquipmentType.None, WeaponType.None, TypeOf(stack.ItemId), rights))
+                {
+                    reason = ItemRefusals.OffHandWeapon;
+                    return false;
+                }
+
+                for (int i = 0; i < displacedSlots.Length; i++)
+                {
                     Write(to, displacedSlots[i], default);
                 }
 
@@ -387,9 +394,10 @@ namespace Pit.Sim.Items
 
                 for (int i = first; i < displaced.Length; i++)
                 {
+                    // HasRoomFor has asked for this room, so only a slip there comes here; the move is then undone.
                     if (!TryPlaceAnywhere(from, displaced[i]))
                     {
-                        reason = "No room for the replaced items.";
+                        reason = NoRoomForDisplaced;
                         return false;
                     }
                 }
@@ -397,14 +405,54 @@ namespace Pit.Sim.Items
                 return true;
             }
 
-            /// <summary>
-            /// Whether the source slot alone takes everything displaced. Otherwise placing the rest may fail, and that
-            /// reason comes before the hands' one, so such a move is checked after its writes.
-            /// </summary>
-            private bool IsDisplacedIntoSource(in ItemContainerRef from, int fromSlot, in ItemContainerRef to, in FixedList32Bytes<int> displacedSlots)
+            /// <summary>The off hand for the main hand, the main hand for the off hand, and -1 for any other slot.</summary>
+            private int FindOtherHand(in ItemContainerRef container, EquipmentSlotKind kind)
             {
-                return displacedSlots.Length == 0
-                    || (displacedSlots.Length == 1 && Seen.Accepts(from, fromSlot, Seen.Get(to, displacedSlots[0]), Content));
+                return kind switch
+                {
+                    EquipmentSlotKind.MainHand => FindSlot(container, EquipmentSlotKind.OffHand),
+                    EquipmentSlotKind.OffHand => FindSlot(container, EquipmentSlotKind.MainHand),
+                    _ => -1,
+                };
+            }
+
+            /// <summary>
+            /// Whether what the other hand holds stays there when the item comes into the hand of <paramref name="kind"/>. A
+            /// weapon in the off hand without the right to dual wield isn't asked here: it displaces nothing, it is refused.
+            /// </summary>
+            private bool MayStandBeside(in ItemContainerRef container, int otherHand, EquipmentSlotKind kind, ContentId itemId, HandRights rights)
+            {
+                rights.DualWield = true;
+                var heldId = Seen.Get(container, otherHand).ItemId;
+                var (main, off) = kind == EquipmentSlotKind.MainHand ? (itemId, heldId) : (heldId, itemId);
+                return default(EquipmentFit).AreHandsValid(TypeOf(main), WeaponOf(main), TypeOf(off), rights);
+            }
+
+            /// <summary>
+            /// Whether the source takes everything displaced, as TryEquip puts it there: the first into the moved item's own
+            /// slot if it fits there, each other one into a free slot.
+            /// </summary>
+            private bool HasRoomFor(in ItemContainerRef from, int fromSlot, in FixedList128Bytes<ItemStack> displaced)
+            {
+                int first = displaced.Length > 0 && Seen.Accepts(from, fromSlot, displaced[0], Content) ? 1 : 0;
+                if (from.Kind == ContainerKind.Inventory && Seen.GetInventory(from, Content).CountFree() < displaced.Length - first)
+                {
+                    return false;
+                }
+
+                for (int i = first; i < displaced.Length; i++)
+                {
+                    // From one worn slot to another at most one item is displaced, so no two look for the same free slot.
+                    bool isTaken = from.Kind == ContainerKind.Inventory
+                        ? Seen.GetInventory(from, Content).CanAcceptAny(displaced[i].ItemId)
+                        : FindFreeSlot(from, displaced[i]) >= 0;
+                    if (!isTaken)
+                    {
+                        return false;
+                    }
+                }
+
+                return true;
             }
 
             /// <summary>
@@ -557,7 +605,7 @@ namespace Pit.Sim.Items
                 }
 
                 var fit = default(EquipmentFit);
-                bool mayTakeOffHand = fit.AreHandsValid(EquipmentType.None, type, MayDualWield(container.Owner));
+                bool mayTakeOffHand = fit.AreHandsValid(EquipmentType.None, WeaponType.None, type, RightsOf(container.Owner));
                 int offHand = mayTakeOffHand ? -1 : FindSlot(container, EquipmentSlotKind.OffHand);
                 int fitting = -1;
                 int count = Seen.SlotCount(container);
@@ -589,37 +637,29 @@ namespace Pit.Sim.Items
                     return Edit(container).TryPlace(stack);
                 }
 
+                int slot = FindFreeSlot(container, stack);
+                if (slot < 0)
+                {
+                    return false;
+                }
+
+                Write(container, slot, stack);
+                return true;
+            }
+
+            /// <summary>The first empty slot that accepts the stack, or -1.</summary>
+            private int FindFreeSlot(in ItemContainerRef container, in ItemStack stack)
+            {
                 int count = Seen.SlotCount(container);
                 for (int slot = 0; slot < count; slot++)
                 {
                     if (Seen.Get(container, slot).IsEmpty && Seen.Accepts(container, slot, stack, Content))
                     {
-                        Write(container, slot, stack);
-                        return true;
+                        return slot;
                     }
                 }
 
-                return false;
-            }
-
-            /// <summary>
-            /// Adds a hand slot to the displaced ones when it holds an item (only a two-handed weapon when
-            /// <paramref name="onlyTwoHanded"/>), unless it is the moving item's own slot.
-            /// </summary>
-            private void AddDisplaced(ref FixedList32Bytes<int> displacedSlots, in ItemContainerRef container, int slot, int movingSlot, bool onlyTwoHanded)
-            {
-                if (slot < 0 || slot == movingSlot)
-                {
-                    return;
-                }
-
-                var held = Seen.Get(container, slot);
-                if (held.IsEmpty || (onlyTwoHanded && TypeOf(held.ItemId) != EquipmentType.TwoHandedWeapon))
-                {
-                    return;
-                }
-
-                displacedSlots.Add(slot);
+                return -1;
             }
 
             private void TakeFrom(in ItemContainerRef container, int slot, in ItemStack stack, int count)
@@ -649,6 +689,12 @@ namespace Pit.Sim.Items
                 return index < 0 ? EquipmentType.None : Content.Value.Items[index].Equipment;
             }
 
+            private WeaponType WeaponOf(ContentId itemId)
+            {
+                int index = Content.Value.FindItem(itemId);
+                return index < 0 ? WeaponType.None : Content.Value.Items[index].Weapon;
+            }
+
             private int MaxStackOf(ContentId itemId)
             {
                 int index = Content.Value.FindItem(itemId);
@@ -656,7 +702,8 @@ namespace Pit.Sim.Items
             }
 
             /// <summary>The hands of an equipment container as EquipmentFit.AreHandsValid has them; any other container has none.</summary>
-            private bool AreHandsValid(in ItemContainerRef container, bool mayDualWield)
+            /// <param name="mayDualWieldAnyway">Leaves out the right to dual wield, which has a refusal of its own.</param>
+            private bool AreHandsValid(in ItemContainerRef container, bool mayDualWieldAnyway = false)
             {
                 if (container.Kind != ContainerKind.Equipment)
                 {
@@ -665,20 +712,21 @@ namespace Pit.Sim.Items
 
                 int mainHand = FindSlot(container, EquipmentSlotKind.MainHand);
                 int offHand = FindSlot(container, EquipmentSlotKind.OffHand);
-                return mainHand < 0 || offHand < 0
-                    || default(EquipmentFit).AreHandsValid(TypeOf(Seen.Get(container, mainHand).ItemId), TypeOf(Seen.Get(container, offHand).ItemId), mayDualWield);
+                if (mainHand < 0 || offHand < 0)
+                {
+                    return true;
+                }
+
+                var rights = RightsOf(container.Owner);
+                rights.DualWield |= mayDualWieldAnyway;
+                var mainId = Seen.Get(container, mainHand).ItemId;
+                return default(EquipmentFit).AreHandsValid(TypeOf(mainId), WeaponOf(mainId), TypeOf(Seen.Get(container, offHand).ItemId), rights);
             }
 
-            /// <summary>Whether an equipment container's off hand holds no one-handed weapon its character may not dual wield; any other container's does.</summary>
-            private bool IsOffHandAllowed(in ItemContainerRef container)
+            /// <summary>What a character's known skills allow its hands.</summary>
+            private HandRights RightsOf(Entity character)
             {
-                return container.Kind != ContainerKind.Equipment || AreHandsValid(container, MayDualWield(container.Owner));
-            }
-
-            /// <summary>Whether a character knows a skill that lets a one-handed weapon into the off hand.</summary>
-            private bool MayDualWield(Entity character)
-            {
-                return KnownSkills.TryGetBuffer(character, out var known) && default(EquipmentFit).AllowsDualWield(ref Content.Value, known);
+                return KnownSkills.TryGetBuffer(character, out var known) ? default(EquipmentFit).RightsOf(ref Content.Value, known) : default;
             }
 
             private void Write(in ItemContainerRef container, int slot, in ItemStack stack)

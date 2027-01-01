@@ -129,6 +129,8 @@ namespace Pit.ContentAssets
         public int InventorySlotBonus;
         [Tooltip("A passive only: while the character knows it, a one-handed weapon fits the off hand.")]
         public bool AllowsDualWield;
+        [Tooltip("A passive only: while the character knows it, a shield fits the off hand beside a weapon of one of these types. Two-handed melee weapons only; none: a two-handed weapon needs the off hand empty.")]
+        public WeaponType ShieldBeside;
         [Tooltip("A passive only: the active skill it makes better while the character knows it and meets this passive's own requirements; several upgrades of one skill add up. An active skill used on enemies, never a basic attack or a toggle. An upgrade has no raises. None: no upgrade.")]
         public SkillAsset? UpgradedSkill;
         [Range(0, ContentBlobBuilder.MaxHitCount)]
@@ -150,12 +152,12 @@ namespace Pit.ContentAssets
         [Tooltip("A toggle only: mana taken every second while it works, in hundredths of a point (50 is half a point). Without that much it falls asleep.")]
         public int ManaDrain;
         [Header("Requirements")]
-        [Tooltip("Usable (a passive: works) only while the character holds a weapon of one of these types, in either hand; none: no weapon needed. Never on a basic attack, a consumable's use skill, an enemy's skill, or a passive that allows dual wield or adds inventory slots.")]
+        [Tooltip("Usable (a passive: works) only while the character holds a weapon of one of these types, in either hand; none: no weapon needed. Never on a basic attack, a consumable's use skill, an enemy's skill, or a passive that gives the hands a right or adds inventory slots.")]
         public WeaponType Weapons;
         [Tooltip("A passive only: works only while the character's body armor is of one of these types; none: any armor or none.")]
         public ArmorType Armors;
         [Header("Levels")]
-        [Tooltip("The fields above are level 1; these are levels 2 and up, in order, each with its needs. Empty: one level. Never on a basic attack, an enemy's skill, a consumable's use skill, or a passive that allows dual wield or adds inventory slots.")]
+        [Tooltip("The fields above are level 1; these are levels 2 and up, in order, each with its needs. Empty: one level. Never on a basic attack, an enemy's skill, a consumable's use skill, or a passive that gives the hands a right or adds inventory slots.")]
         public List<SkillLevelEntry> Raises = new List<SkillLevelEntry>();
     }
 }

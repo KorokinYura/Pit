@@ -817,6 +817,7 @@ namespace Pit.Tests.Authoring
             toughness.PassiveModifiers.Add(new StatModifierEntry { Stat = StatType.MaxHp, Percent = 10 });
             toughness.InventorySlotBonus = 5;
             toughness.AllowsDualWield = true;
+            toughness.ShieldBeside = WeaponType.Spear;
             var book = Create<ItemAsset>("toughness_book");
             book.Kind = ItemKind.SkillBook;
             book.Rarity = ItemRarity.Epic;
@@ -839,6 +840,7 @@ namespace Pit.Tests.Authoring
             Assert.That(passive.PassiveModifiers[0].Percent, Is.EqualTo(10));
             Assert.That(passive.InventorySlotBonus, Is.EqualTo(5));
             Assert.That(passive.AllowsDualWield, Is.True);
+            Assert.That(passive.ShieldBeside, Is.EqualTo(WeaponType.Spear));
             Assert.That(content.Items[0].Rarity, Is.EqualTo(ItemRarity.Epic));
         }
 

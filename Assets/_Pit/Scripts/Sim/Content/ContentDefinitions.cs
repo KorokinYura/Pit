@@ -196,6 +196,8 @@ namespace Pit.Sim.Content
         public int InventorySlotBonus;
         /// <summary>Only for passive skills: while it is known, a one-handed weapon fits the off hand (EquipmentFit.AreHandsValid).</summary>
         public bool AllowsDualWield;
+        /// <summary>Only for passive skills: while it is known, a shield fits the off hand beside a two-handed melee weapon of one of these types (EquipmentFit.AreHandsValid).</summary>
+        public WeaponType ShieldBeside;
         /// <summary>
         /// Only for passive skills: the skill this one upgrades (SkillUpgrades), an active one used on enemies that is no toggle
         /// and nobody's basic attack; null for none. An upgrade gives extra hits, extra area or both, and has no raises.
