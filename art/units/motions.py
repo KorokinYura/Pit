@@ -237,6 +237,12 @@ def _block(name, i):
     return replace(READY[name], off_hand=off_hand, yaw=yaw, lean=lean, bob=bob)
 
 
+# Both blades crossed before the chest catch the blow, give way a little, then fling it aside.
+_PARRY = [_lunge(.5, main_hand=(24, 14.6, 4), main_way=(-18, 0), off_hand=(9, 22.6, 14), off_way=(64, 0), yaw=46, lean=1, bob=-1),
+          _lunge(-.1, main_hand=(22, 14.6, 4), main_way=(-26, 0), off_hand=(6, 23, 14), off_way=(58, 0), yaw=50, lean=-2.4, bob=-2),
+          _lunge(.3, main_hand=(23.6, 16.8, 4), main_way=(-12, 0), off_hand=(8.4, 24.6, 14), off_way=(58, 0), yaw=46, lean=-.6, bob=-1),
+          _lunge(1, main_hand=(22.6, 24, 0), main_way=(58, 4), off_hand=(-10, 22, 9), off_way=(-52, 10), yaw=22, lean=2, bob=-.6),
+          _lunge(.4, main_hand=(17.4, 17.4, 1), main_way=(48, 6), off_hand=(-9, 16.4, 10.6), off_way=(-50, 8), yaw=27, lean=.6)]
 _SHOT = [_lunge(.4, main_hand=(18.6, 20, 1), off_hand=(4, 19.6, 10), draw=.35, yaw=26),
          _lunge(.7, main_hand=(23, 23, 0), off_hand=(-1.4, 23.4, 10), draw=1, yaw=14, lean=-.6),
          _lunge(.7, main_hand=(23, 23, 0), off_hand=(-7.6, 24.8, 7), draw=0, yaw=14, lean=-1),
