@@ -53,7 +53,9 @@ The list, the order and what ties each to the siege: **[Yura]**. The names, the 
 ### The old forest (planned)
 
 - Old dark oaks, moss, ferns and clearings with stumps, in dim light.
-- **[Yura]** **Wolves** are passive and social, and stronger than boars. **Spiders** are aggressive and alone, with the viper's poison. **Bears** are rare and passive, the strongest there, with a swipe at everyone in front.
+- **Wolves [Yura]** are passive and social, and stronger than boars.
+- **Spiders [Yura]** are aggressive and alone, with the viper's poison.
+- **Bears [Yura]** are rare and passive, the strongest there, with a swipe at everyone in front.
 - **Looters** are its weak bandits, Rask's men who robbed the castle: aggressive, social, one kind, without archers. **[Yura]** They drop Greywatch steel rarely (1 in 500), and each of Hask's two side quests gives one sure steel. **[Yura]** They drop iron ore often.
 
 ## Bosses

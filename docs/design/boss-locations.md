@@ -20,7 +20,7 @@
 
 ## Entering
 
-- **From the village:** in the send window the player picks the location, then the group, then sees the key requirement (how many keys there are, in the bags and the stash). **[Yura]**
+- **From the village:** in the send window the player picks the location, then the group, then sees the key requirement (how many keys the stash has). **[Yura]** The bags' keys are counted with it.
 - **By a passage** in a normal location: going through it is an entry like the send window, and without a key the order is refused. **[Yura, 2026-12-09]** The pack leader's den lies deep in the old forest. **[Yura]** Autobattle never goes through one.
 - A run entered through a passage ends back in the passage's location, at its entry point; a run entered from the send window ends in the hub. A wiped-out group comes back to the hub from either with its members alive, as by Recall. **[Yura, 2026-12-09]**
 - **After the demo [Yura]: auto re-entry**, a checkbox beside the key requirement. When a run ends and there is still a key, the group enters a new instance by itself, so collected keys are used up without the player. **[Yura]** It stops when the keys run out, when the group is wiped out (so it doesn't burn every key overnight), or when the player recalls the group.
