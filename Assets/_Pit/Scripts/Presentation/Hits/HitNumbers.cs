@@ -38,8 +38,6 @@ namespace Pit.Presentation.Hits
         private const string HitFormat = "{0}";
         private const string HealFormat = "+{0}";
         private const string BlockFormat = "Block {0}";
-        // In hundredths of an em, three of the font's ten pixels: what the space after the word gives up of its six empty ones.
-        private const float WordSpacing = -30f;
 
         private readonly CombatEvents _events;
         private readonly WatchedLocation _watched;
@@ -391,7 +389,7 @@ namespace Pit.Presentation.Hits
             var text = _texts.Create(root, root, _config.NumberOrder);
             // Instead of the one its font brings.
             text.Mesh.fontSharedMaterial = _material;
-            text.Mesh.wordSpacing = WordSpacing;
+            text.Mesh.wordSpacing = _config.NumberWordSpacing;
             return new HitNumberView(root, text);
         }
     }

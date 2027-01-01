@@ -428,9 +428,11 @@ namespace Pit.Tests.Performance
         }
 
         /// <summary>
-        /// The walled crowd with spear and shield in every tank's hands, in Bulwark, every second one looping Shield wall: each bite
-        /// rolls for a block. Prints the hits, the rolls and the blocks, then the crowd system by system beside the same one
-        /// without shields, in Bulwark too, so that both walk and strike alike.
+        /// The walled crowd with spear and shield in every tank's hands, in Bulwark, every second one looping Shield wall. It measures
+        /// a crowd with a toggle and that buff: less than one hit a tick lands on a tank, so the roll for a block is loaded by
+        /// <see cref="WalledLocations_500Units_ShieldsAgainstBows_TickUnderCeiling"/>. Prints the hits, the rolls and the blocks, then the
+        /// crowd system by system beside one without shields, in Bulwark too. The two are different fights, since a block changes who
+        /// lives and what is drawn from the random: their difference is not the cost of a block.
         /// </summary>
         [Test]
         public void WalledLocations_500Units_Shields_TickUnderCeiling()
@@ -441,7 +443,7 @@ namespace Pit.Tests.Performance
         /// <summary>
         /// The crowd of <see cref="WalledLocations_500Units_Shields_TickUnderCeiling"/> shot at as in
         /// <see cref="WalledLocations_500Units_WithBows_TickUnderCeiling"/>: every rat provoked, every second one with a bow, so
-        /// arrows are blocked too.
+        /// arrows are blocked too. Of the two this is the one that loads the roll for a block, with many hits in every tick.
         /// </summary>
         [Test]
         public void WalledLocations_500Units_ShieldsAgainstBows_TickUnderCeiling()
@@ -1443,6 +1445,114 @@ namespace Pit.Tests.Performance
         }
 
         /// <summary>
+        /// The 250 geared characters of <see cref="SyncViews_250_WithLayersAndAnimation_UnderCeiling"/>, 50 of them with spear and
+        /// shield in Bulwark: every second of these walks at a fifth of the speed, which scales the steps and the clip of its view,
+        /// the others stand. The rest walk at the full speed. Every frame is measured, every health bar drawn.
+        /// </summary>
+        [Test]
+        public void SyncViews_250_With50InBulwark_UnderCeiling()
+        {
+            const int characterCount = 250;
+            const int guardianCount = 50;
+            const int warmUpTicks = 10;
+            const int measuredTicks = 50;
+            const int legTicks = 10;
+            var content = new CrowdedContent().Create(1, 1, _locationSize);
+            content.Locations.Find(location => location.Key == "crowd0").SpawnZones.Clear();
+            var shipped = new ShippedContent().Create();
+            content.Items.Add(shipped.Items.Find(item => item.Key == GuardianContent.OldSpear));
+            content.Skills.Add(shipped.Skills.Find(skill => skill.Key == GuardianContent.SpearJab));
+            content.Skills.Add(shipped.Skills.Find(skill => skill.Key == TestContent.SpearAndShield));
+            var bulwark = shipped.Skills.Find(skill => skill.Key == GuardianContent.Bulwark);
+            content.Skills.Add(bulwark);
+            content.Effects.Add(shipped.Effects.Find(effect => effect.Key == bulwark.Effect));
+            // Enough that the stance's drain never puts it to sleep.
+            content.Classes.Find(definition => definition.Key == "warrior").BaseStats.MaxMana = 100_000;
+            // Off from the start: one tick of the AI would send those far from their leader back to it, also after the teleport.
+            using var sim = new SimTestWorld(content, decisions: false);
+            using var rig = new PresentationRig();
+            sim.Tick();
+            sim.ActiveCharacterLimit = characterCount;
+            sim.CharacterLimit = characterCount;
+            var characters = HireGeared(sim, characterCount);
+            var guardians = characters.Take(guardianCount).ToArray();
+            foreach (var guardian in guardians)
+            {
+                sim.Equip(guardian, GuardianContent.OldSpear, _layout.SlotOf(EquipmentSlotKind.MainHand));
+                sim.Equip(guardian, GuardianContent.WoodenShield, _layout.SlotOf(EquipmentSlotKind.OffHand));
+                sim.SetKnownLevel(guardian, TestContent.SpearAndShield, 1);
+                sim.SetKnownLevel(guardian, GuardianContent.Bulwark, 1);
+                // Only a toggle on the bar can be switched on.
+                sim.PutOnBar(guardian, 1, GuardianContent.Bulwark);
+                sim.SwitchToggle(guardian, GuardianContent.Bulwark, true);
+            }
+
+            var group = sim.CreateGroup(characters);
+            sim.SendGroup(group, "crowd0");
+            sim.Observe(group);
+            TickUntilUnitCount(sim, "crowd0", characterCount);
+
+            // In columns and rows where nobody is in anyone's way.
+            for (int i = 0; i < characters.Length; i++)
+            {
+                sim.Teleport(characters[i], new float2(2.5f + 3f * (i % 8), 2f + 0.8f * (i / 8)));
+            }
+
+            var slowWalkers = guardians.Where((_, i) => i % 2 == 0).ToArray();
+            var standing = guardians.Except(slowWalkers).ToArray();
+            var walkers = characters.Except(standing).ToArray();
+            int ticksPerSecond = sim.GetSingleton<SimConfig>().TicksPerSecond;
+            var watched = new WatchedLocation(sim.World);
+            var clock = new TickClock(sim.World);
+            rig.Settings.HealthBars = HealthBarDisplay.Always;
+            using var views = CreateViews(sim, rig, watched, clock, new IsoProjection(rig.Scene), out var bodies);
+            using var ownedBodies = bodies;
+
+            var frameMs = new List<double>();
+            var positions = walkers.Select(sim.LocalPosition).ToArray();
+            int movedViews = 0;
+            int slowWalks = 0;
+            int standingWalks = 0;
+            int frame = 0;
+            for (int tick = 0; tick < warmUpTicks + measuredTicks; tick++)
+            {
+                if (tick % legTicks == 0)
+                {
+                    OrderShuttle(sim, walkers, tick / legTicks % 2 == 0 ? 1f : -1f);
+                }
+
+                sim.Tick();
+                int moved = CountMoved(sim, walkers, positions);
+                movedViews += tick >= warmUpTicks ? moved : 0;
+                for (; frame * ticksPerSecond < (tick + 1) * FramesPerSecond; frame++)
+                {
+                    double ms = SyncAt(watched, clock, views, (float)frame / FramesPerSecond);
+                    if (tick >= warmUpTicks)
+                    {
+                        frameMs.Add(ms);
+                        slowWalks += slowWalkers.Count(unit => IsWalking(views, unit));
+                        standingWalks += standing.Count(unit => IsWalking(views, unit));
+                    }
+                }
+            }
+
+            double millisecondsPerSync = frameMs.Average();
+            double movedShare = (double)movedViews / (measuredTicks * walkers.Length);
+            double slowWalkShare = (double)slowWalks / (frameMs.Count * slowWalkers.Length);
+            TestContext.WriteLine($"[Stress] {views.Visible.Count} visible geared views, {guardianCount} of them with spear and shield in Bulwark ({slowWalkers.Length} walking at a fifth of the speed, {standing.Length} standing; {movedShare:P0} of the walkers moved per tick, {slowWalkShare:P0} of the slow ones in the walk clip per frame, {FramesPerSecond} frames per second, {frameMs.Count} frames): {millisecondsPerSync:F3} ms per view sync (average), worst {frameMs.Max():F3} ms");
+            Assert.That(guardians.Select(guardian => sim.EntityManager.GetComponentData<FinalStats>(guardian).Value.MoveSpeed), Is.All.EqualTo(20), "every one in Bulwark to the end");
+            Assert.That(views.Visible.Count, Is.EqualTo(characterCount), "every character stayed visible");
+            Assert.That(DrawnAsGearedWarriors(views, rig, characters), Is.EqualTo(characterCount), "every view draws its body with its four layers");
+            Assert.That(CountShown(views, guardians, UnitLayer.OffHand), Is.EqualTo(guardianCount), "the shields are drawn");
+            Assert.That(CountHealthBars(views, characters), Is.EqualTo(characterCount), "every health bar drawn");
+            Assert.That(movedShare, Is.GreaterThan(0.95), "the walkers moved during the measured ticks");
+            Assert.That(slowWalkShare, Is.GreaterThan(0.95), "the slow ones are drawn walking");
+            Assert.That(standingWalks, Is.Zero, "those without a way stand");
+            Assert.That(millisecondsPerSync, Is.LessThan(ViewSyncCeilingMs));
+            Assert.That(frameMs.Max(), Is.LessThan(ViewSyncWorstCeilingMs), "the worst measured frame");
+        }
+
+        /// <summary>
         /// A fighting crowd with the AI on, so the measured frames play swings, deaths and corpses: 8 sturdy geared warriors
         /// among 242 rats (250 units at the start). Corpses are drawn on top of the living views and are not counted among
         /// the 250; a fallen rat respawns only after its spawn slot's delay, so fewer than 250 live in later frames (the
@@ -1961,7 +2071,8 @@ namespace Pit.Tests.Performance
         }
 
         /// <summary>
-        /// 150 numbers on screen, every seventh a crit's, each frame a tick with new ones. Once warm a sync allocates nothing, but
+        /// 150 numbers on screen, every seventh a crit's, each frame a tick with new ones, after the shipped prewarm, whose meshes
+        /// have room for the longest text, as the game's have. Once warm a sync allocates nothing, but
         /// for a new number's text (<see cref="AllocationsPerText"/>).
         /// </summary>
         /// <param name="amountOf">The whole points of each hit, by its number.</param>
@@ -1976,6 +2087,8 @@ namespace Pit.Tests.Performance
             float tickSeconds = 1f / sim.GetSingleton<SimConfig>().TicksPerSecond;
             // A number lives NumberSeconds: this many new hits a tick keep about activeCount numbers on screen.
             int hitsPerTick = (int)math.ceil(activeCount * tickSeconds / stage.Rig.Config.NumberSeconds);
+            stage.Rig.Config.HitNumberPrewarm = new ShippedPresentation().LoadConfig().HitNumberPrewarm;
+            stage.Numbers.Prewarm();
             // Enough health that the hero outlives every hit below.
             sim.EntityManager.SetHealth(stage.Hero, 10_000_000);
 
@@ -2254,7 +2367,12 @@ namespace Pit.Tests.Performance
             int deaths = 0;
             var times = stage.Run(isReadTimed: false, Brawl, _ => { }, (_, isTickFrame) =>
             {
-                fewestSparks = Math.Min(fewestSparks, stage.CountSparks());
+                if (hasShields)
+                {
+                    // It looks at every renderer, so the brawl without shields is spared it.
+                    fewestSparks = Math.Min(fewestSparks, stage.CountSparks());
+                }
+
                 if (isTickFrame)
                 {
                     fewestHits = Math.Min(fewestHits, stage.Events.Hits.Count);
@@ -3169,6 +3287,8 @@ namespace Pit.Tests.Performance
 
             return count;
         }
+
+        private bool IsWalking(UnitViews views, Entity unit) => views.TryGetView(unit, out var view) && view.Clip == UnitClip.Walk;
 
         private int CountPlaying(UnitViews views, UnitClip clip)
         {

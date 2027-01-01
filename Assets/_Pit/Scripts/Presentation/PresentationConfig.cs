@@ -441,6 +441,8 @@ namespace Pit.Presentation
         public Color BlockColor;
         [Tooltip("Height of a number's letters (one em), in screen tiles; drawn at the nearest size where a font pixel is whole screen pixels.")]
         public float NumberSize;
+        [Tooltip("Added to the width of a space in a number's text, which only a blocked hit's has, after its word; in hundredths of an em. -30 is three of the font's ten pixels, of the six that a space leaves empty: whole font pixels keep the number crisp. Read when a number's object is made.")]
+        public float NumberWordSpacing;
         [Tooltip("How high above its unit's drawn feet a number starts, in screen tiles: above the body, so it doesn't cover it.")]
         public float NumberStartHeight;
         [Tooltip("The same for a mana number: a height of its own, a number's size or more away from the other, so health and mana that come back in one tick are both read.")]

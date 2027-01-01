@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: bulwark
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.SkillAsset
   DisplayName: Bulwark
-  Description: Braces against every blow, but walks slowly and strikes weakly while it is on and the mana lasts.
+  Description: Braces against blows and blocks more often with a shield, but walks slowly and strikes weakly.
   Icon: {fileID: 21300000, guid: 8579a16da40ba8c40b92fbfea9faf82c, type: 3}
   Category: 50
   Motion: 0

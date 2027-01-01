@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using NUnit.Framework;
+using Pit.Authoring;
 using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
@@ -59,8 +60,6 @@ namespace Pit.Tests.Performance
         /// <summary>Slot 0 has battle_cry, which every tank knows from the start.</summary>
         private const int FirstLoopedSlot = 1;
         private const int GroupSize = 8;
-        /// <summary>As shipped (SimConfigAuthoring); with the test config's 1000 a hit on a Shield wall would not be rolled.</summary>
-        private const int MaxBlockChance = 900;
         /// <summary>Below RetaliationTicks (TestConfig), so a provoked rat never forgets its attacker.</summary>
         private const int ProvokeIntervalTicks = 40;
 
@@ -343,6 +342,7 @@ namespace Pit.Tests.Performance
             }
 
             KeepTankStrength(content);
+            int shippedMaxBlockChance = _arms.Shield.Length > 0 ? ReadShippedMaxBlockChance() : 0;
             using var sim = new SimTestWorld(content);
             using var measured = new MeasuredTime();
             var spawnStopwatch = Stopwatch.StartNew();
@@ -355,7 +355,7 @@ namespace Pit.Tests.Performance
             if (_arms.Shield.Length > 0)
             {
                 var rules = sim.GetSingleton<StatRules>();
-                rules.MaxBlockChance = MaxBlockChance;
+                rules.MaxBlockChance = shippedMaxBlockChance;
                 sim.SetSingleton(rules);
             }
 
@@ -586,6 +586,13 @@ namespace Pit.Tests.Performance
                     zones[zone].Enemy = RatArcher;
                 }
             }
+        }
+
+        /// <summary>The cap the game is baked with; with the test config's 1000 a hit on a Shield wall would not be rolled.</summary>
+        private int ReadShippedMaxBlockChance()
+        {
+            using var subscene = new SimulationSubscene();
+            return subscene.Find<SimConfigAuthoring>().CreateStatRules().MaxBlockChance;
         }
 
         /// <summary>

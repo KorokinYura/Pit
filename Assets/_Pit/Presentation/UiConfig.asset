@@ -168,7 +168,7 @@ MonoBehaviour:
     StartsGroup: 0
   - Stat: 290
     Name: Block chance
-    Description: How often its shield blocks a physical hit.
+    Description: How often its shield blocks a physical hit. Nothing without a shield.
     Format: 10
     IsInTooltipsOnly: 0
     StartsGroup: 0

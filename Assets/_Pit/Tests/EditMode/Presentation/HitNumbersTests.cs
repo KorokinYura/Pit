@@ -214,10 +214,15 @@ namespace Pit.Tests.Presentation
             Assert.That(DrawnHeights(NumberWithText("Block 7")).Bottom, Is.GreaterThan(barTop));
         }
 
-        /// <summary>Whole font pixels, so as crisp as a glyph at every zoom.</summary>
+        /// <summary>Whole font pixels, so as crisp as a glyph at every zoom: six of a plain space, three with what the game ships.</summary>
         [Test]
-        public void BlockedHit_ThreeFontPixelsBetweenTheWordAndTheNumber([Values] bool isCritical)
+        public void BlockedHit_FontPixelsBetweenTheWordAndTheNumber_AsInTheConfig([Values] bool isCritical, [Values] bool isPlainSpace)
         {
+            if (isPlainSpace)
+            {
+                _rig.Config.NumberWordSpacing = 0f;
+            }
+
             // TextMeshPro draws one around every glyph.
             const int margins = 2;
             _sim.RequestDamage(_hero, 7, isCritical: isCritical, isBlocked: true);
@@ -228,7 +233,7 @@ namespace Pit.Tests.Presentation
             var number = NumberWithText("Block 7");
             var characters = number.textInfo.characterInfo;
             float gap = characters["Block ".Length].vertex_BL.position.x - characters["Bloc".Length].vertex_TR.position.x;
-            Assert.That(gap * number.font.faceInfo.pointSize + margins, Is.EqualTo(3f).Within(1e-3f));
+            Assert.That(gap * number.font.faceInfo.pointSize + margins, Is.EqualTo(isPlainSpace ? 6f : 3f).Within(1e-3f));
         }
 
         [Test]

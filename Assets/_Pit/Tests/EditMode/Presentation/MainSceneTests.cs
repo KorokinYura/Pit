@@ -365,6 +365,9 @@ namespace Pit.Tests.Presentation
 
             Assert.That(config.NumberOrder, Is.GreaterThan(0), "above the health bars");
             Assert.That(config.NumberSize, Is.GreaterThan(0f));
+            float taken = -config.NumberWordSpacing * config.FieldFont.faceInfo.pointSize / 100f;
+            Assert.That(taken, Is.EqualTo(Mathf.Round(taken)).Within(1e-3f), "whole font pixels between a blocked hit's word and its number");
+            Assert.That(taken, Is.InRange(0f, 5f), "of the six a space leaves empty one stays");
             Assert.That(config.NumberStartHeight, Is.GreaterThan(0f), "a number starts above its unit's feet");
             Assert.That(config.ManaNumberStartHeight, Is.GreaterThan(0f), "a mana number too");
             Assert.That(Mathf.Abs(config.NumberStartHeight - config.ManaNumberStartHeight), Is.GreaterThanOrEqualTo(config.NumberSize), "health and mana regained in one tick are both read");

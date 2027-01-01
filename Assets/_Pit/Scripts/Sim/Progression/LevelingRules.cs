@@ -16,7 +16,7 @@ namespace Pit.Sim.Progression
 
         /// <summary>
         /// Class base stats plus the growth of health and mana for every level above 1; nothing else grows here (StatRules raises
-        /// both attacks and both defenses by the level).
+        /// both attacks, both defenses and the block defense by the level).
         /// </summary>
         public StatBlock CalculateBaseStats(in StatBlock baseStats, in StatBlock growthPerLevel, int level)
         {

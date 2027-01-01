@@ -67,7 +67,7 @@ namespace Pit.Tests.Integration
             Assert.That(gear[layout.SlotOf(EquipmentSlotKind.Armor)].ItemId, Is.EqualTo(Id(GuardianContent.BatteredCuirass)));
             Assert.That(gear.AsNativeArray().ToArray().Count(slot => !slot.IsEmpty), Is.EqualTo(3), "nothing else");
             var bar = sim.BarOf(guardian);
-            Assert.That(bar.Take(2), Is.EqualTo(new[] { (Id(GuardianContent.Taunt), true), (Id(GuardianContent.SpearThrust), true) }));
+            Assert.That(bar.Take(2), Is.EqualTo(new[] { (Id(TauntContent.Taunt), true), (Id(GuardianContent.SpearThrust), true) }));
             Assert.That(bar.Skip(2).All(slot => slot.Skill.IsNone), Is.True, "no passive on the bar");
         }
 
@@ -277,9 +277,9 @@ namespace Pit.Tests.Integration
 
             var counts = swings.GroupBy(skill => skill).ToDictionary(uses => uses.Key, uses => uses.Count());
             int health = HealthOf(sim, guardian);
-            TestContext.WriteLine($"seed {seed}: {string.Join(", ", new[] { GuardianContent.SpearJab, GuardianContent.Taunt, GuardianContent.SpearThrust }.Select(skill => $"{skill} {counts.GetValueOrDefault(Id(skill))}"))}; health {health} of {StatsOf(sim, guardian).MaxHp}");
+            TestContext.WriteLine($"seed {seed}: {string.Join(", ", new[] { GuardianContent.SpearJab, TauntContent.Taunt, GuardianContent.SpearThrust }.Select(skill => $"{skill} {counts.GetValueOrDefault(Id(skill))}"))}; health {health} of {StatsOf(sim, guardian).MaxHp}");
             Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(guardian), Is.False, "it lives");
-            Assert.That(counts.Keys, Is.EquivalentTo(new[] { Id(GuardianContent.SpearJab), Id(GuardianContent.Taunt), Id(GuardianContent.SpearThrust) }));
+            Assert.That(counts.Keys, Is.EquivalentTo(new[] { Id(GuardianContent.SpearJab), Id(TauntContent.Taunt), Id(GuardianContent.SpearThrust) }));
             Assert.That(counts.Values, Is.All.GreaterThan(2));
             return new SimStateHasher().Hash(sim);
         }

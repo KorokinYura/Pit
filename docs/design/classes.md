@@ -141,6 +141,7 @@ Physical; a spear and a shield; heavy armor; not a starter class. **Built**, wit
 - Passive: **Shield mastery** (`shield_mastery`), **Heavy armor mastery** (`heavy_armor_mastery`), **Steadfast** (`steadfast`) and Toughness (shared with the warrior). **[Yura]**
 - **What they need:** Spear thrust and Wide sweep a spear; Shield bash, Shield wall and Shield mastery a shield; Taunt and Bulwark nothing. **[builder]**
 - **The first heavy armors leave it open:** no closed helmet and no full plate in rank 0. **[Yura]**
+- **[Yura]** for these trial numbers: the shields' `BlockChance`, the first level's damage of its three blows, the stun's length, Shield wall's chance, length and cooldown, Shield mastery, Steadfast and all of `bulwark_fx`. Not his but an agent's: mana costs, prices, the levels to learn and raise at and what a raise adds, the other cooldowns, Heavy armor mastery, its base stats, the shields' `BlockDefense` and the spears' numbers.
 
 **The skills:**
 
@@ -157,7 +158,7 @@ Physical; a spear and a shield; heavy armor; not a starter class. **Built**, wit
 - The Guardian's own aura, in place of Guard stance, which stays the warrior's: a toggle that works on the Guardian alone. **[Yura]**
 - More physical and magic defense and a higher block chance, for a much slower walk and half of the physical attack. The block chance grows by points, not by a share of itself. **[Yura]**
 - **It is meant for bosses first:** the slow walk is its price. **[Yura]** Attack speed stays as it is. **[builder]**
-- It has no levels: a higher one would strengthen the penalties too. Its percents add up with those of other buffs, as every percent does. **[builder]**
+- It has no levels: a higher one would strengthen the penalties too. **[builder]**
 
 **Spear and shield:**
 

@@ -30,7 +30,7 @@ namespace Pit.ContentAssets
             MagicCritChance = 50,
             MagicCritPower = 200,
         };
-        [Tooltip("Added to the base stats for every level above 1: MaxHp and MaxMana only. Both attacks and both defenses grow by SimConfigAuthoring.LevelBonusPercent, and nothing else grows.")]
+        [Tooltip("Added to the base stats for every level above 1: MaxHp and MaxMana only. Both attacks, both defenses and the block defense grow by SimConfigAuthoring.LevelBonusPercent, and nothing else grows.")]
         public StatBlock GrowthPerLevel;
         [Tooltip("The six base stats, each at least 1; no level changes them. Each point above or below SimConfigAuthoring.NeutralBaseStat adds to, or takes from, the stats it multiplies.")]
         public BaseStatBlock CharacterStats = new BaseStatBlock { Strength = 30, Dexterity = 30, Vitality = 30, Intelligence = 30, Wisdom = 30, Willpower = 30 };

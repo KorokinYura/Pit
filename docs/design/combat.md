@@ -134,7 +134,7 @@ Planned: a weapon's on-hit effect with a chance (a dagger that makes a target bl
 - **Orders:** the last order given meanwhile is carried out after the stun; a skill or potion by hand is refused ("Stunned.") and not remembered. **[Yura]** So is one that was waiting when the stun landed, and an aiming in progress.
 - **Stances** go on working and draining mana and can't be switched on or off. **[Yura]** So a working one can't be taken off the bar, only moved.
 - A stunned character can still change gear, hand items over, learn, raise and enhance (an open question, [README.md](README.md), section 6).
-- Who stuns: the warrior's charge and the rat king's `tail_strike` (one target, a weaker blow, a long cooldown); common enemies don't. **[Yura]**
+- Who stuns: the warrior's charge, the Guardian's Shield bash and the rat king's `tail_strike` (one target, a weaker blow, a long cooldown); common enemies don't. **[Yura]**
 
 ### Knockback
 

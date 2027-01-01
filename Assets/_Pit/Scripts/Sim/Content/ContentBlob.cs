@@ -141,7 +141,7 @@ namespace Pit.Sim.Content
         public FixedString64Bytes Key;
         public bool IsStarter;
         public StatBlock BaseStats;
-        /// <summary>Of MaxHp and MaxMana only; both attacks and both defenses grow by StatRules.LevelBonusPercent.</summary>
+        /// <summary>Of MaxHp and MaxMana only; both attacks, both defenses and the block defense grow by StatRules.LevelBonusPercent.</summary>
         public StatBlock GrowthPerLevel;
         /// <summary>The six base stats; no level changes them.</summary>
         public BaseStatBlock CharacterStats;

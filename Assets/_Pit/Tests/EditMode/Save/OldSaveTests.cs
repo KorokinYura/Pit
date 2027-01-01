@@ -163,24 +163,24 @@ namespace Pit.Tests.Save
                 Name = "Mira",
                 ClassId = Id("warrior"),
                 Level = 9,
-                LearnedSkills = { Id(GuardianContent.Taunt) },
-                SkillLevels = { new SkillLevelRecord { Skill = Id(GuardianContent.Taunt), Level = 2 } },
-                SkillBar = { new SkillBarSlotRecord { Slot = 3, SkillId = Id(GuardianContent.Taunt), IsLooped = true } },
+                LearnedSkills = { Id(TauntContent.Taunt) },
+                SkillLevels = { new SkillLevelRecord { Skill = Id(TauntContent.Taunt), Level = 2 } },
+                SkillBar = { new SkillBarSlotRecord { Slot = 3, SkillId = Id(TauntContent.Taunt), IsLooped = true } },
             });
 
             using var sim = Loaded(_serializer.Serialize(save), out var report);
 
             Assert.That(report.Warnings, Is.Empty);
             var (warrior, other) = (sim.FindCharacter("Mira"), sim.FindCharacter("Bran"));
-            Assert.That(sim.KnownLevel(warrior, GuardianContent.Taunt), Is.EqualTo(2));
-            Assert.That(sim.BarOf(warrior)[3], Is.EqualTo((new ContentId(GuardianContent.Taunt), true)));
+            Assert.That(sim.KnownLevel(warrior, TauntContent.Taunt), Is.EqualTo(2));
+            Assert.That(sim.BarOf(warrior)[3], Is.EqualTo((new ContentId(TauntContent.Taunt), true)));
             sim.Gold = 100_000;
-            sim.Raise(warrior, GuardianContent.Taunt);
-            Assert.That(sim.KnownLevel(warrior, GuardianContent.Taunt), Is.EqualTo(3), "still raised");
+            sim.Raise(warrior, TauntContent.Taunt);
+            Assert.That(sim.KnownLevel(warrior, TauntContent.Taunt), Is.EqualTo(3), "still raised");
 
             sim.SetLevel(other, 9);
-            sim.Learn(other, GuardianContent.Taunt);
-            Assert.That(sim.KnownLevel(other, GuardianContent.Taunt), Is.Zero, "the Guardian's now");
+            sim.Learn(other, TauntContent.Taunt);
+            Assert.That(sim.KnownLevel(other, TauntContent.Taunt), Is.Zero, "the Guardian's now");
         }
 
         /// <summary>Only a save from before the demo gives Battle cry: a new warrior's save is one without it.</summary>

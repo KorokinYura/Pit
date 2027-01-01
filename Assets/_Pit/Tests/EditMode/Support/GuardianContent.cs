@@ -1,10 +1,9 @@
 namespace Pit.Tests.Support
 {
-    /// <summary>The shipped Guardian (Plan 07 M4 Task 4) for the tests: its keys.</summary>
+    /// <summary>The shipped Guardian (Plan 07 M4 Task 4) for the tests: its keys, its taunt's apart (<see cref="TauntContent.Taunt"/>).</summary>
     public sealed class GuardianContent
     {
         public const string Guardian = "guardian";
-        public const string Taunt = "taunt";
         public const string SpearThrust = "spear_thrust";
         public const string ShieldBash = "shield_bash";
         public const string WideSweep = "wide_sweep";

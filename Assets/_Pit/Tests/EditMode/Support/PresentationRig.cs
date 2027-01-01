@@ -284,8 +284,9 @@ namespace Pit.Tests.Support
             Config.HealColor = Color.green;
             Config.ManaColor = Color.blue;
             Config.BlockColor = Color.cyan;
-            // The size and the start heights as the game ships them: whether two numbers of one tick overlap depends on all three.
+            // The size, the gap after the word and the start heights as the game ships them: whether two numbers of one tick overlap depends on the size and the heights.
             Config.NumberSize = 0.35f;
+            Config.NumberWordSpacing = -30f;
             Config.NumberStartHeight = 0.7f;
             Config.ManaNumberStartHeight = 1.1f;
             Config.BlockNumberStartHeight = 1.1f;

@@ -1659,6 +1659,150 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
+        /// The skills window of the hero as that Guardian with a spear alone in its hands: the tooltip of its toggle, then, among the
+        /// passive skills, that of the one that lets a shield stand beside the spear, and near it, dimmed, the one that needs a
+        /// shield. The hero is put back after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator GuardianSkillTips()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            Become(hero, StartsWithTaunt, "a class that starts with a taunt");
+            ArmWith(hero, WeaponType.Spear);
+            yield return _game.NextTick();
+            yield return OpenSkills(hero);
+            yield return ShootSkillTip(ShownSkills(), ToggleOf(hero).Skill, "Drains ", "175-guardian-toggle-tip");
+
+            var view = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<SkillsView>();
+            Click(view.Tabs[(int)SkillTab.Passive]);
+            yield return Frames(2);
+            var beside = FirstSkill(LetsAShieldBeside, "a passive that lets a shield stand beside a weapon");
+            var mastery = SlotOf(view.PassiveGrid, FirstSkill(IsShieldPassive, "a passive that needs a shield"));
+            AssertDimmed(SlotOf(view.PassiveGrid, beside), false, "the passive that needs nothing");
+            AssertDimmed(mastery, true, "the passive that needs a shield, without one");
+            yield return Hover(SlotOf(view.PassiveGrid, beside));
+            var tip = OnCanvas((RectTransform)_game.Container.Resolve<Tooltip>().transform);
+            Assert.That(tip.Overlaps(OnCanvas((RectTransform)mastery.transform)), Is.False, "the tooltip doesn't cover the dimmed one");
+            yield return ShootSkillTip(view.PassiveGrid, beside, "A shield fits the off hand beside", "176-guardian-passive-tip");
+        }
+
+        /// <summary>
+        /// The bar and the group panel of the hero as that Guardian: its toggle on and its buff that needs a shield on it, their
+        /// effects' icons side by side at the group panel; then, its mana spent, the toggle asleep on the bar. The hero is put back after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator GuardianEffects()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            Become(hero, StartsWithTaunt, "a class that starts with a taunt");
+            yield return _game.NextTick();
+            var (skill, effect) = ToggleOf(hero);
+            yield return SwitchOn(hero, skill);
+            SetMana(hero, 60);
+            var wall = EffectOf(FirstSkill(IsShieldBuff, "a buff for its user that needs a shield"));
+            _restore += () => Drop(hero, wall);
+            var entityManager = _game.World.EntityManager;
+            entityManager.AddComponentData(entityManager.CreateEntity(), new ApplyEffectRequest { Target = hero, Source = hero, EffectId = wall, ChancePermille = 1000, Level = 1, PowerPercent = 100 });
+            // It lands in one tick, the roster reads it in the next.
+            yield return _game.NextTick();
+            yield return _game.NextTick();
+            yield return Frames(3);
+            var assets = _game.Container.Resolve<ContentAssetIndex>();
+            var icons = Array.ConvertAll(_game.Container.Resolve<GroupPanelView>().GetComponentsInChildren<EffectIconView>(), icon => icon.Icon.sprite);
+            int toggleAt = Array.IndexOf(icons, assets.EffectIcon(effect));
+            int wallAt = Array.IndexOf(icons, assets.EffectIcon(wall));
+            Assert.That(Mathf.Min(toggleAt, wallAt), Is.GreaterThanOrEqualTo(0), "both effects' icons at the group panel");
+            Assert.That(Mathf.Abs(toggleAt - wallAt), Is.EqualTo(1), "side by side");
+            Shoot("177-guardian-effects");
+
+            SetMana(hero, 0);
+            yield return WaitUntil(() => IsAsleep(hero, skill), "the toggle without mana sleeps");
+            SetMana(hero, 15);
+            yield return _game.NextTick();
+            yield return Frames(3);
+            var bar = Object.FindAnyObjectByType<BottomBarView>();
+            var slot = bar.Slots[SlotOf(hero, skill)];
+            Assert.That((slot.Light.enabled, slot.Light.sprite), Is.EqualTo((true, bar.ToggleAsleep)), "the ring of a sleeping toggle");
+            Shoot("178-guardian-toggle-asleep");
+        }
+
+        /// <summary>
+        /// The inventory of the hero as that Guardian: with a spear alone, the off hand free for a shield; with a shield beside the
+        /// spear; then the cards of the two. The hero is put back after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator GuardianHands()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            Become(hero, StartsWithTaunt, "a class that starts with a taunt");
+            ArmWith(hero, WeaponType.Spear);
+            yield return OpenHands(hero);
+            var (mainHand, offHand) = ShownHands();
+            Assert.That((mainHand.Item.IsNone, offHand.Item.IsNone, offHand.Slot.Dim.enabled), Is.EqualTo((false, true, false)), "a spear, and room for a shield");
+            Shoot("179-inventory-guardian-spear");
+
+            Arm(_game.World.EntityManager.GetBuffer<EquipmentSlot>(hero), WeaponsOf(WeaponType.Spear)[0], WeaponsOf(WeaponType.Shield)[0]);
+            _game.World.EntityManager.SetComponentEnabled<PermanentStatsChanged>(hero, true);
+            yield return _game.NextTick();
+            yield return _game.NextTick();
+            // As in ItemCards: stopped time holds the hero still, not the camera.
+            Time.timeScale = 0f;
+            yield return Frames(3);
+            Assert.That((mainHand.Item.IsNone, offHand.Item.IsNone), Is.EqualTo((false, false)), "a spear and a shield");
+            Shoot("180-inventory-spear-and-shield");
+
+            var card = _game.Container.Resolve<ItemCard>();
+            Click(mainHand.Slot);
+            yield return Frames(2);
+            Assert.That(card.IsOpen, Is.True, "the spear's card is open");
+            card.Box.Description.ForceMeshUpdate();
+            Assert.That(card.Box.Description.GetParsedText(), Does.StartWith("Spear").And.Contain("\nRange "), "the kind line names the weapon's type, and how far it reaches");
+            Shoot("181-item-card-spear");
+
+            Click(offHand.Slot);
+            yield return Frames(2);
+            Assert.That(card.IsOpen, Is.True, "the shield's card is open");
+            card.Box.Description.ForceMeshUpdate();
+            Assert.That(card.Box.Description.GetParsedText(), Does.Contain("\nBlock chance ").And.Contain("\nBlock defense "), "what it blocks with");
+            Shoot("182-item-card-shield");
+        }
+
+        /// <summary>The inventory of the hero as it is, of a class that holds no shield beside a spear: the spear, darker, in the off hand too. Its hands are put back after.</summary>
+        [UnityTest]
+        public IEnumerator SpearInBothHands()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            Hold(hero, WeaponsOf(WeaponType.Spear)[0]);
+            yield return OpenHands(hero);
+            var (mainHand, offHand) = ShownHands();
+            Assert.That((mainHand.Item.IsNone, offHand.Item.IsNone, offHand.Slot.Dim.enabled), Is.EqualTo((false, true, true)), "the spear takes the off hand too");
+            Shoot("183-inventory-spear-in-both-hands");
+        }
+
+        /// <summary>Opens the hero's inventory and waits until it shows the gear just put on.</summary>
+        private IEnumerator OpenHands(Entity hero)
+        {
+            yield return OpenByKey(Key.I);
+            // The gear counts in one tick, the window reads it in the next.
+            yield return _game.NextTick();
+            yield return _game.NextTick();
+            yield return Frames(3);
+            Assert.That(_game.Container.Resolve<WindowStack>().IsOpen(WindowId.Inventory, hero), Is.True, "the inventory is open");
+        }
+
+        /// <summary>The slots of the two hands in the open inventory.</summary>
+        private (ItemSlotView MainHand, ItemSlotView OffHand) ShownHands()
+        {
+            var slots = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<Pit.UI.Inventory.InventoryView>().Equipment;
+            var layout = default(EquipmentLayout);
+            return (slots[layout.SlotOf(EquipmentSlotKind.MainHand)], slots[layout.SlotOf(EquipmentSlotKind.OffHand)]);
+        }
+
+        /// <summary>
         /// The hero of <see cref="HealerInField"/>: in the skills window the tooltips of its heal, its shot and its resurrection.
         /// The hero is put back after.
         /// </summary>
@@ -3647,10 +3791,16 @@ namespace Pit.Tests.PlayMode
         {
             var entityManager = _game.World.EntityManager;
             using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
-            var bows = BowsOf(ref query.GetSingleton<ContentDatabase>().Blob.Value);
+            Hold(hero, BowsOf(ref query.GetSingleton<ContentDatabase>().Blob.Value)[^1]);
+        }
+
+        /// <summary>A setup shortcut: the weapon alone in the hero's hands; the tear-down puts its own weapons back.</summary>
+        private void Hold(Entity hero, ContentId weapon)
+        {
+            var entityManager = _game.World.EntityManager;
             var equipment = entityManager.GetBuffer<EquipmentSlot>(hero);
             var previous = equipment.ToNativeArray(Unity.Collections.Allocator.Temp).ToArray();
-            Arm(equipment, bows[^1]);
+            Arm(equipment, weapon);
             entityManager.SetComponentEnabled<PermanentStatsChanged>(hero, true);
             _restore += () =>
             {
@@ -6009,6 +6159,12 @@ namespace Pit.Tests.PlayMode
             Assert.Fail(wanted);
             return default;
         }
+
+        private bool LetsAShieldBeside(ref SkillBlob skill) => skill.IsPassive && skill.ShieldBeside != WeaponType.None;
+
+        private bool IsShieldPassive(ref SkillBlob skill) => skill.IsPassive && skill.Weapons == WeaponType.Shield;
+
+        private bool IsShieldBuff(ref SkillBlob skill) => skill.Target == SkillTarget.Self && !skill.IsPassive && !skill.IsToggle && !skill.EffectId.IsNone && skill.Weapons == WeaponType.Shield;
 
         /// <summary>A character's charge: a beast's needs no weapon.</summary>
         private bool IsCharge(ref SkillBlob skill)
