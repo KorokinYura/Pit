@@ -9012,6 +9012,50 @@
           0.5
         ]
       },
+      "wolf_lure": {
+        "file": "Icons/Items/wolf_lure.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "leaders_claw": {
+        "file": "Icons/Items/leaders_claw.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "spider_silk": {
+        "file": "Icons/Items/spider_silk.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "bear_hide": {
+        "file": "Icons/Items/bear_hide.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
       "hatchet": {
         "file": "Icons/Items/hatchet.png",
         "size": [
