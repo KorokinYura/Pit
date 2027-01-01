@@ -31,7 +31,7 @@ The living design of Pit, split by system. It says what the game's rules **are n
 | [demo.md](demo.md), [demo-story.md](demo-story.md), [demo-texts.md](demo-texts.md) | Planned: the demo for friends (locations, bosses, siege, sound), its story and quests, their texts |
 | [new-game-and-tutorial.md](new-game-and-tutorial.md) | The main menu with the save slots, the start of a new game, the training with its quest plate |
 | [tracking.md](tracking.md) | Planned: the group report |
-| [wiki.md](wiki.md) | Planned: the wiki of enemies and items |
+| [wiki.md](wiki.md) | The wiki of enemies and items |
 
 ## 1. Concept
 
@@ -82,7 +82,7 @@ Pit is Yura's personal game, made for Yura and, with the [demo](demo.md), for fr
 
 **Second layer:** item sets, gem sockets and other upgrades, special items with their own progression, more equipment slots.
 
-**Final version (Yura, 2026-12-07, planned):** large locations with spots of different difficulty, friendly NPCs and rare elite spawns; few locations open at the start, more opened by quests and found passages; one-run boss locations entered with boss keys, with auto re-entry; a new game that starts in an allied camp with a tutorial chain; a resurrection skill for some classes that raises a dead ally where its body lies (built, Plan 06 M7, for the Cleric); the mage's ice spikes and the warrior's charge (built); a group report, a wiki, a loot filter and a full inventory indicator; hub building upgrades; a world map. Details are in the system files, the order in `docs/plans/roadmap.md`.
+**Final version (Yura, 2026-12-07, planned):** large locations with spots of different difficulty, friendly NPCs and rare elite spawns; few locations open at the start, more opened by quests and found passages; one-run boss locations entered with boss keys, with auto re-entry; a new game that starts in an allied camp with a tutorial chain; a resurrection skill for some classes that raises a dead ally where its body lies (built, Plan 06 M7, for the Cleric); the mage's ice spikes and the warrior's charge (built); a group report, a wiki (built), a loot filter and a full inventory indicator; hub building upgrades; a world map. Details are in the system files, the order in `docs/plans/roadmap.md`.
 
 **Wider game (Yura, 2026-12-08, planned):** ideas to make the game wider, most taken from Stoneshard: weapon skills (each weapon type its own skills), control effects (stun, knockback; built, Plan 06 M8) and more damage over time (bleeding, poison, burning; built), block, parry and counter, backgrounds for new characters, alchemy and cooking from ingredients, settlements with reputation; and Yura's own: generated dungeons next to the painted locations, weather and night, only as the look. Yura picked these from a wider list; the rest is not taken for now: durability with repair, arrows as ammunition and enemy morale (fleeing) were left out by Yura, and hunger, thirst, sleep, sanity, intoxication, stealth, traps, random item stats and permanent death were judged a poor fit by the builder (they need care for characters nobody watches, or clash with decided rules). Later, without rules yet: key rebinding, the windmill's turning sails, falling leaves.
 

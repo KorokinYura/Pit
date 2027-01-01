@@ -1,6 +1,6 @@
 # The wiki: enemies and items
 
-**Planned [Yura, 2027-01-01]; the plan: [docs/plans/2027-01-01-11-wiki.md](../plans/2027-01-01-11-wiki.md).** A window of the game that answers two questions: what an enemy gives and where it lives, and where an item comes from and what it is for. It takes the place of the bestiary.
+A window of the game that answers two questions: what an enemy gives and where it lives, and where an item comes from and what it is for.
 
 ## What is open
 
@@ -28,7 +28,7 @@
   - Who drops it: a line per enemy with the chance, the likeliest first, then "???" for each whose drop isn't open; an enemy the list leaves out is left out here too. A quest that is neither taken now nor completed is "???"; quests no longer given are left out. Only recipes the player knows are shown.
   - Crystals say that dismantling equipment of rank 1 or higher gives them, and equipment that breaks while being enhanced. An item with no source to show says "No known source."
 - The chance on an item's entry is that of one kill to drop it, all its ways together. At 1% and above it has at most one decimal, below it two significant digits.
-- Enemies have no level, and the list has no order of its own. **[Yura]**
+- Enemies have no level for now, and the list has no order of its own. **[Yura]**
 
 ## Not here
 
