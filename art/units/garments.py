@@ -135,6 +135,12 @@ def _cape_folds(around, y):
     return .6 * np.sin(around * 4 + 1) * np.clip((25 - y) / 3, 0, 1)
 
 
+def _cape(figure, *rings):
+    """Cloth round the shoulders through rings of (height, half width, half depth)."""
+    lean, bob = figure.pose.lean, figure.pose.bob
+    return figure.on_body(lathe([(y + bob, width, depth, lean) for y, width, depth in rings], _cape_folds))
+
+
 def _neck_guard(low):
     """Around the head from cheek to cheek, open at the face."""
     face = lambda p: np.minimum(9.0 - np.abs(p[..., 0]), p[..., 2] + 3)
@@ -175,9 +181,8 @@ def bare_hood(figure):
 
 
 def cloth_hood(figure):
-    lean, bob = figure.pose.lean, figure.pose.bob
-    cape = lathe([(20.6 + bob, 11.0, 7.8, lean), (24 + bob, 9.8, 7.0, lean), (28 + bob, 6.2, 5.2, lean)], _cape_folds)
-    return bare_hood(figure) + figure.settle([Part("hood", figure.on_body(cape), "Helmet", bias=-.02)])
+    cape = _cape(figure, (20.6, 11.0, 7.8), (24, 9.8, 7.0), (28, 6.2, 5.2))
+    return bare_hood(figure) + figure.settle([Part("hood", cape, "Helmet", bias=-.02)])
 
 
 # ---------- armor ----------
@@ -317,28 +322,31 @@ def cloth_boots(figure):
     return figure.settle(parts)
 
 
-def _cloth(figure, layer):
+def _mantle(figure):
+    """The cloak's part round the shoulders."""
+    return _cape(figure, (21.6, 12.6, 9.0), (24.6, 11.4, 8.4), (28.4, 6.4, 5.8))
+
+
+def _cloth(figure):
     """The cloak's cloth behind the back."""
     pose = figure.pose
     folds = lambda around, y: .9 * np.sin(around * 5) * np.clip((26 - y) / 16, 0, 1)
     cloth = lathe([(2.6, 11.4, 5.2, pose.sway, -6), (12, 10.6, 4.6, pose.sway * .5, -5), (22, 9.4, 4, pose.lean * .7, -3.2),
                    (27 + pose.bob, 6, 3.4, pose.lean, -1.6)], folds)
     hem = lambda p: 4.0 + 1.2 * np.sin(p[..., 0]) - p[..., 1]
-    return Part("green", figure.on_body(both(cloth, lambda p: p[..., 2] + 1.4, hem)), layer, bias=-.05)
+    return figure.on_body(both(cloth, lambda p: p[..., 2] + 1.4, hem))
 
 
 def cloth_cloak(figure):
     """The cloth where the body hides it."""
-    return [] if figure.shows_back() else figure.settle([_cloth(figure, "Cloak")])
+    return [] if figure.shows_back() else figure.settle([Part("green", _cloth(figure), "Cloak", bias=-.05)])
 
 
 def cloth_cloak_over(figure):
     """The part over the shoulders, with its clasp, and the cloth where it hides the body."""
-    lean, bob = figure.pose.lean, figure.pose.bob
-    mantle = lathe([(21.6 + bob, 12.6, 9.0, lean), (24.6 + bob, 11.4, 8.4, lean), (28.4 + bob, 6.4, 5.8, lean)], _cape_folds)
     clasp = ellipsoid(figure.raised((0, 24.6, 8.6)), (1.7, 1.7, 1.1))
-    parts = [Part("green", figure.on_body(mantle), "CloakOver", bias=-.02), Part("gold", figure.on_body(clasp), "CloakOver", bias=.1)]
-    return figure.settle(parts + [_cloth(figure, "CloakOver")] if figure.shows_back() else parts)
+    parts = [Part("green", _mantle(figure), "CloakOver", bias=-.02), Part("gold", figure.on_body(clasp), "CloakOver", bias=.1)]
+    return figure.settle(parts + [Part("green", _cloth(figure), "CloakOver", bias=-.05)] if figure.shows_back() else parts)
 
 
 HAIRSTYLES = {"male": (hair_short, hair_cropped, hair_shaved, hair_topknot, hair_shaggy), "female": (hair_long, hair_tail, hair_braids, hair_pixie, hair_bob)}

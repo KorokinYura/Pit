@@ -6,12 +6,19 @@ from icons_p08m2 import IVORY
 from icons_p08m3 import BLUE
 from icons_p08m4 import BEAR, SILK, WOOD
 from icons_rank0 import BOAR, BRISTLE, BRONZE, CASTLE, GREEN, WORN, _part, recipe
-from pix import Canvas, capsule, dilate, edge, ellipse, grid, polygon, rect
+from pix import Canvas, capsule, dilate, edge, ellipse, polygon, rect
 
 CLOTH = [(112, 122, 148), (78, 88, 112), (54, 62, 82), (34, 40, 56)]          # Greywatch's dark wool
 BLACK_LEATHER = [(128, 108, 96), (92, 74, 68), (62, 50, 48), (40, 32, 33)]
 DARK = (28, 24, 32)
 MIDDLE = 15.5
+
+
+def _gold_line(c, shape, row):
+    """A thin line across the shape, darker on the side away from the light."""
+    yy, xx = np.mgrid[0:N, 0:N]
+    c.fill(shape & (yy == row), GOLDM[1])
+    c.fill(shape & (yy == row) & (xx > 16), GOLDM[2])
 
 
 def _mirrored(points):
@@ -150,8 +157,7 @@ def greywatch_robe():
     c.fill(panel, CASTLE[2])
     c.fill(panel & (xx < 15), CASTLE[1])
     c.fill(gown & (np.abs(np.abs(xx - MIDDLE) - 3) < .6) & (yy > 17), GOLDM[1])
-    c.fill(gown & (yy == 28), GOLDM[1])
-    c.fill(gown & (yy == 28) & (xx > 16), GOLDM[2])
+    _gold_line(c, gown, 28)
     _gold_shoulders(c)
     collar = polygon(N, N, [(10, 3), (13, 2), (MIDDLE, 6), (18, 2), (21, 3), (20, 8), (MIDDLE, 12), (11, 8)])
     _part(c, collar, CASTLE[:4])
@@ -174,8 +180,7 @@ def greywatch_leathers():
     c.fill(body & (yy > 9) & ((yy - 9) % 4 == 1) & ((xx + row % 2 * 2) % 4 == 1), BLACK_LEATHER[3])
     c.fill(body & (xx == 15) & (yy > 6), GOLDM[1])
     c.fill(body & (xx == 16) & (yy > 6), BLACK_LEATHER[3])
-    c.fill(body & (yy == 28), GOLDM[1])
-    c.fill(body & (yy == 28) & (xx > 16), GOLDM[2])
+    _gold_line(c, body, 28)
     _neck(c)
     _gold_shoulders(c)
     _belt(c, body, 20, GOLDM)
@@ -283,8 +288,7 @@ def greywatch_hood():
     c, (yy, xx) = Canvas(N, N), np.mgrid[0:N, 0:N]
     cloth = _hood(c, CLOTH, CLOTH[1:])
     c.fill(cloth & np.isin(xx, (8, 12, 20, 24)) & (yy > 22), CLOTH[3])
-    c.fill(cloth & (yy == 27), GOLDM[1])
-    c.fill(cloth & (yy == 27) & (xx > 16), GOLDM[2])
+    _gold_line(c, cloth, 27)
     bar = polygon(N, N, [(5.6, 9), (10, 7), (MIDDLE, 6.4), (21, 7), (25.4, 9), (25.6, 13), (21, 10.4), (MIDDLE, 9.8), (10, 10.4), (5.4, 13)])
     _part(c, bar, CASTLE[:4])
     c.fill(edge(bar, -1, 0), GOLDM[1])
@@ -337,8 +341,7 @@ def greywatch_cap():
     c.fill(dome & (yy % 4 == 2) & ((xx + yy // 4 % 2 * 2) % 4 == 1) & (yy > 6), CASTLE[0])
     _part(c, rect(N, N, 14, 4, 17, 17), CASTLE[:4])
     brim = _brim(c, CASTLE[:4])
-    c.fill(brim & (yy == 16), GOLDM[1])
-    c.fill(brim & (yy == 16) & (xx > 16), GOLDM[2])
+    _gold_line(c, brim, 16)
     c.outline(OL)
     return c
 
@@ -353,8 +356,7 @@ def greywatch_helmet():
     c.fill(dome & np.isin(xx, (8, 23)) & (yy > 7), CASTLE[3])
     _part(c, polygon(N, N, [(14, 17), (14, 3), (15.5, 0), (17, 3), (17, 17)]), CASTLE[:4])
     brim = _brim(c, CASTLE[:4])
-    c.fill(brim & (yy == 16), GOLDM[1])
-    c.fill(brim & (yy == 16) & (xx > 16), GOLDM[2])
+    _gold_line(c, brim, 16)
     c.outline(OL)
     return c
 
@@ -399,7 +401,7 @@ def greywatch_gloves():
 
 def _boots(cols, cuff_cols, line):
     """A pair in profile, toes to the right, the far one darker. Gives the near boot and its cuff."""
-    c, (yy, xx) = Canvas(N, N), np.mgrid[0:N, 0:N]
+    c, yy = Canvas(N, N), np.mgrid[0:N, 0:N][0]
     boot = lambda dx, dy: polygon(N, N, [(5 + dx, 3 + dy), (15 + dx, 3 + dy), (15 + dx, 16 + dy), (22 + dx, 19 + dy), (24 + dx, 22 + dy), (24 + dx, 24 + dy), (4 + dx, 24 + dy), (5 + dx, 16 + dy)])
     far, near = boot(5, 1), boot(0, 4)
     paint(c, far, [cols[2], cols[3], cols[3], tuple(tone * 2 // 3 for tone in cols[3])])

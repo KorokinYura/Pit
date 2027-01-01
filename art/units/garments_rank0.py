@@ -6,7 +6,7 @@ thin gold line. Every face stays open. Gloves, boots and the cloak of a step go 
 import numpy as np
 
 from figure import SIDES
-from garments import Suit, _cape_folds, _cloth, _neck_guard, mail_rings
+from garments import Suit, _cape, _cloth, _mantle, _neck_guard
 from solid import (Part, above, band, below, both, box, capsule, chain, cut, ellipsoid, grow, in_front, lathe, melt, placed, rib, rotation,
                    shell)
 
@@ -102,9 +102,8 @@ def militia_hood(figure):
     opening = ellipsoid((-.8, -2.2, 11), (8.0, 8.8, 9.6))
     hood = melt(2.2, ellipsoid((0, 1.8, -.8), (11.8, 11.8, 11.4)), ellipsoid((0, -8.4, .4), (10.4, 5.4, 9.4)))
     edge = both(shell(ellipsoid((-.8, -2.2, 11), (9.0, 9.8, 9.6)), 1.0), grow(hood, .9), lambda p: 1 - p[..., 2])
-    bob, lean = figure.pose.bob, figure.pose.lean
-    cape = lathe([(21.2 + bob, 10.8, 7.9, lean), (24.4 + bob, 9.8, 7.0, lean), (28 + bob, 6.2, 5.2, lean)], _cape_folds)
-    return figure.settle([Part("blue", figure.on_body(cape), "Helmet", texture=_quilt(_on_body(figure)), bias=-.04),
+    cape = _cape(figure, (21.2, 10.8, 7.9), (24.4, 9.8, 7.0), (28, 6.2, 5.2))
+    return figure.settle([Part("blue", cape, "Helmet", texture=_quilt(_on_body(figure)), bias=-.04),
                           Part("blue", figure.on_head(cut(hood, opening)), "Helmet", texture=_quilt(_on_head(figure), 5.2, 8.0)),
                           Part("linen", figure.on_head(edge), "Helmet", bias=.05),
                           Part("bronze", figure.on_head(ellipsoid((-.6, 8.4, 9.6), (2.0, 1.9, 1.6))), "Helmet", bias=.08)])
@@ -142,7 +141,7 @@ def boarhide_cap(figure):
 
 def militia_armor(figure):
     """A coat of bronze scales over blue quilt, with short sleeves of scales."""
-    suit, bob, lean = Suit(figure, "blue", hem=6.6, texture=_quilt(_on_body(figure)), forearm="blue", wrist=.3), figure.pose.bob, figure.pose.lean
+    suit, bob = Suit(figure, "blue", hem=6.6, texture=_quilt(_on_body(figure)), forearm="blue", wrist=.3), figure.pose.bob
     scales = _scales(_on_body(figure))
     suit.add("bronze", both(grow(suit.skirt(9.4), .9), below(suit.belt + 1)), texture=scales, bias=-.10)
     suit.add("bronze", cut(suit.over_torso(1.9, band(14 + bob * .7, 27.4 + bob)), _neck(figure)), texture=scales, bias=-.06)
@@ -154,7 +153,7 @@ def militia_armor(figure):
 
 
 def militia_helmet(figure):
-    """A round bronze helmet with a ridge, blue padding under it, cheeks of leather scales; the face is open."""
+    """A round bronze helmet with a ridge, blue padding under it down to the nape; the face is open."""
     dome = lathe([(3.6, 11.5, 11.6), (7.4, 10.7, 10.8), (10.8, 8.2, 8.4), (13.4, 4.4, 4.4), (14.6, 1.2, 1.2)])
     plates = lambda p, x, y: -.16 * (np.abs(np.sin(np.arctan2(figure.in_head(p)[..., 0], figure.in_head(p)[..., 2]) * 2 + .8)) < .10)
     return figure.settle([Part("blue", figure.on_head(_neck_guard(-8.0)), "Helmet", texture=_quilt(_on_head(figure))),
@@ -204,9 +203,9 @@ def militia_boots(figure):
 
 def _cloak_over(figure, ramp, clasp, trim, fur=None):
     lean, bob = figure.pose.lean, figure.pose.bob
-    mantle = lathe([(21.6 + bob, 12.6, 9.0, lean), (24.6 + bob, 11.4, 8.4, lean), (28.4 + bob, 6.4, 5.8, lean)], _cape_folds)
-    parts = [Part(ramp, figure.on_body(mantle), "CloakOver", bias=-.02),
-             Part(trim, figure.on_body(both(grow(mantle, .35), below(22.6 + bob))), "CloakOver", is_lined=False)]
+    mantle = _mantle(figure)
+    parts = [Part(ramp, mantle, "CloakOver", bias=-.02),
+             Part(trim, both(grow(mantle, .35), figure.on_body(below(22.6 + bob))), "CloakOver", is_lined=False)]
     if fur:
         ruff = lathe([(25.2 + bob, 10.6, 8.6, lean), (27.0 + bob, 9.4, 8.0, lean), (28.8 + bob, 6.4, 6.2, lean)], lambda around, y: .5 * np.sin(around * 11))
         parts.append(Part(fur, figure.on_body(ruff), "CloakOver", texture=_bristles, bias=.06))
@@ -216,9 +215,7 @@ def _cloak_over(figure, ramp, clasp, trim, fur=None):
 
 def _cloak(figure, layer, ramp, trim):
     """The cloth behind the back with an edge along its hem."""
-    cloth = _cloth(figure, layer)
-    hem = lambda p: p[..., 1] - 6.4 - 1.2 * np.sin(p[..., 0])
-    shape = cloth.shape
+    shape, hem = _cloth(figure), lambda p: p[..., 1] - 6.4 - 1.2 * np.sin(p[..., 0])
     return [Part(ramp, shape, layer, bias=-.05), Part(trim, both(grow(shape, .3), figure.on_body(hem)), layer, bias=-.08, is_lined=False)]
 
 
@@ -272,10 +269,9 @@ def greywatch_hood(figure):
     opening = ellipsoid((-1.0, -2.6, 11), (8.2, 9.2, 9.6))
     hood = melt(2.4, ellipsoid((0, 1.8, -.8), (11.8, 11.8, 11.4)), ellipsoid((0, 9.4, -6), (4.6, 4.6, 4.8)), ellipsoid((0, -8.6, .6), (11.0, 5.4, 9.8)))
     edge = both(shell(ellipsoid((-1.0, -2.6, 11), (8.7, 9.7, 9.6)), .55), grow(hood, .6), lambda p: 1 - p[..., 2])
-    lean, bob = figure.pose.lean, figure.pose.bob
-    cape = lathe([(21.4 + bob, 10.8, 7.8, lean), (24.4 + bob, 9.8, 7.0, lean), (28 + bob, 6.2, 5.2, lean)], _cape_folds)
+    cape = _cape(figure, (21.4, 10.8, 7.8), (24.4, 9.8, 7.0), (28, 6.2, 5.2))
     at_brow = lambda by, low, high: figure.on_head(both(grow(hood, by), band(low, high), lambda p: -2 - p[..., 2]))
-    return figure.settle([Part("castle_cloth", figure.on_body(cape), "Helmet", bias=-.02),
+    return figure.settle([Part("castle_cloth", cape, "Helmet", bias=-.02),
                           Part("castle_cloth", figure.on_head(cut(hood, opening)), "Helmet"),
                           Part("castle_cloth", figure.on_head(edge), "Helmet", bias=.12),
                           Part("castle_steel", at_brow(.9, 5.4, 8.6), "Helmet", bias=.10),

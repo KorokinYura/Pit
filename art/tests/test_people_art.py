@@ -142,7 +142,8 @@ class LayersTests(unittest.TestCase):
         clothes = [CLOTHES[k % len(CLOTHES)] for k in range(len(frames))]
         with ProcessPoolExecutor() as pool:
             for frame, armor, share in zip(frames, armors, pool.map(mismatch, frames, armors, clothes, chunksize=4)):
-                self.assertLess(share, .05, (*frame, armor))   # the most: plates under a cloak in the bash of a shield, the iron armor too
+                limit = .05 if frame[:2] == ("spear_shield", "bash") else .035     # plates under a cloak stick out most there
+                self.assertLess(share, limit, (*frame, armor))
 
 
 class SheetsTests(unittest.TestCase):
