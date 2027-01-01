@@ -79,7 +79,7 @@ Decided with Yura in the Plan 05 discussion (2026-12-09); each window is describ
 
 ## Planned: final-version interface **[Yura, 2026-12-07]**
 
-- **World map** with the open locations and found passages, and the send flow: location → group → boss key requirement with the auto re-entry checkbox (see world). **[Yura]**
+- **World map** with the open locations and found passages, and the send flow: location → group → boss key requirement (see [boss locations](boss-locations.md); after the demo the auto re-entry checkbox). **[Yura]**
 - The **group report**, **bestiary** and **loot filter** windows, and the **full inventory** icon on the group panel (see [tracking.md](tracking.md) and items). **[Yura]**
 
 ## Planned: weather and night **[Yura, 2026-12-08]**

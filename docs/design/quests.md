@@ -53,7 +53,7 @@
 
 ## Planned: new rewards **[Yura, 2026-12-07]**
 
-- A new reward: **boss keys** (an item reward, see world). **[Yura]**
+- A new reward: **boss keys** (an item reward, see [boss locations](boss-locations.md)). **[Yura]**
 - **Planned [Yura, 2026-12-08]:** **reputation** with the settlement whose NPC gave the quest, a reward of settlement quests (contracts; see world, settlements and reputation). **[builder]** The amount is a field of the quest's reward; a quest from the hub's board gives none.
 
 Content: `Assets/_Pit/Content/Quests/`.
