@@ -108,8 +108,16 @@ namespace Pit.ContentAssets
         [Tooltip("Percent of the user's magic attack restored to each target at once, may be above 100; adds to Heal Percent and Heal Amount.")]
         public int HealMagicPercent;
         [Range(0, 100)]
-        [Tooltip("Percent of each target's MaxMana restored at once; only on an active Self, Ally or Group skill.")]
+        [Tooltip("Percent of each target's MaxMana restored at once; adds to Mana Amount. Only on an active Self, Ally or Group skill.")]
         public int ManaPercent;
+        [Min(0)]
+        [Tooltip("Points of mana restored to each target at once; adds to Mana Percent. Only on an active Self, Ally or Group skill.")]
+        public int ManaAmount;
+        [Tooltip("It can't be used on a character that knows it at any level, so never on its user either: two who know it would have endless mana. Only on an active skill whose Target is Ally.")]
+        public bool SkipsItsKnowers;
+        [Min(1)]
+        [Tooltip("On autobattle it is used only when at least this many members in its range, the user counted, are below their own heal thresholds; by hand it asks nothing. Above 1 only on an active skill whose Target is Group and that heals.")]
+        public int LeastInNeed = 1;
         [Range(0, 100)]
         [Tooltip("Percent of its maximum health and mana a dead member of the group gets up with: 1 to 100 on a Fallen Ally skill, 0 on any other.")]
         public int RevivePercent;

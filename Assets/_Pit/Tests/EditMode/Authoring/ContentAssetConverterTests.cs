@@ -385,7 +385,7 @@ namespace Pit.Tests.Authoring
         [Test]
         public void ShippedSkills_KeepTheirKind()
         {
-            var harmless = new[] { "force_wave", "enchanted_arrows", "arcane_string", "clear_mind", "robe_mastery", "two_handed_focus", "one_handed_focus", "ignite", "ice_spikes" };
+            var harmless = new[] { "force_wave", "enchanted_arrows", "arcane_string", "clear_mind", "robe_mastery", "two_handed_focus", "one_handed_focus", "ignite", "ice_spikes", "renewal", "mending_staff", "mana_transfer", "inner_peace", "war_blessing", "guard_blessing" };
             int count = 0;
             foreach (var guid in AssetDatabase.FindAssets("t:SkillAsset", new[] { "Assets/_Pit/Content" }))
             {
@@ -393,7 +393,8 @@ namespace Pit.Tests.Authoring
                 var skill = AssetDatabase.LoadAssetAtPath<SkillAsset>(path);
                 // A skill with a magic damage part is a magic skill (Plan 06 M2 Task 4), the arcane archer's shots with both parts
                 // too (Plan 07 M1), and so is one that raises the dead or heals by magic attack (Plan 06 M7), and those listed,
-                // which deal nothing themselves: the mage's push (M8), its buff that launches the shots and the passives of the mage and the arcane archer; every other shipped one is physical.
+                // which deal nothing themselves: the mage's push (M8), its buff that launches the shots, the Cleric's healing over
+                // time, its gift of mana and its blessings, and the passives of the mage, the arcane archer and the Cleric; every other shipped one is physical.
                 bool isMagic = skill.MagicDamagePercent > 0 || skill.RevivePercent > 0 || skill.HealMagicPercent > 0 || harmless.Contains(skill.name);
                 Assert.That(skill.Kind, Is.EqualTo(isMagic ? SkillKind.Magic : SkillKind.Physical), path);
                 count++;
@@ -486,6 +487,17 @@ namespace Pit.Tests.Authoring
             var effect = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { poison }).Effects[0];
 
             Assert.That((effect.DurationTicks, effect.HitAttackPercent, effect.HitMagicAttackPercent, effect.HitIntervalTicks), Is.EqualTo((60, 50, 20, 30)));
+        }
+
+        [Test]
+        public void Convert_HealingOverTime()
+        {
+            var renewal = Create<EffectAsset>("renewal_fx");
+            renewal.HitsHeal = true;
+
+            var effects = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { renewal, Create<EffectAsset>("poison") }).Effects;
+
+            Assert.That(effects.Select(effect => (effect.Key, effect.HitsHeal)), Is.EquivalentTo(new[] { ("renewal_fx", true), ("poison", false) }));
         }
 
         [Test]
@@ -727,6 +739,7 @@ namespace Pit.Tests.Authoring
             drink.HealAmount = 15;
             drink.HealMagicPercent = 120;
             drink.ManaPercent = 35;
+            drink.ManaAmount = 25;
             var potion = Create<ItemAsset>("heal_potion");
             potion.Kind = ItemKind.Consumable;
             potion.UseSkill = drink;
@@ -737,9 +750,22 @@ namespace Pit.Tests.Authoring
             Assert.That(content.Skills[0].HealPercent, Is.EqualTo(40));
             Assert.That(content.Skills[0].HealAmount, Is.EqualTo(15));
             Assert.That(content.Skills[0].HealMagicPercent, Is.EqualTo(120));
-            Assert.That(content.Skills[0].ManaPercent, Is.EqualTo(35));
+            Assert.That((content.Skills[0].ManaPercent, content.Skills[0].ManaAmount), Is.EqualTo((35, 25)));
             Assert.That(content.Items[0].UseSkill, Is.EqualTo("drink_heal"));
             Assert.That(content.Items[0].UseTrigger, Is.EqualTo(ConsumableTrigger.LowHealth));
+        }
+
+        [Test]
+        public void Convert_SkipsItsKnowersAndLeastInNeed()
+        {
+            var transfer = Create<SkillAsset>("mana_transfer");
+            transfer.SkipsItsKnowers = true;
+            var groupHeal = Create<SkillAsset>("group_heal");
+            groupHeal.LeastInNeed = 2;
+
+            var skills = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { transfer, groupHeal }).Skills;
+
+            Assert.That(skills.Select(skill => (skill.Key, skill.SkipsItsKnowers, skill.LeastInNeed)), Is.EquivalentTo(new[] { ("mana_transfer", true, 1), ("group_heal", false, 2) }));
         }
 
         [Test]
@@ -818,7 +844,7 @@ namespace Pit.Tests.Authoring
             whirlwind.ManaCost = 8;
             whirlwind.RevivePercent = 5;
             (whirlwind.Range, whirlwind.MinRange) = (3f, 1.5f);
-            whirlwind.Raises.Add(new SkillLevelEntry { Level = 7, GoldCost = 400, Range = 4f, CooldownTicks = 90, ManaCost = 9, DamagePercent = 175, MagicDamagePercent = 5, HealPercent = 1, HealAmount = 2, HealMagicPercent = 7, ManaPercent = 3, RevivePercent = 6, EffectPowerPercent = 120 });
+            whirlwind.Raises.Add(new SkillLevelEntry { Level = 7, GoldCost = 400, Range = 4f, CooldownTicks = 90, ManaCost = 9, DamagePercent = 175, MagicDamagePercent = 5, HealPercent = 1, HealAmount = 2, HealMagicPercent = 7, ManaPercent = 3, ManaAmount = 4, RevivePercent = 6, EffectPowerPercent = 120 });
             whirlwind.Raises.Add(new SkillLevelEntry { Level = 9, Book = book, PassiveModifiers = { new StatModifierEntry { Stat = StatType.MaxHp, Percent = 15 } } });
 
             var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { book, whirlwind });
@@ -830,7 +856,7 @@ namespace Pit.Tests.Authoring
             Assert.That((raises[1].Level, raises[1].Book, raises[1].EffectPowerPercent), Is.EqualTo((9, "whirlwind_book", 100)));
             Assert.That((content.Skills[0].ManaCost, raises[0].ManaCost, raises[1].ManaCost), Is.EqualTo((8, 9, 0)));
             Assert.That((content.Skills[0].Range, content.Skills[0].MinRange, raises[0].Range, raises[1].Range), Is.EqualTo((3f, 1.5f, 4f, 0f)));
-            Assert.That((raises[0].ManaPercent, raises[1].ManaPercent), Is.EqualTo((3, 0)));
+            Assert.That((raises[0].ManaPercent, raises[0].ManaAmount, raises[1].ManaPercent, raises[1].ManaAmount), Is.EqualTo((3, 4, 0, 0)));
             Assert.That((content.Skills[0].RevivePercent, raises[0].RevivePercent, raises[1].RevivePercent), Is.EqualTo((5, 6, 0)));
             Assert.That((raises[1].PassiveModifiers.Count, raises[1].PassiveModifiers[0].Stat, raises[1].PassiveModifiers[0].Percent), Is.EqualTo((1, StatType.MaxHp, 15)));
         }

@@ -1,0 +1,1178 @@
+fileFormatVersion: 2
+guid: f75cba02eeb67b44a9b3b89007b834d4
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -3405694758588352139
+    second: cast_mana_0
+  - first:
+      213: 6055596009539434211
+    second: cast_mana_1
+  - first:
+      213: -9096538912921531532
+    second: cast_mana_2
+  - first:
+      213: -8155031391409981699
+    second: cast_mana_3
+  - first:
+      213: 4381423743948116029
+    second: cast_mana_4
+  - first:
+      213: -7740102574329456358
+    second: cast_mana_5
+  - first:
+      213: -8950447479070737721
+    second: cast_mana_6
+  - first:
+      213: 4438766786720386024
+    second: cast_mana_7
+  - first:
+      213: 3584817890414616405
+    second: cast_mana_8
+  - first:
+      213: -6387191134000508913
+    second: cast_mana_9
+  - first:
+      213: 367752028098957845
+    second: cast_mana_10
+  - first:
+      213: 5123132290209442793
+    second: cast_mana_11
+  - first:
+      213: 4426168635266347492
+    second: cast_mana_12
+  - first:
+      213: -7043203746681142773
+    second: cast_mana_13
+  - first:
+      213: 3443176282186694195
+    second: cast_mana_14
+  - first:
+      213: -3566638057161185767
+    second: cast_mana_15
+  - first:
+      213: 4229472622574677749
+    second: cast_mana_16
+  - first:
+      213: 7015967852201147607
+    second: cast_mana_17
+  - first:
+      213: 2297402404829073999
+    second: cast_mana_18
+  - first:
+      213: -1322236111698989089
+    second: cast_mana_19
+  - first:
+      213: 1303216952523652766
+    second: cast_mana_20
+  - first:
+      213: 4204538056751176970
+    second: cast_mana_21
+  - first:
+      213: -4214586045079341675
+    second: cast_mana_22
+  - first:
+      213: 9150618753083447996
+    second: cast_mana_23
+  - first:
+      213: -5426245152486716185
+    second: cast_mana_24
+  - first:
+      213: -3657089954257418914
+    second: cast_mana_25
+  - first:
+      213: -243959834764942487
+    second: cast_mana_26
+  - first:
+      213: 6210346265617971370
+    second: cast_mana_27
+  - first:
+      213: 848815974267531633
+    second: cast_mana_28
+  - first:
+      213: 6721255930601441420
+    second: cast_mana_29
+  - first:
+      213: 8727837647745740755
+    second: cast_mana_30
+  - first:
+      213: 4722104823192139536
+    second: cast_mana_31
+  - first:
+      213: -2388952298993039054
+    second: cast_mana_32
+  - first:
+      213: 2219884110511810041
+    second: cast_mana_33
+  - first:
+      213: 2027398192573838435
+    second: cast_mana_34
+  - first:
+      213: 916566457339217359
+    second: cast_mana_35
+  - first:
+      213: 1976493548505519854
+    second: cast_mana_36
+  - first:
+      213: -657403122047493568
+    second: cast_mana_37
+  - first:
+      213: -3784593999745945671
+    second: cast_mana_38
+  - first:
+      213: -4722434315230970924
+    second: cast_mana_39
+  - first:
+      213: 8788246553615543247
+    second: cast_mana_40
+  - first:
+      213: -6283836782799795625
+    second: cast_mana_41
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: cast_mana_0_0
+      rect:
+        serializedVersion: 2
+        x: 306
+        y: 4
+        width: 32
+        height: 22
+      alignment: 9
+      pivot: {x: 0.71875, y: 0.36363637}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0e36575d99c0e944cb511c9e7507cbb3
+      internalID: 1854531090
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_mana_0_1
+      rect:
+        serializedVersion: 2
+        x: 229
+        y: 34
+        width: 34
+        height: 31
+      alignment: 9
+      pivot: {x: 0.64705884, y: 0.32258064}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 50a7e1fc705cd3f4b84be780551bebe0
+      internalID: -70079468
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_mana_0_2
+      rect:
+        serializedVersion: 2
+        x: 232
+        y: 3
+        width: 36
+        height: 23
+      alignment: 9
+      pivot: {x: 0.4722222, y: 0.39130434}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 81d03214d06e5084e971828fcaf19c8c
+      internalID: -328079409
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_mana_0_3
+      rect:
+        serializedVersion: 2
+        x: 774
+        y: 37
+        width: 28
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e9b630a526f7ff64e834bc0154ad1ab0
+      internalID: 1908214167
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_mana_0_4
+      rect:
+        serializedVersion: 2
+        x: 743
+        y: 37
+        width: 29
+        height: 28
+      alignment: 9
+      pivot: {x: 0.6551724, y: 0.53571427}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b5869fd5f5004514f8607cc6480a43eb
+      internalID: 1717103495
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_mana_0_5
+      rect:
+        serializedVersion: 2
+        x: 904
+        y: 38
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.7307692, y: 0.4074074}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f09e63fb09932c54b93382bb7b3a9f70
+      internalID: -528475637
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_mana_0_6
+      rect:
+        serializedVersion: 2
+        x: 340
+        y: 5
+        width: 34
+        height: 21
+      alignment: 9
+      pivot: {x: 0.6764706, y: 0.3809524}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ea5767c0ae2db8c47a8bc8c34d43abd7
+      internalID: -29457669
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_mana_0_7
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 31
+        height: 26
+      alignment: 9
+      pivot: {x: 0.6451613, y: 0.30769232}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8a93252e3fd895442afabffeb4fe3b38
+      internalID: -2047317326
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_mana_0_8
+      rect:
+        serializedVersion: 2
+        x: 140
+        y: 2
+        width: 32
+        height: 24
+      alignment: 9
+      pivot: {x: 0.53125, y: 0.45833334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9157cf4fe04f93b4a85b197a6be02fbd
+      internalID: -1211547209
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_mana_0_9
+      rect:
+        serializedVersion: 2
+        x: 581
+        y: 36
+        width: 31
+        height: 29
+      alignment: 9
+      pivot: {x: 0.61290324, y: 0.55172414}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c4ecc8b500034ac42b7c0d154be037dd
+      internalID: 1116209842
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_mana_0_10
+      rect:
+        serializedVersion: 2
+        x: 204
+        y: 2
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.65384614, y: 0.5416667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 92330b8bc35b5dd4b99e9f452316fa16
+      internalID: 1148915972
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_mana_0_11
+      rect:
+        serializedVersion: 2
+        x: 105
+        y: 2
+        width: 33
+        height: 24
+      alignment: 9
+      pivot: {x: 0.6969697, y: 0.41666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1819dad9b5496bf479b7c8f8c999b12a
+      internalID: -2101557975
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_mana_0_12
+      rect:
+        serializedVersion: 2
+        x: 265
+        y: 34
+        width: 34
+        height: 31
+      alignment: 9
+      pivot: {x: 0.64705884, y: 0.32258064}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 29c6c0336061773479700c0c87e83d03
+      internalID: 845126167
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_mana_0_13
+      rect:
+        serializedVersion: 2
+        x: 67
+        y: 2
+        width: 36
+        height: 24
+      alignment: 9
+      pivot: {x: 0.4722222, y: 0.41666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 410f1c1d33d0ed34e90d1bd9d84e9b28
+      internalID: -1688741412
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_mana_0_14
+      rect:
+        serializedVersion: 2
+        x: 804
+        y: 37
+        width: 28
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e47a4744fda2f8946949a7c3e1e765f0
+      internalID: -2137199943
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_mana_0_15
+      rect:
+        serializedVersion: 2
+        x: 711
+        y: 37
+        width: 30
+        height: 28
+      alignment: 9
+      pivot: {x: 0.6333333, y: 0.53571427}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e9d29fad436f79d4fa1b93037058a387
+      internalID: 2008623206
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_mana_0_16
+      rect:
+        serializedVersion: 2
+        x: 872
+        y: 38
+        width: 30
+        height: 27
+      alignment: 9
+      pivot: {x: 0.6333333, y: 0.4074074}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 81c8cc077f5a808488c665573602a6a1
+      internalID: 604151020
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_mana_0_17
+      rect:
+        serializedVersion: 2
+        x: 270
+        y: 3
+        width: 34
+        height: 23
+      alignment: 9
+      pivot: {x: 0.6764706, y: 0.4347826}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d65109bf2bca46d4881eecfb104d31e4
+      internalID: -1666864502
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_mana_0_18
+      rect:
+        serializedVersion: 2
+        x: 440
+        y: 35
+        width: 31
+        height: 30
+      alignment: 9
+      pivot: {x: 0.6451613, y: 0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 49b43f84d09b36a449b0648b05219fb9
+      internalID: -1700181827
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_mana_0_19
+      rect:
+        serializedVersion: 2
+        x: 33
+        y: 1
+        width: 32
+        height: 25
+      alignment: 9
+      pivot: {x: 0.53125, y: 0.48}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 26023943c079791488398e04970d7507
+      internalID: -722083065
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_mana_0_20
+      rect:
+        serializedVersion: 2
+        x: 614
+        y: 36
+        width: 31
+        height: 29
+      alignment: 9
+      pivot: {x: 0.61290324, y: 0.55172414}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5b474e0481b8fad4a9b62fc122688ec7
+      internalID: -415626783
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_mana_0_21
+      rect:
+        serializedVersion: 2
+        x: 174
+        y: 2
+        width: 28
+        height: 24
+      alignment: 9
+      pivot: {x: 0.60714287, y: 0.5416667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: da6d5b98976235d46990c479ae530987
+      internalID: 122090052
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_mana_0_22
+      rect:
+        serializedVersion: 2
+        x: 932
+        y: 39
+        width: 36
+        height: 26
+      alignment: 9
+      pivot: {x: 0.6388889, y: 0.46153846}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e51ad4650cdb7924c933d5e47734a214
+      internalID: 1826992093
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_mana_0_23
+      rect:
+        serializedVersion: 2
+        x: 119
+        y: 32
+        width: 35
+        height: 33
+      alignment: 9
+      pivot: {x: 0.62857145, y: 0.36363637}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8550d2d965359084885c08c50483f44f
+      internalID: 570375174
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_mana_0_24
+      rect:
+        serializedVersion: 2
+        x: 970
+        y: 39
+        width: 36
+        height: 26
+      alignment: 9
+      pivot: {x: 0.4722222, y: 0.46153846}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3f58ddedd11b6a942ad3406672ddc498
+      internalID: 551721543
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_mana_0_25
+      rect:
+        serializedVersion: 2
+        x: 647
+        y: 36
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5, y: 0.55172414}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5951dd59a7dbf9c4ea1324d12feb80de
+      internalID: 275362111
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_mana_0_26
+      rect:
+        serializedVersion: 2
+        x: 677
+        y: 37
+        width: 32
+        height: 28
+      alignment: 9
+      pivot: {x: 0.59375, y: 0.53571427}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4db8e4e60ce15d743a80108ea4640ea7
+      internalID: -652097695
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_mana_0_27
+      rect:
+        serializedVersion: 2
+        x: 406
+        y: 35
+        width: 32
+        height: 30
+      alignment: 9
+      pivot: {x: 0.59375, y: 0.46666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 14ee2fefed8ea2b45b59365473073ad3
+      internalID: -1645582611
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_mana_0_28
+      rect:
+        serializedVersion: 2
+        x: 834
+        y: 38
+        width: 36
+        height: 27
+      alignment: 9
+      pivot: {x: 0.6388889, y: 0.5185185}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ac076b1d22f0c354e9afc9448771de3f
+      internalID: 723389470
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_mana_0_29
+      rect:
+        serializedVersion: 2
+        x: 156
+        y: 33
+        width: 33
+        height: 32
+      alignment: 9
+      pivot: {x: 0.6060606, y: 0.4375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 372dc1bd995b93840ac65b5a4aa79e9e
+      internalID: -525035142
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_mana_0_30
+      rect:
+        serializedVersion: 2
+        x: 513
+        y: 36
+        width: 32
+        height: 29
+      alignment: 9
+      pivot: {x: 0.53125, y: 0.4827586}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1b0126d9f299eae4493d9e3a4065e877
+      internalID: -1679558238
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_mana_0_31
+      rect:
+        serializedVersion: 2
+        x: 301
+        y: 34
+        width: 34
+        height: 31
+      alignment: 9
+      pivot: {x: 0.5588235, y: 0.516129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dd94a79749cffe44f83827cb8c899519
+      internalID: 430684998
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_mana_0_32
+      rect:
+        serializedVersion: 2
+        x: 547
+        y: 36
+        width: 32
+        height: 29
+      alignment: 9
+      pivot: {x: 0.53125, y: 0.4827586}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c9971345b7fce4549a0d60c66abc0e2d
+      internalID: -1564887236
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_mana_0_33
+      rect:
+        serializedVersion: 2
+        x: 473
+        y: 36
+        width: 38
+        height: 29
+      alignment: 9
+      pivot: {x: 0.6052632, y: 0.4827586}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a2831fddd7dc5a94980838d509f6e364
+      internalID: -1636707710
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_mana_0_34
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 28
+        width: 37
+        height: 37
+      alignment: 9
+      pivot: {x: 0.5945946, y: 0.43243244}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b7febca09933eed4ea0c55c25446ca3c
+      internalID: -499592443
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_mana_0_35
+      rect:
+        serializedVersion: 2
+        x: 191
+        y: 34
+        width: 36
+        height: 31
+      alignment: 9
+      pivot: {x: 0.4722222, y: 0.516129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8ca3c795e0c75d041a49182e45b356f0
+      internalID: 3237847
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_mana_0_36
+      rect:
+        serializedVersion: 2
+        x: 373
+        y: 34
+        width: 31
+        height: 31
+      alignment: 9
+      pivot: {x: 0.516129, y: 0.516129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ea25917b2b317bc4caaae64b2545768c
+      internalID: 1279904266
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_mana_0_37
+      rect:
+        serializedVersion: 2
+        x: 337
+        y: 34
+        width: 34
+        height: 31
+      alignment: 9
+      pivot: {x: 0.5588235, y: 0.516129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b12e3940c7fee3a448a5cff3e758e7c1
+      internalID: -193887079
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_mana_0_38
+      rect:
+        serializedVersion: 2
+        x: 81
+        y: 32
+        width: 36
+        height: 33
+      alignment: 9
+      pivot: {x: 0.5277778, y: 0.4848485}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 23550298b94fb9b44a4ddb81d3b9c850
+      internalID: -816639720
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cast_mana_0_39
+      rect:
+        serializedVersion: 2
+        x: 39
+        y: 32
+        width: 40
+        height: 33
+      alignment: 9
+      pivot: {x: 0.575, y: 0.4848485}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0a183b7dec4f3c8469629c53c0d9782f
+      internalID: -1080052852
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: f3387c5fb4369f74eb6e699203e3fa5a
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      cast_mana_0_0: 1854531090
+      cast_mana_0_1: -70079468
+      cast_mana_0_10: 1148915972
+      cast_mana_0_11: -2101557975
+      cast_mana_0_12: 845126167
+      cast_mana_0_13: -1688741412
+      cast_mana_0_14: -2137199943
+      cast_mana_0_15: 2008623206
+      cast_mana_0_16: 604151020
+      cast_mana_0_17: -1666864502
+      cast_mana_0_18: -1700181827
+      cast_mana_0_19: -722083065
+      cast_mana_0_2: -328079409
+      cast_mana_0_20: -415626783
+      cast_mana_0_21: 122090052
+      cast_mana_0_22: 1826992093
+      cast_mana_0_23: 570375174
+      cast_mana_0_24: 551721543
+      cast_mana_0_25: 275362111
+      cast_mana_0_26: -652097695
+      cast_mana_0_27: -1645582611
+      cast_mana_0_28: 723389470
+      cast_mana_0_29: -525035142
+      cast_mana_0_3: 1908214167
+      cast_mana_0_30: -1679558238
+      cast_mana_0_31: 430684998
+      cast_mana_0_32: -1564887236
+      cast_mana_0_33: -1636707710
+      cast_mana_0_34: -499592443
+      cast_mana_0_35: 3237847
+      cast_mana_0_36: 1279904266
+      cast_mana_0_37: -193887079
+      cast_mana_0_38: -816639720
+      cast_mana_0_39: -1080052852
+      cast_mana_0_4: 1717103495
+      cast_mana_0_5: -528475637
+      cast_mana_0_6: -29457669
+      cast_mana_0_7: -2047317326
+      cast_mana_0_8: -1211547209
+      cast_mana_0_9: 1116209842
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

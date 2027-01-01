@@ -69,6 +69,7 @@ namespace Pit.Presentation.Units
         private readonly EntityQuery _chargingQuery;
         private readonly EntityViewSet<UnitView> _views;
         private readonly List<VisibleUnit> _visible = new List<VisibleUnit>();
+        private readonly List<EffectLanding> _landings = new List<EffectLanding>();
         private readonly ProfilerMarker _syncMarker = new ProfilerMarker("Pit.UnitViews.Sync");
         // The world's system version at the last walk: a chunk whose equipment or appearance changed after it has a newer one.
         private uint _lastSyncVersion;
@@ -115,6 +116,12 @@ namespace Pit.Presentation.Units
 
         /// <summary>The watched location's living units as of the newest tick; empty in the hub view.</summary>
         public IReadOnlyList<VisibleUnit> Visible => _visible;
+
+        /// <summary>
+        /// What landed on the drawn units in the tick this frame first sees, as <see cref="Hits.CombatEvents"/> tells of its
+        /// hits; empty on any other frame. An effect refused on a unit isn't among them, nor one on a unit that died in that tick.
+        /// </summary>
+        public IReadOnlyList<EffectLanding> Landings => _landings;
 
         /// <summary>The fallen units' views still drawn.</summary>
         public int CorpseCount => _corpses.Count;
@@ -195,6 +202,7 @@ namespace Pit.Presentation.Units
         {
             using var marker = _syncMarker.Auto();
             _visible.Clear();
+            _landings.Clear();
             _views.BeginFrame();
             if (_watched.IsLocation)
             {
@@ -407,6 +415,10 @@ namespace Pit.Presentation.Units
                         _marks.Show(view, held);
                         _factory.ShowHolderTint(view, HolderTintOf(held));
                         _overheadShots.Show(view, held, hasAwayShots ? awayShots[i] : default, now);
+                        if (_clock.IsNewTick)
+                        {
+                            NoteLandings(view, held);
+                        }
                     }
 
                     _marks.Play(view, now);
@@ -436,6 +448,24 @@ namespace Pit.Presentation.Units
             }
 
             return Color.white;
+        }
+
+        /// <summary>
+        /// Takes down the effects that landed on the unit in the newest tick. Of several ticks in one frame the last one's alone,
+        /// as of the events.
+        /// </summary>
+        /// <param name="effects">Not created for a unit that can hold none.</param>
+        private void NoteLandings(UnitView view, DynamicBuffer<ActiveEffect> effects)
+        {
+            int count = effects.IsCreated ? effects.Length : 0;
+            for (int i = 0; i < count; i++)
+            {
+                var effect = effects[i];
+                if (effect.AppliedTick == _clock.Tick)
+                {
+                    _landings.Add(new EffectLanding(view, effect.EffectId));
+                }
+            }
         }
 
         /// <summary>

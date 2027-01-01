@@ -108,31 +108,44 @@ namespace Pit.Tests.Combat
         [Test]
         public void Heal_PercentOfMaxHp_AtLeastAPoint()
         {
-            Assert.That(Combat().CalculateHeal(10000, 40, 0, 0, 0), Is.EqualTo(4000));
-            Assert.That(Combat().CalculateHeal(9900, 40, 0, 0, 0), Is.EqualTo(3960), "39.6 of 99");
-            Assert.That(Combat().CalculateHeal(10000, 0, 0, 0, 0), Is.EqualTo(0));
-            Assert.That(Combat().CalculateHeal(500, 10, 0, 0, 0), Is.EqualTo(100), "a tiny pool still heals a whole point");
+            Assert.That(Combat().CalculateHeal(10000, 40, 0, 0, 0, 0), Is.EqualTo(4000));
+            Assert.That(Combat().CalculateHeal(9900, 40, 0, 0, 0, 0), Is.EqualTo(3960), "39.6 of 99");
+            Assert.That(Combat().CalculateHeal(10000, 0, 0, 0, 0, 0), Is.EqualTo(0));
+            Assert.That(Combat().CalculateHeal(500, 10, 0, 0, 0, 0), Is.EqualTo(100), "a tiny pool still heals a whole point");
         }
 
         [Test]
         public void Heal_FlatAmountAddsToPercent()
         {
-            Assert.That(Combat().CalculateHeal(10000, 0, 3000, 0, 0), Is.EqualTo(3000));
-            Assert.That(Combat().CalculateHeal(10000, 10, 3000, 0, 0), Is.EqualTo(4000));
-            Assert.That(Combat().CalculateHeal(0, 0, 100, 0, 0), Is.EqualTo(100));
-            Assert.That(Combat().CalculateHeal(100_000, 100, int.MaxValue, 0, 0), Is.EqualTo(int.MaxValue), "no overflow");
+            Assert.That(Combat().CalculateHeal(10000, 0, 3000, 0, 0, 0), Is.EqualTo(3000));
+            Assert.That(Combat().CalculateHeal(10000, 10, 3000, 0, 0, 0), Is.EqualTo(4000));
+            Assert.That(Combat().CalculateHeal(0, 0, 100, 0, 0, 0), Is.EqualTo(100));
+            Assert.That(Combat().CalculateHeal(100_000, 100, int.MaxValue, 0, 0, 0), Is.EqualTo(int.MaxValue), "no overflow");
         }
 
         /// <summary>The flat amount, the share of the target's max health and the share of the healer's magic attack.</summary>
         [Test]
         public void Heal_AllThreePartsAddUp()
         {
-            Assert.That(Combat().CalculateHeal(10000, 0, 0, 2000, 150), Is.EqualTo(3000), "magic attack alone");
-            Assert.That(Combat().CalculateHeal(10000, 10, 500, 2000, 150), Is.EqualTo(4500), "5 + 10 + 30");
-            Assert.That(Combat().CalculateHeal(9900, 10, 500, 2100, 150), Is.EqualTo(4640), "5 + 9.9 + 31.5");
-            Assert.That(Combat().CalculateHeal(10000, 0, 0, 0, 150), Is.EqualTo(100), "a healer without magic attack still heals 1");
-            Assert.That(Combat().CalculateHeal(10000, 40, 0, 100_000, 0), Is.EqualTo(4000), "magic attack counts only by its percent");
-            Assert.That(Combat().CalculateHeal(10000, 0, 0, int.MaxValue, 200), Is.EqualTo(int.MaxValue), "no overflow");
+            Assert.That(Combat().CalculateHeal(10000, 0, 0, 2000, 150, 0), Is.EqualTo(3000), "magic attack alone");
+            Assert.That(Combat().CalculateHeal(10000, 10, 500, 2000, 150, 0), Is.EqualTo(4500), "5 + 10 + 30");
+            Assert.That(Combat().CalculateHeal(9900, 10, 500, 2100, 150, 0), Is.EqualTo(4640), "5 + 9.9 + 31.5");
+            Assert.That(Combat().CalculateHeal(10000, 0, 0, 0, 150, 0), Is.EqualTo(100), "a healer without magic attack still heals 1");
+            Assert.That(Combat().CalculateHeal(10000, 40, 0, 100_000, 0, 0), Is.EqualTo(4000), "magic attack counts only by its percent");
+            Assert.That(Combat().CalculateHeal(10000, 0, 0, int.MaxValue, 200, 0), Is.EqualTo(int.MaxValue), "no overflow");
+        }
+
+        /// <summary>HealDealt raises the healer's own part alone: the share of the target's health and the flat amount stay.</summary>
+        [TestCase(0, 0, 2000, 150, 20, 3600)]
+        [TestCase(10, 500, 2000, 150, 20, 5100, Description = "5 + 10 + 30 * 1.2")]
+        [TestCase(40, 0, 2000, 0, 20, 4000)]
+        [TestCase(0, 3000, 2000, 0, 20, 3000)]
+        [TestCase(0, 0, 2000, 150, -50, 1500)]
+        [TestCase(0, 0, 2000, 150, -100, 100, Description = "a skill that heals gives a point at least")]
+        [TestCase(0, 0, 333, 50, 10, 183, Description = "1.8315 rounded down once at the end")]
+        public void Heal_HealDealt_RaisesTheMagicPart(int healPercent, int healAmount, int magicAttack, int magicPercent, int healDealt, int expected)
+        {
+            Assert.That(Combat().CalculateHeal(10000, healPercent, healAmount, magicAttack, magicPercent, healDealt), Is.EqualTo(expected));
         }
 
         [Test]

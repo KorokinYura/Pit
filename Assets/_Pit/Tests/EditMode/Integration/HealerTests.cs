@@ -18,7 +18,7 @@ using Unity.Transforms;
 namespace Pit.Tests.Integration
 {
     /// <summary>
-    /// The healer's first version (Plan 06 M7 Task 6) from the hire to the field, on the shipped content: Heal (reach 5) every 3
+    /// The Cleric (its key: healer) from the hire to the field, on the shipped content: Heal (reach 5) every 3
     /// seconds, Resurrection (reach 5) every 60 and Holy bolt (reach 5) every 1.5 between them. The groups arrive at the arena's
     /// entry (1.5, 1.5), bodies are 0.3 in radius, and the rats have 100 000 health and stand still
     /// but in the same-seed run.
@@ -30,7 +30,7 @@ namespace Pit.Tests.Integration
         // The heal of a new healer, in hundredths: 165% of its magic attack, the staff's 16.
         private const int HealedHealth = 2640;
         // From the start of a resurrection's cast through the tick the member stands in, by the skill and the test config.
-        private const int UntilStands = 20 + 1 + 10;
+        private const int UntilStands = 40 + 1 + 10;
 
         [Test]
         public void Healer_NotAStarter()
@@ -66,6 +66,28 @@ namespace Pit.Tests.Integration
             }
 
             Assert.That(sim.EntityManager.GetComponentData<AutoAttack>(healer).IsOn, Is.False, "as the mage");
+        }
+
+        /// <summary>The casts are long enough for cast speed to matter, the healing spells cheap (Yura), alike on every level.</summary>
+        [Test]
+        public void EverySkill_CastTicksAndMana([Values(1, 2, 3)] int level)
+        {
+            using var sim = NewSim(decisions: false);
+            var healer = HireHealer(sim);
+            var wounded = sim.FindCharacter("starter");
+            var dead = sim.Hire("dead", "warrior");
+            sim.SendGroup(sim.CreateGroup(healer, dead, wounded), Arena);
+            Kill(sim, dead);
+            sim.EntityManager.SetHealth(wounded, 10);
+            var rat = sim.SpawnEnemy("rat", Arena, new float2(5.5f, 1.5f));
+            foreach (string skill in new[] { HealerContent.Heal, HealerContent.Resurrection, HealerContent.HolyBolt })
+            {
+                sim.SetKnownLevel(healer, skill, level);
+            }
+
+            Assert.That(CastOf(sim, healer, HealerContent.Heal, wounded), Is.EqualTo((15, 5)));
+            Assert.That(CastOf(sim, healer, HealerContent.Resurrection, dead), Is.EqualTo((40, 13)));
+            Assert.That(CastOf(sim, healer, HealerContent.HolyBolt, rat), Is.EqualTo((10, 0)));
         }
 
         /// <summary>A wounded member and a dead one, both in reach: the living first, by the order on its bar.</summary>
@@ -295,9 +317,14 @@ namespace Pit.Tests.Integration
             int maxHealth = sim.EntityManager.GetComponentData<FinalStats>(warrior).Value.MaxHp;
             Assert.That(HealthOf(sim, warrior), Is.EqualTo(maxHealth * 30 / 100));
             Assert.That(sim.EntityManager.GetComponentData<Mana>(healer).Current, Is.LessThan(mana), "the cast was paid");
-            // It begins the heal in the tick the warrior stands in.
-            var swing = sim.EntityManager.GetComponentData<Swing>(healer);
-            Assert.That((swing.SkillId, swing.Target, swing.StartTick), Is.EqualTo((Id(HealerContent.Heal), warrior, sim.CurrentTick)));
+            // A Holy bolt begun while the warrior was getting up lands first; the heal is next.
+            int boltTicks = CastTicksOf(sim, HealerContent.HolyBolt);
+            for (int tick = 0; tick < boltTicks && !IsSwinging(sim, healer, HealerContent.Heal); tick++)
+            {
+                sim.Tick();
+            }
+
+            AssertSwings(sim, healer, HealerContent.Heal, warrior);
             sim.Tick(20);
             Assert.That(HealthOf(sim, warrior), Is.GreaterThanOrEqualTo(maxHealth * 30 / 100 + HealedHealth));
             Assert.That(sim.SkillsSwung(warrior, 50), Is.Not.Empty, "it fights on");
@@ -475,6 +502,23 @@ namespace Pit.Tests.Integration
             return (healer, warrior, rat);
         }
 
+        /// <summary>Uses the skill and waits its swing out: the ticks from its start to its impact and the mana it took.</summary>
+        private (int Ticks, int Mana) CastOf(SimTestWorld sim, Entity healer, string skill, Entity target)
+        {
+            int before = sim.EntityManager.GetComponentData<Mana>(healer).Current;
+            sim.OrderSkill(healer, skill, target);
+            sim.Tick();
+            AssertSwings(sim, healer, skill, target);
+            int spent = before - sim.EntityManager.GetComponentData<Mana>(healer).Current;
+            var swing = sim.EntityManager.GetComponentData<Swing>(healer);
+            int ticks = (int)(swing.ImpactTick - swing.StartTick);
+            sim.Tick(ticks - 1);
+            Assert.That(IsSwinging(sim, healer, skill), Is.True, "it still casts");
+            sim.Tick();
+            Assert.That(sim.EntityManager.IsComponentEnabled<Swing>(healer), Is.False, "it has landed");
+            return (ticks, spent);
+        }
+
         private void AssertSwings(SimTestWorld sim, Entity unit, string skill, Entity target)
         {
             Assert.That(sim.EntityManager.IsComponentEnabled<Swing>(unit), Is.True, "it swings");
@@ -484,7 +528,19 @@ namespace Pit.Tests.Integration
 
         private bool IsRaising(SimTestWorld sim, Entity healer)
         {
-            return sim.EntityManager.IsComponentEnabled<Swing>(healer) && sim.EntityManager.GetComponentData<Swing>(healer).SkillId == Id(HealerContent.Resurrection);
+            return IsSwinging(sim, healer, HealerContent.Resurrection);
+        }
+
+        private bool IsSwinging(SimTestWorld sim, Entity unit, string skill)
+        {
+            return sim.EntityManager.IsComponentEnabled<Swing>(unit) && sim.EntityManager.GetComponentData<Swing>(unit).SkillId == Id(skill);
+        }
+
+        private int CastTicksOf(SimTestWorld sim, string skill)
+        {
+            var blob = sim.GetSingleton<ContentDatabase>().Blob;
+            ref var content = ref blob.Value;
+            return content.Skills[content.FindSkill(Id(skill))].ImpactTicks;
         }
 
         private Entity LastAttackerOf(SimTestWorld sim, Entity enemy)

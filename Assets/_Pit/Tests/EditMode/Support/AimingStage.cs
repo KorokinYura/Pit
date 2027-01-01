@@ -41,6 +41,8 @@ namespace Pit.Tests.Support
         public const int RaiseSlot = 8;
         /// <summary>The resurrection scroll's.</summary>
         public const int ScrollSlot = 9;
+        /// <summary>The mana transfer's slot, in <see cref="Cry"/>'s place, once <see cref="ArmToGive"/> put it there.</summary>
+        public const int GiveSlot = Cry;
         public const float PlainRange = 0.5f;
         public const float ShotRange = 4f;
         public const float MendRange = 3f;
@@ -160,6 +162,22 @@ namespace Pit.Tests.Support
             Sim.SetKnownLevel(Hero, ReviveContent.Resurrection, 1);
             Bar.SetSlot(Hero, RaiseSlot, skillKey: ReviveContent.Resurrection);
             Bar.SetSlot(Hero, ScrollSlot, itemKey: ReviveContent.Scroll);
+            Draw();
+        }
+
+        /// <summary>
+        /// The hero gets the skill that gives mana to an ally, on its bar, and these know it too, at a level of their own; a frame is
+        /// drawn. The stage's content has the skill (<see cref="ManaTransferContent"/>).
+        /// </summary>
+        public void ArmToGive(params Entity[] knowers)
+        {
+            Sim.SetKnownLevel(Hero, ManaTransferContent.Transfer, 1);
+            foreach (var knower in knowers)
+            {
+                Sim.SetKnownLevel(knower, ManaTransferContent.Transfer, 2);
+            }
+
+            Bar.SetSlot(Hero, GiveSlot, skillKey: ManaTransferContent.Transfer);
             Draw();
         }
 

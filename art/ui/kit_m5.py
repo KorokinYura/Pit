@@ -521,8 +521,8 @@ def sprites():
                 "at button_quests' top right (groupPanel.header.mark)"))
     out.append(("reward_gold", reward_gold(), None, "32x32: the gold's reward row icon in the quests window (a pile "
                 "of coins), on slot_back in colors.emptySlot as an item's"))
-    out.append(("reward_characters", reward_characters(), None, "32x32: the character slots' reward row icon (a "
-                "figure and a gold +)"))
+    out.append(("reward_characters", reward_characters(), None, "32x32: the reward row icon of the character slots "
+                "and of the free hires (a figure and a gold +)"))
     out.append(("slot_big", slot_big(), None, "72x72, Simple: the forge's result frame; its 64x64 middle at (4, 4) "
                 "is clear for slot_big_back and the icon drawn at twice its size"))
     out.append(("slot_big_back", slot_big_back(), None, "64x64 greys, tinted by the result's rarity (Image.color) "
@@ -590,18 +590,19 @@ def quests_block():
                             {"part": "rewards", "lines": "3 per row",
                              "note": "Yura 2026-12-17, 11:39 (his reference): one row per reward, each 36 px (3 "
                                      "lines) as rewardRow; the gold first, then the items in the quest's order, then "
-                                     "the character slots"}],
+                                     "the character slots. Builder: the free hires come last"}],
                         rewardRow={"h": 36, "w": det["w"] - 12 - 14, "sprite": "row",
                                    "slot": {"x": 0, "y": 0, "note": "the bag's slot; the item's icon, tooltip and "
-                                            "card (no padlock); gold and character slots: slot_back in "
-                                            "colors.emptySlot with reward_gold / reward_characters"},
+                                            "card (no padlock); gold, character slots and free hires: "
+                                            "slot_back in colors.emptySlot with reward_gold / reward_characters (both of "
+                                            "the last two)"},
                                    "name": {"x": 42, "y": 4, "h": 12, "color": "text",
                                             "note": "the item's name in its rarity's text color; 'Gold'; "
-                                                    "'Character slots'; cut with an ellipsis"},
+                                                    "'Character slots'; 'Free hire'; cut with an ellipsis"},
                                    "amount": {"x": 42, "y": 18, "h": 12, "color": "digits",
                                               "widest": "99,999,999",
                                               "note": "the gold grouped (NumberText.AppendAmount); an item's count; "
-                                                      "'+N' character slots"}}),
+                                                      "'+N' character slots or free hires"}}),
         "buttons": {"w": 72, "h": 18, "y": det["h"] - 24, "right": 6, "gap": 6,
                     "taken": ["Abandon", "Claim"], "available": ["Take"],
                     "sprites": ["button", "button_hover", "button_pressed", "button_disabled"],

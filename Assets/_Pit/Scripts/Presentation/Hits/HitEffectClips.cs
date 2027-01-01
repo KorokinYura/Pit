@@ -30,8 +30,10 @@ namespace Pit.Presentation.Hits
         public SpriteClip BloodCrit = new SpriteClip();
         [Tooltip("The dust a hit raises, pivot at the feet of the one who is hit.")]
         public SpriteClip Dust = new SpriteClip();
-        [Tooltip("The light of a heal that isn't regeneration, pivot at the feet of the one who is healed.")]
-        public SpriteClip Heal = new SpriteClip();
+        [Tooltip("The light of a heal that is neither regeneration nor healing over time, at the feet of the one who is healed: a circle on the ground under it and what climbs behind and before its body.")]
+        public AreaClip Heal = new AreaClip();
+        [Tooltip("The same for mana from a skill or a potion, never for regeneration.")]
+        public AreaClip Mana = new AreaClip();
         [Tooltip("The light over a dead member's body as it starts to get up, pivot at the place the body lies at; about as long as SimConfig.RiseTicks.")]
         public SpriteClip Rise = new SpriteClip();
         [Tooltip("The streaks of light behind each step of a charge, pivot at the feet where the step ends. One for each drawn way on the screen, as a cone's clips (SkillAsset.ConeClips): straight up, then every 22.5 degrees clockwise to straight down; the ways to the left are mirrored. A sheet is drawn for a step of one tile, a ChargeSpeed of the simulation's TicksPerSecond: at a lower speed neighbouring streaks overlap, at a higher one they leave gaps.")]

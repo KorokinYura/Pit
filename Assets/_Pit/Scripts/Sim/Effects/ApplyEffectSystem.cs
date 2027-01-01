@@ -18,7 +18,7 @@ namespace Pit.Sim.Effects
     /// An effect lands at the request's level and power: its stat modifiers are its asset's scaled by the power
     /// (EffectRules.ScaleModifier). Exclusive effects (ExclusiveEffects): a request the target would not take (it holds the
     /// same effect, or one of its group, at a higher level, or at the same level with more time left than the new one would
-    /// get; for damage over time, the same effect with more damage) is dropped before any roll is drawn for it; otherwise it
+    /// get; for damage and healing over time, the same effect with more a hit) is dropped before any roll is drawn for it; otherwise it
     /// replaces that rival with its modifiers, in its place on the unit (a refresh of the same effect: its source, time, level
     /// and power become the request's; a refresh at the same power keeps its modifiers untouched), and a request without a
     /// rival adds the effect and its modifiers. Either marks the stats dirty when modifiers changed. A stun
@@ -100,7 +100,7 @@ namespace Pit.Sim.Effects
                     continue;
                 }
 
-                int hitDamage = rules.CalculateHitDamage(request.Attack, effect.HitAttackPercent, request.MagicAttack, effect.HitMagicAttackPercent, request.PowerPercent);
+                int hitDamage = rules.CalculateHit(ref effect, request.Attack, request.MagicAttack, request.HealDealt, request.PowerPercent);
                 var held = heldEffects[target];
                 int rival;
                 if (effect.IsStun)
@@ -155,7 +155,7 @@ namespace Pit.Sim.Effects
                     activeEffects.Add(applied);
                 }
 
-                // An effect without modifiers (damage over time) changes no stat, so it costs no recalculation, unless the one
+                // An effect without modifiers (damage or healing over time) changes no stat, so it costs no recalculation, unless the one
                 // it replaced had some.
                 if (effect.Modifiers.Length == 0 && !HasModifiers(replacedId, ref content.Value))
                 {
@@ -202,7 +202,7 @@ namespace Pit.Sim.Effects
         }
 
         /// <summary>
-        /// Requests in an order that depends only on their content (target, source, effect, chance, level, power, attacks),
+        /// Requests in an order that depends only on their content (target, source, effect, chance, level, power, attacks, HealDealt),
         /// never on entity indices, which are reused and would let unrelated entity churn change who gets which roll.
         /// </summary>
         private NativeArray<OrderedRequest> OrderRequests(ComponentLookup<PersistentId> persistentIds)
@@ -264,7 +264,12 @@ namespace Pit.Sim.Effects
                     order = Request.Attack.CompareTo(other.Request.Attack);
                 }
 
-                return order != 0 ? order : Request.MagicAttack.CompareTo(other.Request.MagicAttack);
+                if (order == 0)
+                {
+                    order = Request.MagicAttack.CompareTo(other.Request.MagicAttack);
+                }
+
+                return order != 0 ? order : Request.HealDealt.CompareTo(other.Request.HealDealt);
             }
         }
     }

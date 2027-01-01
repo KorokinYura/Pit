@@ -4,6 +4,7 @@ using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Physics;
 using Pit.Sim.Roster;
+using Pit.Sim.Skills;
 using Pit.Sim.Units;
 using Unity.Entities;
 using UnityEngine;
@@ -59,8 +60,8 @@ namespace Pit.Presentation.Input
         }
 
         /// <summary>
-        /// Whom the slot names at a screen point; false for nobody. A body there that can't be raised any more gives the
-        /// <paramref name="refusal"/> the player reads; null when there is none (<see cref="NobodyThere"/>).
+        /// Whom the slot names at a screen point; false for nobody. A body there that can't be raised any more, and a member who knows a
+        /// skill that skips those who do, give the <paramref name="refusal"/> the player reads; null when there is none (<see cref="NobodyThere"/>).
         /// </summary>
         public bool TryRead(Vector2 cursor, out Entity unit, out string? refusal)
         {
@@ -95,15 +96,23 @@ namespace Pit.Presentation.Input
         private bool TryName(Entity pointedAt, out Entity unit, out string? refusal)
         {
             bool isBodyHere = _aiming.Target == SkillTarget.FallenAlly && _pointer.HasBodyOf(pointedAt);
+            bool isMember = _aiming.Target == SkillTarget.Ally && _watched.IsLivingMember(pointedAt);
+            bool isKnower = isMember && _aiming.SkipsItsKnowers && KnowsAimedSkill(pointedAt);
             bool isNamed = _aiming.Target switch
             {
                 SkillTarget.FallenAlly => isBodyHere && IsLying(pointedAt),
-                SkillTarget.Ally => _watched.IsLivingMember(pointedAt),
+                SkillTarget.Ally => isMember && !isKnower,
                 _ => IsLivingEnemy(pointedAt),
             };
             unit = isNamed ? pointedAt : Entity.Null;
-            refusal = isBodyHere && !isNamed ? HandUseRefusal.NoLongerRaisable : null;
+            refusal = isKnower ? HandUseRefusal.KnowsSkill : isBodyHere && !isNamed ? HandUseRefusal.NoLongerRaisable : null;
             return isNamed;
+        }
+
+        private bool KnowsAimedSkill(Entity member)
+        {
+            return _entityManager.HasBuffer<KnownSkill>(member)
+                && default(KnownLevels).IndexOf(_entityManager.GetBuffer<KnownSkill>(member, isReadOnly: true), _aiming.SkillId) >= 0;
         }
 
         private bool IsLivingEnemy(Entity unit)

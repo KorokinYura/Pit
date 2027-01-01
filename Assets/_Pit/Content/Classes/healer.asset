@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: de68149687796c94ca5ca64405685419, type: 3}
   m_Name: healer
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.ClassAsset
-  DisplayName: Healer
+  DisplayName: Cleric
   Icon: {fileID: 21300000, guid: 30d89c01c2909b24b9ae9028e5c3c6c7, type: 3}
   IsStarter: 0
   Lines: []
@@ -219,7 +219,39 @@ MonoBehaviour:
   - {fileID: 11400000, guid: aa999fae55aa44d5ba60126c5c74f02c, type: 2}
   - {fileID: 11400000, guid: dc84362b242d60e49918239e95d515fe, type: 2}
   - {fileID: 11400000, guid: 46faf265a02443bd8c0c50e49b83c57c, type: 2}
-  Learnable: []
+  Learnable:
+  - Skill: {fileID: 11400000, guid: 2d31265badaaeb140b26a90de214b74a, type: 2}
+    Level: 2
+    GoldCost: 300
+    Book: {fileID: 0}
+  - Skill: {fileID: 11400000, guid: 00f31f71715f05d45bcdd06fa50c18f3, type: 2}
+    Level: 2
+    GoldCost: 300
+    Book: {fileID: 0}
+  - Skill: {fileID: 11400000, guid: 6ef37beea52431d44abd989e1c348f73, type: 2}
+    Level: 2
+    GoldCost: 300
+    Book: {fileID: 0}
+  - Skill: {fileID: 11400000, guid: 6a48caf677ae3c146a1eecd27b2ad5f2, type: 2}
+    Level: 3
+    GoldCost: 500
+    Book: {fileID: 0}
+  - Skill: {fileID: 11400000, guid: 56c8b193771c3384a8e8bce696617b4d, type: 2}
+    Level: 3
+    GoldCost: 500
+    Book: {fileID: 0}
+  - Skill: {fileID: 11400000, guid: 71933c16ae7fa9949a562b0b878a212a, type: 2}
+    Level: 4
+    GoldCost: 500
+    Book: {fileID: 0}
+  - Skill: {fileID: 11400000, guid: aee13e9682c9a5d41a35dc90c6184552, type: 2}
+    Level: 4
+    GoldCost: 600
+    Book: {fileID: 0}
+  - Skill: {fileID: 11400000, guid: 1e972e41b02ad674b9f42dde932b849c, type: 2}
+    Level: 5
+    GoldCost: 800
+    Book: {fileID: 0}
   StartingGear:
   - {fileID: 11400000, guid: 3d68bce74a7f40f595fb9024f891d6dc, type: 2}
   - {fileID: 11400000, guid: 71d61fafdaada1f4a91f6d64cc3ee873, type: 2}

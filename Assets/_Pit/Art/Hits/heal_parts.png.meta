@@ -1,0 +1,1226 @@
+fileFormatVersion: 2
+guid: dc7a5f0d9c2b53d4889ade92b5ba8b03
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -6544184969676467912
+    second: heal_parts_0
+  - first:
+      213: 3996629760205466646
+    second: heal_parts_1
+  - first:
+      213: 6551911265426303505
+    second: heal_parts_2
+  - first:
+      213: -7645750502689206242
+    second: heal_parts_3
+  - first:
+      213: -5597568216101062885
+    second: heal_parts_4
+  - first:
+      213: -6368352412302534122
+    second: heal_parts_5
+  - first:
+      213: 8990427723593089412
+    second: heal_parts_6
+  - first:
+      213: 4614851215756108528
+    second: heal_parts_7
+  - first:
+      213: 7465362686759763931
+    second: heal_parts_8
+  - first:
+      213: -8110352785058131646
+    second: heal_parts_9
+  - first:
+      213: 2154037479273721366
+    second: heal_parts_10
+  - first:
+      213: -2714985851975235686
+    second: heal_parts_11
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: heal_parts_ground_0
+      rect:
+        serializedVersion: 2
+        x: 145
+        y: 4
+        width: 15
+        height: 7
+      alignment: 9
+      pivot: {x: 0.46666667, y: 0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e30b550d403717043a4f732badbfa7ca
+      internalID: 1465192991
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: heal_parts_ground_1
+      rect:
+        serializedVersion: 2
+        x: 80
+        y: 2
+        width: 19
+        height: 9
+      alignment: 9
+      pivot: {x: 0.47368422, y: 0.44444445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7880654039b1ea146adc46ab05fb1dbb
+      internalID: 651741798
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: heal_parts_ground_2
+      rect:
+        serializedVersion: 2
+        x: 33
+        y: 0
+        width: 23
+        height: 11
+      alignment: 9
+      pivot: {x: 0.47826087, y: 0.45454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1f7a0e2bff7addf46bf58f9374ef9847
+      internalID: 580279739
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: heal_parts_ground_3
+      rect:
+        serializedVersion: 2
+        x: 905
+        y: 31
+        width: 27
+        height: 13
+      alignment: 9
+      pivot: {x: 0.4814815, y: 0.46153846}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cb3d93601bbd74a44bb0ef8bcf3051bd
+      internalID: -2050218443
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: heal_parts_ground_4
+      rect:
+        serializedVersion: 2
+        x: 789
+        y: 29
+        width: 31
+        height: 15
+      alignment: 9
+      pivot: {x: 0.48387095, y: 0.46666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 219718822b9c4fa499314d595b6b6d59
+      internalID: 670516312
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: heal_parts_ground_5
+      rect:
+        serializedVersion: 2
+        x: 707
+        y: 27
+        width: 35
+        height: 17
+      alignment: 9
+      pivot: {x: 0.4857143, y: 0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4bdfc19fb63c48e41bc13296811606a6
+      internalID: 631510930
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: heal_parts_ground_6
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 25
+        width: 39
+        height: 19
+      alignment: 9
+      pivot: {x: 0.4871795, y: 0.47368422}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 410b4ff887906f64d9de576589858325
+      internalID: 1240273797
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: heal_parts_ground_7
+      rect:
+        serializedVersion: 2
+        x: 435
+        y: 23
+        width: 43
+        height: 21
+      alignment: 9
+      pivot: {x: 0.4883721, y: 0.47619048}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d337b50da03c0c74aa953fe13e8b362f
+      internalID: 205213914
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: heal_parts_ground_8
+      rect:
+        serializedVersion: 2
+        x: 353
+        y: 21
+        width: 47
+        height: 23
+      alignment: 9
+      pivot: {x: 0.4893617, y: 0.47826087}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fc28cb6fc934dc045add4471f1de2018
+      internalID: -487110751
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: heal_parts_ground_9
+      rect:
+        serializedVersion: 2
+        x: 213
+        y: 19
+        width: 51
+        height: 25
+      alignment: 9
+      pivot: {x: 0.49019608, y: 0.48}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 73c92b47745ebe247bb7fc204e578fa4
+      internalID: 1755532875
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: heal_parts_ground_10
+      rect:
+        serializedVersion: 2
+        x: 90
+        y: 17
+        width: 55
+        height: 27
+      alignment: 9
+      pivot: {x: 0.4909091, y: 0.4814815}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a636ca713a85ab343aa14b86b69c9ceb
+      internalID: -888807299
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: heal_parts_ground_11
+      rect:
+        serializedVersion: 2
+        x: 29
+        y: 15
+        width: 59
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4915254, y: 0.4827586}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1b0cc3ec3324bcf4f8cfe4d1b003690f
+      internalID: 1490644910
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: heal_parts_ground_12
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 10
+        width: 1
+        height: 1
+      alignment: 9
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9e210e053385050418f74fa6276f33d0
+      internalID: 1135562513
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: heal_parts_1_0
+      rect:
+        serializedVersion: 2
+        x: 162
+        y: 8
+        width: 3
+        height: 3
+      alignment: 9
+      pivot: {x: -0.6666667, y: 1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f0ee38e35e0cacc499ff6e435579f272
+      internalID: -1943181474
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: heal_parts_1_1
+      rect:
+        serializedVersion: 2
+        x: 101
+        y: 4
+        width: 20
+        height: 7
+      alignment: 9
+      pivot: {x: 0.75, y: 0.71428573}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a2b5e23955d544e4e9a5710b7952c5e4
+      internalID: 1344670214
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: heal_parts_1_2
+      rect:
+        serializedVersion: 2
+        x: 123
+        y: 4
+        width: 20
+        height: 7
+      alignment: 9
+      pivot: {x: 0.75, y: 0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 371988894c30bc447b4335fd938898f3
+      internalID: 1104329337
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: heal_parts_1_3
+      rect:
+        serializedVersion: 2
+        x: 58
+        y: 0
+        width: 20
+        height: 11
+      alignment: 9
+      pivot: {x: 0.75, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 852d5e9b32b20c740ae6d759efc70b1f
+      internalID: 1040271565
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: heal_parts_1_4
+      rect:
+        serializedVersion: 2
+        x: 976
+        y: 33
+        width: 31
+        height: 11
+      alignment: 9
+      pivot: {x: 0.48387095, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2f825734f69222246b67f2281d2eea9c
+      internalID: 78698682
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: heal_parts_1_5
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 31
+        height: 11
+      alignment: 9
+      pivot: {x: 0.48387095, y: -0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3e5929dfd7800dd4bb42e1b55855e4a7
+      internalID: 1717254128
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: heal_parts_1_6
+      rect:
+        serializedVersion: 2
+        x: 822
+        y: 29
+        width: 31
+        height: 15
+      alignment: 9
+      pivot: {x: 0.48387095, y: -0.13333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2eb9b142665242441bb404acaa4c1b74
+      internalID: -721872365
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: heal_parts_1_7
+      rect:
+        serializedVersion: 2
+        x: 147
+        y: 18
+        width: 31
+        height: 26
+      alignment: 9
+      pivot: {x: 0.48387095, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 249b6bcf3ca7c0a4dac3a0516fd9bac4
+      internalID: -721430466
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: heal_parts_1_8
+      rect:
+        serializedVersion: 2
+        x: 180
+        y: 18
+        width: 31
+        height: 26
+      alignment: 9
+      pivot: {x: 0.48387095, y: 0.115384616}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 26de7ddfc061d4c49930fa1777ff1806
+      internalID: 495305036
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: heal_parts_1_9
+      rect:
+        serializedVersion: 2
+        x: 402
+        y: 22
+        width: 31
+        height: 22
+      alignment: 9
+      pivot: {x: 0.48387095, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2c1f4f91e39a5df49801873838c1dec6
+      internalID: -1291274886
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: heal_parts_1_10
+      rect:
+        serializedVersion: 2
+        x: 521
+        y: 26
+        width: 28
+        height: 18
+      alignment: 9
+      pivot: {x: 0.42857143, y: -0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0c90992bfdd8f5a4ab1be5b17efba5a8
+      internalID: -2140660750
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: heal_parts_1_11
+      rect:
+        serializedVersion: 2
+        x: 551
+        y: 26
+        width: 28
+        height: 18
+      alignment: 9
+      pivot: {x: 0.42857143, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a221ab9cca47d924c96ab4fede3f441a
+      internalID: 1934724943
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: heal_parts_1_12
+      rect:
+        serializedVersion: 2
+        x: 581
+        y: 26
+        width: 28
+        height: 18
+      alignment: 9
+      pivot: {x: 0.42857143, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5ef27bdcbb20bd84fab094e567afe785
+      internalID: -590975825
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: heal_parts_1_13
+      rect:
+        serializedVersion: 2
+        x: 855
+        y: 30
+        width: 23
+        height: 14
+      alignment: 9
+      pivot: {x: 0.5217391, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 14eb966c65d3e184f88154122d830f8d
+      internalID: -105336510
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: heal_parts_1_14
+      rect:
+        serializedVersion: 2
+        x: 880
+        y: 30
+        width: 23
+        height: 14
+      alignment: 9
+      pivot: {x: 0.5217391, y: -1.0714285}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a38062f722a4abf4ba75f1c1eeb46fdd
+      internalID: -1201839471
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: heal_parts_1_15
+      rect:
+        serializedVersion: 2
+        x: 167
+        y: 8
+        width: 3
+        height: 3
+      alignment: 9
+      pivot: {x: -2.6666667, y: -6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c55a15854c87d964c861297caea7e0b6
+      internalID: 247773982
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: heal_parts_2_0
+      rect:
+        serializedVersion: 2
+        x: 172
+        y: 8
+        width: 3
+        height: 3
+      alignment: 9
+      pivot: {x: -4.6666665, y: -7.3333335}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3efb7ed1f7d43e74d95fb6797f23151e
+      internalID: -1944154698
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: heal_parts_2_1
+      rect:
+        serializedVersion: 2
+        x: 177
+        y: 8
+        width: 3
+        height: 3
+      alignment: 9
+      pivot: {x: -4.6666665, y: -8.333333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: af4f87d4442fe6846bcce7b9dcdd3652
+      internalID: -1098068507
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: heal_parts_2_2
+      rect:
+        serializedVersion: 2
+        x: 744
+        y: 28
+        width: 27
+        height: 16
+      alignment: 9
+      pivot: {x: 0.37037036, y: -0.9375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9c6af82da18015047934b8d3177858f4
+      internalID: 1895357973
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: heal_parts_2_3
+      rect:
+        serializedVersion: 2
+        x: 611
+        y: 26
+        width: 27
+        height: 18
+      alignment: 9
+      pivot: {x: 0.37037036, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3a3b2af8baabbd243a88f03c7b51e539
+      internalID: -1836685212
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: heal_parts_2_4
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 26
+        width: 27
+        height: 18
+      alignment: 9
+      pivot: {x: 0.37037036, y: -1.0555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8858083fd0bc9c046a87f7a41e9302ff
+      internalID: 813965754
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: heal_parts_2_5
+      rect:
+        serializedVersion: 2
+        x: 266
+        y: 19
+        width: 27
+        height: 25
+      alignment: 9
+      pivot: {x: 0.37037036, y: -0.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 469eb5933f2111a4a881e374cbf8137f
+      internalID: -2090719807
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: heal_parts_2_6
+      rect:
+        serializedVersion: 2
+        x: 295
+        y: 19
+        width: 27
+        height: 25
+      alignment: 9
+      pivot: {x: 0.37037036, y: -0.72}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3936bb0b2e2402e4bbde495fe1b30401
+      internalID: 1388116284
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: heal_parts_2_7
+      rect:
+        serializedVersion: 2
+        x: 324
+        y: 19
+        width: 27
+        height: 25
+      alignment: 9
+      pivot: {x: 0.37037036, y: -0.84}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 223a8f1bc555995479efd957d2557f31
+      internalID: 2112231752
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: heal_parts_2_8
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 13
+        width: 27
+        height: 31
+      alignment: 9
+      pivot: {x: 0.37037036, y: -0.58064514}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bb9471cd875c6f240aa77c639cf87baf
+      internalID: -1456602890
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: heal_parts_2_9
+      rect:
+        serializedVersion: 2
+        x: 669
+        y: 26
+        width: 17
+        height: 18
+      alignment: 9
+      pivot: {x: 0.5882353, y: -1.1666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 275092abd10909b4cb470b69c27243b3
+      internalID: -906927033
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: heal_parts_2_10
+      rect:
+        serializedVersion: 2
+        x: 688
+        y: 26
+        width: 17
+        height: 18
+      alignment: 9
+      pivot: {x: 0.5882353, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 068e9b1e6a02e0d40a9ac7917cbefb2f
+      internalID: 570838929
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: heal_parts_2_11
+      rect:
+        serializedVersion: 2
+        x: 773
+        y: 28
+        width: 14
+        height: 16
+      alignment: 9
+      pivot: {x: 0.5, y: -1.6875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ff970c89cc3f3134cb6b977869a73be7
+      internalID: -2007615403
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: heal_parts_2_12
+      rect:
+        serializedVersion: 2
+        x: 934
+        y: 32
+        width: 14
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: -2.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c7e45c969ba1eae40ae798904b6a41f7
+      internalID: 1977750569
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: heal_parts_2_13
+      rect:
+        serializedVersion: 2
+        x: 950
+        y: 32
+        width: 14
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: -2.75}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cdec8fba4c42d5b4d9394f7f6040f24f
+      internalID: 2123746519
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: heal_parts_2_14
+      rect:
+        serializedVersion: 2
+        x: 966
+        y: 32
+        width: 8
+        height: 12
+      alignment: 9
+      pivot: {x: 0.875, y: -3}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 323688b400144b24c9ee616950868caf
+      internalID: 181927262
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: heal_parts_2_15
+      rect:
+        serializedVersion: 2
+        x: 182
+        y: 8
+        width: 3
+        height: 3
+      alignment: 9
+      pivot: {x: 0.6666667, y: -13}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 928aa407eb8e70e478badc6249ebdd56
+      internalID: 304532124
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: heal_parts_2_16
+      rect:
+        serializedVersion: 2
+        x: 187
+        y: 8
+        width: 3
+        height: 3
+      alignment: 9
+      pivot: {x: 0.6666667, y: -14}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d429f289c4bdcdd44a28ebb406aa2bb1
+      internalID: -1190728479
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 7832dbc3892eed9458311692185207f3
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      heal_parts_1_0: -1943181474
+      heal_parts_1_1: 1344670214
+      heal_parts_1_10: -2140660750
+      heal_parts_1_11: 1934724943
+      heal_parts_1_12: -590975825
+      heal_parts_1_13: -105336510
+      heal_parts_1_14: -1201839471
+      heal_parts_1_15: 247773982
+      heal_parts_1_2: 1104329337
+      heal_parts_1_3: 1040271565
+      heal_parts_1_4: 78698682
+      heal_parts_1_5: 1717254128
+      heal_parts_1_6: -721872365
+      heal_parts_1_7: -721430466
+      heal_parts_1_8: 495305036
+      heal_parts_1_9: -1291274886
+      heal_parts_2_0: -1944154698
+      heal_parts_2_1: -1098068507
+      heal_parts_2_10: 570838929
+      heal_parts_2_11: -2007615403
+      heal_parts_2_12: 1977750569
+      heal_parts_2_13: 2123746519
+      heal_parts_2_14: 181927262
+      heal_parts_2_15: 304532124
+      heal_parts_2_16: -1190728479
+      heal_parts_2_2: 1895357973
+      heal_parts_2_3: -1836685212
+      heal_parts_2_4: 813965754
+      heal_parts_2_5: -2090719807
+      heal_parts_2_6: 1388116284
+      heal_parts_2_7: 2112231752
+      heal_parts_2_8: -1456602890
+      heal_parts_2_9: -906927033
+      heal_parts_ground_0: 1465192991
+      heal_parts_ground_1: 651741798
+      heal_parts_ground_10: -888807299
+      heal_parts_ground_11: 1490644910
+      heal_parts_ground_12: 1135562513
+      heal_parts_ground_2: 580279739
+      heal_parts_ground_3: -2050218443
+      heal_parts_ground_4: 670516312
+      heal_parts_ground_5: 631510930
+      heal_parts_ground_6: 1240273797
+      heal_parts_ground_7: 205213914
+      heal_parts_ground_8: -487110751
+      heal_parts_ground_9: 1755532875
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -9408,6 +9408,90 @@
           0.5
         ],
         "role": "attack"
+      },
+      "renewal": {
+        "file": "Icons/Skills/renewal.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "role": "buff"
+      },
+      "group_heal": {
+        "file": "Icons/Skills/group_heal.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "role": "buff"
+      },
+      "mana_transfer": {
+        "file": "Icons/Skills/mana_transfer.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "role": "buff"
+      },
+      "war_blessing": {
+        "file": "Icons/Skills/war_blessing.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "role": "buff"
+      },
+      "guard_blessing": {
+        "file": "Icons/Skills/guard_blessing.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "role": "buff"
+      },
+      "mending_staff": {
+        "file": "Icons/Skills/mending_staff.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "role": "passive"
+      },
+      "inner_peace": {
+        "file": "Icons/Skills/inner_peace.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "role": "passive"
       }
     },
     "effects": {
@@ -9556,6 +9640,39 @@
       },
       "ice_spikes_fx": {
         "file": "Icons/Effects/ice_spikes_fx.png",
+        "size": [
+          10,
+          10
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "renewal_fx": {
+        "file": "Icons/Effects/renewal_fx.png",
+        "size": [
+          10,
+          10
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "war_blessing_fx": {
+        "file": "Icons/Effects/war_blessing_fx.png",
+        "size": [
+          10,
+          10
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "guard_blessing_fx": {
+        "file": "Icons/Effects/guard_blessing_fx.png",
         "size": [
           10,
           10

@@ -427,6 +427,10 @@ namespace Pit.Sim.Content
         public float ExtraAreaRadius;
         /// <summary>An upgrade: the effect each hit of the upgraded skill applies too, by the upgrade's own chance; none for no effect.</summary>
         public ContentId ExtraEffectId;
+        /// <summary>An Ally skill's: never used on one who knows it, its user too; see SkillDefinition.SkipsItsKnowers.</summary>
+        public bool SkipsItsKnowers;
+        /// <summary>How many must be below their heal thresholds for autobattle to use it, at least 1; see SkillDefinition.LeastInNeed.</summary>
+        public int LeastInNeed;
         /// <summary>For whoever comes near: autobattle never walks up for it and wakes nobody calm with it alone (LoopedSkills).</summary>
         public bool StrikesWhoComesNear;
         /// <summary>Tiles each hit knocks its target back, before the target's resistance, on every level; 0: none (PushRequest).</summary>
@@ -515,7 +519,7 @@ namespace Pit.Sim.Content
         /// <summary>Deals damage on every level: a physical percent, a magic percent, or both.</summary>
         public bool Damages => Levels[0].Damages;
 
-        /// <summary>Restores mana on every level: a percent of max mana.</summary>
+        /// <summary>Restores mana on every level: see <see cref="SkillLevelBlob.RestoresMana"/>.</summary>
         public bool RestoresMana => Levels[0].RestoresMana;
 
         /// <summary>Raises a fallen member on every level (SkillTarget.FallenAlly).</summary>
@@ -579,9 +583,11 @@ namespace Pit.Sim.Content
         public int HealMagicPercent;
         /// <summary>Percent of each target's max mana restored at the impact (CombatRules.CalculateManaRestore).</summary>
         public int ManaPercent;
+        /// <summary>Whole points of mana each target gets back with it (the same).</summary>
+        public int ManaAmount;
         /// <summary>Percent of its max health and mana a fallen member gets up with (ReviveSystem); 0 for a skill that raises nobody.</summary>
         public int RevivePercent;
-        /// <summary>The strength of the skill's effect: a percent of its effect's modifiers and damage over time; 100 on level 1.</summary>
+        /// <summary>The strength of the skill's effect: a percent of its effect's modifiers and damage or healing over time; 100 on level 1.</summary>
         public int EffectPowerPercent;
         /// <summary>A passive's; tagged with SourceSkillId = the skill's id.</summary>
         public BlobArray<StatModifier> PassiveModifiers;
@@ -594,8 +600,8 @@ namespace Pit.Sim.Content
         /// <summary>Deals damage: a physical percent, a magic percent, or both.</summary>
         public bool Damages => DamagePercent > 0 || MagicDamagePercent > 0;
 
-        /// <summary>Restores mana: a percent of max mana.</summary>
-        public bool RestoresMana => ManaPercent > 0;
+        /// <summary>Restores mana: a percent of the target's max mana, a flat amount, or both.</summary>
+        public bool RestoresMana => ManaPercent > 0 || ManaAmount > 0;
 
         /// <summary>Raises a fallen member with a percent of its max health and mana.</summary>
         public bool Revives => RevivePercent > 0;
@@ -625,14 +631,16 @@ namespace Pit.Sim.Content
         public int DurationTicks;
         public BlobArray<StatModifier> Modifiers;
         /// <summary>
-        /// Damage over time: percent of its source's physical attack each hit takes at the asset's own strength; 0: none of it.
-        /// What a hit takes on a unit is ActiveEffect.HitDamage.
+        /// Damage over time, or healing (<see cref="HitsHeal"/>): percent of its source's physical attack each hit counts at the
+        /// asset's own strength; 0: none of it. What a hit takes or gives on a unit is ActiveEffect.HitDamage.
         /// </summary>
         public int HitAttackPercent;
         /// <summary>The same of its source's magic attack.</summary>
         public int HitMagicAttackPercent;
         /// <summary>Ticks between two hits (EffectRules.IsHitTick); read only with <see cref="HasHits"/>.</summary>
         public int HitIntervalTicks;
+        /// <summary>Its hits give health instead of taking it; only a buff's with hits, without modifiers or a group.</summary>
+        public bool HitsHeal;
         /// <summary>The exclusive group (the id of its name); none for an effect exclusive only with itself.</summary>
         public ContentId GroupId;
         /// <summary>Who has it attacks only its source while it holds (TauntRule).</summary>
@@ -645,7 +653,7 @@ namespace Pit.Sim.Content
         /// </summary>
         public ContentId LaunchedSkillId;
 
-        /// <summary>Whether it deals damage over time.</summary>
+        /// <summary>Whether it damages or heals over time.</summary>
         public bool HasHits => HitAttackPercent > 0 || HitMagicAttackPercent > 0;
 
         /// <summary>The time a new application has (ActiveEffect.RemainingTicks): its duration, or ActiveEffect.Endless.</summary>

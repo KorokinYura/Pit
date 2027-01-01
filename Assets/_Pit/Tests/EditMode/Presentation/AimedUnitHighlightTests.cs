@@ -64,7 +64,7 @@ namespace Pit.Tests.Presentation
 
         private void CreateStage(bool hasWall)
         {
-            _stage = new AimingStage(content => new ReviveContent().Add(content), hasWall, heroes: 3);
+            _stage = new AimingStage(content => new ManaTransferContent().Add(new ReviveContent().Add(content)), hasWall, heroes: 3);
             _stage.ArmToRaise();
             var bar = _stage.Bar;
             var factory = Rig.CreateUnitViewFactory(bar.Projection);
@@ -471,6 +471,27 @@ namespace Pit.Tests.Presentation
 
             Assert.That(_stage.Aiming.IsOn, Is.True, "precondition");
             AssertNobody("the skill isn't for that one");
+        }
+
+        /// <summary>Mana goes to nobody who knows the skill: no outline, and a click on the figure says why.</summary>
+        [Test]
+        public void ManaOnOneWhoKnowsTheSkill_NobodyShown([Values] bool isOneself)
+        {
+            _stage.ArmToGive(Member);
+            _stage.Move(Member, _stage.Center + new float2(-0.9f, 0f));
+            _stage.Move(Other, _stage.Center + new float2(1.5f, 0f));
+            var knower = isOneself ? _stage.Hero : Member;
+            _stage.Press(AimingStage.GiveSlot);
+
+            HoverUnit(knower);
+            AssertNobody("it knows the skill");
+            _stage.Orders.Click(_stage.BodyOnScreen(knower));
+            Draw(0.01f);
+            Assert.That((_stage.Reason, _stage.Aiming.IsOn), Is.EqualTo(("Not on one who knows this skill.", true)));
+            Assert.That(_stage.Bar.Orders.Sent, Is.Empty);
+
+            HoverUnit(Other);
+            AssertShownStanding(Other);
         }
 
         [Test]

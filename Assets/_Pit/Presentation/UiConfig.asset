@@ -238,6 +238,12 @@ MonoBehaviour:
     Format: 20
     IsInTooltipsOnly: 1
     StartsGroup: 0
+  - Stat: 280
+    Name: Healing by magic attack
+    Description: Added to what its heals restore from its magic attack.
+    Format: 20
+    IsInTooltipsOnly: 1
+    StartsGroup: 0
   - Stat: 200
     Name: Resistance
     Description: Shortens stuns, knockbacks and debuffs on the character.
