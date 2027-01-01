@@ -10,11 +10,11 @@ using UnityEngine;
 namespace Pit.Presentation.Input
 {
     /// <summary>
-    /// The player aims a skill with the mouse, one at a time: it waits here from its slot's use to the strike, and the
-    /// simulation knows nothing of it until then. It is aimed at a place (SkillBlob.IsAimed), and the strike sends the ground
-    /// under the cursor as it is, which the simulation cuts to the skill's reach; or at a unit, for a skill used on one enemy or
-    /// one ally (SkillBlob.TakesNamedUnit) or one that raises a dead member, and the strike sends that one.
-    /// <see cref="AimedPlaceReader"/> and <see cref="AimedUnitReader"/> read what is drawn meanwhile, and
+    /// The player aims a skill with the mouse, one at a time: it waits here from the use of its slot, or of a consumable in the
+    /// bag, to the strike, and the simulation knows nothing of it until then. It is aimed at a place (SkillBlob.IsAimed), and
+    /// the strike sends the ground under the cursor as it is, which the simulation cuts to the skill's reach; or at a unit, for
+    /// a skill used on one enemy or one ally (SkillBlob.TakesNamedUnit) or one that raises a dead member, and the strike sends
+    /// that one. <see cref="AimedPlaceReader"/> and <see cref="AimedUnitReader"/> read what is drawn meanwhile, and
     /// <see cref="AimedStrike"/> decides whether a click strikes.
     /// </summary>
     public sealed class Aiming
@@ -48,13 +48,16 @@ namespace Pit.Presentation.Input
 
         public bool IsOn { get; private set; }
 
-        /// <summary>Who aims; read only while <see cref="IsOn"/>, as <see cref="Slot"/> and <see cref="SkillId"/>.</summary>
+        /// <summary>Who aims; read only while <see cref="IsOn"/>, as <see cref="Slot"/>, <see cref="ItemId"/> and <see cref="SkillId"/>.</summary>
         public Entity Character { get; private set; }
 
-        /// <summary>The skill-bar slot aimed, by its index in the whole bar.</summary>
-        public int Slot { get; private set; }
+        /// <summary>The skill-bar slot aimed, by its index in the whole bar; null for an item aimed from the bag (<see cref="ItemId"/>).</summary>
+        public int? Slot { get; private set; }
 
-        /// <summary>The skill the slot uses: its own, or its item's.</summary>
+        /// <summary>The item whose skill is aimed; none for a slot with a skill of its own.</summary>
+        public ContentId ItemId => _seen.ItemId;
+
+        /// <summary>The skill aimed: the slot's own, or the item's.</summary>
         public ContentId SkillId { get; private set; }
 
         /// <summary>What it is aimed at, <see cref="AimKind.Place"/> or <see cref="AimKind.Unit"/>; once it is over, the last one's.</summary>
@@ -142,22 +145,19 @@ namespace Pit.Presentation.Input
         /// </summary>
         public void Begin(Entity character, int slot, in SkillBarSlot seen)
         {
-            if (!_orders.TakesOrders(character) || !TryFind(seen, out var content, out int skill))
-            {
-                return;
-            }
+            Start(character, slot, seen);
+        }
 
-            ref var aimed = ref content.Blob.Value.Skills[skill];
-            Character = character;
-            Slot = slot;
-            SkillId = aimed.Id;
-            Kind = KindOf(ref aimed);
-            Target = aimed.Target;
-            _seen = seen;
-            _group = _watched.Group;
-            // From here on a click is this aiming's.
-            _heldUntil = 0f;
-            IsOn = true;
+        /// <summary>The same for a consumable of the character's bag, on its bar or not.</summary>
+        public void BeginFromBag(Entity character, ContentId itemId)
+        {
+            Start(character, null, new SkillBarSlot { ItemId = itemId });
+        }
+
+        /// <summary>This very item is being aimed from the character's bag.</summary>
+        public bool IsFromBag(Entity character, ContentId itemId)
+        {
+            return IsOn && Character == character && Slot == null && ItemId == itemId;
         }
 
         /// <summary>This very slot is being aimed.</summary>
@@ -175,7 +175,7 @@ namespace Pit.Presentation.Input
             if (TryEnd())
             {
                 var place = _watched.Origin + _pointer.GroundAt(screenPosition);
-                _orders.UseSlot(Character, Slot, _seen, new SkillAim { Kind = AimKind.Place, Place = place });
+                Send(new SkillAim { Kind = AimKind.Place, Place = place });
             }
         }
 
@@ -184,7 +184,7 @@ namespace Pit.Presentation.Input
         {
             if (TryEnd())
             {
-                _orders.UseSlot(Character, Slot, _seen, new SkillAim { Kind = AimKind.Unit, Unit = unit });
+                Send(new SkillAim { Kind = AimKind.Unit, Unit = unit });
             }
         }
 
@@ -224,9 +224,42 @@ namespace Pit.Presentation.Input
                 // The player went on to somebody else: the next click is for them.
                 TryCancel();
             }
-            else if (!takesOrders || _controls.IsModal || !IsInSlot())
+            else if (!takesOrders || _controls.IsModal || (Slot is int slot && !IsInSlot(slot)))
             {
                 Lose();
+            }
+        }
+
+        private void Start(Entity character, int? slot, in SkillBarSlot seen)
+        {
+            if (!_orders.TakesOrders(character) || !TryFind(seen, out var content, out int skill))
+            {
+                return;
+            }
+
+            ref var aimed = ref content.Blob.Value.Skills[skill];
+            Character = character;
+            Slot = slot;
+            SkillId = aimed.Id;
+            Kind = KindOf(ref aimed);
+            Target = aimed.Target;
+            _seen = seen;
+            _group = _watched.Group;
+            // From here on a click is this aiming's.
+            _heldUntil = 0f;
+            IsOn = true;
+        }
+
+        /// <summary>Sends the aimed use, from its slot or from the bag.</summary>
+        private void Send(in SkillAim aim)
+        {
+            if (Slot is int slot)
+            {
+                _orders.UseSlot(Character, slot, _seen, aim);
+            }
+            else
+            {
+                _orders.UseBagItem(Character, ItemId, aim);
             }
         }
 
@@ -242,10 +275,10 @@ namespace Pit.Presentation.Input
             return wasOn;
         }
 
-        private bool IsInSlot()
+        private bool IsInSlot(int slot)
         {
             var bar = _entityManager.GetBuffer<SkillBarSlot>(Character, isReadOnly: true);
-            return Slot < bar.Length && bar[Slot].SkillId == _seen.SkillId && bar[Slot].ItemId == _seen.ItemId;
+            return slot < bar.Length && bar[slot].SkillId == _seen.SkillId && bar[slot].ItemId == _seen.ItemId;
         }
 
         /// <summary>What a skill used by hand is aimed at; None for one that goes at once.</summary>

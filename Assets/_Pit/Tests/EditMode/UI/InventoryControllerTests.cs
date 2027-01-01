@@ -1,6 +1,7 @@
 using System.Linq;
 using NUnit.Framework;
 using Pit.Presentation.Units;
+using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Items;
 using Pit.Sim.Roster;
@@ -337,15 +338,58 @@ namespace Pit.Tests.UI
         public void RightClickResource_SendsNothing()
         {
             Sim.Put(_stage.Bag, 0, "iron_ore", 9);
-            Sim.Put(_stage.Bag, 1, "rage_potion", 2);
             var window = _stage.Open();
 
             _stage.RightClick(window.Bag[0]);
             _stage.RightClick(window.Bag[1]);
-            _stage.RightClick(window.Bag[2]);
 
             Assert.That(_stage.Sent.Moves, Is.Empty);
+            Assert.That(_stage.Panel.Orders.Sent, Is.Empty);
             Assert.That(_stage.Panel.Windows.IsOpen(WindowId.Enhancement, _stage.Hero), Is.False);
+        }
+
+        /// <summary>By the window's character, whoever is selected, locked or not; no stack moves and the card goes.</summary>
+        [Test]
+        public void RightClickConsumable_UsedByTheWindowsCharacter_CardCloses([Values] bool isLocked, [Values] bool isOtherSelected)
+        {
+            Sim.Put(_stage.Bag, 1, "rage_potion", 2);
+            if (isLocked)
+            {
+                Sim.SetItemLock(_stage.Bag, 1, true);
+            }
+
+            var selected = isOtherSelected ? Sim.Hire("Mira", "warrior") : _stage.Hero;
+            Select(selected);
+            var window = _stage.Open();
+            Click(window.Bag[1]);
+            Assert.That(_stage.Parts.Card.IsOpen, Is.True, "precondition");
+
+            _stage.RightClick(window.Bag[1]);
+
+            var sent = _stage.Panel.Orders.Sent.Single();
+            Assert.That((sent.Kind, sent.Character, sent.ItemId, sent.Aim.Kind), Is.EqualTo((SentCommandKind.UseBagItem, _stage.Hero, new ContentId("rage_potion"), AimKind.None)));
+            Assert.That(_stage.Sent.Moves, Is.Empty);
+            Assert.That(_stage.Parts.Card.IsOpen, Is.False);
+            Assert.That(_stage.Panel.Selection.Selected, Is.EqualTo(selected), "nothing to aim, so nobody else is selected");
+        }
+
+        [Test]
+        public void DeadCharacter_RightClickConsumable_Sent([Values] bool isSelected)
+        {
+            var dead = Sim.CreateDeadMember();
+            Sim.Put(Sim.InventoryOf(dead), 0, "rage_potion", 1);
+            Sim.Observe(Sim.EntityManager.GetComponentData<GroupMember>(dead).Group);
+            if (isSelected)
+            {
+                Select(dead);
+            }
+
+            var window = _stage.Open(dead);
+
+            _stage.RightClick(window.Bag[0]);
+
+            var sent = _stage.Panel.Orders.Sent.Single();
+            Assert.That((sent.Kind, sent.Character, sent.ItemId), Is.EqualTo((SentCommandKind.UseBagItem, dead, new ContentId("rage_potion"))));
         }
 
         [Test]

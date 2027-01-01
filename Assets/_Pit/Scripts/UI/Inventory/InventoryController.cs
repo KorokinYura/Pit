@@ -16,12 +16,13 @@ namespace Pit.UI.Inventory
 {
     /// <summary>
     /// A character's inventory window: its items are dragged between slots, bags and the equipment, a left click shows an
-    /// item's card, a right click puts gear on or takes it off and opens the enhancement window for a scroll. An action on
-    /// anything that changed since it was drawn does nothing. Only the targets the simulation would take a drag on are lit
-    /// (out in a location another character's bag only while HandOverReach allows it now, the off hand for a one-handed
-    /// weapon only while the character may dual wield; a stash item lights the bag in the hub and never the equipment); a
-    /// drop on another is sent too, so that the refusal says why. A Shift+click sends an item's whole stack to the stash, a
-    /// worn one taken off into it, whether or not the stash window is open, while the character is in the hub.
+    /// item's card, a right click puts gear on or takes it off, uses a consumable (<see cref="BagUse"/>) and opens the
+    /// enhancement window for a scroll. A move of anything that changed since it was drawn does nothing. Only the targets the
+    /// simulation would take a drag on are lit (out in a location another character's bag only while HandOverReach allows it
+    /// now, the off hand for a one-handed weapon only while the character may dual wield; a stash item lights the bag in the
+    /// hub and never the equipment); a drop on another is sent too, so that the refusal says why. A Shift+click sends an item's
+    /// whole stack to the stash, a worn one taken off into it, whether or not the stash window is open, while the character is
+    /// in the hub.
     /// </summary>
     public sealed class InventoryController : IWindow, IDragSource
     {
@@ -36,6 +37,7 @@ namespace Pit.UI.Inventory
         private readonly ItemsReader _items;
         private readonly PortraitLook _portrait;
         private readonly ItemOrders _orders;
+        private readonly BagUse _uses;
         private readonly ContentAssetIndex _assets;
         private readonly UiDrag _drag;
         private readonly ItemCard _card;
@@ -58,7 +60,7 @@ namespace Pit.UI.Inventory
         private HandOver _handOver;
         private bool _isClosed;
 
-        public InventoryController(InventoryView view, Entity character, HandOverReach handOvers, TickClock clock, ItemsReader items, PortraitLook portrait, ItemOrders orders, ContentAssetIndex assets, UiDrag drag, ItemCard card, EnhancementChoice choice, StashReader stash, Rejections rejections, Controls controls, IWindowOpener windows)
+        public InventoryController(InventoryView view, Entity character, HandOverReach handOvers, TickClock clock, ItemsReader items, PortraitLook portrait, ItemOrders orders, BagUse uses, ContentAssetIndex assets, UiDrag drag, ItemCard card, EnhancementChoice choice, StashReader stash, Rejections rejections, Controls controls, IWindowOpener windows)
         {
             _view = view;
             Character = character;
@@ -67,6 +69,7 @@ namespace Pit.UI.Inventory
             _items = items;
             _portrait = portrait;
             _orders = orders;
+            _uses = uses;
             _assets = assets;
             _drag = drag;
             _card = card;
@@ -218,6 +221,11 @@ namespace Pit.UI.Inventory
                 _card.TryClose();
                 _choice.SetScroll(seen);
                 _windows.TryOpen(WindowId.Enhancement, Character);
+            }
+            else if (item != null && item.Kind == ItemKind.Consumable)
+            {
+                _card.TryClose();
+                _uses.Use(Character, seen.ItemId);
             }
         }
 

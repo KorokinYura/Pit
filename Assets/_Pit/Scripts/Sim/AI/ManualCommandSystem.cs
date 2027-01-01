@@ -15,18 +15,19 @@ using Unity.Transforms;
 namespace Pit.Sim.AI
 {
     /// <summary>
-    /// Applies the player's control requests: changes to a known control mode always (resetting the manual order and a
-    /// waiting hand use), skill-bar slots used by hand and stop, move, follow, attack and approach orders only for a manually controlled
-    /// character of the observed group that is in a location; anything else is rejected. An order goes on when the player watches
-    /// another group. An accepted move, follow or approach order breaks off a basic attack (ActionBreaker; its cooldown stays spent), and
-    /// waits for a skill or a charge to end; a stop breaks off these too; an attack order or a mode change breaks nothing. A slot use is kept
-    /// in the ManualOrder beside the order until CharacterDecisionSystem uses it: in the same tick, for a busy
-    /// character (BusyUnits) once it is free, or when it has walked up to the one the player named; an order that comes
-    /// meanwhile drops a skill and takes a consumable's walk away (SetOrder). Mode changes are applied first, then stops, then slot uses, then move, follow,
-    /// attack and approach orders in turn, so all can arrive in the same tick and the last stays; a stop ends only what was before the tick.
-    /// Each kind is handled in character PersistentId order, then by its content, so entity indices never decide anything: of
-    /// several mode changes or orders of a kind for one character in one tick the last in that order stays, of several slot
-    /// uses the first (ApplySlotUses).
+    /// Applies the player's control requests: changes to a known control mode always (resetting the manual order and a waiting
+    /// hand use), skill-bar slots and consumables of the bag used by hand and stop, move, follow, attack and approach orders
+    /// only for a manually controlled character of the observed group that is in a location; anything else is rejected. An
+    /// order goes on when the player watches another group. An accepted move, follow or approach order breaks off a basic
+    /// attack (ActionBreaker; its cooldown stays spent), and waits for a skill or a charge to end; a stop breaks off these too;
+    /// an attack order or a mode change breaks nothing. A use by hand is kept in the ManualOrder beside the order until
+    /// CharacterDecisionSystem uses it: in the same tick, for a busy character (BusyUnits) once it is free, or when it has
+    /// walked up to the one the player named; an order that comes meanwhile drops a skill and takes a consumable's walk away
+    /// (SetOrder). Mode changes are applied first, then stops, then uses by hand, then move, follow, attack and approach orders
+    /// in turn, so all can arrive in the same tick and the last stays; a stop ends only what was before the tick. Each kind is
+    /// handled in character PersistentId order, then by its content, so entity indices never decide anything: of several mode
+    /// changes or orders of a kind for one character in one tick the last in that order stays, of several uses by hand the
+    /// first, a skill-bar slot's before the bag's (ApplyHandUses).
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
     [UpdateAfter(typeof(ObserveGroupSystem))]
@@ -36,6 +37,7 @@ namespace Pit.Sim.AI
         private EntityQuery _modeRequests;
         private EntityQuery _stopRequests;
         private EntityQuery _useRequests;
+        private EntityQuery _bagUseRequests;
         private EntityQuery _moveRequests;
         private EntityQuery _followRequests;
         private EntityQuery _attackRequests;
@@ -48,11 +50,12 @@ namespace Pit.Sim.AI
         {
             _requests = SystemAPI.QueryBuilder()
                 .WithAny<SetControlModeRequest, ManualStopRequest, UseSkillBarSlotRequest, ManualMoveRequest, ManualFollowRequest, ManualAttackRequest>()
-                .WithAny<ManualApproachRequest>()
+                .WithAny<ManualApproachRequest, UseBagItemRequest>()
                 .Build();
             _modeRequests = SystemAPI.QueryBuilder().WithAll<SetControlModeRequest>().Build();
             _stopRequests = SystemAPI.QueryBuilder().WithAll<ManualStopRequest>().Build();
             _useRequests = SystemAPI.QueryBuilder().WithAll<UseSkillBarSlotRequest>().Build();
+            _bagUseRequests = SystemAPI.QueryBuilder().WithAll<UseBagItemRequest>().Build();
             _moveRequests = SystemAPI.QueryBuilder().WithAll<ManualMoveRequest>().Build();
             _followRequests = SystemAPI.QueryBuilder().WithAll<ManualFollowRequest>().Build();
             _attackRequests = SystemAPI.QueryBuilder().WithAll<ManualAttackRequest>().Build();
@@ -79,7 +82,7 @@ namespace Pit.Sim.AI
             var actions = new ActionBreaker(SystemAPI.GetComponentLookup<Swing>(), SystemAPI.GetComponentLookup<Charge>());
             ApplyModes(ref state, persistentIds, ref rejections);
             ApplyStops(ref state, observedGroup, persistentIds, ref actions, ref rejections);
-            ApplySlotUses(ref state, observedGroup, persistentIds, ref rejections);
+            ApplyHandUses(ref state, observedGroup, persistentIds, ref rejections);
             ApplyMoves(ref state, observedGroup, persistentIds, ref actions, ref rejections);
             ApplyFollows(ref state, observedGroup, persistentIds, living, ref actions, ref rejections);
             ApplyAttacks(ref state, observedGroup, persistentIds, living, ref rejections);
@@ -160,18 +163,19 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// Skill-bar slots used by hand, by character PersistentId, then slot. An accepted use replaces one waiting from an
-        /// earlier tick and keeps the order beside it; whether it has a target is asked when it is used
-        /// (ManualOrders.TryHandUse). One that can't be used now is refused (HandUseRefusal): nothing waits for a cooldown;
-        /// one whose skill is gone from content is accepted here and refused when it is used. A place at no finite distance
-        /// (SkillAim.IsMeasurableFrom) is refused whatever the skill, and so is a use that names nothing for a skill that needs it
-        /// (HandUseRefusal.IsUnaimed); any other aim is kept as it is and settled when the slot is used. A refused use replaces
-        /// nothing. A repeat of the same request in one tick (a double click) counts once, silently; a second use by the same
-        /// character in one tick is refused.
+        /// Skill-bar slots and the bag's consumables used by hand, by character PersistentId, the slots first, by slot, then
+        /// the bag's, by item. Both go by the same rules; a slot has to hold what the player saw, and the bag's item has to be
+        /// a consumable. An accepted use replaces one waiting from an earlier tick and keeps the order beside it; whether it
+        /// has a target is asked when it is used (ManualOrders.TryHandUse). One that can't be used now is refused
+        /// (HandUseRefusal): nothing waits for a cooldown; one whose skill is gone from content is accepted here and refused
+        /// when it is used. A place at no finite distance (SkillAim.IsMeasurableFrom) is refused whatever the skill, and so is
+        /// a use that names nothing for a skill that needs it (HandUseRefusal.IsUnaimed); any other aim is kept as it is and
+        /// settled when it is used. A refused use replaces nothing. A repeat of the same request in one tick (a double click)
+        /// counts once, silently; a second use by the same character in one tick is refused.
         /// </summary>
-        private void ApplySlotUses(ref SystemState state, Entity observedGroup, ComponentLookup<PersistentId> persistentIds, ref CommandRejections rejections)
+        private void ApplyHandUses(ref SystemState state, Entity observedGroup, ComponentLookup<PersistentId> persistentIds, ref CommandRejections rejections)
         {
-            if (_useRequests.IsEmpty)
+            if (_useRequests.IsEmpty && _bagUseRequests.IsEmpty)
             {
                 return;
             }
@@ -181,21 +185,25 @@ namespace Pit.Sim.AI
             var skillBars = SystemAPI.GetBufferLookup<SkillBarSlot>(true);
             var content = SystemAPI.GetSingleton<ContentDatabase>().Blob;
             uint tick = SystemAPI.GetSingleton<SimClock>().Tick;
-            var requests = _useRequests.ToComponentDataArray<UseSkillBarSlotRequest>(Allocator.Temp);
-            var ordered = new NativeArray<OrderedUse>(requests.Length, Allocator.Temp);
-            for (int i = 0; i < requests.Length; i++)
+            var slotUses = _useRequests.ToComponentDataArray<UseSkillBarSlotRequest>(Allocator.Temp);
+            var bagUses = _bagUseRequests.ToComponentDataArray<UseBagItemRequest>(Allocator.Temp);
+            var ordered = new NativeList<OrderedUse>(slotUses.Length + bagUses.Length, Allocator.Temp);
+            foreach (var use in slotUses)
             {
-                ulong characterId = persistentIds.HasComponent(requests[i].Character) ? persistentIds[requests[i].Character].Value : 0;
-                ulong aimedId = persistentIds.HasComponent(requests[i].Aim.Unit) ? persistentIds[requests[i].Aim.Unit].Value : 0;
-                ordered[i] = new OrderedUse { CharacterId = characterId, AimedId = aimedId, Request = requests[i] };
+                ordered.Add(new OrderedUse(use, persistentIds));
+            }
+
+            foreach (var use in bagUses)
+            {
+                ordered.Add(new OrderedUse(use, persistentIds));
             }
 
             ordered.Sort();
             var user = Entity.Null;
             for (int i = 0; i < ordered.Length; i++)
             {
-                var request = ordered[i].Request;
-                if (i > 0 && ordered[i].CompareTo(ordered[i - 1]) == 0)
+                var request = ordered[i];
+                if (i > 0 && request.CompareTo(ordered[i - 1]) == 0)
                 {
                     continue;
                 }
@@ -207,7 +215,8 @@ namespace Pit.Sim.AI
                 }
 
                 if (!CanTakeOrders(ref state, request.Character, observedGroup, ref rejections)
-                    || !IsSlotAsSeen(request, skillBars[request.Character], ref rejections))
+                    || (request.IsFromBag && !IsConsumable(request.ItemId, content, ref rejections))
+                    || (!request.IsFromBag && !IsSlotAsSeen(request, skillBars[request.Character], ref rejections)))
                 {
                     continue;
                 }
@@ -251,7 +260,8 @@ namespace Pit.Sim.AI
                 SystemAPI.SetComponent(user, new ChosenStand());
             }
 
-            requests.Dispose();
+            slotUses.Dispose();
+            bagUses.Dispose();
             ordered.Dispose();
         }
 
@@ -417,7 +427,7 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>Whether the slot still holds what the player saw there, and that is a skill or an item.</summary>
-        private bool IsSlotAsSeen(in UseSkillBarSlotRequest request, DynamicBuffer<SkillBarSlot> bar, ref CommandRejections rejections)
+        private bool IsSlotAsSeen(in OrderedUse request, DynamicBuffer<SkillBarSlot> bar, ref CommandRejections rejections)
         {
             if (request.Slot < 0 || request.Slot >= bar.Length || bar[request.Slot].SkillId != request.SkillId || bar[request.Slot].ItemId != request.ItemId)
             {
@@ -432,6 +442,18 @@ namespace Pit.Sim.AI
             }
 
             return true;
+        }
+
+        /// <summary>Whether the bag's item is one a skill bar could hold; whether the bag has any is asked with the other refusals (HandUseRefusal).</summary>
+        private bool IsConsumable(ContentId itemId, BlobAssetReference<ContentBlob> content, ref CommandRejections rejections)
+        {
+            if (default(SkillBarFit).CanHoldItem(content, itemId))
+            {
+                return true;
+            }
+
+            rejections.Reject(HandUseRefusal.NotConsumable);
+            return false;
         }
 
         /// <summary>
@@ -526,30 +548,66 @@ namespace Pit.Sim.AI
                 && SystemAPI.GetComponent<Team>(target).Value != SystemAPI.GetComponent<Team>(character).Value;
         }
 
-        /// <summary>A slot use in handling order: by its character's PersistentId, slot, content, then aim. Equal ones are the same use asked for twice.</summary>
-        private struct OrderedUse : IComparable<OrderedUse>
+        /// <summary>
+        /// A use by hand, of a slot or from the bag, in handling order: by its character's PersistentId, the slots' before the
+        /// bag's, by slot, content, then aim. Equal ones are the same use asked for twice.
+        /// </summary>
+        private readonly struct OrderedUse : IComparable<OrderedUse>
         {
-            public ulong CharacterId;
-            /// <summary>The PersistentId of the unit it is aimed at; 0 for none.</summary>
-            public ulong AimedId;
-            public UseSkillBarSlotRequest Request;
+            public readonly Entity Character;
+            /// <summary>A consumable of the bag: <see cref="Slot"/> and <see cref="SkillId"/> say nothing.</summary>
+            public readonly bool IsFromBag;
+            public readonly int Slot;
+            public readonly ContentId SkillId;
+            public readonly ContentId ItemId;
+            public readonly SkillAim Aim;
+            private readonly ulong _characterId;
+            // The PersistentId of the unit it is aimed at; 0 for none.
+            private readonly ulong _aimedId;
+
+            public OrderedUse(in UseSkillBarSlotRequest request, ComponentLookup<PersistentId> persistentIds)
+                : this(request.Character, false, request.Slot, request.SkillId, request.ItemId, request.Aim, persistentIds)
+            {
+            }
+
+            public OrderedUse(in UseBagItemRequest request, ComponentLookup<PersistentId> persistentIds)
+                : this(request.Character, true, default, default, request.ItemId, request.Aim, persistentIds)
+            {
+            }
+
+            private OrderedUse(Entity character, bool isFromBag, int slot, ContentId skillId, ContentId itemId, in SkillAim aim, ComponentLookup<PersistentId> persistentIds)
+            {
+                Character = character;
+                IsFromBag = isFromBag;
+                Slot = slot;
+                SkillId = skillId;
+                ItemId = itemId;
+                Aim = aim;
+                _characterId = persistentIds.HasComponent(character) ? persistentIds[character].Value : 0;
+                _aimedId = persistentIds.HasComponent(aim.Unit) ? persistentIds[aim.Unit].Value : 0;
+            }
 
             public int CompareTo(OrderedUse other)
             {
-                int order = CharacterId.CompareTo(other.CharacterId);
+                int order = _characterId.CompareTo(other._characterId);
                 if (order == 0)
                 {
-                    order = Request.Slot.CompareTo(other.Request.Slot);
+                    order = IsFromBag.CompareTo(other.IsFromBag);
                 }
 
                 if (order == 0)
                 {
-                    order = Request.SkillId.Value.CompareTo(other.Request.SkillId.Value);
+                    order = Slot.CompareTo(other.Slot);
                 }
 
                 if (order == 0)
                 {
-                    order = Request.ItemId.Value.CompareTo(other.Request.ItemId.Value);
+                    order = SkillId.Value.CompareTo(other.SkillId.Value);
+                }
+
+                if (order == 0)
+                {
+                    order = ItemId.Value.CompareTo(other.ItemId.Value);
                 }
 
                 return order != 0 ? order : CompareAims(other);
@@ -558,18 +616,18 @@ namespace Pit.Sim.AI
             /// <summary>A use at a place first, then on a named unit, then without an aim; then by the unit's PersistentId and by the place.</summary>
             private int CompareAims(in OrderedUse other)
             {
-                int order = ((byte)other.Request.Aim.Kind).CompareTo((byte)Request.Aim.Kind);
+                int order = ((byte)other.Aim.Kind).CompareTo((byte)Aim.Kind);
                 if (order == 0)
                 {
-                    order = AimedId.CompareTo(other.AimedId);
+                    order = _aimedId.CompareTo(other._aimedId);
                 }
 
                 if (order == 0)
                 {
-                    order = Request.Aim.Place.x.CompareTo(other.Request.Aim.Place.x);
+                    order = Aim.Place.x.CompareTo(other.Aim.Place.x);
                 }
 
-                return order != 0 ? order : Request.Aim.Place.y.CompareTo(other.Request.Aim.Place.y);
+                return order != 0 ? order : Aim.Place.y.CompareTo(other.Aim.Place.y);
             }
         }
 

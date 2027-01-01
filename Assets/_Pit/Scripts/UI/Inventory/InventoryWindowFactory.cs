@@ -27,6 +27,7 @@ namespace Pit.UI.Inventory
         private readonly UiDrag _drag;
         private readonly ItemCard _card;
         private readonly ItemOrders _orders;
+        private readonly BagUse _uses;
         private readonly EnhancementChoice _choice;
         private readonly StashReader _stash;
         private readonly Rejections _rejections;
@@ -34,7 +35,7 @@ namespace Pit.UI.Inventory
         // One for every window, owned by the world and disposed with it.
         private readonly EntityQuery _content;
 
-        public InventoryWindowFactory(World world, RosterReader roster, HandOverReach handOvers, TickClock clock, UnitStyler styler, PresentationConfig look, UiConfig config, ContentAssetIndex assets, SlotLooks looks, Tooltip tooltip, ItemTooltip itemTooltip, UiDrag drag, ItemCard card, ItemOrders orders, EnhancementChoice choice, StashReader stash, Rejections rejections, Controls controls)
+        public InventoryWindowFactory(World world, RosterReader roster, HandOverReach handOvers, TickClock clock, UnitStyler styler, PresentationConfig look, UiConfig config, ContentAssetIndex assets, SlotLooks looks, Tooltip tooltip, ItemTooltip itemTooltip, UiDrag drag, ItemCard card, ItemOrders orders, BagUse uses, EnhancementChoice choice, StashReader stash, Rejections rejections, Controls controls)
         {
             _world = world;
             _roster = roster;
@@ -50,6 +51,7 @@ namespace Pit.UI.Inventory
             _drag = drag;
             _card = card;
             _orders = orders;
+            _uses = uses;
             _choice = choice;
             _stash = stash;
             _rejections = rejections;
@@ -69,7 +71,7 @@ namespace Pit.UI.Inventory
         {
             var content = view.GetComponent<InventoryView>();
             var items = new ItemsReader(_world, _roster, _content, character);
-            return new InventoryController(content, character, _handOvers, _clock, items, content.Look, _orders, _assets, _drag, _card, _choice, _stash, _rejections, _controls, windows);
+            return new InventoryController(content, character, _handOvers, _clock, items, content.Look, _orders, _uses, _assets, _drag, _card, _choice, _stash, _rejections, _controls, windows);
         }
     }
 }

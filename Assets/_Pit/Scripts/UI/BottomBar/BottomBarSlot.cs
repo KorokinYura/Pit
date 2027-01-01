@@ -51,6 +51,9 @@ namespace Pit.UI.BottomBar
         /// <summary>False dims the slot.</summary>
         public bool CanBeUsed => !IsStunned && Availability == SkillAvailability.Usable;
 
+        /// <summary>It would be used at once: cooled down, no stun, with what it needs in hand and the mana for it.</summary>
+        public bool IsReady => SecondsLeft == 0 && CanBeUsed;
+
         public bool IsEmpty => SkillId.IsNone && ItemId.IsNone;
 
         public bool HoldsSameAs(in BottomBarSlot other)

@@ -163,6 +163,19 @@ namespace Pit.Tests.Presentation
             Assert.That((request.Aim.Kind, request.Aim.Place), Is.EqualTo((AimKind.Place, new float2(3f, 4f))));
         }
 
+        /// <summary>Also for one that takes no orders: the simulation says why, so the click isn't lost.</summary>
+        [Test]
+        public void UseBagItem_Always_SendsTheItem([Values(ControlMode.Auto, ControlMode.Manual)] ControlMode mode, [Values] bool isInHub)
+        {
+            var character = isInHub ? ManualInHub() : _hero;
+            _sim.SetControlMode(character, mode);
+
+            _orders.UseBagItem(character, new ContentId("rage_potion"), new SkillAim { Kind = AimKind.Unit, Unit = _hero });
+
+            var request = _sim.GetSingleton<UseBagItemRequest>();
+            Assert.That((request.Character, request.ItemId, request.Aim.Kind, request.Aim.Unit), Is.EqualTo((character, new ContentId("rage_potion"), AimKind.Unit, _hero)));
+        }
+
         [Test]
         public void Stop_OnlyOnManual([Values(ControlMode.Auto, ControlMode.Manual)] ControlMode mode)
         {
