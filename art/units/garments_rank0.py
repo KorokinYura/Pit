@@ -125,7 +125,7 @@ def boarhide_armor(figure):
 
 
 def boarhide_cap(figure):
-    """The boar's own scalp: bristles along the top, its ears, its tusks at the brow."""
+    """The boar's own scalp: bristles along the top, its ears."""
     dome = ellipsoid((0, 2.4, 0), (11.1, 11.0, 11.1))
     crest = chain([(0, 9.6, 8.6), (0, 14.2, 3.0), (0, 14.0, -4.0), (0, 9.0, -9.6)], [1.2, 2.1, 2.3, 1.6])
     parts = [Part("leather", figure.on_head(both(dome, above(3.8))), "Helmet", bias=.02),
@@ -134,8 +134,7 @@ def boarhide_cap(figure):
              Part("boar_fur", figure.on_head(_neck_guard(-6.4)), "Helmet", texture=_bristles, bias=.08)]
     for side in SIDES:
         ear = both(capsule((side * 8.0, 9.6, -.6), (side * 12.0, 14.6, -1.6), 2.5, .6), lambda p: np.abs(p[..., 2] + .8) - 1.2)
-        tusk = chain([(side * 4.8, 3.4, 10.4), (side * 7.0, 4.4, 10.6), (side * 7.8, 7.4, 10.0)], [1.1, 1.0, .4])
-        parts += [Part("boar_fur", figure.on_head(ear), "Helmet", bias=.06), Part("ivory", figure.on_head(tusk), "Helmet", bias=.1)]
+        parts.append(Part("boar_fur", figure.on_head(ear), "Helmet", bias=.06))
     return figure.settle(parts)
 
 

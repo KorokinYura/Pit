@@ -2,7 +2,6 @@
 import numpy as np
 
 from icons import DARK_LEATHER, GOLDM, LEATHER, LINEN, N, OL, TAN, paint, put
-from icons_p08m2 import IVORY
 from icons_p08m3 import BLUE
 from icons_p08m4 import BEAR, SILK, WOOD
 from icons_rank0 import BOAR, BRISTLE, BRONZE, CASTLE, GREEN, WORN, _part, recipe
@@ -298,7 +297,7 @@ def greywatch_hood():
 
 
 def boarhide_cap():
-    """The boar's scalp: ears up, a crest of bristles, its tusks at the brow."""
+    """The boar's scalp: ears up, a crest of bristles."""
     c, (yy, xx) = Canvas(N, N), np.mgrid[0:N, 0:N]
     _pair(c, [(5, 11), (1, 3), (4, 2), (10, 7)], BOAR, BOAR[3])
     _open_face(c)
@@ -310,8 +309,6 @@ def boarhide_cap():
     _part(c, crest, BRISTLE)
     c.fill(crest & (xx % 3 == 0), BRISTLE[3])
     _brim(c, DARK_LEATHER)
-    for points in ([(9, 20), (6, 19), (4.4, 14)], _mirrored([(9, 20), (6, 19), (4.4, 14)])):
-        _part(c, capsule(N, N, points, 1.7, .7), IVORY)
     c.outline(OL)
     return c
 
