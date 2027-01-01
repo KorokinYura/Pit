@@ -137,7 +137,7 @@ Physical; a spear and a shield; heavy armor; not a starter class. Planned with P
 
 - **Its peculiarity:** it holds the enemies on itself and blocks what they do to it. **[builder]**
 - **From the hire:** a spear, a wooden shield and a plain heavy body armor; Taunt (built) and **Spear thrust** (`spear_thrust`). **[Yura]** The passive **Spear and shield** (`spear_and_shield`) lets it hold the two together. **[builder]**
-- All the rest is learned for gold, without a book. **[Yura]** Active: **Shield bash** (`shield_bash`), **Wide sweep** (`wide_sweep`), **Shield wall** (`shield_wall`) **[Yura]** and the toggle **Bulwark** (`bulwark`).
+- All the rest is learned for gold, without a book. **[Yura]**, for Bulwark **[builder]**. Active: **Shield bash** (`shield_bash`), **Wide sweep** (`wide_sweep`), **Shield wall** (`shield_wall`) and the toggle **Bulwark** (`bulwark`).
 - Passive: **Shield mastery** (`shield_mastery`), **Heavy armor mastery** (`heavy_armor_mastery`), **Steadfast** (`steadfast`) and Toughness (built, shared with the warrior). **[Yura]**
 - **What they need:** Spear thrust and Wide sweep a spear; Shield bash, Shield wall and Shield mastery a shield; Taunt and Bulwark nothing. **[builder]**
 - **The first heavy armors leave it open:** no closed helmet and no full plate in rank 0. **[Yura]**

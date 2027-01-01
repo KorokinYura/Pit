@@ -8,7 +8,7 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 - Every basic attack is physical, a staff's and a bow's too **[Yura]**; only a bow's shot can carry a magic part (`ShotMagic`, see Bows).
 - The rat king has a purely magic melee strike (`spark_strike`), so that magic defense matters in play. **[Yura]**
 - **Damage spread.** Every hit varies within ±`DamageSpreadPercent`, rolled after defense, never below `MinDamage`; damage over time and heals don't spread. **[Yura]**
-- A shield's block, parry and counter: [block-and-parry.md](block-and-parry.md) (planned).
+- Planned: [block, parry and counter](block-and-parry.md).
 - There is no miss chance yet. Planned: accuracy and dodge, for physical and magic skills too. **[Yura]**
 
 ## Critical hits
