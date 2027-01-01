@@ -9457,18 +9457,6 @@
         ],
         "role": "buff"
       },
-      "whirlwind": {
-        "file": "Icons/Skills/whirlwind.png",
-        "size": [
-          32,
-          32
-        ],
-        "pivot": [
-          0.5,
-          0.5
-        ],
-        "role": "attack"
-      },
       "toughness": {
         "file": "Icons/Skills/toughness.png",
         "size": [
@@ -10131,6 +10119,18 @@
       },
       "rend": {
         "file": "Icons/Skills/rend.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "role": "attack"
+      },
+      "whirlwind": {
+        "file": "Icons/Skills/whirlwind.png",
         "size": [
           32,
           32
