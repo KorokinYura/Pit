@@ -56,9 +56,9 @@ How characters and enemies are drawn (the layered sprites, appearance, animation
 - **Shooting and casting [Yura, 2026-12-24].** A shot is what a bow's strike looks like; casting a spell is a motion of its own. **[builder]** Each skill names its motion (`Motion` on the skill asset; the rules don't read it), see [weapon-motions.md](weapon-motions.md); the hit frame meets the impact as in the strike, so the weapon rises evenly and comes down as the spell leaves. Bows have no cast: with one in hand, or a piece without the clip put on in the middle of a cast, the whole figure strikes instead. **[Yura, 2026-12-24]:** a bow is held in the far hand in every clip, as the bandit archer holds it, raised, drawn to the cheek and let go on the hit frame; a cast lifts the staff, its tip lights up, and the free hand, or the shield, sends the spell. A bow and its string are drawn over the hand that draws it.
 - **How an effect shows on the body [Yura, 2026-12-24].** Blood drips from whoever bleeds, and whoever Frost arrow slows turns slightly blue. **[builder]** The blood is the clip an effect plays at each hit (`TickClip`), as the poison's cloud. The unit turns slightly blue, no darker: the blue is a color on the effect (`EffectAsset.HolderTint`) that multiplies those of the body and everything on it; of several the oldest effect's shows, counted as for [the signs](interface-and-graphics.md) (a buff that replaced one of its group counts as old as that one), but a stun's has no precedence. A hit's flash plays over it, and whoever falls has its own colors again.
 
-## Planned: metal shines in the sun
+## Planned: metal shines
 
-- The metal parts of gear shine in the sun. **[Yura]** **[builder]** A glint runs across the screen every few seconds, over iron, steel, bronze and gold, and brightens their own pixels in two steps, each pixel whole. Rust doesn't shine, and under a roof, as in the cellar, nothing does.
+- The metal parts of gear shine as a part of the lighting, not by a clip: the light's place and how the metal is turned decide. Not soon. **[Yura]** **[builder]** The renderer knows how each pixel is turned, so it can write that beside each sheet; best done with the night and its lights.
 
 ## Planned: glowing gear **[Yura, 2026-12-24]**
 
