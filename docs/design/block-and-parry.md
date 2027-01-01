@@ -27,4 +27,4 @@ A shield blocks and a pair of swords parries, so that both mean more than their 
 - **It doesn't strike back** while it swings, walks, is stunned or pushed, when it is about to use something else, or when the player has ordered it to attack another enemy: an order is never cut off. Its basic attack is ready all the same. It does strike back in both control modes, also with its auto-attack off. **[builder]**
 - Both chances are fields of the passive (`ParryChancePermille`, `CounterChancePermille`). The counter's is **[Yura]**, the parry's **[builder]**. No item, set or effect raises them for now, and no enemy parries. **[builder]**
 - **It is seen** as the word, sparks where the swords cross and a motion of its own for the two swords ([weapon-motions.md](weapon-motions.md)). **[Yura]** It plays as a block's does: only on one that stands still. No blood, no flash. **[builder]**
-- With the sounds: a sound of its own. **[Yura]**
+- With the sounds: a sound of its own. **[builder]**

@@ -180,7 +180,7 @@ Built (Living world M3): the field's two ponds and its stream, the village's pon
 - Regenerated health shows its number only with a setting of its own, "Regeneration numbers", off at first **[Yura, 2026-12-22]**; **[builder]** it looks like a heal's and doesn't depend on the heal numbers' switch.
 - Restored mana (a skill's or a potion's) shows as a blue `+N` (`PresentationConfig.ManaColor`) **[builder]**, with the heal numbers' switch; regenerated mana shows one too, only with the "Regeneration numbers" switch **[Yura, 2026-12-22]**. **[builder]** A mana number starts higher than the others (`ManaNumberStartHeight`), so the health and the mana that come back at the same moment stand one above the other.
 - **[builder]** A number starts `NumberStartHeight` (`PresentationConfig`) above where its unit's feet are drawn, so it stands above the body instead of covering it (a killed one's over where it fell; above where the hit was only when the unit isn't drawn at all). Only the watched location shows numbers; switching to another location or the hub view clears them. When the game runs several ticks in one frame (a hitch, a sped-up game), only the newest tick's numbers appear.
-- **[builder]** A blocked hit's number follows the word "Block", a crit's as big as a crit's, and starts above the health bar (`BlockNumberStartHeight`); it goes with the damage numbers' switch. Planned: a parried one shows only the word "Parry", likewise.
+- **[builder]** A blocked hit's number follows the word "Block", a crit's as big as a crit's, and starts above the health bar (`BlockNumberStartHeight`); it goes with the damage numbers' switch. Planned: a parried one shows only "Parry", likewise.
 
 ## Settings
 
