@@ -144,15 +144,7 @@ Built: the NPCs, and locations opened by quests and passages; the order: `docs/p
 
 ### Boss locations
 
-- A boss lives in a **boss location**, a small location of its own, never among a location's ordinary enemies, so it can't attack anyone by surprise. Exceptions: the rat king ([new game](new-game-and-tutorial.md#the-training)) and the siege ([demo](demo.md#the-siege)). **[Yura]**
-- It is run once per entry: entering it uses up one **boss key**. A new key means a new boss, so there is no respawn timer. **[Yura]** Keys come from quest rewards, crafting and, rarely, from the enemies of the location the boss belongs to. **[Yura]** A key is a stackable item kind tied to one boss location; it is taken from the shared stash.
-- Every entry creates the group's **own instance** of the boss location: two groups never share a boss, and the same group entering again gets a new instance. **[Yura]**
-- **Entering:** in the send window the player picks the location, then the group, then sees the key requirement (how many keys the stash has) with an **auto re-entry** checkbox. **[Yura]** With auto re-entry on, when a run ends and the stash still has a key, the group enters a new instance by itself, so collected keys are used up without the player. **[Yura]** Auto re-entry stops when the keys run out, when the group is wiped out (so it doesn't burn every key overnight), or when the player recalls the group.
-- A run ends when the boss is dead and `BossRunLootTicks` (config) have passed for picking up loot, when the group is wiped out, or when the player recalls the group; the instance is then removed. The boss is not spawned again in the same instance.
-- A key is spent on entry and never refunded, and the game saves right at the entry, so a reload brings back neither the key nor the boss. **[Yura]**
-- **Rejoin doesn't work inside:** only a resurrection skill or a scroll raises the dead there. **[Yura]** **[builder]** Nobody can join from the village.
-- A boss location may also be reached through a passage in a normal location. Going through it is an entry like the send window: it needs a key and makes the group's instance (with no key the order is refused). A run entered through a passage ends back in the passage's location, at its entry point; a run entered from the send window ends in the hub. A wiped-out group comes back to the hub (from either entry) with its members alive, as by Recall. **[Yura, 2026-12-09]**
-- A boss run is not saved: after a load, a group that was in a boss instance is back in the hub, and its key stays spent.
+- Planned: a boss has a small location of its own, entered for a key and made anew for every entry: [boss-locations.md](boss-locations.md). **[Yura]**
 
 ### Settlements and reputation **[Yura, 2026-12-08]**
 

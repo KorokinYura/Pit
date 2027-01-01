@@ -50,20 +50,29 @@ The list, the order and what ties each to the siege: **[Yura]**. The names, the 
 - From young boar to wild dog to boar, health, `Attack`, experience and what a kill is worth rise.
 - A boar's charge (`boar_charge`) is a warrior's ([skills.md](skills.md), Charge) but for its numbers and without a stun, used from farther than its gore reaches.
 
+### The old forest (planned)
+
+- Old dark oaks, moss, ferns and clearings with stumps, in dim light.
+- **Wolves** are passive and social, and stronger than boars. **Spiders** are aggressive and alone, with the viper's poison. **Bears** are rare, passive and alone, the strongest there, with a swipe at everyone in front. **[Yura]**
+- **Looters** are its weak bandits, Rask's men who robbed the castle: aggressive, social, one kind, without archers. **[Yura]** They drop iron ore often and Greywatch steel rarely (1 in 500), and their roll of whole items holds rank 0's top step. Each of Hask's two side quests gives one sure steel.
+
 ## Bosses
 
-- A location doesn't need a boss: one is rather an exception. **[Yura]** The demo has four, of which the pack leader and the foreman have lairs, small locations of their own ([world](world-and-locations.md#boss-locations)).
+- A location doesn't need a boss: one is rather an exception. **[Yura]** The demo has four, of which the pack leader and the foreman have lairs, small locations of their own ([boss locations](boss-locations.md)).
 - A boss has at least 100 times the health of its location's ordinary enemies: it is a fight for a group. **[Yura]**
 - The rat king is the exception, since one new character has to beat it: about 30 times a rat's health and a weak attack, for a character of level 5 with potions. Yura tests it himself. **[Yura]**
-- Every boss drops a part of its own, which recipes for better gear take. The Rare spellbook is a rare drop of the pack leader, no longer of the rat king. **[Yura]**
+- **The pack leader [Yura]** (planned): its bite is physical, so a shield blocks it. It leaps on the farthest character and makes it bleed. At 70% and at 35% of its health it howls, and four wolves come.
+- It always drops its part, for recipes of rank 1, and two crystals. **[Yura]**
+- Every boss drops a part of its own, which recipes for better gear take. The Rare spellbook is a rare drop (1 in 10) of the pack leader, no longer of the rat king. **[Yura]**
 
 ## Items
 
 - The kinds: every weapon type with the shield (the magic bow starts at rank 1, see [classes](classes.md#shared-rules)), four pieces of each armor type, and the cloak ([items](items-and-enhancement.md#ranks-yura)).
 - Steps inside a rank are not marked anywhere, only the stats differ: 4 steps for weapons and shields, 3 for armor and cloaks. **[Yura]** Rank 2 has one step in the demo.
+- **The armor of rank 0 (planned) [Yura]:** every step has types of armor of its own, but only in the body armor and maybe the helmet; gloves and boots may be shared, and cloaks may have recipes of their own. Body armor costs 600, 6000 and 25000 by step, the other pieces 400, 3500 and 15000.
 - Every item has an icon of its own. On a character the steps of one rank share a drawing and differ in color and details. **[Yura]**
 - Whole items drop rarely from ordinary enemies: 0.1% a kill for rank 0 and 0.01% for rank 1, for all items of the rank together. Resources and parts drop more often. **[Yura]** A boss's drops roll each on its own.
-- A higher step of rank 0 drops only from stronger ordinary enemies; the loot tables (`Assets/_Pit/Content/LootTables/`) say which. The top step drops nowhere yet (planned: from weak bandits).
+- A higher step of rank 0 drops only from stronger ordinary enemies; the loot tables (`Assets/_Pit/Content/LootTables/`) say which. The top step drops nowhere yet (planned: from looters).
 - Shipped items become steps of their type and rank and keep their keys.
 
 ## The siege

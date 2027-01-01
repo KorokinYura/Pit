@@ -1,0 +1,26 @@
+# Boss locations
+
+**Planned (Plan 08 M4).** Lairs: how a group gets into one, what ends a run, the keys. Which bosses the demo has and how they fight: [demo.md](demo.md#bosses).
+
+## A run
+
+- A boss lives in a **boss location**, a small location of its own, never among a location's ordinary enemies, so it can't attack anyone by surprise. Exceptions: the rat king ([new game](new-game-and-tutorial.md#the-training)) and the siege ([demo](demo.md#the-siege)). **[Yura]**
+- It is run once per entry, and an entry uses up one **boss key**. A new key means a new boss, so there is no respawn timer. **[Yura]**
+- Every entry creates the group's **own instance**: two groups never share a boss, and the same group entering again gets a new instance. **[Yura]**
+- A run ends when the boss is dead and `BossRunLootTicks` (config) have passed for picking up loot, `BossRunWipeTicks` (config) after the group was wiped out, or when the player recalls the group. What lies on the ground is then gone. The boss never spawns again in the same instance.
+- **Rejoin doesn't work inside:** only a resurrection skill or a scroll raises the dead there. **[Yura]** Nobody can join from the village.
+- A boss run is not saved: after a load the group is back in the hub with its members alive, and its key stays spent.
+
+## Keys
+
+- A key is a stackable item tied to one boss location. Keys come from quest rewards, crafting and, rarely, from the enemies of the location the boss belongs to. **[Yura]**
+- It is taken from the bags of the group's living members, then from the shared stash, so a key that has just dropped opens the lair at once. It can't be sold.
+- It is spent on entry and never refunded, and the game saves right at the entry, so a reload brings back neither the key nor the boss. **[Yura]**
+- The pack leader's comes from `timber`, from each `wolves_again` and from 1 in 200 wolves. **[Yura]** In the demo no key is crafted.
+
+## Entering
+
+- **From the village:** in the send window the player picks the location, then the group, then sees the key requirement (how many keys there are). **[Yura]**
+- **By a passage** in a normal location: going through it is an entry like the send window, and without a key the order is refused. **[Yura, 2026-12-09]** The pack leader's den lies deep in the old forest. **[Yura]** Autobattle never goes through one.
+- A run entered through a passage ends back in the passage's location, at its entry point; a run entered from the send window ends in the hub. A wiped-out group comes back to the hub from either with its members alive, as by Recall. **[Yura, 2026-12-09]**
+- **After the demo [Yura]: auto re-entry**, a checkbox beside the key requirement. When a run ends and there is still a key, the group enters a new instance by itself, so collected keys are used up without the player. **[Yura]** It stops when the keys run out, when the group is wiped out (so it doesn't burn every key overnight), or when the player recalls the group.
