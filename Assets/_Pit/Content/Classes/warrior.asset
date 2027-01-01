@@ -276,10 +276,6 @@ MonoBehaviour:
     Level: 8
     GoldCost: 1500
     Book: {fileID: 0}
-  - Skill: {fileID: 11400000, guid: f06ee5c6f36b9424e94416ee8f87231d, type: 2}
-    Level: 3
-    GoldCost: 500
-    Book: {fileID: 0}
   - Skill: {fileID: 11400000, guid: d9a95c4e1232ebe4e9886ec0518ab17d, type: 2}
     Level: 4
     GoldCost: 800

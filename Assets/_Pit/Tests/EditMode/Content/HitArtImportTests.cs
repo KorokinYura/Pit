@@ -231,10 +231,13 @@ namespace Pit.Tests.Content
             AssertStands(skills.Single(skill => skill.name == "bursting_arrow").AreaClip, "arcane_burst_parts");
             AssertStands(skills.Single(skill => skill.name == "ring_of_frost").AreaClip, "ring_of_frost_parts");
             AssertStands(skills.Single(skill => skill.name == "meteor").AreaClip, "meteor_burst_parts");
-            var cleave = skills.Single(skill => skill.name == "cleave").ConeClips;
-            for (int way = 0; way < cleave.Length; way++)
+            foreach (string name in new[] { "cleave", "wide_sweep" })
             {
-                AssertStands(cleave[way], $"cleave_{way}_parts");
+                var sweep = skills.Single(skill => skill.name == name).ConeClips;
+                for (int way = 0; way < sweep.Length; way++)
+                {
+                    AssertStands(sweep[way], $"{name}_{way}_parts");
+                }
             }
         }
 

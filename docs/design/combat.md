@@ -62,7 +62,7 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 - **Every taunt skill applies the same effect, `taunted`**: of two different ones on one enemy, the first would hold it against the later.
 - Taunted enemies follow the taunter anywhere, also past their aggro range; one that can neither walk to it nor hit it picks its target as usual meanwhile. **[Yura]** The taunt ends when the taunter dies **[Yura]** or leaves the location, and doesn't come back with a Rejoin.
 - Autobattle uses a looped taunt as any attack skill, also when the character fights alone. **[Yura]**
-- The radius of the warrior's taunt stays a little under the enemies' aggro ranges, so that it wakes no other aggressive one; calm passive ones in it turn on the taunter. Planned: new warriors no longer learn it, it is the Guardian's; a warrior that knows it keeps it. **[Yura]**
+- The radius of the taunt stays a little under the enemies' aggro ranges, so that it wakes no other aggressive one; calm passive ones in it turn on the taunter. It is the Guardian's: new warriors don't learn it, one that knows it keeps it. **[Yura]**
 
 ### Temperament
 

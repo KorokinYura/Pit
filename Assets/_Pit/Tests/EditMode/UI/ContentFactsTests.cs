@@ -578,7 +578,7 @@ namespace Pit.Tests.UI
             }));
             Assert.That(_facts.Skill(Id("war_stance"), 1).Split('\n'), Is.EqualTo(new[]
             {
-                $"{gain}Physical attack +25%</color>", $"{mana}Drains 0.5 mana per second</color>",
+                $"{gain}Physical attack +25%</color>", $"{mana}Drains 0.5 mana per second</color>", $"{use}Autobattle doesn't switch it</color>",
             }));
             Assert.That(_facts.Skill(Id("long_blow")).Split('\n').Skip(2), Is.EqualTo(new[] { $"{cooldown}Cast 0.5 s</color>", $"{cooldown}Cooldown 6 s</color>" }), "both are times");
             Assert.That(_facts.AsleepToggle, Is.EqualTo($"{mana}Asleep: wakes at 30% mana</color>"));
@@ -610,15 +610,15 @@ namespace Pit.Tests.UI
 
         /// <summary>
         /// A toggle (Plan 06 M4) says after its effect, which has no duration, what its level drains; a level that
-        /// drains nothing names no drain.
+        /// drains nothing names no drain. Last, that the player alone switches it.
         /// </summary>
         [Test]
         public void Toggle_Tooltip_Lines()
         {
-            AssertLines(_facts.Skill(Id("war_stance"), 1), "Physical attack +25%", "Drains 0.5 mana per second");
-            AssertLines(_facts.Skill(Id("war_stance"), 2), "Physical attack +30%", "Drains 0.5 mana per second");
-            AssertLines(_facts.Skill(Id("war_stance"), 3), "Physical attack +35%", "Drains 1.25 mana per second");
-            AssertLines(_facts.Skill(Id("war_stance"), 4), "Physical attack +40%");
+            AssertLines(_facts.Skill(Id("war_stance"), 1), "Physical attack +25%", "Drains 0.5 mana per second", "Autobattle doesn't switch it");
+            AssertLines(_facts.Skill(Id("war_stance"), 2), "Physical attack +30%", "Drains 0.5 mana per second", "Autobattle doesn't switch it");
+            AssertLines(_facts.Skill(Id("war_stance"), 3), "Physical attack +35%", "Drains 1.25 mana per second", "Autobattle doesn't switch it");
+            AssertLines(_facts.Skill(Id("war_stance"), 4), "Physical attack +40%", "Autobattle doesn't switch it");
         }
 
         /// <summary>The share is RegenRules', followed when it changes.</summary>

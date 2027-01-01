@@ -38,6 +38,7 @@ With empty hands, or one weapon in the off hand alone, a character moves as with
 - Blade storm turns with the weapon held out, and Power shot is drawn longer and lower than a plain shot.
 - Skills that look alike share a motion. Whirlwind (later Crushing blow) and the blow that ends a Charge come down from overhead; Battle cry, Taunt, Second wind, Hunter's zeal and Ice spikes are a shout, the weapon raised; every spell raises what the hand holds, or the empty hand, before it is sent, and a bow, which has no cast, shoots it; the other shots are the bow's plain one.
 - An enemy's skill is played as the basic attack, and so is a skill without a motion until its class is drawn.
-- **Planned** (drawn): Shield bash drives the shield forward. Spear thrust is a longer thrust than the basic one, with a step into it; Wide sweep swings the spear across the front. A block lifts the shield toward the blow and lets it sink again.
+- Shield bash drives the shield forward; beside a one-handed weapon it looks like a plain blow. Spear thrust is a longer thrust than the basic one, with a step into it; Wide sweep swings the spear across the front. Shield wall is a shout.
+- **Planned** (drawn): a block lifts the shield toward the blow and lets it sink again.
 
 The numbers of dual wield: [stats-and-damage.md](stats-and-damage.md#dual-wield).

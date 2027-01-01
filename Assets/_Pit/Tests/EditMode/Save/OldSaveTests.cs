@@ -152,6 +152,37 @@ namespace Pit.Tests.Save
             bool IsMira(CharacterRecord character) => character.Name == "Mira";
         }
 
+        /// <summary>A warrior that learned the taunt before it became the Guardian's keeps it, on its bar and raisable; no other warrior learns it.</summary>
+        [Test]
+        public void OldWarrior_KeepsItsTaunt()
+        {
+            var save = SaveAfterTheKing();
+            save.Characters.Add(new CharacterRecord
+            {
+                Id = 90,
+                Name = "Mira",
+                ClassId = Id("warrior"),
+                Level = 9,
+                LearnedSkills = { Id(GuardianContent.Taunt) },
+                SkillLevels = { new SkillLevelRecord { Skill = Id(GuardianContent.Taunt), Level = 2 } },
+                SkillBar = { new SkillBarSlotRecord { Slot = 3, SkillId = Id(GuardianContent.Taunt), IsLooped = true } },
+            });
+
+            using var sim = Loaded(_serializer.Serialize(save), out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            var (warrior, other) = (sim.FindCharacter("Mira"), sim.FindCharacter("Bran"));
+            Assert.That(sim.KnownLevel(warrior, GuardianContent.Taunt), Is.EqualTo(2));
+            Assert.That(sim.BarOf(warrior)[3], Is.EqualTo((new ContentId(GuardianContent.Taunt), true)));
+            sim.Gold = 100_000;
+            sim.Raise(warrior, GuardianContent.Taunt);
+            Assert.That(sim.KnownLevel(warrior, GuardianContent.Taunt), Is.EqualTo(3), "still raised");
+
+            sim.SetLevel(other, 9);
+            sim.Learn(other, GuardianContent.Taunt);
+            Assert.That(sim.KnownLevel(other, GuardianContent.Taunt), Is.Zero, "the Guardian's now");
+        }
+
         /// <summary>Only a save from before the demo gives Battle cry: a new warrior's save is one without it.</summary>
         [Test]
         public void NewWarrior_SavedAndLoaded_HasNoBattleCry()

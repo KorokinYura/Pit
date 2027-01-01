@@ -878,6 +878,7 @@ namespace Pit.Tests.Content
             var expected = new (string Key, BaseStatBlock Stats)[]
             {
                 ("warrior", Six(36, 29, 36, 24, 25, 30)),
+                ("guardian", Six(32, 26, 42, 24, 25, 31)),
                 ("archer", Six(32, 37, 30, 25, 27, 29)),
                 ("arcane_archer", Six(28, 35, 28, 35, 27, 27)),
                 ("elemental_mage", Six(23, 28, 26, 38, 35, 30)),
@@ -900,7 +901,7 @@ namespace Pit.Tests.Content
         /// The shipped bound skills (M2 Task 2): whirlwind, blade_storm, cleave, double_strike and charge need a sword or an axe,
         /// one- or two-handed; toughness heavy armor. Nothing else ships bound but every shot that is no basic attack, none an effect
         /// launches and no spell of the mage's or the healer's, and the others listed here, each checked by its class's own test
-        /// (ArcherSkills_ShippedValues, ArcaneArcherSkills_ShippedValues, MagePassives_ShippedValues, ClericLearned_ShippedValues).
+        /// (ArcherSkills_ShippedValues, ArcaneArcherSkills_ShippedValues, MagePassives_ShippedValues, ClericLearned_ShippedValues, GuardianSkills_ShippedValues).
         /// </summary>
         [Test]
         public void ShippedSkills_WhirlwindNeedsSwordOrAxe_ToughnessHeavyArmor()
@@ -915,6 +916,7 @@ namespace Pit.Tests.Content
                 toughness.Id,
                 new ContentId("rain_of_arrows"), new ContentId("light_step"), new ContentId("arcane_string"), new ContentId("enchanted_arrows"), new ContentId("clear_mind"),
                 new ContentId("robe_mastery"), new ContentId("two_handed_focus"), new ContentId("one_handed_focus"), new ContentId("mending_staff"),
+                new ContentId("spear_thrust"), new ContentId("wide_sweep"), new ContentId("shield_bash"), new ContentId("shield_wall"), new ContentId("shield_mastery"), new ContentId("heavy_armor_mastery"),
             };
             var freeShots = new[] { new ContentId("fireball"), new ContentId("spark"), new ContentId("ice_spike"), new ContentId("holy_bolt") };
             var keys = new ShippedContent().Create().Skills.ToDictionary(skill => new ContentId(skill.Key), skill => skill.Key);
@@ -1192,9 +1194,9 @@ namespace Pit.Tests.Content
 
         /// <summary>
         /// The warrior's skill levels (Plan 06 M3 Task 4, placeholders): Whirlwind and Battle cry 5 levels, Second wind,
-        /// Toughness, the two stances, Blade storm, Cleave, Double strike, Taunt and Charge 3, its other skills one; each level's needs
+        /// Toughness, the two stances, Blade storm, Cleave, Double strike and Charge 3, its other skills one; each level's needs
         /// never go down from the previous level's (the character's level and the gold), its values never weaken, and the
-        /// cooldown stays level 1's (Yura: the same on every level for now) but for Taunt, whose levels only shorten it (M7).
+        /// cooldown stays level 1's (Yura: the same on every level for now).
         /// </summary>
         [Test]
         public void WarriorSkillLevels()
@@ -1202,7 +1204,7 @@ namespace Pit.Tests.Content
             using var blob = BuildShipped();
             ref var content = ref blob.Value;
             ref var warrior = ref content.Classes[content.FindClass(new ContentId("warrior"))];
-            var expected = new (string Key, int Levels)[] { ("whirlwind", 5), ("battle_cry", 5), ("second_wind", 3), ("toughness", 3), ("berserker_stance", 3), ("guard_stance", 3), ("blade_storm", 3), ("cleave", 3), ("double_strike", 3), ("taunt", 3), ("charge", 3) };
+            var expected = new (string Key, int Levels)[] { ("whirlwind", 5), ("battle_cry", 5), ("second_wind", 3), ("toughness", 3), ("berserker_stance", 3), ("guard_stance", 3), ("blade_storm", 3), ("cleave", 3), ("double_strike", 3), ("charge", 3) };
             foreach (var (key, levels) in expected)
             {
                 ref var skill = ref content.Skills[content.FindSkill(new ContentId(key))];
@@ -1228,7 +1230,7 @@ namespace Pit.Tests.Content
                         Assert.That(next.Needs.GoldCost, Is.GreaterThan(previous.Needs.GoldCost), at);
                     }
 
-                    Assert.That(next.CooldownTicks, key == "taunt" ? Is.LessThan(previous.CooldownTicks) : Is.EqualTo(previous.CooldownTicks), at);
+                    Assert.That(next.CooldownTicks, Is.EqualTo(previous.CooldownTicks), at);
                     Assert.That(next.DamagePercent, Is.GreaterThanOrEqualTo(previous.DamagePercent), at);
                     Assert.That(next.HealPercent, Is.GreaterThanOrEqualTo(previous.HealPercent), at);
                     Assert.That(next.EffectPowerPercent, Is.GreaterThanOrEqualTo(previous.EffectPowerPercent), at);
@@ -1314,15 +1316,16 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>
-        /// Taunt (Yura, 2026-12-23, Plan 06 M7): every enemy within 4 tiles attacks only the warrior for 6 s and deals half its
-        /// damage; no damage and no weapon needed, and each level only shortens its cooldown: 15, 13, 11 s.
+        /// Taunt (Yura, 2026-12-23, Plan 06 M7): every enemy within 4 tiles attacks only its user for 6 s and deals half its
+        /// damage; no damage and no weapon needed, and each level only shortens its cooldown: 15, 13, 11 s. The Guardian knows it
+        /// from the hire (Plan 07 M4), and nobody learns it.
         /// </summary>
         [Test]
-        public void Warrior_LearnsTaunt()
+        public void Guardian_KnowsTaunt()
         {
             using var blob = BuildShipped();
             ref var content = ref blob.Value;
-            ref var warrior = ref content.Classes[content.FindClass(new ContentId("warrior"))];
+            ref var guardian = ref content.Classes[content.FindClass(new ContentId("guardian"))];
             int index = content.FindSkill(new ContentId("taunt"));
             Assert.That(index, Is.GreaterThanOrEqualTo(0), "taunt ships");
             ref var taunt = ref content.Skills[index];
@@ -1335,13 +1338,102 @@ namespace Pit.Tests.Content
 
             Assert.That((taunt.AtLevel(1).CooldownTicks, taunt.AtLevel(2).CooldownTicks, taunt.AtLevel(3).CooldownTicks), Is.EqualTo((150, 130, 110)));
             Assert.That((NeedsOf(taunt.AtLevel(2).Needs), NeedsOf(taunt.AtLevel(3).Needs)), Is.EqualTo(((6, 700, true), (9, 1400, true))));
-            int learnable = warrior.FindLearnable(taunt.Id);
-            Assert.That(learnable, Is.GreaterThanOrEqualTo(0), "the warrior learns it");
-            Assert.That(NeedsOf(warrior.Learnable[learnable].Needs), Is.EqualTo((3, 500, true)));
+            Assert.That(guardian.SkillIds.ToArray(), Has.Member(taunt.Id));
+            for (int i = 0; i < content.Classes.Length; i++)
+            {
+                Assert.That(content.Classes[i].FindLearnable(taunt.Id), Is.LessThan(0), content.Classes[i].Key.ToString());
+            }
 
             ref var taunted = ref content.Effects[content.FindEffect(taunt.EffectId)];
             Assert.That((taunted.IsDebuff, taunted.IsTaunt, taunted.DurationTicks, taunted.HasHits), Is.EqualTo((true, true, 60, false)));
             Assert.That(taunted.Modifiers.ToArray().Select(modifier => (modifier.Stat, modifier.Flat, modifier.Percent)), Is.EqualTo(new[] { (StatType.DamageDealt, -50, 0) }));
+        }
+
+        /// <summary>
+        /// The Guardian (Plan 07 M4 Task 4; every number a placeholder but those Yura gave as trials): hired in the tavern, a little
+        /// tougher than the warrior, with a spear, a shield and heavy armor.
+        /// </summary>
+        [Test]
+        public void ShippedGuardian_ItsClass()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            int index = content.FindClass(new ContentId("guardian"));
+            Assert.That(index, Is.GreaterThanOrEqualTo(0), "the guardian ships");
+            ref var guardian = ref content.Classes[index];
+            ref var warrior = ref content.Classes[content.FindClass(new ContentId("warrior"))];
+            var (stats, growth) = (warrior.BaseStats, warrior.GrowthPerLevel);
+            (stats.MaxHp, stats.Defense, growth.MaxHp) = (110, 70, 11);
+            Assert.That(guardian.BaseStats, Is.EqualTo(stats), "the warrior's but for health and defense");
+            Assert.That(guardian.GrowthPerLevel, Is.EqualTo(growth), "the warrior's but for health");
+            Assert.That((guardian.IsStarter, guardian.AutoAttacks, guardian.BodyRadius), Is.EqualTo((false, true, warrior.BodyRadius)));
+            Assert.That(guardian.BasicAttackSkillId, Is.EqualTo(new ContentId("slash")), "bare-handed");
+            Assert.That(guardian.SkillIds.ToArray(), Is.EqualTo(new[] { new ContentId("slash"), new ContentId("taunt"), new ContentId("spear_thrust"), new ContentId("spear_and_shield") }));
+            Assert.That(guardian.StartingGear.ToArray().Select(gear => gear.ItemId), Is.EqualTo(new[] { new ContentId("old_spear"), new ContentId("wooden_shield"), new ContentId("battered_cuirass") }));
+            Assert.That(guardian.Learnable.ToArray().Select(learnable => (learnable.SkillId, NeedsOf(learnable.Needs))), Is.EqualTo(new[]
+            {
+                (new ContentId("shield_bash"), (2, 300, true)),
+                (new ContentId("shield_mastery"), (2, 300, true)),
+                (new ContentId("wide_sweep"), (3, 500, true)),
+                (new ContentId("toughness"), (3, 300, true)),
+                (new ContentId("bulwark"), (3, 500, true)),
+                (new ContentId("heavy_armor_mastery"), (4, 500, true)),
+                (new ContentId("shield_wall"), (5, 800, true)),
+                (new ContentId("steadfast"), (5, 800, true)),
+            }));
+        }
+
+        /// <summary>The Guardian's own skills (Plan 07 M4 Task 4; every number a placeholder but those Yura gave as trials).</summary>
+        [Test]
+        public void GuardianSkills_ShippedValues()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            ref var thrust = ref content.Skills[content.FindSkill(new ContentId("spear_thrust"))];
+            Assert.That((thrust.Target, thrust.AtLevel(1).Range, thrust.Kind, thrust.ImpactTicks, thrust.Weapons, thrust.EffectId.IsNone), Is.EqualTo((SkillTarget.Enemy, 1.5f, SkillKind.Physical, 5, WeaponType.Spear, true)));
+            AssertLevels(ref thrust, new[] { 180, 205, 230 }, new[] { 100, 100, 100 }, mana: 8, cooldown: 50);
+            Assert.That((NeedsOf(thrust.AtLevel(2).Needs), NeedsOf(thrust.AtLevel(3).Needs)), Is.EqualTo(((4, 400, true), (7, 1000, true))));
+
+            ref var bash = ref content.Skills[content.FindSkill(new ContentId("shield_bash"))];
+            Assert.That((bash.Target, bash.AtLevel(1).Range, bash.Kind, bash.ImpactTicks, bash.Weapons, bash.EffectId, bash.EffectChancePermille), Is.EqualTo((SkillTarget.Enemy, 0.5f, SkillKind.Physical, 4, WeaponType.Shield, new ContentId("stunned"), 1000)));
+            AssertLevels(ref bash, new[] { 80, 95, 110 }, new[] { 100, 100, 100 }, mana: 8, cooldown: 80);
+            Assert.That((NeedsOf(bash.AtLevel(2).Needs), NeedsOf(bash.AtLevel(3).Needs)), Is.EqualTo(((5, 400, true), (8, 1000, true))));
+
+            ref var sweep = ref content.Skills[content.FindSkill(new ContentId("wide_sweep"))];
+            Assert.That((sweep.Target, sweep.AtLevel(1).Range, sweep.ConeAngle, sweep.Kind, sweep.ImpactTicks, sweep.MaxTargets, sweep.Weapons, sweep.EffectId.IsNone), Is.EqualTo((SkillTarget.EnemiesInCone, 2f, 120, SkillKind.Physical, 5, 0, WeaponType.Spear, true)));
+            AssertLevels(ref sweep, new[] { 100, 115, 130 }, new[] { 100, 100, 100 }, mana: 10, cooldown: 70);
+            Assert.That((NeedsOf(sweep.AtLevel(2).Needs), NeedsOf(sweep.AtLevel(3).Needs)), Is.EqualTo(((6, 400, true), (9, 1000, true))));
+
+            ref var wall = ref content.Skills[content.FindSkill(new ContentId("shield_wall"))];
+            Assert.That((wall.Target, wall.ImpactTicks, wall.Weapons, wall.EffectId, wall.EffectChancePermille, wall.IsToggle), Is.EqualTo((SkillTarget.Self, 2, WeaponType.Shield, new ContentId("shield_wall_fx"), 1000, false)));
+            AssertLevels(ref wall, new[] { 0 }, new[] { 100 }, mana: 15, cooldown: 300);
+            AssertEffect(ref content, "shield_wall_fx", isDebuff: false, 60, (StatType.BlockChance, 700, 0));
+
+            ref var bulwark = ref content.Skills[content.FindSkill(new ContentId("bulwark"))];
+            Assert.That((bulwark.Target, bulwark.IsToggle, bulwark.ToggleGroupId, bulwark.MaxLevel, bulwark.AtLevel(1).ManaDrain, bulwark.Weapons, bulwark.EffectId), Is.EqualTo((SkillTarget.Self, true, new ContentId("stance"), 1, 50, WeaponType.None, new ContentId("bulwark_fx"))));
+            ref var braced = ref content.Effects[content.FindEffect(bulwark.EffectId)];
+            Assert.That((braced.IsDebuff, braced.FullTicks), Is.EqualTo((false, ActiveEffect.Endless)));
+            Assert.That(braced.Modifiers.ToArray().Select(modifier => (modifier.Stat, modifier.Flat, modifier.Percent)), Is.EqualTo(new[] { (StatType.Defense, 0, 30), (StatType.MagicDefense, 0, 30), (StatType.BlockChance, 200, 0), (StatType.MoveSpeed, 0, -80), (StatType.Attack, 0, -50) }));
+
+            AssertPassive(ref content, "shield_mastery", WeaponType.Shield, ArmorType.None, (StatType.BlockChance, 150, 0));
+            AssertPassive(ref content, "heavy_armor_mastery", WeaponType.None, ArmorType.Heavy, (StatType.Defense, 0, 15));
+            AssertPassive(ref content, "steadfast", WeaponType.None, ArmorType.None, (StatType.Resistance, 30, 0));
+
+            var categories = new ShippedContent().LoadCatalog().Assets.OfType<SkillAsset>().ToDictionary(skill => skill.name, skill => skill.Category);
+            var expected = new (string Key, SkillCategory Category)[]
+            {
+                ("spear_thrust", SkillCategory.Physical), ("shield_bash", SkillCategory.Physical), ("wide_sweep", SkillCategory.Physical),
+                ("shield_wall", SkillCategory.Buff), ("bulwark", SkillCategory.Toggle), ("heavy_armor_mastery", SkillCategory.Class),
+                ("steadfast", SkillCategory.Class), ("shield_mastery", SkillCategory.Weapon), ("spear_and_shield", SkillCategory.Weapon),
+            };
+            Assert.That(expected.Select(skill => (skill.Key, categories[skill.Key])), Is.EqualTo(expected));
+        }
+
+        private void AssertPassive(ref ContentBlob content, string key, WeaponType weapons, ArmorType armors, (StatType Stat, int Flat, int Percent) gives)
+        {
+            ref var passive = ref content.Skills[content.FindSkill(new ContentId(key))];
+            Assert.That((passive.IsPassive, passive.MaxLevel, passive.Weapons, passive.Armors), Is.EqualTo((true, 1, weapons, armors)), key);
+            Assert.That(passive.AtLevel(1).PassiveModifiers.ToArray().Select(modifier => (modifier.Stat, modifier.Flat, modifier.Percent)), Is.EqualTo(new[] { gives }), key);
         }
 
         /// <summary>

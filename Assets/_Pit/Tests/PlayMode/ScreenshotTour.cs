@@ -1554,15 +1554,15 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
-        /// The tooltip of the content's first taunt in the skills window of the hero as a character of the first class that can
-        /// learn it: a skill not known is listed only for a class that teaches it. The hero is put back after.
+        /// The tooltip of the content's first taunt in the skills window of the hero as a character of the first class that starts
+        /// with it. The hero is put back after.
         /// </summary>
         [UnityTest]
         public IEnumerator TauntSkillTip()
         {
             yield return StartInField();
             var hero = Selected();
-            Become(hero, LearnsTaunt, "a class that can learn a taunt");
+            Become(hero, StartsWithTaunt, "a class that starts with a taunt");
             yield return OpenSkills(hero);
             yield return ShootSkillTip(ShownSkills(), TauntSkill(), "Attacks only the taunter", "72-taunt-tip");
         }
@@ -4132,10 +4132,19 @@ namespace Pit.Tests.PlayMode
             return false;
         }
 
-        /// <summary>It can learn the content's first taunt.</summary>
-        private bool LearnsTaunt(ref ContentBlob content, ref ClassBlob characterClass)
+        /// <summary>It knows the content's first taunt from the hire.</summary>
+        private bool StartsWithTaunt(ref ContentBlob content, ref ClassBlob characterClass)
         {
-            return CanLearn(ref characterClass, TauntSkill());
+            var taunt = TauntSkill();
+            for (int i = 0; i < characterClass.SkillIds.Length; i++)
+            {
+                if (characterClass.SkillIds[i] == taunt)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private bool LearnsCharge(ref ContentBlob content, ref ClassBlob characterClass)

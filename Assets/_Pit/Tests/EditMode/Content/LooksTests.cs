@@ -787,6 +787,10 @@ namespace Pit.Tests.Content
         [TestCase("power_shot", SwingMotion.PowerShot)]
         [TestCase("battle_cry", SwingMotion.Shout)]
         [TestCase("taunt", SwingMotion.Shout)]
+        [TestCase("spear_thrust", SwingMotion.Thrust)]
+        [TestCase("shield_bash", SwingMotion.Bash)]
+        [TestCase("wide_sweep", SwingMotion.Sweep)]
+        [TestCase("shield_wall", SwingMotion.Shout)]
         [TestCase("second_wind", SwingMotion.Shout)]
         [TestCase("hunters_zeal", SwingMotion.Shout)]
         [TestCase("rain_of_arrows", SwingMotion.Strike)]
@@ -817,9 +821,11 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>
-        /// Whoever can use a skill has its motion: with each shipped weapon the skill allows, and with two of it, both bodies of that
+        /// Whoever can use a skill has its motion: with each shipped weapon alone, with two of it and beside a shield where the hands
+        /// allow one, whenever what is held is what the skill needs, both bodies of that
         /// set and all that can be worn over them have the clip, so nobody strikes in its place. But for a cast that
-        /// needs no weapon with a bow, which has none: the mage and the healer cast with any, and shoot it then.
+        /// needs no weapon with a bow, which has none: the mage and the healer cast with any, and shoot it then. And but for a bash
+        /// beside a one-handed weapon, which looks like a strike: only a spear's set has it drawn.
         /// </summary>
         [Test]
         public void EverySkillsMotion_InEverySetThatCanUseIt()
@@ -830,16 +836,36 @@ namespace Pit.Tests.Content
             var weapons = catalog.Assets.OfType<ItemAsset>().Where(item => item.Weapon != WeaponType.None && item.Weapon != WeaponType.Shield).ToList();
             var worn = appearance.MaleHairstyles.Concat(appearance.FemaleHairstyles).Concat(appearance.Beards).Select(option => (Name: option.Key, Sets: option.Look))
                 .Concat(ShippedMainSlotItems().SelectMany(item => new[] { (item.name, item.Look.Worn), (item.name, item.Look.OffHand), (item.name, item.Look.Over) })).ToList();
+            var shield = catalog.Assets.OfType<ItemAsset>().First(item => item.Weapon == WeaponType.Shield);
+            var fit = default(EquipmentFit);
+            var rights = new HandRights { ShieldBeside = catalog.Assets.OfType<SkillAsset>().Aggregate(WeaponType.None, (all, skill) => all | skill.ShieldBeside) };
             var played = new HashSet<(SwingMotion, WeaponSet)>();
             foreach (var skill in catalog.Assets.OfType<SkillAsset>().Where(skill => skill.Motion != SwingMotion.Strike))
             {
-                foreach (var weapon in weapons.Where(weapon => skill.Weapons == WeaponType.None || (skill.Weapons & weapon.Weapon) != WeaponType.None))
+                foreach (var weapon in weapons)
                 {
                     var main = new EquipmentSlot { Kind = EquipmentSlotKind.MainHand, ItemId = new ContentId(weapon.name) };
-                    var off = new EquipmentSlot { Kind = EquipmentSlotKind.OffHand, ItemId = main.ItemId };
-                    foreach (var set in new[] { held.Of(new[] { main }), held.Of(new[] { main, off }) })
+                    var twin = new EquipmentSlot { Kind = EquipmentSlotKind.OffHand, ItemId = main.ItemId };
+                    var hands = new List<(WeaponType Types, WeaponSet Set)> { (weapon.Weapon, held.Of(new[] { main })), (weapon.Weapon, held.Of(new[] { main, twin })) };
+                    if (fit.AreHandsValid(fit.EquipmentTypeOf(weapon.Weapon), weapon.Weapon, EquipmentType.Shield, rights))
+                    {
+                        hands.Add((weapon.Weapon | WeaponType.Shield, held.Of(new[] { main, new EquipmentSlot { Kind = EquipmentSlotKind.OffHand, ItemId = new ContentId(shield.name) } })));
+                    }
+
+                    foreach (var (_, set) in hands.Where(hold => skill.Weapons == WeaponType.None || (skill.Weapons & hold.Types) != WeaponType.None))
                     {
                         played.Add((skill.Motion, set));
+                        if (skill.Motion == SwingMotion.Bash && set == WeaponSet.OneHanded)
+                        {
+                            foreach (var body in new[] { appearance.MaleBody, appearance.FemaleBody })
+                            {
+                                var look = body.Of(set)!;
+                                Assert.That((look.SwingOf(SwingMotion.Bash) == null, look.SwingOf(SwingMotion.Strike) != null), Is.EqualTo((true, true)), $"{skill.name} with {weapon.name}: a strike instead");
+                            }
+
+                            continue;
+                        }
+
                         if (skill.Motion == SwingMotion.Cast && skill.Weapons == WeaponType.None && set == WeaponSet.Bow)
                         {
                             continue;
@@ -858,7 +884,7 @@ namespace Pit.Tests.Content
                 }
             }
 
-            Assert.That(played, Has.Member((SwingMotion.Double, WeaponSet.Dual)).And.Member((SwingMotion.Heavy, WeaponSet.TwoHanded)).And.Member((SwingMotion.PowerShot, WeaponSet.Bow)).And.Member((SwingMotion.Shout, WeaponSet.Bow)).And.Member((SwingMotion.Cast, WeaponSet.OneHanded)).And.Member((SwingMotion.Cast, WeaponSet.Dual)).And.Member((SwingMotion.Cast, WeaponSet.TwoHanded)).And.Member((SwingMotion.Cast, WeaponSet.Staff)), "precondition: sets of every kind were asked");
+            Assert.That(played, Has.Member((SwingMotion.Double, WeaponSet.Dual)).And.Member((SwingMotion.Heavy, WeaponSet.TwoHanded)).And.Member((SwingMotion.PowerShot, WeaponSet.Bow)).And.Member((SwingMotion.Shout, WeaponSet.Bow)).And.Member((SwingMotion.Cast, WeaponSet.OneHanded)).And.Member((SwingMotion.Cast, WeaponSet.Dual)).And.Member((SwingMotion.Cast, WeaponSet.TwoHanded)).And.Member((SwingMotion.Cast, WeaponSet.Staff)).And.Member((SwingMotion.Thrust, WeaponSet.Spear)).And.Member((SwingMotion.Thrust, WeaponSet.SpearShield)).And.Member((SwingMotion.Bash, WeaponSet.SpearShield)).And.Member((SwingMotion.Bash, WeaponSet.OneHanded)), "precondition: sets of every kind were asked");
         }
 
         /// <summary>The import of pixel art: its pixels as drawn.</summary>

@@ -129,16 +129,16 @@ Physical; one- and two-handed swords and axes, two one-handed ones at once; ligh
 - Dual wield keeps its level and gold (`Level` and `GoldCost` on the warrior's `Learnable` list), without a book. **[Yura, 2026-12-24]** Two swords, two axes or one of each; **[builder]** the off hand still takes any one-handed weapon, as built, but the class's skills need a sword or an axe.
 - **[Yura, 2026-12-24]** It starts with the Rusty sword besides the leather armor (built): without a weapon it could use none of its blows.
 - It has Double strike from the hire, and learns Battle cry at the level the [training](new-game-and-tutorial.md#the-training) asks for in step 4. **[Yura]** A warrior of a save from before that keeps its Battle cry with the level it has.
-- It no longer teaches the taunt: that is the Guardian's.
+- It no longer teaches the taunt: that is the Guardian's. Built.
 
 ### Guardian (`guardian`, the tank)
 
-Physical; a spear and a shield; heavy armor; not a starter class. Planned with Plan 07 M4.
+Physical; a spear and a shield; heavy armor; not a starter class. **Built**, with all it knows and learns below.
 
 - **Its peculiarity:** it holds the enemies on itself and blocks what they do to it. **[builder]**
-- **From the hire:** a spear, a wooden shield and a plain heavy body armor; Taunt (built) and **Spear thrust** (`spear_thrust`). **[Yura]** The passive **Spear and shield** (`spear_and_shield`) lets it hold the two together. **[builder]**
+- **From the hire:** a spear, a wooden shield and a plain heavy body armor; Taunt and **Spear thrust** (`spear_thrust`). **[Yura]** The passive **Spear and shield** (`spear_and_shield`) lets it hold the two together. **[builder]**
 - All the rest is learned for gold, without a book. **[Yura]**, for Bulwark **[builder]**. Active: **Shield bash** (`shield_bash`), **Wide sweep** (`wide_sweep`), **Shield wall** (`shield_wall`) and the toggle **Bulwark** (`bulwark`).
-- Passive: **Shield mastery** (`shield_mastery`), **Heavy armor mastery** (`heavy_armor_mastery`), **Steadfast** (`steadfast`) and Toughness (built, shared with the warrior). **[Yura]**
+- Passive: **Shield mastery** (`shield_mastery`), **Heavy armor mastery** (`heavy_armor_mastery`), **Steadfast** (`steadfast`) and Toughness (shared with the warrior). **[Yura]**
 - **What they need:** Spear thrust and Wide sweep a spear; Shield bash, Shield wall and Shield mastery a shield; Taunt and Bulwark nothing. **[builder]**
 - **The first heavy armors leave it open:** no closed helmet and no full plate in rank 0. **[Yura]**
 
