@@ -15,6 +15,7 @@ using Pit.Presentation.Units;
 using Pit.Presentation.Village;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Discovery;
 using Pit.Sim.Economy;
 using Pit.Sim.Items;
 using Pit.Sim.Progression;
@@ -26,6 +27,7 @@ using Pit.UI.Common;
 using Pit.UI.Forge;
 using Pit.UI.Shop;
 using Pit.UI.Stash;
+using Pit.UI.Wiki;
 using Pit.UI.Windowing;
 using Unity.Collections;
 using Unity.Entities;
@@ -111,6 +113,9 @@ namespace Pit.Tests.PlayMode
         // What FillStash wrote over (null: nothing) and the item instances it made for it.
         private InventorySlot[]? _previousStash;
         private readonly List<Entity> _instances = new List<Entity>();
+        // Puts back what the player had met and found; null when a test wrote nothing over it.
+        private Action? _restoreDiscoveries;
+        private BusyDiscoveries? _busy;
         private bool _hasTakenQuest;
         // The characters there were before this set hired; null: it hired none.
         private Entity[]? _charactersBefore;
@@ -170,6 +175,9 @@ namespace Pit.Tests.PlayMode
 
             _camera = null;
             GiveStashBack();
+            StopDiscovering();
+            _restoreDiscoveries?.Invoke();
+            _restoreDiscoveries = null;
             if (_hasTakenQuest)
             {
                 _game.Container.Resolve<IQuestCommandSender>().Abandon(new ContentId(BringQuest));
@@ -181,7 +189,7 @@ namespace Pit.Tests.PlayMode
             {
                 // A set that failed left its windows open.
                 var windows = _game.Container.Resolve<WindowStack>();
-                foreach (var id in new[] { WindowId.Stash, WindowId.Shop, WindowId.Forge, WindowId.Tavern, WindowId.Quests, WindowId.Settings })
+                foreach (var id in new[] { WindowId.Stash, WindowId.Shop, WindowId.Forge, WindowId.Tavern, WindowId.Quests, WindowId.Settings, WindowId.Wiki })
                 {
                     windows.Close(id);
                 }
@@ -581,12 +589,12 @@ namespace Pit.Tests.PlayMode
             {
                 windows.Open(WindowId.Quests);
                 windows.Open(WindowId.Settings);
-                yield return MeasureWindows("the tavern", tickSets, () => windows.Open(WindowId.Tavern));
+                yield return MeasureWindows("the tavern, with the quests and settings windows", tickSets, () => windows.Open(WindowId.Tavern));
                 Assert.That(windows.IsOpen(WindowId.Tavern), Is.True, "the tavern window stayed open");
-                yield return MeasureWindows("the shop on Buy", tickSets, () => windows.Open(WindowId.Shop));
+                yield return MeasureWindows("the shop on Buy, with the quests and settings windows", tickSets, () => windows.Open(WindowId.Shop));
                 var shop = windows.Layer.GetComponentInChildren<ShopView>();
                 Assert.That(shop.Tab, Is.EqualTo(ShopTab.Buy));
-                yield return MeasureWindows("the shop on Buyback", tickSets, () => shop.Tabs[(int)ShopTab.Buyback].onClick.Invoke());
+                yield return MeasureWindows("the shop on Buyback, with the quests and settings windows", tickSets, () => shop.Tabs[(int)ShopTab.Buyback].onClick.Invoke());
                 Assert.That(shop.Tab, Is.EqualTo(ShopTab.Buyback));
                 Assert.That(shop.Goods.Views.Count(slot => slot.gameObject.activeSelf && !slot.Item.IsNone), Is.EqualTo(BuybackCapacity()), "every recent sale is shown");
                 Assert.That(windows.Layer.GetComponentInChildren<Pit.UI.Quests.QuestsView>().Chosen, Is.EqualTo(new ContentId(BringQuest)), "the quests window shows the quest");
@@ -602,6 +610,57 @@ namespace Pit.Tests.PlayMode
                 SetBuyback(sales);
             }
 
+            foreach (var set in tickSets)
+            {
+                Assert.That(set.Average, Is.LessThan(FrameCeilingMs), $"the average of the tick frames with {set.Label}");
+                Assert.That(set.P99, Is.LessThan(VillageWindowsTickFrameP99CeilingMs), $"the p99 of the tick frames with {set.Label}");
+            }
+        }
+
+        /// <summary>
+        /// The wiki's window in the hub view while the hero fights in the field, every enemy met and every other drop found. Printed:
+        /// the frame the window opens in, then that of the first click on the enemy with the most rare slots. Held to the frame
+        /// ceiling and the windows' p99 ceiling: the window open on that page, then the same with <see cref="BusyDiscoveries"/>, whose
+        /// frames that draw the page again for a new drop are printed apart.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator Village_Wiki_Open_FrameUnderCeiling()
+        {
+            yield return WatchHubWithHeroInField();
+            var container = _game.Container;
+            _camera = container.Resolve<PresentationScene>().Camera;
+            _camera.aspect = (float)_width / _height;
+            // Its own: the game's are made in the frame the window opens in, which is measured.
+            var facts = new WikiFacts(_game.World, container.Resolve<ContentAssetIndex>());
+            facts.Read();
+            var shown = facts.Enemies.OrderByDescending(enemy => facts.RareListsOf(enemy).Sum(list => list.Items.Count)).First();
+            var closed = FillDiscoveries(facts, shown);
+            yield return _game.NextTick();
+            yield return null;
+            var windows = container.Resolve<WindowStack>();
+            using (var opening = new RenderedFrames(_game, _camera, _width, _height, 8))
+            {
+                // The recorders have nothing in their first frame.
+                yield return opening.Next(false);
+                windows.Open(WindowId.Wiki);
+                yield return opening.Next(true);
+                TestContext.WriteLine($"[Perf] the wiki's window opened in the hub view at {opening.Width}x{opening.Height} pixels: {opening.FrameMs[0]:F2} ms; {opening.FrameSplit("its frame", 0)}");
+            }
+
+            var view = windows.Layer.GetComponentInChildren<WikiView>();
+            var row = view.Enemies.Rows.Single(candidate => candidate.gameObject.activeSelf && candidate.Entry == shown);
+            string name = container.Resolve<ContentAssetIndex>().EnemyName(shown);
+            var tickSets = new List<(string Label, double Average, double P99)>();
+            yield return MeasureWindows($"the wiki on {name}", tickSets, () => row.Button.onClick.Invoke(), "the click's frame");
+            Assert.That((view.EnemyPage.isActiveAndEnabled, view.EnemyPage.Name.text), Is.EqualTo((true, name)), "its page is shown");
+
+            var knowledge = container.Resolve<WikiKnowledge>();
+            string killed = view.EnemyPage.Killed.text;
+            yield return MeasureWindows($"the wiki on {name} with a kill every tick and a drop every {BusyDiscoveries.DropTicks}", tickSets, () => Discover(shown, closed), "its first frame", () => (int)knowledge.OpenVersion);
+            Assert.That(_busy!.Drops, Is.Not.Empty, "there was a drop to find to the end");
+            Assert.That(view.EnemyPage.Killed.text, Is.Not.EqualTo(killed), "the page counted the kills");
+            Assert.That(windows.IsOpen(WindowId.Wiki), Is.True, "the window stayed open");
+            Assert.That(_game.HasLivingMember(_heroGroup), Is.True, "the hero kept fighting in the field");
             foreach (var set in tickSets)
             {
                 Assert.That(set.Average, Is.LessThan(FrameCeilingMs), $"the average of the tick frames with {set.Label}");
@@ -656,7 +715,9 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>The frame <paramref name="open"/> draws in, printed on its own, then the steady tick frames after a warm-up, added to <paramref name="tickSets"/>.</summary>
-        private IEnumerator MeasureWindows(string label, List<(string Label, double Average, double P99)> tickSets, System.Action open)
+        /// <param name="firstFrame">What the printout calls the frame of <paramref name="open"/>.</param>
+        /// <param name="countRedraws">Counts what makes the window draw all of itself again: the frames in which it grew are printed apart.</param>
+        private IEnumerator MeasureWindows(string label, List<(string Label, double Average, double P99)> tickSets, System.Action open, string firstFrame = "its opening frame", Func<int>? countRedraws = null)
         {
             // Before the first measured frame: the hero is to live through the set, whatever the fixtures before it cost him.
             _game.RestoreHealth(_heroGroup);
@@ -672,15 +733,66 @@ namespace Pit.Tests.PlayMode
 
             using var frames = new RenderedFrames(_game, _camera!, _width, _height, OpenWindowsCapacity);
             frames.CountFights(_fieldIndex, _heroGroup);
+            var redrawMs = new List<double>();
             for (int frame = 0; frame < WarmUpFrames || frames.NeedsTickFrames(); frame++)
             {
+                int redraws = countRedraws?.Invoke() ?? 0;
+                int measured = frames.FrameMs.Count;
                 yield return frames.Next(frame >= WarmUpFrames);
+                if (countRedraws != null && countRedraws() > redraws && frames.FrameMs.Count > measured)
+                {
+                    redrawMs.Add(frames.FrameMs[^1]);
+                }
             }
 
             frames.AssertFought();
+            string redrawn = string.Empty;
+            if (countRedraws != null)
+            {
+                Assert.That(redrawMs, Is.Not.Empty, $"a measured frame drew the window again with {label}");
+                redrawn = $"; the {redrawMs.Count} frames that drew it again: average {redrawMs.Average():F2} ms, worst {redrawMs.Max():F2} ms";
+            }
+
             var tickMs = frames.TickFrameMs();
             tickSets.Add((label, tickMs.Average(), frames.P99Ms(tickMs)));
-            TestContext.WriteLine($"[Perf] {label}, with the quests and settings windows, open in the hub view at {frames.Width}x{frames.Height} pixels: its opening frame {openingMs:F2} ms; then {frames.FrameMs.Count} frames: {frames.TickSplit()}; {frames.CanvasTimes()}; {frames.MarkerTimes("UGUI.Rendering.UpdateBatches", name => name == "UGUI.Rendering.UpdateBatches")}; {frames.MarkerTimes("GC", name => name.StartsWith("GC."))}; {frames.WorstFrameSplit()}");
+            TestContext.WriteLine($"[Perf] {label}, open in the hub view at {frames.Width}x{frames.Height} pixels: {firstFrame} {openingMs:F2} ms; then {frames.FrameMs.Count} frames: {frames.TickSplit()}{redrawn}; {frames.CanvasTimes()}; {frames.MarkerTimes("UGUI.Rendering.UpdateBatches", name => name == "UGUI.Rendering.UpdateBatches")}; {frames.MarkerTimes("GC", name => name.StartsWith("GC."))}; {frames.WorstFrameSplit()}");
+        }
+
+        /// <summary>
+        /// Writes every enemy as met, every other drop as found and every item as found straight into the world, as a setup step; the
+        /// tear-down puts back what was there. Returns the drops left closed, this enemy's first.
+        /// </summary>
+        private FoundDrop[] FillDiscoveries(WikiFacts facts, ContentId first)
+        {
+            var drops = facts.Enemies.OrderByDescending(enemy => enemy == first)
+                .SelectMany(enemy => facts.DropsOf(enemy).Select(drop => drop.ItemId).Concat(facts.RareListsOf(enemy).SelectMany(list => list.Items)).Distinct()
+                    .Select(item => new FoundDrop { EnemyId = enemy, ItemId = item }))
+                .ToArray();
+            var met = facts.Enemies.Select(enemy => new MetEnemy { EnemyId = enemy, Kills = 1000 }).ToArray();
+            var items = _game.Container.Resolve<ContentAssetIndex>().ItemIds.Select(item => new FoundItem { ItemId = item }).ToArray();
+            _restoreDiscoveries = _game.WriteDiscoveries(met, drops.Where((_, place) => place % 2 == 0).ToArray(), items);
+            return drops.Where((_, place) => place % 2 == 1).ToArray();
+        }
+
+        /// <summary>Kills of this enemy and these drops from the next tick on; the tear-down ends it.</summary>
+        private void Discover(ContentId enemy, FoundDrop[] drops)
+        {
+            _busy = _game.World.CreateSystemManaged<BusyDiscoveries>();
+            _busy.Enemy = enemy;
+            System.Array.ForEach(drops, _busy.Drops.Enqueue);
+            _game.World.GetExistingSystemManaged<FixedStepSimulationSystemGroup>().AddSystemToUpdateList(_busy);
+        }
+
+        private void StopDiscovering()
+        {
+            if (_busy == null)
+            {
+                return;
+            }
+
+            _game.World.GetExistingSystemManaged<FixedStepSimulationSystemGroup>().RemoveSystemFromUpdateList(_busy);
+            _game.World.DestroySystemManaged(_busy);
+            _busy = null;
         }
 
         /// <summary>Writes as many recent sales as the list holds straight into the world, as a setup step; returns the ones it had.</summary>

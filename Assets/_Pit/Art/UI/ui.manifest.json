@@ -1,6 +1,6 @@
 {
-  "version": 32,
-  "step": "full set (Plan 05 Task 2 Step 2), the look of sample v3d; v6 adds the skill bar's layout lock; v7 adds the M2 pieces (Plan 05 Task 8b: the group panel and the groups window); v8 Yura's review of M2 (Task 10c); v9 the character windows (Plan 05 M3 Task 11); v10 Yura's notes on them (M3b); v11 the top bar, skills tabs and Dual wield (M3c Task 14g); v12 the stash and shop windows (M4b Task 17b); v13 the shop on lists (M4c Task 19a); v14 the shop's category filter (M4d Task 19d); v15 the shop's long list (M4e Task 19g); v16 the quests and forge windows, the Quests button (M5 Task 20a); v17 the tavern window (M5b Task 21a); v18 the settings window, the save message, the top bar's gear and the path goal ring (M5c Task 23a); v19 the Debug window and its button (M5d Task 25a); v20 mana, the third slider and the toggles (Plan 06 M4); v21 the bows, the archer's skills and class (Plan 06 M5); v22 the staff, the upgrades and the elemental mage (Plan 06 M6); v23 Blade storm, Cleave and Spark (Plan 06 M6); v24 the taunt, the healer and the resurrection (Plan 06 M7); v25 the charge, the force wave and the stun (Plan 06 M8); v26 both archers' new skills, their effects and the arcane archer (Plan 07 M1); v27 the elemental mage's new skills and effects, the tall staff, Spark as lightning (Plan 07 M2); v28 the main menu, Save and leave to menu (Plan 08 M2); v29 the creation screen (Plan 08 M2); v30 the quest plate (Plan 08 M2); v31 the other weapons of rank 0, the recipes, their known mark, the ingot and the steel (Plan 08 M3), the marks of a member without autobattle; v32 the Guardian, its skills and effects, the spears and the cuirass (Plan 07 M4)",
+  "version": 33,
+  "step": "full set (Plan 05 Task 2 Step 2), the look of sample v3d; v6 adds the skill bar's layout lock; v7 adds the M2 pieces (Plan 05 Task 8b: the group panel and the groups window); v8 Yura's review of M2 (Task 10c); v9 the character windows (Plan 05 M3 Task 11); v10 Yura's notes on them (M3b); v11 the top bar, skills tabs and Dual wield (M3c Task 14g); v12 the stash and shop windows (M4b Task 17b); v13 the shop on lists (M4c Task 19a); v14 the shop's category filter (M4d Task 19d); v15 the shop's long list (M4e Task 19g); v16 the quests and forge windows, the Quests button (M5 Task 20a); v17 the tavern window (M5b Task 21a); v18 the settings window, the save message, the top bar's gear and the path goal ring (M5c Task 23a); v19 the Debug window and its button (M5d Task 25a); v20 mana, the third slider and the toggles (Plan 06 M4); v21 the bows, the archer's skills and class (Plan 06 M5); v22 the staff, the upgrades and the elemental mage (Plan 06 M6); v23 Blade storm, Cleave and Spark (Plan 06 M6); v24 the taunt, the healer and the resurrection (Plan 06 M7); v25 the charge, the force wave and the stun (Plan 06 M8); v26 both archers' new skills, their effects and the arcane archer (Plan 07 M1); v27 the elemental mage's new skills and effects, the tall staff, Spark as lightning (Plan 07 M2); v28 the main menu, Save and leave to menu (Plan 08 M2); v29 the creation screen (Plan 08 M2); v30 the quest plate (Plan 08 M2); v31 the other weapons of rank 0, the recipes, their known mark, the ingot and the steel (Plan 08 M3), the marks of a member without autobattle; v32 the wiki (Plan 11); v33 the Guardian, its skills and effects, the spears and the cuirass (Plan 07 M4)",
   "root": "Assets/_Pit/Art",
   "paths": "every file path is relative to root",
   "wear": false,
@@ -4675,6 +4675,126 @@
       "note": "9x11, Simple: the right mouse button, in the quest plate's controls"
     },
     {
+      "name": "button_wiki",
+      "file": "UI/button_wiki.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "32x32, Simple: the group panel's fourth header button (normal): a closed book with a ?; opens or closes the wiki (B)"
+    },
+    {
+      "name": "button_wiki_hover",
+      "file": "UI/button_wiki_hover.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "32x32, Simple: the group panel's fourth header button (hover): a closed book with a ?; opens or closes the wiki (B)"
+    },
+    {
+      "name": "button_wiki_pressed",
+      "file": "UI/button_wiki_pressed.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "32x32, Simple: the group panel's fourth header button (pressed): a closed book with a ?; opens or closes the wiki (B)"
+    },
+    {
+      "name": "button_wiki_disabled",
+      "file": "UI/button_wiki_disabled.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "32x32, Simple: the group panel's fourth header button (disabled): a closed book with a ?; opens or closes the wiki (B)"
+    },
+    {
+      "name": "slot_small",
+      "file": "UI/slot_small.png",
+      "size": [
+        22,
+        22
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "22x22, Simple: a list's slot, over slot_small_back and the icon (wiki.slot)"
+    },
+    {
+      "name": "slot_small_back",
+      "file": "UI/slot_small_back.png",
+      "size": [
+        18,
+        18
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "18x18 greys, tinted by rarity as slot_back; at (2, 2) inside slot_small"
+    },
+    {
       "name": "icon_by_hand",
       "file": "UI/icon_by_hand.png",
       "size": [
@@ -4922,12 +5042,13 @@
       "buttons": [
         "hub",
         "groups",
-        "quests"
+        "quests",
+        "wiki"
       ],
       "buttonX": 0,
       "buttonY": 0,
       "buttonPitch": 34,
-      "note": "button_hub, button_groups and button_quests side by side at the panel's top, one every buttonPitch (the gold is on the top bar since M3c; Quests since M5, decision 32)",
+      "note": "button_hub, button_groups, button_quests and button_wiki side by side at the panel's top, one every buttonPitch; the fourth's right edge passes the panel's 128 by 6 px, over the map",
       "mark": {
         "button": "quests",
         "x": 23,
@@ -4943,7 +5064,7 @@
         ],
         "x": 0,
         "y": 0,
-        "note": "hidden unless the dev tools show it (GroupPanelController.ShowTool, editor and development builds); shown, it stands at x 0 and the hub, groups and quests buttons (and the quests mark with its button) move one buttonPitch right: wrench, hub, groups, quests; the fourth's right edge passes the panel's 128 by 6 px, over the map (Yura OK'd the draft, 12:43); tooltip 'Debug (<key>)', the key named through KeyNames"
+        "note": "hidden unless the dev tools show it (GroupPanelController.ShowTool, editor and development builds); shown, it stands at x 0 and the other buttons (the quests mark with its button) move one buttonPitch right: wrench, hub, groups, quests, wiki; the last one's right edge then passes the panel's 128 by 40 px, over the map; tooltip 'Debug (<key>)', the key named through KeyNames"
       }
     },
     "entry": {
@@ -7859,6 +7980,439 @@
         "h": 12
       },
       "note": "gap under the rule; a row per control: its key or mouse button, then what it does; the plate ends bottom under the last row, or under the last objective when there are no controls"
+    }
+  },
+  "wiki": {
+    "title": "Wiki",
+    "w": 520,
+    "h": 409,
+    "coords": "x and y in the content rect (window.content), a list's parts in the list's, a detail's in the scrolled column's part; w and h of the whole window",
+    "firstPlace": {
+      "anchor": "center",
+      "note": "centered as the settings window, clear of the quest plate; WindowKind.Free"
+    },
+    "tabs": {
+      "x": 0,
+      "y": 0,
+      "w": 80,
+      "h": 16,
+      "labels": [
+        "Enemies",
+        "Items"
+      ],
+      "sprites": [
+        "tab",
+        "tab_hover",
+        "tab_active"
+      ]
+    },
+    "showAll": {
+      "box": {
+        "x": 434,
+        "y": 1,
+        "w": 12,
+        "h": 12,
+        "sprites": [
+          "checkbox",
+          "checkbox_hover",
+          "checkbox_disabled",
+          "checkbox_on",
+          "checkbox_on_hover",
+          "checkbox_on_disabled"
+        ]
+      },
+      "label": {
+        "x": 450,
+        "y": 1,
+        "h": 12,
+        "color": "hotkey",
+        "text": "Show all"
+      },
+      "note": "over the body's right end, level with the tabs; only while WikiKnowledge.CanShowAll; the box and its label one raycast area"
+    },
+    "body": {
+      "x": 0,
+      "y": 15,
+      "w": 506,
+      "h": 362,
+      "sprite": "panel"
+    },
+    "slot": {
+      "w": 22,
+      "h": 22,
+      "back": {
+        "sprite": "slot_small_back",
+        "x": 2,
+        "y": 2
+      },
+      "sprite": "slot_small",
+      "icon": {
+        "x": 1,
+        "y": 1,
+        "w": 20,
+        "h": 20,
+        "note": "the item's icon, scaled from 32; under the frame"
+      },
+      "unknown": {
+        "text": "?",
+        "color": "hotkey",
+        "align": "center",
+        "note": "in place of the icon of a closed item; the back untinted (colors.emptySlot)"
+      },
+      "note": "the small slot of the lists, the drops and the rare lists, its back tinted by the item's rarity; a closed one has no tooltip"
+    },
+    "link": {
+      "color": [
+        171,
+        194,
+        219
+      ],
+      "hover": "chosen",
+      "note": "a name that leads to an open entry; '???' is colors.text.disabled"
+    },
+    "enemies": {
+      "search": {
+        "x": 4,
+        "y": 19,
+        "w": 172,
+        "h": 14,
+        "note": "shop.search's look and rules; only open entries are found"
+      },
+      "list": {
+        "x": 4,
+        "y": 37,
+        "w": 172,
+        "h": 334,
+        "sprite": "panel",
+        "rows": 15,
+        "row": {
+          "x": 2,
+          "y": 2,
+          "w": 156,
+          "h": 20,
+          "pitch": 22,
+          "sprites": [
+            "row",
+            "row_hover",
+            "row_selected"
+          ],
+          "name": {
+            "x": 6,
+            "h": 20,
+            "color": "text",
+            "chosen": "chosen",
+            "closed": "disabled",
+            "right": 4,
+            "note": "cut with an ellipsis, whole in a FullNameTip; a closed entry is '???' and can't be chosen"
+          }
+        },
+        "scrollBar": {
+          "x": 159,
+          "y": 2,
+          "w": 12,
+          "h": 330
+        },
+        "empty": {
+          "x": 0,
+          "y": 8,
+          "w": 158,
+          "h": 12,
+          "align": "center",
+          "color": "disabled",
+          "text": "Nothing found.",
+          "note": "the one text for a search and a category without entries"
+        }
+      },
+      "details": {
+        "x": 182,
+        "y": 21,
+        "w": 306,
+        "h": 348,
+        "step": 12,
+        "scrollBar": {
+          "x": 308,
+          "y": 0,
+          "w": 12,
+          "h": 348
+        },
+        "note": "the scrolled column (PixelScroll, Step = step): its parts one under the other, each as many whole lines high as it says, a text's lines 12 apart; the scroll bar stands beside the column, x and y from the column's top left, only while the column is longer than h, its place always kept; a part with nothing to say is left out, its header too"
+      }
+    },
+    "items": {
+      "filter": {
+        "x": 4,
+        "y": 19,
+        "pitch": 24,
+        "note": "shop.filter's tabs, glyphs and tooltips, all eight; no label, as forge.craft.filter"
+      },
+      "search": {
+        "x": 4,
+        "y": 43,
+        "w": 172,
+        "h": 14,
+        "note": "shop.search's look and rules; only open entries are found"
+      },
+      "list": {
+        "x": 4,
+        "y": 59,
+        "w": 172,
+        "h": 312,
+        "sprite": "panel",
+        "rows": 11,
+        "row": {
+          "x": 2,
+          "y": 2,
+          "w": 156,
+          "h": 24,
+          "pitch": 28,
+          "sprites": [
+            "row",
+            "row_hover",
+            "row_selected"
+          ],
+          "slot": {
+            "x": 2,
+            "y": 1,
+            "note": "wiki.slot"
+          },
+          "name": {
+            "x": 28,
+            "h": 24,
+            "color": "text",
+            "chosen": "chosen",
+            "closed": "disabled",
+            "right": 4,
+            "note": "cut with an ellipsis, whole in a FullNameTip; a closed entry is '???' and can't be chosen"
+          }
+        },
+        "scrollBar": {
+          "x": 159,
+          "y": 2,
+          "w": 12,
+          "h": 308
+        },
+        "empty": {
+          "x": 0,
+          "y": 8,
+          "w": 158,
+          "h": 12,
+          "align": "center",
+          "color": "disabled",
+          "text": "Nothing found.",
+          "note": "the one text for a search and a category without entries"
+        }
+      },
+      "details": {
+        "x": 182,
+        "y": 45,
+        "w": 306,
+        "h": 324,
+        "step": 12,
+        "scrollBar": {
+          "x": 308,
+          "y": 0,
+          "w": 12,
+          "h": 324
+        },
+        "note": "the scrolled column (PixelScroll, Step = step): its parts one under the other, each as many whole lines high as it says, a text's lines 12 apart; the scroll bar stands beside the column, x and y from the column's top left, only while the column is longer than h, its place always kept; a part with nothing to say is left out, its header too"
+      }
+    },
+    "nothingChosen": {
+      "x": 0,
+      "y": 0,
+      "w": 306,
+      "h": 12,
+      "align": "center",
+      "color": "disabled",
+      "texts": [
+        "No enemies met yet.",
+        "No items found yet."
+      ],
+      "note": "in the details' place while nothing is chosen: these while the tab has no open entry, else nothing"
+    },
+    "enemyHead": {
+      "lines": 8,
+      "picture": {
+        "x": 0,
+        "y": 0,
+        "w": 112,
+        "h": 92,
+        "sprite": "portrait_back",
+        "floor": 84,
+        "note": "Look.Idle's first frame, still and at 1x, centered, its lowest row at y = floor; cut by the frame when it is bigger"
+      },
+      "name": {
+        "x": 120,
+        "y": 0,
+        "h": 12,
+        "color": "title",
+        "w": 186
+      },
+      "kind": {
+        "x": 120,
+        "y": 12,
+        "h": 12,
+        "color": [
+          149,
+          160,
+          184
+        ]
+      },
+      "killed": {
+        "right": 0,
+        "y": 12,
+        "h": 12,
+        "color": "success",
+        "format": "Killed: N",
+        "widest": "Killed: 99,999,999"
+      },
+      "stats": {
+        "x": 120,
+        "y": 24,
+        "w": 186,
+        "pitch": 12,
+        "color": "text",
+        "value": "digits",
+        "labels": [
+          "Health",
+          "Physical attack",
+          "Magic attack",
+          "Physical defense",
+          "Magic defense",
+          "Experience",
+          "Gold"
+        ],
+        "note": "the value right aligned; an attack or gold the enemy hasn't got is left out"
+      },
+      "note": "as many lines as the picture takes, or the stats when they are longer"
+    },
+    "itemHead": {
+      "lines": 6,
+      "slot": {
+        "x": 0,
+        "y": 0,
+        "sprite": "slot_big",
+        "back": "slot_big_back",
+        "icon": {
+          "x": 4,
+          "y": 4,
+          "w": 64,
+          "h": 64
+        }
+      },
+      "name": {
+        "x": 80,
+        "y": 0,
+        "w": 226,
+        "h": 12,
+        "note": "the item card's name and color; cut with an ellipsis, whole in a FullNameTip"
+      },
+      "card": {
+        "x": 80,
+        "y": 12,
+        "w": 226,
+        "lineH": 12,
+        "note": "the card's text under the name, wrapped to w, in its own colors"
+      },
+      "note": "as many lines as the slot takes, or the card when it is longer"
+    },
+    "header": {
+      "lines": 2,
+      "x": 0,
+      "y": 3,
+      "w": 306,
+      "h": 18,
+      "sprite": "row",
+      "label": {
+        "x": 6,
+        "y": 3,
+        "h": 12,
+        "color": "hotkey"
+      },
+      "right": {
+        "right": 6,
+        "y": 3,
+        "h": 12,
+        "color": "hotkey"
+      },
+      "enemy": [
+        "Behavior",
+        "Helped by",
+        "Found in",
+        "Drops",
+        "One of these, rarely"
+      ],
+      "item": [
+        "Made at the forge",
+        "Sold at",
+        "Dropped by",
+        "Quests",
+        "Dismantling",
+        "Used in"
+      ],
+      "note": "a part's header, two lines high with the room around it; right: 'Chance per kill' over Drops and Dropped by, a rare list's chance over it ('?' while all of it is closed)"
+    },
+    "lines": {
+      "x": 6,
+      "w": 294,
+      "pitch": 12,
+      "color": "text",
+      "value": {
+        "right": 0,
+        "color": "digits"
+      },
+      "dismantling": [
+        "Dismantling equipment of rank 1 or higher gives it.",
+        "Equipment that breaks while being enhanced gives it too."
+      ],
+      "noSource": {
+        "text": "No known source.",
+        "color": "disabled",
+        "note": "right under the item's head"
+      },
+      "note": "plain lines: behavior (one wrapped text, 'Fights alone.' in it when nobody helps), then a line each: the helpers, places, the seller (no price, the card has it), who drops an item with the chance, quests, the recipes it is used in; an enemy's or an item's name is a link, a place's plain, a '???' too; the value of a closed enemy's drop is '?'"
+    },
+    "drops": {
+      "lines": 2,
+      "columns": 2,
+      "pitchX": 154,
+      "w": 152,
+      "slot": {
+        "x": 2,
+        "y": 1
+      },
+      "name": {
+        "x": 28,
+        "y": 6,
+        "h": 12,
+        "color": [
+          171,
+          194,
+          219
+        ]
+      },
+      "value": {
+        "right": 2,
+        "y": 6,
+        "h": 12,
+        "color": "text",
+        "closed": {
+          "text": "?",
+          "color": "disabled"
+        },
+        "widest": "x10-20  0.004%"
+      },
+      "note": "a drop with its chance ('30%'), before it its count when that can be more than one ('x1-2  30%'); or a recipe's ingredient with its count ('x2'); the name cut with an ellipsis first, whole in a FullNameTip, the value never"
+    },
+    "rare": {
+      "lines": 2,
+      "columns": 13,
+      "pitchX": 23,
+      "slot": {
+        "x": 2,
+        "y": 1
+      },
+      "note": "the slots of a rare list, closed ones with '?'; a click on an open one opens its item"
     }
   },
   "message": {

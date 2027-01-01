@@ -36,7 +36,7 @@ namespace Pit.UI.Tavern
             for (int i = 0; i < Labels.Length; i++)
             {
                 Labels[i].color = config.TextColor;
-                Labels[i].SetText(NameOf(config, _shownStats[i]));
+                Labels[i].SetText(config.NameOf(_shownStats[i]));
             }
 
             foreach (var value in Values)
@@ -59,20 +59,6 @@ namespace Pit.UI.Tavern
 
                 Values[i].SetText(default(NumberText).AppendGrouped(_text.Clear(), facts.Stats.Get(_shownStats[i])));
             }
-        }
-
-        /// <summary>The stat's name in the stats window's lines; empty for a stat they leave out.</summary>
-        private string NameOf(UiConfig config, StatType stat)
-        {
-            foreach (var line in config.StatLines)
-            {
-                if (line.Stat == stat)
-                {
-                    return line.Name;
-                }
-            }
-
-            return "";
         }
     }
 }

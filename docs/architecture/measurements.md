@@ -41,7 +41,7 @@ The fixture `WallDenseFieldTests`, harness, tick frames, ms, at 1920×1080 and 6
 | Test | Ceiling | Last value | When, commit | Conditions |
 |---|---|---|---|---|
 | `WallDenseMap_250Humanoids_FrameUnderCeiling` | `FrameCeilingMs` 16.67, `HumanoidTickFrameP99CeilingMs` 35 | tick frames average / p99 14.51 / 24.78 at 1920×1080, 14.44 / 21.95 at 640×480; with left Alt held 15.47 and 15.36 on average | 2026-12-27, after be817575 | the redrawn people on one atlas page; `MaxLayeredCharactersOnScreen` layered characters among 250 units |
-| `WallDenseMap_50Hitting_FrameUnderCeiling` | `FrameCeilingMs` 16.67, `HumanoidTickFrameP99CeilingMs` 35 | average / p99, medians of three: 15.38 / 24.45 at 1920×1080, 15.39 / 23.62 at 640×480, the worst average 16.04; on bdfc7a2c 15.57, 15.27 and 16.42. In noise up to 19.06, red | 2027-01-01, 8162b919 | the fullest screen without water; 24 of the 50 characters with two swords |
+| `WallDenseMap_50Hitting_FrameUnderCeiling` | `FrameCeilingMs` 16.67, `HumanoidTickFrameP99CeilingMs` 35 | average / p99, medians of three: 15.38 / 24.45 at 1920×1080, 15.39 / 23.62 at 640×480, the worst average 16.04; at e77a8512 in the suite 16.55 and 16.69 (red), alone 16.17. In noise up to 19.06, red | 2027-01-01, 8162b919 | the fullest screen without water; 24 of the 50 characters with two swords |
 | `OutpostFramesTests.Fields_FightInTheWheat_FrameUnderCeiling` | `FrameCeilingMs` 16.67 | tick frames average / p99 10.84 / 19.06 at 1920×1080, 9.77 / 14.11 at 640×480; the wheat's soil takes 0.61 and 0.37 of a tick frame | 2026-12-31, 05a03410 | three noisy runs |
 | `WallDenseMap_50Hitting_ByThePond_Printed` | printed, none [Yura, 2026-12-24] | average, two runs: 15.99 / 16.07 and 16.01 / 15.96 | 2026-12-24, bc94b3e6 | by the field's far pond, quiet PC |
 | `WallDenseMap_50Hitting_InGrass_Printed` | printed | tick frames' average with / without grass: `MaxZoom` 15.93 / 15.67 (1920×1080) and 15.14 / 15.04 (640×480), default zoom 14.26 / 14.12 and 14.11 / 13.67 | 2026-12-24, a9dcd4ce | quiet PC, one run |
@@ -124,20 +124,19 @@ Harness unless "built game" is named; ms; pairs "a / b" in Conditions order are 
 |---|---|---|---|---|
 | `VillageTests.Village_40Walkers_FieldFighting_FrameUnderCeiling` | `FrameCeilingMs` 16.7; `VillageTickFrameP99CeilingMs` 14 | Tick frames average / p99 9.14 / 11.24; 9.01 / 11.93 (9e6f53b9) | 2026-12-28, d64046df | 1920×1080, `MaxZoom`, full suite |
 | the same, 640×480 | the same | 8.36 / 11.51; p99 red twice (14.43, 14.87), alone 12.16 and 10.22 | 2026-12-28, d64046df | full suite |
-| `VillageTests.Village_Stash1000Items_Scrolled_FrameUnderCeiling` | `FrameCeilingMs` 16.7; `WindowsTickFrameP99CeilingMs` 38 | Tick frames average / p99 8.93 / 14.08 and 8.82 / 13.56; opening frame (2026-12-18) 28.62 / 31.27, sort 0.14 / 0.18 | 2026-12-28, d64046df | full suite, `DefaultZoom` |
-| `VillageTests.Village_ShopSell1000Items_Scrolled_FrameUnderCeiling` | the same | Tick frames 9.17 / 12.89 and 8.89 / 12.63; opening frame (2026-12-18) 13.29 / 10.32, sort 0.20 / 0.17 | 2026-12-28, d64046df | full suite, `DefaultZoom` |
-| `VillageTests.Village_ForgeDismantle1000Items_QuestTaken_Scrolled_FrameUnderCeiling` | the same | Tick frames 8.33 / 11.22 and 8.07 / 12.10; opening frame (2026-12-18) 28.66 / 19.50, sort 4.05 (cold) / 0.18 | 2026-12-28, d64046df | full suite, `DefaultZoom` |
+| `VillageTests.Village_Stash1000Items_Scrolled_FrameUnderCeiling` | `FrameCeilingMs` 16.7; `WindowsTickFrameP99CeilingMs` 38 | Tick frames average / p99 8.93 / 14.08 and 8.82 / 13.56; opening frame (2026-12-18) 28.62 / 31.27 | 2026-12-28, d64046df | full suite, `DefaultZoom` |
+| `VillageTests.Village_ShopSell1000Items_Scrolled_FrameUnderCeiling` | the same | Tick frames 9.17 / 12.89 and 8.89 / 12.63; opening frame (2026-12-18) 13.29 / 10.32 | 2026-12-28, d64046df | full suite, `DefaultZoom` |
+| `VillageTests.Village_ForgeDismantle1000Items_QuestTaken_Scrolled_FrameUnderCeiling` | the same | Tick frames 8.33 / 11.22 and 8.07 / 12.10; opening frame (2026-12-18) 28.66 / 19.50 | 2026-12-28, d64046df | full suite, `DefaultZoom` |
 | `VillageTests.Village_TavernShopQuestsSettings_Open_FrameUnderCeiling` | `FrameCeilingMs` 16.7; `VillageWindowsTickFrameP99CeilingMs` 13 | Tick frames average / p99, 1920×1080 and 640×480: tavern 5.62 / 8.48 and 5.40 / 7.86; Buy 5.84 / 8.33 and 5.83 / 8.41; Buyback 5.53 / 7.91 and 5.45 / 7.53 | 2026-12-28, d64046df | `DefaultZoom`; opening frames (2026-12-19) 11.05 / 13.03, 24.11 / 23.89, 9.77 / 8.46 |
+| `VillageTests.Village_Wiki_Open_FrameUnderCeiling` | the same | 1920×1080 and 640×480: an enemy's page 6.07 / 7.95 and 6.30 / 9.69; while kills and drops come in 6.21 / 8.08 and 5.82 / 8.10, a redraw 8.85 at worst | 2027-01-01, e77a8512 | not quiet; first opening 17.75, first click 31.60, both 1920×1080 |
 
 **What it means for later work:**
 - A scrolled list needs its content on a nested `Canvas` with Pixel Perfect off (`overridePixelPerfect`): on the windows' Pixel Perfect canvas the stash window took 18.30 and 18.41 ms a tick frame (red; `UpdateBatches` 11.3 ms), on its own canvas 8.96 and 9.05 ms (`UpdateBatches` 2.8 ms).
 - Lists draw only the shown slots, so scrolled frames cost about the same with 1000 slots as with 10 000, and a 100-line list costs what a screenful does.
-- A warm `Pit.StashOrder.Sort` of 10 000 items takes about 1.3 to 1.75 ms; a run's first sort also carries a one-time cold cost.
 - The windows' p99 ceilings were set with Yura's OK (2026-12-19) at 1.5 times the highest p99 measured [Yura]; the runs behind them drew at `MaxZoom`, so they are looser at `DefaultZoom`, which the window sets use since 2026-12-23 (older window numbers don't compare).
 - The 40 walkers' p99 goes red in whole suites and is green alone, averages unmoved, cause not found; green runs of one night spanned 10.24 to 13.62, so one pair can't judge it.
-- A busy PC turns these sets red: another program's build put the tavern's p99 at 20.27 ms (4.44 alone on average, p99 6.22), and on a slow evening the village's p99 was 14.33 and the Sell tab's 47.14.
+- A busy PC turns these sets red: another program's build put the tavern's p99 at 20.27 ms (4.44 alone on average, p99 6.22).
 - The window sets time the overlay canvas at the batchmode screen's 640×480 whatever the fixture's size; no set times the quests and settings windows over the drawn field.
-- The walkers' first frame costs under 1 ms, so their pool needs no prewarm.
 
 ## The fade between two places
 
@@ -319,7 +318,7 @@ All on Yura's PC, the EditMode harness, ms per tick as average / p99 / worst; tw
 | Test | Ceiling | Last value | When, commit | Conditions |
 |---|---|---|---|---|
 | `SaveQuitTests.LeavingPlay_WritesSave_PrintsSaveTime` (`Pit.Save` marker) | printed | 10.88 ms | 2026-12-18, - | a new game |
-| `LateSavesTests.FiveSlots_ReadForTheMenu_Printed`, once as the menu opens | printed | 88 to 90 ms, worst 129.0 ms | 2026-12-29, - | five of 441 KB (33 characters, full stash); Mono, not quiet |
+| `LateSavesTests.FiveSlots_ReadForTheMenu_Printed`, once as the menu opens | printed | the first 99.9 ms, then 89.5 on average, worst 101.7 | 2027-01-01, e77a8512 | five of 454 KB (33 characters, full stash, the wiki open); Mono, not quiet |
 | Autosave in `VillageTests`, stash window | - | 25.70 ms of a 32.30 ms frame; with 10 000 slots 235 to 242 ms | 2026-12-18, - | full stash of 1000 plain stacks, 640×480 |
 | Autosave in `GroupPanelFieldTests`, every M1 to M3 window open | - | 75.50 ms of 83.92 ms; highest seen 87.73 ms of 97.15 ms | 2026-12-18, - | eight groups of four and the hero, 1366×768 |
 

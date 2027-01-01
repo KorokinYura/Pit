@@ -11,8 +11,8 @@ using UnityEngine.UI;
 namespace Pit.UI.GroupPanel
 {
     /// <summary>
-    /// The group panel's prefab: three buttons (Hub, Groups and Quests, the last with its mark while a taken quest is ready
-    /// to claim), with the dev tools' wrench before them once they show it, over a scrolled list of the groups. It tells
+    /// The group panel's prefab: four buttons (Hub, Groups, Quests with its mark while a taken quest is ready
+    /// to claim, and Wiki), with the dev tools' wrench before them once they show it, over a scrolled list of the groups. It tells
     /// <see cref="GroupPanelController"/> what the player clicked, makes its entries on demand and reuses them. It decides
     /// nothing.
     /// </summary>
@@ -24,6 +24,8 @@ namespace Pit.UI.GroupPanel
         private const string GroupsDescription = "Open or close the groups window.";
         private const string QuestsName = "Quests";
         private const string QuestsDescription = "Open or close the quests window.";
+        private const string WikiName = "Wiki";
+        private const string WikiDescription = "Open or close the wiki: enemies and items.";
         private const string ToolName = "Debug";
         private const string ToolDescription = "Open or close the debug window.";
 
@@ -33,6 +35,9 @@ namespace Pit.UI.GroupPanel
         public HoverTip GroupsTip = null!;
         public Button QuestsButton = null!;
         public HoverTip QuestsTip = null!;
+        [Tooltip("The last one, past the panel's right edge; hidden until the training comes to the wiki.")]
+        public Button WikiButton = null!;
+        public HoverTip WikiTip = null!;
         [Tooltip("Over the Quests button's top right (a child of it): a taken quest is ready to claim.")]
         public Image QuestsMark = null!;
         [Tooltip("The dev tools' wrench, hidden: only they show it, in the first place (ShowTool).")]
@@ -72,6 +77,8 @@ namespace Pit.UI.GroupPanel
 
         public Action? QuestsAsked { get; set; }
 
+        public Action? WikiAsked { get; set; }
+
         /// <summary>The player clicked the dev tools' wrench.</summary>
         public Action? ToolAsked { get; set; }
 
@@ -105,20 +112,21 @@ namespace Pit.UI.GroupPanel
             Scroll.viewport.GetComponent<RectMask2D>().padding = new Vector4(0f, 0f, -(config.GroupPanelWidth + config.GroupEffectsWidth), 0f);
             List.spacing = config.GroupEntrySpacing;
             FirstGroup.gameObject.SetActive(false);
-            HubTip.Attach(tooltip, HubName, HubDescription, rect);
-            GroupsTip.Attach(tooltip, GroupsName, GroupsDescription, rect);
+            // The last button reaches past the panel, so the header's tooltips stand right of it, also once ShowTool moved it.
+            var last = (RectTransform)WikiButton.transform;
+            HubTip.Attach(tooltip, HubName, HubDescription, last);
+            GroupsTip.Attach(tooltip, GroupsName, GroupsDescription, last);
             HubButton.onClick.AddListener(() => HubAsked?.Invoke());
             GroupsButton.onClick.AddListener(() => GroupsAsked?.Invoke());
-            QuestsTip.Attach(tooltip, QuestsName, QuestsDescription, rect);
+            QuestsTip.Attach(tooltip, QuestsName, QuestsDescription, last);
             QuestsButton.onClick.AddListener(() => QuestsAsked?.Invoke());
-            ToolTip.Attach(tooltip, ToolName, ToolDescription, rect);
+            WikiTip.Attach(tooltip, WikiName, WikiDescription, last);
+            WikiButton.onClick.AddListener(() => WikiAsked?.Invoke());
+            ToolTip.Attach(tooltip, ToolName, ToolDescription, last);
             ToolButton.onClick.AddListener(() => ToolAsked?.Invoke());
         }
 
-        /// <summary>
-        /// Shows the dev tools' wrench in the header's first place and moves the other buttons one place right; once. The last
-        /// one then reaches past the panel, so the header's tooltips stand right of it instead.
-        /// </summary>
+        /// <summary>Shows the dev tools' wrench in the header's first place and moves the other buttons one place right; once.</summary>
         public void ShowTool()
         {
             if (ToolButton.gameObject.activeSelf)
@@ -127,14 +135,9 @@ namespace Pit.UI.GroupPanel
             }
 
             ToolButton.gameObject.SetActive(true);
-            foreach (var button in new[] { HubButton, GroupsButton, QuestsButton })
+            foreach (var button in new[] { HubButton, GroupsButton, QuestsButton, WikiButton })
             {
                 ((RectTransform)button.transform).anchoredPosition += new Vector2(HeaderPitch, 0f);
-            }
-
-            foreach (var tip in new[] { ToolTip, HubTip, GroupsTip, QuestsTip })
-            {
-                tip.StandBeside((RectTransform)QuestsButton.transform);
             }
         }
 
@@ -189,11 +192,12 @@ namespace Pit.UI.GroupPanel
             }
         }
 
-        /// <summary>The Groups and Quests buttons' tooltips, and the wrench's, name the keys that open their windows; "" for none.</summary>
-        public void NameKeys(string groupsKeys, string questsKeys, string toolKeys)
+        /// <summary>The Groups, Quests and Wiki buttons' tooltips, and the wrench's, name the keys that open their windows; "" for none.</summary>
+        public void NameKeys(string groupsKeys, string questsKeys, string wikiKeys, string toolKeys)
         {
             GroupsTip.Say(default(KeyTitle).Of(GroupsName, groupsKeys), GroupsDescription);
             QuestsTip.Say(default(KeyTitle).Of(QuestsName, questsKeys), QuestsDescription);
+            WikiTip.Say(default(KeyTitle).Of(WikiName, wikiKeys), WikiDescription);
             ToolTip.Say(default(KeyTitle).Of(ToolName, toolKeys), ToolDescription);
         }
 
@@ -215,6 +219,15 @@ namespace Pit.UI.GroupPanel
         public void ShowQuestsButton(bool isUsable)
         {
             QuestsButton.interactable = isUsable;
+        }
+
+        /// <summary>The wiki's button, there once its window can be opened.</summary>
+        public void ShowWikiButton(bool isShown)
+        {
+            if (isShown != WikiButton.gameObject.activeSelf)
+            {
+                WikiButton.gameObject.SetActive(isShown);
+            }
         }
 
         /// <summary>The Quests button's mark, drawn only when whether a quest is ready changed.</summary>

@@ -5,6 +5,7 @@ using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Core;
 using Pit.Sim.Crafting;
+using Pit.Sim.Discovery;
 using Pit.Sim.Economy;
 using Pit.Sim.Effects;
 using Pit.Sim.Items;
@@ -27,7 +28,7 @@ namespace Pit.Tests.Support
     /// <summary>
     /// A 64-bit FNV-1a hash of the gameplay state: tick, gold, the active character limit, the stash, every character
     /// (level, xp, control mode, skill bar, inventory with locks, equipment, known skills with their levels, switched-on toggles with their sleep, heal and mana thresholds, search distance, the basic attack setting, appearance, fallen and the tick of its last fall, its body's location, position and rise, on its way back to its group, health, mana with its fraction, position, swing, manual order),
-    /// every group (target mode, location, members in order), the opened locations, the learned recipes, every item instance (item, enhancement level), the buyback list, the quest log with progress per objective,
+    /// every group (target mode, location, members in order), the opened locations, the learned recipes, the enemies met with their kills, the drops and items found, every item instance (item, enhancement level), the buyback list, the quest log with progress per objective,
     /// every enemy (location, health, position, effects, cooldowns, swing, last attacker with the tick of its hit, its target, whether it was led out and the healing not shown yet), every projectile in flight, those of frozen locations too, since when each location is empty and frozen, spawn slot timers, every ground item, the random
     /// state and the id allocator and the watched group; entities ordered by PersistentId, slots by index. Positions are
     /// compared bit for bit; a unit's effects count with their level and strength, its swing with its level, aim,
@@ -226,6 +227,14 @@ namespace Pit.Tests.Support
                 ids.ForEach(id => Add(id));
             }
 
+            if (TryGetSingletonEntity<Discoveries>(sim, out var discoveries))
+            {
+                // Sorted, as the open locations.
+                AddPairs(entities.GetBuffer<MetEnemy>(discoveries, true).AsNativeArray().Select(met => (met.EnemyId.Value, met.Kills)));
+                AddPairs(entities.GetBuffer<FoundDrop>(discoveries, true).AsNativeArray().Select(drop => (drop.EnemyId.Value, drop.ItemId.Value)));
+                AddPairs(entities.GetBuffer<FoundItem>(discoveries, true).AsNativeArray().Select(item => (item.ItemId.Value, 0)));
+            }
+
             if (TryGetSingletonEntity<SharedStash>(sim, out var stash))
             {
                 AddInventory(sim, stash);
@@ -265,6 +274,18 @@ namespace Pit.Tests.Support
                 {
                     Add(quest.QuestId.Value);
                 }
+            }
+        }
+
+        /// <summary>A list whose order is no part of the state.</summary>
+        private void AddPairs(IEnumerable<(int First, int Second)> pairs)
+        {
+            var sorted = pairs.OrderBy(pair => pair).ToList();
+            Add(sorted.Count);
+            foreach (var (first, second) in sorted)
+            {
+                Add(first);
+                Add(second);
             }
         }
 

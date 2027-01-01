@@ -80,10 +80,9 @@ def group_panel_update(group_panel):
     group_panel["header"]["tool"] = {
         "sprites": ["button_debug", "button_debug_hover", "button_debug_pressed"], "x": 0, "y": 0,
         "note": "hidden unless the dev tools show it (GroupPanelController.ShowTool, editor and development builds); "
-                "shown, it stands at x 0 and the hub, groups and quests buttons (and the quests mark with its button) "
-                "move one buttonPitch right: wrench, hub, groups, quests; the fourth's right edge passes the panel's "
-                "128 by 6 px, over the map (Yura OK'd the draft, 12:43); tooltip 'Debug (<key>)', the key named "
-                "through KeyNames"}
+                "shown, it stands at x 0 and the other buttons (the quests mark with its button) move one buttonPitch "
+                "right: wrench, hub, groups, quests, wiki; the last one's right edge then passes the panel's 128 by "
+                "40 px, over the map; tooltip 'Debug (<key>)', the key named through KeyNames"}
     return group_panel
 
 

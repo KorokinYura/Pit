@@ -9,6 +9,7 @@ On a conflict, the guidelines win: change a rule there first, then here. Read be
 - [presentation-ui-framework.md](presentation-ui-framework.md): the UI loop and window layer, the bottom bar, what the windows share, the top bar, the group panel, the groups window.
 - [presentation-character-windows.md](presentation-character-windows.md): the inventory, skills, stats and enhancement windows.
 - [presentation-village-windows.md](presentation-village-windows.md): the stash, shop, quests, forge and tavern windows.
+- [presentation-wiki.md](presentation-wiki.md): the wiki window.
 - [presentation-new-game.md](presentation-new-game.md): the creation screen of a new game and its training.
 - This file: the PlayMode tests (below).
 
