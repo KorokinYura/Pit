@@ -253,7 +253,7 @@ namespace Pit.Tests.UI.Training
             }
         }
 
-        /// <summary>Odo's last step from the village to its claim. A group is made and sent only in the village; the tavern hires with nobody there.</summary>
+        /// <summary>Odo's last step from the village to its claim. The companion hired starts on manual control, so how to switch the selected one is said there. Groups are made in the village, and who is there joins one that is out; the tavern hires with nobody there.</summary>
         [Test]
         public void TwoIsACompany_EveryStateInItsOrder()
         {
@@ -263,7 +263,7 @@ namespace Pit.Tests.UI.Training
             Begin(10, new int4(1, 0, 0, 0));
             Frame();
             Assert.That(_stage.ShownObjectives(), Is.EqualTo(new[] { ("Have 2 characters", "1/2"), ("Go to Fields together", "0/2") }));
-            Assert.That(ShownWords(), Is.EqualTo(new[] { "Storehouse: take the weapon", "Tavern: hire a companion", "Groups: add and send" }));
+            Assert.That(ShownWords(), Is.EqualTo(new[] { "Storehouse: take the weapon", "Tavern: hire a companion", "Selected: autobattle", "Groups: add and send" }));
 
             Panel.Sim.SendGroup(group, "fields");
             Begin(10, new int4(1, 1, 0, 0));
@@ -274,11 +274,11 @@ namespace Pit.Tests.UI.Training
             var companion = Panel.Sim.Hire("Mira", "warrior");
             Begin(10, new int4(2, 1, 0, 0));
             Frame();
-            Assert.That(ShownWords(), Is.EqualTo(new[] { "Groups: Recall to village", "Storehouse: take the weapon", "Groups: add and send" }), "hired, in the village; the hero still has to come back");
+            Assert.That(ShownWords(), Is.EqualTo(new[] { "Groups: Recall to village", "Storehouse: take the weapon", "Selected: autobattle", "Groups: add and send" }), "hired, in the village, the hero out");
 
             Panel.Sim.Recall(group);
             Frame();
-            Assert.That(ShownWords(), Is.EqualTo(new[] { "Storehouse: take the weapon", "Groups: add and send" }), "both in the village");
+            Assert.That(ShownWords(), Is.EqualTo(new[] { "Storehouse: take the weapon", "Selected: autobattle", "Groups: add and send" }), "both in the village");
 
             Panel.Sim.MoveMember(companion, group);
             Panel.Sim.SendGroup(group, "fields");
@@ -308,7 +308,7 @@ namespace Pit.Tests.UI.Training
 
             Recall();
             Frame();
-            Assert.That(ShownWords(), Is.EqualTo(new[] { "Storehouse: take the weapon", "Groups: add and send" }));
+            Assert.That(ShownWords(), Is.EqualTo(new[] { "Storehouse: take the weapon", "Selected: autobattle", "Groups: add and send" }));
         }
 
         /// <summary>Recall is said while any group is out, a wiped-out one nobody watches too, and goes with the visit.</summary>
@@ -319,18 +319,15 @@ namespace Pit.Tests.UI.Training
             var home = Panel.CreateGroup(1);
             Begin(10, new int4(2, 0, 0, 0));
             Frame();
-            Assert.That(ShownWords(), Is.EqualTo(new[] { "Groups: Recall to village", "Storehouse: take the weapon", "Groups: add and send" }), "the older one out");
+            Assert.That(ShownWords(), Is.EqualTo(new[] { "Groups: Recall to village", "Storehouse: take the weapon", "Selected: autobattle", "Groups: add and send" }), "the older one out");
 
             Kill(_hero);
             Panel.Sim.Observe(home);
             Begin(10, new int4(2, 0, 0, 0));
             Frame();
-            Assert.That(ShownWords(), Is.EqualTo(new[] { "Groups: Recall to village", "Storehouse: take the weapon", "Groups: add and send" }), "it lies there, unwatched");
+            Assert.That(ShownWords(), Is.EqualTo(new[] { "Groups: Recall to village", "Storehouse: take the weapon", "Selected: autobattle", "Groups: add and send" }), "it lies there, unwatched");
 
-            // The tallest it gets: two objectives and four controls.
-            Begin(10, new int4(1, 0, 0, 0));
-            Frame();
-            Assert.That(ShownWords(), Is.EqualTo(new[] { "Groups: Recall to village", "Storehouse: take the weapon", "Tavern: hire a companion", "Groups: add and send" }));
+            // The tallest it gets, two objectives and four controls: one at home and one out are two characters, so nothing is said of hiring.
             AssertFits();
             AssertOverTheWindows();
 

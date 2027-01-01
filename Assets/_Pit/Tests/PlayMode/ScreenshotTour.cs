@@ -2330,7 +2330,7 @@ namespace Pit.Tests.PlayMode
             yield return StartRecalled();
             TakeAlone(new ContentId("something_to_hold"));
             yield return ShootPlate("something_to_hold", default, 4, "144-plate-craft");
-            yield return ShootPlate("two_is_a_company", default, 3, "145-plate-company");
+            yield return ShootPlate("two_is_a_company", default, 4, "145-plate-company");
             yield return ShootPlate("something_to_hold", new int4(1, 0, 0, 0), 1, "146-plate-claim");
         }
 
@@ -2341,7 +2341,7 @@ namespace Pit.Tests.PlayMode
             yield return StartInFields();
             HireCompanion(_game.World.EntityManager.GetBuffer<GroupMemberEntry>(_group, true)[0].Character);
             TakeAlone(new ContentId("two_is_a_company"));
-            yield return ShootPlate("two_is_a_company", new int4(2, 0, 0, 0), 3, "149-plate-companion-at-home");
+            yield return ShootPlate("two_is_a_company", new int4(2, 0, 0, 0), 4, "149-plate-companion-at-home");
             Assert.That(Object.FindAnyObjectByType<QuestPlateView>().Controls[0].Words.text, Is.EqualTo("Groups: Recall to village"));
         }
 
