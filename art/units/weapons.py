@@ -85,14 +85,14 @@ def club(figure, side):
     return _held(figure, side, [("wood", shaft, -.06, True), ("leather_dark", capsule((0, -3, 0), (.2, 2.4, 0), 1.6), 0, False), *nails])
 
 
-def _bow(figure, wood, cord, tips=None):
+def _bow(figure, wood, cord, tips=None, grip_ramp="leather_dark"):
     pose, hand, other = figure.pose, figure.hand[FAR_SIDE], figure.hand[NEAR]
     limb = [(1.4, -17, 0), (-1.8, -14, 0), (2, -7, 0), (3, 0, 0), (2, 7, 0), (-1.8, 14, 0), (1.4, 17, 0)]
     grip = hand + vec(1.0, .6, 1)
     axes = _axes(_bow_way(pose.draw is not None))
     is_drawn = bool(pose.draw)
     parts = [Part(wood, placed(chain(limb, [.8, 1.1, 1.6, 1.7, 1.6, 1.1, .8]), grip, axes), "MainHand", keeps_lone_pixels=True),
-             Part("leather_dark", placed(capsule((3, -2.4, 0), (3, 2.4, 0), 2.1), grip, axes), "MainHand")]
+             Part(grip_ramp, placed(capsule((3, -2.4, 0), (3, 2.4, 0), 2.1), grip, axes), "MainHand")]
     if tips:
         parts += [Part(tips, placed(ellipsoid(end, (1.4, 1.6, 1.3)), grip, axes), "MainHand", bias=.1) for end in (limb[0], limb[-1])]
     if not is_drawn:
@@ -142,7 +142,11 @@ class _RoundShield:
 
     def planks(self, p, x, y):
         """The texture: a dark gap between the planks."""
-        return -.20 * (np.abs(np.mod(((p - self.center) @ self.axes)[..., 0] + 1.7, 3.4) - 1.7) > 1.25)
+        return -.20 * (np.abs(np.mod(self.flat(p)[..., 0] + 1.7, 3.4) - 1.7) > 1.25)
+
+    def flat(self, p):
+        """A texture's points in the shield's own space."""
+        return (p - self.center) @ self.axes
 
     def _out(self, p):
         return np.sqrt(p[..., 0] ** 2 + p[..., 1] ** 2)
@@ -236,16 +240,6 @@ def fang_tall_staff(figure, side):
                                 ("red", ellipsoid((.6, 23.6, .5), (2.4 + glow * .5, 3.2 + glow * .5, 2.3 + glow * .5)), .3 + glow * .5, True)])
 
 
-def fang_shield(figure, side):
-    """Red planks in a leather rim, four splinters of the fang round its point in the middle."""
-    shield = _RoundShield(figure, 8.8)
-    put = shield.put
-    splinters = [put(chain([(x * 2.6, y * 2.6, .6), (x * 7.4, y * 7.4, -.4)], [1.5, .5])) for x, y in ((1, 0), (-1, 0), (0, 1), (0, -1))]
-    return figure.settle([Part("scarf", put(shield.dish()), "OffHand", bias=-.02, texture=shield.planks), Part("leather", put(shield.rim), "OffHand", bias=-.05),
-                          *[Part("ivory", splinter, "OffHand", bias=.02) for splinter in splinters],
-                          Part("ivory", put(chain([(0, -.4, 1.6), (1.0, -1.0, 4.6), (3.0, -3.2, 7.6)], [2.4, 1.8, .5])), "OffHand", bias=.14)])
-
-
 # item: (drawer, the sets in the leading hand, the sets in the other hand)
 HELD = {
     "rusty_sword": (rusty_sword, ONE_HAND, ("one_handed", "dual")),
@@ -264,5 +258,4 @@ HELD = {
     "fang_bow": (fang_bow, ("bow",), ()),
     "fang_staff": (fang_staff, ONE_HAND, ("one_handed", "dual")),
     "fang_tall_staff": (fang_tall_staff, ("staff",), ()),
-    "fang_shield": (fang_shield, (), ("one_handed", "spear_shield")),
 }

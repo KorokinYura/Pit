@@ -7,8 +7,8 @@ namespace Pit.UI.Common
     /// The one item card: the details of the item in a clicked slot, beside it, with a padlock where the slot can be locked.
     /// It closes on a click on its slot, on a press elsewhere (which still does what it does), on Esc, when the screen
     /// changes, and when its slot moves (a bag scrolled under it), holds something else or is gone. The slot's tooltip
-    /// doesn't show meanwhile. It is written again when its item changes, and for an item of no one's in a set when the
-    /// selected character's set pieces change.
+    /// doesn't show meanwhile. It is written again when its item changes, or what its text takes from
+    /// elsewhere (<see cref="ItemText.VersionOf"/>).
     /// </summary>
     public sealed class ItemCard : MonoBehaviour
     {
@@ -27,8 +27,8 @@ namespace Pit.UI.Common
         private ShownItem _item;
         // The Shift+click line drawn, which follows a selection or a character leaving the hub.
         private string _shiftTarget = "";
-        // The selected character's set pieces as drawn, for an item of no one's that counts them.
-        private uint _selectedSets;
+        // What its text takes from elsewhere, as drawn.
+        private uint _textVersion;
         // The canvas it was placed on, and the slot's place there.
         private Vector2 _canvasSize;
         private float _canvasScale;
@@ -120,7 +120,7 @@ namespace Pit.UI.Common
             {
                 TryClose();
             }
-            else if (!_slot.Item.Equals(_item) || _slot.ShiftTarget != _shiftTarget || (_text.CountsSelected(_item) && _text.SelectedSetsVersion != _selectedSets))
+            else if (!_slot.Item.Equals(_item) || _slot.ShiftTarget != _shiftTarget || _text.VersionOf(_item) != _textVersion)
             {
                 Draw(_slot.Item);
             }
@@ -130,7 +130,7 @@ namespace Pit.UI.Common
         {
             _item = item;
             _shiftTarget = _slot!.ShiftTarget;
-            _selectedSets = _text.SelectedSetsVersion;
+            _textVersion = _text.VersionOf(item);
             Lock.Show(item.IsLocked);
             _text.WriteBody(_body, item, _shiftTarget);
             Box.ShowAside(_slot!.Rect, item.Level, _text.NameOf(item.Id), "", _body);

@@ -555,15 +555,16 @@ namespace Pit.Tests.UI.Forge
             Assert.That(Count("long_sword"), Is.Zero);
         }
 
-        /// <summary>Every word of CraftRefusals is the window's own, so a new one can't be missed; another command's isn't.</summary>
+        /// <summary>Every word of CraftRefusals that a craft is refused with is the window's own, so a new one can't be missed; another command's isn't.</summary>
         [Test]
         public void Refusal_EveryCraftRefusal_ShownAsOwn_OthersNot()
         {
             var words = typeof(CraftRefusals).GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)
                 .Where(field => field.IsLiteral && field.FieldType == typeof(string))
                 .Select(field => (string)field.GetRawConstantValue())
+                .Except(new[] { CraftRefusals.TeachesNothing, CraftRefusals.AlreadyKnown })
                 .ToList();
-            Assert.That(words, Has.Count.EqualTo(4), "precondition: the words are found");
+            Assert.That(words, Has.Count.EqualTo(5), "precondition: the words are found");
             FillForSwords(9);
             var view = Open();
             Choose(view, LongSword);
@@ -577,12 +578,15 @@ namespace Pit.Tests.UI.Forge
                 WaitOutMessage(view);
             }
 
-            _stage.Click(view.Make);
-            Sent.Clear();
-            _stage.Rejections.Say(ItemRefusals.DeadCharacter);
-            Tick();
-            Assert.That(_stage.Rejections.Reasons, Has.Member(ItemRefusals.DeadCharacter), "precondition: another order's reason this tick");
-            Assert.That(view.Message.text, Is.Empty, "not the forge's");
+            foreach (var word in new[] { ItemRefusals.DeadCharacter, CraftRefusals.AlreadyKnown })
+            {
+                _stage.Click(view.Make);
+                Sent.Clear();
+                _stage.Rejections.Say(word);
+                Tick();
+                Assert.That(_stage.Rejections.Reasons, Has.Member(word), "precondition: another order's reason this tick");
+                Assert.That(view.Message.text, Is.Empty, "not the forge's");
+            }
         }
 
         [Test]

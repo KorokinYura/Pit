@@ -1,0 +1,3367 @@
+fileFormatVersion: 2
+guid: 709c8f051412c0b44ad0ecf9fd031f48
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 8791542642932414966
+    second: greywatch_sword_0
+  - first:
+      213: 4692540133572788198
+    second: greywatch_sword_1
+  - first:
+      213: 4792568136339340427
+    second: greywatch_sword_2
+  - first:
+      213: -2780862468954070797
+    second: greywatch_sword_3
+  - first:
+      213: -6607314148437807699
+    second: greywatch_sword_4
+  - first:
+      213: -8702627056631416368
+    second: greywatch_sword_5
+  - first:
+      213: 2700306156497353442
+    second: greywatch_sword_6
+  - first:
+      213: 1763516164070932409
+    second: greywatch_sword_7
+  - first:
+      213: 7535756795792392501
+    second: greywatch_sword_8
+  - first:
+      213: -2546759479467000747
+    second: greywatch_sword_9
+  - first:
+      213: -124837967220957401
+    second: greywatch_sword_10
+  - first:
+      213: 3292251628376731676
+    second: greywatch_sword_11
+  - first:
+      213: -2941488051262098550
+    second: greywatch_sword_12
+  - first:
+      213: -5077619418163921700
+    second: greywatch_sword_13
+  - first:
+      213: -352085154448878826
+    second: greywatch_sword_14
+  - first:
+      213: -2324609377282189135
+    second: greywatch_sword_15
+  - first:
+      213: 2435875219161896632
+    second: greywatch_sword_16
+  - first:
+      213: 318688048612653722
+    second: greywatch_sword_17
+  - first:
+      213: -1556847264745182026
+    second: greywatch_sword_18
+  - first:
+      213: 2324983238629580076
+    second: greywatch_sword_19
+  - first:
+      213: -2266189792629483335
+    second: greywatch_sword_20
+  - first:
+      213: -8253972380172786005
+    second: greywatch_sword_21
+  - first:
+      213: 6789620343837230360
+    second: greywatch_sword_22
+  - first:
+      213: 3233633900934016061
+    second: greywatch_sword_23
+  - first:
+      213: 7401528579479234218
+    second: greywatch_sword_24
+  - first:
+      213: -5443300041950904688
+    second: greywatch_sword_25
+  - first:
+      213: -43870168876465585
+    second: greywatch_sword_26
+  - first:
+      213: -6714132574649033601
+    second: greywatch_sword_27
+  - first:
+      213: -354361499094485906
+    second: greywatch_sword_28
+  - first:
+      213: -2909646222576684772
+    second: greywatch_sword_29
+  - first:
+      213: 2638156158899559147
+    second: greywatch_sword_30
+  - first:
+      213: 4470985217025233042
+    second: greywatch_sword_31
+  - first:
+      213: -8719301045336004563
+    second: greywatch_sword_32
+  - first:
+      213: 7737539577449021436
+    second: greywatch_sword_33
+  - first:
+      213: 7398108488688202222
+    second: greywatch_sword_34
+  - first:
+      213: 8482004982160721596
+    second: greywatch_sword_35
+  - first:
+      213: 5333558634525494167
+    second: greywatch_sword_36
+  - first:
+      213: 7169861250442286773
+    second: greywatch_sword_37
+  - first:
+      213: 8586372176239051280
+    second: greywatch_sword_38
+  - first:
+      213: 2471427079700963177
+    second: greywatch_sword_39
+  - first:
+      213: -4060998186864504485
+    second: greywatch_sword_40
+  - first:
+      213: 263744415441365611
+    second: greywatch_sword_41
+  - first:
+      213: 381859844566708847
+    second: greywatch_sword_42
+  - first:
+      213: 4700024123619287567
+    second: greywatch_sword_43
+  - first:
+      213: 4293121564827105639
+    second: greywatch_sword_44
+  - first:
+      213: -849513513528514842
+    second: greywatch_sword_45
+  - first:
+      213: -202139419327563655
+    second: greywatch_sword_46
+  - first:
+      213: 6170546730061865718
+    second: greywatch_sword_47
+  - first:
+      213: -9046444332228394059
+    second: greywatch_sword_48
+  - first:
+      213: -4640550070339216573
+    second: greywatch_sword_49
+  - first:
+      213: 4338917474103760095
+    second: greywatch_sword_50
+  - first:
+      213: -6041242520511200621
+    second: greywatch_sword_51
+  - first:
+      213: -6210926015453964999
+    second: greywatch_sword_52
+  - first:
+      213: 1974615513977499989
+    second: greywatch_sword_53
+  - first:
+      213: 4719732939421455067
+    second: greywatch_sword_54
+  - first:
+      213: 219412303074310582
+    second: greywatch_sword_55
+  - first:
+      213: -7472822851257636002
+    second: greywatch_sword_56
+  - first:
+      213: 4051304831508224433
+    second: greywatch_sword_57
+  - first:
+      213: -1126705035191498686
+    second: greywatch_sword_58
+  - first:
+      213: -8105849237558848878
+    second: greywatch_sword_59
+  - first:
+      213: -6071322871533635382
+    second: greywatch_sword_60
+  - first:
+      213: 2100427031290452887
+    second: greywatch_sword_61
+  - first:
+      213: 4484150180140465623
+    second: greywatch_sword_62
+  - first:
+      213: 3599236344725834294
+    second: greywatch_sword_63
+  - first:
+      213: 6673012770794397126
+    second: greywatch_sword_64
+  - first:
+      213: -8392492517766252993
+    second: greywatch_sword_65
+  - first:
+      213: 7025297738240509925
+    second: greywatch_sword_66
+  - first:
+      213: 5434995864798278410
+    second: greywatch_sword_67
+  - first:
+      213: 5446889243596403114
+    second: greywatch_sword_68
+  - first:
+      213: -857166406625734766
+    second: greywatch_sword_69
+  - first:
+      213: 353014564736388113
+    second: greywatch_sword_70
+  - first:
+      213: 6981327571274663859
+    second: greywatch_sword_71
+  - first:
+      213: -531704470116840739
+    second: greywatch_sword_72
+  - first:
+      213: 942110432563665017
+    second: greywatch_sword_73
+  - first:
+      213: 3978426393863215798
+    second: greywatch_sword_74
+  - first:
+      213: 4763847944331150312
+    second: greywatch_sword_75
+  - first:
+      213: -8016302888673962717
+    second: greywatch_sword_76
+  - first:
+      213: -7394044833744570190
+    second: greywatch_sword_77
+  - first:
+      213: 8086357513460799342
+    second: greywatch_sword_78
+  - first:
+      213: 2666197808300223265
+    second: greywatch_sword_79
+  - first:
+      213: -4087085428046431145
+    second: greywatch_sword_80
+  - first:
+      213: -8140162949770249918
+    second: greywatch_sword_81
+  - first:
+      213: -8762283222931246366
+    second: greywatch_sword_82
+  - first:
+      213: -1439388114670551122
+    second: greywatch_sword_83
+  - first:
+      213: 1534196362929720250
+    second: greywatch_sword_84
+  - first:
+      213: 3442722390216848832
+    second: greywatch_sword_85
+  - first:
+      213: -3314032866272983783
+    second: greywatch_sword_86
+  - first:
+      213: -8980197665266945863
+    second: greywatch_sword_87
+  - first:
+      213: -490413914863064970
+    second: greywatch_sword_88
+  - first:
+      213: -2390787491285150381
+    second: greywatch_sword_89
+  - first:
+      213: 5461275016095998311
+    second: greywatch_sword_90
+  - first:
+      213: -9150063582969135053
+    second: greywatch_sword_91
+  - first:
+      213: 4812005491541755246
+    second: greywatch_sword_92
+  - first:
+      213: 4921567493895238714
+    second: greywatch_sword_93
+  - first:
+      213: 3661980073979419900
+    second: greywatch_sword_94
+  - first:
+      213: -2804980476147152226
+    second: greywatch_sword_95
+  - first:
+      213: -2858995195272211587
+    second: greywatch_sword_96
+  - first:
+      213: -4535979887628231110
+    second: greywatch_sword_97
+  - first:
+      213: 660190328904175027
+    second: greywatch_sword_98
+  - first:
+      213: -8577933215183484278
+    second: greywatch_sword_99
+  - first:
+      213: -3210667571449040933
+    second: greywatch_sword_100
+  - first:
+      213: 7343195365001509985
+    second: greywatch_sword_101
+  - first:
+      213: 5212367984228964405
+    second: greywatch_sword_102
+  - first:
+      213: 6705832563066387928
+    second: greywatch_sword_103
+  - first:
+      213: -1107918572108459137
+    second: greywatch_sword_104
+  - first:
+      213: -6665207250390200487
+    second: greywatch_sword_105
+  - first:
+      213: -5116089907807216782
+    second: greywatch_sword_106
+  - first:
+      213: -9170646768187650438
+    second: greywatch_sword_107
+  - first:
+      213: 3568914152447845006
+    second: greywatch_sword_108
+  - first:
+      213: -7985825372268545385
+    second: greywatch_sword_109
+  - first:
+      213: 4551126923488220197
+    second: greywatch_sword_110
+  - first:
+      213: -4960970991208181964
+    second: greywatch_sword_111
+  - first:
+      213: 5862474300478065516
+    second: greywatch_sword_112
+  - first:
+      213: 4587293755200741718
+    second: greywatch_sword_113
+  - first:
+      213: 4462741427597802598
+    second: greywatch_sword_114
+  - first:
+      213: 7106107608129108581
+    second: greywatch_sword_115
+  - first:
+      213: 8579164230138746935
+    second: greywatch_sword_116
+  - first:
+      213: -8194059629016206906
+    second: greywatch_sword_117
+  - first:
+      213: -1290792099277574167
+    second: greywatch_sword_118
+  - first:
+      213: -3397811709848811275
+    second: greywatch_sword_119
+  - first:
+      213: -8936819533938170614
+    second: greywatch_sword_120
+  - first:
+      213: 7819438183427157851
+    second: greywatch_sword_121
+  - first:
+      213: -440965570183354478
+    second: greywatch_sword_122
+  - first:
+      213: 531531423250730943
+    second: greywatch_sword_123
+  - first:
+      213: 3611837355491792609
+    second: greywatch_sword_124
+  - first:
+      213: 3415825433404303942
+    second: greywatch_sword_125
+  - first:
+      213: 831955473398929175
+    second: greywatch_sword_126
+  - first:
+      213: -8912245623868938160
+    second: greywatch_sword_127
+  - first:
+      213: -1880697568167760434
+    second: greywatch_sword_128
+  - first:
+      213: -446829804687951336
+    second: greywatch_sword_129
+  - first:
+      213: -6093584165378469743
+    second: greywatch_sword_130
+  - first:
+      213: -9048405656214871865
+    second: greywatch_sword_131
+  - first:
+      213: 3873127398797502535
+    second: greywatch_sword_132
+  - first:
+      213: 7872379484427958563
+    second: greywatch_sword_133
+  - first:
+      213: 6469298479707259342
+    second: greywatch_sword_134
+  - first:
+      213: -7571684013132234687
+    second: greywatch_sword_135
+  - first:
+      213: 9075907257484257634
+    second: greywatch_sword_136
+  - first:
+      213: 7841588944770728854
+    second: greywatch_sword_137
+  - first:
+      213: -600199122983763120
+    second: greywatch_sword_138
+  - first:
+      213: 7510487786998644595
+    second: greywatch_sword_139
+  - first:
+      213: -4680470992520671222
+    second: greywatch_sword_140
+  - first:
+      213: 4321121007443247910
+    second: greywatch_sword_141
+  - first:
+      213: 538506239777568924
+    second: greywatch_sword_142
+  - first:
+      213: -1881360136758540056
+    second: greywatch_sword_143
+  - first:
+      213: -2483441494993675979
+    second: greywatch_sword_144
+  - first:
+      213: 983060225152457888
+    second: greywatch_sword_145
+  - first:
+      213: 9153387718917075614
+    second: greywatch_sword_146
+  - first:
+      213: 6337105318260842038
+    second: greywatch_sword_147
+  - first:
+      213: 6299904321524418505
+    second: greywatch_sword_148
+  - first:
+      213: -2172655912978189459
+    second: greywatch_sword_149
+  - first:
+      213: -6040131982312436243
+    second: greywatch_sword_150
+  - first:
+      213: 4045123563144453594
+    second: greywatch_sword_151
+  - first:
+      213: 2651833390145063315
+    second: greywatch_sword_152
+  - first:
+      213: -6000832422184876981
+    second: greywatch_sword_153
+  - first:
+      213: 902112579477106639
+    second: greywatch_sword_154
+  - first:
+      213: -3465073374779396040
+    second: greywatch_sword_155
+  - first:
+      213: 5420647101953396718
+    second: greywatch_sword_156
+  - first:
+      213: 2490203152033250588
+    second: greywatch_sword_157
+  - first:
+      213: -348231790288056006
+    second: greywatch_sword_158
+  - first:
+      213: -895006212166034798
+    second: greywatch_sword_159
+  - first:
+      213: 558101665923625471
+    second: greywatch_sword_160
+  - first:
+      213: -5686807970169494128
+    second: greywatch_sword_161
+  - first:
+      213: 5307160108628710941
+    second: greywatch_sword_162
+  - first:
+      213: 6018724625715158796
+    second: greywatch_sword_163
+  - first:
+      213: -3640226897340356171
+    second: greywatch_sword_164
+  - first:
+      213: -9124799285976090836
+    second: greywatch_sword_165
+  - first:
+      213: -8200591881082770983
+    second: greywatch_sword_166
+  - first:
+      213: -1051299836593073024
+    second: greywatch_sword_167
+  - first:
+      213: -4374869011656507977
+    second: greywatch_sword_168
+  - first:
+      213: -3217193423080988846
+    second: greywatch_sword_169
+  - first:
+      213: 4665488307102433752
+    second: greywatch_sword_170
+  - first:
+      213: -4399688108326070544
+    second: greywatch_sword_171
+  - first:
+      213: 4271915421943235245
+    second: greywatch_sword_172
+  - first:
+      213: 7518113279358286211
+    second: greywatch_sword_173
+  - first:
+      213: 2659881852977809089
+    second: greywatch_sword_174
+  - first:
+      213: -8129403276326198225
+    second: greywatch_sword_175
+  - first:
+      213: 2094525760212196796
+    second: greywatch_sword_176
+  - first:
+      213: -2026860789606077130
+    second: greywatch_sword_177
+  - first:
+      213: 8883297274055390436
+    second: greywatch_sword_178
+  - first:
+      213: -216568853198082916
+    second: greywatch_sword_179
+  - first:
+      213: -7820133829643107175
+    second: greywatch_sword_180
+  - first:
+      213: 6632540412036393227
+    second: greywatch_sword_181
+  - first:
+      213: 3666191168642790706
+    second: greywatch_sword_182
+  - first:
+      213: -7352684550049997687
+    second: greywatch_sword_183
+  - first:
+      213: -2646622537251082026
+    second: greywatch_sword_184
+  - first:
+      213: 1734568713191473614
+    second: greywatch_sword_185
+  - first:
+      213: -7700950314119273995
+    second: greywatch_sword_186
+  - first:
+      213: 311517903263587778
+    second: greywatch_sword_187
+  - first:
+      213: 4933021512364184980
+    second: greywatch_sword_188
+  - first:
+      213: 6479606353531543231
+    second: greywatch_sword_189
+  - first:
+      213: 2427926645732842336
+    second: greywatch_sword_190
+  - first:
+      213: -2020085615547780721
+    second: greywatch_sword_191
+  - first:
+      213: -2136655959251194374
+    second: greywatch_sword_192
+  - first:
+      213: -1261954408573692879
+    second: greywatch_sword_193
+  - first:
+      213: -461103976412607093
+    second: greywatch_sword_194
+  - first:
+      213: 3090598385637605923
+    second: greywatch_sword_195
+  - first:
+      213: 3076020287421695111
+    second: greywatch_sword_196
+  - first:
+      213: -5761395006094860461
+    second: greywatch_sword_197
+  - first:
+      213: 4345413732931165868
+    second: greywatch_sword_198
+  - first:
+      213: 7348094641942815910
+    second: greywatch_sword_199
+  - first:
+      213: 2331389382430130527
+    second: greywatch_sword_200
+  - first:
+      213: 5662775802841126225
+    second: greywatch_sword_201
+  - first:
+      213: -2767657286637925909
+    second: greywatch_sword_202
+  - first:
+      213: 7204358914695965870
+    second: greywatch_sword_203
+  - first:
+      213: 1709875967913447403
+    second: greywatch_sword_204
+  - first:
+      213: -7521451736231677434
+    second: greywatch_sword_205
+  - first:
+      213: 3517155628992892579
+    second: greywatch_sword_206
+  - first:
+      213: -1137700636757142661
+    second: greywatch_sword_207
+  - first:
+      213: 8593381747766500876
+    second: greywatch_sword_208
+  - first:
+      213: -8713292981220493185
+    second: greywatch_sword_209
+  - first:
+      213: -8719329454093753539
+    second: greywatch_sword_210
+  - first:
+      213: -7769317469063553834
+    second: greywatch_sword_211
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 335
+        y: 20
+        width: 28
+        height: 17
+      alignment: 9
+      pivot: {x: -0.25, y: -0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3da3f2604b78527449bfccae8dd65e6a
+      internalID: 1912371791
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_idle_1
+      rect:
+        serializedVersion: 2
+        x: 365
+        y: 20
+        width: 28
+        height: 17
+      alignment: 9
+      pivot: {x: -0.25, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1035cb4eeb4d8774c9f02afdfb8a66d6
+      internalID: -1247583440
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 395
+        y: 20
+        width: 28
+        height: 17
+      alignment: 9
+      pivot: {x: -0.25, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 01a81b977a0d4054da35af6b8947249c
+      internalID: -1928447114
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_ready_0
+      rect:
+        serializedVersion: 2
+        x: 761
+        y: 46
+        width: 21
+        height: 24
+      alignment: 9
+      pivot: {x: -0.42857143, y: -0.375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 91287cc5ebb455946ac526a69f41533f
+      internalID: 852531004
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_ready_1
+      rect:
+        serializedVersion: 2
+        x: 692
+        y: 45
+        width: 21
+        height: 25
+      alignment: 9
+      pivot: {x: -0.42857143, y: -0.32}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c6ffe9e80ba6e0d4289f6a2690434f27
+      internalID: -2066096817
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 46
+        width: 21
+        height: 24
+      alignment: 9
+      pivot: {x: -0.42857143, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b7ef4ad11afc0fc49a59a7df1948de4e
+      internalID: -1974684558
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_walk_0
+      rect:
+        serializedVersion: 2
+        x: 715
+        y: 45
+        width: 21
+        height: 25
+      alignment: 9
+      pivot: {x: -0.42857143, y: -0.36}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f508be0072e132543a8b3346441dbf6b
+      internalID: 1942115167
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_walk_1
+      rect:
+        serializedVersion: 2
+        x: 927
+        y: 47
+        width: 21
+        height: 23
+      alignment: 9
+      pivot: {x: -0.52380955, y: -0.39130434}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9e0cf8c540e5f584192de22176a18f59
+      internalID: 208813819
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_walk_4
+      rect:
+        serializedVersion: 2
+        x: 630
+        y: 44
+        width: 19
+        height: 26
+      alignment: 9
+      pivot: {x: -0.42105263, y: -0.30769232}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 033e768e15d21a7428813b210bc92296
+      internalID: 9393875
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_walk_5
+      rect:
+        serializedVersion: 2
+        x: 651
+        y: 44
+        width: 19
+        height: 26
+      alignment: 9
+      pivot: {x: -0.42105263, y: -0.30769232}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6a00a373af1adf649ba436c27fe339e5
+      internalID: -1773805714
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 425
+        y: 20
+        width: 28
+        height: 17
+      alignment: 9
+      pivot: {x: -0.21428572, y: 0.11764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 772060573fe9d794aa2df595c1e840d0
+      internalID: -2064185834
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_die_1
+      rect:
+        serializedVersion: 2
+        x: 976
+        y: 24
+        width: 30
+        height: 13
+      alignment: 9
+      pivot: {x: -0.33333334, y: -1.1538461}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e0b01d2b2ae37e9438133ee8dbdd3320
+      internalID: 1320799462
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_die_2
+      rect:
+        serializedVersion: 2
+        x: 862
+        y: 23
+        width: 30
+        height: 14
+      alignment: 9
+      pivot: {x: -0.2, y: -1.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cf5161cfd166a1e4797ba4f0657aa41d
+      internalID: 49689428
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_die_3
+      rect:
+        serializedVersion: 2
+        x: 528
+        y: 21
+        width: 29
+        height: 16
+      alignment: 9
+      pivot: {x: -0.1724138, y: -1.0625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 300014e5f50236941a1fccddfc75ac84
+      internalID: -1616023894
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 14
+        y: 40
+        width: 13
+        height: 30
+      alignment: 9
+      pivot: {x: -0.7692308, y: -0.76666665}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7d79c544b25da5f41b020b50fc4a5c66
+      internalID: 404632946
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 209
+        y: 41
+        width: 14
+        height: 29
+      alignment: 9
+      pivot: {x: -0.35714287, y: -0.9310345}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 78f633864afd18b41823a302477a8d7f
+      internalID: -4622274
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 375
+        y: 1
+        width: 30
+        height: 12
+      alignment: 9
+      pivot: {x: -0.6333333, y: -1.1666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 30361cafbba63e040baafa7c2370071e
+      internalID: -169715682
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_attack_3
+      rect:
+        serializedVersion: 2
+        x: 258
+        y: 19
+        width: 27
+        height: 18
+      alignment: 9
+      pivot: {x: -0.5925926, y: 0.11111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ca12462456c1db34385fb071d6f1d5d8
+      internalID: 664769571
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 590
+        y: 21
+        width: 28
+        height: 16
+      alignment: 9
+      pivot: {x: -0.35714287, y: -0.5625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 48e32a42d9f213748858938335483915
+      internalID: 937263530
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 576
+        y: 42
+        width: 13
+        height: 28
+      alignment: 9
+      pivot: {x: -0.53846157, y: -0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9e6482c42ed7317418a175f4c2f5bd60
+      internalID: -1393683730
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 225
+        y: 41
+        width: 13
+        height: 29
+      alignment: 9
+      pivot: {x: -0.53846157, y: -0.27586207}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 204fdf80712f2ec44b776d40cb0359bf
+      internalID: 1084173765
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 240
+        y: 41
+        width: 13
+        height: 29
+      alignment: 9
+      pivot: {x: -0.53846157, y: -0.31034482}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 17f1f33dcf091fc4bafdc018babdfe9e
+      internalID: -437601019
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_cast_3
+      rect:
+        serializedVersion: 2
+        x: 255
+        y: 41
+        width: 13
+        height: 29
+      alignment: 9
+      pivot: {x: -0.53846157, y: -0.3448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dda74d7bd6423f14992d1e7a416b7641
+      internalID: -407644115
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_cast_4
+      rect:
+        serializedVersion: 2
+        x: 270
+        y: 41
+        width: 13
+        height: 29
+      alignment: 9
+      pivot: {x: -0.53846157, y: -0.37931034}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d7ac8098d8b0e454eb3275bf62bd6933
+      internalID: -317004908
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 285
+        y: 41
+        width: 13
+        height: 29
+      alignment: 9
+      pivot: {x: -0.53846157, y: -0.41379312}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ffc5b7d6a9bddd540b05795f708979d9
+      internalID: -2082599898
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_cast_6
+      rect:
+        serializedVersion: 2
+        x: 300
+        y: 41
+        width: 13
+        height: 29
+      alignment: 9
+      pivot: {x: -0.53846157, y: -0.44827586}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 96c8e21bd0b769844ba0fed0f858d6eb
+      internalID: -878415021
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_cast_7
+      rect:
+        serializedVersion: 2
+        x: 315
+        y: 41
+        width: 13
+        height: 29
+      alignment: 9
+      pivot: {x: -0.53846157, y: -0.4827586}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a76366283c38e4c4abe96fb60f56462a
+      internalID: -1568119765
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_cast_8
+      rect:
+        serializedVersion: 2
+        x: 330
+        y: 41
+        width: 13
+        height: 29
+      alignment: 9
+      pivot: {x: -0.53846157, y: -0.51724136}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: db1eeb1bd5ee98c4e90b55e5c9470fbf
+      internalID: 998301566
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_cast_9
+      rect:
+        serializedVersion: 2
+        x: 29
+        y: 40
+        width: 13
+        height: 30
+      alignment: 9
+      pivot: {x: -0.53846157, y: -0.53333336}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b9796b6cc80bf274eaa75bd0ad80bcb2
+      internalID: -1822981729
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_cast_10
+      rect:
+        serializedVersion: 2
+        x: 345
+        y: 41
+        width: 13
+        height: 29
+      alignment: 9
+      pivot: {x: -0.53846157, y: -0.5862069}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3a3123a6ae1dda342bc8b1c7792cf797
+      internalID: 1695242024
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_cast_11
+      rect:
+        serializedVersion: 2
+        x: 360
+        y: 41
+        width: 13
+        height: 29
+      alignment: 9
+      pivot: {x: -0.53846157, y: -0.62068963}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8b9d5d822992334429a4af3f012dd49f
+      internalID: -1761603968
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_cast_12
+      rect:
+        serializedVersion: 2
+        x: 375
+        y: 41
+        width: 13
+        height: 29
+      alignment: 9
+      pivot: {x: -0.53846157, y: -0.6551724}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 06efe1730e68c4e499e3840486ff7509
+      internalID: 1543358509
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_cast_13
+      rect:
+        serializedVersion: 2
+        x: 44
+        y: 40
+        width: 13
+        height: 30
+      alignment: 9
+      pivot: {x: -0.53846157, y: -0.6666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 45a68c8fbeae28541b93cf3a6ce1de18
+      internalID: 626331500
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_cast_14
+      rect:
+        serializedVersion: 2
+        x: 390
+        y: 41
+        width: 13
+        height: 29
+      alignment: 9
+      pivot: {x: -0.53846157, y: -0.7241379}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 02a877078cf2081459cd19a2caa994c0
+      internalID: 1533339925
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_cast_15
+      rect:
+        serializedVersion: 2
+        x: 435
+        y: 41
+        width: 12
+        height: 29
+      alignment: 9
+      pivot: {x: -0.6666667, y: -0.7586207}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5d4bf3549fa6b3348847c833733868ba
+      internalID: 921853751
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_cast_16
+      rect:
+        serializedVersion: 2
+        x: 119
+        y: 40
+        width: 12
+        height: 30
+      alignment: 9
+      pivot: {x: -0.6666667, y: -0.76666665}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4e3bd5ae39b9cde48a0db2878bec11ec
+      internalID: 762687983
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_cast_17
+      rect:
+        serializedVersion: 2
+        x: 133
+        y: 40
+        width: 12
+        height: 30
+      alignment: 9
+      pivot: {x: -0.6666667, y: -0.8}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bc9a5db1693b5c941a78df8191b32cf0
+      internalID: -1839456179
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_cast_18
+      rect:
+        serializedVersion: 2
+        x: 449
+        y: 41
+        width: 12
+        height: 29
+      alignment: 9
+      pivot: {x: -0.6666667, y: -0.86206895}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f66cc76efabc01d428501ea70342d9a1
+      internalID: -1556789194
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_cast_19
+      rect:
+        serializedVersion: 2
+        x: 477
+        y: 41
+        width: 11
+        height: 29
+      alignment: 9
+      pivot: {x: -0.8181818, y: -0.8965517}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7711857968624f54b8febddb262401f5
+      internalID: 1398648152
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_cast_20
+      rect:
+        serializedVersion: 2
+        x: 147
+        y: 40
+        width: 12
+        height: 30
+      alignment: 9
+      pivot: {x: -0.6666667, y: -0.9}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5ecc7e30e1ca4654aab3ff0b2325b0bf
+      internalID: 22380535
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_cast_21
+      rect:
+        serializedVersion: 2
+        x: 161
+        y: 40
+        width: 12
+        height: 30
+      alignment: 9
+      pivot: {x: -0.6666667, y: -0.93333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5cb42c20aa5c5484fb414338c05ab34a
+      internalID: -902322468
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_cast_22
+      rect:
+        serializedVersion: 2
+        x: 405
+        y: 41
+        width: 13
+        height: 29
+      alignment: 9
+      pivot: {x: -0.53846157, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bc8f36c943d5f5849a145441a8beacc1
+      internalID: -14993900
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_cast_23
+      rect:
+        serializedVersion: 2
+        x: 544
+        y: 42
+        width: 14
+        height: 28
+      alignment: 9
+      pivot: {x: -1, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0cc6e1c1ff7403141a6079c5341a29f9
+      internalID: 859796905
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_cast_24
+      rect:
+        serializedVersion: 2
+        x: 620
+        y: 21
+        width: 28
+        height: 16
+      alignment: 9
+      pivot: {x: -0.64285713, y: -1.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 62e1f6831e226904fb5303eebcf4463b
+      internalID: 1624282375
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_cast_25
+      rect:
+        serializedVersion: 2
+        x: 230
+        y: 18
+        width: 26
+        height: 19
+      alignment: 9
+      pivot: {x: -0.5769231, y: -0.7894737}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9c725b33d722e7c408dd35b889a3caf1
+      internalID: -1984358128
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_cast_26
+      rect:
+        serializedVersion: 2
+        x: 950
+        y: 48
+        width: 23
+        height: 22
+      alignment: 9
+      pivot: {x: -0.5217391, y: -0.54545456}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0da6e30de26e9cc45802aa46389d4ebe
+      internalID: 1497599940
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 191
+        y: 0
+        width: 27
+        height: 13
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.6923077}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 51c1f2d1a99df094a8ea98e00a3f9301
+      internalID: 276978145
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 407
+        y: 1
+        width: 30
+        height: 12
+      alignment: 9
+      pivot: {x: 0.6666667, y: -1.0833334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ec5a4476c8112d740a69870f8d0fc27c
+      internalID: -1262565070
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 30
+        height: 13
+      alignment: 9
+      pivot: {x: 0.73333335, y: -0.9230769}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 70c2bc0b2a3240b4c88c561fc5bd95d2
+      internalID: 452401353
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 176
+        y: 17
+        width: 23
+        height: 20
+      alignment: 9
+      pivot: {x: 0.3043478, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7ebcd7b07df3b234cb4d95c8c44eb405
+      internalID: 2033518092
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 287
+        y: 19
+        width: 23
+        height: 18
+      alignment: 9
+      pivot: {x: -0.5217391, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7fced68f5af9f5b42b272a1c14af0608
+      internalID: 492447829
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 309
+        y: 1
+        width: 31
+        height: 12
+      alignment: 9
+      pivot: {x: -0.5483871, y: -0.75}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 45cfa3f9aca269e4bbd201cc3fb62eab
+      internalID: 558889050
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 0
+        width: 30
+        height: 13
+      alignment: 9
+      pivot: {x: -0.6666667, y: -1.1538461}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cf8cf571d4992ee439143ee83e1b1340
+      internalID: -697782555
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 16
+        width: 25
+        height: 21
+      alignment: 9
+      pivot: {x: -0.4, y: -0.47619048}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 605ce1c08db6b1c4a84cb02c795f268e
+      internalID: 359041427
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 470
+        y: 1
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: -0.44444445, y: -0.6666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9a9206858fec27d4dbc6ce9ab483670e
+      internalID: 1717417199
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 249
+        y: 0
+        width: 23
+        height: 13
+      alignment: 9
+      pivot: {x: -0.5652174, y: -1.4615384}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7b60ecc14e4c86c46bc7c0b712475a6a
+      internalID: -288524048
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 894
+        y: 23
+        width: 14
+        height: 14
+      alignment: 9
+      pivot: {x: 1.7857143, y: -1.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 48e3bcced5a5f85428e39c597c2083fb
+      internalID: 1913017004
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 274
+        y: 0
+        width: 22
+        height: 13
+      alignment: 9
+      pivot: {x: 2, y: -0.7692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e79dfbc3697b0774ab86f4d9a66676bf
+      internalID: -629735576
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 522
+        y: 1
+        width: 10
+        height: 12
+      alignment: 9
+      pivot: {x: 0, y: -0.41666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 83806f9f2f90e844b91c325c97e6477a
+      internalID: -991794788
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 160
+        y: 0
+        width: 29
+        height: 13
+      alignment: 9
+      pivot: {x: -0.51724136, y: -0.7692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 94af5d9582f088342ad0cf0630ad06cb
+      internalID: 1070265372
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_spin_6
+      rect:
+        serializedVersion: 2
+        x: 910
+        y: 24
+        width: 31
+        height: 13
+      alignment: 9
+      pivot: {x: -0.516129, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6dd2f14638449704a8c96a9d91f6c3aa
+      internalID: -1715253618
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 59
+        y: 40
+        width: 13
+        height: 30
+      alignment: 9
+      pivot: {x: -0.84615386, y: -0.53333336}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5255bfdeb28fea348ad39512110c917c
+      internalID: 475296115
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 175
+        y: 41
+        width: 15
+        height: 29
+      alignment: 9
+      pivot: {x: -0.13333334, y: -1.0689656}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f536810da7b271c42b885e32da00a65f
+      internalID: 1165320406
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 853
+        y: 47
+        width: 24
+        height: 23
+      alignment: 9
+      pivot: {x: 0.29166666, y: -1.4347826}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 961fbd09eda98ad4b8ab9bea61d8d6fa
+      internalID: 376986018
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 342
+        y: 1
+        width: 31
+        height: 12
+      alignment: 9
+      pivot: {x: -0.61290324, y: -0.9166667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0b9bb029427c33e47a957cc7cd931edc
+      internalID: 1538855259
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 770
+        y: 22
+        width: 29
+        height: 15
+      alignment: 9
+      pivot: {x: -0.5862069, y: 0.13333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2a3a0c6a8f13b2341a4e470d61ac9475
+      internalID: -89443415
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 650
+        y: 21
+        width: 28
+        height: 16
+      alignment: 9
+      pivot: {x: -0.35714287, y: -0.5625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eba61a85327696e4ba20e475adcd9231
+      internalID: -1005183688
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 490
+        y: 42
+        width: 16
+        height: 28
+      alignment: 9
+      pivot: {x: -0.5625, y: 0.32142857}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4d8900995481a0e49aa01421793700b3
+      internalID: -676269117
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 0
+        width: 30
+        height: 13
+      alignment: 9
+      pivot: {x: -0.6333333, y: -1.3076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ca169b499a3796741968e58cc330ac58
+      internalID: 19966268
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 508
+        y: 42
+        width: 16
+        height: 28
+      alignment: 9
+      pivot: {x: -1.125, y: -0.71428573}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 66aa1b07d6c9ae4459cd58d2a2679039
+      internalID: 2061321696
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 975
+        y: 48
+        width: 23
+        height: 22
+      alignment: 9
+      pivot: {x: -0.4347826, y: -0.45454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2e3ec43affaf3ee46bcd2967db09bd4a
+      internalID: -1487796042
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_shout_0
+      rect:
+        serializedVersion: 2
+        x: 738
+        y: 45
+        width: 21
+        height: 25
+      alignment: 9
+      pivot: {x: -0.42857143, y: -0.28}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7e49fb28503488e489f60f9bdc36c5dd
+      internalID: -369353877
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 420
+        y: 41
+        width: 13
+        height: 29
+      alignment: 9
+      pivot: {x: -0.84615386, y: -0.7586207}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1fc7ea13a20cdfd458b35a23a2e7e9ac
+      internalID: -513959940
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 74
+        y: 40
+        width: 13
+        height: 30
+      alignment: 9
+      pivot: {x: -0.6923077, y: -0.96666664}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0c649a7957ec018408d9f52c033bd0ce
+      internalID: -1847895859
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 39
+        width: 12
+        height: 31
+      alignment: 9
+      pivot: {x: -0.75, y: -0.9354839}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0a83dbacd989bb24a865ba624e747e43
+      internalID: 1821508883
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_one_handed_shout_4
+      rect:
+        serializedVersion: 2
+        x: 463
+        y: 41
+        width: 12
+        height: 29
+      alignment: 9
+      pivot: {x: -1, y: -0.7586207}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7070b0de872e2934c9870940ba1f12de
+      internalID: 1706033588
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_dual_idle_0
+      rect:
+        serializedVersion: 2
+        x: 832
+        y: 22
+        width: 28
+        height: 15
+      alignment: 9
+      pivot: {x: -0.2857143, y: -0.13333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a4ede3f8df092c3499ace9ccf22d9f9c
+      internalID: -1531389427
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_dual_idle_1
+      rect:
+        serializedVersion: 2
+        x: 680
+        y: 21
+        width: 28
+        height: 16
+      alignment: 9
+      pivot: {x: -0.2857143, y: -0.0625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a3ec1a4b4f01bcb42b36b4d7fe18b5c3
+      internalID: 1927755811
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_dual_idle_2
+      rect:
+        serializedVersion: 2
+        x: 710
+        y: 21
+        width: 28
+        height: 16
+      alignment: 9
+      pivot: {x: -0.2857143, y: -0.0625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: adfd777a47e2a1f439168b07a57f01d2
+      internalID: 1674475075
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_dual_ready_0
+      rect:
+        serializedVersion: 2
+        x: 879
+        y: 47
+        width: 22
+        height: 23
+      alignment: 9
+      pivot: {x: -0.4090909, y: -0.3478261}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2033df1526c999f418efb73f8bc4ef58
+      internalID: -703879171
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_dual_ready_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 15
+        width: 22
+        height: 22
+      alignment: 9
+      pivot: {x: -0.4090909, y: -0.36363637}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a874a57ddb61e5c44ab770ef99cfaf57
+      internalID: -927801678
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_dual_ready_2
+      rect:
+        serializedVersion: 2
+        x: 903
+        y: 47
+        width: 22
+        height: 23
+      alignment: 9
+      pivot: {x: -0.4090909, y: -0.3043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1a1211bd4551b96418eb4d3bb3f09ade
+      internalID: -350062993
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_dual_walk_0
+      rect:
+        serializedVersion: 2
+        x: 24
+        y: 15
+        width: 22
+        height: 22
+      alignment: 9
+      pivot: {x: -0.4090909, y: -0.4090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8e94f87e114f07041af11a21bdbc04db
+      internalID: 1084971279
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_dual_walk_1
+      rect:
+        serializedVersion: 2
+        x: 123
+        y: 16
+        width: 24
+        height: 21
+      alignment: 9
+      pivot: {x: -0.41666666, y: -0.3809524}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c7bd1dfbca544e94999ad3ed4394bcf7
+      internalID: -2094399727
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_dual_walk_3
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 15
+        width: 22
+        height: 22
+      alignment: 9
+      pivot: {x: -0.4090909, y: -0.4090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 55cfbecbdfa80be44911f659491c9a43
+      internalID: -1200617188
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_dual_walk_4
+      rect:
+        serializedVersion: 2
+        x: 807
+        y: 46
+        width: 21
+        height: 24
+      alignment: 9
+      pivot: {x: -0.3809524, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d2c92b038cac9d04fa4a412e17c1780e
+      internalID: 875353291
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_dual_walk_5
+      rect:
+        serializedVersion: 2
+        x: 830
+        y: 46
+        width: 21
+        height: 24
+      alignment: 9
+      pivot: {x: -0.3809524, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 82582744efd655447acf98df1f87cf1e
+      internalID: -582428812
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_dual_die_0
+      rect:
+        serializedVersion: 2
+        x: 559
+        y: 21
+        width: 29
+        height: 16
+      alignment: 9
+      pivot: {x: -0.20689656, y: 0.0625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7dc153b03e28c3f4f907340d3ffb24b4
+      internalID: -1451795848
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_dual_attack_0
+      rect:
+        serializedVersion: 2
+        x: 89
+        y: 40
+        width: 13
+        height: 30
+      alignment: 9
+      pivot: {x: -0.53846157, y: -0.8333333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1520fc867dc07614381074a543cd45d8
+      internalID: -943707911
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_dual_attack_1
+      rect:
+        serializedVersion: 2
+        x: 943
+        y: 24
+        width: 31
+        height: 13
+      alignment: 9
+      pivot: {x: -0.58064514, y: -1.0769231}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 47c2ae2d1325cf14aaac63ef6055f90c
+      internalID: 723701561
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_dual_attack_2
+      rect:
+        serializedVersion: 2
+        x: 740
+        y: 21
+        width: 28
+        height: 16
+      alignment: 9
+      pivot: {x: -0.53571427, y: -0.0625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a2c3c03bb60b12d40826ed01a92c1d73
+      internalID: -1055235541
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_dual_attack_3
+      rect:
+        serializedVersion: 2
+        x: 455
+        y: 20
+        width: 28
+        height: 17
+      alignment: 9
+      pivot: {x: -0.25, y: -0.23529412}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 13daf9dc0f527f94b939158afcd64ba0
+      internalID: 782713797
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_dual_attack_4
+      rect:
+        serializedVersion: 2
+        x: 201
+        y: 18
+        width: 27
+        height: 19
+      alignment: 9
+      pivot: {x: -0.18518518, y: -0.57894737}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8fcda64c622de8142af06a442ea36967
+      internalID: -704047146
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_dual_attack_5
+      rect:
+        serializedVersion: 2
+        x: 312
+        y: 19
+        width: 21
+        height: 18
+      alignment: 9
+      pivot: {x: -0.47619048, y: -0.7777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 70e358b42d2a0dd42a8fb99fe8189bd5
+      internalID: 1865140325
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_dual_attack_6
+      rect:
+        serializedVersion: 2
+        x: 1000
+        y: 48
+        width: 23
+        height: 22
+      alignment: 9
+      pivot: {x: -0.39130434, y: -0.4090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5bf8ec9bf4570fc44ae3c975a0f2e8de
+      internalID: 1585970256
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_dual_spin_0
+      rect:
+        serializedVersion: 2
+        x: 220
+        y: 0
+        width: 27
+        height: 13
+      alignment: 9
+      pivot: {x: -0.4074074, y: -0.7692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d85eff5350fc04d42a60fcb731b000de
+      internalID: 1420082581
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_dual_spin_1
+      rect:
+        serializedVersion: 2
+        x: 485
+        y: 20
+        width: 24
+        height: 17
+      alignment: 9
+      pivot: {x: -0.45833334, y: -1.1764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c693bdaa2425d894eac56e2ff7de6802
+      internalID: 1935272343
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_dual_spin_2
+      rect:
+        serializedVersion: 2
+        x: 511
+        y: 20
+        width: 15
+        height: 17
+      alignment: 9
+      pivot: {x: 1.6666666, y: -1.3529412}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3262b55fb8a4ede46ab3372a06fc2325
+      internalID: -1970006062
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_dual_spin_3
+      rect:
+        serializedVersion: 2
+        x: 499
+        y: 1
+        width: 21
+        height: 12
+      alignment: 9
+      pivot: {x: 2, y: -1.0833334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a574cb3dae36c0440993838f081579c5
+      internalID: -1032012440
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_dual_spin_4
+      rect:
+        serializedVersion: 2
+        x: 298
+        y: 0
+        width: 9
+        height: 13
+      alignment: 9
+      pivot: {x: -0.22222222, y: -0.53846157}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0a865d53e7f305a4d883a0b77b0c9ecf
+      internalID: 555467000
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_dual_spin_5
+      rect:
+        serializedVersion: 2
+        x: 439
+        y: 1
+        width: 29
+        height: 12
+      alignment: 9
+      pivot: {x: -0.4827586, y: -1.0833334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 929f2fab602cff04ba94b5654d1f3baa
+      internalID: 281819000
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_dual_spin_6
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 0
+        width: 30
+        height: 13
+      alignment: 9
+      pivot: {x: -0.5, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b0fc032a6a865cf449b85e8f035ca274
+      internalID: 1572571197
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_dual_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 591
+        y: 42
+        width: 13
+        height: 28
+      alignment: 9
+      pivot: {x: -0.7692308, y: -0.71428573}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 67b581bdbdb534445873654fddfdf85b
+      internalID: 1859782217
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_dual_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 104
+        y: 40
+        width: 13
+        height: 30
+      alignment: 9
+      pivot: {x: -0.46153846, y: -0.96666664}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 13dfe724e96a37b43a7b655761970e54
+      internalID: -70774078
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_dual_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 526
+        y: 42
+        width: 16
+        height: 28
+      alignment: 9
+      pivot: {x: -0.125, y: -1.1071428}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9fc2e84fc5fe6614b8061598d3dfbb93
+      internalID: 1811866219
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_dual_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 0
+        width: 30
+        height: 13
+      alignment: 9
+      pivot: {x: -0.6, y: -1.1538461}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 50091666ca5adb948951401f6a0181b3
+      internalID: 2127404667
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_dual_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 801
+        y: 22
+        width: 29
+        height: 15
+      alignment: 9
+      pivot: {x: -0.5862069, y: -0.06666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0c2aaab85c2935f418a2805adefdd551
+      internalID: -443373907
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_dual_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 149
+        y: 17
+        width: 25
+        height: 20
+      alignment: 9
+      pivot: {x: -0.36, y: -0.45}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 41bd40604a2dff54997a077bf779ec76
+      internalID: -856243558
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_dual_double_3
+      rect:
+        serializedVersion: 2
+        x: 606
+        y: 44
+        width: 22
+        height: 26
+      alignment: 9
+      pivot: {x: -0.77272725, y: -0.65384614}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3163a23cb80f26243ae5aea0d70f92c2
+      internalID: 1733192542
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_dual_double_4
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 42
+        width: 14
+        height: 28
+      alignment: 9
+      pivot: {x: -0.5, y: -0.53571427}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7c79e8f0be274d94ebbca0c3b7fb578f
+      internalID: -1865707059
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_dual_double_5
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 41
+        width: 15
+        height: 29
+      alignment: 9
+      pivot: {x: -0.4, y: -0.41379312}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5177b9615f34121469f981c58d66674f
+      internalID: -119803070
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_dual_double_6
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 44
+        width: 18
+        height: 26
+      alignment: 9
+      pivot: {x: -0.33333334, y: -0.42307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6a86e23bc9882cf49a7045a7d98f3e33
+      internalID: -32358502
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_dual_shout_0
+      rect:
+        serializedVersion: 2
+        x: 72
+        y: 15
+        width: 22
+        height: 22
+      alignment: 9
+      pivot: {x: -0.4090909, y: -0.3181818}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ce19b0c8c5d18fe4fa720bfa4c68df6a
+      internalID: -1989060857
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 3b5397b58af49e74988fdf2097aa043d
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      greywatch_sword_dual_attack_0: -943707911
+      greywatch_sword_dual_attack_1: 723701561
+      greywatch_sword_dual_attack_2: -1055235541
+      greywatch_sword_dual_attack_3: 782713797
+      greywatch_sword_dual_attack_4: -704047146
+      greywatch_sword_dual_attack_5: 1865140325
+      greywatch_sword_dual_attack_6: 1585970256
+      greywatch_sword_dual_die_0: -1451795848
+      greywatch_sword_dual_double_3: 1733192542
+      greywatch_sword_dual_double_4: -1865707059
+      greywatch_sword_dual_double_5: -119803070
+      greywatch_sword_dual_double_6: -32358502
+      greywatch_sword_dual_heavy_0: 1859782217
+      greywatch_sword_dual_heavy_1: -70774078
+      greywatch_sword_dual_heavy_2: 1811866219
+      greywatch_sword_dual_heavy_3: 2127404667
+      greywatch_sword_dual_heavy_4: -443373907
+      greywatch_sword_dual_heavy_5: -856243558
+      greywatch_sword_dual_idle_0: -1531389427
+      greywatch_sword_dual_idle_1: 1927755811
+      greywatch_sword_dual_idle_2: 1674475075
+      greywatch_sword_dual_ready_0: -703879171
+      greywatch_sword_dual_ready_1: -927801678
+      greywatch_sword_dual_ready_2: -350062993
+      greywatch_sword_dual_shout_0: -1989060857
+      greywatch_sword_dual_spin_0: 1420082581
+      greywatch_sword_dual_spin_1: 1935272343
+      greywatch_sword_dual_spin_2: -1970006062
+      greywatch_sword_dual_spin_3: -1032012440
+      greywatch_sword_dual_spin_4: 555467000
+      greywatch_sword_dual_spin_5: 281819000
+      greywatch_sword_dual_spin_6: 1572571197
+      greywatch_sword_dual_walk_0: 1084971279
+      greywatch_sword_dual_walk_1: -2094399727
+      greywatch_sword_dual_walk_3: -1200617188
+      greywatch_sword_dual_walk_4: 875353291
+      greywatch_sword_dual_walk_5: -582428812
+      greywatch_sword_one_handed_attack_0: 404632946
+      greywatch_sword_one_handed_attack_1: -4622274
+      greywatch_sword_one_handed_attack_2: -169715682
+      greywatch_sword_one_handed_attack_3: 664769571
+      greywatch_sword_one_handed_attack_4: 937263530
+      greywatch_sword_one_handed_cast_0: -1393683730
+      greywatch_sword_one_handed_cast_1: 1084173765
+      greywatch_sword_one_handed_cast_10: 1695242024
+      greywatch_sword_one_handed_cast_11: -1761603968
+      greywatch_sword_one_handed_cast_12: 1543358509
+      greywatch_sword_one_handed_cast_13: 626331500
+      greywatch_sword_one_handed_cast_14: 1533339925
+      greywatch_sword_one_handed_cast_15: 921853751
+      greywatch_sword_one_handed_cast_16: 762687983
+      greywatch_sword_one_handed_cast_17: -1839456179
+      greywatch_sword_one_handed_cast_18: -1556789194
+      greywatch_sword_one_handed_cast_19: 1398648152
+      greywatch_sword_one_handed_cast_2: -437601019
+      greywatch_sword_one_handed_cast_20: 22380535
+      greywatch_sword_one_handed_cast_21: -902322468
+      greywatch_sword_one_handed_cast_22: -14993900
+      greywatch_sword_one_handed_cast_23: 859796905
+      greywatch_sword_one_handed_cast_24: 1624282375
+      greywatch_sword_one_handed_cast_25: -1984358128
+      greywatch_sword_one_handed_cast_26: 1497599940
+      greywatch_sword_one_handed_cast_3: -407644115
+      greywatch_sword_one_handed_cast_4: -317004908
+      greywatch_sword_one_handed_cast_5: -2082599898
+      greywatch_sword_one_handed_cast_6: -878415021
+      greywatch_sword_one_handed_cast_7: -1568119765
+      greywatch_sword_one_handed_cast_8: 998301566
+      greywatch_sword_one_handed_cast_9: -1822981729
+      greywatch_sword_one_handed_die_0: -2064185834
+      greywatch_sword_one_handed_die_1: 1320799462
+      greywatch_sword_one_handed_die_2: 49689428
+      greywatch_sword_one_handed_die_3: -1616023894
+      greywatch_sword_one_handed_double_4: -676269117
+      greywatch_sword_one_handed_double_5: 19966268
+      greywatch_sword_one_handed_double_6: 2061321696
+      greywatch_sword_one_handed_double_7: -1487796042
+      greywatch_sword_one_handed_heavy_0: 475296115
+      greywatch_sword_one_handed_heavy_1: 1165320406
+      greywatch_sword_one_handed_heavy_2: 376986018
+      greywatch_sword_one_handed_heavy_3: 1538855259
+      greywatch_sword_one_handed_heavy_4: -89443415
+      greywatch_sword_one_handed_heavy_5: -1005183688
+      greywatch_sword_one_handed_idle_0: 1912371791
+      greywatch_sword_one_handed_idle_1: -1247583440
+      greywatch_sword_one_handed_idle_2: -1928447114
+      greywatch_sword_one_handed_ready_0: 852531004
+      greywatch_sword_one_handed_ready_1: -2066096817
+      greywatch_sword_one_handed_ready_2: -1974684558
+      greywatch_sword_one_handed_shout_0: -369353877
+      greywatch_sword_one_handed_shout_1: -513959940
+      greywatch_sword_one_handed_shout_2: -1847895859
+      greywatch_sword_one_handed_shout_3: 1821508883
+      greywatch_sword_one_handed_shout_4: 1706033588
+      greywatch_sword_one_handed_spin_0: 1717417199
+      greywatch_sword_one_handed_spin_1: -288524048
+      greywatch_sword_one_handed_spin_2: 1913017004
+      greywatch_sword_one_handed_spin_3: -629735576
+      greywatch_sword_one_handed_spin_4: -991794788
+      greywatch_sword_one_handed_spin_5: 1070265372
+      greywatch_sword_one_handed_spin_6: -1715253618
+      greywatch_sword_one_handed_sweep_0: 276978145
+      greywatch_sword_one_handed_sweep_1: -1262565070
+      greywatch_sword_one_handed_sweep_2: 452401353
+      greywatch_sword_one_handed_sweep_3: 2033518092
+      greywatch_sword_one_handed_sweep_4: 492447829
+      greywatch_sword_one_handed_sweep_5: 558889050
+      greywatch_sword_one_handed_sweep_6: -697782555
+      greywatch_sword_one_handed_sweep_7: 359041427
+      greywatch_sword_one_handed_walk_0: 1942115167
+      greywatch_sword_one_handed_walk_1: 208813819
+      greywatch_sword_one_handed_walk_4: 9393875
+      greywatch_sword_one_handed_walk_5: -1773805714
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

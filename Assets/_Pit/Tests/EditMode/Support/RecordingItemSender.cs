@@ -19,6 +19,8 @@ namespace Pit.Tests.Support
 
         public List<SentEnhancement> Enhancements { get; } = new List<SentEnhancement>();
 
+        public List<(ItemContainerRef Container, int Slot, ContentId ItemId)> LearnedRecipes { get; } = new List<(ItemContainerRef Container, int Slot, ContentId ItemId)>();
+
         /// <summary>The lines of each dismantle deal sent, in order.</summary>
         public List<DismantleRequestLine[]> Dismantles { get; } = new List<DismantleRequestLine[]>();
 
@@ -41,6 +43,11 @@ namespace Pit.Tests.Support
         public void EnhanceItem(ItemContainerRef container, int slot, ContentId itemId, Entity instance, ItemContainerRef scrollContainer, int scrollSlot, ContentId scrollItemId)
         {
             Enhancements.Add(new SentEnhancement(container, slot, itemId, instance, scrollContainer, scrollSlot, scrollItemId));
+        }
+
+        public void LearnRecipe(ItemContainerRef container, int slot, ContentId itemId)
+        {
+            LearnedRecipes.Add((container, slot, itemId));
         }
 
         /// <summary>Returns the deal's number, counted from 1.</summary>

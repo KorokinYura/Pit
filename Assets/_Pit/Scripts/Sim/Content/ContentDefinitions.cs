@@ -439,6 +439,8 @@ namespace Pit.Sim.Content
         /// skill applies an effect.
         /// </summary>
         public int EffectPriority = 1;
+        /// <summary>The recipe an item of kind <see cref="ItemKind.Recipe"/> teaches; required there and only there, and no other item teaches it.</summary>
+        public string? TaughtRecipe;
         public ItemRarity Rarity;
     }
 
@@ -475,6 +477,10 @@ namespace Pit.Sim.Content
         public List<RecipeIngredientDefinition> Ingredients = new List<RecipeIngredientDefinition>();
         public string Result = string.Empty;
         public int ResultCount = 1;
+        /// <summary>Every player knows it, so no item teaches it. Another one is learned from its item, or by nobody while it has none.</summary>
+        public bool IsKnownFromStart;
+        /// <summary>A save from before recipes were learned knows it: it was in the game then.</summary>
+        public bool IsKnownToOldSaves;
     }
 
     public sealed class RecipeIngredientDefinition

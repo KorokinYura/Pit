@@ -91,7 +91,7 @@ Pit is Yura's personal game, made for Yura and, with the [demo](demo.md), for fr
 
 ## 5. Saving
 
-- The whole player state is saved to a JSON file: characters, groups, equipment, inventories, the stash, item upgrades, wallet, quest log, buyback list, active character limit, open locations. **[Yura]**
+- The whole player state is saved to a JSON file: characters, groups, equipment, inventories, the stash, item upgrades, wallet, quest log, buyback list, active character limit, open locations, learned recipes. **[Yura]**
 - **Several save slots**, each a save file of its own with its backup, all sharing the settings. **[Yura]** The save of a game from before the slots is the first one. ([The main menu](new-game-and-tutorial.md#the-main-menu))
 - Skill cooldowns are saved too: a skill cooling down at the save waits out the rest after a load. **[Yura, 2026-12-06]** A swing in progress is not: its cooldown stays spent and its hit is lost (see combat, hit timing). **[builder]**
 - A saved cooldown longer than its skill can have (a basic attack's, the class's or a bow's, at the slowest attack speed, `MinSpeedPercent`, and, where it doesn't shoot, with a pair of weapons, `DualWieldSpeedPercent`; any other skill's longest `CooldownTicks` on the levels up to the one the character knows, since a cooldown may have started before a raise) is cut to that length on load, with a warning, like the other repairs. **[builder]**
@@ -120,7 +120,7 @@ Only the questions that Yura has not answered yet. Undecided things are not desc
 - The stash window's own sort order: the orders it offers and the first one are built as a **[builder]** default, not confirmed by Yura. The order is only the window's, the stash's slots don't move. (See interface-village-windows, The stash window.)
 - The windows' 60 fps run on a quieter PC and whether the reopening frames call for a canvas per window (the windows' p99 ceilings were set with Yura's OK on 2026-12-19, `docs/architecture/measurements.md`). (See interface and graphics.)
 - A click on a village walker is lost where a prop's sprite rectangle (not its drawn pixels) is in front of it. (See world and locations.)
-- Deferred by Yura until there is more content (2026-12-19): a source for `great_axe` and a source for coal (so the long sword and what needs them can be crafted). (See items.) They come with the demo (`docs/plans/roadmap.md`). So does a use for `treated_leather`: it can be crafted, but nothing takes it.
+- Deferred by Yura until there is more content (2026-12-19): a source for `great_axe` and a source for coal (so the long sword and what needs them can be crafted). (See items.) They come with the demo (`docs/plans/roadmap.md`).
 - The charge's raises change only its `Range`: is that enough for a level? (See [skills.md](skills.md), Charge.)
 - The force wave's `ManaCost` stays on every level while its `CooldownTicks` falls: should the cost change too? (See [skills.md](skills.md), Force wave.)
 - A stunned character can still change its gear and hand items over, learn, raise and enhance: should a stun stop these? (See [combat.md](combat.md), Stun.)

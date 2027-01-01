@@ -11,13 +11,14 @@ namespace Pit.Sim.Crafting
     /// <summary>
     /// Crafts and refines with the shared stash only, so it works anytime: a request takes Count * Times of every
     /// ingredient from the stash's plain stacks and adds ResultCount * Times of the result there (fresh items, each
-    /// equipment piece in its own slot). An unknown recipe, Times below 1, a total that doesn't fit an int, or a stash
-    /// short of any ingredient, or without room for the whole result once the ingredients are gone, is rejected with
-    /// CraftRefusals' words and nothing is taken. Each run request emits an ItemCraftedEvent, so the UI can
-    /// tell a craft from other stash changes. Requests are applied in recipe order, then by Times.
+    /// equipment piece in its own slot). An unknown recipe, one that isn't learned (KnownRecipeLookup), Times below 1, a
+    /// total that doesn't fit an int, or a stash short of any ingredient, or without room for the whole result once the
+    /// ingredients are gone, is rejected with CraftRefusals' words and nothing is taken. Each run request emits an
+    /// ItemCraftedEvent, so the UI can tell a craft from other stash changes. Requests are applied in recipe order, then by
+    /// Times.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
-    [UpdateAfter(typeof(DismantleItemSystem))]
+    [UpdateAfter(typeof(LearnRecipeSystem))]
     public partial struct CraftItemSystem : ISystem
     {
         private EntityQuery _requests;
@@ -30,6 +31,7 @@ namespace Pit.Sim.Crafting
             state.RequireForUpdate(_requests);
             state.RequireForUpdate<ContentDatabase>();
             state.RequireForUpdate<SharedStash>();
+            state.RequireForUpdate<LearnedRecipes>();
             // An event entity is created with its whole archetype: one structural change instead of three.
             Span<ComponentType> eventTypes = stackalloc ComponentType[2];
             eventTypes[0] = ComponentType.ReadWrite<ItemCraftedEvent>();
@@ -47,6 +49,7 @@ namespace Pit.Sim.Crafting
             // The rule reads the stash read-only, so a refused craft leaves its change version as it was (requests.md).
             var seen = SystemAPI.GetBufferLookup<InventorySlot>(true);
             var slots = SystemAPI.GetBufferLookup<InventorySlot>();
+            var known = new KnownRecipeLookup(SystemAPI.GetSingletonBuffer<LearnedRecipe>(true));
             int capacity = SystemAPI.GetSingleton<SharedStash>().Capacity;
             var commands = new EntityCommandBuffer(Allocator.Temp);
             var rejections = new CommandRejections(commands);
@@ -63,6 +66,12 @@ namespace Pit.Sim.Crafting
                 }
 
                 ref var recipe = ref content.Value.Recipes[recipeIndex];
+                if (!known.IsKnown(ref recipe))
+                {
+                    rejections.Reject(CraftRefusals.NotLearned);
+                    continue;
+                }
+
                 if (request.Times < 1 || (long)recipe.ResultCount * request.Times > int.MaxValue)
                 {
                     rejections.Reject(CraftRefusals.InvalidCount);

@@ -69,6 +69,7 @@ namespace Pit.UI
             builder.Register<SlotLooks>(Lifetime.Singleton);
             builder.Register<ContentFacts>(Lifetime.Singleton);
             builder.Register<SelectedSets>(Lifetime.Singleton);
+            builder.Register<KnownRecipes>(Lifetime.Singleton);
             builder.Register<ItemSetText>(Lifetime.Singleton);
             builder.Register<ItemText>(Lifetime.Singleton);
             builder.Register<ItemTooltip>(Lifetime.Singleton);
@@ -116,6 +117,7 @@ namespace Pit.UI
             builder.Register(CreateTooltip, Lifetime.Singleton);
             builder.Register<BottomBarReader>(Lifetime.Singleton);
             builder.Register(CreateBottomBar, Lifetime.Singleton);
+            builder.Register<BarNews>(Lifetime.Singleton);
             builder.Register<BottomBarController>(Lifetime.Singleton);
             builder.Register(CreateGroupPanel, Lifetime.Singleton);
             builder.Register<GroupPanelController>(Lifetime.Singleton);

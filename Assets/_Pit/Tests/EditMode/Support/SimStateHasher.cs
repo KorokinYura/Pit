@@ -4,6 +4,7 @@ using System.Linq;
 using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Core;
+using Pit.Sim.Crafting;
 using Pit.Sim.Economy;
 using Pit.Sim.Effects;
 using Pit.Sim.Items;
@@ -26,7 +27,7 @@ namespace Pit.Tests.Support
     /// <summary>
     /// A 64-bit FNV-1a hash of the gameplay state: tick, gold, the active character limit, the stash, every character
     /// (level, xp, control mode, skill bar, inventory with locks, equipment, known skills with their levels, switched-on toggles with their sleep, heal and mana thresholds, search distance, the basic attack setting, appearance, fallen and the tick of its last fall, its body's location, position and rise, on its way back to its group, health, mana with its fraction, position, swing, manual order),
-    /// every group (target mode, location, members in order), the opened locations, every item instance (item, enhancement level), the buyback list, the quest log with progress per objective,
+    /// every group (target mode, location, members in order), the opened locations, the learned recipes, every item instance (item, enhancement level), the buyback list, the quest log with progress per objective,
     /// every enemy (location, health, position, effects, cooldowns, swing, last attacker with the tick of its hit, its target, whether it was led out and the healing not shown yet), every projectile in flight, those of frozen locations too, since when each location is empty and frozen, spawn slot timers, every ground item, the random
     /// state and the id allocator and the watched group; entities ordered by PersistentId, slots by index. Positions are
     /// compared bit for bit; a unit's effects count with their level and strength, its swing with its level, aim,
@@ -185,8 +186,8 @@ namespace Pit.Tests.Support
         }
 
         /// <summary>
-        /// The player's state outside characters: the active character limit, the stash, the buyback list and the quest
-        /// log; each is skipped until the first tick creates it. Buffer lengths are hashed too, so an element can't shift
+        /// The player's state outside characters: the active character limit, the open locations, the learned recipes, the stash, the
+        /// buyback list and the quest log; each is skipped until the first tick creates it. Buffer lengths are hashed too, so an element can't shift
         /// from one list into the next unnoticed.
         /// </summary>
         private void AddPlayerState(SimTestWorld sim)
@@ -204,6 +205,20 @@ namespace Pit.Tests.Support
                 foreach (var location in entities.GetBuffer<OpenedLocation>(openedLocations, true))
                 {
                     ids.Add(location.LocationId.Value);
+                }
+
+                ids.Sort();
+                Add(ids.Count);
+                ids.ForEach(id => Add(id));
+            }
+
+            if (TryGetSingletonEntity<LearnedRecipes>(sim, out var learnedRecipes))
+            {
+                // Sorted, as the open locations.
+                var ids = new List<int>();
+                foreach (var recipe in entities.GetBuffer<LearnedRecipe>(learnedRecipes, true))
+                {
+                    ids.Add(recipe.RecipeId.Value);
                 }
 
                 ids.Sort();

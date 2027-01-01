@@ -35,7 +35,7 @@ namespace Pit.UI.BottomBar
         private readonly ContentAssetIndex _assets;
         private readonly SlotLooks _looks;
         private readonly WindowStack _windows;
-        private readonly Rejections _rejections;
+        private readonly BarNews _news;
         private readonly Controls _controls;
         private readonly KeyNames _keys;
         private readonly UiConfig _config;
@@ -51,7 +51,7 @@ namespace Pit.UI.BottomBar
         // Whose cooldown message shows.
         private Entity _cooling;
 
-        public BottomBarController(BottomBarView view, BottomBarReader reader, CharacterOrders orders, Aiming aiming, ICharacterCommandSender commands, ContentAssetIndex assets, SlotLooks looks, WindowStack windows, Rejections rejections, Controls controls, KeyNames keys, UiConfig config, UiDrag drag, TickClock clock)
+        public BottomBarController(BottomBarView view, BottomBarReader reader, CharacterOrders orders, Aiming aiming, ICharacterCommandSender commands, ContentAssetIndex assets, SlotLooks looks, WindowStack windows, BarNews news, Controls controls, KeyNames keys, UiConfig config, UiDrag drag, TickClock clock)
         {
             _view = view;
             _reader = reader;
@@ -61,7 +61,7 @@ namespace Pit.UI.BottomBar
             _assets = assets;
             _looks = looks;
             _windows = windows;
-            _rejections = rejections;
+            _news = news;
             _controls = controls;
             _keys = keys;
             _config = config;
@@ -461,9 +461,10 @@ namespace Pit.UI.BottomBar
 
         private void ShowRejection()
         {
-            if (_rejections.IsNew)
+            string? newest = _news.Newest();
+            if (newest != null)
             {
-                SayLine(_rejections.Reasons[_rejections.Reasons.Count - 1]);
+                SayLine(newest);
             }
             else if (_now >= _rejectionEnd)
             {

@@ -104,7 +104,8 @@ namespace Pit.Sim.Content
             definitions.Locations.ForEach(location => ids.Npcs.UnionWith(location.Npcs.FindAll(npc => !string.IsNullOrEmpty(npc.Key)).ConvertAll(npc => new ContentId(npc.Key))));
             _keys.CollectIds(definitions.Classes, characterClass => characterClass.Key, "class");
             _keys.CollectIds(definitions.Shops, shop => shop.Key, "shop");
-            _keys.CollectIds(definitions.Recipes, recipe => recipe.Key, "recipe");
+            ids.Recipes = _keys.CollectIds(definitions.Recipes, recipe => recipe.Key, "recipe");
+            ids.StartRecipes = new HashSet<ContentId>(definitions.Recipes.FindAll(recipe => recipe.IsKnownFromStart).ConvertAll(recipe => new ContentId(recipe.Key)));
             _keys.CollectIds(definitions.Sets, set => set.Key, "set");
 
             var builder = new BlobBuilder(Allocator.Temp);

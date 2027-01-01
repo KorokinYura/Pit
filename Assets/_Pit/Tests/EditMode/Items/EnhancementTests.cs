@@ -549,6 +549,18 @@ namespace Pit.Tests.Items
             Assert.That(sim.EntityManager.GetBuffer<InventorySlot>(sim.Stash).Length, Is.EqualTo(0));
         }
 
+        [Test]
+        public void Enhance_ScrollOfMissingContainer_Refused()
+        {
+            using var sim = StashWith("iron_sword", 1, "weapon_scroll", 1);
+
+            sim.Enhance(Stash(sim), 0, sim.InventoryOf(Entity.Null), 0);
+
+            Assert.That(RejectionReason(sim), Is.EqualTo("Item container does not exist."));
+            AssertSlot(sim, Stash(sim), 0, "iron_sword", 1);
+            AssertSlot(sim, Stash(sim), 1, "weapon_scroll", 1);
+        }
+
         /// <summary>In a location the living enhance and the dead don't, with a scroll of their own or the stash's.</summary>
         [Test]
         public void Enhance_DeadMembersGear_Refused()

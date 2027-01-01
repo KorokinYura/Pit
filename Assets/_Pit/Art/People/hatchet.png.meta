@@ -1,0 +1,3150 @@
+fileFormatVersion: 2
+guid: 00bc36f7285728c49bc1dc4061e40d90
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -1803434991992368380
+    second: hatchet_0
+  - first:
+      213: -3735720824201543414
+    second: hatchet_1
+  - first:
+      213: 1415999634588655327
+    second: hatchet_2
+  - first:
+      213: 6780781364084787973
+    second: hatchet_3
+  - first:
+      213: -2273774557072814453
+    second: hatchet_4
+  - first:
+      213: 8033908754313244332
+    second: hatchet_5
+  - first:
+      213: -457211430778018521
+    second: hatchet_6
+  - first:
+      213: 1735850496340249877
+    second: hatchet_7
+  - first:
+      213: -5789868502739972926
+    second: hatchet_8
+  - first:
+      213: 1721113987711218900
+    second: hatchet_9
+  - first:
+      213: 5040358698635197182
+    second: hatchet_10
+  - first:
+      213: 6627888617752783436
+    second: hatchet_11
+  - first:
+      213: 5541197168182917913
+    second: hatchet_12
+  - first:
+      213: -1596552272488378312
+    second: hatchet_13
+  - first:
+      213: 7804295299594489183
+    second: hatchet_14
+  - first:
+      213: -1854618453897096326
+    second: hatchet_15
+  - first:
+      213: 4263566774267861599
+    second: hatchet_16
+  - first:
+      213: -5556274715281981808
+    second: hatchet_17
+  - first:
+      213: -2311796857477078509
+    second: hatchet_18
+  - first:
+      213: -7322715402803988832
+    second: hatchet_19
+  - first:
+      213: 5767036186555594192
+    second: hatchet_20
+  - first:
+      213: -4634650310816221583
+    second: hatchet_21
+  - first:
+      213: -8432484277490103513
+    second: hatchet_22
+  - first:
+      213: -639364950293149199
+    second: hatchet_23
+  - first:
+      213: 6220931664794386537
+    second: hatchet_24
+  - first:
+      213: 5513927057233608118
+    second: hatchet_25
+  - first:
+      213: -4225391481545603391
+    second: hatchet_26
+  - first:
+      213: 4018857456364088383
+    second: hatchet_27
+  - first:
+      213: 3767537819524878420
+    second: hatchet_28
+  - first:
+      213: 2720406603147965604
+    second: hatchet_29
+  - first:
+      213: 1438813075976715702
+    second: hatchet_30
+  - first:
+      213: 4989173288677275528
+    second: hatchet_31
+  - first:
+      213: -1526283206493822110
+    second: hatchet_32
+  - first:
+      213: 8231455964773195217
+    second: hatchet_33
+  - first:
+      213: 1003916652395843789
+    second: hatchet_34
+  - first:
+      213: 6608654526686560011
+    second: hatchet_35
+  - first:
+      213: 1523206709599193940
+    second: hatchet_36
+  - first:
+      213: -7894974934886067697
+    second: hatchet_37
+  - first:
+      213: 8374510534997891870
+    second: hatchet_38
+  - first:
+      213: -3108304793095116726
+    second: hatchet_39
+  - first:
+      213: 7146260372459291205
+    second: hatchet_40
+  - first:
+      213: -7359416835483277178
+    second: hatchet_41
+  - first:
+      213: -1086980530797544523
+    second: hatchet_42
+  - first:
+      213: -5833301593458093856
+    second: hatchet_43
+  - first:
+      213: -8091149715683213328
+    second: hatchet_44
+  - first:
+      213: 1266890107305823465
+    second: hatchet_45
+  - first:
+      213: 4597616610399363760
+    second: hatchet_46
+  - first:
+      213: -3134570256668012925
+    second: hatchet_47
+  - first:
+      213: 1335780388544995469
+    second: hatchet_48
+  - first:
+      213: 6849630627969253690
+    second: hatchet_49
+  - first:
+      213: 9157976947618632071
+    second: hatchet_50
+  - first:
+      213: -5193443007780523323
+    second: hatchet_51
+  - first:
+      213: 1345034343599718453
+    second: hatchet_52
+  - first:
+      213: 607486389448599336
+    second: hatchet_53
+  - first:
+      213: -5241626650958883645
+    second: hatchet_54
+  - first:
+      213: 5929269792400789448
+    second: hatchet_55
+  - first:
+      213: -6545351262159979990
+    second: hatchet_56
+  - first:
+      213: -4210685517897522727
+    second: hatchet_57
+  - first:
+      213: -464152790724771640
+    second: hatchet_58
+  - first:
+      213: 3045031094305357514
+    second: hatchet_59
+  - first:
+      213: -4365851978203457843
+    second: hatchet_60
+  - first:
+      213: -7763507416732966117
+    second: hatchet_61
+  - first:
+      213: 7175621342634243462
+    second: hatchet_62
+  - first:
+      213: -2046337649108885187
+    second: hatchet_63
+  - first:
+      213: -5286604990627929123
+    second: hatchet_64
+  - first:
+      213: 6984581008892041506
+    second: hatchet_65
+  - first:
+      213: -3818963637413157425
+    second: hatchet_66
+  - first:
+      213: 2711638724783034543
+    second: hatchet_67
+  - first:
+      213: -6516095099293212755
+    second: hatchet_68
+  - first:
+      213: 6292392830112765750
+    second: hatchet_69
+  - first:
+      213: -137122127716656383
+    second: hatchet_70
+  - first:
+      213: -1447259409552916108
+    second: hatchet_71
+  - first:
+      213: 1671754857668270658
+    second: hatchet_72
+  - first:
+      213: -429930804688413724
+    second: hatchet_73
+  - first:
+      213: -4381207693374828450
+    second: hatchet_74
+  - first:
+      213: 7147041927502127615
+    second: hatchet_75
+  - first:
+      213: -2867442949869496185
+    second: hatchet_76
+  - first:
+      213: -5185684090224245475
+    second: hatchet_77
+  - first:
+      213: -2412246713528432647
+    second: hatchet_78
+  - first:
+      213: -5094975862547214653
+    second: hatchet_79
+  - first:
+      213: 1118724825272782871
+    second: hatchet_80
+  - first:
+      213: -440433265570384586
+    second: hatchet_81
+  - first:
+      213: -5462505753182931552
+    second: hatchet_82
+  - first:
+      213: -5298303016510065000
+    second: hatchet_83
+  - first:
+      213: -5437458581374602815
+    second: hatchet_84
+  - first:
+      213: -6743336814617109530
+    second: hatchet_85
+  - first:
+      213: -9019804680734798113
+    second: hatchet_86
+  - first:
+      213: 3998331013426165211
+    second: hatchet_87
+  - first:
+      213: 7055555724686764200
+    second: hatchet_88
+  - first:
+      213: -6457135923799365986
+    second: hatchet_89
+  - first:
+      213: 3645469928060755554
+    second: hatchet_90
+  - first:
+      213: 9154132530134380135
+    second: hatchet_91
+  - first:
+      213: 7446111501060760569
+    second: hatchet_92
+  - first:
+      213: -1498025666338101921
+    second: hatchet_93
+  - first:
+      213: 1362219441921331148
+    second: hatchet_94
+  - first:
+      213: 4996908804363011607
+    second: hatchet_95
+  - first:
+      213: -796883807791054197
+    second: hatchet_96
+  - first:
+      213: 8641281986509066847
+    second: hatchet_97
+  - first:
+      213: -6711193359503488297
+    second: hatchet_98
+  - first:
+      213: -1176047691727033204
+    second: hatchet_99
+  - first:
+      213: -3766893388289408949
+    second: hatchet_100
+  - first:
+      213: 5737113690065783250
+    second: hatchet_101
+  - first:
+      213: 2722212551836095935
+    second: hatchet_102
+  - first:
+      213: -7444348755542510341
+    second: hatchet_103
+  - first:
+      213: 5718370765118400443
+    second: hatchet_104
+  - first:
+      213: 3954403800665696047
+    second: hatchet_105
+  - first:
+      213: 5711901576836143925
+    second: hatchet_106
+  - first:
+      213: -9029476079106857903
+    second: hatchet_107
+  - first:
+      213: -3794248767652836455
+    second: hatchet_108
+  - first:
+      213: -7672601571177703730
+    second: hatchet_109
+  - first:
+      213: 7750715143237380462
+    second: hatchet_110
+  - first:
+      213: -7420945088486631525
+    second: hatchet_111
+  - first:
+      213: 7973251958787207514
+    second: hatchet_112
+  - first:
+      213: -161787337832344190
+    second: hatchet_113
+  - first:
+      213: -8544758933742024381
+    second: hatchet_114
+  - first:
+      213: -8274242471850484422
+    second: hatchet_115
+  - first:
+      213: -2642022291290481140
+    second: hatchet_116
+  - first:
+      213: 4889427285518479187
+    second: hatchet_117
+  - first:
+      213: 9115632122083080542
+    second: hatchet_118
+  - first:
+      213: -2804245838834730050
+    second: hatchet_119
+  - first:
+      213: 6410997414461895136
+    second: hatchet_120
+  - first:
+      213: 7921932044310867829
+    second: hatchet_121
+  - first:
+      213: -7989345232285624411
+    second: hatchet_122
+  - first:
+      213: 8559226918943681647
+    second: hatchet_123
+  - first:
+      213: -4889646538597849989
+    second: hatchet_124
+  - first:
+      213: 7017734201506711232
+    second: hatchet_125
+  - first:
+      213: -5949925897775638116
+    second: hatchet_126
+  - first:
+      213: -951375374349709126
+    second: hatchet_127
+  - first:
+      213: 8694101809295448096
+    second: hatchet_128
+  - first:
+      213: -6561628026765221445
+    second: hatchet_129
+  - first:
+      213: 2099920940693858508
+    second: hatchet_130
+  - first:
+      213: 4943070966280136028
+    second: hatchet_131
+  - first:
+      213: -3995013129979926087
+    second: hatchet_132
+  - first:
+      213: -4248746372765008019
+    second: hatchet_133
+  - first:
+      213: 5975566346926860155
+    second: hatchet_134
+  - first:
+      213: 2266905814799319803
+    second: hatchet_135
+  - first:
+      213: -7742613813035610917
+    second: hatchet_136
+  - first:
+      213: 2104623602819117039
+    second: hatchet_137
+  - first:
+      213: -6586609118848784274
+    second: hatchet_138
+  - first:
+      213: -3411043524323529381
+    second: hatchet_139
+  - first:
+      213: 6157122864312834274
+    second: hatchet_140
+  - first:
+      213: 6832639602427268121
+    second: hatchet_141
+  - first:
+      213: 1744995944536195290
+    second: hatchet_142
+  - first:
+      213: 8737499934307296484
+    second: hatchet_143
+  - first:
+      213: 2049580160440914001
+    second: hatchet_144
+  - first:
+      213: 3610722247166228531
+    second: hatchet_145
+  - first:
+      213: -1387915190954915865
+    second: hatchet_146
+  - first:
+      213: 2499388084831570859
+    second: hatchet_147
+  - first:
+      213: 4495122882705796894
+    second: hatchet_148
+  - first:
+      213: 6324662721567995826
+    second: hatchet_149
+  - first:
+      213: -2836220343690116576
+    second: hatchet_150
+  - first:
+      213: -8497044866808140638
+    second: hatchet_151
+  - first:
+      213: -2984512472052214214
+    second: hatchet_152
+  - first:
+      213: 6922021458244934345
+    second: hatchet_153
+  - first:
+      213: 5689274780407844117
+    second: hatchet_154
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: hatchet_one_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 104
+        y: 11
+        width: 23
+        height: 17
+      alignment: 9
+      pivot: {x: -0.3478261, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e517c40a1122bce4baa7e1e38d220e81
+      internalID: 338518552
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_idle_1
+      rect:
+        serializedVersion: 2
+        x: 892
+        y: 38
+        width: 23
+        height: 18
+      alignment: 9
+      pivot: {x: -0.3478261, y: 0.055555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ea9c7bf2dd29cc146a4ace7489eb82a7
+      internalID: 1676605837
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 129
+        y: 11
+        width: 23
+        height: 17
+      alignment: 9
+      pivot: {x: -0.3478261, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4b9ffa6fbbfa00a4bad05594ecfdde2f
+      internalID: -149198570
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_ready_0
+      rect:
+        serializedVersion: 2
+        x: 688
+        y: 36
+        width: 20
+        height: 20
+      alignment: 9
+      pivot: {x: -0.5, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cfaf152185d86bf42b1e927e39b643d3
+      internalID: 334017837
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_ready_1
+      rect:
+        serializedVersion: 2
+        x: 557
+        y: 35
+        width: 20
+        height: 21
+      alignment: 9
+      pivot: {x: -0.5, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bb2367a8030c8f8439c06989af542bac
+      internalID: -1507545430
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 710
+        y: 36
+        width: 20
+        height: 20
+      alignment: 9
+      pivot: {x: -0.5, y: -0.45}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 788b4c7d864829145ac4e7fa2e6cb84f
+      internalID: -1357373720
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_walk_0
+      rect:
+        serializedVersion: 2
+        x: 579
+        y: 35
+        width: 20
+        height: 21
+      alignment: 9
+      pivot: {x: -0.5, y: -0.47619048}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8a8e0c2cba5e2fe4eac0061295fa472d
+      internalID: 524790540
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_walk_1
+      rect:
+        serializedVersion: 2
+        x: 665
+        y: 36
+        width: 21
+        height: 20
+      alignment: 9
+      pivot: {x: -0.52380955, y: -0.45}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eadfb1dcd2b83334eb58a14c98eb4a13
+      internalID: -562108028
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_walk_4
+      rect:
+        serializedVersion: 2
+        x: 623
+        y: 35
+        width: 19
+        height: 21
+      alignment: 9
+      pivot: {x: -0.47368422, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b20702eb7c898ff43963623cb66291ad
+      internalID: -753229068
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_walk_5
+      rect:
+        serializedVersion: 2
+        x: 644
+        y: 35
+        width: 19
+        height: 21
+      alignment: 9
+      pivot: {x: -0.47368422, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 152c130b07a15f24fae4e9824809b1c5
+      internalID: -1339930518
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 11
+        width: 24
+        height: 17
+      alignment: 9
+      pivot: {x: -0.25, y: 0.1764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e578225f02e3ca045b3e5286a37ca5d9
+      internalID: -1812957723
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_die_1
+      rect:
+        serializedVersion: 2
+        x: 417
+        y: 14
+        width: 25
+        height: 14
+      alignment: 9
+      pivot: {x: -0.44, y: -0.9285714}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dfcfc3ed144e4e341adf8874523108c0
+      internalID: 1142793824
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_die_2
+      rect:
+        serializedVersion: 2
+        x: 636
+        y: 16
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: -0.28, y: -1.5833334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9f56b8bc8fc50744d8c1fa5148ea5851
+      internalID: 51482400
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_die_3
+      rect:
+        serializedVersion: 2
+        x: 564
+        y: 15
+        width: 25
+        height: 13
+      alignment: 9
+      pivot: {x: -0.24, y: -1.3846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9ba45c07e02675f4c8262adc603777f4
+      internalID: -1636104447
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 240
+        y: 11
+        width: 11
+        height: 17
+      alignment: 9
+      pivot: {x: -1.2727273, y: -1.882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8a39faabf487a834b924dd1c70866a70
+      internalID: 1690873095
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 15
+        y: 30
+        width: 11
+        height: 26
+      alignment: 9
+      pivot: {x: -0.54545456, y: -1.0384616}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 497e2639de56c7949ad49bfb9185f2b2
+      internalID: -1442476459
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 79
+        y: 0
+        width: 17
+        height: 9
+      alignment: 9
+      pivot: {x: -1.6470588, y: -1.5555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 520820e94eefbd14fb442ad33889d13b
+      internalID: 311249509
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_attack_3
+      rect:
+        serializedVersion: 2
+        x: 385
+        y: 13
+        width: 15
+        height: 15
+      alignment: 9
+      pivot: {x: -1.6, y: 0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4a589637945e18f42aa8c798f6e8c712
+      internalID: 493240176
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 444
+        y: 14
+        width: 25
+        height: 14
+      alignment: 9
+      pivot: {x: -0.44, y: -0.71428573}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 60cd92ab585eece489319bacad04038a
+      internalID: -1172878543
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 245
+        y: 32
+        width: 12
+        height: 24
+      alignment: 9
+      pivot: {x: -0.8333333, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 892ac4e9de2e9e341ae42307096f2376
+      internalID: -682734816
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 259
+        y: 32
+        width: 12
+        height: 24
+      alignment: 9
+      pivot: {x: -0.8333333, y: -0.375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 946ededaefaaee842aabea3ea9e717b1
+      internalID: 1312307347
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 273
+        y: 32
+        width: 12
+        height: 24
+      alignment: 9
+      pivot: {x: -0.8333333, y: -0.41666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ad392c21e1e2d854a9d95ffdd68471fe
+      internalID: -1077980893
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_cast_3
+      rect:
+        serializedVersion: 2
+        x: 287
+        y: 32
+        width: 12
+        height: 24
+      alignment: 9
+      pivot: {x: -0.8333333, y: -0.45833334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cd577f6725e78194f9056a55af6d081e
+      internalID: -910817313
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_cast_4
+      rect:
+        serializedVersion: 2
+        x: 315
+        y: 32
+        width: 11
+        height: 24
+      alignment: 9
+      pivot: {x: -1, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 55552f17047d50646b474073a8842b5c
+      internalID: -990399387
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 328
+        y: 32
+        width: 11
+        height: 24
+      alignment: 9
+      pivot: {x: -1, y: -0.5416667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6ce889f0ab3a94c418e65c9beee8b908
+      internalID: -1853438961
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_cast_6
+      rect:
+        serializedVersion: 2
+        x: 341
+        y: 32
+        width: 10
+        height: 24
+      alignment: 9
+      pivot: {x: -1.1, y: -0.5833333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 207ee39780fca2242ba0c4fc8ba3408f
+      internalID: 229443776
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_cast_7
+      rect:
+        serializedVersion: 2
+        x: 353
+        y: 32
+        width: 10
+        height: 24
+      alignment: 9
+      pivot: {x: -1.1, y: -0.625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9d516361b1918894f9ce6e57d746e02d
+      internalID: -1248379336
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_cast_8
+      rect:
+        serializedVersion: 2
+        x: 365
+        y: 32
+        width: 10
+        height: 24
+      alignment: 9
+      pivot: {x: -1.1, y: -0.6666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8fb630cf28948c64eaeffe2d82d77977
+      internalID: -1937755164
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_cast_9
+      rect:
+        serializedVersion: 2
+        x: 377
+        y: 32
+        width: 10
+        height: 24
+      alignment: 9
+      pivot: {x: -1.1, y: -0.7083333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0808dc7fb645bfe4dafb10230e8e41fc
+      internalID: 1281845562
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_cast_10
+      rect:
+        serializedVersion: 2
+        x: 389
+        y: 32
+        width: 10
+        height: 24
+      alignment: 9
+      pivot: {x: -1.1, y: -0.75}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6917c57f945d6e5469048fea484ae9ee
+      internalID: 753763805
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_cast_11
+      rect:
+        serializedVersion: 2
+        x: 401
+        y: 32
+        width: 10
+        height: 24
+      alignment: 9
+      pivot: {x: -1.1, y: -0.7916667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f7495bb023866ee49bcba5cf7f851182
+      internalID: 1476025747
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_cast_12
+      rect:
+        serializedVersion: 2
+        x: 413
+        y: 32
+        width: 9
+        height: 24
+      alignment: 9
+      pivot: {x: -1.3333334, y: -0.8333333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b9afef6aecd06e24bb917e934f9fbe2d
+      internalID: 1236322778
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_cast_13
+      rect:
+        serializedVersion: 2
+        x: 424
+        y: 32
+        width: 9
+        height: 24
+      alignment: 9
+      pivot: {x: -1.2222222, y: -0.875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b78749baf2651d74b86df19cf7d0d6a1
+      internalID: -534002208
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_cast_14
+      rect:
+        serializedVersion: 2
+        x: 435
+        y: 32
+        width: 9
+        height: 24
+      alignment: 9
+      pivot: {x: -1.2222222, y: -0.9166667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1b2a555a94dbbc14c849af1d7c9359bc
+      internalID: 1871100623
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_cast_15
+      rect:
+        serializedVersion: 2
+        x: 446
+        y: 32
+        width: 9
+        height: 24
+      alignment: 9
+      pivot: {x: -1.2222222, y: -0.9583333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c8e6c8d4cf3667a41a6358fd7476259a
+      internalID: -1410392310
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_cast_16
+      rect:
+        serializedVersion: 2
+        x: 149
+        y: 31
+        width: 9
+        height: 25
+      alignment: 9
+      pivot: {x: -1.2222222, y: -0.96}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f14d9c4541ae5114597702bddcaa67f4
+      internalID: -1556997829
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_cast_17
+      rect:
+        serializedVersion: 2
+        x: 160
+        y: 31
+        width: 9
+        height: 25
+      alignment: 9
+      pivot: {x: -1.2222222, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 567a3a79bfafec0499bac4046cf1d37d
+      internalID: 1073994697
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_cast_18
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 30
+        width: 10
+        height: 26
+      alignment: 9
+      pivot: {x: -1, y: -0.96153843}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2e60dac8a433c684eb45e351676086c9
+      internalID: 1248375296
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_cast_19
+      rect:
+        serializedVersion: 2
+        x: 137
+        y: 31
+        width: 10
+        height: 25
+      alignment: 9
+      pivot: {x: -1, y: -1.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 67ee0295945f91946abeff244ba1307f
+      internalID: -1731231043
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_cast_20
+      rect:
+        serializedVersion: 2
+        x: 40
+        y: 30
+        width: 9
+        height: 26
+      alignment: 9
+      pivot: {x: -1.1111112, y: -1.0384616}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5eb9e5fb462c45a4b9215074b2509e96
+      internalID: 2118096633
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_cast_21
+      rect:
+        serializedVersion: 2
+        x: 51
+        y: 30
+        width: 9
+        height: 26
+      alignment: 9
+      pivot: {x: -1.1111112, y: -1.0769231}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2fead5bb586fb6b45aca27e03c59b9f9
+      internalID: -2126681939
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_cast_22
+      rect:
+        serializedVersion: 2
+        x: 171
+        y: 31
+        width: 9
+        height: 25
+      alignment: 9
+      pivot: {x: -1.1111112, y: -1.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4fb3526c2d71dc049a2f0bc4848d8a6d
+      internalID: 658447459
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_cast_23
+      rect:
+        serializedVersion: 2
+        x: 475
+        y: 33
+        width: 14
+        height: 23
+      alignment: 9
+      pivot: {x: -1.1428572, y: -1.0869565}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c6f99f069a47f8b43b5f596e669a7b28
+      internalID: 1712956956
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_cast_24
+      rect:
+        serializedVersion: 2
+        x: 591
+        y: 15
+        width: 25
+        height: 13
+      alignment: 9
+      pivot: {x: -0.76, y: -1.4615384}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1e62d8d2a28b21b4e948b22d8b5f30e1
+      internalID: -972534663
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_cast_25
+      rect:
+        serializedVersion: 2
+        x: 253
+        y: 12
+        width: 24
+        height: 16
+      alignment: 9
+      pivot: {x: -0.625, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8b0cfa089b0aaf14c9c1b6175ddd63ac
+      internalID: -23619096
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_cast_26
+      rect:
+        serializedVersion: 2
+        x: 917
+        y: 38
+        width: 23
+        height: 18
+      alignment: 9
+      pivot: {x: -0.5217391, y: -0.7222222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8ae8c004250806a4caf923270b179cb0
+      internalID: 1151022102
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 663
+        y: 16
+        width: 23
+        height: 12
+      alignment: 9
+      pivot: {x: 0.3478261, y: -0.9166667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a589d61dc6b21e0459ee62202f64ae9f
+      internalID: -1878514779
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 471
+        y: 14
+        width: 25
+        height: 14
+      alignment: 9
+      pivot: {x: 0.64, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c976b10117b8c3a4aae6efc3a1ece781
+      internalID: 2121107757
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 774
+        y: 17
+        width: 18
+        height: 11
+      alignment: 9
+      pivot: {x: 1, y: -1.4545455}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1848c6b8e6bb2c342a3c69f2f27cd500
+      internalID: 2012513102
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 204
+        y: 11
+        width: 20
+        height: 17
+      alignment: 9
+      pivot: {x: 0.25, y: -0.11764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0a4b9e58a2c85c243beda0b97be08f58
+      internalID: 1932088906
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 402
+        y: 13
+        width: 13
+        height: 15
+      alignment: 9
+      pivot: {x: -1.4615384, y: 0.06666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8d2c24a3ff726d04db5d215b96c29698
+      internalID: -1048151481
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 698
+        y: 17
+        width: 26
+        height: 11
+      alignment: 9
+      pivot: {x: -0.6923077, y: -0.54545456}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d4aa2f5e3b3e7f048aaacb4feb06a0fa
+      internalID: -1305831732
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 794
+        y: 18
+        width: 26
+        height: 10
+      alignment: 9
+      pivot: {x: -0.7692308, y: -1.7}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cc617b8733f0afd439dae7ae2c2e6aec
+      internalID: 1869038130
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 942
+        y: 38
+        width: 23
+        height: 18
+      alignment: 9
+      pivot: {x: -0.47826087, y: -0.6111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fe85eb05049eb174e9d9dc13dc4ad42f
+      internalID: 1877416840
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 905
+        y: 18
+        width: 23
+        height: 10
+      alignment: 9
+      pivot: {x: -0.5652174, y: -0.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2e85a1befc6d6714b9063ce4b2d6c31d
+      internalID: -132959223
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 753
+        y: 17
+        width: 19
+        height: 11
+      alignment: 9
+      pivot: {x: -0.7368421, y: -1.8181819}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f8746affae3b89b4d8d55b8207392c3f
+      internalID: -968700088
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 1001
+        y: 18
+        width: 10
+        height: 10
+      alignment: 9
+      pivot: {x: 2.3, y: -2.3}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fec4b28172d8dae4cb224881f23c2bf8
+      internalID: 952019527
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 930
+        y: 18
+        width: 17
+        height: 10
+      alignment: 9
+      pivot: {x: 2.3529413, y: -0.9}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aa956311f41db9b41b543e0538b96678
+      internalID: -168770469
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 688
+        y: 16
+        width: 8
+        height: 12
+      alignment: 9
+      pivot: {x: -0.25, y: -0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 411373e3f4779044d9a290c3a6373a44
+      internalID: -1058010688
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 878
+        y: 18
+        width: 25
+        height: 10
+      alignment: 9
+      pivot: {x: -0.6, y: -0.9}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c465c28a06a11fa45beba6f7678ca580
+      internalID: 1394757139
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_spin_6
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 25
+        height: 9
+      alignment: 9
+      pivot: {x: -0.68, y: -1.4444444}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f1fc353fdec5b2d41bda1fd02e70e114
+      internalID: 814552073
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 110
+        y: 31
+        width: 12
+        height: 25
+      alignment: 9
+      pivot: {x: -1.1666666, y: -0.68}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2afcd75254b29d64089876f6c758a2d0
+      internalID: -731309269
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 95
+        y: 31
+        width: 13
+        height: 25
+      alignment: 9
+      pivot: {x: -0.23076923, y: -1.28}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c54ce3140817d2a45a767cd4ae662148
+      internalID: 1428578223
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 491
+        y: 34
+        width: 20
+        height: 22
+      alignment: 9
+      pivot: {x: 0.2, y: -1.5454545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 51f2adaae79b926458cfecf98f7ee0f7
+      internalID: 1921553686
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 949
+        y: 18
+        width: 17
+        height: 10
+      alignment: 9
+      pivot: {x: -1.6470588, y: -0.9}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9e4733bf57c73e74ca019a63db000505
+      internalID: -1468123103
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 359
+        y: 13
+        width: 24
+        height: 15
+      alignment: 9
+      pivot: {x: -0.75, y: 0.26666668}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0b806380975609a4992740012826eda7
+      internalID: 2014298750
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 498
+        y: 14
+        width: 25
+        height: 14
+      alignment: 9
+      pivot: {x: -0.44, y: -0.64285713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5dc9f9acf49abb04d98a18d25f0c8444
+      internalID: -284148182
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 229
+        y: 32
+        width: 14
+        height: 24
+      alignment: 9
+      pivot: {x: -0.64285713, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8f5797bd6d93f724fa862de226037c10
+      internalID: -504790425
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 726
+        y: 17
+        width: 25
+        height: 11
+      alignment: 9
+      pivot: {x: -0.8, y: -1.6363636}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5df4144755066424a92743d1210753e5
+      internalID: 199808708
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 457
+        y: 33
+        width: 16
+        height: 23
+      alignment: 9
+      pivot: {x: -1.1875, y: -0.9130435}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5f2fcd957fb0626408c042f8167ec8ea
+      internalID: -880774889
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 967
+        y: 38
+        width: 22
+        height: 18
+      alignment: 9
+      pivot: {x: -0.5, y: -0.6111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 908dc6e6e65721a4aa4abd893dadd21e
+      internalID: 1373795618
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_shout_0
+      rect:
+        serializedVersion: 2
+        x: 601
+        y: 35
+        width: 20
+        height: 21
+      alignment: 9
+      pivot: {x: -0.5, y: -0.3809524}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7c317343fa3042c42b39db09323216fc
+      internalID: -412790211
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 124
+        y: 31
+        width: 11
+        height: 25
+      alignment: 9
+      pivot: {x: -1.3636364, y: -0.88}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bab084f902f3af74c84245fec10978f7
+      internalID: -1314590945
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 62
+        y: 30
+        width: 9
+        height: 26
+      alignment: 9
+      pivot: {x: -1.4444444, y: -1.1153846}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8ff250079fea1944b8ff6d25661509da
+      internalID: -465193528
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 182
+        y: 31
+        width: 9
+        height: 25
+      alignment: 9
+      pivot: {x: -1.4444444, y: -1.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 243586ad773ca5741a892ecdf1f7860d
+      internalID: -854628521
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_shout_4
+      rect:
+        serializedVersion: 2
+        x: 301
+        y: 32
+        width: 12
+        height: 24
+      alignment: 9
+      pivot: {x: -1.25, y: -0.9583333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fcd81318adf6e724db832a8826bbdf09
+      internalID: 1550110906
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_dual_idle_0
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 11
+        width: 24
+        height: 17
+      alignment: 9
+      pivot: {x: -0.33333334, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8116bfcda057fa64cbf9550905de94e6
+      internalID: 759501806
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_dual_idle_1
+      rect:
+        serializedVersion: 2
+        x: 279
+        y: 12
+        width: 24
+        height: 16
+      alignment: 9
+      pivot: {x: -0.33333334, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a9971dc2833e49c47a40b4b8c830dee7
+      internalID: -1391922547
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_dual_idle_2
+      rect:
+        serializedVersion: 2
+        x: 52
+        y: 11
+        width: 24
+        height: 17
+      alignment: 9
+      pivot: {x: -0.33333334, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6f8272821ffa12b4296038a1c12de6cd
+      internalID: 279408769
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_dual_ready_0
+      rect:
+        serializedVersion: 2
+        x: 732
+        y: 37
+        width: 21
+        height: 19
+      alignment: 9
+      pivot: {x: -0.47619048, y: -0.47368422}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dfc75381ec79f97489cc8551181e8a7e
+      internalID: 2104225558
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_dual_ready_1
+      rect:
+        serializedVersion: 2
+        x: 755
+        y: 37
+        width: 21
+        height: 19
+      alignment: 9
+      pivot: {x: -0.47619048, y: -0.47368422}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6501a4e1050d4ef4a8f1a116d2fe16ab
+      internalID: 1991343393
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_dual_ready_2
+      rect:
+        serializedVersion: 2
+        x: 778
+        y: 37
+        width: 21
+        height: 19
+      alignment: 9
+      pivot: {x: -0.47619048, y: -0.42105263}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7fc99b576fac43243964b1e35489e7f6
+      internalID: 869337095
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_dual_walk_0
+      rect:
+        serializedVersion: 2
+        x: 801
+        y: 37
+        width: 21
+        height: 19
+      alignment: 9
+      pivot: {x: -0.47619048, y: -0.5263158}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 43fd9a972dff52b469224f665ca289d0
+      internalID: 464079757
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_dual_walk_1
+      rect:
+        serializedVersion: 2
+        x: 991
+        y: 38
+        width: 22
+        height: 18
+      alignment: 9
+      pivot: {x: -0.5, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9399b4c06f1aa9f4c9d2877d1910ee2f
+      internalID: 338329214
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_dual_walk_4
+      rect:
+        serializedVersion: 2
+        x: 870
+        y: 37
+        width: 20
+        height: 19
+      alignment: 9
+      pivot: {x: -0.45, y: -0.47368422}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1740d520dd0be314589a36153b237e96
+      internalID: 561533074
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_dual_die_0
+      rect:
+        serializedVersion: 2
+        x: 78
+        y: 11
+        width: 24
+        height: 17
+      alignment: 9
+      pivot: {x: -0.29166666, y: 0.1764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 412ea7ed748d75d44b823ef79fa69a13
+      internalID: -1063549362
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_dual_attack_0
+      rect:
+        serializedVersion: 2
+        x: 73
+        y: 30
+        width: 9
+        height: 26
+      alignment: 9
+      pivot: {x: -1, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b74e5ae2839105c44a05f55249e779a7
+      internalID: -506378777
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_dual_attack_1
+      rect:
+        serializedVersion: 2
+        x: 98
+        y: 0
+        width: 17
+        height: 9
+      alignment: 9
+      pivot: {x: -1.5882353, y: -1.5555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6e0b119fc2aba964d93c1ee561b08e87
+      internalID: -1531281971
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_dual_attack_2
+      rect:
+        serializedVersion: 2
+        x: 546
+        y: 14
+        width: 16
+        height: 14
+      alignment: 9
+      pivot: {x: -1.4375, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 03adef8af5450334499f41c6a190e1df
+      internalID: -1202723695
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_dual_attack_3
+      rect:
+        serializedVersion: 2
+        x: 154
+        y: 11
+        width: 23
+        height: 17
+      alignment: 9
+      pivot: {x: -0.3478261, y: -0.1764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4ceb842394390b741829450ffcc63609
+      internalID: 918254711
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_dual_attack_4
+      rect:
+        serializedVersion: 2
+        x: 305
+        y: 13
+        width: 25
+        height: 15
+      alignment: 9
+      pivot: {x: -0.2, y: -0.8}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 252b4251128ce474c918dc0c66be2997
+      internalID: 1110826385
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_dual_attack_5
+      rect:
+        serializedVersion: 2
+        x: 618
+        y: 15
+        width: 16
+        height: 13
+      alignment: 9
+      pivot: {x: -0.8125, y: -1.3076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: da7c68c64a0ed39409e94090931ce9cc
+      internalID: -1788679172
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_dual_attack_6
+      rect:
+        serializedVersion: 2
+        x: 824
+        y: 37
+        width: 21
+        height: 19
+      alignment: 9
+      pivot: {x: -0.47619048, y: -0.5263158}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fbef24cef2f38064f87cfbdc1f52385a
+      internalID: 995436278
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_dual_spin_0
+      rect:
+        serializedVersion: 2
+        x: 54
+        y: 0
+        width: 23
+        height: 9
+      alignment: 9
+      pivot: {x: -0.5217391, y: -1.2222222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6724653465c264646a4e86d0f2a4b7fc
+      internalID: 511238521
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_dual_spin_1
+      rect:
+        serializedVersion: 2
+        x: 525
+        y: 14
+        width: 19
+        height: 14
+      alignment: 9
+      pivot: {x: -0.68421054, y: -1.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e7650f1905281da4c8df2b4be4c8b802
+      internalID: -10287932
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_dual_spin_2
+      rect:
+        serializedVersion: 2
+        x: 987
+        y: 18
+        width: 12
+        height: 10
+      alignment: 9
+      pivot: {x: 1.9166666, y: -2.7}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 749f91ce1b6d7c645a48744797652aac
+      internalID: -458592094
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_dual_spin_3
+      rect:
+        serializedVersion: 2
+        x: 968
+        y: 18
+        width: 17
+        height: 10
+      alignment: 9
+      pivot: {x: 2.2941177, y: -1.3}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e0c9b866288b1f74e97b3e82dc9ce51c
+      internalID: 1029388863
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_dual_spin_4
+      rect:
+        serializedVersion: 2
+        x: 117
+        y: 0
+        width: 8
+        height: 9
+      alignment: 9
+      pivot: {x: -0.25, y: -0.7777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b323c231f214d3242b803b4e4fc2b45b
+      internalID: -764944434
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_dual_spin_5
+      rect:
+        serializedVersion: 2
+        x: 27
+        y: 0
+        width: 25
+        height: 9
+      alignment: 9
+      pivot: {x: -0.56, y: -1.5555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 098235c1d3a397340a55fd49db94be99
+      internalID: -1174857560
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_dual_spin_6
+      rect:
+        serializedVersion: 2
+        x: 822
+        y: 18
+        width: 26
+        height: 10
+      alignment: 9
+      pivot: {x: -0.61538464, y: -1.7}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 667312ca12672ab40a41c3b420e80d19
+      internalID: 1612351493
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_dual_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 226
+        y: 11
+        width: 12
+        height: 17
+      alignment: 9
+      pivot: {x: -1.1666666, y: -1.6470588}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e649b1d866ce6364c8eff7711afe8725
+      internalID: -130221011
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_dual_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 30
+        width: 9
+        height: 26
+      alignment: 9
+      pivot: {x: -0.8888889, y: -1.1538461}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b24ad7a899a7be64bb62bbcf77afce9f
+      internalID: -1509742922
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_dual_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 30
+        width: 13
+        height: 26
+      alignment: 9
+      pivot: {x: -0.30769232, y: -1.1923077}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cc09743716a9d3a48b3cbcfa317e2df4
+      internalID: -994737858
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_dual_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 850
+        y: 18
+        width: 26
+        height: 10
+      alignment: 9
+      pivot: {x: -0.7307692, y: -1.7}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f83fdf10d8363db4c848d2b44a66a962
+      internalID: 154214038
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_dual_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 332
+        y: 13
+        width: 25
+        height: 15
+      alignment: 9
+      pivot: {x: -0.68, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f0a9f2568813ebe489d7b093ae8384fe
+      internalID: 2111516929
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_dual_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 179
+        y: 11
+        width: 23
+        height: 17
+      alignment: 9
+      pivot: {x: -0.4347826, y: -0.5882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 46c4fc6ae7cbad447b5ab8f80f85e6ff
+      internalID: -1330876255
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_dual_double_3
+      rect:
+        serializedVersion: 2
+        x: 534
+        y: 35
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: -0.85714287, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b6d992ebc472ae940bfb22af04d03ead
+      internalID: -1496190005
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_dual_double_4
+      rect:
+        serializedVersion: 2
+        x: 212
+        y: 32
+        width: 15
+        height: 24
+      alignment: 9
+      pivot: {x: -0.53333336, y: -0.625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1b07f519094830d4388b9a85fa766aa2
+      internalID: 409433901
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_dual_double_5
+      rect:
+        serializedVersion: 2
+        x: 193
+        y: 32
+        width: 17
+        height: 24
+      alignment: 9
+      pivot: {x: -0.3529412, y: -0.5416667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b0c570eedd1943548aa8fef2bc465156
+      internalID: 184252113
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_dual_double_6
+      rect:
+        serializedVersion: 2
+        x: 513
+        y: 34
+        width: 19
+        height: 22
+      alignment: 9
+      pivot: {x: -0.31578946, y: -0.54545456}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5b67c7190c655a5458f612bf5ebcf86f
+      internalID: -1337239875
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_dual_shout_0
+      rect:
+        serializedVersion: 2
+        x: 847
+        y: 37
+        width: 21
+        height: 19
+      alignment: 9
+      pivot: {x: -0.47619048, y: -0.42105263}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 91f22ead7a8307045b1b5acae87b8aa4
+      internalID: 1265593357
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 19e955979bd86dc428f2a0dd0b28ffe4
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      hatchet_dual_attack_0: -506378777
+      hatchet_dual_attack_1: -1531281971
+      hatchet_dual_attack_2: -1202723695
+      hatchet_dual_attack_3: 918254711
+      hatchet_dual_attack_4: 1110826385
+      hatchet_dual_attack_5: -1788679172
+      hatchet_dual_attack_6: 995436278
+      hatchet_dual_die_0: -1063549362
+      hatchet_dual_double_3: -1496190005
+      hatchet_dual_double_4: 409433901
+      hatchet_dual_double_5: 184252113
+      hatchet_dual_double_6: -1337239875
+      hatchet_dual_heavy_0: -130221011
+      hatchet_dual_heavy_1: -1509742922
+      hatchet_dual_heavy_2: -994737858
+      hatchet_dual_heavy_3: 154214038
+      hatchet_dual_heavy_4: 2111516929
+      hatchet_dual_heavy_5: -1330876255
+      hatchet_dual_idle_0: 759501806
+      hatchet_dual_idle_1: -1391922547
+      hatchet_dual_idle_2: 279408769
+      hatchet_dual_ready_0: 2104225558
+      hatchet_dual_ready_1: 1991343393
+      hatchet_dual_ready_2: 869337095
+      hatchet_dual_shout_0: 1265593357
+      hatchet_dual_spin_0: 511238521
+      hatchet_dual_spin_1: -10287932
+      hatchet_dual_spin_2: -458592094
+      hatchet_dual_spin_3: 1029388863
+      hatchet_dual_spin_4: -764944434
+      hatchet_dual_spin_5: -1174857560
+      hatchet_dual_spin_6: 1612351493
+      hatchet_dual_walk_0: 464079757
+      hatchet_dual_walk_1: 338329214
+      hatchet_dual_walk_4: 561533074
+      hatchet_one_handed_attack_0: 1690873095
+      hatchet_one_handed_attack_1: -1442476459
+      hatchet_one_handed_attack_2: 311249509
+      hatchet_one_handed_attack_3: 493240176
+      hatchet_one_handed_attack_4: -1172878543
+      hatchet_one_handed_cast_0: -682734816
+      hatchet_one_handed_cast_1: 1312307347
+      hatchet_one_handed_cast_10: 753763805
+      hatchet_one_handed_cast_11: 1476025747
+      hatchet_one_handed_cast_12: 1236322778
+      hatchet_one_handed_cast_13: -534002208
+      hatchet_one_handed_cast_14: 1871100623
+      hatchet_one_handed_cast_15: -1410392310
+      hatchet_one_handed_cast_16: -1556997829
+      hatchet_one_handed_cast_17: 1073994697
+      hatchet_one_handed_cast_18: 1248375296
+      hatchet_one_handed_cast_19: -1731231043
+      hatchet_one_handed_cast_2: -1077980893
+      hatchet_one_handed_cast_20: 2118096633
+      hatchet_one_handed_cast_21: -2126681939
+      hatchet_one_handed_cast_22: 658447459
+      hatchet_one_handed_cast_23: 1712956956
+      hatchet_one_handed_cast_24: -972534663
+      hatchet_one_handed_cast_25: -23619096
+      hatchet_one_handed_cast_26: 1151022102
+      hatchet_one_handed_cast_3: -910817313
+      hatchet_one_handed_cast_4: -990399387
+      hatchet_one_handed_cast_5: -1853438961
+      hatchet_one_handed_cast_6: 229443776
+      hatchet_one_handed_cast_7: -1248379336
+      hatchet_one_handed_cast_8: -1937755164
+      hatchet_one_handed_cast_9: 1281845562
+      hatchet_one_handed_die_0: -1812957723
+      hatchet_one_handed_die_1: 1142793824
+      hatchet_one_handed_die_2: 51482400
+      hatchet_one_handed_die_3: -1636104447
+      hatchet_one_handed_double_4: -504790425
+      hatchet_one_handed_double_5: 199808708
+      hatchet_one_handed_double_6: -880774889
+      hatchet_one_handed_double_7: 1373795618
+      hatchet_one_handed_heavy_0: -731309269
+      hatchet_one_handed_heavy_1: 1428578223
+      hatchet_one_handed_heavy_2: 1921553686
+      hatchet_one_handed_heavy_3: -1468123103
+      hatchet_one_handed_heavy_4: 2014298750
+      hatchet_one_handed_heavy_5: -284148182
+      hatchet_one_handed_idle_0: 338518552
+      hatchet_one_handed_idle_1: 1676605837
+      hatchet_one_handed_idle_2: -149198570
+      hatchet_one_handed_ready_0: 334017837
+      hatchet_one_handed_ready_1: -1507545430
+      hatchet_one_handed_ready_2: -1357373720
+      hatchet_one_handed_shout_0: -412790211
+      hatchet_one_handed_shout_1: -1314590945
+      hatchet_one_handed_shout_2: -465193528
+      hatchet_one_handed_shout_3: -854628521
+      hatchet_one_handed_shout_4: 1550110906
+      hatchet_one_handed_spin_0: -132959223
+      hatchet_one_handed_spin_1: -968700088
+      hatchet_one_handed_spin_2: 952019527
+      hatchet_one_handed_spin_3: -168770469
+      hatchet_one_handed_spin_4: -1058010688
+      hatchet_one_handed_spin_5: 1394757139
+      hatchet_one_handed_spin_6: 814552073
+      hatchet_one_handed_sweep_0: -1878514779
+      hatchet_one_handed_sweep_1: 2121107757
+      hatchet_one_handed_sweep_2: 2012513102
+      hatchet_one_handed_sweep_3: 1932088906
+      hatchet_one_handed_sweep_4: -1048151481
+      hatchet_one_handed_sweep_5: -1305831732
+      hatchet_one_handed_sweep_6: 1869038130
+      hatchet_one_handed_sweep_7: 1877416840
+      hatchet_one_handed_walk_0: 524790540
+      hatchet_one_handed_walk_1: -562108028
+      hatchet_one_handed_walk_4: -753229068
+      hatchet_one_handed_walk_5: -1339930518
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

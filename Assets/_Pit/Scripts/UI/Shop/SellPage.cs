@@ -113,7 +113,7 @@ namespace Pit.UI.Shop
             var data = _stash.Snapshot;
             var shop = Reader.Snapshot;
             // Each version only grows, so their sum changes when any did.
-            if (View.Goods.Place(_order.Count, _order.Version + shop.Version + List.Version + FilterVersion))
+            if (View.Goods.Place(_order.Count, _order.Version + shop.Version + List.Version + FilterVersion + View.LooksVersion))
             {
                 var stash = data.Value;
                 for (int i = 0; i < View.Goods.ViewCount; i++)

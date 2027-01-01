@@ -62,6 +62,7 @@ namespace Pit.Tests.UI
             Assert.That(_categories.Categorize(ItemKind.Equipment, EquipmentType.Earring), Is.EqualTo(ItemCategory.Jewelry));
             Assert.That(_categories.Categorize(ItemKind.Consumable, EquipmentType.None), Is.EqualTo(ItemCategory.Consumables));
             Assert.That(_categories.Categorize(ItemKind.SkillBook, EquipmentType.None), Is.EqualTo(ItemCategory.ScrollsAndBooks));
+            Assert.That(_categories.Categorize(ItemKind.Recipe, EquipmentType.None), Is.EqualTo(ItemCategory.ScrollsAndBooks));
             Assert.That(_categories.Categorize(ItemKind.Part, EquipmentType.None), Is.EqualTo(ItemCategory.Materials));
         }
 

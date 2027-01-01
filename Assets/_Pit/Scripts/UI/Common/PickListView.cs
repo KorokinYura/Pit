@@ -14,27 +14,30 @@ namespace Pit.UI.Common
     {
         private readonly TMP_Text _count;
         private readonly UiConfig _config;
+        private readonly SlotLooks _looks;
         private readonly int _columns;
         // As last drawn; -1 for nothing since it was made or forgotten.
         private int _lines = -1;
         private int _capacity = -1;
 
         /// <param name="grid">Attached with <paramref name="columns"/> columns.</param>
-        public PickListView(SlotGrid grid, TMP_Text count, int columns, UiConfig config)
+        public PickListView(SlotGrid grid, TMP_Text count, int columns, UiConfig config, SlotLooks looks)
         {
             Grid = grid;
             _count = count;
             _columns = columns;
             _config = config;
+            _looks = looks;
             count.color = config.TextColor;
         }
 
         public SlotGrid Grid { get; }
 
-        /// <summary>Its lines from the first slot, then empty slots up to its places' end; only when they changed.</summary>
+        /// <summary>Its lines from the first slot, then empty slots up to its places' end; only when they or their looks changed.</summary>
         public void Draw(PickList list, ItemPlace place)
         {
-            if (!Grid.Place(Places(list), list.Version))
+            // Both versions only grow, so their sum changes when either did.
+            if (!Grid.Place(Places(list), list.Version + _looks.Version))
             {
                 return;
             }

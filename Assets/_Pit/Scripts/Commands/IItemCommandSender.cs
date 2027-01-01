@@ -32,6 +32,12 @@ namespace Pit.Commands
         void EnhanceItem(ItemContainerRef container, int slot, ContentId itemId, Entity instance, ItemContainerRef scrollContainer, int scrollSlot, ContentId scrollItemId);
 
         /// <summary>
+        /// The player learns the recipe that the item in this slot teaches, one of it used up: from the stash, or from a living
+        /// character's bag wherever it is.
+        /// </summary>
+        void LearnRecipe(ItemContainerRef container, int slot, ContentId itemId);
+
+        /// <summary>
         /// Dismantles the listed stash slots into crystals as one deal (all or none); each line names the item and the
         /// instance the player listed there. Returns the deal's id, the key of ShopDealAnswers.Dismantle.
         /// </summary>

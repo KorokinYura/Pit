@@ -26,6 +26,7 @@ namespace Pit.Sim.Content
         {
             var sorted = _keys.SortById(definitions, item => item.Key);
             var array = builder.Allocate(ref root.Items, sorted.Count);
+            var taught = new HashSet<ContentId>();
             for (int i = 0; i < sorted.Count; i++)
             {
                 var definition = sorted[i];
@@ -50,6 +51,7 @@ namespace Pit.Sim.Content
                 entry.MaxEnhancementLevel = definition.MaxEnhancementLevel;
                 entry.ScrollCategory = definition.ScrollCategory;
                 entry.ScrollType = definition.ScrollType;
+                entry.TaughtRecipeId = BuildTaughtRecipe(definition, taught, ids);
                 entry.SetId = setOfItem.TryGetValue(entry.Id, out var setId) ? setId : default;
                 BuildItemModifiers(ref builder, ref entry.Modifiers, definition.Modifiers, entry.Id);
                 BuildItemModifiers(ref builder, ref entry.EnhancementModifiers, definition.EnhancementModifiers, entry.Id);
@@ -150,6 +152,36 @@ namespace Pit.Sim.Content
             }
 
             return skillId;
+        }
+
+        /// <summary>
+        /// A recipe item, and no other, teaches a recipe: one that isn't known from the start and that no other item teaches.
+        /// <paramref name="taught"/> is what the items before it teach.
+        /// </summary>
+        private ContentId BuildTaughtRecipe(ItemDefinition definition, HashSet<ContentId> taught, KnownIds ids)
+        {
+            if (definition.Kind != ItemKind.Recipe)
+            {
+                if (!string.IsNullOrEmpty(definition.TaughtRecipe))
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definition), $"Item '{definition.Key}' is not a recipe item, so it teaches no recipe.");
+                }
+
+                return default;
+            }
+
+            var recipe = _keys.ResolveRequired(definition.TaughtRecipe!, ids.Recipes, "recipe", definition.Key);
+            if (ids.StartRecipes.Contains(recipe))
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Item '{definition.Key}' teaches '{definition.TaughtRecipe}', which is known from the start.");
+            }
+
+            if (!taught.Add(recipe))
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Item '{definition.Key}' teaches '{definition.TaughtRecipe}', which another item teaches already.");
+            }
+
+            return recipe;
         }
 
         /// <summary>
@@ -344,6 +376,8 @@ namespace Pit.Sim.Content
                 entry.Id = new ContentId(definition.Key);
                 entry.ResultItemId = _keys.ResolveRequired(definition.Result, ids.Items, "item", definition.Key);
                 entry.ResultCount = definition.ResultCount;
+                entry.IsKnownFromStart = definition.IsKnownFromStart;
+                entry.IsKnownToOldSaves = definition.IsKnownToOldSaves;
                 if (definition.Ingredients.Count == 0 || definition.ResultCount < 1)
                 {
                     throw new ArgumentOutOfRangeException(nameof(definitions), $"Recipe '{definition.Key}' needs ingredients and ResultCount >= 1.");

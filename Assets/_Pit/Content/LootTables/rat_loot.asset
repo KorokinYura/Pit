@@ -25,3 +25,10 @@ MonoBehaviour:
   - ChancePerMillion: 1000
     Items:
     - {fileID: 11400000, guid: 00d9a59a18c07154cb1862837c94ca49, type: 2}
+    - {fileID: 11400000, guid: 684902bcdeaf74e48bd2e88c059491c9, type: 2}
+    - {fileID: 11400000, guid: 4790b833242ce6e4cbc0d4eed0bbb7e3, type: 2}
+    - {fileID: 11400000, guid: 32a4c50a5cbecc041ac2fe696c360fbb, type: 2}
+    - {fileID: 11400000, guid: 8254cad717adb184682ed25640731ccf, type: 2}
+    - {fileID: 11400000, guid: 3d68bce74a7f40f595fb9024f891d6dc, type: 2}
+    - {fileID: 11400000, guid: 7b12e7bd502d6b34e9251d5a21ca1e6b, type: 2}
+    - {fileID: 11400000, guid: 3156c090163e050419a241c39430d92d, type: 2}

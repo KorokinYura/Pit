@@ -11,5 +11,9 @@ namespace Pit.ContentAssets
         public ItemAsset? Result;
         [Min(1)]
         public int ResultCount = 1;
+        [Tooltip("Every player knows it, a new game too, and no item teaches it. Off: it is learned from the item that names it as its Taught Recipe.")]
+        public bool IsKnownFromStart;
+        [Tooltip("On only for a recipe that was in the game before recipes were learned: a save from then knows it.")]
+        public bool IsKnownToOldSaves;
     }
 }
