@@ -119,7 +119,7 @@ Hybrid; a one-handed staff and a shield; light armor. It stands by the fighters 
 
 ### Warrior (`warrior`)
 
-Physical; one- and two-handed swords and axes; light and heavy armor; a starter class. Built but for what is marked planned here ([the plan](../plans/2027-01-02-07-warrior.md)).
+Physical; one- and two-handed swords and axes; light and heavy armor; a starter class. **[Yura, 2026-12-08, 2026-12-24]** Built but for what is marked planned here ([the plan](../plans/2027-01-02-07-warrior.md)).
 
 - **Its peculiarity:** it fights differently with every kind of weapon. **[Yura]** A new weapon changes what it can do, so it pays to carry a second one. **[builder]**
 - **Planned: its blows belong to a weapon**, also for a warrior that learned them before. **[Yura]** With another weapon they are dimmed and the tooltip names what they need; nothing is forgotten.
