@@ -20,14 +20,16 @@ import sheets
 import solid
 import villagers
 import weapons
+import weapons_rank0
 from figure import FAR_SIDE, NEAR, Figure
 
 STACK = ("Cloak", "Body", "Boots", "Armor", "Gloves", "CloakOver", "Beard", "Hair", "Helmet", "OffHand", "MainHand")   # bottom first
 FRAME_RATES = {"idle": 4, "ready": 4, "walk": 10, "die": 8, "attack": 10, "cast": 10, "sweep": 12, "spin": 14, "heavy": 10, "double": 12,
                "bash": 10, "power_shot": 10, "shout": 8}
 OWN_RATES = {("two_handed", "double"): 15}     # where a set's clip has a tempo of its own
+HELD = {**weapons.HELD, **weapons_rank0.HELD}
 # A set is drawn once an item can be held in its leading hand.
-SETS = tuple(name for name in motions.SETS if any(name in main for _, main, _ in weapons.HELD.values()))
+SETS = tuple(name for name in motions.SETS if any(name in main for _, main, _ in HELD.values()))
 
 
 @dataclass(frozen=True)
@@ -55,7 +57,7 @@ def _sheets():
     for layer, drawers in villagers.CLOTHES.items():
         for draw in drawers:
             table[draw.__name__] = Sheet(layer, ("one_handed",), only=("idle", "walk"))      # villagers don't fight
-    for item, (_, main, off) in weapons.HELD.items():
+    for item, (_, main, off) in HELD.items():
         if main:
             table[item] = Sheet("MainHand", _shipped(main), item=item, side=FAR_SIDE)
         if off:
@@ -70,7 +72,7 @@ def _shipped(sets):
 SHEETS = _sheets()
 WORN = {**garments.WORN, **{draw.__name__: draw for drawers in villagers.CLOTHES.values() for draw in drawers}}
 # The sheets of each item and of the looks a character is made of; a key is never renamed.
-ITEMS = {**{item: {"Worn": item, **({"OffHand": f"{item}_offhand"} if main and off else {})} for item, (_, main, off) in weapons.HELD.items()},
+ITEMS = {**{item: {"Worn": item, **({"OffHand": f"{item}_offhand"} if main and off else {})} for item, (_, main, off) in HELD.items()},
          **{draw.__name__: {"Worn": draw.__name__} for draw in (*garments.HEADGEAR, *garments.ARMOR, garments.cloth_gloves, garments.cloth_boots)},
          "cloth_cloak": {"Worn": "cloth_cloak", "Over": "cloth_cloak_over"}}
 APPEARANCE = {
@@ -99,7 +101,7 @@ class Posed:
         shape, stand = self.figure(sheet.body)
         if sheet.layer == "Body":
             return stand.parts
-        return weapons.HELD[sheet.item][0](shape, sheet.side) if sheet.item else WORN[name](shape)
+        return HELD[sheet.item][0](shape, sheet.side) if sheet.item else WORN[name](shape)
 
     def layer(self, name):
         sheet = SHEETS[name]
