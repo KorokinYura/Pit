@@ -2095,7 +2095,7 @@ namespace Pit.Tests.Performance
 
         /// <summary>
         /// The effects of 50 units in one brawl, harder than any fight: 25 geared warriors and 25 rats, each hitting and hit in
-        /// every tick (a shipped swing takes ten), every seventh hit a crit, with a poison tick and a heal, and in every tick
+        /// every tick (a shipped swing takes ten), every seventh hit a crit, with a poison tick and a heal, every second one over time, and in every tick
         /// one of the rats dies of it and another takes its place. <see cref="HitEffects.Sync"/> alone is timed
         /// (<see cref="EffectStage"/>); the most effects allowed are on screen.
         /// </summary>
@@ -2156,7 +2156,7 @@ namespace Pit.Tests.Performance
                 }
 
                 sim.RequestDamage(stage.Warriors[tick % pairCount], 1, effectId: new ContentId("poison"));
-                sim.RequestHeal(stage.Warriors[(tick + 1) % pairCount], 1);
+                sim.RequestHeal(stage.Warriors[(tick + 1) % pairCount], 1, tick % 2 == 0 ? new ContentId("renewal_fx") : default);
             }
         }
 

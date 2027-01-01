@@ -322,12 +322,14 @@ namespace Pit.Sim.Content
         /// <summary>0: endless, which a toggle's effect is and no other.</summary>
         public int DurationTicks;
         public List<StatModifier> Modifiers = new List<StatModifier>();
-        /// <summary>Damage over time, a debuff's only: percent of its source's physical attack each hit takes; 0: none of it.</summary>
+        /// <summary>Damage over time, or healing (<see cref="HitsHeal"/>): percent of its source's physical attack each hit counts; 0: none of it.</summary>
         public int HitAttackPercent;
         /// <summary>The same of its source's magic attack.</summary>
         public int HitMagicAttackPercent;
         /// <summary>Ticks between two hits; with hits at least 1, and the duration is a multiple of it.</summary>
         public int HitIntervalTicks;
+        /// <summary>Its hits give health instead of taking it: a buff then, without modifiers or a group; else one with hits is a debuff.</summary>
+        public bool HitsHeal;
         /// <summary>
         /// The exclusive group's name, empty for none: a unit holds one effect of a group at a time (ExclusiveEffects).
         /// Buffs only.
@@ -346,7 +348,7 @@ namespace Pit.Sim.Content
         /// </summary>
         public string? LaunchedSkill;
 
-        /// <summary>Whether it deals damage over time.</summary>
+        /// <summary>Whether it damages or heals over time.</summary>
         public bool HasHits => HitAttackPercent > 0 || HitMagicAttackPercent > 0;
     }
 

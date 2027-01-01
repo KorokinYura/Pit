@@ -641,6 +641,22 @@ namespace Pit.Tests.UI
             AssertLines(_facts.Effect(Id("acid"), 100, 7), "7 damage per second");
         }
 
+        /// <summary>Healing over time says what it restores, as a heal does; on a unit how much each hit gives.</summary>
+        [Test]
+        public void HealingOverTime_SaysWhatItRestores()
+        {
+            AssertLines(_facts.Effect(Id("renewal_fx")), "Restores 35% of magic attack as health every 2\u00A0s");
+            AssertLines(_facts.Effect(Id("renewal_fx"), 100, 7), "Restores 7 health every 2\u00A0s");
+            AssertLines(_facts.Effect(Id("salve_fx")), "Restores 10% of physical attack as health per second", "Restores 20% of magic attack as health per second");
+            AssertLines(_facts.Skill(Id("renewal"), 3), "Restores 49% of magic attack as health every 2\u00A0s", "Duration 12 s", "Range 5", "Costs 5 mana", "Cast 0.4 s", "Cooldown 3 s");
+        }
+
+        [Test]
+        public void Passive_HealDealt_NamedByItsStatLine()
+        {
+            AssertLines(_facts.Skill(Id("mending_staff")), "Healing by magic attack +20%");
+        }
+
         /// <summary>A buff that launches says what its shots deal at its strength, how many come how often and how far they reach; a time never breaks between its number and its unit.</summary>
         [Test]
         public void Effect_ThatLaunches_SaysWhatItsShotsDeal()
@@ -1125,6 +1141,8 @@ namespace Pit.Tests.UI
                 Effect = "wound",
                 Raises = { new SkillLevelDefinition { Level = 2, CooldownTicks = 10, EffectPowerPercent = 110 } },
             });
+            new RenewalContent().Add(content);
+            content.Effects.Add(new EffectDefinition { Key = "salve_fx", DurationTicks = 30, HitAttackPercent = 10, HitMagicAttackPercent = 20, HitIntervalTicks = 10, HitsHeal = true });
             content.Skills.Add(new SkillDefinition { Key = "hum", Target = SkillTarget.Self, CooldownTicks = 10, Effect = "hum_fx" });
             content.Effects.Add(new EffectDefinition { Key = "hum_fx", DurationTicks = 50 });
             content.Skills.Add(new SkillDefinition { Key = "blow_horn", Target = SkillTarget.Group, Range = 3f, CooldownTicks = 10, Effect = "battle_cry_fx" });

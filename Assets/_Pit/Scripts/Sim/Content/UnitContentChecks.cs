@@ -52,6 +52,7 @@ namespace Pit.Sim.Content
         /// reach is checked at the bake on its skills' Range and AreaRadius alone (SkillContentBuilder.RejectLongEnemyReach), so
         /// no skill used on enemies may raise it either (EffectContentBuilder.RejectRaisedEnemyShotRange). DamageDealt: how hard
         /// a class or an enemy hits by itself is its attack. ShotMagic: a shot's own magic part is its skill's MagicDamagePercent.
+        /// HealDealt: how much a class or an enemy heals by itself is its magic attack.
         /// </summary>
         public void RejectModifierOnlyStats(in StatBlock stats, string key)
         {
@@ -68,6 +69,11 @@ namespace Pit.Sim.Content
             if (stats.ShotMagic != 0)
             {
                 throw new ArgumentOutOfRangeException(nameof(stats), $"'{key}' has a base ShotMagic of {stats.ShotMagic}; it comes from modifiers only, on top of a shot's MagicDamagePercent.");
+            }
+
+            if (stats.HealDealt != 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(stats), $"'{key}' has a base HealDealt of {stats.HealDealt}; it comes from modifiers only, on top of a heal's part from magic attack.");
             }
         }
 

@@ -62,7 +62,17 @@ namespace Pit.Sim.Combat
         /// The level the swing counts at, fixed at its start (SkillLevels.LevelOfUse: a skill's known level; a consumable's
         /// item's EffectPriority, its priority among exclusive effects), so a raise mid-swing changes nothing until the next swing.
         /// </summary>
-        public int Level;
+        public int Level
+        {
+            readonly get => _level;
+            set => _level = (ushort)value;
+        }
+
+        // Four bytes for the three: with four each, an enemy's chunk holds fewer than sixteen (dots-guidelines, Components: the
+        // chunk budget). A level is at most ActiveEffect.MaxStrength, a use's hits ContentBlobBuilder.MaxHitCount.
+        private ushort _level;
+        private byte _hitsLeft;
+        private byte _hitIndex;
         /// <summary>
         /// The way an EnemiesInCone skill's cone points, a unit vector along the ground, fixed at the start
         /// (SkillHits.DirectionOf) wherever the target goes. For another skill used at a place the way from the user to it, which
@@ -74,12 +84,22 @@ namespace Pit.Sim.Combat
         /// <see cref="IsDual"/>). Each hit that reaches somebody restarts the swing for the next with its own
         /// <see cref="StartTick"/> and <see cref="ImpactTick"/>; one that reaches nobody ends it.
         /// </summary>
-        public int HitsLeft;
+        public int HitsLeft
+        {
+            readonly get => _hitsLeft;
+            set => _hitsLeft = (byte)value;
+        }
+
         /// <summary>
         /// Which hit of the use lands next, from 0. It tells which of a clip's blows is drawn and, for <see cref="IsDual"/>, which
         /// hand strikes.
         /// </summary>
-        public int HitIndex;
+        public int HitIndex
+        {
+            readonly get => _hitIndex;
+            set => _hitIndex = (byte)value;
+        }
+
         /// <summary>Tiles the user's upgrades add to the skill's AreaRadius, fixed at the start (SkillUpgrades); 0 for none.</summary>
         public float ExtraAreaRadius;
         /// <summary>The upgrade whose ExtraEffect every hit applies too, fixed at the start (SkillUpgrades); none for no such effect.</summary>
@@ -152,8 +172,13 @@ namespace Pit.Sim.Combat
         public int Amount;
         /// <summary>The character's own regeneration (RegenerationSystem) or that of an enemy led out (HealLedOutSystem), not a heal.</summary>
         public bool IsRegeneration;
+        /// <summary>The effect whose healing over time this is (EffectTickSystem); none for any other heal.</summary>
+        public ContentId EffectId;
         public int LocationIndex;
         public float2 Position;
+
+        /// <summary>An effect's healing over time, not a cast heal.</summary>
+        public bool IsOverTime => !EffectId.IsNone;
     }
 
     /// <summary>

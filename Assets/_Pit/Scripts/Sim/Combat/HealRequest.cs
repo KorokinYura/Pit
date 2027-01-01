@@ -1,3 +1,4 @@
+using Pit.Sim.Content;
 using Unity.Entities;
 
 namespace Pit.Sim.Combat
@@ -9,5 +10,7 @@ namespace Pit.Sim.Combat
         public Entity Source;
         /// <summary>In hundredths of a point (StatRules.Point).</summary>
         public int Amount;
+        /// <summary>The effect whose healing over time this is (EffectTickSystem); none for any other heal.</summary>
+        public ContentId EffectId;
     }
 }

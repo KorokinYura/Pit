@@ -625,14 +625,16 @@ namespace Pit.Sim.Content
         public int DurationTicks;
         public BlobArray<StatModifier> Modifiers;
         /// <summary>
-        /// Damage over time: percent of its source's physical attack each hit takes at the asset's own strength; 0: none of it.
-        /// What a hit takes on a unit is ActiveEffect.HitDamage.
+        /// Damage over time, or healing (<see cref="HitsHeal"/>): percent of its source's physical attack each hit counts at the
+        /// asset's own strength; 0: none of it. What a hit takes or gives on a unit is ActiveEffect.HitDamage.
         /// </summary>
         public int HitAttackPercent;
         /// <summary>The same of its source's magic attack.</summary>
         public int HitMagicAttackPercent;
         /// <summary>Ticks between two hits (EffectRules.IsHitTick); read only with <see cref="HasHits"/>.</summary>
         public int HitIntervalTicks;
+        /// <summary>Its hits give health instead of taking it; only a buff's with hits, without modifiers or a group.</summary>
+        public bool HitsHeal;
         /// <summary>The exclusive group (the id of its name); none for an effect exclusive only with itself.</summary>
         public ContentId GroupId;
         /// <summary>Who has it attacks only its source while it holds (TauntRule).</summary>
@@ -645,7 +647,7 @@ namespace Pit.Sim.Content
         /// </summary>
         public ContentId LaunchedSkillId;
 
-        /// <summary>Whether it deals damage over time.</summary>
+        /// <summary>Whether it damages or heals over time.</summary>
         public bool HasHits => HitAttackPercent > 0 || HitMagicAttackPercent > 0;
 
         /// <summary>The time a new application has (ActiveEffect.RemainingTicks): its duration, or ActiveEffect.Endless.</summary>

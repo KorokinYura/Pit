@@ -75,7 +75,7 @@ Magic; a two-handed staff; a robe; slow casts of 2 to 3 s.
 
 ### Cleric (`healer`)
 
-Magic; any weapon; a robe; not a starter class. Its first version (Heal, Resurrection, Holy bolt) is built; the rest comes with Plan 07 M3. The name: **[Yura]**; the key stays `healer`.
+Magic; any weapon; a robe; not a starter class. Heal, Resurrection, Holy bolt, Renewal and Mending staff are built; the rest comes with Plan 07 M3. The name: **[Yura]**; the key stays `healer`.
 
 - **Its peculiarity:** its mana holds the whole group: it keeps it alive, strong and supplied with mana, and hardly hits. **[Yura]**
 - **It uses its skills with any weapon, or none.** **[Yura, 2026-12-28]** It starts with a one-handed staff, which its own passive makes the best for healing.
@@ -86,10 +86,10 @@ Magic; any weapon; a robe; not a starter class. Its first version (Heal, Resurre
 
 **Healing:**
 
-- Its healing spells are cheap **[Yura]** (Heal: built), Resurrection too **[builder; built]**.
-- Its casts (built for Heal, Resurrection and Holy bolt) are long enough to be felt, so that cast speed matters: Holy bolt and Renewal are the shortest, so that they hold up no heal, Resurrection is the longest. **[Yura]** A light grows in front of it while it casts, as the mage's spells do. **[Yura]**
+- Its healing spells are cheap **[Yura]** (built: Heal, Renewal), Resurrection too **[builder; built]**.
+- Its casts (built for Heal, Resurrection, Holy bolt and Renewal) are long enough to be felt, so that cast speed matters: Holy bolt and Renewal are the shortest, so that they hold up no heal, Resurrection is the longest. **[Yura]** A light grows in front of it while it casts, as the mage's spells do. **[Yura]**
 - **Group heal** heals the Cleric and every member near it. On autobattle it waits until at least two of them are below their own heal thresholds; one wounded is Heal's. **[Yura]** As for every looped skill the order of the slots decides, so it has to stand left of Heal and Holy bolt to go first. **[builder]**
-- **Renewal** heals one ally over time. On autobattle only one below its heal threshold who has none yet gets it, whether or not an enemy is near. Of two on one unit the stronger stays, as of two bleedings. **[Yura]** It counts from the Cleric's magic attack when it lands and comes by the clock, as [damage over time](combat.md#damage-over-time) does. **[builder]**
+- **Renewal** heals one ally over time. On autobattle only one below its heal threshold who has none yet gets it, whether or not an enemy is near. Of two on one unit the stronger stays, as of two [bleedings](combat.md#damage-over-time). **[Yura]**
 
 **Mana transfer:**
 
@@ -105,7 +105,7 @@ Magic; any weapon; a robe; not a starter class. Its first version (Heal, Resurre
 
 **The passives:**
 
-- **Mending staff:** its heals are stronger with a one-handed staff in hand. **[Yura]** Only what a heal counts from magic attack grows, so no potion does. **[builder]**
+- **Mending staff:** its heals are stronger with a one-handed staff in hand. **[Yura]**
 - **Inner peace:** its mana comes back twice as fast. **[builder]**
 
 ### Runekeeper (`runekeeper`, the planned buffer)

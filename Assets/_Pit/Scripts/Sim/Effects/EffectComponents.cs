@@ -24,5 +24,7 @@ namespace Pit.Sim.Effects
         public int Attack;
         /// <summary>The same of its magic attack.</summary>
         public int MagicAttack;
+        /// <summary>The same of its StatType.HealDealt, read for an effect whose hits heal (EffectBlob.HitsHeal).</summary>
+        public int HealDealt;
     }
 }

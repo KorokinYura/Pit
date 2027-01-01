@@ -22,12 +22,12 @@ namespace Pit.Presentation.Hits
     /// that hurt nobody: its skill's clip in its middle on the ground, a round one (<see cref="SkillAsset.AreaClip"/>) or a
     /// cone's for the way it points on the screen (<see cref="SkillAsset.ConeClips"/>); it is the trail of the swing that
     /// landed it, so that attacker has no other. A crit has its own star and blood, and one crit makes the whole trail a
-    /// crit's. A hit of a damage over time: only its effect's clip (<see cref="EffectAsset.TickClip"/>) at the feet. A heal that
-    /// isn't regeneration: its light at the feet of the living unit; one that fell in the same tick has none. One who is hit and
-    /// isn't drawn has the hit's where the event says, on a body of the fallback look's height. A dead member that starts to get
-    /// up: a light where its body lies.
-    /// All but the areas are on the overlay layer below the health bars: the debris (blood, dust, damage
-    /// over time) undermost, over it the trails, shots' own hits, heals and rises, over them the stars, so a trail never hides where the
+    /// crit's. A hit of damage or healing over time: only its effect's clip (<see cref="EffectAsset.TickClip"/>) at the feet. A
+    /// cast heal, no regeneration: its light at the feet. A heal of either kind shows on the living alone: one that fell in the
+    /// same tick has none. One who is hit and isn't drawn has the hit's where the event says, on a body of the fallback look's
+    /// height. A dead member that starts to get up: a light where its body lies.
+    /// All but the areas are on the overlay layer below the health bars: the debris (blood, dust, damage and healing over time)
+    /// undermost, over it the trails, shots' own hits, heals and rises, over them the stars, so a trail never hides where the
     /// blow lands. An area's strips (<see cref="AreaClip.Strips"/>) stand among the units, each sorted at its own place as a
     /// unit is at its feet and drawn with the units' material; its ground part is on the ground layer at
     /// <see cref="PresentationConfig.AimOrder"/>, under loot, shadows, units and bodies, and drawn with
@@ -285,7 +285,7 @@ namespace Pit.Presentation.Hits
             {
                 var heal = heals[i];
                 // Only the living, as their flash: one healed and then killed in the same tick just falls.
-                if (!heal.IsRegeneration && _units.TryGetView(heal.Target, out var view))
+                if (!heal.IsRegeneration && !heal.IsOverTime && _units.TryGetView(heal.Target, out var view))
                 {
                     ShowLight(_heal, view.Position, false, LightStep, now);
                 }
@@ -325,6 +325,16 @@ namespace Pit.Presentation.Hits
                 if (!_waters.TryGetShallow(axes.ToLocal(feet), out _))
                 {
                     ShowDebris(_dust, feet, isMirrored, now);
+                }
+            }
+
+            var heals = _events.Heals;
+            for (int i = 0; i < heals.Count; i++)
+            {
+                var heal = heals[i];
+                if (heal.IsOverTime && _units.TryGetView(heal.Target, out var view))
+                {
+                    ShowDebris(_assets.TickClip(heal.EffectId), view.Position, false, now);
                 }
             }
         }

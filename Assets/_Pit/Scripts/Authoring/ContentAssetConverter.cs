@@ -267,6 +267,7 @@ namespace Pit.Authoring
                 HitAttackPercent = asset.HitAttackPercent,
                 HitMagicAttackPercent = asset.HitMagicAttackPercent,
                 HitIntervalTicks = asset.HitIntervalTicks,
+                HitsHeal = asset.HitsHeal,
                 ExclusiveGroup = asset.ExclusiveGroup ?? string.Empty,
                 IsTaunt = asset.IsTaunt,
                 IsStun = asset.IsStun,

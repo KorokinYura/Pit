@@ -47,6 +47,7 @@ namespace Pit.Sim.AI
         /// <summary>The targets a use would start on (SkillHits.CollectStartTargets), as the swing start finds them: asked for a hand use and for autobattle's force wave (LoopedSkills.TryFindAnyoneAround).</summary>
         public SkillHits Hits;
         public CombatRules Combat;
+        public EffectRules EffectRules;
         /// <summary>Asked only through SkillReach (Covers, HasClearLine): every question is a ray.</summary>
         public ShotLine Line;
         public ComponentLookup<PersistentId> PersistentIds;
@@ -187,12 +188,25 @@ namespace Pit.Sim.AI
         /// <summary>
         /// Whether an application of the effect at <paramref name="level"/> is worth casting on the unit
         /// (ExclusiveEffects.WouldGain): it holds neither the effect nor one of its group at that level or higher, so the
-        /// unit would take it and it is no equal recast before the held one ends. An effect id of none counts as missing,
+        /// unit would take it and it is no equal recast before the held one ends. Healing over time is worth it for a unit below
+        /// its heal threshold that holds none of it, whoever's and of whatever level. An effect id of none counts as missing,
         /// so a skill without an effect is always worth using.
         /// </summary>
         public bool WantsEffect(Entity unit, ContentId effectId, int level)
         {
+            if (HealsOverTime(effectId))
+            {
+                return IsBelowHealThreshold(unit) && default(ExclusiveEffects).IndexOfRival(Effects[unit], effectId, ref Content.Value) < 0;
+            }
+
             return effectId.IsNone || default(ExclusiveEffects).WouldGain(Effects[unit], effectId, level, ref Content.Value);
+        }
+
+        /// <summary>Whether the effect's hits heal (EffectBlob.HitsHeal); false for none and for one not in the content.</summary>
+        public bool HealsOverTime(ContentId effectId)
+        {
+            int index = effectId.IsNone ? -1 : Content.Value.FindEffect(effectId);
+            return index >= 0 && Content.Value.Effects[index].HitsHeal;
         }
 
         /// <summary>Health * 100 below MaxHp * HealThreshold.Percent; false for a unit without them.</summary>
@@ -203,7 +217,8 @@ namespace Pit.Sim.AI
                 return false;
             }
 
-            return (long)Healths[unit].Current * 100 < (long)Stats[unit].Value.MaxHp * HealThresholds[unit].Percent;
+            // Read in place: the indexer would copy the whole StatBlock.
+            return (long)Healths[unit].Current * 100 < (long)Stats.GetRefRO(unit).ValueRO.Value.MaxHp * HealThresholds[unit].Percent;
         }
 
         /// <summary>Mana * 100 below MaxMana * ManaThreshold.Percent; false for a unit without them.</summary>

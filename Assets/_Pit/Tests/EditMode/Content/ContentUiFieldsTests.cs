@@ -108,7 +108,7 @@ namespace Pit.Tests.Content
         public void EveryStatType_InShippedStatLines()
         {
             var lines = AssetDatabase.LoadAssetAtPath<UiConfig>(UiStage.ConfigPath).StatLines;
-            var tooltipOnlyPercents = new[] { StatType.DamageDealt, StatType.Resistance, StatType.ShotMagic };
+            var tooltipOnlyPercents = new[] { StatType.DamageDealt, StatType.Resistance, StatType.ShotMagic, StatType.HealDealt };
             var tooltipOnly = tooltipOnlyPercents.Concat(new[] { StatType.HpRegen, StatType.ManaRegen, StatType.ShotRange }).ToArray();
 
             Assert.That(lines.Select(line => line.Stat), Is.EquivalentTo(Enum.GetValues(typeof(StatType)).Cast<StatType>()));

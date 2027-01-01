@@ -96,13 +96,14 @@ namespace Pit.Sim.Combat
         }
 
         /// <summary>
-        /// healAmount + maxHp * healPercent / 100 + magicAttack * healMagicPercent / 100, at least a whole point for a skill that heals;
-        /// 0 for one that doesn't. All but the percents in hundredths. The max HP is the target's, the magic attack the user's.
+        /// healAmount + maxHp * healPercent / 100 + magicAttack * healMagicPercent / 100 * (100 + healDealt) / 100, at least a whole
+        /// point for a skill that heals; 0 for one that doesn't. All but the percents in hundredths. The max HP is the target's, the
+        /// magic attack and the HealDealt the user's.
         /// </summary>
-        public int CalculateHeal(int maxHp, int healPercent, int healAmount, int magicAttack, int healMagicPercent)
+        public int CalculateHeal(int maxHp, int healPercent, int healAmount, int magicAttack, int healMagicPercent, int healDealt)
         {
             bool heals = healPercent > 0 || healAmount > 0 || healMagicPercent > 0;
-            long amount = healAmount + (long)maxHp * healPercent / 100 + (long)magicAttack * healMagicPercent / 100;
+            long amount = healAmount + (long)maxHp * healPercent / 100 + (long)magicAttack * healMagicPercent * (100 + healDealt) / 10000;
             return heals ? (int)math.clamp(amount, StatRules.Point, int.MaxValue) : 0;
         }
 

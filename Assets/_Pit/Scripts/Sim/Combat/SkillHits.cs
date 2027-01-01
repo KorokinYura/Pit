@@ -161,10 +161,11 @@ namespace Pit.Sim.Combat
         /// point at, then CollectTargets, then TooClose for a target nearer than the skill's MinRange, then NoClearLine for such a skill
         /// whose line to its target is blocked or a charge whose body doesn't fit through to it, then StrongerEffectActive when
         /// the use at <paramref name="level"/> is a buff and nothing more (ExclusiveEffects.IsBuffOnly) and none of its targets
-        /// would take it, each holding a higher level of its effect or of the effect's group. Used when at least one would: the
+        /// would take it, each holding a higher level of its effect or of the effect's group, or a healing over time that gives
+        /// more than this one would with the user's stats of now. Used when at least one would: the
         /// others keep theirs (ApplyEffectSystem drops theirs).
         /// </summary>
-        public SkillUseResult CollectStartTargets(Entity user, Entity chosenTarget, in SkillAim aim, ref SkillBlob skill, int level, BlobAssetReference<ContentBlob> content, in CombatRules rules, in ShotLine line, UnitSensor sensor, ref NativeList<Entity> targets)
+        public SkillUseResult CollectStartTargets(Entity user, Entity chosenTarget, in SkillAim aim, ref SkillBlob skill, int level, BlobAssetReference<ContentBlob> content, in CombatRules rules, in EffectRules effectRules, in ShotLine line, UnitSensor sensor, ref NativeList<Entity> targets)
         {
             if (aim.IsPlace)
             {
@@ -199,7 +200,7 @@ namespace Pit.Sim.Combat
 
             for (int i = 0; i < targets.Length; i++)
             {
-                if (WouldTakeEffect(targets[i], ref skill, level, ref content.Value))
+                if (WouldTakeEffect(user, targets[i], ref skill, level, effectRules, ref content.Value))
                 {
                     return SkillUseResult.Used;
                 }
@@ -209,13 +210,13 @@ namespace Pit.Sim.Combat
         }
 
         /// <summary>
-        /// Whether a use at <paramref name="level"/> on this unit alone would be StrongerEffectActive, wherever it stands: a buff and
-        /// nothing more that it would not take. Asked before a character walks up to it (ManualOrders).
+        /// Whether the user's use at <paramref name="level"/> on this unit alone would be StrongerEffectActive, wherever it stands:
+        /// a buff and nothing more that it would not take. Asked before a character walks up to it (ManualOrders).
         /// </summary>
-        public bool IsBuffRefused(Entity target, ref SkillBlob skill, int level, BlobAssetReference<ContentBlob> content)
+        public bool IsBuffRefused(Entity user, Entity target, ref SkillBlob skill, int level, in EffectRules effectRules, BlobAssetReference<ContentBlob> content)
         {
             return default(ExclusiveEffects).IsBuffOnly(ref skill, ref skill.AtLevel(level), ref content.Value)
-                && !WouldTakeEffect(target, ref skill, level, ref content.Value);
+                && !WouldTakeEffect(user, target, ref skill, level, effectRules, ref content.Value);
         }
 
         /// <summary>
@@ -324,7 +325,7 @@ namespace Pit.Sim.Combat
 
             if (level.Heals)
             {
-                int amount = rules.CalculateHeal(_finalStats[target].Value.MaxHp, level.HealPercent, level.HealAmount, origin.Stats.MagicAttack, level.HealMagicPercent);
+                int amount = rules.CalculateHeal(_finalStats[target].Value.MaxHp, level.HealPercent, level.HealAmount, origin.Stats.MagicAttack, level.HealMagicPercent, origin.Stats.HealDealt);
                 var heal = commands.CreateEntity(_healArchetype);
                 commands.SetComponent(heal, new HealRequest { Target = target, Source = origin.User, Amount = amount });
             }
@@ -402,6 +403,7 @@ namespace Pit.Sim.Combat
                 PowerPercent = powerPercent,
                 Attack = origin.Stats.Attack,
                 MagicAttack = origin.Stats.MagicAttack,
+                HealDealt = origin.Stats.HealDealt,
             });
         }
 
@@ -415,11 +417,19 @@ namespace Pit.Sim.Combat
             return math.normalizesafe(way, new float2(1f, 0f));
         }
 
-        private bool WouldTakeEffect(Entity target, ref SkillBlob skill, int level, ref ContentBlob content)
+        private bool WouldTakeEffect(Entity user, Entity target, ref SkillBlob skill, int level, in EffectRules effectRules, ref ContentBlob content)
         {
+            if (!_effects.TryGetBuffer(target, out var effects))
+            {
+                return true;
+            }
+
             // Asked for buffs alone (IsBuffOnly), which no resistance shortens; the effect is in the content then.
-            int fullTicks = content.Effects[content.FindEffect(skill.EffectId)].FullTicks;
-            return !_effects.TryGetBuffer(target, out var effects) || default(ExclusiveEffects).WouldTake(effects, skill.EffectId, level, fullTicks, ref content);
+            ref var effect = ref content.Effects[content.FindEffect(skill.EffectId)];
+            // Read in place: the indexer would copy the whole StatBlock.
+            ref readonly var stats = ref _finalStats.GetRefRO(user).ValueRO.Value;
+            int hitAmount = effectRules.CalculateHit(ref effect, stats.Attack, stats.MagicAttack, stats.HealDealt, skill.AtLevel(level).EffectPowerPercent);
+            return default(ExclusiveEffects).WouldTake(effects, skill.EffectId, level, effect.FullTicks, hitAmount, ref content, out _);
         }
 
         /// <summary>

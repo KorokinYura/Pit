@@ -21,9 +21,10 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 
 - A heal gives a percent of the healed unit's max health, a flat amount, a percent of its user's magic attack, or a sum of them (`HealPercent`, `HealAmount`, `HealMagicPercent`), at least 1 and never above max health. **[Yura]**
 - The part from magic attack makes its user's level and staff count; potions and Second wind stay a share of max health. **[Yura]**
+- **Stronger heals** (`HealDealt`, percent; only modifiers give it): they raise the part from magic attack alone, so no potion and no Second wind. **[builder]**
 - Defense doesn't lower a heal; it has no crit and no spread.
 - **Automatic heals follow the heal threshold of the unit to be healed**, not the user's. **[Yura]** A looped mana potion follows its owner's mana threshold **[Yura]**, a skill that restores mana the threshold of the unit it restores.
-- On autobattle a heal for one ally takes the most wounded one in range below its own threshold **[Yura]**; nobody walks to a wounded member out of range. Any other skill for one ally takes the first in the group's order that needs it.
+- On autobattle a heal for one ally takes the most wounded one in range below its own threshold **[Yura]**; nobody walks to a wounded member out of range. Healing over time does the same among those who hold no such effect yet **[Yura]**, whoever cast it and at whatever level. Any other skill for one ally takes the first in the group's order that needs it.
 - By hand the player picks the member, also one at full health; the character walks to one out of range. **[Yura]**
 
 ## Buffs and debuffs
@@ -37,7 +38,7 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 
 ### Damage over time
 
-- **Damage over time from the attack [Yura].** Each hit is a percent of the source's physical or magic attack (`HitAttackPercent`, `HitMagicAttackPercent`), so it stays felt at high levels. Planned: healing over time counts the same way.
+- **Damage over time from the attack [Yura].** Each hit is a percent of the source's physical or magic attack (`HitAttackPercent`, `HitMagicAttackPercent`), so it stays felt at high levels.
 - The attack is taken once, when the effect lands (a shot's, when it left); the source's later death or change of gear changes nothing. A hit is at least 1.
 - It ignores defense and `MinDamage` **[Yura]**, and never crits or spreads.
 - **It hits on the shared tick clock**, at multiples of `HitIntervalTicks`, not counted from the application, so a refresh never holds the next hit back. The duration must be a multiple of the interval. **[Yura]**
@@ -45,6 +46,7 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 - **The stronger one stays.** Of two bleedings on one unit the one with more damage per second stays; an equal or stronger one replaces the held one and starts its time anew, a weaker one does nothing, whoever applied them; poison doesn't add up either. **[Yura]** The same for poison on poison and burning on burning; different effects don't meet, both hit.
 - Skill level and time left don't count in that comparison. A bleeding whose source is dead or gone still keeps off a weaker one, and its kill is credited to nobody.
 - Damage without a source is applied after all damage with one in the same moment, so a living attacker's blow takes the kill. **[Yura]**
+- **Healing over time** (`HitsHeal`): of two on one unit the stronger stays, as of two bleedings. **[Yura]** It counts and comes as damage over time does, stronger heals included as it lands, and is a buff that does nothing else. **[builder]**
 
 ## Enemies
 

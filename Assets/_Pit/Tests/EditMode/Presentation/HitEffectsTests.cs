@@ -766,6 +766,26 @@ namespace Pit.Tests.Presentation
             Assert.That(_effects.ActiveCount, Is.EqualTo(1));
         }
 
+        /// <summary>A hit of healing over time shows its effect's own clip at the feet, without the light of a cast heal; one without a clip the number alone.</summary>
+        [Test]
+        public void HealOverTime_ItsOwnClip_NoLight([Values] bool hasClip)
+        {
+            // Poison's cloud stands for any effect's clip: the event alone says that it healed.
+            var effect = hasClip ? _poison : new ContentId("rage_fx");
+            Wound(_hero);
+
+            _sim.RequestHeal(_hero, 5, effect);
+            _sim.Tick();
+            Draw(Step);
+
+            Assert.That(_frame.Events.Heals, Has.Count.EqualTo(1), "precondition: it was healed");
+            Assert.That(_effects.ActiveCount, Is.EqualTo(hasClip ? 1 : 0));
+            if (hasClip)
+            {
+                AssertAt(Single(_rig.Assets.TickClip(_poison)!), FeetOf(_hero));
+            }
+        }
+
         /// <summary>One healed and killed in the same tick just falls, as its flash does: no light from the corpse or the body.</summary>
         [TestCase(true)]
         [TestCase(false)]

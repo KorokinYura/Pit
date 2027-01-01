@@ -125,7 +125,7 @@ namespace Pit.Tests.Content
             AssertPlays(clips.PushDust, "push_dust");
         }
 
-        /// <summary>Every shipped damage over time shows itself; only it has a clip, for only it ticks.</summary>
+        /// <summary>Every shipped damage and healing over time shows itself; only it has a clip, for only it ticks.</summary>
         [Test]
         public void DamageOverTime_NamesItsOwnClip()
         {

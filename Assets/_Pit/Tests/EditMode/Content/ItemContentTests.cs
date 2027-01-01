@@ -698,7 +698,7 @@ namespace Pit.Tests.Content
         /// The shipped bound skills (M2 Task 2): whirlwind, blade_storm, cleave, double_strike and charge need a sword or an axe,
         /// one- or two-handed; toughness heavy armor. Nothing else ships bound but every shot that is no basic attack, none an effect
         /// launches and no spell of the mage's or the healer's, and the others listed here, each checked by its class's own test
-        /// (ArcherSkills_ShippedValues, ArcaneArcherSkills_ShippedValues, MagePassives_ShippedValues).
+        /// (ArcherSkills_ShippedValues, ArcaneArcherSkills_ShippedValues, MagePassives_ShippedValues, ClericLearned_ShippedValues).
         /// </summary>
         [Test]
         public void ShippedSkills_WhirlwindNeedsSwordOrAxe_ToughnessHeavyArmor()
@@ -712,7 +712,7 @@ namespace Pit.Tests.Content
             {
                 toughness.Id,
                 new ContentId("rain_of_arrows"), new ContentId("light_step"), new ContentId("arcane_string"), new ContentId("enchanted_arrows"), new ContentId("clear_mind"),
-                new ContentId("robe_mastery"), new ContentId("two_handed_focus"), new ContentId("one_handed_focus"),
+                new ContentId("robe_mastery"), new ContentId("two_handed_focus"), new ContentId("one_handed_focus"), new ContentId("mending_staff"),
             };
             var freeShots = new[] { new ContentId("fireball"), new ContentId("spark"), new ContentId("ice_spike"), new ContentId("holy_bolt") };
             var keys = new ShippedContent().Create().Skills.ToDictionary(skill => new ContentId(skill.Key), skill => skill.Key);
@@ -1803,7 +1803,6 @@ namespace Pit.Tests.Content
             Assert.That(healer.BasicAttackSkillId, Is.EqualTo(new ContentId("slash")));
             Assert.That(healer.StartingGear.ToArray().Select(gear => gear.ItemId), Is.EquivalentTo(new[] { new ContentId("wooden_staff"), new ContentId("cloth_armor") }));
             Assert.That(healer.SkillIds.ToArray(), Is.EqualTo(new[] { new ContentId("slash"), new ContentId("heal"), new ContentId("resurrection"), new ContentId("holy_bolt") }));
-            Assert.That(healer.Learnable.Length, Is.Zero);
             for (int i = 1; i < healer.SkillIds.Length; i++)
             {
                 Assert.That(content.Skills[content.FindSkill(healer.SkillIds[i])].Weapons, Is.EqualTo(WeaponType.None), $"skill {i}");
@@ -1826,6 +1825,35 @@ namespace Pit.Tests.Content
 
             Assert.That((NeedsOf(heal.AtLevel(2).Needs), NeedsOf(heal.AtLevel(3).Needs)), Is.EqualTo(((4, 400, true), (7, 1000, true))));
             Assert.That((NeedsOf(bolt.AtLevel(2).Needs), NeedsOf(bolt.AtLevel(3).Needs)), Is.EqualTo(((3, 200, true), (6, 600, true))));
+        }
+
+        /// <summary>
+        /// What the Cleric learns (Plan 07 M3; every number a placeholder): Renewal, which heals one ally by 35% of the magic attack
+        /// every two seconds for twelve, any weapon in hand, and Mending staff, which raises its heals with a one-handed staff.
+        /// </summary>
+        [Test]
+        public void ClericLearned_ShippedValues()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            ref var cleric = ref content.Classes[content.FindClass(new ContentId("healer"))];
+            Assert.That(cleric.Learnable.ToArray().Select(learnable => (learnable.SkillId, NeedsOf(learnable.Needs))), Is.EqualTo(new[] { (new ContentId("renewal"), (2, 300, true)), (new ContentId("mending_staff"), (2, 300, true)) }));
+
+            ref var renewal = ref content.Skills[content.FindSkill(new ContentId("renewal"))];
+            Assert.That((renewal.Target, renewal.Kind, renewal.ImpactTicks, renewal.MaxLevel, renewal.Weapons, renewal.EffectId, renewal.EffectChancePermille), Is.EqualTo((SkillTarget.Ally, SkillKind.Magic, 10, 3, WeaponType.None, new ContentId("renewal_fx"), 1000)));
+            AssertLevels(ref renewal, new[] { 0, 0, 0 }, new[] { 100, 120, 140 }, mana: 5, cooldown: 30);
+            for (int level = 1; level <= 3; level++)
+            {
+                Assert.That((renewal.AtLevel(level).Range, renewal.AtLevel(level).Heals), Is.EqualTo((5f, false)), $"level {level}");
+            }
+
+            Assert.That((NeedsOf(renewal.AtLevel(2).Needs), NeedsOf(renewal.AtLevel(3).Needs)), Is.EqualTo(((5, 400, true), (8, 1000, true))));
+            ref var effect = ref content.Effects[content.FindEffect(renewal.EffectId)];
+            Assert.That((effect.HitsHeal, effect.IsDebuff, effect.HitAttackPercent, effect.HitMagicAttackPercent, effect.HitIntervalTicks, effect.DurationTicks), Is.EqualTo((true, false, 0, 35, 20, 120)));
+
+            ref var mending = ref content.Skills[content.FindSkill(new ContentId("mending_staff"))];
+            Assert.That((mending.IsPassive, mending.MaxLevel, mending.Weapons, mending.Armors), Is.EqualTo((true, 1, WeaponType.OneHandedStaff, ArmorType.None)));
+            Assert.That(mending.AtLevel(1).PassiveModifiers.ToArray().Select(modifier => (modifier.Stat, modifier.Flat, modifier.Percent)), Is.EqualTo(new[] { (StatType.HealDealt, 20, 0) }));
         }
 
         /// <summary>There are only staves (Yura, 2026-12-28): nothing shipped is a wand, needs one or speaks of one, and a saved one is a Wooden staff.</summary>

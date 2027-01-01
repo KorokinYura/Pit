@@ -612,6 +612,40 @@ namespace Pit.Tests.Content
             return Effect(definitions, "battle_cry_fx");
         }
 
+        [Test]
+        public void Build_HealingEffect_InTheBlob()
+        {
+            using var blob = new ContentBlobBuilder().Build(new RenewalContent().Add(new TestContent().Create()));
+
+            ref var content = ref blob.Value;
+            ref var renewal = ref content.Effects[content.FindEffect(new ContentId(RenewalContent.RenewalEffect))];
+            Assert.That((renewal.HitsHeal, renewal.IsDebuff, renewal.HasHits, renewal.HitMagicAttackPercent), Is.EqualTo((true, false, true, 35)));
+            Assert.That(content.Effects[content.FindEffect(new ContentId("poison"))].HitsHeal, Is.False);
+        }
+
+        /// <summary>Healing over time is a buff with hits and nothing else: what it does on a unit is its one number, by which two are compared.</summary>
+        [Test]
+        public void Build_BadHealingEffect_Throws()
+        {
+            var flaws = new Action<EffectDefinition>[]
+            {
+                effect => effect.IsDebuff = true,
+                effect => effect.HitMagicAttackPercent = 0,
+                effect => effect.Modifiers.Add(new StatModifier { Stat = StatType.Defense, Flat = 1 }),
+                effect => effect.ExclusiveGroup = "attack",
+                effect => effect.HitIntervalTicks = 0,
+                effect => effect.LaunchedSkill = "spike",
+            };
+            for (int i = 0; i < flaws.Length; i++)
+            {
+                // With a shot that an effect may launch, so that nothing but the healing refuses it.
+                var definitions = new RenewalContent().Add(LaunchingContent());
+                Launching(definitions).LaunchedSkill = null;
+                flaws[i](Effect(definitions, RenewalContent.RenewalEffect));
+                Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains($"'{RenewalContent.RenewalEffect}'"), $"flaw {i}");
+            }
+        }
+
         /// <summary>Only a debuff deals damage over time: a use that is a buff and nothing more is refused by level, not by damage.</summary>
         [TestCase(40, 0)]
         [TestCase(0, 40)]
@@ -685,6 +719,21 @@ namespace Pit.Tests.Content
             foreach (var (definitions, key) in new[] { (onClass, "warrior"), (onEnemy, "rat") })
             {
                 Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<System.ArgumentOutOfRangeException>().With.Message.Contains($"'{key}'").And.Message.Contains("DamageDealt"), key);
+            }
+        }
+
+        /// <summary>How much a class heals by itself is its magic attack: HealDealt comes from modifiers.</summary>
+        [Test]
+        public void Build_BaseHealDealt_Throws()
+        {
+            var onClass = new TestContent().Create();
+            onClass.Classes.Find(c => c.Key == "warrior").BaseStats.HealDealt = 10;
+            var onEnemy = new TestContent().Create();
+            onEnemy.Enemies.Find(e => e.Key == "rat").Stats.HealDealt = 10;
+
+            foreach (var (definitions, key) in new[] { (onClass, "warrior"), (onEnemy, "rat") })
+            {
+                Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<System.ArgumentOutOfRangeException>().With.Message.Contains($"'{key}'").And.Message.Contains("HealDealt"), key);
             }
         }
 

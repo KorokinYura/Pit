@@ -16,7 +16,7 @@ namespace Pit.ContentAssets
         public string Description = "";
         [Tooltip("Small, in a buff's or a debuff's frame. Empty: the frame alone.")]
         public Sprite? Icon;
-        [Tooltip("Plays once around the unit's feet at each hit of its damage over time, seen from the front (never mirrored). Empty: the damage number alone. Presentation only.")]
+        [Tooltip("Plays once around the unit's feet at each hit of its damage or healing over time, seen from the front (never mirrored). Empty: the number alone. Presentation only.")]
         public SpriteClip TickClip = new SpriteClip();
         [Tooltip("A sign over the head of every unit that holds the effect, pivot at its bottom, at its own size and never mirrored; of several effects with one the oldest's shows (a buff that replaced one of its group counts as old as that one). Empty: none. Presentation only.")]
         public Sprite? Mark;
@@ -34,14 +34,16 @@ namespace Pit.ContentAssets
         public int DurationTicks = 1;
         public List<StatModifierEntry> Modifiers = new List<StatModifierEntry>();
         [Min(0)]
-        [Tooltip("Damage over time: percent of its source's physical attack each hit takes, past defense. The attack is the one the effect landed with. 0: none. Only on a debuff.")]
+        [Tooltip("Damage over time, or healing with Hits Heal: percent of its source's physical attack each hit takes, past defense, or gives. The attack is the one the effect landed with. 0: none.")]
         public int HitAttackPercent;
         [Min(0)]
-        [Tooltip("The same of its source's magic attack; a hit takes both parts. Only on a debuff.")]
+        [Tooltip("The same of its source's magic attack; a hit counts both parts.")]
         public int HitMagicAttackPercent;
         [Min(1)]
-        [Tooltip("Ticks between two hits of the damage over time, counted by the game's clock, the same for everyone. The duration must be a multiple of it, so every application makes the same number of hits. Read only with one of the two percents.")]
+        [Tooltip("Ticks between two hits, counted by the game's clock, the same for everyone. The duration must be a multiple of it, so every application makes the same number of hits. Read only with one of the two percents.")]
         public int HitIntervalTicks = 10;
+        [Tooltip("Its hits give health instead of taking it: healing over time. Of two on a unit the one that heals more a hit stays, whatever their levels. On: a buff with hits, without modifiers or an exclusive group. Off: an effect with hits is a debuff.")]
+        public bool HitsHeal;
         [Tooltip("The exclusive group of a buff: of a group, a unit holds one effect at a time, and a new one replaces it only at a higher level, or at an equal level when it lasts at least as long as the time left on the held one. Empty: none (the effect is still exclusive with itself). Never on a debuff.")]
         public string ExclusiveGroup = "";
         [Tooltip("A taunt: an enemy with it attacks only the one who applied it, wherever that goes, while it can get at it; it ends at once when that one falls or leaves. Only on a debuff, and only on one that characters' skills used on enemies apply.")]

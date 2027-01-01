@@ -213,7 +213,7 @@ namespace Pit.Sim.AI
         private bool TryWalkToUse(Entity character, ManualOrder order, SkillUseResult start, Entity target, in SkillAim aim, ref SkillBlob skill, int level, in NavGridView map, ref DecisionContext context, out FixedString128Bytes reason)
         {
             reason = default;
-            if (!aim.IsPlace && context.Hits.IsBuffRefused(target, ref skill, level, context.Content))
+            if (!aim.IsPlace && context.Hits.IsBuffRefused(character, target, ref skill, level, context.EffectRules, context.Content))
             {
                 reason = HandUseRefusal.StrongerEffect;
                 return false;
@@ -333,7 +333,7 @@ namespace Pit.Sim.AI
         /// <summary>What the swing start would say to this use, in the same tick.</summary>
         private SkillUseResult CheckStart(Entity character, Entity target, in SkillAim aim, ref SkillBlob skill, int level, ref DecisionContext context)
         {
-            return context.Hits.CollectStartTargets(character, target, aim, ref skill, level, context.Content, context.Combat, context.Line, context.Sensor, ref context.HitTargets);
+            return context.Hits.CollectStartTargets(character, target, aim, ref skill, level, context.Content, context.Combat, context.EffectRules, context.Line, context.Sensor, ref context.HitTargets);
         }
 
         /// <summary>The same for the one the player named: the swing start asks only for its side, but by hand a heal stays in the group.</summary>

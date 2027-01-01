@@ -92,6 +92,7 @@ namespace Pit.Sim.Combat
                 {
                     Target = heal.Target,
                     Amount = restored,
+                    EffectId = heal.EffectId,
                     LocationIndex = place.LocationIndex,
                     Position = place.Position,
                 });
@@ -178,7 +179,7 @@ namespace Pit.Sim.Combat
             var ordered = new NativeArray<HealthChange>(requests.Length, Allocator.Temp);
             for (int i = 0; i < requests.Length; i++)
             {
-                ordered[i] = new HealthChange(requests[i].Target, requests[i].Source, requests[i].Amount, isCritical: false, effectId: default, skillId: default, isShot: false, shotWay: default, persistentIds);
+                ordered[i] = new HealthChange(requests[i].Target, requests[i].Source, requests[i].Amount, isCritical: false, requests[i].EffectId, skillId: default, isShot: false, shotWay: default, persistentIds);
             }
 
             requests.Dispose();

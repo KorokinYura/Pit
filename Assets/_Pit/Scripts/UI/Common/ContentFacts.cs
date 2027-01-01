@@ -343,7 +343,7 @@ namespace Pit.UI.Common
             for (int i = 0; i < blob.Effects.Length; i++)
             {
                 ref var effect = ref blob.Effects[i];
-                var values = new EffectValues(effect.Modifiers.ToArray(), effect.HitAttackPercent, effect.HitMagicAttackPercent, effect.HitIntervalTicks, effect.IsTaunt, effect.IsStun, ShotsOf(ref blob, effect.LaunchedSkillId));
+                var values = new EffectValues(effect.Modifiers.ToArray(), effect.HitAttackPercent, effect.HitMagicAttackPercent, effect.HitIntervalTicks, effect.HitsHeal, effect.IsTaunt, effect.IsStun, ShotsOf(ref blob, effect.LaunchedSkillId));
                 _effectValues[effect.Id] = values;
                 _text.Clear();
                 AppendEffect(values, "\n", FullPower);
@@ -784,9 +784,10 @@ namespace Pit.UI.Common
 
         /// <summary>
         /// That it stuns or taunts, each modifier, what its shots deal ("Magic damage 3 x 50% every 3 s at enemies within 5") and the
-        /// damage over time ("Physical damage 40% per second", "Magic damage 50% every 3 s") at a strength (EffectRules, as a unit has them), apart by a separator.
+        /// damage over time ("Physical damage 40% per second", "Magic damage 50% every 3 s") or the healing ("Restores 35% of magic
+        /// attack as health every 2 s") at a strength (EffectRules, as a unit has them), apart by a separator.
         /// </summary>
-        /// <param name="hitDamage">On a unit what a hit takes, written in place of the percents ("Physical damage 6 per second"); 0 elsewhere.</param>
+        /// <param name="hitDamage">On a unit what a hit takes or gives, written in place of the percents ("Physical damage 6 per second"); 0 elsewhere.</param>
         private void AppendEffect(in EffectValues effect, string separator, int powerPercent, int hitDamage = 0)
         {
             var rules = _rules;
@@ -815,19 +816,25 @@ namespace Pit.UI.Common
             if (hitDamage > 0)
             {
                 Separate(separator, start);
-                AppendHeldDamage(effect, hitDamage);
+                AppendHeldHit(effect, hitDamage);
                 AppendInterval(effect.HitIntervalTicks);
                 return;
             }
 
-            AppendHitPart(PhysicalDamage, effect.HitAttackPercent, effect.HitIntervalTicks, separator, start, powerPercent);
-            AppendHitPart(MagicDamage, effect.HitMagicAttackPercent, effect.HitIntervalTicks, separator, start, powerPercent);
+            AppendHitPart(PhysicalDamage, "physical attack", effect, effect.HitAttackPercent, separator, start, powerPercent);
+            AppendHitPart(MagicDamage, "magic attack", effect, effect.HitMagicAttackPercent, separator, start, powerPercent);
         }
 
-        /// <summary>"Physical damage 6"; "6 damage" for an effect of both attacks, whose hit is one number.</summary>
-        private void AppendHeldDamage(in EffectValues effect, int hitDamage)
+        /// <summary>"Physical damage 6"; "6 damage" for an effect of both attacks, whose hit is one number; "Restores 7 health" for one that heals.</summary>
+        private void AppendHeldHit(in EffectValues effect, int hitDamage)
         {
             var number = default(NumberText);
+            if (effect.HitsHeal)
+            {
+                number.AppendWhole(_text.Append("Restores "), hitDamage).Append(" health");
+                return;
+            }
+
             if (effect.HitAttackPercent > 0 && effect.HitMagicAttackPercent > 0)
             {
                 number.AppendWhole(_text, hitDamage).Append(" damage");
@@ -837,15 +844,25 @@ namespace Pit.UI.Common
             number.AppendWhole(_text.Append(effect.HitAttackPercent > 0 ? PhysicalDamage : MagicDamage), hitDamage);
         }
 
-        /// <summary>One attack's part of the damage over time, "Physical damage 40% per second"; nothing for a part of 0.</summary>
-        private void AppendHitPart(string type, int percent, int intervalTicks, string separator, int start, int powerPercent)
+        /// <summary>One attack's part of the damage or the healing over time, "Physical damage 40% per second"; nothing for a part of 0.</summary>
+        private void AppendHitPart(string type, string attack, in EffectValues effect, int percent, string separator, int start, int powerPercent)
         {
-            if (percent > 0)
+            if (percent == 0)
             {
-                Separate(separator, start);
-                AppendDamage(type, HitPercentAt(percent, powerPercent));
-                AppendInterval(intervalTicks);
+                return;
             }
+
+            Separate(separator, start);
+            if (effect.HitsHeal)
+            {
+                default(NumberText).AppendWhole(_text.Append("Restores "), HitPercentAt(percent, powerPercent)).Append("% of ").Append(attack).Append(" as health");
+            }
+            else
+            {
+                AppendDamage(type, HitPercentAt(percent, powerPercent));
+            }
+
+            AppendInterval(effect.HitIntervalTicks);
         }
 
         /// <summary>One attack's part of what the effect's shots deal, how often each is back and how far they reach; nothing for a part of 0.</summary>
@@ -1014,16 +1031,18 @@ namespace Pit.UI.Common
             public readonly int HitAttackPercent;
             public readonly int HitMagicAttackPercent;
             public readonly int HitIntervalTicks;
+            public readonly bool HitsHeal;
             public readonly bool IsTaunt;
             public readonly bool IsStun;
             public readonly ShotValues Shots;
 
-            public EffectValues(StatModifier[] modifiers, int hitAttackPercent, int hitMagicAttackPercent, int hitIntervalTicks, bool isTaunt, bool isStun, ShotValues shots)
+            public EffectValues(StatModifier[] modifiers, int hitAttackPercent, int hitMagicAttackPercent, int hitIntervalTicks, bool hitsHeal, bool isTaunt, bool isStun, ShotValues shots)
             {
                 Modifiers = modifiers;
                 HitAttackPercent = hitAttackPercent;
                 HitMagicAttackPercent = hitMagicAttackPercent;
                 HitIntervalTicks = hitIntervalTicks;
+                HitsHeal = hitsHeal;
                 IsTaunt = isTaunt;
                 IsStun = isStun;
                 Shots = shots;

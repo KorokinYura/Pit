@@ -219,7 +219,15 @@ MonoBehaviour:
   - {fileID: 11400000, guid: aa999fae55aa44d5ba60126c5c74f02c, type: 2}
   - {fileID: 11400000, guid: dc84362b242d60e49918239e95d515fe, type: 2}
   - {fileID: 11400000, guid: 46faf265a02443bd8c0c50e49b83c57c, type: 2}
-  Learnable: []
+  Learnable:
+  - Skill: {fileID: 11400000, guid: 2d31265badaaeb140b26a90de214b74a, type: 2}
+    Level: 2
+    GoldCost: 300
+    Book: {fileID: 0}
+  - Skill: {fileID: 11400000, guid: 00f31f71715f05d45bcdd06fa50c18f3, type: 2}
+    Level: 2
+    GoldCost: 300
+    Book: {fileID: 0}
   StartingGear:
   - {fileID: 11400000, guid: 3d68bce74a7f40f595fb9024f891d6dc, type: 2}
   - {fileID: 11400000, guid: 71d61fafdaada1f4a91f6d64cc3ee873, type: 2}
