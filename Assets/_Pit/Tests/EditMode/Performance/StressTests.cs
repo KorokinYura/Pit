@@ -142,6 +142,18 @@ namespace Pit.Tests.Performance
         private const int FewestGroupChargeBlows = 112;
         // About half of the gain the test prints (1820 on 2026-12-24).
         private const long FewestGroupExperience = 910;
+        // What makes the group of Clerics the case it is, about half of what was counted (2027-01-01).
+        private const int FewestGifts = 24;
+        private const int FewestGroupHeals = 25;
+        private const int FewestHealsOverTime = 52;
+        private const int FewestWarBlessings = 87;
+        private const int FewestGuardBlessings = 71;
+        // Member ticks of a whole stage.
+        private const int FewestReadyGivers = 2400;
+        private const int FewestReadyHealers = 1700;
+        // Single heals on the one wounded.
+        private const int FewestSingleHeals = 41;
+        private const int FewestHealsAtOnce = 380;
         // Cells on a side of the location the chargers fight in: its 192 rats stand 3.8 apart, farther than the charge's minimum.
         private const int ChargeFieldSize = 60;
 
@@ -812,6 +824,47 @@ namespace Pit.Tests.Performance
             {
                 crowd.AssertTanksSurvived();
                 Assert.That(crowd.ExperienceGainedIn(0), Is.GreaterThan(FewestGroupExperience), "the group kept killing");
+            }
+        }
+
+        /// <summary>
+        /// One walled location whose 50 tanks are one group of Clerics, the most members by casters: each loops Group heal,
+        /// Renewal before Heal, Mana transfer and both blessings, while the group is short of mana and then of health
+        /// (<see cref="CrowdCare"/>). The tick under the ceiling; then the same crowd system by system, each stage apart. A rat's
+        /// experience is too little for 50, as in <see cref="WalledLocation_OneGroupOf50Chargers_TickUnderCeiling"/>.
+        /// </summary>
+        [Test]
+        public void WalledLocation_OneGroupOf50Clerics_TickUnderCeiling()
+        {
+            var run = OneGroupOfClerics();
+
+            double millisecondsPerTick = run.Measure();
+
+            Print($"1 walled location, one group of {OneGroupMembers} Clerics", run, millisecondsPerTick);
+            TestContext.WriteLine($"[Stress]   {run.Care.Describe()}");
+
+            var bySystem = OneGroupOfClerics();
+            var splits = new List<Dictionary<string, double>>();
+            double slowerMillisecondsPerTick = bySystem.Measure(splits);
+            var average = Sum(splits);
+            Print($"by system: 1 walled location, one group of {OneGroupMembers} Clerics (jobs completed after each system, so slower than a plain tick)", bySystem, slowerMillisecondsPerTick);
+            TestContext.WriteLine($"[Stress]   average ms per tick: {Split(average, MeasuredTicks)}; of it {Caring(average, MeasuredTicks)}");
+            foreach (CrowdCare.Stage stage in Enum.GetValues(typeof(CrowdCare.Stage)))
+            {
+                int[] ticks = run.Care.TicksOf(stage);
+                int worst = ticks.OrderByDescending(tick => bySystem.TickMs[tick]).First();
+                TestContext.WriteLine($"[Stress]   {run.Care.DescribeStage(stage, run.TickMs)}");
+                TestContext.WriteLine($"[Stress]     by system: {Caring(Sum(ticks.Select(tick => splits[tick])), ticks.Length)}; its slowest tick there, {worst}, {bySystem.TickMs[worst]:F3} ms: {Split(splits[worst], 1)}; of it {Caring(splits[worst], 1)}");
+            }
+
+            int mostHeals = bySystem.Care.Heals.IndexOf(bySystem.Care.Heals.Max());
+            TestContext.WriteLine($"[Stress]   the tick with the most heals by system, {mostHeals} with {bySystem.Care.Heals[mostHeals]}: {Caring(splits[mostHeals], 1)}");
+
+            Assert.That(millisecondsPerTick, Is.LessThan(TickCeilingMs));
+            Assert.That(run.SpawnTickMs, Is.LessThan(SpawnTickCeilingMs), "the spawn tick");
+            foreach (var crowd in new[] { run, bySystem })
+            {
+                AssertCared(crowd);
             }
         }
 
@@ -3414,6 +3467,13 @@ namespace Pit.Tests.Performance
             return TimesOf(systems, msBySystem, ticks);
         }
 
+        /// <summary>The systems that heal, bless and give mana (Plan 07 M3), as <see cref="Split"/> prints them.</summary>
+        private string Caring(Dictionary<string, double> msBySystem, int ticks)
+        {
+            var systems = new[] { nameof(CharacterDecisionSystem), nameof(ApplyDamageSystem), nameof(SkillImpactSystem), nameof(RestoreManaSystem), nameof(ApplyEffectSystem), nameof(EffectTickSystem), nameof(RecalculateStatsSystem) };
+            return TimesOf(systems, msBySystem, ticks);
+        }
+
         /// <summary>The systems a charge goes through (Plan 06 M8), as <see cref="Split"/> prints them.</summary>
         private string Charging(Dictionary<string, double> msBySystem, int ticks)
         {
@@ -3477,6 +3537,19 @@ namespace Pit.Tests.Performance
         private CrowdRun OneGroupOfChargers()
         {
             return new CrowdRun(1, EnemiesPerArcherLocation, OneGroupMembers, _locationSize, walled: true, arms: Chargers(), groupSize: OneGroupMembers);
+        }
+
+        /// <summary>One walled location whose tanks are all one group of Clerics with a staff; the rats survive several blows.</summary>
+        private CrowdRun OneGroupOfClerics()
+        {
+            var arms = new CrowdArms
+            {
+                Weapon = HealerContent.WoodenStaff,
+                Looped = new[] { HealerContent.GroupHeal, HealerContent.Renewal, HealerContent.Heal, HealerContent.ManaTransfer, HealerContent.WarBlessing, HealerContent.GuardBlessing },
+                IsCaring = true,
+                RatMaxHp = 300,
+            };
+            return new CrowdRun(1, EnemiesPerArcherLocation, OneGroupMembers, _locationSize, walled: true, arms: arms, groupSize: OneGroupMembers);
         }
 
         /// <summary>The provoked walled crowd whose tanks loop the taunt, or only have it on the bar.</summary>
@@ -3595,6 +3668,27 @@ namespace Pit.Tests.Performance
             Assert.That(run.Falls.NearRises.Sum() + run.Falls.FarRises.Sum(), Is.GreaterThan(0), "members rose");
             Assert.That(run.Falls.Waiting.Sum(), Is.GreaterThan(0), "raisers waited while another raised");
             Assert.That(run.Falls.FewestLiving, Is.GreaterThan(0), "no group was wiped");
+        }
+
+        /// <summary>Everything the Clerics loop landed, each search went on without a find in its stage, and the group lived and kept killing.</summary>
+        private void AssertCared(CrowdRun run)
+        {
+            var care = run.Care;
+            int[] knowersLow = care.TicksOf(CrowdCare.Stage.KnowersLow);
+            int[] oneWounded = care.TicksOf(CrowdCare.Stage.OneWounded);
+            Assert.That(care.Gifts.Sum(), Is.GreaterThan(FewestGifts), "gifts of mana landed");
+            Assert.That(care.GroupHeals.Sum(), Is.GreaterThan(FewestGroupHeals), "group heals landed");
+            Assert.That(care.HealsOverTime.Sum(), Is.GreaterThan(FewestHealsOverTime), "heals over time landed");
+            Assert.That(care.WarBlessings.Sum(), Is.GreaterThan(FewestWarBlessings), "members got the Blessing of war");
+            Assert.That(care.GuardBlessings.Sum(), Is.GreaterThan(FewestGuardBlessings), "members got the Blessing of protection");
+            Assert.That(knowersLow.Sum(tick => care.Gifts[tick]), Is.Zero, "gifts while only those who know the gift are low");
+            Assert.That(knowersLow.Sum(tick => care.ReadyGivers[tick]), Is.GreaterThan(FewestReadyGivers), "givers searched in vain");
+            Assert.That(oneWounded.Sum(tick => care.GroupHeals[tick]), Is.Zero, "group heals while one is wounded");
+            Assert.That(oneWounded.Sum(tick => care.ReadyHealers[tick]), Is.GreaterThan(FewestReadyHealers), "healers counted one wounded");
+            Assert.That(oneWounded.Sum(tick => care.Heals[tick] - care.HealsOverTime[tick]), Is.GreaterThan(FewestSingleHeals), "single heals landed on the one wounded");
+            Assert.That(care.Heals.Max(), Is.GreaterThan(FewestHealsAtOnce), "the most heals in one tick");
+            run.AssertTanksSurvived();
+            Assert.That(run.ExperienceGainedIn(0), Is.GreaterThan(0L), "the group kept killing");
         }
 
         /// <summary>Bodies lay all the time and nobody raised one.</summary>
