@@ -660,6 +660,15 @@ namespace Pit.Tests.UI
             AssertLines(_facts.Skill(Id("deep_draught")), "Restores 20% of maximum mana and 5 mana", "Cooldown 30 s");
         }
 
+        /// <summary>For how many wounded autobattle waits (LeastInNeed), under what the heal restores; one is no wait and no line.</summary>
+        [Test]
+        public void GroupHeal_SaysHowManyWoundedItWaitsFor()
+        {
+            AssertLines(_facts.Skill(Id(ManaTransferContent.GroupHeal)), "Restores 10 health", "On autobattle waits for 2 wounded", "Radius 3", "Cooldown 15 s");
+            AssertLines(_facts.Skill(Id("mass_heal")), "Restores 20 health", "On autobattle waits for 4 wounded", "Radius 6", "Cooldown 30 s");
+            AssertLines(_facts.Skill(Id(ManaTransferContent.AllyHeal)), "Restores 10 health", "Range 5", "Cooldown 3 s");
+        }
+
         [Test]
         public void Passive_HealDealt_NamedByItsStatLine()
         {
@@ -1099,6 +1108,7 @@ namespace Pit.Tests.UI
             });
             content.Skills.Add(new SkillDefinition { Key = "deep_draught", Target = SkillTarget.Self, CooldownTicks = 300, ManaPercent = 20, ManaAmount = 5 });
             new ManaTransferContent().Add(content);
+            content.Skills.Add(new SkillDefinition { Key = "mass_heal", Target = SkillTarget.Group, Range = 6f, CooldownTicks = 300, HealAmount = 20, LeastInNeed = 4 });
             content.Skills.Add(new SkillDefinition { Key = "mend", Target = SkillTarget.Self, CooldownTicks = 300, HealPercent = 10, HealAmount = 5 });
             content.Skills.Add(new SkillDefinition { Key = "full_heal", Target = SkillTarget.Self, CooldownTicks = 300, HealPercent = 10, HealAmount = 5, HealMagicPercent = 150 });
             content.Skills.Add(new SkillDefinition
