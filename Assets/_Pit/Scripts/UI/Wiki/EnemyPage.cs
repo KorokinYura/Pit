@@ -2,6 +2,7 @@ using System;
 using System.Text;
 using Pit.Presentation;
 using Pit.Sim.Content;
+using Pit.Sim.Stats;
 using Pit.UI.Common;
 using TMPro;
 using UnityEngine;
@@ -17,7 +18,7 @@ namespace Pit.UI.Wiki
     public sealed class EnemyPage : MonoBehaviour
     {
         private const string AttacksFirst = "Aggressive: attacks anyone who comes near.";
-        private const string AttacksBack = "Passive: attacks only when attacked.";
+        private const string AttacksBack = "Passive: never attacks first.";
         private const string FightsAlone = " Fights alone.";
 
         public WikiColumn Column = null!;
@@ -129,19 +130,20 @@ namespace Pit.UI.Wiki
         private int DrawStats(in EnemyNumbers numbers)
         {
             int count = 0;
+            // Not the stats window's "Max health": what an enemy has is its health.
             DrawStat(ref count, "Health", numbers.Health);
             if (numbers.Attack > 0)
             {
-                DrawStat(ref count, "Physical attack", numbers.Attack);
+                DrawStat(ref count, _config.NameOf(StatType.Attack), numbers.Attack);
             }
 
             if (numbers.MagicAttack > 0)
             {
-                DrawStat(ref count, "Magic attack", numbers.MagicAttack);
+                DrawStat(ref count, _config.NameOf(StatType.MagicAttack), numbers.MagicAttack);
             }
 
-            DrawStat(ref count, "Physical defense", numbers.Defense);
-            DrawStat(ref count, "Magic defense", numbers.MagicDefense);
+            DrawStat(ref count, _config.NameOf(StatType.Defense), numbers.Defense);
+            DrawStat(ref count, _config.NameOf(StatType.MagicDefense), numbers.MagicDefense);
             DrawStat(ref count, "Experience", numbers.Experience);
             if (numbers.GoldMax > 0)
             {

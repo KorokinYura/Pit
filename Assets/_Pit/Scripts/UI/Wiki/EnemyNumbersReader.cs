@@ -17,7 +17,7 @@ namespace Pit.UI.Wiki
         /// <summary>All zero for an unknown enemy, and while the content is missing.</summary>
         public EnemyNumbers Of(ContentId enemy)
         {
-            if (!_content.TryGetSingleton<ContentDatabase>(out var content))
+            if (!_content.TryGetSingleton<ContentDatabase>(out var content) || !content.Blob.IsCreated)
             {
                 return default;
             }

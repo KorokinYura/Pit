@@ -57,15 +57,13 @@ namespace Pit.UI.Wiki
             Icon.enabled = false;
             Back.color = _config.EmptySlotColor;
             Unknown.gameObject.SetActive(true);
-            HideTip();
+            _itemTooltip.Refresh(Rect, new ShownItem(Item));
         }
 
         public void OnPointerEnter(PointerEventData pointer)
         {
-            if (!Item.IsNone)
-            {
-                _itemTooltip.Show(Rect, Rect, new ShownItem(Item));
-            }
+            // For a closed one too, with nothing to say: the tooltip comes once the item opens under the resting pointer.
+            _itemTooltip.Show(Rect, Rect, new ShownItem(Item));
         }
 
         public void OnPointerExit(PointerEventData pointer)

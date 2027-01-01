@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using Pit.Sim.Content;
+using Pit.Sim.Stats;
 using Pit.Tests.Support;
 using Pit.UI.Wiki;
 using UnityEngine;
@@ -57,6 +58,17 @@ namespace Pit.Tests.UI.Wiki
             Assert.That(Stats(page).Select(stat => stat.Label), Is.EqualTo(new[] { "Health", "Magic attack", "Physical defense", "Magic defense", "Experience" }));
         }
 
+        /// <summary>The attacks and the defenses are named as in the stats window, from UiConfig.StatLines.</summary>
+        [Test]
+        public void Stats_AreNamedAsInTheStatsWindow()
+        {
+            _stage = new WikiWindowStage(_content);
+            var lines = Shown.Panel.Ui.Config.StatLines;
+            lines[System.Array.FindIndex(lines, line => line.Stat == StatType.Defense)].Name = "Toughness";
+
+            Assert.That(Stats(ShowMet(Rat).EnemyPage).Select(stat => stat.Label), Is.EqualTo(new[] { "Health", "Physical attack", "Toughness", "Magic defense", "Experience", "Gold" }));
+        }
+
         [Test]
         public void Gold_AlwaysAsMuch_IsOneNumber()
         {
@@ -99,7 +111,7 @@ namespace Pit.Tests.UI.Wiki
             Enemy(Rat).Temperament = Temperament.Passive;
             var page = Show(Rat, King).EnemyPage;
 
-            Assert.That(page.Behavior.text, Is.EqualTo("Passive: attacks only when attacked."));
+            Assert.That(page.Behavior.text, Is.EqualTo("Passive: never attacks first."));
             Assert.That(Labels(), Does.Contain("Helped by"));
             Assert.That(LinesUnder("Helped by").Select(line => (line.Text.text, line.Target)), Is.EqualTo(new[] { ("Rat", new ContentId(Rat)), ("Rat king", new ContentId(King)) }));
 
@@ -114,7 +126,7 @@ namespace Pit.Tests.UI.Wiki
             Enemy(Rat).Temperament = Temperament.Passive;
             var page = Show(Rat).EnemyPage;
 
-            Assert.That(page.Behavior.text, Is.EqualTo("Passive: attacks only when attacked. Fights alone."));
+            Assert.That(page.Behavior.text, Is.EqualTo("Passive: never attacks first. Fights alone."));
             Assert.That(Labels(), Is.EqualTo(new[] { "Behavior", "Found in", "Drops" }));
         }
 
@@ -209,6 +221,30 @@ namespace Pit.Tests.UI.Wiki
                     Shown.Panel.Leave(part);
                 }
             }
+        }
+
+        /// <summary>The pointer rests on its slot all the while: open, it has its tooltip at once; closed again, none, and still hovered.</summary>
+        [Test]
+        public void DropOpensAndCloses_UnderARestingPointer_TooltipFollows()
+        {
+            Show(Rat);
+            Shown.Panel.Wiki.CanShowAll = true;
+            var slot = Shown.Drops[0].Slot;
+            var tooltip = Shown.Panel.Tooltip;
+            Shown.Panel.Hover(slot);
+            Assert.That(tooltip.gameObject.activeSelf, Is.False, "closed");
+
+            Shown.Panel.Wiki.ShowsAll = true;
+            Shown.Refresh();
+            Assert.That((tooltip.gameObject.activeSelf, tooltip.Name.text), Is.EqualTo((true, ItemName("rat_tail"))));
+
+            Shown.Panel.Wiki.ShowsAll = false;
+            Shown.Refresh();
+            Assert.That((tooltip.gameObject.activeSelf, tooltip.Hovered), Is.EqualTo((false, (RectTransform)slot.transform)), "closed again");
+
+            Shown.Player.FindDrop(Rat, "rat_tail");
+            Shown.Refresh();
+            Assert.That((tooltip.gameObject.activeSelf, tooltip.Name.text), Is.EqualTo((true, ItemName("rat_tail"))), "found");
         }
 
         /// <summary>A name too long for its place gives way to the value: cut, and whole in its tooltip.</summary>

@@ -1,6 +1,7 @@
 using Pit.ContentAssets;
 using Pit.Presentation;
 using Pit.Sim.Content;
+using Pit.Sim.Stats;
 using Pit.UI.BottomBar;
 using Pit.UI.Common;
 using Pit.UI.GroupPanel;
@@ -315,6 +316,20 @@ namespace Pit.UI
                 if (entry.Building == building)
                 {
                     return entry.Name;
+                }
+            }
+
+            return "";
+        }
+
+        /// <summary>A stat's name in <see cref="StatLines"/>; empty for a stat they leave out.</summary>
+        public string NameOf(StatType stat)
+        {
+            foreach (var line in StatLines)
+            {
+                if (line.Stat == stat)
+                {
+                    return line.Name;
                 }
             }
 

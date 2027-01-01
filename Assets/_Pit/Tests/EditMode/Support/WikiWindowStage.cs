@@ -29,8 +29,6 @@ namespace Pit.Tests.Support
         /// <summary>The open window's view.</summary>
         public WikiView View => Panel.Ui.Canvas.GetComponentsInChildren<WikiView>().Single();
 
-        public WikiController Controller => (WikiController)Panel.Windows.Open(WindowId.Wiki);
-
         public WikiRowView[] Rows => Shown<WikiRowView>();
 
         /// <summary>What the list says from its top.</summary>
@@ -59,6 +57,12 @@ namespace Pit.Tests.Support
             Panel.Windows.Open(WindowId.Wiki);
             Panel.Refresh();
             return View;
+        }
+
+        /// <summary>The window's controller, the window opened first when it is closed.</summary>
+        public WikiController OpenController()
+        {
+            return (WikiController)Panel.Windows.Open(WindowId.Wiki);
         }
 
         /// <summary>The window, opened with this enemy chosen in its list.</summary>

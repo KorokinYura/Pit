@@ -198,10 +198,10 @@ namespace Pit.Tests.UI.Wiki
             view.Enemies.Search.Field.text = "king";
             _stage.Refresh();
 
-            _stage.Controller.Open(new ContentId(King), WikiTab.Enemies);
+            _stage.OpenController().Open(new ContentId(King), WikiTab.Enemies);
             Assert.That((view.Enemies.Search.Text, view.EnemyPage.Name.text), Is.EqualTo(("king", "Rat king")), "the search shows it");
 
-            _stage.Controller.Open(new ContentId(Rat), WikiTab.Enemies);
+            _stage.OpenController().Open(new ContentId(Rat), WikiTab.Enemies);
             Assert.That((view.Enemies.Search.Text, view.EnemyPage.Name.text, Chosen), Is.EqualTo(("", "Rat", new ContentId(Rat))));
         }
 
@@ -211,7 +211,7 @@ namespace Pit.Tests.UI.Wiki
             _stage.Player.Meet(Rat);
             var view = _stage.OpenOn(Rat);
 
-            _stage.Controller.Open(new ContentId(King), WikiTab.Enemies);
+            _stage.OpenController().Open(new ContentId(King), WikiTab.Enemies);
 
             Assert.That((Chosen, view.EnemyPage.Name.text), Is.EqualTo((new ContentId(Rat), "Rat")));
         }
@@ -225,7 +225,7 @@ namespace Pit.Tests.UI.Wiki
             _stage.Panel.Sim.Tick();
             _stage.Refresh();
             _stage.Refresh();
-            var window = _stage.Controller;
+            var window = _stage.OpenController();
 
             Assert.That(() => window.Refresh(1f), Is.Not.AllocatingGCMemory());
         }

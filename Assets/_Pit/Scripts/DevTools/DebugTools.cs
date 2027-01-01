@@ -65,6 +65,7 @@ namespace Pit.DevTools
         public void Dispose()
         {
             _windows.Remove(_factory.Id);
+            _wiki.CanShowAll = false;
         }
 
         private void Toggle()
