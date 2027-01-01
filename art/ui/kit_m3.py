@@ -217,6 +217,14 @@ def result_icon(kind):
     return c
 
 
+def slot_known():
+    """The known recipe's overlay, 36x36: the success check (result_icon) in the slot's bottom-right corner (x 22..33,
+    y 22..33), clear of the padlock (top right), the count (top left) and +N (bottom left)."""
+    c = Canvas(36, 36)
+    c.rgba[22:34, 22:34] = result_icon("success").rgba
+    return c
+
+
 def slot_item_place():
     """32x32 silhouette for the enhancement window's empty item place (any weapon or armor): the main hand's sword
     (slot_equip_main_hand) across a shield, a dark line between them, in the equipment silhouettes' greys (kit.EQ)."""
