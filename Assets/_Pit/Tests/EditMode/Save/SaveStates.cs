@@ -70,6 +70,7 @@ namespace Pit.Tests.Save
             sim.EntityManager.SetComponentData(a, data);
             sim.Gold = 120;
             sim.FreeHires = 2;
+            sim.HiredCount = 7;
             sim.ActiveCharacterLimit = 5;
             var quests = sim.EntityManager.GetBuffer<ActiveQuest>(sim.QuestLogEntity);
             quests[0] = new ActiveQuest { QuestId = quests[0].QuestId, Progress = new int4(1, 0, 0, 0) };

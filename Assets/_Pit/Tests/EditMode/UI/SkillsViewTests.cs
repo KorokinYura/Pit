@@ -20,12 +20,12 @@ namespace Pit.Tests.UI
 {
     /// <summary>
     /// The shipped skills window. The warrior of the tests' content knows Battle cry besides its basic attack; the Learn
-    /// tab lists Pack mule, Toughness, Whirlwind and Second wind, in that order, until they are learned.
+    /// tab lists Pack mule, Toughness, Second wind and Whirlwind, by the character level they need, until they are learned.
     /// </summary>
     public sealed class SkillsViewTests
     {
         private const int Toughness = 1;
-        private const int Whirlwind = 2;
+        private const int Whirlwind = 3;
         private const int RowPitch = 58;
         private const int VisibleRows = 6;
         private const float Pitch = 38f;
@@ -142,14 +142,14 @@ namespace Pit.Tests.UI
             var view = Open();
             ShowTab(view, SkillTab.Learn);
 
-            Assert.That(Names(view), Is.EqualTo(new[] { "Pack mule", "Toughness", "Whirlwind", "Second wind" }), "not Battle cry, which is known");
+            Assert.That(Names(view), Is.EqualTo(new[] { "Pack mule", "Toughness", "Second wind", "Whirlwind" }), "not Battle cry, which is known");
             Assert.That(ShownRows(view).Select(row => row.Learn.gameObject.activeSelf && row.Needs.activeSelf), Has.All.True);
             Assert.That(view.NothingToLearn.gameObject.activeSelf, Is.False);
 
             Sim.Gold = 500;
             Sim.Learn(_stage.Hero, "pack_mule");
             _stage.Refresh();
-            Assert.That(Names(view), Is.EqualTo(new[] { "Toughness", "Whirlwind", "Second wind" }));
+            Assert.That(Names(view), Is.EqualTo(new[] { "Toughness", "Second wind", "Whirlwind" }));
         }
 
         [Test]
@@ -694,7 +694,7 @@ namespace Pit.Tests.UI
         }
 
         /// <summary>
-        /// With levels (Plan 06 M3, LevelledContent): raise rows after the skills to learn, the divider, the icons' corner
+        /// With levels (Plan 06 M3, LevelledContent): raise rows among the skills to learn, the icons' corner
         /// levels, a raise's book count and the known levels read each frame, all without allocation once warm.
         /// </summary>
         [Test]
@@ -713,7 +713,6 @@ namespace Pit.Tests.UI
             var window = _stage.Panel.Windows.Open(WindowId.Skills, _stage.Hero);
             RefreshFrames(window, 10);
             var raise = ShownRows(view).Single(row => row.Drawn.IsRaisable && row.Drawn.Skill == Id("battle_cry"));
-            Assert.That(view.RaiseDivider.gameObject.activeSelf, Is.True, "precondition: the divider");
             Assert.That(view.ActiveGrid.Slots[0].Level.text, Is.EqualTo("2"), "precondition: the corner level");
 
             Assert.That(() => RefreshFrames(window, 60), Is.Not.AllocatingGCMemory());

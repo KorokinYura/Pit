@@ -550,6 +550,21 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
+        public void HealOverTime_NoFlash()
+        {
+            var view = ViewOf(_hero);
+            var own = view.Body.sharedMaterial;
+            Wound(_hero);
+
+            _sim.RequestHeal(_hero, 5, new ContentId("renewal_fx"));
+            _sim.Tick();
+            Draw(Step);
+
+            Assert.That(_frame.Events.Heals.Single().IsOverTime, Is.True, "precondition: it was healed");
+            AssertMaterial(view, own);
+        }
+
+        [Test]
         public void HealDuringRecoil_RecoilGoesOn()
         {
             var view = ViewOf(_rat);

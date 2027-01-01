@@ -1066,6 +1066,8 @@ namespace Pit.Tests.UI
             Assert.That(view.HubEmpty.horizontalAlignment, Is.EqualTo(HorizontalAlignmentOptions.Center));
             Assert.That(view.HubEmpty.gameObject.activeSelf, Is.False);
             Assert.That(new[] { view.Reset.Label.text, view.Apply.Label.text }, Is.EqualTo(tavern["bottom"]!["looks"]!.Select(label => (string)label!)));
+            Assert.That(view.Dismiss.Label.text, Is.EqualTo((string)tavern["dismiss"]!["label"]!));
+            Assert.That(view.DismissTip.gameObject, Is.SameAs(view.Dismiss.gameObject));
             Assert.That(view.LooksMessageTip.Name, Is.SameAs(view.LooksMessage));
             Assert.That(view.LooksMessage.overflowMode, Is.EqualTo(TextOverflowModes.Ellipsis));
             Assert.That(view.LookRows.name, Is.EqualTo("Editor"));
@@ -1087,7 +1089,7 @@ namespace Pit.Tests.UI
 
         /// <summary>
         /// The hire card's two columns, one line under another: the stats from their header to the window's line, and "Starts
-        /// wearing:" with its items from the look's last button to the price; the shipped classes' starting gear needs no "…".
+        /// wearing:" with its items from the look's last button to the price, over it the count of characters; the shipped classes' starting gear needs no "…".
         /// </summary>
         [Test]
         public void TavernWindow_HireCardLinesApart_ShippedGearFits()
@@ -1096,7 +1098,7 @@ namespace Pit.Tests.UI
             const float over = 2f;
             var view = Config().WindowPrefabs.Single(window => window.Id == WindowId.Tavern).Prefab.GetComponent<TavernView>();
             AssertLinesApart((RectTransform)view.Stats.Title.transform.parent, view.Stats.Labels, view.Message.rectTransform, over);
-            AssertLinesApart((RectTransform)view.LookRows.RandomLook.transform, view.WearLines.Prepend(view.WearLabel), view.PriceLabel.rectTransform, over);
+            AssertLinesApart((RectTransform)view.LookRows.RandomLook.transform, view.WearLines.Prepend(view.WearLabel).Append(view.Characters), view.PriceLabel.rectTransform, over);
             for (int i = 0; i < view.Stats.Labels.Length; i++)
             {
                 Assert.That(Place(view.Stats.Values[i].rectTransform), Is.EqualTo(Place(view.Stats.Labels[i].rectTransform)), "a number beside its name");
@@ -1210,6 +1212,7 @@ namespace Pit.Tests.UI
                 ["GoldIcon"] = new Rect((float)value["x"]!, (float)value["y"]! + 4f, 8f, 8f),
                 ["Gold"] = new Rect((float)value["x"]! + 8f + (float)value["gold"]!["gap"]!, (float)value["y"]!, controlW - 12f, (float)value["h"]!),
                 ["FreeLeft"] = new Rect((float)price["freeLeft"]!["x"]!, (float)price["freeLeft"]!["y"]!, controlW, (float)price["freeLeft"]!["h"]!),
+                ["Characters"] = Block(tavern["characters"]!),
                 ["Message"] = new Rect((float)tavern["message"]!["x"]!, (float)tavern["message"]!["y"]!, (float)tavern["message"]!["wHire"]!, (float)tavern["message"]!["h"]!),
                 ["Hire"] = new Rect(page.width - (float)bottom["right"]! - hireW, (float)bottom["y"]!, hireW, (float)bottom["h"]!),
             };
@@ -1304,6 +1307,7 @@ namespace Pit.Tests.UI
                 ["LooksMessage"] = new Rect((float)message["x"]!, (float)message["y"]!, (float)message["wLooks"]!, (float)message["h"]!),
                 ["Reset"] = new Rect(applyX - (float)bottom["gap"]! - looksW, (float)bottom["y"]!, looksW, (float)bottom["h"]!),
                 ["Apply"] = new Rect(applyX, (float)bottom["y"]!, looksW, (float)bottom["h"]!),
+                ["Dismiss"] = Block(tavern["dismiss"]!),
             });
             var empty = hubList["empty"]!;
             AssertParts((RectTransform)view.HubScroll.transform, new Dictionary<string, Rect>
@@ -1939,7 +1943,7 @@ namespace Pit.Tests.UI
 
             stage.Tooltip.Show(slot.Rect, slot.Rect, "Name", "Description");
             stage.View.ShowRejection("A refusal.");
-            stage.View.ShowCooldown("Battle Cry", 12);
+            stage.View.ShowCooldown("Battle Cry: 12 s");
 
             foreach (var line in new[] { stage.View.Rejection, stage.View.CooldownLine })
             {

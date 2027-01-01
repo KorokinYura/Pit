@@ -55,7 +55,7 @@ namespace Pit.UI.Training
         private uint? _seenTraining;
         private readonly StringBuilder _text = new StringBuilder(64);
         // As last looked at; none before the first frame. At most seven in a tuple: one of eight allocates each time it is made.
-        private (uint Version, bool HasCharacter, bool IsAuto, bool IsWipedOut, (bool IsSomebodyIn, bool AreMaterialsStored) Village, bool IsGroupOut, ContentId Location)? _seen;
+        private (uint Version, bool HasCharacter, (bool IsSomebody, bool IsAuto) Selected, bool IsWipedOut, (bool IsSomebodyIn, bool AreMaterialsStored) Village, bool IsGroupOut, ContentId Location)? _seen;
         // As last drawn, its counters aside; no quest while it is hidden.
         private (QuestFacts? Quest, PlateWords Words, TrainingControl[] Controls) _drawn = (null, PlateWords.Objectives, Array.Empty<TrainingControl>());
         private int4 _progress;
@@ -93,7 +93,7 @@ namespace Pit.UI.Training
             }
 
             bool isInVillage = IsSomebodyInVillage();
-            var now = (_training.Version, HasCharacter: _roster.Snapshot.Value.CharacterCount > 0, _bar.Snapshot.Value.IsAuto, IsWipedOut: IsWipedOut(), Village: (IsSomebodyIn: isInVillage, AreMaterialsStored: isInVillage && AreMaterialsStored()), IsGroupOut: IsGroupOut(), Location: _watched.Id);
+            var now = (_training.Version, HasCharacter: _roster.Snapshot.Value.CharacterCount > 0, Selected: (IsSomebody: !_bar.Snapshot.Value.IsEmpty, _bar.Snapshot.Value.IsAuto), IsWipedOut: IsWipedOut(), Village: (IsSomebodyIn: isInVillage, AreMaterialsStored: isInVillage && AreMaterialsStored()), IsGroupOut: IsGroupOut(), Location: _watched.Id);
             if (now == _seen)
             {
                 return;
@@ -103,7 +103,7 @@ namespace Pit.UI.Training
             if (now.HasCharacter && _training.TryFindCurrent(out var quest, out var row))
             {
                 var words = WordsOf(quest, row.State);
-                Draw(quest, words, ControlsOf(quest, words, row.Progress, now.IsAuto, now.IsWipedOut, now.Village.IsSomebodyIn, now.Village.AreMaterialsStored, now.IsGroupOut, now.Location), row.Progress);
+                Draw(quest, words, ControlsOf(quest, words, row.Progress, now.Selected.IsSomebody, now.Selected.IsAuto, now.IsWipedOut, now.Village.IsSomebodyIn, now.Village.AreMaterialsStored, now.IsGroupOut, now.Location), row.Progress);
                 _statistics.StandBeside(_view.WidthFromEdge);
             }
             else
@@ -206,7 +206,7 @@ namespace Pit.UI.Training
             return state == QuestState.Taken ? PlateWords.Objectives : PlateWords.Talk;
         }
 
-        private TrainingControl[] ControlsOf(QuestFacts quest, PlateWords words, in int4 progress, bool isAuto, bool isWipedOut, bool isInVillage, bool areMaterialsStored, bool isGroupOut, ContentId location)
+        private TrainingControl[] ControlsOf(QuestFacts quest, PlateWords words, in int4 progress, bool isSelected, bool isAuto, bool isWipedOut, bool isInVillage, bool areMaterialsStored, bool isGroupOut, ContentId location)
         {
             if (words == PlateWords.Claim)
             {
@@ -219,7 +219,7 @@ namespace Pit.UI.Training
             }
 
             var controls = words == PlateWords.Talk ? _talk : _steps.TryGetValue(quest.Id, out var step) ? step : _none;
-            return controls.While(isAuto, HasObjectiveIn(quest, location), isInVillage, areMaterialsStored, isGroupOut, MetOf(quest, progress));
+            return controls.While(isSelected, isAuto, HasObjectiveIn(quest, location), isInVillage, areMaterialsStored, isGroupOut, MetOf(quest, progress));
         }
 
         /// <summary>The met objectives, a bit each from the first.</summary>

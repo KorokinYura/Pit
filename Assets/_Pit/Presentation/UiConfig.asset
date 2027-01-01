@@ -238,6 +238,12 @@ MonoBehaviour:
     Format: 20
     IsInTooltipsOnly: 1
     StartsGroup: 0
+  - Stat: 280
+    Name: Healing by magic attack
+    Description: Added to what its heals restore from its magic attack.
+    Format: 20
+    IsInTooltipsOnly: 1
+    StartsGroup: 0
   - Stat: 200
     Name: Resistance
     Description: Shortens stuns, knockbacks and debuffs on the character.
@@ -254,6 +260,7 @@ MonoBehaviour:
   SearchRadiusStep: 0.1
   GroupPanelWidth: 128
   GroupPanelMargin: 4
+  AttackedBlinkSeconds: 0.4
   GroupEntrySpacing: 3
   MaxEffectIcons: 6
   EffectIconPitch: 13
@@ -401,6 +408,18 @@ MonoBehaviour:
       Text: 'Tavern: hire a companion'
       NeedsManual: 0
       Objective: 1
+    - Action: World/Click
+      Text: Select your companion
+      NeedsManual: 0
+      WorksInVillage: 1
+      UntilSelected: 1
+      Objective: 2
+    - Action: World/ToggleAuto
+      Text: Autobattle on and off
+      NeedsManual: 0
+      WorksInVillage: 1
+      NeedsSelected: 1
+      Objective: 2
     - Action: Ui/OpenGroups
       Text: 'Groups: add and send'
       NeedsManual: 0

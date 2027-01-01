@@ -2343,6 +2343,94 @@ namespace Pit.Tests.AI
             Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(healer), Is.False);
         }
 
+        /// <summary>
+        /// A Renewal by hand over one that heals more a hit, though of a lower level, is refused like any weaker buff, out of reach
+        /// at once too; nothing is spent.
+        /// </summary>
+        [Test]
+        public void HandUse_HealOverTime_StrongerOfLowerLevelActive_SaysSo([Values] bool isInReach)
+        {
+            using var sim = HandUseWorld(new RenewalContent().Add(new TestContent().Create()));
+            var (healer, _, named) = HealerAndTwo(sim);
+            sim.Equip(healer, RenewalContent.LightStaff, default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand));
+            sim.SetKnownLevel(healer, RenewalContent.Renewal, 3);
+            PutSkill(sim, healer, Slot, RenewalContent.Renewal);
+            new ExclusiveBuffStage(sim).AddEffect(named, RenewalContent.RenewalEffect, level: 1, remainingTicks: 100, hitDamage: 14);
+            if (!isInReach)
+            {
+                sim.Teleport(named, new float2(8.5f, 1.5f));
+            }
+
+            sim.Tick();
+            int mana = sim.EntityManager.GetComponentData<Mana>(healer).Current;
+            Click(sim, healer, Slot, UnitAim(named));
+            sim.Tick();
+
+            AssertRefused(sim, healer, TooWeak);
+            AssertNotUsed(sim, healer, RenewalContent.Renewal);
+            Assert.That(sim.EntityManager.GetComponentData<Mana>(healer).Current, Is.EqualTo(mana));
+            Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(healer), Is.False);
+        }
+
+        /// <summary>
+        /// A named ally that knows the skill, at whatever level, and the user itself are refused with the words of that, out of reach at
+        /// once too, without a step; nothing is spent (Review Focus 2).
+        /// </summary>
+        [Test]
+        public void HandUse_ManaForOneWhoKnowsTheSkill_SaysSo([Values] bool isOneself, [Values] bool isInReach)
+        {
+            using var sim = HandUseWorld(new ManaTransferContent().Add(Content()));
+            var (giver, _, named) = HealerAndTwo(sim);
+            sim.SetKnownLevel(giver, ManaTransferContent.Transfer, 1);
+            sim.SetKnownLevel(named, ManaTransferContent.Transfer, 3);
+            PutSkill(sim, giver, Slot, ManaTransferContent.Transfer);
+            if (!isInReach)
+            {
+                sim.Teleport(named, new float2(8.5f, 1.5f));
+            }
+
+            sim.Tick();
+            int mana = sim.EntityManager.GetComponentData<Mana>(giver).Current;
+            Click(sim, giver, Slot, UnitAim(isOneself ? giver : named));
+            sim.Tick();
+
+            AssertRefused(sim, giver, "Not on one who knows this skill.");
+            AssertNotUsed(sim, giver, ManaTransferContent.Transfer);
+            Assert.That(sim.EntityManager.GetComponentData<Mana>(giver).Current, Is.EqualTo(mana));
+            Assert.That(new SkillCooldownEditor(sim.EntityManager.GetBuffer<SkillCooldown>(giver)).IsReady(new ContentId(ManaTransferContent.Transfer), sim.CurrentTick), Is.True, "no cooldown");
+            Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(giver), Is.False);
+        }
+
+        /// <summary>The thresholds are autobattle's: by hand one below its own gives to one with all its mana.</summary>
+        [Test]
+        public void HandUse_ManaTransfer_AsksForNoThreshold()
+        {
+            using var sim = HandUseWorld(new ManaTransferContent().Add(Content()));
+            var (giver, _, named) = HealerAndTwo(sim);
+            sim.SetKnownLevel(giver, ManaTransferContent.Transfer, 1);
+            PutSkill(sim, giver, Slot, ManaTransferContent.Transfer);
+            sim.SetMana(giver, ManaTransferContent.ManaCost);
+
+            Click(sim, giver, Slot, UnitAim(named));
+            sim.Tick();
+
+            AssertUsedNow(sim, giver, ManaTransferContent.Transfer);
+        }
+
+        /// <summary>By hand a group heal asks for no wounded: a healthy hero alone uses it.</summary>
+        [Test]
+        public void HandUse_GroupHeal_AsksForNobodyInNeed()
+        {
+            using var sim = HandUseWorld(new ManaTransferContent().Add(Content()));
+            var hero = Hero(sim);
+            PutSkill(sim, hero, Slot, ManaTransferContent.GroupHeal);
+
+            Click(sim, hero, Slot);
+            sim.Tick();
+
+            AssertUsedNow(sim, hero, ManaTransferContent.GroupHeal);
+        }
+
         /// <summary>One of another group is no ally for a buff either; it would take this one.</summary>
         [Test]
         public void HandUse_BuffOnStranger_OnlyMembers()

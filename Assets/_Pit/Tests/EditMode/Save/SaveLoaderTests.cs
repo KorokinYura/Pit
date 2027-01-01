@@ -419,6 +419,69 @@ namespace Pit.Tests.Save
         }
 
         /// <summary>
+        /// How many were ever hired is loaded as saved, and never fewer than the characters there are: a save from before it has as
+        /// many as its characters, and a broken one no fewer.
+        /// </summary>
+        [TestCase(5, 5)]
+        [TestCase(null, 2)]
+        [TestCase(1, 2)]
+        [TestCase(-3, 2)]
+        public void Load_HiredCount(int? saved, int expected)
+        {
+            var json = JObject.Parse(_serializer.Serialize(SaveOf(world =>
+            {
+                world.Hire("a", "warrior");
+                world.Hire("b", "warrior");
+            })));
+            Assert.That((int)json[nameof(SaveGame.HiredCount)]!, Is.EqualTo(2), "precondition: written");
+            json[nameof(SaveGame.HiredCount)] = saved;
+            if (saved == null)
+            {
+                json.Remove(nameof(SaveGame.HiredCount));
+            }
+
+            using var sim = LoadedWorld(json.ToString(), out var report);
+
+            Assert.That(sim.HiredCount, Is.EqualTo(expected));
+            Assert.That(report.Warnings, Is.Empty);
+        }
+
+        /// <summary>A save none of whose characters loads begins a new game, whose first character is free again.</summary>
+        [Test]
+        public void Load_NoCharacterLeft_HiredCountStartsAgain()
+        {
+            var save = SaveOf(world => world.Hire("a", "warrior"));
+            save.Characters[0].ClassId = 12345;
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
+
+            Assert.That((sim.CountEntitiesWith<Character>(), sim.HiredCount), Is.EqualTo((0, 0)));
+            Assert.That(report.Warnings, Is.Not.Empty);
+        }
+
+        /// <summary>More characters than the limit all load; only hiring is refused.</summary>
+        [Test]
+        public void Load_MoreThanTheCharacterLimit_AllLoad_HireRefused()
+        {
+            var save = SaveOf(world =>
+            {
+                for (int i = 0; i < 4; i++)
+                {
+                    world.Hire($"hero{i}", "warrior");
+                }
+            });
+            using var sim = new SimTestWorld(ticks: 1);
+            sim.CharacterLimit = 3;
+            var report = new SaveLoader().Load(sim.World, save);
+
+            Assert.That(report.Warnings, Is.Empty);
+            Assert.That(sim.CountEntitiesWith<Character>(), Is.EqualTo(4));
+            sim.Hire("one more", "warrior");
+            Assert.That(sim.RejectionReasons(), Is.EqualTo(new[] { RosterRefusals.TooMany }));
+            Assert.That(sim.CountEntitiesWith<Character>(), Is.EqualTo(4));
+        }
+
+        /// <summary>
         /// Yura, 2026-12-06: cooldowns survive save and load. Slash is 40 ticks from ready at the save and still is after
         /// the load (the clock is restored); battle cry, ready before the save, is not written and stays ready.
         /// </summary>
@@ -1123,6 +1186,33 @@ namespace Pit.Tests.Save
             Assert.That(sim.EntityManager.GetBuffer<ActiveEffect>(loaded).Length, Is.EqualTo(2), "back in its location, both work");
         }
 
+        /// <summary>A healing over time that runs is not saved, as no effect is: its group comes back at full health, and its skills with their levels.</summary>
+        [Test]
+        public void HealOverTime_Running_SkillsKept_EffectGone()
+        {
+            var content = new RenewalContent().Add(new TestContent().Create());
+            var save = SaveOf(world =>
+            {
+                var hero = world.Hire("a", "warrior");
+                world.SetKnownLevel(hero, RenewalContent.Renewal, 2);
+                world.SetKnownLevel(hero, RenewalContent.Mending, 1);
+                world.SendGroup(world.CreateGroup(hero), "arena");
+                world.EntityManager.SetHealth(hero, 20);
+                world.LandEffect(hero, RenewalContent.RenewalEffect);
+                Assert.That(world.EntityManager.GetBuffer<ActiveEffect>(hero).AsNativeArray().ToArray().Any(effect => effect.EffectId == new ContentId(RenewalContent.RenewalEffect)), Is.True, "precondition");
+            }, content);
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), content, out var report);
+            sim.DisableDecisions();
+            sim.Tick(2);
+
+            Assert.That(report.Warnings, Is.Empty);
+            var loaded = sim.FindCharacter("a");
+            Assert.That((sim.KnownLevel(loaded, RenewalContent.Renewal), sim.KnownLevel(loaded, RenewalContent.Mending)), Is.EqualTo((2, 1)));
+            Assert.That(sim.EntityManager.GetBuffer<ActiveEffect>(loaded).Length, Is.Zero);
+            Assert.That(sim.EntityManager.HealthOf(loaded), Is.EqualTo(sim.EntityManager.MaxHealthOf(loaded)));
+        }
+
         /// <summary>Dropped, each with a warning: one gone from content, one the character doesn't know, one that is no toggle, a repeat.</summary>
         [Test]
         public void Toggles_UnknownDropped()
@@ -1417,6 +1507,33 @@ namespace Pit.Tests.Save
             Assert.That(report.Warnings, Is.Empty);
             var members = sim.EntityManager.GetBuffer<GroupMemberEntry>(GroupOf(sim, "a")).AsNativeArray().ToArray().Select(member => member.Character);
             Assert.That(members, Is.EqualTo(new[] { sim.FindCharacter("a"), sim.FindCharacter("c"), sim.FindCharacter("b") }));
+        }
+
+        /// <summary>Saved on its way to its group; after the load nobody is on the way and it stands with the others.</summary>
+        [Test]
+        public void JoinedMemberOnItsWay_RoundTripWithItsGroup()
+        {
+            var save = SaveOf(world =>
+            {
+                world.DisableDecisions();
+                var (a, b) = (world.Hire("a", "warrior"), world.Hire("b", "warrior"));
+                var group = world.CreateGroup(b);
+                world.SendGroup(group, "arena");
+                world.Teleport(b, new float2(8.5f, 8.5f));
+                world.MoveMember(a, group);
+                Assert.That(world.EntityManager.IsComponentEnabled<Rejoining>(a), Is.True, "precondition: on its way");
+            });
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
+            sim.Tick(2);
+
+            Assert.That(report.Warnings, Is.Empty);
+            var (joined, other) = (sim.FindCharacter("a"), sim.FindCharacter("b"));
+            var members = sim.EntityManager.GetBuffer<GroupMemberEntry>(GroupOf(sim, "a")).AsNativeArray().ToArray().Select(member => member.Character);
+            Assert.That(members, Is.EqualTo(new[] { other, joined }));
+            Assert.That(sim.EntityManager.GetComponentData<Group>(GroupOf(sim, "a")).Location, Is.EqualTo(sim.GetLocation("arena")));
+            Assert.That(sim.EntityManager.HasComponent<LocalTransform>(joined), Is.True);
+            Assert.That(sim.EntityManager.IsComponentEnabled<Rejoining>(joined), Is.False);
         }
 
         [Test]

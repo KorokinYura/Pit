@@ -1,0 +1,153 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6d3da698e84db4c45a2b84daf4ffd28d, type: 3}
+  m_Name: group_heal
+  m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.SkillAsset
+  DisplayName: Group heal
+  Description: Closes the wounds of the Cleric and every member of the group nearby.
+  Icon: {fileID: 21300000, guid: dfbd35c44082f2c4789590f3163426bc, type: 3}
+  Category: 30
+  Motion: 20
+  CastClip:
+  - {fileID: 551077191, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: 1115809141, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: 2126489113, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: -517870201, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: 96449390, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: -1803112108, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: -185098688, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: 420719635, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: 1168717428, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: 389396802, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: 1105699401, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: -1025680675, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: -1927049357, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: 183749008, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: -1329944212, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: 1364887685, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: 245716847, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: -1558311959, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: 1009072180, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: -283259173, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: 1578746189, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: -631447883, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: 715821299, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: 1975502731, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: 1109126441, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: 388550999, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: -1263521321, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: -1831638982, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: -857081558, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: -1303194671, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: -906932985, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: 389920144, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: 2144441643, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: 590264468, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: -1176051979, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: -1432265677, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: -1810403666, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: -1559420099, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: -1561284124, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: 1206310261, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  CastCircle: []
+  FallClip:
+    Frames: []
+    FramesPerSecond: 8
+  Target: 30
+  Range: 6
+  MinRange: 0
+  CooldownTicks: 150
+  ManaCost: 12
+  DamagePercent: 0
+  MagicDamagePercent: 0
+  Kind: 10
+  ImpactTicks: 30
+  HitCount: 1
+  HitIntervalTicks: 0
+  ProjectileSpeed: 0
+  NeedsClearLine: 0
+  ProjectileClip:
+    Frames: []
+    FramesPerSecond: 8
+  HitClip:
+    Frames: []
+    FramesPerSecond: 8
+  AreaRadius: 0
+  ConeAngle: 0
+  MaxTargets: 0
+  AreaClip:
+    Ground: []
+    Strips: []
+    FramesPerSecond: 20
+  ConeClips: []
+  Effect: {fileID: 0}
+  EffectChancePermille: 1000
+  StrikesWhoComesNear: 0
+  PushDistance: 0
+  ChargeSpeed: 0
+  HealPercent: 0
+  HealAmount: 0
+  HealMagicPercent: 150
+  ManaPercent: 0
+  ManaAmount: 0
+  SkipsItsKnowers: 0
+  LeastInNeed: 2
+  RevivePercent: 0
+  IsPassive: 0
+  PassiveModifiers: []
+  InventorySlotBonus: 0
+  AllowsDualWield: 0
+  UpgradedSkill: {fileID: 0}
+  ExtraHits: 0
+  ExtraAreaRadius: 0
+  ExtraEffect: {fileID: 0}
+  UpgradedName: 
+  IsToggle: 0
+  ToggleGroup: 
+  ManaDrain: 0
+  Weapons: 0
+  Armors: 0
+  Raises:
+  - Level: 8
+    GoldCost: 400
+    Book: {fileID: 0}
+    Range: 0
+    CooldownTicks: 150
+    ManaCost: 12
+    ManaDrain: 0
+    DamagePercent: 0
+    MagicDamagePercent: 0
+    HealPercent: 0
+    HealAmount: 0
+    HealMagicPercent: 180
+    ManaPercent: 0
+    ManaAmount: 0
+    RevivePercent: 0
+    EffectPowerPercent: 100
+    PassiveModifiers: []
+  - Level: 11
+    GoldCost: 1000
+    Book: {fileID: 0}
+    Range: 0
+    CooldownTicks: 150
+    ManaCost: 12
+    ManaDrain: 0
+    DamagePercent: 0
+    MagicDamagePercent: 0
+    HealPercent: 0
+    HealAmount: 0
+    HealMagicPercent: 210
+    ManaPercent: 0
+    ManaAmount: 0
+    RevivePercent: 0
+    EffectPowerPercent: 100
+    PassiveModifiers: []

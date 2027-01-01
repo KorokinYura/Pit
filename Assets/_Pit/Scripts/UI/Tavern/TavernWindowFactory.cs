@@ -36,14 +36,16 @@ namespace Pit.UI.Tavern
         private readonly PresentationConfig _look;
         private readonly UnitStyler _styler;
         private readonly Tooltip _tooltip;
+        private readonly ConfirmDialog _confirm;
         private readonly TavernNames _names;
+        private readonly DismissReader _dismissals;
         private readonly EntityQuery _content;
         private readonly EntityQuery _economy;
         private readonly EntityQuery _leveling;
         private readonly EntityQuery _statRules;
         private readonly EntityQuery _characters;
 
-        public TavernWindowFactory(World world, RosterReader roster, TickClock clock, ISimCommandSender sender, ICharacterCommandSender characterSender, Rejections rejections, ContentAssetIndex assets, WatchedLocation watched, UiConfig config, PresentationConfig look, UnitStyler styler, Tooltip tooltip)
+        public TavernWindowFactory(World world, RosterReader roster, TickClock clock, ISimCommandSender sender, ICharacterCommandSender characterSender, Rejections rejections, ContentAssetIndex assets, WatchedLocation watched, UiConfig config, PresentationConfig look, UnitStyler styler, Tooltip tooltip, ConfirmDialog confirm)
         {
             _roster = roster;
             _clock = clock;
@@ -57,7 +59,9 @@ namespace Pit.UI.Tavern
             _look = look;
             _styler = styler;
             _tooltip = tooltip;
+            _confirm = confirm;
             _names = new TavernNames(assets, config);
+            _dismissals = new DismissReader(world);
             // Owned by the world and disposed with it.
             _content = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
             _economy = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<EconomyRules>());
@@ -77,7 +81,7 @@ namespace Pit.UI.Tavern
         public IWindow Create(WindowView view, Entity character, IWindowOpener windows)
         {
             var reader = new TavernReader(_world, _roster, _assets, _content, _economy, _leveling, _statRules, _characters);
-            return new TavernController(view.GetComponent<TavernView>(), reader, _names, _clock, _sender, _characterSender, _rejections, _watched, _config, windows, (uint)Environment.TickCount);
+            return new TavernController(view.GetComponent<TavernView>(), reader, _names, _clock, _sender, _characterSender, _rejections, _watched, _config, windows, _confirm, _dismissals, (uint)Environment.TickCount);
         }
     }
 }

@@ -12,12 +12,12 @@ using Unity.Entities;
 namespace Pit.Sim.Roster
 {
     /// <summary>
-    /// Hires characters into the pool when HireRule allows it (a name, a known class, a starter class for the first
+    /// Hires characters into the pool when HireRule allows it (the limit, a name, a known class, a starter class for the first
     /// character, a valid chosen look, the gold), asked with the count and the wallet the requests before it left, so a
-    /// refusal says RosterRefusals' words and pays nothing. A hire gets level 1 stats from the class, wears its starting
-    /// gear for free (see CharacterFactory.CreateNew), keeps its name without the spaces around it, and takes its chosen
-    /// look, or without one a look rolled from its own seed (AppearanceOptions.RollFor), so a hire never draws from
-    /// SimRandom. A new game's first character comes from StartGameSystem. Each hire pays from the
+    /// refusal says RosterRefusals' words and pays nothing. A hire starts under manual control, gets level 1 stats from the
+    /// class, wears its starting gear for free (see CharacterFactory.CreateNew), keeps its name without the spaces around
+    /// it, and takes its chosen look, or without one a look rolled from its own seed (AppearanceOptions.RollFor), so a hire
+    /// never draws from SimRandom. A new game's first character comes from StartGameSystem. Each hire pays from the
     /// wallet (EconomyRules.PayHire). Requests are handled in class, name and look order (Appearance.CompareTo), rolled before chosen,
     /// so who is hired when gold runs short never depends on entity indices (several requests in one tick are a batch;
     /// the UI sends one per click).
@@ -57,16 +57,15 @@ namespace Pit.Sim.Roster
             var commands = new EntityCommandBuffer(Allocator.Temp);
             var rejections = new CommandRejections(commands);
             var characters = new CharacterFactory(commands, content, SystemAPI.GetSingleton<StatRules>());
-            var rule = new HireRule();
+            var rule = new HireRule(config.CharacterLimit);
             var names = new CharacterNames();
 
-            // Characters are never destroyed, so the existing ones plus this update's hires are all ever hired.
-            int hiredCount = _characters.CalculateEntityCount();
+            int characterCount = _characters.CalculateEntityCount();
             var requests = OrderRequests();
             for (int i = 0; i < requests.Length; i++)
             {
                 var request = requests[i];
-                var answer = rule.Check(request.Name, request.ClassId, request.IsLookChosen, request.Look, ref content.Value, economy, hiredCount, wallet, out int classIndex);
+                var answer = rule.Check(request.Name, request.ClassId, request.IsLookChosen, request.Look, ref content.Value, economy, characterCount, wallet, out int classIndex);
                 if (answer != HireCheck.Allowed)
                 {
                     rejections.Reject(rule.ReasonOf(answer));
@@ -74,12 +73,13 @@ namespace Pit.Sim.Roster
                 }
 
                 ref var characterClass = ref content.Value.Classes[classIndex];
-                economy.PayHire(ref wallet, hiredCount);
+                economy.PayHire(ref wallet);
                 var stats = leveling.CalculateBaseStats(characterClass.BaseStats, characterClass.GrowthPerLevel, 1);
                 ulong persistentId = ids.Allocate();
                 var appearance = request.IsLookChosen ? request.Look : content.Value.Appearance.RollFor(persistentId, config.RandomSeed);
-                characters.CreateNew(persistentId, names.Trim(request.Name), ref characterClass, stats, appearance, config, decisions);
-                hiredCount++;
+                var character = characters.CreateNew(persistentId, names.Trim(request.Name), ref characterClass, stats, appearance, config, decisions);
+                commands.SetComponent(character, new Control { Mode = ControlMode.Manual });
+                characterCount++;
             }
 
             requests.Dispose();

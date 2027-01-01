@@ -87,6 +87,8 @@ namespace Pit.Tests.PlayMode
         private const float BlowSeconds = 0.04f;
         // Where an area's own clip shows best, with the stars of those it hits.
         private const float AreaSeconds = 0.08f;
+        // Into a light on whom a cast helps: its circle whole, what climbs halfway up.
+        private const float LightSeconds = 0.35f;
         // Into a bleeding's clip: drops still fall, the first are on the ground.
         private const float DripSeconds = 0.37f;
         // On from there until the spikes of the ring of frost all stand.
@@ -270,7 +272,7 @@ namespace Pit.Tests.PlayMode
 
         /// <summary>
         /// Skill levels (Plan 06 M3 Task 4): the hero knows its first known skill of three levels or more at level 2; the Learn
-        /// tab lists its next level after the skills to learn, with Raise and the pointer on it, and the Active or Passive
+        /// tab lists its next level, with Raise and the pointer on it, and the Active or Passive
         /// tab shows the level in the icon's corner. The world is put back after.
         /// </summary>
         [UnityTest]
@@ -283,15 +285,24 @@ namespace Pit.Tests.PlayMode
             var view = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<SkillsView>();
 
             Click(view.Tabs[(int)SkillTab.Learn]);
-            view.LearnScroll.verticalNormalizedPosition = 0f;
             yield return Frames(2);
             SkillRowView? raise = null;
-            foreach (var row in view.Rows)
+            int place = 0;
+            for (int i = 0; i < view.Rows.Count; i++)
             {
-                raise = raise == null && row.gameObject.activeSelf && row.Drawn.Skill == skill ? row : raise;
+                var row = view.Rows[i];
+                if (raise == null && row.gameObject.activeSelf && row.Drawn.Skill == skill)
+                {
+                    (raise, place) = (row, i);
+                }
             }
 
             Assert.That(raise, Is.Not.Null, "the skill's next level is listed");
+            // Its row to the top of the list, or as near as the list's end lets it.
+            var list = view.LearnScroll;
+            float end = Mathf.Max(0f, list.content.rect.height - list.viewport.rect.height);
+            list.content.anchoredPosition = new Vector2(0f, Mathf.Min(place * list.Step, end));
+            yield return Frames(2);
             Assert.That(raise!.Learn.Label.text, Is.EqualTo("Raise"));
             yield return Hover(raise);
             Shoot("18-skills-raise");
@@ -597,7 +608,7 @@ namespace Pit.Tests.PlayMode
             yield return Frames(3);
             Assert.That(goods.Select(slot => slot.Slot.Known.enabled), Has.Exactly(1).True.And.Some.False, "a known one and others");
             yield return Hover(learned);
-            yield return ShootWindow(WindowId.Shop, Entity.Null, "154-shop-known-recipe");
+            yield return ShootWindow(WindowId.Shop, Entity.Null, "168-shop-known-recipe");
             Leave(learned);
 
             _game.Container.Resolve<BuildingOpeners>().Open(BuildingKind.Forge);
@@ -606,7 +617,7 @@ namespace Pit.Tests.PlayMode
             forge.Search.Field.text = assets.ItemName(new ContentId(page.TaughtRecipe.Result!.name));
             yield return Frames(3);
             Assert.That((forge.Chosen, forge.Make.interactable), Is.EqualTo((recipe, true)), "the learned recipe is listed and can be made");
-            yield return ShootWindow(WindowId.Forge, Entity.Null, "155-forge-learned-recipe");
+            yield return ShootWindow(WindowId.Forge, Entity.Null, "169-forge-learned-recipe");
         }
 
         /// <summary>The Hire tab as it opens, then with the list's last class chosen: its stats and its starting gear, worn.</summary>
@@ -627,6 +638,51 @@ namespace Pit.Tests.PlayMode
             Click(last!.Button);
             yield return Frames(3);
             Shoot("44-tavern-last-class");
+        }
+
+        /// <summary>The Appearance tab with a companion in the village, the hero out in the field: its Dismiss button, then what it asks.</summary>
+        [UnityTest]
+        public IEnumerator TavernAppearance()
+        {
+            yield return StartInVillage();
+            HireCompanion(_game.World.EntityManager.GetBuffer<GroupMemberEntry>(_group, true)[0].Character);
+            yield return _game.NextTick();
+            _game.Container.Resolve<BuildingOpeners>().Open(BuildingKind.Tavern);
+            yield return Frames(3);
+            var view = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<Pit.UI.Tavern.TavernView>();
+            Click(view.Tabs[(int)Pit.UI.Tavern.TavernTab.Looks]);
+            yield return ShootWindow(WindowId.Tavern, Entity.Null, "161-tavern-appearance");
+
+            Assert.That(view.Dismiss.interactable, Is.True, "the companion can be dismissed");
+            Click(view.Dismiss);
+            yield return Frames(3);
+            var dialog = _game.Container.Resolve<ConfirmDialog>();
+            Assert.That(dialog.IsOpen, Is.True, "it asks first");
+            Shoot("162-tavern-dismiss");
+            Click(dialog.NoButton);
+        }
+
+        /// <summary>The longest question the shipped content makes, over the quests window. The quest log is put back after.</summary>
+        [UnityTest]
+        public IEnumerator AbandonQuestion()
+        {
+            var tusks = new ContentId("tusks_for_the_fence");
+            yield return StartInField();
+            TakeAlone(tusks);
+            yield return _game.NextTick();
+            yield return OpenByKey(Key.J);
+            yield return Frames(3);
+            var view = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<Pit.UI.Quests.QuestsView>();
+            Click(view.Tabs[(int)Pit.UI.Quests.QuestsTab.Taken]);
+            yield return Frames(3);
+            Click(view.Rows.Single(row => row.gameObject.activeSelf && row.Quest == tusks).Button);
+            yield return Frames(3);
+            Click(view.Abandon);
+            yield return Frames(3);
+            var dialog = _game.Container.Resolve<ConfirmDialog>();
+            Assert.That(dialog.IsOpen, Is.True, "it asks first");
+            Shoot("164-quest-abandon");
+            Click(dialog.NoButton);
         }
 
         /// <summary>Esc with no window to close opens the settings. The first category's lines fit the panel, so its scroll bar is hidden. Then the tooltips of the two switches that share the healing between them.</summary>
@@ -813,7 +869,7 @@ namespace Pit.Tests.PlayMode
             entityManager.AddComponentData(entityManager.CreateEntity(), new HealRequest { Target = hero, Amount = 20 * StatRules.Point });
             yield return _game.NextTick();
             yield return Step(BlowSeconds);
-            Assert.That((FlashOf(views, hero), effects.ActiveCount), Is.EqualTo(((FlashKind?)FlashKind.Heal, 1)), "the heal's flash and light");
+            Assert.That((FlashOf(views, hero), effects.ActiveCount), Is.EqualTo(((FlashKind?)FlashKind.Heal, 1)), "the heal's flash, its light only begun (155 shows it)");
             Shoot("35-heal");
 
             yield return Step(ClearSeconds);
@@ -1150,11 +1206,8 @@ namespace Pit.Tests.PlayMode
             yield return StageFight(hero);
             var entityManager = _game.World.EntityManager;
             TakeOrders(hero);
-            // All that a new member of the group needs is what a dead one that is raised has.
             var member = LayDeadMember(hero, "Wounded", OnScreen(-1.3f, 0.2f));
-            yield return _game.NextTick();
-            entityManager.AddComponentData(entityManager.CreateEntity(), new ReviveRequest { Character = member, Percent = 50 });
-            yield return _game.NextTick();
+            yield return Raise(member);
             yield return Step(ClearSeconds);
             Assert.That(_game.Container.Resolve<Bodies>().Count, Is.Zero, "the member stands");
             // The one in the middle first: two behind it, one before it to the side.
@@ -1180,6 +1233,158 @@ namespace Pit.Tests.PlayMode
             Assert.That(_game.Container.Resolve<AimedUnitHighlight>().Shown, Is.EqualTo(member), "the entry's member is outlined");
             Shoot("84-ally-aimed-at-by-entry");
             Leave(entry!);
+        }
+
+        /// <summary>
+        /// The group panel with the hero, a living member and a dead one, all on manual control, both living ones just hit: the
+        /// hand on each, left of the dead one's mark, and the bright "!" on the one that isn't selected. Staged as
+        /// <see cref="Areas"/>, but with the interface drawn; the hero is put back after, the members are taken away.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator AttackedByHand()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            yield return StageFight(hero);
+            var entityManager = _game.World.EntityManager;
+            TakeOrders(hero);
+            var member = LayDeadMember(hero, "Attacked", OnScreen(-1.3f, 0.2f));
+            var dead = LayDeadMember(hero, "Fallen", OnScreen(-1.3f, -0.6f));
+            yield return _game.NextTick();
+            entityManager.AddComponentData(entityManager.CreateEntity(), new ReviveRequest { Character = member, Percent = 100 });
+            yield return _game.NextTick();
+            yield return Step(ClearSeconds);
+            var enemy = SpawnSturdyEnemies(hero, new[] { (0, OnScreen(1.8f, 0f)) })[0];
+            yield return _game.NextTick();
+            foreach (var target in new[] { hero, member })
+            {
+                entityManager.AddComponentData(entityManager.CreateEntity(), new DamageRequest { Target = target, Source = enemy, Amount = StatRules.Point });
+            }
+
+            yield return _game.NextTick();
+            _game.Container.Resolve<Canvas>().enabled = true;
+            yield return Frames(3);
+
+            var entries = _game.Container.Resolve<GroupPanelView>().GetComponentsInChildren<MemberEntryView>();
+            var attacked = Array.Find(entries, shown => shown.Drawn.Character == member);
+            Assert.That(attacked.Attacked.enabled, Is.True, "the member is attacked");
+            Assert.That(Array.Find(entries, shown => shown.Drawn.Character == hero).Attacked.enabled, Is.False, "the selected one's owner sees it");
+            Assert.That(Array.Find(entries, shown => shown.Drawn.Character == dead).ByHand.enabled, Is.True, "the hand of the dead one");
+            // The blink goes on while the game stands still.
+            Time.timeScale = 0f;
+            float deadline = Time.realtimeSinceStartup + WaitSeconds;
+            while (attacked.Attacked.sprite != attacked.AttackedBright && Time.realtimeSinceStartup < deadline)
+            {
+                yield return null;
+            }
+
+            Assert.That(attacked.Attacked.sprite, Is.SameAs(attacked.AttackedBright), "the bright half");
+            Shoot("163-attacked-by-hand");
+        }
+
+        /// <summary>
+        /// A dead member selected by its entry on the group panel: the camera over its body and its empty bar, then its
+        /// dimmed inventory. Then the hero selected with its own inventory: a consumable right-clicked in the bag and another clicked on
+        /// the bar, both cooling down, their lines one over the other. Staged as <see cref="Areas"/>, but with the interface
+        /// drawn; the hero is put back after, the member is taken away.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator DeadMemberSelected()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            yield return StageFight(hero);
+            var container = _game.Container;
+            var windows = container.Resolve<WindowStack>();
+            TakeOrders(hero);
+            var dead = LayDeadMember(hero, "Fallen", OnScreen(-1.8f, -0.4f));
+            PutInBag(dead, ConsumableTrigger.LowHealth);
+            yield return _game.NextTick();
+            yield return Step(ClearSeconds);
+            container.Resolve<Canvas>().enabled = true;
+            yield return Frames(3);
+
+            yield return SelectByEntry(dead);
+            // The camera glides over to the body.
+            yield return Step(SettleSeconds * 3f);
+            Assert.That(container.Resolve<Bodies>().TryGetViewOf(dead, out var body), Is.True, "its body is drawn");
+            Assert.That(container.Resolve<UnitViews>().TryGetView(hero, out var standing), Is.True, "the hero is drawn");
+            Assert.That(FromMiddle(body!.Position), Is.LessThan(FromMiddle(standing!.Position)), "the camera is over the body");
+            Shoot("165-dead-member-selected");
+
+            // It opens over the body.
+            yield return OpenByKey(Key.I);
+            yield return Frames(3);
+            Assert.That(windows.IsOpen(WindowId.Inventory, dead), Is.True, "the dead one's inventory is open");
+            Shoot("166-dead-member-inventory");
+
+            CloseWindows();
+            yield return SelectByEntry(hero);
+            int inBag = PutInBag(hero, ConsumableTrigger.LowHealth);
+            int onBar = PutInBag(hero, ConsumableTrigger.LowMana);
+            CoolOnBar(hero, inBag, onBar);
+            yield return OpenByKey(Key.I);
+            yield return _game.NextTick();
+            yield return Frames(3);
+            Assert.That(windows.IsOpen(WindowId.Inventory, hero), Is.True, "the hero's inventory is open");
+            var bar = container.Resolve<BottomBarView>();
+            Press(windows.Layer.GetComponentInChildren<Pit.UI.Inventory.InventoryView>().Bag[inBag].Slot, PointerEventData.InputButton.Right);
+            Press(bar.Slots[0], PointerEventData.InputButton.Left);
+            yield return Frames(3);
+            Assert.That((bar.Rejection.activeSelf, bar.CooldownLine.activeSelf), Is.EqualTo((true, true)), "both lines show");
+            Assert.That(bar.RejectionText.text, Does.EndWith(" s"), "how long the bag's still cools down");
+            Assert.That(bar.CooldownText.text, Does.EndWith(" s").And.Not.EqualTo(bar.RejectionText.text), "and the bar's");
+            Shoot("167-cooldown-lines");
+        }
+
+        private IEnumerator SelectByEntry(Entity member)
+        {
+            var entry = Array.Find(_game.Container.Resolve<GroupPanelView>().GetComponentsInChildren<MemberEntryView>(), shown => shown.Drawn.Character == member);
+            Assert.That(entry, Is.Not.Null, "the member's entry on the group panel");
+            entry!.Control.onClick.Invoke();
+            yield return Frames(2);
+            Assert.That(Selected(), Is.EqualTo(member), "the one clicked is selected");
+        }
+
+        /// <summary>How far from the middle of the screen a place of the view is drawn, in shares of the screen.</summary>
+        private float FromMiddle(Vector3 position)
+        {
+            var scene = _game.Container.Resolve<PresentationScene>();
+            return Vector2.Distance(scene.Camera.WorldToViewportPoint(scene.ViewRoot.TransformPoint(position)), new Vector2(0.5f, 0.5f));
+        }
+
+        /// <summary>A setup shortcut: the consumables of two bag slots cool down, the second in the bar's first slot. The tear-down puts the bar and the cooldowns back.</summary>
+        private void CoolOnBar(Entity hero, int inBag, int onBar)
+        {
+            const uint shorter = 80;
+            const uint longer = 120;
+            var entityManager = _game.World.EntityManager;
+            using var clock = entityManager.CreateEntityQuery(ComponentType.ReadOnly<SimClock>());
+            using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var content = ref query.GetSingleton<ContentDatabase>().Blob.Value;
+            uint tick = clock.GetSingleton<SimClock>().Tick;
+            var bag = entityManager.GetBuffer<InventorySlot>(hero, true);
+            var bar = entityManager.GetBuffer<SkillBarSlot>(hero);
+            var cooldowns = entityManager.GetBuffer<SkillCooldown>(hero);
+            var previousSlot = bar[0];
+            var previousCooldowns = cooldowns.ToNativeArray(Unity.Collections.Allocator.Temp).ToArray();
+            _restore += () =>
+            {
+                if (entityManager.Exists(hero))
+                {
+                    entityManager.GetBuffer<SkillBarSlot>(hero).ElementAt(0) = previousSlot;
+                    entityManager.GetBuffer<SkillCooldown>(hero).CopyFrom(previousCooldowns);
+                }
+            };
+            bar[0] = new SkillBarSlot { ItemId = bag[onBar].ItemId };
+            var editor = new SkillCooldownEditor(cooldowns);
+            editor.SetReadyTick(content.UsedSkill(default, bag[inBag].ItemId), tick + shorter);
+            editor.SetReadyTick(content.UsedSkill(default, bag[onBar].ItemId), tick + longer);
+        }
+
+        private void Press(Component target, PointerEventData.InputButton button)
+        {
+            ExecuteEvents.Execute(target.gameObject, new PointerEventData(EventSystem.current) { button = button }, ExecuteEvents.pointerClickHandler);
         }
 
         /// <summary>
@@ -1252,6 +1457,79 @@ namespace Pit.Tests.PlayMode
             yield return Frames(3);
             AssertOpenWindows(0);
             Shoot("68-healer");
+        }
+
+        /// <summary>
+        /// The Cleric of <see cref="HealerInField"/> between two wounded members of its group: a spell growing in front of it,
+        /// its heal's light on one of them, then its group heal's, its blessing's, its mana's and that of its healing over time,
+        /// each on whom the cast reached. Staged as <see cref="Areas"/>; the hero is put back after, the members are taken away.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator HealerCasts()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            Become(hero, StartsWithAllyHeal, "a class that starts with a heal for an ally");
+            ZoomIn();
+            yield return StageFight(hero);
+            var members = new[] { LayDeadMember(hero, "Wounded", OnScreen(1.5f, 0.1f)), LayDeadMember(hero, "Other", OnScreen(-1.5f, -0.2f)) };
+            foreach (var member in members)
+            {
+                yield return Raise(member);
+            }
+
+            // Their own light has left.
+            yield return Step(ClearSeconds);
+            var assets = _game.Container.Resolve<ContentAssetIndex>();
+            var clips = _game.Container.Resolve<PresentationConfig>().HitEffects;
+            var everyone = members.Append(hero).ToArray();
+
+            var heal = FirstSkill(IsAllyHeal, "a heal for an ally");
+            int castTicks = CastAt(hero, heal, members[0], follows: false);
+            for (int i = 0; i < castTicks / 2; i++)
+            {
+                yield return _game.NextTick();
+            }
+
+            Assert.That(IsDrawn(assets.CastClip(heal)), Is.True, "the spell grows");
+            Shoot("154-healer-cast");
+            yield return ShootLanding(castTicks - castTicks / 2, clips.Heal, members.Take(1), "155-heal-lands");
+
+            Wound(everyone);
+            castTicks = CastAt(hero, FirstSkill(IsGroupHeal, "a heal for the group"), hero, follows: false);
+            yield return ShootLanding(castTicks, clips.Heal, everyone, "156-group-heal-lands");
+
+            var blessing = FirstSkill(IsGroupBuff, "a buff for the group whose landing shows");
+            var blessed = EffectOf(blessing);
+            // It outlasts the stop.
+            _restore += () => Drop(hero, blessed);
+            castTicks = CastAt(hero, blessing, hero, follows: false);
+            yield return ShootLanding(castTicks, assets.LandingClip(blessed), everyone, "157-blessing-lands");
+
+            SetMana(members[0], 0);
+            castTicks = CastAt(hero, FirstSkill(IsManaForAlly, "mana for an ally"), members[0], follows: false);
+            yield return ShootLanding(castTicks, clips.Mana, members.Take(1), "158-mana-given");
+
+            var renewal = FirstSkill(IsAllyBuff, "a buff for an ally whose landing shows");
+            castTicks = CastAt(hero, renewal, members[0], follows: false);
+            yield return ShootLanding(castTicks, assets.LandingClip(EffectOf(renewal)), members.Take(1), "160-renewal-lands");
+        }
+
+        /// <summary>The Learn tab of the same Cleric that knows only what its class starts with. The hero is put back after.</summary>
+        [UnityTest]
+        public IEnumerator HealerLearnTab()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            Become(hero, StartsWithAllyHeal, "a class that starts with a heal for an ally");
+            ForgetLearned(hero);
+            yield return OpenSkills(hero);
+            var view = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<SkillsView>();
+            Click(view.Tabs[(int)SkillTab.Learn]);
+            view.LearnScroll.verticalNormalizedPosition = 1f;
+            yield return Frames(2);
+            Assert.That(view.Rows.Count(row => row.gameObject.activeSelf), Is.GreaterThan(1), "the skills to learn");
+            Shoot("159-healer-learn");
         }
 
         /// <summary>
@@ -1572,7 +1850,7 @@ namespace Pit.Tests.PlayMode
             ZoomIn();
             var entityManager = _game.World.EntityManager;
             entityManager.AddComponentData(entityManager.CreateEntity(), new ApplyEffectRequest { Target = hero, Source = hero, EffectId = buff, ChancePermille = 1000, Level = 1, PowerPercent = 100 });
-            // It outlasts the stop, and has no modifiers to take away with it.
+            // It outlasts the stop.
             _restore += () => Drop(hero, buff);
             // Hurt, so that its health bar is there with them.
             _restore += () => entityManager.SetComponentData(hero, new Health { Current = MaxHpOf(hero) });
@@ -2358,7 +2636,7 @@ namespace Pit.Tests.PlayMode
             yield return StartRecalled();
             TakeAlone(new ContentId("something_to_hold"));
             yield return ShootPlate("something_to_hold", default, 4, "144-plate-craft");
-            yield return ShootPlate("two_is_a_company", default, 3, "145-plate-company");
+            yield return ShootPlate("two_is_a_company", default, 4, "145-plate-company");
             yield return ShootPlate("something_to_hold", new int4(1, 0, 0, 0), 1, "146-plate-claim");
         }
 
@@ -2369,7 +2647,7 @@ namespace Pit.Tests.PlayMode
             yield return StartInFields();
             HireCompanion(_game.World.EntityManager.GetBuffer<GroupMemberEntry>(_group, true)[0].Character);
             TakeAlone(new ContentId("two_is_a_company"));
-            yield return ShootPlate("two_is_a_company", new int4(2, 0, 0, 0), 3, "149-plate-companion-at-home");
+            yield return ShootPlate("two_is_a_company", new int4(2, 0, 0, 0), 4, "149-plate-companion-at-home");
             Assert.That(Object.FindAnyObjectByType<QuestPlateView>().Controls[0].Words.text, Is.EqualTo("Groups: Recall to village"));
         }
 
@@ -3622,6 +3900,47 @@ namespace Pit.Tests.PlayMode
                 entityManager.DestroyEntity(member);
             };
             return member;
+        }
+
+        /// <summary>A dead member gets up at half its health: all that a new member of the group needs is what a raised one has.</summary>
+        private IEnumerator Raise(Entity member)
+        {
+            var entityManager = _game.World.EntityManager;
+            yield return _game.NextTick();
+            entityManager.AddComponentData(entityManager.CreateEntity(), new ReviveRequest { Character = member, Percent = 50 });
+            yield return _game.NextTick();
+        }
+
+        /// <summary>A setup shortcut: these units have half their health.</summary>
+        private void Wound(IEnumerable<Entity> units)
+        {
+            foreach (var unit in units)
+            {
+                _game.World.EntityManager.SetComponentData(unit, new Health { Current = MaxHpOf(unit) / 2 });
+            }
+        }
+
+        /// <summary>A setup shortcut: the hero knows only what its class starts with. The tear-down of <see cref="Become"/> puts it back.</summary>
+        private void ForgetLearned(Entity hero)
+        {
+            var entityManager = _game.World.EntityManager;
+            using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var content = ref query.GetSingleton<ContentDatabase>().Blob.Value;
+            ref var characterClass = ref content.Classes[content.FindClass(entityManager.GetComponentData<Character>(hero).ClassId)];
+            var known = entityManager.GetBuffer<KnownSkill>(hero);
+            for (int i = known.Length - 1; i >= 0; i--)
+            {
+                if (characterClass.FindLearnable(known[i].SkillId) >= 0)
+                {
+                    known.RemoveAt(i);
+                }
+            }
+
+            var bar = entityManager.GetBuffer<SkillBarSlot>(hero);
+            for (int i = 0; i < bar.Length; i++)
+            {
+                bar[i] = characterClass.FindLearnable(bar[i].SkillId) >= 0 ? default : bar[i];
+            }
         }
 
         /// <summary>A setup shortcut: a new character of the hero's class in the village, in no group. The tear-down takes it away.</summary>
@@ -5245,8 +5564,29 @@ namespace Pit.Tests.PlayMode
             return SpawnSturdyEnemies(beside, places);
         }
 
-        /// <summary>The unit's cast of an area at an enemy, which it follows, starts with the next tick, as long as the content says; returns its ticks.</summary>
-        private int CastAt(Entity user, ContentId skill, Entity target)
+        /// <summary>The ticks to a cast's impact pass and its light is drawn on each of these, the cast's own gone; then the last light leaves.</summary>
+        private IEnumerator ShootLanding(int ticks, AreaClip? light, IEnumerable<Entity> lit, string name)
+        {
+            for (int i = 0; i <= ticks; i++)
+            {
+                yield return _game.NextTick();
+            }
+
+            yield return Step(LightSeconds);
+            Assert.That(light, Is.Not.Null, $"{name}: a clip");
+            var places = _game.Container.Resolve<PresentationScene>().ViewRoot.GetComponentsInChildren<SpriteRenderer>()
+                .Where(renderer => renderer.enabled && Array.IndexOf(light!.Ground, renderer.sprite) >= 0)
+                .Select(renderer => renderer.transform.localPosition).ToArray();
+            Assert.That(places, Has.Length.EqualTo(lit.Count()), $"{name}: a light on each");
+            Shoot(name);
+            yield return Step(ClearSeconds);
+        }
+
+        /// <summary>
+        /// The unit's cast at another starts with the next tick, as long as the content says; returns its ticks. An area at an enemy
+        /// follows it, a cast at a member doesn't.
+        /// </summary>
+        private int CastAt(Entity user, ContentId skill, Entity target, bool follows = true)
         {
             var entityManager = _game.World.EntityManager;
             using var clock = entityManager.CreateEntityQuery(ComponentType.ReadOnly<SimClock>());
@@ -5254,8 +5594,8 @@ namespace Pit.Tests.PlayMode
             ref var content = ref database.GetSingleton<ContentDatabase>().Blob.Value;
             int castTicks = content.Skills[content.FindSkill(skill)].ImpactTicks;
             uint start = clock.GetSingleton<SimClock>().Tick + 1;
-            var aim = new SkillAim { Place = entityManager.GetComponentData<LocalTransform>(target).Position.xy };
-            entityManager.SetComponentData(user, new Swing { SkillId = skill, Target = target, Aim = aim, FollowsTarget = true, Level = 1, StartTick = start, ImpactTick = start + (uint)castTicks });
+            var aim = follows ? new SkillAim { Place = entityManager.GetComponentData<LocalTransform>(target).Position.xy } : default;
+            entityManager.SetComponentData(user, new Swing { SkillId = skill, Target = target, Aim = aim, FollowsTarget = follows, Level = 1, StartTick = start, ImpactTick = start + (uint)castTicks });
             entityManager.SetComponentEnabled<Swing>(user, true);
             return castTicks;
         }
@@ -5303,6 +5643,25 @@ namespace Pit.Tests.PlayMode
             return default;
         }
 
+        private bool IsAllyHeal(ref SkillBlob skill) => skill.Target == SkillTarget.Ally && skill.Heals;
+
+        private bool IsGroupHeal(ref SkillBlob skill) => skill.Target == SkillTarget.Group && skill.Heals;
+
+        private bool IsManaForAlly(ref SkillBlob skill) => skill.Target == SkillTarget.Ally && skill.RestoresMana;
+
+        private bool IsGroupBuff(ref SkillBlob skill) => skill.Target == SkillTarget.Group && IsLandingShown(ref skill);
+
+        private bool IsAllyBuff(ref SkillBlob skill) => skill.Target == SkillTarget.Ally && IsLandingShown(ref skill);
+
+        private bool IsLandingShown(ref SkillBlob skill) => _game.Container.Resolve<ContentAssetIndex>().LandingClip(skill.EffectId) != null;
+
+        private ContentId EffectOf(ContentId skill)
+        {
+            using var query = _game.World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var content = ref query.GetSingleton<ContentDatabase>().Blob.Value;
+            return content.Skills[content.FindSkill(skill)].EffectId;
+        }
+
         /// <summary>The content's first skill that is such a one.</summary>
         private ContentId FirstSkill(SkillChoice isWanted, string wanted)
         {
@@ -5320,7 +5679,7 @@ namespace Pit.Tests.PlayMode
             return default;
         }
 
-        /// <summary>Takes an effect without modifiers off a unit; nothing for one that isn't there any more.</summary>
+        /// <summary>Takes an effect and its modifiers off a unit; nothing for one that isn't there any more.</summary>
         private void Drop(Entity unit, ContentId effect)
         {
             var entityManager = _game.World.EntityManager;
@@ -5337,6 +5696,9 @@ namespace Pit.Tests.PlayMode
                     held.RemoveAt(i);
                 }
             }
+
+            new StatModifierEditor(entityManager.GetBuffer<StatModifier>(unit)).RemoveModifiersOf(effect);
+            entityManager.SetComponentEnabled<StatsDirty>(unit, true);
         }
 
         /// <summary>A rect in the canvas's own units.</summary>

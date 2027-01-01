@@ -56,6 +56,8 @@ namespace Pit.Sim.Content
                 entry.ExtraAreaRadius = definition.ExtraAreaRadius;
                 entry.ExtraEffectId = _keys.ResolveOptional(definition.ExtraEffect, ids.Effects, "effect", definition.Key);
                 entry.StrikesWhoComesNear = definition.StrikesWhoComesNear;
+                entry.SkipsItsKnowers = definition.SkipsItsKnowers;
+                entry.LeastInNeed = definition.LeastInNeed;
                 entry.PushDistance = definition.PushDistance;
                 entry.ChargeSpeed = definition.ChargeSpeed;
                 entry.Weapons = definition.Weapons;
@@ -77,10 +79,11 @@ namespace Pit.Sim.Content
 
                 if (first.RestoresMana && (definition.IsPassive || definition.IsUsedOnEnemies))
                 {
-                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{definition.Key}' restores {definition.ManaPercent}% of max mana, but only an active Self, Ally or Group skill restores mana.");
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{definition.Key}' restores {definition.ManaPercent}% of max mana + {definition.ManaAmount}, but only an active Self, Ally or Group skill restores mana.");
                 }
 
                 RejectBadRevive(definition, first);
+                RejectBadNeed(definition, first);
 
                 // Damage is requested for every target, so a Self, Ally or Group skill with damage would hurt friends.
                 bool damagesFriends = first.Damages && !definition.IsUsedOnEnemies;
@@ -133,6 +136,24 @@ namespace Pit.Sim.Content
             if (!first.Revives || doesMore || !(definition.Range > 0f) || definition.IsPassive || definition.IsToggle)
             {
                 throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' is a FallenAlly skill, so it needs RevivePercent 1…100 and Range > 0, and is no passive skill or toggle and has no damage, heal, mana restore or effect.");
+            }
+        }
+
+        /// <summary>
+        /// Only an active Ally skill passes over those who know it. Autobattle waits for at least one in need, and for more only with an
+        /// active Group skill that heals: whoever else a skill is wanted by, one is enough.
+        /// </summary>
+        private void RejectBadNeed(SkillDefinition definition, SkillLevelDefinition first)
+        {
+            if (definition.SkipsItsKnowers && (definition.Target != SkillTarget.Ally || definition.IsPassive))
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' has SkipsItsKnowers, but only an active Ally skill may have it.");
+            }
+
+            bool healsGroup = definition.Target == SkillTarget.Group && first.Heals && !definition.IsPassive;
+            if (definition.LeastInNeed < 1 || (definition.LeastInNeed > 1 && !healsGroup))
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' has LeastInNeed {definition.LeastInNeed}; it must be at least 1, and 1 on any skill but an active Group skill that heals.");
             }
         }
 
@@ -337,11 +358,11 @@ namespace Pit.Sim.Content
         private void RejectBadLevelNumbers(string skillKey, SkillLevelDefinition values, int level, int previousLevel)
         {
             bool badNeeds = values.Level < previousLevel || values.GoldCost < 0;
-            bool badValues = values.CooldownTicks < 0 || values.DamagePercent < 0 || values.MagicDamagePercent < 0 || values.HealAmount < 0 || values.HealAmount > int.MaxValue / StatRules.Point || values.HealMagicPercent < 0 || values.EffectPowerPercent < 0 || values.EffectPowerPercent > ActiveEffect.MaxStrength;
+            bool badValues = values.CooldownTicks < 0 || values.DamagePercent < 0 || values.MagicDamagePercent < 0 || values.HealAmount < 0 || values.HealAmount > int.MaxValue / StatRules.Point || values.HealMagicPercent < 0 || values.ManaAmount < 0 || values.EffectPowerPercent < 0 || values.EffectPowerPercent > ActiveEffect.MaxStrength;
             bool badShares = values.HealPercent < 0 || values.HealPercent > 100 || values.ManaPercent < 0 || values.ManaPercent > 100 || values.RevivePercent < 0 || values.RevivePercent > 100;
             if (badNeeds || badValues || badShares)
             {
-                throw new ArgumentOutOfRangeException(nameof(values), $"Skill '{skillKey}' level {level} needs character level {values.Level} (at least the previous level's {previousLevel}) and gold {values.GoldCost}; its gold, cooldown, damage percents, flat heal, heal percent of magic attack and effect power must be ≥ 0, the flat heal at most {int.MaxValue / StatRules.Point}, the power at most {ActiveEffect.MaxStrength}, its other heal percent and its mana and revive percents 0…100.");
+                throw new ArgumentOutOfRangeException(nameof(values), $"Skill '{skillKey}' level {level} needs character level {values.Level} (at least the previous level's {previousLevel}) and gold {values.GoldCost}; its gold, cooldown, damage percents, flat heal, heal percent of magic attack, flat mana and effect power must be ≥ 0, the flat heal at most {int.MaxValue / StatRules.Point}, the power at most {ActiveEffect.MaxStrength}, its other heal percent and its mana and revive percents 0…100.");
             }
         }
 
@@ -398,6 +419,7 @@ namespace Pit.Sim.Content
                 || raise.HealAmount != previous.HealAmount
                 || raise.HealMagicPercent != previous.HealMagicPercent
                 || raise.ManaPercent != previous.ManaPercent
+                || raise.ManaAmount != previous.ManaAmount
                 || raise.RevivePercent != previous.RevivePercent
                 || raise.EffectPowerPercent != previous.EffectPowerPercent;
             // RejectChangedShape ran first: both lists name the same stats in the same order.
@@ -424,6 +446,7 @@ namespace Pit.Sim.Content
             level.HealAmount = definition.HealAmount * StatRules.Point;
             level.HealMagicPercent = definition.HealMagicPercent;
             level.ManaPercent = definition.ManaPercent;
+            level.ManaAmount = definition.ManaAmount;
             level.RevivePercent = definition.RevivePercent;
             level.EffectPowerPercent = definition.EffectPowerPercent;
             level.Needs = needs;

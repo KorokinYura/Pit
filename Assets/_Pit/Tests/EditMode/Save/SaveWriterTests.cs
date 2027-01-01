@@ -29,7 +29,7 @@ namespace Pit.Tests.Save
             Assert.That(save.Tick, Is.EqualTo(sim.CurrentTick));
             Assert.That(save.NextPersistentId, Is.EqualTo(sim.GetSingleton<PersistentIdAllocator>().NextValue));
             Assert.That(save.RandomState, Is.EqualTo(sim.GetSingleton<SimRandom>().Value.state));
-            Assert.That((save.Gold, save.FreeHires), Is.EqualTo((120L, (int?)2)));
+            Assert.That((save.Gold, save.FreeHires, save.HiredCount), Is.EqualTo((120L, (int?)2, (int?)7)));
             Assert.That(save.ActiveCharacterLimit, Is.EqualTo(5));
 
             Assert.That(save.Characters.Select(character => character.Id), Is.EqualTo(new[] { IdOf(sim, a), IdOf(sim, b) }));

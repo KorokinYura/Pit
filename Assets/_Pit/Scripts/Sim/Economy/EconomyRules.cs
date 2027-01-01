@@ -23,14 +23,14 @@ namespace Pit.Sim.Economy
         /// </summary>
         public int BuybackCapacity;
 
-        /// <summary>The cost of the next character when <paramref name="hiredCount"/> characters are already hired.</summary>
+        /// <summary>The cost of the next character when <paramref name="hiredCount"/> characters were ever hired.</summary>
         /// <param name="freeHires">The wallet's.</param>
         public int CalculateHireCost(int hiredCount, int freeHires)
         {
             return FreeHiresLeft(hiredCount, freeHires) > 0 ? 0 : HireCost;
         }
 
-        /// <summary>How many hires are still free when <paramref name="hiredCount"/> characters are already hired; never below 0.</summary>
+        /// <summary>How many hires are still free when <paramref name="hiredCount"/> characters were ever hired; never below 0.</summary>
         /// <param name="freeHires">The wallet's.</param>
         public int FreeHiresLeft(int hiredCount, int freeHires)
         {
@@ -38,11 +38,12 @@ namespace Pit.Sim.Economy
         }
 
         /// <summary>
-        /// Pays the next hire when <paramref name="hiredCount"/> characters are already hired: one of the first free ones, else one of the
-        /// wallet's, else the gold, which HireRule asked for.
+        /// Pays the next hire and counts it among those ever hired: one of the first free ones, else one of the wallet's, else
+        /// the gold, which HireRule asked for.
         /// </summary>
-        public void PayHire(ref PlayerWallet wallet, int hiredCount)
+        public void PayHire(ref PlayerWallet wallet)
         {
+            int hiredCount = wallet.HiredCount++;
             if (hiredCount < FreeHires)
             {
                 return;

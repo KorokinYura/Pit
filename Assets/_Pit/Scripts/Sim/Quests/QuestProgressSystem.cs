@@ -40,6 +40,8 @@ namespace Pit.Sim.Quests
         private EntityQuery _characters;
         private EntityQuery _groups;
         private int _fullPasses;
+        // As the last full pass counted them.
+        private int _characterCount;
 
         /// <summary>Read-only diagnostics: how many updates went through the quests, not returning early. Never used for work.</summary>
         public readonly int FullPasses => _fullPasses;
@@ -90,6 +92,7 @@ namespace Pit.Sim.Quests
             }
 
             _fullPasses++;
+            _characterCount = _characters.CalculateEntityCount();
             var stash = new InventoryEditor(SystemAPI.GetBufferLookup<InventorySlot>(true)[SystemAPI.GetSingletonEntity<SharedStash>()], content);
             var progress = new ObjectiveProgress(stash, _characters, SystemAPI.GetBufferLookup<EquipmentSlot>(true), SystemAPI.GetBufferLookup<KnownSkill>(true), content);
             var kills = CollectKills(ref state);
@@ -195,12 +198,13 @@ namespace Pit.Sim.Quests
         /// is not. An update that returned early loses nothing: it saw no change, or no quest was taken and taking one is a
         /// change.
         /// The content goes by its singleton's version, not its blob's address, which a blob streamed in anew may reuse.
-        /// Characters are never destroyed, so a lost one needs no check.
+        /// A dismissed character may leave no chunk written, so another count of characters is a change too.
         /// </summary>
         private bool IsAnyInputChanged(ref SystemState state, Entity log)
         {
             uint lastVersion = state.LastSystemVersion;
-            if (SystemAPI.GetBufferLookup<ActiveQuest>(true).DidChange(log, lastVersion)
+            if (_characters.CalculateEntityCount() != _characterCount
+                || SystemAPI.GetBufferLookup<ActiveQuest>(true).DidChange(log, lastVersion)
                 || SystemAPI.GetBufferLookup<InventorySlot>(true).DidChange(SystemAPI.GetSingletonEntity<SharedStash>(), lastVersion)
                 || SystemAPI.GetComponentLookup<ContentDatabase>(true).DidChange(SystemAPI.GetSingletonEntity<ContentDatabase>(), lastVersion))
             {

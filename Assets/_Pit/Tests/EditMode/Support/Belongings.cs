@@ -21,6 +21,7 @@ namespace Pit.Tests.Support
         private readonly SimTestWorld _sim;
         private readonly long _gold;
         private readonly int _freeHires;
+        private readonly int _hiredCount;
         private readonly uint _random;
         private readonly InventorySlot[] _stash;
         private readonly InventorySlot[] _bags;
@@ -35,6 +36,7 @@ namespace Pit.Tests.Support
             _sim = sim;
             _gold = sim.Gold;
             _freeHires = sim.FreeHires;
+            _hiredCount = sim.HiredCount;
             _random = RandomState;
             _stash = SlotsOf<InventorySlot>(sim.Stash);
             _bags = OfCharacters<InventorySlot>();
@@ -58,6 +60,7 @@ namespace Pit.Tests.Support
         {
             Assert.That(_sim.Gold, Is.EqualTo(_gold), "gold");
             Assert.That(_sim.FreeHires, Is.EqualTo(_freeHires), "free hires");
+            Assert.That(_sim.HiredCount, Is.EqualTo(_hiredCount), "ever hired");
             Assert.That(SlotsOf<InventorySlot>(_sim.Stash), Is.EqualTo(_stash), "the stash, slot by slot");
             Assert.That(OfCharacters<InventorySlot>(), Is.EqualTo(_bags), "the bags, slot by slot");
             Assert.That(OfCharacters<EquipmentSlot>(), Is.EqualTo(_worn), "the worn items, slot by slot");

@@ -314,10 +314,10 @@ namespace Pit.Tests.Effects
             var effects = sim.EntityManager.GetBuffer<ActiveEffect>(target);
             var exclusive = default(ExclusiveEffects);
 
-            Assert.That(exclusive.WouldTake(effects, new ContentId(BattleCry), 2, 100, ref content), Is.False);
-            Assert.That(exclusive.WouldTake(effects, new ContentId(BattleCry), 3, 100, ref content), Is.True);
-            Assert.That(exclusive.WouldTake(effects, new ContentId(Rage), 2, 200, ref content), Is.False);
-            Assert.That(exclusive.WouldTake(effects, new ContentId(ExclusiveContent.GuardEffect), 1, 100, ref content), Is.True);
+            Assert.That(exclusive.WouldTake(effects, new ContentId(BattleCry), 2, 100, 0, ref content, out _), Is.False);
+            Assert.That(exclusive.WouldTake(effects, new ContentId(BattleCry), 3, 100, 0, ref content, out _), Is.True);
+            Assert.That(exclusive.WouldTake(effects, new ContentId(Rage), 2, 200, 0, ref content, out _), Is.False);
+            Assert.That(exclusive.WouldTake(effects, new ContentId(ExclusiveContent.GuardEffect), 1, 100, 0, ref content, out _), Is.True);
         }
 
         /// <summary>At an equal level the time the new effect would get (here 100 ticks) must reach the rival's time left.</summary>
@@ -331,8 +331,8 @@ namespace Pit.Tests.Effects
             var effects = sim.EntityManager.GetBuffer<ActiveEffect>(target);
             var exclusive = default(ExclusiveEffects);
 
-            Assert.That(exclusive.WouldTake(effects, new ContentId(BattleCry), 3, 100, ref blob.Value), Is.EqualTo(rageLeft <= 100));
-            Assert.That(exclusive.WouldTake(effects, new ContentId(BattleCry), 4, 100, ref blob.Value), Is.True, "a higher level, whatever the time");
+            Assert.That(exclusive.WouldTake(effects, new ContentId(BattleCry), 3, 100, 0, ref blob.Value, out _), Is.EqualTo(rageLeft <= 100));
+            Assert.That(exclusive.WouldTake(effects, new ContentId(BattleCry), 4, 100, 0, ref blob.Value, out _), Is.True, "a higher level, whatever the time");
             Assert.That(exclusive.WouldGain(effects, new ContentId(BattleCry), 3, ref blob.Value), Is.False, "autobattle never casts an equal one");
         }
 

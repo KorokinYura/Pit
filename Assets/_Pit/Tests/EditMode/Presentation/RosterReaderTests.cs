@@ -46,6 +46,8 @@ namespace Pit.Tests.Presentation
             _config = ScriptableObject.CreateInstance<PresentationConfig>();
             // 20 ticks.
             _config.InCombatSeconds = 2f;
+            // 30 ticks.
+            _config.AttackedSeconds = 3f;
             _clock = new TickClock(_sim.World);
             _load = new LoadStatus();
             _reader = new CharacterReads(_sim.World).CreateRoster(new ContentAssetIndex(_catalog), _clock, _config, _load);
@@ -94,11 +96,11 @@ namespace Pit.Tests.Presentation
         private RosterSnapshot Snapshot => _reader.Snapshot.Value;
 
         /// <summary>
-        /// Review Focus 1 of M5b: the tavern's hired count is the simulation's, which counts every Character entity, the dead
-        /// in a location and a pooled one too, so a death never gives another free hire.
+        /// Review Focus 1 of M5b: the tavern's count of characters is the simulation's, which counts every Character entity, the
+        /// dead in a location and a pooled one too.
         /// </summary>
         [Test]
-        public void CharacterCount_EqualsTheSimulationsHiredCount_DeadIncluded()
+        public void CharacterCount_IsWhatTheLimitCounts_DeadIncluded()
         {
             _sim.Hire("pooled", "warrior");
             var dead = _sim.CreateDeadMember();
@@ -316,6 +318,103 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
+        public void IsByHand_FollowsTheSwitch_InAGroupAndInThePool([Values] bool isPooled)
+        {
+            var hero = Hire("hero");
+            if (!isPooled)
+            {
+                _sim.CreateGroup(hero);
+            }
+
+            _sim.SetControlMode(hero, ControlMode.Manual);
+            Read();
+            Assert.That(Only(isPooled).IsByHand, Is.True);
+
+            _sim.SetControlMode(hero, ControlMode.Auto);
+            Read();
+            Assert.That(Only(isPooled).IsByHand, Is.False);
+        }
+
+        /// <summary>Nobody watches the group; a shot may land after its shooter is gone.</summary>
+        [Test]
+        public void IsAttacked_HitByAnEnemy_HeldForAttackedSeconds_ThenClears([Values] bool isShotOfNobody)
+        {
+            var hero = GroupInArena(out _);
+            var rat = Rat();
+            Read();
+            Assert.That(Snapshot.Members[0].IsAttacked, Is.False, "nobody hit it");
+
+            _sim.RequestDamage(hero, 1, source: isShotOfNobody ? Entity.Null : rat, shotWay: isShotOfNobody ? new float2(1f, 0f) : null);
+            Tick();
+            Assert.That(Snapshot.Members[0].IsAttacked, Is.True);
+            Tick(30);
+            Assert.That(Snapshot.Members[0].IsAttacked, Is.True, "3 seconds later");
+
+            Tick();
+            Assert.That(Snapshot.Members[0].IsAttacked, Is.False);
+        }
+
+        /// <summary>A fast game runs several ticks between two frames.</summary>
+        [Test]
+        public void IsAttacked_HitInTheFirstOfSeveralTicks_Seen()
+        {
+            var hero = GroupInArena(out _);
+            Read();
+
+            _sim.RequestDamage(hero, 1, source: Rat());
+            Tick(5);
+
+            Assert.That(Snapshot.Members[0].IsAttacked, Is.True);
+        }
+
+        [Test]
+        public void IsAttacked_OnlyTheOneHit()
+        {
+            var hero = Hire("hero");
+            _sim.SendGroup(_sim.CreateGroup(hero, Hire("other")), "arena");
+
+            _sim.RequestDamage(hero, 1, source: Rat());
+            Tick();
+
+            Assert.That(Snapshot.Members.Select(member => member.IsAttacked), Is.EqualTo(new[] { true, false }));
+        }
+
+        [Test]
+        public void IsAttacked_DamageOverTimeAlone_False()
+        {
+            var hero = GroupInArena(out _);
+
+            _sim.RequestDamage(hero, 1, source: Rat(), effectId: new ContentId("poison"));
+            Tick();
+
+            Assert.That(Snapshot.Members[0].Health, Is.LessThan(Snapshot.Members[0].MaxHealth), "precondition: it hurt");
+            Assert.That(Snapshot.Members[0].IsAttacked, Is.False);
+        }
+
+        [Test]
+        public void IsAttacked_DeadOrBackHome_False([Values] bool isDead)
+        {
+            var hero = GroupInArena(out var group);
+            _sim.RequestDamage(hero, 1, source: Rat());
+            Tick();
+            Assert.That(Snapshot.Members[0].IsAttacked, Is.True, "precondition");
+
+            if (isDead)
+            {
+                _sim.RequestDamage(hero, 100000);
+                _sim.Tick();
+            }
+            else
+            {
+                _sim.Recall(group);
+            }
+
+            Read();
+
+            Assert.That(Snapshot.Members[0].IsAttacked, Is.False);
+        }
+
+        [Test]
         public void CanRejoin_OnlyAfterRejoinDelay()
         {
             SetRejoinDelay(10);
@@ -396,6 +495,25 @@ namespace Pit.Tests.Presentation
 
             Assert.That(Snapshot.FreeHires, Is.EqualTo(1));
             Assert.That(_reader.Snapshot.Version, Is.GreaterThan(version));
+        }
+
+        [Test]
+        public void HiredCountAndLimit_AreTheWalletsAndTheConfigs_ChangeIsSeen()
+        {
+            Hire("a");
+            Read();
+            Assert.That((Snapshot.HiredCount, Snapshot.CharacterLimit), Is.EqualTo((1, _sim.CharacterLimit)));
+            uint version = _reader.Snapshot.Version;
+
+            _sim.HiredCount = 5;
+            ReadNextTick();
+            Assert.That(Snapshot.HiredCount, Is.EqualTo(5));
+            Assert.That(_reader.Snapshot.Version, Is.EqualTo(++version));
+
+            _sim.CharacterLimit = 7;
+            ReadNextTick();
+            Assert.That(Snapshot.CharacterLimit, Is.EqualTo(7));
+            Assert.That(_reader.Snapshot.Version, Is.EqualTo(version + 1));
         }
 
         [Test]
@@ -633,7 +751,9 @@ namespace Pit.Tests.Presentation
         {
             var hero = GroupInArena(out _);
             Hire("pooled");
-            SetTarget(Rat(), hero);
+            var rat = Rat();
+            SetTarget(rat, hero);
+            _sim.Tick();
             using var clocks = _sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<SimClock>());
             var clock = clocks.GetSingletonEntity();
             uint now = _sim.CurrentTick;
@@ -644,15 +764,17 @@ namespace Pit.Tests.Presentation
 
             Assert.That(_reader.Snapshot.Version, Is.GreaterThan(version + 50), "the health kept changing");
             Assert.That(Snapshot.Groups[0].InCombat, Is.True, "the enemies were read");
+            Assert.That(Snapshot.Members[0].IsAttacked, Is.True, "the blows were read");
         }
 
-        /// <summary>100 frames, a tick and a hurt each.</summary>
+        /// <summary>100 frames, a tick and a blow each.</summary>
         private void ReadFrames(Entity hero, Entity clock, uint tick)
         {
             for (uint i = 1; i <= 100; i++)
             {
                 _sim.EntityManager.SetComponentData(clock, new SimClock { Tick = tick + i });
                 _sim.EntityManager.SetHealth(hero, 100 + (int)i);
+                _sim.EntityManager.SetComponentData(hero, new LastBlow { Tick = tick + i });
                 Read();
             }
         }
@@ -682,6 +804,11 @@ namespace Pit.Tests.Presentation
         private Entity Hire(string name)
         {
             return _sim.Hire(name, "warrior");
+        }
+
+        private RosterCharacter Only(bool isPooled)
+        {
+            return isPooled ? Snapshot.Pool[0] : Snapshot.Members[0];
         }
 
         /// <summary>A lone hero in the arena.</summary>

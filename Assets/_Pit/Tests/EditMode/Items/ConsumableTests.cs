@@ -73,7 +73,7 @@ namespace Pit.Tests.Items
                 var definitions = new TestContent().Create();
                 Item(definitions, potion).UseTrigger = ConsumableTrigger.LowMana;
 
-                Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains(potion).And.Message.Contains("LowMana"));
+                Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains(potion).And.Message.Contains("ManaPercent or ManaAmount above 0) for LowMana"));
             }
 
             var healing = new TestContent().Create();

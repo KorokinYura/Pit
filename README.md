@@ -9,9 +9,9 @@ An isometric 2D party RPG on Unity DOTS. Game rules: `docs/design/` (start with 
    wrench, the first button over the group panel, or with the backquote key (`` ` ``).
 2. Press **Quick start** in it. It sends a group waiting in the hub, if there is one, to the first combat location and
    watches it; otherwise it puts the first character without a group in a new one, or hires a hero first when there is
-   none, then sends and watches that group. While the watched group is already in a location it is off. Characters start
-   on autobattle and fight the rats by themselves. Without it: a new game opens the tavern, where the first hero is
-   hired, and the groups window makes and sends groups.
+   none, then sends and watches that group. While the watched group is already in a location it is off. The hero it hires
+   is on autobattle and fights the rats by itself; any other character keeps its control mode (`Space` switches it).
+   Without it: a new game first asks for your first character, and the groups window makes and sends groups.
 3. The game saves when play mode ends and on the autosave timer (the `SaveSettings` interval), and loads that save the next time. The editor's save (and settings) live in
    `EditorSave/` in the project folder, never in a build's save; delete `save.json` and `save.json.bak` there for a
    new game (deleting the whole folder also resets the settings).

@@ -318,13 +318,13 @@ def tavern_block():
                      "empty": {"x": 0, "y": 8, "w": left["w"] - 14, "h": 12, "align": "center", "color": "disabled",
                                "text": "No one is in the village."},
                      "note": "UiConfig.TavernRows rows, scrolled by whole rows (RowList, PixelScroll)"},
-            "emptyState": "an empty list: the backdrop alone (no drawing, no plate), the editor's rows hidden, Reset "
-                          "and Apply off",
+            "emptyState": "an empty list: the backdrop alone (no drawing, no plate), the editor's rows hidden, "
+                          "Dismiss, Reset and Apply off",
         },
         "portrait": {"x": mid["x"], "y": mid["y"], "w": mid["w"], "h": mid["h"], "sprite": "tavern_backdrop",
-                     "outline": True, "scale": 1.5, "frame": {"x": -3.5, "y": 56, "w": 123, "h": 174}, "feetY": 230,
+                     "outline": True, "scale": 1.5, "frame": {"x": -1.5, "y": 56, "w": 123, "h": 174}, "feetY": 230,
                      "note": "the 82x116 unit frame at scale 1.5, its bottom edge (the point between the feet) at "
-                             "feetY, 28 left of the middle, so that a long weapon fits before it; "
+                             "feetY, 26 left of the middle, so that a long weapon fits before it; "
                              "an off-hand weapon's tip is cut at the wall's left edge; the nearer sole 6 px "
                              "into the floor (y 233); the helmet slot left empty; never dimmed",
                      "plate": {"x": 8, "y": mid["h"] - 20, "w": mid["w"] - 16, "h": 16, "sprite": "row",
@@ -360,6 +360,14 @@ def tavern_block():
                   "freeLeft": {"x": cx, "y": mid["y"] + mid["h"] - 18, "h": 16, "color": "disabled",
                                "format": "Free hires left: N", "widest": "Free hires left: 99",
                                "note": "only while N > 0 (EconomyRules.FreeHiresLeft)"}},
+        "characters": {"x": rx, "y": 232, "w": rw, "h": 16, "color": "text", "format": "Characters: N / 100",
+                       "widest": "Characters: 100 / 100",
+                       "note": "on Hire, over the price: every character the player has, the dead too, of "
+                               "SimConfig.CharacterLimit"},
+        "dismiss": {"x": cx, "y": 246, "w": cwid, "h": 18, "label": "Dismiss",
+                    "sprites": ["button", "button_hover", "button_pressed", "button_disabled"],
+                    "note": "on Appearance, under the editor's rows and apart from Reset and Apply: it can't be undone; "
+                            "off with the reason in its tooltip"},
         "bottom": {"y": bottom, "h": 20, "buttonW": {"hire": 96, "looks": 72}, "gap": 4, "right": 4,
                    "hire": ["Hire"], "looks": ["Reset", "Apply"],
                    "sprites": ["button", "button_hover", "button_pressed", "button_disabled"],
@@ -368,6 +376,6 @@ def tavern_block():
                     "color": "warning", "done": "success",
                     "widest": "No such look: an unknown option, or a beard on a female body.",
                     "note": "the window's line along the bottom strip, left of the buttons: refusals, 'Hired: <name>.', "
-                            "'Look changed: <name>.'; every text the window can say fits both widths with the game "
-                            "font (preview_m5b.check_layout); a longer one is cut with an ellipsis, whole in its tooltip"},
+                            "'Look changed: <name>.', 'Dismissed: <name>.'; every text the window can say fits both "
+                            "widths with the game font (preview_m5b.check_layout); a longer one is cut with an ellipsis, whole in its tooltip"},
     }

@@ -49,13 +49,16 @@ namespace Pit.Authoring
         [Min(1)]
         public int SkillBarSlotCount = 30;
         [Min(1)]
+        [Tooltip("How many characters the player may have at all, in groups and without one, the dead too; no more are hired. A save with more keeps them.")]
+        public int CharacterLimit = 100;
+        [Min(1)]
         [Tooltip("How many characters may be in groups at once at the start of a game; quest rewards raise it.")]
         public int StartingActiveCharacterLimit = 3;
         [Range(0, 100)]
         [Tooltip("A new character's heal threshold: below this percent of MaxHp autobattle drinks a healing potion or uses a heal skill.")]
         public int DefaultHealThresholdPercent = 50;
         [Range(0, 100)]
-        [Tooltip("A new character's mana threshold: below this percent of MaxMana autobattle drinks a mana potion or uses a skill that restores mana.")]
+        [Tooltip("A new character's mana threshold: below this percent of MaxMana autobattle drinks a mana potion or uses a skill that restores mana. Below it the character also keeps its own mana: a looped skill that costs mana and restores an ally's waits.")]
         public int DefaultManaThresholdPercent = 30;
         [Min(1)]
         [Tooltip("How many quests the quest log holds at once.")]
@@ -332,6 +335,7 @@ namespace Pit.Authoring
                 InventorySlotCount = InventorySlotCount,
                 StashCapacity = StashCapacity,
                 SkillBarSlotCount = SkillBarSlotCount,
+                CharacterLimit = CharacterLimit,
                 StartingActiveCharacterLimit = StartingActiveCharacterLimit,
                 LootSafeRadius = LootSafeRadius,
                 PickupRadius = PickupRadius,

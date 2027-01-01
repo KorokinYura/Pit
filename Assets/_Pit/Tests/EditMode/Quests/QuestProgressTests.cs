@@ -138,6 +138,31 @@ namespace Pit.Tests.Quests
             Assert.That(Progress(sim, "tail_collector").y, Is.EqualTo(0));
         }
 
+        /// <summary>A dismissed character's level counts no more, also one that carried nothing, whose going touches no other input.</summary>
+        [Test]
+        public void ReachLevel_TheHighestDismissed_ProgressFollows()
+        {
+            using var sim = Started();
+            sim.Hire("a", "warrior");
+            var b = sim.Hire("b", "warrior");
+            var worn = sim.EntityManager.GetBuffer<EquipmentSlot>(b);
+            for (int i = 0; i < worn.Length; i++)
+            {
+                worn[i] = new EquipmentSlot { Kind = worn[i].Kind };
+            }
+
+            sim.SetLevel(b, 3);
+            sim.TakeQuest("veteran");
+            sim.Tick(2);
+            Assert.That(Progress(sim, "veteran").x, Is.EqualTo(3), "precondition");
+
+            sim.Queue(new DismissCharacterRequest { Character = b });
+            sim.Tick();
+
+            Assert.That(sim.EntityManager.Exists(b), Is.False, "precondition: gone");
+            Assert.That(Progress(sim, "veteran").x, Is.EqualTo(1));
+        }
+
         [Test]
         public void ReachLevel_ProgressIsHighestLevel()
         {

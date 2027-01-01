@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -16,6 +17,9 @@ namespace Pit.UI.Common
 
         // The wheel's turn that was too little for a step.
         private Vector2 _rest;
+
+        /// <summary>The wheel turned over it, whether or not that moved it.</summary>
+        public Action? Turned { get; set; }
 
         /// <summary>Back to the start, where its content hangs from the viewport's top left: stopped, nothing left of a turn.</summary>
         public void Rewind()
@@ -47,6 +51,7 @@ namespace Pit.UI.Common
             // One that moved it, or that can't be a step, leaves nothing for the next.
             _rest = content.anchoredPosition == before && IsLessThanStep(asked) ? asked : Vector2.zero;
             pointer.scrollDelta = turn;
+            Turned?.Invoke();
         }
 
         protected override void SetContentAnchoredPosition(Vector2 position)

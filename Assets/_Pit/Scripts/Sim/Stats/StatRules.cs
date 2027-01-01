@@ -90,7 +90,7 @@ namespace Pit.Sim.Stats
         /// <summary>A crit never hits weaker than a normal hit.</summary>
         public const int MinCritPower = 100;
 
-        /// <summary>DamageDealt takes at most all of a hit's damage.</summary>
+        /// <summary>DamageDealt takes at most all of a hit's damage, HealDealt all of a heal's magic part.</summary>
         public const int MinDamageDealt = -100;
 
         /// <summary>Percent: at this Resistance no control or debuff lands at all.</summary>
@@ -120,9 +120,9 @@ namespace Pit.Sim.Stats
 
         /// <summary>
         /// Per stat: (base + sum of flat) * level * base stats * hands * (100 + sum of percent) / 100, each factor from 0 up, so
-        /// two debuffs never multiply into a gain (only DamageDealt's first may be negative: it is a cut), rounded down once at
+        /// two debuffs never multiply into a gain (only DamageDealt's and HealDealt's first may be negative: it is a cut), rounded down once at
         /// the end (<see cref="Apply"/>), and never below 0 (MaxHp: MinMaxHp, so modifiers alone never kill; defenses: MinDefense;
-        /// speeds: MinSpeedPercent; crit powers: MinCritPower; DamageDealt: MinDamageDealt); crit chances never above
+        /// speeds: MinSpeedPercent; crit powers: MinCritPower; DamageDealt and HealDealt: MinDamageDealt); crit chances never above
         /// MaxCritChance, Resistance never above MaxResistance. MaxHp, both attacks and both defenses come out in hundredths
         /// (<see cref="Point"/>). The regenerations have no base: they start from their share of the final maximum
         /// (<see cref="ApplyRegen"/>). An enemy's: it has no level, base stats or weapon of its own, so those three change nothing,
@@ -404,6 +404,7 @@ namespace Pit.Sim.Stats
                 DamageDealt = ApplyCut(baseStats.DamageDealt, flat.DamageDealt, percent.DamageDealt),
                 Resistance = math.min(MaxResistance, Apply(baseStats.Resistance, flat.Resistance, percent.Resistance, 0)),
                 ShotMagic = Apply(baseStats.ShotMagic, flat.ShotMagic, percent.ShotMagic, 0),
+                HealDealt = ApplyCut(baseStats.HealDealt, flat.HealDealt, percent.HealDealt),
             };
         }
 
@@ -455,7 +456,7 @@ namespace Pit.Sim.Stats
             return (int)math.clamp(product / (otherWhole * 1000 * 100), floor, int.MaxValue);
         }
 
-        /// <summary>DamageDealt, the one stat that may be negative.</summary>
+        /// <summary>DamageDealt and HealDealt, the stats that may be negative.</summary>
         private int ApplyCut(int baseValue, int flat, int percent)
         {
             return (int)math.clamp(((long)baseValue + flat) * PercentFactor(percent) / 100, MinDamageDealt, int.MaxValue);

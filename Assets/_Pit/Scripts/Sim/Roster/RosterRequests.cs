@@ -44,11 +44,17 @@ namespace Pit.Sim.Roster
         public Entity Character;
     }
 
-    /// <summary>Puts a character into a group in the hub, or back into the pool with Entity.Null; in the hub only.</summary>
+    /// <summary>Puts a character that is in the hub into a group, also one out in a location, or back into the pool with Entity.Null.</summary>
     public struct MoveMemberRequest : IComponentData
     {
         public Entity Character;
         public Entity ToGroup;
+    }
+
+    /// <summary>Lets a living character in the hub go for good, its items into the stash; DismissRule decides whether it is taken.</summary>
+    public struct DismissCharacterRequest : IComponentData
+    {
+        public Entity Character;
     }
 
     /// <summary>Sets the order of a group's members, anywhere; the new order is in the request entity's ReorderGroupRequestMember buffer.</summary>

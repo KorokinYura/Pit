@@ -1,0 +1,1385 @@
+fileFormatVersion: 2
+guid: 70f3d44cff81de345864bf8bb9b02a2c
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 5332232421947648253
+    second: mana_gained_parts_0
+  - first:
+      213: 7528591945380981210
+    second: mana_gained_parts_1
+  - first:
+      213: 4597686551099333978
+    second: mana_gained_parts_2
+  - first:
+      213: 8699955285841566263
+    second: mana_gained_parts_3
+  - first:
+      213: 8693922873803957806
+    second: mana_gained_parts_4
+  - first:
+      213: -3846450670126754334
+    second: mana_gained_parts_5
+  - first:
+      213: 5694645278842224964
+    second: mana_gained_parts_6
+  - first:
+      213: -3452131210489222154
+    second: mana_gained_parts_7
+  - first:
+      213: -3842126319080057707
+    second: mana_gained_parts_8
+  - first:
+      213: 9213673904548034317
+    second: mana_gained_parts_9
+  - first:
+      213: 926115028244177746
+    second: mana_gained_parts_10
+  - first:
+      213: 2361650518702274365
+    second: mana_gained_parts_11
+  - first:
+      213: -1263778812280467245
+    second: mana_gained_parts_12
+  - first:
+      213: 4373439572033804496
+    second: mana_gained_parts_13
+  - first:
+      213: 8297728859512260752
+    second: mana_gained_parts_14
+  - first:
+      213: 5006377659436618712
+    second: mana_gained_parts_15
+  - first:
+      213: 1006796605940223321
+    second: mana_gained_parts_16
+  - first:
+      213: -1260172780659890628
+    second: mana_gained_parts_17
+  - first:
+      213: 5830796092040980352
+    second: mana_gained_parts_18
+  - first:
+      213: -7815955691149170612
+    second: mana_gained_parts_19
+  - first:
+      213: 31216101167386330
+    second: mana_gained_parts_20
+  - first:
+      213: 8913281369406629926
+    second: mana_gained_parts_21
+  - first:
+      213: 6754489232528341301
+    second: mana_gained_parts_22
+  - first:
+      213: 7279953539149914541
+    second: mana_gained_parts_23
+  - first:
+      213: -1438406803820390305
+    second: mana_gained_parts_24
+  - first:
+      213: 7272730872364477199
+    second: mana_gained_parts_25
+  - first:
+      213: 1663676349491185824
+    second: mana_gained_parts_26
+  - first:
+      213: -6705632554186822595
+    second: mana_gained_parts_27
+  - first:
+      213: -4016704181531567147
+    second: mana_gained_parts_28
+  - first:
+      213: 3996438675789842194
+    second: mana_gained_parts_29
+  - first:
+      213: 3993733452820557033
+    second: mana_gained_parts_30
+  - first:
+      213: -6044046679895239629
+    second: mana_gained_parts_31
+  - first:
+      213: -5893952998243836275
+    second: mana_gained_parts_32
+  - first:
+      213: 4498588720714185503
+    second: mana_gained_parts_33
+  - first:
+      213: -1068079582406340469
+    second: mana_gained_parts_34
+  - first:
+      213: 7003916323298801931
+    second: mana_gained_parts_35
+  - first:
+      213: -3783851944053292672
+    second: mana_gained_parts_36
+  - first:
+      213: 5965285298559153192
+    second: mana_gained_parts_37
+  - first:
+      213: 281580831080083451
+    second: mana_gained_parts_38
+  - first:
+      213: -8455337216893320472
+    second: mana_gained_parts_39
+  - first:
+      213: -4125852602983852583
+    second: mana_gained_parts_40
+  - first:
+      213: 8547845756523933242
+    second: mana_gained_parts_41
+  - first:
+      213: -6852466416689419289
+    second: mana_gained_parts_42
+  - first:
+      213: 7465550292313262372
+    second: mana_gained_parts_43
+  - first:
+      213: -8528790441058707074
+    second: mana_gained_parts_44
+  - first:
+      213: -107982012939194250
+    second: mana_gained_parts_45
+  - first:
+      213: 8537833964957700184
+    second: mana_gained_parts_46
+  - first:
+      213: -7985005260785065056
+    second: mana_gained_parts_47
+  - first:
+      213: 6586474835283010438
+    second: mana_gained_parts_48
+  - first:
+      213: -1051432552361891740
+    second: mana_gained_parts_49
+  - first:
+      213: 2403108684586848020
+    second: mana_gained_parts_50
+  - first:
+      213: -2726231463188110687
+    second: mana_gained_parts_51
+  - first:
+      213: 5247962875867601509
+    second: mana_gained_parts_52
+  - first:
+      213: 1031362593069140518
+    second: mana_gained_parts_53
+  - first:
+      213: -4516682747921813421
+    second: mana_gained_parts_54
+  - first:
+      213: -5547179867348217927
+    second: mana_gained_parts_55
+  - first:
+      213: -17082458717761429
+    second: mana_gained_parts_56
+  - first:
+      213: -3486983803066285031
+    second: mana_gained_parts_57
+  - first:
+      213: -2006569965325686840
+    second: mana_gained_parts_58
+  - first:
+      213: 1628467619977342722
+    second: mana_gained_parts_59
+  - first:
+      213: 8705520093293631744
+    second: mana_gained_parts_60
+  - first:
+      213: -25527112201232727
+    second: mana_gained_parts_61
+  - first:
+      213: -4912921787879006313
+    second: mana_gained_parts_62
+  - first:
+      213: -7960204480464721385
+    second: mana_gained_parts_63
+  - first:
+      213: -424258356598787265
+    second: mana_gained_parts_64
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: mana_gained_parts_ground_0
+      rect:
+        serializedVersion: 2
+        x: 148
+        y: 31
+        width: 74
+        height: 36
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 33c098f0443787d46968ebc7b13f6458
+      internalID: -581621194
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mana_gained_parts_ground_1
+      rect:
+        serializedVersion: 2
+        x: 371
+        y: 33
+        width: 68
+        height: 34
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 34554269fc402114da7c5d1e0af17d84
+      internalID: 1707784001
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mana_gained_parts_ground_2
+      rect:
+        serializedVersion: 2
+        x: 667
+        y: 35
+        width: 64
+        height: 32
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a5141072228870b47917d67a53930b94
+      internalID: -403077746
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mana_gained_parts_ground_3
+      rect:
+        serializedVersion: 2
+        x: 807
+        y: 37
+        width: 58
+        height: 30
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1462680f831b5be4085f4bbe8eb831b4
+      internalID: 212709845
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mana_gained_parts_ground_4
+      rect:
+        serializedVersion: 2
+        x: 966
+        y: 41
+        width: 54
+        height: 26
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5bb41e9210dfc364f97def4c5cf56aa8
+      internalID: -1274576154
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mana_gained_parts_ground_5
+      rect:
+        serializedVersion: 2
+        x: 65
+        y: 2
+        width: 48
+        height: 24
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0a07b9a569ef98142ad02bca63bdf3ad
+      internalID: 950122970
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mana_gained_parts_ground_6
+      rect:
+        serializedVersion: 2
+        x: 214
+        y: 4
+        width: 42
+        height: 22
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 19a55371770cd9642942dea21fe05190
+      internalID: 1860138369
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mana_gained_parts_ground_7
+      rect:
+        serializedVersion: 2
+        x: 328
+        y: 8
+        width: 38
+        height: 18
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b6d741a14bf29754d8b903469b9d2957
+      internalID: 615679699
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mana_gained_parts_ground_8
+      rect:
+        serializedVersion: 2
+        x: 394
+        y: 10
+        width: 32
+        height: 16
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ca9b2490a939305489b274a8be4cef97
+      internalID: -129811691
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mana_gained_parts_ground_9
+      rect:
+        serializedVersion: 2
+        x: 574
+        y: 25
+        width: 1
+        height: 1
+      alignment: 9
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a5856336f11677149972528dbd280024
+      internalID: -1975344213
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mana_gained_parts_1_2
+      rect:
+        serializedVersion: 2
+        x: 537
+        y: 20
+        width: 3
+        height: 6
+      alignment: 9
+      pivot: {x: -5, y: 1.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3a0a0f0cac500ab4f93d633a08b2630d
+      internalID: -2123384898
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mana_gained_parts_1_3
+      rect:
+        serializedVersion: 2
+        x: 462
+        y: 13
+        width: 12
+        height: 13
+      alignment: 9
+      pivot: {x: -0.5, y: 0.6923077}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e126e22a30006bb4f90f9b5089a489a8
+      internalID: -1863906082
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mana_gained_parts_1_4
+      rect:
+        serializedVersion: 2
+        x: 368
+        y: 9
+        width: 24
+        height: 17
+      alignment: 9
+      pivot: {x: 0.25, y: 0.5294118}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 11fa48e023d5a5346a25f986a37602ee
+      internalID: 114766715
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mana_gained_parts_1_5
+      rect:
+        serializedVersion: 2
+        x: 294
+        y: 7
+        width: 32
+        height: 19
+      alignment: 9
+      pivot: {x: 0.4375, y: 0.42105263}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9db971c1f01a2cb4d8212ca99eb8e7cc
+      internalID: 486893610
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mana_gained_parts_1_6
+      rect:
+        serializedVersion: 2
+        x: 179
+        y: 3
+        width: 33
+        height: 23
+      alignment: 9
+      pivot: {x: 0.4848485, y: 0.39130434}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d44eccf1f3e050149922b49ae38639c0
+      internalID: 1491804325
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mana_gained_parts_1_7
+      rect:
+        serializedVersion: 2
+        x: 867
+        y: 37
+        width: 33
+        height: 30
+      alignment: 9
+      pivot: {x: 0.4848485, y: 0.3}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 67c04fd22c03b864cae108dbac9062ab
+      internalID: -383769366
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mana_gained_parts_1_8
+      rect:
+        serializedVersion: 2
+        x: 298
+        y: 32
+        width: 36
+        height: 35
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.25714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8acd8a2ead325604aaf7150e26409a2d
+      internalID: 2073509858
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mana_gained_parts_1_9
+      rect:
+        serializedVersion: 2
+        x: 591
+        y: 34
+        width: 36
+        height: 33
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.121212125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9caf3fda442bd4f4cba8f05d6cf794f9
+      internalID: -188942261
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mana_gained_parts_1_10
+      rect:
+        serializedVersion: 2
+        x: 441
+        y: 33
+        width: 36
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.0882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 841609ae639c883409f22c23e32181b8
+      internalID: 1064300448
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mana_gained_parts_1_11
+      rect:
+        serializedVersion: 2
+        x: 72
+        y: 30
+        width: 36
+        height: 37
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.027027028}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9d6bade491613104db545d5e952bbffe
+      internalID: 586337220
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mana_gained_parts_1_12
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 28
+        width: 34
+        height: 39
+      alignment: 9
+      pivot: {x: 0.4117647, y: -0.12820514}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5d86c4d247cecbf419c24a3671a4adba
+      internalID: 1420181799
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mana_gained_parts_1_13
+      rect:
+        serializedVersion: 2
+        x: 36
+        y: 29
+        width: 34
+        height: 38
+      alignment: 9
+      pivot: {x: 0.4117647, y: -0.23684211}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d0f85f5e51026064b9cc60d7bc417299
+      internalID: -1333056800
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mana_gained_parts_1_14
+      rect:
+        serializedVersion: 2
+        x: 262
+        y: 31
+        width: 34
+        height: 36
+      alignment: 9
+      pivot: {x: 0.4117647, y: -0.3611111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3164bb6104dd4b0438e0448a3f312f43
+      internalID: -1091207973
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mana_gained_parts_1_15
+      rect:
+        serializedVersion: 2
+        x: 555
+        y: 33
+        width: 34
+        height: 34
+      alignment: 9
+      pivot: {x: 0.4117647, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 687cfd294b1827842a6cb37f769a48bf
+      internalID: -1271175113
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mana_gained_parts_1_16
+      rect:
+        serializedVersion: 2
+        x: 902
+        y: 38
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5, y: -0.7241379}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 43ac5a8615f0aea4d9a45dea15f33dff
+      internalID: 2134340141
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mana_gained_parts_1_17
+      rect:
+        serializedVersion: 2
+        x: 36
+        y: 1
+        width: 27
+        height: 25
+      alignment: 9
+      pivot: {x: 0.4814815, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8b6c40e9e8665234583134f7d8d814d0
+      internalID: -344193646
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mana_gained_parts_1_18
+      rect:
+        serializedVersion: 2
+        x: 489
+        y: 15
+        width: 20
+        height: 11
+      alignment: 9
+      pivot: {x: 0.65, y: -3.5454545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ce0795d610cdd1447b7a5d9b9bdcf945
+      internalID: -508954961
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mana_gained_parts_1_19
+      rect:
+        serializedVersion: 2
+        x: 556
+        y: 21
+        width: 11
+        height: 5
+      alignment: 9
+      pivot: {x: 1.1818181, y: -8.8}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1d53670dfc4b01e41a19df7c033fc18b
+      internalID: -953922753
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mana_gained_parts_2_2
+      rect:
+        serializedVersion: 2
+        x: 569
+        y: 24
+        width: 3
+        height: 2
+      alignment: 9
+      pivot: {x: 5.6666665, y: -5.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 20a60d9aee6a00745bfa943ded73d344
+      internalID: -26145341
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mana_gained_parts_2_3
+      rect:
+        serializedVersion: 2
+        x: 542
+        y: 21
+        width: 12
+        height: 5
+      alignment: 9
+      pivot: {x: 1.4166666, y: -2.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f97e5accfe6c93940b8d4a281e4ddf2d
+      internalID: 833300781
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mana_gained_parts_2_4
+      rect:
+        serializedVersion: 2
+        x: 511
+        y: 17
+        width: 24
+        height: 9
+      alignment: 9
+      pivot: {x: 0.7083333, y: -1.2222222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1c3e16a89113de343b5ed598f2ac89e1
+      internalID: 1979846948
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mana_gained_parts_2_5
+      rect:
+        serializedVersion: 2
+        x: 428
+        y: 11
+        width: 32
+        height: 15
+      alignment: 9
+      pivot: {x: 0.53125, y: -0.73333335}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f3281bc1e3fdde340b6c71878a041fc0
+      internalID: -1147130259
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mana_gained_parts_2_6
+      rect:
+        serializedVersion: 2
+        x: 258
+        y: 5
+        width: 34
+        height: 21
+      alignment: 9
+      pivot: {x: 0.5, y: -0.52380955}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9dab91edee95f0a4c83d1931a9cc072f
+      internalID: 1053411357
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mana_gained_parts_2_7
+      rect:
+        serializedVersion: 2
+        x: 143
+        y: 3
+        width: 34
+        height: 23
+      alignment: 9
+      pivot: {x: 0.5, y: -0.47826087}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ea70cd42b30ef52428592d033e45a4c8
+      internalID: 2106277868
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mana_gained_parts_2_8
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 34
+        height: 26
+      alignment: 9
+      pivot: {x: 0.5, y: -0.42307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0c79538ac29c5194296a3fd408f07cd8
+      internalID: -730667754
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mana_gained_parts_2_9
+      rect:
+        serializedVersion: 2
+        x: 771
+        y: 36
+        width: 34
+        height: 31
+      alignment: 9
+      pivot: {x: 0.5, y: -0.38709676}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dd17512801d82c44b824336cc14f3289
+      internalID: -1379754214
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mana_gained_parts_2_10
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 32
+        width: 33
+        height: 35
+      alignment: 9
+      pivot: {x: 0.5151515, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f4d2b63ebb82b6e459f95f0d14fba6d1
+      internalID: 1056781864
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mana_gained_parts_2_11
+      rect:
+        serializedVersion: 2
+        x: 479
+        y: 33
+        width: 36
+        height: 34
+      alignment: 9
+      pivot: {x: 0.4722222, y: -0.5294118}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bf3bc1e8b5bc0544992522dcf448985f
+      internalID: -1208509722
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mana_gained_parts_2_12
+      rect:
+        serializedVersion: 2
+        x: 629
+        y: 34
+        width: 36
+        height: 33
+      alignment: 9
+      pivot: {x: 0.4722222, y: -0.6666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7915534d0e514804cadea48f3695ce6e
+      internalID: -1299867676
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mana_gained_parts_2_13
+      rect:
+        serializedVersion: 2
+        x: 517
+        y: 33
+        width: 36
+        height: 34
+      alignment: 9
+      pivot: {x: 0.4722222, y: -0.7647059}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 42d6a76530b86d046bb97e5028091cd7
+      internalID: -1163058885
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mana_gained_parts_2_14
+      rect:
+        serializedVersion: 2
+        x: 110
+        y: 30
+        width: 36
+        height: 37
+      alignment: 9
+      pivot: {x: 0.4722222, y: -0.8108108}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 523bd929704ff7e45abe45db7170de49
+      internalID: 108403608
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mana_gained_parts_2_15
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 31
+        width: 36
+        height: 36
+      alignment: 9
+      pivot: {x: 0.4722222, y: -0.9444444}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ec682e869e49d8546991259ddd3b63ff
+      internalID: 222065180
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mana_gained_parts_2_16
+      rect:
+        serializedVersion: 2
+        x: 733
+        y: 35
+        width: 36
+        height: 32
+      alignment: 9
+      pivot: {x: 0.4722222, y: -1.1875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0403dbe5d1328aa4fb84346c15a121e8
+      internalID: 1841409439
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mana_gained_parts_2_17
+      rect:
+        serializedVersion: 2
+        x: 932
+        y: 39
+        width: 32
+        height: 28
+      alignment: 9
+      pivot: {x: 0.40625, y: -1.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2315e7e228f0f9d428610e285b674a2f
+      internalID: 662413143
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mana_gained_parts_2_18
+      rect:
+        serializedVersion: 2
+        x: 115
+        y: 2
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.26923078, y: -1.9166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3a0405fdf6c56b941b5b1b0e592fe4ba
+      internalID: 479004656
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mana_gained_parts_2_19
+      rect:
+        serializedVersion: 2
+        x: 476
+        y: 13
+        width: 11
+        height: 13
+      alignment: 9
+      pivot: {x: -0.18181819, y: -4.230769}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5e20a1a4f0fe4754c8b60124e8af7664
+      internalID: -1442275684
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 34da497b50305f34d9aeb48a3522a5bc
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      mana_gained_parts_1_10: 1064300448
+      mana_gained_parts_1_11: 586337220
+      mana_gained_parts_1_12: 1420181799
+      mana_gained_parts_1_13: -1333056800
+      mana_gained_parts_1_14: -1091207973
+      mana_gained_parts_1_15: -1271175113
+      mana_gained_parts_1_16: 2134340141
+      mana_gained_parts_1_17: -344193646
+      mana_gained_parts_1_18: -508954961
+      mana_gained_parts_1_19: -953922753
+      mana_gained_parts_1_2: -2123384898
+      mana_gained_parts_1_3: -1863906082
+      mana_gained_parts_1_4: 114766715
+      mana_gained_parts_1_5: 486893610
+      mana_gained_parts_1_6: 1491804325
+      mana_gained_parts_1_7: -383769366
+      mana_gained_parts_1_8: 2073509858
+      mana_gained_parts_1_9: -188942261
+      mana_gained_parts_2_10: 1056781864
+      mana_gained_parts_2_11: -1208509722
+      mana_gained_parts_2_12: -1299867676
+      mana_gained_parts_2_13: -1163058885
+      mana_gained_parts_2_14: 108403608
+      mana_gained_parts_2_15: 222065180
+      mana_gained_parts_2_16: 1841409439
+      mana_gained_parts_2_17: 662413143
+      mana_gained_parts_2_18: 479004656
+      mana_gained_parts_2_19: -1442275684
+      mana_gained_parts_2_2: -26145341
+      mana_gained_parts_2_3: 833300781
+      mana_gained_parts_2_4: 1979846948
+      mana_gained_parts_2_5: -1147130259
+      mana_gained_parts_2_6: 1053411357
+      mana_gained_parts_2_7: 2106277868
+      mana_gained_parts_2_8: -730667754
+      mana_gained_parts_2_9: -1379754214
+      mana_gained_parts_ground_0: -581621194
+      mana_gained_parts_ground_1: 1707784001
+      mana_gained_parts_ground_2: -403077746
+      mana_gained_parts_ground_3: 212709845
+      mana_gained_parts_ground_4: -1274576154
+      mana_gained_parts_ground_5: 950122970
+      mana_gained_parts_ground_6: 1860138369
+      mana_gained_parts_ground_7: 615679699
+      mana_gained_parts_ground_8: -129811691
+      mana_gained_parts_ground_9: -1975344213
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -223,14 +223,48 @@ namespace Pit.Tests.Support
         public long Gold
         {
             get => GetSingleton<PlayerWallet>().Gold;
-            set => SetSingleton(new PlayerWallet { Gold = value, FreeHires = FreeHires });
+            set
+            {
+                var wallet = GetSingleton<PlayerWallet>();
+                wallet.Gold = value;
+                SetSingleton(wallet);
+            }
         }
 
         /// <summary>The wallet's free hires, without the economy's own.</summary>
         public int FreeHires
         {
             get => GetSingleton<PlayerWallet>().FreeHires;
-            set => SetSingleton(new PlayerWallet { Gold = Gold, FreeHires = value });
+            set
+            {
+                var wallet = GetSingleton<PlayerWallet>();
+                wallet.FreeHires = value;
+                SetSingleton(wallet);
+            }
+        }
+
+        /// <summary>The wallet's count of every character ever hired.</summary>
+        public int HiredCount
+        {
+            get => GetSingleton<PlayerWallet>().HiredCount;
+            set
+            {
+                var wallet = GetSingleton<PlayerWallet>();
+                wallet.HiredCount = value;
+                SetSingleton(wallet);
+            }
+        }
+
+        /// <summary>SimConfig.CharacterLimit.</summary>
+        public int CharacterLimit
+        {
+            get => GetSingleton<SimConfig>().CharacterLimit;
+            set
+            {
+                var config = GetSingleton<SimConfig>();
+                config.CharacterLimit = value;
+                SetSingleton(config);
+            }
         }
 
         public int CountEntitiesWith<T>()
@@ -856,10 +890,11 @@ namespace Pit.Tests.Support
 
         /// <summary>Requests a heal for the next tick, as a heal skill would.</summary>
         /// <param name="amount">In whole points.</param>
-        public void RequestHeal(Entity target, int amount)
+        /// <param name="effectId">The effect whose healing over time it is; none for a heal at once.</param>
+        public void RequestHeal(Entity target, int amount, ContentId effectId = default)
         {
             var request = EntityManager.CreateEntity();
-            EntityManager.AddComponentData(request, new HealRequest { Target = target, Amount = PointReads.Hundredths(amount) });
+            EntityManager.AddComponentData(request, new HealRequest { Target = target, Amount = PointReads.Hundredths(amount), EffectId = effectId });
         }
 
         /// <summary>Requests mana for the next tick, as a skill that restores mana would.</summary>
@@ -903,21 +938,32 @@ namespace Pit.Tests.Support
             return entity;
         }
 
-        /// <summary>Hires a character and returns it, or Entity.Null when the request was rejected.</summary>
+        /// <summary>
+        /// Hires a character, switches it to autobattle, so that it fights by itself, and returns it, or Entity.Null when the
+        /// request was rejected. A hire of the game stays under manual control: a test of that queues the request.
+        /// </summary>
         public Entity Hire(string name, string classKey)
         {
-            var request = EntityManager.CreateEntity();
-            EntityManager.AddComponentData(request, new HireCharacterRequest { Name = name, ClassId = new ContentId(classKey) });
-            Tick();
-            return FindCharacter(name);
+            return HireOnAutobattle(new HireCharacterRequest { Name = name, ClassId = new ContentId(classKey) });
         }
 
-        /// <summary>Hires a character with a chosen look and returns it, or Entity.Null when the request was rejected.</summary>
+        /// <summary>As the other Hire, with a chosen look.</summary>
         public Entity Hire(string name, string classKey, in Appearance look)
         {
-            Queue(new HireCharacterRequest { Name = name, ClassId = new ContentId(classKey), IsLookChosen = true, Look = look });
+            return HireOnAutobattle(new HireCharacterRequest { Name = name, ClassId = new ContentId(classKey), IsLookChosen = true, Look = look });
+        }
+
+        private Entity HireOnAutobattle(in HireCharacterRequest request)
+        {
+            Queue(request);
             Tick();
-            return FindCharacter(name);
+            var character = FindCharacter(request.Name.ToString());
+            if (character != Entity.Null)
+            {
+                EntityManager.SetComponentData(character, new Control { Mode = ControlMode.Auto });
+            }
+
+            return character;
         }
 
         /// <summary>Hires a character of any class after "starter", a warrior: a class that is no starter can't be the first.</summary>

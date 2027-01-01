@@ -1,5 +1,6 @@
 using System;
 using Pit.Commands;
+using Pit.Presentation.Follow;
 using Pit.Presentation.Input;
 using Pit.Presentation.Map;
 using Pit.Presentation.Roster;
@@ -20,18 +21,20 @@ namespace Pit.UI.GroupPanel
         private readonly RosterReader _roster;
         private readonly QuestsReader _quests;
         private readonly WatchedLocation _watched;
+        private readonly Selection _selection;
         private readonly SendableLocations _locations;
         private readonly WindowStack _windows;
         private readonly Controls _controls;
         private readonly KeyNames _keys;
         private readonly HiddenEffects _hiddenEffects = new HiddenEffects();
 
-        public GroupPanelController(GroupPanelView view, RosterReader roster, QuestsReader quests, WatchedLocation watched, SendableLocations locations, RosterFocus focus, ISimCommandSender commands, WindowStack windows, Controls controls, KeyNames keys, Aiming aiming, AimedStrike strike)
+        public GroupPanelController(GroupPanelView view, RosterReader roster, QuestsReader quests, WatchedLocation watched, Selection selection, SendableLocations locations, RosterFocus focus, ISimCommandSender commands, WindowStack windows, Controls controls, KeyNames keys, Aiming aiming, AimedStrike strike)
         {
             _view = view;
             _roster = roster;
             _quests = quests;
             _watched = watched;
+            _selection = selection;
             _locations = locations;
             _windows = windows;
             _controls = controls;
@@ -74,7 +77,7 @@ namespace Pit.UI.GroupPanel
         }
 
         /// <summary>Every frame, after the presentation.</summary>
-        public void Refresh()
+        public void Refresh(float unscaledTime)
         {
             if (_controls.Actions != null && _controls.IsPressed(_controls.Actions.Ui.OpenGroups))
             {
@@ -91,7 +94,8 @@ namespace Pit.UI.GroupPanel
             _view.ShowQuestsButton(CanOpenQuests);
             _view.ShowInventoryHint(_windows.CanOpen(WindowId.Inventory));
             _view.DrawQuestsMark(_quests.Snapshot.Value.AnyReady);
-            _view.Draw(_roster.Snapshot, _watched.IsLocation ? _watched.Group : Entity.Null, _hiddenEffects);
+            _view.Draw(_roster.Snapshot, _watched.IsLocation ? _watched.Group : Entity.Null, _selection.Selected, _hiddenEffects);
+            _view.Animate(unscaledTime);
         }
 
         private void ToggleGroups()

@@ -813,6 +813,46 @@ namespace Pit.Tests.Presentation
             Assert.That(view!.CastRenderer!.enabled, Is.False, "the spell has left");
         }
 
+        /// <summary>
+        /// The Cleric's shipped blessing: its light grows in front of it through the cast, and the frame that first sees the impact
+        /// shows none of it but one light under every member, the Cleric too.
+        /// </summary>
+        [Test]
+        public void Loop_Blessing_CastLight_ThenOneUnderEveryMember()
+        {
+            using var sim = new SimTestWorld(new ShippedContent().CreateOnTestMaps(100_000), decisions: false);
+            using var rig = new PresentationRig();
+            using var container = BuildContainer(sim, rig);
+            var loop = LoopOf(container);
+            var cleric = sim.HireAfterStarter("cleric", HealerContent.Healer);
+            var members = new[] { cleric, sim.HireAfterStarter("one", "warrior"), sim.HireAfterStarter("other", "warrior") };
+            var group = sim.CreateGroup(members);
+            sim.SendGroup(group, "field");
+            sim.Observe(group);
+            sim.SetKnownLevel(cleric, HealerContent.WarBlessing, 1);
+            sim.Tick(2);
+            sim.OrderSkill(cleric, HealerContent.WarBlessing, cleric);
+            sim.Tick();
+            var cast = rig.Assets.CastClip(new ContentId(HealerContent.WarBlessing))!;
+            var light = rig.Assets.LandingClip(new ContentId(HealerContent.WarBlessingEffect))!;
+            var units = container.Resolve<UnitViews>();
+            Vector3[] Lights() => rig.Scene.ViewRoot.GetComponentsInChildren<SpriteRenderer>().Where(renderer => renderer.enabled && renderer.sortingLayerName == rig.Config.GroundLayer && light.Ground.Contains(renderer.sprite)).Select(renderer => renderer.transform.localPosition).ToArray();
+
+            int frames = 0;
+            for (; frames < 60 && sim.EntityManager.IsComponentEnabled<Swing>(cleric); frames++)
+            {
+                loop.LateTick();
+                Assert.That(units.TryGetView(cleric, out var caster) && caster!.CastRenderer!.enabled && cast.Contains(caster.CastSprite), Is.True, $"frame {frames}");
+                Assert.That(Lights(), Is.Empty, $"frame {frames}");
+                sim.Tick();
+            }
+
+            Assert.That(frames, Is.GreaterThan(1), "precondition: a cast that takes time");
+            loop.LateTick();
+            Assert.That(units.TryGetView(cleric, out var view) && view!.CastRenderer!.enabled, Is.False, "the cast's light has left");
+            Assert.That(Lights(), Is.EquivalentTo(members.Select(member => units.TryGetView(member, out var drawn) ? drawn!.Position : default)));
+        }
+
         /// <summary>The shake comes after the tick's events: the frame that first sees a crit already shakes, killing blow or not.</summary>
         [Test]
         public void Loop_Crit_ViewShakesInTheSameFrame()

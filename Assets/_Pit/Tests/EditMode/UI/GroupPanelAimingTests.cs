@@ -77,7 +77,7 @@ namespace Pit.Tests.UI
         [SetUp]
         public void CreateStage()
         {
-            _stage = new AimingStage(content => new ReviveContent().Add(content), heroes: 3);
+            _stage = new AimingStage(content => new ManaTransferContent().Add(new ReviveContent().Add(content)), heroes: 3);
             _stage.ArmToRaise();
             var bar = _stage.Bar;
             var rig = _stage.Rig;
@@ -89,7 +89,7 @@ namespace Pit.Tests.UI
             _view = Object.Instantiate(ui.Config.GroupPanelPrefab, ui.Canvas.transform, false);
             _view.Attach(ui.Config, bar.Assets, bar.Parts.Facts, bar.Tooltip, ((RectTransform)ui.Config.BottomBarPrefab.transform).rect.height);
             var focus = new RosterFocus(Sim.World, bar.Roster, bar.Watched, bar.Selection, _stage.Camera, bar.Orders);
-            _panel = new GroupPanelController(_view, bar.Roster, new QuestsReader(Sim.World, bar.Assets), bar.Watched, new SendableLocations(Sim.World, bar.Assets), focus, bar.Orders, _windows, bar.Controls, bar.Keys, bar.Aiming, bar.Strike);
+            _panel = new GroupPanelController(_view, bar.Roster, new QuestsReader(Sim.World, bar.Assets), bar.Watched, bar.Selection, new SendableLocations(Sim.World, bar.Assets), focus, bar.Orders, _windows, bar.Controls, bar.Keys, bar.Aiming, bar.Strike);
             Draw();
         }
 
@@ -176,6 +176,34 @@ namespace Pit.Tests.UI
             ClickEntry(target);
             Draw(Soon);
             AssertUsed(slot, target);
+        }
+
+        /// <summary>Mana for one who knows the skill, oneself too: no outline, the click says why and the aiming goes on to another.</summary>
+        [Test]
+        public void ClickOnEntry_OfOneWhoKnowsTheSkill_SaysWhy_AimingGoesOn([Values] bool isOneself)
+        {
+            const int slot = AimingStage.GiveSlot;
+            _stage.ArmToGive(Member);
+            Draw();
+            var knower = isOneself ? _stage.Hero : Member;
+            _stage.Press(slot);
+            HoverEntry(knower);
+            Draw(Soon);
+            Assert.That(_highlight.Shown, Is.EqualTo(Entity.Null), "nobody to outline");
+
+            ClickEntry(knower);
+            Draw(Soon);
+
+            Assert.That(_stage.Bar.Orders.Sent, Is.Empty);
+            Assert.That(_stage.Aiming.IsAt(_stage.Hero, slot), Is.True);
+            Assert.That(_stage.Reason, Is.EqualTo("Not on one who knows this skill."));
+
+            HoverEntry(Other);
+            Draw(Soon);
+            Assert.That(_highlight.Shown, Is.EqualTo(Other));
+            ClickEntry(Other);
+            Draw(Soon);
+            AssertUsed(slot, Other);
         }
 
         [Test]
@@ -553,7 +581,7 @@ namespace Pit.Tests.UI
         {
             _stage.Draw(seconds);
             _highlight.Sync();
-            _panel.Refresh();
+            _panel.Refresh(_stage.Now);
         }
 
         private MemberEntryView Entry(Entity character)

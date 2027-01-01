@@ -7,6 +7,7 @@ using Pit.Sim.Content;
 using Pit.Tests.Support;
 using Pit.UI.Common;
 using Pit.UI.Forge;
+using Pit.UI.Tavern;
 using Pit.UI.Windowing;
 using TMPro;
 using Unity.Entities;
@@ -194,7 +195,8 @@ namespace Pit.Tests.UI
 
         /// <summary>
         /// Milestone review (M5): the game's widest questions fit the dialog's lines: Dismantle in its own words for a full list
-        /// of the content's dearest dismantlable item with an enhanced one among them, and Abandon of the longest shipped quest.
+        /// of the content's dearest dismantlable item with an enhanced one among them, Abandon of the longest shipped quest, and
+        /// Dismiss of every class under a name as long as a hire takes, in wide letters.
         /// </summary>
         [Test]
         public void WidestShippedQuestions_Fit()
@@ -209,7 +211,11 @@ namespace Pit.Tests.UI
             var lines = (int)JObject.Parse(File.ReadAllText("Assets/_Pit/Art/UI/ui.manifest.json"))["confirm"]!["question"]!["lines"]!;
             Assert.That(dismantle, Does.EndWith("\nEnhanced items lose their levels."), "precondition: the enhanced line");
 
-            foreach (var question in new[] { dismantle, $"Abandon {longest}? Its progress is lost." })
+            string name = string.Concat(Enumerable.Repeat("Wm", Panel.Ui.Config.NameMaxLength)).Substring(0, Panel.Ui.Config.NameMaxLength);
+            var dismissals = catalog.Assets.OfType<ClassAsset>().Select(asset => default(DismissQuestion).Of(name, 99, asset.DisplayName)).ToList();
+            Assert.That(dismissals, Is.Not.Empty, "precondition");
+
+            foreach (var question in dismissals.Append(dismantle).Append($"Abandon {longest}? Its progress is lost."))
             {
                 Confirm.Ask(_stage.View, "Title", question, () => { });
                 Confirm.Question.ForceMeshUpdate();

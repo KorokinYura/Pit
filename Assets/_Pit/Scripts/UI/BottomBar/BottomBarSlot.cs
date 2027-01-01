@@ -54,7 +54,16 @@ namespace Pit.UI.BottomBar
         /// <summary>It would be used at once: cooled down, no stun, with what it needs in hand and the mana for it.</summary>
         public bool IsReady => SecondsLeft == 0 && CanBeUsed;
 
+        /// <summary>Waiting for its cooldown or mana doesn't help: no item left, a stun or a requirement not met.</summary>
+        public bool IsBlocked => IsStunned || Availability == SkillAvailability.Blocked;
+
         public bool IsEmpty => SkillId.IsNone && ItemId.IsNone;
+
+        /// <summary>How long it still cools down, as the line over the bar says it.</summary>
+        public string DescribeCooldown(string name)
+        {
+            return $"{name}: {SecondsLeft} s";
+        }
 
         public bool HoldsSameAs(in BottomBarSlot other)
         {

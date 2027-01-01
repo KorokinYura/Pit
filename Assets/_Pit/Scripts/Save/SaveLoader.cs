@@ -75,7 +75,7 @@ namespace Pit.Save
             var groups = new GroupRestorer(context);
 
             new FormerItems(context.Content).Replace(save);
-            int activeCharacterLimit = RestorePlayer(context, save, owed);
+            int activeCharacterLimit = RestorePlayer(context, save);
             context.IndexInstances(save.Instances);
             context.ReserveCharacterIds(save.Characters);
             foreach (var character in save.Characters)
@@ -83,6 +83,7 @@ namespace Pit.Save
                 characters.RestoreCharacter(character);
             }
 
+            RestoreWallet(context, save, owed);
             owed.MakeUpRewards(save);
             stash.RestoreStash(save.Stash);
             stash.RestoreBuyback(save.Buyback);
@@ -93,8 +94,8 @@ namespace Pit.Save
             RestorePersistentIds(context, save.NextPersistentId);
         }
 
-        /// <summary>Restores the clock, the random state and the wallet, with the owed free hires in a save that knows none, and returns the restored active character limit.</summary>
-        private int RestorePlayer(LoadContext context, SaveGame save, OwedSteps owed)
+        /// <summary>Restores the clock and the random state, and returns the restored active character limit.</summary>
+        private int RestorePlayer(LoadContext context, SaveGame save)
         {
             context.Commands.SetComponent(context.GetSingletonEntity<SimClock>(), new SimClock { Tick = save.Tick });
             if (save.RandomState == 0)
@@ -106,6 +107,17 @@ namespace Pit.Save
                 context.Commands.SetComponent(context.GetSingletonEntity<SimRandom>(), new SimRandom { Value = new Random { state = save.RandomState } });
             }
 
+            int activeCharacterLimit = Math.Max(save.ActiveCharacterLimit, context.Config.StartingActiveCharacterLimit);
+            context.Commands.SetComponent(context.GetSingletonEntity<ActiveCharacterLimit>(), new ActiveCharacterLimit { Value = activeCharacterLimit });
+            return activeCharacterLimit;
+        }
+
+        /// <summary>
+        /// Restores the wallet, with the owed free hires in a save that knows none. As many were ever hired as the save says,
+        /// but never fewer than the characters loaded; without a character the count starts again, as the game does.
+        /// </summary>
+        private void RestoreWallet(LoadContext context, SaveGame save, OwedSteps owed)
+        {
             if (save.Gold < 0)
             {
                 context.Warn($"The saved gold {save.Gold} is negative; it is loaded as 0.");
@@ -116,10 +128,12 @@ namespace Pit.Save
                 context.Warn($"The saved free hires {save.FreeHires} are negative; they are loaded as 0.");
             }
 
-            context.Commands.SetComponent(context.GetSingletonEntity<PlayerWallet>(), new PlayerWallet { Gold = Math.Max(0, save.Gold), FreeHires = Math.Max(0, save.FreeHires ?? owed.FreeHires) });
-            int activeCharacterLimit = Math.Max(save.ActiveCharacterLimit, context.Config.StartingActiveCharacterLimit);
-            context.Commands.SetComponent(context.GetSingletonEntity<ActiveCharacterLimit>(), new ActiveCharacterLimit { Value = activeCharacterLimit });
-            return activeCharacterLimit;
+            context.Commands.SetComponent(context.GetSingletonEntity<PlayerWallet>(), new PlayerWallet
+            {
+                Gold = Math.Max(0, save.Gold),
+                FreeHires = Math.Max(0, save.FreeHires ?? owed.FreeHires),
+                HiredCount = context.CharacterCount == 0 ? 0 : Math.Max(save.HiredCount ?? 0, context.CharacterCount),
+            });
         }
 
         /// <summary>

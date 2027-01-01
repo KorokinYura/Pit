@@ -19,6 +19,7 @@ namespace Pit.Sim.Combat
     /// health reaches 0, later requests are ignored, so the killing blow keeps the credit. Amounts of 0 and below are ignored.
     /// An enemy also remembers the last unit of the other side that damaged it (AttackMemory): of several in one tick the
     /// one with the highest PersistentId, the last in that order.
+    /// A character remembers the tick of its last damage that was not over time (LastBlow).
     /// A Dummy takes the blow and loses nothing: it heals at once, so it can't die and nobody is remembered for it.
     /// Each applied damage request emits a HitEvent and each heal that restored anything a HealEvent (with SimEvent,
     /// in the same order), so presentation can show the numbers. Requests are destroyed.
@@ -57,6 +58,7 @@ namespace Pit.Sim.Combat
             var healths = SystemAPI.GetComponentLookup<Health>();
             var finalStats = SystemAPI.GetComponentLookup<FinalStats>(true);
             var lastDamagedBy = SystemAPI.GetComponentLookup<LastDamagedBy>();
+            var lastBlows = SystemAPI.GetComponentLookup<LastBlow>();
             uint tick = SystemAPI.GetSingleton<SimClock>().Tick;
             var dead = SystemAPI.GetComponentLookup<Dead>(true);
             var persistentIds = SystemAPI.GetComponentLookup<PersistentId>(true);
@@ -92,6 +94,7 @@ namespace Pit.Sim.Combat
                 {
                     Target = heal.Target,
                     Amount = restored,
+                    EffectId = heal.EffectId,
                     LocationIndex = place.LocationIndex,
                     Position = place.Position,
                 });
@@ -111,6 +114,10 @@ namespace Pit.Sim.Combat
                     healths[damage.Target] = new Health { Current = math.max(0, healths[damage.Target].Current - damage.Amount) };
                     lastDamagedBy[damage.Target] = new LastDamagedBy { Source = damage.Source };
                     attacks.Notice(damage.Target, damage.Source, tick);
+                    if (damage.EffectId.IsNone && lastBlows.HasComponent(damage.Target))
+                    {
+                        lastBlows[damage.Target] = new LastBlow { Tick = tick };
+                    }
                 }
 
                 teams.TryGetComponent(damage.Target, out var targetTeam);
@@ -178,7 +185,7 @@ namespace Pit.Sim.Combat
             var ordered = new NativeArray<HealthChange>(requests.Length, Allocator.Temp);
             for (int i = 0; i < requests.Length; i++)
             {
-                ordered[i] = new HealthChange(requests[i].Target, requests[i].Source, requests[i].Amount, isCritical: false, effectId: default, skillId: default, isShot: false, shotWay: default, persistentIds);
+                ordered[i] = new HealthChange(requests[i].Target, requests[i].Source, requests[i].Amount, isCritical: false, requests[i].EffectId, skillId: default, isShot: false, shotWay: default, persistentIds);
             }
 
             requests.Dispose();
