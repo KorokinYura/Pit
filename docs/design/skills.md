@@ -91,7 +91,7 @@
 
 ## Planned: new skills **[Yura, 2026-12-07]**
 
-- **Counter** (warrior, passive) **[Yura, 2026-12-08]**: after the warrior blocks or parries a hit, it may strike back (see combat, block, parry and counter). **[builder]** Its chance is a field of the skill (`CounterChancePermille`).
+- **Counter** (warrior, passive) **[Yura, 2026-12-08]**: after the warrior blocks or parries a hit, it may strike back ([when and how](block-and-parry.md)). **[builder]** Its chance is a field of the skill (`CounterChancePermille`).
 
 ## Weapon skills **[Yura, 2026-12-08]**
 

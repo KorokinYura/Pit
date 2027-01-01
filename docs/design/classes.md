@@ -131,12 +131,36 @@ Physical; one- and two-handed swords and axes, two one-handed ones at once; ligh
 - It has Double strike from the hire, and learns Battle cry at the level the [training](new-game-and-tutorial.md#the-training) asks for in step 4. **[Yura]** A warrior of a save from before that keeps its Battle cry with the level it has.
 - It no longer teaches the taunt: that is the Guardian's.
 
-### Guardian (`guardian`, the planned tank)
+### Guardian (`guardian`, the tank)
 
-Physical; a spear and a shield; heavy armor.
+Physical; a spear and a shield; heavy armor; not a starter class. Planned with Plan 07 M4.
 
-- Active: Taunt (built, known from the hire), **Spear thrust**, **Shield bash** (a stun), **Wide sweep**, **Shield wall** (a much higher block chance for a few seconds).
-- Passive: Toughness (built, shared with the warrior), **Shield mastery**, **Steadfast** (the stat `Resistance` of Plan 06 M8, so it shortens control and debuffs alike), and from the hire the one that lets it hold a shield beside a spear.
-- **Spear and shield:** a spear takes both hands for everyone else; the Guardian may hold a shield beside it. **[Yura, 2026-12-24]** See items, Equipment slots.
-- A spear's blow reaches a little farther than a sword's. **[builder]** As a bow does, a spear gives its holder a basic attack of its own, whoever holds it; the range of the Guardian's spear skills is theirs.
-- It blocks more often than others who hold a shield. **[Yura, 2026-12-24]** See combat, Planned: block, parry and counter.
+- **Its peculiarity:** it holds the enemies on itself and blocks what they do to it. **[builder]**
+- **From the hire:** Taunt (built) and **Spear thrust** (`spear_thrust`), and the passive **Spear and shield** (`spear_and_shield`); it wears a spear, a wooden shield and a plain heavy body armor. **[Yura]**
+- Learned, active: **Shield bash** (`shield_bash`), **Wide sweep** (`wide_sweep`), **Shield wall** (`shield_wall`) **[Yura]** and the toggle **Bulwark** (`bulwark`).
+- Learned, passive: **Shield mastery** (`shield_mastery`), **Heavy armor mastery** (`heavy_armor_mastery`), **Steadfast** (`steadfast`) and Toughness (built, shared with the warrior). **[Yura]**
+- **What they need:** Spear thrust and Wide sweep a spear; Shield bash, Shield wall and Shield mastery a shield; Taunt and Bulwark nothing. **[builder]**
+- **The first heavy armors leave it open:** no closed helmet and no full plate in rank 0. **[Yura]**
+
+**The skills:**
+
+- **Spear thrust** hits hard and reaches farther than a sword. **[Yura]**
+- **Shield bash** is a weak blow that stuns for a moment. **[Yura]** On a boss only the blow counts.
+- **Wide sweep** hits everyone in front. **[Yura]**
+- **Shield wall:** for a few seconds it blocks nearly every hit that can be blocked. **[Yura]**
+- **Shield mastery** adds to the block chance. **[Yura]** See [block](block-and-parry.md).
+- **Heavy armor mastery** raises physical defense by a percent in heavy armor, as Robe mastery helps a caster in a robe. **[Yura]**
+- **Steadfast** shortens stuns and debuffs on it (the stat `Resistance`, see [combat](combat.md#resistance)). **[Yura]**
+
+**Bulwark:**
+
+- The Guardian's own aura, in place of Guard stance, which stays the warrior's. **[Yura]** It works on the Guardian alone, as the stances do. **[builder]**
+- More physical and magic defense and a higher block chance, for a much slower walk and half of the physical attack. The block chance grows by points, not by a share of itself. **[Yura]**
+- **It is meant for bosses first:** the slow walk is its price. **[Yura]** Attack speed stays as it is. **[builder]**
+- A toggle without levels: a higher level would strengthen the penalties too. **[builder]**
+- A blow that is purely magic, as the rat king's main one, can't be blocked; there only the magic defense helps.
+
+**Spear and shield:**
+
+- A spear takes both hands for everyone else; the Guardian may hold a shield beside it. **[Yura, 2026-12-24]** See items, Equipment slots.
+- A spear gives its holder a basic attack of its own, as a bow does, that reaches a little farther than a sword's; whoever holds it. **[builder]** For that it deals about what a one-handed weapon of its step does in the same time. **[builder]**
