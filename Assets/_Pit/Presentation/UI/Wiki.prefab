@@ -204,7 +204,7 @@ MonoBehaviour:
   Slot: {fileID: 7293736524574621862}
   Name: {fileID: 5547990223513726107}
   Value: {fileID: 5884885622894883948}
-  Gap: 4
+  Gap: 3
 --- !u!1 &241483327068039473
 GameObject:
   m_ObjectHideFlags: 0

@@ -113,7 +113,8 @@ namespace Pit.Tests.UI.Wiki
 
             Assert.That(page.Behavior.text, Is.EqualTo("Passive: never attacks first."));
             Assert.That(Labels(), Does.Contain("Helped by"));
-            Assert.That(LinesUnder("Helped by").Select(line => (line.Text.text, line.Target)), Is.EqualTo(new[] { ("Rat", new ContentId(Rat)), ("Rat king", new ContentId(King)) }));
+            Assert.That(LinesUnder("Helped by").Select(line => (line.Text.text, line.Target)), Is.EqualTo(new[] { ("Rat", default(ContentId)), ("Rat king", new ContentId(King)) }), "its own name leads nowhere");
+            Assert.That(LinesUnder("Helped by")[0].Text.color, Is.EqualTo(Shown.Panel.Ui.Config.TextColor));
 
             Shown.Panel.Click(LinesUnder("Helped by")[1]);
             Shown.Refresh();
@@ -245,6 +246,34 @@ namespace Pit.Tests.UI.Wiki
             Shown.Player.FindDrop(Rat, "rat_tail");
             Shown.Refresh();
             Assert.That((tooltip.gameObject.activeSelf, tooltip.Name.text), Is.EqualTo((true, ItemName("rat_tail"))), "found");
+        }
+
+        /// <summary>As the gap leaves it room, and with room for just the name: whole, without a tooltip. A unit less: cut, with one.</summary>
+        [Test]
+        public void DropName_ThatFits_IsNeverCut()
+        {
+            LootOf(Rat).Entries[0] = new LootEntryDefinition { Item = "heal_potion", ChancePermille = 300, Min = 1, Max = 2 };
+            _stage = new WikiWindowStage(_content);
+            _stage.Player.Meet(Rat);
+            _stage.Player.FindDrop(Rat, "heal_potion");
+            _stage.OpenOn(Rat);
+            var drop = Shown.Drops[0];
+            var potion = new ContentId("heal_potion");
+            string name = ItemName("heal_potion");
+
+            Assert.That(drop.Value.text, Is.EqualTo("x1-2  30%"));
+            Assert.That(IsCut(drop.Name), Is.False, "beside the shipped gap");
+
+            drop.Gap = drop.Value.rectTransform.rect.width - Mathf.Ceil(drop.Value.preferredWidth) - Mathf.Round(drop.Name.Text.preferredWidth);
+            drop.Show(potion, name, "x1-2  30%");
+            Shown.Panel.Hover(drop.Name);
+            Assert.That((IsCut(drop.Name), Shown.Panel.Tooltip.gameObject.activeSelf), Is.EqualTo((false, false)), "room for just the name");
+            Shown.Panel.Leave(drop.Name);
+
+            drop.Gap++;
+            drop.Show(potion, name, "x1-2  30%");
+            Shown.Panel.Hover(drop.Name);
+            Assert.That((IsCut(drop.Name), Shown.Panel.Tooltip.gameObject.activeSelf), Is.EqualTo((true, true)), "a unit less");
         }
 
         /// <summary>A name too long for its place gives way to the value: cut, and whole in its tooltip.</summary>
@@ -383,6 +412,12 @@ namespace Pit.Tests.UI.Wiki
         private void AddRareList()
         {
             LootOf(Rat).Rolls.Add(new LootRollDefinition { ChancePerMillion = 1000, Items = new List<string> { "iron_sword", "iron_helmet" } });
+        }
+
+        private bool IsCut(LinkView name)
+        {
+            name.Text.ForceMeshUpdate();
+            return name.Text.isTextTruncated;
         }
 
         private string ItemName(string key) => Shown.Panel.Assets.ItemName(new ContentId(key));

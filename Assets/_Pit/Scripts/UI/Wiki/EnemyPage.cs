@@ -204,7 +204,12 @@ namespace Pit.UI.Wiki
                 }
 
                 var line = Column.AddLine();
-                if (_knowledge.IsMet(clan[i]))
+                if (clan[i] == enemy)
+                {
+                    // Its own page: a link would lead nowhere.
+                    line.ShowPlain(_assets.EnemyName(enemy), Column.LineWidth);
+                }
+                else if (_knowledge.IsMet(clan[i]))
                 {
                     line.ShowLink(_assets.EnemyName(clan[i]), clan[i], WikiTab.Enemies, Column.LineWidth);
                 }

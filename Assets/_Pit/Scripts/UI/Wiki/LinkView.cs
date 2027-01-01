@@ -14,6 +14,9 @@ namespace Pit.UI.Wiki
     /// </summary>
     public sealed class LinkView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
     {
+        // TextMeshPro gives a preferred width a hundredth wider than the text.
+        private const float Excess = 0.02f;
+
         public TMP_Text Text = null!;
         public FullNameTip Tip = null!;
 
@@ -35,7 +38,7 @@ namespace Pit.UI.Wiki
             Tip.Attach(tooltip);
         }
 
-        /// <param name="width">The widest it may be.</param>
+        /// <param name="width">The room for the name.</param>
         public void ShowLink(string name, ContentId target, WikiTab tab, float width)
         {
             Draw(name, _config.LinkColor, target, tab, width);
@@ -78,8 +81,9 @@ namespace Pit.UI.Wiki
             _color = color;
             Text.SetText(name);
             var rect = Text.rectTransform;
-            // A unit more: a width just as wide as the text may cut it.
-            rect.sizeDelta = new Vector2(Mathf.Min(width, Mathf.Ceil(Text.preferredWidth) + 1f), rect.sizeDelta.y);
+            float needed = Mathf.Ceil(Text.preferredWidth - Excess);
+            // A unit more, past its room too: a width just as wide as the text may cut it.
+            rect.sizeDelta = new Vector2(needed <= width ? needed + 1f : width, rect.sizeDelta.y);
             DrawColor();
             Tip.Refresh();
         }
