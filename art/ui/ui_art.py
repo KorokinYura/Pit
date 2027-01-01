@@ -22,6 +22,7 @@ import icons_p07m1  # noqa: E402
 import icons_p07m2  # noqa: E402
 import icons_p07m3  # noqa: E402
 import icons_p07m4  # noqa: E402
+import icons_p07m5  # noqa: E402
 import icons_p08m2  # noqa: E402
 import icons_p08m3  # noqa: E402
 import icons_rank0  # noqa: E402
@@ -71,7 +72,7 @@ SKILL_ROLES = {"slash": "attack", "battle_cry": "buff", "second_wind": "buff", "
                "spear_thrust": "attack", "shield_bash": "attack", "wide_sweep": "attack", "shield_wall": "buff", "bulwark": "buff",
                "shield_mastery": "passive", "steadfast": "passive", "heavy_armor_mastery": "passive", "spear_and_shield": "passive",
                "renewal": "buff", "group_heal": "buff", "mana_transfer": "buff", "war_blessing": "buff", "guard_blessing": "buff",
-               "mending_staff": "passive", "inner_peace": "passive"}
+               "mending_staff": "passive", "inner_peace": "passive", "rend": "attack", "parry": "passive"}
 # EquipmentSlotKind -> its empty slot's silhouette (the two ring and the two earring slots share theirs).
 EQUIP_SLOTS = {"MainHand": "slot_equip_main_hand", "OffHand": "slot_equip_off_hand", "Helmet": "slot_equip_helmet",
                "Armor": "slot_equip_armor", "Gloves": "slot_equip_gloves", "Boots": "slot_equip_boots",
@@ -885,7 +886,7 @@ def write(out):
         draw().image().save(f"{out}/{path}")
         icon_map["classes"][key] = {"file": path, "size": [16, 16], "pivot": [0.5, 0.5]}
     for group, table, folder in (("items", {**icons.ITEMS, **icons_p06m4.ITEMS, **icons_p06m5.ITEMS, **icons_p06m6.ITEMS, **icons_p06m7.ITEMS, **icons_p07m2.ITEMS, **icons_p08m2.ITEMS, **icons_p08m3.ITEMS, **icons_rank0.ITEMS, **icons_p07m4.ITEMS}, "Items"),
-                                 ("skills", {**icons.SKILLS, **icons_p06m4.SKILLS, **icons_p06m5.SKILLS, **icons_p06m6.SKILLS, **icons_p06m7.SKILLS, **icons_p06m8.SKILLS, **icons_p07m1.SKILLS, **icons_p07m2.SKILLS, **icons_p07m3.SKILLS, **icons_p07m4.SKILLS}, "Skills")):
+                                 ("skills", {**icons.SKILLS, **icons_p06m4.SKILLS, **icons_p06m5.SKILLS, **icons_p06m6.SKILLS, **icons_p06m7.SKILLS, **icons_p06m8.SKILLS, **icons_p07m1.SKILLS, **icons_p07m2.SKILLS, **icons_p07m3.SKILLS, **icons_p07m4.SKILLS, **icons_p07m5.SKILLS}, "Skills")):
         for key, draw in table.items():
             path = f"Icons/{folder}/{key}.png"
             draw().image().save(f"{out}/{path}")

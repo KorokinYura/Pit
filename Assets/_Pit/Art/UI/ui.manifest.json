@@ -10116,6 +10116,30 @@
           0.5
         ],
         "role": "passive"
+      },
+      "parry": {
+        "file": "Icons/Skills/parry.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "role": "passive"
+      },
+      "rend": {
+        "file": "Icons/Skills/rend.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "role": "attack"
       }
     },
     "effects": {
