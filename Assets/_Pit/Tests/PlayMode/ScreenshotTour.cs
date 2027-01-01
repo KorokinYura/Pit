@@ -544,27 +544,42 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
-        /// The wiki on the bandits' page with every other drop found and nobody else met, so open lines stand beside closed ones. The
-        /// quest log and what the player has met and found are put back after.
+        /// The wiki on the boar's page, then on the bandit's, scrolled down to its two rare lists: each time the player has met that
+        /// enemy alone and found every other of its drops, so open ones stand beside closed ones, and a helper of the bandit's is
+        /// closed. The quest log and what the player has met and found are put back after.
         /// </summary>
         [UnityTest]
         public IEnumerator Wiki()
         {
+            var boar = new ContentId("boar");
             var bandit = new ContentId("bandit");
             yield return StartInField();
             FreezeDecisions();
             LeaveTrainingBehind();
-            MeetAlone(bandit, 1234);
+            MeetAlone(boar, 1234);
             yield return _game.NextTick();
             yield return OpenByKey(Key.B);
             yield return Frames(3);
             var view = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<WikiView>();
-            Click(view.Enemies.Rows.Single(row => row.gameObject.activeSelf && row.Entry == bandit).Button);
-            yield return Frames(3);
+            yield return ChooseEnemy(view, boar);
             Assert.That(view.EnemyPage.Killed.text, Is.EqualTo("Killed: 1,234"));
             var drops = view.Details.GetComponentsInChildren<DropRowView>();
             Assert.That(drops.Select(drop => drop.Name.Target.IsNone).Distinct().Count(), Is.EqualTo(2), "open drops and closed ones");
+            AssertRareOpenAndClosed(view.Details);
             yield return ShootWindow(WindowId.Wiki, Entity.Null, "170-wiki-enemy");
+
+            MeetAlone(bandit, 56);
+            yield return _game.NextTick();
+            yield return Frames(3);
+            yield return ChooseEnemy(view, bandit);
+            Assert.That(view.EnemyPage.Killed.text, Is.EqualTo("Killed: 56"));
+            // The page's first lines are the clan's, the bandit among them.
+            var clan = _game.Container.Resolve<WikiFacts>().ClanOf(bandit);
+            var helpers = view.Details.GetComponentsInChildren<LinkView>().Where(line => line.transform.parent == view.Details.LineTemplate.transform.parent).Take(clan.Count);
+            Assert.That(helpers.Select(line => line.Text.text == WikiEntry.ClosedName), Is.EqualTo(clan.Select(member => member != bandit)).And.Some.True, "only the bandit is open");
+            AssertRareOpenAndClosed(view.Details);
+            view.Details.Scroll.verticalNormalizedPosition = 0f;
+            yield return ShootWindow(WindowId.Wiki, Entity.Null, "173-wiki-clan");
         }
 
         /// <summary>The buttons over the groups, all four there, with the dev tools' wrench and as a release build has them. The quest log and the buttons are put back after.</summary>
@@ -5256,7 +5271,23 @@ namespace Pit.Tests.PlayMode
             var metBefore = entityManager.GetBuffer<MetEnemy>(discoveries, true).AsNativeArray().ToArray();
             var foundBefore = entityManager.GetBuffer<FoundDrop>(discoveries, true).AsNativeArray().ToArray();
             WriteDiscoveries(discoveries, new[] { new MetEnemy { EnemyId = enemy, Kills = kills } }, found);
-            _restore += () => WriteDiscoveries(discoveries, metBefore, foundBefore);
+            Action undo = () => WriteDiscoveries(discoveries, metBefore, foundBefore);
+            // Before the earlier ones, so of several calls the first one's state, the player's, is the last put back.
+            _restore = undo + _restore;
+        }
+
+        /// <summary>A click on an open enemy's row of the wiki, its page drawn.</summary>
+        private IEnumerator ChooseEnemy(WikiView view, ContentId enemy)
+        {
+            Click(view.Enemies.Rows.Single(row => row.gameObject.activeSelf && row.Entry == enemy).Button);
+            yield return Frames(3);
+        }
+
+        /// <summary>The slots of a page's rare lists; a drop's own slot is none of them.</summary>
+        private void AssertRareOpenAndClosed(WikiColumn page)
+        {
+            var slots = page.GetComponentsInChildren<WikiSlotView>().Where(slot => slot.transform.parent == page.SlotTemplate.transform.parent);
+            Assert.That(slots.Select(slot => slot.Item.IsNone).Distinct().Count(), Is.EqualTo(2), "open rare slots and closed ones");
         }
 
         private void WriteDiscoveries(Entity discoveries, MetEnemy[] met, FoundDrop[] found)
