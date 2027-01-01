@@ -403,7 +403,7 @@ MonoBehaviour:
       NeedsManual: 0
       Objective: 1
     - Action: World/Click
-      Text: Select your character
+      Text: Select your companion
       NeedsManual: 0
       WorksInVillage: 1
       UntilSelected: 1

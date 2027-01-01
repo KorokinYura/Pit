@@ -1247,6 +1247,111 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
+        /// A dead member selected by its entry on the group panel: the camera over its body and its empty bar, then its
+        /// dimmed inventory. Then the hero selected with its own inventory: a consumable right-clicked in the bag and another clicked on
+        /// the bar, both cooling down, their lines one over the other. Staged as <see cref="Areas"/>, but with the interface
+        /// drawn; the hero is put back after, the member is taken away.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator DeadMemberSelected()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            yield return StageFight(hero);
+            var container = _game.Container;
+            var windows = container.Resolve<WindowStack>();
+            TakeOrders(hero);
+            var dead = LayDeadMember(hero, "Fallen", OnScreen(-1.8f, -0.4f));
+            PutInBag(dead, ConsumableTrigger.LowHealth);
+            yield return _game.NextTick();
+            yield return Step(ClearSeconds);
+            container.Resolve<Canvas>().enabled = true;
+            yield return Frames(3);
+
+            yield return SelectByEntry(dead);
+            // The camera glides over to the body.
+            yield return Step(SettleSeconds * 3f);
+            Assert.That(container.Resolve<Bodies>().TryGetViewOf(dead, out var body), Is.True, "its body is drawn");
+            Assert.That(container.Resolve<UnitViews>().TryGetView(hero, out var standing), Is.True, "the hero is drawn");
+            Assert.That(FromMiddle(body!.Position), Is.LessThan(FromMiddle(standing!.Position)), "the camera is over the body");
+            Shoot("158-dead-member-selected");
+
+            // It opens over the body.
+            yield return OpenByKey(Key.I);
+            yield return Frames(3);
+            Assert.That(windows.IsOpen(WindowId.Inventory, dead), Is.True, "the dead one's inventory is open");
+            Shoot("159-dead-member-inventory");
+
+            CloseWindows();
+            yield return SelectByEntry(hero);
+            int inBag = PutInBag(hero, ConsumableTrigger.LowHealth);
+            int onBar = PutInBag(hero, ConsumableTrigger.LowMana);
+            CoolOnBar(hero, inBag, onBar);
+            yield return OpenByKey(Key.I);
+            yield return _game.NextTick();
+            yield return Frames(3);
+            Assert.That(windows.IsOpen(WindowId.Inventory, hero), Is.True, "the hero's inventory is open");
+            var bar = container.Resolve<BottomBarView>();
+            Press(windows.Layer.GetComponentInChildren<Pit.UI.Inventory.InventoryView>().Bag[inBag].Slot, PointerEventData.InputButton.Right);
+            Press(bar.Slots[0], PointerEventData.InputButton.Left);
+            yield return Frames(3);
+            Assert.That((bar.Rejection.activeSelf, bar.CooldownLine.activeSelf), Is.EqualTo((true, true)), "both lines show");
+            Assert.That(bar.RejectionText.text, Does.EndWith(" s"), "how long the bag's still cools down");
+            Assert.That(bar.CooldownText.text, Does.EndWith(" s").And.Not.EqualTo(bar.RejectionText.text), "and the bar's");
+            Shoot("160-cooldown-lines");
+        }
+
+        private IEnumerator SelectByEntry(Entity member)
+        {
+            var entry = Array.Find(_game.Container.Resolve<GroupPanelView>().GetComponentsInChildren<MemberEntryView>(), shown => shown.Drawn.Character == member);
+            Assert.That(entry, Is.Not.Null, "the member's entry on the group panel");
+            entry!.Control.onClick.Invoke();
+            yield return Frames(2);
+            Assert.That(Selected(), Is.EqualTo(member), "the one clicked is selected");
+        }
+
+        /// <summary>How far from the middle of the screen a place of the view is drawn, in shares of the screen.</summary>
+        private float FromMiddle(Vector3 position)
+        {
+            var scene = _game.Container.Resolve<PresentationScene>();
+            return Vector2.Distance(scene.Camera.WorldToViewportPoint(scene.ViewRoot.TransformPoint(position)), new Vector2(0.5f, 0.5f));
+        }
+
+        /// <summary>A setup shortcut: the consumables of two bag slots cool down, the second in the bar's first slot. The tear-down puts the bar and the cooldowns back.</summary>
+        private void CoolOnBar(Entity hero, int inBag, int onBar)
+        {
+            const uint shorter = 80;
+            const uint longer = 120;
+            var entityManager = _game.World.EntityManager;
+            using var clock = entityManager.CreateEntityQuery(ComponentType.ReadOnly<SimClock>());
+            using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var content = ref query.GetSingleton<ContentDatabase>().Blob.Value;
+            uint tick = clock.GetSingleton<SimClock>().Tick;
+            var bag = entityManager.GetBuffer<InventorySlot>(hero, true);
+            var bar = entityManager.GetBuffer<SkillBarSlot>(hero);
+            var cooldowns = entityManager.GetBuffer<SkillCooldown>(hero);
+            var previousSlot = bar[0];
+            var previousCooldowns = cooldowns.ToNativeArray(Unity.Collections.Allocator.Temp).ToArray();
+            _restore += () =>
+            {
+                if (entityManager.Exists(hero))
+                {
+                    entityManager.GetBuffer<SkillBarSlot>(hero).ElementAt(0) = previousSlot;
+                    entityManager.GetBuffer<SkillCooldown>(hero).CopyFrom(previousCooldowns);
+                }
+            };
+            bar[0] = new SkillBarSlot { ItemId = bag[onBar].ItemId };
+            var editor = new SkillCooldownEditor(cooldowns);
+            editor.SetReadyTick(content.UsedSkill(default, bag[inBag].ItemId), tick + shorter);
+            editor.SetReadyTick(content.UsedSkill(default, bag[onBar].ItemId), tick + longer);
+        }
+
+        private void Press(Component target, PointerEventData.InputButton button)
+        {
+            ExecuteEvents.Execute(target.gameObject, new PointerEventData(EventSystem.current) { button = button }, ExecuteEvents.pointerClickHandler);
+        }
+
+        /// <summary>
         /// At the default zoom an enemy to the hero's right, past the reach of the healer's shot: the shot aimed and the cursor on
         /// it, outlined beyond the ring; then after a click, the hero where the shot reaches it, shooting. Staged as
         /// <see cref="Areas"/>, on manual control; the hero is put back after.

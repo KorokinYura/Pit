@@ -222,6 +222,16 @@ namespace Pit.Tests.Integration
 
         private delegate void StandEdit(ref ChosenStand stand);
 
+        [Test]
+        public void Hash_ChangesWith_LastBlow()
+        {
+            using var sim = new SimTestWorld();
+            var hero = sim.Hire("a", "warrior");
+            sim.SendGroup(sim.CreateGroup(hero), "arena");
+
+            AssertChangesHash(sim, "last blow", () => sim.EntityManager.SetComponentData(hero, new LastBlow { Tick = 7 }));
+        }
+
         /// <summary>
         /// What the interface's commands touch: a group's order and location, control, the two attack settings, the skill bar
         /// and the manual order.

@@ -48,7 +48,7 @@
 - The **shared stash** in the hub holds at most `StashCapacity` stacks (config). A stack of a resource is one, each piece of gear is one; a partly filled stack still takes more of its item when the stash is full. Nothing the player owns is lost because it is full **[Yura, 2026-12-18]**:
   - Unloading a bag and moving items into the stash: as many as fit go, the rest stays. When nothing fits, it is refused: "The stash is full." **[Yura, 2026-12-18]**
   - Buying and buying back into the stash, crafting and dismantling are refused whole when the result doesn't fit, and nothing is spent. Slots freed by the ingredients or the dismantled items count as free. **[Yura, 2026-12-18]**
-  - A character whose items don't all fit can't be dismissed; nothing is moved. **[builder]**
+  - Dismissing a character needs room too: see [Dismissing](characters-and-progression.md#roster-and-hiring).
   - A quest can't be claimed while its reward items don't fit: it stays finished and loses nothing (see quests). **[Yura, 2026-12-18]**
   - A save with more stacks loads whole, nothing is deleted. **[Yura, 2026-12-18]** **[builder]** Items the loader itself moves to the stash go in even over the capacity.
   - Selling, loot and drops don't change. **[Yura, 2026-12-18]**

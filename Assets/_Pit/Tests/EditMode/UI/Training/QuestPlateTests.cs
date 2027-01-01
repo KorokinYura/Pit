@@ -263,7 +263,7 @@ namespace Pit.Tests.UI.Training
             Begin(10, new int4(1, 0, 0, 0));
             Frame();
             Assert.That(_stage.ShownObjectives(), Is.EqualTo(new[] { ("Have 2 characters", "1/2"), ("Go to Fields together", "0/2") }));
-            Assert.That(ShownWords(), Is.EqualTo(new[] { "Storehouse: take the weapon", "Tavern: hire a companion", "Select your character", "Groups: add and send" }));
+            Assert.That(ShownWords(), Is.EqualTo(new[] { "Storehouse: take the weapon", "Tavern: hire a companion", "Select your companion", "Groups: add and send" }));
 
             Panel.Sim.SendGroup(group, "fields");
             Begin(10, new int4(1, 1, 0, 0));
@@ -278,7 +278,7 @@ namespace Pit.Tests.UI.Training
 
             Panel.Sim.Recall(group);
             Frame();
-            Assert.That(ShownWords(), Is.EqualTo(new[] { "Storehouse: take the weapon", "Select your character", "Groups: add and send" }), "both in the village");
+            Assert.That(ShownWords(), Is.EqualTo(new[] { "Storehouse: take the weapon", "Select your companion", "Groups: add and send" }), "both in the village");
 
             Panel.Sim.MoveMember(companion, group);
             Panel.Sim.SendGroup(group, "fields");
@@ -308,7 +308,7 @@ namespace Pit.Tests.UI.Training
 
             Recall();
             Frame();
-            Assert.That(ShownWords(), Is.EqualTo(new[] { "Storehouse: take the weapon", "Select your character", "Groups: add and send" }));
+            Assert.That(ShownWords(), Is.EqualTo(new[] { "Storehouse: take the weapon", "Select your companion", "Groups: add and send" }));
         }
 
         /// <summary>The companion dismissed before the quest is claimed: the plate asks for one again and says where to hire.</summary>
@@ -342,7 +342,7 @@ namespace Pit.Tests.UI.Training
             Panel.Sim.Observe(Entity.Null);
             Begin(10, new int4(2, 0, 0, 0));
             Frame();
-            Assert.That(ShownWords(), Is.EqualTo(new[] { "Storehouse: take the weapon", "Select your character", "Groups: add and send" }), "nobody");
+            Assert.That(ShownWords(), Is.EqualTo(new[] { "Storehouse: take the weapon", "Select your companion", "Groups: add and send" }), "nobody");
 
             Assert.That(Panel.Selection.TrySelect(_hero), Is.True, "precondition");
             Frame();
@@ -357,7 +357,7 @@ namespace Pit.Tests.UI.Training
             Panel.Sim.SendGroup(group, "fields");
             Frame();
             Assert.That(Panel.Selection.Selected, Is.EqualTo(Entity.Null), "precondition: the selected one left the village");
-            Assert.That(ShownWords(), Is.EqualTo(new[] { "Groups: Recall to village", "Storehouse: take the weapon", "Select your character", "Groups: add and send" }), "nobody again");
+            Assert.That(ShownWords(), Is.EqualTo(new[] { "Groups: Recall to village", "Storehouse: take the weapon", "Select your companion", "Groups: add and send" }), "nobody again");
         }
 
         /// <summary>Recall is said while any group is out, a wiped-out one nobody watches too, and goes with the visit.</summary>
@@ -377,7 +377,7 @@ namespace Pit.Tests.UI.Training
             Panel.Sim.Observe(home);
             Begin(10, new int4(2, 0, 0, 0));
             Frame();
-            Assert.That(ShownWords(), Is.EqualTo(new[] { "Groups: Recall to village", "Storehouse: take the weapon", "Select your character", "Groups: add and send" }), "it lies there, unwatched; nobody is selected");
+            Assert.That(ShownWords(), Is.EqualTo(new[] { "Groups: Recall to village", "Storehouse: take the weapon", "Select your companion", "Groups: add and send" }), "it lies there, unwatched; nobody is selected");
             AssertFits();
             AssertOverTheWindows();
 

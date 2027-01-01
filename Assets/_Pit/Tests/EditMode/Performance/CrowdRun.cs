@@ -332,6 +332,7 @@ namespace Pit.Tests.Performance
             SpawnTickMs = spawnStopwatch.Elapsed.TotalMilliseconds;
             measured.Add(SpawnTickMs);
             sim.ActiveCharacterLimit = _locationCount * _tanksPerLocation;
+            sim.CharacterLimit = _locationCount * _tanksPerLocation;
             if (_arms.IsManual)
             {
                 // The rats stand farther than the shipped auto-attack looks.
@@ -347,6 +348,7 @@ namespace Pit.Tests.Performance
                 for (int t = 0; t < _tanksPerLocation; t++)
                 {
                     members[t] = sim.Hire($"tank{l}_{t}", "tank");
+                    Assert.That(members[t], Is.Not.EqualTo(Entity.Null), "precondition: every hire was accepted");
                     _tanks[l * _tanksPerLocation + t] = members[t];
                     if (_arms.Weapon.Length > 0)
                     {

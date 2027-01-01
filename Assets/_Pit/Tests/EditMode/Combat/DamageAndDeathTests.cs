@@ -239,7 +239,6 @@ namespace Pit.Tests.Combat
             }
         }
 
-        /// <summary>A warrior sent alone to the arena, with its health set.</summary>
         [Test]
         public void Blow_RemembersItsTick_DamageOverTimeDoesNot()
         {
@@ -294,6 +293,7 @@ namespace Pit.Tests.Combat
             return sim.EntityManager.GetComponentData<LastBlow>(character).Tick;
         }
 
+        /// <summary>A warrior sent alone to the arena, with its health set.</summary>
         private Entity HeroInArena(SimTestWorld sim, int health)
         {
             var hero = sim.Hire("hero", "warrior");

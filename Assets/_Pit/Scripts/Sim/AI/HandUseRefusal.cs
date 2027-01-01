@@ -17,8 +17,8 @@ namespace Pit.Sim.AI
     /// for a stunned character's toggles too, by their switch and by a bar change that would switch one off
     /// (SwitchToggleSystem, SetSkillBarSlotSystem), and by the bottom bar when an aiming ends. Aiming with the mouse says
     /// <see cref="NoLongerRaisable"/>, <see cref="NoEnemyThere"/> and <see cref="NoAllyThere"/> too, for a click it doesn't
-    /// send, and the bottom bar <see cref="NoneLeft"/>, <see cref="NobodyToRaise"/> and, for one from the bag,
-    /// <see cref="NotReady"/> when an aiming ends. ManualOrders takes <see cref="Unusable"/>, <see cref="TooFarToRaise"/>,
+    /// send, and the bottom bar <see cref="NoneLeft"/> and <see cref="NobodyToRaise"/> when an aiming
+    /// ends. ManualOrders takes <see cref="Unusable"/>, <see cref="TooFarToRaise"/>,
     /// <see cref="NoLongerRaisable"/>, <see cref="StrongerEffect"/>, <see cref="OutOfRange"/>, <see cref="TooClose"/>,
     /// <see cref="NoEnemyThere"/>, <see cref="NoAllyThere"/>, <see cref="NoClearWay"/>, <see cref="NoWayThere"/> and
     /// <see cref="NoRoomThere"/> from here too: all but the first and the last two, as ShotLine.NotClear, for what
