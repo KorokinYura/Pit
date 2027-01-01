@@ -6,9 +6,11 @@ using NUnit.Framework;
 using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Core;
+using Pit.Sim.Discovery;
 using Pit.Sim.Effects;
 using Pit.Sim.Items;
 using Pit.Sim.Locations;
+using Pit.Sim.Loot;
 using Pit.Sim.Movement;
 using Pit.Sim.Progression;
 using Pit.Sim.Quests;
@@ -321,6 +323,22 @@ namespace Pit.Tests.Core
             Assert.That(GroupOf(typeof(SimClockSystem)), Is.EqualTo(typeof(SimCommandGroup)));
             Assert.That(IsDeclaredAfter(typeof(SimRewardGroup), typeof(SimInputGroup)), Is.True);
             Assert.That(IsDeclaredAfter(typeof(SimInputGroup), typeof(SimCommandGroup)), Is.True);
+        }
+
+        /// <summary>A dead enemy can still be read when its kill is recorded.</summary>
+        [TestCase(typeof(RecordEnemiesSystem), typeof(KillRewardSystem))]
+        [TestCase(typeof(EnemyDeathSystem), typeof(RecordEnemiesSystem))]
+        public void RewardGroup_EnemiesRecordedBeforeTheyGo(Type later, Type earlier)
+        {
+            Assert.That(IsDeclaredAfter(later, earlier), Is.True, $"{later.Name} is not declared to run after {earlier.Name}");
+        }
+
+        /// <summary>Whatever a tick brought into a bag, the equipment or the stash is recorded in that tick.</summary>
+        [Test]
+        public void RewardGroup_ItemsRecordedAtTheEnd()
+        {
+            Assert.That(typeof(RecordItemsSystem).GetCustomAttribute<UpdateInGroupAttribute>().OrderLast, Is.True);
+            Assert.That(IsDeclaredAfter(typeof(GroundItemDespawnSystem), typeof(RecordItemsSystem)), Is.True);
         }
 
         /// <summary>A location that a group came to this tick is awake before its due enemies are made and anybody decides.</summary>

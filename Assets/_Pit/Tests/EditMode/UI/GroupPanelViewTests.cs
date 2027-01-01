@@ -218,11 +218,11 @@ namespace Pit.Tests.UI
         }
 
         /// <summary>
-        /// The gold is on the top bar since M3c; Quests joined Hub and Groups in M5 (decision 32): three buttons where the
-        /// manifest's groupPanel.header puts them, the mark over the Quests button's top right, all within the panel at 960x540.
+        /// The gold is on the top bar: the header has its four buttons where the manifest's groupPanel.header puts them, the mark over
+        /// the Quests button's top right; at 960x540 all are within the panel but the last, the wiki's, which passes it by 6.
         /// </summary>
         [Test]
-        public void Header_HasNoGold_HubGroupsQuests()
+        public void Header_HasNoGold_HubGroupsQuestsWiki()
         {
             var view = _stage.View;
             var header = view.HubButton.transform.parent;
@@ -230,19 +230,24 @@ namespace Pit.Tests.UI
             ((RectTransform)_stage.Ui.Canvas.transform).sizeDelta = new Vector2(960f, 540f);
             Canvas.ForceUpdateCanvases();
 
-            Assert.That(header.Cast<Transform>().Select(child => child.name), Is.EqualTo(new[] { view.ToolButton.name, view.HubButton.name, view.GroupsButton.name, view.QuestsButton.name }));
+            Assert.That(header.Cast<Transform>().Select(child => child.name), Is.EqualTo(new[] { view.ToolButton.name, view.HubButton.name, view.GroupsButton.name, view.QuestsButton.name, view.WikiButton.name }));
             Assert.That(view.ToolButton.gameObject.activeSelf, Is.False, "the dev tools' wrench, which only they show");
-            var buttons = new[] { view.HubButton, view.GroupsButton, view.QuestsButton };
+            var buttons = new[] { view.HubButton, view.GroupsButton, view.QuestsButton, view.WikiButton };
             float pitch = (float)block["buttonPitch"]!;
             var panel = (RectTransform)view.transform;
             for (int i = 0; i < buttons.Length; i++)
             {
                 var rect = (RectTransform)buttons[i].transform;
                 Assert.That(rect.anchoredPosition, Is.EqualTo(new Vector2((float)block["buttonX"]! + i * pitch, -(float)block["buttonY"]!)), buttons[i].name);
-                Assert.That(Holds(Bounds(panel), Bounds(rect)), Is.True, $"{buttons[i].name} within the panel");
+                var held = Bounds(panel);
+                held.xMax += buttons[i] == view.WikiButton ? 6f : 0f;
+                Assert.That(Holds(held, Bounds(rect)), Is.True, $"{buttons[i].name} within the panel");
             }
 
+            Assert.That(Bounds(view.WikiButton).xMax, Is.EqualTo(Bounds(panel).xMax + 6f).Within(0.01f));
             Assert.That(view.QuestsButton.image.sprite.name, Is.EqualTo("button_quests"));
+            var wiki = view.WikiButton;
+            Assert.That(new[] { wiki.image.sprite, wiki.spriteState.highlightedSprite, wiki.spriteState.pressedSprite, wiki.spriteState.disabledSprite }.Select(sprite => sprite.name), Is.EqualTo(new[] { "button_wiki", "button_wiki_hover", "button_wiki_pressed", "button_wiki_disabled" }));
             var mark = block["mark"]!;
             Assert.That(view.QuestsMark.transform.parent, Is.SameAs(view.QuestsButton.transform));
             Assert.That(view.QuestsMark.rectTransform.anchoredPosition, Is.EqualTo(new Vector2((float)mark["x"]!, -(float)mark["y"]!)));
@@ -254,11 +259,11 @@ namespace Pit.Tests.UI
 
         /// <summary>
         /// Decision 72: the dev tools' wrench is hidden until they show it; then it stands first, where the manifest's
-        /// groupPanel.header.tool says, and the hub, groups and quests buttons (the quests mark with its button) move one
+        /// groupPanel.header.tool says, and the other buttons (the quests mark with its button) move one
         /// pitch right. Shown once: a second call moves nothing more.
         /// </summary>
         [Test]
-        public void Wrench_HiddenByDefault_ShowToolPutsItFirst_HubGroupsQuestsAndMarkMoveOnePitch_TooltipNamesKey()
+        public void Wrench_HiddenByDefault_ShowToolPutsItFirst_TheOthersAndMarkMoveOnePitch_TooltipNamesKey()
         {
             var view = _stage.View;
             var block = JObject.Parse(File.ReadAllText("Assets/_Pit/Art/UI/ui.manifest.json"))["groupPanel"]!["header"]!;
@@ -274,7 +279,7 @@ namespace Pit.Tests.UI
             _stage.Controller.ShowTool(() => clicks++);
 
             Assert.That(view.ToolButton.gameObject.activeSelf, Is.True);
-            var buttons = new[] { view.ToolButton, view.HubButton, view.GroupsButton, view.QuestsButton };
+            var buttons = new[] { view.ToolButton, view.HubButton, view.GroupsButton, view.QuestsButton, view.WikiButton };
             for (int i = 0; i < buttons.Length; i++)
             {
                 var place = new Vector2((float)tool["x"]! + i * (float)block["buttonPitch"]!, -(float)tool["y"]!);
@@ -296,21 +301,35 @@ namespace Pit.Tests.UI
             Assert.That(_stage.Tooltip.Description.text, Is.Not.Empty);
         }
 
-        /// <summary>The header's tooltips cover none of its buttons: right of the panel, and with the wrench shown right of the last button, which then reaches past the panel.</summary>
+        /// <summary>The header's tooltips cover none of its buttons: they stand right of the last one, which reaches past the panel, the wrench shown or not.</summary>
         [Test]
-        public void HeaderTips_RightOfThePanel_WithTheWrenchRightOfTheLastButton()
+        public void HeaderTips_RightOfTheLastButton()
         {
             var view = _stage.View;
             ((RectTransform)_stage.Ui.Canvas.transform).sizeDelta = new Vector2(960f, 540f);
             Canvas.ForceUpdateCanvases();
             float gap = _stage.Ui.Config.TooltipGap;
 
-            AssertTipsAt(Bounds(view).xMax + gap, view.HubButton, view.GroupsButton, view.QuestsButton);
+            view.ShowWikiButton(true);
+
+            AssertTipsAt(Bounds(view.WikiButton).xMax + gap, view.HubButton, view.GroupsButton, view.QuestsButton, view.WikiButton);
 
             _stage.Controller.ShowTool(() => { });
 
-            Assert.That(Bounds(view.QuestsButton).xMax, Is.GreaterThan(Bounds(view).xMax), "precondition: past the panel");
-            AssertTipsAt(Bounds(view.QuestsButton).xMax + gap, view.ToolButton, view.HubButton, view.GroupsButton, view.QuestsButton);
+            Assert.That(Bounds(view.WikiButton).xMax, Is.EqualTo(Bounds(view).xMax + 40f).Within(0.01f), "precondition: moved on");
+            AssertTipsAt(Bounds(view.WikiButton).xMax + gap, view.ToolButton, view.HubButton, view.GroupsButton, view.QuestsButton, view.WikiButton);
+        }
+
+        [Test]
+        public void WikiButton_TooltipNamesItsKey()
+        {
+            _stage.Controls.Start();
+            _stage.Controller.NameKeys();
+            _stage.View.ShowWikiButton(true);
+
+            _stage.Hover(_stage.View.WikiButton);
+
+            Assert.That((_stage.Tooltip.Name.text, _stage.Tooltip.Description.text), Is.EqualTo(("Wiki (B)", "Open or close the wiki: enemies and items.")));
         }
 
         /// <summary>
@@ -803,8 +822,8 @@ namespace Pit.Tests.UI
             Assert.That(IsHit(bottom.Back), Is.True);
             Assert.That(Bounds(top.Frame).yMin - before, Is.EqualTo(Bounds(_stage.MembersOf(_stage.Shown[0])[0]).yMin - member).Within(0.01f), "as far as its member");
             float edge = Bounds(_stage.View).xMax;
-            var outside = _stage.View.GetComponentsInChildren<Graphic>(true).Where(graphic => graphic.raycastTarget && Bounds(graphic).xMax > edge + 0.01f);
-            Assert.That(outside.Select(graphic => graphic.GetComponentInParent<EffectIconView>(true) != null), Has.All.True, "only icons take the pointer right of the panel");
+            var outside = _stage.View.GetComponentsInChildren<Graphic>(true).Where(graphic => graphic.raycastTarget && graphic != _stage.View.WikiButton.image && Bounds(graphic).xMax > edge + 0.01f);
+            Assert.That(outside.Select(graphic => graphic.GetComponentInParent<EffectIconView>(true) != null), Has.All.True, "but for the wiki's button, only icons take the pointer right of the panel");
         }
 
         [Test]

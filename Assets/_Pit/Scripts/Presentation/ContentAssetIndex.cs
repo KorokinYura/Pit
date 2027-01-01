@@ -33,6 +33,7 @@ namespace Pit.Presentation
         private readonly Dictionary<ContentId, RecipeAsset> _recipes = new Dictionary<ContentId, RecipeAsset>();
         private readonly Dictionary<ContentId, SetAsset> _sets = new Dictionary<ContentId, SetAsset>();
         private readonly List<ContentId> _itemIds = new List<ContentId>();
+        private readonly List<ContentId> _enemyIds = new List<ContentId>();
         // The windows' rows follow the catalog; the content blob sorts quests and recipes by their ids' hashes.
         private readonly List<ContentId> _questIds = new List<ContentId>();
         private readonly List<ContentId> _recipeIds = new List<ContentId>();
@@ -80,6 +81,7 @@ namespace Pit.Presentation
                         break;
                     case EnemyAsset enemy:
                         Add(_enemies, enemy, "enemy");
+                        _enemyIds.Add(new ContentId(enemy.name));
                         break;
                     case ItemAsset item:
                         Add(_items, item, "item");
@@ -133,6 +135,9 @@ namespace Pit.Presentation
         public bool TryGetClass(ContentId id, [MaybeNullWhen(false)] out ClassAsset asset) => _classes.TryGetValue(id, out asset);
 
         public bool TryGetEnemy(ContentId id, [MaybeNullWhen(false)] out EnemyAsset asset) => _enemies.TryGetValue(id, out asset);
+
+        /// <summary>Every enemy's id in the catalog's order, the dummies' too.</summary>
+        public IReadOnlyList<ContentId> EnemyIds => _enemyIds;
 
         /// <summary>An NPC of any of the catalog's locations.</summary>
         public bool TryGetNpc(ContentId id, [MaybeNullWhen(false)] out NpcAsset asset) => _npcs.TryGetValue(id, out asset);

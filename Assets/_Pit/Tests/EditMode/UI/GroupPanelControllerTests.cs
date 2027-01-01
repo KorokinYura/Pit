@@ -7,6 +7,7 @@ using Pit.Sim.Roster;
 using Pit.Tests.Support;
 using Pit.UI.GroupPanel;
 using Pit.UI.Stash;
+using Pit.UI.Wiki;
 using Pit.UI.Windowing;
 using Unity.Entities;
 using UnityEngine;
@@ -281,6 +282,45 @@ namespace Pit.Tests.UI
             stage.Refresh();
             input.Release();
             Assert.That(stage.Windows.IsOpen(WindowId.Quests), Is.False, "J is typed");
+        }
+
+        [Test]
+        public void Key_TogglesIt()
+        {
+            using var stage = new GroupPanelStage(hasWindows: true);
+            using var input = new EditModeInput();
+            stage.Controls.Start();
+            stage.Refresh();
+
+            foreach (bool isOpen in new[] { true, false })
+            {
+                input.Press(Key.B);
+                stage.Refresh();
+                input.Release();
+                Assert.That(stage.Windows.IsOpen(WindowId.Wiki), Is.EqualTo(isOpen));
+            }
+
+            stage.Windows.Open(WindowId.Wiki);
+            stage.Refresh();
+            input.Focus(stage.Ui.Canvas.GetComponentInChildren<WikiView>().Enemies.Search.Field);
+            input.Press(Key.B);
+            stage.Refresh();
+            input.Release();
+            Assert.That(stage.Windows.IsOpen(WindowId.Wiki), Is.True, "B is typed");
+        }
+
+        [Test]
+        public void WikiButton_TogglesTheWindow()
+        {
+            using var stage = new GroupPanelStage(hasWindows: true);
+            stage.Refresh();
+            Assert.That(stage.View.WikiButton.gameObject.activeSelf, Is.True);
+
+            stage.Click(stage.View.WikiButton);
+            Assert.That(stage.Windows.IsOpen(WindowId.Wiki), Is.True);
+
+            stage.Click(stage.View.WikiButton);
+            Assert.That(stage.Windows.IsOpen(WindowId.Wiki), Is.False);
         }
 
         [Test]
