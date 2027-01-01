@@ -322,9 +322,9 @@ def tavern_block():
                           "Dismiss, Reset and Apply off",
         },
         "portrait": {"x": mid["x"], "y": mid["y"], "w": mid["w"], "h": mid["h"], "sprite": "tavern_backdrop",
-                     "outline": True, "scale": 1.5, "frame": {"x": -1.5, "y": 56, "w": 123, "h": 174}, "feetY": 230,
+                     "outline": True, "scale": 1.5, "frame": {"x": -3.5, "y": 56, "w": 123, "h": 174}, "feetY": 230,
                      "note": "the 82x116 unit frame at scale 1.5, its bottom edge (the point between the feet) at "
-                             "feetY, 26 left of the middle, so that a long weapon fits before it; "
+                             "feetY, 28 left of the middle, so that a long weapon fits before it; "
                              "an off-hand weapon's tip is cut at the wall's left edge; the nearer sole 6 px "
                              "into the floor (y 233); the helmet slot left empty; never dimmed",
                      "plate": {"x": 8, "y": mid["h"] - 20, "w": mid["w"] - 16, "h": 16, "sprite": "row",
