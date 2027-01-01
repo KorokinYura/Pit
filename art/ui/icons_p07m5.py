@@ -2,7 +2,7 @@
 import numpy as np
 
 from icons import DARK_LEATHER, GOLDM, N, OL, STEEL, WOOD, paint, put
-from icons_p06m6 import EMBER, cut, over
+from icons_p06m6 import cut, over
 from icons_p07m4 import _flash
 from pix import Canvas, capsule, grid, polygon
 
@@ -58,7 +58,6 @@ def rend():
         drop = capsule(N, N, [(x + .5, top), (x + .5, low)], .5, 1.5)
         over(c, drop)
         paint(c, drop, BLOOD[1:])
-    at = _along(8.5, 9.0, (1, -.78))
     haft = capsule(N, N, [(2.0, 23.5), (13.6, 3.2)], 1.4)
     over(c, haft)
     paint(c, haft, WOOD)

@@ -59,6 +59,9 @@ class MotionsTests(unittest.TestCase):
             self.assertLess(*tips(caught))
         for flung in poses[3:]:
             self.assertGreater(*tips(flung))
+        ready = motions.pose("dual", "ready", 0)
+        for hand in ("main_hand", "off_hand"):
+            self.assertLess(math.dist(getattr(ready, hand), getattr(poses[-1], hand)), 4, hand)
 
     def test_a_skill_strikes_unlike_the_basic_attack(self):
         for name in motions.SETS:

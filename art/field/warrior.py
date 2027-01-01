@@ -5,7 +5,7 @@ Drawn as hit_effects.py's, for a blow to the right; spells.py writes them.
 import numpy as np
 
 from brush import Brush
-from hit_effects import AIR, BEFORE, BLOOD, EARTH, FIRE, GROUND, STEEL, TILE, Sheet, near_line
+from hit_effects import AIR, BEFORE, BLOOD, EARTH, FIRE, GROUND, TILE, Sheet, near_line
 
 WOUND = ((255, 226, 196), (236, 74, 52), *BLOOD)     # its first light, then blood
 GRIT = (34, 24, 18)
@@ -38,7 +38,7 @@ def parry_sparks():
 
 
 def crushed_ground():
-    """The blow drives its target's ground in: cracks run out at once, slabs tilt up at their ends, clods fly and fall, dust
+    """The blow drives its target's ground in: cracks run out at once, clods fly and fall, dust
     rolls off; the cracks stay a moment. The pivot is the target's feet."""
     count = 16
     sheet = Sheet(count, 144, 92, (72, 34))
