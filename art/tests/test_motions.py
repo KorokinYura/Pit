@@ -33,9 +33,9 @@ class MotionsTests(unittest.TestCase):
         for name in motions.SETS:
             for clip in ("spin", "heavy", "double"):
                 self.assertEqual(clip in motions.CLIPS[name], name in BLADES, (name, clip))
-            self.assertEqual("sweep" in motions.CLIPS[name], name in (*BLADES, "spear_shield"), name)
-            for clip in ("bash", "thrust"):
-                self.assertEqual(clip in motions.CLIPS[name], name == "spear_shield", (name, clip))
+            self.assertEqual("sweep" in motions.CLIPS[name], name in (*BLADES, "spear", "spear_shield"), name)
+            self.assertEqual("thrust" in motions.CLIPS[name], name in ("spear", "spear_shield"), name)
+            self.assertEqual("bash" in motions.CLIPS[name], name == "spear_shield", name)
 
     def test_a_block_moves_the_shield_and_not_the_weapon(self):
         """It is cut off at any moment, so it starts from the fight stance and ends near it."""

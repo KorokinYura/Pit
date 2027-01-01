@@ -155,27 +155,6 @@ def fang_tall_staff():
     return c
 
 
-def fang_shield():
-    """Red planks in a leather rim, four splinters of the fang round its stump in the middle."""
-    c = Canvas(N, N)
-    yy, xx = grid(N, N)
-    d = np.hypot(xx - 16, yy - 16)
-    wood = d <= 12.2
-    paint(c, wood, WRAP)
-    c.fill(wood & (np.floor(xx) % 6 == 3), WRAP[3])
-    rim = (d <= 14.8) & ~wood
-    c.fill(rim, LEATHER[1])
-    c.fill(rim & (xx + yy < 28), LEATHER[0])
-    c.fill(rim & (xx + yy > 36), LEATHER[2])
-    for x, y in ((0, -1), (-1, 0), (1, 0), (0, 1)):
-        fang(c, [(16 + 3 * x, 16 + 3 * y), (16 + 11 * x, 16 + 11 * y)], 2.2)
-    boss = ellipse(N, N, 16, 16, 4.2, 4.2)
-    over(c, boss)
-    paint(c, boss, IVORY)
-    c.outline(OL)
-    return c
-
-
 def boar_meat():
     """A haunch of boar: red meat with a rim of fat on a pale bone."""
     c = Canvas(N, N)
@@ -245,4 +224,4 @@ def torn_collar():
 
 
 ITEMS = {"fang_sword": fang_sword, "fang_axe": fang_axe, "fang_greatsword": fang_greatsword, "fang_great_axe": fang_great_axe, "fang_bow": fang_bow,
-         "fang_staff": fang_staff, "fang_tall_staff": fang_tall_staff, "fang_shield": fang_shield, "boar_meat": boar_meat, "boar_tusk": boar_tusk, "torn_collar": torn_collar}
+         "fang_staff": fang_staff, "fang_tall_staff": fang_tall_staff, "boar_meat": boar_meat, "boar_tusk": boar_tusk, "torn_collar": torn_collar}

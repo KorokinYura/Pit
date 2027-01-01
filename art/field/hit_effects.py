@@ -273,18 +273,19 @@ def ring():
     return sheet
 
 
-def sweep(way):
-    """Cleave: a blade swept clockwise through the quarter circle in front, low over the ground: the ring's bright front and
+def sweep(way, opening=90):
+    """Cleave: a blade swept clockwise through the quarter circle in front (Wide sweep: a third of a circle), low over the ground: the ring's bright front and
     tail, with the lines the blade draws through the air nearer to the feet, and dust. The way is the middle of the quarter on
     the screen: 0 straight up, then every 22.5 degrees clockwise, 4 to the right, 8 straight down. The quarter is one on the
     ground, so on the screen it is wide and low upward and downward, narrow and tall to the side."""
-    reach, opening, behind_body = 2.3, 90, 9
+    reach, behind_body = 2.3, 9
     screen = np.radians(90 - 22.5 * way)
     middle = np.degrees(np.arctan2(np.sin(screen) / TILE[1], np.cos(screen) / TILE[0]))   # the same way on the ground
     # Per frame: where the front stands (degrees from the quarter's first side), how long its tail is, how much of its width is
     # left, and how much of its length tapers toward the front: nothing while the blade moves.
     sweep_frames = ((48, 60, 1.0, 0.0), (90, 98, 1.0, 0.0), (90, 88, 0.8, 0.12), (90, 70, 0.55, 0.3), (90, 52, 0.36, 0.45),
                     (90, 34, 0.22, 0.5))
+    sweep_frames = [(front * opening / 90, length * opening / 90, wide, taper) for front, length, wide, taper in sweep_frames]
     # The lines behind the front: how far from the feet, how much of the tail they keep.
     lines = ((1.62, 0.75), (1.22, 0.55), (0.84, 0.4))
     left, right, down, up = 112, 112, 58, 62
