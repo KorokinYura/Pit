@@ -2,19 +2,24 @@
 
 The walls are one surface round the floor's cells, marched along the view's rays, so the rock runs on with no seam or repeat.
 Far walls stand tall and go dark upward, near ones are cut low; past them all is black. 32 units to a cell, (0, 0) in the
-middle of the cell (0, 0).
+middle of the cell (0, 0). The cave's plan is here too, since its walls are drawn for it alone.
+
+Usage: python3 -I cave_art.py <art root>   (writes <art root>/Cave/ with cave.manifest.json; art/build.py runs every set)
 """
+import json
 import math
 import sys
+from functools import partial
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent / "field")]
 import numpy as np  # noqa: E402
+from PIL import Image  # noqa: E402
 import field_art as fa  # noqa: E402
-from forest_art import BONE, MOSS, OLD_BARK, tapered  # noqa: E402
+from forest_art import BONE, OLD_BARK  # noqa: E402
 from gen import Canvas, TH, TW, pick, ramp  # noqa: E402
-from village_art import LIGHT, Prop3D, ellipsoid_pts, rod  # noqa: E402
+from village_art import LIGHT, Prop3D, ellipsoid_pts, num, rod  # noqa: E402
 
 ROCK = ramp("#0c0c0c", "#171715", "#24231f", "#333029", "#434036", "#555144", "#686353", "#7c7664", "#918a76")
 FLOOR = ramp("#1a1814", "#231f1a", "#2d2821", "#383129", "#433b31", "#50473b", "#5e5446")
@@ -22,6 +27,16 @@ DAY = np.array([190, 204, 160], np.float32)
 CELL, TALL, LOW = 32, 124, 9
 DEEP = 46               # how far into the rock anything is drawn
 MOUTH_HALF, MOUTH_HIGH = 36, 66
+SIZE = 29, 27            # the map in cells
+CHAMBERS = (((15.5, 11.5), 8.3, 6.4), ((7, 18.5), 4.6, 4.4), ((22, 15), 4.2, 4.4), ((12, 7.5), 4.8, 4.0))    # (middle, half width along x, along y)
+MOUTH, ENTRY, LEADER = (7, 22), (8, 18), (16, 11)
+ROOTS = 11.3, 14, 16.5, 19.5, 23       # the columns x where the forest's roots come down
+# What stands or lies in the cave: (object, cell).
+THINGS = (("stalagmite_a", (11, 13)), ("stalagmite_b", (18, 17)), ("stalagmite_c", (23, 9)), ("stalagmite_d", (12, 6)), ("stalagmite_b", (4, 16)),
+          ("leaders_bed", (21, 15)), ("rubble_a", (8, 15)), ("rubble_b", (16, 16)), ("rubble_c", (18, 6)), ("rubble_a", (24, 15)), ("rubble_b", (5, 21)),
+          ("cave_daylight", MOUTH), ("damp_a", (13, 16)), ("damp_b", (12, 10)), ("damp_c", (17, 8)), ("damp_d", (23, 12)), ("damp_a", (22, 18)))
+BONES = (12, 11), (13, 8), (21, 11)     # the forest's `bones`
+SHEET_WIDE, GUTTER = 1024, 2
 NOISE = 96              # the rock's pattern repeats after as many units, which nobody sees on a wall
 
 
@@ -42,6 +57,15 @@ def crags(seed, count=46):
         best, stands = np.where(is_best, far, best), np.where(is_best, away @ face, stands)
     shape = (NOISE,) * 3
     return np.clip(stands, -11, 11).reshape(shape).astype(np.float32), (second - best).reshape(shape).astype(np.float32)
+
+
+def floor_cells():
+    """The cells one walks on, none in a way one cell wide."""
+    wave = lambda x, y: .8 * math.sin((x + 2) * .9 + (y + 2) * .5) * math.cos((y + 2) * .7 - (x + 2) * .2)
+    part = {(x, y) for x in range(SIZE[0]) for y in range(SIZE[1])
+            if min(math.hypot((x - middle[0]) / wide, (y - middle[1]) / deep) for middle, wide, deep in CHAMBERS) + .07 * wave(x, y) < 1}
+    squares = [[(x + i, y + j) for i in (0, 1) for j in (0, 1)] for x in range(-1, SIZE[0]) for y in range(-1, SIZE[1])]
+    return {cell for square in squares if part.issuperset(square) for cell in square}
 
 
 class Cave:
@@ -188,7 +212,15 @@ class Cave:
         rgb = np.round(rgb * (1 - glow[:, None]) + DAY * glow[:, None])
         on_floor = np.fromiter((tuple(c) in self.floor for c in cells.tolist()), bool, len(cells))
         drawn = ~(is_floor & on_floor) & ((past < DEEP) | hole)
+        # Black is drawn only where it covers the floor: past it the map's ground is black itself.
+        u, v = flat_up[own] + flat_sx[own] / 2, flat_up[own] - flat_sx[own] / 2
+        ground = np.stack([np.floor(u / CELL + .5), np.floor(v / CELL + .5)], 1).astype(int)
+        drawn &= rgb.any(1) | np.fromiter((tuple(c) in self.floor for c in ground.tolist()), bool, len(ground))
         cells, own, rgb = cells[drawn], own[drawn], rgb[drawn]
+        # Rock that bulges over a floor's cell goes with the nearest cell past the floor, so the floor's own stay free for what lies there.
+        for c in {tuple(c) for c in cells.tolist()} & self.floor:
+            around = [(c[0] + i, c[1] + j) for i in range(-3, 4) for j in range(-3, 4) if (c[0] + i, c[1] + j) not in self.floor]
+            cells[(cells == c).all(1)] = min(around, key=lambda other: (math.dist(c, other), other))
         return self.cut(cells, flat_sx[own], flat_up[own], rgb)
 
     def cut(self, cells, sx, up, rgb):
@@ -198,8 +230,6 @@ class Cave:
         starts = np.flatnonzero(np.r_[True, (np.diff(cells, axis=0) != 0).any(1)])
         for a, b in zip(starts, np.r_[starts[1:], len(cells)]):
             x, y = cells[a]
-            if not rgb[a:b].any() and not any((x + i, y + j) in self.floor for i in (-2, -1, 0, 1, 2) for j in (-2, -1, 0, 1, 2)):
-                continue
             px, py = sx[a:b] - (x - y) * 32, up[a:b] - (x + y) * 16
             left, foot = px.min(), py.min()
             cv = Canvas(int(np.ptp(px)) + 1, int(np.ptp(py)) + 1)
@@ -301,3 +331,55 @@ def daylight(seed=2):
     cv.a[:] = np.where(along > -20, np.select([far < .5, far < .78, far < 1], [.30, .19, .09], 0), 0)
     cv.rgb[cv.a > 0] = DAY
     return cv, (px, py)
+
+
+def sheet_of(pieces):
+    """The pieces packed in rows, the tallest first, and their entries for the manifest (rectangles from the lower left)."""
+    places, x, y, row = {}, 0, 0, 0
+    for cell in sorted(pieces, key=lambda cell: (-pieces[cell][0].h, cell)):
+        canvas = pieces[cell][0]
+        if x + canvas.w > SHEET_WIDE:
+            x, y, row = 0, y + row + GUTTER, 0
+        places[cell] = x, y
+        x, row = x + canvas.w + GUTTER, max(row, canvas.h)
+    sheet, entries = Image.new("RGBA", (SHEET_WIDE, y + row)), []
+    for k, cell in enumerate(sorted(pieces)):
+        (canvas, pivot), (x, y) = pieces[cell], places[cell]
+        sheet.paste(canvas.image(), (x, y))
+        entries.append({"name": f"cave_wall_{k:03d}", "cell": list(cell), "rect": [x, sheet.height - y - canvas.h, canvas.w, canvas.h], "pivot": list(pivot)})
+    return sheet, entries
+
+
+# name: (what draws it, its tilemap layer); `Flat` is what lies on the ground.
+OBJECTS = {"stalagmite_a": (partial(stalagmite, 1, 64, 11), "Walls"), "stalagmite_b": (partial(stalagmite, 2, 46, 9), "Walls"),
+           "stalagmite_c": (partial(stalagmite, 3, 54, 10), "Walls"), "stalagmite_d": (partial(stalagmite, 4, 34, 8), "Walls"),
+           **{f"rubble_{letter}": (partial(rubble, seed), "Flat") for seed, letter in enumerate("abc", 1)}, "leaders_bed": (lair_bed, "Flat"),
+           **{f"damp_{letter}": (partial(damp, seed), "Flat") for seed, letter in enumerate("abcd")}, "cave_daylight": (daylight, "Flat")}
+
+
+def write(art_root):
+    out = Path(art_root) / "Cave"
+    out.mkdir(parents=True, exist_ok=True)
+    tiles = {f"cave_floor_{letter}": cave_floor(seed) for seed, letter in enumerate("abcdef")}
+    dark = Canvas(TW, TH)
+    dark.a[fa.DMASK] = 1
+    for name, tile in {**tiles, "cave_dark": dark}.items():
+        tile.image().save(out / f"{name}.png")
+    floor = floor_cells()
+    cave = Cave(floor, MOUTH)
+    for seed, x in enumerate(ROOTS):
+        cave.hang_roots(x, seed)
+    sheet, pieces = sheet_of(cave.render(list(tiles.values())))
+    sheet.save(out / "cave_walls.png")
+    objects = {}
+    for name, (draw, layer) in OBJECTS.items():
+        canvas, pivot = draw()
+        canvas.image().save(out / f"{name}.png")
+        objects[name] = {"file": f"{name}.png", "w": canvas.w, "h": canvas.h, "pivot": [num(value) for value in pivot], "layer": layer}
+    manifest = {"pixelsPerUnit": 64, "filter": "point", "ground": {name: f"{name}.png" for name in (*tiles, "cave_dark")},
+                "walls": {"file": "cave_walls.png", "size": list(SIZE), "pieces": pieces}, "objects": objects}
+    (out / "cave.manifest.json").write_text(json.dumps(manifest, indent=1), encoding="utf-8", newline="\n")
+
+
+if __name__ == "__main__":
+    write(sys.argv[1])

@@ -18,6 +18,7 @@ sys.path[:0] = [str(ROOT / folder) for folder in ("field", "village", "units", "
 sys.dont_write_bytecode = True
 import numpy as np  # noqa: E402
 from PIL import Image  # noqa: E402
+import cave_art  # noqa: E402
 import enemies_art  # noqa: E402
 import field_art  # noqa: E402
 import fields_art  # noqa: E402
@@ -35,7 +36,7 @@ import visual_pass  # noqa: E402
 import water  # noqa: E402
 import wind  # noqa: E402
 
-SETS = (field_art, visual_pass, hit_effects, spells, map_edges, village_art, outpost_art, fields_art, forest_art, people_art, enemies_art, projectiles, ui_art,
+SETS = (field_art, visual_pass, hit_effects, spells, map_edges, village_art, outpost_art, fields_art, forest_art, cave_art, people_art, enemies_art, projectiles, ui_art,
         wind, meadow, water)
 # The first plain-color placeholders (Plan 03) and the zone painter's tiles: drawn once, no script.
 UNSCRIPTED = ("Placeholders/Units/generic.png", "Placeholders/loot.png",
