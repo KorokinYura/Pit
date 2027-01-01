@@ -6,22 +6,29 @@
 
 - The wiki is for the player: it starts closed and opens as the player meets enemies and gets items. What is closed shows as "???". **[Yura]**
 - **Enemies.** Every enemy type the player has met gets an entry. **[Yura]** Met is the first hit between it and one of the player's characters, either way, damage over time too, or its first counted kill. The training dummy has no entry.
-- **Kills** are counted by the rule of the kill rewards, for all characters together and for good.
+- **Kills** of each type by the player's characters are counted. **[Yura]** They count by the rule of the kill rewards, for all characters together and for good.
+- **A place that a new game can't reach** (it isn't open, and no quest that is still given, no passage and not the game's start leads there, such as the old field) is left out, and so is an enemy that lives only in such places and wasn't met.
 - **A drop** opens when that item first drops from that enemy by a counted kill, picked up or not.
-- **Items.** An item opens, for good, once a character's bag or equipment or the stash has held it, or once it dropped from an enemy as above. Once the village is open, the shop's goods, the results and the ingredients of the recipes the player knows are open too.
-- **"Show all"**, a checkbox in the editor and the test builds only, opens everything while it is on. **[Yura]** It changes nothing that is saved and is off at every start.
+- **Items.** An item opens, for good, once a character's bag or equipment or the stash has held it, or once it dropped from an enemy as above. From the moment the village is open, so are the shop's goods and the results and ingredients of the recipes the player knows; before it none of these opens an item.
+- **"Show all"**, a checkbox in the editor and the test builds only, opens everything while it is on, also what a new game can't reach. **[Yura]** It changes nothing that is saved and is off at every start.
 - What is open is saved. A save from before the wiki has met nobody and counts kills from zero; what its characters and its stash hold opens at once.
 
 ## The window
 
-- It is a free window like the quests window, opened anywhere with `B` or with its button after Quests in the row over the groups. In the training it comes with the quest `no_water_today`.
+- It is a free window like the quests window, opened anywhere with `B` or with its button after Quests in the row over the groups. In the training it comes with the quest `no_water_today`. It opens first in the middle of the screen, clear of the quest plate.
 - Two tabs, **Enemies** and **Items**, each with a search and a list on the left and the chosen entry on the right. The items also have the shop's category filter. Closed entries stand last, as "???", and can't be chosen; the search finds only open ones.
 - Each tab keeps its chosen entry until the window closes. A name that leads to an open entry is a link: a click opens it, in the other tab too, and clears the search and the filter if they hide it.
-- **An enemy's entry:** its picture, name and kind, the kills; health, attack (physical, magic or both, what it has), both defenses, the experience and the gold; whether it attacks first and whom it helps **[Yura]**; the open locations it lives in, "???" for a closed one; its drops with their chances. Its rare lists ("one of these") are shown as a row of slots with the chance of the whole list.
-- **An item's entry:** its picture and the text of its card; how it is made, when the player knows the recipe; the shop's price; who drops it and with what chance, a line per enemy, "???" for an enemy whose drop isn't open; which quests give it, "???" for one never taken; which known recipes use it.
-- A chance is that of one kill to drop the item, all its ways together. At 1% and above it has at most one decimal, below it two significant digits.
-- Enemies have no level. A recommended level, written by hand and changing no rule, may come with the balance pass.
+- **An enemy's entry** shows its experience, its drops, where it lives, the kills, whether it attacks first and whom it helps. **[Yura]** Also its picture, name and kind, health, attack (physical, magic or both, what it has), both defenses and the gold.
+  - Who helps it: the enemies of its clan, "???" for one not met. Where it lives: the open locations, "???" for a closed one.
+  - Each drop has its own chance, and its count when that can be more than one. A closed one is "???" without a chance.
+  - A rare list ("one of these") is a row of slots, a closed item's with "?", and the chance of the whole list, which shows once one of its items is open.
+- **An item's entry** shows its stats, who drops it and how it is made. **[Yura]** Also its picture, whether the shop sells it, which quests give it and which recipes use it.
+  - Its stats are the text of its card, the same as everywhere: the price is there, and the names of a set's pieces and of what a recipe item teaches show though they may be closed here.
+  - Who drops it: a line per enemy with the chance, "???" for one whose drop isn't open. A quest that is neither taken now nor completed is "???"; quests no longer given are left out. Only recipes the player knows are shown.
+  - Crystals say that dismantling gives them. An item without any source says "No known source."
+- The chance on an item's entry is that of one kill to drop it, all its ways together. At 1% and above it has at most one decimal, below it two significant digits.
+- Enemies have no level, and the list has no order of its own. **[Yura]**
 
 ## Not here
 
-- Nothing is edited in the game. A table of all enemies and items for editing is a tool of its own in the Unity editor, planned separately. **[Yura]**
+- Nothing is edited in the game. **[Yura]**
