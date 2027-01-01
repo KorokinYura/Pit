@@ -236,7 +236,7 @@ namespace Pit.Tests.UI.Tavern
             Assert.That(view.Hire.interactable, Is.True);
         }
 
-        /// <summary>The healer's row, the fourth, one row down the list, with its own icon; chosen, its numbers and the staff and the armor it starts with.</summary>
+        /// <summary>The Cleric's row, the fourth, one row down the list, with its own icon; chosen, its numbers and the staff and the armor it starts with.</summary>
         [Test]
         public void Tavern_ListsHealer()
         {
@@ -249,7 +249,7 @@ namespace Pit.Tests.UI.Tavern
             Frame();
             var healer = Row(view, new ContentId(HealerContent.Healer));
 
-            Assert.That((healer.Name.text, healer.Icon.sprite.name), Is.EqualTo(("Healer", HealerContent.Healer)));
+            Assert.That((healer.Name.text, healer.Icon.sprite.name), Is.EqualTo(("Cleric", HealerContent.Healer)));
             Assert.That(healer.Starter.gameObject.activeSelf, Is.False);
 
             Sim.Hire("Mira", "warrior");
@@ -257,7 +257,7 @@ namespace Pit.Tests.UI.Tavern
             _stage.Click(healer.Button);
             Frame();
 
-            Assert.That(view.Stats.Title.text, Is.EqualTo("Healer, level 1"));
+            Assert.That(view.Stats.Title.text, Is.EqualTo("Cleric, level 1"));
             Assert.That(view.Stats.Values.Select(value => value.text), Is.EqualTo(new[] { "22", "26", "28", "32", "36", "36", "80", "4", "17", "77", "65" }));
             Assert.That(view.WearLines.Select(line => line.text).Where(line => line.Length > 0), Is.EqualTo(new[] { Item(HealerContent.WoodenStaff), Item(HealerContent.ClothArmor) }));
             Assert.That(view.Hire.interactable, Is.True);
@@ -279,7 +279,7 @@ namespace Pit.Tests.UI.Tavern
             Frame();
             var hovered = Row(view, new ContentId(HealerContent.Healer));
             _stage.Hover(hovered.NameTip);
-            Assert.That(_stage.Tooltip.Name.text, Is.EqualTo("Healer"), "precondition: its name's tooltip, for the reason");
+            Assert.That(_stage.Tooltip.Name.text, Is.EqualTo("Cleric"), "precondition: its name's tooltip, for the reason");
 
             view.ClassScroll.content.anchoredPosition = new Vector2(0f, 2f * view.ClassPitch);
             Frame();
@@ -388,6 +388,41 @@ namespace Pit.Tests.UI.Tavern
             Assert.That(view.Hire.interactable, Is.True);
         }
 
+        /// <summary>The characters there are of the most there may be; at the limit Hire is off and its tooltip says why.</summary>
+        [Test]
+        public void Characters_CountOfTheLimit_FullTurnsHireOff()
+        {
+            Sim.CharacterLimit = 2;
+            Sim.Hire("Mira", "warrior");
+            var view = Open();
+            Assert.That(view.Characters.text, Is.EqualTo("Characters: 1 / 2"));
+            Assert.That(view.Hire.interactable, Is.True);
+
+            Sim.Hire("Ada", "warrior");
+            Frame();
+
+            Assert.That(view.Characters.text, Is.EqualTo("Characters: 2 / 2"));
+            Assert.That(view.Hire.interactable, Is.False);
+            _stage.Hover(view.Hire);
+            Assert.That(_stage.Tooltip.Name.text, Is.EqualTo(RosterRefusals.TooMany));
+        }
+
+        /// <summary>The price asks how many were ever hired, not how many are there.</summary>
+        [Test]
+        public void Price_CountsEveryoneEverHired()
+        {
+            var economy = Sim.GetSingleton<EconomyRules>();
+            (economy.HireCost, economy.FreeHires) = (1500, 2);
+            Sim.SetSingleton(economy);
+            Sim.Hire("Mira", "warrior");
+            Sim.HiredCount = 2;
+            Tick();
+
+            var view = Open();
+
+            Assert.That((view.Free.gameObject.activeSelf, view.Gold.text, view.Hire.interactable), Is.EqualTo((false, "1,500", false)));
+        }
+
         /// <summary>One number for the config's and the wallet's; a quest's claim changes it in the open window, and the hire uses it.</summary>
         [Test]
         public void Price_CountsTheWalletsFreeHires()
@@ -483,7 +518,7 @@ namespace Pit.Tests.UI.Tavern
                 .Select(field => (string)field.GetRawConstantValue())
                 .Where(word => System.Enum.GetValues(typeof(HireCheck)).Cast<HireCheck>().Any(check => new HireRule().ReasonOf(check).ToString() == word))
                 .ToList();
-            Assert.That(words, Has.Count.EqualTo(5), "precondition: HireRule's words are found");
+            Assert.That(words, Has.Count.EqualTo(6), "precondition: HireRule's words are found");
             var view = Open();
             foreach (string word in words)
             {
@@ -995,7 +1030,7 @@ namespace Pit.Tests.UI.Tavern
                 Sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<StatRules>()),
                 Sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<Character>(), ComponentType.ReadOnly<Appearance>(), ComponentType.ReadOnly<EquipmentSlot>()));
             view.Forget();
-            var window = new TavernController(view, reader, names, _stage.Clock, Sent, _stage.CharacterOrders, _stage.Rejections, _stage.Watched, Config, Windows, seed);
+            var window = new TavernController(view, reader, names, _stage.Clock, Sent, _stage.CharacterOrders, _stage.Rejections, _stage.Watched, Config, Windows, _stage.Parts.Confirm, new DismissReader(Sim.World), seed);
             return (view.Name.Text, window.Look);
         }
 

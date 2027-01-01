@@ -24,7 +24,7 @@ namespace Pit.Tests.Content
         {
             new[] { "rusty_sword", "hatchet", "notched_greatsword", "felling_axe", "short_bow", "wooden_staff", "tall_staff", "wooden_shield" },
             new[] { "militia_sword", "militia_axe", "militia_greatsword", "militia_great_axe", "hunting_bow", "ash_staff", "tall_ash_staff", "militia_shield" },
-            new[] { "fang_sword", "fang_axe", "fang_greatsword", "fang_great_axe", "fang_bow", "fang_staff", "fang_tall_staff", "fang_shield" },
+            new[] { "fang_sword", "fang_axe", "fang_greatsword", "fang_great_axe", "fang_bow", "fang_staff", "fang_tall_staff", "boarhide_shield" },
             new[] { "greywatch_sword", "greywatch_axe", "greywatch_greatsword", "greywatch_great_axe", "greywatch_bow", "greywatch_staff", "greywatch_tall_staff", "greywatch_shield" },
         };
 
@@ -329,7 +329,7 @@ namespace Pit.Tests.Content
             }
         }
 
-        /// <summary>Meat from every boar, young or grown; a grown one leaves a tusk or leather now and then, and rarely a crystal.</summary>
+        /// <summary>Meat from every boar, young or grown; a grown one leaves a tusk or leather now and then, rarely a crystal and very rarely a thick hide.</summary>
         [Test]
         public void ShippedFieldsBeasts_TheirLoot()
         {
@@ -337,7 +337,7 @@ namespace Pit.Tests.Content
 
             Assert.That(EntriesOf("young_boar"), Is.EqualTo(new[] { ("boar_meat", 1000, 1, 1) }));
             Assert.That(EntriesOf("wild_dog"), Is.EqualTo(new[] { ("torn_collar", 1000, 1, 1) }));
-            Assert.That(EntriesOf("boar"), Is.EqualTo(new[] { ("boar_meat", 1000, 1, 1), ("boar_tusk", 400, 1, 1), ("leather", 300, 1, 1), ("crystal", 5, 1, 1) }));
+            Assert.That(EntriesOf("boar"), Is.EqualTo(new[] { ("boar_meat", 1000, 1, 1), ("boar_tusk", 400, 1, 1), ("leather", 300, 1, 1), ("crystal", 5, 1, 1), ("thick_hide", 1, 1, 1) }));
             var things = new[] { "boar_meat", "torn_collar", "boar_tusk" }.Select(key => content.Items.Find(item => item.Key == key)).Select(item => (item.Kind, item.Price, item.IsSellable));
             Assert.That(things, Is.EqualTo(new[] { (ItemKind.Resource, 8, true), (ItemKind.Trophy, 12, true), (ItemKind.Trophy, 20, true) }));
 
@@ -483,7 +483,7 @@ namespace Pit.Tests.Content
                 Assert.That(ways, Is.EqualTo(recipe.Key == "long_sword" ? 0 : 1), recipe.Key);
             }
 
-            Assert.That(content.Recipes.Where(recipe => recipe.IsKnownFromStart).Select(recipe => recipe.Key), Is.SupersetOf(_steps[2].Append("treated_leather")), "the fang's and the refining");
+            Assert.That(content.Recipes.Where(recipe => recipe.IsKnownFromStart).Select(recipe => recipe.Key), Is.SupersetOf(_steps[2].Append("treated_leather")), "the third step's and the refining");
             Assert.That(content.Recipes.Where(recipe => recipe.IsKnownToOldSaves).Select(recipe => recipe.Key), Is.EqualTo(new[] { "long_sword" }));
         }
 
@@ -833,7 +833,7 @@ namespace Pit.Tests.Content
         /// The shipped bound skills (M2 Task 2): whirlwind, blade_storm, cleave, double_strike and charge need a sword or an axe,
         /// one- or two-handed; toughness heavy armor. Nothing else ships bound but every shot that is no basic attack, none an effect
         /// launches and no spell of the mage's or the healer's, and the others listed here, each checked by its class's own test
-        /// (ArcherSkills_ShippedValues, ArcaneArcherSkills_ShippedValues, MagePassives_ShippedValues).
+        /// (ArcherSkills_ShippedValues, ArcaneArcherSkills_ShippedValues, MagePassives_ShippedValues, ClericLearned_ShippedValues).
         /// </summary>
         [Test]
         public void ShippedSkills_WhirlwindNeedsSwordOrAxe_ToughnessHeavyArmor()
@@ -847,7 +847,7 @@ namespace Pit.Tests.Content
             {
                 toughness.Id,
                 new ContentId("rain_of_arrows"), new ContentId("light_step"), new ContentId("arcane_string"), new ContentId("enchanted_arrows"), new ContentId("clear_mind"),
-                new ContentId("robe_mastery"), new ContentId("two_handed_focus"), new ContentId("one_handed_focus"),
+                new ContentId("robe_mastery"), new ContentId("two_handed_focus"), new ContentId("one_handed_focus"), new ContentId("mending_staff"),
             };
             var freeShots = new[] { new ContentId("fireball"), new ContentId("spark"), new ContentId("ice_spike"), new ContentId("holy_bolt") };
             var keys = new ShippedContent().Create().Skills.ToDictionary(skill => new ContentId(skill.Key), skill => skill.Key);
@@ -1318,10 +1318,10 @@ namespace Pit.Tests.Content
             int index = content.FindSkill(new ContentId("resurrection"));
             Assert.That(index, Is.GreaterThanOrEqualTo(0), "resurrection ships");
             ref var skill = ref content.Skills[index];
-            Assert.That((skill.Target, skill.AtLevel(1).Range, skill.Kind, skill.ImpactTicks, skill.Weapons, skill.MaxLevel), Is.EqualTo((SkillTarget.FallenAlly, 5f, SkillKind.Magic, 20, WeaponType.None, 3)));
+            Assert.That((skill.Target, skill.AtLevel(1).Range, skill.Kind, skill.ImpactTicks, skill.Weapons, skill.MaxLevel), Is.EqualTo((SkillTarget.FallenAlly, 5f, SkillKind.Magic, 40, WeaponType.None, 3)));
             for (int level = 1; level <= 3; level++)
             {
-                Assert.That((skill.AtLevel(level).CooldownTicks, skill.AtLevel(level).ManaCost, skill.AtLevel(level).RevivePercent), Is.EqualTo((600, 40, 15 + 15 * level)), $"level {level}");
+                Assert.That((skill.AtLevel(level).CooldownTicks, skill.AtLevel(level).ManaCost, skill.AtLevel(level).RevivePercent), Is.EqualTo((600, 13, 15 + 15 * level)), $"level {level}");
             }
 
             Assert.That((NeedsOf(skill.AtLevel(2).Needs), NeedsOf(skill.AtLevel(3).Needs)), Is.EqualTo(((5, 800, true), (8, 2000, true))));
@@ -1377,7 +1377,7 @@ namespace Pit.Tests.Content
 
             Assert.That((fang.Kind, fang.MaxStack, fang.Price, fang.IsSellable), Is.EqualTo((ItemKind.Part, blade.MaxStack, blade.Price, false)));
             var recipes = content.Recipes.Where(recipe => recipe.Ingredients.Any(ingredient => ingredient.Item == "kings_fang")).ToList();
-            Assert.That(recipes.Select(recipe => (recipe.Key, recipe.Result, recipe.ResultCount)), Is.EquivalentTo(_steps[2].Select(key => (key, key, 1))));
+            Assert.That(recipes.Select(recipe => (recipe.Key, recipe.Result, recipe.ResultCount)), Is.EquivalentTo(_steps[2].Where(key => key != "boarhide_shield").Select(key => (key, key, 1))));
             foreach (var recipe in recipes)
             {
                 Assert.That(recipe.Ingredients.Select(ingredient => (ingredient.Item, ingredient.Count)), Is.EqualTo(new[] { ("kings_fang", 1), ("iron_ore", 2), ("leather", 2) }), recipe.Key);
@@ -1388,6 +1388,26 @@ namespace Pit.Tests.Content
             Assert.That(dropped, Is.EqualTo(new[] { ("rat_king_loot", 50) }));
             var always = content.LootTables.Single(table => table.Key == "rat_king_loot").Entries.Where(entry => entry.Item is "iron_ore" or "leather");
             Assert.That(always.Select(entry => (entry.Item, entry.ChancePermille, entry.Min, entry.Max)), Is.EquivalentTo(new[] { ("iron_ore", 1000, 1, 2), ("leather", 1000, 1, 2) }));
+        }
+
+        /// <summary>The shield of the fang's step is made of a boar's thick hide, a part that can't be sold or bought and that only a boar drops, very rarely.</summary>
+        [Test]
+        public void ThickHide_APartOfTheBoarhideShield()
+        {
+            var content = new ShippedContent().Create();
+            var hide = content.Items.Single(item => item.Key == "thick_hide");
+            var fang = content.Items.Single(item => item.Key == "kings_fang");
+
+            Assert.That((hide.Kind, hide.MaxStack, hide.Price, hide.IsSellable), Is.EqualTo((ItemKind.Part, fang.MaxStack, 50, false)));
+            var recipe = content.Recipes.Single(candidate => candidate.Ingredients.Any(ingredient => ingredient.Item == "thick_hide"));
+            Assert.That((recipe.Key, recipe.Result, recipe.ResultCount, recipe.IsKnownFromStart), Is.EqualTo(("boarhide_shield", "boarhide_shield", 1, true)));
+            Assert.That(recipe.Ingredients.Select(ingredient => (ingredient.Item, ingredient.Count)), Is.EqualTo(new[] { ("thick_hide", 1), ("treated_leather", 3), ("iron_ore", 2) }));
+
+            var dropped = content.LootTables.SelectMany(table => table.Entries.Where(entry => entry.Item == "thick_hide").Select(entry => (table.Key, entry.ChancePermille, entry.Min, entry.Max)));
+            Assert.That(dropped, Is.EqualTo(new[] { ("boar_loot", 1, 1, 1) }));
+            Assert.That(content.LootTables.SelectMany(table => table.Rolls.SelectMany(roll => roll.Items)), Has.No.Member("thick_hide"));
+            Assert.That(content.Shops.SelectMany(shop => shop.Items), Has.No.Member("thick_hide"));
+            Assert.That(content.Quests.SelectMany(quest => quest.RewardItems.Select(reward => reward.Item)), Has.No.Member("thick_hide"));
         }
 
         /// <summary>
@@ -1448,7 +1468,7 @@ namespace Pit.Tests.Content
             var content = new ShippedContent().Create();
             var rankZero = content.Recipes.Where(recipe => content.Items.Single(item => item.Key == recipe.Result).Rank == 0).ToList();
 
-            Assert.That(rankZero, Has.Count.EqualTo(18), "precondition: treated leather, iron ingots, the fang's and Greywatch's");
+            Assert.That(rankZero, Has.Count.EqualTo(18), "precondition: treated leather, iron ingots, the two top steps");
             foreach (var recipe in rankZero)
             {
                 Assert.That(recipe.Ingredients.Select(ingredient => ingredient.Item), Has.No.Member("crystal"), recipe.Key);
@@ -2017,29 +2037,88 @@ namespace Pit.Tests.Content
             Assert.That(healer.BasicAttackSkillId, Is.EqualTo(new ContentId("slash")));
             Assert.That(healer.StartingGear.ToArray().Select(gear => gear.ItemId), Is.EquivalentTo(new[] { new ContentId("wooden_staff"), new ContentId("cloth_armor") }));
             Assert.That(healer.SkillIds.ToArray(), Is.EqualTo(new[] { new ContentId("slash"), new ContentId("heal"), new ContentId("resurrection"), new ContentId("holy_bolt") }));
-            Assert.That(healer.Learnable.Length, Is.Zero);
             for (int i = 1; i < healer.SkillIds.Length; i++)
             {
                 Assert.That(content.Skills[content.FindSkill(healer.SkillIds[i])].Weapons, Is.EqualTo(WeaponType.None), $"skill {i}");
             }
 
             ref var heal = ref content.Skills[content.FindSkill(new ContentId("heal"))];
-            Assert.That((heal.Target, heal.AtLevel(1).Range, heal.Kind, heal.ImpactTicks, heal.MaxLevel, heal.EffectId.IsNone), Is.EqualTo((SkillTarget.Ally, 5f, SkillKind.Magic, 8, 3, true)));
+            Assert.That((heal.Target, heal.AtLevel(1).Range, heal.Kind, heal.ImpactTicks, heal.MaxLevel, heal.EffectId.IsNone), Is.EqualTo((SkillTarget.Ally, 5f, SkillKind.Magic, 15, 3, true)));
             ref var bolt = ref content.Skills[content.FindSkill(new ContentId("holy_bolt"))];
-            Assert.That((bolt.Target, bolt.AtLevel(1).Range, bolt.Kind, bolt.ImpactTicks, bolt.MaxLevel, bolt.EffectId.IsNone), Is.EqualTo((SkillTarget.Enemy, 5f, SkillKind.Magic, 3, 3, true)));
+            Assert.That((bolt.Target, bolt.AtLevel(1).Range, bolt.Kind, bolt.ImpactTicks, bolt.MaxLevel, bolt.EffectId.IsNone), Is.EqualTo((SkillTarget.Enemy, 5f, SkillKind.Magic, 10, 3, true)));
             Assert.That((bolt.ProjectileSpeed, bolt.AreaRadius, bolt.HitCount), Is.EqualTo((10f, 0f, 1)));
             var healPercents = new[] { 165, 200, 230 };
             for (int level = 1; level <= 3; level++)
             {
                 ref var healing = ref heal.AtLevel(level);
                 Assert.That((healing.HealMagicPercent, healing.HealPercent, healing.HealAmount), Is.EqualTo((healPercents[level - 1], 0, 0)), $"heal level {level}");
-                Assert.That((healing.ManaCost, healing.CooldownTicks), Is.EqualTo((15, 30)), $"heal level {level}");
+                Assert.That((healing.ManaCost, healing.CooldownTicks), Is.EqualTo((5, 30)), $"heal level {level}");
                 ref var shot = ref bolt.AtLevel(level);
                 Assert.That((shot.MagicDamagePercent, shot.DamagePercent, shot.ManaCost, shot.CooldownTicks), Is.EqualTo((60 + 10 * level, 0, 0, 15)), $"holy_bolt level {level}");
             }
 
             Assert.That((NeedsOf(heal.AtLevel(2).Needs), NeedsOf(heal.AtLevel(3).Needs)), Is.EqualTo(((4, 400, true), (7, 1000, true))));
             Assert.That((NeedsOf(bolt.AtLevel(2).Needs), NeedsOf(bolt.AtLevel(3).Needs)), Is.EqualTo(((3, 200, true), (6, 600, true))));
+        }
+
+        /// <summary>
+        /// What the Cleric learns (Plan 07 M3; every number a placeholder): Renewal, which heals one ally by 35% of the magic attack
+        /// every two seconds for twelve, any weapon in hand; Mending staff, which raises its heals with a one-handed staff; Mana transfer
+        /// and Group heal, any weapon in hand too; Inner peace, which doubles what mana comes back by itself; the two blessings
+        /// (GroupSkillContentTests); and the mage's Robe mastery.
+        /// </summary>
+        [Test]
+        public void ClericLearned_ShippedValues()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            ref var cleric = ref content.Classes[content.FindClass(new ContentId("healer"))];
+            Assert.That(cleric.Learnable.ToArray().Select(learnable => (learnable.SkillId, NeedsOf(learnable.Needs))), Is.EqualTo(new[]
+            {
+                (new ContentId("renewal"), (2, 300, true)),
+                (new ContentId("mending_staff"), (2, 300, true)),
+                (new ContentId("mana_transfer"), (2, 300, true)),
+                (new ContentId("war_blessing"), (3, 500, true)),
+                (new ContentId("robe_mastery"), (3, 500, true)),
+                (new ContentId("guard_blessing"), (4, 500, true)),
+                (new ContentId("inner_peace"), (4, 600, true)),
+                (new ContentId("group_heal"), (5, 800, true)),
+            }));
+
+            ref var renewal = ref content.Skills[content.FindSkill(new ContentId("renewal"))];
+            Assert.That((renewal.Target, renewal.Kind, renewal.ImpactTicks, renewal.MaxLevel, renewal.Weapons, renewal.EffectId, renewal.EffectChancePermille), Is.EqualTo((SkillTarget.Ally, SkillKind.Magic, 10, 3, WeaponType.None, new ContentId("renewal_fx"), 1000)));
+            AssertLevels(ref renewal, new[] { 0, 0, 0 }, new[] { 100, 120, 140 }, mana: 5, cooldown: 30);
+            for (int level = 1; level <= 3; level++)
+            {
+                Assert.That((renewal.AtLevel(level).Range, renewal.AtLevel(level).Heals), Is.EqualTo((5f, false)), $"level {level}");
+            }
+
+            Assert.That((NeedsOf(renewal.AtLevel(2).Needs), NeedsOf(renewal.AtLevel(3).Needs)), Is.EqualTo(((5, 400, true), (8, 1000, true))));
+            ref var effect = ref content.Effects[content.FindEffect(renewal.EffectId)];
+            Assert.That((effect.HitsHeal, effect.IsDebuff, effect.HitAttackPercent, effect.HitMagicAttackPercent, effect.HitIntervalTicks, effect.DurationTicks), Is.EqualTo((true, false, 0, 35, 20, 120)));
+
+            ref var mending = ref content.Skills[content.FindSkill(new ContentId("mending_staff"))];
+            Assert.That((mending.IsPassive, mending.MaxLevel, mending.Weapons, mending.Armors), Is.EqualTo((true, 1, WeaponType.OneHandedStaff, ArmorType.None)));
+            Assert.That(mending.AtLevel(1).PassiveModifiers.ToArray().Select(modifier => (modifier.Stat, modifier.Flat, modifier.Percent)), Is.EqualTo(new[] { (StatType.HealDealt, 20, 0) }));
+
+            ref var transfer = ref content.Skills[content.FindSkill(new ContentId("mana_transfer"))];
+            Assert.That((transfer.Target, transfer.Kind, transfer.ImpactTicks, transfer.MaxLevel, transfer.Weapons, transfer.EffectId.IsNone, transfer.SkipsItsKnowers), Is.EqualTo((SkillTarget.Ally, SkillKind.Magic, 20, 3, WeaponType.None, true, true)));
+            ref var groupHeal = ref content.Skills[content.FindSkill(new ContentId("group_heal"))];
+            Assert.That((groupHeal.Target, groupHeal.Kind, groupHeal.ImpactTicks, groupHeal.MaxLevel, groupHeal.Weapons, groupHeal.EffectId.IsNone, groupHeal.LeastInNeed), Is.EqualTo((SkillTarget.Group, SkillKind.Magic, 30, 3, WeaponType.None, true, 2)));
+            for (int level = 1; level <= 3; level++)
+            {
+                ref var gift = ref transfer.AtLevel(level);
+                Assert.That((gift.ManaAmount, gift.ManaPercent, gift.ManaCost, gift.CooldownTicks, gift.Range), Is.EqualTo((10 + 10 * level, 0, 5 + 5 * level, 100, 5f)), $"mana_transfer level {level}");
+                ref var healing = ref groupHeal.AtLevel(level);
+                Assert.That((healing.HealMagicPercent, healing.HealPercent, healing.HealAmount, healing.ManaCost, healing.CooldownTicks, healing.Range), Is.EqualTo((120 + 30 * level, 0, 0, 12, 150, 6f)), $"group_heal level {level}");
+            }
+
+            Assert.That((NeedsOf(transfer.AtLevel(2).Needs), NeedsOf(transfer.AtLevel(3).Needs)), Is.EqualTo(((5, 400, true), (8, 1000, true))));
+            Assert.That((NeedsOf(groupHeal.AtLevel(2).Needs), NeedsOf(groupHeal.AtLevel(3).Needs)), Is.EqualTo(((8, 400, true), (11, 1000, true))));
+
+            ref var peace = ref content.Skills[content.FindSkill(new ContentId("inner_peace"))];
+            Assert.That((peace.IsPassive, peace.MaxLevel, peace.Weapons, peace.Armors), Is.EqualTo((true, 1, WeaponType.None, ArmorType.None)));
+            Assert.That(peace.AtLevel(1).PassiveModifiers.ToArray().Select(modifier => (modifier.Stat, modifier.Flat, modifier.Percent)), Is.EqualTo(new[] { (StatType.ManaRegen, 0, 100) }));
         }
 
         /// <summary>There are only staves (Yura, 2026-12-28): nothing shipped is a wand, needs one or speaks of one, and a saved one is a Wooden staff.</summary>

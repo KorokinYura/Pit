@@ -72,10 +72,10 @@ namespace Pit.Tests.Support
                 Roster = reads.CreateRoster(Assets, _rosterClock.Clock, new ShippedPresentation().LoadConfig(), Load);
                 Parts = new UiParts(Ui, Assets, Controls, Selection);
                 Reader = reads.CreateBar(Selection, Parts.Looks, Assets, Roster);
-                BagUse = new BagUse(Reader, Selection, Aiming, CharacterOrders);
+                BagUse = new BagUse(Reader, Selection, Aiming, CharacterOrders, Assets, Rejections);
                 View = Object.Instantiate(Ui.Config.BottomBarPrefab, Ui.Canvas.transform, false);
                 View.Attach(Ui.Config, Parts.Looks, Tooltip, Parts.ItemTooltip, Parts.SkillTooltip, Parts.Drag);
-                Controller = new BottomBarController(View, Reader, CharacterOrders, Aiming, Bar, Assets, Parts.Looks, Ui.CreateStack(), Rejections, Controls, Keys, Ui.Config, Parts.Drag, Clock);
+                Controller = new BottomBarController(View, Reader, CharacterOrders, Aiming, Bar, Assets, Parts.Looks, Ui.CreateStack(), new BarNews(Sim.World, Clock, Rejections, Assets), Controls, Keys, Ui.Config, Parts.Drag, Clock);
             }
             catch
             {

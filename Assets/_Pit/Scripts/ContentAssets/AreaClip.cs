@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Pit.ContentAssets
 {
     /// <summary>
-    /// What a landed area shows, played once: a part that lies on the ground, and strips that stand on it one behind another, so
+    /// What a landed area shows, or a light on a unit, played once: a part that lies on the ground, and strips that stand on it one behind another, so
     /// that a unit in the middle of the area is drawn before the far strips and behind the near ones. Either may be missing.
     /// </summary>
     [Serializable]

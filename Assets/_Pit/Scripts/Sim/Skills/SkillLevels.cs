@@ -36,6 +36,12 @@ namespace Pit.Sim.Skills
             return _known.TryGetBuffer(unit, out var known) ? default(KnownLevels).LevelIn(known, ref skill) : 1;
         }
 
+        /// <summary>Whether the unit knows the skill, at any level; false for a unit without KnownSkill (an enemy).</summary>
+        public bool Knows(Entity unit, ContentId skillId)
+        {
+            return _known.TryGetBuffer(unit, out var known) && default(KnownLevels).IndexOf(known, skillId) >= 0;
+        }
+
         /// <summary>
         /// The level a use counts at: with <paramref name="itemId"/> (a consumable used up) its item's EffectPriority, the
         /// priority of its buff among exclusive effects (its use skill keeps one level, so its values stay level 1's,

@@ -23,8 +23,7 @@ namespace Pit.Presentation
         private readonly Dictionary<ContentId, ItemAsset> _items = new Dictionary<ContentId, ItemAsset>();
         private readonly Dictionary<ContentId, SkillAsset> _skills = new Dictionary<ContentId, SkillAsset>();
         private readonly Dictionary<ContentId, EffectAsset> _effects = new Dictionary<ContentId, EffectAsset>();
-        // The skills' areas and cones (by way) once looked through, null for what isn't shown: a clip may have hundreds of frames.
-        private readonly Dictionary<ContentId, AreaClip?> _areaClips = new Dictionary<ContentId, AreaClip?>();
+        // The skills' cones (by way) once looked through, null for what isn't shown: a clip may have hundreds of frames.
         private readonly Dictionary<ContentId, AreaClip?[]> _coneClips = new Dictionary<ContentId, AreaClip?[]>();
         // Whether the other clips can be shown, once looked through, by their asset's id and their field's name.
         private readonly Dictionary<(ContentId Id, string Clip), bool> _shownClips = new Dictionary<(ContentId Id, string Clip), bool>();
@@ -143,6 +142,8 @@ namespace Pit.Presentation
         /// <summary>Every item's id in the catalog's order.</summary>
         public IReadOnlyList<ContentId> ItemIds => _itemIds;
 
+        public bool TryGetRecipe(ContentId id, [MaybeNullWhen(false)] out RecipeAsset asset) => _recipes.TryGetValue(id, out asset);
+
         public bool TryGetQuest(ContentId id, [MaybeNullWhen(false)] out QuestAsset asset) => _quests.TryGetValue(id, out asset);
 
         /// <summary>Every quest's id in the catalog's order, the quests window's rows' order.</summary>
@@ -193,6 +194,12 @@ namespace Pit.Presentation
         /// warning per effect, a clip that is only half filled in.
         /// </summary>
         public SpriteClip? TickClip(ContentId id) => _effects.TryGetValue(id, out var effect) ? Filled(id, effect, nameof(EffectAsset.TickClip), effect.TickClip, "its ticks show the number alone") : null;
+
+        /// <summary>
+        /// The light on a unit the effect has just landed on; null for an effect without one, an unknown id and, with one warning
+        /// per effect, a clip that is only half filled in.
+        /// </summary>
+        public AreaClip? LandingClip(ContentId id) => _effects.TryGetValue(id, out var effect) ? Filled(id, effect, nameof(EffectAsset.LandingClip), effect.LandingClip, "it lands without a light") : null;
 
         /// <summary>
         /// The sign that loops over the head of a unit with the effect; null for an effect without one, an unknown id and, with
@@ -253,20 +260,7 @@ namespace Pit.Presentation
         /// The clip a round area of the skill plays; null for a skill without one, an unknown id and, with one warning per
         /// skill, a clip that is only half filled in. Looked through at the first call only.
         /// </summary>
-        public AreaClip? AreaClip(ContentId id)
-        {
-            if (!_areaClips.TryGetValue(id, out var clip) && _skills.TryGetValue(id, out var skill))
-            {
-                clip = skill.AreaClip.IsComplete ? skill.AreaClip : null;
-                _areaClips.Add(id, clip);
-                if (clip == null && !skill.AreaClip.IsEmpty)
-                {
-                    Debug.LogWarning($"Skill '{skill.name}' has an incomplete AreaClip: a missing frame, parts of different lengths or no frame rate; its area shows only its hits.");
-                }
-            }
-
-            return clip;
-        }
+        public AreaClip? AreaClip(ContentId id) => _skills.TryGetValue(id, out var skill) ? Filled(id, skill, nameof(SkillAsset.AreaClip), skill.AreaClip, "its area shows only its hits") : null;
 
         /// <summary>How a character that uses the skill moves (<see cref="SkillAsset.Motion"/>); a strike for an unknown id.</summary>
         public SwingMotion Motion(ContentId id) => _skills.TryGetValue(id, out var skill) ? skill.Motion : SwingMotion.Strike;
@@ -422,6 +416,17 @@ namespace Pit.Presentation
             if (!_shownClips.TryGetValue((id, field), out bool isShown))
             {
                 isShown = LookThrough(id, asset, field, clip.Frames.Length == 0, clip.IsComplete, "a missing frame or no frame rate", shownInstead);
+            }
+
+            return isShown ? clip : null;
+        }
+
+        /// <summary>As the other, for a clip in parts.</summary>
+        private AreaClip? Filled(ContentId id, ScriptableObject asset, string field, AreaClip clip, string shownInstead)
+        {
+            if (!_shownClips.TryGetValue((id, field), out bool isShown))
+            {
+                isShown = LookThrough(id, asset, field, clip.IsEmpty, clip.IsComplete, "a missing frame, parts of different lengths or no frame rate", shownInstead);
             }
 
             return isShown ? clip : null;

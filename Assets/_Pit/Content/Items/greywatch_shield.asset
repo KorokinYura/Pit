@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: greywatch_shield
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.ItemAsset
   DisplayName: Greywatch shield
-  Description: A round shield of Greywatch steel with a gilded rim and cross.
+  Description: A round shield of Greywatch steel plates, nailed side by side, with a thin ring of gold.
   Icon: {fileID: 21300000, guid: 17f41b99b53504941aa334a08629eefc, type: 3}
   FormerKeys: []
   Kind: 10
@@ -181,3 +181,4 @@ MonoBehaviour:
   UseSkill: {fileID: 0}
   UseTrigger: 0
   EffectPriority: 1
+  TaughtRecipe: {fileID: 0}

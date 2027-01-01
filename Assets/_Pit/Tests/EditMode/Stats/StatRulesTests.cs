@@ -208,6 +208,16 @@ namespace Pit.Tests.Stats
         }
 
         [Test]
+        public void HealDealt_FlatAdds_NeverBelowMinusHundred()
+        {
+            var baseStats = new StatBlock { MaxHp = 100 };
+
+            Assert.That(Calc(baseStats).HealDealt, Is.EqualTo(0), "as it is without modifiers");
+            Assert.That(Calc(baseStats, (StatType.HealDealt, 20, 0), (StatType.HealDealt, 15, 0)).HealDealt, Is.EqualTo(35));
+            Assert.That(Calc(baseStats, (StatType.HealDealt, -80, 0), (StatType.HealDealt, -80, 0)).HealDealt, Is.EqualTo(-100));
+        }
+
+        [Test]
         public void Resistance_SumsModifiers_WithinZeroAndHundred()
         {
             var baseStats = new StatBlock { MaxHp = 100, Resistance = 20 };

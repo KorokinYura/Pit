@@ -5,6 +5,7 @@ using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Roster;
+using Pit.Sim.Units;
 using Pit.Tests.Support;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -32,7 +33,6 @@ namespace Pit.Tests.UI
         public enum Unusable
         {
             NoBody = 0,
-            CoolingDown = 10,
             NoneLeft = 20,
             OnAutobattle = 30,
             Dead = 40,
@@ -126,6 +126,43 @@ namespace Pit.Tests.UI
             Assert.That(_stage.Bar.Orders.Sent, Is.Empty);
         }
 
+        /// <summary>In the bar's words, and nothing is sent, as from a slot; also out of another character's bag.</summary>
+        [Test]
+        public void CoolsDown_SaysHowLong_SendsNothing([Values] bool isSelected)
+        {
+            var user = isSelected ? Hero : Other;
+            Sim.Give(user, Potion, 1);
+            Cool(user, 25);
+            _stage.Draw();
+
+            UsePotion(user);
+            _stage.Draw();
+
+            Assert.That(_stage.Reason, Is.EqualTo($"{_stage.Bar.Assets.ItemName(new ContentId(Potion))}: 3 s"));
+            Assert.That(_stage.Bar.Orders.Sent, Is.Empty);
+            Assert.That(_stage.Bar.Selection.Selected, Is.EqualTo(Hero));
+        }
+
+        /// <summary>Waiting doesn't help, or nobody takes the order: the simulation says why, as for a slot.</summary>
+        [Test]
+        public void CoolsDown_ButBlocked_Sent([Values(Unusable.NoneLeft, Unusable.OnAutobattle)] Unusable why)
+        {
+            if (why == Unusable.OnAutobattle)
+            {
+                Sim.Give(Hero, Potion, 1);
+            }
+
+            Hinder(why);
+            Cool(Hero, 25);
+            _stage.Draw();
+
+            UsePotion(Hero);
+            _stage.Draw();
+
+            Assert.That(_stage.Reason, Is.Null);
+            AssertSent(Hero, new ContentId(Potion), AimKind.None, Entity.Null);
+        }
+
         /// <summary>It is sent with nobody named, for the simulation to say why; the selection stays.</summary>
         [Test]
         public void Scroll_CantBeUsedNow_Sent([Values] Unusable why)
@@ -196,7 +233,7 @@ namespace Pit.Tests.UI
 
         /// <summary>Said, unlike for a slot, whose cooldown shows on it: the scroll need not be on the bar.</summary>
         [Test]
-        public void Scroll_CoolsDown_Ends_SaysNotReady([Values] bool isOnBar)
+        public void Scroll_CoolsDown_Ends_SaysHowLong([Values] bool isOnBar)
         {
             LetMemberFall();
             StartAiming();
@@ -209,7 +246,7 @@ namespace Pit.Tests.UI
 
             _stage.Draw();
 
-            AssertEnded("Not ready yet.");
+            AssertEnded($"{_stage.Bar.Assets.ItemName(_scroll)}: 10 s");
         }
 
         /// <summary>The bag changes only in ticks, so a frame without a new one doesn't read it.</summary>
@@ -411,9 +448,6 @@ namespace Pit.Tests.UI
         {
             switch (why)
             {
-                case Unusable.CoolingDown:
-                    _stage.Cool(ScrollSlot, 100);
-                    break;
                 case Unusable.NoneLeft:
                     _stage.TakeScrolls();
                     break;
@@ -430,6 +464,18 @@ namespace Pit.Tests.UI
         private void Use(Entity character)
         {
             _stage.Bar.BagUse.Use(character, _scroll);
+        }
+
+        private void UsePotion(Entity character)
+        {
+            _stage.Bar.BagUse.Use(character, new ContentId(Potion));
+        }
+
+        /// <summary>The potion's skill cools down for so many ticks more.</summary>
+        private void Cool(Entity character, uint ticks)
+        {
+            var skill = Sim.GetSingleton<ContentDatabase>().Blob.Value.UsedSkill(default, new ContentId(Potion));
+            new SkillCooldownEditor(Sim.EntityManager.GetBuffer<SkillCooldown>(character)).SetReadyTick(skill, Sim.CurrentTick + ticks);
         }
 
         private void StartAiming()

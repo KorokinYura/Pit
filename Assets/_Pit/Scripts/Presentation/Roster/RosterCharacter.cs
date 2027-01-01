@@ -32,11 +32,15 @@ namespace Pit.Presentation.Roster
         public readonly bool IsDead;
         /// <summary>It leads its group: as the simulation picks the leader in a location, the first member that is not fallen in the hub.</summary>
         public readonly bool IsLeader;
+        /// <summary>Under manual control, in the hub too: its autobattle is off.</summary>
+        public readonly bool IsByHand;
+        /// <summary>Alive in a location, and a blow or a shot hurt it within <see cref="PresentationConfig.AttackedSeconds"/>; damage over time doesn't count.</summary>
+        public readonly bool IsAttacked;
         public readonly int EffectCount;
         /// <summary>Index of its first effect in <see cref="RosterSnapshot.Effects"/>.</summary>
         public readonly int FirstEffect;
 
-        public RosterCharacter(Entity character, ulong id, in FixedString64Bytes name, ContentId classId, string className, int level, long xp, long xpToNext, int health, int maxHealth, bool isHealthFull, int mana, int maxMana, bool isDead, bool isLeader, int firstEffect, int effectCount)
+        public RosterCharacter(Entity character, ulong id, in FixedString64Bytes name, ContentId classId, string className, int level, long xp, long xpToNext, int health, int maxHealth, bool isHealthFull, int mana, int maxMana, bool isDead, bool isLeader, bool isByHand, bool isAttacked, int firstEffect, int effectCount)
         {
             Character = character;
             Id = id;
@@ -53,6 +57,8 @@ namespace Pit.Presentation.Roster
             MaxMana = maxMana;
             IsDead = isDead;
             IsLeader = isLeader;
+            IsByHand = isByHand;
+            IsAttacked = isAttacked;
             FirstEffect = firstEffect;
             EffectCount = effectCount;
         }
@@ -91,6 +97,8 @@ namespace Pit.Presentation.Roster
                 && MaxMana == other.MaxMana
                 && IsDead == other.IsDead
                 && IsLeader == other.IsLeader
+                && IsByHand == other.IsByHand
+                && IsAttacked == other.IsAttacked
                 && FirstEffect == other.FirstEffect
                 && EffectCount == other.EffectCount;
         }

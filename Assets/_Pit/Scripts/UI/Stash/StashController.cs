@@ -213,7 +213,7 @@ namespace Pit.UI.Stash
             _orders.Move(place.Seen, new ItemContainerRef { Owner = taker, Kind = ContainerKind.Inventory }, AnySlot);
         }
 
-        /// <summary>The right click: a scroll opens the stash's enhancement window, beside this one; anything else does nothing.</summary>
+        /// <summary>The right click: a scroll opens the stash's enhancement window, beside this one; a recipe is learned; anything else does nothing.</summary>
         private void Use(Place place)
         {
             var seen = place.Seen;
@@ -222,6 +222,15 @@ namespace Pit.UI.Stash
                 _card.TryClose();
                 _choice.SetScroll(seen);
                 _windows.TryOpen(WindowId.Enhancement, seen.Character);
+            }
+            else if (item != null && item.Kind == ItemKind.Recipe)
+            {
+                // A double click learns one: by its second click the next recipe may stand in the slot.
+                if (!place.IsRepeatedClick)
+                {
+                    _card.TryClose();
+                    _orders.Learn(seen);
+                }
             }
         }
 
@@ -288,6 +297,8 @@ namespace Pit.UI.Stash
 
             /// <summary>What the view shows now.</summary>
             public ShownItem Shown => _window._isClosed || _window._view.SlotOf(_index) < 0 ? default : _view.Item;
+
+            public bool IsRepeatedClick => _view.Slot.IsRepeatedClick;
 
             /// <summary>The object a drag starts from.</summary>
             public GameObject Origin => _view.Slot.gameObject;

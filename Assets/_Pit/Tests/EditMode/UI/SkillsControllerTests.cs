@@ -1,4 +1,5 @@
 using System.Linq;
+using System.Reflection;
 using NUnit.Framework;
 using Pit.Sim.Content;
 using Pit.Tests.Support;
@@ -6,7 +7,10 @@ using Pit.UI.Common;
 using Pit.UI.Skills;
 using Pit.UI.Windowing;
 using Unity.Entities;
+using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 namespace Pit.Tests.UI
 {
@@ -18,9 +22,12 @@ namespace Pit.Tests.UI
     {
         private const int PackMule = 0;
         private const int Toughness = 1;
-        private const int Whirlwind = 2;
+        private const int Whirlwind = 3;
 
         private InventoryStage _stage = null!;
+
+        // Only with an EditModeInput, which brings the event system.
+        private float Reach => EventSystem.current.pixelDragThreshold;
 
         private SimTestWorld Sim => _stage.Sim;
 
@@ -38,11 +45,11 @@ namespace Pit.Tests.UI
         }
 
         [Test]
-        public void LearnRows_InClassOrder_TitledWithTheName()
+        public void LearnRows_ByNeededLevel_TitledWithTheName()
         {
             var view = OpenOnLearn(_stage.Hero);
 
-            Assert.That(Shown(view).Select(row => row.Name.text), Is.EqualTo(new[] { "Pack mule", "Toughness", "Whirlwind", "Second wind" }));
+            Assert.That(Shown(view).Select(row => row.Name.text), Is.EqualTo(new[] { "Pack mule", "Toughness", "Second wind", "Whirlwind" }));
             Assert.That(Shown(view).Select(row => row.Slot.IsDraggable), Has.All.False, "a skill to learn doesn't go on the bar");
             Assert.That(Shown(view).Select(row => row.Learn.gameObject.activeSelf), Has.All.True);
             Assert.That(view.Frame.Title.text, Is.EqualTo("Skills: Bran"));
@@ -270,8 +277,8 @@ namespace Pit.Tests.UI
         }
 
         /// <summary>
-        /// The pooled view opened for another character after a raise row, the divider and a corner level were shown: none
-        /// of them stays. Mira knows Battle cry at its maximum, so she has no raise row and no divider, and her icon says 3.
+        /// The pooled view opened for another character after a raise row and a corner level were shown: none
+        /// of them stays. Mira knows Battle cry at its maximum, so she has no raise row, and her icon says 3.
         /// </summary>
         [Test]
         public void Reopen_AfterRaiseRow_ForAnotherCharacter_NothingCarriesOver()
@@ -281,16 +288,14 @@ namespace Pit.Tests.UI
             Sim.SetKnownLevel(other, "battle_cry", 3);
             var his = OpenOnLearn(_stage.Hero);
             Assert.That(Shown(his).Select(row => row.Name.text), Has.Member("Battle cry \u2192 level 2"), "precondition: a raise row");
-            Assert.That(his.RaiseDivider.gameObject.activeSelf, Is.True, "precondition: the divider");
             Assert.That(his.ActiveGrid.Slots[0].Level.text, Is.EqualTo("1"), "precondition: a corner level");
             _stage.Panel.Windows.TryCloseFocused();
 
             var hers = OpenOnLearn(other);
 
             Assert.That(hers, Is.SameAs(his), "the pooled view");
-            Assert.That(Shown(hers).Select(row => row.Name.text), Is.EqualTo(new[] { "Pack mule", "Toughness", "Whirlwind", "Second wind" }));
+            Assert.That(Shown(hers).Select(row => row.Name.text), Is.EqualTo(new[] { "Pack mule", "Toughness", "Second wind", "Whirlwind" }));
             Assert.That(Shown(hers).Any(row => row.Drawn.IsRaisable || row.Learn.Label.text == "Raise"), Is.False, "no raise row");
-            Assert.That(hers.RaiseDivider.gameObject.activeSelf, Is.False, "no divider");
             Assert.That(hers.ActiveGrid.Slots[0].Level.text, Is.EqualTo("3"));
         }
 
@@ -315,20 +320,20 @@ namespace Pit.Tests.UI
         }
 
         /// <summary>
-        /// The next level of each known skill comes after the learnable rows (Plan 06 M3 Task 4): "Battle cry → level 2", its
-        /// needs, and Raise, enabled once everything is met; an order is sent once and held until a tick has run.
+        /// The next level of each known skill (Plan 06 M3 Task 4) stands among the skills to learn by the character level it
+        /// needs, among equal ones in the class asset's order: "Battle cry → level 2", its needs, and Raise, enabled once
+        /// everything is met; an order is sent once and held until a tick has run.
         /// </summary>
         [Test]
-        public void Raise_RowAfterLearnable_SentOnceAndHeld()
+        public void Raise_RowByNeededLevel_SentOnceAndHeld()
         {
             UseLevelledContent();
             Sim.Gold = 100;
             var view = OpenOnLearn(_stage.Hero);
             var config = _stage.Panel.Ui.Config;
             var rows = Shown(view);
-            Assert.That(rows.Select(row => row.Name.text), Is.EqualTo(new[] { "Pack mule", "Toughness", "Whirlwind", "Second wind", "Battle cry \u2192 level 2" }));
-            var raise = rows[4];
-            AssertDividerBetween(view, rows[3], raise);
+            Assert.That(rows.Select(row => row.Name.text), Is.EqualTo(new[] { "Pack mule", "Battle cry \u2192 level 2", "Toughness", "Second wind", "Whirlwind" }));
+            var raise = rows[1];
             Assert.That(raise.Learn.Label.text, Is.EqualTo("Raise"));
             Assert.That(rows[0].Learn.Label.text, Is.EqualTo("Learn"));
             Assert.That((raise.Level.text, raise.Level.color), Is.EqualTo(("Character level 2", config.WarningColor)));
@@ -346,33 +351,160 @@ namespace Pit.Tests.UI
 
             Sim.Raise(_stage.Hero, "battle_cry");
             _stage.Refresh();
-            Assert.That(raise.Name.text, Is.EqualTo("Battle cry \u2192 level 3"));
+            Assert.That(Shown(view).Select(row => row.Name.text), Is.EqualTo(new[] { "Pack mule", "Toughness", "Second wind", "Battle cry \u2192 level 3", "Whirlwind" }), "by the next level's need");
+            raise = Shown(view)[3];
             Assert.That(raise.Level.text, Is.EqualTo("Character level 4"));
             Assert.That(raise.Learn.interactable, Is.False, "level 4 is missing");
 
             Sim.SetKnownLevel(_stage.Hero, "battle_cry", 3);
             _stage.Refresh();
             Assert.That(Shown(view).Select(row => row.Name.text), Has.None.StartsWith("Battle cry"), "at its maximum");
-            Assert.That(view.RaiseDivider.gameObject.activeSelf, Is.False, "nothing to raise");
         }
 
-        /// <summary>Without skills to learn the raise rows stand first, with no line above them.</summary>
+        /// <summary>
+        /// A redraw that changes the list while the pointer is on a button leaves no button working until the pointer is the
+        /// event system's drag threshold away from the click, so a second click doesn't buy what came there; hiding the tab or opening the window again ends that too.
+        /// </summary>
         [Test]
-        public void Raise_NothingToLearn_NoDivider()
+        public void RowBecomesAnotherSkill_UnderThePointer_ButtonOffUntilThePointerMovesAway()
         {
+            using var input = new EditModeInput();
             UseLevelledContent();
-            Sim.Gold = 10000;
-            Sim.SetLevel(_stage.Hero, 9);
+            Sim.Gold = 1000;
+            Sim.SetLevel(_stage.Hero, 2);
+            var view = OpenOnLearn(_stage.Hero);
+            var row = Shown(view)[0];
+            var orders = _stage.Panel.CharacterOrders;
+            var cry = (_stage.Hero, new ContentId("battle_cry"));
+
+            _stage.Panel.Hover(row.LearnArea);
+            _stage.Click(row.Learn);
+            Sim.Learn(_stage.Hero, "pack_mule");
+            _stage.Refresh();
+            Assert.That((row.Name.text, row.Drawn.HasEverything), Is.EqualTo(("Battle cry \u2192 level 2", true)), "precondition: another skill, all met");
+            Assert.That(row.Learn.interactable, Is.False, "Learn moved to a Raise");
+            _stage.Click(row.Learn);
+            Assert.That(orders.Raised, Is.Empty);
+
+            // A hand that double clicks shifts the mouse.
+            MovePointer(row.LearnArea, 1f, 1f);
+            _stage.Refresh();
+            _stage.Click(row.Learn);
+            Assert.That(orders.Raised, Is.Empty, "after a pixel");
+
+            MovePointer(row.LearnArea, Reach, Reach - 1f);
+            _stage.Refresh();
+            _stage.Click(row.Learn);
+            Assert.That(orders.Raised, Is.EqualTo(new[] { cry }));
+
+            Sim.Raise(_stage.Hero, "battle_cry");
+            _stage.Refresh();
+            Assert.That((row.Name.text, row.Drawn.HasEverything), Is.EqualTo(("Toughness", true)), "precondition: another skill, all met");
+            Assert.That(row.Learn.interactable, Is.False, "Raise moved to a Learn");
+            _stage.Click(row.Learn);
+            Assert.That(orders.Learned, Is.EqualTo(new[] { (_stage.Hero, new ContentId("pack_mule")) }), "only the first");
+            Assert.That(orders.Raised, Is.EqualTo(new[] { cry }));
+
+            _stage.Click(view.Tabs[(int)SkillTab.Active]);
+            _stage.Click(view.Tabs[(int)SkillTab.Learn]);
+            _stage.Refresh();
+            Assert.That(row.Learn.interactable, Is.True, "hidden with its tab");
+
+            Sim.Gold = 1000;
+            Sim.SetLevel(_stage.Hero, 3);
+            Sim.Learn(_stage.Hero, "toughness");
+            _stage.Refresh();
+            Assert.That((row.Name.text, row.Drawn.HasEverything), Is.EqualTo(("Toughness \u2192 level 2", true)), "precondition: the same skill, now to raise");
+            Assert.That(row.Learn.interactable, Is.False, "precondition: off again");
+            _stage.Panel.Windows.TryCloseFocused();
+            var reopened = Shown(OpenOnLearn(_stage.Hero))[0];
+            _stage.Refresh();
+            Assert.That(reopened, Is.SameAs(row), "the pooled row");
+            Assert.That(reopened.Learn.interactable, Is.True, "a new opening");
+        }
+
+        /// <summary>
+        /// The list scrolled to its end gets shorter under a still pointer: the scroll view brings another row's button under
+        /// it, which takes no click until the pointer moves away from the click or the wheel turns.
+        /// </summary>
+        [Test]
+        public void ListGetsShorter_UnderAStillPointer_OtherRowsButtonOff()
+        {
+            using var input = new EditModeInput();
+            UseLevelledContent();
+            Sim.Gold = 1000;
+            Sim.SetLevel(_stage.Hero, 5);
             Sim.Give(_stage.Hero, "rare_spellbook", 1);
-            foreach (string skill in new[] { "pack_mule", "toughness", "whirlwind", "second_wind" })
+            var view = OpenOnLearn(_stage.Hero);
+            var list = view.LearnScroll;
+            var rows = Shown(view);
+            var last = rows[4];
+            var above = rows[3];
+            var orders = _stage.Panel.CharacterOrders;
+            var whirlwind = (_stage.Hero, new ContentId("whirlwind"));
+            var secondWind = (_stage.Hero, new ContentId("second_wind"));
+            // A view two rows shorter than its list.
+            LayoutRebuilder.ForceRebuildLayoutImmediate(list.content);
+            list.viewport.sizeDelta -= new Vector2(0f, list.viewport.rect.height - (list.content.rect.height - 2f * list.Step));
+            list.content.anchoredPosition = new Vector2(0f, 2f * list.Step);
+            LateScroll(list);
+            Assert.That((last.Name.text, list.content.anchoredPosition.y), Is.EqualTo(("Whirlwind", 2f * list.Step)), "precondition: at its end");
+
+            _stage.Panel.Hover(last.LearnArea);
+            _stage.Click(last.Learn);
+            Sim.Learn(_stage.Hero, "whirlwind");
+            _stage.Refresh();
+            LateScroll(list);
+            Assert.That(list.content.anchoredPosition.y, Is.EqualTo(list.Step), "precondition: the row above came under the pointer");
+            _stage.Panel.Leave(last.LearnArea);
+            _stage.Panel.Hover(above.LearnArea);
+            _stage.Refresh();
+            Assert.That((above.Name.text, above.Drawn.HasEverything), Is.EqualTo(("Second wind", true)), "precondition: all met");
+            Assert.That(above.Learn.interactable, Is.False, "another row's button");
+            _stage.Click(above.Learn);
+            Assert.That(orders.Learned, Is.EqualTo(new[] { whirlwind }), "only the first");
+
+            MovePointer(above.LearnArea, 2f * Reach, 2f * Reach, isPressed: true);
+            _stage.Refresh();
+            Assert.That(above.Learn.interactable, Is.False, "a press held across the redraw still buys nothing");
+            // Small moves from the click add up.
+            float step = 0.4f * Reach;
+            for (int i = 1; i <= 2; i++)
             {
-                Sim.Learn(_stage.Hero, skill);
+                MovePointer(above.LearnArea, i * step, step);
+                _stage.Refresh();
+                Assert.That(above.Learn.interactable, Is.False, "still near the click");
             }
+
+            MovePointer(above.LearnArea, 3f * step, step);
+            _stage.Refresh();
+            _stage.Click(above.Learn);
+            Assert.That(orders.Learned, Is.EqualTo(new[] { whirlwind, secondWind }));
+
+            // It is known now: its place takes another row.
+            Sim.Learn(_stage.Hero, "second_wind");
+            _stage.Refresh();
+            var under = Shown(view)[2];
+            Assert.That(under.Learn.interactable, Is.False, "the list changed again");
+            ExecuteEvents.Execute(list.gameObject, new PointerEventData(null) { scrollDelta = Vector2.up }, ExecuteEvents.scrollHandler);
+            _stage.Refresh();
+            Assert.That(under.Drawn.HasEverything, Is.True, "precondition");
+            Assert.That(under.Learn.interactable, Is.True, "after a wheel turn");
+        }
+
+        [Test]
+        public void LearnRows_EqualLevels_KeepClassOrder()
+        {
+            var content = new TestContent().Create();
+            // As Second wind's; the class lists Toughness before it.
+            content.Classes.Find(characterClass => characterClass.Key == "warrior").Learnable.Find(entry => entry.Skill == "toughness").Level = 3;
+            _stage.Dispose();
+            _stage = null!;
+            _stage = new InventoryStage(content: content);
 
             var view = OpenOnLearn(_stage.Hero);
 
-            Assert.That(Shown(view).All(row => row.Drawn.IsRaisable), Is.True, "precondition: only raises");
-            Assert.That(view.RaiseDivider.gameObject.activeSelf, Is.False);
+            Assert.That(Shown(view).Select(row => row.Name.text), Is.EqualTo(new[] { "Pack mule", "Toughness", "Second wind", "Whirlwind" }));
         }
 
         /// <summary>
@@ -385,7 +517,7 @@ namespace Pit.Tests.UI
             UseLevelledContent();
             Sim.Gold = 100;
             var view = OpenOnLearn(_stage.Hero);
-            var raise = Shown(view)[4];
+            var raise = Shown(view)[1];
             var tooltip = _stage.Parts.Tooltip;
             var config = _stage.Panel.Ui.Config;
             string warning = default(ColorTag).Of(config.WarningColor);
@@ -400,11 +532,13 @@ namespace Pit.Tests.UI
 
             Sim.SetKnownLevel(_stage.Hero, "battle_cry", 2);
             _stage.Refresh();
-            Assert.That(default(DrawnText).Of(tooltip.Description), Does.StartWith("Level 3\n").And.Contain("Physical attack +30%\nDuration 10 s"), "redrawn under the pointer");
+            // Its next level needs more, so that row moves down and a skill to learn takes its place.
+            Assert.That(tooltip.Name.text, Is.EqualTo("Toughness"), "the row under the pointer is another skill now");
+            Assert.That(default(DrawnText).Of(tooltip.Description), Does.StartWith("Level 1\n").And.Contain("\nMax health +10%\n"), "a skill to learn");
 
             _stage.Panel.Leave(raise);
-            _stage.Panel.Hover(Shown(view).Single(row => row.Drawn.Skill == new ContentId("toughness")));
-            Assert.That(default(DrawnText).Of(tooltip.Description), Does.StartWith("Level 1\n").And.Contain("\nMax health +10%\n"), "a skill to learn");
+            _stage.Panel.Hover(Shown(view).Single(row => row.Drawn.Skill == new ContentId("battle_cry")));
+            Assert.That(default(DrawnText).Of(tooltip.Description), Does.StartWith("Level 3\n").And.Contain("Physical attack +30%\nDuration 10 s"));
         }
 
         /// <summary>A known skill's tooltip on its tab: its level, that level's values, no other level's (Yura, 2026-12-25), and the description.</summary>
@@ -445,20 +579,27 @@ namespace Pit.Tests.UI
             Assert.That((cry.Level.enabled, cry.Level.text), Is.EqualTo((true, "1")));
         }
 
-        /// <summary>The line between the skills to learn and the skills to raise lies in the gap between their rows, taking no place.</summary>
-        private void AssertDividerBetween(SkillsView view, SkillRowView lastLearn, SkillRowView firstRaise)
+        /// <summary>
+        /// The pointer moves over a target, as the input module tells it to what is under the pointer: by a step, to a distance
+        /// from where it last clicked.
+        /// </summary>
+        private void MovePointer(Component target, float distance, float step, bool isPressed = false)
         {
-            var divider = view.RaiseDivider;
-            Assert.That(divider.gameObject.activeSelf, Is.True, "a line before the raises");
-            UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(view.LearnScroll.content);
-            var above = (UnityEngine.RectTransform)lastLearn.transform;
-            var below = (UnityEngine.RectTransform)firstRaise.transform;
-            float top = divider.anchoredPosition.y;
-            Assert.That(top, Is.LessThanOrEqualTo(above.anchoredPosition.y - above.rect.height), "below the last skill to learn");
-            Assert.That(top - divider.rect.height, Is.GreaterThanOrEqualTo(below.anchoredPosition.y), "above the first skill to raise");
-            Assert.That(below.anchoredPosition.y - above.anchoredPosition.y, Is.EqualTo(-view.LearnScroll.Step), "the rows stay a step apart");
-            float gapMiddle = (above.anchoredPosition.y - above.rect.height + below.anchoredPosition.y) / 2f;
-            Assert.That(top - divider.rect.height / 2f, Is.EqualTo(gapMiddle).Within(0.5f), "in the middle of the gap, a separator rather than a row's border");
+            var pointer = new PointerEventData(null)
+            {
+                position = new Vector2(distance, 0f),
+                delta = new Vector2(step, 0f),
+                pressPosition = Vector2.zero,
+                pointerPress = isPressed ? target.gameObject : null,
+            };
+            ExecuteEvents.ExecuteHierarchy(target.gameObject, pointer, ExecuteEvents.pointerMoveHandler);
+        }
+
+        /// <summary>What the player loop does: lays the list out, then a clamped scroll view brings its content back within its end.</summary>
+        private void LateScroll(ScrollRect list)
+        {
+            LayoutRebuilder.ForceRebuildLayoutImmediate(list.content);
+            typeof(ScrollRect).GetMethod("LateUpdate", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(list, null);
         }
 
         private void AssertMissing(SkillRowView row, string missing)

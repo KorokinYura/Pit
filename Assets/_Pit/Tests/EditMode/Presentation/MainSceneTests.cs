@@ -790,6 +790,20 @@ namespace Pit.Tests.Presentation
             Assert.That(new ShippedPresentation().LoadConfig().InCombatSeconds, Is.GreaterThan(0f));
         }
 
+        /// <summary>Else the mark goes and comes between two hits of one enemy.</summary>
+        [Test]
+        public void Config_AttackedSeconds_LongerThanAnyEnemysBasicAttackTakes()
+        {
+            using var subscene = new SimulationSubscene();
+            int ticksPerSecond = subscene.Find<SimConfigAuthoring>().TicksPerSecond;
+            var enemies = new ShippedContent().LoadCatalog().Assets.OfType<EnemyAsset>().Where(enemy => !enemy.IsDummy).ToArray();
+            Assert.That(enemies, Is.Not.Empty, "precondition");
+
+            float slowest = enemies.Max(enemy => enemy.BasicAttack!.CooldownTicks * 100f / enemy.Stats.AttackSpeed / ticksPerSecond);
+
+            Assert.That(new ShippedPresentation().LoadConfig().AttackedSeconds, Is.GreaterThan(slowest));
+        }
+
         /// <summary>
         /// The main camera is driven by Cinemachine: a brain on it that applies lens mode overrides (orthographic by
         /// default), an orthographic follow camera on the camera target at the shipped default zoom, which lies in a sane

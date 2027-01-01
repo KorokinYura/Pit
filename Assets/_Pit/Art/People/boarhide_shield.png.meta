@@ -3,239 +3,239 @@ guid: f4d6d7baac221444ba2e36175b430a59
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 5468979120948834207
-    second: fang_shield_0
+      213: -7296034481628840601
+    second: boarhide_shield_0
   - first:
-      213: 8609537030876864247
-    second: fang_shield_1
+      213: 1852153999932756151
+    second: boarhide_shield_1
   - first:
-      213: 7598919082283352057
-    second: fang_shield_2
+      213: 446161813972914567
+    second: boarhide_shield_2
   - first:
-      213: 5392155929910751142
-    second: fang_shield_3
+      213: -8563174420073000431
+    second: boarhide_shield_3
   - first:
-      213: 7923187957385820465
-    second: fang_shield_4
+      213: 3713518693237501094
+    second: boarhide_shield_4
   - first:
-      213: 5073576690438260981
-    second: fang_shield_5
+      213: 1398641512534528725
+    second: boarhide_shield_5
   - first:
-      213: -1353588632746632252
-    second: fang_shield_6
+      213: 5951425675329414550
+    second: boarhide_shield_6
   - first:
-      213: 8526388225402761061
-    second: fang_shield_7
+      213: -130254268503509101
+    second: boarhide_shield_7
   - first:
-      213: 8823717326475493244
-    second: fang_shield_8
+      213: 7337234139290940175
+    second: boarhide_shield_8
   - first:
-      213: 1490073766759836040
-    second: fang_shield_9
+      213: 7246056628685459391
+    second: boarhide_shield_9
   - first:
-      213: -4448258323597763213
-    second: fang_shield_10
+      213: 4419144771027240753
+    second: boarhide_shield_10
   - first:
-      213: 723519867268727506
-    second: fang_shield_11
+      213: 5620684442779805329
+    second: boarhide_shield_11
   - first:
-      213: 3852098189499975765
-    second: fang_shield_12
+      213: 6140024376392846655
+    second: boarhide_shield_12
   - first:
-      213: 34711870140852517
-    second: fang_shield_13
+      213: 528797083936067775
+    second: boarhide_shield_13
   - first:
-      213: -21309854674303755
-    second: fang_shield_14
+      213: -3732560605600836908
+    second: boarhide_shield_14
   - first:
-      213: -5315161137512588173
-    second: fang_shield_15
+      213: 4364116412426027786
+    second: boarhide_shield_15
   - first:
-      213: -202929147773263723
-    second: fang_shield_16
+      213: 7886829605985380693
+    second: boarhide_shield_16
   - first:
-      213: 7033262609190755062
-    second: fang_shield_17
+      213: 1103957801024662967
+    second: boarhide_shield_17
   - first:
-      213: 3333599364806013491
-    second: fang_shield_18
+      213: -1685324836431697800
+    second: boarhide_shield_18
   - first:
-      213: -77791802889909765
-    second: fang_shield_19
+      213: -7214176932512271975
+    second: boarhide_shield_19
   - first:
-      213: -8524463966538477913
-    second: fang_shield_20
+      213: 2791274401906052989
+    second: boarhide_shield_20
   - first:
-      213: 7905894397124413114
-    second: fang_shield_21
+      213: 5774946025817597608
+    second: boarhide_shield_21
   - first:
-      213: -8850974036711888651
-    second: fang_shield_22
+      213: -3586686317433479124
+    second: boarhide_shield_22
   - first:
-      213: 2720410301849760728
-    second: fang_shield_23
+      213: 2428985579395881767
+    second: boarhide_shield_23
   - first:
-      213: -2996266105109718646
-    second: fang_shield_24
+      213: -4372230200559755944
+    second: boarhide_shield_24
   - first:
-      213: 5507851252662731511
-    second: fang_shield_25
+      213: -719825319134042128
+    second: boarhide_shield_25
   - first:
-      213: 6685070057203503114
-    second: fang_shield_26
+      213: 5648455343744673096
+    second: boarhide_shield_26
   - first:
-      213: 1278552548666391710
-    second: fang_shield_27
+      213: 9111373986779709830
+    second: boarhide_shield_27
   - first:
-      213: -6869567000754226382
-    second: fang_shield_28
+      213: 2967239364043426743
+    second: boarhide_shield_28
   - first:
-      213: 8255639930744182467
-    second: fang_shield_29
+      213: 7980657732481689130
+    second: boarhide_shield_29
   - first:
-      213: 639700161484465356
-    second: fang_shield_30
+      213: 8728967545237513497
+    second: boarhide_shield_30
   - first:
-      213: -4997956247794573521
-    second: fang_shield_31
+      213: 791866063711822310
+    second: boarhide_shield_31
   - first:
-      213: -4856334302691625798
-    second: fang_shield_32
+      213: -8152633148494731332
+    second: boarhide_shield_32
   - first:
-      213: -7506525290254736627
-    second: fang_shield_33
+      213: -6279999622684002566
+    second: boarhide_shield_33
   - first:
-      213: 5064894584446078867
-    second: fang_shield_34
+      213: -6030171781373708465
+    second: boarhide_shield_34
   - first:
-      213: -7067522030397177
-    second: fang_shield_35
+      213: -6391216246552245213
+    second: boarhide_shield_35
   - first:
-      213: -545249182251245606
-    second: fang_shield_36
+      213: 3215272110417036636
+    second: boarhide_shield_36
   - first:
-      213: 6425770285610553499
-    second: fang_shield_37
+      213: 868347520802945494
+    second: boarhide_shield_37
   - first:
-      213: 431537055112801496
-    second: fang_shield_38
+      213: 6496415358718804103
+    second: boarhide_shield_38
   - first:
-      213: 2540561328695844
-    second: fang_shield_39
+      213: 491321187896660448
+    second: boarhide_shield_39
   - first:
-      213: 7194833878721636793
-    second: fang_shield_40
+      213: 6365820397423520038
+    second: boarhide_shield_40
   - first:
-      213: 5843830954630183159
-    second: fang_shield_41
+      213: -4922613233308660161
+    second: boarhide_shield_41
   - first:
-      213: -2140176103716020590
-    second: fang_shield_42
+      213: 7946137520102049523
+    second: boarhide_shield_42
   - first:
-      213: 7552988212177754238
-    second: fang_shield_43
+      213: 1737325215528894010
+    second: boarhide_shield_43
   - first:
-      213: -1104917984632286794
-    second: fang_shield_44
+      213: 8656078982941393390
+    second: boarhide_shield_44
   - first:
-      213: -621950795626586849
-    second: fang_shield_45
+      213: 1726880482101650729
+    second: boarhide_shield_45
   - first:
-      213: 7829306026583027882
-    second: fang_shield_46
+      213: -2189146630559653570
+    second: boarhide_shield_46
   - first:
-      213: 1445104954370464353
-    second: fang_shield_47
+      213: -4015684326136339381
+    second: boarhide_shield_47
   - first:
-      213: -5224500605852174610
-    second: fang_shield_48
+      213: -2990757327580230398
+    second: boarhide_shield_48
   - first:
-      213: -6836835917585400694
-    second: fang_shield_49
+      213: 3588949659049493921
+    second: boarhide_shield_49
   - first:
-      213: -4381449065422524282
-    second: fang_shield_50
+      213: -3900338169159894341
+    second: boarhide_shield_50
   - first:
-      213: 2213028607909471159
-    second: fang_shield_51
+      213: 2801196117314863875
+    second: boarhide_shield_51
   - first:
-      213: -4882869866689413359
-    second: fang_shield_52
+      213: 9101615201884611792
+    second: boarhide_shield_52
   - first:
-      213: 4238869311890391195
-    second: fang_shield_53
+      213: 7962877474311638218
+    second: boarhide_shield_53
   - first:
-      213: 3948656154776451390
-    second: fang_shield_54
+      213: -1263387319876773445
+    second: boarhide_shield_54
   - first:
-      213: -50310202292977494
-    second: fang_shield_55
+      213: -7063876571909803947
+    second: boarhide_shield_55
   - first:
-      213: 4490564178757802024
-    second: fang_shield_56
+      213: 4831795087377990852
+    second: boarhide_shield_56
   - first:
-      213: -465965124438272926
-    second: fang_shield_57
+      213: 6293042496124588664
+    second: boarhide_shield_57
   - first:
-      213: 7788020751705853876
-    second: fang_shield_58
+      213: 2656079731873734361
+    second: boarhide_shield_58
   - first:
-      213: 7210452049859334900
-    second: fang_shield_59
+      213: -5248649904252638033
+    second: boarhide_shield_59
   - first:
-      213: 5260960091514116036
-    second: fang_shield_60
+      213: 4760694184288665373
+    second: boarhide_shield_60
   - first:
-      213: -7120343035159226555
-    second: fang_shield_61
+      213: -2254379069373071185
+    second: boarhide_shield_61
   - first:
-      213: 2808660104870846734
-    second: fang_shield_62
+      213: 5341927242917889704
+    second: boarhide_shield_62
   - first:
-      213: -6041038740799071963
-    second: fang_shield_63
+      213: -8405288396311715038
+    second: boarhide_shield_63
   - first:
-      213: 6800128126091354140
-    second: fang_shield_64
+      213: 6493489903155621552
+    second: boarhide_shield_64
   - first:
-      213: 6075792098230930073
-    second: fang_shield_65
+      213: 6403464432891122391
+    second: boarhide_shield_65
   - first:
-      213: 1633826293252472982
-    second: fang_shield_66
+      213: -1690992399363838070
+    second: boarhide_shield_66
   - first:
-      213: -6739582888943727887
-    second: fang_shield_67
+      213: 973086707225061980
+    second: boarhide_shield_67
   - first:
-      213: -487289933512882842
-    second: fang_shield_68
+      213: -3033076181762190190
+    second: boarhide_shield_68
   - first:
-      213: -4171838977085057602
-    second: fang_shield_69
+      213: -305892632270526426
+    second: boarhide_shield_69
   - first:
-      213: -1048835873686503616
-    second: fang_shield_70
+      213: -3845460372179035195
+    second: boarhide_shield_70
   - first:
-      213: 6122092755756186626
-    second: fang_shield_71
+      213: -808144716370261751
+    second: boarhide_shield_71
   - first:
-      213: 5611000517053806187
-    second: fang_shield_72
+      213: 3393533666305745863
+    second: boarhide_shield_72
   - first:
-      213: -8725717078458813773
-    second: fang_shield_73
+      213: -455314580305679750
+    second: boarhide_shield_73
   - first:
-      213: -689447047774243505
-    second: fang_shield_74
+      213: 1001486071035586583
+    second: boarhide_shield_74
   - first:
-      213: -2761931639920006638
-    second: fang_shield_75
+      213: 911799477455752840
+    second: boarhide_shield_75
   - first:
-      213: -6847433109993915110
-    second: fang_shield_76
+      213: 4400892628837820527
+    second: boarhide_shield_76
   - first:
-      213: 7667600130484720409
-    second: fang_shield_77
+      213: -6236856838825372732
+    second: boarhide_shield_77
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -346,11 +346,11 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: fang_shield_one_handed_idle_0
+      name: boarhide_shield_one_handed_idle_0
       rect:
         serializedVersion: 2
-        x: 350
-        y: 24
+        x: 225
+        y: 0
         width: 22
         height: 22
       alignment: 9
@@ -361,40 +361,40 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: bbde68e187e40bc4fb6879547ad427a9
-      internalID: -1479137997
+      spriteID: 2cf17d11033e29b4d9c7e9cb828ed2b6
+      internalID: 1041563456
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: fang_shield_one_handed_idle_1
+      name: boarhide_shield_one_handed_idle_1
       rect:
         serializedVersion: 2
-        x: 339
-        y: 1
+        x: 250
+        y: 24
         width: 22
-        height: 21
+        height: 23
       alignment: 9
-      pivot: {x: 0.8636364, y: -0.04761905}
+      pivot: {x: 0.8636364, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 350d1eee0c7341248ba376b463d06200
-      internalID: -802535135
+      spriteID: 4e3e926ba3e2467408f0abff8bb1c26a
+      internalID: 765494536
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: fang_shield_one_handed_idle_2
+      name: boarhide_shield_one_handed_idle_2
       rect:
         serializedVersion: 2
-        x: 374
-        y: 24
+        x: 249
+        y: 0
         width: 22
         height: 22
       alignment: 9
@@ -405,18 +405,18 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: a67fec4afbe64624fba3786e99542902
-      internalID: -340718633
+      spriteID: 93dbb32d310ecc246946dbc9e0c66710
+      internalID: 837041310
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: fang_shield_one_handed_ready_0
+      name: boarhide_shield_one_handed_ready_0
       rect:
         serializedVersion: 2
-        x: 398
-        y: 24
+        x: 273
+        y: 0
         width: 22
         height: 22
       alignment: 9
@@ -427,40 +427,18 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 3d40bbf839b0b7446bab1a3f530860f7
-      internalID: 1476977231
+      spriteID: 4d83988116a06014ab191a01884d99ad
+      internalID: 920735922
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: fang_shield_one_handed_ready_1
+      name: boarhide_shield_one_handed_ready_1
       rect:
         serializedVersion: 2
-        x: 363
-        y: 1
-        width: 22
-        height: 21
-      alignment: 9
-      pivot: {x: 0.8636364, y: -0.04761905}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 062e82083e115ab4ca2e0a35e997d7b6
-      internalID: -2006746223
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: fang_shield_one_handed_ready_2
-      rect:
-        serializedVersion: 2
-        x: 422
-        y: 24
+        x: 297
+        y: 0
         width: 22
         height: 22
       alignment: 9
@@ -471,18 +449,40 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: c72548ccf3f78694a941e58b3e9c430a
-      internalID: -940416758
+      spriteID: 384cad2bed2f84443b4f07018364b1c8
+      internalID: -893623177
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: fang_shield_one_handed_walk_0
+      name: boarhide_shield_one_handed_ready_2
       rect:
         serializedVersion: 2
-        x: 446
-        y: 24
+        x: 321
+        y: 0
+        width: 22
+        height: 22
+      alignment: 9
+      pivot: {x: 0.8636364, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c6ef3a9ba44b15c4192c21ea1cd3a3ac
+      internalID: 2046027450
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boarhide_shield_one_handed_walk_0
+      rect:
+        serializedVersion: 2
+        x: 345
+        y: 0
         width: 22
         height: 22
       alignment: 9
@@ -493,62 +493,62 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 87ddddf69fcfc834b834e9461b0d71ea
-      internalID: -193488225
+      spriteID: 238074550190b774d94b00141addf641
+      internalID: -1566308226
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: fang_shield_one_handed_walk_1
+      name: boarhide_shield_one_handed_walk_1
       rect:
         serializedVersion: 2
-        x: 387
-        y: 1
-        width: 22
-        height: 21
-      alignment: 9
-      pivot: {x: 0.90909094, y: -0.04761905}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 190184ff635e0fc458fc513131bf7c06
-      internalID: -2006691855
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: fang_shield_one_handed_walk_2
-      rect:
-        serializedVersion: 2
-        x: 411
-        y: 1
-        width: 22
-        height: 21
-      alignment: 9
-      pivot: {x: 0.90909094, y: -0.04761905}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 1bf6d9f41a86546439e43548ea84bfa8
-      internalID: 1719836829
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: fang_shield_one_handed_walk_3
-      rect:
-        serializedVersion: 2
-        x: 470
+        x: 274
         y: 24
+        width: 22
+        height: 23
+      alignment: 9
+      pivot: {x: 0.90909094, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bf88174216ebf0344945d37784f87f4b
+      internalID: -65627667
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boarhide_shield_one_handed_walk_2
+      rect:
+        serializedVersion: 2
+        x: 298
+        y: 24
+        width: 22
+        height: 23
+      alignment: 9
+      pivot: {x: 0.90909094, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5b3de643b94c8b44a8b82190c6461a64
+      internalID: 1388939845
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boarhide_shield_one_handed_walk_3
+      rect:
+        serializedVersion: 2
+        x: 369
+        y: 0
         width: 22
         height: 22
       alignment: 9
@@ -559,105 +559,105 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: e7e729629069436429391cf324f4a7ed
-      internalID: -821059265
+      spriteID: b95a0bf768ff8014bb2048a7cb398ce4
+      internalID: -855090935
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: fang_shield_one_handed_walk_4
+      name: boarhide_shield_one_handed_walk_4
       rect:
         serializedVersion: 2
-        x: 435
-        y: 1
-        width: 22
-        height: 21
-      alignment: 9
-      pivot: {x: 0.8181818, y: -0.04761905}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: b3bd431cfed923e458620b98007ca018
-      internalID: -1341451951
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: fang_shield_one_handed_walk_5
-      rect:
-        serializedVersion: 2
-        x: 459
-        y: 1
-        width: 22
-        height: 21
-      alignment: 9
-      pivot: {x: 0.8181818, y: -0.04761905}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 1b76f55d0f188f24f94bc5aa6a256fdd
-      internalID: 2088648472
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: fang_shield_one_handed_die_0
-      rect:
-        serializedVersion: 2
-        x: 494
+        x: 322
         y: 24
         width: 22
+        height: 23
+      alignment: 9
+      pivot: {x: 0.8181818, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 46672b4cba388c74e9b4a860aea8f12c
+      internalID: -1649097520
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boarhide_shield_one_handed_walk_5
+      rect:
+        serializedVersion: 2
+        x: 346
+        y: 24
+        width: 22
+        height: 23
+      alignment: 9
+      pivot: {x: 0.8181818, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ae9e484b9d2068f4ea322fbbfd13c85e
+      internalID: -606681871
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boarhide_shield_one_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 534
+        y: 25
+        width: 23
         height: 22
       alignment: 9
-      pivot: {x: 0.90909094, y: 0.09090909}
+      pivot: {x: 0.9130435, y: 0.09090909}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 743088f7cc59e394f9607c2b5395ebe9
-      internalID: -400617391
+      spriteID: 500aea0e1cea70c4f9d711ee591a6ddf
+      internalID: 446994796
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: fang_shield_one_handed_die_1
+      name: boarhide_shield_one_handed_die_1
       rect:
         serializedVersion: 2
-        x: 747
-        y: 2
-        width: 22
-        height: 20
+        x: 728
+        y: 1
+        width: 23
+        height: 21
       alignment: 9
-      pivot: {x: 0.6363636, y: 0.15}
+      pivot: {x: 0.6086956, y: 0.1904762}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 643a1778e26627d458746d037ffda9dc
-      internalID: 924183062
+      spriteID: 16860932c837e1946937758141e7dee8
+      internalID: 164396125
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: fang_shield_one_handed_die_2
+      name: boarhide_shield_one_handed_die_2
       rect:
         serializedVersion: 2
-        x: 483
+        x: 778
         y: 1
         width: 22
         height: 21
@@ -669,40 +669,40 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: a2d5bf3b33951e44cb1a034c4d6af232
-      internalID: -1063732679
+      spriteID: 73243444a82edea4299a97b29b623f43
+      internalID: -538239146
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: fang_shield_one_handed_die_3
+      name: boarhide_shield_one_handed_die_3
       rect:
         serializedVersion: 2
-        x: 771
-        y: 2
-        width: 22
-        height: 20
+        x: 753
+        y: 1
+        width: 23
+        height: 21
       alignment: 9
-      pivot: {x: 0.13636364, y: 0.7}
+      pivot: {x: 0.13043478, y: 0.6666667}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: ec8604a524d436749b59414508f89dd3
-      internalID: -403928967
+      spriteID: 055e18fcb636c0a43844db9d856853c9
+      internalID: 1864671254
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: fang_shield_one_handed_attack_0
+      name: boarhide_shield_one_handed_attack_0
       rect:
         serializedVersion: 2
-        x: 518
-        y: 24
+        x: 393
+        y: 0
         width: 22
         height: 22
       alignment: 9
@@ -713,18 +713,18 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 002c53086b9f85b4c891a670219fbd29
-      internalID: -1442917096
+      spriteID: 39c81a68f11c4c14e99b9f2c20e566ed
+      internalID: -762134235
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: fang_shield_one_handed_attack_1
+      name: boarhide_shield_one_handed_attack_1
       rect:
         serializedVersion: 2
-        x: 542
-        y: 24
+        x: 417
+        y: 0
         width: 22
         height: 22
       alignment: 9
@@ -735,40 +735,18 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 88ed5edf874fb1c43a915d2acde99b16
-      internalID: -178402293
+      spriteID: b22633a85fb6e1642a90d70e43c0c185
+      internalID: -1939891599
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: fang_shield_one_handed_attack_2
+      name: boarhide_shield_one_handed_attack_2
       rect:
         serializedVersion: 2
-        x: 566
-        y: 24
-        width: 22
-        height: 22
-      alignment: 9
-      pivot: {x: 0.72727275, y: -0.045454547}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 13ea80d325b9f41488338f394ae34f6f
-      internalID: 1770997963
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: fang_shield_one_handed_attack_3
-      rect:
-        serializedVersion: 2
-        x: 0
-        y: 24
+        x: 559
+        y: 25
         width: 23
         height: 22
       alignment: 9
@@ -779,18 +757,40 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 04040e785e788de48a0d2a5320854878
-      internalID: -1540210633
+      spriteID: 72cf28f03a345584ba6f87014bf37aef
+      internalID: -1783196335
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: fang_shield_one_handed_attack_4
+      name: boarhide_shield_one_handed_attack_3
       rect:
         serializedVersion: 2
-        x: 590
-        y: 24
+        x: 584
+        y: 25
+        width: 23
+        height: 22
+      alignment: 9
+      pivot: {x: 0.73913044, y: -0.045454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e449c4f745608434582286f43612ea6d
+      internalID: 1265023606
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boarhide_shield_one_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 441
+        y: 0
         width: 22
         height: 22
       alignment: 9
@@ -801,326 +801,304 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 02253476e8616104e841073181a6b318
-      internalID: -187578144
+      spriteID: e6b030d4c859a714e99f41bca311c1d9
+      internalID: -307003540
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: fang_shield_one_handed_cast_0
+      name: boarhide_shield_one_handed_cast_0
       rect:
         serializedVersion: 2
-        x: 507
-        y: 1
-        width: 22
-        height: 21
+        x: 0
+        y: 24
+        width: 23
+        height: 23
       alignment: 9
-      pivot: {x: 0.3181818, y: -0.04761905}
+      pivot: {x: 0.3043478, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 1d399e4cc7316b94087fe67d878c6226
-      internalID: 1785629937
+      spriteID: a89c3caec9d76284c9f19715b320dbca
+      internalID: 1208624371
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: fang_shield_one_handed_cast_1
+      name: boarhide_shield_one_handed_cast_1
       rect:
         serializedVersion: 2
-        x: 614
-        y: 24
-        width: 22
+        x: 609
+        y: 25
+        width: 23
         height: 22
       alignment: 9
-      pivot: {x: 0.3181818, y: -0.045454547}
+      pivot: {x: 0.3043478, y: -0.045454547}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 6c154e12b3ebd324c9c8c39dd1f4c350
-      internalID: -2027589804
+      spriteID: 981e146ee61f3524a9d7b984fb575dcb
+      internalID: -1790510546
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: fang_shield_one_handed_cast_2
+      name: boarhide_shield_one_handed_cast_2
       rect:
         serializedVersion: 2
-        x: 638
-        y: 24
-        width: 22
+        x: 634
+        y: 25
+        width: 23
         height: 22
       alignment: 9
-      pivot: {x: 0.3181818, y: -0.045454547}
+      pivot: {x: 0.3043478, y: -0.045454547}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 9e497f2849a9e6c428f10e9bc30736c6
-      internalID: 614475327
+      spriteID: 4500cebd21b9c704699b1cda083d3570
+      internalID: 2022112603
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: fang_shield_one_handed_cast_3
-      rect:
-        serializedVersion: 2
-        x: 531
-        y: 1
-        width: 22
-        height: 21
-      alignment: 9
-      pivot: {x: 0.3181818, y: -0.0952381}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: b5ea841bc8abfb04c84d5721dd63c922
-      internalID: 816282722
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: fang_shield_one_handed_cast_4
-      rect:
-        serializedVersion: 2
-        x: 662
-        y: 24
-        width: 22
-        height: 22
-      alignment: 9
-      pivot: {x: 0.3181818, y: -0.09090909}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: a51e89b9fcc634d4190306bf4481dad6
-      internalID: -279625524
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: fang_shield_one_handed_cast_5
-      rect:
-        serializedVersion: 2
-        x: 686
-        y: 24
-        width: 22
-        height: 22
-      alignment: 9
-      pivot: {x: 0.3181818, y: -0.09090909}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 589c764ea0b2d69468afbf00ecfbeb7d
-      internalID: -1351009669
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: fang_shield_one_handed_cast_6
-      rect:
-        serializedVersion: 2
-        x: 555
-        y: 1
-        width: 22
-        height: 21
-      alignment: 9
-      pivot: {x: 0.3181818, y: -0.14285715}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 52561577689e4834f8d361ca6718679f
-      internalID: -316549550
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: fang_shield_one_handed_cast_7
-      rect:
-        serializedVersion: 2
-        x: 710
-        y: 24
-        width: 22
-        height: 22
-      alignment: 9
-      pivot: {x: 0.3181818, y: -0.13636364}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 487eb0fbd538cbd46a7771a06054853e
-      internalID: 1893244881
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: fang_shield_one_handed_cast_8
-      rect:
-        serializedVersion: 2
-        x: 734
-        y: 24
-        width: 22
-        height: 22
-      alignment: 9
-      pivot: {x: 0.3181818, y: -0.13636364}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: cf72d5d0d55d2cb48852937b2cf5d0c6
-      internalID: -1625108717
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: fang_shield_one_handed_cast_9
-      rect:
-        serializedVersion: 2
-        x: 579
-        y: 1
-        width: 22
-        height: 21
-      alignment: 9
-      pivot: {x: 0.3181818, y: -0.1904762}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 995a54b9b9ed40744bcba305c9a7ea3b
-      internalID: 125665750
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: fang_shield_one_handed_cast_10
-      rect:
-        serializedVersion: 2
-        x: 758
-        y: 24
-        width: 22
-        height: 22
-      alignment: 9
-      pivot: {x: 0.3181818, y: -0.18181819}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 3559c1ff4f5ac59489815b06bf78ec76
-      internalID: 595966984
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: fang_shield_one_handed_cast_11
-      rect:
-        serializedVersion: 2
-        x: 782
-        y: 24
-        width: 22
-        height: 22
-      alignment: 9
-      pivot: {x: 0.3181818, y: -0.18181819}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 38551cbdbe1145a42933be8744652a9d
-      internalID: 318393138
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: fang_shield_one_handed_cast_12
-      rect:
-        serializedVersion: 2
-        x: 603
-        y: 1
-        width: 22
-        height: 21
-      alignment: 9
-      pivot: {x: 0.3181818, y: -0.23809524}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: c105ea1122140cf4a8bfa578f5e4d3ee
-      internalID: -597028077
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: fang_shield_one_handed_cast_13
-      rect:
-        serializedVersion: 2
-        x: 806
-        y: 24
-        width: 22
-        height: 22
-      alignment: 9
-      pivot: {x: 0.3181818, y: -0.22727273}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: ef89e7a2b1933f84a83e5155d8f01f1e
-      internalID: 2133729722
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: fang_shield_one_handed_cast_14
+      name: boarhide_shield_one_handed_cast_3
       rect:
         serializedVersion: 2
         x: 25
         y: 24
+        width: 23
+        height: 23
+      alignment: 9
+      pivot: {x: 0.3043478, y: -0.04347826}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 126b4c4e7b9e0c847845a33046b18cc0
+      internalID: 926826466
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boarhide_shield_one_handed_cast_4
+      rect:
+        serializedVersion: 2
+        x: 659
+        y: 25
+        width: 23
+        height: 22
+      alignment: 9
+      pivot: {x: 0.3043478, y: -0.09090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b628013529716234b8220e3116930ef7
+      internalID: -954573721
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boarhide_shield_one_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 684
+        y: 25
+        width: 23
+        height: 22
+      alignment: 9
+      pivot: {x: 0.3043478, y: -0.09090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9a239a4599cfeda44b64656aceac943c
+      internalID: 1343107073
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boarhide_shield_one_handed_cast_6
+      rect:
+        serializedVersion: 2
+        x: 50
+        y: 24
+        width: 23
+        height: 23
+      alignment: 9
+      pivot: {x: 0.3043478, y: -0.08695652}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eea9a3130e4e3154da1dab8bc1ef409a
+      internalID: -958308616
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boarhide_shield_one_handed_cast_7
+      rect:
+        serializedVersion: 2
+        x: 709
+        y: 25
+        width: 23
+        height: 22
+      alignment: 9
+      pivot: {x: 0.3043478, y: -0.13636364}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b05d44a2652d5f740a3cdaab3f1336d1
+      internalID: -1923685973
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boarhide_shield_one_handed_cast_8
+      rect:
+        serializedVersion: 2
+        x: 734
+        y: 25
+        width: 23
+        height: 22
+      alignment: 9
+      pivot: {x: 0.3043478, y: -0.13636364}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 051256f3b3bd3fd46ae94f104532872f
+      internalID: -2033086247
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boarhide_shield_one_handed_cast_9
+      rect:
+        serializedVersion: 2
+        x: 75
+        y: 24
+        width: 23
+        height: 23
+      alignment: 9
+      pivot: {x: 0.3043478, y: -0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ad931e234347b1d418618811e6e5c167
+      internalID: -2078839960
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boarhide_shield_one_handed_cast_10
+      rect:
+        serializedVersion: 2
+        x: 759
+        y: 25
+        width: 23
+        height: 22
+      alignment: 9
+      pivot: {x: 0.3043478, y: -0.18181819}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 251b98175a5936b4b938d3f4048077a1
+      internalID: -1374144513
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boarhide_shield_one_handed_cast_11
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 25
+        width: 23
+        height: 22
+      alignment: 9
+      pivot: {x: 0.3043478, y: -0.18181819}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6573a0e9afd3c9b49b00292aa787a3e1
+      internalID: 191827705
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boarhide_shield_one_handed_cast_12
+      rect:
+        serializedVersion: 2
+        x: 100
+        y: 24
+        width: 23
+        height: 23
+      alignment: 9
+      pivot: {x: 0.3043478, y: -0.17391305}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 29df4ab74b72a584f90d3e990d284af3
+      internalID: 1222789473
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boarhide_shield_one_handed_cast_13
+      rect:
+        serializedVersion: 2
+        x: 809
+        y: 25
         width: 23
         height: 22
       alignment: 9
@@ -1131,129 +1109,129 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 5cffba18df632ea438e946d491a547b6
-      internalID: 2067808026
+      spriteID: f8ba2558ca06c6e4db4daca0e205f7ef
+      internalID: -1655504059
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: fang_shield_one_handed_cast_15
+      name: boarhide_shield_one_handed_cast_14
       rect:
         serializedVersion: 2
-        x: 239
-        y: 1
-        width: 23
-        height: 21
-      alignment: 9
-      pivot: {x: 0.3043478, y: -0.2857143}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: f81affb69cd84374eaecd32fcc14fb24
-      internalID: 595417584
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: fang_shield_one_handed_cast_16
-      rect:
-        serializedVersion: 2
-        x: 50
-        y: 24
+        x: 834
+        y: 25
         width: 23
         height: 22
       alignment: 9
-      pivot: {x: 0.3043478, y: -0.27272728}
+      pivot: {x: 0.3043478, y: -0.22727273}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 71e3e07112b07b141b874807c48b67ee
-      internalID: -1883896357
+      spriteID: 65ca242d2bb90e44396cafcd0f7d181d
+      internalID: -818346142
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: fang_shield_one_handed_cast_17
-      rect:
-        serializedVersion: 2
-        x: 75
-        y: 24
-        width: 23
-        height: 22
-      alignment: 9
-      pivot: {x: 0.3043478, y: -0.27272728}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 337483e4b68475a46a8085a5f609317f
-      internalID: 1810343053
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: fang_shield_one_handed_cast_18
-      rect:
-        serializedVersion: 2
-        x: 264
-        y: 1
-        width: 23
-        height: 21
-      alignment: 9
-      pivot: {x: 0.3043478, y: -0.33333334}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 11b855eaa9eaca448a64bf0d98ce24e1
-      internalID: -802002786
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: fang_shield_one_handed_cast_19
-      rect:
-        serializedVersion: 2
-        x: 100
-        y: 24
-        width: 23
-        height: 22
-      alignment: 9
-      pivot: {x: 0.3043478, y: -0.3181818}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 05eff22eaa7e87f468291fbb65b34d21
-      internalID: -477926862
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: fang_shield_one_handed_cast_20
+      name: boarhide_shield_one_handed_cast_15
       rect:
         serializedVersion: 2
         x: 125
         y: 24
         width: 23
+        height: 23
+      alignment: 9
+      pivot: {x: 0.3043478, y: -0.2173913}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a53162149fba9eb43874213e46ab8bad
+      internalID: -1901509741
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boarhide_shield_one_handed_cast_16
+      rect:
+        serializedVersion: 2
+        x: 859
+        y: 25
+        width: 23
+        height: 22
+      alignment: 9
+      pivot: {x: 0.3043478, y: -0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1573419e8573961409d9ef3e7793370f
+      internalID: 1213536769
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boarhide_shield_one_handed_cast_17
+      rect:
+        serializedVersion: 2
+        x: 884
+        y: 25
+        width: 23
+        height: 22
+      alignment: 9
+      pivot: {x: 0.3043478, y: -0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: adeafe3f18134284db8f9a53bab1f055
+      internalID: -1139771386
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boarhide_shield_one_handed_cast_18
+      rect:
+        serializedVersion: 2
+        x: 150
+        y: 24
+        width: 23
+        height: 23
+      alignment: 9
+      pivot: {x: 0.3043478, y: -0.26086956}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3c79c77970fcd974581d6c19a972841c
+      internalID: -1271677399
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boarhide_shield_one_handed_cast_19
+      rect:
+        serializedVersion: 2
+        x: 909
+        y: 25
+        width: 23
         height: 22
       alignment: 9
       pivot: {x: 0.3043478, y: -0.3181818}
@@ -1263,40 +1241,62 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 654a54a9cd3b7e243bd7001dfb96e489
-      internalID: -1804536790
+      spriteID: 4acdf7b473d1a2a4a8ce7900bc8f4479
+      internalID: 522447363
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: fang_shield_one_handed_cast_21
+      name: boarhide_shield_one_handed_cast_20
       rect:
         serializedVersion: 2
-        x: 289
-        y: 1
+        x: 934
+        y: 25
         width: 23
-        height: 21
+        height: 22
       alignment: 9
-      pivot: {x: 0.3043478, y: -0.3809524}
+      pivot: {x: 0.3043478, y: -0.3181818}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 4c159099032a9d14f9bcf68be78f6f21
-      internalID: -467229807
+      spriteID: 9968a0a9ee2a7be4b92963841cc0b1af
+      internalID: -1207206202
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: fang_shield_one_handed_cast_22
+      name: boarhide_shield_one_handed_cast_21
       rect:
         serializedVersion: 2
-        x: 150
+        x: 175
         y: 24
+        width: 23
+        height: 23
+      alignment: 9
+      pivot: {x: 0.3043478, y: -0.3043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0d7f571b89c34b045ab4fcc96e6494c7
+      internalID: -1391108987
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boarhide_shield_one_handed_cast_22
+      rect:
+        serializedVersion: 2
+        x: 959
+        y: 25
         width: 23
         height: 22
       alignment: 9
@@ -1307,18 +1307,18 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 83792866df2ff3d4b9c42dcb4a01d7a3
-      internalID: -2019508458
+      spriteID: f82bc6601cd284d44a5cc534854c8b17
+      internalID: -1885253469
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: fang_shield_one_handed_cast_23
+      name: boarhide_shield_one_handed_cast_23
       rect:
         serializedVersion: 2
-        x: 830
-        y: 24
+        x: 465
+        y: 0
         width: 22
         height: 22
       alignment: 9
@@ -1329,40 +1329,40 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: f0687309a81a03944855f93776425838
-      internalID: -914090598
+      spriteID: feb53722dade00249b9e15138bb62fb1
+      internalID: -1007720301
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: fang_shield_one_handed_cast_24
+      name: boarhide_shield_one_handed_cast_24
       rect:
         serializedVersion: 2
-        x: 627
-        y: 1
+        x: 370
+        y: 24
         width: 22
-        height: 21
+        height: 23
       alignment: 9
-      pivot: {x: 0.8181818, y: -0.2857143}
+      pivot: {x: 0.8181818, y: -0.2173913}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 6e006c3af0123ec4cb1aaf47ba436814
-      internalID: -1384116746
+      spriteID: e2e7470a6cb49814f8e847a468c68bce
+      internalID: -467845033
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: fang_shield_one_handed_cast_25
+      name: boarhide_shield_one_handed_cast_25
       rect:
         serializedVersion: 2
-        x: 175
-        y: 24
+        x: 984
+        y: 25
         width: 23
         height: 22
       alignment: 9
@@ -1373,18 +1373,18 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 4acced3350006d346a84c938f7129712
-      internalID: 1120032512
+      spriteID: 0ecc199520e166d4f827ab28e041df0e
+      internalID: -1594061412
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: fang_shield_one_handed_cast_26
+      name: boarhide_shield_one_handed_cast_26
       rect:
         serializedVersion: 2
-        x: 854
-        y: 24
+        x: 489
+        y: 0
         width: 22
         height: 22
       alignment: 9
@@ -1395,18 +1395,18 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: da2061c6e1dea68488877ac08b4a0e43
-      internalID: -145045953
+      spriteID: 3f791e8be9c0885458c5e2d31e0e9b37
+      internalID: -1238909037
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: fang_shield_one_handed_sweep_0
+      name: boarhide_shield_one_handed_sweep_0
       rect:
         serializedVersion: 2
-        x: 200
-        y: 24
+        x: 0
+        y: 0
         width: 23
         height: 22
       alignment: 9
@@ -1417,284 +1417,284 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: b1a9ded36fedc704fb76b3ca70573f5f
-      internalID: 1618520357
+      spriteID: 3a170ee5a1452a544834f08607f2ad38
+      internalID: -350278181
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: fang_shield_one_handed_sweep_1
+      name: boarhide_shield_one_handed_sweep_1
       rect:
         serializedVersion: 2
-        x: 314
-        y: 1
+        x: 200
+        y: 24
         width: 23
-        height: 21
+        height: 23
       alignment: 9
-      pivot: {x: 1.1304348, y: -0.0952381}
+      pivot: {x: 1.1304348, y: -0.04347826}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 99ef2c9bb48971746ad6ae6abb556609
-      internalID: -748857237
+      spriteID: 80b0529dcd35bed47a949e963431059e
+      internalID: 2041117039
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: fang_shield_one_handed_sweep_2
+      name: boarhide_shield_one_handed_sweep_2
       rect:
         serializedVersion: 2
-        x: 651
-        y: 1
-        width: 22
-        height: 21
-      alignment: 9
-      pivot: {x: 1.1818181, y: -0.0952381}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 61bfa76cd3b985f40869b2881910c876
-      internalID: -329147638
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: fang_shield_one_handed_sweep_3
-      rect:
-        serializedVersion: 2
-        x: 675
-        y: 1
-        width: 22
-        height: 21
-      alignment: 9
-      pivot: {x: 1.0454545, y: -0.0952381}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: f05fdd82787ed524b87c33b2909e97a9
-      internalID: -999244550
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: fang_shield_one_handed_sweep_4
-      rect:
-        serializedVersion: 2
-        x: 699
-        y: 1
-        width: 22
-        height: 21
-      alignment: 9
-      pivot: {x: 0.90909094, y: -0.0952381}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: bb37ff44e58d0d8409b5b248c330b290
-      internalID: -1069958235
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: fang_shield_one_handed_sweep_5
-      rect:
-        serializedVersion: 2
-        x: 878
+        x: 394
         y: 24
         width: 22
-        height: 22
+        height: 23
       alignment: 9
-      pivot: {x: 0.72727275, y: -0.045454547}
+      pivot: {x: 1.1818181, y: -0.04347826}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 92669cbf60ec5624697100b1d2dcc5e6
-      internalID: 1199071808
+      spriteID: f105c1987d59fb0479f09e0bab2095a9
+      internalID: -1980453983
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: fang_shield_one_handed_sweep_6
-      rect:
-        serializedVersion: 2
-        x: 902
-        y: 24
-        width: 22
-        height: 22
-      alignment: 9
-      pivot: {x: 0.72727275, y: -0.045454547}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 7aa906bfa6b756541956c82567a1ed6d
-      internalID: -37783126
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: fang_shield_one_handed_sweep_7
-      rect:
-        serializedVersion: 2
-        x: 926
-        y: 24
-        width: 22
-        height: 22
-      alignment: 9
-      pivot: {x: 0.8181818, y: -0.045454547}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 24926a44167af1c4f9e7657de777535a
-      internalID: -1292536034
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: fang_shield_one_handed_spin_0
-      rect:
-        serializedVersion: 2
-        x: 189
-        y: 0
-        width: 18
-        height: 22
-      alignment: 9
-      pivot: {x: 1.2222222, y: -0.045454547}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 873eff3bbf0475f429558bd4552e441a
-      internalID: -996385468
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: fang_shield_one_handed_spin_1
-      rect:
-        serializedVersion: 2
-        x: 167
-        y: 0
-        width: 20
-        height: 22
-      alignment: 9
-      pivot: {x: 0.35, y: 0.045454547}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: a5249609ab536e443b99c3d04c0b0b73
-      internalID: 798211131
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: fang_shield_one_handed_spin_2
-      rect:
-        serializedVersion: 2
-        x: 209
-        y: 0
-        width: 14
-        height: 22
-      alignment: 9
-      pivot: {x: -0.64285713, y: -0.13636364}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 22621836dd12b54419ae345c66cd79a3
-      internalID: -1926618812
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: fang_shield_one_handed_spin_3
-      rect:
-        serializedVersion: 2
-        x: 795
-        y: 2
-        width: 22
-        height: 20
-      alignment: 9
-      pivot: {x: 0.4090909, y: -0.45}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: e423f083ce177674299f2620cd380def
-      internalID: 1294627868
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: fang_shield_one_handed_spin_4
+      name: boarhide_shield_one_handed_sweep_3
       rect:
         serializedVersion: 2
         x: 225
-        y: 0
-        width: 12
-        height: 22
+        y: 24
+        width: 23
+        height: 23
       alignment: 9
-      pivot: {x: 1.9166666, y: -0.22727273}
+      pivot: {x: 1, y: -0.04347826}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 4c991460d05a3e84985744da4654b254
-      internalID: 1639688664
+      spriteID: c324d37c0c9f1a641b419113fa347fa3
+      internalID: -1006149249
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: fang_shield_one_handed_spin_5
+      name: boarhide_shield_one_handed_sweep_4
       rect:
         serializedVersion: 2
-        x: 144
+        x: 418
+        y: 24
+        width: 22
+        height: 23
+      alignment: 9
+      pivot: {x: 0.90909094, y: -0.04347826}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 98808fea5dc06cd45aa4f50702ea4900
+      internalID: -1768047070
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boarhide_shield_one_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 513
+        y: 0
+        width: 22
+        height: 22
+      alignment: 9
+      pivot: {x: 0.72727275, y: -0.045454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2eb115f7eb5bb4e4883ad5fa8f21c6a7
+      internalID: -1972813481
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boarhide_shield_one_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 537
+        y: 0
+        width: 22
+        height: 22
+      alignment: 9
+      pivot: {x: 0.72727275, y: -0.045454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2cabaa58d9c6cde4f86f43ee9d3fc46e
+      internalID: 51778320
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boarhide_shield_one_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 25
+        y: 0
+        width: 23
+        height: 22
+      alignment: 9
+      pivot: {x: 0.82608694, y: -0.045454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a47bc19fb7f01a845bfab07e2c5b0943
+      internalID: -1652543699
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boarhide_shield_one_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 489
+        y: 24
+        width: 19
+        height: 23
+      alignment: 9
+      pivot: {x: 1.1578947, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6330a66d6311b81418bee179025e0f93
+      internalID: 1993064493
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boarhide_shield_one_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 705
         y: 0
         width: 21
         height: 22
+      alignment: 9
+      pivot: {x: 0.3809524, y: 0.045454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c2cef1974530b5a40b150dfde415aaae
+      internalID: -308218152
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boarhide_shield_one_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 510
+        y: 24
+        width: 11
+        height: 23
+      alignment: 9
+      pivot: {x: -0.8181818, y: -0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a68da8cdb10d5ba419e88a9cad4dbf5a
+      internalID: 1275640110
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boarhide_shield_one_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 802
+        y: 1
+        width: 22
+        height: 21
+      alignment: 9
+      pivot: {x: 0.4090909, y: -0.3809524}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b0a6168dac3f6634d8ff566f07db9cec
+      internalID: 1244333888
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boarhide_shield_one_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 523
+        y: 24
+        width: 9
+        height: 23
+      alignment: 9
+      pivot: {x: 2.1111112, y: -0.17391305}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7a45eedc6d350b847872dfea48657fbd
+      internalID: 1254895832
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boarhide_shield_one_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 466
+        y: 24
+        width: 21
+        height: 23
       alignment: 9
       pivot: {x: 1, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1703,18 +1703,18 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 0124401f0d61d1947becb1e482ae91bf
-      internalID: 314951651
+      spriteID: e09a940e099eed0449aa8942234928cd
+      internalID: 1946907282
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: fang_shield_one_handed_spin_6
+      name: boarhide_shield_one_handed_spin_6
       rect:
         serializedVersion: 2
-        x: 950
-        y: 24
+        x: 561
+        y: 0
         width: 22
         height: 22
       alignment: 9
@@ -1725,18 +1725,18 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: b0ab8d92819f9224196a3526cacee00d
-      internalID: 465624158
+      spriteID: e4d5b2ee388585146824907a68fdf120
+      internalID: -951720568
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: fang_shield_one_handed_heavy_0
+      name: boarhide_shield_one_handed_heavy_0
       rect:
         serializedVersion: 2
-        x: 225
-        y: 24
+        x: 50
+        y: 0
         width: 23
         height: 22
       alignment: 9
@@ -1747,18 +1747,18 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 10aad263625780d479a70d9acc216ff8
-      internalID: -1383168876
+      spriteID: 957409970e7bfb14d8c215a07efe01e1
+      internalID: 949443221
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: fang_shield_one_handed_heavy_1
+      name: boarhide_shield_one_handed_heavy_1
       rect:
         serializedVersion: 2
-        x: 974
-        y: 24
+        x: 585
+        y: 0
         width: 22
         height: 22
       alignment: 9
@@ -1769,40 +1769,40 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 2e745ec3e6e64804dbda254bcce7d1e8
-      internalID: 2047649577
+      spriteID: b04878573f143fe4ba7ab78cfc868e3f
+      internalID: 1780550250
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: fang_shield_one_handed_heavy_2
+      name: boarhide_shield_one_handed_heavy_2
       rect:
         serializedVersion: 2
-        x: 998
-        y: 24
-        width: 22
+        x: 75
+        y: 0
+        width: 23
         height: 22
       alignment: 9
-      pivot: {x: 1, y: -0.09090909}
+      pivot: {x: 0.95652175, y: -0.09090909}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 4e5ced6715a9e9049a6b79c444fc024c
-      internalID: -212763060
+      spriteID: 865d6c347b5c3ad419c2da5ed425b42e
+      internalID: -164650899
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: fang_shield_one_handed_heavy_3
+      name: boarhide_shield_one_handed_heavy_3
       rect:
         serializedVersion: 2
-        x: 250
-        y: 24
+        x: 100
+        y: 0
         width: 23
         height: 22
       alignment: 9
@@ -1813,39 +1813,39 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 881d3a7441442fc46b1b07b6babbc2c0
-      internalID: 1249200793
+      spriteID: 55a7747942b2d0348876a6edda6e5927
+      internalID: -1163640043
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: fang_shield_one_handed_heavy_4
+      name: boarhide_shield_one_handed_heavy_4
       rect:
         serializedVersion: 2
-        x: 723
-        y: 1
+        x: 442
+        y: 24
         width: 22
-        height: 21
+        height: 23
       alignment: 9
-      pivot: {x: 0.6818182, y: 0.0952381}
+      pivot: {x: 0.6818182, y: 0.13043478}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 2f79c86b28a8d264fa0dc985795b8b5b
-      internalID: 1769099980
+      spriteID: beb67448e43587b428d4b2e4f0b7cef1
+      internalID: 988288763
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: fang_shield_one_handed_heavy_5
+      name: boarhide_shield_one_handed_heavy_5
       rect:
         serializedVersion: 2
-        x: 0
+        x: 609
         y: 0
         width: 22
         height: 22
@@ -1857,18 +1857,18 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 6186d3cfa1f63934d81227db8a31c864
-      internalID: -998777011
+      spriteID: 71789a5f5e2fa9e488dc518d1f924e09
+      internalID: 737445432
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: fang_shield_one_handed_double_4
+      name: boarhide_shield_one_handed_double_4
       rect:
         serializedVersion: 2
-        x: 275
-        y: 24
+        x: 125
+        y: 0
         width: 23
         height: 22
       alignment: 9
@@ -1879,17 +1879,17 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: ccd175ac422ab0841acc484ad64d2c6b
-      internalID: -1819121784
+      spriteID: c1975a6ced3c0014fa69909a244e2f93
+      internalID: 448926465
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: fang_shield_one_handed_double_5
+      name: boarhide_shield_one_handed_double_5
       rect:
         serializedVersion: 2
-        x: 24
+        x: 633
         y: 0
         width: 22
         height: 22
@@ -1901,17 +1901,17 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: ed9ad177fc4f3d34780ef56dafc59100
-      internalID: -89341776
+      spriteID: 3b7373887ca1c3542afac2fee6ec7a52
+      internalID: 289760890
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: fang_shield_one_handed_double_6
+      name: boarhide_shield_one_handed_double_6
       rect:
         serializedVersion: 2
-        x: 48
+        x: 657
         y: 0
         width: 22
         height: 22
@@ -1923,39 +1923,17 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 71a7f3899a384b845a6c6f52c7ae5ff4
-      internalID: -771274417
+      spriteID: 537efac53e9d64e4ebdcbcdc0600e81e
+      internalID: -70203612
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: fang_shield_one_handed_double_7
+      name: boarhide_shield_one_handed_shout_0
       rect:
         serializedVersion: 2
-        x: 72
-        y: 0
-        width: 22
-        height: 22
-      alignment: 9
-      pivot: {x: 0.8181818, y: -0.045454547}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: f586ca34b1742194e8e6ad87c91f4de5
-      internalID: 2002885234
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: fang_shield_one_handed_shout_0
-      rect:
-        serializedVersion: 2
-        x: 96
+        x: 681
         y: 0
         width: 22
         height: 22
@@ -1967,18 +1945,18 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: ff58a297e84fb014f911af220cc4fecb
-      internalID: 286211278
+      spriteID: a9d2253dbea5029458a1adb3079f1d9d
+      internalID: -1687070219
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: fang_shield_one_handed_shout_1
+      name: boarhide_shield_one_handed_shout_1
       rect:
         serializedVersion: 2
-        x: 300
-        y: 24
+        x: 150
+        y: 0
         width: 23
         height: 22
       alignment: 9
@@ -1989,18 +1967,18 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: b2aef6f2dfb013a4abb93e88844dc73d
-      internalID: -781529064
+      spriteID: 076fa21d2ec948d44963914bd19c3949
+      internalID: -1957114922
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: fang_shield_one_handed_shout_2
+      name: boarhide_shield_one_handed_shout_2
       rect:
         serializedVersion: 2
-        x: 325
-        y: 24
+        x: 175
+        y: 0
         width: 23
         height: 22
       alignment: 9
@@ -2011,30 +1989,30 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: a748aab14d9bf6e4ca05b572f42deb2d
-      internalID: 2003828053
+      spriteID: b2e3454e43d490c4889af9507801c022
+      internalID: -90898050
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: fang_shield_one_handed_shout_3
+      name: boarhide_shield_one_handed_shout_3
       rect:
         serializedVersion: 2
-        x: 120
+        x: 200
         y: 0
-        width: 22
+        width: 23
         height: 22
       alignment: 9
-      pivot: {x: 0.95454544, y: -0.09090909}
+      pivot: {x: 0.9130435, y: -0.09090909}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: afe65933fd51c954398f31ea6e1da4d8
-      internalID: -526920140
+      spriteID: a11303ecb20155a43b05f66fd59aa855
+      internalID: -1051974509
       vertices: []
       indices: 
       edges: []
@@ -2043,7 +2021,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 94c67c2ed79f632449ff24e1c1c464fa
+    spriteID: c0d6adc9d5488204f9264e5281e1507e
     internalID: 0
     vertices: []
     indices: 
@@ -2053,83 +2031,82 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      fang_shield_one_handed_attack_0: -1442917096
-      fang_shield_one_handed_attack_1: -178402293
-      fang_shield_one_handed_attack_2: 1770997963
-      fang_shield_one_handed_attack_3: -1540210633
-      fang_shield_one_handed_attack_4: -187578144
-      fang_shield_one_handed_cast_0: 1785629937
-      fang_shield_one_handed_cast_1: -2027589804
-      fang_shield_one_handed_cast_10: 595966984
-      fang_shield_one_handed_cast_11: 318393138
-      fang_shield_one_handed_cast_12: -597028077
-      fang_shield_one_handed_cast_13: 2133729722
-      fang_shield_one_handed_cast_14: 2067808026
-      fang_shield_one_handed_cast_15: 595417584
-      fang_shield_one_handed_cast_16: -1883896357
-      fang_shield_one_handed_cast_17: 1810343053
-      fang_shield_one_handed_cast_18: -802002786
-      fang_shield_one_handed_cast_19: -477926862
-      fang_shield_one_handed_cast_2: 614475327
-      fang_shield_one_handed_cast_20: -1804536790
-      fang_shield_one_handed_cast_21: -467229807
-      fang_shield_one_handed_cast_22: -2019508458
-      fang_shield_one_handed_cast_23: -914090598
-      fang_shield_one_handed_cast_24: -1384116746
-      fang_shield_one_handed_cast_25: 1120032512
-      fang_shield_one_handed_cast_26: -145045953
-      fang_shield_one_handed_cast_3: 816282722
-      fang_shield_one_handed_cast_4: -279625524
-      fang_shield_one_handed_cast_5: -1351009669
-      fang_shield_one_handed_cast_6: -316549550
-      fang_shield_one_handed_cast_7: 1893244881
-      fang_shield_one_handed_cast_8: -1625108717
-      fang_shield_one_handed_cast_9: 125665750
-      fang_shield_one_handed_die_0: -400617391
-      fang_shield_one_handed_die_1: 924183062
-      fang_shield_one_handed_die_2: -1063732679
-      fang_shield_one_handed_die_3: -403928967
-      fang_shield_one_handed_double_4: -1819121784
-      fang_shield_one_handed_double_5: -89341776
-      fang_shield_one_handed_double_6: -771274417
-      fang_shield_one_handed_double_7: 2002885234
-      fang_shield_one_handed_heavy_0: -1383168876
-      fang_shield_one_handed_heavy_1: 2047649577
-      fang_shield_one_handed_heavy_2: -212763060
-      fang_shield_one_handed_heavy_3: 1249200793
-      fang_shield_one_handed_heavy_4: 1769099980
-      fang_shield_one_handed_heavy_5: -998777011
-      fang_shield_one_handed_idle_0: -1479137997
-      fang_shield_one_handed_idle_1: -802535135
-      fang_shield_one_handed_idle_2: -340718633
-      fang_shield_one_handed_ready_0: 1476977231
-      fang_shield_one_handed_ready_1: -2006746223
-      fang_shield_one_handed_ready_2: -940416758
-      fang_shield_one_handed_shout_0: 286211278
-      fang_shield_one_handed_shout_1: -781529064
-      fang_shield_one_handed_shout_2: 2003828053
-      fang_shield_one_handed_shout_3: -526920140
-      fang_shield_one_handed_spin_0: -996385468
-      fang_shield_one_handed_spin_1: 798211131
-      fang_shield_one_handed_spin_2: -1926618812
-      fang_shield_one_handed_spin_3: 1294627868
-      fang_shield_one_handed_spin_4: 1639688664
-      fang_shield_one_handed_spin_5: 314951651
-      fang_shield_one_handed_spin_6: 465624158
-      fang_shield_one_handed_sweep_0: 1618520357
-      fang_shield_one_handed_sweep_1: -748857237
-      fang_shield_one_handed_sweep_2: -329147638
-      fang_shield_one_handed_sweep_3: -999244550
-      fang_shield_one_handed_sweep_4: -1069958235
-      fang_shield_one_handed_sweep_5: 1199071808
-      fang_shield_one_handed_sweep_6: -37783126
-      fang_shield_one_handed_sweep_7: -1292536034
-      fang_shield_one_handed_walk_0: -193488225
-      fang_shield_one_handed_walk_1: -2006691855
-      fang_shield_one_handed_walk_2: 1719836829
-      fang_shield_one_handed_walk_3: -821059265
-      fang_shield_one_handed_walk_4: -1341451951
-      fang_shield_one_handed_walk_5: 2088648472
+      boarhide_shield_one_handed_attack_0: -762134235
+      boarhide_shield_one_handed_attack_1: -1939891599
+      boarhide_shield_one_handed_attack_2: -1783196335
+      boarhide_shield_one_handed_attack_3: 1265023606
+      boarhide_shield_one_handed_attack_4: -307003540
+      boarhide_shield_one_handed_cast_0: 1208624371
+      boarhide_shield_one_handed_cast_1: -1790510546
+      boarhide_shield_one_handed_cast_10: -1374144513
+      boarhide_shield_one_handed_cast_11: 191827705
+      boarhide_shield_one_handed_cast_12: 1222789473
+      boarhide_shield_one_handed_cast_13: -1655504059
+      boarhide_shield_one_handed_cast_14: -818346142
+      boarhide_shield_one_handed_cast_15: -1901509741
+      boarhide_shield_one_handed_cast_16: 1213536769
+      boarhide_shield_one_handed_cast_17: -1139771386
+      boarhide_shield_one_handed_cast_18: -1271677399
+      boarhide_shield_one_handed_cast_19: 522447363
+      boarhide_shield_one_handed_cast_2: 2022112603
+      boarhide_shield_one_handed_cast_20: -1207206202
+      boarhide_shield_one_handed_cast_21: -1391108987
+      boarhide_shield_one_handed_cast_22: -1885253469
+      boarhide_shield_one_handed_cast_23: -1007720301
+      boarhide_shield_one_handed_cast_24: -467845033
+      boarhide_shield_one_handed_cast_25: -1594061412
+      boarhide_shield_one_handed_cast_26: -1238909037
+      boarhide_shield_one_handed_cast_3: 926826466
+      boarhide_shield_one_handed_cast_4: -954573721
+      boarhide_shield_one_handed_cast_5: 1343107073
+      boarhide_shield_one_handed_cast_6: -958308616
+      boarhide_shield_one_handed_cast_7: -1923685973
+      boarhide_shield_one_handed_cast_8: -2033086247
+      boarhide_shield_one_handed_cast_9: -2078839960
+      boarhide_shield_one_handed_die_0: 446994796
+      boarhide_shield_one_handed_die_1: 164396125
+      boarhide_shield_one_handed_die_2: -538239146
+      boarhide_shield_one_handed_die_3: 1864671254
+      boarhide_shield_one_handed_double_4: 448926465
+      boarhide_shield_one_handed_double_5: 289760890
+      boarhide_shield_one_handed_double_6: -70203612
+      boarhide_shield_one_handed_heavy_0: 949443221
+      boarhide_shield_one_handed_heavy_1: 1780550250
+      boarhide_shield_one_handed_heavy_2: -164650899
+      boarhide_shield_one_handed_heavy_3: -1163640043
+      boarhide_shield_one_handed_heavy_4: 988288763
+      boarhide_shield_one_handed_heavy_5: 737445432
+      boarhide_shield_one_handed_idle_0: 1041563456
+      boarhide_shield_one_handed_idle_1: 765494536
+      boarhide_shield_one_handed_idle_2: 837041310
+      boarhide_shield_one_handed_ready_0: 920735922
+      boarhide_shield_one_handed_ready_1: -893623177
+      boarhide_shield_one_handed_ready_2: 2046027450
+      boarhide_shield_one_handed_shout_0: -1687070219
+      boarhide_shield_one_handed_shout_1: -1957114922
+      boarhide_shield_one_handed_shout_2: -90898050
+      boarhide_shield_one_handed_shout_3: -1051974509
+      boarhide_shield_one_handed_spin_0: 1993064493
+      boarhide_shield_one_handed_spin_1: -308218152
+      boarhide_shield_one_handed_spin_2: 1275640110
+      boarhide_shield_one_handed_spin_3: 1244333888
+      boarhide_shield_one_handed_spin_4: 1254895832
+      boarhide_shield_one_handed_spin_5: 1946907282
+      boarhide_shield_one_handed_spin_6: -951720568
+      boarhide_shield_one_handed_sweep_0: -350278181
+      boarhide_shield_one_handed_sweep_1: 2041117039
+      boarhide_shield_one_handed_sweep_2: -1980453983
+      boarhide_shield_one_handed_sweep_3: -1006149249
+      boarhide_shield_one_handed_sweep_4: -1768047070
+      boarhide_shield_one_handed_sweep_5: -1972813481
+      boarhide_shield_one_handed_sweep_6: 51778320
+      boarhide_shield_one_handed_sweep_7: -1652543699
+      boarhide_shield_one_handed_walk_0: -1566308226
+      boarhide_shield_one_handed_walk_1: -65627667
+      boarhide_shield_one_handed_walk_2: 1388939845
+      boarhide_shield_one_handed_walk_3: -855090935
+      boarhide_shield_one_handed_walk_4: -1649097520
+      boarhide_shield_one_handed_walk_5: -606681871
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

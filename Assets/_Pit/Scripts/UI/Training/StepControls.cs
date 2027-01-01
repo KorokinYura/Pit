@@ -25,18 +25,19 @@ namespace Pit.UI.Training
         public bool NeedsMaterials { get; }
 
         /// <summary>The same list every time for the same controls.</summary>
+        /// <param name="isSelected">A character is selected.</param>
         /// <param name="isThere">The watched group is in the objective's location.</param>
         /// <param name="isInVillage">A living character is in the village.</param>
         /// <param name="areMaterialsStored">The stash holds what the quest before gave.</param>
         /// <param name="isGroupOut">One of the player's groups is in a location, watched or not, also with nobody alive.</param>
         /// <param name="met">The quest's objectives that are met, a bit each from the first.</param>
-        public TrainingControl[] While(bool isAuto, bool isThere, bool isInVillage, bool areMaterialsStored, bool isGroupOut, int met)
+        public TrainingControl[] While(bool isSelected, bool isAuto, bool isThere, bool isInVillage, bool areMaterialsStored, bool isGroupOut, int met)
         {
             int left = 0;
             bool givesWay = false;
             for (int i = 0; i < _controls.Length; i++)
             {
-                if (IsLeft(_controls[i], isThere, isInVillage, areMaterialsStored, isGroupOut, met))
+                if (IsLeft(_controls[i], isSelected, isThere, isInVillage, areMaterialsStored, isGroupOut, met))
                 {
                     left |= 1 << i;
                     givesWay |= isAuto && _controls[i].NeedsManual;
@@ -52,9 +53,11 @@ namespace Pit.UI.Training
             return list;
         }
 
-        private bool IsLeft(TrainingControl control, bool isThere, bool isInVillage, bool areMaterialsStored, bool isGroupOut, int met)
+        private bool IsLeft(TrainingControl control, bool isSelected, bool isThere, bool isInVillage, bool areMaterialsStored, bool isGroupOut, int met)
         {
-            return !(control.LeadsToObjective && isThere)
+            return !(control.NeedsSelected && !isSelected)
+                && !(control.UntilSelected && isSelected)
+                && !(control.LeadsToObjective && isThere)
                 && !(control.LeadsToVillage && isInVillage)
                 && !(control.WorksInVillage && !isInVillage)
                 && !(control.UntilMaterialsStored && areMaterialsStored)

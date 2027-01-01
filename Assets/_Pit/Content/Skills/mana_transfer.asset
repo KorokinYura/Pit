@@ -1,0 +1,153 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6d3da698e84db4c45a2b84daf4ffd28d, type: 3}
+  m_Name: mana_transfer
+  m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.SkillAsset
+  DisplayName: Mana transfer
+  Description: Gives mana to a member of the group who doesn't know this skill.
+  Icon: {fileID: 21300000, guid: 43f27d14ab3ae0a4981e7106e4400544, type: 3}
+  Category: 30
+  Motion: 20
+  CastClip:
+  - {fileID: 1854531090, guid: f75cba02eeb67b44a9b3b89007b834d4, type: 3}
+  - {fileID: -70079468, guid: f75cba02eeb67b44a9b3b89007b834d4, type: 3}
+  - {fileID: -328079409, guid: f75cba02eeb67b44a9b3b89007b834d4, type: 3}
+  - {fileID: 1908214167, guid: f75cba02eeb67b44a9b3b89007b834d4, type: 3}
+  - {fileID: 1717103495, guid: f75cba02eeb67b44a9b3b89007b834d4, type: 3}
+  - {fileID: -528475637, guid: f75cba02eeb67b44a9b3b89007b834d4, type: 3}
+  - {fileID: -29457669, guid: f75cba02eeb67b44a9b3b89007b834d4, type: 3}
+  - {fileID: -2047317326, guid: f75cba02eeb67b44a9b3b89007b834d4, type: 3}
+  - {fileID: -1211547209, guid: f75cba02eeb67b44a9b3b89007b834d4, type: 3}
+  - {fileID: 1116209842, guid: f75cba02eeb67b44a9b3b89007b834d4, type: 3}
+  - {fileID: 1148915972, guid: f75cba02eeb67b44a9b3b89007b834d4, type: 3}
+  - {fileID: -2101557975, guid: f75cba02eeb67b44a9b3b89007b834d4, type: 3}
+  - {fileID: 845126167, guid: f75cba02eeb67b44a9b3b89007b834d4, type: 3}
+  - {fileID: -1688741412, guid: f75cba02eeb67b44a9b3b89007b834d4, type: 3}
+  - {fileID: -2137199943, guid: f75cba02eeb67b44a9b3b89007b834d4, type: 3}
+  - {fileID: 2008623206, guid: f75cba02eeb67b44a9b3b89007b834d4, type: 3}
+  - {fileID: 604151020, guid: f75cba02eeb67b44a9b3b89007b834d4, type: 3}
+  - {fileID: -1666864502, guid: f75cba02eeb67b44a9b3b89007b834d4, type: 3}
+  - {fileID: -1700181827, guid: f75cba02eeb67b44a9b3b89007b834d4, type: 3}
+  - {fileID: -722083065, guid: f75cba02eeb67b44a9b3b89007b834d4, type: 3}
+  - {fileID: -415626783, guid: f75cba02eeb67b44a9b3b89007b834d4, type: 3}
+  - {fileID: 122090052, guid: f75cba02eeb67b44a9b3b89007b834d4, type: 3}
+  - {fileID: 1826992093, guid: f75cba02eeb67b44a9b3b89007b834d4, type: 3}
+  - {fileID: 570375174, guid: f75cba02eeb67b44a9b3b89007b834d4, type: 3}
+  - {fileID: 551721543, guid: f75cba02eeb67b44a9b3b89007b834d4, type: 3}
+  - {fileID: 275362111, guid: f75cba02eeb67b44a9b3b89007b834d4, type: 3}
+  - {fileID: -652097695, guid: f75cba02eeb67b44a9b3b89007b834d4, type: 3}
+  - {fileID: -1645582611, guid: f75cba02eeb67b44a9b3b89007b834d4, type: 3}
+  - {fileID: 723389470, guid: f75cba02eeb67b44a9b3b89007b834d4, type: 3}
+  - {fileID: -525035142, guid: f75cba02eeb67b44a9b3b89007b834d4, type: 3}
+  - {fileID: -1679558238, guid: f75cba02eeb67b44a9b3b89007b834d4, type: 3}
+  - {fileID: 430684998, guid: f75cba02eeb67b44a9b3b89007b834d4, type: 3}
+  - {fileID: -1564887236, guid: f75cba02eeb67b44a9b3b89007b834d4, type: 3}
+  - {fileID: -1636707710, guid: f75cba02eeb67b44a9b3b89007b834d4, type: 3}
+  - {fileID: -499592443, guid: f75cba02eeb67b44a9b3b89007b834d4, type: 3}
+  - {fileID: 3237847, guid: f75cba02eeb67b44a9b3b89007b834d4, type: 3}
+  - {fileID: 1279904266, guid: f75cba02eeb67b44a9b3b89007b834d4, type: 3}
+  - {fileID: -193887079, guid: f75cba02eeb67b44a9b3b89007b834d4, type: 3}
+  - {fileID: -816639720, guid: f75cba02eeb67b44a9b3b89007b834d4, type: 3}
+  - {fileID: -1080052852, guid: f75cba02eeb67b44a9b3b89007b834d4, type: 3}
+  CastCircle: []
+  FallClip:
+    Frames: []
+    FramesPerSecond: 8
+  Target: 20
+  Range: 5
+  MinRange: 0
+  CooldownTicks: 100
+  ManaCost: 10
+  DamagePercent: 0
+  MagicDamagePercent: 0
+  Kind: 10
+  ImpactTicks: 20
+  HitCount: 1
+  HitIntervalTicks: 0
+  ProjectileSpeed: 0
+  NeedsClearLine: 0
+  ProjectileClip:
+    Frames: []
+    FramesPerSecond: 8
+  HitClip:
+    Frames: []
+    FramesPerSecond: 8
+  AreaRadius: 0
+  ConeAngle: 0
+  MaxTargets: 0
+  AreaClip:
+    Ground: []
+    Strips: []
+    FramesPerSecond: 20
+  ConeClips: []
+  Effect: {fileID: 0}
+  EffectChancePermille: 1000
+  StrikesWhoComesNear: 0
+  PushDistance: 0
+  ChargeSpeed: 0
+  HealPercent: 0
+  HealAmount: 0
+  HealMagicPercent: 0
+  ManaPercent: 0
+  ManaAmount: 20
+  SkipsItsKnowers: 1
+  LeastInNeed: 1
+  RevivePercent: 0
+  IsPassive: 0
+  PassiveModifiers: []
+  InventorySlotBonus: 0
+  AllowsDualWield: 0
+  UpgradedSkill: {fileID: 0}
+  ExtraHits: 0
+  ExtraAreaRadius: 0
+  ExtraEffect: {fileID: 0}
+  UpgradedName: 
+  IsToggle: 0
+  ToggleGroup: 
+  ManaDrain: 0
+  Weapons: 0
+  Armors: 0
+  Raises:
+  - Level: 5
+    GoldCost: 400
+    Book: {fileID: 0}
+    Range: 0
+    CooldownTicks: 100
+    ManaCost: 15
+    ManaDrain: 0
+    DamagePercent: 0
+    MagicDamagePercent: 0
+    HealPercent: 0
+    HealAmount: 0
+    HealMagicPercent: 0
+    ManaPercent: 0
+    ManaAmount: 30
+    RevivePercent: 0
+    EffectPowerPercent: 100
+    PassiveModifiers: []
+  - Level: 8
+    GoldCost: 1000
+    Book: {fileID: 0}
+    Range: 0
+    CooldownTicks: 100
+    ManaCost: 20
+    ManaDrain: 0
+    DamagePercent: 0
+    MagicDamagePercent: 0
+    HealPercent: 0
+    HealAmount: 0
+    HealMagicPercent: 0
+    ManaPercent: 0
+    ManaAmount: 40
+    RevivePercent: 0
+    EffectPowerPercent: 100
+    PassiveModifiers: []

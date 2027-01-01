@@ -495,6 +495,7 @@ namespace Pit.Tests.Combat
 
             Assert.That(Hp(sim, hero), Is.EqualTo(98));
             Assert.That(sim.EntityManager.GetComponentData<LastDamagedBy>(hero).Source, Is.EqualTo(Entity.Null));
+            Assert.That(sim.EntityManager.GetComponentData<LastBlow>(hero).Tick, Is.Not.Zero, "a blow all the same");
         }
 
         /// <summary>

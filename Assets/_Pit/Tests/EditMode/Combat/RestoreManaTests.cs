@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using Pit.Sim.Combat;
@@ -15,7 +16,7 @@ using Unity.Transforms;
 
 namespace Pit.Tests.Combat
 {
-    /// <summary>A skill level's ManaPercent: a share of each target's max mana (100 here) back at the impact. Nothing regenerates.</summary>
+    /// <summary>A skill level's ManaPercent and ManaAmount: a share of each target's max mana (100 here) and points of it back at the impact. Nothing regenerates.</summary>
     public sealed class RestoreManaTests
     {
         private const string Potion = "mana_potion";
@@ -148,15 +149,77 @@ namespace Pit.Tests.Combat
             Assert.That(Events(sim), Is.Empty, "gone with its tick");
         }
 
-        /// <summary>A share rounds down, but a skill that restores mana gives at least a point; a huge maximum doesn't overflow.</summary>
-        [TestCase(100, 40, 40)]
-        [TestCase(105, 33, 34)]
-        [TestCase(2, 10, 1)]
-        [TestCase(100, 0, 0)]
-        [TestCase(int.MaxValue, 100, int.MaxValue)]
-        public void CalculateManaRestore_ShareOfMax(int maxMana, int percent, int expected)
+        /// <summary>A flat restore gives its level's points for its level's cost, keeps the hundredths below the maximum and never goes above it.</summary>
+        [TestCase(1, 10, 30, 30, 90)]
+        [TestCase(2, 10, 40, 30, 85)]
+        [TestCase(3, 10, 50, 30, 80)]
+        [TestCase(3, 90, 100, 0, 80)]
+        public void FlatRestore_PointsOfItsLevel(int level, int before, int expected, int expectedFraction, int giversMana)
         {
-            Assert.That(new TestConfig().CreateCombatRules().CalculateManaRestore(maxMana, percent), Is.EqualTo(expected));
+            using var sim = Started(new ManaTransferContent().Add(new TestContent().Create()));
+            var giver = sim.Hire("giver", "warrior");
+            var taker = sim.Hire("taker", "warrior");
+            sim.SetKnownLevel(giver, ManaTransferContent.Transfer, level);
+            sim.SendGroup(sim.CreateGroup(giver, taker), "arena");
+            sim.SetMana(taker, before, fraction: 30);
+
+            sim.OrderSkill(giver, ManaTransferContent.Transfer, taker);
+            sim.Tick();
+
+            Assert.That(ManaOf(sim, taker), Is.EqualTo(new Mana { Current = expected, Fraction = expectedFraction }));
+            Assert.That(ManaOf(sim, giver).Current, Is.EqualTo(giversMana));
+        }
+
+        /// <summary>An ally that learns the skill during the cast gets nothing when it lands, and the giver's mana stays spent.</summary>
+        [Test]
+        public void FlatRestore_TakerLearnsItDuringTheCast_None([Values] bool learns)
+        {
+            const int castTicks = 20;
+            var content = new ManaTransferContent().Add(new TestContent().Create());
+            content.Skills.Find(skill => skill.Key == ManaTransferContent.Transfer).ImpactTicks = castTicks;
+            using var sim = Started(content);
+            var giver = sim.Hire("giver", "warrior");
+            var taker = sim.Hire("taker", "warrior");
+            sim.SetKnownLevel(giver, ManaTransferContent.Transfer, 1);
+            sim.SendGroup(sim.CreateGroup(giver, taker), "arena");
+            sim.SetMana(taker, 10);
+
+            sim.OrderSkill(giver, ManaTransferContent.Transfer, taker);
+            sim.Tick();
+            Assert.That(ManaOf(sim, giver).Current, Is.EqualTo(90), "spent at the start");
+            if (learns)
+            {
+                sim.SetKnownLevel(taker, ManaTransferContent.Transfer, 1);
+            }
+
+            var given = new List<(Entity, int)>();
+            for (int tick = 0; tick < castTicks + 5; tick++)
+            {
+                sim.Tick();
+                given.AddRange(Events(sim).Where(restored => !restored.IsRegeneration).Select(restored => (restored.Target, restored.Amount)));
+            }
+
+            Assert.That(given, Is.EqualTo(learns ? new (Entity, int)[0] : new[] { (taker, ManaTransferContent.ManaAmount) }));
+            Assert.That(ManaOf(sim, giver).Current, Is.LessThan(100), "not given back; some may have regenerated");
+        }
+
+        /// <summary>
+        /// A share rounds down and the points are added to it; a skill that restores mana gives at least a point; a huge maximum
+        /// doesn't overflow.
+        /// </summary>
+        [TestCase(100, 40, 0, 40)]
+        [TestCase(105, 33, 0, 34)]
+        [TestCase(2, 10, 0, 1)]
+        [TestCase(100, 0, 0, 0)]
+        [TestCase(int.MaxValue, 100, 0, int.MaxValue)]
+        [TestCase(100, 0, 20, 20)]
+        [TestCase(0, 0, 20, 20)]
+        [TestCase(105, 33, 5, 39)]
+        [TestCase(2, 10, 5, 5)]
+        [TestCase(int.MaxValue, 100, int.MaxValue, int.MaxValue)]
+        public void CalculateManaRestore_ShareOfMaxAndPoints(int maxMana, int percent, int amount, int expected)
+        {
+            Assert.That(new TestConfig().CreateCombatRules().CalculateManaRestore(maxMana, percent, amount), Is.EqualTo(expected));
         }
 
         private SimTestWorld Started(ContentDefinitions? content = null)

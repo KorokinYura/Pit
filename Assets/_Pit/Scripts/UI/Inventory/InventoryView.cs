@@ -103,12 +103,14 @@ namespace Pit.UI.Inventory
         /// <summary>Draws what changed since the last draw.</summary>
         public void Draw(ObservableData<ItemsSnapshot> data)
         {
-            if (data.Version == _version)
+            // Both versions only grow, so their sum changes when either did.
+            uint version = data.Version + _looks.Version;
+            if (version == _version)
             {
                 return;
             }
 
-            _version = data.Version;
+            _version = version;
             var items = data.Value;
             DrawTitle(items.Name);
             var layout = default(EquipmentLayout);

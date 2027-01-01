@@ -53,7 +53,8 @@ namespace Pit.Tests.PlayMode
     /// smaller screen is EditMode's to check) and at DefaultZoom, whatever ran before (Yura, 2026-12-23),
     /// with the canvas of that size, drawn by the camera (an overlay would have the batchmode screen's
     /// size), and again with the groups window open on a group's settings, with the character windows
-    /// open and with every character's path drawn, each set under its own ceilings. At the end it saves
+    /// open, with every character's path drawn and with every warrior under manual control and attacked, so that its two
+    /// marks show, each set under its own ceilings. At the end it saves
     /// a picture of the interface (TestResults/group-panel-*.png) and of the groups window's four views
     /// (groups-window-*.png), and of the paths drawn while four warriors walk (Plan 05 Task 23c, path-lines-*.png). The
     /// hired characters are gone afterwards. Run it through tools/run-editmode-tests.ps1 -Platform PlayMode.
@@ -98,6 +99,10 @@ namespace Pit.Tests.PlayMode
         // times the highest measured p99 of 1000 tick frames (21.79 ms at 1366x768, the full PlayMode runs of 2026-12-19,
         // measurements.md), rounded up; Yura's OK 2026-12-19.
         private const double PathsTickFrameP99CeilingMs = 33.0;
+        // At least so many marks of attacked members in every measured frame: the selected one has none.
+        private const int MinAttacked = GroupCount * GroupSize / 2;
+        // Turns of the blink in the set: 500 tick frames are 50 s, a turn is well under 1 s.
+        private const int MinBlinks = 20;
         // A bar redraws at any change.
         private const int HealthChange = 5;
         private const int PoisonHit = 3;
@@ -148,6 +153,8 @@ namespace Pit.Tests.PlayMode
         // The ticks in which the mana the panel shows changed.
         private int _changedManaTicks;
         private CameraScreen? _screen;
+        // What a set had to show and didn't, said at the test's end: failing at once, it would hide every broken ceiling.
+        private readonly List<string> _unshown = new List<string>();
         // The steady window sets' tick frames, checked at the test's end: label, average, p99, the p99's ceiling.
         private readonly List<(string Label, double Average, double P99, double P99Ceiling)> _checks = new List<(string Label, double Average, double P99, double P99Ceiling)>();
 
@@ -162,6 +169,7 @@ namespace Pit.Tests.PlayMode
         {
             _timeScale = Time.timeScale;
             _checks.Clear();
+            _unshown.Clear();
         }
 
         /// <summary>
@@ -243,7 +251,7 @@ namespace Pit.Tests.PlayMode
             _zoomBefore = _game.SetZoom(zoom);
             yield return CreateGroups();
             yield return SendGroups(_game.FindLocation(watched.Index).DefinitionId);
-            PutEffectsOn();
+            PutEffectsOn(_warriors);
 
             var panel = container.Resolve<GroupPanelView>();
             yield return _game.NextTick();
@@ -265,6 +273,7 @@ namespace Pit.Tests.PlayMode
             yield return MeasureSettings(container);
             yield return MeasureCharacterWindows(container);
             yield return MeasurePaths(container);
+            yield return MeasureByHand(container);
             Assert.That(_camera!.orthographicSize, Is.EqualTo(zoom).Within(0.001f), "every set was drawn at the default zoom");
             yield return EnhancementPictures(container);
             yield return PrepareForPicture(panel);
@@ -282,7 +291,13 @@ namespace Pit.Tests.PlayMode
                 Under(broken, $"the p99 of the tick frames with {check.Label}", check.P99, check.P99Ceiling);
             }
 
+            foreach (string unshown in _unshown)
+            {
+                TestContext.WriteLine($"[Perf] not shown: {unshown}");
+            }
+
             Assert.That(broken, Is.Empty, "the ceilings the frames broke");
+            Assert.That(_unshown, Is.Empty, "what the sets had to show");
         }
 
         /// <summary>Adds a broken ceiling to <paramref name="broken"/>: its label, the measured time and the ceiling.</summary>
@@ -603,6 +618,126 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
+        /// Prints the fight's frames with every warrior under manual control, the fallen ones raised first, with their effects, and
+        /// all kept alive: each has the hand, and each that is hit but the selected one the blinking mark (<see cref="ChangeVitals"/>
+        /// hits all of them). Under the fight's ceilings; those and what it had to show are checked at the test's end. The last set, so
+        /// that it changes nothing for the others. Everyone is on autobattle after.
+        /// </summary>
+        private IEnumerator MeasureByHand(IObjectResolver container)
+        {
+            var entityManager = _game.World.EntityManager;
+            var sender = container.Resolve<ISimCommandSender>();
+            var clock = container.Resolve<TickClock>();
+            var groups = Groups();
+            var fallen = _warriors.Where(warrior => !IsAlive(warrior)).ToArray();
+            foreach (var warrior in fallen)
+            {
+                entityManager.AddComponentData(entityManager.CreateEntity(), new ReviveRequest { Character = warrior, Percent = 100 });
+            }
+
+            // Nobody else falls meanwhile.
+            KeepAlive();
+            yield return Wait(() => fallen.All(IsAlive));
+            // A fall took them.
+            PutEffectsOn(fallen.Where(IsAlive).ToArray());
+            KeepAlive();
+            try
+            {
+                Array.ForEach(_warriors, warrior => sender.SetControlMode(warrior, ControlMode.Manual));
+                yield return Wait(() => _warriors.All(warrior => entityManager.GetComponentData<Control>(warrior).Mode == ControlMode.Manual));
+                yield return _game.NextTick();
+                yield return null;
+                var members = container.Resolve<GroupPanelView>().Groups.SelectMany(group => group.Members).Where(member => member.gameObject.activeInHierarchy).ToArray();
+                Expect("members with the hand", members.Count(member => member.ByHand.enabled), _warriors.Length);
+                Array.ForEach(_warriors, warrior => Damage(warrior, HealthChange));
+                yield return Wait(() => members.Count(member => member.Attacked.enabled) >= MinAttacked);
+                Expect($"marks of attacked members within {StepSeconds} s of a blow at every warrior", members.Count(member => member.Attacked.enabled), MinAttacked);
+
+                int frameCount = 0;
+                int measured = 0;
+                int fewest = int.MaxValue;
+                int blinks = 0;
+                Sprite? sprite = null;
+                // The measured frames in which the blink turned: most have no tick, so the ceilings don't see them.
+                var turned = new List<double>(WindowTickFrames);
+                using var frames = new RenderedFrames(_game, _camera!, _width, _height, WindowCapacity, WindowTickFrames);
+                yield return MeasureFight(frames, WarmUpFrames, Look);
+                Check("every warrior under manual control", frames, TickFrameP99CeilingMs);
+                string turns = turned.Count > 0 ? $"average {turned.Average():F2} ms, worst {turned.Max():F2} ms" : "none";
+                TestContext.WriteLine($"[Perf] the same with every warrior under manual control at {frames.Width}x{frames.Height} pixels ({fallen.Length} raised before it, at least {fewest} marks of attacked members in a frame, {blinks} turns of the blink, the {turned.Count} measured frames with one: {turns}), after {WarmUpFrames} frames, {frames.FrameMs.Count} frames: {Steady(frames)}");
+                Expect("marks of attacked members in every measured frame", fewest, MinAttacked);
+                Expect("turns of the blink", blinks, MinBlinks);
+
+                // Plain loops: nothing allocates in a measured frame.
+                void Look()
+                {
+                    if (clock.IsNewTick)
+                    {
+                        // The frame after a measured tick isn't measured.
+                        KeepAlive();
+                    }
+
+                    if (++frameCount <= WarmUpFrames)
+                    {
+                        return;
+                    }
+
+                    int shown = 0;
+                    Sprite? now = null;
+                    for (int i = 0; i < members.Length; i++)
+                    {
+                        if (members[i].Attacked.enabled)
+                        {
+                            shown++;
+                            now = members[i].Attacked.sprite;
+                        }
+                    }
+
+                    fewest = Math.Min(fewest, shown);
+                    bool isMeasured = frames.FrameMs.Count > measured;
+                    measured = frames.FrameMs.Count;
+                    if (now == null || now == sprite)
+                    {
+                        return;
+                    }
+
+                    // The first picture seen is no turn.
+                    if (sprite != null)
+                    {
+                        blinks++;
+                        if (isMeasured)
+                        {
+                            turned.Add(frames.FrameMs[^1]);
+                        }
+                    }
+
+                    sprite = now;
+                }
+            }
+            finally
+            {
+                Array.ForEach(_warriors, warrior => sender.SetControlMode(warrior, ControlMode.Auto));
+            }
+
+            void KeepAlive()
+            {
+                foreach (var group in groups)
+                {
+                    _game.RestoreHealth(group, belowPercent: 50);
+                }
+            }
+        }
+
+        /// <summary>Keeps for the test's end that a set showed fewer of something than it had to.</summary>
+        private void Expect(string what, int shown, int least)
+        {
+            if (shown < least)
+            {
+                _unshown.Add($"{what}: {shown}, not {least} or more");
+            }
+        }
+
+        /// <summary>
         /// Closes every window and opens them again in the frames they were first opened in, their views taken from the pools,
         /// <see cref="Reopenings"/> times: prints those frames on their own, whether each had a simulation tick, and each
         /// set's median and maximum, with no ceiling (Plan 05 Task 14f).
@@ -765,7 +900,7 @@ namespace Pit.Tests.PlayMode
             _game.World.EntityManager.SetComponentData(rulesHolder, rules);
         }
 
-        /// <summary>Hires the warriors, for gold it adds, and groups them in the hub, while time runs.</summary>
+        /// <summary>Hires the warriors, for gold it adds, switches them to autobattle and groups them in the hub, while time runs.</summary>
         private IEnumerator CreateGroups()
         {
             var sender = _game.Container.Resolve<ISimCommandSender>();
@@ -780,7 +915,9 @@ namespace Pit.Tests.PlayMode
             display.ShowDamageNumbers = false;
             display.ShowHealNumbers = false;
             Set(new ActiveCharacterLimit { Value = GroupCount * GroupSize + 1 });
-            Set(new PlayerWallet { Gold = long.MaxValue / 2, FreeHires = _previousWallet.FreeHires });
+            var wallet = _previousWallet;
+            wallet.Gold = long.MaxValue / 2;
+            Set(wallet);
             for (int i = 0; i < GroupCount * GroupSize; i++)
             {
                 sender.Hire($"Warrior {i + 1}", new ContentId("warrior"));
@@ -789,12 +926,22 @@ namespace Pit.Tests.PlayMode
             yield return Until(() => Hired().Length == GroupCount * GroupSize);
             var hired = Hired();
             _warriors = hired;
+            foreach (var warrior in hired)
+            {
+                // A hire starts under manual control; these are measured in a fight of their own.
+                sender.SetControlMode(warrior, ControlMode.Auto);
+            }
+
             for (int i = 0; i < GroupCount; i++)
             {
                 sender.CreateGroup(hired.Skip(i * GroupSize).Take(GroupSize).ToArray(), GroupTargetMode.Defend, i == 0 ? "The long and winding name" : "");
             }
 
             yield return Until(() => Groups().Length == GroupCount);
+            Assert.That(
+                _warriors.Select(warrior => _game.World.EntityManager.GetComponentData<Control>(warrior).Mode),
+                Has.All.EqualTo(ControlMode.Auto),
+                "the measured fight is of characters that fight by themselves");
         }
 
         private IEnumerator SendGroups(ContentId location)
@@ -810,10 +957,10 @@ namespace Pit.Tests.PlayMode
             yield return Until(() => groups.All(group => entityManager.GetComponentData<Group>(group).Location != Entity.Null));
         }
 
-        /// <summary>Every warrior has every shipped effect for the whole test, one of them more than the panel shows icons for.</summary>
-        private void PutEffectsOn()
+        /// <summary>The warriors have every shipped effect from now on, one of them more than the panel shows icons for.</summary>
+        private void PutEffectsOn(IReadOnlyList<Entity> warriors)
         {
-            foreach (var warrior in _warriors)
+            foreach (var warrior in warriors)
             {
                 var effects = _game.World.EntityManager.GetBuffer<ActiveEffect>(warrior);
                 int count = warrior == _warriors[GroupSize] ? CrowdedEffects : EffectKeys.Length;

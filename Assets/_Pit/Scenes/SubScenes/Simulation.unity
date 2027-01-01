@@ -170,6 +170,7 @@ MonoBehaviour:
   InventorySlotCount: 20
   StashCapacity: 1000
   SkillBarSlotCount: 30
+  CharacterLimit: 100
   StartingActiveCharacterLimit: 3
   DefaultHealThresholdPercent: 50
   DefaultManaThresholdPercent: 30

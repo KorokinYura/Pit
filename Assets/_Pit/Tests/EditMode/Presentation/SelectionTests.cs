@@ -296,6 +296,67 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
+        public void WatchedGroupWiped_OneJoinsIt_SelectsTheJoined()
+        {
+            _sim.ActiveCharacterLimit = 10;
+            WipedSoloGroupIn("field", out var soloGroup);
+            var joined = _sim.Hire("joined", "warrior");
+
+            _sim.MoveMember(joined, soloGroup);
+            Sync();
+
+            Assert.That(_selection.Selected, Is.EqualTo(joined));
+        }
+
+        [Test]
+        public void WatchedGroupWiped_DeadOneChosen_OneJoinsIt_SelectionKept()
+        {
+            _sim.ActiveCharacterLimit = 10;
+            var solo = WipedSoloGroupIn("field", out var soloGroup);
+            var joined = _sim.Hire("joined", "warrior");
+            Assert.That(_selection.TrySelect(solo), Is.True, "precondition: the dead one is chosen");
+
+            _sim.MoveMember(joined, soloGroup);
+            Sync();
+
+            Assert.That(_selection.Selected, Is.EqualTo(solo));
+        }
+
+        [Test]
+        public void WatchedGroup_OneJoinsIt_SelectionKept_JoinedSelectable()
+        {
+            _sim.ActiveCharacterLimit = 10;
+            var joined = _sim.Hire("joined", "warrior");
+            Sync();
+            _selection.TrySelect(_b);
+
+            _sim.MoveMember(joined, _group);
+            Sync();
+
+            Assert.That(_selection.Selected, Is.EqualTo(_b));
+            Assert.That(_selection.TrySelect(joined), Is.True);
+        }
+
+        [Test]
+        public void HubView_SelectedJoinsAGroupInLocation_SelectsNone()
+        {
+            _sim.ActiveCharacterLimit = 10;
+            var pooled = _sim.Hire("pooled", "warrior");
+            _sim.Observe(Entity.Null);
+            Sync();
+            Assert.That(_selection.TrySelect(pooled), Is.True, "precondition");
+
+            _sim.MoveMember(pooled, _group);
+            Sync();
+
+            Assert.That(_selection.Selected, Is.EqualTo(Entity.Null), "as a member of a group that is sent");
+            _selection.Pick(pooled);
+            _sim.Observe(_group);
+            Sync();
+            Assert.That(_selection.Selected, Is.EqualTo(pooled), "a click on it watches its group");
+        }
+
+        [Test]
         public void WatchedGroupWiped_WatchingAnotherLocation_SelectsALivingMemberThere()
         {
             WipedSoloGroupIn("cellar", out _);

@@ -122,8 +122,12 @@ namespace Pit.Tests.Integration
             Accepted(sim);
 
             long gold = sim.Gold;
-            var companion = sim.Hire("Mira", companionClass);
+            // As the game hires it, under manual control: sim.Hire would switch it to autobattle.
+            sim.Queue(new HireCharacterRequest { Name = "Mira", ClassId = new ContentId(companionClass) });
+            sim.Tick();
             Accepted(sim);
+            var companion = sim.FindCharacter("Mira");
+            Assert.That(sim.EntityManager.GetComponentData<Control>(companion).Mode, Is.EqualTo(ControlMode.Manual));
             Assert.That((sim.Gold, sim.FreeHires), Is.EqualTo((gold, 0)));
             sim.MoveMember(companion, group);
             Accepted(sim);

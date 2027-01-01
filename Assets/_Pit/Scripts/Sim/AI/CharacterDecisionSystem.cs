@@ -1,6 +1,7 @@
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Effects;
 using Pit.Sim.Items;
 using Pit.Sim.Locations;
 using Pit.Sim.Loot;
@@ -112,6 +113,7 @@ namespace Pit.Sim.AI
             state.RequireForUpdate<MovementRules>();
             state.RequireForUpdate<DecisionRules>();
             state.RequireForUpdate<CombatRules>();
+            state.RequireForUpdate<EffectRules>();
             state.RequireForUpdate<ObservedGroup>();
             state.RequireForUpdate<SimClock>();
             state.RequireForUpdate<ContentDatabase>();
@@ -178,6 +180,7 @@ namespace Pit.Sim.AI
                 Levels = _levels,
                 Hits = _hits,
                 Combat = combat,
+                EffectRules = SystemAPI.GetSingleton<EffectRules>(),
                 Line = line,
                 PersistentIds = persistentIds,
                 Transforms = transforms,

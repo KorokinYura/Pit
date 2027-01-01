@@ -12,8 +12,8 @@ namespace Pit.Sim.Roster
 {
     /// <summary>
     /// Records, into a command buffer, characters arriving in a location the way a group arrives: each becomes a unit in
-    /// formation around the location's entry point (its home), with full health. Sending a group and raising its
-    /// fallen members (RejoinRaise) both place characters through it; a group sent with dead members (only right after a
+    /// formation around the location's entry point (its home), with full health. Sending a group, joining one
+    /// that is out (MoveMemberSystem) and raising its fallen members (RejoinRaise) place characters through it; a group sent with dead members (only right after a
     /// load) gets their body spots in the same formation. One character a skill raised is placed alone where it lay
     /// (<see cref="PlaceOne"/>). A group that comes through a passage stays the units it is and takes only the spots
     /// (<see cref="PickSpots"/>).

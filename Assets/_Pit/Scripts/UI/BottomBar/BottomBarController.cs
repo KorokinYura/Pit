@@ -35,7 +35,7 @@ namespace Pit.UI.BottomBar
         private readonly ContentAssetIndex _assets;
         private readonly SlotLooks _looks;
         private readonly WindowStack _windows;
-        private readonly Rejections _rejections;
+        private readonly BarNews _news;
         private readonly Controls _controls;
         private readonly KeyNames _keys;
         private readonly UiConfig _config;
@@ -51,7 +51,7 @@ namespace Pit.UI.BottomBar
         // Whose cooldown message shows.
         private Entity _cooling;
 
-        public BottomBarController(BottomBarView view, BottomBarReader reader, CharacterOrders orders, Aiming aiming, ICharacterCommandSender commands, ContentAssetIndex assets, SlotLooks looks, WindowStack windows, Rejections rejections, Controls controls, KeyNames keys, UiConfig config, UiDrag drag, TickClock clock)
+        public BottomBarController(BottomBarView view, BottomBarReader reader, CharacterOrders orders, Aiming aiming, ICharacterCommandSender commands, ContentAssetIndex assets, SlotLooks looks, WindowStack windows, BarNews news, Controls controls, KeyNames keys, UiConfig config, UiDrag drag, TickClock clock)
         {
             _view = view;
             _reader = reader;
@@ -61,7 +61,7 @@ namespace Pit.UI.BottomBar
             _assets = assets;
             _looks = looks;
             _windows = windows;
-            _rejections = rejections;
+            _news = news;
             _controls = controls;
             _keys = keys;
             _config = config;
@@ -153,7 +153,7 @@ namespace Pit.UI.BottomBar
             {
                 _aiming.Begin(Shown.Character, index, slot.Content);
             }
-            else if (slot.SecondsLeft == 0 || IsBlocked(slot))
+            else if (slot.SecondsLeft == 0 || slot.IsBlocked)
             {
                 _orders.UseSlot(Shown.Character, index, slot.Content, default);
             }
@@ -175,12 +175,6 @@ namespace Pit.UI.BottomBar
             {
                 _commands.SetSkillBarSlot(payload.Character, payload.Slot, default, default, false);
             }
-        }
-
-        /// <summary>Waiting for its cooldown or mana doesn't help: no item left, a stun or a requirement not met.</summary>
-        private bool IsBlocked(in BottomBarSlot slot)
-        {
-            return slot.IsStunned || slot.Availability == SkillAvailability.Blocked;
         }
 
         /// <summary>
@@ -215,7 +209,7 @@ namespace Pit.UI.BottomBar
             {
                 SayLine(HandUseRefusal.NobodyToRaise);
             }
-            else if (IsBlocked(slot))
+            else if (slot.IsBlocked)
             {
                 SayLine(BlockedReason(slot));
             }
@@ -225,7 +219,7 @@ namespace Pit.UI.BottomBar
             }
             else if (isFromBag)
             {
-                SayLine(HandUseRefusal.NotReady);
+                SayLine(slot.DescribeCooldown(_assets.ItemName(slot.ItemId)));
             }
         }
 
@@ -467,9 +461,10 @@ namespace Pit.UI.BottomBar
 
         private void ShowRejection()
         {
-            if (_rejections.IsNew)
+            string? newest = _news.Newest();
+            if (newest != null)
             {
-                SayLine(_rejections.Reasons[_rejections.Reasons.Count - 1]);
+                SayLine(newest);
             }
             else if (_now >= _rejectionEnd)
             {
@@ -481,7 +476,7 @@ namespace Pit.UI.BottomBar
         {
             _cooling = Shown.Character;
             _cooldownEnd = _now + _config.CooldownMessageSeconds;
-            _view.ShowCooldown(slot.ItemId.IsNone ? Shown.User.NameOf(slot.SkillId, _assets) : _assets.ItemName(slot.ItemId), slot.SecondsLeft);
+            _view.ShowCooldown(slot.DescribeCooldown(slot.ItemId.IsNone ? Shown.User.NameOf(slot.SkillId, _assets) : _assets.ItemName(slot.ItemId)));
         }
 
         /// <summary>The seconds left go after their time, or with the character they are for.</summary>

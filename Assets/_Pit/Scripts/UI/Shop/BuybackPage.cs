@@ -119,7 +119,7 @@ namespace Pit.UI.Shop
                 }
             }
 
-            if (View.Goods.Place(_shown.Count, version))
+            if (View.Goods.Place(_shown.Count, version + View.LooksVersion))
             {
                 for (int i = 0; i < View.Goods.ViewCount; i++)
                 {

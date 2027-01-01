@@ -39,6 +39,8 @@ namespace Pit.Tests.UI.Tavern
 
         private WindowStack Windows => _stage.Windows;
 
+        private Pit.UI.Common.ConfirmDialog Confirm => _stage.Parts.Confirm;
+
         [SetUp]
         public void SetUp()
         {
@@ -254,6 +256,148 @@ namespace Pit.Tests.UI.Tavern
             Tick();
             Assert.That(_stage.Rejections.Reasons, Has.Member(RosterRefusals.NoGold), "precondition: another order's reason this tick");
             Assert.That(view.LooksMessage.text, Is.Empty, "not a look change's");
+        }
+
+        /// <summary>The question names who goes, its level and its class in lower case; Yes sends the one asked about once, and the line says it is gone.</summary>
+        [Test]
+        public void Dismiss_Asked_Yes_SendsOnce_SaysDismissed()
+        {
+            var ada = Sim.Hire("Ada", "warrior");
+            var bo = Sim.Hire("Bo", "warrior");
+            Sim.SetLevel(bo, 12);
+            var view = OpenLooks();
+            _stage.Click(Row(view, bo).Button);
+            Frame();
+
+            _stage.Click(view.Dismiss);
+            Assert.That(Confirm.IsOpen, Is.True);
+            Assert.That(Confirm.Title.text, Is.EqualTo("Dismiss"));
+            Assert.That(Confirm.Question.text, Is.EqualTo("Dismiss Bo, level 12 warrior?\nThis can't be undone. Its items go to the stash."));
+            Assert.That(Sent.Dismissed, Is.Empty);
+
+            _stage.Click(Confirm.YesButton);
+            Assert.That(Sent.Dismissed, Is.EqualTo(new[] { bo }));
+            Frame();
+            Assert.That(view.Dismiss.interactable, Is.False, "held until a tick has run");
+
+            Deliver();
+            Tick();
+            Assert.That(Sim.EntityManager.Exists(bo), Is.False, "precondition: gone");
+            Assert.That((view.LooksMessage.text, view.LooksMessage.color), Is.EqualTo(("Dismissed: Bo.", Config.SuccessColor)));
+            Assert.That(Shown(view).Select(row => row.Name.text), Is.EqualTo(new[] { "Ada" }));
+            Assert.That((Looks().Chosen, view.Plate.text), Is.EqualTo((ada, "Ada")), "the first row chosen");
+            _stage.Hover(view.Dismiss);
+            Assert.That((view.Dismiss.interactable, _stage.Tooltip.Name.text), Is.EqualTo((false, RosterRefusals.DismissLast)));
+        }
+
+        [Test]
+        public void Dismiss_Asked_No_NothingSent()
+        {
+            Sim.Hire("Ada", "warrior");
+            Sim.Hire("Bo", "warrior");
+            var view = OpenLooks();
+
+            _stage.Click(view.Dismiss);
+            _stage.Click(Confirm.NoButton);
+            Frame();
+
+            Assert.That((Confirm.IsOpen, view.Dismiss.interactable), Is.EqualTo((false, true)));
+            Assert.That(Sent.Dismissed, Is.Empty);
+        }
+
+        /// <summary>The choice moved on and the group went out while the question was open: Yes means the one asked about, and says why it can't go, sending nothing.</summary>
+        [Test]
+        public void Dismiss_LeftWhileAsked_TheOneAskedAbout_RefusedWithTheReason()
+        {
+            var ada = Sim.Hire("Ada", "warrior");
+            var bo = Sim.Hire("Bo", "warrior");
+            var view = OpenLooks();
+            Assert.That(Looks().Chosen, Is.EqualTo(ada), "precondition");
+            _stage.Click(view.Dismiss);
+
+            Sim.SendGroup(Sim.CreateGroup(ada), "arena");
+            Frame();
+            Assert.That((Looks().Chosen, Confirm.IsOpen), Is.EqualTo((bo, true)), "precondition: another one chosen under the question");
+            _stage.Click(Confirm.YesButton);
+            Frame();
+
+            Assert.That(Sent.Dismissed, Is.Empty);
+            Assert.That((Sim.EntityManager.Exists(ada), Sim.EntityManager.Exists(bo)), Is.EqualTo((true, true)));
+            Assert.That((view.LooksMessage.text, view.LooksMessage.color), Is.EqualTo((RosterRefusals.DismissAway, Config.WarningColor)));
+        }
+
+        /// <summary>Off with the simulation's words while the chosen one can't go, and on again once it can.</summary>
+        [Test]
+        public void Dismiss_ItemsDontFit_OffWithTheReason_FollowsTheStash()
+        {
+            Sim.Hire("Ada", "warrior");
+            Sim.Hire("Bo", "warrior");
+            var view = OpenLooks();
+            Assert.That(view.Dismiss.interactable, Is.True);
+            int capacity = Sim.GetSingleton<SharedStash>().Capacity;
+            for (int i = 0; i < capacity; i++)
+            {
+                Sim.Put(Sim.InventoryOf(Sim.Stash), i, "iron_sword", 1);
+            }
+
+            Sim.Put(Sim.InventoryOf(Looks().Chosen), 0, "iron_sword", 1);
+            Tick();
+            _stage.Hover(view.Dismiss);
+            Assert.That((view.Dismiss.interactable, _stage.Tooltip.Name.text), Is.EqualTo((false, RosterRefusals.DismissNoRoom)));
+            _stage.Click(view.Dismiss);
+            Assert.That(Confirm.IsOpen, Is.False);
+
+            for (int i = 0; i < 20; i++)
+            {
+                Sim.CreateItemContainers().Set(Sim.InventoryOf(Sim.Stash), i, default);
+            }
+
+            Tick();
+            Assert.That(view.Dismiss.interactable, Is.True);
+        }
+
+        [Test]
+        public void Dismiss_EmptyHub_Off()
+        {
+            Assert.That(OpenLooks().Dismiss.interactable, Is.False);
+        }
+
+        /// <summary>Every word of a dismissal's refusal is this tab's own; a hire's and a look change's are not a dismissal's.</summary>
+        [Test]
+        public void OwnReasons_DismissWords()
+        {
+            Sim.Hire("Ada", "warrior");
+            Sim.Hire("Bo", "warrior");
+            var view = OpenLooks();
+            foreach (var check in System.Enum.GetValues(typeof(DismissCheck)).Cast<DismissCheck>().Where(check => check != DismissCheck.Allowed))
+            {
+                string word = new DismissRule().ReasonOf(check).ToString();
+                Assert.That(word, Is.Not.Empty, $"{check}");
+                _stage.Click(view.Dismiss);
+                _stage.Click(Confirm.YesButton);
+                Sent.Dismissed.Clear();
+                _stage.Rejections.Say(word);
+                Tick();
+                Assert.That(view.LooksMessage.text, Is.EqualTo(word));
+            }
+
+            for (int i = 0; i <= Config.RejectionSeconds + 1f; i++)
+            {
+                Frame();
+            }
+
+            Assert.That(view.LooksMessage.text, Is.Empty, "the line went");
+            foreach (string word in new[] { RosterRefusals.NoGold, RosterRefusals.LookTwice })
+            {
+                _stage.Click(view.Dismiss);
+                _stage.Click(Confirm.YesButton);
+                Assert.That(Sent.Dismissed, Has.Count.EqualTo(1), "precondition: one is being decided");
+                Sent.Dismissed.Clear();
+                _stage.Rejections.Say(word);
+                Tick();
+                Assert.That(_stage.Rejections.Reasons, Has.Member(word), "precondition: another order's reason this tick");
+                Assert.That(view.LooksMessage.text, Is.Empty, word);
+            }
         }
 
         /// <summary>Review Focus 2.</summary>
@@ -785,6 +929,12 @@ namespace Pit.Tests.UI.Tavern
             }
 
             Sent.Looks.Clear();
+            foreach (var character in Sent.Dismissed)
+            {
+                Sim.Queue(new DismissCharacterRequest { Character = character });
+            }
+
+            Sent.Dismissed.Clear();
         }
 
         /// <summary>A frame as the game's: the tick clock and the rejections first, then the UI's.</summary>

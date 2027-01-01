@@ -79,7 +79,7 @@ namespace Pit.Sim.Items
                 var scrollContainer = request.ScrollContainer;
                 if (!seen.Exists(container) || !seen.Exists(scrollContainer))
                 {
-                    rejections.Reject("Item container does not exist.");
+                    rejections.Reject(ItemRefusals.NoContainer);
                     continue;
                 }
 
@@ -111,7 +111,7 @@ namespace Pit.Sim.Items
                 var scroll = seen.Get(scrollContainer, request.ScrollSlot);
                 if (stack.ItemId != request.ItemId || stack.Instance != request.Instance || scroll.ItemId != request.ScrollItemId)
                 {
-                    rejections.Reject("The slot no longer holds that item.");
+                    rejections.Reject(ItemRefusals.ItemGone);
                     continue;
                 }
 

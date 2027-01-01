@@ -117,7 +117,7 @@ namespace Pit.Sim.Content
             };
             if (skill.IsPassive || !fitsTrigger)
             {
-                throw new ArgumentOutOfRangeException(nameof(definition), $"Consumable '{definition.Key}' needs a Self or Group use skill with an effect for EffectMissing, a heal for LowHealth or a mana restore (ManaPercent above 0) for LowMana, or a FallenAlly one for FallenMember.");
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Consumable '{definition.Key}' needs a Self or Group use skill with an effect for EffectMissing, a heal for LowHealth or a mana restore (ManaPercent or ManaAmount above 0) for LowMana, or a FallenAlly one for FallenMember.");
             }
 
             useSkill = skill;

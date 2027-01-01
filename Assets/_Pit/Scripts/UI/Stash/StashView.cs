@@ -45,6 +45,7 @@ namespace Pit.UI.Stash
         private int[] _shown = Array.Empty<int>();
         private TabStrip _sorts = null!;
         private SlotGrid _grid = null!;
+        private SlotLooks _looks = null!;
         // What was drawn last.
         private int _drawnCount = -1;
         private int _drawnTotal = -1;
@@ -63,6 +64,7 @@ namespace Pit.UI.Stash
         public void Attach(UiConfig config, SlotLooks looks, Tooltip tooltip, ItemTooltip itemTooltip)
         {
             _sorts = new TabStrip(SortButtons, SortLabels, config);
+            _looks = looks;
             _grid = new SlotGrid(Scroll.content, SlotTemplate, Pitch, Scroll);
             _grid.Attach(config.StashColumns, config.StashRows, (slot, _) => slot.Attach(config, looks, tooltip, itemTooltip, ItemPlace.Stash));
             _shown = new int[_grid.ViewCount];
@@ -122,8 +124,8 @@ namespace Pit.UI.Stash
         /// <summary>Draws what changed since the last draw: the order, the stash's items, the rows scrolled to.</summary>
         public void Draw(StashOrder order, ObservableData<StashSnapshot> data)
         {
-            // Both versions only grow, so their sum changes when either did.
-            if (_grid.Place(order.Count, order.Version + data.Version))
+            // Each version only grows, so their sum changes when any did.
+            if (_grid.Place(order.Count, order.Version + data.Version + _looks.Version))
             {
                 DrawSlots(order, data.Value);
             }

@@ -1,5 +1,5 @@
-"""The mage's spells (Plan 07 M2), and the effect of every area skill cut into strips of ground, so that the game can sort it
-among the fighters.
+"""The mage's spells, the Cleric's (cleric.py), and the effect of every area skill cut into strips of ground, so that the game
+can sort it among the fighters.
 
 Usage: python3 -I spells.py <art root>   (writes into <art root>/Hits/ with spells.manifest.json; art/build.py runs every set)
 
@@ -7,6 +7,8 @@ A sheet is packed as the people's: its sprites are trimmed, alike ones stored on
 each of its `strips` stands on the ground at `place`, pixels up the screen from the effect's middle, and its sprites have
 their pivots there. Every part has all frames of the effect, a clear pixel where it shows nothing. What stays in one piece
 is a single strip at 0 whose pivot is the picture's middle (`burning`: the feet), so it takes its depth from its unit.
+
+A heal's ring and the Cleric's lights are cut the same way round one unit: the ground, what is behind its body, what is before it.
 
 The nascent spells (`cast_*`) go by the share of the cast that has passed, not by time; `meteor_circle` too. An ice spike's
 trail and shot are in projectiles.py.
@@ -18,8 +20,10 @@ import numpy as np
 from PIL import Image
 
 sys.path[:0] = [str(Path(__file__).parent), str(Path(__file__).parents[1] / "units")]
+import cleric
 import hit_effects as hits
 import sheets
+from brush import Brush, born, gather, spread
 from hit_effects import AIR, FIRE, GROUND, TILE, Sheet
 
 ICE = ((246, 254, 255), (196, 234, 248), (128, 194, 228), (70, 132, 184), (28, 62, 96))
@@ -34,47 +38,6 @@ LEANS = (112, 90, 68)  # where each of them points, degrees: 90 is up
 
 
 # ---------- drawing ----------
-
-class Brush:
-    """One frame of a sheet; what is painted lies over what is there. x to the right and y up from the pivot."""
-
-    def __init__(self, sheet, frame, foot=0.0):
-        self.sheet, self.frame, self.foot = sheet, frame, foot
-        x, y = sheet.ground()
-        self.x, self.y = x + .5, y + .5
-
-    def paint(self, mask, color, alpha=1.0, foot=None):
-        under = self.sheet.frames[self.frame][mask]
-        was = under[:, 3:] / 255
-        whole = alpha + was * (1 - alpha)
-        under[:, :3] = (np.array(color, np.float32) * alpha + under[:, :3] * was * (1 - alpha)) / np.maximum(whole, 1e-6)
-        under[:, 3:] = whole * 255
-        self.sheet.frames[self.frame][mask] = under
-        self.sheet.feet[self.frame][mask] = self.foot if foot is None else foot
-
-    def dot(self, x, y, color, size=1, alpha=1.0, foot=None):
-        left, low = np.floor(x), np.floor(y)
-        self.paint((self.x > left) & (self.x < left + size) & (self.y > low) & (self.y < low + size), color, alpha, foot)
-
-    def glow(self, d, reach, color, alpha):
-        """Light that thins out toward its edge, broken into pixels there, so it is no flat disc."""
-        column, row = np.floor(self.x), np.floor(self.y)
-        cells = (column + row) % 2 == 0
-        for share, part in ((1, cells & (column % 2 == 0)), (.8, cells), (.55, True)):
-            self.paint((d < reach * share) & part, color, alpha * .55)
-
-    def rim(self, mask, color):
-        self.paint(spread(mask) & ~mask, color)
-
-
-def spread(mask):
-    out = mask.copy()
-    out[1:] |= mask[:-1]
-    out[:-1] |= mask[1:]
-    out[:, 1:] |= mask[:, :-1]
-    out[:, :-1] |= mask[:, 1:]
-    return out
-
 
 def shard(b, x, y, way, size, wide, alpha=1.0):
     """A crystal: its middle at x, y, its point toward `way` (degrees, 0 right, 90 up); one facet lit, one in shade."""
@@ -103,20 +66,6 @@ def flames(b, x, y, radius, t, seed=0, core=0.0):
     b.glow(d, radius * 1.9 + 3, FIRE[2], .34)
     for limit, color in ((1, FIRE[4]), (.88, FIRE[3]), (.7, FIRE[2]), (.5, FIRE[1]), (.3 + core, FIRE[0])):
         b.paint(heat < limit, color)
-
-
-def gather(b, x, y, t, g, colors, count, far, seed=1, spin=1.4):
-    """Motes drawn in from around: each spirals to the middle, again and again."""
-    rng = np.random.default_rng(seed)
-    for k in range(count):
-        phase, base, span = rng.uniform(), rng.uniform(0, 2 * np.pi), rng.uniform(.7, 1)
-        life = (t / 11 + phase) % 1
-        for tail in range(3):
-            back = max(life - tail * .035, 0)
-            r = far * span * (1 - back) ** 1.3 + 2
-            a = base + spin * back * 2
-            b.dot(x + np.cos(a) * r, y + np.sin(a) * r * .85, colors[min(tail, len(colors) - 1)], 2 if tail == 0 and k % 3 == 0 else 1,
-                  (.9, .6, .3)[tail] * min(1, .4 + g))
 
 
 def jagged(rng, a, b, sway):
@@ -161,14 +110,6 @@ def rock(b, x, y, radius, spin):
 
 
 # ---------- the nascent spells: g grows 0 .. 1 with the cast ----------
-
-def born(count, size, draw):
-    """The frames of a spell that grows in front of its caster; the pivot is its middle."""
-    sheet = Sheet(count, size, size, (size // 2, size // 2))
-    for i in range(count):
-        draw(Brush(sheet, i), (i + 1) / count, 7 + 2 * i)
-    return sheet
-
 
 def born_spark(b, g, t):
     rng = np.random.default_rng(900 + t // 2)
@@ -387,11 +328,11 @@ def burning():
 # ---------- sheets ----------
 
 def areas():
-    """What each area skill shows, cut into strips."""
+    """What each area skill shows, and what closes round one unit, cut into strips."""
     return {"blade_storm_ring": hits.ring(), **{f"cleave_{way}": hits.sweep(way) for way in range(9)},
             **{f"wide_sweep_{way}": hits.sweep(way, 120) for way in range(9)}, "arrow_burst": hits.splinters(),
             "fire_burst": hits.fire(), "arrow_rain": hits.volley(), "arcane_burst": hits.arcane(), "ring_of_frost": ring_of_frost(),
-            "meteor_burst": meteor_burst()}
+            "meteor_burst": meteor_burst(), "heal": hits.heal(), **cleric.areas()}
 
 
 def clips():
@@ -399,11 +340,11 @@ def clips():
     return {"cast_spark": born(36, 60, born_spark), "cast_fireball": born(40, 60, born_fireball), "cast_ice": born(42, 60, born_ice),
             "cast_meteor": born(40, 72, born_meteor), "cast_force": born(4, 48, born_force), "meteor_circle": meteor_circle(),
             "meteor_fall": meteor_fall(), **{f"ice_spike_{k}": spike_grows(lean) for k, lean in enumerate(LEANS)},
-            "ice_spike_hit": spike_breaks(), "spark_hit": spark_strikes(), "burning": burning()}
+            "ice_spike_hit": spike_breaks(), "spark_hit": spark_strikes(), "burning": burning(), **cleric.clips()}
 
 
 RATES = {"meteor_burst_parts": 10}     # frames a second; the others go at the hits' rate
-BY_CAST = ("cast_spark", "cast_fireball", "cast_ice", "cast_meteor", "cast_force", "meteor_circle")
+BY_CAST = ("cast_spark", "cast_fireball", "cast_ice", "cast_meteor", "cast_force", "meteor_circle", *cleric.BY_CAST)
 
 
 def strips(sheet):

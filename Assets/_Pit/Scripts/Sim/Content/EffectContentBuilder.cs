@@ -25,7 +25,9 @@ namespace Pit.Sim.Content
         /// group (Yura, 2026-12-21, Plan 06 M3) and only a debuff may taunt or stun, never both: a stunned enemy attacks
         /// nobody. A duration of 0 is an endless effect, whose use <see cref="SkillContentBuilder.RejectBadToggles"/> checks.
         /// Damage over time has an interval of at least a tick and a duration that is a multiple of it: its hits come by the
-        /// clock (EffectRules.IsHitTick), and only so does every application make the same number of them.
+        /// clock (EffectRules.IsHitTick), and only so does every application make the same number of them. Healing over time
+        /// (EffectDefinition.HitsHeal) is a buff that does nothing else and has no group: which of two stays is asked by what a
+        /// hit gives (ExclusiveEffects).
         /// </summary>
         public void BuildEffects(ref BlobBuilder builder, ref ContentBlob root, List<EffectDefinition> definitions, KnownIds ids)
         {
@@ -61,6 +63,11 @@ namespace Pit.Sim.Content
                     throw new ArgumentOutOfRangeException(nameof(definitions), $"Effect '{definition.Key}' is a stun, so it must be a debuff and no taunt: a stunned unit attacks nobody.");
                 }
 
+                if (definition.HitsHeal && (!definition.HasHits || definition.IsDebuff || definition.Modifiers.Count > 0 || hasGroup || !string.IsNullOrEmpty(definition.LaunchedSkill)))
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Effect '{definition.Key}' heals by its hits, so it must have a percent above 0 and be a buff without modifiers, an exclusive group and a LaunchedSkill.");
+                }
+
                 ref var entry = ref array[i];
                 entry.Id = new ContentId(definition.Key);
                 entry.IsDebuff = definition.IsDebuff;
@@ -68,6 +75,7 @@ namespace Pit.Sim.Content
                 entry.HitAttackPercent = definition.HitAttackPercent;
                 entry.HitMagicAttackPercent = definition.HitMagicAttackPercent;
                 entry.HitIntervalTicks = definition.HitIntervalTicks;
+                entry.HitsHeal = definition.HitsHeal;
                 entry.IsTaunt = definition.IsTaunt;
                 entry.IsStun = definition.IsStun;
                 entry.LaunchedSkillId = _keys.ResolveOptional(definition.LaunchedSkill, ids.Skills, "skill", definition.Key);
@@ -231,13 +239,12 @@ namespace Pit.Sim.Content
         }
 
         /// <summary>
-        /// Only a debuff deals damage over time: whether a unit takes it is decided by its damage, while a use that is a buff and
-        /// nothing more is refused at its start by its level (ExclusiveEffects). Runs after
+        /// Only a debuff deals damage over time; the hits of a buff heal. Runs after
         /// <see cref="SkillContentBuilder.RejectBadToggles"/>, which says more about a toggle.
         /// </summary>
         public void RejectBuffsWithHits(ContentDefinitions definitions)
         {
-            var hitting = definitions.Effects.Find(effect => effect.HasHits && !effect.IsDebuff);
+            var hitting = definitions.Effects.Find(effect => effect.HasHits && !effect.HitsHeal && !effect.IsDebuff);
             if (hitting != null)
             {
                 throw new ArgumentOutOfRangeException(nameof(definitions), $"Effect '{hitting.Key}' deals damage over time, so it must be a debuff.");

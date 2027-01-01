@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Pit.Presentation.Hits
 {
     /// <summary>
-    /// One drawn effect of a hit or a heal, or one part of an area's (<see cref="AreaClip"/>), and the frames it plays;
+    /// One drawn effect, or one part of an area's or of a light's on a unit (<see cref="AreaClip"/>), and the frames it plays;
     /// <see cref="HitEffects"/> plays it.
     /// </summary>
     public sealed class HitEffectView : IView

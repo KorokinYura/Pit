@@ -145,7 +145,7 @@ namespace Pit.Tests.UI
         {
             var lines = _stage.Ui.Config.StatLines;
             var hidden = lines.Where(line => line.IsInTooltipsOnly).ToArray();
-            Assert.That(hidden.Select(line => line.Stat), Is.EquivalentTo(new[] { StatType.DamageDealt, StatType.Resistance, StatType.ShotMagic, StatType.HpRegen, StatType.ManaRegen, StatType.ShotRange }), "precondition: shipped so");
+            Assert.That(hidden.Select(line => line.Stat), Is.EquivalentTo(new[] { StatType.DamageDealt, StatType.Resistance, StatType.ShotMagic, StatType.HealDealt, StatType.HpRegen, StatType.ManaRegen, StatType.ShotRange }), "precondition: shipped so");
             _stage.Ui.Config.StatLines = lines.OrderBy(line => !line.IsInTooltipsOnly).ToArray();
 
             var view = Open(_hero);

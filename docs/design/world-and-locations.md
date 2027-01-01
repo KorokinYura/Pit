@@ -78,7 +78,7 @@ Content: `Assets/_Pit/Content/Enemies/` (stats, body radius, skills, experience,
 
 ### The bandit archer **[Yura, 2026-12-22; built in Plan 06 M5]**
 
-- An enemy that shoots (`bandit_archer`): less health than a bandit, with its own look, its own shooting animation and its own loot table: what a bandit drops, a Short bow among its whole items. Two stand in each of the field's bandit zones in place of two bandits, so the field's total stays. **[Yura]** **[builder]** It gives a bandit's experience and gold, sees as far as a bandit and shoots `bandit_shot`, which is rare and hard by itself, since an enemy has no bow's speed and attack, and reaches less far than the bows' shot. Its shots deal a little less over time than a bandit's blows; the numbers stay as they are for now and are balanced later **[Yura, 2026-12-22]**. **[builder]** How it fights (the clear line, the arrow, shooting on when it is reached): see combat, bows; answering a hit: combat, Temperament.
+- An enemy that shoots (`bandit_archer`): less health than a bandit, with its own look, its own shooting animation and its own loot table: what a bandit drops. Two stand in each of the field's bandit zones in place of two bandits, so the field's total stays. **[Yura]** **[builder]** It gives a bandit's experience and gold, sees as far as a bandit and shoots `bandit_shot`, which is rare and hard by itself, since an enemy has no bow's speed and attack, and reaches less far than the bows' shot. Its shots deal a little less over time than a bandit's blows; the numbers stay as they are for now and are balanced later **[Yura, 2026-12-22]**. **[builder]** How it fights (the clear line, the arrow, shooting on when it is reached): see combat, bows; answering a hit: combat, Temperament.
 - **[builder]** A cell belongs to one zone, so the archers have zones of their own on some of the camp's cells, at the side farthest from the entry: a group that comes from there meets the bandits first. The distance between zones of different enemies does not apply inside one camp.
 
 ### Planned: spawn spread, packs and patrols **[Yura, 2026-12-05]**
@@ -103,7 +103,7 @@ Content: `Assets/_Pit/Content/Enemies/` (stats, body radius, skills, experience,
 - A group is sent from the hub into a location and arrives instantly at the location's entry point, in formation, with full health and mana. **[builder]**
 - A group farms until the player recalls it. Recalling is instant and works from anywhere. Dead members come back with Rejoin, at the entry point like a sent group, or with a resurrection, where they lie (see characters). **[builder; death and Rejoin: Yura, 2026-12-05]** A group whose every member died stays in its location too, its members lying there, until Rejoin or Recall. **[Yura, 2026-12-08]**
 - Different groups can be in different locations at the same time, and several groups may share one location. **[Yura]**
-- A character that dies stays in its group's location, dead: its body lies where it died until Rejoin, Recall or a resurrection (Plan 06 M7), which raises it there (see characters, Death). **[Yura, 2026-12-07]**
+- A character that dies stays in its group's location, dead: its body lies where it died until Rejoin, Recall or a resurrection, which raises it there (see characters, Death). **[Yura, 2026-12-07]**
 
 ### Freezing empty locations
 
@@ -150,7 +150,7 @@ Built: the NPCs, and locations opened by quests and passages; the order: `docs/p
 - **Entering:** in the send window the player picks the location, then the group, then sees the key requirement (how many keys the stash has) with an **auto re-entry** checkbox. **[Yura]** With auto re-entry on, when a run ends and the stash still has a key, the group enters a new instance by itself, so collected keys are used up without the player. **[Yura]** Auto re-entry stops when the keys run out, when the group is wiped out (so it doesn't burn every key overnight), or when the player recalls the group.
 - A run ends when the boss is dead and `BossRunLootTicks` (config) have passed for picking up loot, when the group is wiped out, or when the player recalls the group; the instance is then removed. The boss is not spawned again in the same instance.
 - A key is spent on entry and never refunded, and the game saves right at the entry, so a reload brings back neither the key nor the boss. **[Yura]**
-- **Rejoin doesn't work inside:** only a resurrection skill or a scroll raises the dead there. **[Yura]**
+- **Rejoin doesn't work inside:** only a resurrection skill or a scroll raises the dead there. **[Yura]** **[builder]** Nobody can join from the village.
 - A boss location may also be reached through a passage in a normal location. Going through it is an entry like the send window: it needs a key and makes the group's instance (with no key the order is refused). A run entered through a passage ends back in the passage's location, at its entry point; a run entered from the send window ends in the hub. A wiped-out group comes back to the hub (from either entry) with its members alive, as by Recall. **[Yura, 2026-12-09]**
 - A boss run is not saved: after a load, a group that was in a boss instance is back in the hub, and its key stays spent.
 

@@ -97,6 +97,7 @@ namespace Pit.Sim.Units
             _commands.SetComponent(unit, default(ChosenStand));
             _commands.SetComponent(unit, default(DroppedTarget));
             _commands.SetComponent(unit, default(LastDamagedBy));
+            _commands.SetComponent(unit, default(LastBlow));
         }
 
         public void RemoveUnitComponents(Entity unit)
@@ -187,6 +188,7 @@ namespace Pit.Sim.Units
                 ComponentType.ReadWrite<Mana>(),
                 ComponentType.ReadWrite<Charge>(),
                 ComponentType.ReadWrite<AwayShot>(),
+                ComponentType.ReadWrite<LastBlow>(),
             };
         }
 

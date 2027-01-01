@@ -64,5 +64,11 @@ namespace Pit.Sim.Stats
         Intelligence = 250,
         Wisdom = 260,
         Willpower = 270,
+        /// <summary>
+        /// Percent points added to the part of its heals that comes from its magic attack, those of an effect it lands too
+        /// (CombatRules.CalculateHeal, EffectRules.CalculateHitDamage): a share of health or a number of points stays as it is.
+        /// From modifiers only.
+        /// </summary>
+        HealDealt = 280,
     }
 }

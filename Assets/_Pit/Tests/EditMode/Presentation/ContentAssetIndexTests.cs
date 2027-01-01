@@ -432,6 +432,26 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
+        public void LandingClip_HalfFilled_NoneWithOneWarning_EmptySilent()
+        {
+            var broken = Create<EffectAsset>("blessing");
+            broken.LandingClip = new AreaClip { Ground = Frames(3), Strips = new[] { new AreaStrip { Frames = Frames(2) } } };
+            var catalog = Create<ContentCatalog>("catalog");
+            catalog.Assets.Add(broken);
+            catalog.Assets.Add(Create<EffectAsset>("rage"));
+            var index = new ContentAssetIndex(catalog);
+
+            Assert.That(index.LandingClip(new ContentId("rage")), Is.Null);
+            Assert.That(index.LandingClip(new ContentId("no_such_effect")), Is.Null);
+            LogAssert.NoUnexpectedReceived();
+
+            LogAssert.Expect(LogType.Warning, new Regex("'blessing'.*LandingClip.*different lengths"));
+            Assert.That(index.LandingClip(new ContentId("blessing")), Is.Null);
+            Assert.That(index.LandingClip(new ContentId("blessing")), Is.Null);
+            LogAssert.NoUnexpectedReceived();
+        }
+
+        [Test]
         public void CastAndHitClips_HalfFilled_NoneWithOneWarning_EmptySilent()
         {
             var broken = Create<SkillAsset>("bolt");
@@ -528,19 +548,26 @@ namespace Pit.Tests.Presentation
             falling.FallClip = new SpriteClip { Frames = Frames(2) };
             var spikes = Create<EffectAsset>("spikes");
             spikes.WaitingShots = Enumerable.Range(0, 2).Select(_ => new WaitingShot { Clip = new SpriteClip { Frames = Frames(2) } }).ToArray();
+            var blessing = Create<EffectAsset>("blessing");
+            blessing.LandingClip = new AreaClip { Ground = Frames(2) };
             var catalog = Create<ContentCatalog>("catalog");
             catalog.Assets.Add(falling);
             catalog.Assets.Add(spikes);
+            catalog.Assets.Add(blessing);
             var index = new ContentAssetIndex(catalog);
             var id = new ContentId("falling");
             var effect = new ContentId("spikes");
             Assert.That((index.CastCircle(id), index.FallClip(id), index.WaitingShots(effect)), Is.EqualTo((falling.CastCircle, falling.FallClip, spikes.WaitingShots)));
 
+            Assert.That(index.LandingClip(new ContentId("blessing")), Is.SameAs(blessing.LandingClip));
+
+            blessing.LandingClip.Ground[1] = null!;
             falling.CastCircle[1] = null!;
             falling.FallClip.Frames[1] = null!;
             spikes.WaitingShots[1].Clip.Frames[1] = null!;
 
             Assert.That((index.CastCircle(id), index.FallClip(id), index.WaitingShots(effect)), Is.EqualTo((falling.CastCircle, falling.FallClip, spikes.WaitingShots)));
+            Assert.That(index.LandingClip(new ContentId("blessing")), Is.SameAs(blessing.LandingClip));
         }
 
         private ContentAssetIndex IndexOf(SkillAsset skill)

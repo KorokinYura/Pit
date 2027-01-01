@@ -18,6 +18,7 @@ using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Crafting;
 using Pit.Sim.Effects;
 using Pit.Sim.Items;
 using Pit.Sim.Locations;
@@ -72,6 +73,7 @@ namespace Pit.Tests.Presentation
         // Between two stuns of the hero, and as long between two pushes of the enemies, half of it later.
         private const int ControlTicks = 100;
         private const string Mend = "mend";
+        private const string LearnedPage = "recipe_greywatch_sword";
 
         /// <summary>What a run reads the hero and the enemies in.</summary>
         private struct ControlSeen
@@ -241,12 +243,13 @@ namespace Pit.Tests.Presentation
 
         /// <summary>
         /// A plain shot aimed at a rat, whose line is asked for, or a heal aimed at the hero itself: the cursor stays on that one,
-        /// which is read, outlined and ringed; the hero every other frame by its entry on the group panel.
+        /// which is read, outlined and ringed; the hero every other frame by its entry on the group panel. A gift of mana finds the
+        /// hero too, who knows it, and is refused.
         /// </summary>
         [Test]
-        public void AimedAtAUnitFrame_LeavesStateHash([Values] bool isShot)
+        public void AimedAtAUnitFrame_LeavesStateHash([Values(ShootContent.Shoot, Mend, ManaTransferContent.Transfer)] string skill)
         {
-            Assert.That(RunWatchedField(withReads: true, isManual: true, unitSkill: isShot ? ShootContent.Shoot : Mend), Is.EqualTo(RunWatchedField(withReads: false, isManual: true, unitSkill: isShot ? ShootContent.Shoot : Mend)));
+            Assert.That(RunWatchedField(withReads: true, isManual: true, unitSkill: skill), Is.EqualTo(RunWatchedField(withReads: false, isManual: true, unitSkill: skill)));
         }
 
         /// <summary>A shot with an area aimed all the time: its place, its upgrades, its line and its shape read every frame.</summary>
@@ -667,7 +670,7 @@ namespace Pit.Tests.Presentation
 
         private ulong RunShop(bool withReads)
         {
-            using var sim = new SimTestWorld(seed: 3);
+            using var sim = new SimTestWorld(ShippedOnTestMaps(), seed: 3);
             using var rig = new PresentationRig();
             using var stage = new UiStage();
             stage.UseShippedWindows();
@@ -696,6 +699,7 @@ namespace Pit.Tests.Presentation
             bool isListScrolled = false;
             for (int tick = 0; tick < Ticks; tick++)
             {
+                LearnOnce(sim, tick);
                 sim.Tick();
                 if (!withReads)
                 {
@@ -749,6 +753,7 @@ namespace Pit.Tests.Presentation
                 Assert.That(container.Resolve<WindowStack>().IsOpen(WindowId.Shop), Is.True, "the shop window stayed open");
                 Assert.That(view!.Goods.Views.Count(slot => slot.gameObject.activeSelf), Is.GreaterThan(0), "and drew its grid");
                 Assert.That(view.List.Views.Count(slot => !slot.Item.IsNone), Is.GreaterThan(0), "and its list");
+                AssertKnowsLearned(container);
                 Assert.That(isListScrolled, Is.True, "a list longer than its shown slots, scrolled");
             }
 
@@ -1094,7 +1099,7 @@ namespace Pit.Tests.Presentation
 
         private ulong RunForge(bool withReads)
         {
-            using var sim = new SimTestWorld(seed: 3);
+            using var sim = new SimTestWorld(ShippedOnTestMaps(), seed: 3);
             using var rig = new PresentationRig();
             using var stage = new UiStage();
             stage.UseShippedWindows();
@@ -1115,6 +1120,7 @@ namespace Pit.Tests.Presentation
             ForgeView? view = null;
             for (int tick = 0; tick < Ticks; tick++)
             {
+                LearnOnce(sim, tick);
                 sim.Tick();
                 if (!withReads)
                 {
@@ -1162,9 +1168,34 @@ namespace Pit.Tests.Presentation
             {
                 Assert.That(view, Is.Not.Null, "the forge opened");
                 Assert.That(windows.IsOpen(WindowId.Forge), Is.True, "and stayed open in the village");
+                AssertKnowsLearned(container);
             }
 
             return new SimStateHasher().Hash(sim);
+        }
+
+        private ContentDefinitions ShippedOnTestMaps()
+        {
+            var content = new ShippedContent().Create();
+            new ShippedContent().UseTestMaps(content);
+            return content;
+        }
+
+        /// <summary>Some ticks into the run, with the window open, the player learns a recipe.</summary>
+        private void LearnOnce(SimTestWorld sim, int tick)
+        {
+            if (tick == 20)
+            {
+                var stash = sim.InventoryOf(sim.Stash);
+                int slot = sim.EntityManager.GetBuffer<InventorySlot>(sim.Stash, true).Length;
+                sim.Put(stash, slot, LearnedPage, 1);
+                sim.Queue(new LearnRecipeRequest { Container = stash, Slot = slot, ItemId = new ContentId(LearnedPage) });
+            }
+        }
+
+        private void AssertKnowsLearned(IObjectResolver container)
+        {
+            Assert.That(container.Resolve<KnownRecipes>().TeachesKnown(new ContentId(LearnedPage)), Is.True, "the frames read the learned recipe");
         }
 
         private ulong RunTavern(bool withReads)
@@ -1493,12 +1524,12 @@ namespace Pit.Tests.Presentation
             return content;
         }
 
-        /// <summary>The test content with a plain shot at one enemy, and a heal for one ally.</summary>
+        /// <summary>The test content with a plain shot at one enemy, and a heal and a gift of mana for one ally.</summary>
         private ContentDefinitions UnitSkills()
         {
             var content = new ShootContent().Add(new TestContent().Create(), range: 100f);
             content.Skills.Add(new SkillDefinition { Key = Mend, Target = SkillTarget.Ally, Range = 3f, CooldownTicks = 30, HealPercent = 10 });
-            return content;
+            return new ManaTransferContent().Add(content);
         }
 
         /// <summary>The test content with a shipped NPC on the field, beside the entry, who speaks to everyone near, and an open passage.</summary>
@@ -1671,6 +1702,8 @@ namespace Pit.Tests.Presentation
                 int names = 0;
                 int rings = 0;
                 int entries = 0;
+                int refusals = 0;
+                int entryRefusals = 0;
                 var control = default(ControlSeen);
                 var handOvers = new List<HandOver>();
                 for (int tick = 0; tick < Ticks; tick++)
@@ -1796,7 +1829,7 @@ namespace Pit.Tests.Presentation
                         if (unitSkill != null)
                         {
                             var aiming = container.Resolve<Aiming>();
-                            var wanted = unitSkill == Mend ? TeamKind.Players : TeamKind.Enemies;
+                            var wanted = unitSkill == ShootContent.Shoot ? TeamKind.Enemies : TeamKind.Players;
                             foreach (var unit in container.Resolve<UnitViews>().Visible)
                             {
                                 if (unit.Team == wanted)
@@ -1814,8 +1847,13 @@ namespace Pit.Tests.Presentation
 
                             rings += container.Resolve<AimShape>().IsShown ? 1 : 0;
                             outlines += container.Resolve<AimedUnitHighlight>().Shown != Entity.Null ? 1 : 0;
-                            if (unitSkill == Mend)
+                            if (wanted == TeamKind.Players)
                             {
+                                var reader = container.Resolve<AimedUnitReader>();
+                                reader.TryRead(aiming.Cursor, out _, out string? refusal);
+                                refusals += refusal == HandUseRefusal.KnowsSkill ? 1 : 0;
+                                reader.TryRead(aiming.HoveredMember, out _, out string? entryRefusal);
+                                entryRefusals += entryRefusal == HandUseRefusal.KnowsSkill ? 1 : 0;
                                 entries += aiming.HoveredMember == hero && container.Resolve<AimedUnitHighlight>().Shown == hero ? 1 : 0;
                                 aiming.PointAtMember(tick % 2 == 0 ? hero : Entity.Null);
                             }
@@ -1929,8 +1967,10 @@ namespace Pit.Tests.Presentation
                     if (unitSkill != null)
                     {
                         Assert.That(rings, Is.GreaterThan(0), "the reach was drawn");
-                        Assert.That(outlines, Is.GreaterThan(0), "somebody was outlined");
+                        bool isRefused = unitSkill == ManaTransferContent.Transfer;
+                        Assert.That(outlines > 0, Is.Not.EqualTo(isRefused), "somebody was outlined, but nobody who may not get it");
                         Assert.That(entries > 0, Is.EqualTo(unitSkill == Mend), "a healed one by its entry too");
+                        Assert.That((refusals > 0, entryRefusals > 0), Is.EqualTo((isRefused, isRefused)), "one who knows the skill was refused, by its entry too");
                     }
 
                     if (raisesMember)

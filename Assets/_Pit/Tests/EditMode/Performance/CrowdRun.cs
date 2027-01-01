@@ -91,6 +91,11 @@ namespace Pit.Tests.Performance
                 throw new ArgumentException("A crowd either dies by schedule or taunts: the tanks that walk and taunt by hand must live.", nameof(arms));
             }
 
+            if (_arms.IsCaring && (locationCount != 1 || tanksPerLocation > groupSize))
+            {
+                throw new ArgumentException("The Clerics are one group in one location.", nameof(arms));
+            }
+
             _groupSize = groupSize;
             Charges = new ChargeCounts(new ContentId(_arms.AreRatsCharging ? BoarContent.Charge : ChargeContent.Charge));
             Falls = new CrowdFalls(_arms.BodiesPerGroup, _arms.LoopsRaising);
@@ -166,6 +171,9 @@ namespace Pit.Tests.Performance
 
         /// <summary>The damage over time on the rats in the measured ticks (all empty without it).</summary>
         public CrowdWounds Wounds { get; } = new CrowdWounds();
+
+        /// <summary>What a group of Clerics is short of and what its skills did in the measured ticks (all empty without one).</summary>
+        public CrowdCare Care { get; } = new CrowdCare();
 
         /// <summary>What the charges of the tanks, or of the rats, did in the measured ticks (all empty without them).</summary>
         public ChargeCounts Charges { get; }
@@ -323,6 +331,11 @@ namespace Pit.Tests.Performance
                 Wounds.AddContent(content);
             }
 
+            if (_arms.IsCaring)
+            {
+                Care.AddContent(content);
+            }
+
             KeepTankStrength(content);
             using var sim = new SimTestWorld(content);
             using var measured = new MeasuredTime();
@@ -332,6 +345,7 @@ namespace Pit.Tests.Performance
             SpawnTickMs = spawnStopwatch.Elapsed.TotalMilliseconds;
             measured.Add(SpawnTickMs);
             sim.ActiveCharacterLimit = _locationCount * _tanksPerLocation;
+            sim.CharacterLimit = _locationCount * _tanksPerLocation;
             if (_arms.IsManual)
             {
                 // The rats stand farther than the shipped auto-attack looks.
@@ -347,6 +361,7 @@ namespace Pit.Tests.Performance
                 for (int t = 0; t < _tanksPerLocation; t++)
                 {
                     members[t] = sim.Hire($"tank{l}_{t}", "tank");
+                    Assert.That(members[t], Is.Not.EqualTo(Entity.Null), "precondition: every hire was accepted");
                     _tanks[l * _tanksPerLocation + t] = members[t];
                     if (_arms.Weapon.Length > 0)
                     {
@@ -496,6 +511,11 @@ namespace Pit.Tests.Performance
                     Wounds.Look(sim);
                 }
 
+                if (_arms.IsCaring)
+                {
+                    Care.Look(sim, _tanks);
+                }
+
                 if (split != null)
                 {
                     splits!.Add(split);
@@ -637,12 +657,17 @@ namespace Pit.Tests.Performance
 
             foreach (string skill in index % 2 == 0 ? _arms.Looped.Concat(_arms.LoopedByEverySecond) : _arms.Looped)
             {
+                if (_arms.IsCaring && !Care.Knows(index, skill))
+                {
+                    continue;
+                }
+
                 sim.SetKnownLevel(tank, skill, 1);
                 sim.PutOnBar(tank, slot++, skill, isLooped: skill != TauntContent.Taunt || _arms.LoopsTaunt);
             }
         }
 
-        /// <summary>What the crowd's staging asks for in the next tick: scratches, deaths, walks and taunts by hand, wounds.</summary>
+        /// <summary>What the crowd's staging asks for in the next tick: scratches, deaths, walks and taunts by hand, wounds, the Clerics' health and mana.</summary>
         private void Prepare(SimTestWorld sim, int tick)
         {
             Provoke(sim, tick);
@@ -651,6 +676,11 @@ namespace Pit.Tests.Performance
             if (_arms.IsWounding)
             {
                 Wounds.Land(sim, _tanks, tick);
+            }
+
+            if (_arms.IsCaring)
+            {
+                Care.Set(sim, _tanks, tick - WarmUpTicks);
             }
         }
 

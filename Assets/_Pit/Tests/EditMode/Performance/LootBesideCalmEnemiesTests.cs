@@ -63,6 +63,8 @@ namespace Pit.Tests.Performance
             sim.SetSingleton(config);
             sim.Tick();
             sim.ActiveCharacterLimit = Locations * CharactersPerLocation;
+            // An older commit may have no such limit: leave the line out there.
+            sim.CharacterLimit = Locations * CharactersPerLocation;
             for (int location = 0; location < Locations; location++)
             {
                 SendCharacters(sim, location);
@@ -105,6 +107,7 @@ namespace Pit.Tests.Performance
         private Entity HireFullyLoaded(SimTestWorld sim, string name)
         {
             var character = sim.Hire(name, "tank");
+            Assert.That(character, Is.Not.EqualTo(Entity.Null), "precondition: every hire was accepted");
             for (int slot = 0; slot < sim.BarOf(character).Length; slot++)
             {
                 sim.PutOnBar(character, slot);

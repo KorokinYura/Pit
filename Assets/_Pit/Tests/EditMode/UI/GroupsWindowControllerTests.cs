@@ -179,6 +179,45 @@ namespace Pit.Tests.UI
             Assert.That(_stage.Panel.Orders.Sent, Is.Empty, "and nothing else");
         }
 
+        [Test]
+        public void DropPoolCharacterOnTileOfGroupInLocation_Lit_Joins()
+        {
+            var group = _stage.Panel.CreateGroup(1, "arena");
+            _stage.Open();
+            var plain = _stage.Tile(group).Control.image.sprite;
+
+            _stage.BeginDrag(_stage.PoolRow(_second));
+            Assert.That(_stage.Tile(group).Control.image.sprite, Is.Not.SameAs(plain), "lit");
+            _stage.DropOn(_stage.PoolRow(_second), _stage.Tile(group));
+
+            AssertMoved((_second, group));
+            _stage.Sim.MoveMember(_second, group);
+            Assert.That(_stage.Sim.RejectionReasons(), Is.Empty);
+            _stage.OpenSettings(group);
+            AssertOrder(_stage.Panel.Member(group, 0), _second);
+        }
+
+        /// <summary>Every tile but its own lights, also where the simulation refuses the move: the refusal says why.</summary>
+        [Test]
+        public void DropMemberOfGroupInLocationOnAnotherTile_Lit_Refused()
+        {
+            var from = _stage.Panel.CreateGroup(1, "arena");
+            var to = _stage.Panel.CreateGroup(1);
+            var member = _stage.Panel.Member(from, 0);
+            _stage.Open();
+            _stage.OpenSettings(from);
+            var plain = _stage.Tile(to).Control.image.sprite;
+
+            _stage.BeginDrag(MemberRow(member));
+            Assert.That(_stage.Tile(to).Control.image.sprite, Is.Not.SameAs(plain), "lit");
+            _stage.DropOn(MemberRow(member), _stage.Tile(to));
+
+            AssertMoved((member, to));
+            _stage.Sim.MoveMember(member, to);
+            Assert.That(_stage.Sim.RejectionReasons(), Is.EqualTo(new[] { "Only in the village." }));
+            Assert.That(Members(from), Is.EqualTo(new[] { member }));
+        }
+
         /// <summary>The pool view has no one in a group; the member list (Task 10b) drags the same way, so the tile is asked directly.</summary>
         [Test]
         public void DropOnPoolTile_SendsMoveToPool()

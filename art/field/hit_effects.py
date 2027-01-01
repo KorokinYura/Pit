@@ -27,6 +27,7 @@ FPS = 20
 PAD = 2
 GROUND = np.inf   # the foot of what lies on the ground, under everybody
 # Core and edge of a trail: steel, and a crit's gold.
+BEHIND, BEFORE = 9, -9   # the foot of what one unit's body hides, and of what passes before it
 STEEL = ((240, 240, 226), (150, 158, 150))
 GOLD = ((255, 214, 120), (196, 112, 40))
 BLOOD = ((160, 34, 28), (122, 22, 20), (88, 14, 16))
@@ -180,22 +181,22 @@ def sparks():
 
 
 def heal():
-    """A ring of light that opens at the feet and small crosses that rise around the body."""
+    """A ring of light that opens on the ground and small crosses that rise around the body, half of them behind it."""
     frames = 18
-    sheet = Sheet(frames, 72, 72, (36, 14))
+    sheet = Sheet(frames, 72, 74, (36, 16))
     for age in range(12):
         radius, alpha = 6 + age * 2.0, 0.85 - age * 0.065
         for y in range(-14, 15):
             for x in range(-35, 36):
                 if abs(np.hypot(x, y * 2) - radius) < 1.3:
-                    sheet.put(age, x, y, HEAL_LIGHT if age < 5 else HEAL_DARK, alpha)
+                    sheet.put(age, x, y, HEAL_LIGHT if age < 5 else HEAL_DARK, alpha, GROUND)
     rng = np.random.default_rng(12)
     for k in range(12):
         x, start, base = int(rng.integers(-15, 16)), k * 9 // 12, int(rng.integers(0, 9))
         for age in range(9):
             y, color = 4 + base + age * 3, HEAL_LIGHT if age < 5 else HEAL_DARK
             for ox, oy in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
-                sheet.put(start + age, x + ox, y + oy, color, 1.0 if age < 7 else 0.55)
+                sheet.put(start + age, x + ox, y + oy, color, 1.0 if age < 7 else 0.55, BEFORE if k % 2 else BEHIND)
     return sheet
 
 
@@ -896,7 +897,6 @@ def sheets():
         "blood_crit": burst(33, 38, BLOOD, 3.7, 10, (88, 64), (36, 26), back=0.15),
         "dust": burst(7, 14, DUST, 2.0, 8, (48, 24), (24, 6), back=0.5, fall=0.12),
         "block_sparks": sparks(),
-        "heal": heal(),
         "poison": cloud(),
         "taunt_wave": wave(),
         "taunt_mark": mark(),

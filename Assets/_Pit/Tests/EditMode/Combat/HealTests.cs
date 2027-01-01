@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using NUnit.Framework;
 using Pit.Sim.Content;
+using Pit.Sim.Items;
 using Pit.Sim.Skills;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
@@ -99,6 +100,40 @@ namespace Pit.Tests.Combat
             sim.Tick();
 
             Assert.That(Health(sim, hero), Is.EqualTo(60), "20 + 40% of 100");
+        }
+
+        /// <summary>Mending staff raises what comes from the healer's magic attack: a Heal, and neither a potion nor Second wind, which count by the health of whom they heal.</summary>
+        [TestCase(RenewalContent.StaffHeal, 30, 36)]
+        [TestCase("drink_heal", 40, 40)]
+        [TestCase("second_wind", 30, 30)]
+        public void MendingStaff_RaisesTheHeal_NotAShareOfHealth(string skill, int plain, int mending)
+        {
+            foreach (bool isMending in new[] { false, true })
+            {
+                using var sim = Started(new RenewalContent().Add(new TestContent().Create()));
+                var hero = Solo(sim);
+                HoldMending(sim, hero, RenewalContent.LightStaff, isMending);
+                SetHealth(sim, hero, 20);
+
+                sim.OrderSkill(hero, skill, hero);
+                sim.Tick(1 + RenewalContent.CastTicks);
+
+                Assert.That(Health(sim, hero), Is.EqualTo(20 + (isMending ? mending : plain)), $"mending: {isMending}");
+            }
+        }
+
+        [Test]
+        public void MendingStaff_WithoutAOneHandedStaff_GivesNothing()
+        {
+            using var sim = Started(new RenewalContent().Add(new TestContent().Create()));
+            var hero = Solo(sim);
+            HoldMending(sim, hero, RenewalContent.LongStaff, true);
+            SetHealth(sim, hero, 20);
+
+            sim.OrderSkill(hero, RenewalContent.StaffHeal, hero);
+            sim.Tick(1 + RenewalContent.CastTicks);
+
+            Assert.That(Health(sim, hero), Is.EqualTo(50), "20 + 150% of 20");
         }
 
         [Test]
@@ -257,6 +292,17 @@ namespace Pit.Tests.Combat
             var hero = sim.Hire("hero", "warrior");
             sim.SendGroup(sim.CreateGroup(hero), "arena");
             return hero;
+        }
+
+        private void HoldMending(SimTestWorld sim, Entity hero, string staff, bool isMending)
+        {
+            sim.Equip(hero, staff, default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand));
+            if (isMending)
+            {
+                sim.SetKnownLevel(hero, RenewalContent.Mending, 1);
+            }
+
+            sim.Tick();
         }
 
         private void SetHealth(SimTestWorld sim, Entity unit, int health)

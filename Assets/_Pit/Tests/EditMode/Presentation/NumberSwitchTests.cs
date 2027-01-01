@@ -1,8 +1,10 @@
 using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 using Pit.Presentation.Hits;
 using Pit.Presentation.Settings;
 using Pit.Sim.Combat;
+using Pit.Sim.Content;
 using Pit.Sim.Stats;
 using Pit.Tests.Support;
 using Unity.Entities;
@@ -124,6 +126,22 @@ namespace Pit.Tests.Presentation
 
             Assert.That(Texts(), Is.EqualTo(new[] { "+1" }));
             Assert.That(_stage.ActiveNumbers()[0].color, Is.EqualTo(_stage.Rig.Config.HealColor));
+        }
+
+        /// <summary>An effect's healing over time is a heal: its number goes by the heals' switch, in their color.</summary>
+        [Test]
+        public void HealOverTime_ByTheHealSwitch([Values] bool showsHeals, [Values] bool showsRegen)
+        {
+            _settings.ShowHealNumbers = showsHeals;
+            _settings.ShowRegenNumbers = showsRegen;
+            _sim.EntityManager.SetHealth(_hero, 50);
+            _sim.RequestHeal(_hero, 7, new ContentId("renewal_fx"));
+            _sim.Tick();
+
+            Draw();
+
+            Assert.That(Texts(), Is.EqualTo(showsHeals ? new[] { "+7" } : new string[0]));
+            Assert.That(_stage.ActiveNumbers().Select(number => number.color), Is.All.EqualTo(_stage.Rig.Config.HealColor));
         }
 
         /// <summary>Both in one tick: each follows its own switch.</summary>

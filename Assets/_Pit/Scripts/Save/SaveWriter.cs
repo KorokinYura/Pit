@@ -38,6 +38,7 @@ namespace Pit.Save
                 RandomState = GetSingleton<SimRandom>(entities).Value.state,
                 Gold = wallet.Gold,
                 FreeHires = wallet.FreeHires,
+                HiredCount = wallet.HiredCount,
                 ActiveCharacterLimit = GetSingleton<ActiveCharacterLimit>(entities).Value,
             };
             var contentBlob = GetSingleton<ContentDatabase>(entities).Blob;

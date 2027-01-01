@@ -104,7 +104,7 @@ namespace Pit.Tests.Support
                 ItemCategories = new ItemCategories(Assets);
                 StashOrder = new StashOrder(Assets, ItemCategories);
                 ItemOrders = new ItemOrders(Sim.World, Clock, Items);
-                BagUse = new BagUse(new CharacterReads(Sim.World).CreateBar(Selection, Parts.Looks, Assets, Roster), Selection, Aiming, BarOrders);
+                BagUse = new BagUse(new CharacterReads(Sim.World).CreateBar(Selection, Parts.Looks, Assets, Roster), Selection, Aiming, BarOrders, Assets, Rejections);
                 if (hasWindows)
                 {
                     Ui.UseShippedWindows();
@@ -123,7 +123,7 @@ namespace Pit.Tests.Support
                 Statistics = Object.Instantiate(Ui.Config.StatisticsPrefab, Ui.Canvas.transform, false);
                 Statistics.Attach(Ui.Config);
                 StatisticsController = new StatisticsController(Statistics, Ui.Config, Settings, Counters, Watched, units, Screen, Load, new ViewDestroyer());
-                Controller = new GroupPanelController(View, Roster, Quests, Watched, Locations, Focus, Orders, Windows, Controls, Keys, Aiming, strike);
+                Controller = new GroupPanelController(View, Roster, Quests, Watched, Selection, Locations, Focus, Orders, Windows, Controls, Keys, Aiming, strike);
             }
             catch
             {
@@ -335,8 +335,9 @@ namespace Pit.Tests.Support
             Quests.Read();
             Reorders.Sync();
             Talks.Sync();
+            Parts.KnownRecipes.Read();
             Windows.Refresh(_now);
-            Controller.Refresh();
+            Controller.Refresh(_now);
             TopBarController.Refresh();
             Parts.Sync();
         }
@@ -353,7 +354,7 @@ namespace Pit.Tests.Support
         /// <summary>The UI's frames, over this stage's windows, a bar and its aiming.</summary>
         public UiLoop CreateLoop(BottomBarController bar, Aiming aiming)
         {
-            return new UiLoop(new UiScale(Ui.Config, Ui.Scaler), Controls, Reorders, Quests, Windows, Controller, TopBarController, bar, Parts.Drag, Parts.Confirm, aiming, Parts.Card, new CharacterWindowKeys(Controls, Selection, Windows), Parts.Facts, CreateBuildingTip(), CreateNewGame(), new LoadCurtain(Load, Ui.Canvas), Talks, Parts.Message, Parts.Messages, Parts.SelectedSets, Parts.ItemTooltip, StatisticsController, CreatePlate(new CharacterReads(Sim.World).CreateBar(Selection, Parts.Looks, Assets, Roster)));
+            return new UiLoop(new UiScale(Ui.Config, Ui.Scaler), Controls, Reorders, Quests, Windows, Controller, TopBarController, bar, Parts.Drag, Parts.Confirm, aiming, Parts.Card, new CharacterWindowKeys(Controls, Selection, Windows), Parts.Facts, CreateBuildingTip(), CreateNewGame(), new LoadCurtain(Load, Ui.Canvas), Talks, Parts.Message, Parts.Messages, Parts.SelectedSets, Parts.KnownRecipes, Parts.ItemTooltip, StatisticsController, CreatePlate(new CharacterReads(Sim.World).CreateBar(Selection, Parts.Looks, Assets, Roster)));
         }
 
         /// <summary>The fade between places, which the creation screen waits for; it runs only while a test syncs it.</summary>
@@ -403,7 +404,7 @@ namespace Pit.Tests.Support
 
         private TavernWindowFactory CreateTavernFactory()
         {
-            return new TavernWindowFactory(Sim.World, Roster, Clock, Orders, CharacterOrders, Rejections, Assets, Watched, Ui.Config, _rig!.Config, CreateStyler(), Tooltip);
+            return new TavernWindowFactory(Sim.World, Roster, Clock, Orders, CharacterOrders, Rejections, Assets, Watched, Ui.Config, _rig!.Config, CreateStyler(), Tooltip, Parts.Confirm);
         }
 
         private InventoryWindowFactory CreateInventoryFactory()
@@ -438,7 +439,7 @@ namespace Pit.Tests.Support
 
         private ForgeWindowFactory CreateForgeFactory()
         {
-            return new ForgeWindowFactory(Sim.World, new StashCounts(Sim.World), Stash, StashOrder, Clock, CraftOrders, Items, Rejections, Assets, ItemCategories, Watched, Ui.Config, Parts.Looks, Tooltip, Parts.ItemTooltip, Parts.ItemText, Parts.Card, Parts.Confirm);
+            return new ForgeWindowFactory(Sim.World, new StashCounts(Sim.World), Stash, StashOrder, Clock, CraftOrders, Items, Rejections, Assets, ItemCategories, Watched, Ui.Config, Parts.Looks, Tooltip, Parts.ItemTooltip, Parts.ItemText, Parts.Card, Parts.Confirm, Parts.KnownRecipes);
         }
 
         private SkillsWindowFactory CreateSkillsFactory()
@@ -465,9 +466,10 @@ namespace Pit.Tests.Support
             ExecuteEvents.Execute(target.gameObject, new PointerEventData(null), ExecuteEvents.pointerClickHandler);
         }
 
-        public void RightClick(Component target)
+        /// <summary>A right click; the second of a double click with a count of 2, as the input module counts them.</summary>
+        public void RightClick(Component target, int clickCount = 1)
         {
-            ExecuteEvents.Execute(target.gameObject, new PointerEventData(null) { button = PointerEventData.InputButton.Right }, ExecuteEvents.pointerClickHandler);
+            ExecuteEvents.Execute(target.gameObject, new PointerEventData(null) { button = PointerEventData.InputButton.Right, clickCount = clickCount }, ExecuteEvents.pointerClickHandler);
         }
 
         public void Hover(Component target)

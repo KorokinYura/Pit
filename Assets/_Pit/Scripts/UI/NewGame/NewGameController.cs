@@ -33,7 +33,7 @@ namespace Pit.UI.NewGame
         private readonly LookEditor _editor;
         private readonly TickHold<ContentId> _hold;
         private readonly WindowLine _line;
-        private readonly OwnReasons _own = new OwnReasons(RosterRefusals.NoName, RosterRefusals.UnknownClass, RosterRefusals.NotStarter, RosterRefusals.UnknownLook, RosterRefusals.NoGold, RosterRefusals.GameBegun);
+        private readonly OwnReasons _own = new OwnReasons(RosterRefusals.TooMany, RosterRefusals.NoName, RosterRefusals.UnknownClass, RosterRefusals.NotStarter, RosterRefusals.UnknownLook, RosterRefusals.NoGold, RosterRefusals.GameBegun);
         private Random _random;
         private ContentId _chosen;
         // The content's classes are drawn and the first look and name rolled.
@@ -127,7 +127,7 @@ namespace Pit.UI.NewGame
             }
         }
 
-        private bool HasBegun => _reader.Snapshot.Value.HiredCount > 0;
+        private bool HasBegun => _reader.Snapshot.Value.CharacterCount > 0;
 
         /// <summary>Off while a start is on its way, or with HireRule's reason in its tooltip while the simulation would refuse it.</summary>
         private void DrawBegin()

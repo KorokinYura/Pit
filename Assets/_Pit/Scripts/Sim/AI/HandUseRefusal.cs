@@ -16,12 +16,12 @@ namespace Pit.Sim.AI
     /// too), asked at the click (ManualCommandSystem) and again when it is used (ManualOrders). <see cref="Stunned"/> is said
     /// for a stunned character's toggles too, by their switch and by a bar change that would switch one off
     /// (SwitchToggleSystem, SetSkillBarSlotSystem), and by the bottom bar when an aiming ends. Aiming with the mouse says
-    /// <see cref="NoLongerRaisable"/>, <see cref="NoEnemyThere"/> and <see cref="NoAllyThere"/> too, for a click it doesn't
-    /// send, and the bottom bar <see cref="NoneLeft"/>, <see cref="NobodyToRaise"/> and, for one from the bag,
-    /// <see cref="NotReady"/> when an aiming ends. ManualOrders takes <see cref="Unusable"/>, <see cref="TooFarToRaise"/>,
+    /// <see cref="NoLongerRaisable"/>, <see cref="NoEnemyThere"/>, <see cref="NoAllyThere"/> and <see cref="KnowsSkill"/>
+    /// too, for a click it doesn't send, and the bottom bar <see cref="NoneLeft"/> and <see cref="NobodyToRaise"/> when an
+    /// aiming ends. ManualOrders takes <see cref="Unusable"/>, <see cref="TooFarToRaise"/>,
     /// <see cref="NoLongerRaisable"/>, <see cref="StrongerEffect"/>, <see cref="OutOfRange"/>, <see cref="TooClose"/>,
-    /// <see cref="NoEnemyThere"/>, <see cref="NoAllyThere"/>, <see cref="NoClearWay"/>, <see cref="NoWayThere"/> and
-    /// <see cref="NoRoomThere"/> from here too: all but the first and the last two, as ShotLine.NotClear, for what
+    /// <see cref="NoEnemyThere"/>, <see cref="NoAllyThere"/>, <see cref="KnowsSkill"/>, <see cref="NoClearWay"/>,
+    /// <see cref="NoWayThere"/> and <see cref="NoRoomThere"/> from here too: all but the first and the last two, as ShotLine.NotClear, for what
     /// SkillHits.CollectStartTargets refuses once the target is settled and SkillUsability never returns. A use that names
     /// nothing for a skill that needs it is refused at the click alone (IsUnaimed), so none ever waits.
     /// </summary>
@@ -80,6 +80,9 @@ namespace Pit.Sim.AI
         /// </summary>
         public const string NoAllyThere = "Only a living member of the group.";
 
+        /// <summary>The ally the player named knows the skill, which is never used on one who does (SkillBlob.SkipsItsKnowers).</summary>
+        public const string KnowsSkill = "Not on one who knows this skill.";
+
         /// <summary>The character is stunned: said before the cooldown and all else but <see cref="NoneLeft"/>, which the stun's end wouldn't cure.</summary>
         public const string Stunned = "Stunned.";
 
@@ -93,7 +96,7 @@ namespace Pit.Sim.AI
         public const string NoPlace = "Nothing to aim at.";
 
         /// <summary>
-        /// The skill cools down: mostly a use from the bag, as the bar says so itself for its slots. Or an aimed one comes with
+        /// The skill cools down, which the bar and the bag mostly say themselves, with the seconds left. Or an aimed one comes with
         /// nothing named: its slot was pressed while the bar showed it as not usable.
         /// </summary>
         public const string NotReady = "Not ready yet.";

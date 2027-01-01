@@ -20,10 +20,11 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 ## Heals
 
 - A heal gives a percent of the healed unit's max health, a flat amount, a percent of its user's magic attack, or a sum of them (`HealPercent`, `HealAmount`, `HealMagicPercent`), at least 1 and never above max health. **[Yura]**
-- The part from magic attack makes a healer's level and staff count; potions and Second wind stay a share of max health. **[Yura]**
+- The part from magic attack makes its user's level and staff count; potions and Second wind stay a share of max health. **[Yura]**
+- **Stronger heals** (`HealDealt`, percent; only modifiers give it): they raise the part from magic attack alone, so no potion and no Second wind. **[builder]**
 - Defense doesn't lower a heal; it has no crit and no spread.
-- **Automatic heals follow the heal threshold of the unit to be healed**, not the healer's. **[Yura]** A looped mana potion follows its owner's mana threshold **[Yura]**, a skill that restores mana the threshold of the unit it restores.
-- On autobattle a heal for one ally takes the most wounded one in range below its own threshold **[Yura]**; nobody walks to a wounded member out of range. Any other skill for one ally takes the first in the group's order that needs it.
+- **Automatic heals follow the heal threshold of the unit to be healed**, not the user's. **[Yura]** A looped mana potion follows its owner's mana threshold **[Yura]**, a skill that restores mana the threshold of the unit it restores.
+- On autobattle a heal for one ally takes the most wounded one in range below its own threshold **[Yura]**; nobody walks to a wounded member out of range. Healing over time does the same among those who hold no such effect yet **[Yura]**, whoever cast it and at whatever level. A gift of mana goes to the lowest share of mana instead (see skills, Mana). Any other skill for one ally takes the first in the group's order that needs it.
 - By hand the player picks the member, also one at full health; the character walks to one out of range. **[Yura]**
 
 ## Buffs and debuffs
@@ -37,7 +38,7 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 
 ### Damage over time
 
-- **Damage over time from the attack [Yura].** Each hit is a percent of the source's physical or magic attack (`HitAttackPercent`, `HitMagicAttackPercent`), so it stays felt at high levels. Planned: healing over time counts the same way.
+- **Damage over time from the attack [Yura].** Each hit is a percent of the source's physical or magic attack (`HitAttackPercent`, `HitMagicAttackPercent`), so it stays felt at high levels.
 - The attack is taken once, when the effect lands (a shot's, when it left); the source's later death or change of gear changes nothing. A hit is at least 1.
 - It ignores defense and `MinDamage` **[Yura]**, and never crits or spreads.
 - **It hits on the shared tick clock**, at multiples of `HitIntervalTicks`, not counted from the application, so a refresh never holds the next hit back. The duration must be a multiple of the interval. **[Yura]**
@@ -45,6 +46,7 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 - **The stronger one stays.** Of two bleedings on one unit the one with more damage per second stays; an equal or stronger one replaces the held one and starts its time anew, a weaker one does nothing, whoever applied them; poison doesn't add up either. **[Yura]** The same for poison on poison and burning on burning; different effects don't meet, both hit.
 - Skill level and time left don't count in that comparison. A bleeding whose source is dead or gone still keeps off a weaker one, and its kill is credited to nobody.
 - Damage without a source is applied after all damage with one in the same moment, so a living attacker's blow takes the kill. **[Yura]**
+- **Healing over time** (`HitsHeal`): of two on one unit the stronger stays, as of two bleedings. **[Yura]** It counts and comes as damage over time does, stronger heals included as it lands, and is a buff that does nothing else. **[builder]**
 
 ## Enemies
 
@@ -59,7 +61,7 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 - **Every taunt skill applies the same effect, `taunted`**: of two different ones on one enemy, the first would hold it against the later.
 - Taunted enemies follow the taunter anywhere, also past their aggro range; one that can neither walk to it nor hit it picks its target as usual meanwhile. **[Yura]** The taunt ends when the taunter dies **[Yura]** or leaves the location, and doesn't come back with a Rejoin.
 - Autobattle uses a looped taunt as any attack skill, also when the character fights alone. **[Yura]**
-- The first taunt is the warrior's: learned for gold, usable with any weapon, a shorter cooldown each level. **[Yura]** Its radius stays a little under the enemies' aggro ranges, so that it wakes no other aggressive one; calm passive ones in it turn on the taunter. Planned: it becomes the tank's, and a warrior that knows it keeps it. **[Yura]**
+- The radius of the warrior's taunt stays a little under the enemies' aggro ranges, so that it wakes no other aggressive one; calm passive ones in it turn on the taunter. Planned: it becomes the tank's, and a warrior that knows it keeps it. **[Yura]**
 
 ### Temperament
 
@@ -69,9 +71,9 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 - It calms down once it has no target and nobody attacked it for `RetaliationTicks`.
 - **Enemies answer [Yura, for now].** An enemy that was attacked goes for its attacker from any distance and walks home when nobody attacked it for `RetaliationTicks`. It does so only while no character it can reach is in its aggro range.
 - It answers the last one that attacked it. An attacker that fell is forgotten, also after a Rejoin.
-- **Social:** an enemy with a `Clan` comes to help when a character attacks one of the same clan within its `AssistRange`, a passive one too. **[Yura]** The bandits and their archers are one clan.
+- **Social:** an enemy with a `Clan` comes to help when a character attacks one of the same clan within its `AssistRange`, a passive one too. **[Yura]**
 - Only an attack calls, a killing blow too, so a helper calls nobody until it is attacked itself. To the one that comes, a call counts as an attack on itself, but it never takes it off an attacker it already has.
-- The rat is passive and alone, the wolf passive and social, the bandits aggressive and social, the rat king passive. **[Yura]** The viper is passive and alone, the fox passive and social, the big rat aggressive and alone.
+- The rat is passive and alone, the wolf passive and social, the bandits aggressive and social, the rat king passive. **[Yura]**
 - Postponed: fleeing at low health. **[Yura]**
 
 ### Territory
@@ -100,7 +102,6 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 - Each hit is checked as an impact of its own, at the skill level of the start. One that reaches nobody ends the use, so a target that steps out of reach and back is safe from the rest (not one named by hand, nor from a skill's shots).
 - An area around the user and a cone look anew for whoever is in them at each hit; one around a target asks for the target and the range again after its first hit.
 - A shot sends one projectile per hit; of a skill's, only the first once its target is dead or gone.
-- A basic attack with two weapons is two hits too: [dual wield](stats-and-damage.md#dual-wield).
 
 ## Area hits
 
@@ -115,8 +116,6 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 - A use at a place needs nobody there and still costs its mana and cooldown; the place is fixed when the swing starts. An area that only an upgrade gives doesn't make a skill an aimed one. Autobattle and enemies always use a skill on a target.
 
 ## Control effects
-
-How control and taunt look: [interface-and-graphics.md](interface-and-graphics.md), Signs over a head and Hit effects.
 
 Planned: a weapon's on-hit effect with a chance (a dagger that makes a target bleed), by its holder's basic attacks.
 
@@ -215,7 +214,7 @@ When a looped slot is needed:
 
 - **The leader** is the first member in the group's order. **[Yura]** Only those alive in the location count: when it falls or leaves, the next one leads at once. A manual character leads only when it is first.
 - A member that can't walk to its leader searches and stands on its own. **[Yura]**
-- A member back with Rejoin first walks to its group; until it is there, the first living member not on its way back leads. **[Yura]** On its way it fights as a member in defend, whatever the mode.
+- A member back with Rejoin first walks to its group; until it is there, the first living member not on its way back leads. **[Yura]** **[builder]** So does one who joins out there.
 
 ### Unreachable target
 
@@ -250,7 +249,7 @@ Each group has a setting for how its characters on autobattle pick enemies. **[Y
 - The line is asked for only at the swing's start, so a target that steps behind a tree is still hit.
 - A shot by hand goes to the enemy the player picks, walks to it when needed and never takes another one. **[Yura]**
 - **The arrow [Yura].** It leaves at the impact and flies after its target at `ProjectileSpeed`, much faster than anyone walks, through every other unit: nobody walks out of its way. When the target dies or leaves, a basic attack's vanishes, so several archers on one weak enemy waste arrows; a skill's flies on (see Hit timing).
-- Any active skill on an enemy but a toggle may have a `ProjectileSpeed`; keep it well above walking speed, nothing checks that. All arrows from bows share one speed, which Yura set **[Yura]**; the flying spells have their own. Arrows aren't saved.
+- All arrows from bows share one speed, which Yura set **[Yura]**; the flying spells have their own. Arrows aren't saved.
 - **What counts when [Yura]:** the shooter's stats are fixed when the arrow leaves; the target's defense, the spread and the crit are taken at the hit. An arrow whose shooter is dead or gone still hurts, but its kill gives no experience or gold.
 - An archer may shoot point-blank and doesn't run from an enemy that reaches it. **[Yura]**
 - There are physical bows (the archer's) and magic bows; the arcane archer uses either, and a magic one makes its skills stronger by its higher magic attack. **[Yura]** Only bows shoot: a staff's basic attack is melee, and its magic is in its holder's skills. **[Yura]**
