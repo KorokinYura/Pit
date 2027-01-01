@@ -5446,7 +5446,7 @@
   },
   "stats": {
     "w": 260,
-    "h": 426,
+    "h": 440,
     "coords": "x and y in the content rect (window.content), w and h of the whole window",
     "note": "442 at most: between the top bar and the bottom bar on the smallest canvas (960x540); so the experience and the health, and the heal and mana sliders, share a line, in the base stats' columns; 8 px of room under the check boxes",
     "level": {
@@ -5477,7 +5477,7 @@
       "x": 0,
       "y": 30,
       "w": 246,
-      "h": 280,
+      "h": 294,
       "sprite": "panel",
       "inset": 6,
       "lineH": 12,
@@ -5489,13 +5489,13 @@
         "h": 36,
         "note": "the six base stats above the others, down the left column and then the right: Strength, Dexterity, Vitality; Intelligence, Wisdom, Willpower"
       },
-      "groupGap": 8,
-      "note": "one line per UiConfig.StatLines entry but those for tooltips only: the name left (colors.text.text), the value right (colors.text.digits); groupGap above each line that starts a group (StatLine.StartsGroup); the base stats, 16 stats and 5 gaps fill it; the stat's description is its tooltip"
+      "groupGap": 6,
+      "note": "one line per UiConfig.StatLines entry but those for tooltips only: the name left (colors.text.text), the value right (colors.text.digits); groupGap above each line that starts a group (StatLine.StartsGroup); the base stats, 18 stats and 5 gaps fill it; the stat's description is its tooltip"
     },
     "sliders": {
       "y": [
-        314,
-        344
+        328,
+        358
       ],
       "columns": [
         {
@@ -5541,7 +5541,7 @@
     },
     "autoAttack": {
       "x": 0,
-      "y": 374,
+      "y": 388,
       "w": 117,
       "h": 12,
       "box": 12,
@@ -5560,7 +5560,7 @@
     },
     "autoLoot": {
       "x": 129,
-      "y": 374,
+      "y": 388,
       "w": 117,
       "note": "a check box like autoAttack, in the right column; checked while the character walks to loot on autobattle"
     }

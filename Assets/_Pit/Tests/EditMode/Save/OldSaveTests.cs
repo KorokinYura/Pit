@@ -10,6 +10,7 @@ using Pit.Sim.Core;
 using Pit.Sim.Locations;
 using Pit.Sim.Quests;
 using Pit.Sim.Roster;
+using Pit.Sim.Stats;
 using Pit.Tests.Support;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -77,6 +78,22 @@ namespace Pit.Tests.Save
 
             Assert.That(sim.RejectionReasons(), Is.Empty);
             Assert.That(sim.CountOf(sim.Stash, "long_sword"), Is.EqualTo(1));
+        }
+
+        /// <summary>A shield worn since before shields blocked: its holder has the block it gives now, grown with the level, and no defense of it.</summary>
+        [Test]
+        public void OldWornShield_BlocksWithItsNewNumbers()
+        {
+            using var sim = Loaded(Old(SaveFromBeforeTheDemo()), out _);
+            sim.Tick();
+            var veteran = sim.FindCharacter("Veteran");
+            var content = sim.GetSingleton<ContentDatabase>().Blob;
+            int ownDefense = content.Value.Classes[content.Value.FindClass(new ContentId("warrior"))].BaseStats.Defense;
+
+            var stats = sim.EntityManager.GetComponentData<FinalStats>(veteran).Value;
+
+            Assert.That((stats.BlockChance, stats.BlockDefense), Is.EqualTo((200, 90 * 108)), "level 9 adds 8%");
+            Assert.That(stats.Defense, Is.EqualTo(ownDefense * 108));
         }
 
         /// <summary>An old warrior that never learned Double strike has it now, as a new one does, beside its Battle cry.</summary>

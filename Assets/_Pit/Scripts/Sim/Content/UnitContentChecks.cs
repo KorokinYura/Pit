@@ -77,6 +77,26 @@ namespace Pit.Sim.Content
             }
         }
 
+        /// <summary>A class blocks by the shield it holds: a block of its own would stay without one.</summary>
+        public void RejectBaseBlock(in StatBlock stats, string key)
+        {
+            if (stats.BlockChance != 0 || stats.BlockDefense != 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(stats), $"Class '{key}' has a base BlockChance ({stats.BlockChance}) or BlockDefense ({stats.BlockDefense}); a shield gives both.");
+            }
+        }
+
+        /// <summary>An enemy wears no shield, so its own stats say whether it blocks: a chance in permille, which the config's MaxBlockChance
+        /// still caps in play (StatRules.Combine), and a defense, or neither.</summary>
+        public void RejectBadEnemyBlock(in StatBlock stats, string key)
+        {
+            bool isChance = stats.BlockChance >= 0 && stats.BlockChance <= 1000;
+            if (!isChance || stats.BlockDefense < 0 || (stats.BlockChance > 0) != (stats.BlockDefense > 0))
+            {
+                throw new ArgumentOutOfRangeException(nameof(stats), $"Enemy '{key}' has a BlockChance of {stats.BlockChance} and a BlockDefense of {stats.BlockDefense}; it has both above 0, the chance at most 1000 (the config's MaxBlockChance still caps it), or neither.");
+            }
+        }
+
         /// <summary>
         /// An enemy's Resistance is within the bounds StatRules keeps it to, so the asset says what the enemy has.
         /// </summary>

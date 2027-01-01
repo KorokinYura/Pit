@@ -16,10 +16,12 @@ namespace Pit.Sim.Content
     internal sealed class ItemContentBuilder
     {
         private readonly ContentKeys _keys;
+        private readonly BlockContentChecks _blocks;
 
-        public ItemContentBuilder(ContentKeys keys)
+        public ItemContentBuilder(ContentKeys keys, BlockContentChecks blocks)
         {
             _keys = keys;
+            _blocks = blocks;
         }
 
         public void BuildItems(ref BlobBuilder builder, ref ContentBlob root, List<ItemDefinition> definitions, List<SkillDefinition> skills, Dictionary<ContentId, ContentId> setOfItem, KnownIds ids)
@@ -31,6 +33,7 @@ namespace Pit.Sim.Content
             {
                 var definition = sorted[i];
                 ValidateItem(definition);
+                _blocks.RejectBadItem(definition);
                 ref var entry = ref array[i];
                 entry.UseSkillId = BuildUseSkill(definition, skills, ids, out var useSkill);
                 entry.EffectPriority = BuildEffectPriority(definition, useSkill);

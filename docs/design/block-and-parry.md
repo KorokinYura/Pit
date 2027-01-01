@@ -1,18 +1,18 @@
 # Block, parry and counter
 
-A shield blocks and a weapon parries, so that both mean more than their numbers. **[Yura]** What the marks mean: [README.md](README.md). All of it is planned: the block with the Guardian ([Plan 07 M4](../plans/2027-01-01-07-m4-guardian.md)), parry and counter with the warrior after it.
+A shield blocks and a weapon parries, so that both mean more than their numbers. **[Yura]** What the marks mean: [README.md](README.md). The block is built but for how it is seen and heard ([Plan 07 M4](../plans/2027-01-01-07-m4-guardian.md)); parry and counter are planned, with the warrior after it.
 
-## Block (planned)
+## Block
 
 - **Everyone who holds a shield blocks some of the physical hits on it, a tank more of them.** A blocked hit takes about half; magic isn't blocked. **[Yura]**
-- **A shield's defense counts only on a hit it blocks. [Yura]** So a shield carries `BlockChance` (permille) and `BlockDefense`, never `Defense` (checked by the bake), and its enhancement raises the second. **[builder]**
-- A blocked hit meets the holder's defense and the `BlockDefense` together, before spread and crit; its effect still lands. To halve a hit, a shield's `BlockDefense` has to be about as much as all of its holder's other defense. The level and every percent of defense raise it too, so that a bonus to defense doesn't make the block weaker. **[builder]**
+- **A shield's defense counts only on a hit it blocks. [Yura]** So a shield carries `BlockChance` (permille) and `BlockDefense`, never `Defense`, and its enhancement raises the second. No other item, effect, set or passive gives `BlockDefense`. The bake checks both. **[builder]**
+- A blocked hit meets the holder's defense and the `BlockDefense` together, before spread and crit; its effect still lands. To halve a hit, a shield's `BlockDefense` has to be about as much as all of its holder's other defense. The level and every percent of `Defense` raise it too, so that a bonus to defense doesn't make the block weaker. **[builder]**
 - **Only a held shield blocks:** a passive or a buff that raises the chance gives nothing without one. What they give is added in points. **[Yura]** for the Guardian's aura. The sum stops at `MaxBlockChance` (config). **[builder]**
 - **What can be blocked:** basic attacks and physical skills, arrows too, and of a hit with two parts the physical one. Not a magic skill, though it has a physical part, as the arcane archer's arrows, and not damage over time. **[builder]**
 - Each hit rolls for itself: every blow of a pair of weapons, every hit of a skill, everyone in an area. **[builder]**
 - A stunned or pushed unit doesn't block, a swinging or walking one can. **[builder]**
 - An enemy blocks only if its content says so; none does yet. **[builder]**
-- **It is seen** as the word "Block", sparks on the shield and a short move of it. **[Yura]** The word stands beside the lowered number; the move plays only on a unit that stands still, so that it never cuts off a swing or a walk. **[builder]**
+- **Planned: it is seen** as the word "Block", sparks on the shield and a short move of it. **[Yura]** The word stands beside the lowered number; the move plays only on a unit that stands still, so that it never cuts off a swing or a walk. **[builder]**
 - Planned with the sounds: a sound of its own. **[Yura]**
 
 ## Parry and counter (planned)

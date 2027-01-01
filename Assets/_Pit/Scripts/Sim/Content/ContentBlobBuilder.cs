@@ -69,12 +69,13 @@ namespace Pit.Sim.Content
         {
             _keys = new ContentKeys();
             var units = new UnitContentChecks();
+            var blocks = new BlockContentChecks();
             _classes = new ClassContentBuilder(_keys, units);
-            _skills = new SkillContentBuilder(_keys);
-            _effects = new EffectContentBuilder(_keys);
+            _skills = new SkillContentBuilder(_keys, blocks);
+            _effects = new EffectContentBuilder(_keys, blocks);
             _enemies = new EnemyContentBuilder(_keys, units);
-            _sets = new SetContentBuilder(_keys);
-            _items = new ItemContentBuilder(_keys);
+            _sets = new SetContentBuilder(_keys, blocks);
+            _items = new ItemContentBuilder(_keys, blocks);
             _locations = new LocationContentBuilder(_keys);
             _quests = new QuestContentBuilder(_keys);
         }

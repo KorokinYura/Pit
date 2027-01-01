@@ -27,9 +27,9 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 ## How a stat is counted
 
 - **One formula for all:** (base + all flat) × the level's bonus × the base stat's bonus × what the hands make of it × (100 + all percent) / 100, rounded down once at the end. Neither the flat sum (`DamageDealt`'s and `HealDealt`'s apart) nor a percent factor goes below 0, so two debuffs never multiply into a gain. A factor that doesn't concern the stat is 1; the hands' is the weapon's speed and a pair's attack percent.
-- **The level's bonus** is `LevelBonusPercent` for each level above 1, on both attacks and both defenses. Health and mana grow by the class's growth per level instead. So the level gives little damage and the weapon most of it.
+- **The level's bonus** is `LevelBonusPercent` for each level above 1, on both attacks, both defenses and the block defense. Health and mana grow by the class's growth per level instead. So the level gives little damage and the weapon most of it.
 - Flat and percent modifiers come from the same places as before: gear with its enhancement, armor sets, passives, effects.
-- **Fractions count.** Health, both attacks, both defenses, damage and heals are kept to a hundredth of a point, so that a bonus of 1% isn't lost. **[Yura]** for health. The assets hold whole points. The screen shows whole numbers: a hit and a stat rounded to the nearest, health rounded up, so nothing alive shows 0.
+- **Fractions count.** Health, both attacks, both defenses, the block defense, damage and heals are kept to a hundredth of a point, so that a bonus of 1% isn't lost. **[Yura]** for health. The assets hold whole points. The screen shows whole numbers: a hit and a stat rounded to the nearest, health rounded up, so nothing alive shows 0.
 
 ## Attack comes from the weapon
 
@@ -58,6 +58,6 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 - A skill's strength is a percent of the attack, not a number of its own as in Lineage 2, so a skill grows with the weapon.
 - Magic attack and magic defense are stats like the others, shown in the stats window. **[Yura]**
 - The sum is at least `MinDamage` when either percent is above 0, and a skill with neither deals no damage.
-- **Order:** the two parts are added up, then the damage spread, then the crit, last the attacker's `DamageDealt` (percent; again never below `MinDamage`). One number per hit.
-- **Defense** is the class's body plus the armor, and with a shield the shield, until [blocking](block-and-parry.md) is built; magic defense the class's body plus the jewelry. **[Yura]** for armor and jewelry. Both are at least 1, and every class and enemy has some of both.
+- **Order:** a [block](block-and-parry.md) is rolled first and adds the shield's `BlockDefense` to the defense of the physical part, then the two parts are added up, then the damage spread, then the crit, last the attacker's `DamageDealt` (percent; again never below `MinDamage`). One number per hit.
+- **Defense** is the class's body plus the armor (a shield's: [block](block-and-parry.md)); magic defense the class's body plus the jewelry. **[Yura]** for armor and jewelry. Both are at least 1, and every class and enemy has some of both.
 - Because defense divides, a buff or a debuff of it is a percent.

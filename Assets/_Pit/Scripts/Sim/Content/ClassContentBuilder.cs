@@ -37,6 +37,7 @@ namespace Pit.Sim.Content
                 _units.RejectNegativeMana(definition.GrowthPerLevel, definition.Key);
                 _units.RejectBaseRegeneration(definition.BaseStats, definition.Key);
                 _units.RejectModifierOnlyStats(definition.BaseStats, definition.Key);
+                _units.RejectBaseBlock(definition.BaseStats, definition.Key);
                 RejectBadGrowth(definition);
                 RejectBadBaseStats(definition);
                 _units.RejectMissingDefense(definition.BaseStats, definition.Key);

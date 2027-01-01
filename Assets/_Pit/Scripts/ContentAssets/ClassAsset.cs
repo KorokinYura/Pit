@@ -16,7 +16,7 @@ namespace Pit.ContentAssets
         public bool IsStarter;
         [Tooltip("How it plays, for the screen where a new game's character is created; read by presentation only. A starter class needs exactly two. The others need none.")]
         public List<string> Lines = new List<string>();
-        [Tooltip("MaxHp, Defense, MagicDefense, AttackSpeed, CastSpeed and MoveSpeed must be at least 1. Crit chances are permille (50 = 5%), crit powers percent of a normal hit (200 = double). MaxMana can't be negative. HpRegen and ManaRegen stay 0: a regeneration comes from the config's share of the maximum. ShotRange, DamageDealt, ShotMagic and HealDealt stay 0: they come from modifiers. Resistance is percent; with the modifiers it counts as 0 to 100. Attack and MagicAttack are the bare hands': a weapon's take their place.")]
+        [Tooltip("MaxHp, Defense, MagicDefense, AttackSpeed, CastSpeed and MoveSpeed must be at least 1. Crit chances are permille (50 = 5%), crit powers percent of a normal hit (200 = double). MaxMana can't be negative. HpRegen and ManaRegen stay 0: a regeneration comes from the config's share of the maximum. ShotRange, DamageDealt, ShotMagic and HealDealt stay 0: they come from modifiers. So do BlockChance and BlockDefense: a shield gives them. Resistance is percent; with the modifiers it counts as 0 to 100. Attack and MagicAttack are the bare hands': a weapon's take their place.")]
         public StatBlock BaseStats = new StatBlock
         {
             AttackSpeed = 100,

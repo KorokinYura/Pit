@@ -29,8 +29,11 @@ MonoBehaviour:
   Armor: 0
   Rank: 0
   Modifiers:
-  - Stat: 20
-    Flat: 18
+  - Stat: 290
+    Flat: 200
+    Percent: 0
+  - Stat: 300
+    Flat: 108
     Percent: 0
   MaxEnhancementLevel: 0
   EnhancementModifiers: []

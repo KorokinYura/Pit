@@ -17,10 +17,12 @@ namespace Pit.Sim.Content
     internal sealed class SkillContentBuilder
     {
         private readonly ContentKeys _keys;
+        private readonly BlockContentChecks _blocks;
 
-        public SkillContentBuilder(ContentKeys keys)
+        public SkillContentBuilder(ContentKeys keys, BlockContentChecks blocks)
         {
             _keys = keys;
+            _blocks = blocks;
         }
 
         public void BuildSkills(ref BlobBuilder builder, ref ContentBlob root, List<SkillDefinition> definitions, KnownIds ids)
@@ -324,6 +326,7 @@ namespace Pit.Sim.Content
 
             var levels = builder.Allocate(ref entry.Levels, 1 + definition.Raises.Count);
             RejectBadRange(definition, definition.Range, 1);
+            _blocks.RejectBadModifiers(first.PassiveModifiers, $"Skill '{definition.Key}'");
             BuildLevel(ref builder, ref levels[0], first, definition.Range, default, entry.Id);
             var previous = first;
             int previousLevel = 1;
@@ -344,6 +347,7 @@ namespace Pit.Sim.Content
                 }
 
                 var needs = new SkillNeedsBlob { Level = raise.Level, GoldCost = raise.GoldCost, BookItemId = bookId };
+                _blocks.RejectBadModifiers(raise.PassiveModifiers, $"Skill '{definition.Key}' level {level}");
                 BuildLevel(ref builder, ref levels[r + 1], raise, range, needs, entry.Id);
                 previous = raise;
                 previousLevel = raise.Level;

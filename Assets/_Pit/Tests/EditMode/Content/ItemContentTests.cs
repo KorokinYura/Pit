@@ -633,14 +633,14 @@ namespace Pit.Tests.Content
 
         /// <summary>
         /// The four steps of rank 0 (placeholders), one weapon of each kind but the spear and the magic bow: a step has one price, its
-        /// shield a price and a defense of its own, and every bow shoots as the short bow. The table names every weapon and shield of the rank.
+        /// shield a price and a block defense of its own, and every shield one chance, and every bow shoots as the short bow. The table names every weapon and shield of the rank.
         /// </summary>
         [Test]
         public void ShippedStepsOfRankZero_PricesShieldsAndShots()
         {
             using var blob = BuildShipped();
             ref var content = ref blob.Value;
-            var numbers = new (int Price, int ShieldPrice, int Defense)[] { (500, 500, 15), (2000, 1500, 17), (8000, 6000, 18), (30000, 25000, 20) };
+            var numbers = new (int Price, int ShieldPrice, int BlockDefense)[] { (500, 500, 90), (2000, 1500, 102), (8000, 6000, 108), (30000, 25000, 120) };
             var shot = new ContentId("bow_shot");
             for (int step = 0; step < _steps.Length; step++)
             {
@@ -652,8 +652,8 @@ namespace Pit.Tests.Content
                     Assert.That(item.Price, Is.EqualTo(isShield ? numbers[step].ShieldPrice : numbers[step].Price), key);
                     Assert.That(item.BasicAttackSkillId, Is.EqualTo(item.Weapon == WeaponType.PhysicalBow ? shot : default), key);
                     var stats = item.Modifiers.ToArray().Select(modifier => modifier.Stat);
-                    Assert.That(stats, Is.EqualTo(isShield ? new[] { StatType.Defense } : new[] { StatType.Attack, StatType.MagicAttack }), key);
-                    Assert.That(FlatOf(ref item, StatType.Defense), Is.EqualTo(isShield ? numbers[step].Defense : 0), key);
+                    Assert.That(stats, Is.EqualTo(isShield ? new[] { StatType.BlockChance, StatType.BlockDefense } : new[] { StatType.Attack, StatType.MagicAttack }), key);
+                    Assert.That((FlatOf(ref item, StatType.BlockChance), FlatOf(ref item, StatType.BlockDefense)), Is.EqualTo(isShield ? (200, numbers[step].BlockDefense) : (0, 0)), key);
                 }
             }
 

@@ -249,7 +249,7 @@ namespace Pit.Tests.Support
             AddScroll(content, "stable_weapon_scroll", ScrollCategory.Weapon, ScrollType.Stable, 3000);
             AddScroll(content, "armor_scroll", ScrollCategory.Armor, ScrollType.Normal, 250);
             Weapon(AddEquipment(content, "rusty_sword", EquipmentType.OneHandedWeapon, 0, 300, Flat(StatType.Attack, 15), Flat(StatType.MagicAttack, 1)), WeaponType.OneHandedSword);
-            AddEquipment(content, "wooden_shield", EquipmentType.Shield, 0, 250, Flat(StatType.Defense, 2)).Weapon = WeaponType.Shield;
+            AddEquipment(content, "wooden_shield", EquipmentType.Shield, 0, 250, Flat(StatType.BlockChance, 1), Flat(StatType.BlockDefense, 2)).Weapon = WeaponType.Shield;
             AddEquipment(content, "leather_cap", EquipmentType.Helmet, 0, 250, Flat(StatType.Defense, 1), Flat(StatType.MaxHp, 5)).Armor = ArmorType.Light;
             AddEquipment(content, "cloth_armor", EquipmentType.Armor, 0, 300, Flat(StatType.Defense, 1), Flat(StatType.MaxHp, 5)).Armor = ArmorType.Robe;
             AddEquipment(content, "cloth_cloak", EquipmentType.Cloak, 0, 200, Flat(StatType.Defense, 1));

@@ -20,7 +20,7 @@ namespace Pit.Sim.Stats
         /// <summary>A base stat of this many points changes nothing.</summary>
         public int NeutralBaseStat;
 
-        /// <summary>Percent added to both attacks and both defenses by every level above 1.</summary>
+        /// <summary>Percent added to both attacks, both defenses and the block defense by every level above 1.</summary>
         public int LevelBonusPercent;
 
         // What a point of a base stat above NeutralBaseStat adds to a stat, and one below takes off, in permille of the stat
@@ -51,6 +51,9 @@ namespace Pit.Sim.Stats
         /// </summary>
         public int DualWieldSpeedPercent;
 
+        /// <summary>The most that all a holder's chances to block add up to, in permille.</summary>
+        public int MaxBlockChance;
+
         public readonly bool Equals(StatRules other)
         {
             return MinSpeedPercent == other.MinSpeedPercent
@@ -71,7 +74,8 @@ namespace Pit.Sim.Stats
                 && WillpowerMaxManaPermille == other.WillpowerMaxManaPermille
                 && DualWieldWeakerPercent == other.DualWieldWeakerPercent
                 && DualWieldAttackPercent == other.DualWieldAttackPercent
-                && DualWieldSpeedPercent == other.DualWieldSpeedPercent;
+                && DualWieldSpeedPercent == other.DualWieldSpeedPercent
+                && MaxBlockChance == other.MaxBlockChance;
         }
 
         public override readonly bool Equals(object obj)
@@ -100,7 +104,7 @@ namespace Pit.Sim.Stats
         public const int MinBaseStatPermille = 100;
 
         /// <summary>
-        /// One point in the hundredths that health, damage, heals and the final MaxHp, attacks and defenses are counted in.
+        /// One point in the hundredths that health, damage, heals and the final MaxHp, attacks, defenses and BlockDefense are counted in.
         /// Base stats, modifiers and content assets are in whole points: only this struct, the content builders and
         /// SimConfigAuthoring turn them into hundredths.
         /// </summary>
@@ -123,8 +127,9 @@ namespace Pit.Sim.Stats
         /// two debuffs never multiply into a gain (only DamageDealt's and HealDealt's first may be negative: it is a cut), rounded down once at
         /// the end (<see cref="Apply"/>), and never below 0 (MaxHp: MinMaxHp, so modifiers alone never kill; defenses: MinDefense;
         /// speeds: MinSpeedPercent; crit powers: MinCritPower; DamageDealt and HealDealt: MinDamageDealt); crit chances never above
-        /// MaxCritChance, Resistance never above MaxResistance. MaxHp, both attacks and both defenses come out in hundredths
-        /// (<see cref="Point"/>). The regenerations have no base: they start from their share of the final maximum
+        /// MaxCritChance, BlockChance never above MaxBlockChance, Resistance never above MaxResistance. BlockDefense has Defense's
+        /// percents, so that a bonus to the defense leaves the share of a blocked hit as it was. MaxHp, both attacks, both defenses
+        /// and BlockDefense come out in hundredths (<see cref="Point"/>). The regenerations have no base: they start from their share of the final maximum
         /// (<see cref="ApplyRegen"/>). An enemy's: it has no level, base stats or weapon of its own, so those three change nothing,
         /// and neither does a modifier of a base stat.
         /// </summary>
@@ -141,7 +146,7 @@ namespace Pit.Sim.Stats
         }
 
         /// <summary>
-        /// A character's: the level raises both attacks and both defenses by LevelBonusPercent, each base stat multiplies its
+        /// A character's: the level raises both attacks and all three defenses by LevelBonusPercent, each base stat multiplies its
         /// stats, and a held weapon's attacks take the place of the bare hands' (the class's own) while its speed multiplies the
         /// attack speed. A shield is no weapon. Of a pair each attack is the stronger weapon's plus DualWieldWeakerPercent of the
         /// weaker one's, all with the flat attack times DualWieldAttackPercent; its speed is the stronger weapon's alone, since the
@@ -405,6 +410,8 @@ namespace Pit.Sim.Stats
                 Resistance = math.min(MaxResistance, Apply(baseStats.Resistance, flat.Resistance, percent.Resistance, 0)),
                 ShotMagic = Apply(baseStats.ShotMagic, flat.ShotMagic, percent.ShotMagic, 0),
                 HealDealt = ApplyCut(baseStats.HealDealt, flat.HealDealt, percent.HealDealt),
+                BlockChance = math.min(MaxBlockChance, Apply(baseStats.BlockChance, flat.BlockChance, percent.BlockChance, 0)),
+                BlockDefense = ApplyInHundredths(baseStats.BlockDefense, flat.BlockDefense, percent.Defense, 0, 1000, bonus.LevelPercent),
             };
         }
 
@@ -476,7 +483,7 @@ namespace Pit.Sim.Stats
         /// <summary>What a character's level, base stats and weapon multiply its stats by.</summary>
         private struct Bonus
         {
-            /// <summary>Of both attacks and both defenses.</summary>
+            /// <summary>Of both attacks, both defenses and the block defense.</summary>
             public long LevelPercent;
             /// <summary>Of the attack speed.</summary>
             public long WeaponSpeedPercent;

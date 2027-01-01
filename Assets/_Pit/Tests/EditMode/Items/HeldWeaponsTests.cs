@@ -70,7 +70,7 @@ namespace Pit.Tests.Items
             sim.Equip(hero, "wooden_shield", OffHand);
             sim.Tick();
 
-            Assert.That((Held(sim, hero).OffHand.IsWeapon, Final(sim, hero).Attack, Final(sim, hero).Defense), Is.EqualTo((false, 1200, 30200)));
+            Assert.That((Held(sim, hero).OffHand.IsWeapon, Final(sim, hero).Attack, Final(sim, hero).Defense, Final(sim, hero).BlockDefense), Is.EqualTo((false, 1200, 30000, 200)));
         }
 
         [Test]
@@ -83,7 +83,7 @@ namespace Pit.Tests.Items
             sim.Equip(hero, "wooden_shield", OffHand);
             sim.Tick();
 
-            Assert.That((Final(sim, hero).Attack, Final(sim, hero).Defense), Is.EqualTo((1500, 30200)));
+            Assert.That((Final(sim, hero).Attack, Final(sim, hero).Defense, Final(sim, hero).BlockDefense), Is.EqualTo((1500, 30000, 200)));
         }
 
         /// <summary>The level raises the weapon's own attack, so the base stats and the percents raise it with the rest.</summary>

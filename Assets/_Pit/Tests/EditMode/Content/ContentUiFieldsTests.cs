@@ -117,7 +117,7 @@ namespace Pit.Tests.Content
             {
                 Assert.That(line.Name, Is.Not.Empty, line.Stat.ToString());
                 Assert.That(line.Description, Is.Not.Empty, line.Stat.ToString());
-                bool isPermille = line.Stat == StatType.BasicCritChance || line.Stat == StatType.PhysicalCritChance || line.Stat == StatType.MagicCritChance;
+                bool isPermille = line.Stat == StatType.BasicCritChance || line.Stat == StatType.PhysicalCritChance || line.Stat == StatType.MagicCritChance || line.Stat == StatType.BlockChance;
                 Assert.That(line.Format == StatFormat.PermilleAsPercent, Is.EqualTo(isPermille), line.Stat.ToString());
                 bool isRegeneration = line.Stat == StatType.HpRegen || line.Stat == StatType.ManaRegen;
                 Assert.That(line.Format == StatFormat.PerInterval, Is.EqualTo(isRegeneration), line.Stat.ToString());
@@ -148,7 +148,7 @@ namespace Pit.Tests.Content
                 new[] { StatType.Strength, StatType.Dexterity, StatType.Vitality, StatType.Intelligence, StatType.Wisdom, StatType.Willpower },
                 new[] { StatType.MaxHp, StatType.MaxMana },
                 new[] { StatType.Attack, StatType.MagicAttack },
-                new[] { StatType.Defense, StatType.MagicDefense, StatType.DebuffResist },
+                new[] { StatType.Defense, StatType.MagicDefense, StatType.BlockChance, StatType.BlockDefense, StatType.DebuffResist },
                 new[] { StatType.AttackSpeed, StatType.CastSpeed, StatType.MoveSpeed },
                 new[] { StatType.BasicCritChance, StatType.BasicCritPower, StatType.PhysicalCritChance, StatType.PhysicalCritPower, StatType.MagicCritChance, StatType.MagicCritPower },
             }));

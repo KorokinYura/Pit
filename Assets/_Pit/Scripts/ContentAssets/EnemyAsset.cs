@@ -14,7 +14,7 @@ namespace Pit.ContentAssets
         public string DisplayName = "";
         [Tooltip("Humanoid or Beast. Only a humanoid drops gold; a beast pays with trophies in its loot table.")]
         public CreatureKind Kind;
-        [Tooltip("MaxHp, Defense, MagicDefense, AttackSpeed, CastSpeed and MoveSpeed must be at least 1. Enemies crit only when given a crit chance (permille); powers are percent of a normal hit. MaxMana, HpRegen and ManaRegen stay 0: enemies have no mana and don't regenerate, but for one led out (LedOutHealPercent of the config). ShotRange, DamageDealt, ShotMagic and HealDealt stay 0: they come from modifiers. Resistance is percent, 0 to 100.")]
+        [Tooltip("MaxHp, Defense, MagicDefense, AttackSpeed, CastSpeed and MoveSpeed must be at least 1. Enemies crit only when given a crit chance (permille); powers are percent of a normal hit. MaxMana, HpRegen and ManaRegen stay 0: enemies have no mana and don't regenerate, but for one led out (LedOutHealPercent of the config). ShotRange, DamageDealt, ShotMagic and HealDealt stay 0: they come from modifiers. Resistance is percent, 0 to 100. An enemy that blocks has a BlockChance (permille, at most 1000; MaxBlockChance of the config caps it in play) and a BlockDefense above 0, any other neither.")]
         public StatBlock Stats = new StatBlock { AttackSpeed = 100, CastSpeed = 100, MoveSpeed = 100, BasicCritPower = 200, PhysicalCritPower = 200, MagicCritPower = 200 };
         [Tooltip("Above 0 and below 0.7. At 0.5 or more the enemy is wide: its zone's cells touch no wall, deep water or other low obstacle, and its region of the map has no one-cell passage.")]
         public float BodyRadius = 0.3f;

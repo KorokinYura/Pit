@@ -4,7 +4,7 @@ namespace Pit.Sim.Stats
 {
     /// <summary>
     /// One value per <see cref="StatType"/> but the six base stats (<see cref="BaseStatBlock"/>), which it refuses. Used for base stats and growth, in whole points, and for final stats, whose MaxHp,
-    /// both attacks and both defenses are in hundredths of a point (<see cref="FinalStats"/>).
+    /// both attacks, both defenses and BlockDefense are in hundredths of a point (<see cref="FinalStats"/>).
     /// </summary>
     [Serializable]
     public struct StatBlock : IEquatable<StatBlock>
@@ -48,6 +48,10 @@ namespace Pit.Sim.Stats
         public int ShotMagic;
         /// <summary>See <see cref="StatType.HealDealt"/>; only final stats have it, as <see cref="DamageDealt"/>.</summary>
         public int HealDealt;
+        /// <summary>Permille; see <see cref="StatType.BlockChance"/>.</summary>
+        public int BlockChance;
+        /// <summary>See <see cref="StatType.BlockDefense"/>.</summary>
+        public int BlockDefense;
 
         public int Get(StatType stat)
         {
@@ -76,6 +80,8 @@ namespace Pit.Sim.Stats
                 case StatType.Resistance: return Resistance;
                 case StatType.ShotMagic: return ShotMagic;
                 case StatType.HealDealt: return HealDealt;
+                case StatType.BlockChance: return BlockChance;
+                case StatType.BlockDefense: return BlockDefense;
                 default: throw new ArgumentOutOfRangeException(nameof(stat));
             }
         }
@@ -107,6 +113,8 @@ namespace Pit.Sim.Stats
                 case StatType.Resistance: Resistance = value; break;
                 case StatType.ShotMagic: ShotMagic = value; break;
                 case StatType.HealDealt: HealDealt = value; break;
+                case StatType.BlockChance: BlockChance = value; break;
+                case StatType.BlockDefense: BlockDefense = value; break;
                 default: throw new ArgumentOutOfRangeException(nameof(stat));
             }
         }
@@ -135,7 +143,9 @@ namespace Pit.Sim.Stats
                 && DamageDealt == other.DamageDealt
                 && Resistance == other.Resistance
                 && ShotMagic == other.ShotMagic
-                && HealDealt == other.HealDealt;
+                && HealDealt == other.HealDealt
+                && BlockChance == other.BlockChance
+                && BlockDefense == other.BlockDefense;
         }
 
         public override bool Equals(object obj)

@@ -67,6 +67,8 @@ namespace Pit.Tests.Support
                 DualWieldWeakerPercent = 20,
                 DualWieldAttackPercent = 125,
                 DualWieldSpeedPercent = 80,
+                // The game caps it lower; here a chance of 1000 always blocks.
+                MaxBlockChance = StatRules.MaxCritChance,
             };
         }
 
