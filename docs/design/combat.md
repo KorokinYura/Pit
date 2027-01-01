@@ -181,7 +181,7 @@ When a looped slot is needed:
 - On autobattle a character looks only for enemies and items within its own `SearchRadius`, a setting of each character. **[Yura]** Manual orders and the auto-attack ignore it.
 - It starts at `DefaultSearchRadius` **[Yura]** and lies within `MinSearchRadius`…`MaxSearchRadius`. The spacing of the spawn zones holds for the default: with a raised one a group may be drawn into the next zone, by the player's choice. **[Yura]**
 - It doesn't limit whom the basic attack reaches from where the character stands, nor the one it already goes round something after.
-- **Nothing hits a character from outside its search distance. [Yura]** So no enemy skill, a bandit archer's shot or an area included, reaches farther than `MinSearchRadius`, `AutoAttackRadius` is no smaller (the bake checks both), and no effect used on an enemy may raise `ShotRange`.
+- **Nothing hits a character from outside its search distance [Yura]** (planned: but the [pack leader](demo.md#bosses)'s leap). So no enemy skill, an archer's shot or an area included, goes past `MinSearchRadius`, `AutoAttackRadius` is no smaller (the bake checks both), and no effect used on an enemy may raise `ShotRange`.
 - A saved value below the minimum loads as the minimum, silently **[Yura]**; other wrong ones are clamped with a warning.
 
 ### Using a skill from this side
