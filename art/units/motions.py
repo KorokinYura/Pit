@@ -199,8 +199,8 @@ _THRUST = [_lunge(.2, main_hand=(6, 19, 9), main_way=(80, 0), grip=15, yaw=38, l
 _LONG_THRUST = [_lunge(.3, main_hand=(5, 18.6, 9), main_way=(82, 0), grip=15, yaw=40, lean=-1.6, bob=-1.2),
                 _lunge(.2, main_hand=(.6, 19.6, 9), main_way=(86, 0), grip=13, yaw=50, lean=-3, bob=-2),
                 _lunge(.2, main_hand=(0, 19.8, 9), main_way=(87, 0), grip=13, yaw=52, lean=-3.4, bob=-2.2),
-                _lunge(2, main_hand=(17.6, 20, 6), main_way=(90, 0), grip=16, yaw=14, lean=5, bob=-2.6),
-                _lunge(2, main_hand=(17, 19.8, 6), main_way=(90, 0), grip=16, yaw=14, lean=4.8, bob=-2.6),
+                _lunge(1.6, main_hand=(17.6, 20, 6), main_way=(90, 0), grip=16, yaw=14, lean=5, bob=-2.6),
+                _lunge(1.6, main_hand=(17, 19.8, 6), main_way=(90, 0), grip=16, yaw=14, lean=4.8, bob=-2.6),
                 _lunge(.6, main_hand=(11, 18, 9), main_way=(76, 2), grip=15, yaw=32, lean=1)]
 _GUARDED_THRUST = [_lunge(.2, main_hand=(9, 22, -4), main_way=(78, 0), yaw=22, lean=-1.2),
                    _lunge(.1, main_hand=(4, 23.4, -6), main_way=(85, 0), yaw=14, lean=-2.2),
@@ -216,8 +216,8 @@ _BASH = [_lunge(.1, main_hand=(14, 16.6, -3), main_way=(6, -4), off_hand=(-9.4, 
 _GUARDED_LONG_THRUST = [_lunge(.3, main_hand=(8, 21, -5), main_way=(80, 0), off_hand=(-2, 17.6, 12), yaw=22, lean=-1.6, bob=-1.2),
                         _lunge(.2, main_hand=(2, 23, -7), main_way=(86, 0), off_hand=(1, 18.6, 13), yaw=10, lean=-3, bob=-2),
                         _lunge(.2, main_hand=(1, 23.2, -7), main_way=(87, 0), off_hand=(1.4, 18.8, 13), yaw=8, lean=-3.4, bob=-2.2),
-                        _lunge(2, main_hand=(18.6, 21, 1), main_way=(90, 0), off_hand=(-10, 16, 7), yaw=2, lean=5, bob=-2.6),
-                        _lunge(2, main_hand=(18, 20.8, 1), main_way=(90, 0), off_hand=(-10, 16, 7), yaw=2, lean=4.8, bob=-2.6),
+                        _lunge(1.6, main_hand=(18.6, 21, 1), main_way=(90, 0), off_hand=(-10, 16, 7), yaw=2, lean=5, bob=-2.6),
+                        _lunge(1.6, main_hand=(18, 20.8, 1), main_way=(90, 0), off_hand=(-10, 16, 7), yaw=2, lean=4.8, bob=-2.6),
                         _lunge(.6, main_hand=(16, 18.8, 1), main_way=(54, 2), yaw=20, lean=1)]
 # The pole held out at the hip goes round in front of the body, on the viewer's side.
 _GUARDED_SWEEP = [_lunge(.1, main_hand=(8, 19, 11), main_way=(-50, 26), yaw=4, lean=-.8, off_hand=(-10, 15, 3), main_elbow=ELBOW_OUT),
