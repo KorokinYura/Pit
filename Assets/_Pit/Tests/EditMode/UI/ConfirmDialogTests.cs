@@ -210,9 +210,10 @@ namespace Pit.Tests.UI
             var lines = (int)JObject.Parse(File.ReadAllText("Assets/_Pit/Art/UI/ui.manifest.json"))["confirm"]!["question"]!["lines"]!;
             Assert.That(dismantle, Does.EndWith("\nEnhanced items lose their levels."), "precondition: the enhanced line");
 
-            // As long a name as a hire takes, in wide letters.
+            // As long a name as a hire takes, in wide letters, and the longest class.
             string name = string.Concat(Enumerable.Repeat("Wm", Panel.Ui.Config.NameMaxLength)).Substring(0, Panel.Ui.Config.NameMaxLength);
-            string dismiss = new DismissQuestion().Of(name, 99);
+            string longestClass = catalog.Assets.OfType<ClassAsset>().Select(asset => asset.DisplayName).OrderByDescending(shown => shown.Length).First();
+            string dismiss = new DismissQuestion().Of(name, 99, longestClass);
 
             foreach (var question in new[] { dismantle, $"Abandon {longest}? Its progress is lost.", dismiss })
             {

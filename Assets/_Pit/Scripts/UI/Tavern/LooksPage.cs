@@ -152,7 +152,7 @@ namespace Pit.UI.Tavern
             // The one asked about: another may be chosen by the answer.
             var character = _chosen.Character;
             string name = _chosen.Name;
-            _confirm.Ask(_view, DismissQuestion.Title, new DismissQuestion().Of(name, _chosen.Level), () => Dismiss(character, name));
+            _confirm.Ask(_view, DismissQuestion.Title, new DismissQuestion().Of(name, _chosen.Level, _chosen.ClassName), () => Dismiss(character, name));
         }
 
         /// <summary>The sent orders, once their holds let go (on either tab): first the look change, then the dismissal.</summary>

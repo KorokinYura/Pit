@@ -623,6 +623,29 @@ namespace Pit.Tests.PlayMode
             Click(dialog.NoButton);
         }
 
+        /// <summary>The longest question the shipped content makes, over the quests window. The quest log is put back after.</summary>
+        [UnityTest]
+        public IEnumerator AbandonQuestion()
+        {
+            var tusks = new ContentId("tusks_for_the_fence");
+            yield return StartInField();
+            TakeAlone(tusks);
+            yield return _game.NextTick();
+            yield return OpenByKey(Key.J);
+            yield return Frames(3);
+            var view = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<Pit.UI.Quests.QuestsView>();
+            Click(view.Tabs[(int)Pit.UI.Quests.QuestsTab.Taken]);
+            yield return Frames(3);
+            Click(view.Rows.Single(row => row.gameObject.activeSelf && row.Quest == tusks).Button);
+            yield return Frames(3);
+            Click(view.Abandon);
+            yield return Frames(3);
+            var dialog = _game.Container.Resolve<ConfirmDialog>();
+            Assert.That(dialog.IsOpen, Is.True, "it asks first");
+            Shoot("157-quest-abandon");
+            Click(dialog.NoButton);
+        }
+
         /// <summary>Esc with no window to close opens the settings. The first category's lines fit the panel, so its scroll bar is hidden. Then the tooltips of the two switches that share the healing between them.</summary>
         [UnityTest]
         public IEnumerator Settings()

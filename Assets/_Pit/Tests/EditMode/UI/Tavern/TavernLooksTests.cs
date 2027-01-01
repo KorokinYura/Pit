@@ -258,7 +258,7 @@ namespace Pit.Tests.UI.Tavern
             Assert.That(view.LooksMessage.text, Is.Empty, "not a look change's");
         }
 
-        /// <summary>The question names who goes and its level; Yes sends the one asked about once, and the line says it is gone.</summary>
+        /// <summary>The question names who goes, its level and its class in lower case; Yes sends the one asked about once, and the line says it is gone.</summary>
         [Test]
         public void Dismiss_Asked_Yes_SendsOnce_SaysDismissed()
         {
@@ -272,7 +272,7 @@ namespace Pit.Tests.UI.Tavern
             _stage.Click(view.Dismiss);
             Assert.That(Confirm.IsOpen, Is.True);
             Assert.That(Confirm.Title.text, Is.EqualTo("Dismiss"));
-            Assert.That(Confirm.Question.text, Is.EqualTo("Dismiss Bo, level 12?\nThis can't be undone. Its items go to the stash."));
+            Assert.That(Confirm.Question.text, Is.EqualTo("Dismiss Bo, level 12 warrior?\nThis can't be undone. Its items go to the stash."));
             Assert.That(Sent.Dismissed, Is.Empty);
 
             _stage.Click(Confirm.YesButton);

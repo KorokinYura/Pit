@@ -27,6 +27,8 @@ namespace Pit.UI.Tavern
 
         public int Level => ReadLevel;
 
+        public string ClassName => ReadClassName;
+
         /// <summary>"Level N, &lt;class&gt;".</summary>
         public string ClassLine { get; internal set; } = "";
 
