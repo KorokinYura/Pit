@@ -1186,6 +1186,33 @@ namespace Pit.Tests.Save
             Assert.That(sim.EntityManager.GetBuffer<ActiveEffect>(loaded).Length, Is.EqualTo(2), "back in its location, both work");
         }
 
+        /// <summary>A healing over time that runs is not saved, as no effect is: its group comes back at full health, and its skills with their levels.</summary>
+        [Test]
+        public void HealOverTime_Running_SkillsKept_EffectGone()
+        {
+            var content = new RenewalContent().Add(new TestContent().Create());
+            var save = SaveOf(world =>
+            {
+                var hero = world.Hire("a", "warrior");
+                world.SetKnownLevel(hero, RenewalContent.Renewal, 2);
+                world.SetKnownLevel(hero, RenewalContent.Mending, 1);
+                world.SendGroup(world.CreateGroup(hero), "arena");
+                world.EntityManager.SetHealth(hero, 20);
+                world.LandEffect(hero, RenewalContent.RenewalEffect);
+                Assert.That(world.EntityManager.GetBuffer<ActiveEffect>(hero).AsNativeArray().ToArray().Any(effect => effect.EffectId == new ContentId(RenewalContent.RenewalEffect)), Is.True, "precondition");
+            }, content);
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), content, out var report);
+            sim.DisableDecisions();
+            sim.Tick(2);
+
+            Assert.That(report.Warnings, Is.Empty);
+            var loaded = sim.FindCharacter("a");
+            Assert.That((sim.KnownLevel(loaded, RenewalContent.Renewal), sim.KnownLevel(loaded, RenewalContent.Mending)), Is.EqualTo((2, 1)));
+            Assert.That(sim.EntityManager.GetBuffer<ActiveEffect>(loaded).Length, Is.Zero);
+            Assert.That(sim.EntityManager.HealthOf(loaded), Is.EqualTo(sim.EntityManager.MaxHealthOf(loaded)));
+        }
+
         /// <summary>Dropped, each with a warning: one gone from content, one the character doesn't know, one that is no toggle, a repeat.</summary>
         [Test]
         public void Toggles_UnknownDropped()

@@ -57,7 +57,7 @@ namespace Pit.Sim.Combat
             return Change(mana, -(long)points * StatRules.Point, maxMana);
         }
 
-        /// <summary>The mana after whole points of it came back at once (a skill's ManaPercent); its hundredths stay.</summary>
+        /// <summary>The mana after whole points of it came back at once (a skill's mana restore); its hundredths stay.</summary>
         public Mana Restore(Mana mana, int points, int maxMana)
         {
             return Change(mana, (long)points * StatRules.Point, maxMana);

@@ -10,7 +10,8 @@ namespace Pit.Sim.Effects
     /// application replaces the rival when its level is higher, or equal and the time it would get is at least the rival's
     /// time left; otherwise it is refused, so at an equal level the longer one stays (Yura, 2026-12-22). Damage over time goes
     /// by its damage instead (Yura, 2026-12-24, for bleeding): of two applications of one effect the one that takes more a
-    /// second stays, whatever their levels and times, and an equal one replaces. A stun is landed by another rule
+    /// second stays, whatever their levels and times, and an equal one replaces. So does healing over time, by what it gives
+    /// (Yura, 2026-12-24). A stun is landed by another rule
     /// (ApplyEffectSystem).
     /// ApplyEffectSystem lands by it, the swing start and hand use refuse a buff nobody would take by it
     /// (SkillHits.CollectStartTargets), and autobattle wants a buff by it. It walks the unit's few active effects and
@@ -19,23 +20,14 @@ namespace Pit.Sim.Effects
     public readonly struct ExclusiveEffects
     {
         /// <summary>
-        /// Whether the unit would take <paramref name="effectId"/>, an effect without damage over time, at
-        /// <paramref name="level"/>: false when it holds the same effect, or an effect of the same group, at a higher level, or
-        /// at the same level with more time left than the new one's.
+        /// Whether the unit would take <paramref name="effectId"/>, any effect but a stun, at <paramref name="level"/>, and the
+        /// index of the rival it would replace (IndexOfRival; -1 with none): false when it holds the same effect, or an effect of
+        /// the same group, at a higher level, or at the same level with more time left than the new one's. Damage and healing
+        /// over time are refused only by a higher ActiveEffect.HitDamage: neither has a group (a content bake refuses it), so the
+        /// rival is the same effect, whose interval is the same, and more a hit is more a second.
         /// </summary>
         /// <param name="ticks">The time the new one would get: its EffectBlob.FullTicks, a debuff's shortened by the resistance.</param>
-        public bool WouldTake(DynamicBuffer<ActiveEffect> effects, ContentId effectId, int level, int ticks, ref ContentBlob content)
-        {
-            return WouldTake(effects, effectId, level, ticks, 0, ref content, out _);
-        }
-
-        /// <summary>
-        /// The same for any effect but a stun, with the index of the rival it would replace (IndexOfRival; -1 with none), for
-        /// the system that lands it. Damage over time is refused only by a higher ActiveEffect.HitDamage: only debuffs have it and
-        /// only buffs have groups (a content bake refuses others), so its rival is the same effect, whose interval is the same,
-        /// and more a hit is more a second.
-        /// </summary>
-        /// <param name="hitDamage">What each hit of the new one would take (EffectRules.CalculateHitDamage); 0 without damage over time.</param>
+        /// <param name="hitDamage">What each hit of the new one would take or give (EffectRules.CalculateHit); 0 without hits.</param>
         public bool WouldTake(DynamicBuffer<ActiveEffect> effects, ContentId effectId, int level, int ticks, int hitDamage, ref ContentBlob content, out int rival)
         {
             rival = IndexOfRival(effects, effectId, ref content);

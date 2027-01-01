@@ -1,3 +1,4 @@
+using Pit.Sim.Content;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Unity.Entities;
@@ -22,7 +23,7 @@ namespace Pit.Sim.Effects
         }
 
         /// <summary>
-        /// Whether an effect's damage over time hits on this tick: every <paramref name="intervalTicks"/>
+        /// Whether an effect's damage or healing over time hits on this tick: every <paramref name="intervalTicks"/>
         /// (EffectBlob.HitIntervalTicks) by the clock, for everyone at once. Not counted from the application, so a refresh
         /// never holds the next hit back.
         /// </summary>
@@ -91,19 +92,29 @@ namespace Pit.Sim.Effects
         }
 
         /// <summary>
-        /// What a hit of damage over time takes (ActiveEffect.HitDamage): the percents of its source's physical and magic attack
-        /// together, at a strength of <paramref name="powerPercent"/>, in hundredths as the attacks, rounded down once at the
-        /// end; at least a whole point when either percent is above 0, else 0.
+        /// What a hit of the effect would take, or give for one that heals, landed by a source with these stats
+        /// (CalculateHitDamage): only one that heals counts the HealDealt. 0 for an effect without hits.
         /// </summary>
-        public int CalculateHitDamage(int attack, int attackPercent, int magicAttack, int magicPercent, int powerPercent)
+        public int CalculateHit(ref EffectBlob effect, int attack, int magicAttack, int healDealt, int powerPercent)
+        {
+            return CalculateHitDamage(attack, effect.HitAttackPercent, magicAttack, effect.HitMagicAttackPercent, powerPercent, effect.HitsHeal ? healDealt : 0);
+        }
+
+        /// <summary>
+        /// What a hit of damage or healing over time comes to (ActiveEffect.HitDamage): the percents of its source's physical
+        /// and magic attack together, the magic part raised by <paramref name="healDealt"/> percent, at a strength of
+        /// <paramref name="powerPercent"/>, in hundredths as the attacks, rounded down once at the end; at least a whole point
+        /// when either percent is above 0, else 0.
+        /// </summary>
+        public int CalculateHitDamage(int attack, int attackPercent, int magicAttack, int magicPercent, int powerPercent, int healDealt)
         {
             if (attackPercent <= 0 && magicPercent <= 0)
             {
                 return 0;
             }
 
-            long percents = (long)attack * attackPercent + (long)magicAttack * magicPercent;
-            return (int)math.clamp(percents * powerPercent / 10000, StatRules.Point, int.MaxValue);
+            long percents = ((long)attack * attackPercent * 100) + ((long)magicAttack * magicPercent * (100 + healDealt));
+            return (int)math.clamp(percents * powerPercent / 1000000, StatRules.Point, int.MaxValue);
         }
     }
 }

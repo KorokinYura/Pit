@@ -108,7 +108,7 @@ namespace Pit.Tests.Content
         public void EveryStatType_InShippedStatLines()
         {
             var lines = AssetDatabase.LoadAssetAtPath<UiConfig>(UiStage.ConfigPath).StatLines;
-            var tooltipOnlyPercents = new[] { StatType.DamageDealt, StatType.Resistance, StatType.ShotMagic };
+            var tooltipOnlyPercents = new[] { StatType.DamageDealt, StatType.Resistance, StatType.ShotMagic, StatType.HealDealt };
             var tooltipOnly = tooltipOnlyPercents.Concat(new[] { StatType.HpRegen, StatType.ManaRegen, StatType.ShotRange }).ToArray();
 
             Assert.That(lines.Select(line => line.Stat), Is.EquivalentTo(Enum.GetValues(typeof(StatType)).Cast<StatType>()));
@@ -221,7 +221,7 @@ namespace Pit.Tests.Content
             var classes = assets.OfType<ClassAsset>().Select(characterClass => (characterClass.name, characterClass.DisplayName)).ToList();
 
             Assert.That(locations, Is.EquivalentTo(new[] { ("hub", "Village"), ("field", "Old field"), ("cellar", "Rat cellar"), ("outpost", "Outpost"), ("fields", "Fields") }));
-            Assert.That(classes, Is.EquivalentTo(new[] { ("warrior", "Warrior"), ("archer", "Archer"), ("arcane_archer", "Arcane archer"), ("elemental_mage", "Elemental mage"), ("healer", "Healer") }));
+            Assert.That(classes, Is.EquivalentTo(new[] { ("warrior", "Warrior"), ("archer", "Archer"), ("arcane_archer", "Arcane archer"), ("elemental_mage", "Elemental mage"), ("healer", "Cleric") }));
         }
 
         /// <summary>The item card names an armor piece's set (Plan 06 M2 Task 6).</summary>
@@ -430,6 +430,7 @@ namespace Pit.Tests.Content
                 effect.Description = "";
                 effect.Icon = null;
                 effect.TickClip = new SpriteClip();
+                effect.LandingClip = new AreaClip();
                 effect.Mark = null;
                 effect.MarkClip = new SpriteClip();
                 effect.HolderTint = Color.white;

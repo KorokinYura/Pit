@@ -5,7 +5,7 @@
 ## What it is
 
 - About 5 to 8 hours of play. In English, with sound and a main menu. **[Yura]**
-- Six classes: the warrior, the archer, the arcane archer, the elemental mage, the healer and the Guardian. The shaman and the Runekeeper come after the demo. **[Yura]** ([classes.md](classes.md))
+- Six classes: the warrior, the archer, the arcane archer, the elemental mage, the Cleric and the Guardian. The shaman and the Runekeeper come after the demo. **[Yura]** ([classes.md](classes.md))
 - Eight decorated locations of different sizes, each with its own enemies, harder one after another and opened over time. **[Yura]**
 - Gear of ranks 0 and 1 and the low end of rank 2, all with icons. **[Yura]**
 - The game goes on after the end: every open location can still be farmed. **[Yura]**

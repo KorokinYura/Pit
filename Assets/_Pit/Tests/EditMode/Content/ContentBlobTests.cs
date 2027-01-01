@@ -612,6 +612,40 @@ namespace Pit.Tests.Content
             return Effect(definitions, "battle_cry_fx");
         }
 
+        [Test]
+        public void Build_HealingEffect_InTheBlob()
+        {
+            using var blob = new ContentBlobBuilder().Build(new RenewalContent().Add(new TestContent().Create()));
+
+            ref var content = ref blob.Value;
+            ref var renewal = ref content.Effects[content.FindEffect(new ContentId(RenewalContent.RenewalEffect))];
+            Assert.That((renewal.HitsHeal, renewal.IsDebuff, renewal.HasHits, renewal.HitMagicAttackPercent), Is.EqualTo((true, false, true, 35)));
+            Assert.That(content.Effects[content.FindEffect(new ContentId("poison"))].HitsHeal, Is.False);
+        }
+
+        /// <summary>Healing over time is a buff with hits and nothing else: what it does on a unit is its one number, by which two are compared.</summary>
+        [Test]
+        public void Build_BadHealingEffect_Throws()
+        {
+            var flaws = new Action<EffectDefinition>[]
+            {
+                effect => effect.IsDebuff = true,
+                effect => effect.HitMagicAttackPercent = 0,
+                effect => effect.Modifiers.Add(new StatModifier { Stat = StatType.Defense, Flat = 1 }),
+                effect => effect.ExclusiveGroup = "attack",
+                effect => effect.HitIntervalTicks = 0,
+                effect => effect.LaunchedSkill = "spike",
+            };
+            for (int i = 0; i < flaws.Length; i++)
+            {
+                // With a shot that an effect may launch, so that nothing but the healing refuses it.
+                var definitions = new RenewalContent().Add(LaunchingContent());
+                Launching(definitions).LaunchedSkill = null;
+                flaws[i](Effect(definitions, RenewalContent.RenewalEffect));
+                Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains($"'{RenewalContent.RenewalEffect}'"), $"flaw {i}");
+            }
+        }
+
         /// <summary>Only a debuff deals damage over time: a use that is a buff and nothing more is refused by level, not by damage.</summary>
         [TestCase(40, 0)]
         [TestCase(0, 40)]
@@ -685,6 +719,21 @@ namespace Pit.Tests.Content
             foreach (var (definitions, key) in new[] { (onClass, "warrior"), (onEnemy, "rat") })
             {
                 Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<System.ArgumentOutOfRangeException>().With.Message.Contains($"'{key}'").And.Message.Contains("DamageDealt"), key);
+            }
+        }
+
+        /// <summary>How much a class heals by itself is its magic attack: HealDealt comes from modifiers.</summary>
+        [Test]
+        public void Build_BaseHealDealt_Throws()
+        {
+            var onClass = new TestContent().Create();
+            onClass.Classes.Find(c => c.Key == "warrior").BaseStats.HealDealt = 10;
+            var onEnemy = new TestContent().Create();
+            onEnemy.Enemies.Find(e => e.Key == "rat").Stats.HealDealt = 10;
+
+            foreach (var (definitions, key) in new[] { (onClass, "warrior"), (onEnemy, "rat") })
+            {
+                Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<System.ArgumentOutOfRangeException>().With.Message.Contains($"'{key}'").And.Message.Contains("HealDealt"), key);
             }
         }
 
@@ -3550,6 +3599,79 @@ namespace Pit.Tests.Content
             };
 
             AssertEachThrows<ArgumentOutOfRangeException>(cases);
+        }
+
+        /// <summary>A flat restore bakes on every level, alone or beside the percent, makes the skill one that restores mana, and its change alone is worth a raise.</summary>
+        [Test]
+        public void Build_ManaAmount_OfEachLevel()
+        {
+            var definitions = new ManaTransferContent().Add(new TestContent().Create());
+            (Skill(definitions, "second_wind").ManaPercent, Skill(definitions, "second_wind").ManaAmount) = (10, 5);
+            foreach (var raise in Skill(definitions, ManaTransferContent.Transfer).Raises)
+            {
+                raise.ManaCost = ManaTransferContent.ManaCost;
+            }
+
+            using var blob = new ContentBlobBuilder().Build(definitions);
+
+            ref var transfer = ref blob.Value.Skills[blob.Value.FindSkill(new ContentId(ManaTransferContent.Transfer))];
+            Assert.That((transfer.AtLevel(1).ManaAmount, transfer.AtLevel(2).ManaAmount, transfer.AtLevel(3).ManaAmount), Is.EqualTo((20, 30, 40)));
+            Assert.That((transfer.RestoresMana, transfer.AtLevel(1).ManaPercent), Is.EqualTo((true, 0)));
+            ref var wind = ref blob.Value.Skills[blob.Value.FindSkill(new ContentId("second_wind"))];
+            Assert.That((wind.AtLevel(1).ManaPercent, wind.AtLevel(1).ManaAmount), Is.EqualTo((10, 5)));
+        }
+
+        /// <summary>The points are ≥ 0 and held to what the percent is held to.</summary>
+        [Test]
+        public void Build_BadManaAmount_Throws()
+        {
+            const string transfer = "'" + ManaTransferContent.Transfer + "'";
+            var cases = new (Action<ContentDefinitions> Break, string Key)[]
+            {
+                (d => Skill(d, ManaTransferContent.Transfer).ManaAmount = -1, transfer),
+                (d => Skill(d, ManaTransferContent.Transfer).Raises[1].ManaAmount = -1, transfer),
+                (d => Skill(d, ManaTransferContent.Transfer).ManaAmount = 0, transfer),
+                (d => Skill(d, ManaTransferContent.Transfer).Raises[0].ManaAmount = 0, transfer),
+                (d => Skill(d, ManaTransferContent.Transfer).Raises[0].ManaAmount = ManaTransferContent.ManaAmount, transfer + " level 2 changes nothing"),
+                (d => Skill(d, "whirlwind").ManaAmount = 10, "'whirlwind' restores"),
+                (d => Skill(d, "toughness").ManaAmount = 10, "'toughness' restores"),
+            };
+
+            AssertEachThrows<ArgumentOutOfRangeException>(cases, () => new ManaTransferContent().Add(new TestContent().Create()));
+        }
+
+        /// <summary>Who may not get a skill and how many must need it (Plan 07 M3) are baked as they are; any other skill asks for one and skips nobody.</summary>
+        [Test]
+        public void Build_KnowersAndLeastInNeed_Copied()
+        {
+            using var blob = new ContentBlobBuilder().Build(new ManaTransferContent().Add(new TestContent().Create()));
+
+            ref var content = ref blob.Value;
+            ref var transfer = ref content.Skills[content.FindSkill(new ContentId(ManaTransferContent.Transfer))];
+            ref var groupHeal = ref content.Skills[content.FindSkill(new ContentId(ManaTransferContent.GroupHeal))];
+            Assert.That((transfer.SkipsItsKnowers, transfer.LeastInNeed), Is.EqualTo((true, 1)));
+            Assert.That((groupHeal.SkipsItsKnowers, groupHeal.LeastInNeed), Is.EqualTo((false, 2)));
+        }
+
+        /// <summary>Only an active Ally skill skips those who know it; only an active Group skill that heals waits for more than one in need.</summary>
+        [Test]
+        public void Build_BadKnowersOrLeastInNeed_Throws()
+        {
+            const string group = "'" + ManaTransferContent.GroupHeal + "' has LeastInNeed";
+            var cases = new (Action<ContentDefinitions> Break, string Key)[]
+            {
+                (d => Skill(d, ManaTransferContent.GroupHeal).SkipsItsKnowers = true, "'" + ManaTransferContent.GroupHeal + "' has SkipsItsKnowers"),
+                (d => Skill(d, "second_wind").SkipsItsKnowers = true, "'second_wind' has SkipsItsKnowers"),
+                (d => Skill(d, "whirlwind").SkipsItsKnowers = true, "'whirlwind' has SkipsItsKnowers"),
+                (d => (Skill(d, "toughness").Target, Skill(d, "toughness").SkipsItsKnowers) = (SkillTarget.Ally, true), "'toughness' has SkipsItsKnowers"),
+                (d => Skill(d, ManaTransferContent.GroupHeal).LeastInNeed = 0, group),
+                (d => Skill(d, ManaTransferContent.GroupHeal).LeastInNeed = -1, group),
+                (d => Skill(d, ManaTransferContent.AllyHeal).LeastInNeed = 2, "'" + ManaTransferContent.AllyHeal + "' has LeastInNeed"),
+                (d => Skill(d, "battle_cry").LeastInNeed = 2, "'battle_cry' has LeastInNeed"),
+                (d => Skill(d, "second_wind").LeastInNeed = 2, "'second_wind' has LeastInNeed"),
+            };
+
+            AssertEachThrows<ArgumentOutOfRangeException>(cases, () => new ManaTransferContent().Add(new TestContent().Create()));
         }
 
         /// <summary>

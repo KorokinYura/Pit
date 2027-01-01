@@ -47,7 +47,7 @@ namespace Pit.Tests.Effects
         [TestCase(1600, 0, 1600, 0, 100, 0)]
         public void HitDamage_PercentsOfBothAttacks_ThenPower(int attack, int attackPercent, int magicAttack, int magicPercent, int powerPercent, int expected)
         {
-            Assert.That(new TestConfig().CreateEffectRules().CalculateHitDamage(attack, attackPercent, magicAttack, magicPercent, powerPercent), Is.EqualTo(expected));
+            Assert.That(new TestConfig().CreateEffectRules().CalculateHitDamage(attack, attackPercent, magicAttack, magicPercent, powerPercent, 0), Is.EqualTo(expected));
         }
 
         [Test]
@@ -55,8 +55,8 @@ namespace Pit.Tests.Effects
         {
             var rules = new TestConfig().CreateEffectRules();
 
-            Assert.That(rules.CalculateHitDamage(100, 40, 0, 0, 100), Is.EqualTo(100));
-            Assert.That(rules.CalculateHitDamage(0, 0, 0, 40, 100), Is.EqualTo(100));
+            Assert.That(rules.CalculateHitDamage(100, 40, 0, 0, 100, 0), Is.EqualTo(100));
+            Assert.That(rules.CalculateHitDamage(0, 0, 0, 40, 100, 0), Is.EqualTo(100));
         }
 
         [Test]
@@ -64,8 +64,20 @@ namespace Pit.Tests.Effects
         {
             var rules = new TestConfig().CreateEffectRules();
 
-            Assert.That(rules.CalculateHitDamage(1_000_000_000, 40, 1_000_000_000, 40, 200), Is.EqualTo(1_600_000_000));
-            Assert.That(rules.CalculateHitDamage(int.MaxValue, 200, int.MaxValue, 200, 200), Is.EqualTo(int.MaxValue), "no more than a health holds");
+            Assert.That(rules.CalculateHitDamage(1_000_000_000, 40, 1_000_000_000, 40, 200, 0), Is.EqualTo(1_600_000_000));
+            Assert.That(rules.CalculateHitDamage(int.MaxValue, 200, int.MaxValue, 200, 200, 0), Is.EqualTo(int.MaxValue), "no more than a health holds");
+            Assert.That(rules.CalculateHitDamage(int.MaxValue, 200, int.MaxValue, 200, ActiveEffect.MaxStrength, 0), Is.EqualTo(int.MaxValue), "no overflow at the greatest strength");
+        }
+
+        /// <summary>HealDealt raises the part from magic attack alone, before the one rounding.</summary>
+        [TestCase(0, 0, 2000, 35, 100, 20, 840)]
+        [TestCase(0, 0, 1601, 35, 140, 20, 941)]
+        [TestCase(1000, 50, 2000, 35, 100, 20, 1340)]
+        [TestCase(0, 0, 1063, 35, 140, 15, 599, Description = "599.0005: rounded once")]
+        [TestCase(0, 0, 2000, 35, 100, -100, 100)]
+        public void HitDamage_HealDealt_RaisesTheMagicPart(int attack, int attackPercent, int magicAttack, int magicPercent, int powerPercent, int healDealt, int expected)
+        {
+            Assert.That(new TestConfig().CreateEffectRules().CalculateHitDamage(attack, attackPercent, magicAttack, magicPercent, powerPercent, healDealt), Is.EqualTo(expected));
         }
 
         [TestCase(0u, 10, true)]

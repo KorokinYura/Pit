@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
+using Pit.Presentation;
 using Pit.Save;
 using Pit.Save.Records;
 using Pit.Sim.Content;
@@ -86,6 +87,52 @@ namespace Pit.Tests.Save
             var fresh = sim.FindCharacter("Fresh");
 
             Assert.That((sim.KnownLevel(fresh, "double_strike"), sim.KnownLevel(fresh, "battle_cry")), Is.EqualTo((1, 1)));
+        }
+
+        /// <summary>A healer hired before the class became the Cleric: it is one, with its name, skill levels, bar and a skill still cooling down.</summary>
+        [Test]
+        public void OldHealer_LoadsAsACleric_WithAllItHad()
+        {
+            var save = SaveAfterTheKing();
+            save.Characters.Add(new CharacterRecord
+            {
+                Id = 90,
+                Name = "Mira",
+                ClassId = Id(HealerContent.Healer),
+                Level = 7,
+                // Not the default.
+                HealThresholdPercent = 40,
+                SkillLevels =
+                {
+                    new SkillLevelRecord { Skill = Id(HealerContent.Heal), Level = 3 },
+                    new SkillLevelRecord { Skill = Id(HealerContent.Resurrection), Level = 2 },
+                    new SkillLevelRecord { Skill = Id(HealerContent.HolyBolt), Level = 3 },
+                },
+                SkillBar =
+                {
+                    new SkillBarSlotRecord { Slot = 1, SkillId = Id(HealerContent.HolyBolt), IsLooped = true },
+                    new SkillBarSlotRecord { Slot = 4, SkillId = Id(HealerContent.Heal), IsLooped = true },
+                    new SkillBarSlotRecord { Slot = 6, SkillId = Id(HealerContent.Resurrection) },
+                },
+                Cooldowns = { new SkillCooldownRecord { SkillId = Id(HealerContent.Resurrection), RemainingTicks = 590 } },
+            });
+
+            using var sim = Loaded(_serializer.Serialize(save), out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            var (saved, again) = (save.Characters.Single(IsMira), _writer.Write(sim.World).Characters.Single(IsMira));
+            Assert.That((again.ClassId, again.Level, again.HealThresholdPercent), Is.EqualTo((saved.ClassId, saved.Level, saved.HealThresholdPercent)));
+            Assert.That(again.LearnedSkills, Is.Empty, "all three are the class's");
+            Assert.That(LevelsOf(again), Is.EquivalentTo(LevelsOf(saved)));
+            Assert.That(Json(again.SkillBar), Is.EqualTo(Json(saved.SkillBar)));
+            Assert.That(Json(again.Cooldowns), Is.EqualTo(Json(saved.Cooldowns)));
+            Assert.That(new ContentAssetIndex(new ShippedContent().LoadCatalog()).ClassName(new ContentId(again.ClassId)), Is.EqualTo("Cleric"));
+
+            sim.Gold = 100_000;
+            sim.Learn(sim.FindCharacter("Mira"), HealerContent.Renewal);
+            Assert.That(sim.KnownLevel(sim.FindCharacter("Mira"), HealerContent.Renewal), Is.EqualTo(1), "it learns what the Cleric does");
+
+            bool IsMira(CharacterRecord character) => character.Name == "Mira";
         }
 
         /// <summary>Only a save from before the demo gives Battle cry: a new warrior's save is one without it.</summary>

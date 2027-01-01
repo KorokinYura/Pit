@@ -484,22 +484,22 @@ namespace Pit.Presentation
         public float CritRecoilScale;
 
         [Header("Hit effects")]
-        [Tooltip("The trails, stars, blood, dust and the lights of a heal and a rise, and what a charge and a knockback leave on the ground.")]
+        [Tooltip("The trails, stars, blood, dust and the lights of a heal, of mana and of a rise, and what a charge and a knockback leave on the ground.")]
         public HitEffectClips HitEffects = new HitEffectClips();
-        [Tooltip("Order of blood, dust and a damage over time's clip within the overlay layer, trails, a shot's own hit and the lights of a heal and a rise one above, the stars two above: all below the health bars, which are at order 0, and so below the loot's plates and names (LootLabelOrder and the one after it) and the numbers (NumberOrder).")]
+        [Tooltip("Order of blood, dust and a damage over time's clip within the overlay layer, trails, a shot's own hit and the light of a rise one above, the stars two above: all below the health bars, which are at order 0, and so below the loot's plates and names (LootLabelOrder and the one after it) and the numbers (NumberOrder).")]
         public int HitEffectOrder;
         [Tooltip("Where a spell grows in front of the one who casts it (SkillAsset.CastClip): from its feet, in the view's units, facing right; mirrored with it.")]
         public Vector2 CastOffset;
         [Tooltip("Where on the one who is hit the star and the blood are: this share of the height its look is measured by (BodyLook.Frame), from its feet.")]
         [Range(0f, 1f)]
         public float HitHeightShare;
-        [Tooltip("New blood, dust, damage over time's clips and the trails of charges and knockbacks are drawn only while fewer effects than this play in the watched location (on the screen or not), so in a crush the trails and stars are the last to go missing.")]
+        [Tooltip("New blood, dust, damage over time's clips and the trails of charges and knockbacks are drawn only while fewer effects than this play in the watched location (on the screen or not), so in a crush they go missing first.")]
         [Min(0)]
         public int HitDebrisMax;
-        [Tooltip("The most effects at once in the watched location, on the screen or not, an area's parts counted as one; a new one past it is not drawn.")]
+        [Tooltip("The most effects at once in the watched location, on the screen or not, an area's or a light's parts counted as one; a new one past it is not drawn. Of one tick's, areas and the lights of heals, mana, landed effects and rises take the places left first, then trails, then stars.")]
         [Min(0)]
         public int HitEffectMax;
-        [Tooltip("Sprites made at the game's start and kept hidden until the first hits: more than HitEffectMax, since an area takes one for each of its parts.")]
+        [Tooltip("Sprites made at the game's start and kept hidden until the first hits: more than HitEffectMax, since an area or a light on a unit takes one for each of its parts.")]
         [Min(0)]
         public int HitEffectPrewarm;
         [Tooltip("How NumberShader and FlashShader are drawn in the built game (vertex layout, render target, blending), recorded in it on Direct3D 12: the graphics card's programs for them are made from it at the game's start, not at the first hit.")]

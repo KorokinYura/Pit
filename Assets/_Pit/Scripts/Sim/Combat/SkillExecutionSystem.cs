@@ -1,5 +1,6 @@
 using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Effects;
 using Pit.Sim.Items;
 using Pit.Sim.Locations;
 using Pit.Sim.Movement;
@@ -71,6 +72,7 @@ namespace Pit.Sim.Combat
                 .Build();
             state.RequireForUpdate(_users);
             state.RequireForUpdate<CombatRules>();
+            state.RequireForUpdate<EffectRules>();
             state.RequireForUpdate<StatRules>();
             state.RequireForUpdate<RegenRules>();
             state.RequireForUpdate<SimClock>();
@@ -103,6 +105,7 @@ namespace Pit.Sim.Combat
             UpdateLookups(ref state);
 
             var rules = SystemAPI.GetSingleton<CombatRules>();
+            var effectRules = SystemAPI.GetSingleton<EffectRules>();
             var statRules = SystemAPI.GetSingleton<StatRules>();
             var regen = SystemAPI.GetSingleton<RegenRules>();
             uint tick = SystemAPI.GetSingleton<SimClock>().Tick;
@@ -125,7 +128,7 @@ namespace Pit.Sim.Combat
             {
                 var user = users[i];
                 var intent = _actionIntents[user];
-                var result = Use(user, intent, content, rules, statRules, regen, line, sensor, tick, deltaTime, ref targets);
+                var result = Use(user, intent, content, rules, effectRules, statRules, regen, line, sensor, tick, deltaTime, ref targets);
                 _lastResults[user] = new LastSkillResult { Value = result, SkillId = intent.SkillId };
                 _actionIntents.SetComponentEnabled(user, false);
             }
@@ -153,7 +156,7 @@ namespace Pit.Sim.Combat
             _hits.Update(ref state);
         }
 
-        private SkillUseResult Use(Entity user, in ActionIntent intent, BlobAssetReference<ContentBlob> content, in CombatRules rules, in StatRules statRules, in RegenRules regen, in ShotLine line, UnitSensor sensor, uint tick, float deltaTime, ref NativeList<Entity> targets)
+        private SkillUseResult Use(Entity user, in ActionIntent intent, BlobAssetReference<ContentBlob> content, in CombatRules rules, in EffectRules effectRules, in StatRules statRules, in RegenRules regen, in ShotLine line, UnitSensor sensor, uint tick, float deltaTime, ref NativeList<Entity> targets)
         {
             if (_busy.IsBusy(user))
             {
@@ -174,7 +177,7 @@ namespace Pit.Sim.Combat
             }
 
             int level = _levels.LevelOfUse(user, ref skill, intent.ItemId, ref content.Value);
-            var result = _hits.CollectStartTargets(user, intent.Target, intent.Aim, ref skill, level, content, rules, line, sensor, ref targets);
+            var result = _hits.CollectStartTargets(user, intent.Target, intent.Aim, ref skill, level, content, rules, effectRules, line, sensor, ref targets);
             if (result != SkillUseResult.Used)
             {
                 return result;

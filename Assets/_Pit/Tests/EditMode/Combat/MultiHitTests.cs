@@ -51,6 +51,20 @@ namespace Pit.Tests.Combat
             Assert.That(Lost(sim, rat), Is.EqualTo(2 * Damage), "no third");
         }
 
+        /// <summary>A swing keeps its level and hits in fewer bytes than an int: the most a content bake allows fits.</summary>
+        [Test]
+        public void Swing_HoldsTheLargestLevelAndHits()
+        {
+            var swing = new Swing
+            {
+                Level = ActiveEffect.MaxStrength,
+                HitsLeft = ContentBlobBuilder.MaxHitCount - 1,
+                HitIndex = ContentBlobBuilder.MaxHitCount - 1,
+            };
+
+            Assert.That((swing.Level, swing.HitsLeft, swing.HitIndex), Is.EqualTo((ActiveEffect.MaxStrength, ContentBlobBuilder.MaxHitCount - 1, ContentBlobBuilder.MaxHitCount - 1)));
+        }
+
         /// <summary>Which hit of the use is next, for whoever draws it; every use counts anew.</summary>
         [Test]
         public void HitIndex_CountsTheUsesHits()

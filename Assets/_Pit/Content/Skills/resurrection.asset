@@ -17,7 +17,47 @@ MonoBehaviour:
   Icon: {fileID: 21300000, guid: 24a8866a69d4b8e478192e39a8763bab, type: 3}
   Category: 30
   Motion: 20
-  CastClip: []
+  CastClip:
+  - {fileID: 551077191, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: 1115809141, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: 2126489113, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: -517870201, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: 96449390, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: -1803112108, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: -185098688, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: 420719635, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: 1168717428, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: 389396802, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: 1105699401, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: -1025680675, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: -1927049357, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: 183749008, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: -1329944212, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: 1364887685, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: 245716847, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: -1558311959, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: 1009072180, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: -283259173, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: 1578746189, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: -631447883, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: 715821299, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: 1975502731, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: 1109126441, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: 388550999, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: -1263521321, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: -1831638982, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: -857081558, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: -1303194671, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: -906932985, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: 389920144, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: 2144441643, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: 590264468, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: -1176051979, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: -1432265677, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: -1810403666, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: -1559420099, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: -1561284124, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
+  - {fileID: 1206310261, guid: 6c4a3f95ca68ade498be9a3d5e83aff7, type: 3}
   CastCircle: []
   FallClip:
     Frames: []
@@ -26,11 +66,11 @@ MonoBehaviour:
   Range: 5
   MinRange: 0
   CooldownTicks: 600
-  ManaCost: 40
+  ManaCost: 13
   DamagePercent: 0
   MagicDamagePercent: 0
   Kind: 10
-  ImpactTicks: 20
+  ImpactTicks: 40
   HitCount: 1
   HitIntervalTicks: 0
   ProjectileSpeed: 0
@@ -79,7 +119,7 @@ MonoBehaviour:
     Book: {fileID: 0}
     Range: 0
     CooldownTicks: 600
-    ManaCost: 40
+    ManaCost: 13
     ManaDrain: 0
     DamagePercent: 0
     MagicDamagePercent: 0
@@ -95,7 +135,7 @@ MonoBehaviour:
     Book: {fileID: 0}
     Range: 0
     CooldownTicks: 600
-    ManaCost: 40
+    ManaCost: 13
     ManaDrain: 0
     DamagePercent: 0
     MagicDamagePercent: 0

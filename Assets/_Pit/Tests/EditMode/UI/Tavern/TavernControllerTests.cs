@@ -236,7 +236,7 @@ namespace Pit.Tests.UI.Tavern
             Assert.That(view.Hire.interactable, Is.True);
         }
 
-        /// <summary>The healer's row, the fourth, one row down the list, with its own icon; chosen, its numbers and the staff and the armor it starts with.</summary>
+        /// <summary>The Cleric's row, the fourth, one row down the list, with its own icon; chosen, its numbers and the staff and the armor it starts with.</summary>
         [Test]
         public void Tavern_ListsHealer()
         {
@@ -249,7 +249,7 @@ namespace Pit.Tests.UI.Tavern
             Frame();
             var healer = Row(view, new ContentId(HealerContent.Healer));
 
-            Assert.That((healer.Name.text, healer.Icon.sprite.name), Is.EqualTo(("Healer", HealerContent.Healer)));
+            Assert.That((healer.Name.text, healer.Icon.sprite.name), Is.EqualTo(("Cleric", HealerContent.Healer)));
             Assert.That(healer.Starter.gameObject.activeSelf, Is.False);
 
             Sim.Hire("Mira", "warrior");
@@ -257,7 +257,7 @@ namespace Pit.Tests.UI.Tavern
             _stage.Click(healer.Button);
             Frame();
 
-            Assert.That(view.Stats.Title.text, Is.EqualTo("Healer, level 1"));
+            Assert.That(view.Stats.Title.text, Is.EqualTo("Cleric, level 1"));
             Assert.That(view.Stats.Values.Select(value => value.text), Is.EqualTo(new[] { "22", "26", "28", "32", "36", "36", "80", "4", "17", "77", "65" }));
             Assert.That(view.WearLines.Select(line => line.text).Where(line => line.Length > 0), Is.EqualTo(new[] { Item(HealerContent.WoodenStaff), Item(HealerContent.ClothArmor) }));
             Assert.That(view.Hire.interactable, Is.True);
@@ -279,7 +279,7 @@ namespace Pit.Tests.UI.Tavern
             Frame();
             var hovered = Row(view, new ContentId(HealerContent.Healer));
             _stage.Hover(hovered.NameTip);
-            Assert.That(_stage.Tooltip.Name.text, Is.EqualTo("Healer"), "precondition: its name's tooltip, for the reason");
+            Assert.That(_stage.Tooltip.Name.text, Is.EqualTo("Cleric"), "precondition: its name's tooltip, for the reason");
 
             view.ClassScroll.content.anchoredPosition = new Vector2(0f, 2f * view.ClassPitch);
             Frame();

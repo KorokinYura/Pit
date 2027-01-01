@@ -50,6 +50,11 @@ namespace Pit.Tests.Performance
         public bool AreRatsCharging;
         /// <summary>Damage over time of three kinds lands on every rat again and again (<see cref="CrowdWounds"/>).</summary>
         public bool IsWounding;
+        /// <summary>
+        /// The tanks are Clerics, one group in one location: their health and mana are set before every tick, and only some of
+        /// them know the gift of mana among <see cref="Looped"/> (<see cref="CrowdCare"/>).
+        /// </summary>
+        public bool IsCaring;
 
         /// <summary>
         /// Every tank picks a target of its own, every second zone's rat shoots the bow's shot too, the shots are made longer

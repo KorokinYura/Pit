@@ -316,7 +316,8 @@ namespace Pit.Tests.Support
                 Blood = new[] { CreateClip(9, HitFramesPerSecond), CreateClip(9, HitFramesPerSecond) },
                 BloodCrit = CreateClip(10, HitFramesPerSecond),
                 Dust = CreateClip(8, HitFramesPerSecond),
-                Heal = CreateClip(18, HitFramesPerSecond),
+                Heal = CreateLight(18),
+                Mana = CreateLight(20),
                 Rise = CreateClip(20, HitFramesPerSecond),
                 ChargeStreaks = CreateStreaks(),
                 PushDust = CreateClip(10, HitFramesPerSecond),
@@ -614,6 +615,21 @@ namespace Pit.Tests.Support
             }
 
             return clip;
+        }
+
+        /// <summary>A light on a unit, as the shipped ones are cut: a part on the ground, a strip behind the body and one before it.</summary>
+        private AreaClip CreateLight(int frames)
+        {
+            return new AreaClip
+            {
+                Ground = CreateClip(frames).Frames,
+                Strips = new[]
+                {
+                    new AreaStrip { Place = 9f / 64f, Frames = CreateClip(frames).Frames },
+                    new AreaStrip { Place = -11f / 64f, Frames = CreateClip(frames).Frames },
+                },
+                FramesPerSecond = HitFramesPerSecond,
+            };
         }
 
         private WadeClips CreateWade()

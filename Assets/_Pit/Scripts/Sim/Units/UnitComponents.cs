@@ -70,7 +70,7 @@ namespace Pit.Sim.Units
 
     /// <summary>
     /// An effect on the unit. Its modifiers on the unit are its asset's scaled by <see cref="PowerPercent"/>, and its damage
-    /// over time is <see cref="HitDamage"/>; it keeps both until it is applied again (a raise of the skill doesn't change them).
+    /// or healing over time is <see cref="HitDamage"/>; it keeps both until it is applied again (a raise of the skill doesn't change them).
     /// The buffer's order is by when each place was taken, and readers rely on it: a new effect goes last, one applied again
     /// keeps its place, one that replaces a rival of its exclusive group takes the rival's, and an end leaves the others' order.
     /// </summary>
@@ -91,8 +91,8 @@ namespace Pit.Sim.Units
         /// <summary>The tick it landed in; it is counted down from the next one on.</summary>
         public uint AppliedTick;
         /// <summary>
-        /// What each hit of its damage over time takes, with its strength already in: counted from the source's attack when it
-        /// landed (EffectRules.CalculateHitDamage), so nothing the source does later changes it. In hundredths of a point; 0 for one
+        /// What each hit of it takes, or gives for one that heals, with its strength already in: counted from the source's stats
+        /// when it landed (EffectRules.CalculateHit), so nothing the source does later changes it. In hundredths of a point; 0 for one
         /// without hits. Of two applications of one effect the one with more stays (ExclusiveEffects).
         /// </summary>
         public int HitDamage;
@@ -143,7 +143,8 @@ namespace Pit.Sim.Units
         RequirementsNotMet = 70,
         /// <summary>
         /// A buff, and nothing more, that none of its targets would take: each holds a higher level of it or of its group,
-        /// or an equal one with more time left than it would last (ExclusiveEffects).
+        /// or an equal one with more time left than it would last, or a healing over time that heals more a hit
+        /// (ExclusiveEffects).
         /// </summary>
         StrongerEffectActive = 80,
         /// <summary>The user has mana, but less than the skill costs at the level it knows it at.</summary>
@@ -159,6 +160,8 @@ namespace Pit.Sim.Units
         Stunned = 120,
         /// <summary>The target stands nearer than the skill's MinRange (SkillReach.IsTooClose); asked only when a use starts.</summary>
         TooClose = 130,
+        /// <summary>The target knows the skill, which is never used on one who does (SkillBlob.SkipsItsKnowers); asked before the range.</summary>
+        TargetKnowsSkill = 140,
     }
 
     /// <summary>Outcome of the unit's last skill attempt; read by tests.</summary>

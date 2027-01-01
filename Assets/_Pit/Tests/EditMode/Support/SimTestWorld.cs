@@ -876,10 +876,11 @@ namespace Pit.Tests.Support
 
         /// <summary>Requests a heal for the next tick, as a heal skill would.</summary>
         /// <param name="amount">In whole points.</param>
-        public void RequestHeal(Entity target, int amount)
+        /// <param name="effectId">The effect whose healing over time it is; none for a heal at once.</param>
+        public void RequestHeal(Entity target, int amount, ContentId effectId = default)
         {
             var request = EntityManager.CreateEntity();
-            EntityManager.AddComponentData(request, new HealRequest { Target = target, Amount = PointReads.Hundredths(amount) });
+            EntityManager.AddComponentData(request, new HealRequest { Target = target, Amount = PointReads.Hundredths(amount), EffectId = effectId });
         }
 
         /// <summary>Requests mana for the next tick, as a skill that restores mana would.</summary>

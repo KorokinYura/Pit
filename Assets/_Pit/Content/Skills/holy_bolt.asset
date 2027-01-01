@@ -17,7 +17,31 @@ MonoBehaviour:
   Icon: {fileID: 21300000, guid: db7a151c987d84542bcef037d8965551, type: 3}
   Category: 20
   Motion: 20
-  CastClip: []
+  CastClip:
+  - {fileID: -540911501, guid: aa0466a3cf5d57043a4ebf78be762bf7, type: 3}
+  - {fileID: 1089459370, guid: aa0466a3cf5d57043a4ebf78be762bf7, type: 3}
+  - {fileID: 624545331, guid: aa0466a3cf5d57043a4ebf78be762bf7, type: 3}
+  - {fileID: 1817822799, guid: aa0466a3cf5d57043a4ebf78be762bf7, type: 3}
+  - {fileID: 151927094, guid: aa0466a3cf5d57043a4ebf78be762bf7, type: 3}
+  - {fileID: -1229211011, guid: aa0466a3cf5d57043a4ebf78be762bf7, type: 3}
+  - {fileID: 1402949495, guid: aa0466a3cf5d57043a4ebf78be762bf7, type: 3}
+  - {fileID: 1286792071, guid: aa0466a3cf5d57043a4ebf78be762bf7, type: 3}
+  - {fileID: -1472687624, guid: aa0466a3cf5d57043a4ebf78be762bf7, type: 3}
+  - {fileID: 452049704, guid: aa0466a3cf5d57043a4ebf78be762bf7, type: 3}
+  - {fileID: 898817822, guid: aa0466a3cf5d57043a4ebf78be762bf7, type: 3}
+  - {fileID: -2063160919, guid: aa0466a3cf5d57043a4ebf78be762bf7, type: 3}
+  - {fileID: 2142707763, guid: aa0466a3cf5d57043a4ebf78be762bf7, type: 3}
+  - {fileID: 1336836953, guid: aa0466a3cf5d57043a4ebf78be762bf7, type: 3}
+  - {fileID: 831346552, guid: aa0466a3cf5d57043a4ebf78be762bf7, type: 3}
+  - {fileID: 1294154728, guid: aa0466a3cf5d57043a4ebf78be762bf7, type: 3}
+  - {fileID: 745620702, guid: aa0466a3cf5d57043a4ebf78be762bf7, type: 3}
+  - {fileID: 9229369, guid: aa0466a3cf5d57043a4ebf78be762bf7, type: 3}
+  - {fileID: -1884627921, guid: aa0466a3cf5d57043a4ebf78be762bf7, type: 3}
+  - {fileID: 1390137174, guid: aa0466a3cf5d57043a4ebf78be762bf7, type: 3}
+  - {fileID: 160712480, guid: aa0466a3cf5d57043a4ebf78be762bf7, type: 3}
+  - {fileID: 1294841186, guid: aa0466a3cf5d57043a4ebf78be762bf7, type: 3}
+  - {fileID: -481709325, guid: aa0466a3cf5d57043a4ebf78be762bf7, type: 3}
+  - {fileID: -275636035, guid: aa0466a3cf5d57043a4ebf78be762bf7, type: 3}
   CastCircle: []
   FallClip:
     Frames: []
@@ -30,7 +54,7 @@ MonoBehaviour:
   DamagePercent: 0
   MagicDamagePercent: 70
   Kind: 10
-  ImpactTicks: 3
+  ImpactTicks: 10
   HitCount: 1
   HitIntervalTicks: 0
   ProjectileSpeed: 10

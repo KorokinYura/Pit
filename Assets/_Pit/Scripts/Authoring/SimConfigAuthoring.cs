@@ -58,7 +58,7 @@ namespace Pit.Authoring
         [Tooltip("A new character's heal threshold: below this percent of MaxHp autobattle drinks a healing potion or uses a heal skill.")]
         public int DefaultHealThresholdPercent = 50;
         [Range(0, 100)]
-        [Tooltip("A new character's mana threshold: below this percent of MaxMana autobattle drinks a mana potion or uses a skill that restores mana.")]
+        [Tooltip("A new character's mana threshold: below this percent of MaxMana autobattle drinks a mana potion or uses a skill that restores mana. Below it the character also keeps its own mana: a looped skill that costs mana and restores an ally's waits.")]
         public int DefaultManaThresholdPercent = 30;
         [Min(1)]
         [Tooltip("How many quests the quest log holds at once.")]

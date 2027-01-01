@@ -5,6 +5,7 @@ using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Items;
 using Pit.Sim.Movement;
 using Pit.Sim.Roster;
 using Pit.Sim.Stats;
@@ -257,6 +258,88 @@ namespace Pit.Tests.AI
             sim.Tick();
 
             AssertHealed(sim, caster, first);
+        }
+
+        /// <summary>
+        /// A looped healing over time goes, with no enemy anywhere, to one below its heal threshold that holds none, and to nobody
+        /// else: of several to the lowest share of health, as a heal at once.
+        /// </summary>
+        [Test]
+        public void Autobattle_HealOverTime_MostWoundedWithoutOne()
+        {
+            using var sim = new SimTestWorld(RenewingContent());
+            var (caster, first, second) = HealerAndTwo(sim);
+            Renews(sim, caster);
+            sim.AddModifier(second, StatType.MaxHp, 100);
+            sim.Tick(5);
+            Assert.That(sim.SkillsSwung(caster, 40), Is.Empty, "nobody is hurt");
+
+            SetHealth(sim, first, 40);
+            SetHealth(sim, second, 60);
+            sim.Tick();
+            Assert.That(SwingOn(sim, caster), Is.EqualTo((RenewalContent.Renewal, second)), "30% against 40%");
+
+            var targets = TargetsOf(sim, caster, 60);
+            Assert.That(targets, Is.EqualTo(new[] { first }), "the other one while the first runs");
+        }
+
+        /// <summary>Above its threshold, or with one that runs, whoever's and however weak, nobody gets one.</summary>
+        [Test]
+        public void Autobattle_HealOverTime_HeldOrUnhurt_None([Values] bool isHeld)
+        {
+            using var sim = new SimTestWorld(RenewingContent(), decisions: false);
+            var (caster, first, second) = HealerAndTwo(sim);
+            Renews(sim, caster);
+            sim.SetKnownLevel(caster, RenewalContent.Renewal, 3);
+            sim.Tick();
+            SetHealth(sim, first, isHeld ? 20 : 60);
+            if (isHeld)
+            {
+                new ExclusiveBuffStage(sim).AddEffect(first, RenewalContent.RenewalEffect, level: 1, source: second, hitDamage: 1);
+            }
+
+            sim.EnableSystem<CharacterDecisionSystem>();
+
+            Assert.That(sim.SkillsSwung(caster, 20), Is.Empty);
+        }
+
+        /// <summary>
+        /// Two with a looped Renewal, the weaker staff's of the higher level, and one who stays wounded for a minute: each is cast
+        /// only while none runs, none is tried over a stronger one, and it never runs out of Renewals.
+        /// </summary>
+        [Test]
+        public void Autobattle_TwoHealersOverTime_NeverRecastOverOne()
+        {
+            var content = RenewingContent();
+            content.Classes.Find(definition => definition.Key == "warrior").BaseStats.MaxHp = TargetHealth;
+            using var sim = new SimTestWorld(content);
+            var (strong, wounded, weak) = HealerAndTwo(sim);
+            Renews(sim, strong, RenewalContent.HeavyStaff);
+            Renews(sim, weak);
+            sim.SetKnownLevel(weak, RenewalContent.Renewal, 3);
+            sim.Tick();
+            SetHealth(sim, wounded, 100);
+            var casts = new List<Entity>();
+            int without = 0;
+            for (int tick = 0; tick < 600; tick++)
+            {
+                bool isHeld = HasEffect(sim, wounded, RenewalContent.RenewalEffect);
+                sim.Tick();
+                without += isHeld ? 0 : 1;
+                foreach (var healer in new[] { strong, weak })
+                {
+                    Assert.That(sim.EntityManager.GetComponentData<LastSkillResult>(healer).Value, Is.Not.EqualTo(SkillUseResult.StrongerEffectActive), $"tick {tick}");
+                    var swing = sim.EntityManager.GetComponentData<Swing>(healer);
+                    if (swing.StartTick == sim.CurrentTick)
+                    {
+                        Assert.That((swing.Target, isHeld), Is.EqualTo((wounded, false)), $"tick {tick}");
+                        casts.Add(healer);
+                    }
+                }
+            }
+
+            Assert.That(casts, Has.Count.InRange(5, 10), "one a healer at most each time one is over");
+            Assert.That(without, Is.LessThan(60), "a cast apart");
         }
 
         /// <summary>Autobattle walks the whole skill bar, whichever page the player sees, in slot order.</summary>
@@ -1537,6 +1620,43 @@ namespace Pit.Tests.AI
             var content = new TestContent().Create();
             content.Skills.Add(new SkillDefinition { Key = AllyHeal, Target = SkillTarget.Ally, Range = 6f, CooldownTicks = 300, HealAmount = 5 });
             return content;
+        }
+
+        /// <summary>The same with the skills and staves of RenewalContent.</summary>
+        private ContentDefinitions RenewingContent()
+        {
+            return new RenewalContent().Add(AllyHealContent());
+        }
+
+        /// <summary>From here on the character has nothing looped but Renewal, and a staff to cast it with.</summary>
+        private void Renews(SimTestWorld sim, Entity character, string staff = RenewalContent.LightStaff)
+        {
+            sim.SetKnownLevel(character, RenewalContent.Renewal, 1);
+            sim.PutOnBar(character, 0, RenewalContent.Renewal, isLooped: true);
+            sim.Equip(character, staff, default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand));
+        }
+
+        private (string Skill, Entity Target) SwingOn(SimTestWorld sim, Entity caster)
+        {
+            var swing = sim.EntityManager.GetComponentData<Swing>(caster);
+            return (swing.SkillId == new ContentId(RenewalContent.Renewal) ? RenewalContent.Renewal : "another", swing.Target);
+        }
+
+        /// <summary>Whom the casts begun in this many ticks are on, in order.</summary>
+        private List<Entity> TargetsOf(SimTestWorld sim, Entity caster, int ticks)
+        {
+            var targets = new List<Entity>();
+            for (int tick = 0; tick < ticks; tick++)
+            {
+                sim.Tick();
+                var swing = sim.EntityManager.GetComponentData<Swing>(caster);
+                if (swing.StartTick == sim.CurrentTick)
+                {
+                    targets.Add(swing.Target);
+                }
+            }
+
+            return targets;
         }
 
         /// <summary>In the group's order: one with nothing but the looped ally heal on its bar, and two with empty bars.</summary>
