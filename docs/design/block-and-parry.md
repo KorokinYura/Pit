@@ -6,8 +6,8 @@ A shield blocks and a weapon parries, so that both mean more than their numbers.
 
 - **Everyone who holds a shield blocks some of the physical hits on it, a tank more of them.** A blocked hit takes about half; magic isn't blocked. **[Yura]**
 - **A shield's defense counts only on a hit it blocks. [Yura]** So a shield carries `BlockChance` (permille) and `BlockDefense`, never `Defense` (checked by the bake), and its enhancement raises the second. **[builder]**
-- A blocked hit meets the holder's defense and the `BlockDefense` together, before spread and crit; its effect still lands. To halve a hit, a shield's `BlockDefense` has to be about as much as all of its holder's other defense. The level raises it as it raises defense. **[builder]**
-- **Only a held shield blocks:** a passive or a buff that raises the chance gives nothing without one. What they give is added in points, so 20% and 15 more are 35%. The sum stops at `MaxBlockChance` (config). **[builder]**
+- A blocked hit meets the holder's defense and the `BlockDefense` together, before spread and crit; its effect still lands. To halve a hit, a shield's `BlockDefense` has to be about as much as all of its holder's other defense. The level and every percent of defense raise it too, so the better tank doesn't block a smaller share. **[builder]**
+- **Only a held shield blocks:** a passive or a buff that raises the chance gives nothing without one. What they give is added in points. **[Yura]** for the Guardian's aura. The sum stops at `MaxBlockChance` (config). **[builder]**
 - **What can be blocked:** basic attacks and physical skills, arrows too, and of a hit with two parts the physical one. Not a magic skill, though it has a physical part, as the arcane archer's arrows, and not damage over time. **[builder]**
 - Each hit rolls for itself: every blow of a pair of weapons, every hit of a skill, everyone in an area. **[builder]**
 - A stunned or pushed unit doesn't block, a swinging or walking one can. **[builder]**
@@ -18,7 +18,7 @@ A shield blocks and a weapon parries, so that both mean more than their numbers.
 ## Parry and counter (planned)
 
 - After a block or a parry a character may counter. **[Yura]** The counter is a passive skill of the warrior. **[Yura]**
-- A parry cancels the hit and its effect; its `ParryChance` comes from the warrior's sword passive. An arrow can't be parried; otherwise it meets what a block does. Order: dodge, parry, block. **[builder]**
+- A parry cancels the hit and its effect; its `ParryChance` comes from the warrior's sword passive. It meets the same hits as a block, arrows apart. Order: dodge, parry, block. **[builder]**
 - A parried hit shows the word "Parry" instead of a number. **[builder]**
 - A counter's chance is a field of the passive, not of gear: the basic attack becomes ready at once and, with the attacker in its range and no swing going on, starts as an ordinary swing, which can itself be blocked or parried. In either control mode. **[builder]**
-- Enemies parry only if their content gives them the stat, and counter only with a counter skill. A stunned or pushed unit does neither. **[builder]**
+- Enemies parry only if their content gives them the stat, and counter only with a counter skill. A stunned or pushed unit does neither, a swinging one can. **[builder]**

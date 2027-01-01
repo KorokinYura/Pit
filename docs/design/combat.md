@@ -158,7 +158,7 @@ The first that applies:
 4. Attacks the reachable enemy its group's target mode picks (ties by id), else the one it goes round something after.
 5. Idle, it keeps to its leader as the mode says.
 
-- **No shot too many.** By itself, auto-attack included, a character leaves out an enemy its own shots in flight are sure to kill: at the lowest spread, no crit. One that heals on its way home is never sure. Orders and uses by hand don't; ice spikes keep their own rule.
+- **No shot too many.** By itself, auto-attack included, a character leaves out an enemy its own shots in flight are sure to kill: at the lowest spread, no crit, and blocked if the target can block. One that heals on its way home is never sure. Orders and uses by hand don't; ice spikes keep their own rule.
 
 When a looped slot is needed:
 

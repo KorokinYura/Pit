@@ -136,9 +136,9 @@ Physical; one- and two-handed swords and axes, two one-handed ones at once; ligh
 Physical; a spear and a shield; heavy armor; not a starter class. Planned with Plan 07 M4.
 
 - **Its peculiarity:** it holds the enemies on itself and blocks what they do to it. **[builder]**
-- **From the hire:** Taunt (built) and **Spear thrust** (`spear_thrust`), and the passive **Spear and shield** (`spear_and_shield`); it wears a spear, a wooden shield and a plain heavy body armor. **[Yura]**
-- Learned, active: **Shield bash** (`shield_bash`), **Wide sweep** (`wide_sweep`), **Shield wall** (`shield_wall`) **[Yura]** and the toggle **Bulwark** (`bulwark`).
-- Learned, passive: **Shield mastery** (`shield_mastery`), **Heavy armor mastery** (`heavy_armor_mastery`), **Steadfast** (`steadfast`) and Toughness (built, shared with the warrior). **[Yura]**
+- **From the hire:** a spear, a wooden shield and a plain heavy body armor; Taunt (built) and **Spear thrust** (`spear_thrust`). **[Yura]** The passive **Spear and shield** (`spear_and_shield`) lets it hold the two together. **[builder]**
+- All the rest is learned for gold, without a book. **[Yura]** Active: **Shield bash** (`shield_bash`), **Wide sweep** (`wide_sweep`), **Shield wall** (`shield_wall`) **[Yura]** and the toggle **Bulwark** (`bulwark`).
+- Passive: **Shield mastery** (`shield_mastery`), **Heavy armor mastery** (`heavy_armor_mastery`), **Steadfast** (`steadfast`) and Toughness (built, shared with the warrior). **[Yura]**
 - **What they need:** Spear thrust and Wide sweep a spear; Shield bash, Shield wall and Shield mastery a shield; Taunt and Bulwark nothing. **[builder]**
 - **The first heavy armors leave it open:** no closed helmet and no full plate in rank 0. **[Yura]**
 
@@ -149,16 +149,15 @@ Physical; a spear and a shield; heavy armor; not a starter class. Planned with P
 - **Wide sweep** hits everyone in front. **[Yura]**
 - **Shield wall:** for a few seconds it blocks nearly every hit that can be blocked. **[Yura]**
 - **Shield mastery** adds to the block chance. **[Yura]** See [block](block-and-parry.md).
-- **Heavy armor mastery** raises physical defense by a percent in heavy armor, as Robe mastery helps a caster in a robe. **[Yura]**
+- **Heavy armor mastery** raises defense by a percent in heavy armor. **[Yura]** Physical defense only. **[builder]**
 - **Steadfast** shortens stuns and debuffs on it (the stat `Resistance`, see [combat](combat.md#resistance)). **[Yura]**
 
 **Bulwark:**
 
-- The Guardian's own aura, in place of Guard stance, which stays the warrior's. **[Yura]** It works on the Guardian alone, as the stances do. **[builder]**
+- The Guardian's own aura, in place of Guard stance, which stays the warrior's: a toggle that works on the Guardian alone. **[Yura]**
 - More physical and magic defense and a higher block chance, for a much slower walk and half of the physical attack. The block chance grows by points, not by a share of itself. **[Yura]**
 - **It is meant for bosses first:** the slow walk is its price. **[Yura]** Attack speed stays as it is. **[builder]**
-- A toggle without levels: a higher level would strengthen the penalties too. **[builder]**
-- A blow that is purely magic, as the rat king's main one, can't be blocked; there only the magic defense helps.
+- It has no levels: a higher one would strengthen the penalties too. Its percents add up with those of other buffs, as every percent does. **[builder]**
 
 **Spear and shield:**
 
