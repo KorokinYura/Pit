@@ -85,14 +85,14 @@ def club(figure, side):
     return _held(figure, side, [("wood", shaft, -.06, True), ("leather_dark", capsule((0, -3, 0), (.2, 2.4, 0), 1.6), 0, False), *nails])
 
 
-def _bow(figure, wood, cord, tips=None):
+def _bow(figure, wood, cord, tips=None, grip_ramp="leather_dark"):
     pose, hand, other = figure.pose, figure.hand[FAR_SIDE], figure.hand[NEAR]
     limb = [(1.4, -17, 0), (-1.8, -14, 0), (2, -7, 0), (3, 0, 0), (2, 7, 0), (-1.8, 14, 0), (1.4, 17, 0)]
     grip = hand + vec(1.0, .6, 1)
     axes = _axes(_bow_way(pose.draw is not None))
     is_drawn = bool(pose.draw)
     parts = [Part(wood, placed(chain(limb, [.8, 1.1, 1.6, 1.7, 1.6, 1.1, .8]), grip, axes), "MainHand", keeps_lone_pixels=True),
-             Part("leather_dark", placed(capsule((3, -2.4, 0), (3, 2.4, 0), 2.1), grip, axes), "MainHand")]
+             Part(grip_ramp, placed(capsule((3, -2.4, 0), (3, 2.4, 0), 2.1), grip, axes), "MainHand")]
     if tips:
         parts += [Part(tips, placed(ellipsoid(end, (1.4, 1.6, 1.3)), grip, axes), "MainHand", bias=.1) for end in (limb[0], limb[-1])]
     if not is_drawn:
