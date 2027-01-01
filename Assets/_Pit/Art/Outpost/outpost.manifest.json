@@ -1385,6 +1385,46 @@
    ],
    "layer": "Walls"
   },
+  "campfire_04": {
+   "file": "campfire_04.png",
+   "w": 56,
+   "h": 66,
+   "pivot": [
+    30,
+    14
+   ],
+   "layer": "Walls"
+  },
+  "campfire_05": {
+   "file": "campfire_05.png",
+   "w": 56,
+   "h": 66,
+   "pivot": [
+    30,
+    14
+   ],
+   "layer": "Walls"
+  },
+  "campfire_06": {
+   "file": "campfire_06.png",
+   "w": 56,
+   "h": 66,
+   "pivot": [
+    30,
+    14
+   ],
+   "layer": "Walls"
+  },
+  "campfire_07": {
+   "file": "campfire_07.png",
+   "w": 56,
+   "h": 66,
+   "pivot": [
+    30,
+    14
+   ],
+   "layer": "Walls"
+  },
   "dummy": {
    "file": "dummy.png",
    "w": 61,

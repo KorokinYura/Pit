@@ -24,7 +24,7 @@ def torn_surcoat(shape):
     rags = lambda p: 10.2 + 1.5 * np.sin(p[..., 0] * 1.2) + .8 * np.sin(p[..., 0] * 2.9 + 1) - p[..., 1]
     suit.add("blue", both(grow(suit.skirt(7.4), .9), rags, below(suit.belt + 1)))
     suit.add("blue", coat)
-    suit.add("arms_white", cut(suit.over_torso(2.3, soldiers.chevron(lean * .7, 21.6 + bob, 7, 1.1), lambda p: 1.5 - p[..., 2]), slash), is_lined=False, bias=-.12)
+    suit.add("linen", cut(suit.over_torso(2.3, soldiers.chevron(lean * .7, 21.6 + bob, 7, 1.1), lambda p: 1.5 - p[..., 2]), slash), is_lined=False)
     suit.girdle("cord", 1.0, texture=lambda p, x, y: np.where((x + y) % 3 == 0, -.3, -.02))
     return suit.done()
 

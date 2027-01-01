@@ -5,12 +5,17 @@ from dataclasses import dataclass, replace
 import numpy as np
 
 from creatures import FAR_SIDE, FRONT, HIND, LEGS, NEAR, PAWS, WOLF, WOLF_GAIT, Beast, Gait, Stance, _dog, fur_locks
-from solid import both, capsule, chain, ellipsoid, grow, melt, placed, rotation, vec
+from solid import both, capsule, chain, ellipsoid, grow, melt, placed, render, rotation, vec
+
+SHOUTS = ("pack_leader",)       # who has a howl beside the beasts' clips
+SHOUT_FRAMES, SHOUT_HIT = 5, 2
 
 # ---------- the spider ----------
 
 SIDES = (FAR_SIDE, NEAR)
 # A pair of legs from the front to the back: the hip's x, and where the foot stands (forward, to the side).
+SPIDER_SIZE, SPIDER_ROLL = 1.16, 168
+SPIDER_TOP = 23.4       # the highest of its back
 LEG_PAIRS = ((7.6, 21.5, 7.6), (6.0, 13.6, 12.6), (2.4, -6.4, 13.6), (.4, -15.0, 11.0))
 
 
@@ -44,7 +49,7 @@ class SpiderGait:
     def _die(self, i):
         """Struck, it folds, tips over and lies on its back with its legs drawn in."""
         return (Stance(body=(-2.0, -1.4), pitch=10, jaw=.9), Stance(body=(-1, -4.2), pitch=-4, jaw=.5),
-                Stance(body=(0, -5), jaw=.3, fall=.75), Stance(body=(0, -5), jaw=.3, fall=1))[i]
+                Stance(jaw=.3, fall=.75), Stance(jaw=.3, fall=1))[i]
 
 
 def spider(stance):
@@ -69,7 +74,15 @@ def spider(stance):
         beast.add("spider_leg", beast.on_head(chain([(2.8, -1.4, side * 3.0), (6.0, .6, side * 3.8), (7.6, -2.6, side * 3.4)], [1.0, .9, .6])))
     if not beast.is_down:
         beast.paint((1.4, 3.6, 3.0), "R.R", "KRR")
-    return beast.done((2.2, 4.0), 1.16, roll=168)
+    return beast.done(_on_its_back(curl), SPIDER_SIZE, roll=SPIDER_ROLL)
+
+
+def _on_its_back(fall):
+    """How far (up, to the viewer) a spider that turns over moves, so that the back it turns to the ground lies on it."""
+    if not fall:
+        return 0, 0
+    turned = math.radians(SPIDER_ROLL * fall)
+    return (-SPIDER_TOP * math.cos(turned) + 7.0 * math.sin(turned)) / math.sin(turned), 4.0
 
 
 def _spider_leg(beast, pair, side, curl):
@@ -203,3 +216,14 @@ def _old_scar(beast):
 
 BEASTS = {"spider": (spider, SpiderGait()), "bear": (bear, BEAR_GAIT),
           "pack_leader": (pack_leader, LeaderGait(spread=WOLF_GAIT.spread, stride=4.0, step=2.6, reach=.85, collapse=3.4))}
+
+
+def model(name, clip, i):
+    """The parts of a beast in one frame and their painter."""
+    build, gait = BEASTS[name]
+    return build(gait.stance(clip, i))
+
+
+def draw(name, clip, i):
+    """One frame of a beast on the whole canvas, as RGBA pixels."""
+    return render(*model(name, clip, i)).color
