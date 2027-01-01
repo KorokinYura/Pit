@@ -352,7 +352,10 @@ MonoBehaviour:
     - Action: World/Click
       Text: Drag a potion to the bar
       NeedsManual: 0
-    Windows: 
+    - Action: Ui/OpenWiki
+      Text: Look up enemies and items
+      NeedsManual: 0
+    Windows: 8c000000
   - Quest: {fileID: 11400000, guid: 9637ac9e47c2cd24c945c12d717bc467, type: 2}
     Controls:
     - Action: World/Order
@@ -498,6 +501,8 @@ MonoBehaviour:
     Prefab: {fileID: 3448169586725457310, guid: 2c7e161e24bab5541a1ec27a6296cc9c, type: 3}
   - Id: 130
     Prefab: {fileID: 913363133783370814, guid: 2645e3d44f743d6eb1bc9e91d14be58b, type: 3}
+  - Id: 140
+    Prefab: {fileID: 6695824807423482328, guid: 5a9cc8376c4530243b4a2fb5636ccf31, type: 3}
   WindowHandleWidth: 24
   WindowCascade: 16
   TabLift: 1
@@ -506,6 +511,9 @@ MonoBehaviour:
   StashFirstPlace: {x: 136, y: 24}
   FreeWindowFirstPlace: {x: 0, y: 22}
   QuestRows: 11
+  LinkColor: {r: 0.67058825, g: 0.7607843, b: 0.85882354, a: 1}
+  WikiEnemyRows: 15
+  WikiItemRows: 11
   RecipeRows: 11
   CraftCountMax: 999
   DismantleGridColumns: 7

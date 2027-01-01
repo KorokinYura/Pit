@@ -42,6 +42,7 @@ namespace Pit.UI.GroupPanel
             view.HubAsked = () => commands.ObserveGroup(Entity.Null);
             view.GroupsAsked = ToggleGroups;
             view.QuestsAsked = ToggleQuests;
+            view.WikiAsked = ToggleWiki;
             view.GroupClicked = focus.ShowGroup;
             view.MemberClicked = member =>
             {
@@ -60,12 +61,14 @@ namespace Pit.UI.GroupPanel
 
         private bool CanOpenQuests => _windows.CanOpen(WindowId.Quests);
 
-        /// <summary>Once the input has started: the Groups and Quests buttons' and the wrench's tooltips name their keys.</summary>
+        private bool CanOpenWiki => _windows.CanOpen(WindowId.Wiki);
+
+        /// <summary>Once the input has started: the Groups, Quests and Wiki buttons' and the wrench's tooltips name their keys.</summary>
         public void NameKeys()
         {
             if (_controls.Actions != null)
             {
-                _view.NameKeys(_keys.Of(_controls.Actions.Ui.OpenGroups), _keys.Of(_controls.Actions.Ui.OpenQuests), _keys.Of(_controls.Actions.Ui.OpenDebug));
+                _view.NameKeys(_keys.Of(_controls.Actions.Ui.OpenGroups), _keys.Of(_controls.Actions.Ui.OpenQuests), _keys.Of(_controls.Actions.Ui.OpenWiki), _keys.Of(_controls.Actions.Ui.OpenDebug));
             }
         }
 
@@ -89,9 +92,15 @@ namespace Pit.UI.GroupPanel
                 ToggleQuests();
             }
 
+            if (_controls.Actions != null && _controls.IsPressed(_controls.Actions.Ui.OpenWiki))
+            {
+                ToggleWiki();
+            }
+
             _view.ShowHubButton(_locations.IsHubOpen);
             _view.ShowGroupsButton(CanOpenGroups);
             _view.ShowQuestsButton(CanOpenQuests);
+            _view.ShowWikiButton(CanOpenWiki);
             _view.ShowInventoryHint(_windows.CanOpen(WindowId.Inventory));
             _view.DrawQuestsMark(_quests.Snapshot.Value.AnyReady);
             _view.Draw(_roster.Snapshot, _watched.IsLocation ? _watched.Group : Entity.Null, _selection.Selected, _hiddenEffects);
@@ -111,6 +120,14 @@ namespace Pit.UI.GroupPanel
             if (CanOpenQuests)
             {
                 _windows.Toggle(WindowId.Quests);
+            }
+        }
+
+        private void ToggleWiki()
+        {
+            if (CanOpenWiki)
+            {
+                _windows.Toggle(WindowId.Wiki);
             }
         }
 

@@ -4,6 +4,7 @@ using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Crafting;
+using Pit.Sim.Discovery;
 using Pit.Sim.Effects;
 using Pit.Sim.Locations;
 using Pit.Sim.Loot;
@@ -145,6 +146,45 @@ namespace Pit.Tests.Integration
             var before = new SimStateHasher().Hash(sim);
 
             (learned[0], learned[1]) = (learned[1], learned[0]);
+
+            Assert.That(new SimStateHasher().Hash(sim), Is.EqualTo(before));
+        }
+
+        [Test]
+        public void Discoveries_ChangeHash()
+        {
+            using var sim = new SimTestWorld(ticks: 1);
+            using var query = sim.EntityManager.CreateEntityQuery(ComponentType.ReadWrite<MetEnemy>(), ComponentType.ReadWrite<FoundDrop>(), ComponentType.ReadWrite<FoundItem>());
+            var (rat, king, tail) = (new ContentId("rat"), new ContentId("rat_king"), new ContentId("rat_tail"));
+
+            AssertChangesHash(sim, "an enemy met", () => query.GetSingletonBuffer<MetEnemy>().Add(new MetEnemy { EnemyId = rat }));
+            AssertChangesHash(sim, "its kill", () => query.GetSingletonBuffer<MetEnemy>().ElementAt(0).Kills++);
+            AssertChangesHash(sim, "a drop", () => query.GetSingletonBuffer<FoundDrop>().Add(new FoundDrop { EnemyId = rat, ItemId = tail }));
+            AssertChangesHash(sim, "another enemy's", () => query.GetSingletonBuffer<FoundDrop>().ElementAt(0).EnemyId = king);
+            AssertChangesHash(sim, "an item", () => query.GetSingletonBuffer<FoundItem>().Add(new FoundItem { ItemId = tail }));
+        }
+
+        /// <summary>A load may list them in another order than the game found them: the same state.</summary>
+        [Test]
+        public void Discoveries_OrderDoesNotChangeHash()
+        {
+            using var sim = new SimTestWorld(ticks: 1);
+            using var query = sim.EntityManager.CreateEntityQuery(ComponentType.ReadWrite<MetEnemy>(), ComponentType.ReadWrite<FoundDrop>(), ComponentType.ReadWrite<FoundItem>());
+            var (rat, king, tail, cap) = (new ContentId("rat"), new ContentId("rat_king"), new ContentId("rat_tail"), new ContentId("leather_cap"));
+            var met = query.GetSingletonBuffer<MetEnemy>();
+            met.Add(new MetEnemy { EnemyId = rat, Kills = 3 });
+            met.Add(new MetEnemy { EnemyId = king, Kills = 1 });
+            var drops = query.GetSingletonBuffer<FoundDrop>();
+            drops.Add(new FoundDrop { EnemyId = rat, ItemId = tail });
+            drops.Add(new FoundDrop { EnemyId = rat, ItemId = cap });
+            var items = query.GetSingletonBuffer<FoundItem>();
+            items.Add(new FoundItem { ItemId = tail });
+            items.Add(new FoundItem { ItemId = cap });
+            var before = new SimStateHasher().Hash(sim);
+
+            (met[0], met[1]) = (met[1], met[0]);
+            (drops[0], drops[1]) = (drops[1], drops[0]);
+            (items[0], items[1]) = (items[1], items[0]);
 
             Assert.That(new SimStateHasher().Hash(sim), Is.EqualTo(before));
         }

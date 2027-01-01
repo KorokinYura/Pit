@@ -19,6 +19,7 @@ using Pit.Tests.Support;
 using Pit.UI.BottomBar;
 using Pit.UI.Common;
 using Pit.UI.TopBar;
+using Pit.UI.Wiki;
 using Pit.UI.Windowing;
 using TMPro;
 using Unity.Collections;
@@ -79,7 +80,22 @@ namespace Pit.Tests.DevTools
             Assert.That(_stage.Tooltip.Name.text, Is.EqualTo("Debug (`)"), "its tooltip names the key");
         }
 
-        /// <summary>Its scope gone first: the window goes with it, and the wrench does nothing more.</summary>
+        /// <summary>The wiki's "Show all": a build without these tools has none.</summary>
+        [Test]
+        public void ShowAll_IsOnlyThereWithTheDevTools()
+        {
+            _stage.Windows.Open(WindowId.Wiki);
+            _stage.Frame();
+            var wiki = _stage.Ui.Canvas.GetComponentsInChildren<WikiView>().Single();
+            Assert.That(wiki.ShowAll.gameObject.activeSelf, Is.False);
+
+            _stage.Start();
+            _stage.Frame();
+
+            Assert.That((wiki.ShowAll.gameObject.activeSelf, wiki.ShowAll.IsOn), Is.EqualTo((true, false)));
+        }
+
+        /// <summary>Its scope gone first: the window and the wiki's "Show all" go with it, and the wrench does nothing more.</summary>
         [Test]
         public void Dispose_RemovesTheWindow()
         {
@@ -90,6 +106,7 @@ namespace Pit.Tests.DevTools
 
             Assert.That(_stage.Windows.CanOpen(WindowId.Debug), Is.False);
             Assert.That(_stage.View == null, Is.True, "its view destroyed");
+            Assert.That(_stage.Container.Resolve<WikiKnowledge>().CanShowAll, Is.False);
             Assert.DoesNotThrow(() => _stage.Click(_stage.Panel.ToolButton));
         }
 
