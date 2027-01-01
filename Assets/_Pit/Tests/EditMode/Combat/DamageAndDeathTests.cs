@@ -2,8 +2,10 @@ using NUnit.Framework;
 using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
+using Pit.Sim.Core;
 using Pit.Sim.Locations;
 using Pit.Sim.Progression;
+using Pit.Sim.Roster;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Pit.Tests.Support;
@@ -238,6 +240,60 @@ namespace Pit.Tests.Combat
         }
 
         /// <summary>A warrior sent alone to the arena, with its health set.</summary>
+        [Test]
+        public void Blow_RemembersItsTick_DamageOverTimeDoesNot()
+        {
+            using var sim = NewSim();
+            var hero = HeroInArena(sim, health: 30);
+            Assert.That(LastBlowOf(sim, hero), Is.Zero, "never hurt");
+
+            sim.RequestDamage(hero, 3, effectId: new ContentId("poison"));
+            sim.Tick();
+            Assert.That(sim.EntityManager.HealthOf(hero), Is.EqualTo(27), "precondition: the poison hurt");
+            Assert.That(LastBlowOf(sim, hero), Is.Zero);
+
+            sim.RequestDamage(hero, 3);
+            sim.Tick();
+            uint tick = sim.CurrentTick;
+            Assert.That(LastBlowOf(sim, hero), Is.EqualTo(tick));
+
+            sim.RequestDamage(hero, 3, effectId: new ContentId("poison"));
+            sim.Tick();
+            Assert.That(LastBlowOf(sim, hero), Is.EqualTo(tick));
+        }
+
+        [Test]
+        public void LastBlow_SentOutAgainOrRaised_None([Values] bool isFall)
+        {
+            // Deaths are handled, unlike in NewSim.
+            using var sim = new SimTestWorld(decisions: false);
+            var hero = sim.Hire("hero", "warrior");
+            var group = sim.CreateGroup(hero, sim.Hire("other", "warrior"));
+            sim.SendGroup(group, "arena");
+            sim.RequestDamage(hero, isFall ? 100000 : 1);
+            sim.Tick();
+            if (isFall)
+            {
+                Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(hero), Is.True, "precondition");
+                sim.Queue(new ReviveRequest { Character = hero, Percent = 100 });
+                sim.Tick(sim.GetSingleton<SimConfig>().RiseTicks + 1);
+                Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(hero), Is.False, "precondition: it got up");
+            }
+            else
+            {
+                Assert.That(LastBlowOf(sim, hero), Is.Not.Zero, "precondition");
+                sim.Recall(group);
+                sim.SendGroup(group, "arena");
+            }
+
+            Assert.That(LastBlowOf(sim, hero), Is.Zero);
+        }
+
+        private uint LastBlowOf(SimTestWorld sim, Entity character)
+        {
+            return sim.EntityManager.GetComponentData<LastBlow>(character).Tick;
+        }
+
         private Entity HeroInArena(SimTestWorld sim, int health)
         {
             var hero = sim.Hire("hero", "warrior");

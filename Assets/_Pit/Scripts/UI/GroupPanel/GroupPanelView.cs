@@ -54,8 +54,10 @@ namespace Pit.UI.GroupPanel
         private uint _version;
         private uint _hiddenVersion;
         private Entity _watched;
+        private Entity _selected;
         // As last drawn; null for not drawn yet.
         private bool? _isMarked;
+        private bool? _isDim;
         // The member's entry under the pointer, with its effects; null for none.
         private MemberEntryView? _hovered;
         private EffectsRowView? _hoveredEffects;
@@ -137,18 +139,21 @@ namespace Pit.UI.GroupPanel
         }
 
         /// <summary>
-        /// Draws the groups when they, the watched one (<see cref="Entity.Null"/>: none) or the hidden effects changed since
-        /// the last draw.
+        /// Draws the groups when they, the watched one or the selected character (<see cref="Entity.Null"/>: none) or the
+        /// hidden effects changed since the last draw.
         /// </summary>
-        public void Draw(ObservableData<RosterSnapshot> data, Entity watched, HiddenEffects hidden)
+        public void Draw(ObservableData<RosterSnapshot> data, Entity watched, Entity selected, HiddenEffects hidden)
         {
-            if (data.Version == _version && watched == _watched && hidden.Version == _hiddenVersion)
+            if (data.Version == _version && watched == _watched && selected == _selected && hidden.Version == _hiddenVersion)
             {
                 return;
             }
 
             _version = data.Version;
             _watched = watched;
+            _selected = selected;
+            // An entry may be new.
+            _isDim = null;
             _hiddenVersion = hidden.Version;
             var roster = data.Value;
             for (int i = 0; i < roster.Groups.Count; i++)
@@ -159,12 +164,28 @@ namespace Pit.UI.GroupPanel
                 }
 
                 var group = roster.Groups[i];
-                _groups[i].Show(roster, group, group.Group == watched, !hidden.Has(group.Id));
+                _groups[i].Show(roster, group, group.Group == watched, selected, !hidden.Has(group.Id));
             }
 
             for (int i = roster.Groups.Count; i < _groups.Count; i++)
             {
                 _groups[i].Hide();
+            }
+        }
+
+        /// <summary>Every frame, after <see cref="Draw"/>: the attacked members' marks blink, all in phase.</summary>
+        public void Animate(float unscaledTime)
+        {
+            bool isDim = Mathf.Repeat(unscaledTime, 2f * _config.AttackedBlinkSeconds) >= _config.AttackedBlinkSeconds;
+            if (isDim == _isDim)
+            {
+                return;
+            }
+
+            _isDim = isDim;
+            for (int i = 0; i < _groups.Count; i++)
+            {
+                _groups[i].Blink(isDim);
             }
         }
 
@@ -260,7 +281,7 @@ namespace Pit.UI.GroupPanel
         {
             string vitals = member.IsDead ? "Dead" : $"Health: {member.Health}/{member.MaxHealth}\nMana: {member.Mana}/{member.MaxMana}";
             // The tooltip's body reads markup: the class's name as it is.
-            return $"{default(RawText).Of(member.DescribeClass())}\nExperience: {member.Xp}/{member.XpToNext}\n{vitals}{(_hasInventory ? "\nRight click: inventory" : "")}";
+            return $"{default(RawText).Of(member.DescribeClass())}\nExperience: {member.Xp}/{member.XpToNext}\n{vitals}{(member.IsByHand ? "\nAutobattle: off" : "")}{(_hasInventory ? "\nRight click: inventory" : "")}";
         }
     }
 }

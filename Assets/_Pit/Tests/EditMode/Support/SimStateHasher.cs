@@ -462,6 +462,11 @@ namespace Pit.Tests.Support
             Add(stand.HasFailedPlace ? 1 : 0);
             AddPosition(stand.FailedPlace);
 
+            if (entities.HasComponent<LastBlow>(unit))
+            {
+                Add((ulong)entities.GetComponentData<LastBlow>(unit).Tick);
+            }
+
             if (entities.HasComponent<ManualOrder>(unit))
             {
                 var order = entities.GetComponentData<ManualOrder>(unit);

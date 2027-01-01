@@ -123,7 +123,7 @@ namespace Pit.Tests.Support
                 Statistics = Object.Instantiate(Ui.Config.StatisticsPrefab, Ui.Canvas.transform, false);
                 Statistics.Attach(Ui.Config);
                 StatisticsController = new StatisticsController(Statistics, Ui.Config, Settings, Counters, Watched, units, Screen, Load, new ViewDestroyer());
-                Controller = new GroupPanelController(View, Roster, Quests, Watched, Locations, Focus, Orders, Windows, Controls, Keys, Aiming, strike);
+                Controller = new GroupPanelController(View, Roster, Quests, Watched, Selection, Locations, Focus, Orders, Windows, Controls, Keys, Aiming, strike);
             }
             catch
             {
@@ -336,7 +336,7 @@ namespace Pit.Tests.Support
             Reorders.Sync();
             Talks.Sync();
             Windows.Refresh(_now);
-            Controller.Refresh();
+            Controller.Refresh(_now);
             TopBarController.Refresh();
             Parts.Sync();
         }

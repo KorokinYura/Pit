@@ -982,7 +982,7 @@ namespace Pit.Tests.UI
         /// <summary>The row's character described otherwise.</summary>
         private RosterCharacter Described(CharacterRowView row, string name, string className, int level, bool isLeader)
         {
-            return new RosterCharacter(row.Drawn.Character, row.Drawn.Id, name, default, className, level, 0, 1, 1, 1, isHealthFull: true, 1, 1, isDead: false, isLeader, 0, 0);
+            return new RosterCharacter(row.Drawn.Character, row.Drawn.Id, name, default, className, level, 0, 1, 1, 1, isHealthFull: true, 1, 1, isDead: false, isLeader, isByHand: false, isAttacked: false, 0, 0);
         }
 
         private void AssertTooLongClass(CharacterListView list)

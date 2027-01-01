@@ -262,6 +262,7 @@ namespace Pit.Tests.Support
             Config.RemarkWidth = 125;
             Config.RemarkOrder = 7;
             Config.InCombatSeconds = 2f;
+            Config.AttackedSeconds = 3f;
             Config.DefaultZoom = 6f;
             Config.MinZoom = 3f;
             Config.MaxZoom = 12f;

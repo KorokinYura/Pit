@@ -89,7 +89,7 @@ namespace Pit.Tests.UI
             _view = Object.Instantiate(ui.Config.GroupPanelPrefab, ui.Canvas.transform, false);
             _view.Attach(ui.Config, bar.Assets, bar.Parts.Facts, bar.Tooltip, ((RectTransform)ui.Config.BottomBarPrefab.transform).rect.height);
             var focus = new RosterFocus(Sim.World, bar.Roster, bar.Watched, bar.Selection, _stage.Camera, bar.Orders);
-            _panel = new GroupPanelController(_view, bar.Roster, new QuestsReader(Sim.World, bar.Assets), bar.Watched, new SendableLocations(Sim.World, bar.Assets), focus, bar.Orders, _windows, bar.Controls, bar.Keys, bar.Aiming, bar.Strike);
+            _panel = new GroupPanelController(_view, bar.Roster, new QuestsReader(Sim.World, bar.Assets), bar.Watched, bar.Selection, new SendableLocations(Sim.World, bar.Assets), focus, bar.Orders, _windows, bar.Controls, bar.Keys, bar.Aiming, bar.Strike);
             Draw();
         }
 
@@ -553,7 +553,7 @@ namespace Pit.Tests.UI
         {
             _stage.Draw(seconds);
             _highlight.Sync();
-            _panel.Refresh();
+            _panel.Refresh(_stage.Now);
         }
 
         private MemberEntryView Entry(Entity character)

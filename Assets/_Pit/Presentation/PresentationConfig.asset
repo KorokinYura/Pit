@@ -605,6 +605,7 @@ MonoBehaviour:
   HitEffectPrewarm: 300
   HitPipelines: {fileID: -6766982352335285333, guid: 52e17df0d50a35a499872d8e8093e339, type: 3}
   InCombatSeconds: 3
+  AttackedSeconds: 4
   DefaultZoom: 6
   MinZoom: 3
   MaxZoom: 12

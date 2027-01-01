@@ -155,6 +155,9 @@ namespace Pit.UI
         public float GroupPanelWidth;
         [Tooltip("The distance to the screen's edges and the bottom bar.")]
         public float GroupPanelMargin;
+        [Tooltip("A member under manual control is attacked: how long its mark is bright, and how long dark, in seconds of real time; all marks blink together.")]
+        [Min(0.1f)]
+        public float AttackedBlinkSeconds;
         [Tooltip("The distance between two groups.")]
         public float GroupEntrySpacing;
         [Tooltip("The most effect icons beside a member; the others are counted after them.")]

@@ -114,6 +114,7 @@ namespace Pit.Tests.Locations
             entities.SetComponentData(hero, new ChasedTarget { Unit = rat, WalkLeft = 5f });
             entities.SetComponentData(hero, new ChosenStand { Target = rat });
             entities.SetComponentData(hero, new LastDamagedBy { Source = rat });
+            entities.SetComponentData(hero, new LastBlow { Tick = sim.CurrentTick });
             entities.SetComponentData(hero, new PhysicsVelocity { Linear = new float3(3f, 0f, 0f) });
 
             Use(sim, hero, Cellar);
@@ -136,6 +137,7 @@ namespace Pit.Tests.Locations
             Assert.That(entities.GetComponentData<ChasedTarget>(hero).Unit, Is.EqualTo(Entity.Null));
             Assert.That(entities.GetComponentData<ChosenStand>(hero).Target, Is.EqualTo(Entity.Null));
             Assert.That(entities.GetComponentData<LastDamagedBy>(hero).Source, Is.EqualTo(Entity.Null));
+            Assert.That(entities.GetComponentData<LastBlow>(hero).Tick, Is.Zero);
             Assert.That(math.distance(sim.LocalPosition(hero), Entry), Is.LessThan(0.01f));
         }
 

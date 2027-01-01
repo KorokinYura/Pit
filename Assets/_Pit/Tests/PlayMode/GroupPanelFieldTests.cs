@@ -53,7 +53,8 @@ namespace Pit.Tests.PlayMode
     /// smaller screen is EditMode's to check) and at DefaultZoom, whatever ran before (Yura, 2026-12-23),
     /// with the canvas of that size, drawn by the camera (an overlay would have the batchmode screen's
     /// size), and again with the groups window open on a group's settings, with the character windows
-    /// open and with every character's path drawn, each set under its own ceilings. At the end it saves
+    /// open, with every character's path drawn and with every warrior under manual control and attacked, so that its two
+    /// marks show, each set under its own ceilings. At the end it saves
     /// a picture of the interface (TestResults/group-panel-*.png) and of the groups window's four views
     /// (groups-window-*.png), and of the paths drawn while four warriors walk (Plan 05 Task 23c, path-lines-*.png). The
     /// hired characters are gone afterwards. Run it through tools/run-editmode-tests.ps1 -Platform PlayMode.
@@ -98,6 +99,10 @@ namespace Pit.Tests.PlayMode
         // times the highest measured p99 of 1000 tick frames (21.79 ms at 1366x768, the full PlayMode runs of 2026-12-19,
         // measurements.md), rounded up; Yura's OK 2026-12-19.
         private const double PathsTickFrameP99CeilingMs = 33.0;
+        // At least so many marks of attacked members in every measured frame: some may have fallen, and the selected one has none.
+        private const int MinAttacked = GroupCount * GroupSize / 2;
+        // Turns of the blink in the set: 500 tick frames are 50 s, a turn is well under 1 s.
+        private const int MinBlinks = 20;
         // A bar redraws at any change.
         private const int HealthChange = 5;
         private const int PoisonHit = 3;
@@ -265,6 +270,7 @@ namespace Pit.Tests.PlayMode
             yield return MeasureSettings(container);
             yield return MeasureCharacterWindows(container);
             yield return MeasurePaths(container);
+            yield return MeasureByHand(container);
             Assert.That(_camera!.orthographicSize, Is.EqualTo(zoom).Within(0.001f), "every set was drawn at the default zoom");
             yield return EnhancementPictures(container);
             yield return PrepareForPicture(panel);
@@ -600,6 +606,70 @@ namespace Pit.Tests.PlayMode
 
                 return selection.Selected == target;
             });
+        }
+
+        /// <summary>
+        /// Prints the fight's frames with every warrior under manual control, the fallen ones raised first: each has the hand, and
+        /// each that is hit but the selected one the blinking mark (<see cref="ChangeVitals"/> hits all of them). Under the fight's
+        /// ceilings, checked at the test's end; the last set, so that it changes nothing for the others. Everyone is on autobattle after.
+        /// </summary>
+        private IEnumerator MeasureByHand(IObjectResolver container)
+        {
+            var entityManager = _game.World.EntityManager;
+            var sender = container.Resolve<ISimCommandSender>();
+            var fallen = _warriors.Where(warrior => !IsAlive(warrior)).ToArray();
+            foreach (var warrior in fallen)
+            {
+                entityManager.AddComponentData(entityManager.CreateEntity(), new ReviveRequest { Character = warrior, Percent = 100 });
+            }
+
+            // One may fall again meanwhile: MinAttacked says whether enough stand.
+            yield return Wait(() => fallen.All(IsAlive));
+            try
+            {
+                Array.ForEach(_warriors, warrior => sender.SetControlMode(warrior, ControlMode.Manual));
+                yield return Until(() => _warriors.All(warrior => entityManager.GetComponentData<Control>(warrior).Mode == ControlMode.Manual));
+                yield return _game.NextTick();
+                yield return null;
+                var members = container.Resolve<GroupPanelView>().Groups.SelectMany(group => group.Members).Where(member => member.gameObject.activeInHierarchy).ToArray();
+                Assert.That(members.Count(member => member.ByHand.enabled), Is.GreaterThanOrEqualTo(_warriors.Length), "every warrior has the hand");
+                int frameCount = 0;
+                int fewest = int.MaxValue;
+                int blinks = 0;
+                var sprite = members[0].Attacked.sprite;
+                void Count()
+                {
+                    if (++frameCount <= WarmUpFrames)
+                    {
+                        return;
+                    }
+
+                    // A plain loop: nothing allocates in a measured frame.
+                    int shown = 0;
+                    for (int i = 0; i < members.Length; i++)
+                    {
+                        shown += members[i].Attacked.enabled ? 1 : 0;
+                    }
+
+                    fewest = Math.Min(fewest, shown);
+                    if (members[0].Attacked.sprite != sprite)
+                    {
+                        sprite = members[0].Attacked.sprite;
+                        blinks++;
+                    }
+                }
+
+                using var frames = new RenderedFrames(_game, _camera!, _width, _height, WindowCapacity, WindowTickFrames);
+                yield return MeasureFight(frames, WarmUpFrames, Count);
+                TestContext.WriteLine($"[Perf] the same with every warrior under manual control at {frames.Width}x{frames.Height} pixels ({fallen.Length} raised before it, at least {fewest} marks of attacked members in a frame, {blinks} turns of the blink), after {WarmUpFrames} frames, {frames.FrameMs.Count} frames: {Steady(frames)}");
+                Assert.That(fewest, Is.GreaterThanOrEqualTo(MinAttacked), "marks of attacked members in every measured frame");
+                Assert.That(blinks, Is.GreaterThanOrEqualTo(MinBlinks), "they blinked");
+                Check("every warrior under manual control", frames, TickFrameP99CeilingMs);
+            }
+            finally
+            {
+                Array.ForEach(_warriors, warrior => sender.SetControlMode(warrior, ControlMode.Auto));
+            }
         }
 
         /// <summary>

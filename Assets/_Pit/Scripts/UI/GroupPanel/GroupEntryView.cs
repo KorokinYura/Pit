@@ -92,7 +92,7 @@ namespace Pit.UI.GroupPanel
             Effects.Control.onClick.AddListener(() => EffectsClicked?.Invoke(this));
         }
 
-        public void Show(RosterSnapshot roster, in RosterGroup group, bool isWatched, bool showsEffects)
+        public void Show(RosterSnapshot roster, in RosterGroup group, bool isWatched, Entity selected, bool showsEffects)
         {
             Group = group.Group;
             GroupId = group.Id;
@@ -115,10 +115,19 @@ namespace Pit.UI.GroupPanel
                 var member = roster.MemberOf(group, i);
                 // First: the member's tooltip stands beside them.
                 _effectRows[i].Show(roster, member, showsEffects);
-                _members[i].Show(member);
+                _members[i].Show(member, member.Character == selected);
             }
 
             HideMembersFrom(group.MemberCount);
+        }
+
+        /// <summary>See <see cref="MemberEntryView.Blink"/>.</summary>
+        public void Blink(bool isDim)
+        {
+            for (int i = 0; i < _members.Count; i++)
+            {
+                _members[i].Blink(isDim);
+            }
         }
 
         /// <summary>Until the next <see cref="Show"/>.</summary>

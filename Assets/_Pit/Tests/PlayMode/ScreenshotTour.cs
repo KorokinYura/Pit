@@ -1177,6 +1177,53 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
+        /// The group panel with the hero, a living member and a dead one, all on manual control, both living ones just hit: the
+        /// hand on each, left of the dead one's mark, and the bright "!" on the one that isn't selected. Staged as
+        /// <see cref="Areas"/>, but with the interface drawn; the hero is put back after, the members are taken away.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator AttackedByHand()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            yield return StageFight(hero);
+            var entityManager = _game.World.EntityManager;
+            TakeOrders(hero);
+            var member = LayDeadMember(hero, "Attacked", OnScreen(-1.3f, 0.2f));
+            var dead = LayDeadMember(hero, "Fallen", OnScreen(-1.3f, -0.6f));
+            yield return _game.NextTick();
+            entityManager.AddComponentData(entityManager.CreateEntity(), new ReviveRequest { Character = member, Percent = 100 });
+            yield return _game.NextTick();
+            yield return Step(ClearSeconds);
+            var enemy = SpawnSturdyEnemies(hero, new[] { (0, OnScreen(1.8f, 0f)) })[0];
+            yield return _game.NextTick();
+            foreach (var target in new[] { hero, member })
+            {
+                entityManager.AddComponentData(entityManager.CreateEntity(), new DamageRequest { Target = target, Source = enemy, Amount = StatRules.Point });
+            }
+
+            yield return _game.NextTick();
+            _game.Container.Resolve<Canvas>().enabled = true;
+            yield return Frames(3);
+
+            var entries = _game.Container.Resolve<GroupPanelView>().GetComponentsInChildren<MemberEntryView>();
+            var attacked = Array.Find(entries, shown => shown.Drawn.Character == member);
+            Assert.That(attacked.Attacked.enabled, Is.True, "the member is attacked");
+            Assert.That(Array.Find(entries, shown => shown.Drawn.Character == hero).Attacked.enabled, Is.False, "the selected one's owner sees it");
+            Assert.That(Array.Find(entries, shown => shown.Drawn.Character == dead).ByHand.enabled, Is.True, "the hand of the dead one");
+            // The blink goes on while the game stands still.
+            Time.timeScale = 0f;
+            float deadline = Time.realtimeSinceStartup + WaitSeconds;
+            while (attacked.Attacked.sprite != attacked.AttackedBright && Time.realtimeSinceStartup < deadline)
+            {
+                yield return null;
+            }
+
+            Assert.That(attacked.Attacked.sprite, Is.SameAs(attacked.AttackedBright), "the bright half");
+            Shoot("156-attacked-by-hand");
+        }
+
+        /// <summary>
         /// At the default zoom an enemy to the hero's right, past the reach of the healer's shot: the shot aimed and the cursor on
         /// it, outlined beyond the ring; then after a click, the hero where the shot reaches it, shooting. Staged as
         /// <see cref="Areas"/>, on manual control; the hero is put back after.

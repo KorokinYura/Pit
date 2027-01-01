@@ -254,6 +254,7 @@ MonoBehaviour:
   SearchRadiusStep: 0.1
   GroupPanelWidth: 128
   GroupPanelMargin: 4
+  AttackedBlinkSeconds: 0.4
   GroupEntrySpacing: 3
   MaxEffectIcons: 6
   EffectIconPitch: 13
