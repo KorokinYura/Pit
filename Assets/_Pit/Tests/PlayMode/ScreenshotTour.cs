@@ -1250,6 +1250,9 @@ namespace Pit.Tests.PlayMode
             TakeOrders(hero);
             var member = LayDeadMember(hero, "Attacked", OnScreen(-1.3f, 0.2f));
             var dead = LayDeadMember(hero, "Fallen", OnScreen(-1.3f, -0.6f));
+            // They are made on autobattle.
+            TakeOrders(member);
+            TakeOrders(dead);
             yield return _game.NextTick();
             entityManager.AddComponentData(entityManager.CreateEntity(), new ReviveRequest { Character = member, Percent = 100 });
             yield return _game.NextTick();
