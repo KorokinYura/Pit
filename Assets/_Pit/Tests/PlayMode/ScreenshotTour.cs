@@ -778,7 +778,7 @@ namespace Pit.Tests.PlayMode
             entityManager.AddComponentData(entityManager.CreateEntity(), new HealRequest { Target = hero, Amount = 20 * StatRules.Point });
             yield return _game.NextTick();
             yield return Step(BlowSeconds);
-            Assert.That((FlashOf(views, hero), effects.ActiveCount), Is.EqualTo(((FlashKind?)FlashKind.Heal, 1)), "the heal's flash and light");
+            Assert.That((FlashOf(views, hero), effects.ActiveCount), Is.EqualTo(((FlashKind?)FlashKind.Heal, 1)), "the heal's flash, its light only begun (155 shows it)");
             Shoot("35-heal");
 
             yield return Step(ClearSeconds);
@@ -1218,8 +1218,8 @@ namespace Pit.Tests.PlayMode
 
         /// <summary>
         /// The Cleric of <see cref="HealerInField"/> between two wounded members of its group: a spell growing in front of it,
-        /// its heal's light on one of them, then its group heal's, its blessing's and its mana's, each on whom the cast
-        /// reached. Staged as <see cref="Areas"/>; the hero is put back after, the members are taken away.
+        /// its heal's light on one of them, then its group heal's, its blessing's, its mana's and that of its healing over time,
+        /// each on whom the cast reached. Staged as <see cref="Areas"/>; the hero is put back after, the members are taken away.
         /// </summary>
         [UnityTest]
         public IEnumerator HealerCasts()
@@ -1257,12 +1257,19 @@ namespace Pit.Tests.PlayMode
             yield return ShootLanding(castTicks, clips.Heal, everyone, "156-group-heal-lands");
 
             var blessing = FirstSkill(IsGroupBuff, "a buff for the group whose landing shows");
+            var blessed = EffectOf(blessing);
+            // It outlasts the stop.
+            _restore += () => Drop(hero, blessed);
             castTicks = CastAt(hero, blessing, hero, follows: false);
-            yield return ShootLanding(castTicks, assets.LandingClip(EffectOf(blessing)), everyone, "157-blessing-lands");
+            yield return ShootLanding(castTicks, assets.LandingClip(blessed), everyone, "157-blessing-lands");
 
             SetMana(members[0], 0);
             castTicks = CastAt(hero, FirstSkill(IsManaForAlly, "mana for an ally"), members[0], follows: false);
             yield return ShootLanding(castTicks, clips.Mana, members.Take(1), "158-mana-given");
+
+            var renewal = FirstSkill(IsAllyBuff, "a buff for an ally whose landing shows");
+            castTicks = CastAt(hero, renewal, members[0], follows: false);
+            yield return ShootLanding(castTicks, assets.LandingClip(EffectOf(renewal)), members.Take(1), "160-renewal-lands");
         }
 
         /// <summary>The Learn tab of the same Cleric that knows only what its class starts with. The hero is put back after.</summary>
@@ -1600,7 +1607,7 @@ namespace Pit.Tests.PlayMode
             ZoomIn();
             var entityManager = _game.World.EntityManager;
             entityManager.AddComponentData(entityManager.CreateEntity(), new ApplyEffectRequest { Target = hero, Source = hero, EffectId = buff, ChancePermille = 1000, Level = 1, PowerPercent = 100 });
-            // It outlasts the stop, and has no modifiers to take away with it.
+            // It outlasts the stop.
             _restore += () => Drop(hero, buff);
             // Hurt, so that its health bar is there with them.
             _restore += () => entityManager.SetComponentData(hero, new Health { Current = MaxHpOf(hero) });
@@ -5388,10 +5395,11 @@ namespace Pit.Tests.PlayMode
 
         private bool IsManaForAlly(ref SkillBlob skill) => skill.Target == SkillTarget.Ally && skill.RestoresMana;
 
-        private bool IsGroupBuff(ref SkillBlob skill)
-        {
-            return skill.Target == SkillTarget.Group && _game.Container.Resolve<ContentAssetIndex>().LandingClip(skill.EffectId) != null;
-        }
+        private bool IsGroupBuff(ref SkillBlob skill) => skill.Target == SkillTarget.Group && IsLandingShown(ref skill);
+
+        private bool IsAllyBuff(ref SkillBlob skill) => skill.Target == SkillTarget.Ally && IsLandingShown(ref skill);
+
+        private bool IsLandingShown(ref SkillBlob skill) => _game.Container.Resolve<ContentAssetIndex>().LandingClip(skill.EffectId) != null;
 
         private ContentId EffectOf(ContentId skill)
         {
@@ -5417,7 +5425,7 @@ namespace Pit.Tests.PlayMode
             return default;
         }
 
-        /// <summary>Takes an effect without modifiers off a unit; nothing for one that isn't there any more.</summary>
+        /// <summary>Takes an effect and its modifiers off a unit; nothing for one that isn't there any more.</summary>
         private void Drop(Entity unit, ContentId effect)
         {
             var entityManager = _game.World.EntityManager;
@@ -5434,6 +5442,9 @@ namespace Pit.Tests.PlayMode
                     held.RemoveAt(i);
                 }
             }
+
+            new StatModifierEditor(entityManager.GetBuffer<StatModifier>(unit)).RemoveModifiersOf(effect);
+            entityManager.SetComponentEnabled<StatsDirty>(unit, true);
         }
 
         /// <summary>A rect in the canvas's own units.</summary>

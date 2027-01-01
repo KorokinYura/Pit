@@ -312,7 +312,7 @@ namespace Pit.Sim.Content
         public int ManaAmount;
         /// <summary>1…100 on every level of a FallenAlly skill, 0 on any other.</summary>
         public int RevivePercent;
-        /// <summary>The strength of the skill's effect: a percent of its effect's modifiers and damage over time; above 0 with an effect, 100 without.</summary>
+        /// <summary>The strength of the skill's effect: a percent of its effect's modifiers and damage or healing over time; above 0 with an effect, 100 without.</summary>
         public int EffectPowerPercent = 100;
         /// <summary>A passive's stat changes on this level: level 1's stats, in the same order.</summary>
         public List<StatModifier> PassiveModifiers = new List<StatModifier>();

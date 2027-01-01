@@ -797,6 +797,34 @@ namespace Pit.Tests.Presentation
             Assert.That(_effects.ActiveCount, Is.EqualTo(1));
         }
 
+        /// <summary>Several who heal one unit, or give it mana, in one tick light it up once; each unit has a light of its own.</summary>
+        [Test]
+        public void HelpedByThreeInOneTick_OneLightOfAKindEach()
+        {
+            Wound(_hero);
+            _sim.EntityManager.SetHealth(_rat, 1);
+            _sim.SetMana(_hero, 0);
+            for (int i = 0; i < 3; i++)
+            {
+                _sim.RequestHeal(_hero, 2);
+                _sim.RequestHeal(_rat, 2);
+                _sim.RequestMana(_hero, 2);
+            }
+
+            _sim.Tick();
+            Draw(Step);
+
+            Assert.That((_frame.Events.Heals.Count, _frame.Events.Restores.Count), Is.EqualTo((6, 3)), "precondition: an event, and so a number, for each");
+            Assert.That((CountLights(_clips.Heal), CountLights(_clips.Mana)), Is.EqualTo((2, 1)));
+            Assert.That(_effects.ActiveCount, Is.EqualTo(3));
+
+            _sim.RequestHeal(_hero, 2);
+            _sim.Tick();
+            Draw(Step);
+
+            Assert.That(CountLights(_clips.Heal), Is.EqualTo(3), "the next tick's heal lights up the one who was given mana");
+        }
+
         /// <summary>An effect lights up each unit it lands on, a character or an enemy, once.</summary>
         [Test]
         public void Landing_LightOnWhomItLandsOn_Once([Values(HealerContent.WarBlessingEffect, HealerContent.GuardBlessingEffect, "renewal_fx")] string effect, [Values] bool isCharacter)

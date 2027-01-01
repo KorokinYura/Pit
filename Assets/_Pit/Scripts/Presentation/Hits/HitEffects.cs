@@ -69,6 +69,8 @@ namespace Pit.Presentation.Hits
         private readonly Dictionary<Entity, bool> _swings = new Dictionary<Entity, bool>();
         // Of them, those whose swing landed an area that is drawn.
         private readonly HashSet<Entity> _areaAttackers = new HashSet<Entity>();
+        // Whom the tick's heals, then its mana, have lit already: several who help one unit light it up once.
+        private readonly HashSet<Entity> _lit = new HashSet<Entity>();
         private readonly ProfilerMarker _syncMarker = new ProfilerMarker("Pit.HitEffects.Sync");
         // The config's clips; null (or left out of the blood) when one isn't filled in.
         private readonly SpriteClip? _trail;
@@ -288,12 +290,13 @@ namespace Pit.Presentation.Hits
 
         private void ShowHeals(float now)
         {
+            _lit.Clear();
             var heals = _events.Heals;
             for (int i = 0; i < heals.Count; i++)
             {
                 var heal = heals[i];
                 // Only the living, as their flash: one healed and then killed in the same tick just falls.
-                if (!heal.IsRegeneration && !heal.IsOverTime && _units.TryGetView(heal.Target, out var view))
+                if (!heal.IsRegeneration && !heal.IsOverTime && _units.TryGetView(heal.Target, out var view) && _lit.Add(heal.Target))
                 {
                     ShowLightOn(view, _heal, now);
                 }
@@ -302,11 +305,12 @@ namespace Pit.Presentation.Hits
 
         private void ShowMana(float now)
         {
+            _lit.Clear();
             var restores = _events.Restores;
             for (int i = 0; i < restores.Count; i++)
             {
                 var restore = restores[i];
-                if (!restore.IsRegeneration && _units.TryGetView(restore.Target, out var view))
+                if (!restore.IsRegeneration && _units.TryGetView(restore.Target, out var view) && _lit.Add(restore.Target))
                 {
                     ShowLightOn(view, _mana, now);
                 }

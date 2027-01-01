@@ -128,6 +128,10 @@ namespace Pit.Tests.Save
             Assert.That(Json(again.Cooldowns), Is.EqualTo(Json(saved.Cooldowns)));
             Assert.That(new ContentAssetIndex(new ShippedContent().LoadCatalog()).ClassName(new ContentId(again.ClassId)), Is.EqualTo("Cleric"));
 
+            sim.Gold = 100_000;
+            sim.Learn(sim.FindCharacter("Mira"), HealerContent.Renewal);
+            Assert.That(sim.KnownLevel(sim.FindCharacter("Mira"), HealerContent.Renewal), Is.EqualTo(1), "it learns what the Cleric does");
+
             bool IsMira(CharacterRecord character) => character.Name == "Mira";
         }
 
