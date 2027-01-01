@@ -15,13 +15,12 @@ namespace Pit.UI.Wiki
     /// numbers, then its behavior, who helps it, where it lives, its drops and its rare lists. A part with nothing to say is left
     /// out with its header.
     /// </summary>
-    public sealed class EnemyPage : MonoBehaviour
+    public sealed class EnemyPage : WikiPage
     {
         private const string AttacksFirst = "Aggressive: attacks anyone who comes near.";
         private const string AttacksBack = "Passive: never attacks first.";
         private const string FightsAlone = " Fights alone.";
 
-        public WikiColumn Column = null!;
         [Tooltip("In the picture's frame, which cuts it: Look.Idle's first frame at 1x.")]
         public Image Picture = null!;
         [Tooltip("How far under the frame's top its lowest row stands (manifest wiki.enemyHead.picture.floor).")]
@@ -47,6 +46,7 @@ namespace Pit.UI.Wiki
         private WikiFacts _facts = null!;
         private WikiKnowledge _knowledge = null!;
         private EnemyNumbersReader _numbers = null!;
+        private ContentId _enemy;
         // As drawn; -1 for not yet.
         private int _kills = -1;
 
@@ -73,9 +73,9 @@ namespace Pit.UI.Wiki
             }
         }
 
-        /// <summary>The whole page, but the kills.</summary>
-        public void Show(ContentId enemy)
+        public override void Show(ContentId enemy)
         {
+            _enemy = enemy;
             var numbers = _numbers.Of(enemy);
             Name.SetText(_assets.EnemyName(enemy));
             DrawLook(enemy);
@@ -87,9 +87,10 @@ namespace Pit.UI.Wiki
             Column.End();
         }
 
-        /// <summary>The kills' line alone; drawn only when the count changed.</summary>
-        public void DrawKills(int kills)
+        /// <summary>The kills' line.</summary>
+        public override void Refresh()
         {
+            int kills = _knowledge.KillsOf(_enemy);
             if (kills == _kills)
             {
                 return;
@@ -189,7 +190,8 @@ namespace Pit.UI.Wiki
             }
 
             Column.AddHeader("Behavior");
-            Column.AddText(Behavior, (attacksFirst ? AttacksFirst : AttacksBack) + (isHelped ? "" : FightsAlone));
+            Behavior.SetText((attacksFirst ? AttacksFirst : AttacksBack) + (isHelped ? "" : FightsAlone));
+            Column.AddText(Behavior);
             if (!isHelped)
             {
                 return;
@@ -207,15 +209,15 @@ namespace Pit.UI.Wiki
                 if (clan[i] == enemy)
                 {
                     // Its own page: a link would lead nowhere.
-                    line.ShowPlain(_assets.EnemyName(enemy), Column.LineWidth);
+                    line.ShowPlain(_assets.EnemyName(enemy));
                 }
                 else if (_knowledge.IsMet(clan[i]))
                 {
-                    line.ShowLink(_assets.EnemyName(clan[i]), clan[i], WikiTab.Enemies, Column.LineWidth);
+                    line.ShowLink(_assets.EnemyName(clan[i]), clan[i], WikiTab.Enemies);
                 }
                 else
                 {
-                    line.ShowClosed(Column.LineWidth);
+                    line.ShowClosed("");
                 }
             }
         }
@@ -240,11 +242,11 @@ namespace Pit.UI.Wiki
                 var line = Column.AddLine();
                 if (_knowledge.IsPlaceOpen(places[i]))
                 {
-                    line.ShowPlain(_assets.LocationName(places[i]), Column.LineWidth);
+                    line.ShowPlain(_assets.LocationName(places[i]));
                 }
                 else
                 {
-                    line.ShowClosed(Column.LineWidth);
+                    line.ShowClosed("");
                 }
             }
         }
@@ -292,7 +294,7 @@ namespace Pit.UI.Wiki
                     isAnyOpen |= _knowledge.IsDropOpen(enemy, items[j]);
                 }
 
-                Column.AddHeader("One of these, rarely", isAnyOpen ? _chances.Of(lists[i].Chance) : "?");
+                Column.AddHeader("One of these, rarely", isAnyOpen ? _chances.Of(lists[i].Chance) : WikiEntry.ClosedValue);
                 for (int j = 0; j < items.Count; j++)
                 {
                     var slot = Column.AddSlot();

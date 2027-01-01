@@ -443,7 +443,7 @@ namespace Pit.Tests.Support
 
         private WikiWindowFactory CreateWikiFactory()
         {
-            return new WikiWindowFactory(WikiFacts, Wiki, new EnemyNumbersReader(Sim.World), Ui.Config, Assets, Parts.Looks, Tooltip, Parts.ItemTooltip);
+            return new WikiWindowFactory(WikiFacts, Wiki, new EnemyNumbersReader(Sim.World), Ui.Config, Assets, ItemCategories, Parts.ItemText, Parts.Looks, Tooltip, Parts.ItemTooltip);
         }
 
         private NpcWindowFactory CreateNpcFactory()

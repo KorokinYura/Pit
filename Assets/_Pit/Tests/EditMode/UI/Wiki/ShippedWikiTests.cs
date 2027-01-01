@@ -55,5 +55,18 @@ namespace Pit.Tests.UI.Wiki
                 "coal", "great_axe", "greywatch_steel", "long_sword", "long_sword_blade", "wolf_pelt", "wolf_tail",
             }));
         }
+
+        /// <summary>
+        /// A recipe, the shop, an enemy, a quest still given or dismantling names every shipped item, but for what only a
+        /// retired quest gave (the blade) and what nothing gives.
+        /// </summary>
+        [Test]
+        public void EveryShippedItem_HasASource()
+        {
+            var without = _content.Items.Select(item => new ContentId(item.Key)).Where(item =>
+                _facts.RecipesFor(item).Count == 0 && !_facts.IsSold(item) && _facts.DroppedBy(item).Count == 0 && _facts.QuestsGiving(item).Count == 0 && !_facts.IsFromDismantling(item));
+
+            Assert.That(without, Is.EquivalentTo(new[] { "coal", "great_axe", "greywatch_steel", "long_sword_blade" }.Select(key => new ContentId(key))));
+        }
     }
 }

@@ -113,10 +113,10 @@ namespace Pit.Tests.UI.Wiki
 
             Assert.That(page.Behavior.text, Is.EqualTo("Passive: never attacks first."));
             Assert.That(Labels(), Does.Contain("Helped by"));
-            Assert.That(LinesUnder("Helped by").Select(line => (line.Text.text, line.Target)), Is.EqualTo(new[] { ("Rat", default(ContentId)), ("Rat king", new ContentId(King)) }), "its own name leads nowhere");
-            Assert.That(LinesUnder("Helped by")[0].Text.color, Is.EqualTo(Shown.Panel.Ui.Config.TextColor));
+            Assert.That(Shown.LinesUnder("Helped by").Select(line => (line.Text.text, line.Target)), Is.EqualTo(new[] { ("Rat", default(ContentId)), ("Rat king", new ContentId(King)) }), "its own name leads nowhere");
+            Assert.That(Shown.LinesUnder("Helped by")[0].Text.color, Is.EqualTo(Shown.Panel.Ui.Config.TextColor));
 
-            Shown.Panel.Click(LinesUnder("Helped by")[1]);
+            Shown.Panel.Click(Shown.LinesUnder("Helped by")[1]);
             Shown.Refresh();
             Assert.That((page.Name.text, page.Behavior.text), Is.EqualTo(("Rat king", "Aggressive: attacks anyone who comes near.")), "a helper's name leads to it");
         }
@@ -137,7 +137,7 @@ namespace Pit.Tests.UI.Wiki
             MakeClan();
             Show(Rat);
 
-            var mate = LinesUnder("Helped by")[1];
+            var mate = Shown.LinesUnder("Helped by")[1];
             Assert.That((mate.Text.text, mate.Target, mate.Text.color), Is.EqualTo((Closed, default(ContentId), Shown.Panel.Ui.Config.DisabledTextColor)));
         }
 
@@ -148,7 +148,7 @@ namespace Pit.Tests.UI.Wiki
             MakeClan();
             ShowFrom("arena", Rat);
 
-            Assert.That(LinesUnder("Helped by").Select(line => line.Text.text), Is.EqualTo(new[] { "Rat" }));
+            Assert.That(Shown.LinesUnder("Helped by").Select(line => line.Text.text), Is.EqualTo(new[] { "Rat" }));
         }
 
         [Test]
@@ -156,7 +156,7 @@ namespace Pit.Tests.UI.Wiki
         {
             Show(Rat);
 
-            var place = LinesUnder("Found in").Single();
+            var place = Shown.LinesUnder("Found in").Single();
             Assert.That((place.Text.text, place.Target, place.Text.color), Is.EqualTo((Shown.Panel.Assets.LocationName(new ContentId("field")), default(ContentId), Shown.Panel.Ui.Config.TextColor)));
         }
 
@@ -167,7 +167,7 @@ namespace Pit.Tests.UI.Wiki
             _content.Quests.Add(new QuestDefinition { Key = "no_water_today", Objectives = _content.Quests[0].Objectives, OpensLocations = { "field" } });
             ShowFrom("arena", Rat);
 
-            Assert.That(LinesUnder("Found in").Select(line => line.Text.text), Is.EqualTo(new[] { Closed }));
+            Assert.That(Shown.LinesUnder("Found in").Select(line => line.Text.text), Is.EqualTo(new[] { Closed }));
         }
 
         [Test]
@@ -357,7 +357,7 @@ namespace Pit.Tests.UI.Wiki
             MakeClan();
             Show(Rat, King);
             var config = Shown.Panel.Ui.Config;
-            var link = LinesUnder("Helped by")[1];
+            var link = Shown.LinesUnder("Helped by")[1];
 
             Assert.That(link.Text.color, Is.EqualTo(config.LinkColor));
             Assert.That(link.Text.rectTransform.rect.width, Is.EqualTo(link.Text.preferredWidth).Within(2f));
@@ -423,17 +423,6 @@ namespace Pit.Tests.UI.Wiki
         private string ItemName(string key) => Shown.Panel.Assets.ItemName(new ContentId(key));
 
         private string[] Labels() => Shown.Headers.Select(header => header.Label).ToArray();
-
-        /// <summary>The page's lines between this header and the next.</summary>
-        private LinkView[] LinesUnder(string label)
-        {
-            var headers = Shown.View.GetComponentsInChildren<WikiHeaderView>().OrderByDescending(header => header.transform.position.y).ToList();
-            int index = headers.FindIndex(header => header.Label.text == label);
-            Assert.That(index, Is.GreaterThanOrEqualTo(0), label);
-            float top = headers[index].transform.position.y;
-            float bottom = index + 1 < headers.Count ? headers[index + 1].transform.position.y : float.NegativeInfinity;
-            return Shown.Lines.Where(line => line.transform.position.y < top && line.transform.position.y > bottom).ToArray();
-        }
 
         private (string Label, string Value)[] Stats(EnemyPage page)
         {

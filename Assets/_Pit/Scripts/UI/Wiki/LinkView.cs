@@ -49,9 +49,10 @@ namespace Pit.UI.Wiki
             Draw(name, _config.TextColor, default, WikiTab.None, width);
         }
 
-        public void ShowClosed(float width)
+        /// <summary>What is closed, or a word that there is nothing.</summary>
+        public void ShowMuted(string name, float width)
         {
-            Draw(WikiEntry.ClosedName, _config.DisabledTextColor, default, WikiTab.None, width);
+            Draw(name, _config.DisabledTextColor, default, WikiTab.None, width);
         }
 
         public void OnPointerEnter(PointerEventData pointer)

@@ -253,6 +253,9 @@ namespace Pit.UI
         [Tooltip("The enemies list's rows shown at once, scrolled by whole rows (manifest wiki.enemies.list.rows); only these rows have views.")]
         [Min(1)]
         public int WikiEnemyRows = 15;
+        [Tooltip("The items list's rows shown at once, scrolled by whole rows (manifest wiki.items.list.rows); only these rows have views.")]
+        [Min(1)]
+        public int WikiItemRows = 11;
 
         [Header("Forge window")]
         [Tooltip("The forge's recipe list's rows shown at once, scrolled by whole rows (manifest forge.craft.list.rows); only these rows have views.")]

@@ -1,3 +1,4 @@
+using System;
 using Pit.Sim.Content;
 using Pit.UI.Common;
 using TMPro;
@@ -9,9 +10,9 @@ namespace Pit.UI.Wiki
 {
     /// <summary>
     /// The wiki's small slot, on its prefab: an open item's icon over its rarity's color, with the item's tooltip; a closed one's
-    /// "?" over an empty slot, which says nothing of it.
+    /// "?" over an empty slot, which says nothing of it. A left click on an open one tells the owner.
     /// </summary>
-    public sealed class WikiSlotView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+    public sealed class WikiSlotView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
     {
         public Image Back = null!;
         [Tooltip("The item's icon, scaled from 32, under the frame; decoration.")]
@@ -23,6 +24,7 @@ namespace Pit.UI.Wiki
         private SlotLooks _looks = null!;
         private Tooltip _tooltip = null!;
         private ItemTooltip _itemTooltip = null!;
+        private Action<ContentId, WikiTab> _clicked = null!;
 
         /// <summary>The item it shows; none for a closed one.</summary>
         public ContentId Item { get; private set; }
@@ -30,12 +32,14 @@ namespace Pit.UI.Wiki
         private RectTransform Rect => (RectTransform)transform;
 
         /// <summary>Once, when the view is made.</summary>
-        public void Attach(UiConfig config, SlotLooks looks, Tooltip tooltip, ItemTooltip itemTooltip)
+        /// <param name="clicked">Takes the item and its tab.</param>
+        public void Attach(UiConfig config, SlotLooks looks, Tooltip tooltip, ItemTooltip itemTooltip, Action<ContentId, WikiTab> clicked)
         {
             _config = config;
             _looks = looks;
             _tooltip = tooltip;
             _itemTooltip = itemTooltip;
+            _clicked = clicked;
             Unknown.color = config.HotkeyColor;
         }
 
@@ -69,6 +73,14 @@ namespace Pit.UI.Wiki
         public void OnPointerExit(PointerEventData pointer)
         {
             HideTip();
+        }
+
+        public void OnPointerClick(PointerEventData pointer)
+        {
+            if (pointer.button == PointerEventData.InputButton.Left && !Item.IsNone)
+            {
+                _clicked(Item, WikiTab.Items);
+            }
         }
 
         private void HideTip()

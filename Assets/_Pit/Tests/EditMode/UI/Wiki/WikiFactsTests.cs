@@ -143,6 +143,9 @@ namespace Pit.Tests.UI.Wiki
             Assert.That(Facts().RecipesUsing(Id("leather")), Is.EqualTo(Ids("treated_leather", "coal_from_leather")));
             Assert.That(Facts().RecipesUsing(Id("coal")), Is.EqualTo(Ids("long_sword")));
             Assert.That(Facts().RecipesFor(Id("leather")), Is.Empty);
+            Assert.That(Facts().ResultOf(Id("long_sword")), Is.EqualTo(Id("long_sword")));
+            Assert.That(Facts().IngredientsOf(Id("long_sword")).Select(ingredient => (ingredient.Item, ingredient.Count)), Is.EqualTo(new[] { (Id("long_sword_blade"), 1), (Id("iron_ore"), 3), (Id("coal"), 2), (Id("crystal"), 10) }));
+            Assert.That((Facts().ResultOf(Id("no_recipe")), Facts().IngredientsOf(Id("no_recipe")).Count), Is.EqualTo((default(ContentId), 0)));
         }
 
         /// <summary>All of its clan, itself too, however far each comes from: a clan's enemies have a reach, the content build asks for it.</summary>

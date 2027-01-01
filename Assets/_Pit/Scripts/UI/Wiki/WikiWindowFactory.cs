@@ -13,17 +13,21 @@ namespace Pit.UI.Wiki
         private readonly EnemyNumbersReader _numbers;
         private readonly UiConfig _config;
         private readonly ContentAssetIndex _assets;
+        private readonly ItemCategories _categories;
+        private readonly ItemText _itemText;
         private readonly SlotLooks _looks;
         private readonly Tooltip _tooltip;
         private readonly ItemTooltip _itemTooltip;
 
-        public WikiWindowFactory(WikiFacts facts, WikiKnowledge knowledge, EnemyNumbersReader numbers, UiConfig config, ContentAssetIndex assets, SlotLooks looks, Tooltip tooltip, ItemTooltip itemTooltip)
+        public WikiWindowFactory(WikiFacts facts, WikiKnowledge knowledge, EnemyNumbersReader numbers, UiConfig config, ContentAssetIndex assets, ItemCategories categories, ItemText itemText, SlotLooks looks, Tooltip tooltip, ItemTooltip itemTooltip)
         {
             _facts = facts;
             _knowledge = knowledge;
             _numbers = numbers;
             _config = config;
             _assets = assets;
+            _categories = categories;
+            _itemText = itemText;
             _looks = looks;
             _tooltip = tooltip;
             _itemTooltip = itemTooltip;
@@ -33,12 +37,12 @@ namespace Pit.UI.Wiki
 
         public void Prepare(WindowView view)
         {
-            view.GetComponent<WikiView>().Attach(_config, _assets, _facts, _knowledge, _numbers, _looks, _tooltip, _itemTooltip);
+            view.GetComponent<WikiView>().Attach(_config, _assets, _facts, _knowledge, _numbers, _categories, _itemText, _looks, _tooltip, _itemTooltip);
         }
 
         public IWindow Create(WindowView view, Entity character, IWindowOpener windows)
         {
-            return new WikiController(view.GetComponent<WikiView>(), _facts, _knowledge, _assets);
+            return new WikiController(view.GetComponent<WikiView>(), _facts, _knowledge, _assets, _categories);
         }
     }
 }

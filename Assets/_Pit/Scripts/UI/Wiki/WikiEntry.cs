@@ -7,6 +7,8 @@ namespace Pit.UI.Wiki
     {
         /// <summary>What stands for the name of anything closed.</summary>
         public const string ClosedName = "???";
+        /// <summary>What stands for its chance or count.</summary>
+        public const string ClosedValue = "?";
 
         public readonly ContentId Id;
         /// <summary>A kept string; <see cref="ClosedName"/> for a closed entry.</summary>

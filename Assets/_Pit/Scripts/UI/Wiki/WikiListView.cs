@@ -30,7 +30,7 @@ namespace Pit.UI.Wiki
 
         /// <summary>Once, when the view is made.</summary>
         /// <param name="rows">How many are shown at once.</param>
-        public void Attach(UiConfig config, Tooltip tooltip, int rows)
+        public void Attach(UiConfig config, SlotLooks looks, Tooltip tooltip, ItemTooltip itemTooltip, int rows)
         {
             Search.Attach(config);
             Empty.color = config.DisabledTextColor;
@@ -38,7 +38,7 @@ namespace Pit.UI.Wiki
             _list = new RowList<WikiRowView>(Scroll, RowTemplate, Pitch);
             _list.Attach(rows, row =>
             {
-                row.Attach(config, tooltip);
+                row.Attach(config, looks, tooltip, itemTooltip);
                 row.Button.onClick.AddListener(() => RowClicked?.Invoke(row.Entry));
             });
         }

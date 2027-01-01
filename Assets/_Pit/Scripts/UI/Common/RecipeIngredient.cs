@@ -1,6 +1,6 @@
 using Pit.Sim.Content;
 
-namespace Pit.UI.Forge
+namespace Pit.UI.Common
 {
     /// <summary>An ingredient of a recipe: the item and how many one run takes.</summary>
     public readonly struct RecipeIngredient

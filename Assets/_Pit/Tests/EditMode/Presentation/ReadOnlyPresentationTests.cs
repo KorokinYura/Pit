@@ -1121,7 +1121,8 @@ namespace Pit.Tests.Presentation
             var windows = container.Resolve<WindowStack>();
             var knowledge = container.Resolve<WikiKnowledge>();
             WikiView? view = null;
-            bool hadPage = false;
+            bool hadEnemy = false;
+            bool hadItem = false;
             for (int tick = 0; tick < Ticks; tick++)
             {
                 sim.Tick();
@@ -1149,20 +1150,25 @@ namespace Pit.Tests.Presentation
                         view!.ShowAll.onClick.Invoke();
                     }
 
-                    view!.Enemies.Search.Field.text = tick % 20 < 5 ? "rat" : "";
-                    var rows = view.Enemies.Rows.Where(row => row.gameObject.activeSelf && row.Button.interactable).ToArray();
+                    var tab = view!.Tabs[tick / 10 % view.Tabs.Length];
+                    tab.onClick.Invoke();
+                    var list = view.Items.gameObject.activeSelf ? view.Items : view.Enemies;
+                    list.Search.Field.text = tick % 20 < 5 ? "rat" : "";
+                    view.Filters[tick / 20 % view.Filters.Length].onClick.Invoke();
+                    var rows = list.Rows.Where(row => row.gameObject.activeSelf && row.Button.interactable).ToArray();
                     if (rows.Length > 0)
                     {
                         rows[tick % rows.Length].Button.onClick.Invoke();
                     }
 
-                    hadPage |= view.Details.gameObject.activeSelf;
+                    hadEnemy |= view.EnemyPage.gameObject.activeInHierarchy;
+                    hadItem |= view.ItemPage.gameObject.activeInHierarchy;
                 }
             }
 
             if (withReads)
             {
-                Assert.That(hadPage, Is.True, "an enemy's page was shown");
+                Assert.That((hadEnemy, hadItem), Is.EqualTo((true, true)), "an enemy's page and an item's were shown");
             }
 
             return new SimStateHasher().Hash(sim);

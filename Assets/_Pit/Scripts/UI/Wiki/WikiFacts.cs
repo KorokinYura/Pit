@@ -4,6 +4,7 @@ using Pit.Presentation;
 using Pit.Sim.Content;
 using Pit.Sim.Economy;
 using Pit.Sim.Locations;
+using Pit.UI.Common;
 using Unity.Entities;
 
 namespace Pit.UI.Wiki
@@ -33,6 +34,8 @@ namespace Pit.UI.Wiki
         private readonly Dictionary<ContentId, List<ContentId>> _questsGiving = new Dictionary<ContentId, List<ContentId>>();
         private readonly Dictionary<ContentId, List<ContentId>> _recipesFor = new Dictionary<ContentId, List<ContentId>>();
         private readonly Dictionary<ContentId, List<ContentId>> _recipesUsing = new Dictionary<ContentId, List<ContentId>>();
+        private readonly Dictionary<ContentId, List<RecipeIngredient>> _ingredients = new Dictionary<ContentId, List<RecipeIngredient>>();
+        private readonly Dictionary<ContentId, ContentId> _results = new Dictionary<ContentId, ContentId>();
         private readonly HashSet<ContentId> _sold = new HashSet<ContentId>();
         private readonly HashSet<ContentId> _reachable = new HashSet<ContentId>();
         private readonly HashSet<ContentId> _obtainable = new HashSet<ContentId>();
@@ -107,6 +110,12 @@ namespace Pit.UI.Wiki
 
         /// <summary>The recipes that take the item.</summary>
         public IReadOnlyList<ContentId> RecipesUsing(ContentId item) => ListOf(_recipesUsing, item);
+
+        /// <summary>What one run of the recipe takes.</summary>
+        public IReadOnlyList<RecipeIngredient> IngredientsOf(ContentId recipe) => ListOf(_ingredients, recipe);
+
+        /// <summary>The item the recipe makes; none for an unknown one.</summary>
+        public ContentId ResultOf(ContentId recipe) => _results.TryGetValue(recipe, out var result) ? result : default;
 
         /// <summary>The enemies that come to help this one (CallForHelpSystem): all of its clan, its own type too; empty without a clan.</summary>
         public IReadOnlyList<ContentId> ClanOf(ContentId enemy) => ListOf(_clans, enemy);
@@ -274,6 +283,8 @@ namespace Pit.UI.Wiki
         {
             _recipesFor.Clear();
             _recipesUsing.Clear();
+            _ingredients.Clear();
+            _results.Clear();
             foreach (var id in _assets.RecipeIds)
             {
                 int index = content.FindRecipe(id);
@@ -284,9 +295,11 @@ namespace Pit.UI.Wiki
 
                 ref var recipe = ref content.Recipes[index];
                 Add(_recipesFor, recipe.ResultItemId, id);
+                _results.Add(id, recipe.ResultItemId);
                 for (int i = 0; i < recipe.Ingredients.Length; i++)
                 {
                     AddOnce(_recipesUsing, recipe.Ingredients[i].ItemId, id);
+                    Add(_ingredients, id, new RecipeIngredient(recipe.Ingredients[i].ItemId, recipe.Ingredients[i].Count));
                 }
             }
         }

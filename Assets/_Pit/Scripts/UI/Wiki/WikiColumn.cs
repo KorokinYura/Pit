@@ -26,7 +26,7 @@ namespace Pit.UI.Wiki
         public WikiHeaderView HeaderTemplate = null!;
         [Tooltip("The lines a header takes (manifest wiki.header.lines).")]
         public int HeaderLines;
-        public LinkView LineTemplate = null!;
+        public WikiLineView LineTemplate = null!;
         public DropRowView DropTemplate = null!;
         [Tooltip("Manifest wiki.drops.columns and pitchX.")]
         public int DropColumns;
@@ -39,7 +39,7 @@ namespace Pit.UI.Wiki
         public int GridLines;
 
         private Parts<WikiHeaderView> _headers = null!;
-        private Parts<LinkView> _lines = null!;
+        private Parts<WikiLineView> _lines = null!;
         private Parts<DropRowView> _drops = null!;
         private Parts<WikiSlotView> _slots = null!;
         // The first line under what is laid out; with cells, the grid's first.
@@ -51,20 +51,16 @@ namespace Pit.UI.Wiki
         /// <summary>A link was clicked: the entry and the tab it is on.</summary>
         public Action<ContentId, WikiTab>? LinkClicked { get; set; }
 
-        /// <summary>A line's widest text.</summary>
-        public float LineWidth { get; private set; }
-
         /// <summary>Once, when the view is made.</summary>
         public void Attach(UiConfig config, SlotLooks looks, Tooltip tooltip, ItemTooltip itemTooltip)
         {
-            LineWidth = LineTemplate.Text.rectTransform.rect.width;
             // A glyph at the column's left or right edge may reach a unit past it: the mask lets it.
             Scroll.viewport.GetComponent<RectMask2D>().padding = new Vector4(-TextLift, 0f, -TextLift, 0f);
             Action<ContentId, WikiTab> clicked = (entry, tab) => LinkClicked?.Invoke(entry, tab);
             _headers = new Parts<WikiHeaderView>(HeaderTemplate, header => header.Attach(config));
-            _lines = new Parts<LinkView>(LineTemplate, line => line.Attach(config, tooltip, clicked));
+            _lines = new Parts<WikiLineView>(LineTemplate, line => line.Attach(config, tooltip, clicked));
             _drops = new Parts<DropRowView>(DropTemplate, drop => drop.Attach(config, looks, tooltip, itemTooltip, clicked));
-            _slots = new Parts<WikiSlotView>(SlotTemplate, slot => slot.Attach(config, looks, tooltip, itemTooltip));
+            _slots = new Parts<WikiSlotView>(SlotTemplate, slot => slot.Attach(config, looks, tooltip, itemTooltip, clicked));
         }
 
         /// <summary>Starts a layout under a page's head.</summary>
@@ -86,11 +82,10 @@ namespace Pit.UI.Wiki
             _line += HeaderLines;
         }
 
-        /// <summary>The page's own wrapped text, a child of a rect at the column's top left.</summary>
-        public void AddText(TMP_Text text, string words)
+        /// <summary>The page's own wrapped text, as set, a child of a rect at the column's top left.</summary>
+        public void AddText(TMP_Text text)
         {
             CloseGrid();
-            text.SetText(words);
             text.ForceMeshUpdate();
             int lines = text.textInfo.lineCount;
             var rect = text.rectTransform;
@@ -99,7 +94,14 @@ namespace Pit.UI.Wiki
             _line += lines;
         }
 
-        public LinkView AddLine()
+        /// <summary>What comes next stands on this line at the highest: a head beside the last text goes on down to it.</summary>
+        public void GoDownTo(int line)
+        {
+            CloseGrid();
+            _line = Math.Max(_line, line);
+        }
+
+        public WikiLineView AddLine()
         {
             CloseGrid();
             return _lines.Next(Down(_line++));

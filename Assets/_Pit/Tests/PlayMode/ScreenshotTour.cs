@@ -544,42 +544,64 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
-        /// The wiki on the boar's page, then on the bandit's, scrolled down to its two rare lists: each time the player has met that
-        /// enemy alone and found every other of its drops, so open ones stand beside closed ones, and a helper of the bandit's is
-        /// closed. The quest log and what the player has met and found are put back after.
+        /// The wiki on the page of an enemy with many drops and a rare list, on that of an enemy of a clan, scrolled down to its two
+        /// rare lists, and on the page of an item that comes from many places. Each time the player has met one enemy alone and
+        /// found part of its drops, so open lines stand beside closed ones. The quest log and what the player has met and found
+        /// are put back after.
         /// </summary>
         [UnityTest]
         public IEnumerator Wiki()
         {
-            var boar = new ContentId("boar");
-            var bandit = new ContentId("bandit");
             yield return StartInField();
             FreezeDecisions();
             LeaveTrainingBehind();
-            MeetAlone(boar, 1234);
+            var facts = _game.Container.Resolve<WikiFacts>();
+            facts.Read();
+            var looter = facts.Enemies.Where(enemy => facts.RareListsOf(enemy).Any(list => list.Items.Count > 1)).OrderByDescending(enemy => facts.DropsOf(enemy).Count).First();
+            var member = facts.Enemies.First(enemy => facts.ClanOf(enemy).Count > 1 && facts.RareListsOf(enemy).Count > 1);
+            MeetAlone(looter, 1234, EveryOtherDrop(facts, looter));
             yield return _game.NextTick();
             yield return OpenByKey(Key.B);
             yield return Frames(3);
             var view = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<WikiView>();
-            yield return ChooseEnemy(view, boar);
+            yield return ChooseEntry(view.Enemies, looter);
             Assert.That(view.EnemyPage.Killed.text, Is.EqualTo("Killed: 1,234"));
             var drops = view.Details.GetComponentsInChildren<DropRowView>();
             Assert.That(drops.Select(drop => drop.Name.Target.IsNone).Distinct().Count(), Is.EqualTo(2), "open drops and closed ones");
             AssertRareOpenAndClosed(view.Details);
             yield return ShootWindow(WindowId.Wiki, Entity.Null, "170-wiki-enemy");
 
-            MeetAlone(bandit, 56);
+            MeetAlone(member, 56, EveryOtherDrop(facts, member));
             yield return _game.NextTick();
             yield return Frames(3);
-            yield return ChooseEnemy(view, bandit);
+            yield return ChooseEntry(view.Enemies, member);
             Assert.That(view.EnemyPage.Killed.text, Is.EqualTo("Killed: 56"));
-            // The page's first lines are the clan's, the bandit among them.
-            var clan = _game.Container.Resolve<WikiFacts>().ClanOf(bandit);
-            var helpers = view.Details.GetComponentsInChildren<LinkView>().Where(line => line.transform.parent == view.Details.LineTemplate.transform.parent).Take(clan.Count);
-            Assert.That(helpers.Select(line => line.Text.text == WikiEntry.ClosedName), Is.EqualTo(clan.Select(member => member != bandit)).And.Some.True, "only the bandit is open");
+            // The page's first lines are the clan's, the enemy itself among them.
+            var clan = facts.ClanOf(member);
+            var helpers = view.Details.GetComponentsInChildren<WikiLineView>().Where(line => line is not DropRowView).Take(clan.Count);
+            Assert.That(helpers.Select(line => line.Name.Text.text == WikiEntry.ClosedName), Is.EqualTo(clan.Select(helper => helper != member)).And.Some.True, "only itself is open");
             AssertRareOpenAndClosed(view.Details);
             view.Details.Scroll.verticalNormalizedPosition = 0f;
             yield return ShootWindow(WindowId.Wiki, Entity.Null, "173-wiki-clan");
+
+            // Dropped by several, so that one of them may be closed, and with the most other parts on its page.
+            var knowledge = _game.Container.Resolve<WikiKnowledge>();
+            var items = _game.Container.Resolve<ContentAssetIndex>();
+            var item = items.ItemIds.Where(id => facts.DroppedBy(id).Count(source => knowledge.IsListed(source.EnemyId)) > 1)
+                .OrderByDescending(id => PartsOf(facts, knowledge, id)).ThenByDescending(id => facts.DroppedBy(id).Count).First();
+            MeetAlone(facts.DroppedBy(item).First(source => knowledge.IsListed(source.EnemyId)).EnemyId, 7, new[] { item });
+            yield return _game.NextTick();
+            Click(view.Tabs[1]);
+            Click(view.Filters[_game.Container.Resolve<ItemCategories>().Row.ToList().IndexOf(_game.Container.Resolve<ItemCategories>().Of(item))]);
+            // Found by its name, wherever in the list it stands.
+            view.Items.Search.Field.text = items.ItemName(item);
+            yield return Frames(3);
+            yield return ChooseEntry(view.Items, item);
+            view.Items.Search.Field.text = "";
+            yield return Frames(3);
+            Assert.That(view.ItemPage.Name.text, Is.EqualTo(items.ItemName(item)));
+            Assert.That(view.Details.GetComponentsInChildren<WikiLineView>().Select(line => line.Name.Text.text == WikiEntry.ClosedName).Distinct().Count(), Is.EqualTo(2), "open lines and closed ones");
+            yield return ShootWindow(WindowId.Wiki, Entity.Null, "174-wiki-item");
         }
 
         /// <summary>The buttons over the groups, all four there, with the dev tools' wrench and as a release build has them. The quest log and the buttons are put back after.</summary>
@@ -5258,28 +5280,46 @@ namespace Pit.Tests.PlayMode
             WriteLog(Array.Empty<ActiveQuest>(), QuestsBefore(first));
         }
 
-        /// <summary>A setup shortcut: the player has met this enemy only and found every other of its drops; the tear-down puts back what was met and found.</summary>
-        private void MeetAlone(ContentId enemy, int kills)
+        /// <summary>Of its plain drops, then of its rare ones.</summary>
+        private ContentId[] EveryOtherDrop(WikiFacts facts, ContentId enemy)
         {
-            var facts = _game.Container.Resolve<WikiFacts>();
-            facts.Read();
             var drops = facts.DropsOf(enemy).Select(drop => drop.ItemId).Concat(facts.RareListsOf(enemy).SelectMany(list => list.Items)).Distinct();
-            var found = drops.Where((_, place) => place % 2 == 0).Select(item => new FoundDrop { EnemyId = enemy, ItemId = item }).ToArray();
+            return drops.Where((_, place) => place % 2 == 0).ToArray();
+        }
+
+        /// <summary>How many parts an item's page has besides who drops it.</summary>
+        private int PartsOf(WikiFacts facts, WikiKnowledge knowledge, ContentId item)
+        {
+            return new[]
+            {
+                facts.RecipesFor(item).Any(knowledge.IsRecipeKnown),
+                facts.IsSold(item),
+                facts.QuestsGiving(item).Count > 0,
+                facts.IsFromDismantling(item),
+                facts.RecipesUsing(item).Any(knowledge.IsRecipeKnown),
+            }.Count(hasPart => hasPart);
+        }
+
+        /// <summary>A setup shortcut: the player has met this enemy only and found these of its drops, which opened the items too; the tear-down puts back what was met and found.</summary>
+        private void MeetAlone(ContentId enemy, int kills, ContentId[] found)
+        {
             var entityManager = _game.World.EntityManager;
             using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<Discoveries>());
             var discoveries = query.GetSingletonEntity();
             var metBefore = entityManager.GetBuffer<MetEnemy>(discoveries, true).AsNativeArray().ToArray();
             var foundBefore = entityManager.GetBuffer<FoundDrop>(discoveries, true).AsNativeArray().ToArray();
-            WriteDiscoveries(discoveries, new[] { new MetEnemy { EnemyId = enemy, Kills = kills } }, found);
-            Action undo = () => WriteDiscoveries(discoveries, metBefore, foundBefore);
+            var itemsBefore = entityManager.GetBuffer<FoundItem>(discoveries, true).AsNativeArray().ToArray();
+            var items = itemsBefore.Concat(found.Select(item => new FoundItem { ItemId = item })).Distinct().ToArray();
+            WriteDiscoveries(discoveries, new[] { new MetEnemy { EnemyId = enemy, Kills = kills } }, found.Select(item => new FoundDrop { EnemyId = enemy, ItemId = item }).ToArray(), items);
+            Action undo = () => WriteDiscoveries(discoveries, metBefore, foundBefore, itemsBefore);
             // Before the earlier ones, so of several calls the first one's state, the player's, is the last put back.
             _restore = undo + _restore;
         }
 
-        /// <summary>A click on an open enemy's row of the wiki, its page drawn.</summary>
-        private IEnumerator ChooseEnemy(WikiView view, ContentId enemy)
+        /// <summary>A click on an open entry's row of the wiki, its page drawn.</summary>
+        private IEnumerator ChooseEntry(WikiListView list, ContentId entry)
         {
-            Click(view.Enemies.Rows.Single(row => row.gameObject.activeSelf && row.Entry == enemy).Button);
+            Click(list.Rows.Single(row => row.gameObject.activeSelf && row.Entry == entry).Button);
             yield return Frames(3);
         }
 
@@ -5290,7 +5330,7 @@ namespace Pit.Tests.PlayMode
             Assert.That(slots.Select(slot => slot.Item.IsNone).Distinct().Count(), Is.EqualTo(2), "open rare slots and closed ones");
         }
 
-        private void WriteDiscoveries(Entity discoveries, MetEnemy[] met, FoundDrop[] found)
+        private void WriteDiscoveries(Entity discoveries, MetEnemy[] met, FoundDrop[] found, FoundItem[] items)
         {
             var entityManager = _game.World.EntityManager;
             var enemies = entityManager.GetBuffer<MetEnemy>(discoveries);
@@ -5305,6 +5345,13 @@ namespace Pit.Tests.PlayMode
             foreach (var drop in found)
             {
                 drops.Add(drop);
+            }
+
+            var open = entityManager.GetBuffer<FoundItem>(discoveries);
+            open.Clear();
+            foreach (var item in items)
+            {
+                open.Add(item);
             }
         }
 

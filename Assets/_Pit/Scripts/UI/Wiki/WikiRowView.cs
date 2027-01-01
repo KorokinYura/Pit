@@ -10,7 +10,7 @@ namespace Pit.UI.Wiki
     /// One row of a list of the wiki, on its prefab: an open entry's name, cut with an ellipsis and whole in its tooltip, in the
     /// chosen color when chosen; a closed one's "???", which takes no click. It draws only what changed.
     /// </summary>
-    public sealed class WikiRowView : MonoBehaviour, IViewReset
+    public class WikiRowView : MonoBehaviour, IViewReset
     {
         [Tooltip("The row's background; Plain row, Chosen row_selected, highlighted row_hover; no navigation.")]
         public ChoiceButton Button = null!;
@@ -27,14 +27,14 @@ namespace Pit.UI.Wiki
         public ContentId Entry { get; private set; }
 
         /// <summary>Once, when the view is made.</summary>
-        public void Attach(UiConfig config, Tooltip tooltip)
+        public virtual void Attach(UiConfig config, SlotLooks looks, Tooltip tooltip, ItemTooltip itemTooltip)
         {
             _config = config;
             NameTip.Attach(tooltip);
             Forget();
         }
 
-        public void Show(in WikiEntry entry, bool isChosen)
+        public virtual void Show(in WikiEntry entry, bool isChosen)
         {
             Entry = entry.Id;
             if (!ReferenceEquals(entry.Name, _name))
@@ -58,7 +58,7 @@ namespace Pit.UI.Wiki
         }
 
         /// <summary>Nothing drawn: the next show writes everything.</summary>
-        public void Forget()
+        public virtual void Forget()
         {
             Entry = default;
             _name = "";

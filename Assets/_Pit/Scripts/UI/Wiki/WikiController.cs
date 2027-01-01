@@ -1,41 +1,36 @@
-using System;
-using System.Collections.Generic;
 using Pit.Presentation;
 using Pit.Sim.Content;
+using Pit.UI.Common;
 using Pit.UI.Windowing;
 using Unity.Entities;
 
 namespace Pit.UI.Wiki
 {
     /// <summary>
-    /// The wiki window, a free one: what the player has met and found. It only reads, and sends nothing. It opens with nothing
-    /// chosen and keeps the chosen entry until it closes, or until the entry does ("Show all" switched off).
+    /// The wiki window, a free one: what the player has met and found. It only reads, and sends nothing. It opens on the enemies
+    /// with nothing chosen; each tab keeps its chosen entry until the window closes, or until the entry does ("Show all" switched off).
     /// </summary>
     public sealed class WikiController : IWindow
     {
         private readonly WikiView _view;
         private readonly WikiKnowledge _knowledge;
-        private readonly WikiFacts _facts;
-        private readonly ContentAssetIndex _assets;
-        // The open enemies the search finds, then, without a search, the closed ones.
-        private readonly List<WikiEntry> _entries = new List<WikiEntry>();
-        private uint _gathered;
-        // The entries' number among the gathered ones; 0 for the next frame to gather them.
-        private uint _entriesVersion;
-        private uint _openVersion;
-        private bool _isAnyOpen;
-        private string _search = "";
-        private ContentId _chosen;
+        private readonly TabEntries _enemies;
+        private readonly TabEntries _items;
+        private WikiTab _tab = WikiTab.Enemies;
         private bool _isClosed;
 
-        public WikiController(WikiView view, WikiFacts facts, WikiKnowledge knowledge, ContentAssetIndex assets)
+        public WikiController(WikiView view, WikiFacts facts, WikiKnowledge knowledge, ContentAssetIndex assets, ItemCategories categories)
         {
             _view = view;
-            _facts = facts;
             _knowledge = knowledge;
-            _assets = assets;
+            _enemies = new TabEntries(facts.Enemies, knowledge.IsMet, knowledge.IsListed, assets.EnemyName, categories);
+            _items = new TabEntries(assets.ItemIds, knowledge.IsItemOpen, knowledge.IsItemListed, assets.ItemName, categories);
             view.Enemies.RowClicked = Choose;
             view.Enemies.Search.Changed = Find;
+            view.Items.RowClicked = Choose;
+            view.Items.Search.Changed = Find;
+            view.FilterClicked = FilterBy;
+            view.TabClicked = SwitchTo;
             view.Details.LinkClicked = Open;
             view.ShowAllClicked = ToggleShowAll;
             Frame();
@@ -47,21 +42,25 @@ namespace Pit.UI.Wiki
 
         public Entity Character => Entity.Null;
 
-        /// <summary>Where every link leads: the entry on its tab, its search cleared when it hides the entry. A closed entry is left alone.</summary>
+        private TabEntries Shown => EntriesOf(_tab);
+
+        /// <summary>Where every link leads: the entry on its tab, the search and the filter cleared when they hide it. A closed entry is left alone.</summary>
         public void Open(ContentId enemyOrItem, WikiTab tab)
         {
-            if (_isClosed || tab != WikiTab.Enemies || !_knowledge.IsMet(enemyOrItem))
+            var entries = EntriesOf(tab);
+            var (search, filter) = (entries.Search, entries.Filter);
+            if (_isClosed || !entries.TryReveal(enemyOrItem))
             {
                 return;
             }
 
-            if (!IsFound(_assets.EnemyName(enemyOrItem)))
+            if (entries.Search != search || entries.Filter != filter)
             {
-                _view.Enemies.Search.Show("");
-                Find("");
+                _view.ListOf(tab).Search.Show(entries.Search);
+                _view.ListOf(tab).Rewind();
             }
 
-            Choose(enemyOrItem);
+            SwitchTo(tab);
         }
 
         public void Refresh(float now)
@@ -74,17 +73,34 @@ namespace Pit.UI.Wiki
             _isClosed = true;
         }
 
-        private void Choose(ContentId enemy)
+        private TabEntries EntriesOf(WikiTab tab)
         {
-            _chosen = enemy;
+            return tab == WikiTab.Items ? _items : _enemies;
+        }
+
+        private void SwitchTo(WikiTab tab)
+        {
+            _tab = tab;
+            Frame();
+        }
+
+        private void Choose(ContentId entry)
+        {
+            Shown.Choose(entry);
             Frame();
         }
 
         private void Find(string search)
         {
-            _search = search;
-            _entriesVersion = 0;
-            _view.Enemies.Rewind();
+            Shown.Find(search);
+            _view.ListOf(_tab).Rewind();
+            Frame();
+        }
+
+        private void FilterBy(ItemCategory category)
+        {
+            _items.FilterBy(category);
+            _view.Items.Rewind();
             Frame();
         }
 
@@ -98,55 +114,14 @@ namespace Pit.UI.Wiki
         private void Frame()
         {
             _knowledge.Read();
-            if (!_knowledge.IsMet(_chosen))
-            {
-                _chosen = default;
-            }
-
-            if (_entriesVersion == 0 || _openVersion != _knowledge.OpenVersion)
-            {
-                GatherEntries();
-            }
-
+            _enemies.DropClosed();
+            _items.DropClosed();
+            Shown.Gather(_knowledge.OpenVersion);
             _view.DrawShowAll(_knowledge.CanShowAll, _knowledge.ShowsAll);
-            _view.Enemies.Draw(_entries, _chosen, _entriesVersion);
-            _view.DrawEnemy(_chosen, _knowledge.KillsOf(_chosen), _openVersion, _isAnyOpen);
-        }
-
-        private void GatherEntries()
-        {
-            _openVersion = _knowledge.OpenVersion;
-            _entriesVersion = ++_gathered;
-            _entries.Clear();
-            _isAnyOpen = false;
-            var enemies = _facts.Enemies;
-            for (int i = 0; i < enemies.Count; i++)
-            {
-                if (!_knowledge.IsMet(enemies[i]))
-                {
-                    continue;
-                }
-
-                _isAnyOpen = true;
-                string name = _assets.EnemyName(enemies[i]);
-                if (IsFound(name))
-                {
-                    _entries.Add(new WikiEntry(enemies[i], name, true));
-                }
-            }
-
-            for (int i = 0; i < enemies.Count && _search.Length == 0; i++)
-            {
-                if (!_knowledge.IsMet(enemies[i]) && _knowledge.IsListed(enemies[i]))
-                {
-                    _entries.Add(new WikiEntry(enemies[i], WikiEntry.ClosedName, false));
-                }
-            }
-        }
-
-        private bool IsFound(string name)
-        {
-            return name.Contains(_search, StringComparison.OrdinalIgnoreCase);
+            _view.DrawTab(_tab);
+            _view.DrawFilter(_items.Filter);
+            _view.ListOf(_tab).Draw(Shown.Entries, Shown.Chosen, Shown.Version);
+            _view.DrawPage(Shown.Chosen, _knowledge.OpenVersion, Shown.IsAnyOpen);
         }
     }
 }
