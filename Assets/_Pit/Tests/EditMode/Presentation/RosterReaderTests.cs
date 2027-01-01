@@ -94,11 +94,11 @@ namespace Pit.Tests.Presentation
         private RosterSnapshot Snapshot => _reader.Snapshot.Value;
 
         /// <summary>
-        /// Review Focus 1 of M5b: the tavern's hired count is the simulation's, which counts every Character entity, the dead
-        /// in a location and a pooled one too, so a death never gives another free hire.
+        /// Review Focus 1 of M5b: the tavern's count of characters is the simulation's, which counts every Character entity, the
+        /// dead in a location and a pooled one too.
         /// </summary>
         [Test]
-        public void CharacterCount_EqualsTheSimulationsHiredCount_DeadIncluded()
+        public void CharacterCount_IsWhatTheLimitCounts_DeadIncluded()
         {
             _sim.Hire("pooled", "warrior");
             var dead = _sim.CreateDeadMember();
@@ -396,6 +396,25 @@ namespace Pit.Tests.Presentation
 
             Assert.That(Snapshot.FreeHires, Is.EqualTo(1));
             Assert.That(_reader.Snapshot.Version, Is.GreaterThan(version));
+        }
+
+        [Test]
+        public void HiredCountAndLimit_AreTheWalletsAndTheConfigs_ChangeIsSeen()
+        {
+            Hire("a");
+            Read();
+            Assert.That((Snapshot.HiredCount, Snapshot.CharacterLimit), Is.EqualTo((1, _sim.CharacterLimit)));
+            uint version = _reader.Snapshot.Version;
+
+            _sim.HiredCount = 5;
+            ReadNextTick();
+            Assert.That(Snapshot.HiredCount, Is.EqualTo(5));
+            Assert.That(_reader.Snapshot.Version, Is.EqualTo(++version));
+
+            _sim.CharacterLimit = 7;
+            ReadNextTick();
+            Assert.That(Snapshot.CharacterLimit, Is.EqualTo(7));
+            Assert.That(_reader.Snapshot.Version, Is.EqualTo(version + 1));
         }
 
         [Test]

@@ -57,6 +57,7 @@ namespace Pit.Sim.Quests
             state.RequireForUpdate<ContentDatabase>();
             state.RequireForUpdate<SharedStash>();
             state.RequireForUpdate<LocationRegistry>();
+            state.RequireForUpdate<PlayerWallet>();
         }
 
         [BurstCompile]
@@ -91,7 +92,7 @@ namespace Pit.Sim.Quests
 
             _fullPasses++;
             var stash = new InventoryEditor(SystemAPI.GetBufferLookup<InventorySlot>(true)[SystemAPI.GetSingletonEntity<SharedStash>()], content);
-            var progress = new ObjectiveProgress(stash, _characters, SystemAPI.GetBufferLookup<EquipmentSlot>(true), SystemAPI.GetBufferLookup<KnownSkill>(true), content);
+            var progress = new ObjectiveProgress(stash, _characters, SystemAPI.GetBufferLookup<EquipmentSlot>(true), SystemAPI.GetBufferLookup<KnownSkill>(true), SystemAPI.GetSingleton<PlayerWallet>().HiredCount, content);
             var kills = CollectKills(ref state);
             var talks = CollectTalks(ref state);
             var blows = CollectBlows(ref state, hasHits);

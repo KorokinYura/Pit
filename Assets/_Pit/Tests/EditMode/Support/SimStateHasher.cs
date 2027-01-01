@@ -46,6 +46,7 @@ namespace Pit.Tests.Support
             Add((ulong)sim.CurrentTick);
             Add(sim.GetSingleton<PlayerWallet>().Gold);
             Add(sim.GetSingleton<PlayerWallet>().FreeHires);
+            Add(sim.GetSingleton<PlayerWallet>().HiredCount);
             Add((ulong)sim.GetSingleton<SimRandom>().Value.state);
             Add(sim.GetSingleton<PersistentIdAllocator>().NextValue);
             var world = sim.World.Unmanaged;

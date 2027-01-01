@@ -450,6 +450,7 @@ namespace Pit.Tests.Integration
 
             AssertChangesHash(sim, "gold", () => sim.Gold++);
             AssertChangesHash(sim, "free hires", () => sim.FreeHires++);
+            AssertChangesHash(sim, "ever hired", () => sim.HiredCount++);
         }
 
         private void AssertChangesHash(SimTestWorld sim, string what, Action change)

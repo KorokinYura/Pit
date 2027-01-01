@@ -780,7 +780,9 @@ namespace Pit.Tests.PlayMode
             display.ShowDamageNumbers = false;
             display.ShowHealNumbers = false;
             Set(new ActiveCharacterLimit { Value = GroupCount * GroupSize + 1 });
-            Set(new PlayerWallet { Gold = long.MaxValue / 2, FreeHires = _previousWallet.FreeHires });
+            var wallet = _previousWallet;
+            wallet.Gold = long.MaxValue / 2;
+            Set(wallet);
             for (int i = 0; i < GroupCount * GroupSize; i++)
             {
                 sender.Hire($"Warrior {i + 1}", new ContentId("warrior"));

@@ -7,6 +7,8 @@ namespace Pit.Sim.Roster
     /// </summary>
     public struct RosterRefusals
     {
+        /// <summary>HireCheck.TooMany: the limit of all characters, not of those in groups.</summary>
+        public const string TooMany = "No room for another character: dismiss one first.";
         /// <summary>HireCheck.NoName: empty or only spaces.</summary>
         public const string NoName = "A character needs a name.";
         /// <summary>HireCheck.UnknownClass.</summary>

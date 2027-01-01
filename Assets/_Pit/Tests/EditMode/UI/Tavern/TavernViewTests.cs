@@ -73,7 +73,7 @@ namespace Pit.Tests.UI.Tavern
             {
                 view.Frame.Title, view.Frame.CloseButton, view.ClassScroll, view.ClassScroll.verticalScrollbar, view.WearLabel, view.Portrait,
                 view.Plate, view.Name, view.Die, view.LookRows.HairLeft, view.LookRows.HairRight, view.LookRows.HairBox, view.LookRows.BeardLeft, view.LookRows.BeardRight, view.LookRows.BeardBox,
-                view.LookRows.RandomLook, view.PriceLabel, view.Free, view.GoldIcon, view.Gold, view.FreeLeft, view.Message, view.Hire,
+                view.LookRows.RandomLook, view.PriceLabel, view.Free, view.GoldIcon, view.Gold, view.FreeLeft, view.Characters, view.Message, view.Hire,
             };
             foreach (var part in parts.Concat(view.Tabs).Append(view.ClassHeader).Append(view.Stats.Title).Concat(view.Stats.Labels).Concat(view.Stats.Values).Concat(view.WearLines)
                 .Concat(view.LookRows.Labels).Append(view.NameLabel).Concat(view.LookRows.Bodies).Concat(view.LookRows.Swatches.Where(swatch => swatch.gameObject.activeSelf)))
@@ -120,7 +120,7 @@ namespace Pit.Tests.UI.Tavern
             string longestName = assets.MaleNames.Concat(assets.FemaleNames).OrderByDescending(name => name.Length).First();
             AssertFits(view.Plate, longestName);
             AssertFits(view.Message, $"Hired: {longestName}.");
-            foreach (var check in new[] { HireCheck.NoName, HireCheck.UnknownClass, HireCheck.NotStarter, HireCheck.UnknownLook, HireCheck.NoGold })
+            foreach (var check in new[] { HireCheck.TooMany, HireCheck.NoName, HireCheck.UnknownClass, HireCheck.NotStarter, HireCheck.UnknownLook, HireCheck.NoGold })
             {
                 AssertFits(view.Message, new HireRule().ReasonOf(check).ToString());
             }
@@ -131,6 +131,7 @@ namespace Pit.Tests.UI.Tavern
             AssertFits(view.Free, "Free");
             AssertFits(view.FreeLeft, "Free hires left: 99");
             AssertFits(view.Gold, "99,999,999");
+            AssertFits(view.Characters, "Characters: 100 / 100");
             AssertFits(view.PriceLabel, "Price");
             foreach (var label in view.TabLabels.Concat(view.LookRows.BodyLabels).Concat(view.LookRows.Labels).Append(view.NameLabel))
             {

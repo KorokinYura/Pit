@@ -891,10 +891,10 @@ namespace Pit.Tests.PlayMode
         {
             var entityManager = _game.World.EntityManager;
             using var rules = entityManager.CreateEntityQuery(ComponentType.ReadOnly<EconomyRules>());
-            int hiredCount = Characters().Length;
             var economy = rules.GetSingleton<EconomyRules>();
             using var wallets = entityManager.CreateEntityQuery(ComponentType.ReadOnly<PlayerWallet>());
-            return Mathf.Max(0, count - economy.FreeHiresLeft(hiredCount, wallets.GetSingleton<PlayerWallet>().FreeHires)) * economy.HireCost;
+            var wallet = wallets.GetSingleton<PlayerWallet>();
+            return Mathf.Max(0, count - economy.FreeHiresLeft(wallet.HiredCount, wallet.FreeHires)) * economy.HireCost;
         }
 
         private Entity[] Characters()

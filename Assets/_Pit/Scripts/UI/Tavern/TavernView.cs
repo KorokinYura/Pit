@@ -87,6 +87,9 @@ namespace Pit.UI.Tavern
         [Tooltip("'Free hires left: N', while N > 0.")]
         public TMP_Text FreeLeft = null!;
 
+        [Tooltip("'Characters: N / most': all the player has, the dead too, over the price.")]
+        public TMP_Text Characters = null!;
+
         [Header("Looks")]
         [Tooltip("'In the village'.")]
         public TMP_Text HubHeader = null!;
@@ -129,6 +132,7 @@ namespace Pit.UI.Tavern
         private long _cost = -1;
         private bool? _isShort;
         private int _freeLeft = -1;
+        private (int Count, int Limit) _characters;
         private bool _isHireUsable = true;
         private string _whyNot = "";
         private string _message = "";
@@ -223,6 +227,7 @@ namespace Pit.UI.Tavern
             PriceLabel.color = config.HotkeyColor;
             Free.color = config.SuccessColor;
             FreeLeft.color = config.DisabledTextColor;
+            Characters.color = config.TextColor;
             Plate.color = config.TitleColor;
             Message.color = config.WarningColor;
             Forget();
@@ -251,6 +256,8 @@ namespace Pit.UI.Tavern
             _cost = -1;
             _isShort = null;
             _freeLeft = -1;
+            _characters = (-1, -1);
+            Characters.SetText("");
             _isHireUsable = true;
             Hire.interactable = true;
             _whyNot = "";
@@ -439,6 +446,18 @@ namespace Pit.UI.Tavern
                 FreeLeft.gameObject.SetActive(freeLeft > 0);
                 FreeLeft.SetText(_text.Clear().Append(FreeHiresLeft).Append(freeLeft));
             }
+        }
+
+        /// <summary>All the characters the player has, of the most there may be; written when a number changed.</summary>
+        public void DrawCharacters(int count, int limit)
+        {
+            if (_characters == (count, limit))
+            {
+                return;
+            }
+
+            _characters = (count, limit);
+            Characters.SetText(_text.Clear().Append("Characters: ").Append(count).Append(" / ").Append(limit));
         }
 
         /// <summary>Hire: whether it can be clicked, the tooltip saying why not (empty while held).</summary>

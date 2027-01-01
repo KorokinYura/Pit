@@ -191,6 +191,22 @@ namespace Pit.Tests.Quests
             Assert.That(sim.RejectionReasons(), Is.Empty);
         }
 
+        /// <summary>It asks how many were ever hired, so a companion who is gone since still counts, for the claim too.</summary>
+        [Test]
+        public void Hire_CountsEveryoneEverHired()
+        {
+            var content = _training.Create(new QuestObjectiveDefinition { Kind = QuestObjectiveKind.Hire, Count = 2 });
+            using var sim = new SimTestWorld(content, enemyDecisions: false);
+            var hero = _npcs.Crew(sim).Single();
+            sim.HiredCount = 2;
+
+            Take(sim, hero);
+
+            Assert.That(Progress(sim).x, Is.EqualTo(2));
+            sim.TurnInQuest(Quest, hero);
+            Assert.That(sim.RejectionReasons(), Is.Empty);
+        }
+
         /// <summary>The most that ever stood there is kept, so the claim works from anywhere later.</summary>
         [Test]
         public void Visit_CountsLivingMembersTogether_KeepsTheMost()

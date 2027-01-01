@@ -388,6 +388,41 @@ namespace Pit.Tests.UI.Tavern
             Assert.That(view.Hire.interactable, Is.True);
         }
 
+        /// <summary>The characters there are of the most there may be; at the limit Hire is off and its tooltip says why.</summary>
+        [Test]
+        public void Characters_CountOfTheLimit_FullTurnsHireOff()
+        {
+            Sim.CharacterLimit = 2;
+            Sim.Hire("Mira", "warrior");
+            var view = Open();
+            Assert.That(view.Characters.text, Is.EqualTo("Characters: 1 / 2"));
+            Assert.That(view.Hire.interactable, Is.True);
+
+            Sim.Hire("Ada", "warrior");
+            Frame();
+
+            Assert.That(view.Characters.text, Is.EqualTo("Characters: 2 / 2"));
+            Assert.That(view.Hire.interactable, Is.False);
+            _stage.Hover(view.Hire);
+            Assert.That(_stage.Tooltip.Name.text, Is.EqualTo(RosterRefusals.TooMany));
+        }
+
+        /// <summary>The price asks how many were ever hired, not how many are there.</summary>
+        [Test]
+        public void Price_CountsEveryoneEverHired()
+        {
+            var economy = Sim.GetSingleton<EconomyRules>();
+            (economy.HireCost, economy.FreeHires) = (1500, 2);
+            Sim.SetSingleton(economy);
+            Sim.Hire("Mira", "warrior");
+            Sim.HiredCount = 2;
+            Tick();
+
+            var view = Open();
+
+            Assert.That((view.Free.gameObject.activeSelf, view.Gold.text, view.Hire.interactable), Is.EqualTo((false, "1,500", false)));
+        }
+
         /// <summary>One number for the config's and the wallet's; a quest's claim changes it in the open window, and the hire uses it.</summary>
         [Test]
         public void Price_CountsTheWalletsFreeHires()
@@ -483,7 +518,7 @@ namespace Pit.Tests.UI.Tavern
                 .Select(field => (string)field.GetRawConstantValue())
                 .Where(word => System.Enum.GetValues(typeof(HireCheck)).Cast<HireCheck>().Any(check => new HireRule().ReasonOf(check).ToString() == word))
                 .ToList();
-            Assert.That(words, Has.Count.EqualTo(5), "precondition: HireRule's words are found");
+            Assert.That(words, Has.Count.EqualTo(6), "precondition: HireRule's words are found");
             var view = Open();
             foreach (string word in words)
             {

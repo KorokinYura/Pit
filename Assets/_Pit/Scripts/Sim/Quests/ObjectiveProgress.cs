@@ -9,7 +9,7 @@ namespace Pit.Sim.Quests
 {
     /// <summary>
     /// How far a quest objective is right now: Kill, TalkTo, HitEnemy, Autobattle, Craft and Visit by what was counted so far, BringItems by the
-    /// stash's count of the item, Hire by how many characters there are, ReachLevel by the highest level among hired characters, WearItem and LearnSkill by what one of
+    /// stash's count of the item, Hire by how many were ever hired, ReachLevel by the highest level among hired characters, WearItem and LearnSkill by what one of
     /// them wears and knows. Shared by the live progress and the claim check.
     /// </summary>
     public struct ObjectiveProgress
@@ -21,15 +21,18 @@ namespace Pit.Sim.Quests
         private readonly NativeArray<Entity> _characters;
         private readonly NativeArray<Character> _levels;
         private readonly int _highestLevel;
+        private readonly int _hiredCount;
 
         /// <param name="characters">A query over Character.</param>
         /// <param name="equipment">Read-only.</param>
         /// <param name="known">Read-only.</param>
-        public ObjectiveProgress(InventoryEditor stash, EntityQuery characters, BufferLookup<EquipmentSlot> equipment, BufferLookup<KnownSkill> known, BlobAssetReference<ContentBlob> content)
+        /// <param name="hiredCount">PlayerWallet.HiredCount.</param>
+        public ObjectiveProgress(InventoryEditor stash, EntityQuery characters, BufferLookup<EquipmentSlot> equipment, BufferLookup<KnownSkill> known, int hiredCount, BlobAssetReference<ContentBlob> content)
         {
             _stash = stash;
             _equipment = equipment;
             _known = known;
+            _hiredCount = hiredCount;
             _content = content;
             // Temp: gone with the tick.
             _characters = characters.ToEntityArray(Allocator.Temp);
@@ -49,7 +52,7 @@ namespace Pit.Sim.Quests
             {
                 QuestObjectiveKind.BringItems => _stash.CountOf(objective.ItemId),
                 QuestObjectiveKind.ReachLevel => _highestLevel,
-                QuestObjectiveKind.Hire => _characters.Length,
+                QuestObjectiveKind.Hire => _hiredCount,
                 QuestObjectiveKind.WearItem => IsWorn(objective.ItemId) ? 1 : 0,
                 QuestObjectiveKind.LearnSkill => IsAnyLearned() ? 1 : 0,
                 _ => 0,

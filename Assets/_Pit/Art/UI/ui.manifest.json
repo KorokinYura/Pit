@@ -7073,6 +7073,16 @@
         "note": "only while N > 0 (EconomyRules.FreeHiresLeft)"
       }
     },
+    "characters": {
+      "x": 334,
+      "y": 232,
+      "w": 168,
+      "h": 16,
+      "color": "text",
+      "format": "Characters: N / 100",
+      "widest": "Characters: 100 / 100",
+      "note": "on Hire, over the price: every character the player has, the dead too, of SimConfig.CharacterLimit"
+    },
     "bottom": {
       "y": 288,
       "h": 20,

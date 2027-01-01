@@ -1193,6 +1193,7 @@ namespace Pit.Tests.Performance
             using var rig = new PresentationRig();
             sim.Tick();
             sim.ActiveCharacterLimit = characterCount + 1;
+            sim.CharacterLimit = characterCount + 1;
             var characters = HireGeared(sim, characterCount);
             var group = sim.CreateGroup(characters);
             sim.SendGroup(group, "crowd0");

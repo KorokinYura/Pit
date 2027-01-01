@@ -115,6 +115,8 @@ namespace Pit.Presentation.Roster
             var wallet = _wallet.TryGetSingleton<PlayerWallet>(out var found) ? found : default;
             _next.Gold = wallet.Gold;
             _next.FreeHires = wallet.FreeHires;
+            _next.HiredCount = wallet.HiredCount;
+            _next.CharacterLimit = config.CharacterLimit;
             ReadGroups(config, leveling);
             ReadPool(config, leveling);
             if (_next.IsSameAs(Snapshot.Value))

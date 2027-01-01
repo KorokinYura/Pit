@@ -27,6 +27,7 @@ namespace Pit.Tests.Support
                 InventorySlotCount = 20,
                 StashCapacity = StashCapacity,
                 SkillBarSlotCount = 30,
+                CharacterLimit = 100,
                 StartingActiveCharacterLimit = 4,
                 LootSafeRadius = 5f,
                 PickupRadius = 0.3f,

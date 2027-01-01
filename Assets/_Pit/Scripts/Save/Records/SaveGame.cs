@@ -21,6 +21,8 @@ namespace Pit.Save.Records
         public long Gold;
         /// <summary>The wallet's, from quests; null in a save from before there were any, which may be owed one (OwedSteps).</summary>
         public int? FreeHires;
+        /// <summary>How many characters were ever hired (PlayerWallet.HiredCount); null in a save from before any could be dismissed, which has them all.</summary>
+        public int? HiredCount;
         public int ActiveCharacterLimit;
         /// <summary>Ordered by PersistentId.</summary>
         public List<CharacterRecord> Characters = new List<CharacterRecord>();

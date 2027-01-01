@@ -42,8 +42,9 @@ namespace Pit.UI.Tavern
         private readonly LookEditor _editor;
         private readonly TickHold<ContentId> _hold;
         private readonly WindowLine _line;
-        private readonly OwnReasons _own = new OwnReasons(RosterRefusals.NoName, RosterRefusals.UnknownClass, RosterRefusals.NotStarter, RosterRefusals.UnknownLook, RosterRefusals.NoGold);
+        private readonly OwnReasons _own = new OwnReasons(RosterRefusals.TooMany, RosterRefusals.NoName, RosterRefusals.UnknownClass, RosterRefusals.NotStarter, RosterRefusals.UnknownLook, RosterRefusals.NoGold);
         // HireRule's words per refusal, each made once: the same words as the simulation's.
+        private string? _tooMany;
         private string? _noName;
         private string? _unknownClass;
         private string? _notStarter;
@@ -184,7 +185,7 @@ namespace Pit.UI.Tavern
         private void FrameHire()
         {
             var read = _reader.Snapshot.Value;
-            var chosen = ChosenOf(read.Classes, read.HiredCount);
+            var chosen = ChosenOf(read.Classes, read.CharacterCount);
             _chosen = chosen?.Id ?? default;
             _view.DrawClasses(read.Classes, _chosen, _reader.Snapshot.Version, _reasonOf);
             _view.DrawClass(chosen);
@@ -203,12 +204,13 @@ namespace Pit.UI.Tavern
                 _view.DrawPrice(cost, read.Gold < cost, economy.FreeHiresLeft(read.HiredCount, read.FreeHires));
             }
 
+            _view.DrawCharacters(read.CharacterCount, read.CharacterLimit);
             DrawHire();
             _view.DrawMessage(_line.Text, _line.IsSuccess);
         }
 
         /// <summary>The chosen class while it is listed; else the first that can be the first character while no one is hired, else the first.</summary>
-        private ClassFacts? ChosenOf(IReadOnlyList<ClassFacts> classes, int hiredCount)
+        private ClassFacts? ChosenOf(IReadOnlyList<ClassFacts> classes, int characterCount)
         {
             ClassFacts? first = null;
             for (int i = 0; i < classes.Count; i++)
@@ -218,7 +220,7 @@ namespace Pit.UI.Tavern
                     return classes[i];
                 }
 
-                if (first == null && (hiredCount > 0 || classes[i].IsStarter))
+                if (first == null && (characterCount > 0 || classes[i].IsStarter))
                 {
                     first = classes[i];
                 }
@@ -230,7 +232,7 @@ namespace Pit.UI.Tavern
         /// <summary>A class's reason it can't be the first character now; empty while it can or someone is hired.</summary>
         private string ReasonOf(ClassFacts facts)
         {
-            return _reader.Snapshot.Value.HiredCount == 0 && !facts.IsStarter ? WordsOf(HireCheck.NotStarter) : "";
+            return _reader.Snapshot.Value.CharacterCount == 0 && !facts.IsStarter ? WordsOf(HireCheck.NotStarter) : "";
         }
 
         /// <summary>The name field's text turned into a name, and the plate's trimmed name, when the text changed.</summary>
@@ -266,6 +268,7 @@ namespace Pit.UI.Tavern
             return answer switch
             {
                 HireCheck.Allowed => "",
+                HireCheck.TooMany => _tooMany ??= ReasonText(answer),
                 HireCheck.NoName => _noName ??= ReasonText(answer),
                 HireCheck.UnknownClass => _unknownClass ??= ReasonText(answer),
                 HireCheck.NotStarter => _notStarter ??= ReasonText(answer),
