@@ -87,6 +87,7 @@ namespace Pit.Save
             stash.RestoreStash(save.Stash);
             stash.RestoreBuyback(save.Buyback);
             quests.RestoreQuests(save);
+            new RecipeRestorer(context).RestoreLearned(save);
             groups.RestoreGroups(save, activeCharacterLimit);
             new LocationRestorer(context).RestoreOpened(save, groups.EnteredLocations, groups.HasHubGroup || context.HasCharacterLeft);
             RestorePersistentIds(context, save.NextPersistentId);

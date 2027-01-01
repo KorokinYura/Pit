@@ -298,6 +298,7 @@ namespace Pit.Authoring
                 UseSkill = asset.UseSkill != null ? asset.UseSkill.name : null,
                 UseTrigger = asset.UseTrigger,
                 EffectPriority = asset.EffectPriority,
+                TaughtRecipe = asset.TaughtRecipe != null ? asset.TaughtRecipe.name : null,
                 Rarity = asset.Rarity,
             };
         }
@@ -344,7 +345,14 @@ namespace Pit.Authoring
 
         private RecipeDefinition ToDefinition(RecipeAsset asset)
         {
-            var definition = new RecipeDefinition { Key = asset.name, Result = KeyOf(asset.Result), ResultCount = asset.ResultCount };
+            var definition = new RecipeDefinition
+            {
+                Key = asset.name,
+                Result = KeyOf(asset.Result),
+                ResultCount = asset.ResultCount,
+                IsKnownFromStart = asset.IsKnownFromStart,
+                IsKnownToOldSaves = asset.IsKnownToOldSaves,
+            };
             foreach (var ingredient in asset.Ingredients)
             {
                 definition.Ingredients.Add(new RecipeIngredientDefinition { Item = KeyOf(ingredient.Item), Count = ingredient.Count });

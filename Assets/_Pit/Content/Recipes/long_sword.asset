@@ -23,3 +23,5 @@ MonoBehaviour:
     Count: 120
   Result: {fileID: 11400000, guid: db6f33ae100dc7249836ad14ec2d9774, type: 2}
   ResultCount: 1
+  IsKnownFromStart: 0
+  IsKnownToOldSaves: 1

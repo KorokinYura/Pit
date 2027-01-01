@@ -43,5 +43,10 @@ namespace Pit.Save.Records
         /// location open.
         /// </summary>
         public List<int>? OpenedLocations;
+        /// <summary>
+        /// The recipes the player has learned, ordered; those known from the start aren't listed. Null in a save from before recipes
+        /// were learned: it loads knowing those that were in the game then (RecipeBlob.IsKnownToOldSaves).
+        /// </summary>
+        public List<int>? LearnedRecipes;
     }
 }

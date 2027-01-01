@@ -716,6 +716,8 @@ namespace Pit.Sim.Content
         public ConsumableTrigger UseTrigger;
         /// <summary>The level a use of the item counts at (Swing.Level), so its effect's priority among exclusive buffs; 1 by default.</summary>
         public int EffectPriority;
+        /// <summary>The recipe an item of kind Recipe teaches; none on anything else.</summary>
+        public ContentId TaughtRecipeId;
         public ItemRarity Rarity;
         /// <summary>The armor set the item belongs to; none outside a set.</summary>
         public ContentId SetId;
@@ -786,6 +788,10 @@ namespace Pit.Sim.Content
         public BlobArray<RecipeIngredientBlob> Ingredients;
         public ContentId ResultItemId;
         public int ResultCount;
+        /// <summary>Every player knows it; whether a recipe is known is asked of KnownRecipeLookup, never of this alone.</summary>
+        public bool IsKnownFromStart;
+        /// <summary>A save from before recipes were learned knows it.</summary>
+        public bool IsKnownToOldSaves;
 
         ContentId IContentEntry.Id => Id;
     }

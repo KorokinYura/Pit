@@ -764,14 +764,22 @@ namespace Pit.Tests.Authoring
             recipe.Ingredients.Add(new RecipeIngredientEntry { Item = leather, Count = 5 });
             recipe.Result = treated;
             recipe.ResultCount = 2;
+            recipe.IsKnownFromStart = true;
+            var old = Create<RecipeAsset>("old_way");
+            old.IsKnownToOldSaves = true;
+            var page = Create<ItemAsset>("recipe_old_way");
+            page.Kind = ItemKind.Recipe;
+            page.TaughtRecipe = old;
 
-            var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { leather, treated, recipe });
+            var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { leather, treated, recipe, old, page });
 
             Assert.That(content.Recipes[0].Key, Is.EqualTo("treat_leather"));
             Assert.That(content.Recipes[0].Result, Is.EqualTo("treated_leather"));
             Assert.That(content.Recipes[0].ResultCount, Is.EqualTo(2));
             Assert.That(content.Recipes[0].Ingredients[0].Item, Is.EqualTo("leather"));
             Assert.That(content.Recipes[0].Ingredients[0].Count, Is.EqualTo(5));
+            Assert.That(content.Recipes.Select(made => (made.IsKnownFromStart, made.IsKnownToOldSaves)), Is.EqualTo(new[] { (true, false), (false, true) }));
+            Assert.That(content.Items.Select(item => item.TaughtRecipe), Is.EqualTo(new[] { null, null, "old_way" }));
         }
 
         [Test]

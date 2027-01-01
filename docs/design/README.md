@@ -91,7 +91,7 @@ Pit is Yura's personal game, made for Yura and, with the [demo](demo.md), for fr
 
 ## 5. Saving
 
-- The whole player state is saved to a JSON file: characters, groups, equipment, inventories, the stash, item upgrades, wallet, quest log, buyback list, active character limit, open locations. **[Yura]**
+- The whole player state is saved to a JSON file: characters, groups, equipment, inventories, the stash, item upgrades, wallet, quest log, buyback list, active character limit, open locations, learned recipes. **[Yura]**
 - **Several save slots**, each a save file of its own with its backup, all sharing the settings. **[Yura]** The save of a game from before the slots is the first one. ([The main menu](new-game-and-tutorial.md#the-main-menu))
 - Skill cooldowns are saved too: a skill cooling down at the save waits out the rest after a load. **[Yura, 2026-12-06]** A swing in progress is not: its cooldown stays spent and its hit is lost (see combat, hit timing). **[builder]**
 - A saved cooldown longer than its skill can have (a basic attack's, the class's or a bow's, at the slowest attack speed, `MinSpeedPercent`, and, where it doesn't shoot, with a pair of weapons, `DualWieldSpeedPercent`; any other skill's longest `CooldownTicks` on the levels up to the one the character knows, since a cooldown may have started before a raise) is cut to that length on load, with a warning, like the other repairs. **[builder]**

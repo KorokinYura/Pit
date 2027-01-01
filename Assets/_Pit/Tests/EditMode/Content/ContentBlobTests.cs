@@ -464,6 +464,22 @@ namespace Pit.Tests.Content
         }
 
         [Test]
+        public void Build_KeepsWhoKnowsARecipe_AndWhatAnItemTeaches()
+        {
+            using var blob = new ContentBlobBuilder().Build(new RecipeContent().Create());
+            ref var content = ref blob.Value;
+            ref var refined = ref content.Recipes[content.FindRecipe(new ContentId("treated_leather"))];
+            ref var taught = ref content.Recipes[content.FindRecipe(new ContentId(RecipeContent.Cap))];
+            ref var old = ref content.Recipes[content.FindRecipe(new ContentId(RecipeContent.Old))];
+
+            Assert.That((refined.IsKnownFromStart, refined.IsKnownToOldSaves), Is.EqualTo((true, false)));
+            Assert.That((taught.IsKnownFromStart, taught.IsKnownToOldSaves), Is.EqualTo((false, false)));
+            Assert.That((old.IsKnownFromStart, old.IsKnownToOldSaves), Is.EqualTo((false, true)), "one that nobody teaches is allowed");
+            Assert.That(content.Items[content.FindItem(new ContentId(RecipeContent.CapPage))].TaughtRecipeId, Is.EqualTo(new ContentId(RecipeContent.Cap)));
+            Assert.That(content.Items[content.FindItem(new ContentId("leather"))].TaughtRecipeId.IsNone, Is.True);
+        }
+
+        [Test]
         public void Build_UnknownReference_Throws()
         {
             var definitions = new TestContent().Create();

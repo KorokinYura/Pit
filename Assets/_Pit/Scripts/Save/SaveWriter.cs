@@ -5,6 +5,7 @@ using Pit.Save.Records;
 using Pit.Sim.AI;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Crafting;
 using Pit.Sim.Economy;
 using Pit.Sim.Items;
 using Pit.Sim.Locations;
@@ -49,6 +50,7 @@ namespace Pit.Save
             WriteBuyback(entities, save.Buyback);
             WriteQuests(entities, ref content, save);
             save.OpenedLocations = OpenedLocationsOf(entities);
+            save.LearnedRecipes = LearnedRecipesOf(entities);
             return save;
         }
 
@@ -61,6 +63,18 @@ namespace Pit.Save
             }
 
             return opened;
+        }
+
+        private List<int> LearnedRecipesOf(EntityManager entities)
+        {
+            var learned = new List<int>();
+            foreach (var recipe in entities.GetBuffer<LearnedRecipe>(GetSingletonEntity<LearnedRecipes>(entities), true))
+            {
+                learned.Add(recipe.RecipeId.Value);
+            }
+
+            learned.Sort();
+            return learned;
         }
 
         private void WriteCharacters(EntityManager entities, ref ContentBlob content, uint tick, List<CharacterRecord> records)

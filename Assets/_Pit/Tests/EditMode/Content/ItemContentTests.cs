@@ -436,6 +436,57 @@ namespace Pit.Tests.Content
             }
         }
 
+        [Test]
+        public void Build_RecipeItemWithoutAKnownRecipe_Throws([Values(null, "no_such_recipe")] string? recipe)
+        {
+            var definitions = new RecipeContent().Create();
+            Item(definitions, RecipeContent.CapPage).TaughtRecipe = recipe;
+
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<KeyNotFoundException>().With.Message.Contains(RecipeContent.CapPage));
+        }
+
+        [Test]
+        public void Build_AnotherItemTeachesARecipe_Throws()
+        {
+            var definitions = new RecipeContent().Create();
+            Item(definitions, "rare_spellbook").TaughtRecipe = RecipeContent.Old;
+
+            AssertBuildThrows(definitions, "rare_spellbook");
+        }
+
+        [Test]
+        public void Build_TwoItemsTeachOneRecipe_Throws()
+        {
+            var definitions = new RecipeContent().Create();
+            Item(definitions, RecipeContent.ShieldPage).TaughtRecipe = RecipeContent.Cap;
+
+            AssertBuildThrows(definitions, $"'{RecipeContent.Cap}'");
+        }
+
+        [Test]
+        public void Build_ItemTeachesARecipeKnownFromTheStart_Throws()
+        {
+            var definitions = new RecipeContent().Create();
+            Item(definitions, RecipeContent.CapPage).TaughtRecipe = "treated_leather";
+
+            AssertBuildThrows(definitions, RecipeContent.CapPage);
+        }
+
+        /// <summary>Every recipe is known from the start or taught by one item, but the long sword's, whose item comes with rank 1.</summary>
+        [Test]
+        public void ShippedRecipes_KnownOrTaught()
+        {
+            var content = new ShippedContent().Create();
+            foreach (var recipe in content.Recipes)
+            {
+                int ways = content.Items.Count(item => item.TaughtRecipe == recipe.Key) + (recipe.IsKnownFromStart ? 1 : 0);
+                Assert.That(ways, Is.EqualTo(recipe.Key == "long_sword" ? 0 : 1), recipe.Key);
+            }
+
+            Assert.That(content.Recipes.Where(recipe => recipe.IsKnownFromStart).Select(recipe => recipe.Key), Is.SupersetOf(_steps[2].Append("treated_leather")), "the fang's and the refining");
+            Assert.That(content.Recipes.Where(recipe => recipe.IsKnownToOldSaves).Select(recipe => recipe.Key), Is.EqualTo(new[] { "long_sword" }));
+        }
+
         /// <summary>The wolf drops its pelt: a stackable, sellable resource.</summary>
         [Test]
         public void ShippedWolfPelt_SellableResourceInTheWolfLoot()
