@@ -80,12 +80,18 @@ namespace Pit.UI.Common
         }
 
         /// <summary>
-        /// Whether an item's name contains a search, case ignored (decision 24); no search finds everything without reading
-        /// a name. The search's one rule, for the stash's order and Buy's goods.
+        /// Whether an item's name contains a search (<see cref="IsNameFound"/>); no search finds everything without reading
+        /// a name.
         /// </summary>
         public bool IsFound(ContentId item, string search)
         {
-            return search.Length == 0 || _assets.ItemName(item).IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0;
+            return search.Length == 0 || IsNameFound(_assets.ItemName(item), search);
+        }
+
+        /// <summary>The one rule of every search of names: the name contains it, case ignored (decision 24).</summary>
+        public bool IsNameFound(string name, string search)
+        {
+            return name.IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
         private void Fill()

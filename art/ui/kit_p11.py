@@ -152,11 +152,11 @@ def wiki_block():
         "header": {"lines": 2, "x": 0, "y": 3, "w": DETAILS_W, "h": 18, "sprite": "row",
                    "label": text(6, 3, "hotkey"), "right": {"right": 6, "y": 3, "h": LINE, "color": "hotkey"},
                    "enemy": ["Behavior", "Helped by", "Found in", "Drops", "One of these, rarely"],
-                   "item": ["Made at the forge", "Sold in the shop", "Dropped by", "Quests", "Dismantling", "Used in"],
+                   "item": ["Made at the forge", "Sold at", "Dropped by", "Quests", "Dismantling", "Used in"],
                    "note": "a part's header, two lines high with the room around it; right: 'Chance per kill' over Drops and "
                            "Dropped by, a rare list's chance over it ('?' while all of it is closed)"},
         "lines": {"x": 6, "w": 294, "pitch": LINE, "color": "text", "value": {"right": 0, "color": "digits"},
-                  "dismantling": "Dismantling equipment gives it.",
+                  "dismantling": "Dismantling equipment of rank 1 or higher gives it.",
                   "noSource": {"text": "No known source.", "color": "disabled", "note": "right under the item's head"},
                   "note": "plain lines: behavior (one wrapped text, 'Fights alone.' in it when nobody helps), then a line "
                           "each: the helpers, places, the seller (no price, the card has it), who drops an item with the "

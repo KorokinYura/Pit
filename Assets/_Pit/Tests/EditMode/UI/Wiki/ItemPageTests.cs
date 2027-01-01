@@ -8,7 +8,10 @@ using Pit.Sim.Quests;
 using Pit.Tests.Support;
 using Pit.UI.Common;
 using Pit.UI.Wiki;
+using TMPro;
 using UnityEngine;
+using UnityEngine.TestTools.Constraints;
+using Is = UnityEngine.TestTools.Constraints.Is;
 
 namespace Pit.Tests.UI.Wiki
 {
@@ -129,8 +132,8 @@ namespace Pit.Tests.UI.Wiki
         {
             Show("iron_sword");
 
-            Assert.That(Shown.TextsUnder("Sold in the shop"), Is.EqualTo(new[] { (Shown.Panel.Ui.Config.NameOf(BuildingKind.Shop), "") }));
-            Assert.That(Shown.LinesUnder("Sold in the shop")[0].Target, Is.EqualTo(default(ContentId)));
+            Assert.That(Shown.TextsUnder("Sold at"), Is.EqualTo(new[] { (Shown.Panel.Ui.Config.NameOf(BuildingKind.Shop), "") }));
+            Assert.That(Shown.LinesUnder("Sold at")[0].Target, Is.EqualTo(default(ContentId)));
         }
 
         [Test]
@@ -144,7 +147,7 @@ namespace Pit.Tests.UI.Wiki
             Assert.That(Shown.Headers.Single(header => header.Label == "Dropped by").Right, Is.EqualTo("Chance per kill"));
             Assert.That(Shown.TextsUnder("Dropped by"), Is.EqualTo(new[] { ("Rat", "10%"), ("Rat king", "10%") }));
             var value = Shown.LinesUnder("Dropped by")[0].GetComponentInParent<WikiLineView>().Value;
-            Assert.That((value.color, value.horizontalAlignment), Is.EqualTo((Shown.Panel.Ui.Config.DigitColor, TMPro.HorizontalAlignmentOptions.Right)));
+            Assert.That((value.color, value.horizontalAlignment), Is.EqualTo((Shown.Panel.Ui.Config.DigitColor, HorizontalAlignmentOptions.Right)));
 
             Shown.Panel.Click(Shown.LinesUnder("Dropped by")[1]);
             Shown.Refresh();
@@ -163,6 +166,21 @@ namespace Pit.Tests.UI.Wiki
             var line = Shown.LinesUnder("Dropped by")[0];
             var disabled = Shown.Panel.Ui.Config.DisabledTextColor;
             Assert.That((line.Target, line.Text.color, line.GetComponentInParent<WikiLineView>().Value.color), Is.EqualTo((default(ContentId), disabled, disabled)));
+        }
+
+        /// <summary>In its place by the chance, a closed line would say that its enemy drops the item at least as often as the next one.</summary>
+        [Test]
+        public void DroppedBy_ClosedLikelierEnemy_StandsAfterTheOpenOne()
+        {
+            _content.LootTables.Single(table => table.Key == "rat_king_loot").Entries.Single(entry => entry.Item == Sword).ChancePermille = 500;
+            _stage = new WikiWindowStage(_content);
+            MeetWithDrop(Rat);
+            Shown.OpenOnItem(Sword);
+            Assert.That(Shown.TextsUnder("Dropped by"), Is.EqualTo(new[] { ("Rat", "10%"), (Closed, "?") }));
+
+            MeetWithDrop(King);
+            Shown.Refresh();
+            Assert.That(Shown.TextsUnder("Dropped by"), Is.EqualTo(new[] { ("Rat king", "50%"), ("Rat", "10%") }), "both open: the likeliest first");
         }
 
         /// <summary>The king lives only in the cellar, where nothing leads from the arena.</summary>
@@ -206,7 +224,9 @@ namespace Pit.Tests.UI.Wiki
             Show("crystal");
 
             Assert.That(Labels(), Is.EqualTo(new[] { "Dismantling", "Used in" }));
-            Assert.That(Shown.TextsUnder("Dismantling"), Is.EqualTo(new[] { ("Dismantling equipment gives it.", "") }));
+            Assert.That(Shown.TextsUnder("Dismantling"), Is.EqualTo(new[] { ("Dismantling equipment of rank 1 or higher gives it.", "") }));
+            var words = Shown.LinesUnder("Dismantling")[0].Text;
+            Assert.That(words.preferredWidth, Is.LessThanOrEqualTo(words.rectTransform.rect.width), "never cut");
         }
 
         /// <summary>It says so right under its head, and still says what the item is for.</summary>
@@ -240,8 +260,34 @@ namespace Pit.Tests.UI.Wiki
             Shown.OpenController().Open(new ContentId("long_sword"), WikiTab.Items);
             Shown.OpenController().Open(new ContentId("iron_helmet"), WikiTab.Items);
 
-            Assert.That(Labels(), Is.EqualTo(new[] { "Sold in the shop" }));
+            Assert.That(Labels(), Is.EqualTo(new[] { "Sold at" }));
             Assert.That((Shown.Drops.Length, Shown.Lines.Length), Is.EqualTo((0, 1)));
+        }
+
+        /// <summary>A set's piece: its card's text follows the selected character's gear, asked each frame. A mark on a text shows it isn't written again.</summary>
+        [Test]
+        public void SteadyFrame_OnASetsPiece_WritesAndAllocatesNothing()
+        {
+            const string mark = "as it was";
+            _stage = new WikiWindowStage(new ClothSetContent().Create());
+            Shown.Player.FindItem("cloth_armor");
+            var page = Shown.OpenOnItem("cloth_armor").ItemPage;
+            Assert.That(page.Card.text, Does.Contain("(0/4)"), "precondition: it counts the set");
+            // Once the discoveries' write is older than the world's version.
+            Shown.Panel.Sim.Tick();
+            Shown.Refresh();
+            Shown.Refresh();
+            var window = Shown.OpenController();
+            Assert.That(() => window.Refresh(1f), Is.Not.AllocatingGCMemory());
+
+            var texts = Shown.Rows.SelectMany(row => row.GetComponentsInChildren<TMP_Text>()).Concat(Shown.View.Details.GetComponentsInChildren<TMP_Text>()).ToArray();
+            foreach (var text in texts)
+            {
+                text.SetText(mark);
+            }
+
+            window.Refresh(1f);
+            Assert.That(texts.Select(text => text.text), Is.All.EqualTo(mark));
         }
 
         private WikiWindowStage Shown => _stage!;

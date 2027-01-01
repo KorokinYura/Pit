@@ -206,25 +206,85 @@ namespace Pit.Tests.UI.Wiki
             AssertTailIsShown();
         }
 
+        /// <summary>Everything is open, in the content's order; every link leads through <see cref="WikiController.Open"/>.</summary>
         [Test]
-        public void RareSlot_Click_OpensTheItem()
+        public void Link_ToARowOutOfView_ScrollsTheListToIt()
         {
-            var content = new TestContent().Create();
-            content.LootTables.Single(table => table.Key == "rat_loot").Rolls.Add(new LootRollDefinition { ChancePerMillion = 1000, Items = { "iron_sword", "iron_helmet" } });
-            _stage.Dispose();
-            _stage = new WikiWindowStage(content, "field");
-            _stage.Player.Meet(Rat);
-            _stage.Player.FindDrop(Rat, "iron_helmet");
-            _stage.Player.FindItem("iron_helmet");
+            ShowEverything();
             _stage.OpenOn(Rat);
+            var far = _stage.Panel.Assets.ItemIds[20];
+            Assert.That(_stage.Panel.Ui.Config.WikiItemRows, Is.LessThan(20), "precondition: under the rows shown");
 
-            _stage.Panel.Click(_stage.RareSlots[0]);
+            _stage.OpenController().Open(far, WikiTab.Items);
             _stage.Refresh();
-            Assert.That(View.EnemyPage.gameObject.activeInHierarchy, Is.True, "a closed slot does nothing");
+            Assert.That((Chosen, _stage.Rows.Last().Entry), Is.EqualTo((far, far)), "by the fewest rows: the last one shown");
+            Assert.That(View.Items.Scroll.content.anchoredPosition.y, Is.EqualTo((21 - _stage.Rows.Length) * View.Items.Pitch));
 
-            _stage.Panel.Click(_stage.RareSlots[1]);
+            var near = _stage.Panel.Assets.ItemIds[2];
+            _stage.OpenController().Open(near, WikiTab.Items);
             _stage.Refresh();
-            Assert.That((View.ItemPage.gameObject.activeInHierarchy, View.ItemPage.Name.text, Chosen), Is.EqualTo((true, ItemName("iron_helmet"), new ContentId("iron_helmet"))));
+            Assert.That((Chosen, _stage.Rows[0].Entry), Is.EqualTo((near, near)), "back up: the first one shown");
+        }
+
+        /// <summary>Scrolled on by hand, the list stays: a link to a row in view, a click on a row and a steady frame don't move it.</summary>
+        [Test]
+        public void RowInView_ChosenAnyWay_LeavesTheListWhereItIs()
+        {
+            ShowEverything();
+            _stage.Open();
+            _stage.ShowTab(WikiTab.Items);
+            var content = View.Items.Scroll.content;
+            content.anchoredPosition = new Vector2(0f, 3 * View.Items.Pitch);
+            _stage.Refresh();
+            var place = content.anchoredPosition;
+
+            _stage.OpenController().Open(_stage.Rows[5].Entry, WikiTab.Items);
+            _stage.Refresh();
+            Assert.That((Chosen, content.anchoredPosition), Is.EqualTo((_stage.Rows[5].Entry, place)), "a link");
+
+            _stage.Panel.Click(_stage.Rows[2].Button);
+            _stage.Refresh();
+            Assert.That((Chosen, content.anchoredPosition), Is.EqualTo((_stage.Rows[2].Entry, place)), "a click");
+
+            content.anchoredPosition = new Vector2(0f, 20 * View.Items.Pitch);
+            _stage.Refresh();
+            Assert.That((Chosen, content.anchoredPosition.y), Is.EqualTo((default(ContentId), 20 * View.Items.Pitch)), "scrolled away from the chosen one");
+        }
+
+        /// <summary>A list of one row, and a link to the second enemy.</summary>
+        [Test]
+        public void Link_ToAnEnemyOutOfView_ScrollsTheListToIt()
+        {
+            _stage.Panel.Ui.Config.WikiEnemyRows = 1;
+            ShowEverything();
+            _stage.Open();
+            Assert.That(_stage.Names, Is.EqualTo(new[] { "Rat" }), "precondition");
+            _stage.OpenController().Open(new ContentId(Sword), WikiTab.Items);
+            _stage.Refresh();
+
+            _stage.Panel.Click(_stage.LinesUnder("Dropped by").Single(line => line.Target == new ContentId(King)));
+            _stage.Refresh();
+
+            Assert.That((Chosen, View.EnemyPage.Name.text), Is.EqualTo((new ContentId(King), "Rat king")));
+        }
+
+        /// <summary>As in the shop and at the forge; another one shows its list from the top.</summary>
+        [Test]
+        public void ChosenFilter_ClickedAgain_LeavesTheListWhereItIs()
+        {
+            ShowEverything();
+            _stage.Open();
+            _stage.ShowTab(WikiTab.Items);
+            ChooseFilter(ItemCategory.Weapons);
+            var content = View.Items.Scroll.content;
+            content.anchoredPosition = new Vector2(0f, View.Items.Pitch);
+            _stage.Refresh();
+
+            ChooseFilter(ItemCategory.Weapons);
+            Assert.That(content.anchoredPosition.y, Is.EqualTo(View.Items.Pitch));
+
+            ChooseFilter(ItemCategory.All);
+            Assert.That(content.anchoredPosition.y, Is.Zero);
         }
 
         [Test]
@@ -291,6 +351,12 @@ namespace Pit.Tests.UI.Wiki
             var window = _stage.OpenController();
 
             Assert.That(() => window.Refresh(1f), Is.Not.AllocatingGCMemory());
+        }
+
+        private void ShowEverything()
+        {
+            _stage.Panel.Wiki.CanShowAll = true;
+            _stage.Panel.Wiki.ShowsAll = true;
         }
 
         private void ShowRatWithTail()

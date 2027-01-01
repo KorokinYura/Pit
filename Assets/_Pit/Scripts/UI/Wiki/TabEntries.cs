@@ -71,7 +71,7 @@ namespace Pit.UI.Wiki
                 return false;
             }
 
-            if (!IsFound(_nameOf(entry)))
+            if (!_categories.IsNameFound(_nameOf(entry), Search))
             {
                 Find("");
             }
@@ -117,7 +117,7 @@ namespace Pit.UI.Wiki
 
                 IsAnyOpen = true;
                 string name = _nameOf(_all[i]);
-                if (_categories.Shows(Filter, _all[i]) && IsFound(name))
+                if (_categories.Shows(Filter, _all[i]) && _categories.IsNameFound(name, Search))
                 {
                     _entries.Add(new WikiEntry(_all[i], name, true));
                 }
@@ -132,9 +132,10 @@ namespace Pit.UI.Wiki
             }
         }
 
-        private bool IsFound(string name)
+        /// <summary>The chosen entry's place among the entries; -1 when it isn't there.</summary>
+        public int FindChosen()
         {
-            return name.Contains(Search, StringComparison.OrdinalIgnoreCase);
+            return _entries.FindIndex(entry => entry.Id == Chosen);
         }
     }
 }

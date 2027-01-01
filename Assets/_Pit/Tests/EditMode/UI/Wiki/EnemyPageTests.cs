@@ -224,6 +224,21 @@ namespace Pit.Tests.UI.Wiki
             }
         }
 
+        /// <summary>A table goes from likely to rare, so a closed drop in its place there would tell about its chance.</summary>
+        [Test]
+        public void ClosedLikelierDrop_StandsAfterTheOpenOne()
+        {
+            _stage = new WikiWindowStage(_content);
+            _stage.Player.Meet(Rat);
+            _stage.Player.FindDrop(Rat, "rusty_sword");
+            _stage.OpenOn(Rat);
+            Assert.That(Shown.Drops.Select(drop => (drop.Name.Text.text, drop.Value.text)), Is.EqualTo(new[] { (ItemName("rusty_sword"), "10%"), (Closed, "?") }));
+
+            _stage.Player.FindDrop(Rat, "rat_tail");
+            Shown.Refresh();
+            Assert.That(Shown.Drops.Select(drop => drop.Name.Text.text), Is.EqualTo(new[] { ItemName("rat_tail"), ItemName("rusty_sword") }), "both open: as in the table");
+        }
+
         /// <summary>The pointer rests on its slot all the while: open, it has its tooltip at once; closed again, none, and still hovered.</summary>
         [Test]
         public void DropOpensAndCloses_UnderARestingPointer_TooltipFollows()
@@ -316,6 +331,24 @@ namespace Pit.Tests.UI.Wiki
 
             Assert.That(Shown.Headers.Last(), Is.EqualTo(("One of these, rarely", "0.1%")));
             Assert.That(Shown.RareSlots.Select(slot => slot.Item), Is.EqualTo(new[] { default, new ContentId("iron_helmet") }));
+        }
+
+        [Test]
+        public void RareSlot_Click_OpensTheItem()
+        {
+            AddRareList();
+            _stage = new WikiWindowStage(_content);
+            _stage.Player.Meet(Rat);
+            _stage.Player.FindDrop(Rat, "iron_helmet");
+            var view = _stage.OpenOn(Rat);
+
+            Shown.Panel.Click(Shown.RareSlots[0]);
+            Shown.Refresh();
+            Assert.That(view.EnemyPage.gameObject.activeInHierarchy, Is.True, "a closed slot does nothing");
+
+            Shown.Panel.Click(Shown.RareSlots[1]);
+            Shown.Refresh();
+            Assert.That((view.ItemPage.gameObject.activeInHierarchy, view.ItemPage.Name.text), Is.EqualTo((true, ItemName("iron_helmet"))));
         }
 
         /// <summary>A drop that opens while the page is shown is drawn on it.</summary>

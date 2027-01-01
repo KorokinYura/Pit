@@ -68,6 +68,12 @@ namespace Pit.UI.Wiki
             }
         }
 
+        /// <summary>Scrolled by the fewest whole rows that show this place of so many; drawn at the next <see cref="Draw"/>.</summary>
+        public void Reveal(int place, int count)
+        {
+            _list.Reveal(place, count);
+        }
+
         /// <summary>Back to its top.</summary>
         public void Rewind()
         {

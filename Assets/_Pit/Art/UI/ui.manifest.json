@@ -8344,7 +8344,7 @@
       ],
       "item": [
         "Made at the forge",
-        "Sold in the shop",
+        "Sold at",
         "Dropped by",
         "Quests",
         "Dismantling",
@@ -8361,7 +8361,7 @@
         "right": 0,
         "color": "digits"
       },
-      "dismantling": "Dismantling equipment gives it.",
+      "dismantling": "Dismantling equipment of rank 1 or higher gives it.",
       "noSource": {
         "text": "No known source.",
         "color": "disabled",

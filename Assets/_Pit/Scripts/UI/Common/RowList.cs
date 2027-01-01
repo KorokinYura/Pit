@@ -64,12 +64,8 @@ namespace Pit.UI.Common
         /// </summary>
         public bool Place(int count, uint version, ContentId chosen)
         {
+            Size(count);
             var content = _scroll.content;
-            if (!Mathf.Approximately(content.sizeDelta.y, count * _pitch))
-            {
-                content.sizeDelta = new Vector2(content.sizeDelta.x, count * _pitch);
-            }
-
             int lastFirst = Math.Max(count - _rows.Count, 0);
             int firstRow = Mathf.RoundToInt(content.anchoredPosition.y / _pitch);
             if (firstRow > lastFirst || firstRow < 0)
@@ -120,6 +116,23 @@ namespace Pit.UI.Common
             return true;
         }
 
+        /// <summary>
+        /// The content's height for a count of places, then the list scrolled by the fewest whole rows that bring a place into
+        /// the shown ones; one that is shown leaves it still. Placed again at the next place.
+        /// </summary>
+        public void Reveal(int place, int count)
+        {
+            Size(count);
+            var content = _scroll.content;
+            int scrolled = Mathf.RoundToInt(content.anchoredPosition.y / _pitch);
+            int firstRow = Math.Clamp(scrolled, Math.Max(place - _rows.Count + 1, 0), place);
+            if (firstRow != scrolled)
+            {
+                _scroll.StopMovement();
+                content.anchoredPosition = new Vector2(content.anchoredPosition.x, firstRow * _pitch);
+            }
+        }
+
         /// <summary>Back to its top; placed again at the next place.</summary>
         public void Rewind()
         {
@@ -143,6 +156,15 @@ namespace Pit.UI.Common
             _firstRow = -1;
             _chosen = default;
             _scroll.Rewind();
+        }
+
+        private void Size(int count)
+        {
+            var content = _scroll.content;
+            if (!Mathf.Approximately(content.sizeDelta.y, count * _pitch))
+            {
+                content.sizeDelta = new Vector2(content.sizeDelta.x, count * _pitch);
+            }
         }
     }
 }

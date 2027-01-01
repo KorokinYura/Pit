@@ -16,7 +16,7 @@ namespace Pit.UI.Wiki
     /// </summary>
     public sealed class ItemPage : WikiPage
     {
-        private const string FromDismantling = "Dismantling equipment gives it.";
+        private const string FromDismantling = "Dismantling equipment of rank 1 or higher gives it.";
         private const string NoSource = "No known source.";
 
         [Tooltip("The big slot's background, tinted by the rarity.")]
@@ -132,15 +132,17 @@ namespace Pit.UI.Wiki
         {
             if (_facts.IsSold(item))
             {
-                AddSource("Sold in the shop");
+                AddSource("Sold at");
                 Column.AddLine().ShowPlain(_config.NameOf(BuildingKind.Shop));
             }
         }
 
+        /// <summary>The open ones, the likeliest first, then the closed ones: a closed line between two chances would tell its own.</summary>
         private void AddEnemies(ContentId item)
         {
             var sources = _facts.DroppedBy(item);
             bool hasHeader = false;
+            int closed = 0;
             for (int i = 0; i < sources.Count; i++)
             {
                 var enemy = sources[i].EnemyId;
@@ -155,15 +157,19 @@ namespace Pit.UI.Wiki
                     AddSource("Dropped by", "Chance per kill");
                 }
 
-                var line = Column.AddLine();
                 if (_knowledge.IsMet(enemy) && _knowledge.IsDropOpen(enemy, item))
                 {
-                    line.ShowLink(_assets.EnemyName(enemy), enemy, WikiTab.Enemies, _chances.Of(sources[i].Chance));
+                    Column.AddLine().ShowLink(_assets.EnemyName(enemy), enemy, WikiTab.Enemies, _chances.Of(sources[i].Chance));
                 }
                 else
                 {
-                    line.ShowClosed(WikiEntry.ClosedValue);
+                    closed++;
                 }
+            }
+
+            for (int i = 0; i < closed; i++)
+            {
+                Column.AddLine().ShowClosed(WikiEntry.ClosedValue);
             }
         }
 

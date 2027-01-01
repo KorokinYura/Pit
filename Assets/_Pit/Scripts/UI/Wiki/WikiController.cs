@@ -44,7 +44,7 @@ namespace Pit.UI.Wiki
 
         private TabEntries Shown => EntriesOf(_tab);
 
-        /// <summary>Where every link leads: the entry on its tab, the search and the filter cleared when they hide it. A closed entry is left alone.</summary>
+        /// <summary>Where every link leads: the entry on its tab, the search and the filter cleared when they hide it, its row scrolled into view. A closed entry is left alone.</summary>
         public void Open(ContentId enemyOrItem, WikiTab tab)
         {
             var entries = EntriesOf(tab);
@@ -58,6 +58,14 @@ namespace Pit.UI.Wiki
             {
                 _view.ListOf(tab).Search.Show(entries.Search);
                 _view.ListOf(tab).Rewind();
+            }
+
+            // What is listed now, before the place is taken from it.
+            entries.Gather(_knowledge.OpenVersion);
+            int place = entries.FindChosen();
+            if (place >= 0)
+            {
+                _view.ListOf(tab).Reveal(place, entries.Entries.Count);
             }
 
             SwitchTo(tab);
@@ -97,8 +105,14 @@ namespace Pit.UI.Wiki
             Frame();
         }
 
+        /// <summary>Another category shows its list from the top; the chosen one clicked again keeps the scroll.</summary>
         private void FilterBy(ItemCategory category)
         {
+            if (category == _items.Filter)
+            {
+                return;
+            }
+
             _items.FilterBy(category);
             _view.Items.Rewind();
             Frame();

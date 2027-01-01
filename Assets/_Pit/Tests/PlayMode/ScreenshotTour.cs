@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text;
 using NUnit.Framework;
 using Pit.App;
 using Pit.Commands;
@@ -546,8 +547,9 @@ namespace Pit.Tests.PlayMode
         /// <summary>
         /// The wiki on the page of an enemy with many drops and a rare list, on that of an enemy of a clan, scrolled down to its two
         /// rare lists, and on the page of an item that comes from many places. Each time the player has met one enemy alone and
-        /// found part of its drops, so open lines stand beside closed ones. The quest log and what the player has met and found
-        /// are put back after.
+        /// found part of its drops, so open lines stand beside closed ones. Then, by a link, the page of an item made at the forge,
+        /// with the village closed, which would open every ingredient. The quest log, the village, the recipes and what the
+        /// player has met and found are put back after.
         /// </summary>
         [UnityTest]
         public IEnumerator Wiki()
@@ -578,7 +580,7 @@ namespace Pit.Tests.PlayMode
             Assert.That(view.EnemyPage.Killed.text, Is.EqualTo("Killed: 56"));
             // The page's first lines are the clan's, the enemy itself among them.
             var clan = facts.ClanOf(member);
-            var helpers = view.Details.GetComponentsInChildren<WikiLineView>().Where(line => line is not DropRowView).Take(clan.Count);
+            var helpers = view.Details.GetComponentsInChildren<WikiLineView>().Take(clan.Count);
             Assert.That(helpers.Select(line => line.Name.Text.text == WikiEntry.ClosedName), Is.EqualTo(clan.Select(helper => helper != member)).And.Some.True, "only itself is open");
             AssertRareOpenAndClosed(view.Details);
             view.Details.Scroll.verticalNormalizedPosition = 0f;
@@ -600,8 +602,46 @@ namespace Pit.Tests.PlayMode
             view.Items.Search.Field.text = "";
             yield return Frames(3);
             Assert.That(view.ItemPage.Name.text, Is.EqualTo(items.ItemName(item)));
-            Assert.That(view.Details.GetComponentsInChildren<WikiLineView>().Select(line => line.Name.Text.text == WikiEntry.ClosedName).Distinct().Count(), Is.EqualTo(2), "open lines and closed ones");
+            Assert.That(view.Details.GetComponentsInChildren<ValueLineView>().Select(line => line.Name.Text.text == WikiEntry.ClosedName).Distinct().Count(), Is.EqualTo(2), "open lines and closed ones");
             yield return ShootWindow(WindowId.Wiki, Entity.Null, "174-wiki-item");
+
+            // Of those a new game can make of several things, the one with the longest card, a set's piece if there is one.
+            var words = _game.Container.Resolve<ItemText>();
+            var body = new StringBuilder();
+            int LengthOf(ContentId id)
+            {
+                words.WriteBody(body, new ShownItem(id));
+                return body.Length;
+            }
+
+            var forged = items.ItemIds.Where(id => facts.CanBeGot(id) && facts.RecipesFor(id).Any(recipe => facts.IngredientsOf(recipe).Count > 1)).OrderByDescending(LengthOf).First();
+            var recipe = facts.RecipesFor(forged).First(candidate => facts.IngredientsOf(candidate).Count > 1);
+            var ingredient = facts.IngredientsOf(recipe)[0].Item;
+            FindAlone(forged, ingredient);
+            if (!knowledge.IsRecipeKnown(recipe))
+            {
+                LearnForThePicture(recipe);
+            }
+
+            CloseVillage();
+            yield return _game.NextTick();
+            Click(view.Filters[0]);
+            view.Items.Search.Field.text = items.ItemName(ingredient);
+            yield return Frames(3);
+            yield return ChooseEntry(view.Items, ingredient);
+            view.Items.Search.Field.text = "";
+            yield return Frames(3);
+            Click(view.Details.GetComponentsInChildren<LinkView>().First(link => link.Target == forged));
+            yield return Frames(3);
+            Assert.That(view.ItemPage.Name.text, Is.EqualTo(items.ItemName(forged)));
+            Assert.That(view.Items.Rows.Single(row => row.gameObject.activeSelf && row.Entry == forged).Button.IsChosen, Is.True, "its row is shown and chosen");
+            Assert.That(view.Details.GetComponentsInChildren<DropRowView>().Select(row => row.Name.Target.IsNone).Distinct().Count(), Is.EqualTo(2), "open ingredients and closed ones");
+            if (items.ItemIds.Count(knowledge.IsItemOpen) < view.Items.Rows.Count)
+            {
+                Assert.That(view.Items.Rows.Any(row => row.gameObject.activeSelf && !row.Button.interactable), Is.True, "closed rows after the open ones");
+            }
+
+            yield return ShootWindow(WindowId.Wiki, Entity.Null, "175-wiki-forged-item");
         }
 
         /// <summary>The buttons over the groups, all four there, with the dev tools' wrench and as a release build has them. The quest log and the buttons are put back after.</summary>
@@ -3670,7 +3710,8 @@ namespace Pit.Tests.PlayMode
             using var query = entityManager.CreateEntityQuery(ComponentType.ReadWrite<LearnedRecipe>());
             var known = query.GetSingletonEntity();
             var previous = entityManager.GetBuffer<LearnedRecipe>(known).AsNativeArray().ToArray();
-            _restore += () => entityManager.GetBuffer<LearnedRecipe>(known).CopyFrom(previous);
+            Action undo = () => entityManager.GetBuffer<LearnedRecipe>(known).CopyFrom(previous);
+            _restore = undo + _restore;
             entityManager.GetBuffer<LearnedRecipe>(known).Add(new LearnedRecipe { RecipeId = recipe });
         }
 
@@ -5303,17 +5344,45 @@ namespace Pit.Tests.PlayMode
         /// <summary>A setup shortcut: the player has met this enemy only and found these of its drops, which opened the items too; the tear-down puts back what was met and found.</summary>
         private void MeetAlone(ContentId enemy, int kills, ContentId[] found)
         {
+            var discoveries = KeepDiscoveries();
+            var itemsBefore = _game.World.EntityManager.GetBuffer<FoundItem>(discoveries, true).AsNativeArray().ToArray();
+            var items = itemsBefore.Concat(found.Select(item => new FoundItem { ItemId = item })).Distinct().ToArray();
+            WriteDiscoveries(discoveries, new[] { new MetEnemy { EnemyId = enemy, Kills = kills } }, found.Select(item => new FoundDrop { EnemyId = enemy, ItemId = item }).ToArray(), items);
+        }
+
+        /// <summary>A setup shortcut: the player has met nobody and found these items only; the tear-down puts back what was met and found.</summary>
+        private void FindAlone(params ContentId[] found)
+        {
+            WriteDiscoveries(KeepDiscoveries(), Array.Empty<MetEnemy>(), Array.Empty<FoundDrop>(), found.Select(item => new FoundItem { ItemId = item }).ToArray());
+        }
+
+        /// <summary>The entity of what the player has met and found, which the tear-down puts back.</summary>
+        private Entity KeepDiscoveries()
+        {
             var entityManager = _game.World.EntityManager;
             using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<Discoveries>());
             var discoveries = query.GetSingletonEntity();
             var metBefore = entityManager.GetBuffer<MetEnemy>(discoveries, true).AsNativeArray().ToArray();
             var foundBefore = entityManager.GetBuffer<FoundDrop>(discoveries, true).AsNativeArray().ToArray();
             var itemsBefore = entityManager.GetBuffer<FoundItem>(discoveries, true).AsNativeArray().ToArray();
-            var items = itemsBefore.Concat(found.Select(item => new FoundItem { ItemId = item })).Distinct().ToArray();
-            WriteDiscoveries(discoveries, new[] { new MetEnemy { EnemyId = enemy, Kills = kills } }, found.Select(item => new FoundDrop { EnemyId = enemy, ItemId = item }).ToArray(), items);
             Action undo = () => WriteDiscoveries(discoveries, metBefore, foundBefore, itemsBefore);
             // Before the earlier ones, so of several calls the first one's state, the player's, is the last put back.
             _restore = undo + _restore;
+            return discoveries;
+        }
+
+        /// <summary>A setup shortcut: the village isn't open yet, as in a new game; the tear-down opens it again.</summary>
+        private void CloseVillage()
+        {
+            var entityManager = _game.World.EntityManager;
+            var assets = _game.Container.Resolve<ContentAssetIndex>();
+            using var query = entityManager.CreateEntityQuery(ComponentType.ReadWrite<OpenedLocation>());
+            var locations = query.GetSingletonEntity();
+            var before = entityManager.GetBuffer<OpenedLocation>(locations, true).AsNativeArray().ToArray();
+            Action undo = () => entityManager.GetBuffer<OpenedLocation>(locations).CopyFrom(before);
+            _restore = undo + _restore;
+            var others = before.Where(place => !(assets.TryGetLocation(place.LocationId, out var asset) && asset.IsHub)).ToArray();
+            entityManager.GetBuffer<OpenedLocation>(locations).CopyFrom(others);
         }
 
         /// <summary>A click on an open entry's row of the wiki, its page drawn.</summary>

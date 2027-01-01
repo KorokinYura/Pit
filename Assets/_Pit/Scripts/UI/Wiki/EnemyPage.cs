@@ -251,6 +251,7 @@ namespace Pit.UI.Wiki
             }
         }
 
+        /// <summary>The open ones in the table's order, then the closed ones: a table goes from likely to rare, so a closed drop's place would tell its chance.</summary>
         private void AddDrops(ContentId enemy)
         {
             var drops = _facts.DropsOf(enemy);
@@ -260,18 +261,23 @@ namespace Pit.UI.Wiki
             }
 
             Column.AddHeader("Drops", "Chance per kill");
+            int closed = 0;
             for (int i = 0; i < drops.Count; i++)
             {
                 var drop = drops[i];
-                var row = Column.AddDrop();
                 if (_knowledge.IsDropOpen(enemy, drop.ItemId))
                 {
-                    row.Show(drop.ItemId, _assets.ItemName(drop.ItemId), ValueOf(drop));
+                    Column.AddDrop().Show(drop.ItemId, _assets.ItemName(drop.ItemId), ValueOf(drop));
                 }
                 else
                 {
-                    row.ShowClosed();
+                    closed++;
                 }
+            }
+
+            for (int i = 0; i < closed; i++)
+            {
+                Column.AddDrop().ShowClosed();
             }
         }
 
