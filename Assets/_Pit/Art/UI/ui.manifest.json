@@ -5987,7 +5987,7 @@
     }
   },
   "confirm": {
-    "w": 200,
+    "w": 252,
     "h": 92,
     "coords": "x and y in the content rect (window.content), w and h of the whole window",
     "sprite": "window",
@@ -5995,7 +5995,7 @@
       "y": 4,
       "lineH": 12,
       "lines": 3,
-      "note": "centered, wrapped; the title band names the action; three lines since v16 (M5: the Dismantle question with its enhanced-items sentence), the dialog 12 px taller"
+      "note": "centered, wrapped; the title band names the action; the Dismiss question's longest name and its second line set the width"
     },
     "buttons": {
       "labels": [
@@ -6888,7 +6888,7 @@
         },
         "note": "UiConfig.TavernRows rows, scrolled by whole rows (RowList, PixelScroll)"
       },
-      "emptyState": "an empty list: the backdrop alone (no drawing, no plate), the editor's rows hidden, Reset and Apply off"
+      "emptyState": "an empty list: the backdrop alone (no drawing, no plate), the editor's rows hidden, Dismiss, Reset and Apply off"
     },
     "portrait": {
       "x": 158,
@@ -7083,6 +7083,20 @@
       "widest": "Characters: 100 / 100",
       "note": "on Hire, over the price: every character the player has, the dead too, of SimConfig.CharacterLimit"
     },
+    "dismiss": {
+      "x": 378,
+      "y": 246,
+      "w": 124,
+      "h": 18,
+      "label": "Dismiss",
+      "sprites": [
+        "button",
+        "button_hover",
+        "button_pressed",
+        "button_disabled"
+      ],
+      "note": "on Appearance, under the editor's rows and apart from Reset and Apply: it can't be undone; off with the reason in its tooltip"
+    },
     "bottom": {
       "y": 288,
       "h": 20,
@@ -7116,7 +7130,7 @@
       "color": "warning",
       "done": "success",
       "widest": "No such look: an unknown option, or a beard on a female body.",
-      "note": "the window's line along the bottom strip, left of the buttons: refusals, 'Hired: <name>.', 'Look changed: <name>.'; every text the window can say fits both widths with the game font (preview_m5b.check_layout); a longer one is cut with an ellipsis, whole in its tooltip"
+      "note": "the window's line along the bottom strip, left of the buttons: refusals, 'Hired: <name>.', 'Look changed: <name>.', 'Dismissed: <name>.'; every text the window can say fits both widths with the game font (preview_m5b.check_layout); a longer one is cut with an ellipsis, whole in its tooltip"
     }
   },
   "settings": {

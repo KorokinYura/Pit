@@ -61,7 +61,7 @@ namespace Pit.Sim.Quests
             var living = new LivingUnits(SystemAPI.GetComponentLookup<Team>(true), SystemAPI.GetComponentLookup<Dead>(true), state.EntityManager);
             var givers = new QuestGivers(new TalkRule(config), living, _npcs, SystemAPI.GetComponentLookup<Npc>(true), SystemAPI.GetComponentLookup<LocalTransform>(true), SystemAPI.GetComponentLookup<BodyRadius>(true));
             var persistentIds = SystemAPI.GetComponentLookup<PersistentId>(true);
-            var progress = new ObjectiveProgress(new InventoryEditor(SystemAPI.GetBufferLookup<InventorySlot>(true)[stashEntity], content), _characters, SystemAPI.GetBufferLookup<EquipmentSlot>(true), SystemAPI.GetBufferLookup<KnownSkill>(true), SystemAPI.GetSingleton<PlayerWallet>().HiredCount, content);
+            var progress = new ObjectiveProgress(new InventoryEditor(SystemAPI.GetBufferLookup<InventorySlot>(true)[stashEntity], content), _characters, SystemAPI.GetBufferLookup<EquipmentSlot>(true), SystemAPI.GetBufferLookup<KnownSkill>(true), content);
             var logs = SystemAPI.GetBufferLookup<ActiveQuest>();
             var completedLogs = SystemAPI.GetBufferLookup<CompletedQuest>();
             var inventories = SystemAPI.GetBufferLookup<InventorySlot>();

@@ -11,9 +11,9 @@
   - **wear** an item: some character wears it now;
   - **learn a skill**: some character knows one its class didn't start with;
   - **craft** with an item N times **[Yura]**: each run of any recipe that takes it;
-  - **hire**: the player has hired N characters in all, those of before the quest and those gone since too;
+  - **hire**: the player has N characters, the dead too;
   - **visit** a location together: N living members of one group stand in it at once. The hub can't be named.
-- Worn items, learned skills, levels and brought items count as they are now, also from before the quest was taken, and are checked again at the claim. Kills, talks, hits, crafts and visits count from the take on, a visit with the most who stood there together; but a training quest that names an enemy's location starts with those of them that lie dead there and haven't come back, so nobody waits for a king killed too early.
+- Worn items, learned skills, levels, characters and brought items count as they are now, also from before the quest was taken, and are checked again at the claim. Kills, talks, hits, crafts and visits count from the take on, a visit with the most who stood there together; but a training quest that names an enemy's location starts with those of them that lie dead there and haven't come back, so nobody waits for a king killed too early.
 - Only kills credited to the player count, by the same rule as kill rewards (a character in a group; see characters).
 - Progress is visible live per objective. The reward is given only when the player claims it. The progress is counted again on every tick something it depends on changed (a kill, a talk, a craft, a hit or a visit it asks for, the stash, a character's level, gear or skills, the quests taken) and kept as it was otherwise, so a quiet tick touches neither the quest log nor the stash; a refused take, claim or abandon changes nothing either.
 - A quest's name and description, and the enemy names its objectives show, are fields of the content (`QuestAsset.DisplayName`, `QuestAsset.Description`, `EnemyAsset.DisplayName`), shown as written; the rules never read them. **[builder]**

@@ -42,5 +42,8 @@ namespace Pit.Commands
 
         /// <summary>Anywhere; the whole look at once, of the content's options (no beard on a female body).</summary>
         void SetAppearance(Entity character, Appearance appearance);
+
+        /// <summary>In the hub; the character is gone for good and what it carries and wears goes to the stash.</summary>
+        void Dismiss(Entity character);
     }
 }

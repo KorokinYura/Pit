@@ -208,7 +208,7 @@ namespace Pit.Tests.UI.Tavern
             var parts = new Component[]
             {
                 view.HubHeader, view.HubScroll, view.HubScroll.verticalScrollbar, view.Portrait, view.Plate, view.LookRows.HairLeft, view.LookRows.HairRight,
-                view.LookRows.HairBox, view.LookRows.BeardLeft, view.LookRows.BeardRight, view.LookRows.BeardBox, view.LookRows.RandomLook, view.LooksMessage, view.Reset, view.Apply,
+                view.LookRows.HairBox, view.LookRows.BeardLeft, view.LookRows.BeardRight, view.LookRows.BeardBox, view.LookRows.RandomLook, view.LooksMessage, view.Reset, view.Apply, view.Dismiss,
             };
             Assert.That(view.LookRows.Bodies.Select(body => body.gameObject.activeSelf).Append(view.LookRows.Labels[LookRowsView.BodyRow].gameObject.activeSelf), Has.All.False, "no body row");
             foreach (var part in parts.Concat(view.LookRows.Labels.Skip(LookRowsView.HairRow)).Concat(view.LookRows.Swatches.Where(swatch => swatch.gameObject.activeSelf)))
@@ -238,6 +238,12 @@ namespace Pit.Tests.UI.Tavern
             _stage.Leave(rows[0].ClassTip);
             AssertFits(view.Plate, longestName);
             AssertFits(view.LooksMessage, $"Look changed: {longestName}.");
+            AssertFits(view.LooksMessage, $"Dismissed: {longestName}.");
+            foreach (var check in System.Enum.GetValues(typeof(DismissCheck)).Cast<DismissCheck>())
+            {
+                AssertFits(view.LooksMessage, new DismissRule().ReasonOf(check).ToString());
+            }
+
             foreach (string refusal in new[] { RosterRefusals.UnknownLook, RosterRefusals.LookTwice, RosterRefusals.NotACharacter, RosterRefusals.BodyFixed })
             {
                 AssertFits(view.LooksMessage, refusal);
@@ -248,7 +254,7 @@ namespace Pit.Tests.UI.Tavern
             AssertFits(tab, tab.text);
             AssertFits(view.HubEmpty, "No one is in the village.");
             AssertFits(view.HubHeader, view.HubHeader.text);
-            foreach (var button in new[] { view.Reset, view.Apply })
+            foreach (var button in new[] { view.Reset, view.Apply, view.Dismiss })
             {
                 AssertFits(button.Label, button.Label.text);
             }

@@ -69,7 +69,7 @@ namespace Pit.UI.Tavern
         private bool _isClosed;
 
         /// <param name="seed">The window's own randomness: its names and looks.</param>
-        public TavernController(TavernView view, TavernReader reader, TavernNames names, TickClock clock, ISimCommandSender sender, ICharacterCommandSender characters, Rejections rejections, WatchedLocation watched, UiConfig config, IWindowOpener windows, uint seed)
+        public TavernController(TavernView view, TavernReader reader, TavernNames names, TickClock clock, ISimCommandSender sender, ICharacterCommandSender characters, Rejections rejections, WatchedLocation watched, UiConfig config, IWindowOpener windows, ConfirmDialog confirm, DismissReader dismissals, uint seed)
         {
             _view = view;
             _reader = reader;
@@ -80,7 +80,7 @@ namespace Pit.UI.Tavern
             _windows = windows;
             _portrait = view.Look;
             _editor = new LookEditor(reader.Options, isBodyFixed: false);
-            Looks = new LooksPage(view, reader, characters, clock, rejections, config);
+            Looks = new LooksPage(view, reader, characters, clock, rejections, config, confirm, dismissals);
             _hold = new TickHold<ContentId>(clock);
             _line = new WindowLine(config);
             // CreateFromIndex hashes the index and takes any value but uint.MaxValue.
@@ -99,6 +99,7 @@ namespace Pit.UI.Tavern
             view.CharacterClicked = character => Act(() => Looks.Choose(character));
             view.ResetClicked = () => Act(Looks.Reset);
             view.ApplyClicked = () => Act(Looks.Apply);
+            view.DismissClicked = () => Act(Looks.AskToDismiss);
             Frame();
         }
 

@@ -1066,6 +1066,8 @@ namespace Pit.Tests.UI
             Assert.That(view.HubEmpty.horizontalAlignment, Is.EqualTo(HorizontalAlignmentOptions.Center));
             Assert.That(view.HubEmpty.gameObject.activeSelf, Is.False);
             Assert.That(new[] { view.Reset.Label.text, view.Apply.Label.text }, Is.EqualTo(tavern["bottom"]!["looks"]!.Select(label => (string)label!)));
+            Assert.That(view.Dismiss.Label.text, Is.EqualTo((string)tavern["dismiss"]!["label"]!));
+            Assert.That(view.DismissTip.gameObject, Is.SameAs(view.Dismiss.gameObject));
             Assert.That(view.LooksMessageTip.Name, Is.SameAs(view.LooksMessage));
             Assert.That(view.LooksMessage.overflowMode, Is.EqualTo(TextOverflowModes.Ellipsis));
             Assert.That(view.LookRows.name, Is.EqualTo("Editor"));
@@ -1305,6 +1307,7 @@ namespace Pit.Tests.UI
                 ["LooksMessage"] = new Rect((float)message["x"]!, (float)message["y"]!, (float)message["wLooks"]!, (float)message["h"]!),
                 ["Reset"] = new Rect(applyX - (float)bottom["gap"]! - looksW, (float)bottom["y"]!, looksW, (float)bottom["h"]!),
                 ["Apply"] = new Rect(applyX, (float)bottom["y"]!, looksW, (float)bottom["h"]!),
+                ["Dismiss"] = Block(tavern["dismiss"]!),
             });
             var empty = hubList["empty"]!;
             AssertParts((RectTransform)view.HubScroll.transform, new Dictionary<string, Rect>

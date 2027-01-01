@@ -103,11 +103,15 @@ namespace Pit.UI.Tavern
         public TMP_Text HubEmpty = null!;
         [Tooltip("How far up the editor's rows sit on Looks (manifest tavern.editor rowsHire.hair minus rowsLooks.hair).")]
         public float LooksEditorShift;
-        [Tooltip("Looks' line: a refusal, or 'Look changed: <name>.'.")]
+        [Tooltip("Looks' line: a refusal, 'Look changed: <name>.' or 'Dismissed: <name>.'.")]
         public TMP_Text LooksMessage = null!;
         public FullNameTip LooksMessageTip = null!;
         public TextButton Reset = null!;
         public TextButton Apply = null!;
+        [Tooltip("Lets the chosen character go for good, under the editor's rows.")]
+        public TextButton Dismiss = null!;
+        [Tooltip("On Dismiss: why it is off.")]
+        public HoverTip DismissTip = null!;
 
         [Header("Bottom")]
         [Tooltip("The window's line: a refusal, or 'Hired: <name>.'.")]
@@ -142,6 +146,8 @@ namespace Pit.UI.Tavern
         private bool? _isBlank;
         private bool? _canReset;
         private bool? _canApply;
+        private bool? _canDismiss;
+        private string _whyNoDismiss = "";
 
         public TavernTab Tab { get; private set; }
 
@@ -168,6 +174,8 @@ namespace Pit.UI.Tavern
         public Action? ResetClicked { get; set; }
 
         public Action? ApplyClicked { get; set; }
+
+        public Action? DismissClicked { get; set; }
 
         /// <summary>Once, when the view is made: the list's rows, the buttons, the texts' colors.</summary>
         /// <param name="looks">Makes what a portrait draws: the drawing's and each Looks row's head.</param>
@@ -213,6 +221,9 @@ namespace Pit.UI.Tavern
             Reset.onClick.AddListener(() => ResetClicked?.Invoke());
             Apply.Attach(config);
             Apply.onClick.AddListener(() => ApplyClicked?.Invoke());
+            Dismiss.Attach(config);
+            Dismiss.onClick.AddListener(() => DismissClicked?.Invoke());
+            DismissTip.Attach(tooltip, "", "");
             HubHeader.color = config.HotkeyColor;
             HubEmpty.color = config.DisabledTextColor;
             ClassHeader.color = config.HotkeyColor;
@@ -243,6 +254,7 @@ namespace Pit.UI.Tavern
             CharacterClicked = null;
             ResetClicked = null;
             ApplyClicked = null;
+            DismissClicked = null;
             _classes.Forget();
             _hub.Forget();
             Name.Forget();
@@ -268,6 +280,8 @@ namespace Pit.UI.Tavern
             _canReset = null;
             _canApply = null;
             DrawLooksButtons(false, false);
+            _canDismiss = null;
+            DrawDismiss(false, "");
             Present(TavernTab.Hire);
         }
 
@@ -368,7 +382,23 @@ namespace Pit.UI.Tavern
             }
         }
 
-        /// <summary>Looks' line: a refusal in the warning color, a done look change in the success color; empty for none.</summary>
+        /// <summary>Dismiss: whether it can be clicked, the tooltip saying why not (empty while held and for no one chosen).</summary>
+        public void DrawDismiss(bool isUsable, string whyNot)
+        {
+            if (isUsable != _canDismiss)
+            {
+                _canDismiss = isUsable;
+                Dismiss.interactable = isUsable;
+            }
+
+            if (!ReferenceEquals(whyNot, _whyNoDismiss))
+            {
+                _whyNoDismiss = whyNot;
+                DismissTip.Say(whyNot, "");
+            }
+        }
+
+        /// <summary>Looks' line: a refusal in the warning color, a done look change or dismissal in the success color; empty for none.</summary>
         public void DrawLooksMessage(string message, bool isSuccess)
         {
             if (string.Equals(message, _looksMessage, StringComparison.Ordinal) && isSuccess == _isLooksMessageSuccess)

@@ -311,6 +311,26 @@ namespace Pit.Tests.UI.Training
             Assert.That(ShownWords(), Is.EqualTo(new[] { "Storehouse: take the weapon", "Select your character", "Groups: add and send" }));
         }
 
+        /// <summary>The companion dismissed before the quest is claimed: the plate asks for one again and says where to hire.</summary>
+        [Test]
+        public void TwoIsACompany_CompanionDismissed_SaysToHireAgain()
+        {
+            Hire();
+            var companion = Panel.Sim.Hire("Mira", "warrior");
+            Recall();
+            Begin(10, new int4(2, 0, 0, 0));
+            Frame();
+            Assert.That(ShownWords(), Has.No.Member("Tavern: hire a companion"), "precondition");
+
+            Panel.Sim.Queue(new DismissCharacterRequest { Character = companion });
+            Panel.Sim.Tick();
+            Frame();
+
+            Assert.That(Panel.Sim.EntityManager.Exists(companion), Is.False, "precondition: gone");
+            Assert.That(_stage.ShownObjectives(), Is.EqualTo(new[] { ("Have 2 characters", "1/2"), ("Go to Fields together", "0/2") }));
+            Assert.That(ShownWords(), Has.Member("Tavern: hire a companion"));
+        }
+
         /// <summary>The key switches the selected character, and nobody is selected in the village until the player does it: both lines share a row.</summary>
         [Test]
         public void TwoIsACompany_NobodySelected_SaysToSelect_ThenTheAutobattleKey()

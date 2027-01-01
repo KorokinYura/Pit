@@ -601,6 +601,28 @@ namespace Pit.Tests.PlayMode
             Shoot("44-tavern-last-class");
         }
 
+        /// <summary>The Appearance tab with a companion in the village, the hero out in the field: its Dismiss button, then what it asks.</summary>
+        [UnityTest]
+        public IEnumerator TavernAppearance()
+        {
+            yield return StartInVillage();
+            HireCompanion(_game.World.EntityManager.GetBuffer<GroupMemberEntry>(_group, true)[0].Character);
+            yield return _game.NextTick();
+            _game.Container.Resolve<BuildingOpeners>().Open(BuildingKind.Tavern);
+            yield return Frames(3);
+            var view = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<Pit.UI.Tavern.TavernView>();
+            Click(view.Tabs[(int)Pit.UI.Tavern.TavernTab.Looks]);
+            yield return ShootWindow(WindowId.Tavern, Entity.Null, "154-tavern-appearance");
+
+            Assert.That(view.Dismiss.interactable, Is.True, "the companion can be dismissed");
+            Click(view.Dismiss);
+            yield return Frames(3);
+            var dialog = _game.Container.Resolve<ConfirmDialog>();
+            Assert.That(dialog.IsOpen, Is.True, "it asks first");
+            Shoot("155-tavern-dismiss");
+            Click(dialog.NoButton);
+        }
+
         /// <summary>Esc with no window to close opens the settings. The first category's lines fit the panel, so its scroll bar is hidden. Then the tooltips of the two switches that share the healing between them.</summary>
         [UnityTest]
         public IEnumerator Settings()

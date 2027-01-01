@@ -403,7 +403,7 @@ namespace Pit.Tests.Support
 
         private TavernWindowFactory CreateTavernFactory()
         {
-            return new TavernWindowFactory(Sim.World, Roster, Clock, Orders, CharacterOrders, Rejections, Assets, Watched, Ui.Config, _rig!.Config, CreateStyler(), Tooltip);
+            return new TavernWindowFactory(Sim.World, Roster, Clock, Orders, CharacterOrders, Rejections, Assets, Watched, Ui.Config, _rig!.Config, CreateStyler(), Tooltip, Parts.Confirm);
         }
 
         private InventoryWindowFactory CreateInventoryFactory()

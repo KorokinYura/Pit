@@ -1030,7 +1030,7 @@ namespace Pit.Tests.UI.Tavern
                 Sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<StatRules>()),
                 Sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<Character>(), ComponentType.ReadOnly<Appearance>(), ComponentType.ReadOnly<EquipmentSlot>()));
             view.Forget();
-            var window = new TavernController(view, reader, names, _stage.Clock, Sent, _stage.CharacterOrders, _stage.Rejections, _stage.Watched, Config, Windows, seed);
+            var window = new TavernController(view, reader, names, _stage.Clock, Sent, _stage.CharacterOrders, _stage.Rejections, _stage.Watched, Config, Windows, _stage.Parts.Confirm, new DismissReader(Sim.World), seed);
             return (view.Name.Text, window.Look);
         }
 

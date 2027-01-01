@@ -7,6 +7,7 @@ using Pit.Sim.Content;
 using Pit.Tests.Support;
 using Pit.UI.Common;
 using Pit.UI.Forge;
+using Pit.UI.Tavern;
 using Pit.UI.Windowing;
 using TMPro;
 using Unity.Entities;
@@ -209,7 +210,11 @@ namespace Pit.Tests.UI
             var lines = (int)JObject.Parse(File.ReadAllText("Assets/_Pit/Art/UI/ui.manifest.json"))["confirm"]!["question"]!["lines"]!;
             Assert.That(dismantle, Does.EndWith("\nEnhanced items lose their levels."), "precondition: the enhanced line");
 
-            foreach (var question in new[] { dismantle, $"Abandon {longest}? Its progress is lost." })
+            // As long a name as a hire takes, in wide letters.
+            string name = string.Concat(Enumerable.Repeat("Wm", Panel.Ui.Config.NameMaxLength)).Substring(0, Panel.Ui.Config.NameMaxLength);
+            string dismiss = new DismissQuestion().Of(name, 99);
+
+            foreach (var question in new[] { dismantle, $"Abandon {longest}? Its progress is lost.", dismiss })
             {
                 Confirm.Ask(_stage.View, "Title", question, () => { });
                 Confirm.Question.ForceMeshUpdate();

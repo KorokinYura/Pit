@@ -53,6 +53,7 @@ namespace Pit.Sim.Roster
             var entries = SystemAPI.GetBufferLookup<GroupMemberEntry>();
             var commands = new EntityCommandBuffer(Allocator.Temp);
             var rejections = new CommandRejections(commands);
+            var leaving = new LeavingMembers(commands, entries, observed);
 
             int activeCount = 0;
             foreach (var member in SystemAPI.Query<RefRO<GroupMember>>().WithAll<Character>())
@@ -96,15 +97,9 @@ namespace Pit.Sim.Roster
                     continue;
                 }
 
-                if (from != Entity.Null && RemoveMember(entries[from], character) == 0)
+                if (from != Entity.Null && leaving.Leave(from, character))
                 {
                     emptied.Add(from);
-                    commands.DestroyEntity(from);
-                    if (from == observed)
-                    {
-                        var observe = commands.CreateEntity();
-                        commands.AddComponent(observe, new ObserveGroupRequest { Group = Entity.Null });
-                    }
                 }
 
                 if (to != Entity.Null)
@@ -172,20 +167,6 @@ namespace Pit.Sim.Roster
 
             placed.Dispose();
             arriving.Dispose();
-        }
-
-        /// <summary>Takes the character out, the others keeping their order, and returns how many are left.</summary>
-        private int RemoveMember(DynamicBuffer<GroupMemberEntry> members, Entity character)
-        {
-            for (int i = members.Length - 1; i >= 0; i--)
-            {
-                if (members[i].Character == character)
-                {
-                    members.RemoveAt(i);
-                }
-            }
-
-            return members.Length;
         }
 
         private NativeArray<OrderedRequest> OrderRequests(ComponentLookup<PersistentId> persistentIds)

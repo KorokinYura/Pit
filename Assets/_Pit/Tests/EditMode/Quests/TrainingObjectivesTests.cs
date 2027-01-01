@@ -191,20 +191,24 @@ namespace Pit.Tests.Quests
             Assert.That(sim.RejectionReasons(), Is.Empty);
         }
 
-        /// <summary>It asks how many were ever hired, so a companion who is gone since still counts, for the claim too.</summary>
+        /// <summary>It asks for the characters there are, not for those ever hired: one dismissed counts no more, for the claim too.</summary>
         [Test]
-        public void Hire_CountsEveryoneEverHired()
+        public void Hire_OneDismissed_GoesBack_ClaimRefused()
         {
             var content = _training.Create(new QuestObjectiveDefinition { Kind = QuestObjectiveKind.Hire, Count = 2 });
             using var sim = new SimTestWorld(content, enemyDecisions: false);
             var hero = _npcs.Crew(sim).Single();
-            sim.HiredCount = 2;
-
+            var other = sim.Hire("other", "warrior");
             Take(sim, hero);
+            Assert.That(Progress(sim).x, Is.EqualTo(2), "precondition");
 
-            Assert.That(Progress(sim).x, Is.EqualTo(2));
+            sim.Queue(new DismissCharacterRequest { Character = other });
+            sim.Tick();
+
+            Assert.That(sim.EntityManager.Exists(other), Is.False, "precondition: gone");
+            Assert.That(Progress(sim).x, Is.EqualTo(1));
             sim.TurnInQuest(Quest, hero);
-            Assert.That(sim.RejectionReasons(), Is.Empty);
+            Assert.That(sim.RejectionReasons(), Is.EqualTo(new[] { QuestRefusals.NotFinished }));
         }
 
         /// <summary>The most that ever stood there is kept, so the claim works from anywhere later.</summary>

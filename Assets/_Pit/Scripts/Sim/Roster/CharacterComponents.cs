@@ -6,7 +6,7 @@ using Unity.Mathematics;
 
 namespace Pit.Sim.Roster
 {
-    /// <summary>A hired character. It lives for the whole game; unit components come and go as it travels.</summary>
+    /// <summary>A hired character. It lives until it is dismissed (DismissCharacterSystem); unit components come and go as it travels.</summary>
     public struct Character : IComponentData
     {
         public ContentId ClassId;

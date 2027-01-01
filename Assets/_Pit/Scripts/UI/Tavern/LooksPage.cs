@@ -4,6 +4,7 @@ using Pit.Presentation.Input;
 using Pit.Presentation.Units;
 using Pit.Sim.Content;
 using Pit.Sim.Items;
+using Pit.Sim.Locations;
 using Pit.Sim.Roster;
 using Pit.UI.Common;
 using Unity.Entities;
@@ -20,7 +21,9 @@ namespace Pit.UI.Tavern
     /// back; Apply, on while the editor's look differs, sends it once and is held until a tick has run. When the hold lets
     /// go, the character's look equal to the one sent says "Look changed: &lt;name&gt;."; otherwise the newest of a look
     /// change's own refusals the window sees is said, and the editor keeps the change. An empty list says so and blanks the
-    /// editor and the drawing. A look change is free (Yura, 2026-12-17): no rule beyond SetAppearanceSystem's.
+    /// editor and the drawing. A look change is free (Yura, 2026-12-17): no rule beyond SetAppearanceSystem's. Dismiss asks
+    /// <see cref="DismissRule"/> once a tick, off with its reason in the tooltip, then the player in the shared dialog; Yes
+    /// asks the rule again for the character the dialog named, whoever is chosen by then, and sends that one.
     /// </summary>
     public sealed class LooksPage
     {
@@ -29,6 +32,11 @@ namespace Pit.UI.Tavern
         private readonly ICharacterCommandSender _sender;
         private readonly Rejections _rejections;
         private readonly TickHold<Entity> _hold;
+        private readonly TickClock _clock;
+        private readonly ConfirmDialog _confirm;
+        private readonly DismissReader _dismissals;
+        private readonly TickHold<Entity> _dismissHold;
+        private readonly OwnReasons _dismissReasons = new OwnReasons(RosterRefusals.DismissGone, RosterRefusals.DismissAway, LocationRefusals.HubClosed, RosterRefusals.DismissReentering, RosterRefusals.DismissDead, RosterRefusals.DismissLast, RosterRefusals.DismissNoRoom);
         private readonly WindowLine _line;
         private readonly OwnReasons _own = new OwnReasons(RosterRefusals.UnknownLook, RosterRefusals.LookTwice, RosterRefusals.NotACharacter, RosterRefusals.BodyFixed);
         private readonly int _helmet = default(EquipmentLayout).SlotOf(EquipmentSlotKind.Helmet);
@@ -50,14 +58,27 @@ namespace Pit.UI.Tavern
         private string _sentName = "";
         private Appearance _sentLook;
         private bool _isWaiting;
+        // The rule's answer for the chosen one and its words, asked again on a new tick or another choice.
+        private DismissCheck _dismissCheck;
+        private string _whyNoDismiss = "";
+        private uint _askedAt;
+        private Entity _askedFor;
+        // The dismissal sent and not decided yet.
+        private Entity _dismissed;
+        private string _dismissedName = "";
+        private bool _isDismissing;
 
-        public LooksPage(TavernView view, TavernReader reader, ICharacterCommandSender sender, TickClock clock, Rejections rejections, UiConfig config)
+        public LooksPage(TavernView view, TavernReader reader, ICharacterCommandSender sender, TickClock clock, Rejections rejections, UiConfig config, ConfirmDialog confirm, DismissReader dismissals)
         {
             _view = view;
             _reader = reader;
             _sender = sender;
             _rejections = rejections;
+            _clock = clock;
+            _confirm = confirm;
+            _dismissals = dismissals;
             _hold = new TickHold<Entity>(clock);
+            _dismissHold = new TickHold<Entity>(clock);
             _line = new WindowLine(config);
             Editor = new LookEditor(reader.Options, isBodyFixed: true);
         }
@@ -120,11 +141,32 @@ namespace Pit.UI.Tavern
             _view.DrawLooksButtons(true, false);
         }
 
+        /// <summary>Asks the player whether the chosen character shall go, while the simulation would take it and nothing is held.</summary>
+        public void AskToDismiss()
+        {
+            if (_chosen == null || _dismissHold.IsAny || _dismissals.Check(_chosen.Character, _reader.Snapshot.Value.CharacterCount) != DismissCheck.Allowed)
+            {
+                return;
+            }
+
+            // The one asked about: another may be chosen by the answer.
+            var character = _chosen.Character;
+            string name = _chosen.Name;
+            _confirm.Ask(_view, DismissQuestion.Title, new DismissQuestion().Of(name, _chosen.Level), () => Dismiss(character, name));
+        }
+
+        /// <summary>The sent orders, once their holds let go (on either tab): first the look change, then the dismissal.</summary>
+        public void Decide()
+        {
+            DecideLook();
+            DecideDismissal();
+        }
+
         /// <summary>
-        /// The sent look change, once its hold let go (on either tab): the character wearing the look sent says so; otherwise
+        /// The sent look change: the character wearing the look sent says so; otherwise
         /// the change's own words among the tick's rejections (none when they were lost in a frame that ran several ticks).
         /// </summary>
-        public void Decide()
+        private void DecideLook()
         {
             if (!_isWaiting || _hold.IsAny)
             {
@@ -139,6 +181,42 @@ namespace Pit.UI.Tavern
             }
 
             _line.Say(_own.NewestIn(_rejections.Reasons) ?? "", false);
+        }
+
+        /// <summary>The sent dismissal: the character gone says so; otherwise the dismissal's own words among the tick's rejections.</summary>
+        private void DecideDismissal()
+        {
+            if (!_isDismissing || _dismissHold.IsAny)
+            {
+                return;
+            }
+
+            _isDismissing = false;
+            if (!_reader.TryLookOf(_dismissed, out _))
+            {
+                _line.Say(TavernTexts.Dismissed + _dismissedName + ".", true);
+                return;
+            }
+
+            _line.Say(_dismissReasons.NewestIn(_rejections.Reasons) ?? "", false);
+        }
+
+        /// <summary>The player's Yes. The world may have changed under the question: what the simulation would refuse now is said, not sent.</summary>
+        private void Dismiss(Entity character, string name)
+        {
+            var check = _dismissals.Check(character, _reader.Snapshot.Value.CharacterCount);
+            if (check != DismissCheck.Allowed)
+            {
+                _line.Say(new DismissRule().ReasonOf(check).ToString(), false);
+                return;
+            }
+
+            _dismissed = character;
+            _dismissedName = name;
+            _sender.Dismiss(character);
+            _dismissHold.Hold(character);
+            _isDismissing = true;
+            _view.DrawDismiss(false, "");
         }
 
         /// <summary>One frame on Looks: the hub read, the chosen one kept or the first chosen, then everything drawn that changed.</summary>
@@ -183,7 +261,32 @@ namespace Pit.UI.Tavern
 
             bool isChanged = _chosen != null && !Editor.Look.Equals(_chosen.Look);
             _view.DrawLooksButtons(isChanged, isChanged && !_hold.IsAny);
+            DrawDismiss();
             _view.DrawLooksMessage(_line.Text, _line.IsSuccess);
+        }
+
+        /// <summary>Off for no one and while a dismissal is held, or with the rule's reason while the simulation would refuse it.</summary>
+        private void DrawDismiss()
+        {
+            if (_chosen == null || _dismissHold.IsAny)
+            {
+                _view.DrawDismiss(false, "");
+                return;
+            }
+
+            if (_askedFor != _chosen.Character || _askedAt != _clock.Tick)
+            {
+                _askedFor = _chosen.Character;
+                _askedAt = _clock.Tick;
+                var check = _dismissals.Check(_askedFor, _reader.Snapshot.Value.CharacterCount);
+                if (check != _dismissCheck)
+                {
+                    _dismissCheck = check;
+                    _whyNoDismiss = check == DismissCheck.Allowed ? "" : new DismissRule().ReasonOf(check).ToString();
+                }
+            }
+
+            _view.DrawDismiss(_dismissCheck == DismissCheck.Allowed, _whyNoDismiss);
         }
 
         private void ChooseListed(HubCharacter listed)

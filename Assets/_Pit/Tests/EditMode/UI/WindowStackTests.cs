@@ -522,6 +522,25 @@ namespace Pit.Tests.UI
             Assert.That(_stack.PositionCount, Is.EqualTo(1), "both of the gone character's places, the other's kept");
         }
 
+        /// <summary>A character dismissed with its windows closed: its places go when the next one is stored.</summary>
+        [Test]
+        public void Positions_CharacterGoneWithNoWindowOpen_DroppedAtTheNextPlace()
+        {
+            foreach (var id in new[] { _inventory, _skills })
+            {
+                _stage.DragTitle(Open(id, _hero).View, new Vector2(40f, -20f));
+                _stack.Close(id, _hero);
+            }
+
+            _stage.DragTitle(Open(_global).View, new Vector2(40f, -20f));
+            _stage.World.EntityManager.DestroyEntity(_hero);
+            _stack.Refresh(0f);
+
+            _stage.DragTitle(Open(_inventory, _other).View, new Vector2(40f, -20f));
+
+            Assert.That(_stack.PositionCount, Is.EqualTo(2), "the global window's and the other's");
+        }
+
         [Test]
         public void Open_IdWithoutFactory_Throws()
         {
