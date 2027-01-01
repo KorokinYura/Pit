@@ -8,6 +8,7 @@
 - **Enemies.** Every enemy type the player has met gets an entry. **[Yura]** Met is the first hit between it and one of the player's characters, either way, damage over time too, or its first counted kill. The training dummy has no entry.
 - **Kills** of each type by the player's characters are counted. **[Yura]** They count by the rule of the kill rewards, for all characters together and for good.
 - **A place that a new game can't reach** (it isn't open, and no quest that is still given, no passage and not the game's start leads there, such as the old field) is left out, and so is an enemy that lives only in such places and wasn't met.
+- **An item that a new game can't get** is left out until it is open. It can be got if an enemy in a place a new game can reach drops it, the shop sells it, a quest that is still given or dismantling gives it, a character starts with it, or a recipe the player can learn makes it of ingredients that can all be got.
 - **A drop** opens when that item first drops from that enemy by a counted kill, picked up or not.
 - **Items.** An item opens, for good, once a character's bag or equipment or the stash has held it, or once it dropped from an enemy as above. From the moment the village is open, so are the shop's goods and the results and ingredients of the recipes the player knows; before it none of these opens an item.
 - **"Show all"**, a checkbox in the editor and the test builds only, opens everything while it is on, also what a new game can't reach. **[Yura]** It changes nothing that is saved and is off at every start.
