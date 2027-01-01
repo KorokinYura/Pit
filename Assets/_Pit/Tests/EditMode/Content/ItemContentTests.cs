@@ -329,7 +329,7 @@ namespace Pit.Tests.Content
             }
         }
 
-        /// <summary>Meat from every boar, young or grown; a grown one leaves a tusk or leather now and then.</summary>
+        /// <summary>Meat from every boar, young or grown; a grown one leaves a tusk or leather now and then, and rarely a crystal.</summary>
         [Test]
         public void ShippedFieldsBeasts_TheirLoot()
         {
@@ -337,7 +337,7 @@ namespace Pit.Tests.Content
 
             Assert.That(EntriesOf("young_boar"), Is.EqualTo(new[] { ("boar_meat", 1000, 1, 1) }));
             Assert.That(EntriesOf("wild_dog"), Is.EqualTo(new[] { ("torn_collar", 1000, 1, 1) }));
-            Assert.That(EntriesOf("boar"), Is.EqualTo(new[] { ("boar_meat", 1000, 1, 1), ("boar_tusk", 400, 1, 1), ("leather", 300, 1, 1) }));
+            Assert.That(EntriesOf("boar"), Is.EqualTo(new[] { ("boar_meat", 1000, 1, 1), ("boar_tusk", 400, 1, 1), ("leather", 300, 1, 1), ("crystal", 5, 1, 1) }));
             var things = new[] { "boar_meat", "torn_collar", "boar_tusk" }.Select(key => content.Items.Find(item => item.Key == key)).Select(item => (item.Kind, item.Price, item.IsSellable));
             Assert.That(things, Is.EqualTo(new[] { (ItemKind.Resource, 8, true), (ItemKind.Trophy, 12, true), (ItemKind.Trophy, 20, true) }));
 
@@ -1388,6 +1388,85 @@ namespace Pit.Tests.Content
             Assert.That(dropped, Is.EqualTo(new[] { ("rat_king_loot", 50) }));
             var always = content.LootTables.Single(table => table.Key == "rat_king_loot").Entries.Where(entry => entry.Item is "iron_ore" or "leather");
             Assert.That(always.Select(entry => (entry.Item, entry.ChancePermille, entry.Min, entry.Max)), Is.EquivalentTo(new[] { ("iron_ore", 1000, 1, 2), ("leather", 1000, 1, 2) }));
+        }
+
+        /// <summary>
+        /// The top step of rank 0 is made of Greywatch steel, a part that can't be sold and drops nowhere yet, of iron ingots, refined
+        /// from iron ore by a recipe known from the start, and of treated leather.
+        /// </summary>
+        [Test]
+        public void GreywatchSteel_APartOfItsWeapons_WithIronIngots()
+        {
+            var content = new ShippedContent().Create();
+            var steel = content.Items.Single(item => item.Key == "greywatch_steel");
+            var fang = content.Items.Single(item => item.Key == "kings_fang");
+            var ingot = content.Items.Single(item => item.Key == "iron_ingot");
+            var leather = content.Items.Single(item => item.Key == "treated_leather");
+
+            Assert.That((steel.Kind, steel.MaxStack, steel.Price, steel.IsSellable), Is.EqualTo((ItemKind.Part, fang.MaxStack, 50, false)));
+            Assert.That((ingot.Kind, ingot.MaxStack, ingot.Price, ingot.IsSellable), Is.EqualTo((ItemKind.Resource, leather.MaxStack, 15, true)));
+
+            var refining = content.Recipes.Single(recipe => recipe.Key == "iron_ingot");
+            Assert.That((refining.Result, refining.ResultCount, refining.IsKnownFromStart), Is.EqualTo(("iron_ingot", 1, true)));
+            Assert.That(refining.Ingredients.Select(ingredient => (ingredient.Item, ingredient.Count)), Is.EqualTo(new[] { ("iron_ore", 5) }));
+
+            var recipes = content.Recipes.Where(recipe => recipe.Ingredients.Any(ingredient => ingredient.Item == "greywatch_steel")).ToList();
+            Assert.That(recipes.Select(recipe => (recipe.Key, recipe.Result, recipe.ResultCount)), Is.EquivalentTo(_steps[3].Select(key => (key, key, 1))));
+            foreach (var recipe in recipes)
+            {
+                Assert.That((recipe.IsKnownFromStart, recipe.IsKnownToOldSaves), Is.EqualTo((false, false)), recipe.Key);
+                Assert.That(recipe.Ingredients.Select(ingredient => (ingredient.Item, ingredient.Count)), Is.EqualTo(new[] { ("greywatch_steel", 1), ("iron_ingot", 5), ("treated_leather", 3) }), recipe.Key);
+            }
+
+            var dropped = content.LootTables.SelectMany(table => table.Rolls.SelectMany(roll => roll.Items).Concat(table.Entries.Select(entry => entry.Item)));
+            Assert.That(dropped, Has.No.Member("greywatch_steel"));
+        }
+
+        /// <summary>Each of those recipes is learned from an item of its own, named after the weapon, that the general store sells.</summary>
+        [Test]
+        public void GreywatchRecipeItems_NamedAfterTheirWeapon_SoldInTheShop()
+        {
+            var assets = new ShippedContent().LoadCatalog().Assets.OfType<ItemAsset>().ToDictionary(item => item.name);
+            var content = new ShippedContent().Create();
+            var store = content.Shops.Single(shop => shop.Key == "general_store");
+            var book = content.Items.Single(item => item.Key == "rare_spellbook");
+
+            foreach (string weapon in _steps[3])
+            {
+                string key = "recipe_" + weapon;
+                var item = content.Items.Single(definition => definition.Key == key);
+                Assert.That((item.Kind, item.TaughtRecipe, item.MaxStack, item.Price, item.IsSellable), Is.EqualTo((ItemKind.Recipe, weapon, book.MaxStack, 5000, true)), key);
+                Assert.That(assets[key].DisplayName, Is.EqualTo("Recipe: " + assets[weapon].DisplayName), key);
+                Assert.That(store.Items, Does.Contain(key));
+            }
+        }
+
+        /// <summary>Crystals are for gear from rank 1 on (Yura): nothing of rank 0 takes them.</summary>
+        [Test]
+        public void ShippedRecipesOfRankZero_TakeNoCrystals()
+        {
+            var content = new ShippedContent().Create();
+            var rankZero = content.Recipes.Where(recipe => content.Items.Single(item => item.Key == recipe.Result).Rank == 0).ToList();
+
+            Assert.That(rankZero, Has.Count.EqualTo(18), "precondition: treated leather, iron ingots, the fang's and Greywatch's");
+            foreach (var recipe in rankZero)
+            {
+                Assert.That(recipe.Ingredients.Select(ingredient => ingredient.Item), Has.No.Member("crystal"), recipe.Key);
+            }
+        }
+
+        /// <summary>The rat king always drops a crystal, a boar rarely (Yura); nothing else hands one out.</summary>
+        [Test]
+        public void ShippedCrystals_FromTheRatKingAndRarelyABoar()
+        {
+            var content = new ShippedContent().Create();
+
+            var entries = content.LootTables.SelectMany(table => table.Entries.Where(entry => entry.Item == "crystal").Select(entry => (table.Key, entry.ChancePermille, entry.Min, entry.Max)));
+            Assert.That(entries, Is.EquivalentTo(new[] { ("rat_king_loot", 1000, 1, 1), ("boar_loot", 5, 1, 1) }));
+            Assert.That(content.LootTables.SelectMany(table => table.Rolls.SelectMany(roll => roll.Items)), Has.No.Member("crystal"));
+            Assert.That(content.Shops.SelectMany(shop => shop.Items), Has.No.Member("crystal"));
+            Assert.That(content.Quests.SelectMany(quest => quest.RewardItems.Select(reward => reward.Item)), Has.No.Member("crystal"));
+            Assert.That(content.Recipes.Select(recipe => recipe.Result), Has.No.Member("crystal"));
         }
 
         /// <summary>The rat king resists a sure debuff 3 times of 10 (Yura, 2026-12-23): by the shipped config a resist of 43 lands 100 of 143.</summary>
