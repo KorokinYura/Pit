@@ -41,7 +41,7 @@ The fixture `WallDenseFieldTests`, harness, tick frames, ms, at 1920×1080 and 6
 | Test | Ceiling | Last value | When, commit | Conditions |
 |---|---|---|---|---|
 | `WallDenseMap_250Humanoids_FrameUnderCeiling` | `FrameCeilingMs` 16.67, `HumanoidTickFrameP99CeilingMs` 35 | tick frames average / p99 14.51 / 24.78 at 1920×1080, 14.44 / 21.95 at 640×480; with left Alt held 15.47 and 15.36 on average | 2026-12-27, after be817575 | the redrawn people on one atlas page; `MaxLayeredCharactersOnScreen` layered characters among 250 units |
-| `WallDenseMap_50Hitting_FrameUnderCeiling` | `FrameCeilingMs` 16.67, `HumanoidTickFrameP99CeilingMs` 35 | average / p99, medians of three: 15.38 / 24.45 at 1920×1080, 15.39 / 23.62 at 640×480, the worst average 16.04; the same on bdfc7a2c. In noise up to 19.06, red | 2027-01-01, 8162b919 | the fullest screen without water; 24 of the 50 characters with two swords |
+| `WallDenseMap_50Hitting_FrameUnderCeiling` | `FrameCeilingMs` 16.67, `HumanoidTickFrameP99CeilingMs` 35 | average / p99, medians of three: 15.38 / 24.45 at 1920×1080, 15.39 / 23.62 at 640×480, the worst average 16.04; on bdfc7a2c 15.57, 15.27 and 16.42. In noise up to 19.06, red | 2027-01-01, 8162b919 | the fullest screen without water; 24 of the 50 characters with two swords |
 | `OutpostFramesTests.Fields_FightInTheWheat_FrameUnderCeiling` | `FrameCeilingMs` 16.67 | tick frames average / p99 10.84 / 19.06 at 1920×1080, 9.77 / 14.11 at 640×480; the wheat's soil takes 0.61 and 0.37 of a tick frame | 2026-12-31, 05a03410 | three noisy runs |
 | `WallDenseMap_50Hitting_ByThePond_Printed` | printed, none [Yura, 2026-12-24] | average, two runs: 15.99 / 16.07 and 16.01 / 15.96 | 2026-12-24, bc94b3e6 | by the field's far pond, quiet PC |
 | `WallDenseMap_50Hitting_InGrass_Printed` | printed | tick frames' average with / without grass: `MaxZoom` 15.93 / 15.67 (1920×1080) and 15.14 / 15.04 (640×480), default zoom 14.26 / 14.12 and 14.11 / 13.67 | 2026-12-24, a9dcd4ce | quiet PC, one run |
@@ -217,10 +217,10 @@ All on Yura's PC, the EditMode harness, ms per tick as average / p99 / worst; tw
 | `ShippedLocationsTests.GroupsInTheOutpost_ZonesFull_TickUnderCeiling` | the first two | 0.930 / 1.600 / 1.853 | 2026-12-31, 05a03410 | as above |
 | `ShippedLocationsTests.GroupsInTheFields_ZonesFull_TickUnderCeiling` | 2, worst 4 | 0.91, worst 1.42; in noise 1.15, 2.38 | 2027-01-01, 8162b919 | quiet, the worse of two |
 | `ShippedLocationsTests.GroupsInEveryLocation_ZonesFull_TickUnderCeiling` | the first two | 1.840 / 2.576 / 3.034 | 2026-12-31, 05a03410 | noisy |
-| `ShippedLocationsTests.EveryLocationEnteredInOneTick_UnderCeilings` | entry 7, freeze 1, return 4 | median (worst) of all four at once: entry 3.14 (3.59), freeze 0.31 (0.57), return 1.62 (2.31); in noise 3.71 (4.42), 0.33 (0.45), 1.85 (2.54) | 2027-01-01, 8162b919 | as above |
-| `ShippedLocationsTests.EntryReturnAndFreezeInOneTick_UnderCeiling` | 5.5 | 2.21 (2.54); in noise 2.58 (3.43) | 2027-01-01, 8162b919 | as above |
+| `ShippedLocationsTests.EveryLocationEnteredInOneTick_UnderCeilings` | entry 7, freeze 1, return 4 | median (worst) of all four at once: entry 3.14 (3.59), freeze 0.31 (0.57), return 1.62 (2.31); in noise 3.71 (4.42), 0.33 (0.45), 1.85 (2.54) | 2027-01-01, 8162b919 | quiet, the worse of two |
+| `ShippedLocationsTests.EntryReturnAndFreezeInOneTick_UnderCeiling` | 5.5 | 2.21 (2.54); in noise 2.58 (3.43) | 2027-01-01, 8162b919 | quiet, the worse of two |
 | `ShippedLocationsTests.UnmetVisit_QuestProgress_Printed` | printed | µs a tick, with / without the unmet Visit: 3 characters 11.62 / 8.66, 50 in 10 groups 18.74 / 9.43 | 2026-12-31, 48eea799 | `QuestProgressSystem` alone, three noisy runs |
-| `StressTests.OneCrowdedLocation_200Units_EnemiesCharge` | 5.5 (average) | 2.94, worst 4.90; in noise 3.59, 6.18; 3950 charges, 3923 blows | 2027-01-01, 8162b919 | as above |
+| `StressTests.OneCrowdedLocation_200Units_EnemiesCharge` | 5.5 (average) | 2.94, worst 4.90; in noise 3.59 | 2027-01-01, 8162b919 | quiet, the worse of two |
 | `StressTests.BigField_FullLoopedBars_TickUnderCeiling` | the first two | 1.347 / 2.651 / 4.277 | 2026-12-31, 05a03410 | noisy |
 | `StressTests.BigField_Archers_TickUnderCeiling` | the first two | 1.472 / 3.015 / 4.893 (once 11.302); arrows in the air after 320 of 600 ticks; 843 requests closing 39 018 cells | 2026-12-31, 05a03410 | as above |
 | `StressTests.BigField_EveryoneInAStance_TickUnderCeiling` | the first two | 1.254 / 2.503 / 4.037 | 2026-12-31, 05a03410 | as above |
