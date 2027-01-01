@@ -19,7 +19,7 @@ MonoBehaviour:
   - wooden_wand
   Kind: 10
   MaxStack: 1
-  Price: 300
+  Price: 500
   IsSellable: 1
   Rarity: 0
   Equipment: 10

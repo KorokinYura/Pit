@@ -1,0 +1,2673 @@
+fileFormatVersion: 2
+guid: 4f47db6ff8a0e89479fe9c82251742ec
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 8929696960608487440
+    second: felling_axe_0
+  - first:
+      213: 9097692342515631860
+    second: felling_axe_1
+  - first:
+      213: -3906920093919445000
+    second: felling_axe_2
+  - first:
+      213: -35610490097517894
+    second: felling_axe_3
+  - first:
+      213: 4169794757104663123
+    second: felling_axe_4
+  - first:
+      213: 6057740124819922737
+    second: felling_axe_5
+  - first:
+      213: 488104482275139408
+    second: felling_axe_6
+  - first:
+      213: -7215049534191291034
+    second: felling_axe_7
+  - first:
+      213: 5554833162008052804
+    second: felling_axe_8
+  - first:
+      213: 6740953461474398751
+    second: felling_axe_9
+  - first:
+      213: -2153944847576485383
+    second: felling_axe_10
+  - first:
+      213: 2872932077142226182
+    second: felling_axe_11
+  - first:
+      213: 6388938303108240133
+    second: felling_axe_12
+  - first:
+      213: -702718321651962268
+    second: felling_axe_13
+  - first:
+      213: 2252789321102844648
+    second: felling_axe_14
+  - first:
+      213: -4817120664997708043
+    second: felling_axe_15
+  - first:
+      213: -5879380328880915226
+    second: felling_axe_16
+  - first:
+      213: -8761003884880311821
+    second: felling_axe_17
+  - first:
+      213: -7258095970167282505
+    second: felling_axe_18
+  - first:
+      213: 2214653588359914657
+    second: felling_axe_19
+  - first:
+      213: 4413319679565649756
+    second: felling_axe_20
+  - first:
+      213: -2076281975096385486
+    second: felling_axe_21
+  - first:
+      213: -894163610336196129
+    second: felling_axe_22
+  - first:
+      213: -1440924502946802195
+    second: felling_axe_23
+  - first:
+      213: 2151889350418574075
+    second: felling_axe_24
+  - first:
+      213: 9066416319817415478
+    second: felling_axe_25
+  - first:
+      213: -6579205413590377446
+    second: felling_axe_26
+  - first:
+      213: 5798289258592135637
+    second: felling_axe_27
+  - first:
+      213: 5367485540603654669
+    second: felling_axe_28
+  - first:
+      213: -83833868741884979
+    second: felling_axe_29
+  - first:
+      213: 5647594417342011054
+    second: felling_axe_30
+  - first:
+      213: 2757967970266276889
+    second: felling_axe_31
+  - first:
+      213: 1920785994277215272
+    second: felling_axe_32
+  - first:
+      213: -7501910568909098380
+    second: felling_axe_33
+  - first:
+      213: 5054396309554029032
+    second: felling_axe_34
+  - first:
+      213: -8726507012816468116
+    second: felling_axe_35
+  - first:
+      213: -4480693438824074653
+    second: felling_axe_36
+  - first:
+      213: 8416095615258579695
+    second: felling_axe_37
+  - first:
+      213: 4972179066226111212
+    second: felling_axe_38
+  - first:
+      213: 7508794107483370370
+    second: felling_axe_39
+  - first:
+      213: 7836123880845860771
+    second: felling_axe_40
+  - first:
+      213: 6850671673856617071
+    second: felling_axe_41
+  - first:
+      213: 8420088840129418038
+    second: felling_axe_42
+  - first:
+      213: -6362954203150769795
+    second: felling_axe_43
+  - first:
+      213: 2297819641415130503
+    second: felling_axe_44
+  - first:
+      213: 5093625930834564003
+    second: felling_axe_45
+  - first:
+      213: 3552250761845871166
+    second: felling_axe_46
+  - first:
+      213: -7044949224748868307
+    second: felling_axe_47
+  - first:
+      213: 4549396264558049544
+    second: felling_axe_48
+  - first:
+      213: -8425418446241873772
+    second: felling_axe_49
+  - first:
+      213: -5413829731730494281
+    second: felling_axe_50
+  - first:
+      213: 1295403446318653671
+    second: felling_axe_51
+  - first:
+      213: -4328183933825729532
+    second: felling_axe_52
+  - first:
+      213: 2717164261364860416
+    second: felling_axe_53
+  - first:
+      213: 9014654715174955506
+    second: felling_axe_54
+  - first:
+      213: 2000423281280083457
+    second: felling_axe_55
+  - first:
+      213: 1444087616512364870
+    second: felling_axe_56
+  - first:
+      213: 6428779594662947505
+    second: felling_axe_57
+  - first:
+      213: 4588659792234390131
+    second: felling_axe_58
+  - first:
+      213: -6022242088786823996
+    second: felling_axe_59
+  - first:
+      213: -3535528002630566882
+    second: felling_axe_60
+  - first:
+      213: -4987148254049885569
+    second: felling_axe_61
+  - first:
+      213: -3056584567977868802
+    second: felling_axe_62
+  - first:
+      213: -7919013400222741538
+    second: felling_axe_63
+  - first:
+      213: 3685928296465147470
+    second: felling_axe_64
+  - first:
+      213: -5878513919002998320
+    second: felling_axe_65
+  - first:
+      213: -4506905074664562383
+    second: felling_axe_66
+  - first:
+      213: -8207025491241670838
+    second: felling_axe_67
+  - first:
+      213: 8858199309592556749
+    second: felling_axe_68
+  - first:
+      213: 2292291623280777015
+    second: felling_axe_69
+  - first:
+      213: 8250299563115470439
+    second: felling_axe_70
+  - first:
+      213: -8661549958023522991
+    second: felling_axe_71
+  - first:
+      213: 9095639353442909426
+    second: felling_axe_72
+  - first:
+      213: -4781906407171917456
+    second: felling_axe_73
+  - first:
+      213: -640254834339895748
+    second: felling_axe_74
+  - first:
+      213: 7896045204443045426
+    second: felling_axe_75
+  - first:
+      213: -6528361039756561465
+    second: felling_axe_76
+  - first:
+      213: 8898634977630685921
+    second: felling_axe_77
+  - first:
+      213: 6298219189869541048
+    second: felling_axe_78
+  - first:
+      213: -1809960193522379014
+    second: felling_axe_79
+  - first:
+      213: 4766055257407111379
+    second: felling_axe_80
+  - first:
+      213: 6565514848683271518
+    second: felling_axe_81
+  - first:
+      213: 4935609083432614218
+    second: felling_axe_82
+  - first:
+      213: -4552016353704968475
+    second: felling_axe_83
+  - first:
+      213: 5494588033227937650
+    second: felling_axe_84
+  - first:
+      213: -4109430713070360099
+    second: felling_axe_85
+  - first:
+      213: 8205767276495726342
+    second: felling_axe_86
+  - first:
+      213: 9093266489244695011
+    second: felling_axe_87
+  - first:
+      213: -9060059880878289231
+    second: felling_axe_88
+  - first:
+      213: 2183126531544933256
+    second: felling_axe_89
+  - first:
+      213: 445674810520388026
+    second: felling_axe_90
+  - first:
+      213: -1934138659636263594
+    second: felling_axe_91
+  - first:
+      213: -5174450732131279460
+    second: felling_axe_92
+  - first:
+      213: -8273801786983552491
+    second: felling_axe_93
+  - first:
+      213: -6782781840615904641
+    second: felling_axe_94
+  - first:
+      213: -5141156607623738730
+    second: felling_axe_95
+  - first:
+      213: -8551279916601733001
+    second: felling_axe_96
+  - first:
+      213: -5406635808361434582
+    second: felling_axe_97
+  - first:
+      213: -6709412260528102041
+    second: felling_axe_98
+  - first:
+      213: 4750184994094638255
+    second: felling_axe_99
+  - first:
+      213: -4494728031968488880
+    second: felling_axe_100
+  - first:
+      213: -4564230375871080312
+    second: felling_axe_101
+  - first:
+      213: 6198219529539349272
+    second: felling_axe_102
+  - first:
+      213: 5476805270174795027
+    second: felling_axe_103
+  - first:
+      213: -1664711382929303802
+    second: felling_axe_104
+  - first:
+      213: 7923938936532304026
+    second: felling_axe_105
+  - first:
+      213: 4516171341333414258
+    second: felling_axe_106
+  - first:
+      213: -8955574265382507845
+    second: felling_axe_107
+  - first:
+      213: 6549975613449348703
+    second: felling_axe_108
+  - first:
+      213: 5437044549504940211
+    second: felling_axe_109
+  - first:
+      213: -2867438128624821546
+    second: felling_axe_110
+  - first:
+      213: 9004112703321672922
+    second: felling_axe_111
+  - first:
+      213: -2517240933222016667
+    second: felling_axe_112
+  - first:
+      213: 1200939944767149725
+    second: felling_axe_113
+  - first:
+      213: -6551688038185495202
+    second: felling_axe_114
+  - first:
+      213: -4684617065518931348
+    second: felling_axe_115
+  - first:
+      213: 6488744255133865739
+    second: felling_axe_116
+  - first:
+      213: 5114325091799168932
+    second: felling_axe_117
+  - first:
+      213: -2215623180410963030
+    second: felling_axe_118
+  - first:
+      213: -7407728582131813384
+    second: felling_axe_119
+  - first:
+      213: 1140545631271291496
+    second: felling_axe_120
+  - first:
+      213: 3241611163042408623
+    second: felling_axe_121
+  - first:
+      213: -8091363450983897287
+    second: felling_axe_122
+  - first:
+      213: 5513898657465176141
+    second: felling_axe_123
+  - first:
+      213: -6458168174457198881
+    second: felling_axe_124
+  - first:
+      213: 4710728146072776578
+    second: felling_axe_125
+  - first:
+      213: -8108400976278744656
+    second: felling_axe_126
+  - first:
+      213: -5183844785928862036
+    second: felling_axe_127
+  - first:
+      213: -8252490406234746274
+    second: felling_axe_128
+  - first:
+      213: 3500466001386186694
+    second: felling_axe_129
+  - first:
+      213: -3225943279277454070
+    second: felling_axe_130
+  - first:
+      213: -5915473249044755728
+    second: felling_axe_131
+  - first:
+      213: -6754486494127717141
+    second: felling_axe_132
+  - first:
+      213: -7897708183280451960
+    second: felling_axe_133
+  - first:
+      213: -5544888787130516050
+    second: felling_axe_134
+  - first:
+      213: 6271006652831229650
+    second: felling_axe_135
+  - first:
+      213: -1782254121566224408
+    second: felling_axe_136
+  - first:
+      213: 8614487745688665093
+    second: felling_axe_137
+  - first:
+      213: -2663500118287982838
+    second: felling_axe_138
+  - first:
+      213: 1792799325970169185
+    second: felling_axe_139
+  - first:
+      213: 2337848434816302726
+    second: felling_axe_140
+  - first:
+      213: -3369575084109330917
+    second: felling_axe_141
+  - first:
+      213: -2935592086324552357
+    second: felling_axe_142
+  - first:
+      213: 6776574742004282629
+    second: felling_axe_143
+  - first:
+      213: -4267967033681622707
+    second: felling_axe_144
+  - first:
+      213: 7090482057258277575
+    second: felling_axe_145
+  - first:
+      213: -1620642307853202780
+    second: felling_axe_146
+  - first:
+      213: 9109210683706739121
+    second: felling_axe_147
+  - first:
+      213: 5967025109189071313
+    second: felling_axe_148
+  - first:
+      213: -5889292272258978933
+    second: felling_axe_149
+  - first:
+      213: -3821685922106502553
+    second: felling_axe_150
+  - first:
+      213: 2926158158587517459
+    second: felling_axe_151
+  - first:
+      213: 7047565564329464909
+    second: felling_axe_152
+  - first:
+      213: -2699260449537898502
+    second: felling_axe_153
+  - first:
+      213: 6619187962261015860
+    second: felling_axe_154
+  - first:
+      213: 5381169089384038830
+    second: felling_axe_155
+  - first:
+      213: 3394361275572985228
+    second: felling_axe_156
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: felling_axe_two_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 509
+        y: 49
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: -0.115384616, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 727a4d622fc19a64ba9e2e5e5ac5aa43
+      internalID: 1116661475
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_idle_1
+      rect:
+        serializedVersion: 2
+        x: 648
+        y: 50
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: -0.115384616, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4ff57364f07c727429b4727e9d716967
+      internalID: -2080560640
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 537
+        y: 49
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: -0.115384616, y: 0.029411765}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2562ba2b0f228604cb8cb99d8fd43050
+      internalID: -1712895186
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_ready_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 16
+        width: 35
+        height: 25
+      alignment: 9
+      pivot: {x: 0.08571429, y: -0.16}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 81fd0788c6756f84db42d4422caab4d3
+      internalID: 1013212647
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_ready_1
+      rect:
+        serializedVersion: 2
+        x: 37
+        y: 16
+        width: 35
+        height: 25
+      alignment: 9
+      pivot: {x: 0.08571429, y: -0.16}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 13394c7d419a15043b00ceabf7734d0e
+      internalID: 1842506705
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 74
+        y: 16
+        width: 35
+        height: 25
+      alignment: 9
+      pivot: {x: 0.08571429, y: -0.12}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a003108acb04b074e92f54d86c4899d7
+      internalID: -1212903778
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_walk_0
+      rect:
+        serializedVersion: 2
+        x: 676
+        y: 50
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: -0.115384616, y: -0.030303031}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b8a75096fc63e8c4f8edf8cd0d6dfc33
+      internalID: -1874280493
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_walk_1
+      rect:
+        serializedVersion: 2
+        x: 827
+        y: 51
+        width: 28
+        height: 32
+      alignment: 9
+      pivot: {x: -0.071428575, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 788ac575d9ad7334488a18a002a34438
+      internalID: 1561532962
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_walk_2
+      rect:
+        serializedVersion: 2
+        x: 857
+        y: 51
+        width: 28
+        height: 32
+      alignment: 9
+      pivot: {x: -0.071428575, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fc96aec596c6b1d44a967c5fc0749cf7
+      internalID: -1305534206
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_walk_3
+      rect:
+        serializedVersion: 2
+        x: 704
+        y: 50
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: -0.115384616, y: -0.030303031}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a4f45246644f6614a835aebfc5100a6f
+      internalID: -1855134854
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_walk_4
+      rect:
+        serializedVersion: 2
+        x: 565
+        y: 49
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: -0.115384616, y: 0.029411765}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e16b73a862e4da4429b5829ad8166c61
+      internalID: -753071993
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_walk_5
+      rect:
+        serializedVersion: 2
+        x: 593
+        y: 49
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: -0.115384616, y: 0.029411765}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cfa9981e01e9e5d43b5d64eea5699a95
+      internalID: 1671799497
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 621
+        y: 49
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: -0.08, y: 0.0882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 899e53bbf448b5c4a81d0483dae4b29b
+      internalID: 1112689824
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_die_1
+      rect:
+        serializedVersion: 2
+        x: 366
+        y: 21
+        width: 38
+        height: 20
+      alignment: 9
+      pivot: {x: -0.13157895, y: -0.45}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c2bddbb6f80c79643ae6e213b62c92e0
+      internalID: -1075046193
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_die_2
+      rect:
+        serializedVersion: 2
+        x: 559
+        y: 24
+        width: 39
+        height: 17
+      alignment: 9
+      pivot: {x: -0.025641026, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0cef8e7e60921694699fe7896c7b0db9
+      internalID: -1888004994
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_die_3
+      rect:
+        serializedVersion: 2
+        x: 488
+        y: 22
+        width: 38
+        height: 19
+      alignment: 9
+      pivot: {x: 0, y: -0.7894737}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a94b309ae3a9e6d4085d438d730775c6
+      internalID: 1360998523
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 215
+        y: 45
+        width: 18
+        height: 38
+      alignment: 9
+      pivot: {x: -0.44444445, y: -0.23684211}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a7f74a57bc254eb44a339d2401e8b609
+      internalID: -909818595
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 43
+        width: 17
+        height: 40
+      alignment: 9
+      pivot: {x: -0.05882353, y: -0.35}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 81dfbab98a948b643a10a2da6224a5b4
+      internalID: 1266771441
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 166
+        y: 1
+        width: 40
+        height: 13
+      alignment: 9
+      pivot: {x: -0.2, y: -0.9230769}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b42be72f44843094b802a5023855ae79
+      internalID: -314099145
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_attack_3
+      rect:
+        serializedVersion: 2
+        x: 641
+        y: 24
+        width: 38
+        height: 17
+      alignment: 9
+      pivot: {x: -0.18421052, y: 0.11764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8960dc38befa1ce4a8d3e518a6b33d8e
+      internalID: -366174477
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 208
+        y: 1
+        width: 40
+        height: 13
+      alignment: 9
+      pivot: {x: 0.05, y: -0.53846157}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5b621f763629b2c49bc4ea0851f69b15
+      internalID: 458043746
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 290
+        y: 45
+        width: 14
+        height: 38
+      alignment: 9
+      pivot: {x: -0.64285713, y: -0.02631579}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 91c097f1d4af7bc488594786fe53e7bf
+      internalID: 2077717007
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 306
+        y: 45
+        width: 14
+        height: 38
+      alignment: 9
+      pivot: {x: -0.64285713, y: -0.05263158}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a81eece8bc7a63149ac81ce9174c6984
+      internalID: 2031485469
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 322
+        y: 45
+        width: 14
+        height: 38
+      alignment: 9
+      pivot: {x: -0.64285713, y: -0.078947365}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 997ebb2fd5a97164e967679338a31857
+      internalID: 512179437
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_cast_3
+      rect:
+        serializedVersion: 2
+        x: 338
+        y: 45
+        width: 14
+        height: 38
+      alignment: 9
+      pivot: {x: -0.64285713, y: -0.10526316}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 13c7900c247d3334295118f3b53073f1
+      internalID: -1150365194
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_cast_4
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 45
+        width: 13
+        height: 38
+      alignment: 9
+      pivot: {x: -0.6923077, y: -0.13157895}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 08f4c245a591b7e4eb83391f4aa6fbb5
+      internalID: 703723032
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 59
+        y: 44
+        width: 14
+        height: 39
+      alignment: 9
+      pivot: {x: -0.5714286, y: -0.12820514}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8975a26d10e130e4fb82ca225ad8ea14
+      internalID: 1353886775
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_cast_6
+      rect:
+        serializedVersion: 2
+        x: 75
+        y: 44
+        width: 14
+        height: 39
+      alignment: 9
+      pivot: {x: -0.5714286, y: -0.15384616}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d8fed4c910ff6014780563c1a06abea5
+      internalID: -1781912759
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_cast_7
+      rect:
+        serializedVersion: 2
+        x: 433
+        y: 45
+        width: 13
+        height: 38
+      alignment: 9
+      pivot: {x: -0.61538464, y: -0.18421052}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: da99565996ad3804ab4295e148990f4f
+      internalID: 2037589462
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_cast_8
+      rect:
+        serializedVersion: 2
+        x: 354
+        y: 45
+        width: 14
+        height: 38
+      alignment: 9
+      pivot: {x: -0.5, y: -0.21052632}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4f862bf83bb25fb489e9d5b4ca5b4b60
+      internalID: 1599877499
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_cast_9
+      rect:
+        serializedVersion: 2
+        x: 370
+        y: 45
+        width: 14
+        height: 38
+      alignment: 9
+      pivot: {x: -0.5, y: -0.23684211}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e5487bc07fdb3994bb78c90ffe168d27
+      internalID: -1546985119
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_cast_10
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 45
+        width: 13
+        height: 38
+      alignment: 9
+      pivot: {x: -0.53846157, y: -0.2631579}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d1e12b5fcad10c040b3b02dce27cd82a
+      internalID: -162357181
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_cast_11
+      rect:
+        serializedVersion: 2
+        x: 155
+        y: 44
+        width: 13
+        height: 39
+      alignment: 9
+      pivot: {x: -0.53846157, y: -0.25641027}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d7f64cf7f447e734cb5c3091050443a3
+      internalID: -522334742
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_cast_12
+      rect:
+        serializedVersion: 2
+        x: 91
+        y: 44
+        width: 14
+        height: 39
+      alignment: 9
+      pivot: {x: -0.42857143, y: -0.2820513}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 95dbcc5bad8b1f645b23d581b756349a
+      internalID: 832390485
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_cast_13
+      rect:
+        serializedVersion: 2
+        x: 170
+        y: 44
+        width: 13
+        height: 39
+      alignment: 9
+      pivot: {x: -0.46153846, y: -0.30769232}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cdaa1bce6095f064dab29e0d22649338
+      internalID: 767274977
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_cast_14
+      rect:
+        serializedVersion: 2
+        x: 386
+        y: 45
+        width: 14
+        height: 38
+      alignment: 9
+      pivot: {x: -0.35714287, y: -0.34210527}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c366557de54688c429c7f6f2210a092d
+      internalID: 1783579466
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_cast_15
+      rect:
+        serializedVersion: 2
+        x: 887
+        y: 51
+        width: 14
+        height: 32
+      alignment: 9
+      pivot: {x: -0.35714287, y: -0.625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fa96403d273ec10458290d6316474b7f
+      internalID: -1742570087
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_cast_16
+      rect:
+        serializedVersion: 2
+        x: 903
+        y: 51
+        width: 13
+        height: 32
+      alignment: 9
+      pivot: {x: -0.3846154, y: -0.65625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 26a0898e948be6e4e9a5062f140085eb
+      internalID: -1676950092
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_cast_17
+      rect:
+        serializedVersion: 2
+        x: 185
+        y: 44
+        width: 13
+        height: 39
+      alignment: 9
+      pivot: {x: -0.3846154, y: -0.3846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1ac0a59f2fe685843a89af9b06ea0d88
+      internalID: 2023266384
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_cast_18
+      rect:
+        serializedVersion: 2
+        x: 107
+        y: 44
+        width: 14
+        height: 39
+      alignment: 9
+      pivot: {x: -0.2857143, y: -0.41025642}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7a3b35e31acbe85429c7e87c830c1bc0
+      internalID: 1661243448
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_cast_19
+      rect:
+        serializedVersion: 2
+        x: 123
+        y: 44
+        width: 14
+        height: 39
+      alignment: 9
+      pivot: {x: -0.2857143, y: -0.43589744}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 633b2b29c20c87c40a0b714bcebffdc6
+      internalID: -383408466
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_cast_20
+      rect:
+        serializedVersion: 2
+        x: 748
+        y: 50
+        width: 13
+        height: 33
+      alignment: 9
+      pivot: {x: -0.30769232, y: -0.72727275}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e91a9914e8b02f24d933f9577f17538f
+      internalID: 885786758
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_cast_21
+      rect:
+        serializedVersion: 2
+        x: 918
+        y: 51
+        width: 13
+        height: 32
+      alignment: 9
+      pivot: {x: -0.30769232, y: -0.78125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e278f8c58ff96a745b1f0d51e0edb4c4
+      internalID: -744007031
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_cast_22
+      rect:
+        serializedVersion: 2
+        x: 732
+        y: 50
+        width: 14
+        height: 33
+      alignment: 9
+      pivot: {x: -0.21428572, y: -0.7878788}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a388554ffcc2c6f4c9844ff72515bbfc
+      internalID: -535643245
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_cast_23
+      rect:
+        serializedVersion: 2
+        x: 463
+        y: 46
+        width: 21
+        height: 37
+      alignment: 9
+      pivot: {x: -0.3809524, y: -0.4054054}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a5ca4147c35e4884fa986e1f8b5ea7f7
+      internalID: -734800867
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_cast_24
+      rect:
+        serializedVersion: 2
+        x: 148
+        y: 18
+        width: 37
+        height: 23
+      alignment: 9
+      pivot: {x: -0.21621622, y: -0.5217391}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0e6d634a875493841af4b11a5c674040
+      internalID: 1274701184
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_cast_25
+      rect:
+        serializedVersion: 2
+        x: 301
+        y: 20
+        width: 38
+        height: 21
+      alignment: 9
+      pivot: {x: -0.18421052, y: -0.5714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9b942fe261f08c042910bf58135db449
+      internalID: 1102518576
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_cast_26
+      rect:
+        serializedVersion: 2
+        x: 933
+        y: 52
+        width: 30
+        height: 31
+      alignment: 9
+      pivot: {x: -0.23333333, y: -0.2580645}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4fccc78476e32fc4f970241d31ba63ca
+      internalID: 1618579147
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_cast_27
+      rect:
+        serializedVersion: 2
+        x: 486
+        y: 47
+        width: 21
+        height: 36
+      alignment: 9
+      pivot: {x: -0.33333334, y: -0.1388889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9935a25aefdabdb449bb645e281be717
+      internalID: -2012782739
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 996
+        y: 57
+        width: 26
+        height: 26
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.1923077}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dcdefcf4c1b6f2940adb128632adee29
+      internalID: -1046808386
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 600
+        y: 24
+        width: 39
+        height: 17
+      alignment: 9
+      pivot: {x: 0.6923077, y: -0.5882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f12f701b9d74be94fa810a335f199593
+      internalID: 1737957500
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 763
+        y: 26
+        width: 40
+        height: 15
+      alignment: 9
+      pivot: {x: 0.725, y: -0.73333335}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fb023c6c901257f4e94a98755c3f37ad
+      internalID: -1853891911
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 965
+        y: 57
+        width: 29
+        height: 26
+      alignment: 9
+      pivot: {x: 0.41379312, y: 0.1923077}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 14517b0ff4bd2ee4c922666056f29973
+      internalID: 1977912619
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 341
+        y: 20
+        width: 23
+        height: 21
+      alignment: 9
+      pivot: {x: -0.5217391, y: 0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 21ea3be92cd2fd241b7c675070ed1cc4
+      internalID: -1933133342
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 120
+        y: 0
+        width: 32
+        height: 14
+      alignment: 9
+      pivot: {x: -0.5, y: -0.35714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cd74335092794eb4faee530ff362c3a2
+      internalID: 115359913
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 406
+        y: 22
+        width: 39
+        height: 19
+      alignment: 9
+      pivot: {x: -0.17948718, y: -0.6315789}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 345a1b0acbe386e4eb901fc0844d79f7
+      internalID: -499628059
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 187
+        y: 18
+        width: 35
+        height: 23
+      alignment: 9
+      pivot: {x: 0.028571429, y: -0.2173913}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 49986ae0f61f1324093480332c97f86e
+      internalID: -2131494223
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 82
+        y: 0
+        width: 36
+        height: 14
+      alignment: 9
+      pivot: {x: 0.027777778, y: -0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2c2f8b990cc2a9441ab1b6a1f2c7f49f
+      internalID: 1722178040
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 528
+        y: 23
+        width: 29
+        height: 18
+      alignment: 9
+      pivot: {x: -0.3448276, y: -0.8333333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d46917dd0d4f4e046bd9cc5ba3f697f3
+      internalID: 1177842061
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 485
+        y: 1
+        width: 16
+        height: 13
+      alignment: 9
+      pivot: {x: 1.25, y: -1.8461539}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c981179d5091027418e274c9250d7313
+      internalID: -859405418
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 459
+        y: 1
+        width: 24
+        height: 13
+      alignment: 9
+      pivot: {x: 1.875, y: -0.84615386}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 208c08f1dfd02ca4fbc473b407bee0f7
+      internalID: -639635516
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 154
+        y: 0
+        width: 10
+        height: 14
+      alignment: 9
+      pivot: {x: 0.6, y: -0.071428575}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8bdd20918a3897c4898fba78a6613152
+      internalID: -1968763934
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 39
+        height: 14
+      alignment: 9
+      pivot: {x: -0.051282052, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 994543bd9f297f443bd64b2c8d13da49
+      internalID: -1365537429
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_spin_6
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 1
+        width: 39
+        height: 13
+      alignment: 9
+      pivot: {x: -0.15384616, y: -0.84615386}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2077736e297b5eb49a75f28678f788fb
+      internalID: 18168650
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 402
+        y: 45
+        width: 14
+        height: 38
+      alignment: 9
+      pivot: {x: -0.2857143, y: -0.10526316}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1ea72c990c37e4540a72a8c844940df4
+      internalID: 1019989649
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 19
+        y: 43
+        width: 17
+        height: 40
+      alignment: 9
+      pivot: {x: 0.23529412, y: -0.75}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 510b7edd3861a4948b8ca087762cd713
+      internalID: -833687987
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 763
+        y: 51
+        width: 30
+        height: 32
+      alignment: 9
+      pivot: {x: 0.56666666, y: -1.03125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4ce5df9ff267fd34e8b707cedf086eb9
+      internalID: 350693280
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 41
+        y: 0
+        width: 39
+        height: 14
+      alignment: 9
+      pivot: {x: -0.23076923, y: -0.21428572}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8c764b47e79e18447b1c2047a17269ea
+      internalID: -1274834353
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 681
+        y: 25
+        width: 39
+        height: 16
+      alignment: 9
+      pivot: {x: -0.23076923, y: 0.3125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6b0e6a0879070b8429b2b504ceb81cfb
+      internalID: -452783177
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 722
+        y: 25
+        width: 39
+        height: 16
+      alignment: 9
+      pivot: {x: -0.20512821, y: 0.3125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 02005cbee4daa0041930b8bfd285e15f
+      internalID: -2137403530
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_heavy_6
+      rect:
+        serializedVersion: 2
+        x: 250
+        y: 1
+        width: 40
+        height: 13
+      alignment: 9
+      pivot: {x: 0.05, y: -0.30769232}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 88b4907ebe9aeb74398af0f7977adeda
+      internalID: -1069325347
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_double_0
+      rect:
+        serializedVersion: 2
+        x: 254
+        y: 45
+        width: 16
+        height: 38
+      alignment: 9
+      pivot: {x: -0.5, y: -0.28947368}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8693ba8306eeae84c87567b2bdcd70c2
+      internalID: 1283831151
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_double_1
+      rect:
+        serializedVersion: 2
+        x: 38
+        y: 44
+        width: 19
+        height: 39
+      alignment: 9
+      pivot: {x: 0.2631579, y: -0.64102566}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 98baa25102b21ad4eb0033eba703b8ed
+      internalID: -787018919
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_double_2
+      rect:
+        serializedVersion: 2
+        x: 795
+        y: 51
+        width: 30
+        height: 32
+      alignment: 9
+      pivot: {x: -0.23333333, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d98ae096a2b62f54d849afa22a1267cc
+      internalID: -316511152
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_double_3
+      rect:
+        serializedVersion: 2
+        x: 847
+        y: 26
+        width: 38
+        height: 15
+      alignment: 9
+      pivot: {x: -0.23684211, y: -0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d374798a354291848bfe623e5e911b9e
+      internalID: 26142039
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 263
+        y: 19
+        width: 36
+        height: 22
+      alignment: 9
+      pivot: {x: -0.22222222, y: 0.36363637}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b196cf589d810bd438957a379c5ac50c
+      internalID: -1429735904
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 447
+        y: 22
+        width: 39
+        height: 19
+      alignment: 9
+      pivot: {x: 0, y: 0.2631579}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 23363f6a9937c3c4f8d363fd42e6ca7b
+      internalID: 740528060
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 805
+        y: 26
+        width: 40
+        height: 15
+      alignment: 9
+      pivot: {x: 0.225, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eaae48502b2ca5146b922f36a0fcee4a
+      internalID: 398961456
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 292
+        y: 1
+        width: 40
+        height: 13
+      alignment: 9
+      pivot: {x: 0.35, y: -0.30769232}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b2a366995f6e5294baa4b1e6ce7108dc
+      internalID: -20358007
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_double_8
+      rect:
+        serializedVersion: 2
+        x: 887
+        y: 27
+        width: 40
+        height: 14
+      alignment: 9
+      pivot: {x: 0.375, y: -0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0b6210b8de88e7f419bdf4f1a926882a
+      internalID: -916439854
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_double_9
+      rect:
+        serializedVersion: 2
+        x: 334
+        y: 1
+        width: 40
+        height: 13
+      alignment: 9
+      pivot: {x: -0.05, y: -0.53846157}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5aae1bfca76bf674ca9fd1c507c26a2b
+      internalID: -1492181337
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_double_10
+      rect:
+        serializedVersion: 2
+        x: 376
+        y: 1
+        width: 40
+        height: 13
+      alignment: 9
+      pivot: {x: -0.3, y: -0.61538464}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3884bd83fe7fa84458c174397a20248d
+      internalID: -17725202
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_double_11
+      rect:
+        serializedVersion: 2
+        x: 929
+        y: 27
+        width: 40
+        height: 14
+      alignment: 9
+      pivot: {x: -0.275, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ed2c23e51b8fdeb49ad96088a6e37046
+      internalID: 1086298448
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_double_12
+      rect:
+        serializedVersion: 2
+        x: 971
+        y: 27
+        width: 40
+        height: 14
+      alignment: 9
+      pivot: {x: -0.05, y: -0.64285713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9bd2f8e9514628f45ba01afece34708e
+      internalID: -1533744979
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_double_13
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 19
+        width: 37
+        height: 22
+      alignment: 9
+      pivot: {x: 0.054054055, y: -0.22727273}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c896a4af68dd6904aa103845023326f2
+      internalID: 725425464
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_shout_0
+      rect:
+        serializedVersion: 2
+        x: 111
+        y: 17
+        width: 35
+        height: 24
+      alignment: 9
+      pivot: {x: 0.08571429, y: -0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6aff3a035dc5b524594e19ef561b6010
+      internalID: -1812317177
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 235
+        y: 45
+        width: 17
+        height: 38
+      alignment: 9
+      pivot: {x: -0.47058824, y: -0.28947368}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bf8e4779e00241e40aecc5690811bca5
+      internalID: -1393396807
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 200
+        y: 44
+        width: 13
+        height: 39
+      alignment: 9
+      pivot: {x: -0.61538464, y: -0.46153846}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b9b910fd8e1f3024895a109255e79e2a
+      internalID: 1069673186
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 139
+        y: 44
+        width: 14
+        height: 39
+      alignment: 9
+      pivot: {x: -0.5, y: -0.46153846}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8a88a3bbe9cbf404fb8e5b9829ec6bd1
+      internalID: 999605567
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: felling_axe_two_handed_shout_4
+      rect:
+        serializedVersion: 2
+        x: 272
+        y: 45
+        width: 16
+        height: 38
+      alignment: 9
+      pivot: {x: -0.5625, y: -0.28947368}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aa56078ec8ebc8c4a95ca45137e24ba3
+      internalID: -1729203665
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: e950185c1ff6f8045b823e9172b0e886
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      felling_axe_two_handed_attack_0: -909818595
+      felling_axe_two_handed_attack_1: 1266771441
+      felling_axe_two_handed_attack_2: -314099145
+      felling_axe_two_handed_attack_3: -366174477
+      felling_axe_two_handed_attack_4: 458043746
+      felling_axe_two_handed_cast_0: 2077717007
+      felling_axe_two_handed_cast_1: 2031485469
+      felling_axe_two_handed_cast_10: -162357181
+      felling_axe_two_handed_cast_11: -522334742
+      felling_axe_two_handed_cast_12: 832390485
+      felling_axe_two_handed_cast_13: 767274977
+      felling_axe_two_handed_cast_14: 1783579466
+      felling_axe_two_handed_cast_15: -1742570087
+      felling_axe_two_handed_cast_16: -1676950092
+      felling_axe_two_handed_cast_17: 2023266384
+      felling_axe_two_handed_cast_18: 1661243448
+      felling_axe_two_handed_cast_19: -383408466
+      felling_axe_two_handed_cast_2: 512179437
+      felling_axe_two_handed_cast_20: 885786758
+      felling_axe_two_handed_cast_21: -744007031
+      felling_axe_two_handed_cast_22: -535643245
+      felling_axe_two_handed_cast_23: -734800867
+      felling_axe_two_handed_cast_24: 1274701184
+      felling_axe_two_handed_cast_25: 1102518576
+      felling_axe_two_handed_cast_26: 1618579147
+      felling_axe_two_handed_cast_27: -2012782739
+      felling_axe_two_handed_cast_3: -1150365194
+      felling_axe_two_handed_cast_4: 703723032
+      felling_axe_two_handed_cast_5: 1353886775
+      felling_axe_two_handed_cast_6: -1781912759
+      felling_axe_two_handed_cast_7: 2037589462
+      felling_axe_two_handed_cast_8: 1599877499
+      felling_axe_two_handed_cast_9: -1546985119
+      felling_axe_two_handed_die_0: 1112689824
+      felling_axe_two_handed_die_1: -1075046193
+      felling_axe_two_handed_die_2: -1888004994
+      felling_axe_two_handed_die_3: 1360998523
+      felling_axe_two_handed_double_0: 1283831151
+      felling_axe_two_handed_double_1: -787018919
+      felling_axe_two_handed_double_10: -17725202
+      felling_axe_two_handed_double_11: 1086298448
+      felling_axe_two_handed_double_12: -1533744979
+      felling_axe_two_handed_double_13: 725425464
+      felling_axe_two_handed_double_2: -316511152
+      felling_axe_two_handed_double_3: 26142039
+      felling_axe_two_handed_double_4: -1429735904
+      felling_axe_two_handed_double_5: 740528060
+      felling_axe_two_handed_double_6: 398961456
+      felling_axe_two_handed_double_7: -20358007
+      felling_axe_two_handed_double_8: -916439854
+      felling_axe_two_handed_double_9: -1492181337
+      felling_axe_two_handed_heavy_0: 1019989649
+      felling_axe_two_handed_heavy_1: -833687987
+      felling_axe_two_handed_heavy_2: 350693280
+      felling_axe_two_handed_heavy_3: -1274834353
+      felling_axe_two_handed_heavy_4: -452783177
+      felling_axe_two_handed_heavy_5: -2137403530
+      felling_axe_two_handed_heavy_6: -1069325347
+      felling_axe_two_handed_idle_0: 1116661475
+      felling_axe_two_handed_idle_1: -2080560640
+      felling_axe_two_handed_idle_2: -1712895186
+      felling_axe_two_handed_ready_0: 1013212647
+      felling_axe_two_handed_ready_1: 1842506705
+      felling_axe_two_handed_ready_2: -1212903778
+      felling_axe_two_handed_shout_0: -1812317177
+      felling_axe_two_handed_shout_1: -1393396807
+      felling_axe_two_handed_shout_2: 1069673186
+      felling_axe_two_handed_shout_3: 999605567
+      felling_axe_two_handed_shout_4: -1729203665
+      felling_axe_two_handed_spin_0: 1722178040
+      felling_axe_two_handed_spin_1: 1177842061
+      felling_axe_two_handed_spin_2: -859405418
+      felling_axe_two_handed_spin_3: -639635516
+      felling_axe_two_handed_spin_4: -1968763934
+      felling_axe_two_handed_spin_5: -1365537429
+      felling_axe_two_handed_spin_6: 18168650
+      felling_axe_two_handed_sweep_0: -1046808386
+      felling_axe_two_handed_sweep_1: 1737957500
+      felling_axe_two_handed_sweep_2: -1853891911
+      felling_axe_two_handed_sweep_3: 1977912619
+      felling_axe_two_handed_sweep_4: -1933133342
+      felling_axe_two_handed_sweep_5: 115359913
+      felling_axe_two_handed_sweep_6: -499628059
+      felling_axe_two_handed_sweep_7: -2131494223
+      felling_axe_two_handed_walk_0: -1874280493
+      felling_axe_two_handed_walk_1: 1561532962
+      felling_axe_two_handed_walk_2: -1305534206
+      felling_axe_two_handed_walk_3: -1855134854
+      felling_axe_two_handed_walk_4: -753071993
+      felling_axe_two_handed_walk_5: 1671799497
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

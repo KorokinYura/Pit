@@ -2085,19 +2085,18 @@ namespace Pit.Tests.Content
             }
         }
 
-        /// <summary>The bandit archer drops what the bandit does, its rolls with the same chances, and the bow it shoots (Yura, 2026-12-22), which shares the starting rank's roll.</summary>
+        /// <summary>The bandit archer drops what the bandit does, its rolls with the same chances, and the bow it shoots (Yura, 2026-12-22) is in the starting rank's roll of both.</summary>
         [Test]
-        public void ShippedBanditArcher_DropsTheBanditsLootAndAShortBow()
+        public void ShippedBanditArcher_DropsTheBanditsLoot_AShortBowInIt()
         {
             using var blob = BuildShipped();
             ref var content = ref blob.Value;
             var rolls = RollsOf(ref content, "bandit_archer");
             var bow = new ContentId("short_bow");
-            var withBow = rolls.Single(roll => roll.Items.Contains(bow));
+            var banditRolls = RollsOf(ref content, "bandit");
 
             Assert.That(content.Items[content.FindItem(bow)].Rank, Is.EqualTo(0));
-            withBow.Items.Remove(bow);
-            var banditRolls = RollsOf(ref content, "bandit");
+            Assert.That(rolls.Count(roll => roll.Items.Contains(bow)), Is.EqualTo(1));
             Assert.That(rolls.Select(roll => roll.ChancePerMillion), Is.EqualTo(banditRolls.Select(roll => roll.ChancePerMillion)));
             Assert.That(rolls.Select(roll => roll.Items), Is.EqualTo(banditRolls.Select(roll => roll.Items)));
             Assert.That(LootOf(ref content, "bandit_archer"), Is.EqualTo(LootOf(ref content, "bandit")));

@@ -21,4 +21,19 @@ MonoBehaviour:
   - ChancePerMillion: 1000
     Items:
     - {fileID: 11400000, guid: 00d9a59a18c07154cb1862837c94ca49, type: 2}
+    - {fileID: 11400000, guid: 684902bcdeaf74e48bd2e88c059491c9, type: 2}
+    - {fileID: 11400000, guid: 4790b833242ce6e4cbc0d4eed0bbb7e3, type: 2}
+    - {fileID: 11400000, guid: 32a4c50a5cbecc041ac2fe696c360fbb, type: 2}
+    - {fileID: 11400000, guid: 8254cad717adb184682ed25640731ccf, type: 2}
+    - {fileID: 11400000, guid: 3d68bce74a7f40f595fb9024f891d6dc, type: 2}
+    - {fileID: 11400000, guid: 7b12e7bd502d6b34e9251d5a21ca1e6b, type: 2}
+    - {fileID: 11400000, guid: 3156c090163e050419a241c39430d92d, type: 2}
+    - {fileID: 11400000, guid: e070cf562359f954293eb52a6f72ed6f, type: 2}
+    - {fileID: 11400000, guid: 4bb7871bfaa3355498616d039c9b0969, type: 2}
+    - {fileID: 11400000, guid: c60aa946402122a46857d872dd66e19e, type: 2}
+    - {fileID: 11400000, guid: 1f7128ac12ffd974aa57ee2f31c37ee5, type: 2}
+    - {fileID: 11400000, guid: 41a6a3439b662ec4aace9fd6a8f33920, type: 2}
+    - {fileID: 11400000, guid: 5e184546ac304254e870368099847a57, type: 2}
+    - {fileID: 11400000, guid: 5a15727d44c5c7648a98b728f041ccef, type: 2}
+    - {fileID: 11400000, guid: feff7a7824354a14895687582962eb69, type: 2}
     - {fileID: 11400000, guid: 8ccdee1b6a8c0814188793e25ffd7dbb, type: 2}

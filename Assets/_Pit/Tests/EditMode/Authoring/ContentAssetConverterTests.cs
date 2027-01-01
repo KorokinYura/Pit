@@ -1202,7 +1202,7 @@ namespace Pit.Tests.Authoring
                 ref var sword = ref blob.Value.Items[blob.Value.FindItem(new ContentId("rusty_sword"))];
                 Assert.That(sword.Equipment, Is.EqualTo(EquipmentType.OneHandedWeapon));
                 Assert.That(sword.Modifiers[0].Flat, Is.EqualTo(15));
-                Assert.That(sword.Price, Is.EqualTo(300));
+                Assert.That(sword.Price, Is.EqualTo(500));
                 Assert.That(blob.Value.Items[blob.Value.FindItem(new ContentId("rat_tail"))].Price, Is.EqualTo(6));
             }
             finally
@@ -1260,7 +1260,7 @@ namespace Pit.Tests.Authoring
                 crystals += recipe.Ingredients[i].ItemId == economy.CrystalItemId ? recipe.Ingredients[i].Count : 0;
             }
 
-            Assert.That(crystals, Is.EqualTo(10), "Yura, 2026-12-06: the long sword costs 10 crystals");
+            Assert.That(crystals, Is.EqualTo(120), "as many as the long sword dismantles into");
         }
 
         [Test]
@@ -1342,20 +1342,17 @@ namespace Pit.Tests.Authoring
         /// <summary>
         /// The shop sells every starting-rank item (economy): every rank-0 main-slot item ships in general_store. Jewelry has
         /// no rank, so it is not covered by the rule; copper_ring is checked by name (sold as a [builder] addition).
-        /// The weapons of the king's fang are out of it only until the shop gets them: then this goes red, and the exception goes.
         /// </summary>
         [Test]
         public void GeneralStore_SellsEveryStartingRankItem()
         {
             var assets = new ShippedContent().LoadCatalog().Assets;
             var store = (ShopAsset)assets.Find(asset => asset is ShopAsset && asset.name == "general_store");
-            var notSoldYet = new[] { "fang_sword", "fang_axe", "fang_greatsword", "fang_great_axe", "fang_bow", "fang_staff", "fang_tall_staff", "fang_shield" };
-            Assert.That(store.Items.Where(item => item != null).Select(item => item.name).Intersect(notSoldYet), Is.Empty, "sold now: drop it from the exception");
             var fit = default(EquipmentFit);
             int count = 0;
             foreach (var asset in assets)
             {
-                if (asset is ItemAsset { Kind: ItemKind.Equipment, Rank: 0 } item && fit.IsMain(item.Equipment) && !notSoldYet.Contains(item.name))
+                if (asset is ItemAsset { Kind: ItemKind.Equipment, Rank: 0 } item && fit.IsMain(item.Equipment))
                 {
                     Assert.That(store.Items, Does.Contain(item), $"general_store sells {item.name}");
                     count++;

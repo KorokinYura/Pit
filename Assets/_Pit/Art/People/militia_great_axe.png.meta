@@ -1,0 +1,2709 @@
+fileFormatVersion: 2
+guid: 0ffd242237801ea4199b85f19005cb25
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 1152106282826848341
+    second: militia_great_axe_0
+  - first:
+      213: -2133762765209851121
+    second: militia_great_axe_1
+  - first:
+      213: -4518241479584927998
+    second: militia_great_axe_2
+  - first:
+      213: 7554307308226199721
+    second: militia_great_axe_3
+  - first:
+      213: 4913498664479332360
+    second: militia_great_axe_4
+  - first:
+      213: 621735164410339646
+    second: militia_great_axe_5
+  - first:
+      213: -7762415685279557915
+    second: militia_great_axe_6
+  - first:
+      213: 1368895664466095199
+    second: militia_great_axe_7
+  - first:
+      213: 6109910415320938207
+    second: militia_great_axe_8
+  - first:
+      213: 5003140130089118933
+    second: militia_great_axe_9
+  - first:
+      213: -2683109174547277351
+    second: militia_great_axe_10
+  - first:
+      213: -2529352370050850106
+    second: militia_great_axe_11
+  - first:
+      213: -1461247435622399443
+    second: militia_great_axe_12
+  - first:
+      213: 6147386913302017394
+    second: militia_great_axe_13
+  - first:
+      213: -2843846524599261339
+    second: militia_great_axe_14
+  - first:
+      213: -4139890433907782598
+    second: militia_great_axe_15
+  - first:
+      213: 8701017838704273768
+    second: militia_great_axe_16
+  - first:
+      213: -6995028120054617929
+    second: militia_great_axe_17
+  - first:
+      213: -1700277416170959846
+    second: militia_great_axe_18
+  - first:
+      213: 6421981142239319551
+    second: militia_great_axe_19
+  - first:
+      213: -5049008754189861292
+    second: militia_great_axe_20
+  - first:
+      213: -741304311148288899
+    second: militia_great_axe_21
+  - first:
+      213: 1300697218816920538
+    second: militia_great_axe_22
+  - first:
+      213: 7756081998072822232
+    second: militia_great_axe_23
+  - first:
+      213: 6847313487103638437
+    second: militia_great_axe_24
+  - first:
+      213: -5483896692638872814
+    second: militia_great_axe_25
+  - first:
+      213: 7253808533679067381
+    second: militia_great_axe_26
+  - first:
+      213: 2761654225184665659
+    second: militia_great_axe_27
+  - first:
+      213: 8038135804354115118
+    second: militia_great_axe_28
+  - first:
+      213: -6812248128016670872
+    second: militia_great_axe_29
+  - first:
+      213: -1036226399761426633
+    second: militia_great_axe_30
+  - first:
+      213: 7984553193196005506
+    second: militia_great_axe_31
+  - first:
+      213: -5504825613523971577
+    second: militia_great_axe_32
+  - first:
+      213: -9116243742179823312
+    second: militia_great_axe_33
+  - first:
+      213: 1601848403955068918
+    second: militia_great_axe_34
+  - first:
+      213: 303467190549893374
+    second: militia_great_axe_35
+  - first:
+      213: 8705353851561234735
+    second: militia_great_axe_36
+  - first:
+      213: 8958006140920565047
+    second: militia_great_axe_37
+  - first:
+      213: -8015348718876597493
+    second: militia_great_axe_38
+  - first:
+      213: 6061573235859104620
+    second: militia_great_axe_39
+  - first:
+      213: -7521999157378278977
+    second: militia_great_axe_40
+  - first:
+      213: -5883976452112615787
+    second: militia_great_axe_41
+  - first:
+      213: 2095439249552233854
+    second: militia_great_axe_42
+  - first:
+      213: 981262309640932151
+    second: militia_great_axe_43
+  - first:
+      213: 5959114397390777147
+    second: militia_great_axe_44
+  - first:
+      213: -6757387241230084350
+    second: militia_great_axe_45
+  - first:
+      213: 3261331920406821864
+    second: militia_great_axe_46
+  - first:
+      213: -6801175807012412343
+    second: militia_great_axe_47
+  - first:
+      213: 5712944447244456467
+    second: militia_great_axe_48
+  - first:
+      213: -3471922975020526505
+    second: militia_great_axe_49
+  - first:
+      213: 343473491797445444
+    second: militia_great_axe_50
+  - first:
+      213: 2716536598082628056
+    second: militia_great_axe_51
+  - first:
+      213: -411401747843745159
+    second: militia_great_axe_52
+  - first:
+      213: -5418646940876001859
+    second: militia_great_axe_53
+  - first:
+      213: 6032449776268650611
+    second: militia_great_axe_54
+  - first:
+      213: -1840349842042085606
+    second: militia_great_axe_55
+  - first:
+      213: 3969142916493958529
+    second: militia_great_axe_56
+  - first:
+      213: 4382198345233304400
+    second: militia_great_axe_57
+  - first:
+      213: -903795112192018844
+    second: militia_great_axe_58
+  - first:
+      213: -6600710721260699105
+    second: militia_great_axe_59
+  - first:
+      213: -2263884539685510637
+    second: militia_great_axe_60
+  - first:
+      213: 4740485413856522573
+    second: militia_great_axe_61
+  - first:
+      213: 4846668592512246166
+    second: militia_great_axe_62
+  - first:
+      213: 4216510447324512584
+    second: militia_great_axe_63
+  - first:
+      213: 6076236428981440286
+    second: militia_great_axe_64
+  - first:
+      213: 109065225674985382
+    second: militia_great_axe_65
+  - first:
+      213: -4494362299123124118
+    second: militia_great_axe_66
+  - first:
+      213: -7138323588312255495
+    second: militia_great_axe_67
+  - first:
+      213: -8586733809168318539
+    second: militia_great_axe_68
+  - first:
+      213: -8249377724691533683
+    second: militia_great_axe_69
+  - first:
+      213: -9042975556217759703
+    second: militia_great_axe_70
+  - first:
+      213: -2406281889974313348
+    second: militia_great_axe_71
+  - first:
+      213: -2792318664450604707
+    second: militia_great_axe_72
+  - first:
+      213: -8679339164601119437
+    second: militia_great_axe_73
+  - first:
+      213: -7847594390288264428
+    second: militia_great_axe_74
+  - first:
+      213: -4899589395429049486
+    second: militia_great_axe_75
+  - first:
+      213: -5688406403456313647
+    second: militia_great_axe_76
+  - first:
+      213: -5173732384292924962
+    second: militia_great_axe_77
+  - first:
+      213: 1012777443536556976
+    second: militia_great_axe_78
+  - first:
+      213: 1300906396830085804
+    second: militia_great_axe_79
+  - first:
+      213: -446598266688185640
+    second: militia_great_axe_80
+  - first:
+      213: 2199824087196570665
+    second: militia_great_axe_81
+  - first:
+      213: -7189955796954296348
+    second: militia_great_axe_82
+  - first:
+      213: 8657536320249681536
+    second: militia_great_axe_83
+  - first:
+      213: -6234241283368241766
+    second: militia_great_axe_84
+  - first:
+      213: 602721502029675080
+    second: militia_great_axe_85
+  - first:
+      213: 7937139496242675933
+    second: militia_great_axe_86
+  - first:
+      213: 3002536692353838474
+    second: militia_great_axe_87
+  - first:
+      213: -6162617661829939738
+    second: militia_great_axe_88
+  - first:
+      213: 1294344039175026489
+    second: militia_great_axe_89
+  - first:
+      213: -6860473706323233018
+    second: militia_great_axe_90
+  - first:
+      213: -5946061167797015781
+    second: militia_great_axe_91
+  - first:
+      213: -5311191475389234041
+    second: militia_great_axe_92
+  - first:
+      213: 7247174659789732464
+    second: militia_great_axe_93
+  - first:
+      213: -907109093434891436
+    second: militia_great_axe_94
+  - first:
+      213: -5455365371080697584
+    second: militia_great_axe_95
+  - first:
+      213: 8189031856505804184
+    second: militia_great_axe_96
+  - first:
+      213: 7232607758569008086
+    second: militia_great_axe_97
+  - first:
+      213: 2772908155180755617
+    second: militia_great_axe_98
+  - first:
+      213: 660333242835808545
+    second: militia_great_axe_99
+  - first:
+      213: 914105702700709355
+    second: militia_great_axe_100
+  - first:
+      213: 868122951802330543
+    second: militia_great_axe_101
+  - first:
+      213: 4024464255113676506
+    second: militia_great_axe_102
+  - first:
+      213: 8448294930697285020
+    second: militia_great_axe_103
+  - first:
+      213: -3063296957764716278
+    second: militia_great_axe_104
+  - first:
+      213: -4644383171526001622
+    second: militia_great_axe_105
+  - first:
+      213: 5192932780379704441
+    second: militia_great_axe_106
+  - first:
+      213: -1175820945765377762
+    second: militia_great_axe_107
+  - first:
+      213: -1878942948855349576
+    second: militia_great_axe_108
+  - first:
+      213: 6672750124605990539
+    second: militia_great_axe_109
+  - first:
+      213: -4255880081375540369
+    second: militia_great_axe_110
+  - first:
+      213: 8049885585040108862
+    second: militia_great_axe_111
+  - first:
+      213: -4811474487549066275
+    second: militia_great_axe_112
+  - first:
+      213: -8152412457397894895
+    second: militia_great_axe_113
+  - first:
+      213: 2997199604407469627
+    second: militia_great_axe_114
+  - first:
+      213: 8306872253406547197
+    second: militia_great_axe_115
+  - first:
+      213: 7183889381826401315
+    second: militia_great_axe_116
+  - first:
+      213: 4919427269010858962
+    second: militia_great_axe_117
+  - first:
+      213: -3384141704678220503
+    second: militia_great_axe_118
+  - first:
+      213: -5783695312914715183
+    second: militia_great_axe_119
+  - first:
+      213: 5040129530363241003
+    second: militia_great_axe_120
+  - first:
+      213: 5746302926280195837
+    second: militia_great_axe_121
+  - first:
+      213: -8201251630072181964
+    second: militia_great_axe_122
+  - first:
+      213: 3740226999120184957
+    second: militia_great_axe_123
+  - first:
+      213: -6153533931713172703
+    second: militia_great_axe_124
+  - first:
+      213: 2408246275247466311
+    second: militia_great_axe_125
+  - first:
+      213: -3065384306321305997
+    second: militia_great_axe_126
+  - first:
+      213: 3780507512369678138
+    second: militia_great_axe_127
+  - first:
+      213: 6201037774256910902
+    second: militia_great_axe_128
+  - first:
+      213: 6120601436402807734
+    second: militia_great_axe_129
+  - first:
+      213: -6922437869944375738
+    second: militia_great_axe_130
+  - first:
+      213: -7216483596934006683
+    second: militia_great_axe_131
+  - first:
+      213: -6096549701480276982
+    second: militia_great_axe_132
+  - first:
+      213: 964669350635527236
+    second: militia_great_axe_133
+  - first:
+      213: 5201104828475386804
+    second: militia_great_axe_134
+  - first:
+      213: 5048075270608125536
+    second: militia_great_axe_135
+  - first:
+      213: 5711909715188826211
+    second: militia_great_axe_136
+  - first:
+      213: -1940258029591826965
+    second: militia_great_axe_137
+  - first:
+      213: 8978523488043279648
+    second: militia_great_axe_138
+  - first:
+      213: 1879260837636653616
+    second: militia_great_axe_139
+  - first:
+      213: -6268978279229603828
+    second: militia_great_axe_140
+  - first:
+      213: 7499310586616252301
+    second: militia_great_axe_141
+  - first:
+      213: 672803147155328944
+    second: militia_great_axe_142
+  - first:
+      213: -7600537188476330493
+    second: militia_great_axe_143
+  - first:
+      213: -1286465219562985020
+    second: militia_great_axe_144
+  - first:
+      213: -7888113459021085906
+    second: militia_great_axe_145
+  - first:
+      213: -2840696886159794697
+    second: militia_great_axe_146
+  - first:
+      213: 3984492032955809446
+    second: militia_great_axe_147
+  - first:
+      213: -1868724446869419990
+    second: militia_great_axe_148
+  - first:
+      213: -3611651048961250560
+    second: militia_great_axe_149
+  - first:
+      213: -3471099428978776335
+    second: militia_great_axe_150
+  - first:
+      213: 2875029068354468963
+    second: militia_great_axe_151
+  - first:
+      213: 5672244450535850844
+    second: militia_great_axe_152
+  - first:
+      213: 1557190151817807708
+    second: militia_great_axe_153
+  - first:
+      213: -5572193880861653435
+    second: militia_great_axe_154
+  - first:
+      213: -8757760077247620880
+    second: militia_great_axe_155
+  - first:
+      213: 1572097261601779572
+    second: militia_great_axe_156
+  - first:
+      213: -1420228211385832927
+    second: militia_great_axe_157
+  - first:
+      213: 4825919178116972987
+    second: militia_great_axe_158
+  - first:
+      213: -4238111841361300114
+    second: militia_great_axe_159
+  - first:
+      213: 4280801427047153165
+    second: militia_great_axe_160
+  - first:
+      213: 6013520570232094504
+    second: militia_great_axe_161
+  - first:
+      213: -2405426533346127707
+    second: militia_great_axe_162
+  - first:
+      213: 4415051753073787737
+    second: militia_great_axe_163
+  - first:
+      213: -6209799867371250457
+    second: militia_great_axe_164
+  - first:
+      213: -4394120132152752728
+    second: militia_great_axe_165
+  - first:
+      213: -7250043608394410379
+    second: militia_great_axe_166
+  - first:
+      213: -1237791024567223245
+    second: militia_great_axe_167
+  - first:
+      213: -6137368904785395251
+    second: militia_great_axe_168
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 549
+        y: 58
+        width: 27
+        height: 35
+      alignment: 9
+      pivot: {x: -0.11111111, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f2323238d542af243a59b95c60c8e77a
+      internalID: -1938732089
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_idle_1
+      rect:
+        serializedVersion: 2
+        x: 754
+        y: 59
+        width: 27
+        height: 34
+      alignment: 9
+      pivot: {x: -0.11111111, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aca9df6ae43d3994c9d234269180a224
+      internalID: -774081767
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 578
+        y: 58
+        width: 27
+        height: 35
+      alignment: 9
+      pivot: {x: -0.11111111, y: 0.028571429}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f5deb235740d8574c9604c9ddd85e7fc
+      internalID: 1372036197
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_ready_0
+      rect:
+        serializedVersion: 2
+        x: 93
+        y: 24
+        width: 36
+        height: 26
+      alignment: 9
+      pivot: {x: 0.083333336, y: -0.15384616}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2921220e6927616438e05f0e00fc530e
+      internalID: 823917443
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_ready_1
+      rect:
+        serializedVersion: 2
+        x: 169
+        y: 25
+        width: 36
+        height: 25
+      alignment: 9
+      pivot: {x: 0.083333336, y: -0.16}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ee210548e1727d746959512a2d6f91b0
+      internalID: -488405964
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 131
+        y: 24
+        width: 36
+        height: 26
+      alignment: 9
+      pivot: {x: 0.083333336, y: -0.115384616}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 38877c3edccd3074ca5870291e71739d
+      internalID: -926079209
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_walk_0
+      rect:
+        serializedVersion: 2
+        x: 694
+        y: 59
+        width: 28
+        height: 34
+      alignment: 9
+      pivot: {x: -0.10714286, y: -0.029411765}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e4390c09d5568be438225b38eb56e39d
+      internalID: -847087102
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_walk_1
+      rect:
+        serializedVersion: 2
+        x: 883
+        y: 60
+        width: 30
+        height: 33
+      alignment: 9
+      pivot: {x: -0.06666667, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fa0790a4ff5721642a029f8af8a15315
+      internalID: 1864824185
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_walk_2
+      rect:
+        serializedVersion: 2
+        x: 915
+        y: 60
+        width: 30
+        height: 33
+      alignment: 9
+      pivot: {x: -0.06666667, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 76d2d83e69ce6984985cfd3ca7df42c6
+      internalID: -1810394566
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_walk_3
+      rect:
+        serializedVersion: 2
+        x: 724
+        y: 59
+        width: 28
+        height: 34
+      alignment: 9
+      pivot: {x: -0.10714286, y: -0.029411765}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8d422f5e0e6efc844808a2daa6d86998
+      internalID: 1414194662
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_walk_4
+      rect:
+        serializedVersion: 2
+        x: 607
+        y: 58
+        width: 27
+        height: 35
+      alignment: 9
+      pivot: {x: -0.11111111, y: 0.028571429}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9acf1c7598282e447919f26aa98c19f4
+      internalID: 662029861
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_walk_5
+      rect:
+        serializedVersion: 2
+        x: 636
+        y: 58
+        width: 27
+        height: 35
+      alignment: 9
+      pivot: {x: -0.11111111, y: 0.028571429}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b9938ea53e0ac46438c0dfb57a3a8c97
+      internalID: -1104352028
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 665
+        y: 58
+        width: 27
+        height: 35
+      alignment: 9
+      pivot: {x: -0.074074075, y: 0.08571429}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8c5f27ef632da3e42b2e5a185df47029
+      internalID: -2017466767
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_die_1
+      rect:
+        serializedVersion: 2
+        x: 430
+        y: 28
+        width: 39
+        height: 22
+      alignment: 9
+      pivot: {x: -0.12820514, y: -0.3181818}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2e8e3c7b078a0cc47ad8a57ffe5b47a5
+      internalID: -993995634
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_die_2
+      rect:
+        serializedVersion: 2
+        x: 931
+        y: 33
+        width: 40
+        height: 17
+      alignment: 9
+      pivot: {x: -0.025, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 686d9db016bc1c3428434e179ace4df7
+      internalID: 1263189316
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_die_3
+      rect:
+        serializedVersion: 2
+        x: 554
+        y: 30
+        width: 39
+        height: 20
+      alignment: 9
+      pivot: {x: 0, y: -0.75}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 83e87aac04d97d7459c45eadbdc722ac
+      internalID: -2083650286
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 189
+        y: 54
+        width: 20
+        height: 39
+      alignment: 9
+      pivot: {x: -0.4, y: -0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2553cf0cd640f0d4eb50c602828a736e
+      internalID: -652967223
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 52
+        width: 17
+        height: 41
+      alignment: 9
+      pivot: {x: -0.05882353, y: -0.34146342}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cb3bfbf2446cf74458da749e18c9eeb0
+      internalID: -472943672
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 366
+        y: 2
+        width: 40
+        height: 14
+      alignment: 9
+      pivot: {x: -0.2, y: -0.64285713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 34a382a193bc5d24f8f00eab9e179c92
+      internalID: -268676772
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_attack_3
+      rect:
+        serializedVersion: 2
+        x: 679
+        y: 31
+        width: 39
+        height: 19
+      alignment: 9
+      pivot: {x: -0.17948718, y: 0.21052632}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cc0ea995743001a438e8c95ee1ce90b5
+      internalID: 1489499314
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 74
+        y: 1
+        width: 41
+        height: 15
+      alignment: 9
+      pivot: {x: 0.048780486, y: -0.26666668}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: db85726a23b422d499490d3cec2a783e
+      internalID: -478227088
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 273
+        y: 54
+        width: 17
+        height: 39
+      alignment: 9
+      pivot: {x: -0.5294118, y: -0.025641026}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b4a4772e6caaf3942ac878ba214ed8c2
+      internalID: 1900203385
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 292
+        y: 54
+        width: 17
+        height: 39
+      alignment: 9
+      pivot: {x: -0.5294118, y: -0.051282052}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 259921ba0c9665c46b7f7f25d8377088
+      internalID: 1710589385
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 330
+        y: 54
+        width: 16
+        height: 39
+      alignment: 9
+      pivot: {x: -0.5625, y: -0.07692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a822b3769726d3948a0f3034da97534e
+      internalID: -2052865530
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_cast_3
+      rect:
+        serializedVersion: 2
+        x: 348
+        y: 54
+        width: 16
+        height: 39
+      alignment: 9
+      pivot: {x: -0.5625, y: -0.102564104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0f967ffbe0cf6484c9f4fedfecf395f9
+      internalID: 717674940
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_cast_4
+      rect:
+        serializedVersion: 2
+        x: 366
+        y: 54
+        width: 16
+        height: 39
+      alignment: 9
+      pivot: {x: -0.5625, y: -0.12820514}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0644d4edb6bc7ca44a8273377554d4de
+      internalID: -1826937352
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 59
+        y: 53
+        width: 15
+        height: 40
+      alignment: 9
+      pivot: {x: -0.6, y: -0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2cb4cf3860eff6b43b2592b4359857ab
+      internalID: 2008638400
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_cast_6
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 54
+        width: 15
+        height: 39
+      alignment: 9
+      pivot: {x: -0.6, y: -0.15384616}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2b5c27fa12e8e0b489e06eb0855d9307
+      internalID: 1602940179
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_cast_7
+      rect:
+        serializedVersion: 2
+        x: 401
+        y: 54
+        width: 15
+        height: 39
+      alignment: 9
+      pivot: {x: -0.6, y: -0.17948718}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2c929593693b7f54a90df33daf4eab00
+      internalID: 1872620404
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_cast_8
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 54
+        width: 15
+        height: 39
+      alignment: 9
+      pivot: {x: -0.6, y: -0.20512821}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 516ce63af5b9d134491d9dd383081966
+      internalID: -1543959742
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_cast_9
+      rect:
+        serializedVersion: 2
+        x: 435
+        y: 54
+        width: 14
+        height: 39
+      alignment: 9
+      pivot: {x: -0.64285713, y: -0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b9af14651c003ee4db44ec7be0a7be7d
+      internalID: -2128319759
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_cast_10
+      rect:
+        serializedVersion: 2
+        x: 451
+        y: 54
+        width: 14
+        height: 39
+      alignment: 9
+      pivot: {x: -0.64285713, y: -0.25641027}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 289f61e767f5e534c93436ec4591faad
+      internalID: -747130700
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_cast_11
+      rect:
+        serializedVersion: 2
+        x: 110
+        y: 53
+        width: 14
+        height: 40
+      alignment: 9
+      pivot: {x: -0.64285713, y: -0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b13d490dbe0fa9244802cdfca4cb32ba
+      internalID: 717557226
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_cast_12
+      rect:
+        serializedVersion: 2
+        x: 174
+        y: 53
+        width: 13
+        height: 40
+      alignment: 9
+      pivot: {x: -0.6923077, y: -0.275}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 511e4a040d1ca6a47b24e2ac4158b26d
+      internalID: 1771098662
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_cast_13
+      rect:
+        serializedVersion: 2
+        x: 467
+        y: 54
+        width: 14
+        height: 39
+      alignment: 9
+      pivot: {x: -0.5714286, y: -0.30769232}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7ed320088a0227941bd255e4fe8d3d10
+      internalID: -1372646559
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_cast_14
+      rect:
+        serializedVersion: 2
+        x: 483
+        y: 54
+        width: 14
+        height: 39
+      alignment: 9
+      pivot: {x: -0.5714286, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 09b730e3cebc4d246b7de6973096b176
+      internalID: -863122959
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_cast_15
+      rect:
+        serializedVersion: 2
+        x: 979
+        y: 60
+        width: 13
+        height: 33
+      alignment: 9
+      pivot: {x: -0.61538464, y: -0.6060606}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d29bfdf4a3156d842a5a3ea30f290de3
+      internalID: 784240001
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_cast_16
+      rect:
+        serializedVersion: 2
+        x: 947
+        y: 60
+        width: 14
+        height: 33
+      alignment: 9
+      pivot: {x: -0.5, y: -0.6363636}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4e60cb3d09d2ac749b3d076569f39752
+      internalID: 1796017727
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_cast_17
+      rect:
+        serializedVersion: 2
+        x: 126
+        y: 53
+        width: 14
+        height: 40
+      alignment: 9
+      pivot: {x: -0.5, y: -0.375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2beba84147399004cbb11527472146ed
+      internalID: 1384262502
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_cast_18
+      rect:
+        serializedVersion: 2
+        x: 142
+        y: 53
+        width: 14
+        height: 40
+      alignment: 9
+      pivot: {x: -0.5, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3908d36e86e1ea24ca1e61f58617ab99
+      internalID: -1440233765
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_cast_19
+      rect:
+        serializedVersion: 2
+        x: 158
+        y: 53
+        width: 14
+        height: 40
+      alignment: 9
+      pivot: {x: -0.42857143, y: -0.425}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2871de0c5debf2249a4d976856dd78dc
+      internalID: 348410951
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_cast_20
+      rect:
+        serializedVersion: 2
+        x: 963
+        y: 60
+        width: 14
+        height: 33
+      alignment: 9
+      pivot: {x: -0.42857143, y: -0.72727275}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9a46981d60fdc3345a3b3850e300c2e2
+      internalID: -406843756
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_cast_21
+      rect:
+        serializedVersion: 2
+        x: 783
+        y: 59
+        width: 15
+        height: 34
+      alignment: 9
+      pivot: {x: -0.33333334, y: -0.7058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b410ca819ed7fec4585540614b2a36d0
+      internalID: 1222313691
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_cast_22
+      rect:
+        serializedVersion: 2
+        x: 800
+        y: 59
+        width: 14
+        height: 34
+      alignment: 9
+      pivot: {x: -0.35714287, y: -0.7352941}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e402707c886b7eb4da33f1fe556844fa
+      internalID: -34645350
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_cast_23
+      rect:
+        serializedVersion: 2
+        x: 499
+        y: 55
+        width: 23
+        height: 38
+      alignment: 9
+      pivot: {x: -0.3478261, y: -0.39473686}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8f76168340eeea443a8dbef48ed6e104
+      internalID: 1114710379
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_cast_24
+      rect:
+        serializedVersion: 2
+        x: 323
+        y: 27
+        width: 38
+        height: 23
+      alignment: 9
+      pivot: {x: -0.21052632, y: -0.5217391}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 96e4564d9fa9b7e4b82d8077d909338e
+      internalID: -1732139178
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_cast_25
+      rect:
+        serializedVersion: 2
+        x: 471
+        y: 28
+        width: 39
+        height: 22
+      alignment: 9
+      pivot: {x: -0.17948718, y: -0.54545456}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 73695b28eef9a5244bd6b568e3f018f7
+      internalID: -1679315217
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_cast_26
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 18
+        width: 31
+        height: 32
+      alignment: 9
+      pivot: {x: -0.22580644, y: -0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d48a9ab5ec42ad54db9ec38ba6614cfc
+      internalID: 1208943332
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_cast_27
+      rect:
+        serializedVersion: 2
+        x: 524
+        y: 56
+        width: 23
+        height: 37
+      alignment: 9
+      pivot: {x: -0.3043478, y: -0.13513513}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 32cd3e02ecf61eb4cb82bdea368ca9f6
+      internalID: -598523690
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 65
+        y: 23
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.18518518}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9e27853858122ef4991dffbb951dcb69
+      internalID: -1656309844
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 595
+        y: 31
+        width: 40
+        height: 19
+      alignment: 9
+      pivot: {x: 0.7, y: -0.5263158}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 908bc40a2767c4b448dd8df05949b103
+      internalID: 1518927430
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 845
+        y: 33
+        width: 41
+        height: 17
+      alignment: 9
+      pivot: {x: 0.73170733, y: -0.64705884}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2d370123ee043214ea0d5f9a9c3eaea2
+      internalID: -234442533
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 33
+        y: 23
+        width: 30
+        height: 27
+      alignment: 9
+      pivot: {x: 0.43333334, y: 0.22222222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e64d78903b5d16c43a261f5997b731d3
+      internalID: -22690397
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 403
+        y: 27
+        width: 25
+        height: 23
+      alignment: 9
+      pivot: {x: -0.44, y: 0.3043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 344f57935cd2fc34fbabdb7820170046
+      internalID: -389476669
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 245
+        y: 1
+        width: 33
+        height: 15
+      alignment: 9
+      pivot: {x: -0.4848485, y: -0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d2e5319fe4d3c12458832f9354f076ae
+      internalID: 1118776323
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 637
+        y: 31
+        width: 40
+        height: 19
+      alignment: 9
+      pivot: {x: -0.175, y: -0.6315789}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cb0d50a66a2e9f9438c37d5d89f809dc
+      internalID: -528679883
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 245
+        y: 26
+        width: 37
+        height: 24
+      alignment: 9
+      pivot: {x: 0.027027028, y: -0.20833333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4b86d8855f30a7449a83c1d356b2bfa0
+      internalID: 679220289
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 450
+        y: 2
+        width: 36
+        height: 14
+      alignment: 9
+      pivot: {x: 0.027777778, y: -0.14285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 45c28931c4b154f4c80fdcd2f41143f1
+      internalID: -537441317
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 973
+        y: 33
+        width: 30
+        height: 17
+      alignment: 9
+      pivot: {x: -0.33333334, y: -0.88235295}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 78792d70022643e4683d29550886aaa7
+      internalID: 2094361573
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 42
+        y: 0
+        width: 16
+        height: 16
+      alignment: 9
+      pivot: {x: 1.25, y: -1.3125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6b6f603a7ff90ec4cab4421e716b9cab
+      internalID: -288383534
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 488
+        y: 2
+        width: 25
+        height: 14
+      alignment: 9
+      pivot: {x: 1.84, y: -0.5714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5fadd994298f53e498dc2f62edf30548
+      internalID: -1684435096
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 60
+        y: 0
+        width: 12
+        height: 16
+      alignment: 9
+      pivot: {x: 0.5833333, y: 0.0625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c60644b4987e5be4e98dcf49d9ed7a32
+      internalID: 2075528638
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 2
+        width: 40
+        height: 14
+      alignment: 9
+      pivot: {x: -0.05, y: -0.35714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 096d776b35b68434ebd7e19b95e2e148
+      internalID: -525822052
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_spin_6
+      rect:
+        serializedVersion: 2
+        x: 203
+        y: 1
+        width: 40
+        height: 15
+      alignment: 9
+      pivot: {x: -0.15, y: -0.53333336}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0abe5485d3c87fb47bc800a153bb02a1
+      internalID: 2072090819
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 311
+        y: 54
+        width: 17
+        height: 39
+      alignment: 9
+      pivot: {x: -0.23529412, y: -0.102564104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8b07aa46b931c2747b567992436f5536
+      internalID: 1643145636
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 40
+        y: 53
+        width: 17
+        height: 40
+      alignment: 9
+      pivot: {x: 0.23529412, y: -0.75}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 51af3a5a420687f43811fdef90feb91b
+      internalID: -233534589
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 850
+        y: 60
+        width: 31
+        height: 33
+      alignment: 9
+      pivot: {x: 0.58064514, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: adf4ddb8e78b17f4b88ffd0fd6c00739
+      internalID: -158192794
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 40
+        height: 16
+      alignment: 9
+      pivot: {x: -0.225, y: -0.0625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 42c2b1302a4221f439954b115c55c45f
+      internalID: -943909684
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 720
+        y: 32
+        width: 40
+        height: 18
+      alignment: 9
+      pivot: {x: -0.225, y: 0.3888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 27c5a5e051ed48d4f8bfef38ae11a19c
+      internalID: -1966610618
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 762
+        y: 32
+        width: 40
+        height: 18
+      alignment: 9
+      pivot: {x: -0.2, y: 0.3888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aaff77b834c5eb449b5e2dea91efca06
+      internalID: -1181082787
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_heavy_6
+      rect:
+        serializedVersion: 2
+        x: 117
+        y: 1
+        width: 41
+        height: 15
+      alignment: 9
+      pivot: {x: 0.048780486, y: -0.06666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a513ada1be2d56b4f92956e71d7d3b79
+      internalID: 792984355
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_double_0
+      rect:
+        serializedVersion: 2
+        x: 253
+        y: 54
+        width: 18
+        height: 39
+      alignment: 9
+      pivot: {x: -0.44444445, y: -0.2820513}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2e9ebd5042a2d6f449872978d2decb2e
+      internalID: 834254855
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_double_1
+      rect:
+        serializedVersion: 2
+        x: 19
+        y: 53
+        width: 19
+        height: 40
+      alignment: 9
+      pivot: {x: 0.2631579, y: -0.625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5410ca15551958d4dae04290fbe1731b
+      internalID: -1293324054
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_double_2
+      rect:
+        serializedVersion: 2
+        x: 816
+        y: 60
+        width: 32
+        height: 33
+      alignment: 9
+      pivot: {x: -0.21875, y: -0.4848485}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 71c30992731fdbd4e93bb1296728db29
+      internalID: 1173022396
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_double_3
+      rect:
+        serializedVersion: 2
+        x: 804
+        y: 32
+        width: 39
+        height: 18
+      alignment: 9
+      pivot: {x: -0.23076923, y: -0.055555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3d4b8cbdb0df0b645a5e17f967fe1945
+      internalID: 1637180259
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 284
+        y: 26
+        width: 37
+        height: 24
+      alignment: 9
+      pivot: {x: -0.21621622, y: 0.41666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 06206c23b253c03439235d5d8b8b0cc5
+      internalID: 746325268
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 29
+        width: 40
+        height: 21
+      alignment: 9
+      pivot: {x: 0, y: 0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 335715ad9dad4c645a7c213f1fdf2e8c
+      internalID: -1288349498
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 888
+        y: 33
+        width: 41
+        height: 17
+      alignment: 9
+      pivot: {x: 0.2195122, y: 0.11764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ee62444d11e3e184b99b41b2e89ff4c8
+      internalID: -484958002
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 515
+        y: 3
+        width: 41
+        height: 13
+      alignment: 9
+      pivot: {x: 0.34146342, y: -0.15384616}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 70ee9a7342ec65946b3f890bb14a85c2
+      internalID: -905248870
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_double_8
+      rect:
+        serializedVersion: 2
+        x: 558
+        y: 3
+        width: 41
+        height: 13
+      alignment: 9
+      pivot: {x: 0.36585367, y: -0.15384616}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 79c8954583726354795c50592325a915
+      internalID: -1257092014
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_double_9
+      rect:
+        serializedVersion: 2
+        x: 280
+        y: 2
+        width: 41
+        height: 14
+      alignment: 9
+      pivot: {x: -0.048780486, y: -0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5ed29984af22bbe4eb0e9b502b5be0df
+      internalID: -284803681
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_double_10
+      rect:
+        serializedVersion: 2
+        x: 323
+        y: 2
+        width: 41
+        height: 14
+      alignment: 9
+      pivot: {x: -0.29268292, y: -0.35714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b3c357257d614394ba03b404fd040ad6
+      internalID: 1474573208
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_double_11
+      rect:
+        serializedVersion: 2
+        x: 601
+        y: 3
+        width: 41
+        height: 13
+      alignment: 9
+      pivot: {x: -0.2682927, y: -0.3846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0136a33585de5f840be6c0014191e657
+      internalID: -986133652
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_double_12
+      rect:
+        serializedVersion: 2
+        x: 160
+        y: 1
+        width: 41
+        height: 15
+      alignment: 9
+      pivot: {x: -0.048780486, y: -0.46666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d6a2daaedaf19f347ad8868729c2e30f
+      internalID: 446551877
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_double_13
+      rect:
+        serializedVersion: 2
+        x: 363
+        y: 27
+        width: 38
+        height: 23
+      alignment: 9
+      pivot: {x: 0.05263158, y: -0.2173913}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e1ad39548f5c981469e4d9e566fdfd30
+      internalID: -662574762
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_shout_0
+      rect:
+        serializedVersion: 2
+        x: 207
+        y: 25
+        width: 36
+        height: 25
+      alignment: 9
+      pivot: {x: 0.083333336, y: -0.12}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e65df12a39165db4685253a91be8a7ff
+      internalID: 1240773802
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 211
+        y: 54
+        width: 19
+        height: 39
+      alignment: 9
+      pivot: {x: -0.42105263, y: -0.2820513}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b84293d8c0517c04d91e94c908569960
+      internalID: -259451406
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 76
+        y: 53
+        width: 15
+        height: 40
+      alignment: 9
+      pivot: {x: -0.6, y: -0.45}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e57b2cf7ee77295419fbd88a18d21de7
+      internalID: -1496433980
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 93
+        y: 53
+        width: 15
+        height: 40
+      alignment: 9
+      pivot: {x: -0.6, y: -0.45}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c52d818263de1e84ab8651ce0b602f79
+      internalID: 1738836728
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_great_axe_two_handed_shout_4
+      rect:
+        serializedVersion: 2
+        x: 232
+        y: 54
+        width: 19
+        height: 39
+      alignment: 9
+      pivot: {x: -0.47368422, y: -0.2820513}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 81c077bb64eecac4fb13354d96a067a4
+      internalID: 1040871916
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 52931b2fcb018d949868b1dc5c9d13ea
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      militia_great_axe_two_handed_attack_0: -652967223
+      militia_great_axe_two_handed_attack_1: -472943672
+      militia_great_axe_two_handed_attack_2: -268676772
+      militia_great_axe_two_handed_attack_3: 1489499314
+      militia_great_axe_two_handed_attack_4: -478227088
+      militia_great_axe_two_handed_cast_0: 1900203385
+      militia_great_axe_two_handed_cast_1: 1710589385
+      militia_great_axe_two_handed_cast_10: -747130700
+      militia_great_axe_two_handed_cast_11: 717557226
+      militia_great_axe_two_handed_cast_12: 1771098662
+      militia_great_axe_two_handed_cast_13: -1372646559
+      militia_great_axe_two_handed_cast_14: -863122959
+      militia_great_axe_two_handed_cast_15: 784240001
+      militia_great_axe_two_handed_cast_16: 1796017727
+      militia_great_axe_two_handed_cast_17: 1384262502
+      militia_great_axe_two_handed_cast_18: -1440233765
+      militia_great_axe_two_handed_cast_19: 348410951
+      militia_great_axe_two_handed_cast_2: -2052865530
+      militia_great_axe_two_handed_cast_20: -406843756
+      militia_great_axe_two_handed_cast_21: 1222313691
+      militia_great_axe_two_handed_cast_22: -34645350
+      militia_great_axe_two_handed_cast_23: 1114710379
+      militia_great_axe_two_handed_cast_24: -1732139178
+      militia_great_axe_two_handed_cast_25: -1679315217
+      militia_great_axe_two_handed_cast_26: 1208943332
+      militia_great_axe_two_handed_cast_27: -598523690
+      militia_great_axe_two_handed_cast_3: 717674940
+      militia_great_axe_two_handed_cast_4: -1826937352
+      militia_great_axe_two_handed_cast_5: 2008638400
+      militia_great_axe_two_handed_cast_6: 1602940179
+      militia_great_axe_two_handed_cast_7: 1872620404
+      militia_great_axe_two_handed_cast_8: -1543959742
+      militia_great_axe_two_handed_cast_9: -2128319759
+      militia_great_axe_two_handed_die_0: -2017466767
+      militia_great_axe_two_handed_die_1: -993995634
+      militia_great_axe_two_handed_die_2: 1263189316
+      militia_great_axe_two_handed_die_3: -2083650286
+      militia_great_axe_two_handed_double_0: 834254855
+      militia_great_axe_two_handed_double_1: -1293324054
+      militia_great_axe_two_handed_double_10: 1474573208
+      militia_great_axe_two_handed_double_11: -986133652
+      militia_great_axe_two_handed_double_12: 446551877
+      militia_great_axe_two_handed_double_13: -662574762
+      militia_great_axe_two_handed_double_2: 1173022396
+      militia_great_axe_two_handed_double_3: 1637180259
+      militia_great_axe_two_handed_double_4: 746325268
+      militia_great_axe_two_handed_double_5: -1288349498
+      militia_great_axe_two_handed_double_6: -484958002
+      militia_great_axe_two_handed_double_7: -905248870
+      militia_great_axe_two_handed_double_8: -1257092014
+      militia_great_axe_two_handed_double_9: -284803681
+      militia_great_axe_two_handed_heavy_0: 1643145636
+      militia_great_axe_two_handed_heavy_1: -233534589
+      militia_great_axe_two_handed_heavy_2: -158192794
+      militia_great_axe_two_handed_heavy_3: -943909684
+      militia_great_axe_two_handed_heavy_4: -1966610618
+      militia_great_axe_two_handed_heavy_5: -1181082787
+      militia_great_axe_two_handed_heavy_6: 792984355
+      militia_great_axe_two_handed_idle_0: -1938732089
+      militia_great_axe_two_handed_idle_1: -774081767
+      militia_great_axe_two_handed_idle_2: 1372036197
+      militia_great_axe_two_handed_ready_0: 823917443
+      militia_great_axe_two_handed_ready_1: -488405964
+      militia_great_axe_two_handed_ready_2: -926079209
+      militia_great_axe_two_handed_shout_0: 1240773802
+      militia_great_axe_two_handed_shout_1: -259451406
+      militia_great_axe_two_handed_shout_2: -1496433980
+      militia_great_axe_two_handed_shout_3: 1738836728
+      militia_great_axe_two_handed_shout_4: 1040871916
+      militia_great_axe_two_handed_spin_0: -537441317
+      militia_great_axe_two_handed_spin_1: 2094361573
+      militia_great_axe_two_handed_spin_2: -288383534
+      militia_great_axe_two_handed_spin_3: -1684435096
+      militia_great_axe_two_handed_spin_4: 2075528638
+      militia_great_axe_two_handed_spin_5: -525822052
+      militia_great_axe_two_handed_spin_6: 2072090819
+      militia_great_axe_two_handed_sweep_0: -1656309844
+      militia_great_axe_two_handed_sweep_1: 1518927430
+      militia_great_axe_two_handed_sweep_2: -234442533
+      militia_great_axe_two_handed_sweep_3: -22690397
+      militia_great_axe_two_handed_sweep_4: -389476669
+      militia_great_axe_two_handed_sweep_5: 1118776323
+      militia_great_axe_two_handed_sweep_6: -528679883
+      militia_great_axe_two_handed_sweep_7: 679220289
+      militia_great_axe_two_handed_walk_0: -847087102
+      militia_great_axe_two_handed_walk_1: 1864824185
+      militia_great_axe_two_handed_walk_2: -1810394566
+      militia_great_axe_two_handed_walk_3: 1414194662
+      militia_great_axe_two_handed_walk_4: 662029861
+      militia_great_axe_two_handed_walk_5: -1104352028
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

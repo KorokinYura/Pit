@@ -1,0 +1,1031 @@
+fileFormatVersion: 2
+guid: be6801b344ba3424381fa7b9d7a3c3f8
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -1888565159539698371
+    second: hunting_bow_0
+  - first:
+      213: -5232139202001347811
+    second: hunting_bow_1
+  - first:
+      213: 5145579157538373407
+    second: hunting_bow_2
+  - first:
+      213: 8078786547316845592
+    second: hunting_bow_3
+  - first:
+      213: -6058980180878127992
+    second: hunting_bow_4
+  - first:
+      213: -5220447856687030855
+    second: hunting_bow_5
+  - first:
+      213: -5319464806828397600
+    second: hunting_bow_6
+  - first:
+      213: -2364663267178949757
+    second: hunting_bow_7
+  - first:
+      213: -6739362391151652268
+    second: hunting_bow_8
+  - first:
+      213: 1469327834379631075
+    second: hunting_bow_9
+  - first:
+      213: 796984422255950856
+    second: hunting_bow_10
+  - first:
+      213: 9198504578002374529
+    second: hunting_bow_11
+  - first:
+      213: -3389199636875053297
+    second: hunting_bow_12
+  - first:
+      213: 6421352125989909694
+    second: hunting_bow_13
+  - first:
+      213: -1172943910736041629
+    second: hunting_bow_14
+  - first:
+      213: -2329679101740415049
+    second: hunting_bow_15
+  - first:
+      213: 5703014249524641035
+    second: hunting_bow_16
+  - first:
+      213: 1537962458377938161
+    second: hunting_bow_17
+  - first:
+      213: 648592994917539810
+    second: hunting_bow_18
+  - first:
+      213: 4057242249878520002
+    second: hunting_bow_19
+  - first:
+      213: -2126300056215024525
+    second: hunting_bow_20
+  - first:
+      213: -392387399409749876
+    second: hunting_bow_21
+  - first:
+      213: -7611772155669492799
+    second: hunting_bow_22
+  - first:
+      213: 4203038535984607743
+    second: hunting_bow_23
+  - first:
+      213: -156477030909741974
+    second: hunting_bow_24
+  - first:
+      213: 7999976020119755180
+    second: hunting_bow_25
+  - first:
+      213: -7119029882221162598
+    second: hunting_bow_26
+  - first:
+      213: 5683381956472816035
+    second: hunting_bow_27
+  - first:
+      213: -5248104207049922873
+    second: hunting_bow_28
+  - first:
+      213: 2917899128555349753
+    second: hunting_bow_29
+  - first:
+      213: -5221573908108980251
+    second: hunting_bow_30
+  - first:
+      213: 4246972555139712339
+    second: hunting_bow_31
+  - first:
+      213: 4345332931814770252
+    second: hunting_bow_32
+  - first:
+      213: -1454492451585219578
+    second: hunting_bow_33
+  - first:
+      213: -6439359267036350852
+    second: hunting_bow_34
+  - first:
+      213: 3755525279035123527
+    second: hunting_bow_35
+  - first:
+      213: 9129771108856722827
+    second: hunting_bow_36
+  - first:
+      213: -4012767176727892814
+    second: hunting_bow_37
+  - first:
+      213: 2743771600304169900
+    second: hunting_bow_38
+  - first:
+      213: -8519754738054983403
+    second: hunting_bow_39
+  - first:
+      213: 5269282124254211903
+    second: hunting_bow_40
+  - first:
+      213: 4957116504851669622
+    second: hunting_bow_41
+  - first:
+      213: -6012911913212779852
+    second: hunting_bow_42
+  - first:
+      213: -1682655958151913263
+    second: hunting_bow_43
+  - first:
+      213: 2805891380652743873
+    second: hunting_bow_44
+  - first:
+      213: -3046708622783911474
+    second: hunting_bow_45
+  - first:
+      213: 5931106018170565162
+    second: hunting_bow_46
+  - first:
+      213: 5752136734484048598
+    second: hunting_bow_47
+  - first:
+      213: -8710986234781733423
+    second: hunting_bow_48
+  - first:
+      213: -5608194638324819676
+    second: hunting_bow_49
+  - first:
+      213: -606581078161152418
+    second: hunting_bow_50
+  - first:
+      213: -2020599428994106571
+    second: hunting_bow_51
+  - first:
+      213: 2495821267838079404
+    second: hunting_bow_52
+  - first:
+      213: 3037982318751896497
+    second: hunting_bow_53
+  - first:
+      213: -2575416778019564127
+    second: hunting_bow_54
+  - first:
+      213: -2593735964215466873
+    second: hunting_bow_55
+  - first:
+      213: -5425437633872581156
+    second: hunting_bow_56
+  - first:
+      213: 7364158798808634522
+    second: hunting_bow_57
+  - first:
+      213: -1135640671351645503
+    second: hunting_bow_58
+  - first:
+      213: 5781778200338286880
+    second: hunting_bow_59
+  - first:
+      213: -4518913396451267755
+    second: hunting_bow_60
+  - first:
+      213: 6772065846348815147
+    second: hunting_bow_61
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: hunting_bow_bow_idle_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 40
+        width: 42
+        height: 45
+      alignment: 9
+      pivot: {x: 0.45238096, y: 0.11111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2f6804adcc270e74695c149666d1af2c
+      internalID: 276710942
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hunting_bow_bow_idle_1
+      rect:
+        serializedVersion: 2
+        x: 44
+        y: 40
+        width: 42
+        height: 45
+      alignment: 9
+      pivot: {x: 0.45238096, y: 0.11111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9220c4390b86bef4c975055c4c9ffc71
+      internalID: 897059997
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hunting_bow_bow_idle_2
+      rect:
+        serializedVersion: 2
+        x: 88
+        y: 40
+        width: 42
+        height: 45
+      alignment: 9
+      pivot: {x: 0.45238096, y: 0.13333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 486882c59debc3747be88a19e4182599
+      internalID: -2099282712
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hunting_bow_bow_ready_0
+      rect:
+        serializedVersion: 2
+        x: 592
+        y: 45
+        width: 50
+        height: 40
+      alignment: 9
+      pivot: {x: 0.38, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a4c992539e1ef5d4f9f133a33340cd18
+      internalID: -842553277
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hunting_bow_bow_ready_1
+      rect:
+        serializedVersion: 2
+        x: 798
+        y: 46
+        width: 50
+        height: 39
+      alignment: 9
+      pivot: {x: 0.38, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: af5b95211396bab4ca20ae53c20349b9
+      internalID: 1623791011
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hunting_bow_bow_ready_2
+      rect:
+        serializedVersion: 2
+        x: 644
+        y: 45
+        width: 50
+        height: 40
+      alignment: 9
+      pivot: {x: 0.38, y: 0.025}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 133d8b380a6ec1e47acf97ad9ea72a33
+      internalID: 287971311
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hunting_bow_bow_walk_0
+      rect:
+        serializedVersion: 2
+        x: 226
+        y: 42
+        width: 43
+        height: 43
+      alignment: 9
+      pivot: {x: 0.44186047, y: 0.069767445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ff7cb38da80a4b843800a8566f47122e
+      internalID: -1168087656
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hunting_bow_bow_walk_1
+      rect:
+        serializedVersion: 2
+        x: 361
+        y: 43
+        width: 45
+        height: 42
+      alignment: 9
+      pivot: {x: 0.42222223, y: 0.071428575}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6c0e5ac139febc644a2411d5219e1563
+      internalID: -834091349
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hunting_bow_bow_walk_3
+      rect:
+        serializedVersion: 2
+        x: 271
+        y: 42
+        width: 43
+        height: 43
+      alignment: 9
+      pivot: {x: 0.44186047, y: 0.069767445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 749b29f50a30843488c0ad85f09687f0
+      internalID: 39270532
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hunting_bow_bow_walk_4
+      rect:
+        serializedVersion: 2
+        x: 455
+        y: 43
+        width: 42
+        height: 42
+      alignment: 9
+      pivot: {x: 0.45238096, y: 0.071428575}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: caf12a2b28597844eaade7fed14910e7
+      internalID: -1453217547
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hunting_bow_bow_walk_5
+      rect:
+        serializedVersion: 2
+        x: 499
+        y: 43
+        width: 42
+        height: 42
+      alignment: 9
+      pivot: {x: 0.45238096, y: 0.071428575}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 664d7f409012f914da810ab40c5dc9e1
+      internalID: -1155850466
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hunting_bow_bow_die_0
+      rect:
+        serializedVersion: 2
+        x: 132
+        y: 40
+        width: 42
+        height: 45
+      alignment: 9
+      pivot: {x: 0.47619048, y: 0.17777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 197d9998b8d1f5342b4d479a40fa1856
+      internalID: 1038489592
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hunting_bow_bow_die_1
+      rect:
+        serializedVersion: 2
+        x: 450
+        y: 4
+        width: 52
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44230768, y: -0.23529412}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 534b7a5c67d0afa47bfe6972a88697d7
+      internalID: -1963750346
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hunting_bow_bow_die_2
+      rect:
+        serializedVersion: 2
+        x: 213
+        y: 1
+        width: 49
+        height: 37
+      alignment: 9
+      pivot: {x: 0.36734694, y: 0.08108108}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c36de57427221054dbce33f2c7c00869
+      internalID: 1164274659
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hunting_bow_bow_die_3
+      rect:
+        serializedVersion: 2
+        x: 850
+        y: 46
+        width: 47
+        height: 39
+      alignment: 9
+      pivot: {x: 0.3617021, y: 0.17948718}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8e7c17d1dc1739849b9651be4de864ed
+      internalID: -1686664244
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hunting_bow_bow_attack_0
+      rect:
+        serializedVersion: 2
+        x: 696
+        y: 45
+        width: 50
+        height: 40
+      alignment: 9
+      pivot: {x: 0.38, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9250e32094a450748b6072be9516ab33
+      internalID: 1660232669
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hunting_bow_bow_attack_1
+      rect:
+        serializedVersion: 2
+        x: 899
+        y: 47
+        width: 54
+        height: 38
+      alignment: 9
+      pivot: {x: 0.35185185, y: -0.078947365}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 07fdf881483b2b3438c18966bfd128a8
+      internalID: -127736192
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hunting_bow_bow_attack_2
+      rect:
+        serializedVersion: 2
+        x: 51
+        y: 0
+        width: 48
+        height: 38
+      alignment: 9
+      pivot: {x: 0.39583334, y: -0.078947365}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: af53ad4989df9544e979de2dfb27112c
+      internalID: -1279303117
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hunting_bow_bow_attack_3
+      rect:
+        serializedVersion: 2
+        x: 748
+        y: 45
+        width: 48
+        height: 40
+      alignment: 9
+      pivot: {x: 0.39583334, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 827e4bf12f58cbb44b198c42f587a289
+      internalID: -1566296303
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hunting_bow_bow_attack_4
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 43
+        width: 45
+        height: 42
+      alignment: 9
+      pivot: {x: 0.42222223, y: 0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 047ccc4d187d32448aff6c37b69fe627
+      internalID: -911282358
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hunting_bow_bow_power_shot_0
+      rect:
+        serializedVersion: 2
+        x: 176
+        y: 41
+        width: 48
+        height: 44
+      alignment: 9
+      pivot: {x: 0.39583334, y: 0.13636364}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b44c9b205c0d48148bf31d1b20eded35
+      internalID: -840719504
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hunting_bow_bow_power_shot_1
+      rect:
+        serializedVersion: 2
+        x: 955
+        y: 47
+        width: 54
+        height: 38
+      alignment: 9
+      pivot: {x: 0.37037036, y: -0.05263158}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f305a5152bb9e9a4899c15d08f9f8fd7
+      internalID: -1287079063
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hunting_bow_bow_power_shot_2
+      rect:
+        serializedVersion: 2
+        x: 101
+        y: 1
+        width: 54
+        height: 37
+      alignment: 9
+      pivot: {x: 0.37037036, y: -0.08108108}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dd32db97041409a4aab7d745812039a9
+      internalID: -2136396581
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hunting_bow_bow_power_shot_3
+      rect:
+        serializedVersion: 2
+        x: 157
+        y: 1
+        width: 54
+        height: 37
+      alignment: 9
+      pivot: {x: 0.3888889, y: -0.08108108}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e13c6bce00be2f647b1eb05c329f6414
+      internalID: 1456506502
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hunting_bow_bow_power_shot_4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 49
+        height: 38
+      alignment: 9
+      pivot: {x: 0.42857143, y: -0.078947365}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 49b23f48097d93045bbf97faaee23db2
+      internalID: -1229699689
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hunting_bow_bow_power_shot_5
+      rect:
+        serializedVersion: 2
+        x: 543
+        y: 44
+        width: 47
+        height: 41
+      alignment: 9
+      pivot: {x: 0.40425533, y: 0.048780486}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8eee105be30eedb4d9a4872579d1c131
+      internalID: -2110393968
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hunting_bow_bow_shout_0
+      rect:
+        serializedVersion: 2
+        x: 316
+        y: 42
+        width: 43
+        height: 43
+      alignment: 9
+      pivot: {x: 0.44186047, y: 0.11627907}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b186d1b87e602eb469bac21d79be89a0
+      internalID: -2119708319
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hunting_bow_bow_shout_1
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 2
+        width: 45
+        height: 36
+      alignment: 9
+      pivot: {x: 0.42222223, y: -0.30555555}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7e7131aac1b77584fbc6a6b02b51adca
+      internalID: 1038576710
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hunting_bow_bow_shout_2
+      rect:
+        serializedVersion: 2
+        x: 358
+        y: 2
+        width: 44
+        height: 36
+      alignment: 9
+      pivot: {x: 0.45454547, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7e74c84eb21290244a84c8fedfb416d5
+      internalID: -732616679
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hunting_bow_bow_shout_3
+      rect:
+        serializedVersion: 2
+        x: 404
+        y: 2
+        width: 44
+        height: 36
+      alignment: 9
+      pivot: {x: 0.45454547, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c2f458ed3a1006d4691323d75e44ef57
+      internalID: 1153530916
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hunting_bow_bow_shout_4
+      rect:
+        serializedVersion: 2
+        x: 311
+        y: 2
+        width: 45
+        height: 36
+      alignment: 9
+      pivot: {x: 0.42222223, y: -0.30555555}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 114fefbe9cec9e64185b508857400c46
+      internalID: 1148969908
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 3ef7fe37e991edf40b391be54c2baac6
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      hunting_bow_bow_attack_0: 1660232669
+      hunting_bow_bow_attack_1: -127736192
+      hunting_bow_bow_attack_2: -1279303117
+      hunting_bow_bow_attack_3: -1566296303
+      hunting_bow_bow_attack_4: -911282358
+      hunting_bow_bow_die_0: 1038489592
+      hunting_bow_bow_die_1: -1963750346
+      hunting_bow_bow_die_2: 1164274659
+      hunting_bow_bow_die_3: -1686664244
+      hunting_bow_bow_idle_0: 276710942
+      hunting_bow_bow_idle_1: 897059997
+      hunting_bow_bow_idle_2: -2099282712
+      hunting_bow_bow_power_shot_0: -840719504
+      hunting_bow_bow_power_shot_1: -1287079063
+      hunting_bow_bow_power_shot_2: -2136396581
+      hunting_bow_bow_power_shot_3: 1456506502
+      hunting_bow_bow_power_shot_4: -1229699689
+      hunting_bow_bow_power_shot_5: -2110393968
+      hunting_bow_bow_ready_0: -842553277
+      hunting_bow_bow_ready_1: 1623791011
+      hunting_bow_bow_ready_2: 287971311
+      hunting_bow_bow_shout_0: -2119708319
+      hunting_bow_bow_shout_1: 1038576710
+      hunting_bow_bow_shout_2: -732616679
+      hunting_bow_bow_shout_3: 1153530916
+      hunting_bow_bow_shout_4: 1148969908
+      hunting_bow_bow_walk_0: -1168087656
+      hunting_bow_bow_walk_1: -834091349
+      hunting_bow_bow_walk_3: 39270532
+      hunting_bow_bow_walk_4: -1453217547
+      hunting_bow_bow_walk_5: -1155850466
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -63,6 +63,7 @@ The list, the order and what ties each to the siege: **[Yura]**. The names, the 
 - Steps inside a rank are not marked anywhere, only the stats differ: 4 steps for weapons and shields, 3 for armor and cloaks. **[Yura]** Rank 2 has one step in the demo.
 - Every item has an icon of its own. On a character the steps of one rank share a drawing and differ in color and details. **[Yura]**
 - Whole items drop rarely from ordinary enemies: 0.1% a kill for rank 0 and 0.01% for rank 1, for all items of the rank together. Resources and parts drop more often. **[Yura]** A boss's drops roll each on its own.
+- A higher step of rank 0 drops only from stronger ordinary enemies; the loot tables (`Assets/_Pit/Content/LootTables/`) say which. The top step drops nowhere yet (planned: from weak bandits).
 - Shipped items become steps of their type and rank and keep their keys.
 
 ## The siege

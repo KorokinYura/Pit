@@ -200,7 +200,7 @@ namespace Pit.Tests.UI
             bar.Parts.ItemTooltip.Show(_slot, _slot, new ShownItem(new ContentId("iron_sword"), place: ItemPlace.Inventory));
 
             Assert.That(drawn, Is.EqualTo((shown.Name.text, shown.Name.color, shown.Description.text)));
-            Assert.That(default(DrawnText).Of(shown.Description), Is.EqualTo("Physical attack 20\nMagic attack 7\nAttack speed 100%"), "its stats only, the total without +");
+            Assert.That(default(DrawnText).Of(shown.Description), Is.EqualTo("Physical attack 22\nMagic attack 8\nAttack speed 100%"), "its stats only, the total without +");
         }
 
         [TestCase("sapphire_ring", "Max mana 20\nMana regeneration +2\nMagic defense 20")]
