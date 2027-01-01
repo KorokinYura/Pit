@@ -22,8 +22,8 @@ namespace Pit.Tests.Performance
 {
     /// <summary>
     /// The simulation tick on the shipped maps with every spawn zone full, measured as <see cref="StressTests"/> measures its crowds
-    /// and under the same ceilings: with groups in the outpost or in the fields alone, the cellar still to be found, while the others stand frozen with
-    /// all their enemies, and with groups in every location. Nobody dies while it is measured, so the zones stay full; what a death
+    /// and under the same ceilings, the fields under their own: with groups in the outpost or in the fields alone, the cellar still to be found,
+    /// while the others stand frozen with all their enemies, and with groups in every location. Nobody dies while it is measured, so the zones stay full; what a death
     /// costs is in the crowds' rows. The ticks in which a location is entered and freezes are measured by themselves.
     /// </summary>
     [Category("Performance")]
@@ -47,6 +47,13 @@ namespace Pit.Tests.Performance
         private const string HiddenLocation = "cellar";
         /// <summary>The training's quest that asks for characters together in the fields.</summary>
         private const string VisitQuest = "two_is_a_company";
+        // At least 1.5 times the worst value of three noisy runs (measurements.md): they catch a tick grown far dearer, not a small change.
+        private const double EntryCeilingMs = 7.0;
+        private const double FreezeCeilingMs = 1.0;
+        private const double ReturnCeilingMs = 4.0;
+        private const double OneOfEachCeilingMs = 5.5;
+        private const double FieldsTickCeilingMs = 2.0;
+        private const double FieldsWorstTickCeilingMs = 4.0;
 
         [OneTimeSetUp]
         public void RequireSynchronousBurstAndWarmUp()
@@ -61,29 +68,29 @@ namespace Pit.Tests.Performance
         [Test]
         public void GroupsInTheOutpost_ZonesFull_TickUnderCeiling()
         {
-            Measure("outpost");
+            Measure("outpost", StressTests.TickCeilingMs, StressTests.BigFieldWorstTickCeilingMs);
         }
 
         [Test]
         public void GroupsInTheFields_ZonesFull_TickUnderCeiling()
         {
-            Measure("fields");
+            Measure("fields", FieldsTickCeilingMs, FieldsWorstTickCeilingMs);
         }
 
         [Test]
         public void GroupsInEveryLocation_ZonesFull_TickUnderCeiling()
         {
-            Measure(null);
+            Measure(null, StressTests.TickCeilingMs, StressTests.BigFieldWorstTickCeilingMs);
         }
 
         /// <summary>
         /// The ticks of a group's first entry into each location, of the location's freeze after it left and of its return, each
         /// alone; then the same three for every location in one tick, a group in each and loot on the ground: the first is what a late
         /// save's load costs. The tick after a freeze, in which nothing happens, is what the freeze compares with.
-        /// Printed, the median of the rounds; that load's tick alone has a ceiling.
+        /// Printed, the median of the rounds; those of every location in one tick have ceilings.
         /// </summary>
         [Test]
-        public void EveryLocationEnteredInOneTick_UnderSpawnCeiling()
+        public void EveryLocationEnteredInOneTick_UnderCeilings()
         {
             using var subscene = new SimulationSubscene();
             var content = SturdyContent(subscene);
@@ -119,7 +126,9 @@ namespace Pit.Tests.Performance
             }
 
             TestContext.WriteLine($"[Stress] all {locations.Count} locations in one tick, {locations.Sum(PlacesIn)} enemies, {GroupSize} characters in each, and after the first entry {LootPerLocation} items: {together}");
-            Assert.That(together.FirstEntry, Is.LessThan(StressTests.SpawnTickCeilingMs), "every location entered in one tick");
+            Assert.That(together.FirstEntry, Is.LessThan(EntryCeilingMs), "every location entered in one tick");
+            Assert.That(together.Freeze, Is.LessThan(FreezeCeilingMs), "every location frozen in one tick");
+            Assert.That(together.Return, Is.LessThan(ReturnCeilingMs), "a return to every location in one tick");
         }
 
         /// <summary>
@@ -128,7 +137,7 @@ namespace Pit.Tests.Performance
         /// median of the rounds, each in a new world, is under the ceiling.
         /// </summary>
         [Test]
-        public void EntryReturnAndFreezeInOneTick_UnderSpawnCeiling()
+        public void EntryReturnAndFreezeInOneTick_UnderCeiling()
         {
             using var subscene = new SimulationSubscene();
             var content = SturdyContent(subscene);
@@ -168,7 +177,7 @@ namespace Pit.Tests.Performance
 
             double median = ms.OrderBy(value => value).ElementAt(ms.Count / 2);
             TestContext.WriteLine($"[Stress] in one tick {GroupSize} characters enter {entered.Key} for the first time ({PlacesIn(entered)} enemies made), {GroupSize} return to the frozen {returnedTo.Key} ({PlacesIn(returnedTo)}) and {left.Key} freezes ({PlacesIn(left)}), {LootPerLocation} items in each of these two: median of {Rounds} rounds {median:F3} ms, worst {ms.Max():F3} ms");
-            Assert.That(median, Is.LessThan(StressTests.SpawnTickCeilingMs), "an entry, a return and a freeze in one tick");
+            Assert.That(median, Is.LessThan(OneOfEachCeilingMs), "an entry, a return and a freeze in one tick");
         }
 
         /// <summary>
@@ -287,7 +296,7 @@ namespace Pit.Tests.Performance
 
         /// <summary>Four groups of four warriors a location, each in the middle of a zone of its own, among enemies that all attack first.</summary>
         /// <param name="only">The one location with groups in it, or null for groups in every one; the zones are full everywhere.</param>
-        private void Measure(string? only)
+        private void Measure(string? only, double averageCeilingMs, double worstCeilingMs)
         {
             using var subscene = new SimulationSubscene();
             var content = SturdyContent(subscene);
@@ -367,8 +376,8 @@ namespace Pit.Tests.Performance
             TestContext.WriteLine($"[Stress]   charges started {charges.Started.Take(WarmUpTicks).Sum()} in the warm-up's {WarmUpTicks} ticks, {charges.Started.Skip(WarmUpTicks).Sum()} in the measured {MeasuredTicks}");
             TestContext.WriteLine($"[Stress]   average ms per tick by system, in {SplitTicks} ticks after them (jobs completed after each system, so slower than a plain tick): {default(SystemTimes).Slowest(split, SplitTicks)}");
             TestContext.WriteLine($"[Stress]   the physics group {split.Where(entry => entry.Key.EndsWith(nameof(PhysicsSystemGroup))).Sum(entry => entry.Value) / SplitTicks:F3} ms of it; bodies of walls: {string.Join(", ", locations.Select(location => $"{location.Key} {WallsIn(sim, location.Key)}"))}");
-            Assert.That(ms.Average(), Is.LessThan(StressTests.TickCeilingMs));
-            Assert.That(ms.Max(), Is.LessThan(StressTests.BigFieldWorstTickCeilingMs), "the worst tick");
+            Assert.That(ms.Average(), Is.LessThan(averageCeilingMs), "the average tick");
+            Assert.That(ms.Max(), Is.LessThan(worstCeilingMs), "the worst tick");
             Assert.That(firstTickMs, Is.LessThan(StressTests.SpawnTickCeilingMs), "the world's first tick");
             foreach (var location in frozen)
             {
@@ -574,6 +583,10 @@ namespace Pit.Tests.Performance
             public List<double> Returns { get; } = new List<double>();
 
             public double FirstEntry => MedianOf(FirstEntries);
+
+            public double Freeze => MedianOf(Freezes);
+
+            public double Return => MedianOf(Returns);
 
             public override string ToString()
             {

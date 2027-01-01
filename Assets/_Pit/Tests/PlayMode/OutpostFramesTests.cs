@@ -27,7 +27,8 @@ namespace Pit.Tests.PlayMode
     /// <summary>
     /// What drawing the outpost and the fields costs: the worst frame of the switch into one from the village, then a short set of
     /// frames with the group at its entry, the AI on, the camera at MaxZoom. Once entered for the first time in its world, whose
-    /// tick makes the enemies, and once on a return after it froze, whose tick thaws them; only printed. And a fight in the fields'
+    /// tick makes the enemies, the switch's worst frame under a ceiling, and once on a return after it froze, whose tick thaws them,
+    /// only printed. And a fight in the fields'
     /// wheat, with the most of it on the screen, with the wheat's soil and without it in turn, under
     /// <see cref="BigFieldTests.FrameCeilingMs"/>. Run it through tools/run-editmode-tests.ps1 -Platform PlayMode; the tear-down recalls the group.
     /// </summary>
@@ -56,7 +57,10 @@ namespace Pit.Tests.PlayMode
         private const int SwitchCapacity = 3000;
         private const int SwitchFrames = 10;
         private const int SettleFrames = 60;
-        // The entries' set, a short one: no ceiling hangs on it.
+        // The switch's worst frame at a first entry: about 1.5 times the worst measured of any entry (measurements.md).
+        private const double OutpostEntryFrameCeilingMs = 70.0;
+        private const double FieldsEntryFrameCeilingMs = 100.0;
+        // The set after the switch, a short one: no ceiling hangs on it.
         private const int TickFrames = 100;
 
         private readonly GameScenes _game = new GameScenes();
@@ -129,7 +133,7 @@ namespace Pit.Tests.PlayMode
 
         /// <summary>A world of its own: play mode keeps one for the whole run, and an earlier test may have entered the location in it.</summary>
         [UnityTest]
-        public IEnumerator FirstEntryAndItsFrames_Printed([Values(OutpostKey, FieldsKey)] string location)
+        public IEnumerator FirstEntryAndItsFrames_SwitchUnderCeiling([Values(OutpostKey, FieldsKey)] string location)
         {
             yield return StartInVillage();
             // Of the world that goes now.
@@ -144,7 +148,7 @@ namespace Pit.Tests.PlayMode
             _group = watched.Group;
             Assert.That(IsFrozen(location, out uint frozenTick), Is.True, "it is frozen before its first entry");
             Assert.That(frozenTick, Is.Zero, "since the world began: nobody was there");
-            yield return Measure(location, "its first entry, frozen since the world began");
+            yield return Measure(location, "its first entry, frozen since the world began", location == OutpostKey ? OutpostEntryFrameCeilingMs : FieldsEntryFrameCeilingMs);
         }
 
         [UnityTest]
@@ -156,7 +160,7 @@ namespace Pit.Tests.PlayMode
             yield return Until(() => _game.Container.Resolve<WatchedLocation>().IsHub, "the group is recalled");
             yield return WaitForTheFreeze(location);
             Assert.That(IsFrozen(location, out uint frozenTick) && frozenTick > 0, Is.True, "it was entered before");
-            yield return Measure(location, "a return, frozen after the delay");
+            yield return Measure(location, "a return, frozen after the delay", null);
         }
 
         /// <summary>
@@ -342,7 +346,8 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>The switch from the village into the frozen location and the frames after it.</summary>
-        private IEnumerator Measure(string location, string visit)
+        /// <param name="switchCeilingMs">What the switch's worst frame stays under, or null for one only printed.</param>
+        private IEnumerator Measure(string location, string visit, double? switchCeilingMs)
         {
             var container = _game.Container;
             var watched = container.Resolve<WatchedLocation>();
@@ -382,6 +387,10 @@ namespace Pit.Tests.PlayMode
             }
 
             TestContext.WriteLine($"[Perf] {location}, {visit}, rendered at {frames.Width}x{frames.Height} pixels, zoomed out to {container.Resolve<CameraRig>().CurrentZoom} (MaxZoom), the group at the entry with the AI on, {people} people and {container.Resolve<UnitViews>().Visible.Count} unit views: the switch into it from the village, worst of the {entry.FrameMs.Count} frames from the send to {SwitchFrames} frames after the fade {entry.FrameMs.Max():F2} ms ({entry.WorstFrameMarkers("Instantiate", "Pit.FieldCurtain.TakePicture", "Pit.MapSurroundings.Draw", "Pit.TuftMesh.Draw", "Pit.FlatDecor.Draw", "Pit.MeadowStrips.Draw", "Pit.MeadowStrips.Build", "Pit.WaterSurface.Draw", "Pit.GroundTiles.Read", "Pit.GroundBlend.Draw", "Pit.GroundTiles.Write", "Pit.PropIndex.Build")}; {entry.WorstFrameSplit()}); then {frames.FrameMs.Count} frames: {frames.TickSplit()}; of it the camera render {frames.RenderReadings.Average:F2} ms (average), worst {frames.RenderReadings.Worst:F2} ms{frames.RenderReadings.Note}; {frames.Counters()}");
+            if (switchCeilingMs is { } ceiling)
+            {
+                Assert.That(entry.FrameMs.Max(), Is.LessThan(ceiling), "the worst frame of the switch");
+            }
         }
 
         /// <summary>Unmeasured frames, until what was drawn anew is still.</summary>

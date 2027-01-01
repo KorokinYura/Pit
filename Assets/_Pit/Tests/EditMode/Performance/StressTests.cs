@@ -58,7 +58,9 @@ namespace Pit.Tests.Performance
     public sealed class StressTests
     {
         internal const double TickCeilingMs = 10.0;   // one tenth of the 100 ms tick interval (Global Constraints)
-        internal const double SpawnTickCeilingMs = 10.0;   // a mass spawn (a crowd's first tick, all shipped locations entered in one) and the shipped world's first tick, without enemies
+        internal const double SpawnTickCeilingMs = 10.0;   // a mass spawn (a crowd's first tick) and the shipped world's first tick, without enemies
+        // About 1.5 times the worst average of three noisy runs, 3.59 ms (measurements.md).
+        private const double EnemyChargeTickCeilingMs = 5.5;
         private const double ViewSyncCeilingMs = 2.0;
         // Every walker's path drawn (All), 50 long paths whose feet move every frame: about 1.5 times the measured 0.859 ms
         // (measurements.md), rounded up; pending Yura's OK.
@@ -784,7 +786,7 @@ namespace Pit.Tests.Performance
             Print("by system (jobs completed after each system, so slower than a plain tick)", bySystem, bySystem.Measure(splits));
             var average = Sum(splits);
             TestContext.WriteLine($"[Stress]   average ms per tick: {Split(average, MeasuredTicks)}; of it {Charging(average, MeasuredTicks)}");
-            Assert.That(millisecondsPerTick, Is.LessThan(TickCeilingMs));
+            Assert.That(millisecondsPerTick, Is.LessThan(EnemyChargeTickCeilingMs));
             Assert.That(run.Charges.Started.Sum(), Is.GreaterThan(FewestEnemyCharges), "charges started");
             Assert.That(run.Charges.Landed.Sum(), Is.GreaterThan(FewestEnemyChargeBlows), "their blows landed");
             run.AssertTanksFoughtThroughout();
