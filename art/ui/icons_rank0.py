@@ -1,7 +1,7 @@
 """The other weapons of rank 0: the plain first step, the militia's second one (bronze and blue cloth), Greywatch's last one (dark steel and gold)."""
 import numpy as np
 
-from icons import DARK_LEATHER, GOLDM, LINEN, N, OL, WOOD, blade_lanes, paint, put, scroll
+from icons import DARK_LEATHER, GOLDM, HIDE, LINEN, N, OL, STEEL, TAN, WOOD, blade_lanes, paint, put, scroll
 from icons_p06m5 import SILVER, bow, tilted
 from icons_p06m6 import DULL_CRYSTAL, over
 from icons_p08m3 import BLUE
@@ -11,7 +11,8 @@ BRONZE = [(255, 226, 160), (230, 168, 88), (194, 124, 58), (140, 78, 42), (88, 4
 CASTLE = [(206, 220, 234), (120, 140, 168), (72, 88, 116), (44, 54, 78), (28, 34, 54)]      # the edge, then the flat from light to deep
 WORN = [(172, 164, 158), (134, 126, 122), (102, 94, 94), (74, 66, 70), (52, 46, 52)]
 ASH = [(238, 220, 182), (206, 180, 136), (164, 134, 96), (112, 86, 60)]
-CHALK = [(246, 246, 240), (214, 216, 218), (166, 170, 180), (118, 122, 138)]
+BOAR = [(146, 108, 78), (110, 78, 56), (80, 56, 42), (54, 38, 32)]
+BRISTLE = [(112, 92, 78), (76, 60, 52), (50, 40, 38), (32, 25, 26)]
 GREEN = [(224, 255, 232), (120, 222, 160), (48, 160, 106), (20, 92, 68)]
 
 
@@ -157,32 +158,73 @@ def _boss(c, cols, radius=4.2):
 
 
 def militia_shield():
-    """Blue planks with a white band, an bronze rim."""
+    """Blue cloth quilted over the planks, a bronze rim and boss."""
     c = Canvas(N, N)
-    inside = _round_shield(c, BLUE, BRONZE[1:])
+    inside = _round_shield(c, BLUE, BRONZE[1:], seams=False)
     yy, xx = grid(N, N)
-    band = inside & (np.abs((xx - 16) * .5 + (yy - 16) * .87) <= 2.7)
-    c.fill(band, CHALK[1])
-    c.fill(band & edge(band, -1, 0), CHALK[0])
-    c.fill(band & (np.floor(xx) % 6 == 3), CHALK[2])
+    x, y = np.floor(xx), np.floor(yy)
+    c.fill(inside & (((x + y) % 6 == 1) | ((x - y) % 6 == 0)), BLUE[3])
+    c.fill(inside & ((x + y) % 6 == 4) & ((x - y) % 6 == 3), BLUE[0])
     _boss(c, BRONZE)
     c.outline(OL)
     return c
 
 
-def greywatch_shield():
-    """Dark steel in a gold rim, a gold cross under the boss."""
+def boarhide_shield():
+    """Boar's hide over the wood, bristles round the rim, two belts crossed under an iron boss."""
     c = Canvas(N, N)
-    inside = _round_shield(c, CASTLE[1:], GOLDM, seams=False)
     yy, xx = grid(N, N)
-    cross = inside & (np.minimum(np.abs(xx - 16), np.abs(yy - 16)) <= 1.2)
-    over(c, cross)
-    c.fill(cross, GOLDM[1])
-    c.fill(cross & (edge(cross, -1, 0) | edge(cross, 0, -1)), GOLDM[0])
-    _boss(c, CASTLE[:4], 4.6)
-    for a in range(45, 360, 90):
-        x, y = 16 + 8.4 * np.cos(np.radians(a)), 16 + 8.4 * np.sin(np.radians(a))
-        put(c, [(int(x), int(y))], CASTLE[0])
+    d, turn = np.hypot(xx - 16, yy - 16), np.arctan2(yy - 16, xx - 16)
+    inside = d <= 11.6
+    paint(c, inside, TAN)
+    belts = inside & (np.minimum(np.abs(xx - yy), np.abs(xx + yy - 32)) <= 1.9)
+    over(c, belts)
+    c.fill(belts, DARK_LEATHER[1])
+    c.fill(belts & (yy < 16) & (xx < 16), DARK_LEATHER[0])
+    fur = (d <= 14.6 + .8 * np.sin(turn * 17)) & ~inside
+    c.fill(fur, BRISTLE[1])
+    c.fill(fur & (xx + yy < 28), BRISTLE[0])
+    c.fill(fur & (xx + yy > 36), BRISTLE[2])
+    c.fill(fur & (np.sin(turn * 17 + .9) < -.55), BRISTLE[3])
+    c.fill(inside & (d > 10.8), OL)
+    _boss(c, STEEL[1:], 4.2)
+    c.outline(OL)
+    return c
+
+
+def greywatch_shield():
+    """Dark steel plates in a steel rim, a thin gold line across them, a broad boss."""
+    c = Canvas(N, N)
+    inside = _round_shield(c, CASTLE[1:], CASTLE[1:4], seams=False)
+    yy, xx = grid(N, N)
+    d, turn = np.hypot(xx - 16, yy - 16), np.arctan2(yy - 16, xx - 16)
+    seam = np.abs(np.mod(turn, np.pi / 3) - np.pi / 6) * d
+    c.fill(inside & (seam < .8), CASTLE[4])
+    c.fill(inside & (seam >= .8) & (seam < 1.5) & (xx + yy < 32), CASTLE[0])
+    line = (np.abs(d - 9.2) <= .75)
+    c.fill(line, GOLDM[1])
+    c.fill(line & (xx + yy < 27), GOLDM[0])
+    c.fill(line & (xx + yy > 37), GOLDM[2])
+    for a in range(0, 360, 60):
+        c.fill_px(int(16 + 13.4 * np.cos(np.radians(a))), int(16 + 13.4 * np.sin(np.radians(a))), CASTLE[0])
+    _boss(c, CASTLE[:4], 5.0)
+    c.outline(OL)
+    return c
+
+
+def thick_hide():
+    """An old boar's hide: as the raw one, dark and furry, black bristles down its back, a pale scar."""
+    c = Canvas(N, N)
+    yy, xx = np.mgrid[0:N, 0:N]
+    hide = polygon(N, N, HIDE)
+    paint(c, hide, BOAR)
+    strands = hide & ((xx * 2 + yy) % 5 == 0)
+    c.fill(strands & (xx + yy < 34), BOAR[0])
+    c.fill(strands & (xx + yy >= 34), BOAR[3])
+    back = hide & (np.abs(xx - 16) <= 2 + (yy % 3 == 0))
+    c.fill(back, BRISTLE[2])
+    c.fill(back & (xx < 16) & (yy % 3 != 1), BRISTLE[0])
+    c.fill(capsule(N, N, [(21, 11), (25, 17)], .7) & hide, (206, 160, 130))
     c.outline(OL)
     return c
 
@@ -369,7 +411,7 @@ def recipe(draw):
 
 WEAPONS = {draw.__name__: draw for draw in (
     hatchet, notched_greatsword, felling_axe,
-    militia_sword, militia_axe, militia_greatsword, militia_great_axe, militia_shield, hunting_bow, ash_staff, tall_ash_staff,
+    militia_sword, militia_axe, militia_greatsword, militia_great_axe, militia_shield, boarhide_shield, hunting_bow, ash_staff, tall_ash_staff,
     greywatch_sword, greywatch_axe, greywatch_greatsword, greywatch_great_axe, greywatch_shield, greywatch_bow, greywatch_staff, greywatch_tall_staff)}
 RECIPES = {f"recipe_{key}": (lambda draw=draw: recipe(draw)) for key, draw in WEAPONS.items() if key.startswith("greywatch_")}
-ITEMS = {**WEAPONS, "iron_ingot": iron_ingot, "greywatch_steel": greywatch_steel, **RECIPES}
+ITEMS = {**WEAPONS, "iron_ingot": iron_ingot, "greywatch_steel": greywatch_steel, "thick_hide": thick_hide, **RECIPES}
