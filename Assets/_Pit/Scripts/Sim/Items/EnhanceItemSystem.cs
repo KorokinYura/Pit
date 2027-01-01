@@ -111,7 +111,7 @@ namespace Pit.Sim.Items
                 var scroll = seen.Get(scrollContainer, request.ScrollSlot);
                 if (stack.ItemId != request.ItemId || stack.Instance != request.Instance || scroll.ItemId != request.ScrollItemId)
                 {
-                    rejections.Reject("The slot no longer holds that item.");
+                    rejections.Reject(ItemRefusals.ItemGone);
                     continue;
                 }
 

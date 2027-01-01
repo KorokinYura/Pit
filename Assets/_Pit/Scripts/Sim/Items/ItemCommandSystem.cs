@@ -208,7 +208,7 @@ namespace Pit.Sim.Items
 
                 if (stack.ItemId != request.ItemId)
                 {
-                    reason = "The slot no longer holds that item.";
+                    reason = ItemRefusals.ItemGone;
                     return false;
                 }
 

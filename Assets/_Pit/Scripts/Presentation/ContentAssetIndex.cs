@@ -143,6 +143,8 @@ namespace Pit.Presentation
         /// <summary>Every item's id in the catalog's order.</summary>
         public IReadOnlyList<ContentId> ItemIds => _itemIds;
 
+        public bool TryGetRecipe(ContentId id, [MaybeNullWhen(false)] out RecipeAsset asset) => _recipes.TryGetValue(id, out asset);
+
         public bool TryGetQuest(ContentId id, [MaybeNullWhen(false)] out QuestAsset asset) => _quests.TryGetValue(id, out asset);
 
         /// <summary>Every quest's id in the catalog's order, the quests window's rows' order.</summary>

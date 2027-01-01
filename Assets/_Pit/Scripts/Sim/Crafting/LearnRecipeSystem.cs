@@ -77,7 +77,7 @@ namespace Pit.Sim.Crafting
                 var stack = seen.Get(request.Container, request.Slot);
                 if (stack.IsEmpty || stack.ItemId != request.ItemId)
                 {
-                    rejections.Reject("The slot no longer holds that item.");
+                    rejections.Reject(ItemRefusals.ItemGone);
                     continue;
                 }
 

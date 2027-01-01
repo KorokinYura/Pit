@@ -23,6 +23,7 @@ namespace Pit.UI.Common
         private WornSets _sets;
         private bool _isDrawn;
         private bool _isDimmed;
+        private bool _isKnown;
         private IItemTipLines? _lines;
         private int _view;
         // What the hover shows: the slot's item, or the one of another slot drawn darker in it.
@@ -84,6 +85,7 @@ namespace Pit.UI.Common
         {
             _isDrawn = false;
             _isDimmed = false;
+            _isKnown = false;
             _drawn = default;
             _held = default;
             _sets = default;
@@ -105,12 +107,14 @@ namespace Pit.UI.Common
         /// <param name="sets">The set pieces the items' owner wears, which their texts count; default for an item of no one's.</param>
         public void Show(in SlotItem item, in SlotItem held, in WornSets sets)
         {
-            if (_isDrawn && item.Equals(_drawn) && held.Equals(_held) && sets.Equals(_sets))
+            bool isKnown = _looks.IsKnown(item.Id);
+            if (_isDrawn && item.Equals(_drawn) && held.Equals(_held) && sets.Equals(_sets) && isKnown == _isKnown)
             {
                 return;
             }
 
             _isDrawn = true;
+            _isKnown = isKnown;
             _drawn = item;
             _held = held;
             _sets = sets;
@@ -135,12 +139,14 @@ namespace Pit.UI.Common
         /// <param name="isDimmed">Drawn darker: nothing can be done with it there (a locked item keeps its padlock).</param>
         public void ShowAt(in SlotItem item, ItemPlace place, bool isDimmed)
         {
-            if (_isDrawn && item.Equals(_drawn) && place == _place && isDimmed == _isDimmed)
+            bool isKnown = _looks.IsKnown(item.Id);
+            if (_isDrawn && item.Equals(_drawn) && place == _place && isDimmed == _isDimmed && isKnown == _isKnown)
             {
                 return;
             }
 
             _isDrawn = true;
+            _isKnown = isKnown;
             _drawn = item;
             _place = place;
             _isDimmed = isDimmed;

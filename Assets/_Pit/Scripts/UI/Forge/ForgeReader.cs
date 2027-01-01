@@ -6,6 +6,7 @@ using Pit.Sim.Content;
 using Pit.Sim.Crafting;
 using Pit.Sim.Economy;
 using Pit.Sim.Items;
+using Pit.UI.Common;
 using Unity.Collections;
 using Unity.Entities;
 
@@ -13,8 +14,8 @@ namespace Pit.UI.Forge
 {
     /// <summary>
     /// Reads the forge window's part of the world, read-only, while the window is open (made with each opening by
-    /// <see cref="ForgeWindowFactory"/>, its queries built once there). The recipes are copied from the content blob only
-    /// when the blob changed, in the catalog's order; the runs the stash allows are made again (and the read changes) only
+    /// <see cref="ForgeWindowFactory"/>, its queries built once there). The recipes the player knows are copied from the
+    /// content blob only when the blob or they changed, in the catalog's order; the runs the stash allows are made again (and the read changes) only
     /// when the stash's counts were (<see cref="StashCounts.Version"/>), so a steady frame costs a few version reads and
     /// allocates nothing. A made item is read once per tick, from the newest tick's <see cref="ItemCraftedEvent"/>s. For the
     /// Dismantle tab it keeps the simulation's own <see cref="DismantleRule"/>, made again when the content or the economy's
@@ -23,6 +24,7 @@ namespace Pit.UI.Forge
     public sealed class ForgeReader
     {
         private readonly StashCounts _stash;
+        private readonly KnownRecipes _recipes;
         private readonly ContentAssetIndex _assets;
         private readonly TickClock _clock;
         private readonly EntityQuery _content;
@@ -33,6 +35,7 @@ namespace Pit.UI.Forge
         // Each snapshot recipe's index in the blob read.
         private readonly List<int> _blobIndices = new List<int>();
         private BlobAssetReference<ContentBlob> _readContent;
+        private uint _readRecipes;
         private uint _readCounts;
         private bool _hasRuns;
         // The newest tick whose made items were read.
@@ -48,9 +51,10 @@ namespace Pit.UI.Forge
         /// <param name="crafted">Of <see cref="ItemCraftedEvent"/>.</param>
         /// <param name="economy">Of <see cref="EconomyRules"/>.</param>
         /// <param name="answers">Of <see cref="ShopDealAnswers"/>.</param>
-        public ForgeReader(StashCounts stash, ContentAssetIndex assets, TickClock clock, EntityQuery content, EntityQuery crafted, EntityQuery economy, EntityQuery answers)
+        public ForgeReader(StashCounts stash, KnownRecipes recipes, ContentAssetIndex assets, TickClock clock, EntityQuery content, EntityQuery crafted, EntityQuery economy, EntityQuery answers)
         {
             _stash = stash;
+            _recipes = recipes;
             _assets = assets;
             _clock = clock;
             _content = content;
@@ -147,7 +151,7 @@ namespace Pit.UI.Forge
             return _rule.RunsOf(ref _readContent.Value.Recipes[_blobIndices[recipe]], most);
         }
 
-        /// <summary>The recipes when the content changed, the runs when the stash's counts did; without the content, nothing.</summary>
+        /// <summary>The recipes when the content changed or one was learned, the runs when the stash's counts did; without the content, nothing.</summary>
         public void Read()
         {
             if (!_content.TryGetSingleton<ContentDatabase>(out var content))
@@ -156,9 +160,10 @@ namespace Pit.UI.Forge
             }
 
             bool isChanged = false;
-            if (content.Blob != _readContent)
+            if (content.Blob != _readContent || _recipes.Version != _readRecipes)
             {
                 _readContent = content.Blob;
+                _readRecipes = _recipes.Version;
                 ReadRecipes(ref content.Blob.Value);
                 _hasRuns = false;
                 isChanged = true;
@@ -205,7 +210,7 @@ namespace Pit.UI.Forge
             return true;
         }
 
-        /// <summary>The catalog's recipes the blob has, in the catalog's order.</summary>
+        /// <summary>The catalog's recipes the blob has and the player knows, in the catalog's order.</summary>
         private void ReadRecipes(ref ContentBlob content)
         {
             var recipes = Snapshot.Value.RecipeList;
@@ -221,6 +226,11 @@ namespace Pit.UI.Forge
                 }
 
                 ref var recipe = ref content.Recipes[index];
+                if (!_recipes.IsKnown(ref recipe))
+                {
+                    continue;
+                }
+
                 ingredients.Clear();
                 for (int n = 0; n < recipe.Ingredients.Length; n++)
                 {

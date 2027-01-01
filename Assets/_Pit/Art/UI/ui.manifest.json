@@ -4694,6 +4694,7 @@
       "slot | slot_hover | slot_pressed",
       "slot_loop_anim_<frame> (looped slots only, over the frame)",
       "slot_lock (locked items only)",
+      "slot_known (recipes the player knows only)",
       "count text (top left, colors.text.digits)",
       "level text (+N of an enhanced item, bottom left at x 3, y 22, h 12, colors.text.digits; Yura 2026-12-12)",
       "hotkey text (bottom right, bar only, colors.text.hotkey)"

@@ -25,6 +25,8 @@ namespace Pit.UI.Common
         public Image Light = null!;
         [Tooltip("The padlock of a locked slot.")]
         public Image Lock = null!;
+        [Tooltip("The check mark of a recipe the player knows, at the bottom right.")]
+        public Image Known = null!;
         [Tooltip("Over the frame of a slot that would take what is dragged, or whose skill is being aimed.")]
         public Image Lit = null!;
         [Tooltip("A stack's count, at the top left.")]
@@ -48,6 +50,12 @@ namespace Pit.UI.Common
         private bool _isAimed;
 
         public Action<PointerEventData.InputButton>? Clicked { get; set; }
+
+        /// <summary>
+        /// Whether the last click continued a double click on this view, for a <see cref="Clicked"/> that must not happen
+        /// twice: another item may stand in the view by then.
+        /// </summary>
+        public bool IsRepeatedClick { get; private set; }
 
         /// <summary>A left click with Shift held, its own gesture: it is not a <see cref="Clicked"/>. Without it such a click is an ordinary one.</summary>
         public Action? ShiftClicked { get; set; }
@@ -109,6 +117,7 @@ namespace Pit.UI.Common
             SetShown(Dim, look.IsDimmed);
             SetGrey(look.IsDimmed);
             SetShown(Lock, look.IsLocked);
+            SetShown(Known, look.IsKnown);
             SetShown(Count, look.Count != SlotLook.NoCount);
             if (look.Count != _count)
             {
@@ -170,6 +179,7 @@ namespace Pit.UI.Common
 
         public void OnPointerClick(PointerEventData pointer)
         {
+            IsRepeatedClick = pointer.clickCount > 1;
             if (pointer.button == PointerEventData.InputButton.Left && ShiftClicked != null && IsShiftHeld != null && IsShiftHeld())
             {
                 ShiftClicked();

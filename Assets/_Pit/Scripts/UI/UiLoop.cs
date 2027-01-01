@@ -18,7 +18,7 @@ namespace Pit.UI
 {
     /// <summary>
     /// Drives the UI once per frame, after the presentation loop of the same frame: the scale, Esc (the save message first; with nothing else to take it, it opens the settings), the character windows' keys, the groups' waiting
-    /// reorders, the quests' read (one for the quests window and the panel's mark, read while the window is closed too), the content's facts the tooltips say and the selected character's set pieces they count, the save's messages, a new game's creation screen (after them) and the curtain over it all until the load is done, a talk with an NPC that opens its window, the open windows (so one closed this frame reads nothing), the group panel, the top bar, the bottom bar, the training's quest plate (which reads what the bar read), the hovered building's name, the statistics in the corner, then what
+    /// reorders, the quests' read (one for the quests window and the panel's mark, read while the window is closed too), the content's facts the tooltips say and the selected character's set pieces they count, the recipes the player knows, the save's messages, a new game's creation screen (after them) and the curtain over it all until the load is done, a talk with an NPC that opens its window, the open windows (so one closed this frame reads nothing), the group panel, the top bar, the bottom bar, the training's quest plate (which reads what the bar read), the hovered building's name, the statistics in the corner, then what
     /// goes with what it came from: the item tooltip, the item card, the confirmation and the drag. At its start, once the input has started and
     /// everything the windows need exists, it names the keys in the tooltips and prewarms the windows' views.
     /// </summary>
@@ -45,11 +45,12 @@ namespace Pit.UI
         private readonly MessageDialog _message;
         private readonly SaveMessages _messages;
         private readonly SelectedSets _selectedSets;
+        private readonly KnownRecipes _knownRecipes;
         private readonly ItemTooltip _itemTooltip;
         private readonly StatisticsController _statistics;
         private readonly QuestPlateController _plate;
 
-        public UiLoop(UiScale scale, Controls controls, GroupReorders reorders, QuestsReader quests, WindowStack windows, GroupPanelController panel, TopBarController top, BottomBarController bar, UiDrag drag, ConfirmDialog confirm, Aiming aiming, ItemCard card, CharacterWindowKeys windowKeys, ContentFacts facts, BuildingTip buildingTip, NewGameScreen newGame, LoadCurtain curtain, NpcTalks npcTalks, MessageDialog message, SaveMessages messages, SelectedSets selectedSets, ItemTooltip itemTooltip, StatisticsController statistics, QuestPlateController plate)
+        public UiLoop(UiScale scale, Controls controls, GroupReorders reorders, QuestsReader quests, WindowStack windows, GroupPanelController panel, TopBarController top, BottomBarController bar, UiDrag drag, ConfirmDialog confirm, Aiming aiming, ItemCard card, CharacterWindowKeys windowKeys, ContentFacts facts, BuildingTip buildingTip, NewGameScreen newGame, LoadCurtain curtain, NpcTalks npcTalks, MessageDialog message, SaveMessages messages, SelectedSets selectedSets, KnownRecipes knownRecipes, ItemTooltip itemTooltip, StatisticsController statistics, QuestPlateController plate)
         {
             _scale = scale;
             _controls = controls;
@@ -72,6 +73,7 @@ namespace Pit.UI
             _message = message;
             _messages = messages;
             _selectedSets = selectedSets;
+            _knownRecipes = knownRecipes;
             _itemTooltip = itemTooltip;
             _statistics = statistics;
             _plate = plate;
@@ -101,6 +103,7 @@ namespace Pit.UI
             // Before anything draws a tooltip or a card.
             _facts.Read();
             _selectedSets.Read();
+            _knownRecipes.Read();
             // The save's messages before a new game's creation screen, which waits for them (decision 68).
             _messages.Sync();
             // Unscaled: the portraits, the running lights and the rejection line go on while the game is paused.

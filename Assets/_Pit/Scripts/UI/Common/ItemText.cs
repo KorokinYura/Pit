@@ -28,26 +28,25 @@ namespace Pit.UI.Common
         private readonly ContentFacts _facts;
         private readonly ItemSetText _sets;
         private readonly SelectedSets _selected;
+        private readonly KnownRecipes _recipes;
         private readonly StringBuilder _line = new StringBuilder();
         // Each item's kind line and its type, made once.
         private readonly Dictionary<ContentId, string> _kindLines = new Dictionary<ContentId, string>();
         private readonly Dictionary<ContentId, string> _types = new Dictionary<ContentId, string>();
 
-        public ItemText(ContentAssetIndex assets, UiConfig config, ContentFacts facts, ItemSetText sets, SelectedSets selected)
+        public ItemText(ContentAssetIndex assets, UiConfig config, ContentFacts facts, ItemSetText sets, SelectedSets selected, KnownRecipes recipes)
         {
             _assets = assets;
             _config = config;
             _facts = facts;
             _sets = sets;
             _selected = selected;
+            _recipes = recipes;
             Markup = new ItemMarkup(config);
         }
 
         /// <summary>The colors of the texts' parts, for the lines others write under an item's (the shop's, the forge's).</summary>
         public ItemMarkup Markup { get; }
-
-        /// <summary>Rises whenever the selected character's set pieces change, which an item of no one's counts.</summary>
-        public uint SelectedSetsVersion => _selected.Sets.Version;
 
         /// <summary>The display name alone, the content's words (a card or a tooltip writes its +N apart, in its own color).</summary>
         public string NameOf(ContentId id)
@@ -75,7 +74,7 @@ namespace Pit.UI.Common
 
         /// <summary>
         /// What the hover tooltip's name line says at its right (the card shows none), made once per item: a weapon's family ("Sword", "Bow"), an armor piece's
-        /// type ("Robe", "Light", "Heavy"); empty for anything else.
+        /// type ("Robe", "Light", "Heavy"), "Recipe"; empty for anything else.
         /// </summary>
         public string TypeOf(ContentId id)
         {
@@ -89,6 +88,10 @@ namespace Pit.UI.Common
             {
                 default(GearNames).AppendFamily(_line, asset.Weapon);
                 default(GearNames).AppendArmors(_line, asset.Armor);
+                if (asset.Kind == ItemKind.Recipe)
+                {
+                    _line.Append(WordsFor(asset.Kind));
+                }
             }
 
             if (_line.Length > 0)
@@ -102,12 +105,18 @@ namespace Pit.UI.Common
         }
 
         /// <summary>
-        /// Whether its text counts the selected character's set pieces, so it is written again when they change: an item of a
-        /// set that is no one's (a stash's, a shop's).
+        /// Grows when what an item's text takes from elsewhere changes, so the text is written again: for an item of a set that
+        /// is no one's (a stash's, a shop's) the selected character's set pieces, for a recipe the ones the player knows; 0
+        /// for any other.
         /// </summary>
-        public bool CountsSelected(in ShownItem item)
+        public uint VersionOf(in ShownItem item)
         {
-            return !item.Sets.IsRead && !item.IsNone && _sets.HasSet(item.Id);
+            if (_assets.TryGetItem(item.Id, out var asset) && asset.Kind == ItemKind.Recipe)
+            {
+                return _recipes.Version;
+            }
+
+            return !item.Sets.IsRead && !item.IsNone && _sets.HasSet(item.Id) ? _selected.Sets.Version : 0;
         }
 
         public string NameOf(EquipmentSlotKind kind)
@@ -132,7 +141,8 @@ namespace Pit.UI.Common
 
         /// <summary>
         /// The tooltip's text under the name, in place of what the text held: the stat lines, the enhancement's included, then
-        /// what using it gives, in the card's colors, then its set's line ("Cloth set (2/4)"). For a text that reads markup.
+        /// what using it gives, in the card's colors, then its set's line ("Cloth set (2/4)"); a recipe's, what it makes of
+        /// what, and that the player knows it. For a text that reads markup.
         /// </summary>
         public void WriteStats(StringBuilder text, in ShownItem item)
         {
@@ -141,7 +151,9 @@ namespace Pit.UI.Common
             {
                 AddStats(text, asset, item.Level);
                 AddLines(text, _facts.Use(item.Id));
+                AddRecipe(text, asset);
                 _sets.AppendLine(text, item.Id, SetsOf(item));
+                AddKnown(text, item.Id);
             }
         }
 
@@ -164,6 +176,7 @@ namespace Pit.UI.Common
             AddStats(text, asset, item.Level);
             AddLines(text, _facts.BasicAttack(item.Id));
             AddLines(text, _facts.Use(item.Id));
+            AddRecipe(text, asset);
             _sets.AppendBlock(text, item.Id, SetsOf(item));
             if (asset.Description.Length > 0)
             {
@@ -175,6 +188,7 @@ namespace Pit.UI.Common
                 AddLine(text, Markup.Warning).Append("Locked").Append(EndColor);
             }
 
+            AddKnown(text, item.Id);
             number.AppendWhole(AddLine(text, Markup.Price).Append("Price "), asset.Price).Append(EndColor);
             AddHints(text, asset, item);
             if (shiftTarget.Length > 0)
@@ -243,6 +257,45 @@ namespace Pit.UI.Common
             if (lines.Length > 0)
             {
                 AddLine(text, lines);
+            }
+        }
+
+        /// <summary>"Makes Greywatch sword", "Makes 2 Arrows", then each ingredient, "5 Iron ingot", a line each; nothing for an item that teaches no recipe.</summary>
+        private void AddRecipe(StringBuilder text, ItemAsset asset)
+        {
+            var recipe = asset.TaughtRecipe;
+            if (asset.Kind != ItemKind.Recipe || recipe == null || recipe.Result == null)
+            {
+                return;
+            }
+
+            AddLine(text, Markup.Stat).Append("Makes ");
+            AppendAmount(text, recipe.ResultCount > 1 ? recipe.ResultCount : 0, recipe.Result);
+            foreach (var ingredient in recipe.Ingredients)
+            {
+                if (ingredient.Item != null)
+                {
+                    AppendAmount(AddLine(text, Markup.Stat), ingredient.Count, ingredient.Item);
+                }
+            }
+        }
+
+        /// <summary>A count, left out when 0, and the item's name, to the line's end.</summary>
+        private void AppendAmount(StringBuilder text, int count, ItemAsset item)
+        {
+            if (count > 0)
+            {
+                default(NumberText).AppendWhole(text, count).Append(' ');
+            }
+
+            default(RawText).Append(text, _assets.ItemName(new ContentId(item.name))).Append(EndColor);
+        }
+
+        private void AddKnown(StringBuilder text, ContentId id)
+        {
+            if (_recipes.IsKnown(id))
+            {
+                AddLine(text, Markup.Warning).Append("You know this recipe.").Append(EndColor);
             }
         }
 
@@ -339,6 +392,10 @@ namespace Pit.UI.Common
             else if (asset.Kind == ItemKind.Consumable && place == ItemPlace.Inventory)
             {
                 AddHint(text, "Right click: use");
+            }
+            else if (asset.Kind == ItemKind.Recipe && !_recipes.IsKnown(item.Id))
+            {
+                AddHint(text, "Right click: learn");
             }
         }
 

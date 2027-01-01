@@ -9,11 +9,22 @@ namespace Pit.UI.Common
     {
         private readonly ContentAssetIndex _assets;
         private readonly UiConfig _config;
+        private readonly KnownRecipes _recipes;
 
-        public SlotLooks(ContentAssetIndex assets, UiConfig config)
+        public SlotLooks(ContentAssetIndex assets, UiConfig config, KnownRecipes recipes)
         {
             _assets = assets;
             _config = config;
+            _recipes = recipes;
+        }
+
+        /// <summary>Grows when an item may look otherwise than it did: the player learned a recipe. A grid draws its slots again then.</summary>
+        public uint Version => _recipes.Version;
+
+        /// <summary>Whether an item teaches a recipe the player knows, which its slot marks.</summary>
+        public bool IsKnown(ContentId item)
+        {
+            return _recipes.IsKnown(item);
         }
 
         /// <summary>What a skill is for; None for an unknown one.</summary>
@@ -58,7 +69,7 @@ namespace Pit.UI.Common
         /// <summary>A slot with a skill, or with an item.</summary>
         public SlotLook LookOf(ContentId skill, ContentId item, int count = SlotLook.NoCount, float cooldownLeft = 0f, bool isDimmed = false, bool isLocked = false, int level = 0, int skillLevel = 0)
         {
-            return new SlotLook(IconOf(skill, item), BackOf(skill, item), count, cooldownLeft, isDimmed, isLocked, level: level, skillLevel: skillLevel);
+            return new SlotLook(IconOf(skill, item), BackOf(skill, item), count, cooldownLeft, isDimmed, isLocked, level: level, skillLevel: skillLevel, isKnown: IsKnown(item));
         }
 
         /// <param name="silhouette">What goes into the slot; null for anything.</param>
