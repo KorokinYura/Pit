@@ -22,9 +22,9 @@ namespace Pit.UI.Common
         public uint Version => _recipes.Version;
 
         /// <summary>Whether an item teaches a recipe the player knows, which its slot marks.</summary>
-        public bool IsKnown(ContentId item)
+        public bool TeachesKnown(ContentId item)
         {
-            return _recipes.IsKnown(item);
+            return _recipes.TeachesKnown(item);
         }
 
         /// <summary>What a skill is for; None for an unknown one.</summary>
@@ -69,7 +69,7 @@ namespace Pit.UI.Common
         /// <summary>A slot with a skill, or with an item.</summary>
         public SlotLook LookOf(ContentId skill, ContentId item, int count = SlotLook.NoCount, float cooldownLeft = 0f, bool isDimmed = false, bool isLocked = false, int level = 0, int skillLevel = 0)
         {
-            return new SlotLook(IconOf(skill, item), BackOf(skill, item), count, cooldownLeft, isDimmed, isLocked, level: level, skillLevel: skillLevel, isKnown: IsKnown(item));
+            return new SlotLook(IconOf(skill, item), BackOf(skill, item), count, cooldownLeft, isDimmed, isLocked, level: level, skillLevel: skillLevel, isKnown: TeachesKnown(item));
         }
 
         /// <param name="silhouette">What goes into the slot; null for anything.</param>

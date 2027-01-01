@@ -107,7 +107,7 @@ namespace Pit.UI.Common
         /// <param name="sets">The set pieces the items' owner wears, which their texts count; default for an item of no one's.</param>
         public void Show(in SlotItem item, in SlotItem held, in WornSets sets)
         {
-            bool isKnown = _looks.IsKnown(item.Id);
+            bool isKnown = _looks.TeachesKnown(item.Id);
             if (_isDrawn && item.Equals(_drawn) && held.Equals(_held) && sets.Equals(_sets) && isKnown == _isKnown)
             {
                 return;
@@ -139,7 +139,7 @@ namespace Pit.UI.Common
         /// <param name="isDimmed">Drawn darker: nothing can be done with it there (a locked item keeps its padlock).</param>
         public void ShowAt(in SlotItem item, ItemPlace place, bool isDimmed)
         {
-            bool isKnown = _looks.IsKnown(item.Id);
+            bool isKnown = _looks.TeachesKnown(item.Id);
             if (_isDrawn && item.Equals(_drawn) && place == _place && isDimmed == _isDimmed && isKnown == _isKnown)
             {
                 return;

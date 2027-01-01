@@ -74,7 +74,7 @@ namespace Pit.UI.Common
 
         /// <summary>
         /// What the hover tooltip's name line says at its right (the card shows none), made once per item: a weapon's family ("Sword", "Bow"), an armor piece's
-        /// type ("Robe", "Light", "Heavy"), "Recipe"; empty for anything else.
+        /// type ("Robe", "Light", "Heavy"); empty for anything else, a recipe too: its name starts with the word.
         /// </summary>
         public string TypeOf(ContentId id)
         {
@@ -88,10 +88,6 @@ namespace Pit.UI.Common
             {
                 default(GearNames).AppendFamily(_line, asset.Weapon);
                 default(GearNames).AppendArmors(_line, asset.Armor);
-                if (asset.Kind == ItemKind.Recipe)
-                {
-                    _line.Append(WordsFor(asset.Kind));
-                }
             }
 
             if (_line.Length > 0)
@@ -270,30 +266,30 @@ namespace Pit.UI.Common
             }
 
             AddLine(text, Markup.Stat).Append("Makes ");
-            AppendAmount(text, recipe.ResultCount > 1 ? recipe.ResultCount : 0, recipe.Result);
+            AppendAmount(text, recipe.ResultCount > 1 ? recipe.ResultCount : 0, recipe.Result).Append(EndColor);
             foreach (var ingredient in recipe.Ingredients)
             {
                 if (ingredient.Item != null)
                 {
-                    AppendAmount(AddLine(text, Markup.Stat), ingredient.Count, ingredient.Item);
+                    AppendAmount(AddLine(text, Markup.Stat), ingredient.Count, ingredient.Item).Append(EndColor);
                 }
             }
         }
 
-        /// <summary>A count, left out when 0, and the item's name, to the line's end.</summary>
-        private void AppendAmount(StringBuilder text, int count, ItemAsset item)
+        /// <summary>A count, left out when 0, and the item's name.</summary>
+        private StringBuilder AppendAmount(StringBuilder text, int count, ItemAsset item)
         {
             if (count > 0)
             {
                 default(NumberText).AppendWhole(text, count).Append(' ');
             }
 
-            default(RawText).Append(text, _assets.ItemName(new ContentId(item.name))).Append(EndColor);
+            return default(RawText).Append(text, _assets.ItemName(new ContentId(item.name)));
         }
 
         private void AddKnown(StringBuilder text, ContentId id)
         {
-            if (_recipes.IsKnown(id))
+            if (_recipes.TeachesKnown(id))
             {
                 AddLine(text, Markup.Warning).Append("You know this recipe.").Append(EndColor);
             }
@@ -393,7 +389,7 @@ namespace Pit.UI.Common
             {
                 AddHint(text, "Right click: use");
             }
-            else if (asset.Kind == ItemKind.Recipe && !_recipes.IsKnown(item.Id))
+            else if (asset.Kind == ItemKind.Recipe && !_recipes.TeachesKnown(item.Id))
             {
                 AddHint(text, "Right click: learn");
             }

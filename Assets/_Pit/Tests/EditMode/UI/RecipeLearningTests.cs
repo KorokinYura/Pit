@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -278,18 +279,49 @@ namespace Pit.Tests.UI
         }
 
         [Test]
-        public void Tooltip_Recipe_TypeWhatItMakesAndIngredients_KnownLineOnceLearned()
+        public void Tooltip_Recipe_NoTypeWhatItMakesAndIngredients_KnownLineOnceLearned()
         {
             Sim.Put(_stage.Stash, 0, SwordPage, 2);
             var slot = Slot(false, 0);
 
             _stage.Hover(slot);
-            Assert.That((Tooltip.Name.text, Tooltip.Type.text), Is.EqualTo(("Recipe: Greywatch sword", "Recipe")));
+            Assert.That((Tooltip.Name.text, Tooltip.Type.gameObject.activeSelf), Is.EqualTo(("Recipe: Greywatch sword", false)), "its name says what it is");
             Assert.That(Lines(Tooltip), Is.EqualTo(new[] { "Makes Greywatch sword", "1 Greywatch steel", "5 Iron ingot", "3 Treated leather" }));
 
             LearnSword();
             Assert.That(Lines(Tooltip).Last(), Is.EqualTo(KnownLine), "under the pointer, at once");
             AssertColor(Tooltip, KnownLine, _stage.Panel.Ui.Config.WarningColor);
+        }
+
+        /// <summary>What it teaches stands at the name's end, so a wrapped name would hide it on a second line.</summary>
+        [Test]
+        public void ShippedRecipes_EveryTooltipNameTakesOneLine()
+        {
+            Sim.Put(_stage.Stash, 0, SwordPage, 1);
+            var slot = Slot(false, 0).Rect;
+            var wrapped = new List<string>();
+            int recipes = 0;
+            foreach (var id in _stage.Panel.Assets.ItemIds)
+            {
+                if (!_stage.Panel.Assets.TryGetItem(id, out var item) || item.Kind != ItemKind.Recipe)
+                {
+                    continue;
+                }
+
+                _stage.Parts.ItemTooltip.Show(slot, slot, new ShownItem(id));
+                Tooltip.Name.ForceMeshUpdate();
+                Assert.That(Tooltip.Name.text, Is.EqualTo(item.DisplayName), "precondition");
+                Assert.That(item.DisplayName, Does.StartWith("Recipe: "), "the tooltip shows no type");
+                if (Tooltip.Name.textInfo.lineCount != 1)
+                {
+                    wrapped.Add(item.DisplayName);
+                }
+
+                recipes++;
+            }
+
+            Assert.That(recipes, Is.GreaterThan(0), "precondition");
+            Assert.That(wrapped, Is.Empty);
         }
 
         /// <summary>The open card of another copy follows too.</summary>

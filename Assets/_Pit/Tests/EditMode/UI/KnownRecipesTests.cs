@@ -1,3 +1,4 @@
+using System.Linq;
 using NUnit.Framework;
 using Pit.Sim.Content;
 using Pit.Sim.Crafting;
@@ -35,14 +36,14 @@ namespace Pit.Tests.UI
         [Test]
         public void Learned_ItsItemKnown_TheOtherNot_VersionGrowsOnce()
         {
-            Assert.That((_recipes.IsKnown(_capPage), _recipes.IsKnown(_shieldPage)), Is.EqualTo((false, false)), "precondition");
+            Assert.That((_recipes.TeachesKnown(_capPage), _recipes.TeachesKnown(_shieldPage)), Is.EqualTo((false, false)), "precondition");
             uint version = _recipes.Version;
 
             LearnCap();
-            Assert.That(_recipes.IsKnown(_capPage), Is.False, "not read yet");
+            Assert.That(_recipes.TeachesKnown(_capPage), Is.False, "not read yet");
             _recipes.Read();
 
-            Assert.That((_recipes.IsKnown(_capPage), _recipes.IsKnown(_shieldPage)), Is.EqualTo((true, false)));
+            Assert.That((_recipes.TeachesKnown(_capPage), _recipes.TeachesKnown(_shieldPage)), Is.EqualTo((true, false)));
             Assert.That(_recipes.Version, Is.EqualTo(version + 1));
             _sim.Tick();
             _recipes.Read();
@@ -50,14 +51,14 @@ namespace Pit.Tests.UI
         }
 
         [Test]
-        public void IsKnown_NoItemOrOneThatTeachesNothing_False()
+        public void TeachesKnown_NoItemOrOneThatTeachesNothing_False()
         {
             LearnCap();
             _recipes.Read();
 
-            Assert.That(_recipes.IsKnown(default), Is.False);
-            Assert.That(_recipes.IsKnown(new ContentId("leather")), Is.False);
-            Assert.That(_recipes.IsKnown(new ContentId("no_such_item")), Is.False);
+            Assert.That(_recipes.TeachesKnown(default), Is.False);
+            Assert.That(_recipes.TeachesKnown(new ContentId("leather")), Is.False);
+            Assert.That(_recipes.TeachesKnown(new ContentId("no_such_item")), Is.False);
         }
 
         /// <summary>The forge asks by the recipe: one known from the start has no item.</summary>
@@ -65,11 +66,50 @@ namespace Pit.Tests.UI
         public void IsKnown_ByRecipe_FromTheStartOrLearned()
         {
             Assert.That((IsKnown("treated_leather"), IsKnown(RecipeContent.Cap), IsKnown(RecipeContent.Old)), Is.EqualTo((true, false, false)));
+            uint version = _recipes.Version;
 
             LearnCap();
+            Assert.That((IsKnown(RecipeContent.Cap), _recipes.Version), Is.EqualTo((false, version)), "not read yet");
             _recipes.Read();
+            Assert.That(_recipes.Version, Is.EqualTo(version + 1));
 
             Assert.That((IsKnown("treated_leather"), IsKnown(RecipeContent.Cap), IsKnown(RecipeContent.Old)), Is.EqualTo((true, true, false)));
+        }
+
+        /// <summary>The answer changes only with the version, for a recipe known from the start too.</summary>
+        [Test]
+        public void IsKnown_NothingReadYet_FalseUntilTheRead()
+        {
+            _recipes = new KnownRecipes(_sim.World);
+            Assert.That((IsKnown("treated_leather"), _recipes.Version), Is.EqualTo((false, 0u)));
+
+            _recipes.Read();
+
+            Assert.That((IsKnown("treated_leather"), _recipes.Version), Is.EqualTo((true, 1u)));
+        }
+
+        [Test]
+        public void ContentBakedAgain_RecipeKnownFromTheStartByNow_KnownAfterTheRead_VersionGrows()
+        {
+            var content = new RecipeContent().Create();
+            content.Recipes.Single(recipe => recipe.Key == RecipeContent.Old).IsKnownFromStart = true;
+            uint version = _recipes.Version;
+            var first = _sim.GetSingleton<ContentDatabase>();
+            var blob = new ContentBlobBuilder().Build(content);
+            try
+            {
+                _sim.SetSingleton(new ContentDatabase { Blob = blob });
+                Assert.That((IsKnown(RecipeContent.Old), _recipes.Version), Is.EqualTo((false, version)), "not read yet");
+
+                _recipes.Read();
+
+                Assert.That((IsKnown(RecipeContent.Old), _recipes.Version), Is.EqualTo((true, version + 1)));
+            }
+            finally
+            {
+                _sim.SetSingleton(first);
+                blob.Dispose();
+            }
         }
 
         /// <summary>A loaded save puts its own learned recipes in place of the game's, as many of them or fewer.</summary>
@@ -82,12 +122,12 @@ namespace Pit.Tests.UI
 
             Load(RecipeContent.Shield);
             _recipes.Read();
-            Assert.That((_recipes.IsKnown(_capPage), _recipes.IsKnown(_shieldPage)), Is.EqualTo((false, true)), "as many");
+            Assert.That((_recipes.TeachesKnown(_capPage), _recipes.TeachesKnown(_shieldPage)), Is.EqualTo((false, true)), "as many");
             Assert.That(_recipes.Version, Is.EqualTo(version + 1));
 
             Load();
             _recipes.Read();
-            Assert.That((_recipes.IsKnown(_capPage), _recipes.IsKnown(_shieldPage)), Is.EqualTo((false, false)), "a save with none");
+            Assert.That((_recipes.TeachesKnown(_capPage), _recipes.TeachesKnown(_shieldPage)), Is.EqualTo((false, false)), "a save with none");
             Assert.That(_recipes.Version, Is.EqualTo(version + 2));
         }
 
@@ -99,7 +139,7 @@ namespace Pit.Tests.UI
             _recipes.Read();
 
             Assert.That(() => _recipes.Read(), Is.Not.AllocatingGCMemory());
-            Assert.That(_recipes.IsKnown(_capPage), Is.True, "precondition: something is learned");
+            Assert.That(_recipes.TeachesKnown(_capPage), Is.True, "precondition: something is learned");
         }
 
         /// <summary>What reads the learned recipes by their change version is not told of a read.</summary>
@@ -112,7 +152,7 @@ namespace Pit.Tests.UI
 
             _recipes.Read();
 
-            Assert.That(_recipes.IsKnown(_capPage), Is.True, "precondition: read");
+            Assert.That(_recipes.TeachesKnown(_capPage), Is.True, "precondition: read");
             Assert.That(LearnedVersion(), Is.EqualTo(before));
         }
 
@@ -124,7 +164,7 @@ namespace Pit.Tests.UI
 
             recipes.Read();
 
-            Assert.That(recipes.IsKnown(_capPage), Is.False);
+            Assert.That(recipes.TeachesKnown(_capPage), Is.False);
             Assert.That(recipes.Version, Is.Zero);
         }
 

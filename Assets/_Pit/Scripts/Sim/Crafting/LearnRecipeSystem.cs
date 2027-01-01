@@ -64,7 +64,7 @@ namespace Pit.Sim.Crafting
                 var request = requests[i].Request;
                 if (!seen.Exists(request.Container))
                 {
-                    rejections.Reject("Item container does not exist.");
+                    rejections.Reject(ItemRefusals.NoContainer);
                     continue;
                 }
 

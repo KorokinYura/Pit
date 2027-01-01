@@ -1,11 +1,13 @@
 namespace Pit.Sim.Items
 {
     /// <summary>
-    /// The words of an item order's refusal that the interface says too, before it sends the order. A Burst system assigns
-    /// one to a FixedString (never <c>new FixedString…(…)</c>, BC1016).
+    /// The words of an item order's refusal that several systems say, or the interface too before it sends the order. A
+    /// Burst system assigns one to a FixedString (never <c>new FixedString…(…)</c>, BC1016).
     /// </summary>
     public struct ItemRefusals
     {
+        /// <summary>An order that names an inventory or equipment that isn't there (ItemContainers.Exists).</summary>
+        public const string NoContainer = "Item container does not exist.";
         public const string DeadCharacter = "A dead character takes no item orders.";
         public const string MaxLevel = "The item is at its maximum level.";
         public const string NoChance = "The item can't be enhanced further.";

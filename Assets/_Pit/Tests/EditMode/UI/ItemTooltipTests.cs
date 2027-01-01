@@ -85,6 +85,43 @@ namespace Pit.Tests.UI
             AssertColor("Restores 40% of maximum health\n".Length, "Cooldown 3 s".Length, _stage.Ui.Config.LineColors.Cooldown, "its cooldown, as a skill's");
         }
 
+        /// <summary>A recipe that makes several says how many; no shipped one does.</summary>
+        [Test]
+        public void Tooltip_RecipeOfTwo_SaysHowManyItMakes()
+        {
+            var recipe = TeachTwoPotions();
+            try
+            {
+                Show(new ShownItem(_stage.Scroll, place: ItemPlace.Stash));
+
+                AssertBody("Makes 2 Potion", "3 Rat tail");
+                AssertColor(0, "Makes 2 Potion".Length, _stage.Ui.Config.LineColors.Gain, "what it makes");
+            }
+            finally
+            {
+                Object.DestroyImmediate(recipe);
+            }
+        }
+
+        [Test]
+        public void Tooltip_Recipe_EachLineClosesItsColor()
+        {
+            var recipe = TeachTwoPotions();
+            try
+            {
+                Show(new ShownItem(_stage.Scroll, place: ItemPlace.Stash));
+
+                string[] lines = Tooltip.Description.text.Split('\n');
+                Assert.That(lines, Has.Length.EqualTo(2), "precondition");
+                Assert.That(lines, Has.All.StartsWith("<color="));
+                Assert.That(lines, Has.All.Matches<string>(line => line.EndsWith(ColorTag.End, System.StringComparison.Ordinal)));
+            }
+            finally
+            {
+                Object.DestroyImmediate(recipe);
+            }
+        }
+
         [Test]
         public void Tooltip_EmptyEquipmentSlot_NamesKind()
         {
@@ -292,6 +329,21 @@ namespace Pit.Tests.UI
             _stage.Parts.SelectedSets.Read();
             _stage.Parts.ItemTooltip.Sync();
             Assert.That(Tooltip.gameObject.activeSelf, Is.False, "the pointer left: it stays hidden");
+        }
+
+        /// <summary>Makes the stage's scroll a recipe of two potions, of three rat tails; the caller destroys it.</summary>
+        private RecipeAsset TeachTwoPotions()
+        {
+            Assert.That(_stage.Assets.TryGetItem(_stage.Scroll, out var page), Is.True, "precondition");
+            Assert.That(_stage.Assets.TryGetItem(_stage.Potion, out var potion), Is.True, "precondition");
+            Assert.That(_stage.Assets.TryGetItem(_stage.RatTail, out var tail), Is.True, "precondition");
+            var recipe = ScriptableObject.CreateInstance<RecipeAsset>();
+            recipe.Result = potion;
+            recipe.ResultCount = 2;
+            recipe.Ingredients.Add(new RecipeIngredientEntry { Item = tail, Count = 3 });
+            page!.Kind = ItemKind.Recipe;
+            page.TaughtRecipe = recipe;
+            return recipe;
         }
 
         private string Parsed()

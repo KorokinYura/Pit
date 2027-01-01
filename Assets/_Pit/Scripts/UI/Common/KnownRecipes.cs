@@ -15,8 +15,9 @@ namespace Pit.UI.Common
         // Owned by the world and disposed with it.
         private readonly EntityQuery _content;
         private readonly EntityQuery _learned;
-        // The learned recipes as read, and the items that teach a known one.
+        // The learned recipes as read, every recipe known by them or from the start, and the items that teach one of those.
         private readonly List<ContentId> _read = new List<ContentId>();
+        private readonly HashSet<ContentId> _known = new HashSet<ContentId>();
         private readonly HashSet<ContentId> _items = new HashSet<ContentId>();
         private BlobAssetReference<ContentBlob> _readContent;
 
@@ -26,7 +27,9 @@ namespace Pit.UI.Common
             _learned = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<LearnedRecipe>());
         }
 
-        /// <summary>Grows only when a recipe was learned, a save was loaded or the content was baked again.</summary>
+        /// <summary>
+        /// Grows only when a recipe was learned, a save was loaded or the content was baked again; no answer changes without it.
+        /// </summary>
         public uint Version { get; private set; }
 
         public void Read()
@@ -48,20 +51,20 @@ namespace Pit.UI.Common
                 _read.Add(recipe.RecipeId);
             }
 
-            ReadItems(ref content.Blob.Value, new KnownRecipeLookup(learned));
+            ReadKnown(ref content.Blob.Value, new KnownRecipeLookup(learned));
             Version++;
         }
 
         /// <summary>Whether an item teaches a recipe the player knows; false for any other item.</summary>
-        public bool IsKnown(ContentId item)
+        public bool TeachesKnown(ContentId item)
         {
             return _items.Contains(item);
         }
 
-        /// <summary>Whether the player knows a recipe now, as the simulation answers it.</summary>
+        /// <summary>Whether the player knew a recipe at the last read, as the simulation answers it.</summary>
         public bool IsKnown(ref RecipeBlob recipe)
         {
-            return _learned.TryGetSingletonBuffer<LearnedRecipe>(out var learned, true) ? new KnownRecipeLookup(learned).IsKnown(ref recipe) : recipe.IsKnownFromStart;
+            return _known.Contains(recipe.Id);
         }
 
         private bool IsAsRead(DynamicBuffer<LearnedRecipe> learned)
@@ -82,14 +85,23 @@ namespace Pit.UI.Common
             return true;
         }
 
-        private void ReadItems(ref ContentBlob content, in KnownRecipeLookup known)
+        private void ReadKnown(ref ContentBlob content, in KnownRecipeLookup known)
         {
+            _known.Clear();
+            for (int i = 0; i < content.Recipes.Length; i++)
+            {
+                ref var recipe = ref content.Recipes[i];
+                if (known.IsKnown(ref recipe))
+                {
+                    _known.Add(recipe.Id);
+                }
+            }
+
             _items.Clear();
             for (int i = 0; i < content.Items.Length; i++)
             {
                 ref var item = ref content.Items[i];
-                int recipe = item.TaughtRecipeId.IsNone ? -1 : content.FindRecipe(item.TaughtRecipeId);
-                if (recipe >= 0 && known.IsKnown(ref content.Recipes[recipe]))
+                if (_known.Contains(item.TaughtRecipeId))
                 {
                     _items.Add(item.Id);
                 }

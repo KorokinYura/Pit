@@ -1194,7 +1194,7 @@ namespace Pit.Tests.Presentation
 
         private void AssertKnowsLearned(IObjectResolver container)
         {
-            Assert.That(container.Resolve<KnownRecipes>().IsKnown(new ContentId(LearnedPage)), Is.True, "the frames read the learned recipe");
+            Assert.That(container.Resolve<KnownRecipes>().TeachesKnown(new ContentId(LearnedPage)), Is.True, "the frames read the learned recipe");
         }
 
         private ulong RunTavern(bool withReads)

@@ -79,7 +79,7 @@ namespace Pit.Sim.Items
                 var scrollContainer = request.ScrollContainer;
                 if (!seen.Exists(container) || !seen.Exists(scrollContainer))
                 {
-                    rejections.Reject("Item container does not exist.");
+                    rejections.Reject(ItemRefusals.NoContainer);
                     continue;
                 }
 
