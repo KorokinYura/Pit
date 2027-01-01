@@ -630,7 +630,8 @@ namespace Pit.Tests.PlayMode
             var container = _game.Container;
             _camera = container.Resolve<PresentationScene>().Camera;
             _camera.aspect = (float)_width / _height;
-            var facts = container.Resolve<WikiFacts>();
+            // Its own: the game's are made in the frame the window opens in, which is measured.
+            var facts = new WikiFacts(_game.World, container.Resolve<ContentAssetIndex>());
             facts.Read();
             var shown = facts.Enemies.OrderByDescending(enemy => facts.RareListsOf(enemy).Sum(list => list.Items.Count)).First();
             var closed = FillDiscoveries(facts, shown);
@@ -650,11 +651,12 @@ namespace Pit.Tests.PlayMode
             var row = view.Enemies.Rows.Single(candidate => candidate.gameObject.activeSelf && candidate.Entry == shown);
             string name = container.Resolve<ContentAssetIndex>().EnemyName(shown);
             var tickSets = new List<(string Label, double Average, double P99)>();
-            yield return MeasureWindows($"the wiki on {name}", tickSets, () => row.Button.onClick.Invoke());
+            yield return MeasureWindows($"the wiki on {name}", tickSets, () => row.Button.onClick.Invoke(), "the click's frame");
             Assert.That((view.EnemyPage.isActiveAndEnabled, view.EnemyPage.Name.text), Is.EqualTo((true, name)), "its page is shown");
 
+            var knowledge = container.Resolve<WikiKnowledge>();
             string killed = view.EnemyPage.Killed.text;
-            yield return MeasureWindows($"the wiki on {name} with a kill every tick and a drop every {BusyDiscoveries.DropTicks}", tickSets, () => Discover(shown, closed), () => _busy!.Found);
+            yield return MeasureWindows($"the wiki on {name} with a kill every tick and a drop every {BusyDiscoveries.DropTicks}", tickSets, () => Discover(shown, closed), "its first frame", () => (int)knowledge.OpenVersion);
             Assert.That(_busy!.Drops, Is.Not.Empty, "there was a drop to find to the end");
             Assert.That(view.EnemyPage.Killed.text, Is.Not.EqualTo(killed), "the page counted the kills");
             Assert.That(windows.IsOpen(WindowId.Wiki), Is.True, "the window stayed open");
@@ -713,8 +715,9 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>The frame <paramref name="open"/> draws in, printed on its own, then the steady tick frames after a warm-up, added to <paramref name="tickSets"/>.</summary>
+        /// <param name="firstFrame">What the printout calls the frame of <paramref name="open"/>.</param>
         /// <param name="countRedraws">Counts what makes the window draw all of itself again: the frames in which it grew are printed apart.</param>
-        private IEnumerator MeasureWindows(string label, List<(string Label, double Average, double P99)> tickSets, System.Action open, Func<int>? countRedraws = null)
+        private IEnumerator MeasureWindows(string label, List<(string Label, double Average, double P99)> tickSets, System.Action open, string firstFrame = "its opening frame", Func<int>? countRedraws = null)
         {
             // Before the first measured frame: the hero is to live through the set, whatever the fixtures before it cost him.
             _game.RestoreHealth(_heroGroup);
@@ -752,7 +755,7 @@ namespace Pit.Tests.PlayMode
 
             var tickMs = frames.TickFrameMs();
             tickSets.Add((label, tickMs.Average(), frames.P99Ms(tickMs)));
-            TestContext.WriteLine($"[Perf] {label}, open in the hub view at {frames.Width}x{frames.Height} pixels: its opening frame {openingMs:F2} ms; then {frames.FrameMs.Count} frames: {frames.TickSplit()}{redrawn}; {frames.CanvasTimes()}; {frames.MarkerTimes("UGUI.Rendering.UpdateBatches", name => name == "UGUI.Rendering.UpdateBatches")}; {frames.MarkerTimes("GC", name => name.StartsWith("GC."))}; {frames.WorstFrameSplit()}");
+            TestContext.WriteLine($"[Perf] {label}, open in the hub view at {frames.Width}x{frames.Height} pixels: {firstFrame} {openingMs:F2} ms; then {frames.FrameMs.Count} frames: {frames.TickSplit()}{redrawn}; {frames.CanvasTimes()}; {frames.MarkerTimes("UGUI.Rendering.UpdateBatches", name => name == "UGUI.Rendering.UpdateBatches")}; {frames.MarkerTimes("GC", name => name.StartsWith("GC."))}; {frames.WorstFrameSplit()}");
         }
 
         /// <summary>
@@ -767,24 +770,8 @@ namespace Pit.Tests.PlayMode
                 .ToArray();
             var met = facts.Enemies.Select(enemy => new MetEnemy { EnemyId = enemy, Kills = 1000 }).ToArray();
             var items = _game.Container.Resolve<ContentAssetIndex>().ItemIds.Select(item => new FoundItem { ItemId = item }).ToArray();
-            _restoreDiscoveries = WriteDiscoveries(met, drops.Where((_, place) => place % 2 == 0).ToArray(), items);
+            _restoreDiscoveries = _game.WriteDiscoveries(met, drops.Where((_, place) => place % 2 == 0).ToArray(), items);
             return drops.Where((_, place) => place % 2 == 1).ToArray();
-        }
-
-        /// <summary>Puts these into the lists of what the player met and found; returns what puts back the ones there were.</summary>
-        private Action WriteDiscoveries(MetEnemy[] met, FoundDrop[] drops, FoundItem[] items)
-        {
-            var entityManager = _game.World.EntityManager;
-            entityManager.CompleteAllTrackedJobs();
-            using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<Discoveries>());
-            var lists = query.GetSingletonEntity();
-            var metBefore = entityManager.GetBuffer<MetEnemy>(lists, true).AsNativeArray().ToArray();
-            var dropsBefore = entityManager.GetBuffer<FoundDrop>(lists, true).AsNativeArray().ToArray();
-            var itemsBefore = entityManager.GetBuffer<FoundItem>(lists, true).AsNativeArray().ToArray();
-            entityManager.GetBuffer<MetEnemy>(lists).CopyFrom(met);
-            entityManager.GetBuffer<FoundDrop>(lists).CopyFrom(drops);
-            entityManager.GetBuffer<FoundItem>(lists).CopyFrom(items);
-            return () => WriteDiscoveries(metBefore, dropsBefore, itemsBefore);
         }
 
         /// <summary>Kills of this enemy and these drops from the next tick on; the tear-down ends it.</summary>

@@ -5344,31 +5344,22 @@ namespace Pit.Tests.PlayMode
         /// <summary>A setup shortcut: the player has met this enemy only and found these of its drops, which opened the items too; the tear-down puts back what was met and found.</summary>
         private void MeetAlone(ContentId enemy, int kills, ContentId[] found)
         {
-            var discoveries = KeepDiscoveries();
-            var itemsBefore = _game.World.EntityManager.GetBuffer<FoundItem>(discoveries, true).AsNativeArray().ToArray();
+            using var query = _game.World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<FoundItem>());
+            var itemsBefore = query.GetSingletonBuffer<FoundItem>(true).AsNativeArray().ToArray();
             var items = itemsBefore.Concat(found.Select(item => new FoundItem { ItemId = item })).Distinct().ToArray();
-            WriteDiscoveries(discoveries, new[] { new MetEnemy { EnemyId = enemy, Kills = kills } }, found.Select(item => new FoundDrop { EnemyId = enemy, ItemId = item }).ToArray(), items);
+            WriteDiscoveries(new[] { new MetEnemy { EnemyId = enemy, Kills = kills } }, found.Select(item => new FoundDrop { EnemyId = enemy, ItemId = item }).ToArray(), items);
         }
 
         /// <summary>A setup shortcut: the player has met nobody and found these items only; the tear-down puts back what was met and found.</summary>
         private void FindAlone(params ContentId[] found)
         {
-            WriteDiscoveries(KeepDiscoveries(), Array.Empty<MetEnemy>(), Array.Empty<FoundDrop>(), found.Select(item => new FoundItem { ItemId = item }).ToArray());
+            WriteDiscoveries(Array.Empty<MetEnemy>(), Array.Empty<FoundDrop>(), found.Select(item => new FoundItem { ItemId = item }).ToArray());
         }
 
-        /// <summary>The entity of what the player has met and found, which the tear-down puts back.</summary>
-        private Entity KeepDiscoveries()
+        private void WriteDiscoveries(MetEnemy[] met, FoundDrop[] drops, FoundItem[] items)
         {
-            var entityManager = _game.World.EntityManager;
-            using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<Discoveries>());
-            var discoveries = query.GetSingletonEntity();
-            var metBefore = entityManager.GetBuffer<MetEnemy>(discoveries, true).AsNativeArray().ToArray();
-            var foundBefore = entityManager.GetBuffer<FoundDrop>(discoveries, true).AsNativeArray().ToArray();
-            var itemsBefore = entityManager.GetBuffer<FoundItem>(discoveries, true).AsNativeArray().ToArray();
-            Action undo = () => WriteDiscoveries(discoveries, metBefore, foundBefore, itemsBefore);
             // Before the earlier ones, so of several calls the first one's state, the player's, is the last put back.
-            _restore = undo + _restore;
-            return discoveries;
+            _restore = _game.WriteDiscoveries(met, drops, items) + _restore;
         }
 
         /// <summary>A setup shortcut: the village isn't open yet, as in a new game; the tear-down opens it again.</summary>
@@ -5397,14 +5388,6 @@ namespace Pit.Tests.PlayMode
         {
             var slots = page.GetComponentsInChildren<WikiSlotView>().Where(slot => slot.transform.parent == page.SlotTemplate.transform.parent);
             Assert.That(slots.Select(slot => slot.Item.IsNone).Distinct().Count(), Is.EqualTo(2), "open rare slots and closed ones");
-        }
-
-        private void WriteDiscoveries(Entity discoveries, MetEnemy[] met, FoundDrop[] found, FoundItem[] items)
-        {
-            var entityManager = _game.World.EntityManager;
-            entityManager.GetBuffer<MetEnemy>(discoveries).CopyFrom(met);
-            entityManager.GetBuffer<FoundDrop>(discoveries).CopyFrom(found);
-            entityManager.GetBuffer<FoundItem>(discoveries).CopyFrom(items);
         }
 
         /// <summary>The header as a build without the dev tools has it; the tear-down puts the wrench back.</summary>

@@ -22,9 +22,6 @@ namespace Pit.Tests.PlayMode
         /// <summary>What is still to be found, in this order; one the game itself found meanwhile is left out.</summary>
         public Queue<FoundDrop> Drops { get; } = new Queue<FoundDrop>();
 
-        /// <summary>The drops it found so far.</summary>
-        public int Found { get; private set; }
-
         protected override void OnCreate()
         {
             RequireForUpdate<Discoveries>();
@@ -52,7 +49,6 @@ namespace Pit.Tests.PlayMode
                 if (!IsListed(found, drop))
                 {
                     found.Add(drop);
-                    Found++;
                     return;
                 }
             }
