@@ -8,10 +8,12 @@ using Pit.Presentation.Units;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Effects;
 using Pit.Sim.Items;
 using Pit.Sim.Physics;
 using Pit.Sim.Roster;
 using Pit.Sim.Stats;
+using Pit.Sim.Units;
 using Pit.Tests.Support;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -25,9 +27,9 @@ using Object = UnityEngine.Object;
 namespace Pit.Tests.Presentation
 {
     /// <summary>
-    /// The trails, stars, blood, dust and heals drawn over the field: a hero with a one-handed sword and a rat to its right
+    /// The trails, stars, blood, dust and lights drawn over the field: a hero with a one-handed sword and a rat to its right
     /// on the screen, both standing still in the watched field. An effect is found by the clip its sprite is of. The areas'
-    /// clips are the shipped skills'.
+    /// clips are the shipped skills', the landings' the shipped effects'.
     /// </summary>
     public sealed class HitEffectsTests
     {
@@ -53,6 +55,7 @@ namespace Pit.Tests.Presentation
         private readonly ContentId _forceWave = new ContentId("force_wave");
         private readonly ContentId _fireball = new ContentId("fireball");
         private readonly ContentId _spark = new ContentId("spark");
+        private readonly ContentId _warBlessing = new ContentId(HealerContent.WarBlessingEffect);
 
         private SimTestWorld _sim = null!;
         private PresentationRig _rig = null!;
@@ -80,6 +83,12 @@ namespace Pit.Tests.Presentation
                 LeashRange = TestContent.WholeMapLeash,
             });
             content.LootTables.Add(new LootTableDefinition { Key = "bandit_loot", Entries = new List<LootEntryDefinition> { new LootEntryDefinition { Item = "rat_tail", ChancePermille = 1000, Min = 1, Max = 1 } } });
+            // Of the shipped effects with a light where they land; the rules' fields are of no matter here.
+            foreach (string landing in new[] { HealerContent.WarBlessingEffect, HealerContent.GuardBlessingEffect, "renewal_fx" })
+            {
+                content.Effects.Add(new EffectDefinition { Key = landing, DurationTicks = 1000 });
+            }
+
             _sim = new SimTestWorld(content, decisions: false);
             _rig = new PresentationRig();
             _clips = _rig.Config.HitEffects;
@@ -653,11 +662,14 @@ namespace Pit.Tests.Presentation
         public void Limits_AreaBeforeTheRest()
         {
             _rig.Config.HitEffectMax = 1;
+            Wound(_hero);
+            _sim.RequestHeal(_hero, 5);
             _sim.RequestDamage(_rat, 1, source: _hero);
             _sim.Tick();
             AddArea(_bladeStorm, _heroPlace);
             Draw(Step);
 
+            Assert.That(_frame.Events.Heals, Has.Count.EqualTo(1), "precondition: a heal too");
             PartsOf(_rig.Assets.AreaClip(_bladeStorm)!);
             Assert.That(_effects.ActiveCount, Is.EqualTo(1), "nothing past the most");
         }
@@ -760,10 +772,154 @@ namespace Pit.Tests.Presentation
             _sim.Tick();
             Draw(Step);
 
-            var light = Single(_clips.Heal);
-            AssertAt(light, FeetOf(_hero));
-            Assert.That(light.flipX, Is.False);
+            AssertLight(_clips.Heal, _hero);
             Assert.That(_effects.ActiveCount, Is.EqualTo(1));
+        }
+
+        /// <summary>Mana from a skill or a potion lights up whom it reaches; what regenerated has its number alone.</summary>
+        [Test]
+        public void Mana_Shown_RegenerationNot()
+        {
+            _sim.Tick();
+            var regeneration = _sim.EntityManager.CreateEntity();
+            _sim.EntityManager.AddComponentData(regeneration, new ManaEvent { Target = _hero, Amount = 1, IsRegeneration = true, LocationIndex = _frame.Watched.Index });
+            Draw(Step);
+            Assert.That(_frame.Events.Restores, Has.Count.EqualTo(1), "precondition: it regenerated");
+            Assert.That(_effects.ActiveCount, Is.Zero);
+            _sim.EntityManager.DestroyEntity(regeneration);
+
+            _sim.SetMana(_hero, 0);
+            _sim.RequestMana(_hero, 5);
+            _sim.Tick();
+            Draw(Step);
+
+            AssertLight(_clips.Mana, _hero);
+            Assert.That(_effects.ActiveCount, Is.EqualTo(1));
+        }
+
+        /// <summary>Several who heal one unit, or give it mana, in one tick light it up once; each unit has a light of its own.</summary>
+        [Test]
+        public void HelpedByThreeInOneTick_OneLightOfAKindEach()
+        {
+            Wound(_hero);
+            _sim.EntityManager.SetHealth(_rat, 1);
+            _sim.SetMana(_hero, 0);
+            for (int i = 0; i < 3; i++)
+            {
+                _sim.RequestHeal(_hero, 2);
+                _sim.RequestHeal(_rat, 2);
+                _sim.RequestMana(_hero, 2);
+            }
+
+            _sim.Tick();
+            Draw(Step);
+
+            Assert.That((_frame.Events.Heals.Count, _frame.Events.Restores.Count), Is.EqualTo((6, 3)), "precondition: an event, and so a number, for each");
+            Assert.That((CountLights(_clips.Heal), CountLights(_clips.Mana)), Is.EqualTo((2, 1)));
+            Assert.That(_effects.ActiveCount, Is.EqualTo(3));
+
+            _sim.RequestHeal(_hero, 2);
+            _sim.Tick();
+            Draw(Step);
+
+            Assert.That(CountLights(_clips.Heal), Is.EqualTo(3), "the next tick's heal lights up the one who was given mana");
+        }
+
+        /// <summary>An effect lights up each unit it lands on, a character or an enemy, once.</summary>
+        [Test]
+        public void Landing_LightOnWhomItLandsOn_Once([Values(HealerContent.WarBlessingEffect, HealerContent.GuardBlessingEffect, "renewal_fx")] string effect, [Values] bool isCharacter)
+        {
+            var target = isCharacter ? _hero : _rat;
+            var clip = _rig.Assets.LandingClip(new ContentId(effect));
+            Assert.That(clip, Is.Not.Null, "precondition: it ships with a light");
+
+            Land(target, effect);
+            _sim.Tick();
+            Draw(Step);
+
+            AssertLight(clip!, target);
+            Assert.That(_effects.ActiveCount, Is.EqualTo(1));
+
+            Draw(Step);
+            Assert.That(_effects.ActiveCount, Is.EqualTo(1), "not again on the tick's next frame");
+            _sim.Tick();
+            Draw(Step);
+            Assert.That(_effects.ActiveCount, Is.EqualTo(1), "nor as it runs on");
+        }
+
+        [Test]
+        public void Landing_StartsAnew_LightAgain()
+        {
+            Land(_hero, HealerContent.WarBlessingEffect);
+            _sim.Tick(5);
+            Draw(10f);
+            Assert.That(_effects.ActiveCount, Is.Zero, "precondition: nothing of the first, whose tick no frame saw");
+
+            Land(_hero, HealerContent.WarBlessingEffect);
+            _sim.Tick();
+            Draw(Step);
+
+            AssertLight(_rig.Assets.LandingClip(_warBlessing)!, _hero);
+        }
+
+        /// <summary>A stronger one runs: the weaker is refused, and nothing shows.</summary>
+        [Test]
+        public void Landing_Refused_NoLight()
+        {
+            Land(_hero, HealerContent.WarBlessingEffect, level: 2);
+            _sim.Tick();
+            Draw(10f);
+            Draw(10f);
+            Assert.That(_effects.ActiveCount, Is.Zero, "precondition: the first light is over");
+
+            Land(_hero, HealerContent.WarBlessingEffect, level: 1);
+            _sim.Tick();
+            Draw(Step);
+
+            Assert.That(_effects.ActiveCount, Is.Zero);
+        }
+
+        [Test]
+        public void Landing_EffectWithoutALight_Nothing()
+        {
+            Land(_hero, "rage_fx");
+            _sim.Tick();
+            Draw(Step);
+
+            Assert.That(_frame.Units.Landings.Select(landing => landing.EffectId), Is.EqualTo(new[] { new ContentId("rage_fx") }), "precondition: it landed");
+            Assert.That(_effects.ActiveCount, Is.Zero);
+        }
+
+        [Test]
+        public void Landing_OtherLocation_NotShown()
+        {
+            var other = _sim.Hire("other", "warrior");
+            _sim.SendGroup(_sim.CreateGroup(other), "cellar");
+            _sim.Tick();
+            Draw(Step);
+
+            Land(other, HealerContent.WarBlessingEffect);
+            _sim.Tick();
+            Draw(Step);
+
+            Assert.That(_sim.EntityManager.GetBuffer<ActiveEffect>(other, true).Length, Is.EqualTo(1), "precondition: it landed");
+            Assert.That(_effects.ActiveCount, Is.Zero);
+        }
+
+        /// <summary>The circle is under every unit, also one behind it; the body it is on stands between what climbs behind and before it.</summary>
+        [Test]
+        public void Light_CircleUnderTheUnit_BodyBetweenTheStrips()
+        {
+            var clip = _rig.Assets.LandingClip(_warBlessing)!;
+            Land(_hero, HealerContent.WarBlessingEffect);
+            _sim.Tick();
+            Draw(Step);
+
+            var parts = PartsOf(clip);
+            AssertOnGround(parts[0]);
+            var group = ViewOf(_hero).Root.GetComponentInChildren<SortingGroup>();
+            Assert.That(SortingLayer.GetLayerValueFromID(parts[0].sortingLayerID), Is.LessThan(SortingLayer.GetLayerValueFromID(group.sortingLayerID)), "the circle's whole layer is under the units'");
+            Assert.That(parts.Skip(1).Select(strip => IsBehind(strip, _hero)), Is.EqualTo(new[] { true, false }));
         }
 
         /// <summary>A hit of healing over time shows its effect's own clip at the feet, without the light of a cast heal; one without a clip the number alone.</summary>
@@ -801,8 +957,26 @@ namespace Pit.Tests.Presentation
             Assert.That(_frame.Events.Heals, Has.Count.EqualTo(1), "precondition: it was healed");
             Assert.That(_frame.Units.TryGetDrawn(fallen, out _), Is.True, "precondition: it lies there");
             Assert.That(_frame.Units.TryGetView(fallen, out _), Is.False, "precondition: it fell");
-            Assert.That(Shown(_clips.Heal), Is.Empty);
+            Assert.That(CountLights(_clips.Heal), Is.Zero);
             Single(_clips.Dust);
+        }
+
+        /// <summary>Nor the light of mana or of an effect that came to it in that tick.</summary>
+        [Test]
+        public void HelpedAndFellInOneTick_NoLight()
+        {
+            _sim.SetMana(_hero, 0);
+            _sim.RequestMana(_hero, 5);
+            Land(_hero, HealerContent.WarBlessingEffect);
+            Land(_rat, HealerContent.WarBlessingEffect);
+            _sim.RequestDamage(_hero, 100000);
+            _sim.RequestDamage(_rat, 100000);
+            _sim.Tick();
+            Draw(Step);
+
+            Assert.That(_frame.Events.Restores, Has.Count.EqualTo(1), "precondition: it got the mana");
+            Assert.That((_frame.Units.TryGetView(_hero, out _), _frame.Units.TryGetView(_rat, out _)), Is.EqualTo((false, false)), "precondition: they fell");
+            Assert.That(Effects().Select(effect => effect.sortingLayerName), Has.All.EqualTo(_rig.Config.OverlayLayer), "the blows' alone");
         }
 
         /// <summary>The light over a dead member's body, once, on the frame that first sees it start to get up.</summary>
@@ -879,7 +1053,12 @@ namespace Pit.Tests.Presentation
 
             Assert.That(_effects.ActiveCount, Is.EqualTo(5));
             AssertMirrored(false);
-            foreach (var clip in new[] { _clips.Trail, _clips.Impact, _clips.Dust, _clips.Heal })
+            foreach (var part in PartsOf(_clips.Heal))
+            {
+                Assert.That(part.sprite, Is.SameAs(_clips.Heal.Ground[0]).Or.SameAs(_clips.Heal.Strips[0].Frames[0]).Or.SameAs(_clips.Heal.Strips[1].Frames[0]));
+            }
+
+            foreach (var clip in new[] { _clips.Trail, _clips.Impact, _clips.Dust })
             {
                 Assert.That(Single(clip).sprite, Is.SameAs(clip.Frames[0]));
             }
@@ -972,6 +1151,54 @@ namespace Pit.Tests.Presentation
             Assert.That(_effects.ActiveCount, Is.EqualTo(4));
         }
 
+        /// <summary>At the most the lights on whom it helps are drawn, not the same tick's trails and stars.</summary>
+        [Test]
+        public void Limits_LightsBeforeTrailsAndStars()
+        {
+            _rig.Config.HitEffectMax = 4;
+            Wound(_hero);
+            _sim.SetMana(_hero, 0);
+            _sim.RequestHeal(_hero, 5);
+            _sim.RequestMana(_hero, 5);
+            Land(_hero, HealerContent.WarBlessingEffect);
+            _sim.RequestDamage(_rat, 1, source: _hero);
+            _sim.Tick();
+            AddRise();
+            Draw(Step);
+
+            Assert.That(_frame.Events.Hits, Has.Count.EqualTo(1), "precondition: a blow too");
+            Single(_clips.Rise);
+            Assert.That((CountLights(_clips.Heal), CountLights(_clips.Mana), CountLights(_rig.Assets.LandingClip(_warBlessing)!)), Is.EqualTo((1, 1, 1)));
+            Assert.That(_effects.ActiveCount, Is.EqualTo(4), "nothing past the most");
+        }
+
+        /// <summary>Ten blessed at once, each struck by a mage's burst among them in the same tick: under the shipped limits all of it shows.</summary>
+        [Test]
+        public void Limits_BlessedGroupUnderABurst_NothingLost()
+        {
+            var shipped = new ShippedPresentation().LoadConfig();
+            _rig.Config.HitEffectMax = shipped.HitEffectMax;
+            _rig.Config.HitDebrisMax = shipped.HitDebrisMax;
+            var blessed = Enumerable.Range(0, 10).Select(i => _sim.SpawnEnemy("rat", "field", new float2(4.5f + i, 10.5f))).ToList();
+            _sim.Tick();
+            Draw(1f);
+            foreach (var unit in blessed)
+            {
+                Land(unit, HealerContent.WarBlessingEffect);
+                _sim.RequestDamage(unit, 1, source: _hero, shotWay: new float2(1f, 0f), skillId: _fireball);
+            }
+
+            _sim.Tick();
+            AddArea(_fireball, new float2(9f, 10.5f));
+            Draw(Step);
+
+            Assert.That(CountLights(_rig.Assets.LandingClip(_warBlessing)!), Is.EqualTo(10));
+            Assert.That(CountLights(_rig.Assets.AreaClip(_fireball)!), Is.EqualTo(1));
+            Assert.That(Shown(_clips.Impact), Has.Count.EqualTo(10));
+            Assert.That(Shown(_clips.Dust), Has.Count.EqualTo(10));
+            Assert.That(_effects.ActiveCount, Is.EqualTo(41), "a light, a star, blood and dust for each, and the burst");
+        }
+
         [TestCase(true)]
         [TestCase(false)]
         public void WatchedChanged_Released(bool toHub)
@@ -1057,11 +1284,13 @@ namespace Pit.Tests.Presentation
             _frame.Sync(_now);
             Assert.That((_frame.Events.Hits.Count, _frame.Events.Heals.Count), Is.EqualTo((3, 1)), "precondition: a bite, a blow, a poison tick and a heal");
             Assert.That((_frame.Events.Areas.Count, _frame.Events.Rises.Count), Is.EqualTo((1, 1)), "precondition: a wave and a rise");
+            Assert.That((_frame.Events.Restores.Count, _frame.Units.Landings.Count), Is.EqualTo((1, 1)), "precondition: mana and a blessing");
             Assert.That(() => _effects.Sync(_now), Is.Not.AllocatingGCMemory(), "every kind shown");
-            Assert.That(_effects.ActiveCount, Is.EqualTo(11), "precondition: they were");
-            AssertOnGround(PartsOf(_rig.Assets.AreaClip(_taunt)!)[0]);
+            Assert.That(_effects.ActiveCount, Is.EqualTo(13), "precondition: they were");
+            Assert.That((CountLights(_rig.Assets.AreaClip(_taunt)!), CountLights(_clips.Heal), CountLights(_clips.Mana), CountLights(_rig.Assets.LandingClip(_warBlessing)!)), Is.EqualTo((1, 1, 1, 1)), "precondition: all on the ground");
             _now += 1f / _clips.Impact.FramesPerSecond;
             _frame.Observe(_now);
+            _frame.Sync(_now);
             Assert.That(() => _effects.Sync(_now), Is.Not.AllocatingGCMemory(), "the next frames of the clips");
             _now += 10f;
             Assert.That(() => _effects.Sync(_now), Is.Not.AllocatingGCMemory(), "the end");
@@ -1147,6 +1376,24 @@ namespace Pit.Tests.Presentation
             }
         }
 
+        /// <summary>The one light drawn now is the clip's, at the unit's feet: its circle under everything, its strips among the units.</summary>
+        private void AssertLight(AreaClip clip, Entity unit)
+        {
+            AssertArea(clip, FeetOf(unit), false);
+        }
+
+        /// <summary>How many of the clip play now, by their parts on the ground.</summary>
+        private int CountLights(AreaClip clip)
+        {
+            return Effects().Count(effect => effect.sortingLayerName == _rig.Config.GroundLayer && clip.Ground.Contains(effect.sprite));
+        }
+
+        /// <summary>An effect for the next tick.</summary>
+        private void Land(Entity target, string effect, int level = 1)
+        {
+            _sim.Queue(new ApplyEffectRequest { Target = target, EffectId = new ContentId(effect), ChancePermille = 1000, Level = level, PowerPercent = 100 });
+        }
+
         /// <summary>Whether a strip is drawn before a unit: on one layer and in one order the higher on the screen comes first (GraphicsSettings' sort axis).</summary>
         private bool IsBehind(SpriteRenderer strip, Entity unit)
         {
@@ -1192,10 +1439,13 @@ namespace Pit.Tests.Presentation
             _effects = CreateEffects();
         }
 
-        /// <summary>A bite, a critical blow, a poison tick and a heal for the next tick.</summary>
+        /// <summary>A bite, a critical blow, a poison tick, a heal, mana and a blessing for the next tick.</summary>
         private void QueueFullTick()
         {
             Wound(_hero);
+            _sim.SetMana(_hero, 0);
+            _sim.RequestMana(_hero, 5);
+            Land(_hero, HealerContent.WarBlessingEffect);
             _sim.EntityManager.SetHealth(_rat, 20);
             _sim.RequestHeal(_hero, 5);
             _sim.RequestDamage(_hero, 1, source: _rat, effectId: _poison);
@@ -1209,8 +1459,14 @@ namespace Pit.Tests.Presentation
         /// </summary>
         private void AddAreaAndRise(ContentId skill)
         {
+            _sim.EntityManager.AddComponent<SimEvent>(AddArea(skill, _heroPlace, Entity.Null));
+            AddRise();
+        }
+
+        /// <summary>A dead member gets up at the rat's place in the newest tick.</summary>
+        private void AddRise()
+        {
             var entityManager = _sim.EntityManager;
-            entityManager.AddComponent<SimEvent>(AddArea(skill, _heroPlace, Entity.Null));
             var rise = entityManager.CreateEntity(typeof(RiseEvent), typeof(SimEvent));
             entityManager.SetComponentData(rise, new RiseEvent { LocationIndex = _frame.Watched.Index, Position = _ratPlace + _frame.Watched.Origin });
         }
@@ -1397,12 +1653,12 @@ namespace Pit.Tests.Presentation
             }
         }
 
-        /// <summary>The trails, areas and heals over the blood and the dust, the stars over all.</summary>
+        /// <summary>Of those over the units: the trails and rises over the blood and the dust, the stars over all.</summary>
         private void AssertOrders()
         {
             var debris = _clips.Blood.Append(_clips.BloodCrit).Append(_clips.Dust).SelectMany(clip => clip.Frames).ToHashSet();
             var stars = _clips.Impact.Frames.Concat(_clips.ImpactCrit.Frames).ToHashSet();
-            foreach (var effect in Effects())
+            foreach (var effect in Effects().Where(effect => effect.sortingLayerName == _rig.Config.OverlayLayer))
             {
                 int order = _rig.Config.HitEffectOrder + (debris.Contains(effect.sprite) ? 0 : stars.Contains(effect.sprite) ? 2 : 1);
                 Assert.That(effect.sortingOrder, Is.EqualTo(order));

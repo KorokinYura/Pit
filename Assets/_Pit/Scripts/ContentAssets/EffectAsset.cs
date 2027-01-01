@@ -18,6 +18,8 @@ namespace Pit.ContentAssets
         public Sprite? Icon;
         [Tooltip("Plays once around the unit's feet at each hit of its damage or healing over time, seen from the front (never mirrored). Empty: the number alone. Presentation only.")]
         public SpriteClip TickClip = new SpriteClip();
+        [Tooltip("Plays once at the feet of each unit the effect lands on, also when it starts anew: a circle on the ground under it and strips that stand behind and before its body. Empty: nothing shows. Presentation only.")]
+        public AreaClip LandingClip = new AreaClip();
         [Tooltip("A sign over the head of every unit that holds the effect, pivot at its bottom, at its own size and never mirrored; of several effects with one the oldest's shows (a buff that replaced one of its group counts as old as that one). Empty: none. Presentation only.")]
         public Sprite? Mark;
         [Tooltip("A sign that moves, in place of a still one: loops over the head as long as the effect is held, placed and chosen as Mark is. An effect has one of the two at most. Empty: none. Presentation only.")]

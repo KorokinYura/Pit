@@ -15,7 +15,7 @@ namespace Pit.Sim.Effects
         public int ChancePermille;
         /// <summary>The level of the use that applies it (the swing's).</summary>
         public int Level;
-        /// <summary>The effect's strength: a percent of its asset's modifiers and damage over time (the level's EffectPowerPercent).</summary>
+        /// <summary>The effect's strength: a percent of its asset's modifiers and damage or healing over time (the level's EffectPowerPercent).</summary>
         public int PowerPercent;
         /// <summary>
         /// The source's physical attack that damage over time counts from: now's, a shot's when it left. 0 for an effect without

@@ -866,6 +866,40 @@ namespace Pit.Tests.Presentation
             Assert.That(cap.color, Is.EqualTo(view.LayerTints[(int)UnitLayer.Helmet] * view.HolderTint));
         }
 
+        /// <summary>A unit first drawn in the tick its effect landed in has the landing, but on that tick's first frame alone.</summary>
+        [Test]
+        public void Landings_UnitFirstDrawn_OnlyOnANewTick([Values] bool isNewTick)
+        {
+            using var views = CreateViews(_rig.Assets);
+            _sim.LandEffect(_hero, ArcaneArcherContent.Chilled);
+            _frame.Observe(_now);
+            if (!isNewTick)
+            {
+                _frame.Observe(_now);
+            }
+
+            Assert.That(_frame.Clock.IsNewTick, Is.EqualTo(isNewTick), "precondition");
+
+            views.Sync(_now);
+
+            Assert.That(views.TryGetView(_hero, out _), Is.True, "precondition: drawn");
+            Assert.That(views.Landings, Has.Count.EqualTo(isNewTick ? 1 : 0));
+        }
+
+        [Test]
+        public void Landings_TwoEffectsInOneTick_Both()
+        {
+            foreach (string effect in new[] { ArcaneArcherContent.Chilled, "poison" })
+            {
+                _sim.Queue(new ApplyEffectRequest { Target = _hero, EffectId = new ContentId(effect), ChancePermille = 1000, Level = 1, PowerPercent = 100 });
+            }
+
+            _sim.Tick();
+            DrawAtAlpha(1f);
+
+            Assert.That(_frame.Units.Landings.Select(landing => landing.EffectId), Is.EquivalentTo(new[] { new ContentId(ArcaneArcherContent.Chilled), new ContentId("poison") }));
+        }
+
         /// <summary>Of two effects that tint, the one that came first; when it is over, the other's.</summary>
         [Test]
         public void TwoTints_OldestShows()

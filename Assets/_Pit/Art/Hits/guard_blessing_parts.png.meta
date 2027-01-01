@@ -1,0 +1,1283 @@
+fileFormatVersion: 2
+guid: 1090b570a323a1b4aba7d70873143260
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 5968859549081276014
+    second: guard_blessing_parts_0
+  - first:
+      213: -7136941563274452317
+    second: guard_blessing_parts_1
+  - first:
+      213: 935383802017833544
+    second: guard_blessing_parts_2
+  - first:
+      213: 6224073538103671660
+    second: guard_blessing_parts_3
+  - first:
+      213: -3044850731056366559
+    second: guard_blessing_parts_4
+  - first:
+      213: 2854375500814252448
+    second: guard_blessing_parts_5
+  - first:
+      213: 831759575661345374
+    second: guard_blessing_parts_6
+  - first:
+      213: -7313826391374170305
+    second: guard_blessing_parts_7
+  - first:
+      213: -8629338833880020088
+    second: guard_blessing_parts_8
+  - first:
+      213: -6654095420093813608
+    second: guard_blessing_parts_9
+  - first:
+      213: -6324650295783898084
+    second: guard_blessing_parts_10
+  - first:
+      213: -6403151048831762209
+    second: guard_blessing_parts_11
+  - first:
+      213: 3097396320572396301
+    second: guard_blessing_parts_12
+  - first:
+      213: 4101602626874351046
+    second: guard_blessing_parts_13
+  - first:
+      213: 3555835640130582723
+    second: guard_blessing_parts_14
+  - first:
+      213: -2892330861872795257
+    second: guard_blessing_parts_15
+  - first:
+      213: 698433015895113362
+    second: guard_blessing_parts_16
+  - first:
+      213: -5198123840994635782
+    second: guard_blessing_parts_17
+  - first:
+      213: 470286786581124165
+    second: guard_blessing_parts_18
+  - first:
+      213: -8975774773702010881
+    second: guard_blessing_parts_19
+  - first:
+      213: 8166645952859920237
+    second: guard_blessing_parts_20
+  - first:
+      213: 5142254582371564066
+    second: guard_blessing_parts_21
+  - first:
+      213: 1363661323205741320
+    second: guard_blessing_parts_22
+  - first:
+      213: -2545210111030844857
+    second: guard_blessing_parts_23
+  - first:
+      213: -7489746938129783857
+    second: guard_blessing_parts_24
+  - first:
+      213: 2614605063801433358
+    second: guard_blessing_parts_25
+  - first:
+      213: -2537329827491593490
+    second: guard_blessing_parts_26
+  - first:
+      213: -8932683838792452072
+    second: guard_blessing_parts_27
+  - first:
+      213: -5558742060736932447
+    second: guard_blessing_parts_28
+  - first:
+      213: -487161706441097238
+    second: guard_blessing_parts_29
+  - first:
+      213: -766610048317177827
+    second: guard_blessing_parts_30
+  - first:
+      213: -6064142596956571157
+    second: guard_blessing_parts_31
+  - first:
+      213: -3155840634351595051
+    second: guard_blessing_parts_32
+  - first:
+      213: 8810832868153525131
+    second: guard_blessing_parts_33
+  - first:
+      213: -2001521189835697881
+    second: guard_blessing_parts_34
+  - first:
+      213: 3400737987995496524
+    second: guard_blessing_parts_35
+  - first:
+      213: -8449195769687476053
+    second: guard_blessing_parts_36
+  - first:
+      213: 5242335131578840103
+    second: guard_blessing_parts_37
+  - first:
+      213: 8187969687873819752
+    second: guard_blessing_parts_38
+  - first:
+      213: -3325916859563982139
+    second: guard_blessing_parts_39
+  - first:
+      213: 7794050251190428223
+    second: guard_blessing_parts_40
+  - first:
+      213: 7247153365414710969
+    second: guard_blessing_parts_41
+  - first:
+      213: -2635726439657290964
+    second: guard_blessing_parts_42
+  - first:
+      213: -5224460184898892278
+    second: guard_blessing_parts_43
+  - first:
+      213: -7520676480222204132
+    second: guard_blessing_parts_44
+  - first:
+      213: -4927530576695357116
+    second: guard_blessing_parts_45
+  - first:
+      213: 7425484174033470072
+    second: guard_blessing_parts_46
+  - first:
+      213: 7936978778172747371
+    second: guard_blessing_parts_47
+  - first:
+      213: -1455786920796844369
+    second: guard_blessing_parts_48
+  - first:
+      213: 6644445855323112837
+    second: guard_blessing_parts_49
+  - first:
+      213: 1463210986477176796
+    second: guard_blessing_parts_50
+  - first:
+      213: -8319895198166701397
+    second: guard_blessing_parts_51
+  - first:
+      213: 6059438381174364456
+    second: guard_blessing_parts_52
+  - first:
+      213: 8737710271009647422
+    second: guard_blessing_parts_53
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: guard_blessing_parts_ground_0
+      rect:
+        serializedVersion: 2
+        x: 556
+        y: 67
+        width: 56
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 37f1b2c86d3f19f40af3177d893efe05
+      internalID: -1183771951
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guard_blessing_parts_ground_1
+      rect:
+        serializedVersion: 2
+        x: 614
+        y: 67
+        width: 56
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3981e4cca78b40645a73df5c1d6f8146
+      internalID: 1258833485
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guard_blessing_parts_ground_2
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 1
+        width: 56
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5185185}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 05a0f7ff57aa555488f2d3549b1f3afa
+      internalID: 1911730988
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guard_blessing_parts_ground_3
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 67
+        width: 56
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ab4cfddbc33f67e4890064e12fefc4ed
+      internalID: -195510428
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guard_blessing_parts_ground_4
+      rect:
+        serializedVersion: 2
+        x: 730
+        y: 67
+        width: 56
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0b19989edbfe19640ab7b5f7d22f5544
+      internalID: 1907944344
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guard_blessing_parts_ground_5
+      rect:
+        serializedVersion: 2
+        x: 106
+        y: 1
+        width: 56
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5185185}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f3f02966bd27f634098dde95b6d4a2a6
+      internalID: -454228845
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guard_blessing_parts_ground_6
+      rect:
+        serializedVersion: 2
+        x: 788
+        y: 67
+        width: 56
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 615d796a71693204e8de8b8ca0da1418
+      internalID: 1653967029
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guard_blessing_parts_ground_7
+      rect:
+        serializedVersion: 2
+        x: 846
+        y: 67
+        width: 56
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 886c3e7adefbab54a8c03ada71ee30e5
+      internalID: 1618361432
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guard_blessing_parts_ground_8
+      rect:
+        serializedVersion: 2
+        x: 904
+        y: 67
+        width: 56
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 57e07c2e3cc0e7445b878c64d4d11a23
+      internalID: 2058022526
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guard_blessing_parts_ground_9
+      rect:
+        serializedVersion: 2
+        x: 899
+        y: 27
+        width: 1
+        height: 1
+      alignment: 9
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 535e67b21809a4e4eb255b6d932a3ec3
+      internalID: 2142231503
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guard_blessing_parts_1_1
+      rect:
+        serializedVersion: 2
+        x: 755
+        y: 19
+        width: 46
+        height: 9
+      alignment: 9
+      pivot: {x: 0.5, y: 1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 62429cc7d1317d54a9d2c7f9bb53c0cc
+      internalID: 1446450898
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guard_blessing_parts_1_2
+      rect:
+        serializedVersion: 2
+        x: 803
+        y: 19
+        width: 46
+        height: 9
+      alignment: 9
+      pivot: {x: 0.5, y: 0.44444445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6c7adef91cf8669408625b1f36aa0413
+      internalID: -1390257852
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guard_blessing_parts_1_3
+      rect:
+        serializedVersion: 2
+        x: 851
+        y: 19
+        width: 46
+        height: 9
+      alignment: 9
+      pivot: {x: 0.5, y: -0.11111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0bd588c6ac67e4a46b7790bb018f76e8
+      internalID: -965423004
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guard_blessing_parts_1_4
+      rect:
+        serializedVersion: 2
+        x: 709
+        y: 11
+        width: 44
+        height: 17
+      alignment: 9
+      pivot: {x: 0.5, y: 0.11764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b04d5e9e237fbe24899193141fb7d783
+      internalID: -1979517572
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guard_blessing_parts_1_5
+      rect:
+        serializedVersion: 2
+        x: 617
+        y: 10
+        width: 44
+        height: 18
+      alignment: 9
+      pivot: {x: 0.5, y: -0.11111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ea0217881256fc14d9ffc8f638f6d698
+      internalID: 625282845
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guard_blessing_parts_1_6
+      rect:
+        serializedVersion: 2
+        x: 663
+        y: 10
+        width: 44
+        height: 18
+      alignment: 9
+      pivot: {x: 0.5, y: -0.3888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 80ab1a179e5befc4da42cf909e7bd162
+      internalID: 2062629065
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guard_blessing_parts_1_7
+      rect:
+        serializedVersion: 2
+        x: 573
+        y: 9
+        width: 42
+        height: 19
+      alignment: 9
+      pivot: {x: 0.5, y: -0.57894737}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ec46659b2bb2c5d44838b64d94d77afc
+      internalID: -1288839943
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guard_blessing_parts_1_8
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 65
+        width: 42
+        height: 30
+      alignment: 9
+      pivot: {x: 0.5, y: -0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 052bd039f44fa754f8696c631ed2fceb
+      internalID: -1619981875
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guard_blessing_parts_1_9
+      rect:
+        serializedVersion: 2
+        x: 370
+        y: 64
+        width: 40
+        height: 31
+      alignment: 9
+      pivot: {x: 0.5, y: -0.29032257}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eeca6e91b2296d44da50a53bbfe3c763
+      internalID: 95939167
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guard_blessing_parts_1_10
+      rect:
+        serializedVersion: 2
+        x: 328
+        y: 63
+        width: 40
+        height: 32
+      alignment: 9
+      pivot: {x: 0.5, y: -0.4375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 16a5f399ca7947745a9a1d3faca4e9e2
+      internalID: -620021758
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guard_blessing_parts_1_11
+      rect:
+        serializedVersion: 2
+        x: 208
+        y: 62
+        width: 40
+        height: 33
+      alignment: 9
+      pivot: {x: 0.5, y: -0.54545456}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 263e5cc835173344a838212677fe548a
+      internalID: -289343516
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guard_blessing_parts_1_12
+      rect:
+        serializedVersion: 2
+        x: 250
+        y: 62
+        width: 38
+        height: 33
+      alignment: 9
+      pivot: {x: 0.5, y: -0.6969697}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4a638b06240f7ae45b59b417c7e986a6
+      internalID: -1396611501
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guard_blessing_parts_1_13
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 61
+        width: 38
+        height: 34
+      alignment: 9
+      pivot: {x: 0.5, y: -0.7941176}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1ba3cc2bef07d044f95855b0f38df4af
+      internalID: -657004697
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guard_blessing_parts_1_14
+      rect:
+        serializedVersion: 2
+        x: 290
+        y: 62
+        width: 36
+        height: 33
+      alignment: 9
+      pivot: {x: 0.5, y: -0.969697}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 36d39f2f1a616444983c06ddaf4800bd
+      internalID: 17304641
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guard_blessing_parts_2_1
+      rect:
+        serializedVersion: 2
+        x: 412
+        y: 65
+        width: 48
+        height: 30
+      alignment: 9
+      pivot: {x: 0.5, y: 0.46666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bba813e18d4ab4a4ebd804711ebee435
+      internalID: -592222112
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guard_blessing_parts_2_2
+      rect:
+        serializedVersion: 2
+        x: 462
+        y: 65
+        width: 48
+        height: 30
+      alignment: 9
+      pivot: {x: 0.5, y: 0.3}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fcef4cb409216d649a4057c61c49e129
+      internalID: -687016697
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guard_blessing_parts_2_3
+      rect:
+        serializedVersion: 2
+        x: 962
+        y: 67
+        width: 48
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5, y: 0.10714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9b003a5b1536b4b4a817924693aa38c7
+      internalID: 1594536175
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guard_blessing_parts_2_4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 46
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5, y: -0.071428575}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6c6d61e7d3be8ca4a8ccbb3bb6b46ef4
+      internalID: 478713618
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guard_blessing_parts_2_5
+      rect:
+        serializedVersion: 2
+        x: 164
+        y: 1
+        width: 46
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5, y: -0.25925925}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ac59638886633c44f8896dd0c4d4931f
+      internalID: -2099916795
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guard_blessing_parts_2_6
+      rect:
+        serializedVersion: 2
+        x: 300
+        y: 2
+        width: 44
+        height: 26
+      alignment: 9
+      pivot: {x: 0.5, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2f5f3b3f3fc467d459c79cd4bfe76fd4
+      internalID: 1038982475
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guard_blessing_parts_2_7
+      rect:
+        serializedVersion: 2
+        x: 346
+        y: 3
+        width: 44
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5, y: -0.72}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ac72ecea0df5b2443b9aa4bd542b9163
+      internalID: 2092784320
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guard_blessing_parts_2_8
+      rect:
+        serializedVersion: 2
+        x: 392
+        y: 3
+        width: 44
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5, y: -0.88}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: de9ebb9dcfb5cc3448b06204937a3b04
+      internalID: 771540424
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guard_blessing_parts_2_9
+      rect:
+        serializedVersion: 2
+        x: 212
+        y: 1
+        width: 42
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5, y: -0.962963}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d0ce2292ebf7d0149aa1da2ec3db12eb
+      internalID: -53818970
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guard_blessing_parts_2_10
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 1
+        width: 42
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5, y: -1.1481482}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 76079c50bcee14f4a8a234312583a3ec
+      internalID: -1853673056
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guard_blessing_parts_2_11
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 30
+        width: 42
+        height: 65
+      alignment: 9
+      pivot: {x: 0.5, y: -0.53846157}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 018895d46cbef814da52366eedefd022
+      internalID: 397526857
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guard_blessing_parts_2_12
+      rect:
+        serializedVersion: 2
+        x: 44
+        y: 35
+        width: 40
+        height: 60
+      alignment: 9
+      pivot: {x: 0.5, y: -0.6666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 27efe49608d5bb143a78565457e481d0
+      internalID: 1260317208
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guard_blessing_parts_2_13
+      rect:
+        serializedVersion: 2
+        x: 86
+        y: 37
+        width: 40
+        height: 58
+      alignment: 9
+      pivot: {x: 0.5, y: -0.7586207}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 63306027d803a4a46b6c77f6e482c2a5
+      internalID: 1744424163
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guard_blessing_parts_2_14
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 42
+        width: 38
+        height: 53
+      alignment: 9
+      pivot: {x: 0.5, y: -0.9245283}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 507711aef9ab10e4c8141886c55f13b8
+      internalID: -24666210
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guard_blessing_parts_2_15
+      rect:
+        serializedVersion: 2
+        x: 438
+        y: 3
+        width: 25
+        height: 25
+      alignment: 9
+      pivot: {x: 0.48, y: -3.16}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a607439d8b9bff54db1806201fb17f37
+      internalID: -320423278
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guard_blessing_parts_2_20
+      rect:
+        serializedVersion: 2
+        x: 465
+        y: 3
+        width: 25
+        height: 25
+      alignment: 9
+      pivot: {x: 0.48, y: -3.16}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fb9ed3fea9036714a9ddfa86034ec4e0
+      internalID: 653132787
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guard_blessing_parts_2_21
+      rect:
+        serializedVersion: 2
+        x: 492
+        y: 3
+        width: 25
+        height: 25
+      alignment: 9
+      pivot: {x: 0.48, y: -3.16}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2d389c7805b42664b90999d12f3df314
+      internalID: 1381762663
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guard_blessing_parts_2_22
+      rect:
+        serializedVersion: 2
+        x: 519
+        y: 3
+        width: 25
+        height: 25
+      alignment: 9
+      pivot: {x: 0.48, y: -3.16}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 42cb99512533f8c4aa1114fbfd681e78
+      internalID: 946223051
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guard_blessing_parts_2_23
+      rect:
+        serializedVersion: 2
+        x: 546
+        y: 3
+        width: 25
+        height: 25
+      alignment: 9
+      pivot: {x: 0.48, y: -3.16}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bfe2a1be63f93794d869105adfdc3381
+      internalID: -1302026011
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 80630e29d8348e545a31a84c3eb1b96b
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      guard_blessing_parts_1_1: 1446450898
+      guard_blessing_parts_1_10: -620021758
+      guard_blessing_parts_1_11: -289343516
+      guard_blessing_parts_1_12: -1396611501
+      guard_blessing_parts_1_13: -657004697
+      guard_blessing_parts_1_14: 17304641
+      guard_blessing_parts_1_2: -1390257852
+      guard_blessing_parts_1_3: -965423004
+      guard_blessing_parts_1_4: -1979517572
+      guard_blessing_parts_1_5: 625282845
+      guard_blessing_parts_1_6: 2062629065
+      guard_blessing_parts_1_7: -1288839943
+      guard_blessing_parts_1_8: -1619981875
+      guard_blessing_parts_1_9: 95939167
+      guard_blessing_parts_2_1: -592222112
+      guard_blessing_parts_2_10: -1853673056
+      guard_blessing_parts_2_11: 397526857
+      guard_blessing_parts_2_12: 1260317208
+      guard_blessing_parts_2_13: 1744424163
+      guard_blessing_parts_2_14: -24666210
+      guard_blessing_parts_2_15: -320423278
+      guard_blessing_parts_2_2: -687016697
+      guard_blessing_parts_2_20: 653132787
+      guard_blessing_parts_2_21: 1381762663
+      guard_blessing_parts_2_22: 946223051
+      guard_blessing_parts_2_23: -1302026011
+      guard_blessing_parts_2_3: 1594536175
+      guard_blessing_parts_2_4: 478713618
+      guard_blessing_parts_2_5: -2099916795
+      guard_blessing_parts_2_6: 1038982475
+      guard_blessing_parts_2_7: 2092784320
+      guard_blessing_parts_2_8: 771540424
+      guard_blessing_parts_2_9: -53818970
+      guard_blessing_parts_ground_0: -1183771951
+      guard_blessing_parts_ground_1: 1258833485
+      guard_blessing_parts_ground_2: 1911730988
+      guard_blessing_parts_ground_3: -195510428
+      guard_blessing_parts_ground_4: 1907944344
+      guard_blessing_parts_ground_5: -454228845
+      guard_blessing_parts_ground_6: 1653967029
+      guard_blessing_parts_ground_7: 1618361432
+      guard_blessing_parts_ground_8: 2058022526
+      guard_blessing_parts_ground_9: 2142231503
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

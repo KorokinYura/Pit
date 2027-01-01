@@ -430,6 +430,7 @@ namespace Pit.Tests.Content
                 effect.Description = "";
                 effect.Icon = null;
                 effect.TickClip = new SpriteClip();
+                effect.LandingClip = new AreaClip();
                 effect.Mark = null;
                 effect.MarkClip = new SpriteClip();
                 effect.HolderTint = Color.white;

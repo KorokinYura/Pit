@@ -501,10 +501,11 @@ namespace Pit.UI.Common
         }
 
         /// <summary>
-        /// What a level gives, a line each: whom an area hits, damage (with how many hits deal it), how far it pushes, heal, mana
-        /// restore, resurrection, effect (at the level's strength; then an upgrade's) and how long it lasts, reach, what a toggle drains or a use
-        /// costs, how long it is cast, its cooldown, then a passive's modifiers. That it shoots or is aimed (Yura, 2026-12-26), rushes or
-        /// stays on is not said. Each line is in its kind's color (<see cref="Markup"/>).
+        /// What a level gives, a line each: whom an area hits, damage (with how many hits deal it), how far it pushes, heal (and for
+        /// how many wounded autobattle waits), mana restore (and when autobattle keeps the mana), resurrection, effect (at the
+        /// level's strength; then an upgrade's) and how long it lasts, reach, what a toggle drains or a use costs, how long it is
+        /// cast, its cooldown, then a passive's modifiers. That it shoots or is aimed (Yura, 2026-12-26), rushes or stays on is not
+        /// said. Each line is in its kind's color (<see cref="Markup"/>).
         /// </summary>
         /// <param name="place">Where the text stands (<see cref="TextPlace"/>).</param>
         /// <param name="lacksMana">What a use costs is in the warning color.</param>
@@ -529,11 +530,19 @@ namespace Pit.UI.Common
             if (level.Heals)
             {
                 AppendHeal(ref level);
+                if (skill.LeastInNeed > 1)
+                {
+                    default(NumberText).AppendWhole(NewLine().Append("On autobattle waits for "), skill.LeastInNeed).Append(" wounded");
+                }
             }
 
             if (level.RestoresMana)
             {
                 AppendManaRestore(ref level);
+                if (skill.Target == SkillTarget.Ally && level.ManaCost > 0)
+                {
+                    NewLine().Append("On autobattle waits while its user's mana is below the threshold");
+                }
             }
 
             if (level.Revives)

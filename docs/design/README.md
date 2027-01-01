@@ -86,7 +86,7 @@ Pit is Yura's personal game, made for Yura and, with the [demo](demo.md), for fr
 
 **Wider game (Yura, 2026-12-08, planned):** ideas to make the game wider, most taken from Stoneshard: weapon skills (each weapon type its own skills), control effects (stun, knockback; built, Plan 06 M8) and more damage over time (bleeding, poison, burning; built), block, parry and counter, backgrounds for new characters, alchemy and cooking from ingredients, settlements with reputation; and Yura's own: generated dungeons next to the painted locations, weather and night, only as the look. Yura picked these from a wider list; the rest is not taken for now: durability with repair, arrows as ammunition and enemy morale (fleeing) were left out by Yura, and hunger, thirst, sleep, sanity, intoxication, stealth, traps, random item stats and permanent death were judged a poor fit by the builder (they need care for characters nobody watches, or clash with decided rules). Later, without rules yet: key rebinding, the windmill's turning sails, falling leaves.
 
-**Eight classes (Plan 07, planned; Yura, 2026-12-24):** [classes.md](classes.md); the archer, the arcane archer and the elemental mage are built; the Cleric, the warrior and the Guardian come with its M3 and M4, the shaman and the Runekeeper after the demo, each detailed with Yura first.
+**Eight classes (Plan 07, planned; Yura, 2026-12-24):** [classes.md](classes.md); the archer, the arcane archer, the elemental mage and the Cleric are built; the warrior and the Guardian come with its M4, the shaman and the Runekeeper after the demo, each detailed with Yura first.
 
 **What is built:** everything that isn't marked **Planned** in the system files. What comes next, and in which order: `docs/plans/roadmap.md`.
 

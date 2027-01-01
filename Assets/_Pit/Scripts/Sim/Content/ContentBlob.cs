@@ -587,7 +587,7 @@ namespace Pit.Sim.Content
         public int ManaAmount;
         /// <summary>Percent of its max health and mana a fallen member gets up with (ReviveSystem); 0 for a skill that raises nobody.</summary>
         public int RevivePercent;
-        /// <summary>The strength of the skill's effect: a percent of its effect's modifiers and damage over time; 100 on level 1.</summary>
+        /// <summary>The strength of the skill's effect: a percent of its effect's modifiers and damage or healing over time; 100 on level 1.</summary>
         public int EffectPowerPercent;
         /// <summary>A passive's; tagged with SourceSkillId = the skill's id.</summary>
         public BlobArray<StatModifier> PassiveModifiers;

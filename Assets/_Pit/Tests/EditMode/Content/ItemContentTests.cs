@@ -1830,7 +1830,8 @@ namespace Pit.Tests.Content
         /// <summary>
         /// What the Cleric learns (Plan 07 M3; every number a placeholder): Renewal, which heals one ally by 35% of the magic attack
         /// every two seconds for twelve, any weapon in hand; Mending staff, which raises its heals with a one-handed staff; Mana transfer
-        /// and Group heal, any weapon in hand too; and Inner peace, which doubles what mana comes back by itself.
+        /// and Group heal, any weapon in hand too; Inner peace, which doubles what mana comes back by itself; the two blessings
+        /// (GroupSkillContentTests); and the mage's Robe mastery.
         /// </summary>
         [Test]
         public void ClericLearned_ShippedValues()
@@ -1843,6 +1844,9 @@ namespace Pit.Tests.Content
                 (new ContentId("renewal"), (2, 300, true)),
                 (new ContentId("mending_staff"), (2, 300, true)),
                 (new ContentId("mana_transfer"), (2, 300, true)),
+                (new ContentId("war_blessing"), (3, 500, true)),
+                (new ContentId("robe_mastery"), (3, 500, true)),
+                (new ContentId("guard_blessing"), (4, 500, true)),
                 (new ContentId("inner_peace"), (4, 600, true)),
                 (new ContentId("group_heal"), (5, 800, true)),
             }));

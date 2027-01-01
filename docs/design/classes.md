@@ -1,13 +1,13 @@
 # Classes
 
-The eight classes: what each holds and wears, what it can do, and the rules they share. **Planned** (Plan 07, `docs/plans/2026-12-24-07-classes.md`) unless a line says it is built. Yura answered the questions on 2026-12-24; the skill lists are the builder's proposals he agreed to. **[Yura, 2026-12-24]** Every number is a placeholder and lives in the content assets once built; no balancing yet. Stats, levels, hiring and the first version of the Cleric: [characters-and-progression.md](characters-and-progression.md); how skills work: [skills.md](skills.md).
+The eight classes: what each holds and wears, what it can do, and the rules they share. **Planned** (Plan 07, `docs/plans/2026-12-24-07-classes.md`) unless a line says it is built. Yura answered the questions on 2026-12-24; the skill lists are the builder's proposals he agreed to. **[Yura, 2026-12-24]** Every number is a placeholder and lives in the content assets once built; no balancing yet. Stats, levels, hiring and the Cleric's start: [characters-and-progression.md](characters-and-progression.md); how skills work: [skills.md](skills.md).
 
 ## Shared rules
 
 - **Size.** About eight skills a class for a start, two or three of them known from the hire, the rest learned. **[Yura, 2026-12-24]**
 - **Each class has a peculiarity of its own**, so that playing another one feels different. **[Yura]** The mage's is below; the others get theirs as their milestones are detailed.
 - A skill's shot, or an area cast at a target, comes whatever the target does meanwhile (built): [combat](combat.md#hit-timing).
-- **What is bound to a weapon.** A class's skills used on enemies need a weapon of one of its types; with another weapon it only basic-attacks. The elemental mage's and the Cleric's need none. **[Yura, 2026-12-28]** Skills that are no blow, such as Battle cry, Second wind and the stances, are not bound to a kind of weapon for now. **[Yura, 2026-12-24]** Read for every class: buffs, heals, mana, resurrection and toggles need none, so a weapon only makes a heal stronger, through its magic attack. The taunt stays free as well (Yura, 2026-12-23). **[builder]** A skill that is about an item needs it: the two shield skills need a shield, Enchanted arrows a bow.
+- **What is bound to a weapon.** A class's skills used on enemies need a weapon of one of its types; with another weapon it only basic-attacks. The elemental mage's and the Cleric's need none. **[Yura, 2026-12-28]** Skills that are no blow, such as Battle cry, Second wind and the stances, are not bound to a kind of weapon for now. **[Yura, 2026-12-24]** Read for every class: buffs, heals, mana, resurrection and toggles need none, so a weapon only makes a heal stronger, through its magic attack or a passive. The taunt stays free as well (Yura, 2026-12-23). **[builder]** A skill that is about an item needs it: the two shield skills need a shield, Enchanted arrows a bow.
 - **Damage and healing over time** count from the attack of the one who applied them. **[Yura, 2026-12-24]** See combat, Buffs and debuffs.
 - **Two new animations** for characters: shooting a bow and casting a spell (see character graphics, Shooting and casting). **[Yura, 2026-12-24; built, Plan 07 M1]**
 - **In the tavern** all eight classes are hired from the start, for one price; the warrior, the archer or the elemental mage can be the first character. The demo has six: the shaman and the Runekeeper come after it ([demo](demo.md)). **[Yura]**
@@ -75,7 +75,7 @@ Magic; a two-handed staff; a robe; slow casts of 2 to 3 s.
 
 ### Cleric (`healer`)
 
-Magic; any weapon; a robe; not a starter class. Built but for the two blessings and Robe mastery, which come with Plan 07 M3. The name: **[Yura]**; the key stays `healer`.
+Magic; any weapon; a robe; not a starter class. Built. The name: **[Yura]**; the key stays `healer`.
 
 - **Its peculiarity:** its mana holds the whole group: it keeps it alive, strong and supplied with mana, and hardly hits. **[Yura]**
 - **It uses its skills with any weapon, or none.** **[Yura, 2026-12-28]** It starts with a one-handed staff, which its own passive makes the best for healing.
@@ -87,9 +87,9 @@ Magic; any weapon; a robe; not a starter class. Built but for the two blessings 
 **Healing:**
 
 - Its healing spells are cheap **[Yura]**, Resurrection too **[builder]**.
-- Its casts are long enough to be felt, so that cast speed matters: Holy bolt and Renewal are the shortest, so that they hold up no heal, Resurrection is the longest. **[Yura]** A light grows in front of it while it casts, as the mage's spells do. **[Yura]**
+- Its casts are long enough to be felt, so that cast speed matters: Holy bolt and Renewal are the shortest, so that they hold a heal up least, Resurrection is the longest. **[Yura]** A light grows in front of it while it casts, as the mage's spells do. **[Yura]**
 - **Group heal** heals the Cleric and every member near it. On autobattle it waits until at least two of them are below their own heal thresholds; one wounded is Heal's. **[Yura]** As for every looped skill the order of the slots decides, so it has to stand left of Heal and Holy bolt to go first. **[builder]**
-- **Renewal** heals one ally over time. On autobattle only one below its heal threshold who has none yet gets it, whether or not an enemy is near. Of two on one unit the stronger stays, as of two [bleedings](combat.md#damage-over-time). **[Yura]**
+- **Renewal** heals one ally over time. On autobattle only one below its heal threshold who has none yet gets it. Of two on one unit the stronger stays, as of two [bleedings](combat.md#damage-over-time). **[Yura]** It comes whether or not an enemy is near. **[builder]**
 
 **Mana transfer:**
 
@@ -106,7 +106,7 @@ Magic; any weapon; a robe; not a starter class. Built but for the two blessings 
 **The passives:**
 
 - **Mending staff:** its heals are stronger with a one-handed staff in hand. **[Yura]**
-- **Inner peace:** its mana comes back twice as fast. **[builder]**
+- **Inner peace:** its mana comes back faster. **[builder]**
 
 ### Runekeeper (`runekeeper`, the planned buffer)
 

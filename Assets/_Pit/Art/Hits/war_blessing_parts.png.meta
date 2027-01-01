@@ -1,0 +1,1283 @@
+fileFormatVersion: 2
+guid: f71c3570737e0994790242677a6bf5d9
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -7634925711510452630
+    second: war_blessing_parts_0
+  - first:
+      213: -8741711402672019406
+    second: war_blessing_parts_1
+  - first:
+      213: -1736411451855888418
+    second: war_blessing_parts_2
+  - first:
+      213: 3923433234198250105
+    second: war_blessing_parts_3
+  - first:
+      213: -5642053273965107662
+    second: war_blessing_parts_4
+  - first:
+      213: -7384930818781435923
+    second: war_blessing_parts_5
+  - first:
+      213: -7833244969255587280
+    second: war_blessing_parts_6
+  - first:
+      213: 3474388460726925054
+    second: war_blessing_parts_7
+  - first:
+      213: 8246997254930921997
+    second: war_blessing_parts_8
+  - first:
+      213: 2036452387777301011
+    second: war_blessing_parts_9
+  - first:
+      213: 593003805609074206
+    second: war_blessing_parts_10
+  - first:
+      213: -7469177864477436657
+    second: war_blessing_parts_11
+  - first:
+      213: -8031785259035048379
+    second: war_blessing_parts_12
+  - first:
+      213: 8267671630831955759
+    second: war_blessing_parts_13
+  - first:
+      213: -6105179722342800143
+    second: war_blessing_parts_14
+  - first:
+      213: -8143451186259856878
+    second: war_blessing_parts_15
+  - first:
+      213: 5048330936021052895
+    second: war_blessing_parts_16
+  - first:
+      213: -4678953692922631169
+    second: war_blessing_parts_17
+  - first:
+      213: -790817075365014705
+    second: war_blessing_parts_18
+  - first:
+      213: 522297064751638523
+    second: war_blessing_parts_19
+  - first:
+      213: 328435271209912034
+    second: war_blessing_parts_20
+  - first:
+      213: -3945287666918874449
+    second: war_blessing_parts_21
+  - first:
+      213: -2856645367657659496
+    second: war_blessing_parts_22
+  - first:
+      213: -7873034070075781066
+    second: war_blessing_parts_23
+  - first:
+      213: -2058892461633032733
+    second: war_blessing_parts_24
+  - first:
+      213: -7853441115638169138
+    second: war_blessing_parts_25
+  - first:
+      213: -6953738944259479946
+    second: war_blessing_parts_26
+  - first:
+      213: -4911501001478440592
+    second: war_blessing_parts_27
+  - first:
+      213: -7744346138508525656
+    second: war_blessing_parts_28
+  - first:
+      213: -1167052668108501246
+    second: war_blessing_parts_29
+  - first:
+      213: 1800846617975818745
+    second: war_blessing_parts_30
+  - first:
+      213: -4655671795678466064
+    second: war_blessing_parts_31
+  - first:
+      213: -3162472507198494328
+    second: war_blessing_parts_32
+  - first:
+      213: 6337287318855083119
+    second: war_blessing_parts_33
+  - first:
+      213: 4620052395310914608
+    second: war_blessing_parts_34
+  - first:
+      213: -100314391867785063
+    second: war_blessing_parts_35
+  - first:
+      213: 5442796505658452875
+    second: war_blessing_parts_36
+  - first:
+      213: -7653581174786684977
+    second: war_blessing_parts_37
+  - first:
+      213: -6212231339693181645
+    second: war_blessing_parts_38
+  - first:
+      213: 6018485564454455160
+    second: war_blessing_parts_39
+  - first:
+      213: -4795273672935831905
+    second: war_blessing_parts_40
+  - first:
+      213: -7441101351960721699
+    second: war_blessing_parts_41
+  - first:
+      213: 7191320548613179669
+    second: war_blessing_parts_42
+  - first:
+      213: 8559448764339541670
+    second: war_blessing_parts_43
+  - first:
+      213: 5486423250844487448
+    second: war_blessing_parts_44
+  - first:
+      213: -6197729220727110778
+    second: war_blessing_parts_45
+  - first:
+      213: -820200589016086684
+    second: war_blessing_parts_46
+  - first:
+      213: 2977481196666059271
+    second: war_blessing_parts_47
+  - first:
+      213: 828679385870021529
+    second: war_blessing_parts_48
+  - first:
+      213: -4854698740430673729
+    second: war_blessing_parts_49
+  - first:
+      213: 6422967171401288604
+    second: war_blessing_parts_50
+  - first:
+      213: 1612633363986348046
+    second: war_blessing_parts_51
+  - first:
+      213: 3176561914640637882
+    second: war_blessing_parts_52
+  - first:
+      213: -4658474972656699895
+    second: war_blessing_parts_53
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: war_blessing_parts_ground_0
+      rect:
+        serializedVersion: 2
+        x: 556
+        y: 67
+        width: 56
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0721d61b7145c424fb3f154661ad78e0
+      internalID: -1102585502
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: war_blessing_parts_ground_1
+      rect:
+        serializedVersion: 2
+        x: 614
+        y: 67
+        width: 56
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8c5f8b8a04b3c9d4099e2aca55e8f945
+      internalID: 1599499437
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: war_blessing_parts_ground_2
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 1
+        width: 56
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5185185}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a1a36040bfc7042489203997065cbdd4
+      internalID: 2036555209
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: war_blessing_parts_ground_3
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 67
+        width: 56
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b4d51d084780fff47961ef05f181d7a1
+      internalID: -2038722089
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: war_blessing_parts_ground_4
+      rect:
+        serializedVersion: 2
+        x: 730
+        y: 67
+        width: 56
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 352a5ff0ef4139645b860e07908adebe
+      internalID: 1473970569
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: war_blessing_parts_ground_5
+      rect:
+        serializedVersion: 2
+        x: 106
+        y: 1
+        width: 56
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5185185}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 41760370a0e5b244fa3cedb81038b9f0
+      internalID: -1477563452
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: war_blessing_parts_ground_6
+      rect:
+        serializedVersion: 2
+        x: 788
+        y: 67
+        width: 56
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 523a8787123d9b54986b2d44a224b810
+      internalID: 1542009247
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: war_blessing_parts_ground_7
+      rect:
+        serializedVersion: 2
+        x: 846
+        y: 67
+        width: 56
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a239887d8b5958640b69efb0913f8fe5
+      internalID: 1870575587
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: war_blessing_parts_ground_8
+      rect:
+        serializedVersion: 2
+        x: 904
+        y: 67
+        width: 56
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 350acf6f84304a44e9bf3665796ca485
+      internalID: -1838530018
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: war_blessing_parts_ground_9
+      rect:
+        serializedVersion: 2
+        x: 899
+        y: 27
+        width: 1
+        height: 1
+      alignment: 9
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c03797fd09317994780c8d54a6475905
+      internalID: -1992775243
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: war_blessing_parts_1_1
+      rect:
+        serializedVersion: 2
+        x: 755
+        y: 19
+        width: 46
+        height: 9
+      alignment: 9
+      pivot: {x: 0.5, y: 1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 097b5b96ce0645d4abc6408381218e25
+      internalID: 891640486
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: war_blessing_parts_1_2
+      rect:
+        serializedVersion: 2
+        x: 803
+        y: 19
+        width: 46
+        height: 9
+      alignment: 9
+      pivot: {x: 0.5, y: 0.44444445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 25822ce1f385e4e49b9f2bff47d255c6
+      internalID: -880415364
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: war_blessing_parts_1_3
+      rect:
+        serializedVersion: 2
+        x: 851
+        y: 19
+        width: 46
+        height: 9
+      alignment: 9
+      pivot: {x: 0.5, y: -0.11111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b55f53b9b69144244a6dc449e9277890
+      internalID: 1082509790
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: war_blessing_parts_1_4
+      rect:
+        serializedVersion: 2
+        x: 709
+        y: 11
+        width: 44
+        height: 17
+      alignment: 9
+      pivot: {x: 0.5, y: 0.11764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8b477fb6af0dc6a4fb2ac0f0f83d3963
+      internalID: -1898343474
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: war_blessing_parts_1_5
+      rect:
+        serializedVersion: 2
+        x: 617
+        y: 10
+        width: 44
+        height: 18
+      alignment: 9
+      pivot: {x: 0.5, y: -0.11111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2a171fedb99fcd347a8c888a8f1fdc9d
+      internalID: 1405400186
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: war_blessing_parts_1_6
+      rect:
+        serializedVersion: 2
+        x: 663
+        y: 10
+        width: 44
+        height: 18
+      alignment: 9
+      pivot: {x: 0.5, y: -0.3888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c43926f66095a374696a91273c80669b
+      internalID: 1682318711
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: war_blessing_parts_1_7
+      rect:
+        serializedVersion: 2
+        x: 573
+        y: 9
+        width: 42
+        height: 19
+      alignment: 9
+      pivot: {x: 0.5, y: -0.57894737}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 294bd167e116f4e41a260d04382f0f3b
+      internalID: -979241598
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: war_blessing_parts_1_8
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 65
+        width: 42
+        height: 30
+      alignment: 9
+      pivot: {x: 0.5, y: -0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 81cd385181708ff4a8eaeb8f9eb9f049
+      internalID: -1065224757
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: war_blessing_parts_1_9
+      rect:
+        serializedVersion: 2
+        x: 370
+        y: 64
+        width: 40
+        height: 31
+      alignment: 9
+      pivot: {x: 0.5, y: -0.29032257}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8cd547bce1cb50a4485d631f74cc141a
+      internalID: 882991285
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: war_blessing_parts_1_10
+      rect:
+        serializedVersion: 2
+        x: 328
+        y: 63
+        width: 40
+        height: 32
+      alignment: 9
+      pivot: {x: 0.5, y: -0.4375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2e03fb11b1f3ff149b094262317d3534
+      internalID: 544831703
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: war_blessing_parts_1_11
+      rect:
+        serializedVersion: 2
+        x: 208
+        y: 62
+        width: 40
+        height: 33
+      alignment: 9
+      pivot: {x: 0.5, y: -0.54545456}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 09c4a2e6d862d1f43ad1021dddaa8ecd
+      internalID: -1556186993
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: war_blessing_parts_1_12
+      rect:
+        serializedVersion: 2
+        x: 250
+        y: 62
+        width: 38
+        height: 33
+      alignment: 9
+      pivot: {x: 0.5, y: -0.6969697}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8acc7cb5dfd3353408508dcb828fb983
+      internalID: -778888043
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: war_blessing_parts_1_13
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 61
+        width: 38
+        height: 34
+      alignment: 9
+      pivot: {x: 0.5, y: -0.7941176}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 31264f18091b2ae4097652d52e957b51
+      internalID: -685180467
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: war_blessing_parts_1_14
+      rect:
+        serializedVersion: 2
+        x: 290
+        y: 62
+        width: 36
+        height: 33
+      alignment: 9
+      pivot: {x: 0.5, y: -0.969697}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a2d5929a5f7e3aa47b314f205a8037b0
+      internalID: 1232776841
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: war_blessing_parts_2_1
+      rect:
+        serializedVersion: 2
+        x: 412
+        y: 65
+        width: 48
+        height: 30
+      alignment: 9
+      pivot: {x: 0.5, y: 0.46666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f29f9acb1fab5b141a604944054f1519
+      internalID: -1444151265
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: war_blessing_parts_2_2
+      rect:
+        serializedVersion: 2
+        x: 462
+        y: 65
+        width: 48
+        height: 30
+      alignment: 9
+      pivot: {x: 0.5, y: 0.3}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e1629d7dbf0d3c44a8e4d2d4ada18519
+      internalID: -126997139
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: war_blessing_parts_2_3
+      rect:
+        serializedVersion: 2
+        x: 962
+        y: 67
+        width: 48
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5, y: 0.10714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ed3283c5465baed4f8abcb55a1dce7c4
+      internalID: -1177910485
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: war_blessing_parts_2_4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 46
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5, y: -0.071428575}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 732e4b3b428c3b64da131dbd7396d738
+      internalID: 14512897
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: war_blessing_parts_2_5
+      rect:
+        serializedVersion: 2
+        x: 164
+        y: 1
+        width: 46
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5, y: -0.25925925}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 03d28e4cd8bb0b44f882cfeddfcaaec9
+      internalID: 360877859
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: war_blessing_parts_2_6
+      rect:
+        serializedVersion: 2
+        x: 300
+        y: 2
+        width: 44
+        height: 26
+      alignment: 9
+      pivot: {x: 0.5, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ffb76b4cddf950346ab0c37322073a77
+      internalID: 1700859538
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: war_blessing_parts_2_7
+      rect:
+        serializedVersion: 2
+        x: 346
+        y: 3
+        width: 44
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5, y: -0.72}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9abe7f2ee5aa1e1429eb19ccf6c63c88
+      internalID: -856025130
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: war_blessing_parts_2_8
+      rect:
+        serializedVersion: 2
+        x: 392
+        y: 3
+        width: 44
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5, y: -0.88}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cb0399b5a68d45747ac8f496c76f606e
+      internalID: -1085720951
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: war_blessing_parts_2_9
+      rect:
+        serializedVersion: 2
+        x: 212
+        y: 1
+        width: 42
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5, y: -0.962963}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d68e3918722a79f4b85be2d2e4841472
+      internalID: 407399927
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: war_blessing_parts_2_10
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 1
+        width: 42
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5, y: -1.1481482}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ff92a44fe3174d64e84e6553a5bbdd7c
+      internalID: -76206751
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: war_blessing_parts_2_11
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 30
+        width: 42
+        height: 65
+      alignment: 9
+      pivot: {x: 0.5, y: -0.53846157}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e24ef07354db6a44dada42a745ddc5f6
+      internalID: 1208933702
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: war_blessing_parts_2_12
+      rect:
+        serializedVersion: 2
+        x: 44
+        y: 35
+        width: 40
+        height: 60
+      alignment: 9
+      pivot: {x: 0.5, y: -0.6666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5853c08cf578688429c4547d116b7ed6
+      internalID: 13440789
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: war_blessing_parts_2_13
+      rect:
+        serializedVersion: 2
+        x: 86
+        y: 37
+        width: 40
+        height: 58
+      alignment: 9
+      pivot: {x: 0.5, y: -0.7586207}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3ca5c359c9166a349a7acbb6f0ceb9fd
+      internalID: 519771537
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: war_blessing_parts_2_14
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 42
+        width: 38
+        height: 53
+      alignment: 9
+      pivot: {x: 0.5, y: -0.9245283}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dbf780f60b9078a4b945d5b8af10d94a
+      internalID: -457038132
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: war_blessing_parts_2_15
+      rect:
+        serializedVersion: 2
+        x: 438
+        y: 3
+        width: 25
+        height: 25
+      alignment: 9
+      pivot: {x: 0.48, y: -3.16}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7fc222b85f5560d4880ae85984b87fd4
+      internalID: 785438430
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: war_blessing_parts_2_20
+      rect:
+        serializedVersion: 2
+        x: 465
+        y: 3
+        width: 25
+        height: 25
+      alignment: 9
+      pivot: {x: 0.48, y: -3.16}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c3bb0cdf9470d45499dc66658fe79cff
+      internalID: -943425472
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: war_blessing_parts_2_21
+      rect:
+        serializedVersion: 2
+        x: 492
+        y: 3
+        width: 25
+        height: 25
+      alignment: 9
+      pivot: {x: 0.48, y: -3.16}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2b369ac8efec6194abd9433ba0ba2bf9
+      internalID: 866229580
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: war_blessing_parts_2_22
+      rect:
+        serializedVersion: 2
+        x: 519
+        y: 3
+        width: 25
+        height: 25
+      alignment: 9
+      pivot: {x: 0.48, y: -3.16}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 42a00195b2db71d46aa73080dd1f441e
+      internalID: -634766708
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: war_blessing_parts_2_23
+      rect:
+        serializedVersion: 2
+        x: 546
+        y: 3
+        width: 25
+        height: 25
+      alignment: 9
+      pivot: {x: 0.48, y: -3.16}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ea3e6700637feb54bb5698bb270e1635
+      internalID: -2084122899
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: b1fa43462dae82f4d83a9bc407320985
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      war_blessing_parts_1_1: 891640486
+      war_blessing_parts_1_10: 544831703
+      war_blessing_parts_1_11: -1556186993
+      war_blessing_parts_1_12: -778888043
+      war_blessing_parts_1_13: -685180467
+      war_blessing_parts_1_14: 1232776841
+      war_blessing_parts_1_2: -880415364
+      war_blessing_parts_1_3: 1082509790
+      war_blessing_parts_1_4: -1898343474
+      war_blessing_parts_1_5: 1405400186
+      war_blessing_parts_1_6: 1682318711
+      war_blessing_parts_1_7: -979241598
+      war_blessing_parts_1_8: -1065224757
+      war_blessing_parts_1_9: 882991285
+      war_blessing_parts_2_1: -1444151265
+      war_blessing_parts_2_10: -76206751
+      war_blessing_parts_2_11: 1208933702
+      war_blessing_parts_2_12: 13440789
+      war_blessing_parts_2_13: 519771537
+      war_blessing_parts_2_14: -457038132
+      war_blessing_parts_2_15: 785438430
+      war_blessing_parts_2_2: -126997139
+      war_blessing_parts_2_20: -943425472
+      war_blessing_parts_2_21: 866229580
+      war_blessing_parts_2_22: -634766708
+      war_blessing_parts_2_23: -2084122899
+      war_blessing_parts_2_3: -1177910485
+      war_blessing_parts_2_4: 14512897
+      war_blessing_parts_2_5: 360877859
+      war_blessing_parts_2_6: 1700859538
+      war_blessing_parts_2_7: -856025130
+      war_blessing_parts_2_8: -1085720951
+      war_blessing_parts_2_9: 407399927
+      war_blessing_parts_ground_0: -1102585502
+      war_blessing_parts_ground_1: 1599499437
+      war_blessing_parts_ground_2: 2036555209
+      war_blessing_parts_ground_3: -2038722089
+      war_blessing_parts_ground_4: 1473970569
+      war_blessing_parts_ground_5: -1477563452
+      war_blessing_parts_ground_6: 1542009247
+      war_blessing_parts_ground_7: 1870575587
+      war_blessing_parts_ground_8: -1838530018
+      war_blessing_parts_ground_9: -1992775243
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
