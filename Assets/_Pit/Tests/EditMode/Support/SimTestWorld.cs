@@ -644,6 +644,20 @@ namespace Pit.Tests.Support
             Request(new CraftItemRequest { RecipeId = new ContentId(recipeKey), Times = times });
         }
 
+        /// <summary>Requests learning the recipe of the item now in the slot and runs one tick.</summary>
+        public void LearnRecipe(ItemContainerRef container, int slot)
+        {
+            Request(new LearnRecipeRequest { Container = container, Slot = slot, ItemId = SeenItem(container, slot) });
+        }
+
+        /// <summary>Whether the player knows a recipe, as the rules and the interface ask.</summary>
+        public bool IsRecipeKnown(string recipeKey)
+        {
+            using var query = EntityManager.CreateEntityQuery(ComponentType.ReadOnly<LearnedRecipe>());
+            int recipe = _content.Value.FindRecipe(new ContentId(recipeKey));
+            return new KnownRecipeLookup(query.GetSingletonBuffer<LearnedRecipe>(true)).IsKnown(ref _content.Value.Recipes[recipe]);
+        }
+
         /// <summary>Requests a purchase from a shop as a one-line deal and runs one tick.</summary>
         public void Buy(string shopKey, string itemKey, int count, ItemContainerRef target)
         {

@@ -59,5 +59,8 @@ namespace Pit.ContentAssets
         [Min(1)]
         [Tooltip("The level the use skill's buff counts at against the exclusive buffs on a unit (a skill's buff counts at the skill's level). Above 1 only on a consumable whose use skill applies an effect.")]
         public int EffectPriority = 1;
+        [Header("Recipe")]
+        [Tooltip("The recipe an item of kind Recipe teaches the player; required there, empty on anything else. One item per recipe, and none for one known from the start.")]
+        public RecipeAsset? TaughtRecipe;
     }
 }

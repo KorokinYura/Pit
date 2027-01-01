@@ -24,12 +24,14 @@ namespace Pit.Tests.Support
             var canvas = ui.Canvas.transform;
             Selection = selection ?? new Selection(ui.World, new WatchedLocation(ui.World), new CharacterPlace(ui.World), new CharacterHealth(ui.World));
             SelectedSets = new SelectedSets(ui.World, Selection);
+            KnownRecipes = new KnownRecipes(ui.World);
+            KnownRecipes.Read();
             Tooltip = Object.Instantiate(ui.Config.TooltipPrefab, canvas, false);
             Tooltip.Attach(ui.Config);
-            Looks = new SlotLooks(assets, ui.Config);
+            Looks = new SlotLooks(assets, ui.Config, KnownRecipes);
             Facts = new ContentFacts(ui.World, ui.Config, assets);
             Facts.Read();
-            ItemText = new ItemText(assets, ui.Config, Facts, new ItemSetText(assets, ui.Config, Facts), SelectedSets);
+            ItemText = new ItemText(assets, ui.Config, Facts, new ItemSetText(assets, ui.Config, Facts), SelectedSets, KnownRecipes);
             ItemTooltip = new ItemTooltip(Tooltip, ItemText);
             SkillTooltip = new SkillTooltip(Tooltip, assets, Facts);
             SkillNeeds = new SkillNeedsText(assets, ui.Config);
@@ -51,6 +53,9 @@ namespace Pit.Tests.Support
 
         /// <summary>The selected character's set pieces, read when a test reads them.</summary>
         public SelectedSets SelectedSets { get; }
+
+        /// <summary>The recipes the player knows: read here once, then by a stage's frames or by a test.</summary>
+        public KnownRecipes KnownRecipes { get; }
 
         public SlotLooks Looks { get; }
 

@@ -113,7 +113,7 @@ namespace Pit.Tests.UI
         public void ShippedWeapons_SayAttacksAndSpeed_ShieldsNone()
         {
             var assets = new ContentAssetIndex(new ShippedContent().LoadCatalog());
-            var text = new ItemText(assets, _stage.Ui.Config, _stage.Parts.Facts, new ItemSetText(assets, _stage.Ui.Config, _stage.Parts.Facts), _stage.Parts.SelectedSets);
+            var text = new ItemText(assets, _stage.Ui.Config, _stage.Parts.Facts, new ItemSetText(assets, _stage.Ui.Config, _stage.Parts.Facts), _stage.Parts.SelectedSets, _stage.Parts.KnownRecipes);
             int shields = 0;
             int weapons = 0;
             foreach (var item in new ShippedContent().LoadCatalog().Assets.OfType<ItemAsset>().Where(item => item.Weapon != WeaponType.None))
@@ -277,7 +277,7 @@ namespace Pit.Tests.UI
             var config = _stage.Ui.Config;
             Assert.That(config.ItemCardTextWidth, Is.GreaterThan(config.TooltipTextWidth));
             var shipped = new ContentAssetIndex(new ShippedContent().LoadCatalog());
-            var text = new ItemText(shipped, config, _stage.Parts.Facts, new ItemSetText(shipped, config, _stage.Parts.Facts), _stage.Parts.SelectedSets);
+            var text = new ItemText(shipped, config, _stage.Parts.Facts, new ItemSetText(shipped, config, _stage.Parts.Facts), _stage.Parts.SelectedSets, _stage.Parts.KnownRecipes);
             var body = Card.Box.Description;
             float margins = body.margin.x + body.margin.z;
             int items = 0;
@@ -630,7 +630,7 @@ namespace Pit.Tests.UI
                 asset!.Equipment = kind.Equipment;
                 asset.Weapon = kind.Weapon;
                 asset.Armor = kind.Armor;
-                var text = new ItemText(_stage.Assets, _stage.Ui.Config, _stage.Parts.Facts, new ItemSetText(_stage.Assets, _stage.Ui.Config, _stage.Parts.Facts), _stage.Parts.SelectedSets);
+                var text = new ItemText(_stage.Assets, _stage.Ui.Config, _stage.Parts.Facts, new ItemSetText(_stage.Assets, _stage.Ui.Config, _stage.Parts.Facts), _stage.Parts.SelectedSets, _stage.Parts.KnownRecipes);
 
                 Assert.That(Regex.Replace(text.KindLineOf(new ContentId(kind.Key)), "<[^>]*>", ""), Is.EqualTo(kind.Line));
             }

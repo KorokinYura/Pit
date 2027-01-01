@@ -464,6 +464,22 @@ namespace Pit.Tests.Content
         }
 
         [Test]
+        public void Build_KeepsWhoKnowsARecipe_AndWhatAnItemTeaches()
+        {
+            using var blob = new ContentBlobBuilder().Build(new RecipeContent().Create());
+            ref var content = ref blob.Value;
+            ref var refined = ref content.Recipes[content.FindRecipe(new ContentId("treated_leather"))];
+            ref var taught = ref content.Recipes[content.FindRecipe(new ContentId(RecipeContent.Cap))];
+            ref var old = ref content.Recipes[content.FindRecipe(new ContentId(RecipeContent.Old))];
+
+            Assert.That((refined.IsKnownFromStart, refined.IsKnownToOldSaves), Is.EqualTo((true, false)));
+            Assert.That((taught.IsKnownFromStart, taught.IsKnownToOldSaves), Is.EqualTo((false, false)));
+            Assert.That((old.IsKnownFromStart, old.IsKnownToOldSaves), Is.EqualTo((false, true)), "one that nobody teaches is allowed");
+            Assert.That(content.Items[content.FindItem(new ContentId(RecipeContent.CapPage))].TaughtRecipeId, Is.EqualTo(new ContentId(RecipeContent.Cap)));
+            Assert.That(content.Items[content.FindItem(new ContentId("leather"))].TaughtRecipeId.IsNone, Is.True);
+        }
+
+        [Test]
         public void Build_UnknownReference_Throws()
         {
             var definitions = new TestContent().Create();
@@ -2134,19 +2150,18 @@ namespace Pit.Tests.Content
             }
         }
 
-        /// <summary>The bandit archer drops what the bandit does, its rolls with the same chances, and the bow it shoots (Yura, 2026-12-22), which shares the starting rank's roll.</summary>
+        /// <summary>The bandit archer drops what the bandit does, its rolls with the same chances, and the bow it shoots (Yura, 2026-12-22) is in the starting rank's roll of both.</summary>
         [Test]
-        public void ShippedBanditArcher_DropsTheBanditsLootAndAShortBow()
+        public void ShippedBanditArcher_DropsTheBanditsLoot_AShortBowInIt()
         {
             using var blob = BuildShipped();
             ref var content = ref blob.Value;
             var rolls = RollsOf(ref content, "bandit_archer");
             var bow = new ContentId("short_bow");
-            var withBow = rolls.Single(roll => roll.Items.Contains(bow));
+            var banditRolls = RollsOf(ref content, "bandit");
 
             Assert.That(content.Items[content.FindItem(bow)].Rank, Is.EqualTo(0));
-            withBow.Items.Remove(bow);
-            var banditRolls = RollsOf(ref content, "bandit");
+            Assert.That(rolls.Count(roll => roll.Items.Contains(bow)), Is.EqualTo(1));
             Assert.That(rolls.Select(roll => roll.ChancePerMillion), Is.EqualTo(banditRolls.Select(roll => roll.ChancePerMillion)));
             Assert.That(rolls.Select(roll => roll.Items), Is.EqualTo(banditRolls.Select(roll => roll.Items)));
             Assert.That(LootOf(ref content, "bandit_archer"), Is.EqualTo(LootOf(ref content, "bandit")));

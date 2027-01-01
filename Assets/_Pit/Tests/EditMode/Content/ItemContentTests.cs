@@ -19,7 +19,20 @@ namespace Pit.Tests.Content
 {
     public sealed class ItemContentTests
     {
-        private readonly string[] _fangWeapons = { "fang_sword", "fang_axe", "fang_greatsword", "fang_great_axe", "fang_bow", "fang_staff", "fang_tall_staff", "fang_shield" };
+        /// <summary>The weapons and shields of rank 0, a row a step from the weakest; every row has the kinds of <see cref="_stepKinds"/> in their order.</summary>
+        private readonly string[][] _steps =
+        {
+            new[] { "rusty_sword", "hatchet", "notched_greatsword", "felling_axe", "short_bow", "wooden_staff", "tall_staff", "wooden_shield" },
+            new[] { "militia_sword", "militia_axe", "militia_greatsword", "militia_great_axe", "hunting_bow", "ash_staff", "tall_ash_staff", "militia_shield" },
+            new[] { "fang_sword", "fang_axe", "fang_greatsword", "fang_great_axe", "fang_bow", "fang_staff", "fang_tall_staff", "boarhide_shield" },
+            new[] { "greywatch_sword", "greywatch_axe", "greywatch_greatsword", "greywatch_great_axe", "greywatch_bow", "greywatch_staff", "greywatch_tall_staff", "greywatch_shield" },
+        };
+
+        private readonly WeaponType[] _stepKinds =
+        {
+            WeaponType.OneHandedSword, WeaponType.OneHandedAxe, WeaponType.TwoHandedSword, WeaponType.TwoHandedAxe,
+            WeaponType.PhysicalBow, WeaponType.OneHandedStaff, WeaponType.TwoHandedStaff, WeaponType.Shield,
+        };
 
         [Test]
         public void Build_EquipmentKeepsTypeRankAndTaggedModifiers()
@@ -316,7 +329,7 @@ namespace Pit.Tests.Content
             }
         }
 
-        /// <summary>Meat from every boar, young or grown; a grown one leaves a tusk or leather now and then.</summary>
+        /// <summary>Meat from every boar, young or grown; a grown one leaves a tusk or leather now and then, rarely a crystal and very rarely a thick hide.</summary>
         [Test]
         public void ShippedFieldsBeasts_TheirLoot()
         {
@@ -324,7 +337,7 @@ namespace Pit.Tests.Content
 
             Assert.That(EntriesOf("young_boar"), Is.EqualTo(new[] { ("boar_meat", 1000, 1, 1) }));
             Assert.That(EntriesOf("wild_dog"), Is.EqualTo(new[] { ("torn_collar", 1000, 1, 1) }));
-            Assert.That(EntriesOf("boar"), Is.EqualTo(new[] { ("boar_meat", 1000, 1, 1), ("boar_tusk", 400, 1, 1), ("leather", 300, 1, 1) }));
+            Assert.That(EntriesOf("boar"), Is.EqualTo(new[] { ("boar_meat", 1000, 1, 1), ("boar_tusk", 400, 1, 1), ("leather", 300, 1, 1), ("crystal", 5, 1, 1), ("thick_hide", 1, 1, 1) }));
             var things = new[] { "boar_meat", "torn_collar", "boar_tusk" }.Select(key => content.Items.Find(item => item.Key == key)).Select(item => (item.Kind, item.Price, item.IsSellable));
             Assert.That(things, Is.EqualTo(new[] { (ItemKind.Resource, 8, true), (ItemKind.Trophy, 12, true), (ItemKind.Trophy, 20, true) }));
 
@@ -423,6 +436,57 @@ namespace Pit.Tests.Content
             }
         }
 
+        [Test]
+        public void Build_RecipeItemWithoutAKnownRecipe_Throws([Values(null, "no_such_recipe")] string? recipe)
+        {
+            var definitions = new RecipeContent().Create();
+            Item(definitions, RecipeContent.CapPage).TaughtRecipe = recipe;
+
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<KeyNotFoundException>().With.Message.Contains(RecipeContent.CapPage));
+        }
+
+        [Test]
+        public void Build_AnotherItemTeachesARecipe_Throws()
+        {
+            var definitions = new RecipeContent().Create();
+            Item(definitions, "rare_spellbook").TaughtRecipe = RecipeContent.Old;
+
+            AssertBuildThrows(definitions, "rare_spellbook");
+        }
+
+        [Test]
+        public void Build_TwoItemsTeachOneRecipe_Throws()
+        {
+            var definitions = new RecipeContent().Create();
+            Item(definitions, RecipeContent.ShieldPage).TaughtRecipe = RecipeContent.Cap;
+
+            AssertBuildThrows(definitions, $"'{RecipeContent.Cap}'");
+        }
+
+        [Test]
+        public void Build_ItemTeachesARecipeKnownFromTheStart_Throws()
+        {
+            var definitions = new RecipeContent().Create();
+            Item(definitions, RecipeContent.CapPage).TaughtRecipe = "treated_leather";
+
+            AssertBuildThrows(definitions, RecipeContent.CapPage);
+        }
+
+        /// <summary>Every recipe is known from the start or taught by one item, but the long sword's, whose item comes with rank 1.</summary>
+        [Test]
+        public void ShippedRecipes_KnownOrTaught()
+        {
+            var content = new ShippedContent().Create();
+            foreach (var recipe in content.Recipes)
+            {
+                int ways = content.Items.Count(item => item.TaughtRecipe == recipe.Key) + (recipe.IsKnownFromStart ? 1 : 0);
+                Assert.That(ways, Is.EqualTo(recipe.Key == "long_sword" ? 0 : 1), recipe.Key);
+            }
+
+            Assert.That(content.Recipes.Where(recipe => recipe.IsKnownFromStart).Select(recipe => recipe.Key), Is.SupersetOf(_steps[2].Append("treated_leather")), "the third step's and the refining");
+            Assert.That(content.Recipes.Where(recipe => recipe.IsKnownToOldSaves).Select(recipe => recipe.Key), Is.EqualTo(new[] { "long_sword" }));
+        }
+
         /// <summary>The wolf drops its pelt: a stackable, sellable resource.</summary>
         [Test]
         public void ShippedWolfPelt_SellableResourceInTheWolfLoot()
@@ -473,16 +537,11 @@ namespace Pit.Tests.Content
         {
             using var blob = BuildShipped();
             ref var content = ref blob.Value;
-            var weapons = new (string Key, WeaponType Type)[]
+            var rankOne = new (string Key, WeaponType Type)[]
             {
-                ("rusty_sword", WeaponType.OneHandedSword), ("iron_sword", WeaponType.OneHandedSword), ("long_sword", WeaponType.OneHandedSword),
-                ("great_axe", WeaponType.TwoHandedAxe), ("wooden_shield", WeaponType.Shield),
-                ("short_bow", WeaponType.PhysicalBow), ("rune_bow", WeaponType.MagicBow),
-                ("wooden_staff", WeaponType.OneHandedStaff), ("tall_staff", WeaponType.TwoHandedStaff),
-                ("fang_sword", WeaponType.OneHandedSword), ("fang_axe", WeaponType.OneHandedAxe),
-                ("fang_greatsword", WeaponType.TwoHandedSword), ("fang_great_axe", WeaponType.TwoHandedAxe), ("fang_bow", WeaponType.PhysicalBow),
-                ("fang_staff", WeaponType.OneHandedStaff), ("fang_tall_staff", WeaponType.TwoHandedStaff), ("fang_shield", WeaponType.Shield),
+                ("iron_sword", WeaponType.OneHandedSword), ("long_sword", WeaponType.OneHandedSword), ("great_axe", WeaponType.TwoHandedAxe), ("rune_bow", WeaponType.MagicBow),
             };
+            var weapons = _steps.SelectMany(step => step.Zip(_stepKinds, (key, type) => (Key: key, Type: type))).Concat(rankOne);
             var armor = new (string Key, ArmorType Type)[]
             {
                 ("cloth_hood", ArmorType.Robe), ("cloth_armor", ArmorType.Robe), ("cloth_gloves", ArmorType.Robe), ("cloth_boots", ArmorType.Robe),
@@ -535,10 +594,7 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>
-        /// Every weapon's own numbers (placeholders): a two-handed one has 150% of the attack and 80% of the speed of a one-handed
-        /// one of its step, a bow 200% and 50%; a staff has the magic attack of a sword of its rank and little
-        /// attack, a two-handed staff a tenth more magic attack than a one-handed one, and the magic bow the most magic attack of
-        /// what isn't theirs.
+        /// Every weapon's own numbers (placeholders); how the kinds of one step stand to each other: ShippedStepsOfRankZero_KindsAgainstTheOneHanded.
         /// </summary>
         [Test]
         public void ShippedWeapons_AttackMagicAttackAndSpeed()
@@ -547,11 +603,15 @@ namespace Pit.Tests.Content
             ref var content = ref blob.Value;
             var expected = new (string Key, int Attack, int MagicAttack, int Speed, int AttackPerLevel, int MagicPerLevel)[]
             {
-                ("rusty_sword", 15, 5, 100, 0, 0), ("iron_sword", 20, 7, 100, 1, 0), ("long_sword", 23, 8, 100, 2, 0),
-                ("great_axe", 30, 10, 80, 3, 0), ("short_bow", 30, 12, 50, 0, 0), ("rune_bow", 40, 24, 50, 3, 1),
-                ("wooden_staff", 5, 16, 100, 0, 0), ("tall_staff", 6, 18, 80, 0, 0),
+                ("rusty_sword", 15, 5, 100, 0, 0), ("hatchet", 15, 5, 100, 0, 0), ("notched_greatsword", 22, 8, 80, 0, 0), ("felling_axe", 22, 8, 80, 0, 0),
+                ("short_bow", 30, 12, 50, 0, 0), ("wooden_staff", 5, 16, 100, 0, 0), ("tall_staff", 6, 18, 80, 0, 0),
+                ("militia_sword", 17, 6, 100, 0, 0), ("militia_axe", 17, 6, 100, 0, 0), ("militia_greatsword", 25, 9, 80, 0, 0), ("militia_great_axe", 25, 9, 80, 0, 0),
+                ("hunting_bow", 34, 13, 50, 0, 0), ("ash_staff", 5, 18, 100, 0, 0), ("tall_ash_staff", 7, 20, 80, 0, 0),
                 ("fang_sword", 18, 6, 100, 0, 0), ("fang_axe", 18, 6, 100, 0, 0), ("fang_greatsword", 27, 9, 80, 0, 0), ("fang_great_axe", 27, 9, 80, 0, 0),
                 ("fang_bow", 36, 14, 50, 0, 0), ("fang_staff", 5, 19, 100, 0, 0), ("fang_tall_staff", 7, 21, 80, 0, 0),
+                ("greywatch_sword", 20, 7, 100, 0, 0), ("greywatch_axe", 20, 7, 100, 0, 0), ("greywatch_greatsword", 30, 10, 80, 0, 0), ("greywatch_great_axe", 30, 10, 80, 0, 0),
+                ("greywatch_bow", 40, 16, 50, 0, 0), ("greywatch_staff", 6, 21, 100, 0, 0), ("greywatch_tall_staff", 7, 23, 80, 0, 0),
+                ("iron_sword", 22, 8, 100, 1, 0), ("long_sword", 24, 9, 100, 2, 0), ("great_axe", 33, 11, 80, 3, 0), ("rune_bow", 44, 26, 50, 3, 1),
             };
             foreach (var (key, attack, magicAttack, speed, attackPerLevel, magicPerLevel) in expected)
             {
@@ -572,54 +632,129 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>
-        /// The weapons of the king's fang, one of each kind but the spear and the magic bow, are of one step of rank 0: one price, the
-        /// shield's a lower one, and a shot as the short bow's. Attack and speed: ShippedWeapons_AttackMagicAttackAndSpeed.
+        /// The four steps of rank 0 (placeholders), one weapon of each kind but the spear and the magic bow: a step has one price, its
+        /// shield a price and a defense of its own, and every bow shoots as the short bow. The table names every weapon and shield of the rank.
         /// </summary>
         [Test]
-        public void ShippedFangWeapons_OneStepOfRankZero()
+        public void ShippedStepsOfRankZero_PricesShieldsAndShots()
         {
             using var blob = BuildShipped();
             ref var content = ref blob.Value;
-            var shot = content.Items[ItemIndex(ref content, "short_bow")].BasicAttackSkillId;
-            foreach (string key in _fangWeapons)
+            var numbers = new (int Price, int ShieldPrice, int Defense)[] { (500, 500, 15), (2000, 1500, 17), (8000, 6000, 18), (30000, 25000, 20) };
+            var shot = new ContentId("bow_shot");
+            for (int step = 0; step < _steps.Length; step++)
             {
-                ref var item = ref content.Items[ItemIndex(ref content, key)];
-                bool isShield = item.Weapon == WeaponType.Shield;
-                Assert.That((item.Kind, item.Rank, item.MaxEnhancementLevel, item.IsSellable), Is.EqualTo((ItemKind.Equipment, 0, 0, true)), key);
-                Assert.That(item.Price, Is.EqualTo(isShield ? 700 : 900), key);
-                Assert.That(item.BasicAttackSkillId, Is.EqualTo(item.Weapon == WeaponType.PhysicalBow ? shot : default), key);
-                var stats = item.Modifiers.ToArray().Select(modifier => modifier.Stat);
-                Assert.That(stats, Is.EqualTo(isShield ? new[] { StatType.Defense } : new[] { StatType.Attack, StatType.MagicAttack }), key);
+                foreach (string key in _steps[step])
+                {
+                    ref var item = ref content.Items[ItemIndex(ref content, key)];
+                    bool isShield = item.Weapon == WeaponType.Shield;
+                    Assert.That((item.Kind, item.Rank, item.MaxEnhancementLevel, item.IsSellable), Is.EqualTo((ItemKind.Equipment, 0, 0, true)), key);
+                    Assert.That(item.Price, Is.EqualTo(isShield ? numbers[step].ShieldPrice : numbers[step].Price), key);
+                    Assert.That(item.BasicAttackSkillId, Is.EqualTo(item.Weapon == WeaponType.PhysicalBow ? shot : default), key);
+                    var stats = item.Modifiers.ToArray().Select(modifier => modifier.Stat);
+                    Assert.That(stats, Is.EqualTo(isShield ? new[] { StatType.Defense } : new[] { StatType.Attack, StatType.MagicAttack }), key);
+                    Assert.That(FlatOf(ref item, StatType.Defense), Is.EqualTo(isShield ? numbers[step].Defense : 0), key);
+                }
             }
 
-            Assert.That(FlatOf(ref content.Items[ItemIndex(ref content, "fang_shield")], StatType.Defense), Is.EqualTo(18));
+            var shipped = new List<string>();
+            for (int i = 0; i < content.Items.Length; i++)
+            {
+                if (content.Items[i].Weapon != WeaponType.None && content.Items[i].Rank == 0)
+                {
+                    shipped.Add(content.Items[i].Key.ToString());
+                }
+            }
+
+            Assert.That(shipped, Is.EquivalentTo(_steps.SelectMany(step => step)));
         }
 
         /// <summary>
-        /// For now no enemy drops a weapon of the fang, by a line of its table or by the roll for whole items, no shop sells it and no quest gives it.
-        /// No lasting rule: every step of rank 0 is to be sold and dropped (items and enhancement, Ranks), so this goes once the shop and the drops get them.
+        /// In each step of rank 0 the axe equals the sword, a two-handed weapon has one and a half times their attack and a bow twice,
+        /// and a two-handed staff only a tenth more magic attack than the one-handed (the staff's tenth: Yura).
         /// </summary>
         [Test]
-        public void ShippedFangWeapons_NeitherDroppedNorSoldNorGiven()
+        public void ShippedStepsOfRankZero_KindsAgainstTheOneHanded()
         {
-            var content = new ShippedContent().Create();
-            Assert.That(content.Items.Select(item => item.Key), Is.SupersetOf(_fangWeapons), "precondition: they ship");
-            Assert.That(content.LootTables.SelectMany(table => table.Rolls), Is.Not.Empty, "precondition: whole items are rolled for");
-            foreach (var table in content.LootTables)
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            foreach (var step in _steps)
             {
-                Assert.That(table.Rolls.SelectMany(roll => roll.Items).Intersect(_fangWeapons), Is.Empty, $"{table.Key}: the roll");
-                Assert.That(table.Entries.Select(entry => entry.Item).Intersect(_fangWeapons), Is.Empty, table.Key);
+                var attacks = new Dictionary<WeaponType, (int Physical, int Magic)>();
+                foreach (string key in step)
+                {
+                    ref var item = ref content.Items[ItemIndex(ref content, key)];
+                    attacks.Add(item.Weapon, (FlatOf(ref item, StatType.Attack), FlatOf(ref item, StatType.MagicAttack)));
+                }
+
+                var sword = attacks[WeaponType.OneHandedSword];
+                Assert.That(attacks[WeaponType.OneHandedAxe], Is.EqualTo(sword), step[0]);
+                Assert.That(attacks[WeaponType.TwoHandedSword].Physical, Is.EqualTo(sword.Physical * 3 / 2), step[0]);
+                Assert.That(attacks[WeaponType.TwoHandedAxe], Is.EqualTo(attacks[WeaponType.TwoHandedSword]), step[0]);
+                Assert.That(attacks[WeaponType.PhysicalBow].Physical, Is.EqualTo(sword.Physical * 2), step[0]);
+                Assert.That(attacks[WeaponType.TwoHandedStaff].Magic, Is.EqualTo(attacks[WeaponType.OneHandedStaff].Magic * 1.1).Within(0.5), step[0]);
+            }
+        }
+
+        /// <summary>The ranks don't overlap (Yura): every weapon of rank 1 is better in both attacks than each of its kind in rank 0, the magic bow than the physical ones, and dearer.</summary>
+        [Test]
+        public void ShippedRankOneWeapons_BetterThanTheirKindInRankZero()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            int compared = 0;
+            for (int i = 0; i < content.Items.Length; i++)
+            {
+                ref var better = ref content.Items[i];
+                if (better.AttackSpeed == 0 || better.Rank != 1)
+                {
+                    continue;
+                }
+
+                int kind = Array.IndexOf(_stepKinds, better.Weapon == WeaponType.MagicBow ? WeaponType.PhysicalBow : better.Weapon);
+                foreach (var step in _steps)
+                {
+                    ref var weaker = ref content.Items[ItemIndex(ref content, step[kind])];
+                    string pair = $"{better.Key} over {step[kind]}";
+                    Assert.That(FlatOf(ref better, StatType.Attack), Is.GreaterThan(FlatOf(ref weaker, StatType.Attack)), pair);
+                    Assert.That(FlatOf(ref better, StatType.MagicAttack), Is.GreaterThan(FlatOf(ref weaker, StatType.MagicAttack)), pair);
+                    Assert.That(better.Price, Is.GreaterThan(weaker.Price), pair);
+                    compared++;
+                }
             }
 
-            Assert.That(content.Shops.SelectMany(shop => shop.Items).Intersect(_fangWeapons), Is.Empty);
-            Assert.That(content.Quests.SelectMany(quest => quest.RewardItems).Select(reward => reward.Item).Intersect(_fangWeapons), Is.Empty);
+            Assert.That(compared, Is.EqualTo(4 * _steps.Length), "iron_sword, long_sword, great_axe and rune_bow");
+        }
+
+        /// <summary>
+        /// Every step of rank 0 is sold, and the first three are in the rolls of ordinary enemies, the later ones only in those of stronger enemies.
+        /// Nothing drops the top step yet: it comes from the weak bandits of the old forest (docs/design/demo.md).
+        /// </summary>
+        [Test]
+        public void ShippedStepsOfRankZero_SoldAndDropped()
+        {
+            var content = new ShippedContent().Create();
+            Assert.That(content.Shops.Single(shop => shop.Key == "general_store").Items, Is.SupersetOf(_steps.SelectMany(step => step)));
+
+            var stepsOf = new Dictionary<string, int>
+            {
+                ["rat"] = 1, ["big_rat"] = 1, ["young_boar"] = 2, ["wild_dog"] = 2, ["boar"] = 3, ["bandit"] = 3, ["bandit_archer"] = 3, ["fox"] = 0, ["viper"] = 0, ["wolf"] = 0,
+            };
+            foreach (var (enemy, steps) in stepsOf)
+            {
+                var loot = content.Enemies.Single(definition => definition.Key == enemy).LootTable;
+                var rolled = content.LootTables.Single(table => table.Key == loot).Rolls.SelectMany(roll => roll.Items);
+                Assert.That(rolled.Intersect(_steps.SelectMany(step => step)), Is.EquivalentTo(_steps.Take(steps).SelectMany(step => step)), enemy);
+            }
+
+            var dropped = content.LootTables.SelectMany(table => table.Rolls.SelectMany(roll => roll.Items).Concat(table.Entries.Select(entry => entry.Item)));
+            Assert.That(dropped.Intersect(_steps[3]), Is.Empty);
         }
 
         /// <summary>
         /// A weapon's type gives its speed. In one step a two-handed weapon hits harder and slower than a one-handed one, and a bow
-        /// hardest and slowest (Yura, 2026-12-26). Staves, whose blow is weak, are compared only among themselves. The
-        /// rule is about a step, but nothing marks the steps inside a rank, so this compares the whole rank: a later step that
-        /// breaks it may still be right.
+        /// hardest and slowest (Yura, 2026-12-26). Staves, whose blow is weak, are compared only among themselves. Weapons
+        /// of one rank and one price are one step.
         /// </summary>
         [Test]
         public void ShippedWeapons_SpeedOfTheirType_HarderIsSlower()
@@ -637,7 +772,7 @@ namespace Pit.Tests.Content
                 [WeaponType.PhysicalBow] = 50,
                 [WeaponType.MagicBow] = 50,
             };
-            var weapons = new List<(int Rank, bool IsForSpells, int Weight, int Attack, int Speed, string Key)>();
+            var weapons = new List<((int Rank, int Price) Step, bool IsForSpells, int Weight, int Attack, int Speed, string Key)>();
             for (int i = 0; i < content.Items.Length; i++)
             {
                 ref var item = ref content.Items[i];
@@ -652,13 +787,13 @@ namespace Pit.Tests.Content
                 bool isBow = (item.Weapon & (WeaponType.PhysicalBow | WeaponType.MagicBow)) != 0;
                 int weight = isBow ? 2 : item.Equipment == EquipmentType.TwoHandedWeapon ? 1 : 0;
                 bool isForSpells = (item.Weapon & (WeaponType.OneHandedStaff | WeaponType.TwoHandedStaff)) != 0;
-                weapons.Add((item.Rank, isForSpells, weight, FlatOf(ref item, StatType.Attack), item.AttackSpeed, key));
+                weapons.Add(((item.Rank, item.Price), isForSpells, weight, FlatOf(ref item, StatType.Attack), item.AttackSpeed, key));
             }
 
             var pairs = weapons.SelectMany(_ => weapons, (lighter, heavier) => (Lighter: lighter, Heavier: heavier))
-                .Where(pair => pair.Lighter.Rank == pair.Heavier.Rank && pair.Lighter.IsForSpells == pair.Heavier.IsForSpells && pair.Lighter.Weight < pair.Heavier.Weight)
+                .Where(pair => pair.Lighter.Step == pair.Heavier.Step && pair.Lighter.IsForSpells == pair.Heavier.IsForSpells && pair.Lighter.Weight < pair.Heavier.Weight)
                 .ToArray();
-            Assert.That(pairs.Where(pair => !pair.Lighter.IsForSpells).Select(pair => (pair.Lighter.Weight, pair.Heavier.Weight)).Distinct(), Is.EquivalentTo(new[] { (0, 1), (0, 2), (1, 2) }), "precondition: all three meet in some rank");
+            Assert.That(pairs.Where(pair => !pair.Lighter.IsForSpells).Select(pair => (pair.Lighter.Weight, pair.Heavier.Weight)).Distinct(), Is.EquivalentTo(new[] { (0, 1), (0, 2), (1, 2) }), "precondition: all three meet in some step");
             Assert.That(pairs.Any(pair => pair.Lighter.IsForSpells), Is.True, "precondition: a staff in one hand meets one in two");
             foreach (var (lighter, heavier) in pairs)
             {
@@ -1242,7 +1377,7 @@ namespace Pit.Tests.Content
 
             Assert.That((fang.Kind, fang.MaxStack, fang.Price, fang.IsSellable), Is.EqualTo((ItemKind.Part, blade.MaxStack, blade.Price, false)));
             var recipes = content.Recipes.Where(recipe => recipe.Ingredients.Any(ingredient => ingredient.Item == "kings_fang")).ToList();
-            Assert.That(recipes.Select(recipe => (recipe.Key, recipe.Result, recipe.ResultCount)), Is.EquivalentTo(_fangWeapons.Select(key => (key, key, 1))));
+            Assert.That(recipes.Select(recipe => (recipe.Key, recipe.Result, recipe.ResultCount)), Is.EquivalentTo(_steps[2].Where(key => key != "boarhide_shield").Select(key => (key, key, 1))));
             foreach (var recipe in recipes)
             {
                 Assert.That(recipe.Ingredients.Select(ingredient => (ingredient.Item, ingredient.Count)), Is.EqualTo(new[] { ("kings_fang", 1), ("iron_ore", 2), ("leather", 2) }), recipe.Key);
@@ -1253,6 +1388,105 @@ namespace Pit.Tests.Content
             Assert.That(dropped, Is.EqualTo(new[] { ("rat_king_loot", 50) }));
             var always = content.LootTables.Single(table => table.Key == "rat_king_loot").Entries.Where(entry => entry.Item is "iron_ore" or "leather");
             Assert.That(always.Select(entry => (entry.Item, entry.ChancePermille, entry.Min, entry.Max)), Is.EquivalentTo(new[] { ("iron_ore", 1000, 1, 2), ("leather", 1000, 1, 2) }));
+        }
+
+        /// <summary>The shield of the fang's step is made of a boar's thick hide, a part that can't be sold or bought and that only a boar drops, very rarely.</summary>
+        [Test]
+        public void ThickHide_APartOfTheBoarhideShield()
+        {
+            var content = new ShippedContent().Create();
+            var hide = content.Items.Single(item => item.Key == "thick_hide");
+            var fang = content.Items.Single(item => item.Key == "kings_fang");
+
+            Assert.That((hide.Kind, hide.MaxStack, hide.Price, hide.IsSellable), Is.EqualTo((ItemKind.Part, fang.MaxStack, 50, false)));
+            var recipe = content.Recipes.Single(candidate => candidate.Ingredients.Any(ingredient => ingredient.Item == "thick_hide"));
+            Assert.That((recipe.Key, recipe.Result, recipe.ResultCount, recipe.IsKnownFromStart), Is.EqualTo(("boarhide_shield", "boarhide_shield", 1, true)));
+            Assert.That(recipe.Ingredients.Select(ingredient => (ingredient.Item, ingredient.Count)), Is.EqualTo(new[] { ("thick_hide", 1), ("treated_leather", 3), ("iron_ore", 2) }));
+
+            var dropped = content.LootTables.SelectMany(table => table.Entries.Where(entry => entry.Item == "thick_hide").Select(entry => (table.Key, entry.ChancePermille, entry.Min, entry.Max)));
+            Assert.That(dropped, Is.EqualTo(new[] { ("boar_loot", 1, 1, 1) }));
+            Assert.That(content.LootTables.SelectMany(table => table.Rolls.SelectMany(roll => roll.Items)), Has.No.Member("thick_hide"));
+            Assert.That(content.Shops.SelectMany(shop => shop.Items), Has.No.Member("thick_hide"));
+            Assert.That(content.Quests.SelectMany(quest => quest.RewardItems.Select(reward => reward.Item)), Has.No.Member("thick_hide"));
+        }
+
+        /// <summary>
+        /// The top step of rank 0 is made of Greywatch steel, a part that can't be sold and drops nowhere yet, of iron ingots, refined
+        /// from iron ore by a recipe known from the start, and of treated leather.
+        /// </summary>
+        [Test]
+        public void GreywatchSteel_APartOfItsWeapons_WithIronIngots()
+        {
+            var content = new ShippedContent().Create();
+            var steel = content.Items.Single(item => item.Key == "greywatch_steel");
+            var fang = content.Items.Single(item => item.Key == "kings_fang");
+            var ingot = content.Items.Single(item => item.Key == "iron_ingot");
+            var leather = content.Items.Single(item => item.Key == "treated_leather");
+
+            Assert.That((steel.Kind, steel.MaxStack, steel.Price, steel.IsSellable), Is.EqualTo((ItemKind.Part, fang.MaxStack, 50, false)));
+            Assert.That((ingot.Kind, ingot.MaxStack, ingot.Price, ingot.IsSellable), Is.EqualTo((ItemKind.Resource, leather.MaxStack, 15, true)));
+
+            var refining = content.Recipes.Single(recipe => recipe.Key == "iron_ingot");
+            Assert.That((refining.Result, refining.ResultCount, refining.IsKnownFromStart), Is.EqualTo(("iron_ingot", 1, true)));
+            Assert.That(refining.Ingredients.Select(ingredient => (ingredient.Item, ingredient.Count)), Is.EqualTo(new[] { ("iron_ore", 5) }));
+
+            var recipes = content.Recipes.Where(recipe => recipe.Ingredients.Any(ingredient => ingredient.Item == "greywatch_steel")).ToList();
+            Assert.That(recipes.Select(recipe => (recipe.Key, recipe.Result, recipe.ResultCount)), Is.EquivalentTo(_steps[3].Select(key => (key, key, 1))));
+            foreach (var recipe in recipes)
+            {
+                Assert.That((recipe.IsKnownFromStart, recipe.IsKnownToOldSaves), Is.EqualTo((false, false)), recipe.Key);
+                Assert.That(recipe.Ingredients.Select(ingredient => (ingredient.Item, ingredient.Count)), Is.EqualTo(new[] { ("greywatch_steel", 1), ("iron_ingot", 5), ("treated_leather", 3) }), recipe.Key);
+            }
+
+            var dropped = content.LootTables.SelectMany(table => table.Rolls.SelectMany(roll => roll.Items).Concat(table.Entries.Select(entry => entry.Item)));
+            Assert.That(dropped, Has.No.Member("greywatch_steel"));
+        }
+
+        /// <summary>Each of those recipes is learned from an item of its own, named after the weapon, that the general store sells.</summary>
+        [Test]
+        public void GreywatchRecipeItems_NamedAfterTheirWeapon_SoldInTheShop()
+        {
+            var assets = new ShippedContent().LoadCatalog().Assets.OfType<ItemAsset>().ToDictionary(item => item.name);
+            var content = new ShippedContent().Create();
+            var store = content.Shops.Single(shop => shop.Key == "general_store");
+            var book = content.Items.Single(item => item.Key == "rare_spellbook");
+
+            foreach (string weapon in _steps[3])
+            {
+                string key = "recipe_" + weapon;
+                var item = content.Items.Single(definition => definition.Key == key);
+                Assert.That((item.Kind, item.TaughtRecipe, item.MaxStack, item.Price, item.IsSellable), Is.EqualTo((ItemKind.Recipe, weapon, book.MaxStack, 5000, true)), key);
+                Assert.That(assets[key].DisplayName, Is.EqualTo("Recipe: " + assets[weapon].DisplayName), key);
+                Assert.That(store.Items, Does.Contain(key));
+            }
+        }
+
+        /// <summary>Crystals are for gear from rank 1 on (Yura): nothing of rank 0 takes them.</summary>
+        [Test]
+        public void ShippedRecipesOfRankZero_TakeNoCrystals()
+        {
+            var content = new ShippedContent().Create();
+            var rankZero = content.Recipes.Where(recipe => content.Items.Single(item => item.Key == recipe.Result).Rank == 0).ToList();
+
+            Assert.That(rankZero, Has.Count.EqualTo(18), "precondition: treated leather, iron ingots, the two top steps");
+            foreach (var recipe in rankZero)
+            {
+                Assert.That(recipe.Ingredients.Select(ingredient => ingredient.Item), Has.No.Member("crystal"), recipe.Key);
+            }
+        }
+
+        /// <summary>The rat king always drops a crystal, a boar rarely (Yura); nothing else hands one out.</summary>
+        [Test]
+        public void ShippedCrystals_FromTheRatKingAndRarelyABoar()
+        {
+            var content = new ShippedContent().Create();
+
+            var entries = content.LootTables.SelectMany(table => table.Entries.Where(entry => entry.Item == "crystal").Select(entry => (table.Key, entry.ChancePermille, entry.Min, entry.Max)));
+            Assert.That(entries, Is.EquivalentTo(new[] { ("rat_king_loot", 1000, 1, 1), ("boar_loot", 5, 1, 1) }));
+            Assert.That(content.LootTables.SelectMany(table => table.Rolls.SelectMany(roll => roll.Items)), Has.No.Member("crystal"));
+            Assert.That(content.Shops.SelectMany(shop => shop.Items), Has.No.Member("crystal"));
+            Assert.That(content.Quests.SelectMany(quest => quest.RewardItems.Select(reward => reward.Item)), Has.No.Member("crystal"));
+            Assert.That(content.Recipes.Select(recipe => recipe.Result), Has.No.Member("crystal"));
         }
 
         /// <summary>The rat king resists a sure debuff 3 times of 10 (Yura, 2026-12-23): by the shipped config a resist of 43 lands 100 of 143.</summary>
@@ -1642,7 +1876,7 @@ namespace Pit.Tests.Content
             }
 
             ref var staff = ref content.Items[ItemIndex(ref content, "wooden_staff")];
-            Assert.That((staff.Weapon, staff.Equipment, staff.Rank, staff.Price), Is.EqualTo((WeaponType.OneHandedStaff, EquipmentType.OneHandedWeapon, 0, 300)));
+            Assert.That((staff.Weapon, staff.Equipment, staff.Rank), Is.EqualTo((WeaponType.OneHandedStaff, EquipmentType.OneHandedWeapon, 0)));
             Assert.That(staff.BasicAttackSkillId.IsNone, Is.True, "a staff doesn't shoot");
             Assert.That(content.Shops[content.FindShop(new ContentId("general_store"))].Sells(staff.Id), Is.True, "the general store sells it");
         }
@@ -1680,7 +1914,7 @@ namespace Pit.Tests.Content
             ref var content = ref blob.Value;
             ref var staff = ref content.Items[ItemIndex(ref content, "tall_staff")];
 
-            Assert.That((staff.Weapon, staff.Equipment, staff.Rank, staff.Price), Is.EqualTo((WeaponType.TwoHandedStaff, EquipmentType.TwoHandedWeapon, 0, 300)));
+            Assert.That((staff.Weapon, staff.Equipment, staff.Rank), Is.EqualTo((WeaponType.TwoHandedStaff, EquipmentType.TwoHandedWeapon, 0)));
             Assert.That(staff.BasicAttackSkillId.IsNone, Is.True, "a staff doesn't shoot");
             Assert.That(content.Shops[content.FindShop(new ContentId("general_store"))].Sells(staff.Id), Is.True, "the general store sells it");
         }

@@ -24,6 +24,7 @@ using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Crafting;
 using Pit.Sim.Effects;
 using Pit.Sim.Items;
 using Pit.Sim.Locations;
@@ -581,6 +582,42 @@ namespace Pit.Tests.PlayMode
             yield return Frames(3);
             Assert.That((view.Chosen, view.Make.interactable), Is.EqualTo((recipes[0].Id, true)), "one of them can be made");
             yield return ShootWindow(WindowId.Forge, Entity.Null, "152-forge-fang-weapons");
+        }
+
+        /// <summary>
+        /// The shop's recipes, one of them learned while it is open: its check mark and its tooltip beside the others; then the
+        /// forge, which lists that recipe now, with what it takes in the stash. The stash and the learned recipes are put back after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator LearnedRecipe()
+        {
+            yield return StartInVillage();
+            var assets = _game.Container.Resolve<ContentAssetIndex>();
+            _game.Container.Resolve<BuildingOpeners>().Open(BuildingKind.Shop);
+            yield return Frames(3);
+            var shop = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<Pit.UI.Shop.ShopView>();
+            // The first word the recipe items' names share finds them.
+            shop.Search.Field.text = assets.ItemName(assets.ItemIds.First(id => assets.TryGetItem(id, out var item) && item.Kind == ItemKind.Recipe)).Split(' ')[0];
+            yield return Frames(3);
+            var goods = shop.Goods.Views.Where(slot => slot.gameObject.activeSelf && !slot.Item.IsNone).ToList();
+            var learned = goods[0];
+            Assert.That(assets.TryGetItem(learned.Item.Id, out var page) && page.TaughtRecipe != null, Is.True, "a recipe is sold");
+            var recipe = new ContentId(page!.TaughtRecipe!.name);
+            StoreIngredients(recipe);
+            LearnForThePicture(recipe);
+            yield return Frames(3);
+            Assert.That(goods.Select(slot => slot.Slot.Known.enabled), Has.Exactly(1).True.And.Some.False, "a known one and others");
+            yield return Hover(learned);
+            yield return ShootWindow(WindowId.Shop, Entity.Null, "168-shop-known-recipe");
+            Leave(learned);
+
+            _game.Container.Resolve<BuildingOpeners>().Open(BuildingKind.Forge);
+            yield return Frames(3);
+            var forge = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<Pit.UI.Forge.ForgeView>();
+            forge.Search.Field.text = assets.ItemName(new ContentId(page.TaughtRecipe.Result!.name));
+            yield return Frames(3);
+            Assert.That((forge.Chosen, forge.Make.interactable), Is.EqualTo((recipe, true)), "the learned recipe is listed and can be made");
+            yield return ShootWindow(WindowId.Forge, Entity.Null, "169-forge-learned-recipe");
         }
 
         /// <summary>The Hire tab as it opens, then with the list's last class chosen: its stats and its starting gear, worn.</summary>
@@ -3544,6 +3581,17 @@ namespace Pit.Tests.PlayMode
             {
                 slots.Add(new InventorySlot { ItemId = ingredients[i].ItemId, Count = ingredients[i].Count });
             }
+        }
+
+        /// <summary>A setup shortcut: the player knows the recipe, its item not used up; the tear-down takes it back.</summary>
+        private void LearnForThePicture(ContentId recipe)
+        {
+            var entityManager = _game.World.EntityManager;
+            using var query = entityManager.CreateEntityQuery(ComponentType.ReadWrite<LearnedRecipe>());
+            var known = query.GetSingletonEntity();
+            var previous = entityManager.GetBuffer<LearnedRecipe>(known).AsNativeArray().ToArray();
+            _restore += () => entityManager.GetBuffer<LearnedRecipe>(known).CopyFrom(previous);
+            entityManager.GetBuffer<LearnedRecipe>(known).Add(new LearnedRecipe { RecipeId = recipe });
         }
 
         /// <summary>A setup shortcut, as <see cref="HoldBow"/>: the fang's weapon of the type the hero holds, in its place.</summary>

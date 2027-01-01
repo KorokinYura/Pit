@@ -692,6 +692,18 @@ namespace Pit.Tests.Items
             Assert.That(Count(sim, sim.Stash, "rusty_sword"), Is.EqualTo(0));
         }
 
+        [Test]
+        public void Move_ToMissingContainer_Refused()
+        {
+            using var sim = new SimTestWorld(ticks: 1);
+            sim.Give(sim.Stash, "rat_tail", 5);
+
+            sim.MoveItem(sim.InventoryOf(sim.Stash), 0, sim.InventoryOf(Entity.Null), 0);
+
+            Assert.That(RejectionReason(sim), Is.EqualTo("Item container does not exist."));
+            AssertSlot(sim, sim.InventoryOf(sim.Stash), 0, "rat_tail", 5);
+        }
+
         /// <summary>A dead member is in its group's location, not in the hub: nothing may be given to it, even from the stash.</summary>
         [Test]
         public void Move_FromStashToDeadMember_Refused()

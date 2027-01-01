@@ -343,7 +343,7 @@ namespace Pit.Tests.UI
 
             Assert.That(view.ItemName.text, Is.EqualTo("+3 Iron sword"));
             Assert.That(view.Chance.text, Is.EqualTo("100%"));
-            Assert.That(Shown(view).Select(row => (row.Now.text, row.Arrow.enabled, row.Next.text)), Is.EqualTo(new[] { ("Physical attack +23", true, "+24") }));
+            Assert.That(Shown(view).Select(row => (row.Now.text, row.Arrow.enabled, row.Next.text)), Is.EqualTo(new[] { ("Physical attack +25", true, "+26") }));
             Assert.That(view.Level.text, Is.EqualTo("Enhancement 3/10"));
             Assert.That(view.Failure.text, Is.EqualTo("It can't fail."));
 
@@ -619,12 +619,15 @@ namespace Pit.Tests.UI
             _stage.Click(view.EnhanceButton);
             _stage.Click(_stage.Parts.Confirm.YesButton);
             Handle(0);
-            Assert.That(view.Result.text, Is.EqualTo("The item broke: 1 in the bag, 2 in the stash."));
+            Assert.That(view.Result.text, Is.EqualTo("The item broke: 1 in bag, 2 in stash."));
             Assert.That(view.ResultIcon.sprite.name, Is.EqualTo("result_broken"));
             // Neither place gets more than one item's whole yield.
             int most = MostShippedCrystalYield();
-            var longest = new EnhancementWords().Broken(most, most);
-            Assert.That(view.Result.GetPreferredValues(longest).x, Is.LessThanOrEqualTo(view.Result.rectTransform.rect.width), $"the shipped content's most, {most}, fits the line whole");
+            foreach (var (bag, stash) in new[] { (most, most), (most, 0), (0, most) })
+            {
+                string line = new EnhancementWords().Broken(bag, stash);
+                Assert.That(view.Result.GetPreferredValues(line).x, Is.LessThanOrEqualTo(view.Result.rectTransform.rect.width), $"the shipped content's most, {most}, fits the line whole: {line}");
+            }
 
             Sim.Put(_stage.Bag, 2, "iron_sword", 1);
             _stage.Refresh();

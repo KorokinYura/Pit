@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Pit.Sim.Content;
+using Pit.Sim.Crafting;
 using Pit.Sim.Items;
 using Unity.Entities;
 
@@ -34,6 +35,11 @@ namespace Pit.Commands
         public void EnhanceItem(ItemContainerRef container, int slot, ContentId itemId, Entity instance, ItemContainerRef scrollContainer, int scrollSlot, ContentId scrollItemId)
         {
             _writer.Write(new EnhanceItemRequest { Container = container, Slot = slot, ItemId = itemId, Instance = instance, ScrollContainer = scrollContainer, ScrollSlot = scrollSlot, ScrollItemId = scrollItemId });
+        }
+
+        public void LearnRecipe(ItemContainerRef container, int slot, ContentId itemId)
+        {
+            _writer.Write(new LearnRecipeRequest { Container = container, Slot = slot, ItemId = itemId });
         }
 
         public ulong Dismantle(IReadOnlyList<DismantleRequestLine> lines)

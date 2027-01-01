@@ -1,4 +1,5 @@
 using Pit.Sim.Core;
+using Pit.Sim.Crafting;
 using Pit.Sim.Economy;
 using Pit.Sim.Items;
 using Pit.Sim.Locations;
@@ -13,7 +14,7 @@ namespace Pit.Sim.Setup
     /// <summary>
     /// Creates the player's shared state once: the shared stash with an empty, growing inventory and its capacity from
     /// SimConfig (not saved), the empty buyback list, the shop deals' answers and the last talk (never saved), the empty
-    /// quest log and the active character limit from SimConfig.
+    /// quest log, the empty list of learned recipes and the active character limit from SimConfig.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
     [UpdateAfter(typeof(LocationBootstrapSystem))]
@@ -48,6 +49,9 @@ namespace Pit.Sim.Setup
             commands.AddComponent<QuestLog>(questLog);
             commands.AddBuffer<ActiveQuest>(questLog);
             commands.AddBuffer<CompletedQuest>(questLog);
+            var learnedRecipes = commands.CreateEntity();
+            commands.AddComponent<LearnedRecipes>(learnedRecipes);
+            commands.AddBuffer<LearnedRecipe>(learnedRecipes);
             var limit = commands.CreateEntity();
             commands.AddComponent(limit, new ActiveCharacterLimit { Value = config.StartingActiveCharacterLimit });
             commands.Playback(state.EntityManager);

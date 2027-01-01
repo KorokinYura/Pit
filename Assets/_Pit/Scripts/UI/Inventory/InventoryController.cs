@@ -227,6 +227,15 @@ namespace Pit.UI.Inventory
                 _card.TryClose();
                 _uses.Use(Character, seen.ItemId);
             }
+            else if (item != null && item.Kind == ItemKind.Recipe)
+            {
+                // A double click learns one: by its second click the next recipe may stand in the slot.
+                if (!place.IsRepeatedClick)
+                {
+                    _card.TryClose();
+                    _orders.Learn(seen);
+                }
+            }
         }
 
         /// <summary>Whether the simulation lets this character have an item of that one's.</summary>
@@ -354,6 +363,8 @@ namespace Pit.UI.Inventory
 
             /// <summary>A Shift+click sends it to the stash; the card says so in the hub, where the stash is at hand.</summary>
             public string ShiftTarget => _window._items.Snapshot.Value.IsInHub ? "the stash" : "";
+
+            public bool IsRepeatedClick => _view.Slot.IsRepeatedClick;
 
             /// <summary>The object a drag starts from.</summary>
             public GameObject Origin => _view.Slot.gameObject;

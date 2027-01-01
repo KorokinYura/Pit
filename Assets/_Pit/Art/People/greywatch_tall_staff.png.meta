@@ -1,0 +1,1809 @@
+fileFormatVersion: 2
+guid: f2e1354c37dd49b40934381aafef051a
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 2632508278570971328
+    second: greywatch_tall_staff_0
+  - first:
+      213: -5985386424332715002
+    second: greywatch_tall_staff_1
+  - first:
+      213: 7806457893903259317
+    second: greywatch_tall_staff_2
+  - first:
+      213: 5860980408957598250
+    second: greywatch_tall_staff_3
+  - first:
+      213: -4452022288293945514
+    second: greywatch_tall_staff_4
+  - first:
+      213: -4382614283815148484
+    second: greywatch_tall_staff_5
+  - first:
+      213: 893627602602470264
+    second: greywatch_tall_staff_6
+  - first:
+      213: 2758007168285172246
+    second: greywatch_tall_staff_7
+  - first:
+      213: 1232051841581850115
+    second: greywatch_tall_staff_8
+  - first:
+      213: -3374054314715627549
+    second: greywatch_tall_staff_9
+  - first:
+      213: 9163478229378062047
+    second: greywatch_tall_staff_10
+  - first:
+      213: -5271928802355115976
+    second: greywatch_tall_staff_11
+  - first:
+      213: -6411189779661303190
+    second: greywatch_tall_staff_12
+  - first:
+      213: 8988293371002430387
+    second: greywatch_tall_staff_13
+  - first:
+      213: -8185421325621972080
+    second: greywatch_tall_staff_14
+  - first:
+      213: -2247431473742225064
+    second: greywatch_tall_staff_15
+  - first:
+      213: 8265595211011313997
+    second: greywatch_tall_staff_16
+  - first:
+      213: 7239230681519692934
+    second: greywatch_tall_staff_17
+  - first:
+      213: 5490925196606176514
+    second: greywatch_tall_staff_18
+  - first:
+      213: 1418853798018263591
+    second: greywatch_tall_staff_19
+  - first:
+      213: -1162310049979842593
+    second: greywatch_tall_staff_20
+  - first:
+      213: -3810040441691733708
+    second: greywatch_tall_staff_21
+  - first:
+      213: -8226320813006227139
+    second: greywatch_tall_staff_22
+  - first:
+      213: 2236737262574258761
+    second: greywatch_tall_staff_23
+  - first:
+      213: -1701894175639964113
+    second: greywatch_tall_staff_24
+  - first:
+      213: 8792501057527289284
+    second: greywatch_tall_staff_25
+  - first:
+      213: 8180922435207714768
+    second: greywatch_tall_staff_26
+  - first:
+      213: 3831781216005707227
+    second: greywatch_tall_staff_27
+  - first:
+      213: 218575840108753186
+    second: greywatch_tall_staff_28
+  - first:
+      213: -1224258946168472628
+    second: greywatch_tall_staff_29
+  - first:
+      213: 6207365710621896125
+    second: greywatch_tall_staff_30
+  - first:
+      213: 4708266642799543689
+    second: greywatch_tall_staff_31
+  - first:
+      213: 8469370525683487995
+    second: greywatch_tall_staff_32
+  - first:
+      213: -2499183506808762410
+    second: greywatch_tall_staff_33
+  - first:
+      213: -4607570353803288838
+    second: greywatch_tall_staff_34
+  - first:
+      213: 6753981250507114884
+    second: greywatch_tall_staff_35
+  - first:
+      213: 3402941284281312460
+    second: greywatch_tall_staff_36
+  - first:
+      213: 2812949546818515456
+    second: greywatch_tall_staff_37
+  - first:
+      213: 492728313863556920
+    second: greywatch_tall_staff_38
+  - first:
+      213: -7993854935092417330
+    second: greywatch_tall_staff_39
+  - first:
+      213: -8393297528368498782
+    second: greywatch_tall_staff_40
+  - first:
+      213: -2855606478463720269
+    second: greywatch_tall_staff_41
+  - first:
+      213: -6482728263350301142
+    second: greywatch_tall_staff_42
+  - first:
+      213: 667081753062655402
+    second: greywatch_tall_staff_43
+  - first:
+      213: -1717877491219815177
+    second: greywatch_tall_staff_44
+  - first:
+      213: -4930514022666929559
+    second: greywatch_tall_staff_45
+  - first:
+      213: -7913466174140963787
+    second: greywatch_tall_staff_46
+  - first:
+      213: 20790910245898616
+    second: greywatch_tall_staff_47
+  - first:
+      213: 2570587480927398600
+    second: greywatch_tall_staff_48
+  - first:
+      213: 4827020149277021262
+    second: greywatch_tall_staff_49
+  - first:
+      213: -9094292498461984606
+    second: greywatch_tall_staff_50
+  - first:
+      213: 6333087612720690627
+    second: greywatch_tall_staff_51
+  - first:
+      213: -4620724393539996028
+    second: greywatch_tall_staff_52
+  - first:
+      213: -1042760823388150520
+    second: greywatch_tall_staff_53
+  - first:
+      213: -7890274736634431815
+    second: greywatch_tall_staff_54
+  - first:
+      213: -419934417711728197
+    second: greywatch_tall_staff_55
+  - first:
+      213: -3986194997265079766
+    second: greywatch_tall_staff_56
+  - first:
+      213: 1844266397031086971
+    second: greywatch_tall_staff_57
+  - first:
+      213: 6660913431206444842
+    second: greywatch_tall_staff_58
+  - first:
+      213: 6353936431311414382
+    second: greywatch_tall_staff_59
+  - first:
+      213: 7379183147500117775
+    second: greywatch_tall_staff_60
+  - first:
+      213: 4990416198823175357
+    second: greywatch_tall_staff_61
+  - first:
+      213: 2818607732026786533
+    second: greywatch_tall_staff_62
+  - first:
+      213: 6282158172005817192
+    second: greywatch_tall_staff_63
+  - first:
+      213: 1434496604586348684
+    second: greywatch_tall_staff_64
+  - first:
+      213: -3452671192138674214
+    second: greywatch_tall_staff_65
+  - first:
+      213: 4341010548377217593
+    second: greywatch_tall_staff_66
+  - first:
+      213: -493968382709283361
+    second: greywatch_tall_staff_67
+  - first:
+      213: 2354815423697901002
+    second: greywatch_tall_staff_68
+  - first:
+      213: -8032770173909884527
+    second: greywatch_tall_staff_69
+  - first:
+      213: -8144945788335177914
+    second: greywatch_tall_staff_70
+  - first:
+      213: -8337807798847370364
+    second: greywatch_tall_staff_71
+  - first:
+      213: -1390602363063303043
+    second: greywatch_tall_staff_72
+  - first:
+      213: 5662225848417102395
+    second: greywatch_tall_staff_73
+  - first:
+      213: 5649948359637855550
+    second: greywatch_tall_staff_74
+  - first:
+      213: 7982105381066195363
+    second: greywatch_tall_staff_75
+  - first:
+      213: -6518925897903523611
+    second: greywatch_tall_staff_76
+  - first:
+      213: -8689630626879930540
+    second: greywatch_tall_staff_77
+  - first:
+      213: 33478498449614716
+    second: greywatch_tall_staff_78
+  - first:
+      213: -6301016381964617306
+    second: greywatch_tall_staff_79
+  - first:
+      213: 3482877285313080570
+    second: greywatch_tall_staff_80
+  - first:
+      213: 8652095977894493041
+    second: greywatch_tall_staff_81
+  - first:
+      213: 4990920946961201648
+    second: greywatch_tall_staff_82
+  - first:
+      213: -8612459297423714286
+    second: greywatch_tall_staff_83
+  - first:
+      213: -8720924145715033439
+    second: greywatch_tall_staff_84
+  - first:
+      213: -7857156824724502090
+    second: greywatch_tall_staff_85
+  - first:
+      213: -6998092676391139439
+    second: greywatch_tall_staff_86
+  - first:
+      213: -6934667698077377498
+    second: greywatch_tall_staff_87
+  - first:
+      213: -1921200043568020796
+    second: greywatch_tall_staff_88
+  - first:
+      213: 1849757974022746264
+    second: greywatch_tall_staff_89
+  - first:
+      213: 1852636825506885479
+    second: greywatch_tall_staff_90
+  - first:
+      213: -6196311844459489664
+    second: greywatch_tall_staff_91
+  - first:
+      213: -4743685134448814452
+    second: greywatch_tall_staff_92
+  - first:
+      213: -1979218775404143009
+    second: greywatch_tall_staff_93
+  - first:
+      213: -2488795997307280426
+    second: greywatch_tall_staff_94
+  - first:
+      213: 2259586301469160511
+    second: greywatch_tall_staff_95
+  - first:
+      213: -8291507091601072427
+    second: greywatch_tall_staff_96
+  - first:
+      213: 3579674246681211710
+    second: greywatch_tall_staff_97
+  - first:
+      213: -7684705325689026789
+    second: greywatch_tall_staff_98
+  - first:
+      213: -2111616809957087778
+    second: greywatch_tall_staff_99
+  - first:
+      213: -3002938963416745847
+    second: greywatch_tall_staff_100
+  - first:
+      213: -8663884280475691387
+    second: greywatch_tall_staff_101
+  - first:
+      213: -5339133844264540241
+    second: greywatch_tall_staff_102
+  - first:
+      213: -3351764776984270368
+    second: greywatch_tall_staff_103
+  - first:
+      213: -3685226506784452923
+    second: greywatch_tall_staff_104
+  - first:
+      213: -4844288841201909024
+    second: greywatch_tall_staff_105
+  - first:
+      213: -8787660092172670611
+    second: greywatch_tall_staff_106
+  - first:
+      213: 6919491445506838857
+    second: greywatch_tall_staff_107
+  - first:
+      213: 6340039278285202894
+    second: greywatch_tall_staff_108
+  - first:
+      213: -7104631260430105426
+    second: greywatch_tall_staff_109
+  - first:
+      213: -3335002995895276988
+    second: greywatch_tall_staff_110
+  - first:
+      213: -2746894204521983659
+    second: greywatch_tall_staff_111
+  - first:
+      213: -2316215367710021093
+    second: greywatch_tall_staff_112
+  - first:
+      213: 8005130826478971332
+    second: greywatch_tall_staff_113
+  - first:
+      213: 2720579161479013193
+    second: greywatch_tall_staff_114
+  - first:
+      213: -468517685682979475
+    second: greywatch_tall_staff_115
+  - first:
+      213: -6042199828406651014
+    second: greywatch_tall_staff_116
+  - first:
+      213: -2239928191988138303
+    second: greywatch_tall_staff_117
+  - first:
+      213: 977717728223825208
+    second: greywatch_tall_staff_118
+  - first:
+      213: 6022858040973387195
+    second: greywatch_tall_staff_119
+  - first:
+      213: 5116253443753262145
+    second: greywatch_tall_staff_120
+  - first:
+      213: 5431600505259541387
+    second: greywatch_tall_staff_121
+  - first:
+      213: -5918176498337159307
+    second: greywatch_tall_staff_122
+  - first:
+      213: 7879225366606094949
+    second: greywatch_tall_staff_123
+  - first:
+      213: 1617481617456189960
+    second: greywatch_tall_staff_124
+  - first:
+      213: 3315806344730470412
+    second: greywatch_tall_staff_125
+  - first:
+      213: -7809454047353124229
+    second: greywatch_tall_staff_126
+  - first:
+      213: 1207519049194547719
+    second: greywatch_tall_staff_127
+  - first:
+      213: 1534347143508325447
+    second: greywatch_tall_staff_128
+  - first:
+      213: -7525462966144058928
+    second: greywatch_tall_staff_129
+  - first:
+      213: -9011191040647984466
+    second: greywatch_tall_staff_130
+  - first:
+      213: 2606365931536950019
+    second: greywatch_tall_staff_131
+  - first:
+      213: 2398754567960133582
+    second: greywatch_tall_staff_132
+  - first:
+      213: -3276586326676374374
+    second: greywatch_tall_staff_133
+  - first:
+      213: -8768792418142456425
+    second: greywatch_tall_staff_134
+  - first:
+      213: -2881115586584059420
+    second: greywatch_tall_staff_135
+  - first:
+      213: 4719943962880637717
+    second: greywatch_tall_staff_136
+  - first:
+      213: 8297639663053319375
+    second: greywatch_tall_staff_137
+  - first:
+      213: 3138137395335419907
+    second: greywatch_tall_staff_138
+  - first:
+      213: -7247937146032018652
+    second: greywatch_tall_staff_139
+  - first:
+      213: 4711868917420481107
+    second: greywatch_tall_staff_140
+  - first:
+      213: -6716179138909911474
+    second: greywatch_tall_staff_141
+  - first:
+      213: 4478373306408352562
+    second: greywatch_tall_staff_142
+  - first:
+      213: -1326943256446510458
+    second: greywatch_tall_staff_143
+  - first:
+      213: -987111666335121494
+    second: greywatch_tall_staff_144
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: greywatch_tall_staff_staff_idle_0
+      rect:
+        serializedVersion: 2
+        x: 68
+        y: 34
+        width: 14
+        height: 55
+      alignment: 9
+      pivot: {x: -0.64285713, y: 0.07272727}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 22b1c927f59772b418d82f1b17380d80
+      internalID: 575677265
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_tall_staff_staff_idle_1
+      rect:
+        serializedVersion: 2
+        x: 466
+        y: 35
+        width: 14
+        height: 54
+      alignment: 9
+      pivot: {x: -0.64285713, y: 0.074074075}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 796bf246ea55939408e72b297ffc22b1
+      internalID: -1177124934
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_tall_staff_staff_idle_2
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 34
+        width: 14
+        height: 55
+      alignment: 9
+      pivot: {x: -0.64285713, y: 0.09090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 983bfd695a4661b47a32a4b68ec5ba3d
+      internalID: -1293574237
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_tall_staff_staff_ready_0
+      rect:
+        serializedVersion: 2
+        x: 546
+        y: 36
+        width: 16
+        height: 53
+      alignment: 9
+      pivot: {x: -0.4375, y: 0.094339624}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e54372c4a723fee4a995134341b0aef7
+      internalID: -983558646
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_tall_staff_staff_ready_1
+      rect:
+        serializedVersion: 2
+        x: 564
+        y: 36
+        width: 16
+        height: 53
+      alignment: 9
+      pivot: {x: -0.4375, y: 0.094339624}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c9929b8b5f3b9a44292fccd2a26419ff
+      internalID: 1252729281
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_tall_staff_staff_ready_2
+      rect:
+        serializedVersion: 2
+        x: 227
+        y: 35
+        width: 16
+        height: 54
+      alignment: 9
+      pivot: {x: -0.4375, y: 0.11111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fed8d6e1c616f13429e4db1509cedfbf
+      internalID: 548771149
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_tall_staff_staff_walk_0
+      rect:
+        serializedVersion: 2
+        x: 687
+        y: 39
+        width: 29
+        height: 50
+      alignment: 9
+      pivot: {x: 0, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 320af0d342c4a4f4aa92061d88bee49e
+      internalID: -1784613823
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_tall_staff_staff_walk_1
+      rect:
+        serializedVersion: 2
+        x: 718
+        y: 39
+        width: 29
+        height: 50
+      alignment: 9
+      pivot: {x: 0, y: 0.12}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4e7129be47556414db35fdea02e59fbc
+      internalID: -1357237351
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_tall_staff_staff_walk_2
+      rect:
+        serializedVersion: 2
+        x: 842
+        y: 39
+        width: 28
+        height: 50
+      alignment: 9
+      pivot: {x: -0.035714287, y: 0.12}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0c16b9d7da7d1db4680e015df80238dd
+      internalID: -1046848692
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_tall_staff_staff_walk_3
+      rect:
+        serializedVersion: 2
+        x: 749
+        y: 39
+        width: 29
+        height: 50
+      alignment: 9
+      pivot: {x: 0, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c08ec79172b856f43b53f689eeaf3833
+      internalID: -1486029262
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_tall_staff_staff_walk_4
+      rect:
+        serializedVersion: 2
+        x: 780
+        y: 39
+        width: 29
+        height: 50
+      alignment: 9
+      pivot: {x: 0, y: 0.12}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 08fcd04e7dee30a48b2fcca408c74f14
+      internalID: -129291465
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_tall_staff_staff_walk_5
+      rect:
+        serializedVersion: 2
+        x: 811
+        y: 39
+        width: 29
+        height: 50
+      alignment: 9
+      pivot: {x: 0, y: 0.12}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5a373867fffdba740a712fd4faca87ac
+      internalID: 1516696129
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_tall_staff_staff_die_0
+      rect:
+        serializedVersion: 2
+        x: 100
+        y: 34
+        width: 14
+        height: 55
+      alignment: 9
+      pivot: {x: -0.5714286, y: 0.12727273}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fd32b9af199152b43a284cce141564fc
+      internalID: -1035639196
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_tall_staff_staff_die_1
+      rect:
+        serializedVersion: 2
+        x: 204
+        y: 12
+        width: 47
+        height: 20
+      alignment: 9
+      pivot: {x: -0.04255319, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2815e1127a989b646981f8f6c2413f30
+      internalID: -1405171601
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_tall_staff_staff_die_2
+      rect:
+        serializedVersion: 2
+        x: 156
+        y: 9
+        width: 46
+        height: 23
+      alignment: 9
+      pivot: {x: 0.04347826, y: -0.65217394}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7803fac1fb8d3e249bb9b7f87b8d4d74
+      internalID: 692979326
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_tall_staff_staff_die_3
+      rect:
+        serializedVersion: 2
+        x: 52
+        y: 6
+        width: 46
+        height: 26
+      alignment: 9
+      pivot: {x: 0.06521739, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aaae593978cd79f458ad3cf7f014e06b
+      internalID: -584970085
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_tall_staff_staff_attack_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 34
+        width: 15
+        height: 55
+      alignment: 9
+      pivot: {x: -0.53333336, y: 0.036363635}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ce8da94a8b7f9f741abf6a02be8f6c94
+      internalID: -1837323590
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_tall_staff_staff_attack_1
+      rect:
+        serializedVersion: 2
+        x: 164
+        y: 35
+        width: 21
+        height: 54
+      alignment: 9
+      pivot: {x: 0.04761905, y: -0.074074075}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3050fcf547206474481b131a421633a0
+      internalID: 2131930547
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_tall_staff_staff_attack_2
+      rect:
+        serializedVersion: 2
+        x: 100
+        y: 8
+        width: 54
+        height: 24
+      alignment: 9
+      pivot: {x: 0.055555556, y: -0.375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e925017fb133bc34e92dbc6cb944fcdc
+      internalID: 1722176800
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_tall_staff_staff_attack_3
+      rect:
+        serializedVersion: 2
+        x: 253
+        y: 15
+        width: 57
+        height: 17
+      alignment: 9
+      pivot: {x: 0.10526316, y: -0.11764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 32e84f9a1d92d4b449482cf9814e7323
+      internalID: -265225062
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_tall_staff_staff_attack_4
+      rect:
+        serializedVersion: 2
+        x: 912
+        y: 46
+        width: 39
+        height: 43
+      alignment: 9
+      pivot: {x: 0.07692308, y: 0.046511628}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 06ba2c3667306fd4fa232b6e60ce2306
+      internalID: 1322709499
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_tall_staff_staff_cast_0
+      rect:
+        serializedVersion: 2
+        x: 617
+        y: 36
+        width: 14
+        height: 53
+      alignment: 9
+      pivot: {x: -0.5714286, y: 0.1509434}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d0c8fb5e79b6d9a4abcd4b7d2280367a
+      internalID: -1079805874
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_tall_staff_staff_cast_1
+      rect:
+        serializedVersion: 2
+        x: 245
+        y: 35
+        width: 15
+        height: 54
+      alignment: 9
+      pivot: {x: -0.46666667, y: 0.14814815}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 76d1c3be19998384eaa0cfd4af3e0852
+      internalID: 1819946726
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_tall_staff_staff_cast_2
+      rect:
+        serializedVersion: 2
+        x: 262
+        y: 35
+        width: 15
+        height: 54
+      alignment: 9
+      pivot: {x: -0.46666667, y: 0.12962963}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 30ad816ea0ec23143a40bf540ba10e20
+      internalID: -531074990
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_tall_staff_staff_cast_3
+      rect:
+        serializedVersion: 2
+        x: 482
+        y: 35
+        width: 14
+        height: 54
+      alignment: 9
+      pivot: {x: -0.5, y: 0.11111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 28bda35aec4ec004999a22955d023519
+      internalID: 1550352748
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_tall_staff_staff_cast_4
+      rect:
+        serializedVersion: 2
+        x: 279
+        y: 35
+        width: 15
+        height: 54
+      alignment: 9
+      pivot: {x: -0.4, y: 0.09259259}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e007ffe4d89240d44b1a2d7f1cb0d4d8
+      internalID: 579056398
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_tall_staff_staff_cast_5
+      rect:
+        serializedVersion: 2
+        x: 600
+        y: 36
+        width: 15
+        height: 53
+      alignment: 9
+      pivot: {x: -0.4, y: 0.0754717}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 671d1eebf417b7747b7cb7eab1ccf15c
+      internalID: 1397097561
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_tall_staff_staff_cast_6
+      rect:
+        serializedVersion: 2
+        x: 116
+        y: 34
+        width: 14
+        height: 55
+      alignment: 9
+      pivot: {x: -0.42857143, y: 0.07272727}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 92f24fd8a59ea014ea06af00117f6618
+      internalID: -1510913192
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_tall_staff_staff_cast_7
+      rect:
+        serializedVersion: 2
+        x: 296
+        y: 35
+        width: 15
+        height: 54
+      alignment: 9
+      pivot: {x: -0.33333334, y: 0.055555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1ab9bdd6cbce8854592dbcd407bdb979
+      internalID: -759633576
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_tall_staff_staff_cast_8
+      rect:
+        serializedVersion: 2
+        x: 313
+        y: 35
+        width: 15
+        height: 54
+      alignment: 9
+      pivot: {x: -0.33333334, y: 0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6ffb57c512f3a0245ad5e9595936fa70
+      internalID: -1515327509
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_tall_staff_staff_cast_9
+      rect:
+        serializedVersion: 2
+        x: 498
+        y: 35
+        width: 14
+        height: 54
+      alignment: 9
+      pivot: {x: -0.35714287, y: 0.018518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 928c5b0e06fc76548b94efa11badb7bd
+      internalID: -1259279996
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_tall_staff_staff_cast_10
+      rect:
+        serializedVersion: 2
+        x: 330
+        y: 35
+        width: 15
+        height: 54
+      alignment: 9
+      pivot: {x: -0.26666668, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 94b0c3c895a97c945aa607cff11323d7
+      internalID: -459966822
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_tall_staff_staff_cast_11
+      rect:
+        serializedVersion: 2
+        x: 347
+        y: 35
+        width: 15
+        height: 54
+      alignment: 9
+      pivot: {x: -0.26666668, y: -0.018518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3f2d31a55bd702e47b0262e3e62fc5c3
+      internalID: 1982876423
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_tall_staff_staff_cast_12
+      rect:
+        serializedVersion: 2
+        x: 132
+        y: 34
+        width: 14
+        height: 55
+      alignment: 9
+      pivot: {x: -0.2857143, y: -0.018181818}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3d6ec3a3a65508c42afe19b6648e61f0
+      internalID: -1568756967
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_tall_staff_staff_cast_13
+      rect:
+        serializedVersion: 2
+        x: 17
+        y: 34
+        width: 15
+        height: 55
+      alignment: 9
+      pivot: {x: -0.2, y: -0.036363635}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6eec486a5c43ed345b7d204015aecdcf
+      internalID: 1532620227
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_tall_staff_staff_cast_14
+      rect:
+        serializedVersion: 2
+        x: 364
+        y: 35
+        width: 15
+        height: 54
+      alignment: 9
+      pivot: {x: -0.2, y: -0.055555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fac6ed250cb15f947bd6f63552650d4d
+      internalID: 806587541
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_tall_staff_staff_cast_15
+      rect:
+        serializedVersion: 2
+        x: 514
+        y: 35
+        width: 14
+        height: 54
+      alignment: 9
+      pivot: {x: -0.21428572, y: -0.074074075}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a123e154b5f383c4c98513f17c84da3f
+      internalID: -651890670
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_tall_staff_staff_cast_16
+      rect:
+        serializedVersion: 2
+        x: 381
+        y: 35
+        width: 15
+        height: 54
+      alignment: 9
+      pivot: {x: -0.13333334, y: -0.09259259}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 618cebaf993ced74bbb1abe7df76dda8
+      internalID: -2051017827
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_tall_staff_staff_cast_17
+      rect:
+        serializedVersion: 2
+        x: 398
+        y: 35
+        width: 15
+        height: 54
+      alignment: 9
+      pivot: {x: -0.13333334, y: -0.11111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 50a8f6958ce6d5e45b7af85d7e3c179d
+      internalID: -846641753
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_tall_staff_staff_cast_18
+      rect:
+        serializedVersion: 2
+        x: 148
+        y: 34
+        width: 14
+        height: 55
+      alignment: 9
+      pivot: {x: -0.14285715, y: -0.10909091}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f4659193fff499844bced2f0f0097df4
+      internalID: 1719651223
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_tall_staff_staff_cast_19
+      rect:
+        serializedVersion: 2
+        x: 415
+        y: 35
+        width: 15
+        height: 54
+      alignment: 9
+      pivot: {x: -0.06666667, y: -0.12962963}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 48679da6ff3a323489f9e051aee6287d
+      internalID: 1478968705
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_tall_staff_staff_cast_20
+      rect:
+        serializedVersion: 2
+        x: 432
+        y: 35
+        width: 15
+        height: 54
+      alignment: 9
+      pivot: {x: -0.06666667, y: -0.14814815}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 18f516199b1de58419343f578e5a9ad3
+      internalID: 690409305
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_tall_staff_staff_cast_21
+      rect:
+        serializedVersion: 2
+        x: 530
+        y: 35
+        width: 14
+        height: 54
+      alignment: 9
+      pivot: {x: -0.071428575, y: -0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3a94dbc5b470c5044aebcc0a0d497fcf
+      internalID: 1214260872
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_tall_staff_staff_cast_22
+      rect:
+        serializedVersion: 2
+        x: 449
+        y: 35
+        width: 15
+        height: 54
+      alignment: 9
+      pivot: {x: 0, y: -0.18518518}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0843962a61b4c1d44a1e7555a4180343
+      internalID: 394738872
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_tall_staff_staff_cast_23
+      rect:
+        serializedVersion: 2
+        x: 633
+        y: 37
+        width: 25
+        height: 52
+      alignment: 9
+      pivot: {x: -0.16, y: -0.115384616}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e7162cca5f61f954fb106d2d3a0eba0e
+      internalID: -1523179765
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_tall_staff_staff_cast_24
+      rect:
+        serializedVersion: 2
+        x: 953
+        y: 57
+        width: 50
+        height: 32
+      alignment: 9
+      pivot: {x: 0.02, y: -0.21875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ccee14ce8b4d98f42af68a3de34d7208
+      internalID: -830912640
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_tall_staff_staff_cast_25
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 50
+        height: 32
+      alignment: 9
+      pivot: {x: 0.04, y: -0.1875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 51c29cba9e450364e9af161c36b8ed87
+      internalID: 1690848429
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_tall_staff_staff_cast_26
+      rect:
+        serializedVersion: 2
+        x: 872
+        y: 45
+        width: 38
+        height: 44
+      alignment: 9
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b3e09aafc2d06d443ab71e25ad42c8f7
+      internalID: -1811452194
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_tall_staff_staff_cast_27
+      rect:
+        serializedVersion: 2
+        x: 660
+        y: 38
+        width: 25
+        height: 51
+      alignment: 9
+      pivot: {x: -0.12, y: 0.078431375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 86e4d2b399dae88428cd8a69c10580ce
+      internalID: 1685489807
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_tall_staff_staff_shout_0
+      rect:
+        serializedVersion: 2
+        x: 582
+        y: 36
+        width: 16
+        height: 53
+      alignment: 9
+      pivot: {x: -0.4375, y: 0.11320755}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0ab26fb265840cf47ab21acabe693438
+      internalID: 1797112558
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_tall_staff_staff_shout_1
+      rect:
+        serializedVersion: 2
+        x: 187
+        y: 35
+        width: 18
+        height: 54
+      alignment: 9
+      pivot: {x: -0.33333334, y: -0.018518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 328cdd3eae18a2747b1ae7e147c7185e
+      internalID: -1339780206
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_tall_staff_staff_shout_2
+      rect:
+        serializedVersion: 2
+        x: 34
+        y: 34
+        width: 15
+        height: 55
+      alignment: 9
+      pivot: {x: -0.33333334, y: -0.14545454}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 15e531f3e012d154c819c7f8a7b6c4a2
+      internalID: -1113919035
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_tall_staff_staff_shout_3
+      rect:
+        serializedVersion: 2
+        x: 51
+        y: 34
+        width: 15
+        height: 55
+      alignment: 9
+      pivot: {x: -0.33333334, y: -0.14545454}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5100eca90a7915d4d80b9ff24b8e1605
+      internalID: -369495292
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_tall_staff_staff_shout_4
+      rect:
+        serializedVersion: 2
+        x: 207
+        y: 35
+        width: 18
+        height: 54
+      alignment: 9
+      pivot: {x: -0.3888889, y: -0.018518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 609b3ad2a5a01444b8114d43906338fa
+      internalID: 1340744138
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 99fc33f2235be714183e884721603375
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      greywatch_tall_staff_staff_attack_0: -1837323590
+      greywatch_tall_staff_staff_attack_1: 2131930547
+      greywatch_tall_staff_staff_attack_2: 1722176800
+      greywatch_tall_staff_staff_attack_3: -265225062
+      greywatch_tall_staff_staff_attack_4: 1322709499
+      greywatch_tall_staff_staff_cast_0: -1079805874
+      greywatch_tall_staff_staff_cast_1: 1819946726
+      greywatch_tall_staff_staff_cast_10: -459966822
+      greywatch_tall_staff_staff_cast_11: 1982876423
+      greywatch_tall_staff_staff_cast_12: -1568756967
+      greywatch_tall_staff_staff_cast_13: 1532620227
+      greywatch_tall_staff_staff_cast_14: 806587541
+      greywatch_tall_staff_staff_cast_15: -651890670
+      greywatch_tall_staff_staff_cast_16: -2051017827
+      greywatch_tall_staff_staff_cast_17: -846641753
+      greywatch_tall_staff_staff_cast_18: 1719651223
+      greywatch_tall_staff_staff_cast_19: 1478968705
+      greywatch_tall_staff_staff_cast_2: -531074990
+      greywatch_tall_staff_staff_cast_20: 690409305
+      greywatch_tall_staff_staff_cast_21: 1214260872
+      greywatch_tall_staff_staff_cast_22: 394738872
+      greywatch_tall_staff_staff_cast_23: -1523179765
+      greywatch_tall_staff_staff_cast_24: -830912640
+      greywatch_tall_staff_staff_cast_25: 1690848429
+      greywatch_tall_staff_staff_cast_26: -1811452194
+      greywatch_tall_staff_staff_cast_27: 1685489807
+      greywatch_tall_staff_staff_cast_3: 1550352748
+      greywatch_tall_staff_staff_cast_4: 579056398
+      greywatch_tall_staff_staff_cast_5: 1397097561
+      greywatch_tall_staff_staff_cast_6: -1510913192
+      greywatch_tall_staff_staff_cast_7: -759633576
+      greywatch_tall_staff_staff_cast_8: -1515327509
+      greywatch_tall_staff_staff_cast_9: -1259279996
+      greywatch_tall_staff_staff_die_0: -1035639196
+      greywatch_tall_staff_staff_die_1: -1405171601
+      greywatch_tall_staff_staff_die_2: 692979326
+      greywatch_tall_staff_staff_die_3: -584970085
+      greywatch_tall_staff_staff_idle_0: 575677265
+      greywatch_tall_staff_staff_idle_1: -1177124934
+      greywatch_tall_staff_staff_idle_2: -1293574237
+      greywatch_tall_staff_staff_ready_0: -983558646
+      greywatch_tall_staff_staff_ready_1: 1252729281
+      greywatch_tall_staff_staff_ready_2: 548771149
+      greywatch_tall_staff_staff_shout_0: 1797112558
+      greywatch_tall_staff_staff_shout_1: -1339780206
+      greywatch_tall_staff_staff_shout_2: -1113919035
+      greywatch_tall_staff_staff_shout_3: -369495292
+      greywatch_tall_staff_staff_shout_4: 1340744138
+      greywatch_tall_staff_staff_walk_0: -1784613823
+      greywatch_tall_staff_staff_walk_1: -1357237351
+      greywatch_tall_staff_staff_walk_2: -1046848692
+      greywatch_tall_staff_staff_walk_3: -1486029262
+      greywatch_tall_staff_staff_walk_4: -129291465
+      greywatch_tall_staff_staff_walk_5: 1516696129
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

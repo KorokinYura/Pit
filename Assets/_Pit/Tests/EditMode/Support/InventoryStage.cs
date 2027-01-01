@@ -38,7 +38,7 @@ namespace Pit.Tests.Support
                 var parts = Panel.Parts;
                 BarView.Attach(Panel.Ui.Config, parts.Looks, parts.Tooltip, parts.ItemTooltip, parts.SkillTooltip, parts.Drag);
                 var reader = new CharacterReads(Sim.World).CreateBar(Panel.Selection, parts.Looks, Panel.Assets, Panel.Roster);
-                Bar = new BottomBarController(BarView, reader, Panel.BarOrders, Panel.Aiming, BarOrders, Panel.Assets, parts.Looks, Panel.Windows, Rejections, Panel.Controls, Panel.Keys, Panel.Ui.Config, parts.Drag, Panel.Clock);
+                Bar = new BottomBarController(BarView, reader, Panel.BarOrders, Panel.Aiming, BarOrders, Panel.Assets, parts.Looks, Panel.Windows, new BarNews(Sim.World, Panel.Clock, Rejections, Panel.Assets), Panel.Controls, Panel.Keys, Panel.Ui.Config, parts.Drag, Panel.Clock);
                 Loop = Panel.CreateLoop(Bar, Panel.Aiming);
             }
             catch
@@ -180,9 +180,9 @@ namespace Pit.Tests.Support
             Panel.Click(target);
         }
 
-        public void RightClick(ItemSlotView slot)
+        public void RightClick(ItemSlotView slot, int clickCount = 1)
         {
-            Panel.RightClick(slot.Slot);
+            Panel.RightClick(slot.Slot, clickCount);
         }
 
         public void RightClick(Component target)

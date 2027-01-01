@@ -1,0 +1,194 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 16afc99c20ac2884386ababd32ae98a6, type: 3}
+  m_Name: militia_greatsword
+  m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.ItemAsset
+  DisplayName: Militia greatsword
+  Description: A two-handed bronze sword with a long, broad blade.
+  Icon: {fileID: 21300000, guid: 80ab3d1c8de28de4289f03841bd979b0, type: 3}
+  FormerKeys: []
+  Kind: 10
+  MaxStack: 1
+  Price: 2000
+  IsSellable: 1
+  Rarity: 0
+  Equipment: 20
+  Weapon: 2
+  BasicAttack: {fileID: 0}
+  AttackSpeed: 80
+  Armor: 0
+  Rank: 0
+  Modifiers:
+  - Stat: 10
+    Flat: 25
+    Percent: 0
+  - Stat: 130
+    Flat: 9
+    Percent: 0
+  MaxEnhancementLevel: 0
+  EnhancementModifiers: []
+  Look:
+    Worn:
+      Sets:
+      - Set: 20
+        Clips:
+          Idle:
+            Frames:
+            - {fileID: 963070653, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+            - {fileID: -1704530743, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+            - {fileID: -1010075304, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+            - {fileID: -1704530743, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+            FramesPerSecond: 4
+          Ready:
+            Frames:
+            - {fileID: 1650342686, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+            - {fileID: 972629500, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+            - {fileID: 1834719187, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+            - {fileID: 972629500, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+            FramesPerSecond: 4
+          Walk:
+            Frames:
+            - {fileID: -1898043821, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+            - {fileID: -373681664, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+            - {fileID: -1050718142, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+            - {fileID: -1243102282, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+            - {fileID: 161585399, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+            - {fileID: -1513226076, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+            FramesPerSecond: 10
+          Die:
+            Frames:
+            - {fileID: 139364348, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+            - {fileID: 145645346, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+            - {fileID: 1831318221, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+            - {fileID: 188345616, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+            FramesPerSecond: 8
+          Swings:
+          - Motion: 0
+            Clip:
+              Frames:
+              - {fileID: 1234916175, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: -480966700, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: -1113894569, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: 2127667970, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: 1052479233, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              FramesPerSecond: 10
+            HitFrames: 
+          - Motion: 20
+            Clip:
+              Frames:
+              - {fileID: 1438766704, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: -849813310, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: -1925844869, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: 2047921235, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: 1093613710, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: 1071975581, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: -1040248050, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: 603185737, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: 1524708573, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: -46597837, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: -903553165, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: 1808310646, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: -983591067, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: 1904446875, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: -1033569947, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: 1463934205, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: -1111704132, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: -1877514807, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: -1549470616, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: -431269207, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: -1562421268, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: 1114212687, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: 354459382, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: -693704811, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: 1663266506, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: -842922127, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: -1846700352, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: 645120804, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              FramesPerSecond: 10
+            HitFrames: 
+          - Motion: 30
+            Clip:
+              Frames:
+              - {fileID: 782250082, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: -855150529, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: -1986694117, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: 1520639794, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: -654510369, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: 1135318371, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: 1577655928, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: -981800697, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              FramesPerSecond: 12
+            HitFrames: 
+          - Motion: 40
+            Clip:
+              Frames:
+              - {fileID: -136253230, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: 732266666, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: -430355797, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: -1825158431, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: -1678306983, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: -1573092820, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: -1978985741, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              FramesPerSecond: 14
+            HitFrames: 
+          - Motion: 50
+            Clip:
+              Frames:
+              - {fileID: -15251369, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: -496727130, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: -2124714535, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: 768696317, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: -1132910743, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: -631665760, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: -48225382, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              FramesPerSecond: 10
+            HitFrames: 
+          - Motion: 60
+            Clip:
+              Frames:
+              - {fileID: -1065205753, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: 1442284930, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: 1921837916, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: -577812183, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: 1557009786, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: -2813677, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: 1405644211, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: 1832991897, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: -50476297, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: 1449135316, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: -270130624, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: 1358520714, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: 1954196418, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: 1775451598, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              FramesPerSecond: 15
+            HitFrames: 
+          - Motion: 80
+            Clip:
+              Frames:
+              - {fileID: -2059288598, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: 1353643351, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: 2004403446, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: -1848212614, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              - {fileID: -648382699, guid: d0f0b95973f058f448701656e8489ef8, type: 3}
+              FramesPerSecond: 8
+            HitFrames: 
+    OffHand:
+      Sets: []
+    Over:
+      Sets: []
+    Tint: {r: 1, g: 1, b: 1, a: 1}
+    Trail: 20
+  ScrollCategory: 0
+  ScrollType: 0
+  UseSkill: {fileID: 0}
+  UseTrigger: 0
+  EffectPriority: 1

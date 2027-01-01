@@ -22,7 +22,7 @@ namespace Pit.Tests.Support
             for (int i = 0; i < count; i++)
             {
                 string key = KeyOf(i);
-                var recipe = new RecipeDefinition { Key = key, Result = i % 2 == 0 ? "treated_leather" : "heal_potion", ResultCount = 1 };
+                var recipe = new RecipeDefinition { Key = key, Result = i % 2 == 0 ? "treated_leather" : "heal_potion", ResultCount = 1, IsKnownFromStart = true };
                 recipe.Ingredients.Add(new RecipeIngredientDefinition { Item = "leather", Count = 1 + i });
                 content.Recipes.Add(recipe);
                 var asset = ScriptableObject.CreateInstance<RecipeAsset>();

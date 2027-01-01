@@ -189,7 +189,7 @@ namespace Pit.Sim.Items
                 var to = request.To;
                 if (!Seen.Exists(from) || !Seen.Exists(to))
                 {
-                    reason = "Item container does not exist.";
+                    reason = ItemRefusals.NoContainer;
                     return false;
                 }
 
@@ -208,7 +208,7 @@ namespace Pit.Sim.Items
 
                 if (stack.ItemId != request.ItemId)
                 {
-                    reason = "The slot no longer holds that item.";
+                    reason = ItemRefusals.ItemGone;
                     return false;
                 }
 

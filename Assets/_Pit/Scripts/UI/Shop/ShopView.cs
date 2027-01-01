@@ -86,6 +86,7 @@ namespace Pit.UI.Shop
         private readonly TipForward _listTips = new TipForward();
         private PickListView _list = null!;
         private UiConfig _config = null!;
+        private SlotLooks _looks = null!;
         private TabStrip _tabs = null!;
         private Tooltip _tooltip = null!;
         // What was written last; a reference compare for the strings, which are kept ones.
@@ -106,6 +107,9 @@ namespace Pit.UI.Shop
 
         /// <summary>The tab's left grid: goods, stash items or sales.</summary>
         public SlotGrid Goods { get; private set; } = null!;
+
+        /// <summary>Grows when the same goods may look otherwise (<see cref="SlotLooks.Version"/>): a page adds it to what its grid compares.</summary>
+        public uint LooksVersion => _looks.Version;
 
         /// <summary>The tab's list.</summary>
         public SlotGrid List => _list.Grid;
@@ -144,6 +148,7 @@ namespace Pit.UI.Shop
         public void Attach(UiConfig config, SlotLooks looks, Tooltip tooltip, ItemTooltip itemTooltip, ItemCategories categories)
         {
             _config = config;
+            _looks = looks;
             _tabs = new TabStrip(Tabs, TabLabels, config);
             _tooltip = tooltip;
             Goods = new SlotGrid(Scroll.content, SlotTemplate, Pitch, Scroll);
@@ -155,7 +160,7 @@ namespace Pit.UI.Shop
                 slot.Slot.IsShiftHeld = ShiftHeld;
             });
             var list = new SlotGrid(ListContent, ListTemplate, Pitch, ListScroll);
-            _list = new PickListView(list, ListCount, config.ShopListColumns, config);
+            _list = new PickListView(list, ListCount, config.ShopListColumns, config, looks);
             list.Attach(config.ShopListColumns, config.ShopListRows, (slot, view) =>
             {
                 slot.Attach(config, looks, tooltip, itemTooltip, _listTips, view);

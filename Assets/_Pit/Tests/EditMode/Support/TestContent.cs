@@ -293,7 +293,7 @@ namespace Pit.Tests.Support
 
         private RecipeDefinition Recipe(string key, string result, int resultCount, params (string Item, int Count)[] ingredients)
         {
-            var recipe = new RecipeDefinition { Key = key, Result = result, ResultCount = resultCount };
+            var recipe = new RecipeDefinition { Key = key, Result = result, ResultCount = resultCount, IsKnownFromStart = true };
             foreach (var (item, count) in ingredients)
             {
                 recipe.Ingredients.Add(new RecipeIngredientDefinition { Item = item, Count = count });

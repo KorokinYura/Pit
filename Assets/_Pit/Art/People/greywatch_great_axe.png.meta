@@ -1,0 +1,2767 @@
+fileFormatVersion: 2
+guid: ff4e269139b269a4ab099fdebb9b6a06
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -7667884147708284652
+    second: greywatch_great_axe_0
+  - first:
+      213: -5767188954065053418
+    second: greywatch_great_axe_1
+  - first:
+      213: 7457797785516403386
+    second: greywatch_great_axe_2
+  - first:
+      213: -2328038476679818422
+    second: greywatch_great_axe_3
+  - first:
+      213: -4738103329852706012
+    second: greywatch_great_axe_4
+  - first:
+      213: -1119631356111337538
+    second: greywatch_great_axe_5
+  - first:
+      213: -6883849948304882813
+    second: greywatch_great_axe_6
+  - first:
+      213: 6548061177094824381
+    second: greywatch_great_axe_7
+  - first:
+      213: -46002391839187388
+    second: greywatch_great_axe_8
+  - first:
+      213: -8122200199482569404
+    second: greywatch_great_axe_9
+  - first:
+      213: -8503586206941494263
+    second: greywatch_great_axe_10
+  - first:
+      213: 995290641447392680
+    second: greywatch_great_axe_11
+  - first:
+      213: -323655250662962646
+    second: greywatch_great_axe_12
+  - first:
+      213: -8122176519305507549
+    second: greywatch_great_axe_13
+  - first:
+      213: 2997040327175011580
+    second: greywatch_great_axe_14
+  - first:
+      213: -3948345980888122867
+    second: greywatch_great_axe_15
+  - first:
+      213: 7839805514437075086
+    second: greywatch_great_axe_16
+  - first:
+      213: 3376345131624544800
+    second: greywatch_great_axe_17
+  - first:
+      213: 2763189441873561818
+    second: greywatch_great_axe_18
+  - first:
+      213: -659908351378873376
+    second: greywatch_great_axe_19
+  - first:
+      213: 7708380476160085964
+    second: greywatch_great_axe_20
+  - first:
+      213: 1543992715842208940
+    second: greywatch_great_axe_21
+  - first:
+      213: 8517719944544385727
+    second: greywatch_great_axe_22
+  - first:
+      213: 2427704319782484766
+    second: greywatch_great_axe_23
+  - first:
+      213: 5834908534836601692
+    second: greywatch_great_axe_24
+  - first:
+      213: 6327724501295561909
+    second: greywatch_great_axe_25
+  - first:
+      213: 6730866962834103114
+    second: greywatch_great_axe_26
+  - first:
+      213: -8086456595676207274
+    second: greywatch_great_axe_27
+  - first:
+      213: 1047952107333530211
+    second: greywatch_great_axe_28
+  - first:
+      213: 957111587702577632
+    second: greywatch_great_axe_29
+  - first:
+      213: -1962484020640702353
+    second: greywatch_great_axe_30
+  - first:
+      213: 1978901558226399420
+    second: greywatch_great_axe_31
+  - first:
+      213: 423806722658112685
+    second: greywatch_great_axe_32
+  - first:
+      213: -4764357459357885437
+    second: greywatch_great_axe_33
+  - first:
+      213: -3419652209421634026
+    second: greywatch_great_axe_34
+  - first:
+      213: -3755395835575056221
+    second: greywatch_great_axe_35
+  - first:
+      213: 1548082159266015251
+    second: greywatch_great_axe_36
+  - first:
+      213: -5524555275795783786
+    second: greywatch_great_axe_37
+  - first:
+      213: -3979097250546737133
+    second: greywatch_great_axe_38
+  - first:
+      213: 4402805277462056516
+    second: greywatch_great_axe_39
+  - first:
+      213: 8466311379126259039
+    second: greywatch_great_axe_40
+  - first:
+      213: -1594286287053626881
+    second: greywatch_great_axe_41
+  - first:
+      213: 2129704456849384337
+    second: greywatch_great_axe_42
+  - first:
+      213: 4784664644848680353
+    second: greywatch_great_axe_43
+  - first:
+      213: -7871566215077533487
+    second: greywatch_great_axe_44
+  - first:
+      213: -2290334708989510990
+    second: greywatch_great_axe_45
+  - first:
+      213: 6483004616507294298
+    second: greywatch_great_axe_46
+  - first:
+      213: 8824392724027141558
+    second: greywatch_great_axe_47
+  - first:
+      213: 5703768137815716976
+    second: greywatch_great_axe_48
+  - first:
+      213: 6277574735642181609
+    second: greywatch_great_axe_49
+  - first:
+      213: 3953067992572423243
+    second: greywatch_great_axe_50
+  - first:
+      213: 5074474827953293953
+    second: greywatch_great_axe_51
+  - first:
+      213: 5390886685642315923
+    second: greywatch_great_axe_52
+  - first:
+      213: 4640452346023500122
+    second: greywatch_great_axe_53
+  - first:
+      213: -7248515239345219632
+    second: greywatch_great_axe_54
+  - first:
+      213: 2256851230250644814
+    second: greywatch_great_axe_55
+  - first:
+      213: -7400531769700250837
+    second: greywatch_great_axe_56
+  - first:
+      213: 2621512816393139156
+    second: greywatch_great_axe_57
+  - first:
+      213: -8152453968619184420
+    second: greywatch_great_axe_58
+  - first:
+      213: -8334801568171438227
+    second: greywatch_great_axe_59
+  - first:
+      213: 7404370554803356631
+    second: greywatch_great_axe_60
+  - first:
+      213: 4599145772837819416
+    second: greywatch_great_axe_61
+  - first:
+      213: 6011684934165242527
+    second: greywatch_great_axe_62
+  - first:
+      213: -7377221153018842631
+    second: greywatch_great_axe_63
+  - first:
+      213: 8496446888153646098
+    second: greywatch_great_axe_64
+  - first:
+      213: 3541229208462951308
+    second: greywatch_great_axe_65
+  - first:
+      213: 8385686993009623380
+    second: greywatch_great_axe_66
+  - first:
+      213: 4401669999079777701
+    second: greywatch_great_axe_67
+  - first:
+      213: -2711380852016840329
+    second: greywatch_great_axe_68
+  - first:
+      213: 163245313256770973
+    second: greywatch_great_axe_69
+  - first:
+      213: -489374723114881979
+    second: greywatch_great_axe_70
+  - first:
+      213: -8536298049618686594
+    second: greywatch_great_axe_71
+  - first:
+      213: -2921287170471759614
+    second: greywatch_great_axe_72
+  - first:
+      213: -3939898018329234629
+    second: greywatch_great_axe_73
+  - first:
+      213: -4478668591428804211
+    second: greywatch_great_axe_74
+  - first:
+      213: -8350329656998347218
+    second: greywatch_great_axe_75
+  - first:
+      213: 912840830771022878
+    second: greywatch_great_axe_76
+  - first:
+      213: 5441929365777785656
+    second: greywatch_great_axe_77
+  - first:
+      213: 8989178623046117941
+    second: greywatch_great_axe_78
+  - first:
+      213: 1856571629715713669
+    second: greywatch_great_axe_79
+  - first:
+      213: -3768650113791492541
+    second: greywatch_great_axe_80
+  - first:
+      213: 8300881454019498198
+    second: greywatch_great_axe_81
+  - first:
+      213: -6703114854740013771
+    second: greywatch_great_axe_82
+  - first:
+      213: 6149961465583829103
+    second: greywatch_great_axe_83
+  - first:
+      213: 6544255447429176353
+    second: greywatch_great_axe_84
+  - first:
+      213: -8454394632191636443
+    second: greywatch_great_axe_85
+  - first:
+      213: -8141924888291948251
+    second: greywatch_great_axe_86
+  - first:
+      213: -4560031341317206035
+    second: greywatch_great_axe_87
+  - first:
+      213: -3834539143233250075
+    second: greywatch_great_axe_88
+  - first:
+      213: -8485497549028382221
+    second: greywatch_great_axe_89
+  - first:
+      213: 7538630838055935209
+    second: greywatch_great_axe_90
+  - first:
+      213: -3510384397415438898
+    second: greywatch_great_axe_91
+  - first:
+      213: -6743458189200472455
+    second: greywatch_great_axe_92
+  - first:
+      213: -1751174657359873827
+    second: greywatch_great_axe_93
+  - first:
+      213: 8867274829578670396
+    second: greywatch_great_axe_94
+  - first:
+      213: -5171721504830583486
+    second: greywatch_great_axe_95
+  - first:
+      213: 2247288462211110892
+    second: greywatch_great_axe_96
+  - first:
+      213: -3298349308607115787
+    second: greywatch_great_axe_97
+  - first:
+      213: -4842040915865991972
+    second: greywatch_great_axe_98
+  - first:
+      213: -248193581647329247
+    second: greywatch_great_axe_99
+  - first:
+      213: 8801849581200816146
+    second: greywatch_great_axe_100
+  - first:
+      213: -4475304645697747069
+    second: greywatch_great_axe_101
+  - first:
+      213: 8973802594361276397
+    second: greywatch_great_axe_102
+  - first:
+      213: 5611837507635189889
+    second: greywatch_great_axe_103
+  - first:
+      213: 2259496569773865392
+    second: greywatch_great_axe_104
+  - first:
+      213: -8049675187682928063
+    second: greywatch_great_axe_105
+  - first:
+      213: -1091430717176056470
+    second: greywatch_great_axe_106
+  - first:
+      213: -8195100922217893192
+    second: greywatch_great_axe_107
+  - first:
+      213: 7422642808367055119
+    second: greywatch_great_axe_108
+  - first:
+      213: -8843105712066159742
+    second: greywatch_great_axe_109
+  - first:
+      213: 1458922648045607444
+    second: greywatch_great_axe_110
+  - first:
+      213: -152809392366472314
+    second: greywatch_great_axe_111
+  - first:
+      213: -279115427257151226
+    second: greywatch_great_axe_112
+  - first:
+      213: 2770458791201535632
+    second: greywatch_great_axe_113
+  - first:
+      213: -4455755688404088146
+    second: greywatch_great_axe_114
+  - first:
+      213: -6942141836336887484
+    second: greywatch_great_axe_115
+  - first:
+      213: -6636489494501930053
+    second: greywatch_great_axe_116
+  - first:
+      213: -6706115818658437943
+    second: greywatch_great_axe_117
+  - first:
+      213: -5644548232428197846
+    second: greywatch_great_axe_118
+  - first:
+      213: -1767958434910936614
+    second: greywatch_great_axe_119
+  - first:
+      213: -324121513861260425
+    second: greywatch_great_axe_120
+  - first:
+      213: -5411615224540500497
+    second: greywatch_great_axe_121
+  - first:
+      213: -6826656968547443114
+    second: greywatch_great_axe_122
+  - first:
+      213: 6443711545935894978
+    second: greywatch_great_axe_123
+  - first:
+      213: 1936031535657190506
+    second: greywatch_great_axe_124
+  - first:
+      213: -7838148259665010646
+    second: greywatch_great_axe_125
+  - first:
+      213: -985500527060031019
+    second: greywatch_great_axe_126
+  - first:
+      213: -2496696319708172515
+    second: greywatch_great_axe_127
+  - first:
+      213: -2726940202019532114
+    second: greywatch_great_axe_128
+  - first:
+      213: -301376140018015945
+    second: greywatch_great_axe_129
+  - first:
+      213: -2693928826956977878
+    second: greywatch_great_axe_130
+  - first:
+      213: -4244627203668958108
+    second: greywatch_great_axe_131
+  - first:
+      213: 8903937271439901276
+    second: greywatch_great_axe_132
+  - first:
+      213: 8971169290731630558
+    second: greywatch_great_axe_133
+  - first:
+      213: -783646576628057106
+    second: greywatch_great_axe_134
+  - first:
+      213: -7017839213993117858
+    second: greywatch_great_axe_135
+  - first:
+      213: -3214553655413753986
+    second: greywatch_great_axe_136
+  - first:
+      213: 9057335930510616672
+    second: greywatch_great_axe_137
+  - first:
+      213: -3578963624748618358
+    second: greywatch_great_axe_138
+  - first:
+      213: -192713019925434757
+    second: greywatch_great_axe_139
+  - first:
+      213: -2343875948587062034
+    second: greywatch_great_axe_140
+  - first:
+      213: -5970058615797333651
+    second: greywatch_great_axe_141
+  - first:
+      213: -1904579574605181098
+    second: greywatch_great_axe_142
+  - first:
+      213: -8394869573638055211
+    second: greywatch_great_axe_143
+  - first:
+      213: 2660929688129117156
+    second: greywatch_great_axe_144
+  - first:
+      213: 7134294421674997916
+    second: greywatch_great_axe_145
+  - first:
+      213: 4988960354110821444
+    second: greywatch_great_axe_146
+  - first:
+      213: -8861054934144199684
+    second: greywatch_great_axe_147
+  - first:
+      213: 6409545414360043220
+    second: greywatch_great_axe_148
+  - first:
+      213: -6460156845540330205
+    second: greywatch_great_axe_149
+  - first:
+      213: 4660755265950089079
+    second: greywatch_great_axe_150
+  - first:
+      213: -8614349209270217289
+    second: greywatch_great_axe_151
+  - first:
+      213: 4430827053175576317
+    second: greywatch_great_axe_152
+  - first:
+      213: -324460594253438597
+    second: greywatch_great_axe_153
+  - first:
+      213: 700713189007966439
+    second: greywatch_great_axe_154
+  - first:
+      213: -8135228462790426181
+    second: greywatch_great_axe_155
+  - first:
+      213: 1011483039159559586
+    second: greywatch_great_axe_156
+  - first:
+      213: -7536632992724791684
+    second: greywatch_great_axe_157
+  - first:
+      213: 1533226854082567227
+    second: greywatch_great_axe_158
+  - first:
+      213: -3047066365346078371
+    second: greywatch_great_axe_159
+  - first:
+      213: -7136615730396418087
+    second: greywatch_great_axe_160
+  - first:
+      213: 8827809205832308092
+    second: greywatch_great_axe_161
+  - first:
+      213: 8861672281608702966
+    second: greywatch_great_axe_162
+  - first:
+      213: -8588114318309345391
+    second: greywatch_great_axe_163
+  - first:
+      213: 1312767885628880121
+    second: greywatch_great_axe_164
+  - first:
+      213: -4109613888951955485
+    second: greywatch_great_axe_165
+  - first:
+      213: 2007720265815310708
+    second: greywatch_great_axe_166
+  - first:
+      213: 8057703444257401159
+    second: greywatch_great_axe_167
+  - first:
+      213: 221609555685237451
+    second: greywatch_great_axe_168
+  - first:
+      213: -7335055683636205959
+    second: greywatch_great_axe_169
+  - first:
+      213: -1823953846408481059
+    second: greywatch_great_axe_170
+  - first:
+      213: -4962133382168391437
+    second: greywatch_great_axe_171
+  - first:
+      213: 5669054843003562066
+    second: greywatch_great_axe_172
+  - first:
+      213: -660128688283578618
+    second: greywatch_great_axe_173
+  - first:
+      213: 5550912134106835887
+    second: greywatch_great_axe_174
+  - first:
+      213: 1216421528403438551
+    second: greywatch_great_axe_175
+  - first:
+      213: 5512228007422344886
+    second: greywatch_great_axe_176
+  - first:
+      213: 3718526277701626415
+    second: greywatch_great_axe_177
+  - first:
+      213: 5152380261655873878
+    second: greywatch_great_axe_178
+  - first:
+      213: 1175204268156399781
+    second: greywatch_great_axe_179
+  - first:
+      213: -4839749049665482841
+    second: greywatch_great_axe_180
+  - first:
+      213: -151758676223123382
+    second: greywatch_great_axe_181
+  - first:
+      213: 3615325658412911970
+    second: greywatch_great_axe_182
+  - first:
+      213: 6798973413646051889
+    second: greywatch_great_axe_183
+  - first:
+      213: -8457683404426665932
+    second: greywatch_great_axe_184
+  - first:
+      213: -2020745130136844596
+    second: greywatch_great_axe_185
+  - first:
+      213: 6823245104978005449
+    second: greywatch_great_axe_186
+  - first:
+      213: 1090258943059196801
+    second: greywatch_great_axe_187
+  - first:
+      213: 5532783258846051765
+    second: greywatch_great_axe_188
+  - first:
+      213: 7883506829665256800
+    second: greywatch_great_axe_189
+  - first:
+      213: 6346164658854814376
+    second: greywatch_great_axe_190
+  - first:
+      213: -4764490529217098450
+    second: greywatch_great_axe_191
+  - first:
+      213: 2001407353058929195
+    second: greywatch_great_axe_192
+  - first:
+      213: -8449027523216778168
+    second: greywatch_great_axe_193
+  - first:
+      213: 7150146693361252785
+    second: greywatch_great_axe_194
+  - first:
+      213: 3944801893580375808
+    second: greywatch_great_axe_195
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 921
+        y: 67
+        width: 28
+        height: 37
+      alignment: 9
+      pivot: {x: -0.071428575, y: 0.027027028}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cdc247c39267fbe47b9fb573c3fe5510
+      internalID: 1042307778
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_idle_1
+      rect:
+        serializedVersion: 2
+        x: 769
+        y: 66
+        width: 28
+        height: 38
+      alignment: 9
+      pivot: {x: -0.071428575, y: 0.05263158}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f9c9e1eff3b03864a8833d3fa6283701
+      internalID: 597789908
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 799
+        y: 66
+        width: 28
+        height: 38
+      alignment: 9
+      pivot: {x: -0.071428575, y: 0.05263158}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 72c25e25c573faa47b686b9106931838
+      internalID: 2069534780
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_ready_0
+      rect:
+        serializedVersion: 2
+        x: 170
+        y: 29
+        width: 38
+        height: 29
+      alignment: 9
+      pivot: {x: 0.13157895, y: -0.10344828}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 05cb69010ff282b4ea0052ff3a463901
+      internalID: 229407189
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_ready_1
+      rect:
+        serializedVersion: 2
+        x: 210
+        y: 29
+        width: 38
+        height: 29
+      alignment: 9
+      pivot: {x: 0.13157895, y: -0.10344828}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6a57b5e516175b2418abb1bae88cdc60
+      internalID: 465021012
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 250
+        y: 29
+        width: 38
+        height: 29
+      alignment: 9
+      pivot: {x: 0.13157895, y: -0.06896552}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b38af0491eade224b9aa920ce2e3a6c5
+      internalID: -46523049
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_walk_0
+      rect:
+        serializedVersion: 2
+        x: 859
+        y: 67
+        width: 29
+        height: 37
+      alignment: 9
+      pivot: {x: -0.06896552, y: 0.027027028}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ed214100100f1da41b7be4d824efe41b
+      internalID: 1854600416
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_walk_1
+      rect:
+        serializedVersion: 2
+        x: 34
+        y: 22
+        width: 31
+        height: 36
+      alignment: 9
+      pivot: {x: -0.032258064, y: 0.027777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5a12b2870c243c74c83173107bd6d50a
+      internalID: 1165059610
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_walk_2
+      rect:
+        serializedVersion: 2
+        x: 67
+        y: 22
+        width: 31
+        height: 36
+      alignment: 9
+      pivot: {x: -0.032258064, y: 0.027777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 91833896f4ab10c4aa35c80be310509b
+      internalID: 1327286454
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_walk_3
+      rect:
+        serializedVersion: 2
+        x: 890
+        y: 67
+        width: 29
+        height: 37
+      alignment: 9
+      pivot: {x: -0.06896552, y: 0.027027028}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 68335e309838b8042b3efb241e8ff4ab
+      internalID: -507905292
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_walk_4
+      rect:
+        serializedVersion: 2
+        x: 829
+        y: 66
+        width: 28
+        height: 38
+      alignment: 9
+      pivot: {x: -0.071428575, y: 0.05263158}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9671e1269d0dde24590c886b8f9c312a
+      internalID: 693212429
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 951
+        y: 67
+        width: 28
+        height: 37
+      alignment: 9
+      pivot: {x: -0.035714287, y: 0.10810811}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 067b3373901a17845a426c24774d1a93
+      internalID: 1531950919
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_die_1
+      rect:
+        serializedVersion: 2
+        x: 724
+        y: 36
+        width: 43
+        height: 22
+      alignment: 9
+      pivot: {x: -0.069767445, y: -0.36363637}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e30686af1433ce446979196b529d9cd4
+      internalID: 1618308076
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_die_2
+      rect:
+        serializedVersion: 2
+        x: 814
+        y: 36
+        width: 42
+        height: 22
+      alignment: 9
+      pivot: {x: 0.023809524, y: -0.72727275}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fad3f5fae9659b544b8a526c1588ebee
+      internalID: -1562774056
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_die_3
+      rect:
+        serializedVersion: 2
+        x: 602
+        y: 33
+        width: 41
+        height: 25
+      alignment: 9
+      pivot: {x: 0.048780486, y: -0.56}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9bee8e3721fad34479f077e28eb7fd1c
+      internalID: -1046776572
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 502
+        y: 62
+        width: 20
+        height: 42
+      alignment: 9
+      pivot: {x: -0.4, y: -0.1904762}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8db56ddf51f7ed24e87d987beaac0704
+      internalID: -423458187
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 22
+        y: 61
+        width: 22
+        height: 43
+      alignment: 9
+      pivot: {x: 0.13636364, y: -0.30232558}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f8535e54b34b1e34f84880d3ea081584
+      internalID: 1761124613
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 235
+        y: 0
+        width: 44
+        height: 20
+      alignment: 9
+      pivot: {x: -0.13636364, y: -0.45}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0ba83762e2e4f3444bebe0c3a337f3d1
+      internalID: 555194992
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_attack_3
+      rect:
+        serializedVersion: 2
+        x: 858
+        y: 37
+        width: 44
+        height: 21
+      alignment: 9
+      pivot: {x: -0.09090909, y: 0.1904762}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 06c168ac331190643a9a00dac942986f
+      internalID: 467020312
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 557
+        y: 0
+        width: 43
+        height: 20
+      alignment: 9
+      pivot: {x: 0.069767445, y: -0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3491d41cd6f814e4faabe8c44319f863
+      internalID: -1035069827
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 612
+        y: 62
+        width: 19
+        height: 42
+      alignment: 9
+      pivot: {x: -0.36842105, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b13437140cd686e45991f12228cade35
+      internalID: 1900950348
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 633
+        y: 62
+        width: 19
+        height: 42
+      alignment: 9
+      pivot: {x: -0.31578946, y: -0.023809524}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4ea4e54a58008c244af75b9b33229e9f
+      internalID: -444061162
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 654
+        y: 62
+        width: 19
+        height: 42
+      alignment: 9
+      pivot: {x: -0.31578946, y: -0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 175b996da10343f4fba94de139f7e037
+      internalID: 314667623
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_cast_3
+      rect:
+        serializedVersion: 2
+        x: 178
+        y: 61
+        width: 19
+        height: 43
+      alignment: 9
+      pivot: {x: -0.31578946, y: -0.046511628}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 90211160f27ab7e40b7237ea054c3289
+      internalID: 1484077162
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_cast_4
+      rect:
+        serializedVersion: 2
+        x: 199
+        y: 61
+        width: 19
+        height: 43
+      alignment: 9
+      pivot: {x: -0.2631579, y: -0.069767445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4152873d52f052941995e5d0f24a2d37
+      internalID: -143580509
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 220
+        y: 61
+        width: 19
+        height: 43
+      alignment: 9
+      pivot: {x: -0.2631579, y: -0.093023255}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 451ccd3274081794cac1bed7f78e8728
+      internalID: -462448528
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_cast_6
+      rect:
+        serializedVersion: 2
+        x: 675
+        y: 62
+        width: 19
+        height: 42
+      alignment: 9
+      pivot: {x: -0.2631579, y: -0.11904762}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7bcd0c3385c4058458cbd0b46a72c07a
+      internalID: 1693417836
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_cast_7
+      rect:
+        serializedVersion: 2
+        x: 696
+        y: 62
+        width: 19
+        height: 42
+      alignment: 9
+      pivot: {x: -0.21052632, y: -0.14285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d65658e19cdca8049ba515a868a95be6
+      internalID: -155083997
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_cast_8
+      rect:
+        serializedVersion: 2
+        x: 241
+        y: 61
+        width: 19
+        height: 43
+      alignment: 9
+      pivot: {x: -0.21052632, y: -0.13953489}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 78710c8db976f8f4dac48bf03e36da78
+      internalID: -1794539798
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_cast_9
+      rect:
+        serializedVersion: 2
+        x: 262
+        y: 61
+        width: 19
+        height: 43
+      alignment: 9
+      pivot: {x: -0.21052632, y: -0.1627907}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b3ae0dc6550bcc649986a36e0157638b
+      internalID: 300666607
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_cast_10
+      rect:
+        serializedVersion: 2
+        x: 283
+        y: 61
+        width: 19
+        height: 43
+      alignment: 9
+      pivot: {x: -0.21052632, y: -0.18604651}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cead5493436aee34185df8e65b43cd44
+      internalID: -748967776
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_cast_11
+      rect:
+        serializedVersion: 2
+        x: 304
+        y: 61
+        width: 19
+        height: 43
+      alignment: 9
+      pivot: {x: -0.15789473, y: -0.20930232}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 19a6c999abff9b74282585f2428606d0
+      internalID: 2075939393
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_cast_12
+      rect:
+        serializedVersion: 2
+        x: 325
+        y: 61
+        width: 19
+        height: 43
+      alignment: 9
+      pivot: {x: -0.15789473, y: -0.23255815}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9d2e5ef6918b51745b80e25fc3b5c1ef
+      internalID: 1729002041
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_cast_13
+      rect:
+        serializedVersion: 2
+        x: 524
+        y: 62
+        width: 20
+        height: 42
+      alignment: 9
+      pivot: {x: -0.1, y: -0.26190478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0405983b380b8e844bbdbcdf7946c046
+      internalID: 1025595808
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_cast_14
+      rect:
+        serializedVersion: 2
+        x: 346
+        y: 61
+        width: 19
+        height: 43
+      alignment: 9
+      pivot: {x: -0.10526316, y: -0.25581396}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3c571ab40a7b35c42aa0be381e572bd8
+      internalID: -595958908
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_cast_15
+      rect:
+        serializedVersion: 2
+        x: 367
+        y: 61
+        width: 19
+        height: 43
+      alignment: 9
+      pivot: {x: -0.10526316, y: -0.27906978}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bac6171e2b31fe64481a338a390bb11e
+      internalID: 1809336522
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_cast_16
+      rect:
+        serializedVersion: 2
+        x: 46
+        y: 61
+        width: 20
+        height: 43
+      alignment: 9
+      pivot: {x: -0.05, y: -0.30232558}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 77a1220ebf180e04ba59d6d9fa97175f
+      internalID: -1786689680
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_cast_17
+      rect:
+        serializedVersion: 2
+        x: 388
+        y: 61
+        width: 19
+        height: 43
+      alignment: 9
+      pivot: {x: -0.05263158, y: -0.3255814}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3b22c2d131bf3324292e233a078e3c16
+      internalID: -1042002786
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_cast_18
+      rect:
+        serializedVersion: 2
+        x: 68
+        y: 61
+        width: 20
+        height: 43
+      alignment: 9
+      pivot: {x: 0, y: -0.3488372}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d5d46610e9f653f4d9bb9244f72728b2
+      internalID: 595070801
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_cast_19
+      rect:
+        serializedVersion: 2
+        x: 546
+        y: 62
+        width: 20
+        height: 42
+      alignment: 9
+      pivot: {x: 0, y: -0.3809524}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2e05df10ba23cc44fa916c78f8224013
+      internalID: -1495184507
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_cast_20
+      rect:
+        serializedVersion: 2
+        x: 568
+        y: 62
+        width: 20
+        height: 42
+      alignment: 9
+      pivot: {x: 0, y: -0.4047619}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 17b02578c52548e48a3e5379ac59983e
+      internalID: 1002306379
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_cast_21
+      rect:
+        serializedVersion: 2
+        x: 90
+        y: 61
+        width: 20
+        height: 43
+      alignment: 9
+      pivot: {x: 0.05, y: -0.39534885}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 425429408e9d15e45801159f4edfabcf
+      internalID: 1786157969
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_cast_22
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 61
+        width: 20
+        height: 43
+      alignment: 9
+      pivot: {x: 0.05, y: -0.41860464}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: df68e0a69aaa70a43ae1f29d269ef5d2
+      internalID: -514703211
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_cast_23
+      rect:
+        serializedVersion: 2
+        x: 717
+        y: 63
+        width: 24
+        height: 41
+      alignment: 9
+      pivot: {x: -0.29166666, y: -0.34146342}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6e8079a8986316e44943b89cc221016e
+      internalID: 1206556303
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_cast_24
+      rect:
+        serializedVersion: 2
+        x: 520
+        y: 31
+        width: 39
+        height: 27
+      alignment: 9
+      pivot: {x: -0.17948718, y: -0.4074074}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 72d0a7bc379461843ac72aa3febc5ae4
+      internalID: 1902777632
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_cast_25
+      rect:
+        serializedVersion: 2
+        x: 478
+        y: 31
+        width: 40
+        height: 27
+      alignment: 9
+      pivot: {x: -0.15, y: -0.37037036}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1d135819f1754d54fb964036b9c1a68c
+      internalID: 587905914
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_cast_26
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 22
+        width: 32
+        height: 36
+      alignment: 9
+      pivot: {x: -0.1875, y: -0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d22d371f429a62845bfff9c2addcedc4
+      internalID: 1805499094
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_cast_27
+      rect:
+        serializedVersion: 2
+        x: 743
+        y: 64
+        width: 24
+        height: 40
+      alignment: 9
+      pivot: {x: -0.25, y: -0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2070e157d24782843bc309b171812307
+      internalID: -603105393
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 371
+        y: 30
+        width: 30
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5, y: -0.14285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2b15b74a7e385b64faea26c46dea14ed
+      internalID: -1802859720
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 602
+        y: 0
+        width: 43
+        height: 20
+      alignment: 9
+      pivot: {x: 0.6976744, y: -0.45}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fd0d9b20a88a079478faa883ef8808c1
+      internalID: -538121884
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 281
+        y: 0
+        width: 44
+        height: 20
+      alignment: 9
+      pivot: {x: 0.72727275, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 07bdf31ce05486846b3ea0bd3fb64de7
+      internalID: -1785930973
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 136
+        y: 26
+        width: 32
+        height: 32
+      alignment: 9
+      pivot: {x: 0.40625, y: 0.28125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bc11edb39e78f0c4bb1bf33b636a9d73
+      internalID: 1705714919
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 403
+        y: 30
+        width: 30
+        height: 28
+      alignment: 9
+      pivot: {x: -0.23333333, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 32c2ab523ee55db4e9d26e50e0cc2260
+      internalID: -2124142516
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 923
+        y: 38
+        width: 45
+        height: 20
+      alignment: 9
+      pivot: {x: -0.13333334, y: -0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0bb7ce7f757e5514f8ee930cdb7e9d03
+      internalID: 755474521
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 645
+        y: 34
+        width: 42
+        height: 24
+      alignment: 9
+      pivot: {x: -0.14285715, y: -0.45833334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 60a20c142a708b844b9f0c793d583511
+      internalID: -49415557
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 330
+        y: 30
+        width: 39
+        height: 28
+      alignment: 9
+      pivot: {x: 0.07692308, y: -0.14285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5a9de6f5692e81f4e9ce24586dab7b0f
+      internalID: 1819351111
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 737
+        y: 0
+        width: 39
+        height: 20
+      alignment: 9
+      pivot: {x: 0.051282052, y: -0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1a8620d4c56c3a642a44c1a1f06fd145
+      internalID: 2132230684
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 689
+        y: 35
+        width: 33
+        height: 23
+      alignment: 9
+      pivot: {x: -0.24242425, y: -0.6086956}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2f40129ab43a10e458c34594a36763b9
+      internalID: 1668197202
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 904
+        y: 37
+        width: 17
+        height: 21
+      alignment: 9
+      pivot: {x: 1.2352941, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e6e451ff94f43d34a966396a796a6a18
+      internalID: 2037966242
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 778
+        y: 0
+        width: 26
+        height: 20
+      alignment: 9
+      pivot: {x: 1.8076923, y: -0.45}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bc4fa68ee1a9d014cbe1cb1d1c01f030
+      internalID: -1522452628
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 852
+        y: 1
+        width: 16
+        height: 19
+      alignment: 9
+      pivot: {x: 0.625, y: 0.05263158}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e72eac2a8e0006d4fbe8e7efaf13075c
+      internalID: 406856335
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 647
+        y: 0
+        width: 43
+        height: 20
+      alignment: 9
+      pivot: {x: -0.023255814, y: -0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6d41ab4d7a620614193b27ecf2b50115
+      internalID: -975582069
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_spin_6
+      rect:
+        serializedVersion: 2
+        x: 970
+        y: 38
+        width: 45
+        height: 20
+      alignment: 9
+      pivot: {x: -0.06666667, y: -0.45}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1c24d84ae8d3b144fad8190c7c8a5095
+      internalID: 698084847
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 409
+        y: 61
+        width: 19
+        height: 43
+      alignment: 9
+      pivot: {x: -0.05263158, y: -0.046511628}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 12f577bea33f5d24d93e7d388a9f4643
+      internalID: 856368918
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 477
+        y: 62
+        width: 23
+        height: 42
+      alignment: 9
+      pivot: {x: 0.39130434, y: -0.6904762}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c8657119cde88d04088feec874601c81
+      internalID: -400693497
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 100
+        y: 24
+        width: 34
+        height: 34
+      alignment: 9
+      pivot: {x: 0.5882353, y: -0.9411765}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a1884902d0a0f394f8a3e7472cd628c7
+      internalID: -611105298
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 327
+        y: 0
+        width: 44
+        height: 20
+      alignment: 9
+      pivot: {x: -0.1590909, y: -0.05}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ef8b1f520a852db4ca31cb94fa510eae
+      internalID: -468804843
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 373
+        y: 0
+        width: 44
+        height: 20
+      alignment: 9
+      pivot: {x: -0.1590909, y: 0.3}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8d99b1e22aa13bb41900011bec90e5dd
+      internalID: 569445737
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 419
+        y: 0
+        width: 44
+        height: 20
+      alignment: 9
+      pivot: {x: -0.13636364, y: 0.35}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c8200605dd124a44f87376d4cc5ec552
+      internalID: -2114895082
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_heavy_6
+      rect:
+        serializedVersion: 2
+        x: 465
+        y: 0
+        width: 44
+        height: 20
+      alignment: 9
+      pivot: {x: 0.06818182, y: -0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1252e29c435223544bed0c84194abb0e
+      internalID: -1266013012
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_double_0
+      rect:
+        serializedVersion: 2
+        x: 590
+        y: 62
+        width: 20
+        height: 42
+      alignment: 9
+      pivot: {x: -0.3, y: -0.23809524}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d6e4f7b85230c7a4c9bb8340bfd2771a
+      internalID: 1123920603
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_double_1
+      rect:
+        serializedVersion: 2
+        x: 451
+        y: 62
+        width: 24
+        height: 42
+      alignment: 9
+      pivot: {x: 0.375, y: -0.54761904}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 87fa06503ad728544898cdb0f1874d59
+      internalID: -24387936
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_double_2
+      rect:
+        serializedVersion: 2
+        x: 981
+        y: 68
+        width: 33
+        height: 36
+      alignment: 9
+      pivot: {x: -0.18181819, y: -0.41666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a0f535edfdca463468375e367d376d44
+      internalID: 47966948
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_double_3
+      rect:
+        serializedVersion: 2
+        x: 511
+        y: 0
+        width: 44
+        height: 20
+      alignment: 9
+      pivot: {x: -0.13636364, y: -0.05}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 00d8457d7736bd54ebe8a99505984613
+      internalID: 993050465
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 435
+        y: 31
+        width: 41
+        height: 27
+      alignment: 9
+      pivot: {x: -0.14634146, y: 0.37037036}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a9420db4945ff434b8931861d8aab7bc
+      internalID: -1743796151
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 769
+        y: 36
+        width: 43
+        height: 22
+      alignment: 9
+      pivot: {x: 0.023255814, y: 0.3181818}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c32f4bf8aedd3c541b6d14cc44a77cff
+      internalID: 1613302359
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 806
+        y: 1
+        width: 44
+        height: 19
+      alignment: 9
+      pivot: {x: 0.22727273, y: 0.05263158}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 101675d1a5cfc5043a04bb612ac3a180
+      internalID: -1025409654
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 45
+        height: 20
+      alignment: 9
+      pivot: {x: 0.35555556, y: -0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 78e05b32b6547ab4399821c38886bb94
+      internalID: -694435441
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_double_8
+      rect:
+        serializedVersion: 2
+        x: 47
+        y: 0
+        width: 45
+        height: 20
+      alignment: 9
+      pivot: {x: 0.37777779, y: -0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f697e28bce41e4e479a2f3e956c1a795
+      internalID: -446221855
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_double_9
+      rect:
+        serializedVersion: 2
+        x: 94
+        y: 0
+        width: 45
+        height: 20
+      alignment: 9
+      pivot: {x: 0, y: -0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f9fc8760e5150f54ca100e6badf29b4c
+      internalID: -1856278309
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_double_10
+      rect:
+        serializedVersion: 2
+        x: 141
+        y: 0
+        width: 45
+        height: 20
+      alignment: 9
+      pivot: {x: -0.22222222, y: -0.3}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 22ae4daad91b6ee418549e64ed1a5db6
+      internalID: 1234889836
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_double_11
+      rect:
+        serializedVersion: 2
+        x: 188
+        y: 0
+        width: 45
+        height: 20
+      alignment: 9
+      pivot: {x: -0.2, y: -0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 10a7d1d0c8f6cab4c988b5a8109aa07d
+      internalID: -2043489700
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_double_12
+      rect:
+        serializedVersion: 2
+        x: 692
+        y: 0
+        width: 43
+        height: 20
+      alignment: 9
+      pivot: {x: -0.023255814, y: -0.35}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aa3db8814f8738148826aeaddf22478f
+      internalID: -155473373
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_double_13
+      rect:
+        serializedVersion: 2
+        x: 561
+        y: 31
+        width: 39
+        height: 27
+      alignment: 9
+      pivot: {x: 0.07692308, y: -0.14814815}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: db233a4147e76904cb47024b43f537c4
+      internalID: 1914142085
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_shout_0
+      rect:
+        serializedVersion: 2
+        x: 290
+        y: 29
+        width: 38
+        height: 29
+      alignment: 9
+      pivot: {x: 0.13157895, y: -0.06896552}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 06478fdb26ca7a5499f742ff2d4ac5b9
+      internalID: -1119884683
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 134
+        y: 61
+        width: 20
+        height: 43
+      alignment: 9
+      pivot: {x: -0.35, y: -0.20930232}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 39fe3bc4ca21516439e353a80c6bc307
+      internalID: 1536756444
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 60
+        width: 20
+        height: 44
+      alignment: 9
+      pivot: {x: -0.15, y: -0.36363637}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3ea7d726bfe036a45b4802623f141b66
+      internalID: -340232106
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 156
+        y: 61
+        width: 20
+        height: 43
+      alignment: 9
+      pivot: {x: -0.15, y: -0.39534885}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 071d0bb49f154844d9545868c902371a
+      internalID: -1594215148
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_great_axe_two_handed_shout_4
+      rect:
+        serializedVersion: 2
+        x: 430
+        y: 61
+        width: 19
+        height: 43
+      alignment: 9
+      pivot: {x: -0.42105263, y: -0.20930232}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 857b6b7a25620734abe28daba9d1d996
+      internalID: -911685086
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 07e3e67edbff5d0458b098cc6148cf9c
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      greywatch_great_axe_two_handed_attack_0: -423458187
+      greywatch_great_axe_two_handed_attack_1: 1761124613
+      greywatch_great_axe_two_handed_attack_2: 555194992
+      greywatch_great_axe_two_handed_attack_3: 467020312
+      greywatch_great_axe_two_handed_attack_4: -1035069827
+      greywatch_great_axe_two_handed_cast_0: 1900950348
+      greywatch_great_axe_two_handed_cast_1: -444061162
+      greywatch_great_axe_two_handed_cast_10: -748967776
+      greywatch_great_axe_two_handed_cast_11: 2075939393
+      greywatch_great_axe_two_handed_cast_12: 1729002041
+      greywatch_great_axe_two_handed_cast_13: 1025595808
+      greywatch_great_axe_two_handed_cast_14: -595958908
+      greywatch_great_axe_two_handed_cast_15: 1809336522
+      greywatch_great_axe_two_handed_cast_16: -1786689680
+      greywatch_great_axe_two_handed_cast_17: -1042002786
+      greywatch_great_axe_two_handed_cast_18: 595070801
+      greywatch_great_axe_two_handed_cast_19: -1495184507
+      greywatch_great_axe_two_handed_cast_2: 314667623
+      greywatch_great_axe_two_handed_cast_20: 1002306379
+      greywatch_great_axe_two_handed_cast_21: 1786157969
+      greywatch_great_axe_two_handed_cast_22: -514703211
+      greywatch_great_axe_two_handed_cast_23: 1206556303
+      greywatch_great_axe_two_handed_cast_24: 1902777632
+      greywatch_great_axe_two_handed_cast_25: 587905914
+      greywatch_great_axe_two_handed_cast_26: 1805499094
+      greywatch_great_axe_two_handed_cast_27: -603105393
+      greywatch_great_axe_two_handed_cast_3: 1484077162
+      greywatch_great_axe_two_handed_cast_4: -143580509
+      greywatch_great_axe_two_handed_cast_5: -462448528
+      greywatch_great_axe_two_handed_cast_6: 1693417836
+      greywatch_great_axe_two_handed_cast_7: -155083997
+      greywatch_great_axe_two_handed_cast_8: -1794539798
+      greywatch_great_axe_two_handed_cast_9: 300666607
+      greywatch_great_axe_two_handed_die_0: 1531950919
+      greywatch_great_axe_two_handed_die_1: 1618308076
+      greywatch_great_axe_two_handed_die_2: -1562774056
+      greywatch_great_axe_two_handed_die_3: -1046776572
+      greywatch_great_axe_two_handed_double_0: 1123920603
+      greywatch_great_axe_two_handed_double_1: -24387936
+      greywatch_great_axe_two_handed_double_10: 1234889836
+      greywatch_great_axe_two_handed_double_11: -2043489700
+      greywatch_great_axe_two_handed_double_12: -155473373
+      greywatch_great_axe_two_handed_double_13: 1914142085
+      greywatch_great_axe_two_handed_double_2: 47966948
+      greywatch_great_axe_two_handed_double_3: 993050465
+      greywatch_great_axe_two_handed_double_4: -1743796151
+      greywatch_great_axe_two_handed_double_5: 1613302359
+      greywatch_great_axe_two_handed_double_6: -1025409654
+      greywatch_great_axe_two_handed_double_7: -694435441
+      greywatch_great_axe_two_handed_double_8: -446221855
+      greywatch_great_axe_two_handed_double_9: -1856278309
+      greywatch_great_axe_two_handed_heavy_0: 856368918
+      greywatch_great_axe_two_handed_heavy_1: -400693497
+      greywatch_great_axe_two_handed_heavy_2: -611105298
+      greywatch_great_axe_two_handed_heavy_3: -468804843
+      greywatch_great_axe_two_handed_heavy_4: 569445737
+      greywatch_great_axe_two_handed_heavy_5: -2114895082
+      greywatch_great_axe_two_handed_heavy_6: -1266013012
+      greywatch_great_axe_two_handed_idle_0: 1042307778
+      greywatch_great_axe_two_handed_idle_1: 597789908
+      greywatch_great_axe_two_handed_idle_2: 2069534780
+      greywatch_great_axe_two_handed_ready_0: 229407189
+      greywatch_great_axe_two_handed_ready_1: 465021012
+      greywatch_great_axe_two_handed_ready_2: -46523049
+      greywatch_great_axe_two_handed_shout_0: -1119884683
+      greywatch_great_axe_two_handed_shout_1: 1536756444
+      greywatch_great_axe_two_handed_shout_2: -340232106
+      greywatch_great_axe_two_handed_shout_3: -1594215148
+      greywatch_great_axe_two_handed_shout_4: -911685086
+      greywatch_great_axe_two_handed_spin_0: 2132230684
+      greywatch_great_axe_two_handed_spin_1: 1668197202
+      greywatch_great_axe_two_handed_spin_2: 2037966242
+      greywatch_great_axe_two_handed_spin_3: -1522452628
+      greywatch_great_axe_two_handed_spin_4: 406856335
+      greywatch_great_axe_two_handed_spin_5: -975582069
+      greywatch_great_axe_two_handed_spin_6: 698084847
+      greywatch_great_axe_two_handed_sweep_0: -1802859720
+      greywatch_great_axe_two_handed_sweep_1: -538121884
+      greywatch_great_axe_two_handed_sweep_2: -1785930973
+      greywatch_great_axe_two_handed_sweep_3: 1705714919
+      greywatch_great_axe_two_handed_sweep_4: -2124142516
+      greywatch_great_axe_two_handed_sweep_5: 755474521
+      greywatch_great_axe_two_handed_sweep_6: -49415557
+      greywatch_great_axe_two_handed_sweep_7: 1819351111
+      greywatch_great_axe_two_handed_walk_0: 1854600416
+      greywatch_great_axe_two_handed_walk_1: 1165059610
+      greywatch_great_axe_two_handed_walk_2: 1327286454
+      greywatch_great_axe_two_handed_walk_3: -507905292
+      greywatch_great_axe_two_handed_walk_4: 693212429
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

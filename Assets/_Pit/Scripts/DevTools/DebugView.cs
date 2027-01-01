@@ -107,6 +107,7 @@ namespace Pit.DevTools
         private FilterStrip _filters = null!;
         private DevToolsConfig _tools = null!;
         private UiConfig _config = null!;
+        private SlotLooks _looks = null!;
         // As last drawn; null for not drawn since the view was made or forgot an opening.
         private uint? _tick;
         private int? _speed;
@@ -173,6 +174,7 @@ namespace Pit.DevTools
 
             _tools = tools;
             _config = config;
+            _looks = looks;
             foreach (var button in new[] { QuickStart, Training, AddGold, Kill, Heal, AddXp, NextLevel })
             {
                 button.Attach(config);
@@ -370,7 +372,8 @@ namespace Pit.DevTools
         /// <param name="empty">What stands in the grid while there are none.</param>
         public void DrawItems(IReadOnlyList<ContentId> items, uint version, bool isUsable, string empty)
         {
-            if (!Items.Place(items.Count, version) && isUsable == _areItemsUsable)
+            // Both versions only grow, so their sum changes when either did.
+            if (!Items.Place(items.Count, version + _looks.Version) && isUsable == _areItemsUsable)
             {
                 return;
             }

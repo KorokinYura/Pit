@@ -25,8 +25,39 @@ MonoBehaviour:
     ChancePermille: 300
     Min: 1
     Max: 1
+  - Item: {fileID: 11400000, guid: 7e89a7bb9a5c47e4f94d77b73d2d0337, type: 2}
+    ChancePermille: 5
+    Min: 1
+    Max: 1
+  - Item: {fileID: 11400000, guid: d6a9f12f937977942a9833c49824ed7e, type: 2}
+    ChancePermille: 1
+    Min: 1
+    Max: 1
   Rolls:
   - ChancePerMillion: 1000
     Items:
     - {fileID: 11400000, guid: 00d9a59a18c07154cb1862837c94ca49, type: 2}
+    - {fileID: 11400000, guid: 684902bcdeaf74e48bd2e88c059491c9, type: 2}
+    - {fileID: 11400000, guid: 4790b833242ce6e4cbc0d4eed0bbb7e3, type: 2}
+    - {fileID: 11400000, guid: 32a4c50a5cbecc041ac2fe696c360fbb, type: 2}
+    - {fileID: 11400000, guid: 8254cad717adb184682ed25640731ccf, type: 2}
+    - {fileID: 11400000, guid: 3d68bce74a7f40f595fb9024f891d6dc, type: 2}
+    - {fileID: 11400000, guid: 7b12e7bd502d6b34e9251d5a21ca1e6b, type: 2}
+    - {fileID: 11400000, guid: 3156c090163e050419a241c39430d92d, type: 2}
+    - {fileID: 11400000, guid: e070cf562359f954293eb52a6f72ed6f, type: 2}
+    - {fileID: 11400000, guid: 4bb7871bfaa3355498616d039c9b0969, type: 2}
+    - {fileID: 11400000, guid: c60aa946402122a46857d872dd66e19e, type: 2}
+    - {fileID: 11400000, guid: 1f7128ac12ffd974aa57ee2f31c37ee5, type: 2}
+    - {fileID: 11400000, guid: 41a6a3439b662ec4aace9fd6a8f33920, type: 2}
+    - {fileID: 11400000, guid: 5e184546ac304254e870368099847a57, type: 2}
+    - {fileID: 11400000, guid: 5a15727d44c5c7648a98b728f041ccef, type: 2}
+    - {fileID: 11400000, guid: feff7a7824354a14895687582962eb69, type: 2}
+    - {fileID: 11400000, guid: f87d8a56a2c7b964391ce14898691f3a, type: 2}
+    - {fileID: 11400000, guid: ef2c1064e935a7a4c8dc20fb239c77ce, type: 2}
+    - {fileID: 11400000, guid: 1ef5dda9ae4500349a9401c6a548fbfb, type: 2}
+    - {fileID: 11400000, guid: 8ac4ef736adae9c48b6269460602b610, type: 2}
+    - {fileID: 11400000, guid: 5a484da0d39381f4f980a63eba13f646, type: 2}
+    - {fileID: 11400000, guid: 977012aa6d662374ca9b04c006ad43bf, type: 2}
+    - {fileID: 11400000, guid: acb0d64dc8b7515418b9697a2a1eee5d, type: 2}
+    - {fileID: 11400000, guid: 04c23f8d563c8ba4b8cc9234d8a9487f, type: 2}
     - {fileID: 11400000, guid: 8ccdee1b6a8c0814188793e25ffd7dbb, type: 2}

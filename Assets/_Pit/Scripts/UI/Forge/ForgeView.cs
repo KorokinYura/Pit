@@ -260,7 +260,7 @@ namespace Pit.UI.Forge
                 slot.Slot.Clicked = button => GoodClicked?.Invoke(view, button);
             });
             var list = new SlotGrid(DismantleListScroll.content, DismantleListTemplate, SlotPitch, DismantleListScroll);
-            _list = new PickListView(list, DismantleCount, config.DismantleListColumns, config);
+            _list = new PickListView(list, DismantleCount, config.DismantleListColumns, config, looks);
             list.Attach(config.DismantleListColumns, config.DismantleListRows, (slot, view) =>
             {
                 slot.Attach(config, looks, tooltip, itemTooltip, _listTips, view);

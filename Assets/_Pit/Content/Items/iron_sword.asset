@@ -18,7 +18,7 @@ MonoBehaviour:
   FormerKeys: []
   Kind: 10
   MaxStack: 1
-  Price: 1500
+  Price: 40000
   IsSellable: 1
   Rarity: 0
   Equipment: 10
@@ -29,10 +29,10 @@ MonoBehaviour:
   Rank: 1
   Modifiers:
   - Stat: 10
-    Flat: 20
+    Flat: 22
     Percent: 0
   - Stat: 130
-    Flat: 7
+    Flat: 8
     Percent: 0
   MaxEnhancementLevel: 10
   EnhancementModifiers:

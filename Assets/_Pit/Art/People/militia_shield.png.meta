@@ -1,0 +1,2108 @@
+fileFormatVersion: 2
+guid: ce97677a6de25ab4cbc39053bb858546
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 6761500354139057100
+    second: militia_shield_0
+  - first:
+      213: 1855755713179476997
+    second: militia_shield_1
+  - first:
+      213: 4629180379191478557
+    second: militia_shield_2
+  - first:
+      213: 4588848523210824115
+    second: militia_shield_3
+  - first:
+      213: -3987138587447278743
+    second: militia_shield_4
+  - first:
+      213: 2778270681517473133
+    second: militia_shield_5
+  - first:
+      213: 3534107908528975193
+    second: militia_shield_6
+  - first:
+      213: 6685341368893864169
+    second: militia_shield_7
+  - first:
+      213: -4222850637101456378
+    second: militia_shield_8
+  - first:
+      213: 4677268676406732686
+    second: militia_shield_9
+  - first:
+      213: 2768745029663269761
+    second: militia_shield_10
+  - first:
+      213: -1576490401948910032
+    second: militia_shield_11
+  - first:
+      213: 542443394856679456
+    second: militia_shield_12
+  - first:
+      213: -2632295585707730345
+    second: militia_shield_13
+  - first:
+      213: -971583429095111175
+    second: militia_shield_14
+  - first:
+      213: 2487608548526731507
+    second: militia_shield_15
+  - first:
+      213: -6033008147420102545
+    second: militia_shield_16
+  - first:
+      213: 161374629059675116
+    second: militia_shield_17
+  - first:
+      213: 4724062764431886916
+    second: militia_shield_18
+  - first:
+      213: 197233872135116245
+    second: militia_shield_19
+  - first:
+      213: -6718267108984100530
+    second: militia_shield_20
+  - first:
+      213: -8313950696552026578
+    second: militia_shield_21
+  - first:
+      213: 4613733144216736493
+    second: militia_shield_22
+  - first:
+      213: -5225651923976185719
+    second: militia_shield_23
+  - first:
+      213: -1636343553837733040
+    second: militia_shield_24
+  - first:
+      213: 6941493567831387502
+    second: militia_shield_25
+  - first:
+      213: -1303779101612619052
+    second: militia_shield_26
+  - first:
+      213: 2660971986089727902
+    second: militia_shield_27
+  - first:
+      213: -3939001319078233212
+    second: militia_shield_28
+  - first:
+      213: -5097178448034347897
+    second: militia_shield_29
+  - first:
+      213: 7541748278010041687
+    second: militia_shield_30
+  - first:
+      213: -977667429863625268
+    second: militia_shield_31
+  - first:
+      213: -374417145025076384
+    second: militia_shield_32
+  - first:
+      213: 727555881548886608
+    second: militia_shield_33
+  - first:
+      213: 1192216972081747968
+    second: militia_shield_34
+  - first:
+      213: -6731140685288911578
+    second: militia_shield_35
+  - first:
+      213: 1043686943636236275
+    second: militia_shield_36
+  - first:
+      213: -8325775249720694441
+    second: militia_shield_37
+  - first:
+      213: 3700395124049698149
+    second: militia_shield_38
+  - first:
+      213: -3403796380665931112
+    second: militia_shield_39
+  - first:
+      213: -8888252987577881516
+    second: militia_shield_40
+  - first:
+      213: -6899274783448239341
+    second: militia_shield_41
+  - first:
+      213: -7507145895636334841
+    second: militia_shield_42
+  - first:
+      213: 6967948517393867096
+    second: militia_shield_43
+  - first:
+      213: -5439879919421238793
+    second: militia_shield_44
+  - first:
+      213: -35353770709820667
+    second: militia_shield_45
+  - first:
+      213: 2923268265660758922
+    second: militia_shield_46
+  - first:
+      213: 6412482840817612695
+    second: militia_shield_47
+  - first:
+      213: -406759532141098085
+    second: militia_shield_48
+  - first:
+      213: 3661226770959394168
+    second: militia_shield_49
+  - first:
+      213: -3239313407172873601
+    second: militia_shield_50
+  - first:
+      213: -8869278796160856478
+    second: militia_shield_51
+  - first:
+      213: -7089021999123389570
+    second: militia_shield_52
+  - first:
+      213: 8902229119415195504
+    second: militia_shield_53
+  - first:
+      213: -3570797702629554568
+    second: militia_shield_54
+  - first:
+      213: 7072628486644410672
+    second: militia_shield_55
+  - first:
+      213: 8120688438038601169
+    second: militia_shield_56
+  - first:
+      213: -7922768994278993550
+    second: militia_shield_57
+  - first:
+      213: 8343591858500602614
+    second: militia_shield_58
+  - first:
+      213: 2405539681454168391
+    second: militia_shield_59
+  - first:
+      213: 8178908285374914272
+    second: militia_shield_60
+  - first:
+      213: -2815557876119667770
+    second: militia_shield_61
+  - first:
+      213: 3187897415831541654
+    second: militia_shield_62
+  - first:
+      213: -8766079961554615939
+    second: militia_shield_63
+  - first:
+      213: -6155566110579510130
+    second: militia_shield_64
+  - first:
+      213: -8972513645181163858
+    second: militia_shield_65
+  - first:
+      213: -6327698305726433135
+    second: militia_shield_66
+  - first:
+      213: -2471685354658874250
+    second: militia_shield_67
+  - first:
+      213: 2203336255412919875
+    second: militia_shield_68
+  - first:
+      213: 5587060982540846100
+    second: militia_shield_69
+  - first:
+      213: -7413538786958963982
+    second: militia_shield_70
+  - first:
+      213: 2708759872084882612
+    second: militia_shield_71
+  - first:
+      213: 2036680312500204351
+    second: militia_shield_72
+  - first:
+      213: 3544474720659795043
+    second: militia_shield_73
+  - first:
+      213: -5258902057364754708
+    second: militia_shield_74
+  - first:
+      213: 5498264495150109489
+    second: militia_shield_75
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: militia_shield_one_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 23
+        width: 22
+        height: 22
+      alignment: 9
+      pivot: {x: 0.8636364, y: -0.045454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 77001439eb307ce4ea64f3888ad2ee54
+      internalID: -1066562501
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_idle_1
+      rect:
+        serializedVersion: 2
+        x: 131
+        y: 24
+        width: 22
+        height: 21
+      alignment: 9
+      pivot: {x: 0.8636364, y: -0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e329a559a7286834aa2a89e8b203df82
+      internalID: 1684192613
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 24
+        y: 23
+        width: 22
+        height: 22
+      alignment: 9
+      pivot: {x: 0.8636364, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 814c369b26a49a040a6b36664d4ee0c1
+      internalID: 1283478878
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_ready_0
+      rect:
+        serializedVersion: 2
+        x: 155
+        y: 24
+        width: 22
+        height: 21
+      alignment: 9
+      pivot: {x: 0.8636364, y: -0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ac9aaafd556cf944c9847e45ecf0d72d
+      internalID: -1675938939
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_ready_1
+      rect:
+        serializedVersion: 2
+        x: 179
+        y: 24
+        width: 22
+        height: 21
+      alignment: 9
+      pivot: {x: 0.8636364, y: -0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2ff9862e490393c42b22a9f93f6a9bd1
+      internalID: -1144167273
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 203
+        y: 24
+        width: 22
+        height: 21
+      alignment: 9
+      pivot: {x: 0.8636364, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c9fda5d8c997be047986b0b8190fbdf3
+      internalID: -1345920278
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_walk_0
+      rect:
+        serializedVersion: 2
+        x: 227
+        y: 24
+        width: 22
+        height: 21
+      alignment: 9
+      pivot: {x: 0.8636364, y: -0.0952381}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1d1d4904833689f4baeb28ec7e923b48
+      internalID: -1499862107
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_walk_1
+      rect:
+        serializedVersion: 2
+        x: 251
+        y: 24
+        width: 22
+        height: 21
+      alignment: 9
+      pivot: {x: 0.90909094, y: -0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 52c8c8386b9a3514ba8cbe009a410545
+      internalID: 1701728873
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_walk_2
+      rect:
+        serializedVersion: 2
+        x: 275
+        y: 24
+        width: 22
+        height: 21
+      alignment: 9
+      pivot: {x: 0.90909094, y: -0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 64c2f1aab5db70343bddc9cc02f3a098
+      internalID: -1806068902
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_walk_3
+      rect:
+        serializedVersion: 2
+        x: 299
+        y: 24
+        width: 22
+        height: 21
+      alignment: 9
+      pivot: {x: 0.8636364, y: -0.0952381}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ccfe583bcd6671644b171086e8e5691e
+      internalID: -1189397462
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_walk_4
+      rect:
+        serializedVersion: 2
+        x: 323
+        y: 24
+        width: 22
+        height: 21
+      alignment: 9
+      pivot: {x: 0.8181818, y: -0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4f6f7d346a00ef640bb83d261297df5f
+      internalID: -468492733
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_walk_5
+      rect:
+        serializedVersion: 2
+        x: 347
+        y: 24
+        width: 22
+        height: 21
+      alignment: 9
+      pivot: {x: 0.8181818, y: -0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 502a70f0395a1af4ab32e028f6a0bfcc
+      internalID: -1733737153
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 371
+        y: 24
+        width: 22
+        height: 21
+      alignment: 9
+      pivot: {x: 0.90909094, y: 0.0952381}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 40adf53ca5205a1418df70a6355c920e
+      internalID: 1624077816
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_die_1
+      rect:
+        serializedVersion: 2
+        x: 675
+        y: 1
+        width: 22
+        height: 20
+      alignment: 9
+      pivot: {x: 0.6363636, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 58c74b2b1787c1d46a8b4043dc0117ad
+      internalID: -1206122733
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_die_2
+      rect:
+        serializedVersion: 2
+        x: 395
+        y: 24
+        width: 22
+        height: 21
+      alignment: 9
+      pivot: {x: 0.18181819, y: 0.61904764}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2cfe5b775e52f464f8fe49dd7f78a35c
+      internalID: 1388027643
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_die_3
+      rect:
+        serializedVersion: 2
+        x: 699
+        y: 1
+        width: 22
+        height: 20
+      alignment: 9
+      pivot: {x: 0.13636364, y: 0.7}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bb2f506becb5131499f35388f3a04963
+      internalID: 1253852459
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 419
+        y: 24
+        width: 22
+        height: 21
+      alignment: 9
+      pivot: {x: 0.90909094, y: -0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9ade931fa6ff0554bbf6c4409287ece7
+      internalID: 2000631425
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 443
+        y: 24
+        width: 22
+        height: 21
+      alignment: 9
+      pivot: {x: 0.95454544, y: -0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b7637ae0e2b7b6945a8dc99675de935a
+      internalID: -1145525169
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 467
+        y: 24
+        width: 22
+        height: 21
+      alignment: 9
+      pivot: {x: 0.72727275, y: -0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b3ec7821239515e409b8e00fa1dd390c
+      internalID: -1114268865
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_attack_3
+      rect:
+        serializedVersion: 2
+        x: 24
+        y: 0
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 0.7619048, y: -0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 71ab4f68f8ab3b14190479784ad407cc
+      internalID: 994226341
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 491
+        y: 24
+        width: 22
+        height: 21
+      alignment: 9
+      pivot: {x: 0.8181818, y: -0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0913fc03c69d0bf4badd5503d30cc13a
+      internalID: -1231443514
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 515
+        y: 24
+        width: 22
+        height: 21
+      alignment: 9
+      pivot: {x: 0.3181818, y: -0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 362c4e6fd87c0c14c916eecd689c6cb9
+      internalID: 1367838976
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 539
+        y: 24
+        width: 22
+        height: 21
+      alignment: 9
+      pivot: {x: 0.3181818, y: -0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f3a275db898c1cf4f8dfa91a1c4a9645
+      internalID: 1661667681
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 563
+        y: 24
+        width: 22
+        height: 21
+      alignment: 9
+      pivot: {x: 0.3181818, y: -0.0952381}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5ec41e9fdf82d9d40b4dd418ab99dbad
+      internalID: -1701237674
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_cast_3
+      rect:
+        serializedVersion: 2
+        x: 587
+        y: 24
+        width: 22
+        height: 21
+      alignment: 9
+      pivot: {x: 0.3181818, y: -0.0952381}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5f2664636754b0e4ca562ffc15cdcd56
+      internalID: -1300852902
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_cast_4
+      rect:
+        serializedVersion: 2
+        x: 611
+        y: 24
+        width: 22
+        height: 21
+      alignment: 9
+      pivot: {x: 0.3181818, y: -0.0952381}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 033db7a1e606dfd428039d3da6badbf1
+      internalID: -218227106
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 635
+        y: 24
+        width: 22
+        height: 21
+      alignment: 9
+      pivot: {x: 0.3181818, y: -0.14285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bb5dd5cd32e047d41866c79c4583c6c6
+      internalID: -2001559779
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_cast_6
+      rect:
+        serializedVersion: 2
+        x: 47
+        y: 0
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 0.2857143, y: -0.14285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: df3f559a439683449901e3ec8f397e04
+      internalID: -449971800
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_cast_7
+      rect:
+        serializedVersion: 2
+        x: 70
+        y: 0
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 0.2857143, y: -0.14285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3f15c761cf7bfb54ba535304110068e0
+      internalID: 752171813
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_cast_8
+      rect:
+        serializedVersion: 2
+        x: 93
+        y: 0
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 0.2857143, y: -0.1904762}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 24bedaf2833474e4d9eb720704c073e6
+      internalID: -605347077
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_cast_9
+      rect:
+        serializedVersion: 2
+        x: 116
+        y: 0
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 0.2857143, y: -0.1904762}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c7d210ae7a61ce44bbd1194899f7430e
+      internalID: 32161117
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_cast_10
+      rect:
+        serializedVersion: 2
+        x: 139
+        y: 0
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 0.2857143, y: -0.1904762}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2e3c47f178df8a2478a4585829e7098d
+      internalID: 712770772
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_cast_11
+      rect:
+        serializedVersion: 2
+        x: 162
+        y: 0
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 0.2857143, y: -0.23809524}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bcdc43e8cd6b1744cad1d658320e0387
+      internalID: 409766588
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_cast_12
+      rect:
+        serializedVersion: 2
+        x: 185
+        y: 0
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 0.2857143, y: -0.23809524}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5600d78b55d55e747acd5ae039796a1d
+      internalID: -1006462220
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_cast_13
+      rect:
+        serializedVersion: 2
+        x: 208
+        y: 0
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 0.2857143, y: -0.23809524}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4db9cfbf38fa9d248915770b81e45b61
+      internalID: -334993345
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_cast_14
+      rect:
+        serializedVersion: 2
+        x: 231
+        y: 0
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 0.2857143, y: -0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ac14af1bdf9628f49890d3ae01806f88
+      internalID: 557281890
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_cast_15
+      rect:
+        serializedVersion: 2
+        x: 254
+        y: 0
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 0.2857143, y: -0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2ae68fe158829b942b9fd4a3ef315354
+      internalID: 2101034995
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_cast_16
+      rect:
+        serializedVersion: 2
+        x: 277
+        y: 0
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 0.2857143, y: -0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1e8d8686b9788ba43a2890d4ce3a9c6a
+      internalID: 571150549
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_cast_17
+      rect:
+        serializedVersion: 2
+        x: 300
+        y: 0
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 0.2857143, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bed05f3cf60b68a418f5dfd12c251875
+      internalID: 542489807
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_cast_18
+      rect:
+        serializedVersion: 2
+        x: 323
+        y: 0
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 0.2857143, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 72ae486c90d27f0419b8c945a87fe577
+      internalID: -1352950123
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_cast_19
+      rect:
+        serializedVersion: 2
+        x: 346
+        y: 0
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 0.2857143, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d8cb0c51680876942927948b44f77484
+      internalID: 1272978553
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_cast_20
+      rect:
+        serializedVersion: 2
+        x: 369
+        y: 0
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 0.2857143, y: -0.3809524}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 87eb46d9e5dfc3a4d96d1a186b977003
+      internalID: 1333087681
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_cast_21
+      rect:
+        serializedVersion: 2
+        x: 392
+        y: 0
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 0.2857143, y: -0.3809524}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3d94c4211cd4e614e8175a9d2d3b8dab
+      internalID: 1885483234
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_cast_22
+      rect:
+        serializedVersion: 2
+        x: 415
+        y: 0
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 0.2857143, y: -0.3809524}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3fc681808e951ce408053f43f499dbd6
+      internalID: -260335528
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_cast_23
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 23
+        width: 22
+        height: 22
+      alignment: 9
+      pivot: {x: 0.5, y: -0.3181818}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e069a4e9194d52b42ae7a8ccb505d498
+      internalID: 902862302
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_cast_24
+      rect:
+        serializedVersion: 2
+        x: 659
+        y: 24
+        width: 22
+        height: 21
+      alignment: 9
+      pivot: {x: 0.8181818, y: -0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0e48c3cc99dee334cb62f8ede165713c
+      internalID: -1064720037
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_cast_25
+      rect:
+        serializedVersion: 2
+        x: 438
+        y: 0
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 0.85714287, y: -0.1904762}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 314fa83e9493a6f4bb29697b9310ffce
+      internalID: 997463104
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_cast_26
+      rect:
+        serializedVersion: 2
+        x: 683
+        y: 24
+        width: 22
+        height: 21
+      alignment: 9
+      pivot: {x: 0.8636364, y: -0.0952381}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 013286b537d9c3544918a8ae36ffe099
+      internalID: -138505004
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 461
+        y: 0
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 1.0476191, y: -0.0952381}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c26a43d2cf9188946b511a77d0984b7a
+      internalID: 351704819
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 484
+        y: 0
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 1.1904762, y: -0.0952381}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a562b9a6df08e4547a6e6767236286d2
+      internalID: 1554919814
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 707
+        y: 24
+        width: 22
+        height: 21
+      alignment: 9
+      pivot: {x: 1.1818181, y: -0.0952381}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bfac24c263bea264694da8ed3fac89c9
+      internalID: 1179441268
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 731
+        y: 24
+        width: 22
+        height: 21
+      alignment: 9
+      pivot: {x: 1.0454545, y: -0.0952381}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5014b221191860a4582f84e6388272ce
+      internalID: 2001023634
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 755
+        y: 24
+        width: 22
+        height: 21
+      alignment: 9
+      pivot: {x: 0.90909094, y: -0.0952381}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6e97f51972feaab49b80ca46dcf074af
+      internalID: -1328467567
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 779
+        y: 24
+        width: 22
+        height: 21
+      alignment: 9
+      pivot: {x: 0.72727275, y: -0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bfb2eeec7c8d55242bbfe4babca30221
+      internalID: -1547852055
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 803
+        y: 24
+        width: 22
+        height: 21
+      alignment: 9
+      pivot: {x: 0.72727275, y: -0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a06bf541311a1114f8821108e48ae8d2
+      internalID: 891767652
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 827
+        y: 24
+        width: 22
+        height: 21
+      alignment: 9
+      pivot: {x: 0.8181818, y: -0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e985e009eb1370f4b8a977d2fe0db2ff
+      internalID: -1720045864
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 645
+        y: 0
+        width: 18
+        height: 21
+      alignment: 9
+      pivot: {x: 1.2222222, y: -0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 99c5adb1847ea5b4f93c44bd5266b3eb
+      internalID: 1251383579
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 23
+        width: 20
+        height: 22
+      alignment: 9
+      pivot: {x: 0.35, y: 0.045454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6a31f9aa820e3ce42867df27a8e9151a
+      internalID: 1822401046
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 118
+        y: 23
+        width: 11
+        height: 22
+      alignment: 9
+      pivot: {x: -0.8181818, y: -0.13636364}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c432a2b3d51007a4bb9ed415ac08612c
+      internalID: -1493499148
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 723
+        y: 2
+        width: 21
+        height: 19
+      alignment: 9
+      pivot: {x: 0.3809524, y: -0.47368422}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 050e2016e79e6b0459dc65879fbf7f8c
+      internalID: -516761250
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 665
+        y: 0
+        width: 8
+        height: 21
+      alignment: 9
+      pivot: {x: 2.375, y: -0.23809524}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1103759574c729546abdadaa434d313f
+      internalID: -2115074224
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 507
+        y: 0
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 1, y: -0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 39d796a88a2c8a048bf33986ee2a1ad4
+      internalID: -1628120959
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_spin_6
+      rect:
+        serializedVersion: 2
+        x: 851
+        y: 24
+        width: 22
+        height: 21
+      alignment: 9
+      pivot: {x: 0.8636364, y: -0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8250974019fa9b24daf701282e8228f0
+      internalID: -96065238
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 530
+        y: 0
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 0.9047619, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1ef71799ae4ba8e439323f703d515fec
+      internalID: -1955806085
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 875
+        y: 24
+        width: 22
+        height: 21
+      alignment: 9
+      pivot: {x: 0.95454544, y: -0.0952381}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e841268300697e943bb85872eb9ffc98
+      internalID: -951722089
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 899
+        y: 24
+        width: 22
+        height: 21
+      alignment: 9
+      pivot: {x: 1, y: -0.14285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7e45f79df580ec74189bbb895d9dfd30
+      internalID: 951040708
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 553
+        y: 0
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 0.71428573, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 698787baa1aa0334ba0ed790be978d7b
+      internalID: -2072109064
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 923
+        y: 24
+        width: 22
+        height: 21
+      alignment: 9
+      pivot: {x: 0.6818182, y: 0.0952381}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 452048ab7afb8e24ebd4d5c0f5d199e2
+      internalID: -1420943942
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 72
+        y: 23
+        width: 22
+        height: 22
+      alignment: 9
+      pivot: {x: 0.8181818, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f91d332c39a1752418f0eff8ac2b8b75
+      internalID: 1783023815
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 576
+        y: 0
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 0.8095238, y: -0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dc6073df4a9a29f4cb788a84661dd653
+      internalID: -1520543433
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 947
+        y: 24
+        width: 22
+        height: 21
+      alignment: 9
+      pivot: {x: 0.72727275, y: -0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: caed5c61478c04d439c87641730e2f4e
+      internalID: -101909560
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 971
+        y: 24
+        width: 22
+        height: 21
+      alignment: 9
+      pivot: {x: 0.77272725, y: -0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7e3d43fc228dd6f4f856791353adcc7d
+      internalID: -960162057
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_shout_0
+      rect:
+        serializedVersion: 2
+        x: 995
+        y: 24
+        width: 22
+        height: 21
+      alignment: 9
+      pivot: {x: 0.8636364, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ce96fec9c7bb35c47b4043c257e5e2df
+      internalID: -380459458
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 599
+        y: 0
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 0.9047619, y: -0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0b156bd810f918a42adbc5be42784e85
+      internalID: -1568600777
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 622
+        y: 0
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 0.95238096, y: -0.0952381}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: efa0c36ad19dd1249a38fb29b534e689
+      internalID: -1915885627
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_shield_one_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 22
+        height: 21
+      alignment: 9
+      pivot: {x: 0.95454544, y: -0.14285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3c3da7784a7a74249804478c5be3f929
+      internalID: -963172445
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 21cee1ca522afca41aed80f52ecc7139
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      militia_shield_one_handed_attack_0: 2000631425
+      militia_shield_one_handed_attack_1: -1145525169
+      militia_shield_one_handed_attack_2: -1114268865
+      militia_shield_one_handed_attack_3: 994226341
+      militia_shield_one_handed_attack_4: -1231443514
+      militia_shield_one_handed_cast_0: 1367838976
+      militia_shield_one_handed_cast_1: 1661667681
+      militia_shield_one_handed_cast_10: 712770772
+      militia_shield_one_handed_cast_11: 409766588
+      militia_shield_one_handed_cast_12: -1006462220
+      militia_shield_one_handed_cast_13: -334993345
+      militia_shield_one_handed_cast_14: 557281890
+      militia_shield_one_handed_cast_15: 2101034995
+      militia_shield_one_handed_cast_16: 571150549
+      militia_shield_one_handed_cast_17: 542489807
+      militia_shield_one_handed_cast_18: -1352950123
+      militia_shield_one_handed_cast_19: 1272978553
+      militia_shield_one_handed_cast_2: -1701237674
+      militia_shield_one_handed_cast_20: 1333087681
+      militia_shield_one_handed_cast_21: 1885483234
+      militia_shield_one_handed_cast_22: -260335528
+      militia_shield_one_handed_cast_23: 902862302
+      militia_shield_one_handed_cast_24: -1064720037
+      militia_shield_one_handed_cast_25: 997463104
+      militia_shield_one_handed_cast_26: -138505004
+      militia_shield_one_handed_cast_3: -1300852902
+      militia_shield_one_handed_cast_4: -218227106
+      militia_shield_one_handed_cast_5: -2001559779
+      militia_shield_one_handed_cast_6: -449971800
+      militia_shield_one_handed_cast_7: 752171813
+      militia_shield_one_handed_cast_8: -605347077
+      militia_shield_one_handed_cast_9: 32161117
+      militia_shield_one_handed_die_0: 1624077816
+      militia_shield_one_handed_die_1: -1206122733
+      militia_shield_one_handed_die_2: 1388027643
+      militia_shield_one_handed_die_3: 1253852459
+      militia_shield_one_handed_double_4: -1520543433
+      militia_shield_one_handed_double_5: -101909560
+      militia_shield_one_handed_double_6: -960162057
+      militia_shield_one_handed_heavy_0: -1955806085
+      militia_shield_one_handed_heavy_1: -951722089
+      militia_shield_one_handed_heavy_2: 951040708
+      militia_shield_one_handed_heavy_3: -2072109064
+      militia_shield_one_handed_heavy_4: -1420943942
+      militia_shield_one_handed_heavy_5: 1783023815
+      militia_shield_one_handed_idle_0: -1066562501
+      militia_shield_one_handed_idle_1: 1684192613
+      militia_shield_one_handed_idle_2: 1283478878
+      militia_shield_one_handed_ready_0: -1675938939
+      militia_shield_one_handed_ready_1: -1144167273
+      militia_shield_one_handed_ready_2: -1345920278
+      militia_shield_one_handed_shout_0: -380459458
+      militia_shield_one_handed_shout_1: -1568600777
+      militia_shield_one_handed_shout_2: -1915885627
+      militia_shield_one_handed_shout_3: -963172445
+      militia_shield_one_handed_spin_0: 1251383579
+      militia_shield_one_handed_spin_1: 1822401046
+      militia_shield_one_handed_spin_2: -1493499148
+      militia_shield_one_handed_spin_3: -516761250
+      militia_shield_one_handed_spin_4: -2115074224
+      militia_shield_one_handed_spin_5: -1628120959
+      militia_shield_one_handed_spin_6: -96065238
+      militia_shield_one_handed_sweep_0: 351704819
+      militia_shield_one_handed_sweep_1: 1554919814
+      militia_shield_one_handed_sweep_2: 1179441268
+      militia_shield_one_handed_sweep_3: 2001023634
+      militia_shield_one_handed_sweep_4: -1328467567
+      militia_shield_one_handed_sweep_5: -1547852055
+      militia_shield_one_handed_sweep_6: 891767652
+      militia_shield_one_handed_sweep_7: -1720045864
+      militia_shield_one_handed_walk_0: -1499862107
+      militia_shield_one_handed_walk_1: 1701728873
+      militia_shield_one_handed_walk_2: -1806068902
+      militia_shield_one_handed_walk_3: -1189397462
+      militia_shield_one_handed_walk_4: -468492733
+      militia_shield_one_handed_walk_5: -1733737153
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

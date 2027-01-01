@@ -53,7 +53,7 @@ namespace Pit.Sim.Items
 
                 if (stack.ItemId != request.ItemId)
                 {
-                    rejections.Reject("The slot no longer holds that item.");
+                    rejections.Reject(ItemRefusals.ItemGone);
                     continue;
                 }
 
