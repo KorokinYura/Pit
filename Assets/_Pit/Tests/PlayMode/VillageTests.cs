@@ -626,6 +626,8 @@ namespace Pit.Tests.PlayMode
             Time.timeScale = 1f;
             _fieldIndex = watched.Index;
             _heroGroup = watched.Group;
+            // The set before may have left the hero, who lived through it, near death.
+            _game.RestoreHealth(_heroGroup);
             _opponent = SpawnOpponent();
             SetZoom(container.Resolve<PresentationConfig>().DefaultZoom);
             container.Resolve<ISimCommandSender>().ObserveGroup(Entity.Null);
