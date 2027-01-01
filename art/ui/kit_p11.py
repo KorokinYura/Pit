@@ -66,7 +66,7 @@ def sprites():
 
 LINE = 12                                             # the scrolled details' step: every part sits on whole lines
 LINK, KIND = [171, 194, 219], [149, 160, 184]
-DETAILS_X, DETAILS_W, SCROLL_BAR_X = 182, 306, 308    # the details' column, and its scroll bar inside it
+DETAILS_X, DETAILS_W, SCROLL_BAR_X = 182, 306, 308    # the scrolled column, and its scroll bar right of it
 
 
 def text(x, y, color, **more):
@@ -80,14 +80,17 @@ def rows(y, count, pitch, h, **parts):
             "row": {"x": 2, "y": 2, "w": 156, "h": h, "pitch": pitch, "sprites": ["row", "row_hover", "row_selected"],
                     **parts},
             "scrollBar": {"x": 159, "y": 2, "w": 12, "h": view},
-            "empty": {"x": 0, "y": 8, "w": 158, "h": LINE, "align": "center", "color": "disabled", "text": "Nothing found."}}
+            "empty": {"x": 0, "y": 8, "w": 158, "h": LINE, "align": "center", "color": "disabled", "text": "Nothing found.",
+                      "note": "the one text for a search and a category without entries"}}
 
 
 def details(y, lines):
     return {"x": DETAILS_X, "y": y, "w": DETAILS_W, "h": lines * LINE, "step": LINE,
             "scrollBar": {"x": SCROLL_BAR_X, "y": 0, "w": 12, "h": lines * LINE},
             "note": "the scrolled column (PixelScroll, Step = step): its parts one under the other, each as many whole lines "
-                    "high as it says; the scroll bar only while the column is longer than h, its place always kept"}
+                    "high as it says, a text's lines 12 apart; the scroll bar stands beside the column, x and y from the "
+                    "column's top left, only while the column is longer than h, its place always kept; a part with nothing "
+                    "to say is left out, its header too"}
 
 
 def search(y):
@@ -120,7 +123,7 @@ def wiki_block():
                          "a closed one has no tooltip"},
         "link": {"color": LINK, "hover": "chosen", "note": "a name that leads to an open entry; '???' is colors.text.disabled"},
         "enemies": {"search": search(19), "list": rows(37, 15, 22, 20, name={"x": 6, **name}), "details": details(21, 29)},
-        "items": {"filter": {"x": 4, "y": 19, "pitch": 24, "note": "shop.filter's tabs, glyphs and tooltips, all eight"},
+        "items": {"filter": {"x": 4, "y": 19, "pitch": 24, "note": "shop.filter's tabs, glyphs and tooltips, all eight; no label, as forge.craft.filter"},
                   "search": search(43),
                   "list": rows(59, 11, 28, 24, slot=row_slot, name={"x": 28, **name, "h": 24}),
                   "details": details(45, 27)},
@@ -141,21 +144,29 @@ def wiki_block():
                       "note": "as many lines as the picture takes, or the stats when they are longer"},
         "itemHead": {"lines": 6, "slot": {"x": 0, "y": 0, "sprite": "slot_big", "back": "slot_big_back",
                                           "icon": {"x": 4, "y": 4, "w": 64, "h": 64}},
-                     "card": {"x": 80, "y": 0, "w": 226, "note": "the item card's text, wrapped to w, in its own colors"},
+                     "name": {"x": 80, "y": 0, "w": 226, "h": LINE, "note": "the item card's name and color; cut with an "
+                                                                            "ellipsis, whole in a FullNameTip"},
+                     "card": {"x": 80, "y": LINE, "w": 226, "lineH": LINE,
+                              "note": "the card's text under the name, wrapped to w, in its own colors"},
                      "note": "as many lines as the slot takes, or the card when it is longer"},
         "header": {"lines": 2, "x": 0, "y": 3, "w": DETAILS_W, "h": 18, "sprite": "row",
                    "label": text(6, 3, "hotkey"), "right": {"right": 6, "y": 3, "h": LINE, "color": "hotkey"},
-                   "enemy": ["Behavior", "Found in", "Drops", "One of these, rarely"],
-                   "item": ["Made at the forge", "Sold in the shop", "Dropped by", "Quests", "Used in"],
+                   "enemy": ["Behavior", "Helped by", "Found in", "Drops", "One of these, rarely"],
+                   "item": ["Made at the forge", "Sold in the shop", "Dropped by", "Quests", "Dismantling", "Used in"],
                    "note": "a part's header, two lines high with the room around it; right: 'Chance per kill' over Drops and "
                            "Dropped by, a rare list's chance over it ('?' while all of it is closed)"},
-        "lines": {"x": 6, "w": 294, "pitch": LINE, "color": "text", "value": {"right": 6, "color": "digits"},
-                  "note": "plain lines, a line each: behavior (wrapped), places, sellers with the price, who drops an item "
-                          "with the chance, quests, the recipes it is used in; an enemy's or an item's name is a link, a "
-                          "place's plain, '???' has no value"},
+        "lines": {"x": 6, "w": 294, "pitch": LINE, "color": "text", "value": {"right": 0, "color": "digits"},
+                  "dismantling": "Dismantling equipment gives it.",
+                  "noSource": {"text": "No known source.", "color": "disabled", "note": "right under the item's head"},
+                  "note": "plain lines: behavior (one wrapped text, 'Fights alone.' in it when nobody helps), then a line "
+                          "each: the helpers, places, the seller (no price, the card has it), who drops an item with the "
+                          "chance, quests, the recipes it is used in; an enemy's or an item's name is a link, a place's "
+                          "plain, a '???' too; the value of a closed enemy's drop is '?'"},
         "drops": {"lines": 2, "columns": 2, "pitchX": 154, "w": 152, "slot": {"x": 2, "y": 1}, "name": text(28, 6, LINK),
-                  "value": {"right": 2, "y": 6, "h": LINE, "color": "text", "closed": "disabled", "text": "?"},
-                  "note": "a drop with its chance, or a recipe's ingredient with its count ('x2'); the name cut with an "
-                          "ellipsis first, the value never"},
+                  "value": {"right": 2, "y": 6, "h": LINE, "color": "text", "closed": {"text": "?", "color": "disabled"},
+                            "widest": "x10-20  0.004%"},
+                  "note": "a drop with its chance ('30%'), before it its count when that can be more than one ('x1-2  30%'); "
+                          "or a recipe's ingredient with its count ('x2'); the name cut with an ellipsis first, whole in "
+                          "a FullNameTip, the value never"},
         "rare": {"lines": 2, "columns": 13, "pitchX": 23, "slot": {"x": 2, "y": 1},
                  "note": "the slots of a rare list, closed ones with '?'; a click on an open one opens its item"}}

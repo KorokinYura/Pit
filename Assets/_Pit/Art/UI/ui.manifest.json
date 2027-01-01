@@ -8119,7 +8119,8 @@
           "h": 12,
           "align": "center",
           "color": "disabled",
-          "text": "Nothing found."
+          "text": "Nothing found.",
+          "note": "the one text for a search and a category without entries"
         }
       },
       "details": {
@@ -8134,7 +8135,7 @@
           "w": 12,
           "h": 348
         },
-        "note": "the scrolled column (PixelScroll, Step = step): its parts one under the other, each as many whole lines high as it says; the scroll bar only while the column is longer than h, its place always kept"
+        "note": "the scrolled column (PixelScroll, Step = step): its parts one under the other, each as many whole lines high as it says, a text's lines 12 apart; the scroll bar stands beside the column, x and y from the column's top left, only while the column is longer than h, its place always kept; a part with nothing to say is left out, its header too"
       }
     },
     "items": {
@@ -8142,7 +8143,7 @@
         "x": 4,
         "y": 19,
         "pitch": 24,
-        "note": "shop.filter's tabs, glyphs and tooltips, all eight"
+        "note": "shop.filter's tabs, glyphs and tooltips, all eight; no label, as forge.craft.filter"
       },
       "search": {
         "x": 4,
@@ -8197,7 +8198,8 @@
           "h": 12,
           "align": "center",
           "color": "disabled",
-          "text": "Nothing found."
+          "text": "Nothing found.",
+          "note": "the one text for a search and a category without entries"
         }
       },
       "details": {
@@ -8212,7 +8214,7 @@
           "w": 12,
           "h": 324
         },
-        "note": "the scrolled column (PixelScroll, Step = step): its parts one under the other, each as many whole lines high as it says; the scroll bar only while the column is longer than h, its place always kept"
+        "note": "the scrolled column (PixelScroll, Step = step): its parts one under the other, each as many whole lines high as it says, a text's lines 12 apart; the scroll bar stands beside the column, x and y from the column's top left, only while the column is longer than h, its place always kept; a part with nothing to say is left out, its header too"
       }
     },
     "nothingChosen": {
@@ -8298,11 +8300,19 @@
           "h": 64
         }
       },
-      "card": {
+      "name": {
         "x": 80,
         "y": 0,
         "w": 226,
-        "note": "the item card's text, wrapped to w, in its own colors"
+        "h": 12,
+        "note": "the item card's name and color; cut with an ellipsis, whole in a FullNameTip"
+      },
+      "card": {
+        "x": 80,
+        "y": 12,
+        "w": 226,
+        "lineH": 12,
+        "note": "the card's text under the name, wrapped to w, in its own colors"
       },
       "note": "as many lines as the slot takes, or the card when it is longer"
     },
@@ -8327,6 +8337,7 @@
       },
       "enemy": [
         "Behavior",
+        "Helped by",
         "Found in",
         "Drops",
         "One of these, rarely"
@@ -8336,6 +8347,7 @@
         "Sold in the shop",
         "Dropped by",
         "Quests",
+        "Dismantling",
         "Used in"
       ],
       "note": "a part's header, two lines high with the room around it; right: 'Chance per kill' over Drops and Dropped by, a rare list's chance over it ('?' while all of it is closed)"
@@ -8346,10 +8358,16 @@
       "pitch": 12,
       "color": "text",
       "value": {
-        "right": 6,
+        "right": 0,
         "color": "digits"
       },
-      "note": "plain lines, a line each: behavior (wrapped), places, sellers with the price, who drops an item with the chance, quests, the recipes it is used in; an enemy's or an item's name is a link, a place's plain, '???' has no value"
+      "dismantling": "Dismantling equipment gives it.",
+      "noSource": {
+        "text": "No known source.",
+        "color": "disabled",
+        "note": "right under the item's head"
+      },
+      "note": "plain lines: behavior (one wrapped text, 'Fights alone.' in it when nobody helps), then a line each: the helpers, places, the seller (no price, the card has it), who drops an item with the chance, quests, the recipes it is used in; an enemy's or an item's name is a link, a place's plain, a '???' too; the value of a closed enemy's drop is '?'"
     },
     "drops": {
       "lines": 2,
@@ -8375,10 +8393,13 @@
         "y": 6,
         "h": 12,
         "color": "text",
-        "closed": "disabled",
-        "text": "?"
+        "closed": {
+          "text": "?",
+          "color": "disabled"
+        },
+        "widest": "x10-20  0.004%"
       },
-      "note": "a drop with its chance, or a recipe's ingredient with its count ('x2'); the name cut with an ellipsis first, the value never"
+      "note": "a drop with its chance ('30%'), before it its count when that can be more than one ('x1-2  30%'); or a recipe's ingredient with its count ('x2'); the name cut with an ellipsis first, whole in a FullNameTip, the value never"
     },
     "rare": {
       "lines": 2,
