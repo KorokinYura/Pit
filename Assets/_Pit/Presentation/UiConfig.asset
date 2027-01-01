@@ -401,10 +401,17 @@ MonoBehaviour:
       Text: 'Tavern: hire a companion'
       NeedsManual: 0
       Objective: 1
-    - Action: World/ToggleAuto
-      Text: 'Selected: autobattle'
+    - Action: World/Click
+      Text: Select your character
       NeedsManual: 0
       WorksInVillage: 1
+      UntilSelected: 1
+      Objective: 2
+    - Action: World/ToggleAuto
+      Text: Autobattle on and off
+      NeedsManual: 0
+      WorksInVillage: 1
+      NeedsSelected: 1
       Objective: 2
     - Action: Ui/OpenGroups
       Text: 'Groups: add and send'

@@ -214,7 +214,8 @@ namespace Pit.Tests.Content
                 (Chain[10], "Groups: Recall to village", QuestObjectiveKind.Visit),
                 (Chain[10], "Storehouse: take the weapon", QuestObjectiveKind.Visit),
                 (Chain[10], "Tavern: hire a companion", QuestObjectiveKind.Hire),
-                (Chain[10], "Selected: autobattle", QuestObjectiveKind.Visit),
+                (Chain[10], "Select your character", QuestObjectiveKind.Visit),
+                (Chain[10], "Autobattle on and off", QuestObjectiveKind.Visit),
                 (Chain[10], "Groups: add and send", QuestObjectiveKind.Visit),
             }));
         }

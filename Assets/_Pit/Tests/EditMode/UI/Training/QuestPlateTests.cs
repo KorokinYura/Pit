@@ -87,7 +87,7 @@ namespace Pit.Tests.UI.Training
             Frame();
 
             var shipped = Config.TrainingSteps[step];
-            var controls = shipped.Controls.Where(control => isInVillage ? !control.LeadsToVillage && !control.WhileGroupIsOut : !control.WorksInVillage).ToArray();
+            var controls = shipped.Controls.Where(control => isInVillage ? !control.LeadsToVillage && !control.WhileGroupIsOut && !control.NeedsSelected : !control.WorksInVillage).ToArray();
             Assert.That(View.Title.text, Is.EqualTo(shipped.Quest.DisplayName));
             Assert.That(Rows(View.Objectives), Is.EqualTo(shipped.Quest.Objectives.Count));
             Assert.That(ShownWords(), Is.EqualTo(controls.Select(control => control.Text)));
@@ -263,7 +263,7 @@ namespace Pit.Tests.UI.Training
             Begin(10, new int4(1, 0, 0, 0));
             Frame();
             Assert.That(_stage.ShownObjectives(), Is.EqualTo(new[] { ("Have 2 characters", "1/2"), ("Go to Fields together", "0/2") }));
-            Assert.That(ShownWords(), Is.EqualTo(new[] { "Storehouse: take the weapon", "Tavern: hire a companion", "Selected: autobattle", "Groups: add and send" }));
+            Assert.That(ShownWords(), Is.EqualTo(new[] { "Storehouse: take the weapon", "Tavern: hire a companion", "Select your character", "Groups: add and send" }));
 
             Panel.Sim.SendGroup(group, "fields");
             Begin(10, new int4(1, 1, 0, 0));
@@ -274,11 +274,11 @@ namespace Pit.Tests.UI.Training
             var companion = Panel.Sim.Hire("Mira", "warrior");
             Begin(10, new int4(2, 1, 0, 0));
             Frame();
-            Assert.That(ShownWords(), Is.EqualTo(new[] { "Groups: Recall to village", "Storehouse: take the weapon", "Selected: autobattle", "Groups: add and send" }), "hired, in the village, the hero out");
+            Assert.That(ShownWords(), Is.EqualTo(new[] { "Groups: Recall to village", "Storehouse: take the weapon", "Autobattle on and off", "Groups: add and send" }), "hired, in the village, the hero out");
 
             Panel.Sim.Recall(group);
             Frame();
-            Assert.That(ShownWords(), Is.EqualTo(new[] { "Storehouse: take the weapon", "Selected: autobattle", "Groups: add and send" }), "both in the village");
+            Assert.That(ShownWords(), Is.EqualTo(new[] { "Storehouse: take the weapon", "Select your character", "Groups: add and send" }), "both in the village");
 
             Panel.Sim.MoveMember(companion, group);
             Panel.Sim.SendGroup(group, "fields");
@@ -308,7 +308,36 @@ namespace Pit.Tests.UI.Training
 
             Recall();
             Frame();
-            Assert.That(ShownWords(), Is.EqualTo(new[] { "Storehouse: take the weapon", "Selected: autobattle", "Groups: add and send" }));
+            Assert.That(ShownWords(), Is.EqualTo(new[] { "Storehouse: take the weapon", "Select your character", "Groups: add and send" }));
+        }
+
+        /// <summary>The key switches the selected character, and nobody is selected in the village until the player does it: both lines share a row.</summary>
+        [Test]
+        public void TwoIsACompany_NobodySelected_SaysToSelect_ThenTheAutobattleKey()
+        {
+            Hire();
+            var companion = Panel.Sim.Hire("Mira", "warrior");
+            var group = GroupOfHero();
+            Recall();
+            Panel.Sim.Observe(Entity.Null);
+            Begin(10, new int4(2, 0, 0, 0));
+            Frame();
+            Assert.That(ShownWords(), Is.EqualTo(new[] { "Storehouse: take the weapon", "Select your character", "Groups: add and send" }), "nobody");
+
+            Assert.That(Panel.Selection.TrySelect(_hero), Is.True, "precondition");
+            Frame();
+            Assert.That(ShownWords(), Is.EqualTo(new[] { "Storehouse: take the weapon", "Autobattle on and off", "Groups: add and send" }), "the hero, on autobattle");
+
+            Panel.Sim.SetControlMode(companion, ControlMode.Manual);
+            Assert.That(Panel.Selection.TrySelect(companion), Is.True, "precondition");
+            Frame();
+            Assert.That(ShownWords(), Is.EqualTo(new[] { "Storehouse: take the weapon", "Autobattle on and off", "Groups: add and send" }), "the companion, by hand");
+
+            Assert.That(Panel.Selection.TrySelect(_hero), Is.True, "precondition");
+            Panel.Sim.SendGroup(group, "fields");
+            Frame();
+            Assert.That(Panel.Selection.Selected, Is.EqualTo(Entity.Null), "precondition: the selected one left the village");
+            Assert.That(ShownWords(), Is.EqualTo(new[] { "Groups: Recall to village", "Storehouse: take the weapon", "Select your character", "Groups: add and send" }), "nobody again");
         }
 
         /// <summary>Recall is said while any group is out, a wiped-out one nobody watches too, and goes with the visit.</summary>
@@ -319,15 +348,16 @@ namespace Pit.Tests.UI.Training
             var home = Panel.CreateGroup(1);
             Begin(10, new int4(2, 0, 0, 0));
             Frame();
-            Assert.That(ShownWords(), Is.EqualTo(new[] { "Groups: Recall to village", "Storehouse: take the weapon", "Selected: autobattle", "Groups: add and send" }), "the older one out");
+            Assert.That(ShownWords(), Is.EqualTo(new[] { "Groups: Recall to village", "Storehouse: take the weapon", "Autobattle on and off", "Groups: add and send" }), "the older one out, selected");
+            // The tallest it gets, two objectives and four controls: one at home and one out are two characters, so nothing is said of hiring.
+            AssertFits();
+            AssertOverTheWindows();
 
             Kill(_hero);
             Panel.Sim.Observe(home);
             Begin(10, new int4(2, 0, 0, 0));
             Frame();
-            Assert.That(ShownWords(), Is.EqualTo(new[] { "Groups: Recall to village", "Storehouse: take the weapon", "Selected: autobattle", "Groups: add and send" }), "it lies there, unwatched");
-
-            // The tallest it gets, two objectives and four controls: one at home and one out are two characters, so nothing is said of hiring.
+            Assert.That(ShownWords(), Is.EqualTo(new[] { "Groups: Recall to village", "Storehouse: take the weapon", "Select your character", "Groups: add and send" }), "it lies there, unwatched; nobody is selected");
             AssertFits();
             AssertOverTheWindows();
 
