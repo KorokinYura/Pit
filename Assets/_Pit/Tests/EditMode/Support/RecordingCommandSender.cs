@@ -94,6 +94,11 @@ namespace Pit.Tests.Support
             Sent.Add(new SentCommand(SentCommandKind.UseSlot, character, slot: slot, skillId: skillId, itemId: itemId, aim: aim));
         }
 
+        public void UseBagItem(Entity character, ContentId itemId, in SkillAim aim)
+        {
+            Sent.Add(new SentCommand(SentCommandKind.UseBagItem, character, itemId: itemId, aim: aim));
+        }
+
         public void SetControlMode(Entity character, ControlMode mode)
         {
             Sent.Add(new SentCommand(SentCommandKind.ControlMode, character, mode: mode));

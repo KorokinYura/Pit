@@ -6,6 +6,7 @@ using Pit.Presentation.Map;
 using Pit.Presentation.Roster;
 using Pit.Presentation.Units;
 using Pit.Sim.Content;
+using Pit.Sim.Roster;
 using Pit.Tests.Support;
 using Unity.Cinemachine;
 using Unity.Entities;
@@ -439,6 +440,50 @@ namespace Pit.Tests.Presentation
             Assert.That(_selection.Selected, Is.EqualTo(living), "precondition: the living member is selected");
             AssertTargetOnView(living);
             Assert.That(PictureOffTarget(), Is.LessThan(1e-3f), "the picture is there at once");
+        }
+
+        /// <summary>The dead member the player picked is shown where it lies, not the group's first body.</summary>
+        [Test]
+        public void LocationChange_DeadOnePicked_CameraAtItsBody()
+        {
+            var place = new float2(2.5f, 9.5f);
+            var wiped = WipedInCellar(new float2(9.5f, 8.5f), place);
+            DrawHeroInTheMiddle();
+            var picked = _sim.EntityManager.GetBuffer<GroupMemberEntry>(wiped)[1].Character;
+
+            _selection.Pick(picked);
+            _sim.Observe(wiped);
+            Draw(alpha: 1f);
+
+            Assert.That(_selection.Selected, Is.EqualTo(picked), "precondition: picked");
+            AssertTargetAt(place);
+            Assert.That(PictureOffTarget(), Is.LessThan(1e-3f), "the picture is there at once");
+        }
+
+        /// <summary>Selected in a location already watched, back to it after a pan, and with its unit once it is back.</summary>
+        [Test]
+        public void DeadOneSelected_CameraAtItsBody_ThenOnItsUnit()
+        {
+            var place = new float2(10.5f, 7.5f);
+            DrawHeroInTheMiddle();
+            _sim.RequestDamage(_hero, 100000);
+            _sim.Tick();
+            Draw(alpha: 1f);
+            PanBy(new float2(4f, 4f));
+
+            Assert.That(_selection.TrySelect(_hero), Is.True, "precondition: dead, selected");
+            Draw(alpha: 1f);
+            AssertTargetAt(place);
+
+            PanBy(new float2(4f, 4f));
+            _camera.Follow();
+            Draw(alpha: 1f);
+            AssertTargetAt(place);
+
+            _sim.Rejoin(_watched.Group);
+            Draw(alpha: 1f);
+            Assert.That(_bodies.Count, Is.Zero, "precondition: it is back");
+            AssertTargetOnView(_hero);
         }
 
         /// <summary>

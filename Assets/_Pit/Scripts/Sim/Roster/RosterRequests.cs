@@ -174,6 +174,18 @@ namespace Pit.Sim.Roster
     }
 
     /// <summary>
+    /// Uses one consumable of the character's own inventory by hand, on its skill bar or not, by the rules of
+    /// <see cref="UseSkillBarSlotRequest"/>, with which it is handled. It names the item alone: any stack of it will do, a locked one too.
+    /// </summary>
+    public struct UseBagItemRequest : IComponentData
+    {
+        public Entity Character;
+        public ContentId ItemId;
+        /// <summary>The dead member the player pointed at, for an item that raises one.</summary>
+        public SkillAim Aim;
+    }
+
+    /// <summary>
     /// Puts a non-basic class skill or a consumable item (never both) into a skill-bar slot, anywhere; both none clear
     /// it. The same skill or item in another slot moves here. A switched-on toggle left on no slot is switched off.
     /// </summary>

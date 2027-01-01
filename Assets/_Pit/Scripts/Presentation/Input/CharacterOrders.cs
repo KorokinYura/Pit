@@ -1,6 +1,7 @@
 using Pit.Commands;
 using Pit.Presentation.Map;
 using Pit.Sim.Combat;
+using Pit.Sim.Content;
 using Pit.Sim.Roster;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -79,6 +80,15 @@ namespace Pit.Presentation.Input
             {
                 _commands.UseSkillBarSlot(character, slot, seen.SkillId, seen.ItemId, aim);
             }
+        }
+
+        /// <summary>
+        /// Uses a consumable of the character's inventory once; <paramref name="aim"/> as for a slot. Sent for a character that takes
+        /// no orders too, unlike the rest: the click is on the item, so the simulation says why it isn't used.
+        /// </summary>
+        public void UseBagItem(Entity character, ContentId itemId, in SkillAim aim)
+        {
+            _commands.UseBagItem(character, itemId, aim);
         }
 
         /// <summary>Whether the character takes the player's orders: under manual control, a living unit of the watched group.</summary>

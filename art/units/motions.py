@@ -312,17 +312,20 @@ _STRIKES = {
     "bow": {"attack": (_SHOT, [2]), "power_shot": (_POWER_SHOT, [4])},
     "staff": {"attack": (_STAFF_SWING, [2]), "cast": (_STAFF_CAST, [WIND_UP])},
 }
+_SHIELDED = ("one_handed", "spear_shield")      # the sets a shield is held in: they have the clip of a block, which hits nobody
 _LOOPS = {"idle": (_idle, 4), "ready": (_ready, 4), "walk": (_walk, 6), "die": (_die, 4)}
 
 SETS = tuple(_STRIKES)
-CLIPS = {name: {**{clip: count for clip, (_, count) in _LOOPS.items()}, **{clip: len(poses) for clip, (poses, _) in _STRIKES[name].items()}, "shout": 5}
-         for name in SETS}
+CLIPS = {name: {**{clip: count for clip, (_, count) in _LOOPS.items()}, **{clip: len(poses) for clip, (poses, _) in _STRIKES[name].items()}, "shout": 5,
+                **({"block": len(_BLOCK_HANDS)} if name in _SHIELDED else {})} for name in SETS}
 HIT_FRAMES = {name: {**{clip: hits for clip, (_, hits) in _STRIKES[name].items()}, "shout": [2]} for name in SETS}
 
 
 def pose(name, clip, i):
     if clip in _LOOPS:
         return _LOOPS[clip][0](name, i)
+    if clip == "block":
+        return _block(name, i)
     return _shout(name)[i] if clip == "shout" else _STRIKES[name][clip][0][i]
 
 

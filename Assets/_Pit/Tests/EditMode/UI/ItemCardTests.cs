@@ -101,6 +101,8 @@ namespace Pit.Tests.UI
             Open(new ShownItem(_stage.Scroll, place: ItemPlace.Inventory));
             AssertBody("Scroll", "About the Scroll.", "Price 120", "Right click: enhance an item");
             Open(new ShownItem(_stage.Potion, place: ItemPlace.Inventory));
+            AssertBody("Consumable", "About the Potion.", "Price 120", "Right click: use");
+            Open(new ShownItem(_stage.Potion, place: ItemPlace.Stash));
             AssertBody("Consumable", "About the Potion.", "Price 120");
             Open(new ShownItem(_stage.Potion));
             AssertBody("Consumable", "About the Potion.", "Price 120");
@@ -195,7 +197,7 @@ namespace Pit.Tests.UI
         {
             Open(new ShownItem(_stage.RagePotion, place: ItemPlace.Inventory));
 
-            AssertBody("Consumable", "Physical attack +30%", "Duration 20 s", "Cooldown 3 s", "About the Rage potion.", "Price 120");
+            AssertBody("Consumable", "Physical attack +30%", "Duration 20 s", "Cooldown 3 s", "About the Rage potion.", "Price 120", "Right click: use");
         }
 
         /// <summary>

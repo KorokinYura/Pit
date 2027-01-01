@@ -23,7 +23,7 @@ class MotionsTests(unittest.TestCase):
             self.assertIn("power_shot" if name == "bow" else "cast", clips)
 
     def test_the_fight_stance_is_told_from_idle(self):
-        for name in (*BLADES, "bow"):  # the sets drawn so far
+        for name in (*BLADES, "spear", "bow"):
             rest, ready = motions.pose(name, "idle", 0), motions.pose(name, "ready", 0)
             moved = max(math.dist(rest.main_hand, ready.main_hand), math.dist(rest.off_hand, ready.off_hand))
             turned = abs(rest.main_way[0] - ready.main_way[0])
@@ -31,9 +31,22 @@ class MotionsTests(unittest.TestCase):
 
     def test_skills_with_motions_of_their_own(self):
         for name in motions.SETS:
-            for clip in ("sweep", "spin", "heavy", "double"):
+            for clip in ("spin", "heavy", "double"):
                 self.assertEqual(clip in motions.CLIPS[name], name in BLADES, (name, clip))
-            self.assertEqual("bash" in motions.CLIPS[name], name == "spear_shield")
+            self.assertEqual("sweep" in motions.CLIPS[name], name in (*BLADES, "spear_shield"), name)
+            for clip in ("bash", "thrust"):
+                self.assertEqual(clip in motions.CLIPS[name], name == "spear_shield", (name, clip))
+
+    def test_a_block_moves_the_shield_and_not_the_weapon(self):
+        """It is cut off at any moment, so it starts from the fight stance and ends near it."""
+        for name in motions.SETS:
+            self.assertEqual("block" in motions.CLIPS[name], name in ("one_handed", "spear_shield"), name)
+        for name in ("one_handed", "spear_shield"):
+            ready, poses = motions.pose(name, "ready", 0), [motions.pose(name, "block", i) for i in range(motions.CLIPS[name]["block"])]
+            self.assertEqual({(pose.main_hand, pose.main_way) for pose in poses}, {(ready.main_hand, ready.main_way)}, name)
+            moved = [math.dist(ready.off_hand, pose.off_hand) for pose in poses]
+            self.assertGreater(moved[0], 6, name)
+            self.assertLess(moved[-1], moved[0] * .6, name)
 
     def test_a_skill_strikes_unlike_the_basic_attack(self):
         for name in motions.SETS:
@@ -51,7 +64,7 @@ class MotionsTests(unittest.TestCase):
 
     def test_every_strike_has_a_hit(self):
         for name in motions.SETS:
-            self.assertEqual(set(motions.CLIPS[name]) - set(motions.HIT_FRAMES[name]), {"idle", "ready", "walk", "die"})
+            self.assertEqual(set(motions.CLIPS[name]) - set(motions.HIT_FRAMES[name]), {"idle", "ready", "walk", "die", *(("block",) if name in ("one_handed", "spear_shield") else ())})
 
     def test_a_cast_rises_evenly_until_just_before_its_blow(self):
         for name in motions.SETS:

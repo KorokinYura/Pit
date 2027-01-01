@@ -798,6 +798,22 @@ namespace Pit.Tests.UI
         }
 
         [Test]
+        public void ClickDeadMember_SelectsIt()
+        {
+            var group = _stage.Panel.CreateGroup(2, "arena");
+            var dead = _stage.Panel.Member(group, 1);
+            _stage.Sim.Observe(group);
+            _stage.Sim.RequestDamage(dead, 100000);
+            _stage.Sim.Tick();
+            _stage.OpenSettings(group);
+
+            _stage.Click(MemberRow(dead));
+            _stage.Panel.Refresh();
+
+            Assert.That(_stage.Panel.Selection.Selected, Is.EqualTo(dead));
+        }
+
+        [Test]
         public void ModeToggle_SendsTargetMode()
         {
             var group = _stage.Panel.CreateGroup(1);

@@ -336,6 +336,10 @@ namespace Pit.UI.Common
             {
                 AddHint(text, "Right click: enhance an item");
             }
+            else if (asset.Kind == ItemKind.Consumable && place == ItemPlace.Inventory)
+            {
+                AddHint(text, "Right click: use");
+            }
         }
 
         /// <summary>

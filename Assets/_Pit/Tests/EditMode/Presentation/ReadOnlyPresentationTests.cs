@@ -104,6 +104,13 @@ namespace Pit.Tests.Presentation
             Assert.That(RunWatchedField(withReads: true, killsMember: true, isManual: true, raisesMember: true), Is.EqualTo(RunWatchedField(withReads: false, killsMember: true, isManual: true, raisesMember: true)));
         }
 
+        /// <summary>A guard, green from the start: the same with the scroll, right-clicked in the hero's bag, so the bar reads it there.</summary>
+        [Test]
+        public void PresentationAndDebugReads_AScrollIsAimedFromTheBag_DoNotChangeSimulation()
+        {
+            Assert.That(RunWatchedField(withReads: true, killsMember: true, isManual: true, raisesMember: true, aimsFromBag: true), Is.EqualTo(RunWatchedField(withReads: false, killsMember: true, isManual: true, raisesMember: true, aimsFromBag: true)));
+        }
+
         /// <summary>
         /// A guard, green from the start: the hero is stunned, enemies are pushed and the hero charges while the bar and the skills
         /// window are drawn, so the reads of Stunned, Push and Charge change nothing either.
@@ -1541,7 +1548,7 @@ namespace Pit.Tests.Presentation
         /// A warrior on autobattle in the watched field; with reads, the whole presentation loop, the UI loop and the dev tools with
         /// the open Debug window run around every tick. The state hash at the end.
         /// </summary>
-        private ulong RunWatchedField(bool withReads, bool killsMember = false, bool isManual = false, bool readsLocations = false, bool readsPanel = false, bool readsWindow = false, bool readsSettings = false, bool hasHubGroup = false, bool hasEffect = false, bool readsInventory = false, bool readsSkillsAndStats = false, bool readsEnhancement = false, bool readsHandOver = false, bool readsPaths = false, bool wearsSet = false, bool showsDetails = false, bool aims = false, bool raisesMember = false, string? unitSkill = null, bool hasControl = false)
+        private ulong RunWatchedField(bool withReads, bool killsMember = false, bool isManual = false, bool readsLocations = false, bool readsPanel = false, bool readsWindow = false, bool readsSettings = false, bool hasHubGroup = false, bool hasEffect = false, bool readsInventory = false, bool readsSkillsAndStats = false, bool readsEnhancement = false, bool readsHandOver = false, bool readsPaths = false, bool wearsSet = false, bool showsDetails = false, bool aims = false, bool raisesMember = false, string? unitSkill = null, bool hasControl = false, bool aimsFromBag = false)
         {
             using var sim = new SimTestWorld(wearsSet ? new ClothSetContent().Create() : aims ? BurstingShot() : raisesMember ? new ReviveContent().Add(new TestContent().Create()) : unitSkill != null ? UnitSkills() : hasControl ? ControlSkills() : WithSoldier(), seed: 3);
             using var rig = new PresentationRig();
@@ -1628,6 +1635,12 @@ namespace Pit.Tests.Presentation
                     sim.SetControlMode(member, ControlMode.Manual);
                 }
 
+                var scroll = new ContentId(ReviveContent.Scroll);
+                if (aimsFromBag)
+                {
+                    sim.Put(bag, 3, ReviveContent.Scroll, 1);
+                }
+
                 if (readsPaths)
                 {
                     container.Resolve<GameSettings>().Paths = PathDisplay.All;
@@ -1653,6 +1666,7 @@ namespace Pit.Tests.Presentation
                 int mostNames = 0;
                 int mostRising = 0;
                 int picks = 0;
+                int bagAims = 0;
                 int outlines = 0;
                 int names = 0;
                 int rings = 0;
@@ -1758,7 +1772,12 @@ namespace Pit.Tests.Presentation
                         {
                             var cursor = rig.ToScreen(rig.FigureMiddle(lying));
                             var aiming = container.Resolve<Aiming>();
-                            if (!aiming.IsOn)
+                            if (aimsFromBag && container.Resolve<WorldPointer>().HasBodyToRaise())
+                            {
+                                container.Resolve<BagUse>().Use(hero, scroll);
+                                bagAims += aiming.IsFromBag(hero, scroll) ? 1 : 0;
+                            }
+                            else if (!aimsFromBag && !aiming.IsOn)
                             {
                                 // For the next frame, as the cursor.
                                 aiming.Begin(hero, 0, new SkillBarSlot { SkillId = new ContentId(ReviveContent.Resurrection) });
@@ -1917,6 +1936,7 @@ namespace Pit.Tests.Presentation
                     if (raisesMember)
                     {
                         Assert.That(picks, Is.GreaterThan(0), "the body was under the cursor");
+                        Assert.That(bagAims > 0, Is.EqualTo(aimsFromBag), "the scroll was aimed from the bag");
                         Assert.That(names, Is.GreaterThan(0), "and named by the aimed slot");
                         Assert.That(rings, Is.GreaterThan(0), "whose reach was drawn");
                         Assert.That(outlines, Is.GreaterThan(0), "and outlined");

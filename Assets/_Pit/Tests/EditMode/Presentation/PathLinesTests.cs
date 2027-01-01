@@ -92,6 +92,23 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
+        public void DeadOneSelected_NoLine_OthersStayWithAll()
+        {
+            WalkBoth();
+            _sim.RequestDamage(_hero, 100000);
+            _sim.Tick();
+            Draw(1f);
+            Assert.That(_selection.TrySelect(_hero), Is.True, "precondition");
+
+            Draw(1f);
+            Assert.That(_lines.Count, Is.Zero, "Selected: it walks nowhere");
+
+            _settings.Paths = PathDisplay.All;
+            Draw(1f);
+            Assert.That((_lines.Count, _lines.TryGet(_member, out _)), Is.EqualTo((1, true)));
+        }
+
+        [Test]
         public void HubView_NoLines()
         {
             _settings.Paths = PathDisplay.All;

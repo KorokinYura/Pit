@@ -18,7 +18,8 @@ from people_art import SHEETS, STACK, Posed
 from preview_people import Wardrobe
 
 CLOTHES = ["cloth_gloves", "cloth_boots", "cloth_cloak", "cloth_cloak_over", "beard_full", "iron_helmet"]
-HELD = {"one_handed": ["iron_sword", "wooden_shield"], "dual": ["iron_sword", "iron_sword_offhand"], "two_handed": ["great_axe"], "bow": ["short_bow"], "staff": ["tall_staff"]}
+HELD = {"one_handed": ["iron_sword", "wooden_shield"], "dual": ["iron_sword", "iron_sword_offhand"], "two_handed": ["great_axe"], "spear": ["old_spear"], "spear_shield": ["greywatch_spear", "wooden_shield"],
+        "bow": ["short_bow"], "staff": ["tall_staff"]}
 FRAMES = [frame for frame in motions.frames() if frame[0] in people_art.SETS]
 
 

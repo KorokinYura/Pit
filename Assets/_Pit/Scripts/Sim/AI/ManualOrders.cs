@@ -11,13 +11,12 @@ using Unity.Mathematics;
 namespace Pit.Sim.AI
 {
     /// <summary>
-    /// A manually controlled character follows its ManualOrder, after a skill-bar slot used by hand that waits in it
-    /// (TryHandUse), for which it walks up to the one or the point the player named (TryWalkToUse).
-    /// Orders ignore the character's SearchRadius.
-    /// An attack order on an enemy that cannot be reached keeps trying until the target dies or leaves; a move order
-    /// ends on arrival or when no path leads to the point; a follow order goes on until the ally dies or
-    /// leaves; an approach order ends beside its NPC, where the character talks to it, at its passage, which its group then
-    /// goes through (both Arrivals), or where a move order would; a use ends when no path leads to its target.
+    /// A manually controlled character follows its ManualOrder, after a skill-bar slot or a consumable of the bag used by hand
+    /// that waits in it (TryHandUse), for which it walks up to the one or the point the player named (TryWalkToUse). Orders
+    /// ignore the character's SearchRadius. An attack order on an enemy that cannot be reached keeps trying until the target
+    /// dies or leaves; a move order ends on arrival or when no path leads to the point; a follow order goes on until the ally
+    /// dies or leaves; an approach order ends beside its NPC, where the character talks to it, at its passage, which its group
+    /// then goes through (both Arrivals), or where a move order would; a use ends when no path leads to its target.
     /// </summary>
     internal struct ManualOrders
     {
@@ -113,13 +112,13 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// The skill-bar slot used by hand that waits in the order: a busy character (BusyUnits) keeps it waiting; once it is
-        /// free, its skill (an item's use skill) is used at the place the player pointed at (an aimed skill:
-        /// SkillBlob.IsAimed; with nobody needed there), on the living enemy or ally the player named
+        /// The skill-bar slot or the bag's consumable used by hand that waits in the order: a busy character (BusyUnits) keeps
+        /// it waiting; once it is free, its skill (an item's use skill) is used at the place the player pointed at (an aimed
+        /// skill: SkillBlob.IsAimed; with nobody needed there), on the living enemy or ally the player named
         /// (SkillBlob.TakesNamedUnit), on the dead member it named, or, for a skill that goes at once, on the target
         /// HandUseTarget picks. Whoever the player named is binding; a use that names nothing for a skill that needs it never
-        /// waits here (HandUseRefusal.IsUnaimed). While the one or the point (NeedsPoint) it named is out of reach, or its
-        /// line or a charge's way to it blocked, the character walks there (TryWalkToUse), unless an order came after the use
+        /// waits here (HandUseRefusal.IsUnaimed). While the one or the point (NeedsPoint) it named is out of reach, or its line
+        /// or a charge's way to it blocked, the character walks there (TryWalkToUse), unless an order came after the use
         /// (UseWalk.Forbidden). True when it is used or walked for in this tick, so nothing else is done. With its skill gone,
         /// not usable by then (HandUseRefusal, asked in every tick of the walk too), no target, no way there, or refused by
         /// SkillHits.CollectStartTargets (IsStartRefused), as the swing start asks it in the same tick, it is refused with the

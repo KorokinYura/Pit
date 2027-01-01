@@ -48,8 +48,8 @@ namespace Pit.UI.Common
         }
 
         /// <summary>
-        /// Selects a character where it is (in a location the camera follows it again), watching its group or the hub
-        /// first when they aren't; a dead one is only looked at.
+        /// Selects a character, a dead one too, where it is (in a location the camera follows it again), watching its group or
+        /// the hub first when they aren't.
         /// </summary>
         public void ShowCharacter(Entity character)
         {
@@ -72,12 +72,12 @@ namespace Pit.UI.Common
         {
             if (group.IsInHub)
             {
-                ShowInHub(member.IsDead ? Entity.Null : member.Character);
+                ShowInHub(member.Character);
             }
             else if (!IsWatched(group.Group))
             {
                 _commands.ObserveGroup(group.Group);
-                Pick(member.IsDead ? Entity.Null : member.Character);
+                Pick(member.Character);
             }
             else if (_selection.TrySelect(member.Character))
             {
