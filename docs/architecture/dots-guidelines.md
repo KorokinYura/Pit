@@ -103,7 +103,8 @@ FixedStepSimulationSystemGroup
   SimResolveGroup    apply effects (first) → permanent stats (equipment, passives) and pushes → stat recalculation →
                      mana restores → damage (heals first) → calls for help → death → health of enemies led out → finding passages
   SimRewardGroup     kill rewards (first) → loot drops → enemy death → character death → level-ups → reentering a location;
-                     quest progress after rewards, before enemy death; despawn last
+                     quest progress and recording the enemies met and killed after rewards, before enemy death; at the end
+                     recording the items found, then despawn
 PresentationSystemGroup
   none of ours: presentation runs in PresentationLoop at PreLateUpdate ([presentation-rules.md](guidelines/presentation-rules.md))
 ```

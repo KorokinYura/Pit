@@ -19,5 +19,6 @@ namespace Pit.UI.Windowing
         Debug = 120,
         /// <summary>What an NPC says; a talk opens it (NpcTalks).</summary>
         Npc = 130,
+        Wiki = 140,
     }
 }

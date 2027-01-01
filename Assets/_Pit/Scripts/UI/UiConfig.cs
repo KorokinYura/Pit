@@ -1,6 +1,7 @@
 using Pit.ContentAssets;
 using Pit.Presentation;
 using Pit.Sim.Content;
+using Pit.Sim.Stats;
 using Pit.UI.BottomBar;
 using Pit.UI.Common;
 using Pit.UI.GroupPanel;
@@ -246,6 +247,16 @@ namespace Pit.UI
         [Min(1)]
         public int QuestRows = 11;
 
+        [Header("Wiki window")]
+        [Tooltip("A name that leads to an open entry (manifest wiki.link); under the pointer it has the chosen color.")]
+        public Color LinkColor;
+        [Tooltip("The enemies list's rows shown at once, scrolled by whole rows (manifest wiki.enemies.list.rows); only these rows have views.")]
+        [Min(1)]
+        public int WikiEnemyRows = 15;
+        [Tooltip("The items list's rows shown at once, scrolled by whole rows (manifest wiki.items.list.rows); only these rows have views.")]
+        [Min(1)]
+        public int WikiItemRows = 11;
+
         [Header("Forge window")]
         [Tooltip("The forge's recipe list's rows shown at once, scrolled by whole rows (manifest forge.craft.list.rows); only these rows have views.")]
         [Min(1)]
@@ -308,6 +319,20 @@ namespace Pit.UI
                 if (entry.Building == building)
                 {
                     return entry.Name;
+                }
+            }
+
+            return "";
+        }
+
+        /// <summary>A stat's name in <see cref="StatLines"/>; empty for a stat they leave out.</summary>
+        public string NameOf(StatType stat)
+        {
+            foreach (var line in StatLines)
+            {
+                if (line.Stat == stat)
+                {
+                    return line.Name;
                 }
             }
 

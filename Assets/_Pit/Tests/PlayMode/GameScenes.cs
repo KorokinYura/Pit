@@ -19,6 +19,7 @@ using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Discovery;
 using Pit.Sim.Items;
 using Pit.Sim.Locations;
 using Pit.Sim.Navigation;
@@ -432,6 +433,25 @@ namespace Pit.Tests.PlayMode
                     changed[i].Temperament = before[i];
                 }
             };
+        }
+
+        /// <summary>
+        /// Writes what the player has met and found straight into the world, as a setup step. The caller invokes what it returns,
+        /// which puts back what was there.
+        /// </summary>
+        public Action WriteDiscoveries(MetEnemy[] met, FoundDrop[] drops, FoundItem[] items)
+        {
+            var entityManager = World.EntityManager;
+            entityManager.CompleteAllTrackedJobs();
+            using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<Discoveries>());
+            var lists = query.GetSingletonEntity();
+            var metBefore = entityManager.GetBuffer<MetEnemy>(lists, true).AsNativeArray().ToArray();
+            var dropsBefore = entityManager.GetBuffer<FoundDrop>(lists, true).AsNativeArray().ToArray();
+            var itemsBefore = entityManager.GetBuffer<FoundItem>(lists, true).AsNativeArray().ToArray();
+            entityManager.GetBuffer<MetEnemy>(lists).CopyFrom(met);
+            entityManager.GetBuffer<FoundDrop>(lists).CopyFrom(drops);
+            entityManager.GetBuffer<FoundItem>(lists).CopyFrom(items);
+            return () => WriteDiscoveries(metBefore, dropsBefore, itemsBefore);
         }
 
         /// <summary>Whether a living enemy of the location goes for somebody in the newest tick (EnemyTarget): without one nobody fights there.</summary>
