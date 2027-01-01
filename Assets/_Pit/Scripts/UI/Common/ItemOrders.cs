@@ -8,8 +8,8 @@ namespace Pit.UI.Common
 {
     /// <summary>
     /// The items' orders from every window. A slot that gave or took an item in a move takes no further move until a tick
-    /// has handled that one, so a double click sends one; a slot's lock and a character's unloading wait in the same way,
-    /// each only for itself. An attempt to enhance waits in its own window.
+    /// has handled that one, so a double click sends one; a slot's lock, a character's unloading and a
+    /// recipe's learning wait in the same way, each only for itself. An attempt to enhance waits in its own window.
     /// </summary>
     public sealed class ItemOrders
     {
@@ -18,6 +18,7 @@ namespace Pit.UI.Common
             Move,
             Lock,
             Unload,
+            Learn,
         }
 
         private readonly EntityManager _entityManager;
@@ -62,6 +63,16 @@ namespace Pit.UI.Common
             {
                 Hold(Order.Lock, container, slot);
                 _commands.SetLock(container, slot, item, isLocked);
+            }
+        }
+
+        /// <summary>The player learns the recipe an item teaches, which uses one of it up.</summary>
+        public void Learn(in DragPayload item)
+        {
+            if (IsStill(item) && !IsHeld(Order.Learn, item.Container, item.Slot))
+            {
+                Hold(Order.Learn, item.Container, item.Slot);
+                _commands.LearnRecipe(item.Container, item.Slot, item.ItemId);
             }
         }
 

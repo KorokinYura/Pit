@@ -89,7 +89,7 @@ namespace Pit.Tests.UI
             _view = Object.Instantiate(ui.Config.GroupPanelPrefab, ui.Canvas.transform, false);
             _view.Attach(ui.Config, bar.Assets, bar.Parts.Facts, bar.Tooltip, ((RectTransform)ui.Config.BottomBarPrefab.transform).rect.height);
             var focus = new RosterFocus(Sim.World, bar.Roster, bar.Watched, bar.Selection, _stage.Camera, bar.Orders);
-            _panel = new GroupPanelController(_view, bar.Roster, new QuestsReader(Sim.World, bar.Assets), bar.Watched, new SendableLocations(Sim.World, bar.Assets), focus, bar.Orders, _windows, bar.Controls, bar.Keys, bar.Aiming, bar.Strike);
+            _panel = new GroupPanelController(_view, bar.Roster, new QuestsReader(Sim.World, bar.Assets), bar.Watched, bar.Selection, new SendableLocations(Sim.World, bar.Assets), focus, bar.Orders, _windows, bar.Controls, bar.Keys, bar.Aiming, bar.Strike);
             Draw();
         }
 
@@ -220,6 +220,25 @@ namespace Pit.Tests.UI
             Assert.That(_stage.Bar.Selection.Selected, Is.EqualTo(Member));
             Assert.That(_stage.Aiming.IsOn, Is.False, "another character");
             Assert.That(_stage.Bar.Orders.Sent, Is.Empty);
+        }
+
+        /// <summary>A dead one is somebody else too: the aiming ends, and nothing is said.</summary>
+        [Test]
+        public void AimedAtNoAlly_ClickOnDeadMembersEntry_SelectsIt([Values(Nothing, Plain, Circle)] int slot)
+        {
+            _stage.Fall((Member, new float2(2.5f, 5.5f)));
+            Aim(slot);
+
+            ClickEntry(Member);
+            Draw(Soon);
+
+            Assert.That(_stage.Bar.Selection.Selected, Is.EqualTo(Member));
+            Assert.That(_stage.Aiming.IsOn, Is.False);
+            Assert.That(_stage.Reason, Is.Null);
+            Assert.That(_stage.Bar.Orders.Sent, Is.Empty);
+
+            _stage.Press(Mend);
+            Assert.That(_stage.Aiming.IsOn, Is.False, "a dead one aims nothing");
         }
 
         [Test]
@@ -562,7 +581,7 @@ namespace Pit.Tests.UI
         {
             _stage.Draw(seconds);
             _highlight.Sync();
-            _panel.Refresh();
+            _panel.Refresh(_stage.Now);
         }
 
         private MemberEntryView Entry(Entity character)

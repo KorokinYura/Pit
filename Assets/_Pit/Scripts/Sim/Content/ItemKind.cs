@@ -12,5 +12,7 @@ namespace Pit.Sim.Content
         SkillBook = 50,
         /// <summary>A drop good only sold to the shop or brought to a quest that asks for it; no use, no crafting, no equipment.</summary>
         Trophy = 60,
+        /// <summary>Teaches the player one recipe (<see cref="ItemBlob.TaughtRecipeId"/>); one is used up when it is learned.</summary>
+        Recipe = 70,
     }
 }

@@ -211,7 +211,9 @@ namespace Pit.Tests.PlayMode
         private void SetGold(long gold)
         {
             using var query = _game.World.EntityManager.CreateEntityQuery(ComponentType.ReadWrite<PlayerWallet>());
-            query.SetSingleton(new PlayerWallet { Gold = gold, FreeHires = query.GetSingleton<PlayerWallet>().FreeHires });
+            var wallet = query.GetSingleton<PlayerWallet>();
+            wallet.Gold = gold;
+            query.SetSingleton(wallet);
         }
 
         /// <summary>One game world, the default one, and the player loop runs it.</summary>

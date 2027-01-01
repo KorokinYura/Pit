@@ -47,6 +47,7 @@ namespace Pit.UI.Common
                     return ItemCategory.Consumables;
                 case ItemKind.Scroll:
                 case ItemKind.SkillBook:
+                case ItemKind.Recipe:
                     return ItemCategory.ScrollsAndBooks;
                 case ItemKind.Resource:
                 case ItemKind.Part:

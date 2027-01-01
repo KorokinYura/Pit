@@ -59,9 +59,13 @@ namespace Pit.UI.BottomBar
 
         public ObservableData<BottomBarSnapshot> Snapshot { get; } = new ObservableData<BottomBarSnapshot>(new BottomBarSnapshot());
 
+        /// <summary>Whether the last <see cref="Read"/> walked: what <see cref="TryReadItem"/> says may have changed with it.</summary>
+        public bool HasWalked { get; private set; }
+
         /// <summary>Call after <see cref="RosterReader.Read"/> of the same frame.</summary>
         public void Read()
         {
+            HasWalked = false;
             var character = _selection.Selected;
             _isWalkDue |= _roster.HasWalked || character != _readCharacter;
             if (!_isWalkDue)
@@ -72,17 +76,15 @@ namespace Pit.UI.BottomBar
             _next.Clear();
             if (IsReadable(character))
             {
-                if (!_clock.TryGetSingleton<SimClock>(out var clock)
-                    || !_content.TryGetSingleton<ContentDatabase>(out var content)
-                    || !_rules.TryGetSingleton<CombatRules>(out var rules)
-                    || !_config.TryGetSingleton<SimConfig>(out var config))
+                if (!TryReadOwner(character, out var owner))
                 {
                     return;
                 }
 
-                Fill(character, clock.Tick, config.TicksPerSecond, content.Blob, rules);
+                Fill(character, owner);
             }
 
+            HasWalked = true;
             _isWalkDue = false;
             _readCharacter = character;
             if (_next.IsSameAs(Snapshot.Value))
@@ -93,6 +95,22 @@ namespace Pit.UI.BottomBar
             var previous = Snapshot.Value;
             Snapshot.Set(_next);
             _next = previous;
+        }
+
+        /// <summary>
+        /// One consumable as a slot of this character's bar would show it, on the bar or not, for a use from the bag; read now, whoever
+        /// is selected. False when the character or the baked content is missing.
+        /// </summary>
+        public bool TryReadItem(Entity character, ContentId itemId, out BottomBarSlot slot)
+        {
+            slot = default;
+            if (!IsReadable(character) || !TryReadOwner(character, out var owner))
+            {
+                return false;
+            }
+
+            slot = ReadSlot(new SkillBarSlot { ItemId = itemId }, owner);
+            return true;
         }
 
         /// <summary>Whether it still exists and has everything the bar shows.</summary>
@@ -110,15 +128,41 @@ namespace Pit.UI.BottomBar
                 && _entityManager.HasBuffer<ActiveToggle>(character);
         }
 
-        private void Fill(Entity character, uint tick, int ticksPerSecond, BlobAssetReference<ContentBlob> content, in CombatRules rules)
+        /// <summary>What a readable character's slots are read from; false while the baked content is missing.</summary>
+        private bool TryReadOwner(Entity character, out SlotOwner owner)
         {
-            var stats = _entityManager.GetComponentData<FinalStats>(character).Value;
+            owner = default;
+            if (!_clock.TryGetSingleton<SimClock>(out var clock)
+                || !_content.TryGetSingleton<ContentDatabase>(out var content)
+                || !_rules.TryGetSingleton<CombatRules>(out var rules)
+                || !_config.TryGetSingleton<SimConfig>(out var config))
+            {
+                return false;
+            }
+
+            owner.Tick = clock.Tick;
+            owner.TicksPerSecond = config.TicksPerSecond;
+            owner.Content = content.Blob;
+            owner.Rules = rules;
+            owner.Stats = _entityManager.GetComponentData<FinalStats>(character).Value;
+            (owner.Health, owner.MaxHealth, owner.IsFallen) = _health.Read(character);
+            (owner.Mana, owner.MaxMana) = _mana.Read(character);
+            owner.IsStunned = default(SkillUseCheck).IsStunned(_entityManager, character);
+            owner.User = default(SkillUseCheck).UserOf(_entityManager, character, _assets, ref content.Blob.Value);
+            owner.Cooldowns = new SkillCooldownEditor(_entityManager.GetBuffer<SkillCooldown>(character, true));
+            owner.Inventory = new InventoryEditor(_entityManager.GetBuffer<InventorySlot>(character, true), content.Blob);
+            owner.Known = _entityManager.GetBuffer<KnownSkill>(character, true);
+            owner.SwitchedOn = _entityManager.GetBuffer<ActiveToggle>(character, true);
+            return true;
+        }
+
+        private void Fill(Entity character, in SlotOwner owner)
+        {
             _next.Character = character;
             _next.Id = _entityManager.GetComponentData<PersistentId>(character).Value;
             _next.Name = _entityManager.GetComponentData<CharacterName>(character).Value;
-            bool isFallen;
-            (_next.Health, _next.MaxHealth, isFallen) = _health.Read(character);
-            (_next.Mana, _next.MaxMana) = _mana.Read(character);
+            (_next.Health, _next.MaxHealth) = (owner.Health, owner.MaxHealth);
+            (_next.Mana, _next.MaxMana) = (owner.Mana, owner.MaxMana);
             if (_roster.Snapshot.Value.TryFindCharacter(character, out var listed))
             {
                 _next.Level = listed.Level;
@@ -127,29 +171,25 @@ namespace Pit.UI.BottomBar
             }
 
             _next.Mode = _entityManager.GetComponentData<Control>(character).Mode;
-            bool isStunned = default(SkillUseCheck).IsStunned(_entityManager, character);
-            var user = default(SkillUseCheck).UserOf(_entityManager, character, _assets, ref content.Value);
-            var gear = user.Gear;
-            _next.User = user;
-
-            var bar = _entityManager.GetBuffer<SkillBarSlot>(character, true);
-            var cooldowns = new SkillCooldownEditor(_entityManager.GetBuffer<SkillCooldown>(character, true));
-            var inventory = new InventoryEditor(_entityManager.GetBuffer<InventorySlot>(character, true), content);
-            var known = _entityManager.GetBuffer<KnownSkill>(character, true);
-            var switchedOn = _entityManager.GetBuffer<ActiveToggle>(character, true);
-            for (int i = 0; i < bar.Length; i++)
+            _next.User = owner.User;
+            foreach (var slot in _entityManager.GetBuffer<SkillBarSlot>(character, true))
             {
-                var slot = bar[i];
-                bool isItem = !slot.ItemId.IsNone;
-                int count = isItem ? inventory.CountOf(slot.ItemId) : 0;
-                var usedSkill = content.Value.UsedSkill(slot.SkillId, slot.ItemId);
-                int skill = usedSkill.IsNone ? -1 : content.Value.FindSkill(usedSkill);
-                int level = LevelOf(skill, isItem, known, content);
-                float cooldownLeft = CooldownLeft(usedSkill, skill, level, cooldowns, tick, content, rules, stats);
-                var availability = default(SkillUseCheck).Check(ref content.Value, usedSkill, level, slot.ItemId, count, gear, _next.Mana);
-                bool isHeld = default(SkillUseCheck).IsHeldByStun(ref content.Value, usedSkill, isStunned);
-                _next.Slots.Add(new BottomBarSlot(slot.SkillId, slot.ItemId, slot.IsLooped, _looks.RoleOf(slot.SkillId), cooldownLeft, SecondsLeft(usedSkill, cooldowns, tick, ticksPerSecond), count, availability, isHeld, level, ToggleOf(skill, switchedOn, isFallen, ref content.Value)));
+                _next.Slots.Add(ReadSlot(slot, owner));
             }
+        }
+
+        private BottomBarSlot ReadSlot(in SkillBarSlot slot, in SlotOwner owner)
+        {
+            ref var content = ref owner.Content.Value;
+            bool isItem = !slot.ItemId.IsNone;
+            int count = isItem ? owner.Inventory.CountOf(slot.ItemId) : 0;
+            var usedSkill = content.UsedSkill(slot.SkillId, slot.ItemId);
+            int skill = usedSkill.IsNone ? -1 : content.FindSkill(usedSkill);
+            int level = LevelOf(skill, isItem, owner.Known, owner.Content);
+            float cooldownLeft = CooldownLeft(usedSkill, skill, level, owner.Cooldowns, owner.Tick, owner.Content, owner.Rules, owner.Stats);
+            var availability = default(SkillUseCheck).Check(ref content, usedSkill, level, slot.ItemId, count, owner.User.Gear, owner.Mana);
+            bool isHeld = default(SkillUseCheck).IsHeldByStun(ref content, usedSkill, owner.IsStunned);
+            return new BottomBarSlot(slot.SkillId, slot.ItemId, slot.IsLooped, _looks.RoleOf(slot.SkillId), cooldownLeft, SecondsLeft(usedSkill, owner.Cooldowns, owner.Tick, owner.TicksPerSecond), count, availability, isHeld, level, ToggleOf(skill, owner.SwitchedOn, owner.IsFallen, ref content));
         }
 
         /// <summary>
@@ -208,6 +248,27 @@ namespace Pit.UI.BottomBar
             ref var used = ref content.Value.Skills[skill];
             int length = rules.CalculateCooldownTicks(used.AtLevel(level).CooldownTicks, false, stats.AttackSpeed);
             return length > 0 ? math.saturate((float)(readyTick - tick) / length) : 0f;
+        }
+
+        /// <summary>What every slot of one character is read from: once per character, not per slot.</summary>
+        private struct SlotOwner
+        {
+            public uint Tick;
+            public int TicksPerSecond;
+            public BlobAssetReference<ContentBlob> Content;
+            public CombatRules Rules;
+            public StatBlock Stats;
+            public int Health;
+            public int MaxHealth;
+            public bool IsFallen;
+            public int Mana;
+            public int MaxMana;
+            public bool IsStunned;
+            public SkillUser User;
+            public SkillCooldownEditor Cooldowns;
+            public InventoryEditor Inventory;
+            public DynamicBuffer<KnownSkill> Known;
+            public DynamicBuffer<ActiveToggle> SwitchedOn;
         }
     }
 }

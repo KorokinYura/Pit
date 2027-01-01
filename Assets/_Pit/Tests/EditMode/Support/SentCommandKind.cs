@@ -20,5 +20,6 @@ namespace Pit.Tests.Support
         Stop = 120,
         /// <summary>The NPC is the command's Target.</summary>
         Approach = 130,
+        UseBagItem = 140,
     }
 }

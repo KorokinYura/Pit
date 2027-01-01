@@ -26,7 +26,7 @@ namespace Pit.Tests.UI
         {
             _stage = new UiStage();
             _assets = new ContentAssetIndex(new ShippedContent().LoadCatalog());
-            _looks = new SlotLooks(_assets, Config);
+            _looks = new SlotLooks(_assets, Config, new KnownRecipes(_stage.World));
         }
 
         [TearDown]

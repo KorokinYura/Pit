@@ -205,7 +205,7 @@ When a looped slot is needed:
 
 - **The leader** is the first member in the group's order. **[Yura]** Only those alive in the location count: when it falls or leaves, the next one leads at once. A manual character leads only when it is first.
 - A member that can't walk to its leader searches and stands on its own. **[Yura]**
-- A member back with Rejoin first walks to its group; until it is there, the first living member not on its way back leads. **[Yura]** On its way it fights as a member in defend, whatever the mode.
+- A member back with Rejoin first walks to its group; until it is there, the first living member not on its way back leads. **[Yura]** **[builder]** So does one who joins out there.
 
 ### Unreachable target
 

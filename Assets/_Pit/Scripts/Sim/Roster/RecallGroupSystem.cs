@@ -11,8 +11,8 @@ using Unity.Entities;
 namespace Pit.Sim.Roster
 {
     /// <summary>
-    /// Brings a group back to the hub instantly: living members stop being units, are no longer on their way back after a
-    /// Rejoin (Rejoining), lose modifiers from active effects (permanent ones stay), get their stats recalculated and
+    /// Brings a group back to the hub instantly: living members stop being units, are no longer on their way to
+    /// the group (Rejoining), lose modifiers from active effects (permanent ones stay), get their stats recalculated and
     /// keep their toggles switched on, none asleep (ActiveToggle); fallen members come back with them, fallen no more, their
     /// bodies gone (FallenMembers.Raise), also those that were getting up (ReviveSystem), and their toggles awake too.
     /// The group itself is kept. Refused while the hub isn't open (OpenedLocation). Requests are handled in group PersistentId order; a second request for a group recalled

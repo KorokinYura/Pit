@@ -170,11 +170,12 @@ Harness unless "built game" is named; ms; pairs "a / b" in Conditions order are 
 | Two inventories | `WindowsTickFrameP99CeilingMs` 38; `FrameCeilingMs` | 13.23 / 24.01 | 2026-12-28, d64046df | the same run |
 | Every M1-M3 window | `WindowsTickFrameP99CeilingMs` 38; `FrameCeilingMs` | 15.05 / 25.84; at 97ccc814, not in the full suite, 16.38 / 28.52 | 2026-12-28, d64046df | the same run |
 | Every path | `PathsTickFrameP99CeilingMs` 33; `FrameCeilingMs` | 12.97 / 21.33 | 2026-12-28, d64046df | the same run |
+| All by hand, attacked | `TickFrameP99CeilingMs`; `FrameCeilingMs` | 14.31 / 23.02 | 2027-01-01, 4ccadd43 | 1920×1080, alone |
 | Opening frames | printed | hero's inventory 35.54, warrior's 27.98, skills + stats + groups 34.09, enhancement 15.24; groups window 19.26 | 2026-12-12, 800d69d | 1920×1080, single frames, whole suite, editor and Medal closed |
 | Reopening frames from the pools | printed | medians: hero's inventory 23.25, warrior's 20.54, skills + stats + groups 23.68, enhancement 18.80; max 32.64 | 2026-12-12, 2a34504 | 1920×1080, 10 reopenings, whole suite, one run, not a baseline |
 
 **What it means for later work:**
-- No ceiling holds any of the five sets at `MaxZoom` [Yura: the test sets `DefaultZoom`]; there every window open took up to 16.82 ms and every path up to 16.32 ms per tick frame on average.
+- No ceiling holds the first five sets at `MaxZoom` [Yura: the test sets `DefaultZoom`]; there every window took up to 16.82 ms and every path up to 16.32 ms per tick frame on average.
 - The p99 ceilings are about 1.5 × the highest p99 of full runs at 1366×768, partly at `MaxZoom` [Yura OK'd them], so they are loose at 1920×1080 and `DefaultZoom`.
 - [Yura] Only 1920×1080 is measured, with 500 steady tick frames for a window or paths set, so p99 is the 5th slowest frame: compare with older runs only at this size, and the p99 with care.
 - The PlayMode tests share one loaded game: every window open read 16.75 and 16.82 ms (red) with the camera left at `MaxZoom` by `BigFieldTests` and 14.20 alone; a test that depends on the zoom sets it and puts it back.
@@ -321,7 +322,6 @@ All on Yura's PC, the EditMode harness, ms per tick as average / p99 / worst; tw
 | `LateSavesTests.FiveSlots_ReadForTheMenu_Printed`, once as the menu opens | printed | 88 to 90 ms, worst 129.0 ms | 2026-12-29, - | five of 441 KB (33 characters, full stash); Mono, not quiet |
 | Autosave in `VillageTests`, stash window | - | 25.70 ms of a 32.30 ms frame; with 10 000 slots 235 to 242 ms | 2026-12-18, - | full stash of 1000 plain stacks, 640×480 |
 | Autosave in `GroupPanelFieldTests`, every M1 to M3 window open | - | 75.50 ms of 83.92 ms; highest seen 87.73 ms of 97.15 ms | 2026-12-18, - | eight groups of four and the hero, 1366×768 |
-| Autosave in `GroupPanelFieldTests`, paths drawn | - | 18.27 ms of 27.39 ms | 2026-12-18, - | same roster, 1920×1080 |
 
 **What it means for later work:**
 - A late game's autosave is a hitch the player sees; a save grows with the roster and the stash, and the full-stash figure is no upper bound, since it held no enhanced items.
@@ -331,7 +331,7 @@ All on Yura's PC, the EditMode harness, ms per tick as average / p99 / worst; tw
 
 | Atlas | Ceiling | Last value | When, commit | Conditions |
 |---|---|---|---|---|
-| `UnitsAtlas.spriteatlasv2` (throwaway script) | 1 page (`LooksTests.UnitSprites_OnOnePage`) | 6644 sprites on 1 page, 4096×2048 RGBA32, 32 MB, 71 % full (rectangles with padding); limited to 2048 it was 2 pages, 18 MB, and drew no faster: brawl's tick frames 15.96 ± 0.05 ms on 2 pages, 15.63 ± 0.17 on 1 in the harness, main thread 7.15 on both built, the same draw calls (be817575) | 2026-12-31, - | StandaloneWindows64, padding 2 |
+| `UnitsAtlas.spriteatlasv2` (throwaway script) | 1 page (`LooksTests.UnitSprites_OnOnePage`) | 9120 sprites on 1 page, 4096×4096 RGBA32, 64 MB, 46 % full (rectangles with padding); at 6644 sprites a smaller page limit drew no faster: brawl's tick frames 15.96 ± 0.05 ms on 2 pages of 2048, 15.63 ± 0.17 on 1 of 4096×2048 in the harness, main thread 7.15 on both built (be817575) | 2027-01-01, - | StandaloneWindows64, padding 2 |
 | `HitsAtlas.spriteatlasv2` (throwaway script) | no effect split (`HitArtImportTests.SpellSheets_EachOnOnePage`) | 1189 sprites on 1 page, 4096×2048 RGBA32, 32 MB, 54 % full | 2026-12-29, - | |
 
 ## Balance report memory (`BalanceReport`)

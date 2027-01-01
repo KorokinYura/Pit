@@ -60,7 +60,7 @@ namespace Pit.Sim.Roster
             var commands = new EntityCommandBuffer(Allocator.Temp);
             var rejections = new CommandRejections(commands);
             var characters = new CharacterFactory(commands, content, SystemAPI.GetSingleton<StatRules>());
-            var rule = new HireRule();
+            var rule = new HireRule(config.CharacterLimit);
 
             bool hasBegun = !_characters.IsEmpty;
             var requests = OrderRequests();
@@ -81,7 +81,7 @@ namespace Pit.Sim.Roster
                 }
 
                 ref var characterClass = ref content.Value.Classes[classIndex];
-                economy.PayHire(ref wallet, 0);
+                economy.PayHire(ref wallet);
                 var stats = leveling.CalculateBaseStats(characterClass.BaseStats, characterClass.GrowthPerLevel, 1);
                 var character = characters.CreateNew(ids.Allocate(), default(CharacterNames).Trim(request.Name), ref characterClass, stats, request.Look, config, decisions);
                 commands.SetComponent(character, new Control { Mode = ControlMode.Manual });

@@ -15,8 +15,8 @@ namespace Pit.UI.Common
         private readonly StringBuilder _body = new StringBuilder();
         private RectTransform? _hovered;
         private RectTransform? _over;
-        // The selected character's set pieces as written, for an item of no one's that counts them.
-        private uint _selectedSets;
+        // What its text takes from elsewhere, as written.
+        private uint _textVersion;
         private EquipmentSlotKind _kind;
         private ShownItem _item;
         private IItemTipLines? _lines;
@@ -41,7 +41,7 @@ namespace Pit.UI.Common
         {
             _hovered = hovered;
             _over = over;
-            _selectedSets = _text.SelectedSetsVersion;
+            _textVersion = _text.VersionOf(item);
             _kind = kind;
             _item = item;
             _lines = lines;
@@ -77,12 +77,12 @@ namespace Pit.UI.Common
         }
 
         /// <summary>
-        /// Every frame, after the selected character's set pieces were read: the shown tooltip of an item of no one's in a set
-        /// follows them while the pointer rests on its slot.
+        /// Every frame, after the selected character's set pieces and the known recipes were read: the shown tooltip of an
+        /// item that says something of them (<see cref="ItemText.VersionOf"/>) follows while the pointer rests on its slot.
         /// </summary>
         public void Sync()
         {
-            if (_hovered != null && _over != null && _tooltip.Hovered == _hovered && _text.CountsSelected(_item) && _text.SelectedSetsVersion != _selectedSets)
+            if (_hovered != null && _over != null && _tooltip.Hovered == _hovered && _text.VersionOf(_item) != _textVersion)
             {
                 Show(_hovered, _over, _item, _kind, _lines, _view);
             }

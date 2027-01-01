@@ -419,6 +419,69 @@ namespace Pit.Tests.Save
         }
 
         /// <summary>
+        /// How many were ever hired is loaded as saved, and never fewer than the characters there are: a save from before it has as
+        /// many as its characters, and a broken one no fewer.
+        /// </summary>
+        [TestCase(5, 5)]
+        [TestCase(null, 2)]
+        [TestCase(1, 2)]
+        [TestCase(-3, 2)]
+        public void Load_HiredCount(int? saved, int expected)
+        {
+            var json = JObject.Parse(_serializer.Serialize(SaveOf(world =>
+            {
+                world.Hire("a", "warrior");
+                world.Hire("b", "warrior");
+            })));
+            Assert.That((int)json[nameof(SaveGame.HiredCount)]!, Is.EqualTo(2), "precondition: written");
+            json[nameof(SaveGame.HiredCount)] = saved;
+            if (saved == null)
+            {
+                json.Remove(nameof(SaveGame.HiredCount));
+            }
+
+            using var sim = LoadedWorld(json.ToString(), out var report);
+
+            Assert.That(sim.HiredCount, Is.EqualTo(expected));
+            Assert.That(report.Warnings, Is.Empty);
+        }
+
+        /// <summary>A save none of whose characters loads begins a new game, whose first character is free again.</summary>
+        [Test]
+        public void Load_NoCharacterLeft_HiredCountStartsAgain()
+        {
+            var save = SaveOf(world => world.Hire("a", "warrior"));
+            save.Characters[0].ClassId = 12345;
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
+
+            Assert.That((sim.CountEntitiesWith<Character>(), sim.HiredCount), Is.EqualTo((0, 0)));
+            Assert.That(report.Warnings, Is.Not.Empty);
+        }
+
+        /// <summary>More characters than the limit all load; only hiring is refused.</summary>
+        [Test]
+        public void Load_MoreThanTheCharacterLimit_AllLoad_HireRefused()
+        {
+            var save = SaveOf(world =>
+            {
+                for (int i = 0; i < 4; i++)
+                {
+                    world.Hire($"hero{i}", "warrior");
+                }
+            });
+            using var sim = new SimTestWorld(ticks: 1);
+            sim.CharacterLimit = 3;
+            var report = new SaveLoader().Load(sim.World, save);
+
+            Assert.That(report.Warnings, Is.Empty);
+            Assert.That(sim.CountEntitiesWith<Character>(), Is.EqualTo(4));
+            sim.Hire("one more", "warrior");
+            Assert.That(sim.RejectionReasons(), Is.EqualTo(new[] { RosterRefusals.TooMany }));
+            Assert.That(sim.CountEntitiesWith<Character>(), Is.EqualTo(4));
+        }
+
+        /// <summary>
         /// Yura, 2026-12-06: cooldowns survive save and load. Slash is 40 ticks from ready at the save and still is after
         /// the load (the clock is restored); battle cry, ready before the save, is not written and stays ready.
         /// </summary>
@@ -1446,6 +1509,33 @@ namespace Pit.Tests.Save
             Assert.That(members, Is.EqualTo(new[] { sim.FindCharacter("a"), sim.FindCharacter("c"), sim.FindCharacter("b") }));
         }
 
+        /// <summary>Saved on its way to its group; after the load nobody is on the way and it stands with the others.</summary>
+        [Test]
+        public void JoinedMemberOnItsWay_RoundTripWithItsGroup()
+        {
+            var save = SaveOf(world =>
+            {
+                world.DisableDecisions();
+                var (a, b) = (world.Hire("a", "warrior"), world.Hire("b", "warrior"));
+                var group = world.CreateGroup(b);
+                world.SendGroup(group, "arena");
+                world.Teleport(b, new float2(8.5f, 8.5f));
+                world.MoveMember(a, group);
+                Assert.That(world.EntityManager.IsComponentEnabled<Rejoining>(a), Is.True, "precondition: on its way");
+            });
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
+            sim.Tick(2);
+
+            Assert.That(report.Warnings, Is.Empty);
+            var (joined, other) = (sim.FindCharacter("a"), sim.FindCharacter("b"));
+            var members = sim.EntityManager.GetBuffer<GroupMemberEntry>(GroupOf(sim, "a")).AsNativeArray().ToArray().Select(member => member.Character);
+            Assert.That(members, Is.EqualTo(new[] { other, joined }));
+            Assert.That(sim.EntityManager.GetComponentData<Group>(GroupOf(sim, "a")).Location, Is.EqualTo(sim.GetLocation("arena")));
+            Assert.That(sim.EntityManager.HasComponent<LocalTransform>(joined), Is.True);
+            Assert.That(sim.EntityManager.IsComponentEnabled<Rejoining>(joined), Is.False);
+        }
+
         [Test]
         public void GroupName_RoundTrip()
         {
@@ -1950,6 +2040,40 @@ namespace Pit.Tests.Save
             sim.Tick(2);
             sim.EntityManager.SetHealth(sim.FindCharacter("a"), 10);
             Assert.That(sim.SkillsSwung(healer, 30), Has.Member(new ContentId(HealerContent.Heal)));
+        }
+
+        /// <summary>The fang's shield gave way to the boarhide one: one in the stash, in a bag, in a hand or sold is the new one, and comes back for the price it was sold for.</summary>
+        [Test]
+        public void OldSave_FangShield_IsABoarhideShield()
+        {
+            const int soldFor = 777;
+            var content = new ShippedContent().Create();
+            var save = SaveOf(world => world.Hire("a", "warrior"), content);
+            save.Gold = 1000;
+            save.Stash.Clear();
+            var hero = save.Characters[0];
+            int offHand = default(EquipmentLayout).SlotOf(EquipmentSlotKind.OffHand);
+            hero.Equipment.RemoveAll(slot => slot.Slot == offHand);
+            hero.Equipment.Add(new EquipmentSlotRecord { Slot = offHand, ItemId = Id("fang_shield") });
+            hero.Inventory.Clear();
+            hero.Inventory.Add(new ItemSlotRecord { Slot = 0, ItemId = Id("fang_shield"), Count = 1 });
+            save.Stash.Add(new ItemSlotRecord { Slot = 0, ItemId = Id("fang_shield"), Count = 1 });
+            save.Buyback.Add(new BuybackRecord { ItemId = Id("fang_shield"), Count = 1, Price = soldFor });
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), content, out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            var character = sim.FindCharacter("a");
+            var shield = new ContentId("boarhide_shield");
+            Assert.That(sim.EntityManager.GetBuffer<EquipmentSlot>(character)[offHand].ItemId, Is.EqualTo(shield), "in the hand");
+            Assert.That(sim.EntityManager.GetBuffer<InventorySlot>(character)[0].ItemId, Is.EqualTo(shield), "in the bag");
+            Assert.That(sim.EntityManager.GetBuffer<InventorySlot>(sim.Stash)[0].ItemId, Is.EqualTo(shield), "in the stash");
+            Assert.That(sim.BuybackList.Select(sale => (sale.ItemId, sale.Price)), Is.EqualTo(new[] { (shield, (long)soldFor) }), "sold");
+
+            sim.Buyback(0);
+
+            Assert.That(sim.RejectionReasons(), Is.Empty);
+            Assert.That((sim.Gold, sim.CountOf(sim.Stash, "boarhide_shield")), Is.EqualTo((1000L - soldFor, 2)));
         }
 
         [Test]

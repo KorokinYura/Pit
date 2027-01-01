@@ -1,0 +1,2814 @@
+fileFormatVersion: 2
+guid: d0f0b95973f058f448701656e8489ef8
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 2640861600139158358
+    second: militia_greatsword_0
+  - first:
+      213: 3737455907452717582
+    second: militia_greatsword_1
+  - first:
+      213: -491536843054399265
+    second: militia_greatsword_2
+  - first:
+      213: 1439359354557748451
+    second: militia_greatsword_3
+  - first:
+      213: 604737327920616283
+    second: militia_greatsword_4
+  - first:
+      213: -3367251259831869796
+    second: militia_greatsword_5
+  - first:
+      213: -893045378697104824
+    second: militia_greatsword_6
+  - first:
+      213: 5482505917403212727
+    second: militia_greatsword_7
+  - first:
+      213: -2932238369065563951
+    second: militia_greatsword_8
+  - first:
+      213: 6001492631099710057
+    second: militia_greatsword_9
+  - first:
+      213: -3420591049383926281
+    second: militia_greatsword_10
+  - first:
+      213: 8569523386849750554
+    second: militia_greatsword_11
+  - first:
+      213: 8834491132738863486
+    second: militia_greatsword_12
+  - first:
+      213: 4394906340830056330
+    second: militia_greatsword_13
+  - first:
+      213: 2102936134729618882
+    second: militia_greatsword_14
+  - first:
+      213: -2296199406574566242
+    second: militia_greatsword_15
+  - first:
+      213: 7343063790201472695
+    second: militia_greatsword_16
+  - first:
+      213: 8127674572471925918
+    second: militia_greatsword_17
+  - first:
+      213: -5762749349329807352
+    second: militia_greatsword_18
+  - first:
+      213: 5780703985239050527
+    second: militia_greatsword_19
+  - first:
+      213: 9083377550197619145
+    second: militia_greatsword_20
+  - first:
+      213: -1917886940932766326
+    second: militia_greatsword_21
+  - first:
+      213: 1455328611162890815
+    second: militia_greatsword_22
+  - first:
+      213: 105832519789757725
+    second: militia_greatsword_23
+  - first:
+      213: 1277348547896946025
+    second: militia_greatsword_24
+  - first:
+      213: 5535065484118489724
+    second: militia_greatsword_25
+  - first:
+      213: 8767388527533460269
+    second: militia_greatsword_26
+  - first:
+      213: 5390695274144382900
+    second: militia_greatsword_27
+  - first:
+      213: 8156586581354250299
+    second: militia_greatsword_28
+  - first:
+      213: -198622141949698827
+    second: militia_greatsword_29
+  - first:
+      213: 1228511982967050138
+    second: militia_greatsword_30
+  - first:
+      213: 4629771332600743989
+    second: militia_greatsword_31
+  - first:
+      213: -7990602419137278819
+    second: militia_greatsword_32
+  - first:
+      213: -7853765154725753477
+    second: militia_greatsword_33
+  - first:
+      213: -867173944693874131
+    second: militia_greatsword_34
+  - first:
+      213: -829071936733648280
+    second: militia_greatsword_35
+  - first:
+      213: 8796587260525416906
+    second: militia_greatsword_36
+  - first:
+      213: 3159523167578415434
+    second: militia_greatsword_37
+  - first:
+      213: -1389323324130865279
+    second: militia_greatsword_38
+  - first:
+      213: -7397436389228358722
+    second: militia_greatsword_39
+  - first:
+      213: -5831040055791974913
+    second: militia_greatsword_40
+  - first:
+      213: -5512317652423354418
+    second: militia_greatsword_41
+  - first:
+      213: -974808522177803654
+    second: militia_greatsword_42
+  - first:
+      213: -7004749005702695059
+    second: militia_greatsword_43
+  - first:
+      213: -1572304286772795846
+    second: militia_greatsword_44
+  - first:
+      213: -8582435419657610224
+    second: militia_greatsword_45
+  - first:
+      213: 728546226811930232
+    second: militia_greatsword_46
+  - first:
+      213: 5062222173121480811
+    second: militia_greatsword_47
+  - first:
+      213: 3914591657213805006
+    second: militia_greatsword_48
+  - first:
+      213: -6072403129354291688
+    second: militia_greatsword_49
+  - first:
+      213: 7503492429397269161
+    second: militia_greatsword_50
+  - first:
+      213: 7908721801137869637
+    second: militia_greatsword_51
+  - first:
+      213: -8766982107157579883
+    second: militia_greatsword_52
+  - first:
+      213: -394199881448388843
+    second: militia_greatsword_53
+  - first:
+      213: 2903033544017298008
+    second: militia_greatsword_54
+  - first:
+      213: 6362587198205879321
+    second: militia_greatsword_55
+  - first:
+      213: 4502509035554699455
+    second: militia_greatsword_56
+  - first:
+      213: -6455980162414308613
+    second: militia_greatsword_57
+  - first:
+      213: -2426697688215477752
+    second: militia_greatsword_58
+  - first:
+      213: 95385897457981204
+    second: militia_greatsword_59
+  - first:
+      213: 6532757397992103445
+    second: militia_greatsword_60
+  - first:
+      213: -1198250020133440174
+    second: militia_greatsword_61
+  - first:
+      213: -3281325072355335945
+    second: militia_greatsword_62
+  - first:
+      213: -6887759016941551589
+    second: militia_greatsword_63
+  - first:
+      213: 4173885476238221052
+    second: militia_greatsword_64
+  - first:
+      213: -4665882779442047954
+    second: militia_greatsword_65
+  - first:
+      213: 999356350207460267
+    second: militia_greatsword_66
+  - first:
+      213: 6052453054950334805
+    second: militia_greatsword_67
+  - first:
+      213: -7996597685574428147
+    second: militia_greatsword_68
+  - first:
+      213: 8215025059098603762
+    second: militia_greatsword_69
+  - first:
+      213: -2327858717517501319
+    second: militia_greatsword_70
+  - first:
+      213: 1569942347329940823
+    second: militia_greatsword_71
+  - first:
+      213: -744543985575208676
+    second: militia_greatsword_72
+  - first:
+      213: -5454546452330571984
+    second: militia_greatsword_73
+  - first:
+      213: -6910511262882286824
+    second: militia_greatsword_74
+  - first:
+      213: -1775532529639015325
+    second: militia_greatsword_75
+  - first:
+      213: 2814391191015585408
+    second: militia_greatsword_76
+  - first:
+      213: -312584394673785657
+    second: militia_greatsword_77
+  - first:
+      213: 7447898298798512326
+    second: militia_greatsword_78
+  - first:
+      213: -1484316694218650854
+    second: militia_greatsword_79
+  - first:
+      213: 8951701066517613935
+    second: militia_greatsword_80
+  - first:
+      213: -1977626882065269871
+    second: militia_greatsword_81
+  - first:
+      213: 2307533138227223607
+    second: militia_greatsword_82
+  - first:
+      213: 3422811332386796945
+    second: militia_greatsword_83
+  - first:
+      213: 8460526573730116806
+    second: militia_greatsword_84
+  - first:
+      213: -6458733247911735085
+    second: militia_greatsword_85
+  - first:
+      213: -2431092327917041007
+    second: militia_greatsword_86
+  - first:
+      213: -1060152228559565900
+    second: militia_greatsword_87
+  - first:
+      213: 8315833868406778857
+    second: militia_greatsword_88
+  - first:
+      213: 6039325285658352420
+    second: militia_greatsword_89
+  - first:
+      213: 8486525267867934615
+    second: militia_greatsword_90
+  - first:
+      213: -2543007229136646
+    second: militia_greatsword_91
+  - first:
+      213: -7158448025926185170
+    second: militia_greatsword_92
+  - first:
+      213: 7059315092148491978
+    second: militia_greatsword_93
+  - first:
+      213: -989021000179255026
+    second: militia_greatsword_94
+  - first:
+      213: 7016387451615126174
+    second: militia_greatsword_95
+  - first:
+      213: -8948872799457608262
+    second: militia_greatsword_96
+  - first:
+      213: 5686724085357671050
+    second: militia_greatsword_97
+  - first:
+      213: 157012397045560811
+    second: militia_greatsword_98
+  - first:
+      213: -7086926433029611893
+    second: militia_greatsword_99
+  - first:
+      213: 4009172880459326640
+    second: militia_greatsword_100
+  - first:
+      213: -8197510051400741287
+    second: militia_greatsword_101
+  - first:
+      213: 133341578716779235
+    second: militia_greatsword_102
+  - first:
+      213: -8475935095977262992
+    second: militia_greatsword_103
+  - first:
+      213: 1537703869176439519
+    second: militia_greatsword_104
+  - first:
+      213: 1816307062527243338
+    second: militia_greatsword_105
+  - first:
+      213: -7764510869616333743
+    second: militia_greatsword_106
+  - first:
+      213: 2970108419260477784
+    second: militia_greatsword_107
+  - first:
+      213: -4100845415837575494
+    second: militia_greatsword_108
+  - first:
+      213: 7640472359247142144
+    second: militia_greatsword_109
+  - first:
+      213: 6948526665868795624
+    second: militia_greatsword_110
+  - first:
+      213: 5159834308744426120
+    second: militia_greatsword_111
+  - first:
+      213: -416695968834252299
+    second: militia_greatsword_112
+  - first:
+      213: -2706488517241686145
+    second: militia_greatsword_113
+  - first:
+      213: 3620173062729266554
+    second: militia_greatsword_114
+  - first:
+      213: -7049723889149609564
+    second: militia_greatsword_115
+  - first:
+      213: 8269588653954638404
+    second: militia_greatsword_116
+  - first:
+      213: -5173303917356731204
+    second: militia_greatsword_117
+  - first:
+      213: 4496619756739833418
+    second: militia_greatsword_118
+  - first:
+      213: -9035652062625931542
+    second: militia_greatsword_119
+  - first:
+      213: -7945480248620562929
+    second: militia_greatsword_120
+  - first:
+      213: 2860140496981867536
+    second: militia_greatsword_121
+  - first:
+      213: -347995434580455145
+    second: militia_greatsword_122
+  - first:
+      213: -7268285250012769718
+    second: militia_greatsword_123
+  - first:
+      213: 5006650202923259500
+    second: militia_greatsword_124
+  - first:
+      213: 1615594490324307129
+    second: militia_greatsword_125
+  - first:
+      213: 5679990572871692268
+    second: militia_greatsword_126
+  - first:
+      213: 9166020718960736349
+    second: militia_greatsword_127
+  - first:
+      213: -3814088732689003457
+    second: militia_greatsword_128
+  - first:
+      213: -8907710681034712398
+    second: militia_greatsword_129
+  - first:
+      213: -6636340328083760445
+    second: militia_greatsword_130
+  - first:
+      213: 467607647554549053
+    second: militia_greatsword_131
+  - first:
+      213: -4370325542622848229
+    second: militia_greatsword_132
+  - first:
+      213: 2087545733188325028
+    second: militia_greatsword_133
+  - first:
+      213: 4619466152983751424
+    second: militia_greatsword_134
+  - first:
+      213: -6721889325906235234
+    second: militia_greatsword_135
+  - first:
+      213: 8678653487661478370
+    second: militia_greatsword_136
+  - first:
+      213: 699370617614060162
+    second: militia_greatsword_137
+  - first:
+      213: 4869555365206642966
+    second: militia_greatsword_138
+  - first:
+      213: -881368416282795487
+    second: militia_greatsword_139
+  - first:
+      213: -6212201966044230157
+    second: militia_greatsword_140
+  - first:
+      213: -6832824554593351952
+    second: militia_greatsword_141
+  - first:
+      213: -5946572038960170442
+    second: militia_greatsword_142
+  - first:
+      213: -5366926547865282879
+    second: militia_greatsword_143
+  - first:
+      213: 8989109394306621451
+    second: militia_greatsword_144
+  - first:
+      213: 7361008651371976437
+    second: militia_greatsword_145
+  - first:
+      213: -1791337402249716493
+    second: militia_greatsword_146
+  - first:
+      213: -6065819148650750121
+    second: militia_greatsword_147
+  - first:
+      213: -5595247279851217372
+    second: militia_greatsword_148
+  - first:
+      213: 3504639344947938275
+    second: militia_greatsword_149
+  - first:
+      213: 7769208238385560630
+    second: militia_greatsword_150
+  - first:
+      213: 397952577904097173
+    second: militia_greatsword_151
+  - first:
+      213: 557447559116683145
+    second: militia_greatsword_152
+  - first:
+      213: -8714647341357433008
+    second: militia_greatsword_153
+  - first:
+      213: -6607924744623631835
+    second: militia_greatsword_154
+  - first:
+      213: 8222494050053604899
+    second: militia_greatsword_155
+  - first:
+      213: -7814572683831447015
+    second: militia_greatsword_156
+  - first:
+      213: 8626044780526327281
+    second: militia_greatsword_157
+  - first:
+      213: -8723515246968887584
+    second: militia_greatsword_158
+  - first:
+      213: -3643629858441893033
+    second: militia_greatsword_159
+  - first:
+      213: -789171109504806098
+    second: militia_greatsword_160
+  - first:
+      213: 6527956751245603914
+    second: militia_greatsword_161
+  - first:
+      213: -3469372438643601128
+    second: militia_greatsword_162
+  - first:
+      213: -313581893980609922
+    second: militia_greatsword_163
+  - first:
+      213: 7268220962577135426
+    second: militia_greatsword_164
+  - first:
+      213: 6648546830048843622
+    second: militia_greatsword_165
+  - first:
+      213: -8149480670592721445
+    second: militia_greatsword_166
+  - first:
+      213: 9165486070038380614
+    second: militia_greatsword_167
+  - first:
+      213: 1396970449695930671
+    second: militia_greatsword_168
+  - first:
+      213: 555121904726637589
+    second: militia_greatsword_169
+  - first:
+      213: -1434499887411722724
+    second: militia_greatsword_170
+  - first:
+      213: 93600660532224681
+    second: militia_greatsword_171
+  - first:
+      213: 8492510990044405300
+    second: militia_greatsword_172
+  - first:
+      213: 2844933862253229088
+    second: militia_greatsword_173
+  - first:
+      213: 5437121426602898465
+    second: militia_greatsword_174
+  - first:
+      213: -4888410214148237845
+    second: militia_greatsword_175
+  - first:
+      213: -5466719905512249307
+    second: militia_greatsword_176
+  - first:
+      213: -1576094677152120500
+    second: militia_greatsword_177
+  - first:
+      213: -850388884202618796
+    second: militia_greatsword_178
+  - first:
+      213: 4880492679271633983
+    second: militia_greatsword_179
+  - first:
+      213: -9020717739718285275
+    second: militia_greatsword_180
+  - first:
+      213: 7546496501675483631
+    second: militia_greatsword_181
+  - first:
+      213: -8237542299334111799
+    second: militia_greatsword_182
+  - first:
+      213: 429870603886489001
+    second: militia_greatsword_183
+  - first:
+      213: 2021130155999371162
+    second: militia_greatsword_184
+  - first:
+      213: 7105689052454172309
+    second: militia_greatsword_185
+  - first:
+      213: 7774748493256432597
+    second: militia_greatsword_186
+  - first:
+      213: 4804661336080943038
+    second: militia_greatsword_187
+  - first:
+      213: 6337833895781093476
+    second: militia_greatsword_188
+  - first:
+      213: -1279121209050868003
+    second: militia_greatsword_189
+  - first:
+      213: -6789213323409631289
+    second: militia_greatsword_190
+  - first:
+      213: 1045203360530820928
+    second: militia_greatsword_191
+  - first:
+      213: 7595866533400876579
+    second: militia_greatsword_192
+  - first:
+      213: 2530612758899741606
+    second: militia_greatsword_193
+  - first:
+      213: -3204506635541044170
+    second: militia_greatsword_194
+  - first:
+      213: 8121510936838713041
+    second: militia_greatsword_195
+  - first:
+      213: -1820113521146081361
+    second: militia_greatsword_196
+  - first:
+      213: 8665688365062842554
+    second: militia_greatsword_197
+  - first:
+      213: -5886020313904198162
+    second: militia_greatsword_198
+  - first:
+      213: 1947846605772474404
+    second: militia_greatsword_199
+  - first:
+      213: 7956716292977822161
+    second: militia_greatsword_200
+  - first:
+      213: 6851066437798258877
+    second: militia_greatsword_201
+  - first:
+      213: 7500677044631337915
+    second: militia_greatsword_202
+  - first:
+      213: -7140212073095217866
+    second: militia_greatsword_203
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 656
+        y: 56
+        width: 25
+        height: 41
+      alignment: 9
+      pivot: {x: -0.08, y: 0.048780486}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 70362181f3c55084d9a06a4884705f7d
+      internalID: 963070653
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_idle_1
+      rect:
+        serializedVersion: 2
+        x: 683
+        y: 56
+        width: 25
+        height: 41
+      alignment: 9
+      pivot: {x: -0.08, y: 0.048780486}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b4c3090ee14978d4a96dcabf219196a3
+      internalID: -1704530743
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 710
+        y: 56
+        width: 25
+        height: 41
+      alignment: 9
+      pivot: {x: -0.08, y: 0.07317073}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6c11edbf5c2abc04b8a41cf9c26e2161
+      internalID: -1010075304
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_ready_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 17
+        width: 39
+        height: 30
+      alignment: 9
+      pivot: {x: 0.12820514, y: -0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 89603d7507cb80a488888054e3056757
+      internalID: 1650342686
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_ready_1
+      rect:
+        serializedVersion: 2
+        x: 41
+        y: 17
+        width: 39
+        height: 30
+      alignment: 9
+      pivot: {x: 0.12820514, y: -0.06666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b847cff948e921f438a41bfe0e498b1f
+      internalID: 972629500
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 82
+        y: 17
+        width: 39
+        height: 30
+      alignment: 9
+      pivot: {x: 0.12820514, y: -0.06666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 86cb980a4cbcd3d4d94d7560ed8ecc36
+      internalID: 1834719187
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_walk_0
+      rect:
+        serializedVersion: 2
+        x: 737
+        y: 57
+        width: 27
+        height: 40
+      alignment: 9
+      pivot: {x: -0.037037037, y: 0.025}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0adb2fa8fa4605c49a0ce70e13cfa308
+      internalID: -1898043821
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_walk_1
+      rect:
+        serializedVersion: 2
+        x: 860
+        y: 58
+        width: 27
+        height: 39
+      alignment: 9
+      pivot: {x: -0.074074075, y: 0.051282052}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6e1a2ff7993998240a91f20af68fab23
+      internalID: -373681664
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_walk_2
+      rect:
+        serializedVersion: 2
+        x: 830
+        y: 58
+        width: 28
+        height: 39
+      alignment: 9
+      pivot: {x: -0.035714287, y: 0.051282052}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cfc0aa6994f098f46a15fbc29742d915
+      internalID: -1050718142
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_walk_3
+      rect:
+        serializedVersion: 2
+        x: 766
+        y: 57
+        width: 27
+        height: 40
+      alignment: 9
+      pivot: {x: -0.037037037, y: 0.025}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a97a3cb89c0255f49b58858b89e707ab
+      internalID: -1243102282
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_walk_4
+      rect:
+        serializedVersion: 2
+        x: 574
+        y: 55
+        width: 25
+        height: 42
+      alignment: 9
+      pivot: {x: -0.08, y: 0.071428575}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 56bbbffdbd0711142a4f7ded7af40369
+      internalID: 161585399
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_walk_5
+      rect:
+        serializedVersion: 2
+        x: 601
+        y: 55
+        width: 25
+        height: 42
+      alignment: 9
+      pivot: {x: -0.08, y: 0.071428575}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 42320da082dfa9546b19d83b699c08af
+      internalID: -1513226076
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 628
+        y: 56
+        width: 26
+        height: 41
+      alignment: 9
+      pivot: {x: 0, y: 0.12195122}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4bf30ac5973444a4d835f09b8d2fcc69
+      internalID: 139364348
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_die_1
+      rect:
+        serializedVersion: 2
+        x: 637
+        y: 29
+        width: 48
+        height: 18
+      alignment: 9
+      pivot: {x: -0.041666668, y: -0.6666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 58749c998aa4a83459c62ae12ea82a22
+      internalID: 145645346
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_die_2
+      rect:
+        serializedVersion: 2
+        x: 550
+        y: 26
+        width: 47
+        height: 21
+      alignment: 9
+      pivot: {x: 0.04255319, y: -0.71428573}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d3b6081cef7a0744399b64aa5c4ad378
+      internalID: 1831318221
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_die_3
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 23
+        width: 45
+        height: 24
+      alignment: 9
+      pivot: {x: 0.044444446, y: -0.5416667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5dc1a4bc3ea08d64b989ee84dc55ac6c
+      internalID: 188345616
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 433
+        y: 51
+        width: 15
+        height: 46
+      alignment: 9
+      pivot: {x: -0.46666667, y: -0.1521739}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6409660338dc9cf40b9b29baa06eef5a
+      internalID: 1234916175
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 59
+        y: 50
+        width: 20
+        height: 47
+      alignment: 9
+      pivot: {x: 0.05, y: -0.25531915}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 53de5ee89639b0e4c85455880bcedd81
+      internalID: -480966700
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 550
+        y: 2
+        width: 49
+        height: 13
+      alignment: 9
+      pivot: {x: -0.10204082, y: -0.9230769}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6dcfdace5630a3744b148c7e819dd221
+      internalID: -1113894569
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_attack_3
+      rect:
+        serializedVersion: 2
+        x: 737
+        y: 30
+        width: 47
+        height: 17
+      alignment: 9
+      pivot: {x: -0.08510638, y: -0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5cc24144c6e223946a7d68aa1e6ff43b
+      internalID: 2127667970
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 786
+        y: 32
+        width: 48
+        height: 15
+      alignment: 9
+      pivot: {x: 0.083333336, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b9da8e82a819b454d804e6f9d203f3bc
+      internalID: 1052479233
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 450
+        y: 51
+        width: 14
+        height: 46
+      alignment: 9
+      pivot: {x: -0.42857143, y: 0.02173913}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3790a0f925ca69840bc894a0d475cc54
+      internalID: 1438766704
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 81
+        y: 50
+        width: 14
+        height: 47
+      alignment: 9
+      pivot: {x: -0.42857143, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ceb23103195a57b4383877d50cf16d81
+      internalID: -849813310
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 466
+        y: 51
+        width: 14
+        height: 46
+      alignment: 9
+      pivot: {x: -0.42857143, y: -0.02173913}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7c89329ed234b8f43a463920208435d6
+      internalID: -1925844869
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_cast_3
+      rect:
+        serializedVersion: 2
+        x: 482
+        y: 51
+        width: 14
+        height: 46
+      alignment: 9
+      pivot: {x: -0.42857143, y: -0.04347826}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 79a39aa38e14ca1409e69671858f3df8
+      internalID: 2047921235
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_cast_4
+      rect:
+        serializedVersion: 2
+        x: 97
+        y: 50
+        width: 14
+        height: 47
+      alignment: 9
+      pivot: {x: -0.42857143, y: -0.04255319}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7e75d6be2ffff154690b18409c7763a5
+      internalID: 1093613710
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 113
+        y: 50
+        width: 14
+        height: 47
+      alignment: 9
+      pivot: {x: -0.35714287, y: -0.06382979}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2133868f3913cfd4f8ed5a5bfb1c525b
+      internalID: 1071975581
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_cast_6
+      rect:
+        serializedVersion: 2
+        x: 129
+        y: 50
+        width: 14
+        height: 47
+      alignment: 9
+      pivot: {x: -0.35714287, y: -0.08510638}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 924d1c5a1572869429327a6f02d25744
+      internalID: -1040248050
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_cast_7
+      rect:
+        serializedVersion: 2
+        x: 498
+        y: 51
+        width: 14
+        height: 46
+      alignment: 9
+      pivot: {x: -0.35714287, y: -0.10869565}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 630c10cb3106e90479f51921f0680178
+      internalID: 603185737
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_cast_8
+      rect:
+        serializedVersion: 2
+        x: 145
+        y: 50
+        width: 14
+        height: 47
+      alignment: 9
+      pivot: {x: -0.35714287, y: -0.12765957}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 004527acdde63604994bc9ddd79b0c3e
+      internalID: 1524708573
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_cast_9
+      rect:
+        serializedVersion: 2
+        x: 161
+        y: 50
+        width: 14
+        height: 47
+      alignment: 9
+      pivot: {x: -0.35714287, y: -0.12765957}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ae14070c531af06468fe3293aba58850
+      internalID: -46597837
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_cast_10
+      rect:
+        serializedVersion: 2
+        x: 241
+        y: 50
+        width: 13
+        height: 47
+      alignment: 9
+      pivot: {x: -0.3846154, y: -0.14893617}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2b6b81e3a04c0404983d3567602e035a
+      internalID: -903553165
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_cast_11
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 50
+        width: 13
+        height: 47
+      alignment: 9
+      pivot: {x: -0.3846154, y: -0.17021276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b76bc074a95b2d54f813863906565de5
+      internalID: 1808310646
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_cast_12
+      rect:
+        serializedVersion: 2
+        x: 271
+        y: 50
+        width: 13
+        height: 47
+      alignment: 9
+      pivot: {x: -0.3846154, y: -0.19148937}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a64fe8536f3fc944ea08ff6a74201b1b
+      internalID: -983591067
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_cast_13
+      rect:
+        serializedVersion: 2
+        x: 286
+        y: 50
+        width: 13
+        height: 47
+      alignment: 9
+      pivot: {x: -0.3846154, y: -0.21276596}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1f6a96ed5704b4d44a5a6c9778cdfed8
+      internalID: 1904446875
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_cast_14
+      rect:
+        serializedVersion: 2
+        x: 514
+        y: 51
+        width: 13
+        height: 46
+      alignment: 9
+      pivot: {x: -0.3846154, y: -0.23913044}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 36d665557d6195e48a851f45d3c49de2
+      internalID: -1033569947
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_cast_15
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 49
+        width: 13
+        height: 48
+      alignment: 9
+      pivot: {x: -0.3846154, y: -0.22916667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 49d3a6e69e0152e40b6382c581fcbf22
+      internalID: 1463934205
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_cast_16
+      rect:
+        serializedVersion: 2
+        x: 373
+        y: 50
+        width: 11
+        height: 47
+      alignment: 9
+      pivot: {x: -0.54545456, y: -0.25531915}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fd9087b7df369c34388efa13def54e91
+      internalID: -1111704132
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_cast_17
+      rect:
+        serializedVersion: 2
+        x: 331
+        y: 50
+        width: 12
+        height: 47
+      alignment: 9
+      pivot: {x: -0.41666666, y: -0.27659574}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8fe2bf5504624c144b085cf051e38dd5
+      internalID: -1877514807
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_cast_18
+      rect:
+        serializedVersion: 2
+        x: 345
+        y: 50
+        width: 12
+        height: 47
+      alignment: 9
+      pivot: {x: -0.41666666, y: -0.29787233}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8ad53d2635c9b2a49b95a1bf68bc6671
+      internalID: -1549470616
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_cast_19
+      rect:
+        serializedVersion: 2
+        x: 301
+        y: 50
+        width: 13
+        height: 47
+      alignment: 9
+      pivot: {x: -0.30769232, y: -0.31914893}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bee859d9dacb48547abab69107cd2990
+      internalID: -431269207
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_cast_20
+      rect:
+        serializedVersion: 2
+        x: 316
+        y: 50
+        width: 13
+        height: 47
+      alignment: 9
+      pivot: {x: -0.30769232, y: -0.34042552}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 66295b7ef5f7ff44fa983f1c68e2aebf
+      internalID: -1562421268
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_cast_21
+      rect:
+        serializedVersion: 2
+        x: 359
+        y: 50
+        width: 12
+        height: 47
+      alignment: 9
+      pivot: {x: -0.33333334, y: -0.34042552}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aa798ddcc20430d4fa0aeb5ea02b4055
+      internalID: 1114212687
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_cast_22
+      rect:
+        serializedVersion: 2
+        x: 15
+        y: 49
+        width: 13
+        height: 48
+      alignment: 9
+      pivot: {x: -0.23076923, y: -0.35416666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 758c34adb2e9180418dc9396b36381b5
+      internalID: 354459382
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_cast_23
+      rect:
+        serializedVersion: 2
+        x: 529
+        y: 52
+        width: 20
+        height: 45
+      alignment: 9
+      pivot: {x: -0.35, y: -0.2888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3c9dc3a028e2aa6499914477dc977932
+      internalID: -693704811
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_cast_24
+      rect:
+        serializedVersion: 2
+        x: 240
+        y: 19
+        width: 42
+        height: 28
+      alignment: 9
+      pivot: {x: -0.14285715, y: -0.35714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0f43fc2cee76f2f499f153ed913ff427
+      internalID: 1663266506
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_cast_25
+      rect:
+        serializedVersion: 2
+        x: 284
+        y: 21
+        width: 43
+        height: 26
+      alignment: 9
+      pivot: {x: -0.11627907, y: -0.3846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0d9df52280f74ad46a2e297a7fcd7d0d
+      internalID: -842922127
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_cast_26
+      rect:
+        serializedVersion: 2
+        x: 889
+        y: 59
+        width: 32
+        height: 38
+      alignment: 9
+      pivot: {x: -0.15625, y: -0.15789473}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fcdd028f6ed536549b4463c687ba2263
+      internalID: -1846700352
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_cast_27
+      rect:
+        serializedVersion: 2
+        x: 551
+        y: 53
+        width: 21
+        height: 44
+      alignment: 9
+      pivot: {x: -0.23809524, y: -0.06818182}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2d1e332a6b27a0246bea1a296301e455
+      internalID: 645120804
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 207
+        y: 18
+        width: 31
+        height: 29
+      alignment: 9
+      pivot: {x: 0.48387095, y: -0.13793103}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a9e12ec3147a9024faf0226da192343f
+      internalID: 782250082
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 32
+        width: 48
+        height: 15
+      alignment: 9
+      pivot: {x: 0.7083333, y: -0.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ea6bde42efadff14e836d9ea1f7943c2
+      internalID: -855150529
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 601
+        y: 2
+        width: 49
+        height: 13
+      alignment: 9
+      pivot: {x: 0.7346939, y: -0.6923077}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a93421013fa2a9a47b7f88789cff86c9
+      internalID: -1986694117
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 962
+        y: 65
+        width: 32
+        height: 32
+      alignment: 9
+      pivot: {x: 0.40625, y: 0.28125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 241a8dee313711f4eb9044b4db0522e5
+      internalID: 1520639794
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 373
+        y: 22
+        width: 33
+        height: 25
+      alignment: 9
+      pivot: {x: -0.21212122, y: 0.16}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 59b412c48e7cb6d41b6c4828b5cf7fbb
+      internalID: -654510369
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 258
+        y: 1
+        width: 49
+        height: 14
+      alignment: 9
+      pivot: {x: -0.10204082, y: -0.5714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 967bbea1c5034c74bb6d372a51b44ad5
+      internalID: 1135318371
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 502
+        y: 25
+        width: 46
+        height: 22
+      alignment: 9
+      pivot: {x: -0.10869565, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0acaa69c6aaef694c9a7f53025c33414
+      internalID: 1577655928
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 164
+        y: 18
+        width: 41
+        height: 29
+      alignment: 9
+      pivot: {x: 0.09756097, y: -0.10344828}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 14584021f4eeeca4b9cac8c5a8cca298
+      internalID: -981800697
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 803
+        y: 2
+        width: 43
+        height: 13
+      alignment: 9
+      pivot: {x: 0.069767445, y: -0.53846157}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 495a1f41aed6518479cf5b7ff529de7a
+      internalID: -136253230
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 599
+        y: 27
+        width: 36
+        height: 20
+      alignment: 9
+      pivot: {x: -0.19444445, y: -0.7}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6df8a3fe9cad8ea4bb5ca4e0a725ac3a
+      internalID: 732266666
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 1
+        width: 19
+        height: 14
+      alignment: 9
+      pivot: {x: 1.2105263, y: -1.8571428}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: be7b355487589db4a91d953f65d52c7e
+      internalID: -430355797
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 848
+        y: 2
+        width: 29
+        height: 13
+      alignment: 9
+      pivot: {x: 1.7241379, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a5759c575bb311843a6547c191f6826a
+      internalID: -1825158431
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 533
+        y: 1
+        width: 15
+        height: 14
+      alignment: 9
+      pivot: {x: 0.6666667, y: -0.35714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0f8a25136ff93d146b2cc71c1042af8c
+      internalID: -1678306983
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 754
+        y: 2
+        width: 47
+        height: 13
+      alignment: 9
+      pivot: {x: 0, y: -0.6923077}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d2ec016244061ce43a74ca23ea7b2b8c
+      internalID: -1573092820
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_spin_6
+      rect:
+        serializedVersion: 2
+        x: 309
+        y: 1
+        width: 49
+        height: 14
+      alignment: 9
+      pivot: {x: -0.040816326, y: -0.78571427}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 119ac89255cc0494181b8a506a1bd489
+      internalID: -1978985741
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 177
+        y: 50
+        width: 14
+        height: 47
+      alignment: 9
+      pivot: {x: -0.071428575, y: -0.021276595}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a235571a385cc8b43b0b53701d0aa4bd
+      internalID: -15251369
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 411
+        y: 51
+        width: 20
+        height: 46
+      alignment: 9
+      pivot: {x: 0.3, y: -0.6086956}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 611ad260b633c63409d1c5f1b43c4e14
+      internalID: -496727130
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 923
+        y: 63
+        width: 37
+        height: 34
+      alignment: 9
+      pivot: {x: 0.5945946, y: -0.9411765}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 356d9587f19e06d44b44462a5d18bee8
+      internalID: -2124714535
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 652
+        y: 2
+        width: 49
+        height: 13
+      alignment: 9
+      pivot: {x: -0.12244898, y: -0.53846157}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b2b9456816fdd454d8f6cb062c89a564
+      internalID: 768696317
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 886
+        y: 32
+        width: 48
+        height: 15
+      alignment: 9
+      pivot: {x: -0.125, y: 0.06666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e09ae0aef0ed5ae48a3c1ce50036b0c1
+      internalID: -1132910743
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 936
+        y: 32
+        width: 48
+        height: 15
+      alignment: 9
+      pivot: {x: -0.125, y: 0.13333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5901f14fb71720244a82de48eae8d5c0
+      internalID: -631665760
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_heavy_6
+      rect:
+        serializedVersion: 2
+        x: 462
+        y: 1
+        width: 48
+        height: 14
+      alignment: 9
+      pivot: {x: 0.083333336, y: -0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2c9937ac2cfa5ad499ba534b73a93f62
+      internalID: -48225382
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_double_0
+      rect:
+        serializedVersion: 2
+        x: 193
+        y: 50
+        width: 14
+        height: 47
+      alignment: 9
+      pivot: {x: -0.42857143, y: -0.19148937}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e5ee106a345ee1d4384ed3b2dd8cd679
+      internalID: -1065205753
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_double_1
+      rect:
+        serializedVersion: 2
+        x: 386
+        y: 51
+        width: 23
+        height: 46
+      alignment: 9
+      pivot: {x: 0.3043478, y: -0.47826087}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9a09a4fe233e3194d8b24d91cfe06fc0
+      internalID: 1442284930
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_double_2
+      rect:
+        serializedVersion: 2
+        x: 795
+        y: 58
+        width: 33
+        height: 39
+      alignment: 9
+      pivot: {x: -0.15151516, y: -0.35897437}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e94c6d45251ec264cbd60dcc4c03c7ba
+      internalID: 1921837916
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_double_3
+      rect:
+        serializedVersion: 2
+        x: 360
+        y: 1
+        width: 49
+        height: 14
+      alignment: 9
+      pivot: {x: -0.10204082, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 53b49ae88aaf1ca4582cdaa49e6d0181
+      internalID: -577812183
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 455
+        y: 24
+        width: 45
+        height: 23
+      alignment: 9
+      pivot: {x: -0.11111111, y: 0.26086956}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bb93c2090508cc445a51fa3547ece517
+      internalID: 1557009786
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 687
+        y: 29
+        width: 48
+        height: 18
+      alignment: 9
+      pivot: {x: 0.041666668, y: 0.11111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e26f4e1360733e449b0396fb60593d22
+      internalID: -2813677
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 703
+        y: 2
+        width: 49
+        height: 13
+      alignment: 9
+      pivot: {x: 0.2244898, y: -0.30769232}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0c42f9df8b26290448358b8df5a1b69a
+      internalID: 1405644211
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 50
+        y: 1
+        width: 50
+        height: 14
+      alignment: 9
+      pivot: {x: 0.34, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6a3bcc23cf32efd46918eb6a55a57549
+      internalID: 1832991897
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_double_8
+      rect:
+        serializedVersion: 2
+        x: 102
+        y: 1
+        width: 50
+        height: 14
+      alignment: 9
+      pivot: {x: 0.36, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1dbe6e5ec48aba84b982b77f9b72dd26
+      internalID: -50476297
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_double_9
+      rect:
+        serializedVersion: 2
+        x: 154
+        y: 1
+        width: 50
+        height: 14
+      alignment: 9
+      pivot: {x: 0.02, y: -0.5714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ce959e52da642724f93992cbec10e17b
+      internalID: 1449135316
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_double_10
+      rect:
+        serializedVersion: 2
+        x: 411
+        y: 1
+        width: 49
+        height: 14
+      alignment: 9
+      pivot: {x: -0.18367347, y: -0.64285713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9cc7e01559440d848887313084045c17
+      internalID: -270130624
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_double_11
+      rect:
+        serializedVersion: 2
+        x: 206
+        y: 1
+        width: 50
+        height: 14
+      alignment: 9
+      pivot: {x: -0.16, y: -0.64285713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 68dfcba5eb434144086c2de4afc70b51
+      internalID: 1358520714
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_double_12
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 48
+        height: 15
+      alignment: 9
+      pivot: {x: 0, y: -0.53333336}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 20dd95b0ffcad544da379827ed2bb228
+      internalID: 1954196418
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_double_13
+      rect:
+        serializedVersion: 2
+        x: 329
+        y: 21
+        width: 42
+        height: 26
+      alignment: 9
+      pivot: {x: 0.0952381, y: -0.15384616}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 10759269993ca784ba73281bdad7428f
+      internalID: 1775451598
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_shout_0
+      rect:
+        serializedVersion: 2
+        x: 123
+        y: 17
+        width: 39
+        height: 30
+      alignment: 9
+      pivot: {x: 0.12820514, y: -0.033333335}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5a606dccf62d3154fae63cdbfa5c2b11
+      internalID: -2059288598
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 209
+        y: 50
+        width: 14
+        height: 47
+      alignment: 9
+      pivot: {x: -0.5, y: -0.17021276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1c5e68fdbf466a540a7d43b415319259
+      internalID: 1353643351
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 45
+        y: 49
+        width: 12
+        height: 48
+      alignment: 9
+      pivot: {x: -0.5833333, y: -0.3125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 887c1206b6f9a42409a83c30d3a66a91
+      internalID: 2004403446
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 49
+        width: 13
+        height: 48
+      alignment: 9
+      pivot: {x: -0.46153846, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 88c7195d7ee2f9041b257c9103b4dc55
+      internalID: -1848212614
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_greatsword_two_handed_shout_4
+      rect:
+        serializedVersion: 2
+        x: 225
+        y: 50
+        width: 14
+        height: 47
+      alignment: 9
+      pivot: {x: -0.5, y: -0.17021276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 97f1b0202c7defe46bdbc4eac3ee27b8
+      internalID: -648382699
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 1f1965827ddfe334380b6cc06334d822
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      militia_greatsword_two_handed_attack_0: 1234916175
+      militia_greatsword_two_handed_attack_1: -480966700
+      militia_greatsword_two_handed_attack_2: -1113894569
+      militia_greatsword_two_handed_attack_3: 2127667970
+      militia_greatsword_two_handed_attack_4: 1052479233
+      militia_greatsword_two_handed_cast_0: 1438766704
+      militia_greatsword_two_handed_cast_1: -849813310
+      militia_greatsword_two_handed_cast_10: -903553165
+      militia_greatsword_two_handed_cast_11: 1808310646
+      militia_greatsword_two_handed_cast_12: -983591067
+      militia_greatsword_two_handed_cast_13: 1904446875
+      militia_greatsword_two_handed_cast_14: -1033569947
+      militia_greatsword_two_handed_cast_15: 1463934205
+      militia_greatsword_two_handed_cast_16: -1111704132
+      militia_greatsword_two_handed_cast_17: -1877514807
+      militia_greatsword_two_handed_cast_18: -1549470616
+      militia_greatsword_two_handed_cast_19: -431269207
+      militia_greatsword_two_handed_cast_2: -1925844869
+      militia_greatsword_two_handed_cast_20: -1562421268
+      militia_greatsword_two_handed_cast_21: 1114212687
+      militia_greatsword_two_handed_cast_22: 354459382
+      militia_greatsword_two_handed_cast_23: -693704811
+      militia_greatsword_two_handed_cast_24: 1663266506
+      militia_greatsword_two_handed_cast_25: -842922127
+      militia_greatsword_two_handed_cast_26: -1846700352
+      militia_greatsword_two_handed_cast_27: 645120804
+      militia_greatsword_two_handed_cast_3: 2047921235
+      militia_greatsword_two_handed_cast_4: 1093613710
+      militia_greatsword_two_handed_cast_5: 1071975581
+      militia_greatsword_two_handed_cast_6: -1040248050
+      militia_greatsword_two_handed_cast_7: 603185737
+      militia_greatsword_two_handed_cast_8: 1524708573
+      militia_greatsword_two_handed_cast_9: -46597837
+      militia_greatsword_two_handed_die_0: 139364348
+      militia_greatsword_two_handed_die_1: 145645346
+      militia_greatsword_two_handed_die_2: 1831318221
+      militia_greatsword_two_handed_die_3: 188345616
+      militia_greatsword_two_handed_double_0: -1065205753
+      militia_greatsword_two_handed_double_1: 1442284930
+      militia_greatsword_two_handed_double_10: -270130624
+      militia_greatsword_two_handed_double_11: 1358520714
+      militia_greatsword_two_handed_double_12: 1954196418
+      militia_greatsword_two_handed_double_13: 1775451598
+      militia_greatsword_two_handed_double_2: 1921837916
+      militia_greatsword_two_handed_double_3: -577812183
+      militia_greatsword_two_handed_double_4: 1557009786
+      militia_greatsword_two_handed_double_5: -2813677
+      militia_greatsword_two_handed_double_6: 1405644211
+      militia_greatsword_two_handed_double_7: 1832991897
+      militia_greatsword_two_handed_double_8: -50476297
+      militia_greatsword_two_handed_double_9: 1449135316
+      militia_greatsword_two_handed_heavy_0: -15251369
+      militia_greatsword_two_handed_heavy_1: -496727130
+      militia_greatsword_two_handed_heavy_2: -2124714535
+      militia_greatsword_two_handed_heavy_3: 768696317
+      militia_greatsword_two_handed_heavy_4: -1132910743
+      militia_greatsword_two_handed_heavy_5: -631665760
+      militia_greatsword_two_handed_heavy_6: -48225382
+      militia_greatsword_two_handed_idle_0: 963070653
+      militia_greatsword_two_handed_idle_1: -1704530743
+      militia_greatsword_two_handed_idle_2: -1010075304
+      militia_greatsword_two_handed_ready_0: 1650342686
+      militia_greatsword_two_handed_ready_1: 972629500
+      militia_greatsword_two_handed_ready_2: 1834719187
+      militia_greatsword_two_handed_shout_0: -2059288598
+      militia_greatsword_two_handed_shout_1: 1353643351
+      militia_greatsword_two_handed_shout_2: 2004403446
+      militia_greatsword_two_handed_shout_3: -1848212614
+      militia_greatsword_two_handed_shout_4: -648382699
+      militia_greatsword_two_handed_spin_0: -136253230
+      militia_greatsword_two_handed_spin_1: 732266666
+      militia_greatsword_two_handed_spin_2: -430355797
+      militia_greatsword_two_handed_spin_3: -1825158431
+      militia_greatsword_two_handed_spin_4: -1678306983
+      militia_greatsword_two_handed_spin_5: -1573092820
+      militia_greatsword_two_handed_spin_6: -1978985741
+      militia_greatsword_two_handed_sweep_0: 782250082
+      militia_greatsword_two_handed_sweep_1: -855150529
+      militia_greatsword_two_handed_sweep_2: -1986694117
+      militia_greatsword_two_handed_sweep_3: 1520639794
+      militia_greatsword_two_handed_sweep_4: -654510369
+      militia_greatsword_two_handed_sweep_5: 1135318371
+      militia_greatsword_two_handed_sweep_6: 1577655928
+      militia_greatsword_two_handed_sweep_7: -981800697
+      militia_greatsword_two_handed_walk_0: -1898043821
+      militia_greatsword_two_handed_walk_1: -373681664
+      militia_greatsword_two_handed_walk_2: -1050718142
+      militia_greatsword_two_handed_walk_3: -1243102282
+      militia_greatsword_two_handed_walk_4: 161585399
+      militia_greatsword_two_handed_walk_5: -1513226076
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

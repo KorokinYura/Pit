@@ -11,4 +11,10 @@ namespace Pit.Sim.Crafting
         public int Count;
         public int Times;
     }
+
+    /// <summary>A recipe the player just learned (+ SimEvent).</summary>
+    public struct RecipeLearnedEvent : IComponentData
+    {
+        public ContentId RecipeId;
+    }
 }

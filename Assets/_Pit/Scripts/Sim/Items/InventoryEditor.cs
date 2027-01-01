@@ -214,6 +214,28 @@ namespace Pit.Sim.Items
             return emptied;
         }
 
+        /// <summary>How many more slots may be filled: the empty ones and, for a growing inventory, those it may still append; reads no content.</summary>
+        public int CountFree()
+        {
+            return CalculateFree(CountFilled());
+        }
+
+        /// <summary>How many more of the item its plain stacks take; 0 for an item missing from content.</summary>
+        public long CountRoomInStacks(ContentId itemId)
+        {
+            int maxStack = MaxStackOf(itemId);
+            long room = 0;
+            for (int i = 0; i < _slots.Length; i++)
+            {
+                if (_slots[i].ItemId == itemId && _slots[i].Instance == Entity.Null)
+                {
+                    room += math.max(0, maxStack - _slots[i].Count);
+                }
+            }
+
+            return room;
+        }
+
         /// <summary>How many slots hold something; reads no content.</summary>
         public int CountFilled()
         {

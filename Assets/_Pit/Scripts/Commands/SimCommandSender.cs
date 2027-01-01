@@ -94,6 +94,11 @@ namespace Pit.Commands
             _writer.Write(new UseSkillBarSlotRequest { Character = character, Slot = slot, SkillId = skillId, ItemId = itemId, Aim = aim });
         }
 
+        public void UseBagItem(Entity character, ContentId itemId, in SkillAim aim)
+        {
+            _writer.Write(new UseBagItemRequest { Character = character, ItemId = itemId, Aim = aim });
+        }
+
         public void SetControlMode(Entity character, ControlMode mode)
         {
             _writer.Write(new SetControlModeRequest { Character = character, Mode = mode });

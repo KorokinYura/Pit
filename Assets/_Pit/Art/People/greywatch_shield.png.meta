@@ -1,0 +1,2137 @@
+fileFormatVersion: 2
+guid: 73ca312b695604f4ba32a6875e20ba79
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -7296034481628840601
+    second: greywatch_shield_0
+  - first:
+      213: 1852153999932756151
+    second: greywatch_shield_1
+  - first:
+      213: 446161813972914567
+    second: greywatch_shield_2
+  - first:
+      213: -8563174420073000431
+    second: greywatch_shield_3
+  - first:
+      213: 3713518693237501094
+    second: greywatch_shield_4
+  - first:
+      213: 1398641512534528725
+    second: greywatch_shield_5
+  - first:
+      213: 5951425675329414550
+    second: greywatch_shield_6
+  - first:
+      213: -130254268503509101
+    second: greywatch_shield_7
+  - first:
+      213: 7337234139290940175
+    second: greywatch_shield_8
+  - first:
+      213: 7246056628685459391
+    second: greywatch_shield_9
+  - first:
+      213: 4419144771027240753
+    second: greywatch_shield_10
+  - first:
+      213: 5620684442779805329
+    second: greywatch_shield_11
+  - first:
+      213: 6140024376392846655
+    second: greywatch_shield_12
+  - first:
+      213: 528797083936067775
+    second: greywatch_shield_13
+  - first:
+      213: -3732560605600836908
+    second: greywatch_shield_14
+  - first:
+      213: 4364116412426027786
+    second: greywatch_shield_15
+  - first:
+      213: 7886829605985380693
+    second: greywatch_shield_16
+  - first:
+      213: 1103957801024662967
+    second: greywatch_shield_17
+  - first:
+      213: -1685324836431697800
+    second: greywatch_shield_18
+  - first:
+      213: -7214176932512271975
+    second: greywatch_shield_19
+  - first:
+      213: 2791274401906052989
+    second: greywatch_shield_20
+  - first:
+      213: 5774946025817597608
+    second: greywatch_shield_21
+  - first:
+      213: -3586686317433479124
+    second: greywatch_shield_22
+  - first:
+      213: 2428985579395881767
+    second: greywatch_shield_23
+  - first:
+      213: -4372230200559755944
+    second: greywatch_shield_24
+  - first:
+      213: -719825319134042128
+    second: greywatch_shield_25
+  - first:
+      213: 5648455343744673096
+    second: greywatch_shield_26
+  - first:
+      213: 9111373986779709830
+    second: greywatch_shield_27
+  - first:
+      213: 2967239364043426743
+    second: greywatch_shield_28
+  - first:
+      213: 7980657732481689130
+    second: greywatch_shield_29
+  - first:
+      213: 8728967545237513497
+    second: greywatch_shield_30
+  - first:
+      213: 791866063711822310
+    second: greywatch_shield_31
+  - first:
+      213: -8152633148494731332
+    second: greywatch_shield_32
+  - first:
+      213: -6279999622684002566
+    second: greywatch_shield_33
+  - first:
+      213: -6030171781373708465
+    second: greywatch_shield_34
+  - first:
+      213: -6391216246552245213
+    second: greywatch_shield_35
+  - first:
+      213: 3215272110417036636
+    second: greywatch_shield_36
+  - first:
+      213: 868347520802945494
+    second: greywatch_shield_37
+  - first:
+      213: 6496415358718804103
+    second: greywatch_shield_38
+  - first:
+      213: 491321187896660448
+    second: greywatch_shield_39
+  - first:
+      213: 6365820397423520038
+    second: greywatch_shield_40
+  - first:
+      213: -4922613233308660161
+    second: greywatch_shield_41
+  - first:
+      213: 7946137520102049523
+    second: greywatch_shield_42
+  - first:
+      213: 1737325215528894010
+    second: greywatch_shield_43
+  - first:
+      213: 8656078982941393390
+    second: greywatch_shield_44
+  - first:
+      213: 1726880482101650729
+    second: greywatch_shield_45
+  - first:
+      213: -2189146630559653570
+    second: greywatch_shield_46
+  - first:
+      213: -4015684326136339381
+    second: greywatch_shield_47
+  - first:
+      213: -2990757327580230398
+    second: greywatch_shield_48
+  - first:
+      213: 3588949659049493921
+    second: greywatch_shield_49
+  - first:
+      213: -3900338169159894341
+    second: greywatch_shield_50
+  - first:
+      213: 2801196117314863875
+    second: greywatch_shield_51
+  - first:
+      213: 9101615201884611792
+    second: greywatch_shield_52
+  - first:
+      213: 7962877474311638218
+    second: greywatch_shield_53
+  - first:
+      213: -1263387319876773445
+    second: greywatch_shield_54
+  - first:
+      213: -7063876571909803947
+    second: greywatch_shield_55
+  - first:
+      213: 4831795087377990852
+    second: greywatch_shield_56
+  - first:
+      213: 6293042496124588664
+    second: greywatch_shield_57
+  - first:
+      213: 2656079731873734361
+    second: greywatch_shield_58
+  - first:
+      213: -5248649904252638033
+    second: greywatch_shield_59
+  - first:
+      213: 4760694184288665373
+    second: greywatch_shield_60
+  - first:
+      213: -2254379069373071185
+    second: greywatch_shield_61
+  - first:
+      213: 5341927242917889704
+    second: greywatch_shield_62
+  - first:
+      213: -8405288396311715038
+    second: greywatch_shield_63
+  - first:
+      213: 6493489903155621552
+    second: greywatch_shield_64
+  - first:
+      213: 6403464432891122391
+    second: greywatch_shield_65
+  - first:
+      213: -1690992399363838070
+    second: greywatch_shield_66
+  - first:
+      213: 973086707225061980
+    second: greywatch_shield_67
+  - first:
+      213: -3033076181762190190
+    second: greywatch_shield_68
+  - first:
+      213: -305892632270526426
+    second: greywatch_shield_69
+  - first:
+      213: -3845460372179035195
+    second: greywatch_shield_70
+  - first:
+      213: -808144716370261751
+    second: greywatch_shield_71
+  - first:
+      213: 3393533666305745863
+    second: greywatch_shield_72
+  - first:
+      213: -455314580305679750
+    second: greywatch_shield_73
+  - first:
+      213: 1001486071035586583
+    second: greywatch_shield_74
+  - first:
+      213: 911799477455752840
+    second: greywatch_shield_75
+  - first:
+      213: 4400892628837820527
+    second: greywatch_shield_76
+  - first:
+      213: -6236856838825372732
+    second: greywatch_shield_77
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 22
+        height: 22
+      alignment: 9
+      pivot: {x: 0.8636364, y: -0.045454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9da62e8b45c55b44b9bd1f34e832df41
+      internalID: 1041563456
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_idle_1
+      rect:
+        serializedVersion: 2
+        x: 24
+        y: 0
+        width: 22
+        height: 22
+      alignment: 9
+      pivot: {x: 0.8636364, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1f912a4437c53894187b46e83041bb7c
+      internalID: 765494536
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 0
+        width: 22
+        height: 22
+      alignment: 9
+      pivot: {x: 0.8636364, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 51603cd3e729a9d468a2e3abff107877
+      internalID: 837041310
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_ready_0
+      rect:
+        serializedVersion: 2
+        x: 72
+        y: 0
+        width: 22
+        height: 22
+      alignment: 9
+      pivot: {x: 0.8636364, y: -0.045454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 03c0eae8c41fa66429a231764bfff93a
+      internalID: 920735922
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_ready_1
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 0
+        width: 22
+        height: 22
+      alignment: 9
+      pivot: {x: 0.8636364, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ffd3ba749f1ce9c4d8fd40164b18e808
+      internalID: -893623177
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 120
+        y: 0
+        width: 22
+        height: 22
+      alignment: 9
+      pivot: {x: 0.8636364, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 702e2defd8f45934a9c519a0e417d90c
+      internalID: 2046027450
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_walk_0
+      rect:
+        serializedVersion: 2
+        x: 144
+        y: 0
+        width: 22
+        height: 22
+      alignment: 9
+      pivot: {x: 0.8636364, y: -0.045454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 032c7cd64f002c4479a2f1499303313f
+      internalID: -1566308226
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_walk_1
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 0
+        width: 22
+        height: 22
+      alignment: 9
+      pivot: {x: 0.90909094, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 86b705063ee23e0449ec9b302178ff55
+      internalID: -65627667
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_walk_2
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 0
+        width: 22
+        height: 22
+      alignment: 9
+      pivot: {x: 0.90909094, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eccc03bbe5db5ca4c8e47e8e1fc45628
+      internalID: 1388939845
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_walk_3
+      rect:
+        serializedVersion: 2
+        x: 216
+        y: 0
+        width: 22
+        height: 22
+      alignment: 9
+      pivot: {x: 0.8636364, y: -0.045454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6c95f0dfafa7dda4aa0294b9f7afea2a
+      internalID: -855090935
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_walk_4
+      rect:
+        serializedVersion: 2
+        x: 240
+        y: 0
+        width: 22
+        height: 22
+      alignment: 9
+      pivot: {x: 0.8181818, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ec5a9c0ef1dedd045a2c7de5066279c4
+      internalID: -1649097520
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_walk_5
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 0
+        width: 22
+        height: 22
+      alignment: 9
+      pivot: {x: 0.8181818, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9c4315272a4e961449fafef9242c5aad
+      internalID: -606681871
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 120
+        y: 25
+        width: 23
+        height: 22
+      alignment: 9
+      pivot: {x: 0.9130435, y: 0.09090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5b3231179164ccc4bba17a96b7f11beb
+      internalID: 446994796
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_die_1
+      rect:
+        serializedVersion: 2
+        x: 742
+        y: 1
+        width: 23
+        height: 21
+      alignment: 9
+      pivot: {x: 0.6086956, y: 0.1904762}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3c183638ef0c4c8429fde532638527f7
+      internalID: 164396125
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_die_2
+      rect:
+        serializedVersion: 2
+        x: 767
+        y: 1
+        width: 22
+        height: 21
+      alignment: 9
+      pivot: {x: 0.18181819, y: 0.61904764}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 380e7e922fb74ed4ebf1996b5fc6e336
+      internalID: -538239146
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_die_3
+      rect:
+        serializedVersion: 2
+        x: 815
+        y: 2
+        width: 23
+        height: 20
+      alignment: 9
+      pivot: {x: 0.13043478, y: 0.7}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8c1acb45dd4419841900548e6f23db8c
+      internalID: 1864671254
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 288
+        y: 0
+        width: 22
+        height: 22
+      alignment: 9
+      pivot: {x: 0.90909094, y: -0.045454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3459d37581b24d0468b3e3764d1e7cad
+      internalID: -762134235
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 312
+        y: 0
+        width: 22
+        height: 22
+      alignment: 9
+      pivot: {x: 0.95454544, y: -0.045454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e9c8b3ecb17ea514394d5b283109ef85
+      internalID: -1939891599
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 145
+        y: 25
+        width: 23
+        height: 22
+      alignment: 9
+      pivot: {x: 0.73913044, y: -0.045454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8a4ab28aefdf0a34ea7f4471149c9695
+      internalID: -1783196335
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_attack_3
+      rect:
+        serializedVersion: 2
+        x: 170
+        y: 25
+        width: 23
+        height: 22
+      alignment: 9
+      pivot: {x: 0.73913044, y: -0.045454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6e2797f99684ae243a01b9f7eaa9e987
+      internalID: 1265023606
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 0
+        width: 22
+        height: 22
+      alignment: 9
+      pivot: {x: 0.8181818, y: -0.045454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1f956834113d1b04297739d1a30fef8c
+      internalID: -307003540
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 195
+        y: 25
+        width: 23
+        height: 22
+      alignment: 9
+      pivot: {x: 0.3043478, y: -0.045454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a032d73825d892d46aa77fded469baab
+      internalID: 1208624371
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 220
+        y: 25
+        width: 23
+        height: 22
+      alignment: 9
+      pivot: {x: 0.3043478, y: -0.045454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9b7c0101df5f0bb47967a509d4064d5b
+      internalID: -1790510546
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 245
+        y: 25
+        width: 23
+        height: 22
+      alignment: 9
+      pivot: {x: 0.3043478, y: -0.045454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 899eca5fee6da57499545b1f0cf9999d
+      internalID: 2022112603
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_cast_3
+      rect:
+        serializedVersion: 2
+        x: 270
+        y: 25
+        width: 23
+        height: 22
+      alignment: 9
+      pivot: {x: 0.3043478, y: -0.09090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1f616e6e777c3be4886da6270a75b85d
+      internalID: 926826466
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_cast_4
+      rect:
+        serializedVersion: 2
+        x: 295
+        y: 25
+        width: 23
+        height: 22
+      alignment: 9
+      pivot: {x: 0.3043478, y: -0.09090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d03c5a9678ac61d4b9069376e05024c8
+      internalID: -954573721
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 25
+        width: 23
+        height: 22
+      alignment: 9
+      pivot: {x: 0.3043478, y: -0.09090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3bf31dc5487b15d4cb57c11cecbe67b7
+      internalID: 1343107073
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_cast_6
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 24
+        width: 23
+        height: 23
+      alignment: 9
+      pivot: {x: 0.3043478, y: -0.08695652}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e6eadad96c66d5743a27d75df63dab11
+      internalID: -958308616
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_cast_7
+      rect:
+        serializedVersion: 2
+        x: 345
+        y: 25
+        width: 23
+        height: 22
+      alignment: 9
+      pivot: {x: 0.3043478, y: -0.13636364}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ac1daf0ecda8d3a4c99eefc6977f3366
+      internalID: -1923685973
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_cast_8
+      rect:
+        serializedVersion: 2
+        x: 370
+        y: 25
+        width: 23
+        height: 22
+      alignment: 9
+      pivot: {x: 0.3043478, y: -0.13636364}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 277ae930cb00cd541b74e373a542ed60
+      internalID: -2033086247
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_cast_9
+      rect:
+        serializedVersion: 2
+        x: 25
+        y: 24
+        width: 23
+        height: 23
+      alignment: 9
+      pivot: {x: 0.3043478, y: -0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9ed9740c68e354f478b0156a89347ef3
+      internalID: -2078839960
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_cast_10
+      rect:
+        serializedVersion: 2
+        x: 395
+        y: 25
+        width: 23
+        height: 22
+      alignment: 9
+      pivot: {x: 0.3043478, y: -0.18181819}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 415df9ed494e42544b561240b68943a7
+      internalID: -1374144513
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_cast_11
+      rect:
+        serializedVersion: 2
+        x: 420
+        y: 25
+        width: 23
+        height: 22
+      alignment: 9
+      pivot: {x: 0.3043478, y: -0.18181819}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 35c01a7e0fe87954189400cbb25c5ad5
+      internalID: 191827705
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_cast_12
+      rect:
+        serializedVersion: 2
+        x: 50
+        y: 24
+        width: 23
+        height: 23
+      alignment: 9
+      pivot: {x: 0.3043478, y: -0.17391305}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e218a4d6291c9394799ab7c36e7af7e8
+      internalID: 1222789473
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_cast_13
+      rect:
+        serializedVersion: 2
+        x: 445
+        y: 25
+        width: 23
+        height: 22
+      alignment: 9
+      pivot: {x: 0.3043478, y: -0.22727273}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e3cfceff705ab9c4e95ebce22dd70424
+      internalID: -1655504059
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_cast_14
+      rect:
+        serializedVersion: 2
+        x: 470
+        y: 25
+        width: 23
+        height: 22
+      alignment: 9
+      pivot: {x: 0.3043478, y: -0.22727273}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8b5e6168a4ad7224f9e5b5cf3157203f
+      internalID: -818346142
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_cast_15
+      rect:
+        serializedVersion: 2
+        x: 495
+        y: 25
+        width: 23
+        height: 22
+      alignment: 9
+      pivot: {x: 0.3043478, y: -0.22727273}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c680fa68ae5b79c4ebd2a8d433fff3fc
+      internalID: -1901509741
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_cast_16
+      rect:
+        serializedVersion: 2
+        x: 520
+        y: 25
+        width: 23
+        height: 22
+      alignment: 9
+      pivot: {x: 0.3043478, y: -0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9f3289901d148d944a8ee3761c131589
+      internalID: 1213536769
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_cast_17
+      rect:
+        serializedVersion: 2
+        x: 545
+        y: 25
+        width: 23
+        height: 22
+      alignment: 9
+      pivot: {x: 0.3043478, y: -0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 29157363a6567b24fae020cc563cbb92
+      internalID: -1139771386
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_cast_18
+      rect:
+        serializedVersion: 2
+        x: 570
+        y: 25
+        width: 23
+        height: 22
+      alignment: 9
+      pivot: {x: 0.3043478, y: -0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5e68a9e595a0f364c8baf96fda1fd75b
+      internalID: -1271677399
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_cast_19
+      rect:
+        serializedVersion: 2
+        x: 595
+        y: 25
+        width: 23
+        height: 22
+      alignment: 9
+      pivot: {x: 0.3043478, y: -0.3181818}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e6256e439560b244db9bf5045aabc6d4
+      internalID: 522447363
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_cast_20
+      rect:
+        serializedVersion: 2
+        x: 620
+        y: 25
+        width: 23
+        height: 22
+      alignment: 9
+      pivot: {x: 0.3043478, y: -0.3181818}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8f195c2eba48b574d914080b4c994682
+      internalID: -1207206202
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_cast_21
+      rect:
+        serializedVersion: 2
+        x: 645
+        y: 25
+        width: 23
+        height: 22
+      alignment: 9
+      pivot: {x: 0.3043478, y: -0.3181818}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 87cddc50ccfc40748a3d5e1d9f1049c0
+      internalID: -1391108987
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_cast_22
+      rect:
+        serializedVersion: 2
+        x: 670
+        y: 25
+        width: 23
+        height: 22
+      alignment: 9
+      pivot: {x: 0.3043478, y: -0.36363637}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 643f620a371ae824b9cb683a9728f988
+      internalID: -1885253469
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_cast_23
+      rect:
+        serializedVersion: 2
+        x: 360
+        y: 0
+        width: 22
+        height: 22
+      alignment: 9
+      pivot: {x: 0.5, y: -0.3181818}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 15566bdf54c2b694eb9d1180d119b049
+      internalID: -1007720301
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_cast_24
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 0
+        width: 22
+        height: 22
+      alignment: 9
+      pivot: {x: 0.8181818, y: -0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3018a4f253fac3e41ba300728cd1ba56
+      internalID: -467845033
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_cast_25
+      rect:
+        serializedVersion: 2
+        x: 695
+        y: 25
+        width: 23
+        height: 22
+      alignment: 9
+      pivot: {x: 0.82608694, y: -0.18181819}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 10793bed78678bb4f8ba979f5bb18762
+      internalID: -1594061412
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_cast_26
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 0
+        width: 22
+        height: 22
+      alignment: 9
+      pivot: {x: 0.8636364, y: -0.09090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7b0298488e4106f46b81030be2d3cb97
+      internalID: -1238909037
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 720
+        y: 25
+        width: 23
+        height: 22
+      alignment: 9
+      pivot: {x: 1, y: -0.045454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8704d60b71779ea4f8138b86784d22f7
+      internalID: -350278181
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 745
+        y: 25
+        width: 23
+        height: 22
+      alignment: 9
+      pivot: {x: 1.1304348, y: -0.045454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e19d9265a8d1b814f8a175f581e9371d
+      internalID: 2041117039
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 432
+        y: 0
+        width: 22
+        height: 22
+      alignment: 9
+      pivot: {x: 1.1818181, y: -0.045454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 80bf4bac44d26b4439643ef22c81f8d4
+      internalID: -1980453983
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 770
+        y: 25
+        width: 23
+        height: 22
+      alignment: 9
+      pivot: {x: 1, y: -0.045454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f8343c85fedb312448fc232272a6a8dd
+      internalID: -1006149249
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 456
+        y: 0
+        width: 22
+        height: 22
+      alignment: 9
+      pivot: {x: 0.90909094, y: -0.09090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: da081e3fbf38ff44b8516beaf2c9910d
+      internalID: -1768047070
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 0
+        width: 22
+        height: 22
+      alignment: 9
+      pivot: {x: 0.72727275, y: -0.045454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6e341c05eb40a314696f6d5c9d430835
+      internalID: -1972813481
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 504
+        y: 0
+        width: 22
+        height: 22
+      alignment: 9
+      pivot: {x: 0.72727275, y: -0.045454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b12f48922995cac44933d4249493030c
+      internalID: 51778320
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 795
+        y: 25
+        width: 23
+        height: 22
+      alignment: 9
+      pivot: {x: 0.82608694, y: -0.045454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e6d0eb2b03a1d914d81750eea24d3f20
+      internalID: -1652543699
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 75
+        y: 24
+        width: 19
+        height: 23
+      alignment: 9
+      pivot: {x: 1.1578947, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: acb2044f7d093854c83d1fbc45fef576
+      internalID: 1993064493
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 696
+        y: 0
+        width: 21
+        height: 22
+      alignment: 9
+      pivot: {x: 0.3809524, y: 0.045454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3dde291b1ba5dc54c8033cbd285a710c
+      internalID: -308218152
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 24
+        width: 11
+        height: 23
+      alignment: 9
+      pivot: {x: -0.8181818, y: -0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c798846abb3f2224095222b2171cee36
+      internalID: 1275640110
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 791
+        y: 1
+        width: 22
+        height: 21
+      alignment: 9
+      pivot: {x: 0.4090909, y: -0.3809524}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 246216fe695023e41a34de8e91d522ad
+      internalID: 1244333888
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 109
+        y: 24
+        width: 9
+        height: 23
+      alignment: 9
+      pivot: {x: 2.2222223, y: -0.17391305}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 02eba51d1220ec849a9f5022c8e64f89
+      internalID: 1254895832
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 719
+        y: 0
+        width: 21
+        height: 22
+      alignment: 9
+      pivot: {x: 1, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7f168354c15190a4fb78d9416905104b
+      internalID: 1946907282
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_spin_6
+      rect:
+        serializedVersion: 2
+        x: 528
+        y: 0
+        width: 22
+        height: 22
+      alignment: 9
+      pivot: {x: 0.8636364, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b88dd50a3fe6c1b4a8b26eb768420643
+      internalID: -951720568
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 820
+        y: 25
+        width: 23
+        height: 22
+      alignment: 9
+      pivot: {x: 0.8695652, y: 0.045454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ae477178af6cdc14e9c3fa13bf4a4771
+      internalID: 949443221
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 552
+        y: 0
+        width: 22
+        height: 22
+      alignment: 9
+      pivot: {x: 0.95454544, y: -0.09090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 474c5524d7300a544b01ee237d818f62
+      internalID: 1780550250
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 845
+        y: 25
+        width: 23
+        height: 22
+      alignment: 9
+      pivot: {x: 0.95652175, y: -0.09090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e92f66e94d8ef39458c75805e8405736
+      internalID: -164650899
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 870
+        y: 25
+        width: 23
+        height: 22
+      alignment: 9
+      pivot: {x: 0.6956522, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1796d583356b74443b610f27470b9cce
+      internalID: -1163640043
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 576
+        y: 0
+        width: 22
+        height: 22
+      alignment: 9
+      pivot: {x: 0.6818182, y: 0.09090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0733a5418ac615d448d7a9ff775a1359
+      internalID: 988288763
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 600
+        y: 0
+        width: 22
+        height: 22
+      alignment: 9
+      pivot: {x: 0.8181818, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9bf713836d5032147be3c6c881785d5e
+      internalID: 737445432
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 895
+        y: 25
+        width: 23
+        height: 22
+      alignment: 9
+      pivot: {x: 0.7826087, y: -0.045454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6f34e45a1e8d85e459d1df57f4f82dc2
+      internalID: 448926465
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 624
+        y: 0
+        width: 22
+        height: 22
+      alignment: 9
+      pivot: {x: 0.72727275, y: -0.045454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 81b31a0ff4d1cb74daad15dc4933d190
+      internalID: 289760890
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 648
+        y: 0
+        width: 22
+        height: 22
+      alignment: 9
+      pivot: {x: 0.77272725, y: -0.045454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 25512439568ff284394b1de04f1568ee
+      internalID: -70203612
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 920
+        y: 25
+        width: 23
+        height: 22
+      alignment: 9
+      pivot: {x: 0.82608694, y: -0.045454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 466c9f126b7c59a45b1da12274b8589f
+      internalID: 2132776580
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_shout_0
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 0
+        width: 22
+        height: 22
+      alignment: 9
+      pivot: {x: 0.8636364, y: 0.045454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0604c4d6ea19e604db1291baab5b4977
+      internalID: -1687070219
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 945
+        y: 25
+        width: 23
+        height: 22
+      alignment: 9
+      pivot: {x: 0.8695652, y: -0.045454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1d7a73810713f6f4b8cea2bac4baa5fc
+      internalID: -1957114922
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 970
+        y: 25
+        width: 23
+        height: 22
+      alignment: 9
+      pivot: {x: 0.9130435, y: -0.09090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 460f3094d78ae01479557bc1423b93f8
+      internalID: -90898050
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_shield_one_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 995
+        y: 25
+        width: 23
+        height: 22
+      alignment: 9
+      pivot: {x: 0.9130435, y: -0.09090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8b715cc0c49ebc045a31cbb3e38694f3
+      internalID: -1051974509
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: c0d6adc9d5488204f9264e5281e1507e
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      greywatch_shield_one_handed_attack_0: -762134235
+      greywatch_shield_one_handed_attack_1: -1939891599
+      greywatch_shield_one_handed_attack_2: -1783196335
+      greywatch_shield_one_handed_attack_3: 1265023606
+      greywatch_shield_one_handed_attack_4: -307003540
+      greywatch_shield_one_handed_cast_0: 1208624371
+      greywatch_shield_one_handed_cast_1: -1790510546
+      greywatch_shield_one_handed_cast_10: -1374144513
+      greywatch_shield_one_handed_cast_11: 191827705
+      greywatch_shield_one_handed_cast_12: 1222789473
+      greywatch_shield_one_handed_cast_13: -1655504059
+      greywatch_shield_one_handed_cast_14: -818346142
+      greywatch_shield_one_handed_cast_15: -1901509741
+      greywatch_shield_one_handed_cast_16: 1213536769
+      greywatch_shield_one_handed_cast_17: -1139771386
+      greywatch_shield_one_handed_cast_18: -1271677399
+      greywatch_shield_one_handed_cast_19: 522447363
+      greywatch_shield_one_handed_cast_2: 2022112603
+      greywatch_shield_one_handed_cast_20: -1207206202
+      greywatch_shield_one_handed_cast_21: -1391108987
+      greywatch_shield_one_handed_cast_22: -1885253469
+      greywatch_shield_one_handed_cast_23: -1007720301
+      greywatch_shield_one_handed_cast_24: -467845033
+      greywatch_shield_one_handed_cast_25: -1594061412
+      greywatch_shield_one_handed_cast_26: -1238909037
+      greywatch_shield_one_handed_cast_3: 926826466
+      greywatch_shield_one_handed_cast_4: -954573721
+      greywatch_shield_one_handed_cast_5: 1343107073
+      greywatch_shield_one_handed_cast_6: -958308616
+      greywatch_shield_one_handed_cast_7: -1923685973
+      greywatch_shield_one_handed_cast_8: -2033086247
+      greywatch_shield_one_handed_cast_9: -2078839960
+      greywatch_shield_one_handed_die_0: 446994796
+      greywatch_shield_one_handed_die_1: 164396125
+      greywatch_shield_one_handed_die_2: -538239146
+      greywatch_shield_one_handed_die_3: 1864671254
+      greywatch_shield_one_handed_double_4: 448926465
+      greywatch_shield_one_handed_double_5: 289760890
+      greywatch_shield_one_handed_double_6: -70203612
+      greywatch_shield_one_handed_double_7: 2132776580
+      greywatch_shield_one_handed_heavy_0: 949443221
+      greywatch_shield_one_handed_heavy_1: 1780550250
+      greywatch_shield_one_handed_heavy_2: -164650899
+      greywatch_shield_one_handed_heavy_3: -1163640043
+      greywatch_shield_one_handed_heavy_4: 988288763
+      greywatch_shield_one_handed_heavy_5: 737445432
+      greywatch_shield_one_handed_idle_0: 1041563456
+      greywatch_shield_one_handed_idle_1: 765494536
+      greywatch_shield_one_handed_idle_2: 837041310
+      greywatch_shield_one_handed_ready_0: 920735922
+      greywatch_shield_one_handed_ready_1: -893623177
+      greywatch_shield_one_handed_ready_2: 2046027450
+      greywatch_shield_one_handed_shout_0: -1687070219
+      greywatch_shield_one_handed_shout_1: -1957114922
+      greywatch_shield_one_handed_shout_2: -90898050
+      greywatch_shield_one_handed_shout_3: -1051974509
+      greywatch_shield_one_handed_spin_0: 1993064493
+      greywatch_shield_one_handed_spin_1: -308218152
+      greywatch_shield_one_handed_spin_2: 1275640110
+      greywatch_shield_one_handed_spin_3: 1244333888
+      greywatch_shield_one_handed_spin_4: 1254895832
+      greywatch_shield_one_handed_spin_5: 1946907282
+      greywatch_shield_one_handed_spin_6: -951720568
+      greywatch_shield_one_handed_sweep_0: -350278181
+      greywatch_shield_one_handed_sweep_1: 2041117039
+      greywatch_shield_one_handed_sweep_2: -1980453983
+      greywatch_shield_one_handed_sweep_3: -1006149249
+      greywatch_shield_one_handed_sweep_4: -1768047070
+      greywatch_shield_one_handed_sweep_5: -1972813481
+      greywatch_shield_one_handed_sweep_6: 51778320
+      greywatch_shield_one_handed_sweep_7: -1652543699
+      greywatch_shield_one_handed_walk_0: -1566308226
+      greywatch_shield_one_handed_walk_1: -65627667
+      greywatch_shield_one_handed_walk_2: 1388939845
+      greywatch_shield_one_handed_walk_3: -855090935
+      greywatch_shield_one_handed_walk_4: -1649097520
+      greywatch_shield_one_handed_walk_5: -606681871
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

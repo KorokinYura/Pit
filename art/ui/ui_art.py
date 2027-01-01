@@ -23,6 +23,7 @@ import icons_p07m2  # noqa: E402
 import icons_p07m3  # noqa: E402
 import icons_p08m2  # noqa: E402
 import icons_p08m3  # noqa: E402
+import icons_rank0  # noqa: E402
 import kit  # noqa: E402
 import kit_m2  # noqa: E402
 import kit_m3  # noqa: E402
@@ -36,6 +37,7 @@ import kit_m5c  # noqa: E402
 import kit_m5d  # noqa: E402
 import kit_p06m4  # noqa: E402
 import kit_p08m2  # noqa: E402
+import kit_marks  # noqa: E402
 
 PPU = 32
 
@@ -410,11 +412,11 @@ ENHANCEMENT = {'w': 260,
                     "drop or the item can't be taken), colors.text.warning without an icon, until the next result or "
                     "refusal"},
  'enhance': {'y': 234, 'w': 64, 'h': 16, 'note': 'the Enhance text button, centered'}}
-CONFIRM = {'w': 200,
+CONFIRM = {'w': 252,
  'h': 92,
  'coords': 'x and y in the content rect (window.content), w and h of the whole window',
  'sprite': 'window',
- 'question': {'y': 4, 'lineH': 12, 'lines': 3, 'note': 'centered, wrapped; the title band names the action; three lines since v16 (M5: the Dismantle question with its enhanced-items sentence), the dialog 12 px taller'},
+ 'question': {'y': 4, 'lineH': 12, 'lines': 3, 'note': "centered, wrapped; the title band names the action; the Dismiss question's longest name and its second line set the width"},
  'buttons': {'labels': ['Yes', 'No'], 'w': 48, 'h': 16, 'gap': 8, 'bottom': 0, 'note': 'centered at the bottom'},
  'shade': 'colors.modalShade over the whole screen, under the dialog: the raycast blocker',
  'note': 'the shared modal dialog: centered, no close button, not movable'}
@@ -436,6 +438,7 @@ del GROUP_PANEL["header"]["gold"]
 GROUP_PANEL["header"]["note"] = "button_hub, button_groups and button_quests side by side at the panel's top, one every buttonPitch (the gold is on the top bar since M3c; Quests since M5, decision 32)"
 GROUP_PANEL["header"]["buttons"] = ["hub", "groups", "quests"]
 
+kit_marks.add_to(GROUP_PANEL["entry"]["member"])
 GROUP_PANEL["header"]["mark"] = {"button": "quests", "x": 23, "y": -2, "sprite": "quest_ready", "note": "over button_quests' top right while any taken quest is ready to claim (decision 39)"}
 TOP_BAR = {"anchor": "top center", "x": 0, "y": 0, "w": 132, "h": 20, "sprite": "top_bar",
            "gold": {"icon": {"x": 8, "y": 6, "sprite": "icon_gold"},
@@ -762,6 +765,8 @@ def write(out):
     save("slot_pressed", kit.slot_pressed(), note="replaces slot while the mouse button is down on it (bevel inverted)")
     save("slot_lock", kit.slot_lock(), note="overlay the slot's size: a padlock all in one red (dark outline) in the top-right corner "
          "(x 22..32, y 3..14) on a locked item; over the frame")
+    save("slot_known", kit_m3.slot_known(), note="overlay the slot's size: a green check in the bottom-right corner "
+         "(x 22..33, y 22..33) on a recipe already learned; over the frame, clear of the padlock, the count and +N")
     save("slot_disabled", kit.slot_disabled(), note="overlay the slot's size: the icon rect under black alpha 130 "
          "(colors.dim); under the frame")
     save("slot_back", kit.slot_back(), note="greys, tinted by rarity or skill role color (Image.color); 32x32 at (2, 2) inside the slot")
@@ -847,6 +852,8 @@ def write(out):
         save(name, canvas, border, note)
     for name, canvas, border, note in kit_p08m2.sprites():   # Plan 08 M2 (Task 5): the quest plate's controls
         save(name, canvas, border, note)
+    for name, canvas, border, note in kit_marks.sprites():   # the group panel's marks of a member without autobattle
+        save(name, canvas, border, note)
     map_files = {}
     for path, canvas, note in kit_m5c.map_sprites():      # Plan 05 M5c (Task 23a): the path line's goal ring
         os.makedirs(os.path.dirname(f"{out}/{path}"), exist_ok=True)
@@ -873,7 +880,7 @@ def write(out):
         path = f"Icons/Classes/{key}.png"
         draw().image().save(f"{out}/{path}")
         icon_map["classes"][key] = {"file": path, "size": [16, 16], "pivot": [0.5, 0.5]}
-    for group, table, folder in (("items", {**icons.ITEMS, **icons_p06m4.ITEMS, **icons_p06m5.ITEMS, **icons_p06m6.ITEMS, **icons_p06m7.ITEMS, **icons_p07m2.ITEMS, **icons_p08m2.ITEMS, **icons_p08m3.ITEMS}, "Items"),
+    for group, table, folder in (("items", {**icons.ITEMS, **icons_p06m4.ITEMS, **icons_p06m5.ITEMS, **icons_p06m6.ITEMS, **icons_p06m7.ITEMS, **icons_p07m2.ITEMS, **icons_p08m2.ITEMS, **icons_p08m3.ITEMS, **icons_rank0.ITEMS}, "Items"),
                                  ("skills", {**icons.SKILLS, **icons_p06m4.SKILLS, **icons_p06m5.SKILLS, **icons_p06m6.SKILLS, **icons_p06m7.SKILLS, **icons_p06m8.SKILLS, **icons_p07m1.SKILLS, **icons_p07m2.SKILLS, **icons_p07m3.SKILLS}, "Skills")):
         for key, draw in table.items():
             path = f"Icons/{folder}/{key}.png"
@@ -883,9 +890,10 @@ def write(out):
                 icon_map[group][key]["role"] = SKILL_ROLES[key]
 
     manifest = {
-        "version": 30,
+        "version": 31,
         "step": "full set (Plan 05 Task 2 Step 2), the look of sample v3d; v6 adds the skill bar's layout lock; v7 adds "
-                "the M2 pieces (Plan 05 Task 8b: the group panel and the groups window); v8 Yura's review of M2 (Task 10c); v9 the character windows (Plan 05 M3 Task 11); v10 Yura's notes on them (M3b); v11 the top bar, skills tabs and Dual wield (M3c Task 14g); v12 the stash and shop windows (M4b Task 17b); v13 the shop on lists (M4c Task 19a); v14 the shop's category filter (M4d Task 19d); v15 the shop's long list (M4e Task 19g); v16 the quests and forge windows, the Quests button (M5 Task 20a); v17 the tavern window (M5b Task 21a); v18 the settings window, the save message, the top bar's gear and the path goal ring (M5c Task 23a); v19 the Debug window and its button (M5d Task 25a); v20 mana, the third slider and the toggles (Plan 06 M4); v21 the bows, the archer's skills and class (Plan 06 M5); v22 the staff, the upgrades and the elemental mage (Plan 06 M6); v23 Blade storm, Cleave and Spark (Plan 06 M6); v24 the taunt, the healer and the resurrection (Plan 06 M7); v25 the charge, the force wave and the stun (Plan 06 M8); v26 both archers' new skills, their effects and the arcane archer (Plan 07 M1); v27 the elemental mage's new skills and effects, the tall staff, Spark as lightning (Plan 07 M2); v28 the main menu, Save and leave to menu (Plan 08 M2); v29 the creation screen (Plan 08 M2); v30 the quest plate (Plan 08 M2)",
+                "the M2 pieces (Plan 05 Task 8b: the group panel and the groups window); v8 Yura's review of M2 (Task 10c); v9 the character windows (Plan 05 M3 Task 11); v10 Yura's notes on them (M3b); v11 the top bar, skills tabs and Dual wield (M3c Task 14g); v12 the stash and shop windows (M4b Task 17b); v13 the shop on lists (M4c Task 19a); v14 the shop's category filter (M4d Task 19d); v15 the shop's long list (M4e Task 19g); v16 the quests and forge windows, the Quests button (M5 Task 20a); v17 the tavern window (M5b Task 21a); v18 the settings window, the save message, the top bar's gear and the path goal ring (M5c Task 23a); v19 the Debug window and its button (M5d Task 25a); v20 mana, the third slider and the toggles (Plan 06 M4); v21 the bows, the archer's skills and class (Plan 06 M5); v22 the staff, the upgrades and the elemental mage (Plan 06 M6); v23 Blade storm, Cleave and Spark (Plan 06 M6); v24 the taunt, the healer and the resurrection (Plan 06 M7); v25 the charge, the force wave and the stun (Plan 06 M8); v26 both archers' new skills, their effects and the arcane archer (Plan 07 M1); v27 the elemental mage's new skills and effects, the tall staff, Spark as lightning (Plan 07 M2); v28 the main menu, Save and leave to menu (Plan 08 M2); v29 the creation screen (Plan 08 M2); v30 the quest plate (Plan 08 M2); v31 the other weapons of rank 0, the recipes, their known mark, the ingot and the steel (Plan 08 M3), the marks of a member without autobattle",
+
         "root": "Assets/_Pit/Art",
         "paths": "every file path is relative to root",
         "wear": kit.WEAR,
@@ -898,6 +906,7 @@ def write(out):
                                          "slot | slot_hover | slot_pressed",
                                          "slot_loop_anim_<frame> (looped slots only, over the frame)",
                                          "slot_lock (locked items only)",
+                                         "slot_known (recipes the player knows only)",
                                          "count text (top left, colors.text.digits)",
                                          "level text (+N of an enhanced item, bottom left at x 3, y 22, h 12, "
                                          "colors.text.digits; Yura 2026-12-12)",

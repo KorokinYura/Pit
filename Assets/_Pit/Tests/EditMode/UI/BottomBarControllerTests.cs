@@ -558,6 +558,35 @@ namespace Pit.Tests.UI
             Assert.That(_stage.Orders.Sent, Is.Empty);
         }
 
+        /// <summary>No use, no aiming and no seconds of a cooldown, whatever the slot holds; its loop can still be changed.</summary>
+        [Test]
+        public void DeadOneSelected_SlotsUseNothing()
+        {
+            var dead = _stage.Heroes[1];
+            _stage.Sim.SetControlMode(dead, ControlMode.Manual);
+            _stage.SetSlot(dead, 0, skillKey: "battle_cry");
+            _stage.SetSlot(dead, 1, itemKey: "rage_potion");
+            _stage.Sim.RequestDamage(dead, 100000);
+            _stage.Sim.Tick();
+            _stage.Refresh();
+            Assert.That(_stage.Selection.TrySelect(dead), Is.True, "precondition");
+            _stage.Refresh();
+            Assert.That(_stage.Snapshot.Character, Is.EqualTo(dead), "precondition: the bar is its");
+
+            _stage.Click(_stage.View.Slots[0]);
+            _stage.Click(_stage.View.Slots[1]);
+            new SkillCooldownEditor(_stage.Sim.EntityManager.GetBuffer<SkillCooldown>(dead)).SetReadyTick(new ContentId("battle_cry"), _stage.Sim.CurrentTick + 100);
+            _stage.Refresh();
+            _stage.Click(_stage.View.Slots[0]);
+
+            Assert.That(_stage.Orders.Sent, Is.Empty);
+            Assert.That(_stage.Aiming.IsOn, Is.False);
+            Assert.That((_stage.View.CooldownLine.activeSelf, _stage.View.Rejection.activeSelf), Is.EqualTo((false, false)));
+
+            _stage.Click(_stage.View.Slots[0], PointerEventData.InputButton.Right);
+            Assert.That(_stage.Bar.Sent.Select(sent => (sent.Character, sent.Slot, sent.IsLooped)), Is.EqualTo(new[] { (dead, 0, true) }));
+        }
+
         /// <summary>The character is gone under the pointer: no order is sent, the simulation refuses the skill bar changes, nothing throws.</summary>
         [Test]
         public void CharacterGoneUnderTheBar_EveryActionIsRefused()

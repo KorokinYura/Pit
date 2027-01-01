@@ -1,0 +1,3492 @@
+fileFormatVersion: 2
+guid: 5eeb1fcff58f0cd43ae25eee5ca834b6
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 6954317410817253986
+    second: greywatch_axe_offhand_0
+  - first:
+      213: -5386512877945404973
+    second: greywatch_axe_offhand_1
+  - first:
+      213: -8720724260995021721
+    second: greywatch_axe_offhand_2
+  - first:
+      213: 6825507918650233661
+    second: greywatch_axe_offhand_3
+  - first:
+      213: 6178924414067598702
+    second: greywatch_axe_offhand_4
+  - first:
+      213: -3326926658721446058
+    second: greywatch_axe_offhand_5
+  - first:
+      213: 7448647173640998335
+    second: greywatch_axe_offhand_6
+  - first:
+      213: -6928097093767928784
+    second: greywatch_axe_offhand_7
+  - first:
+      213: -5689709107773180888
+    second: greywatch_axe_offhand_8
+  - first:
+      213: 2991428133299457378
+    second: greywatch_axe_offhand_9
+  - first:
+      213: -4597727079218722933
+    second: greywatch_axe_offhand_10
+  - first:
+      213: -8380800875894447079
+    second: greywatch_axe_offhand_11
+  - first:
+      213: -7062325606133867762
+    second: greywatch_axe_offhand_12
+  - first:
+      213: 455249222301379781
+    second: greywatch_axe_offhand_13
+  - first:
+      213: -2207608492199089366
+    second: greywatch_axe_offhand_14
+  - first:
+      213: 6142695249797146637
+    second: greywatch_axe_offhand_15
+  - first:
+      213: 8342964070679784234
+    second: greywatch_axe_offhand_16
+  - first:
+      213: -2873229459873386866
+    second: greywatch_axe_offhand_17
+  - first:
+      213: 143456184112557464
+    second: greywatch_axe_offhand_18
+  - first:
+      213: -7115933453580074612
+    second: greywatch_axe_offhand_19
+  - first:
+      213: 4060557153944485548
+    second: greywatch_axe_offhand_20
+  - first:
+      213: 7132245838061076334
+    second: greywatch_axe_offhand_21
+  - first:
+      213: 6819121516032675766
+    second: greywatch_axe_offhand_22
+  - first:
+      213: -214506408823366014
+    second: greywatch_axe_offhand_23
+  - first:
+      213: 864241465521964821
+    second: greywatch_axe_offhand_24
+  - first:
+      213: 1991704905788463661
+    second: greywatch_axe_offhand_25
+  - first:
+      213: 5485223660752704280
+    second: greywatch_axe_offhand_26
+  - first:
+      213: 7003736039464463686
+    second: greywatch_axe_offhand_27
+  - first:
+      213: 463621595541091519
+    second: greywatch_axe_offhand_28
+  - first:
+      213: -8385247661563108094
+    second: greywatch_axe_offhand_29
+  - first:
+      213: 5881282637459892331
+    second: greywatch_axe_offhand_30
+  - first:
+      213: 6406374633791757745
+    second: greywatch_axe_offhand_31
+  - first:
+      213: 1158543358634208768
+    second: greywatch_axe_offhand_32
+  - first:
+      213: -6392199100300042604
+    second: greywatch_axe_offhand_33
+  - first:
+      213: -5639785150846377292
+    second: greywatch_axe_offhand_34
+  - first:
+      213: 2521800600583463645
+    second: greywatch_axe_offhand_35
+  - first:
+      213: 7852401479525377084
+    second: greywatch_axe_offhand_36
+  - first:
+      213: 6679792460852733440
+    second: greywatch_axe_offhand_37
+  - first:
+      213: -3981953565467395273
+    second: greywatch_axe_offhand_38
+  - first:
+      213: -6552783608921469787
+    second: greywatch_axe_offhand_39
+  - first:
+      213: -2572924625194533395
+    second: greywatch_axe_offhand_40
+  - first:
+      213: 7848950612200840343
+    second: greywatch_axe_offhand_41
+  - first:
+      213: -8545581887452756459
+    second: greywatch_axe_offhand_42
+  - first:
+      213: 7821542540144781951
+    second: greywatch_axe_offhand_43
+  - first:
+      213: -6601957038817880185
+    second: greywatch_axe_offhand_44
+  - first:
+      213: 3525548539297165312
+    second: greywatch_axe_offhand_45
+  - first:
+      213: -6267816850322784976
+    second: greywatch_axe_offhand_46
+  - first:
+      213: -5617484000560468399
+    second: greywatch_axe_offhand_47
+  - first:
+      213: -6477217352727995462
+    second: greywatch_axe_offhand_48
+  - first:
+      213: -4077960141376044139
+    second: greywatch_axe_offhand_49
+  - first:
+      213: 3260930772817191918
+    second: greywatch_axe_offhand_50
+  - first:
+      213: -848330095786707173
+    second: greywatch_axe_offhand_51
+  - first:
+      213: 7309653928329458897
+    second: greywatch_axe_offhand_52
+  - first:
+      213: -6508309178373149114
+    second: greywatch_axe_offhand_53
+  - first:
+      213: 3536880164502479511
+    second: greywatch_axe_offhand_54
+  - first:
+      213: 8526098735247339377
+    second: greywatch_axe_offhand_55
+  - first:
+      213: -4948595263768862152
+    second: greywatch_axe_offhand_56
+  - first:
+      213: 1269702383832912358
+    second: greywatch_axe_offhand_57
+  - first:
+      213: -6846771838805731737
+    second: greywatch_axe_offhand_58
+  - first:
+      213: 6706116275096965566
+    second: greywatch_axe_offhand_59
+  - first:
+      213: 8115215180489459967
+    second: greywatch_axe_offhand_60
+  - first:
+      213: -8636137904135247982
+    second: greywatch_axe_offhand_61
+  - first:
+      213: -3552831010679194965
+    second: greywatch_axe_offhand_62
+  - first:
+      213: -4662022199969731001
+    second: greywatch_axe_offhand_63
+  - first:
+      213: -448312944038730903
+    second: greywatch_axe_offhand_64
+  - first:
+      213: 3072588832021740567
+    second: greywatch_axe_offhand_65
+  - first:
+      213: -7605734546462543863
+    second: greywatch_axe_offhand_66
+  - first:
+      213: 8750645395105748210
+    second: greywatch_axe_offhand_67
+  - first:
+      213: -4647673217454198566
+    second: greywatch_axe_offhand_68
+  - first:
+      213: 3894506357803437881
+    second: greywatch_axe_offhand_69
+  - first:
+      213: 5503922492219989935
+    second: greywatch_axe_offhand_70
+  - first:
+      213: -7397189835459879075
+    second: greywatch_axe_offhand_71
+  - first:
+      213: 7506991231090443259
+    second: greywatch_axe_offhand_72
+  - first:
+      213: 4139148092696250029
+    second: greywatch_axe_offhand_73
+  - first:
+      213: 4912032486900543929
+    second: greywatch_axe_offhand_74
+  - first:
+      213: -6399624268360573253
+    second: greywatch_axe_offhand_75
+  - first:
+      213: 2239835691464428708
+    second: greywatch_axe_offhand_76
+  - first:
+      213: -675525459603113818
+    second: greywatch_axe_offhand_77
+  - first:
+      213: 6911621045300567430
+    second: greywatch_axe_offhand_78
+  - first:
+      213: -5244658765397126055
+    second: greywatch_axe_offhand_79
+  - first:
+      213: -4885556434699029995
+    second: greywatch_axe_offhand_80
+  - first:
+      213: 9184111023461213820
+    second: greywatch_axe_offhand_81
+  - first:
+      213: -1762599017250757854
+    second: greywatch_axe_offhand_82
+  - first:
+      213: 1525397043335675829
+    second: greywatch_axe_offhand_83
+  - first:
+      213: 8516333114785942272
+    second: greywatch_axe_offhand_84
+  - first:
+      213: -3162567582091836470
+    second: greywatch_axe_offhand_85
+  - first:
+      213: 713850462597284465
+    second: greywatch_axe_offhand_86
+  - first:
+      213: 6813776576586240030
+    second: greywatch_axe_offhand_87
+  - first:
+      213: 6269990587121356282
+    second: greywatch_axe_offhand_88
+  - first:
+      213: 5242680567569860196
+    second: greywatch_axe_offhand_89
+  - first:
+      213: -3136977452801864534
+    second: greywatch_axe_offhand_90
+  - first:
+      213: -3825451588676306075
+    second: greywatch_axe_offhand_91
+  - first:
+      213: -7454183440903603340
+    second: greywatch_axe_offhand_92
+  - first:
+      213: -1121483799101376823
+    second: greywatch_axe_offhand_93
+  - first:
+      213: 6022396141175585474
+    second: greywatch_axe_offhand_94
+  - first:
+      213: 3720169274154504202
+    second: greywatch_axe_offhand_95
+  - first:
+      213: -7032333969612389047
+    second: greywatch_axe_offhand_96
+  - first:
+      213: 4006742170783124006
+    second: greywatch_axe_offhand_97
+  - first:
+      213: -5778629745910718511
+    second: greywatch_axe_offhand_98
+  - first:
+      213: -8534747878290917500
+    second: greywatch_axe_offhand_99
+  - first:
+      213: -8712890196439420840
+    second: greywatch_axe_offhand_100
+  - first:
+      213: 3700930258461420897
+    second: greywatch_axe_offhand_101
+  - first:
+      213: -4413026442773886468
+    second: greywatch_axe_offhand_102
+  - first:
+      213: 7430986130178243025
+    second: greywatch_axe_offhand_103
+  - first:
+      213: -8150110494997990114
+    second: greywatch_axe_offhand_104
+  - first:
+      213: 7062217634095613436
+    second: greywatch_axe_offhand_105
+  - first:
+      213: 5235600798284254825
+    second: greywatch_axe_offhand_106
+  - first:
+      213: -5814504746314682482
+    second: greywatch_axe_offhand_107
+  - first:
+      213: -501036236447247354
+    second: greywatch_axe_offhand_108
+  - first:
+      213: -8082271029862603481
+    second: greywatch_axe_offhand_109
+  - first:
+      213: 8346417986016691198
+    second: greywatch_axe_offhand_110
+  - first:
+      213: -6943270024763755719
+    second: greywatch_axe_offhand_111
+  - first:
+      213: 3168277913402294044
+    second: greywatch_axe_offhand_112
+  - first:
+      213: 8953295849820834502
+    second: greywatch_axe_offhand_113
+  - first:
+      213: 4645643341669822481
+    second: greywatch_axe_offhand_114
+  - first:
+      213: -1386788331526995136
+    second: greywatch_axe_offhand_115
+  - first:
+      213: 580037733288095361
+    second: greywatch_axe_offhand_116
+  - first:
+      213: -4398107901423039019
+    second: greywatch_axe_offhand_117
+  - first:
+      213: -7368633865045968436
+    second: greywatch_axe_offhand_118
+  - first:
+      213: -8345384815078696063
+    second: greywatch_axe_offhand_119
+  - first:
+      213: 3107184439406235982
+    second: greywatch_axe_offhand_120
+  - first:
+      213: 8805184523932950154
+    second: greywatch_axe_offhand_121
+  - first:
+      213: 3658289638654738243
+    second: greywatch_axe_offhand_122
+  - first:
+      213: -3080260810360096465
+    second: greywatch_axe_offhand_123
+  - first:
+      213: -5986249450632623216
+    second: greywatch_axe_offhand_124
+  - first:
+      213: -5068475057131364755
+    second: greywatch_axe_offhand_125
+  - first:
+      213: -3249442190416769983
+    second: greywatch_axe_offhand_126
+  - first:
+      213: -5421374536330564055
+    second: greywatch_axe_offhand_127
+  - first:
+      213: -7787228258071717622
+    second: greywatch_axe_offhand_128
+  - first:
+      213: 282333911091383854
+    second: greywatch_axe_offhand_129
+  - first:
+      213: 3608507438009969487
+    second: greywatch_axe_offhand_130
+  - first:
+      213: 1608598871209914486
+    second: greywatch_axe_offhand_131
+  - first:
+      213: 4714729060681711641
+    second: greywatch_axe_offhand_132
+  - first:
+      213: 7595273143381461788
+    second: greywatch_axe_offhand_133
+  - first:
+      213: 6994666349907912415
+    second: greywatch_axe_offhand_134
+  - first:
+      213: 247791205189515377
+    second: greywatch_axe_offhand_135
+  - first:
+      213: -3810500939491906962
+    second: greywatch_axe_offhand_136
+  - first:
+      213: 6119986233863014708
+    second: greywatch_axe_offhand_137
+  - first:
+      213: -5295840109909403241
+    second: greywatch_axe_offhand_138
+  - first:
+      213: 1752718111670695640
+    second: greywatch_axe_offhand_139
+  - first:
+      213: -8801025268601312629
+    second: greywatch_axe_offhand_140
+  - first:
+      213: -3460888361016242509
+    second: greywatch_axe_offhand_141
+  - first:
+      213: -2070859377651511694
+    second: greywatch_axe_offhand_142
+  - first:
+      213: 2482392975063873357
+    second: greywatch_axe_offhand_143
+  - first:
+      213: 3726385773543262017
+    second: greywatch_axe_offhand_144
+  - first:
+      213: 8281330513967692950
+    second: greywatch_axe_offhand_145
+  - first:
+      213: -6484711005214453273
+    second: greywatch_axe_offhand_146
+  - first:
+      213: 8118952569390906160
+    second: greywatch_axe_offhand_147
+  - first:
+      213: -4520225138474025183
+    second: greywatch_axe_offhand_148
+  - first:
+      213: -1747844655095070727
+    second: greywatch_axe_offhand_149
+  - first:
+      213: -4226032534838805784
+    second: greywatch_axe_offhand_150
+  - first:
+      213: -598667704002779904
+    second: greywatch_axe_offhand_151
+  - first:
+      213: -7161556708688306225
+    second: greywatch_axe_offhand_152
+  - first:
+      213: 4486386952813097965
+    second: greywatch_axe_offhand_153
+  - first:
+      213: 2266214200166338016
+    second: greywatch_axe_offhand_154
+  - first:
+      213: -6890408627725590920
+    second: greywatch_axe_offhand_155
+  - first:
+      213: 8000821337893301982
+    second: greywatch_axe_offhand_156
+  - first:
+      213: -8864585269845645292
+    second: greywatch_axe_offhand_157
+  - first:
+      213: 1821123913371598561
+    second: greywatch_axe_offhand_158
+  - first:
+      213: -7328386360524258249
+    second: greywatch_axe_offhand_159
+  - first:
+      213: -4511645122321648345
+    second: greywatch_axe_offhand_160
+  - first:
+      213: -3973085440974042351
+    second: greywatch_axe_offhand_161
+  - first:
+      213: -7918348239334155147
+    second: greywatch_axe_offhand_162
+  - first:
+      213: 5815511594228452531
+    second: greywatch_axe_offhand_163
+  - first:
+      213: -2432947156668001289
+    second: greywatch_axe_offhand_164
+  - first:
+      213: 3010635533684779316
+    second: greywatch_axe_offhand_165
+  - first:
+      213: -2203300294265598129
+    second: greywatch_axe_offhand_166
+  - first:
+      213: -9047052113675833247
+    second: greywatch_axe_offhand_167
+  - first:
+      213: 7922945811928024417
+    second: greywatch_axe_offhand_168
+  - first:
+      213: -2401056614557013084
+    second: greywatch_axe_offhand_169
+  - first:
+      213: 999590461346315208
+    second: greywatch_axe_offhand_170
+  - first:
+      213: 905539153100571063
+    second: greywatch_axe_offhand_171
+  - first:
+      213: -1415306345253545452
+    second: greywatch_axe_offhand_172
+  - first:
+      213: 4537508752079742926
+    second: greywatch_axe_offhand_173
+  - first:
+      213: -6092248741986984804
+    second: greywatch_axe_offhand_174
+  - first:
+      213: -6363462697248100237
+    second: greywatch_axe_offhand_175
+  - first:
+      213: 4763321365680253581
+    second: greywatch_axe_offhand_176
+  - first:
+      213: 2805902349135226281
+    second: greywatch_axe_offhand_177
+  - first:
+      213: 1644971711041584755
+    second: greywatch_axe_offhand_178
+  - first:
+      213: 4393730191382679028
+    second: greywatch_axe_offhand_179
+  - first:
+      213: -8834733419198433269
+    second: greywatch_axe_offhand_180
+  - first:
+      213: -778311852659344168
+    second: greywatch_axe_offhand_181
+  - first:
+      213: -4286310177207371639
+    second: greywatch_axe_offhand_182
+  - first:
+      213: 2497849135768903055
+    second: greywatch_axe_offhand_183
+  - first:
+      213: 4647472622787426549
+    second: greywatch_axe_offhand_184
+  - first:
+      213: -4361974776621869176
+    second: greywatch_axe_offhand_185
+  - first:
+      213: 4840798349338798164
+    second: greywatch_axe_offhand_186
+  - first:
+      213: -5922399020355968205
+    second: greywatch_axe_offhand_187
+  - first:
+      213: -4052435249141913489
+    second: greywatch_axe_offhand_188
+  - first:
+      213: -2003740071575927329
+    second: greywatch_axe_offhand_189
+  - first:
+      213: 4903225385482343015
+    second: greywatch_axe_offhand_190
+  - first:
+      213: 1821403483155378275
+    second: greywatch_axe_offhand_191
+  - first:
+      213: 5262920540303754657
+    second: greywatch_axe_offhand_192
+  - first:
+      213: 3887025942067843172
+    second: greywatch_axe_offhand_193
+  - first:
+      213: 3297059749327860123
+    second: greywatch_axe_offhand_194
+  - first:
+      213: 5063915645154579838
+    second: greywatch_axe_offhand_195
+  - first:
+      213: 5335212087145139936
+    second: greywatch_axe_offhand_196
+  - first:
+      213: 8141806423242045487
+    second: greywatch_axe_offhand_197
+  - first:
+      213: 4546469869622677329
+    second: greywatch_axe_offhand_198
+  - first:
+      213: -8410769879229128880
+    second: greywatch_axe_offhand_199
+  - first:
+      213: -7781820358705398536
+    second: greywatch_axe_offhand_200
+  - first:
+      213: -5631130352673691829
+    second: greywatch_axe_offhand_201
+  - first:
+      213: 5932238854003784053
+    second: greywatch_axe_offhand_202
+  - first:
+      213: 5314326361301490701
+    second: greywatch_axe_offhand_203
+  - first:
+      213: -6638032233308388468
+    second: greywatch_axe_offhand_204
+  - first:
+      213: 8846114215244254157
+    second: greywatch_axe_offhand_205
+  - first:
+      213: 279025116832768194
+    second: greywatch_axe_offhand_206
+  - first:
+      213: 2304160499948284196
+    second: greywatch_axe_offhand_207
+  - first:
+      213: 3015464518171538330
+    second: greywatch_axe_offhand_208
+  - first:
+      213: -5544856916837335694
+    second: greywatch_axe_offhand_209
+  - first:
+      213: 137553744511751393
+    second: greywatch_axe_offhand_210
+  - first:
+      213: -572078085677229325
+    second: greywatch_axe_offhand_211
+  - first:
+      213: -6518163005239074993
+    second: greywatch_axe_offhand_212
+  - first:
+      213: 5505014287866720582
+    second: greywatch_axe_offhand_213
+  - first:
+      213: 5261004039905199868
+    second: greywatch_axe_offhand_214
+  - first:
+      213: 3058549854143301391
+    second: greywatch_axe_offhand_215
+  - first:
+      213: -1590679851301798794
+    second: greywatch_axe_offhand_216
+  - first:
+      213: -6343698491133716232
+    second: greywatch_axe_offhand_217
+  - first:
+      213: -6560650511307521912
+    second: greywatch_axe_offhand_218
+  - first:
+      213: 4931109129192148620
+    second: greywatch_axe_offhand_219
+  - first:
+      213: -7185742970742778127
+    second: greywatch_axe_offhand_220
+  - first:
+      213: 1945707277941093299
+    second: greywatch_axe_offhand_221
+  - first:
+      213: -862786267776579031
+    second: greywatch_axe_offhand_222
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 415
+        y: 57
+        width: 20
+        height: 25
+      alignment: 9
+      pivot: {x: 1.1, y: -0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 16be490184125c847bf6d133b8c1c87b
+      internalID: 1533696341
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_idle_1
+      rect:
+        serializedVersion: 2
+        x: 437
+        y: 57
+        width: 20
+        height: 25
+      alignment: 9
+      pivot: {x: 1.1, y: -0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7afd2573cf7e870499eb3249edf2920c
+      internalID: 874162052
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 459
+        y: 57
+        width: 20
+        height: 25
+      alignment: 9
+      pivot: {x: 1.1, y: -0.16}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1728f68a883325044abe93cb6aae5168
+      internalID: -1590417609
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_ready_0
+      rect:
+        serializedVersion: 2
+        x: 481
+        y: 57
+        width: 20
+        height: 25
+      alignment: 9
+      pivot: {x: 1.1, y: -0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c22da9ccd69598f43a8d181f0c0a4a29
+      internalID: -352186138
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_ready_1
+      rect:
+        serializedVersion: 2
+        x: 503
+        y: 57
+        width: 20
+        height: 25
+      alignment: 9
+      pivot: {x: 1.1, y: -0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 73e7bfdc1cfa6474bbfa0001c5e65ed4
+      internalID: 474538425
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 525
+        y: 57
+        width: 20
+        height: 25
+      alignment: 9
+      pivot: {x: 1.1, y: -0.16}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 19f7cf176c184a3448b6593a8e85c5e2
+      internalID: -1042006537
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_walk_0
+      rect:
+        serializedVersion: 2
+        x: 547
+        y: 57
+        width: 20
+        height: 25
+      alignment: 9
+      pivot: {x: 1.1, y: -0.24}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 95d5c0202caeda54e9772bde017d5362
+      internalID: -1012106543
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_walk_1
+      rect:
+        serializedVersion: 2
+        x: 569
+        y: 57
+        width: 20
+        height: 25
+      alignment: 9
+      pivot: {x: 1.15, y: -0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 114bc6c59f855c046a16027e0b52ae8f
+      internalID: 366724602
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_walk_2
+      rect:
+        serializedVersion: 2
+        x: 591
+        y: 57
+        width: 20
+        height: 25
+      alignment: 9
+      pivot: {x: 1.15, y: -0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 664633070da6e5546bf85ec1fe8aa8a5
+      internalID: 94477055
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_walk_4
+      rect:
+        serializedVersion: 2
+        x: 613
+        y: 57
+        width: 20
+        height: 25
+      alignment: 9
+      pivot: {x: 1.05, y: -0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eec2d33f0b1a33740bb868fe3b9d01bd
+      internalID: -580538379
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 330
+        y: 25
+        width: 19
+        height: 25
+      alignment: 9
+      pivot: {x: 1.2105263, y: -0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7e4f7dfc715e59043a10ca5e41bbfe05
+      internalID: -1539809401
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_die_1
+      rect:
+        serializedVersion: 2
+        x: 34
+        y: 53
+        width: 15
+        height: 29
+      alignment: 9
+      pivot: {x: 0.46666667, y: 0.4827586}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f6f224948bdc44e4e8a74dc809fda026
+      internalID: 1413704589
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_die_2
+      rect:
+        serializedVersion: 2
+        x: 792
+        y: 27
+        width: 25
+        height: 23
+      alignment: 9
+      pivot: {x: -0.08, y: 0.7826087}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0c0893f675ac7924691bb5e94e0018e1
+      internalID: 310765053
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_die_3
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 1
+        width: 26
+        height: 22
+      alignment: 9
+      pivot: {x: -0.115384616, y: 0.8636364}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6a95cbf4215b9d144a532424b050ec09
+      internalID: 1824613571
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 635
+        y: 57
+        width: 20
+        height: 25
+      alignment: 9
+      pivot: {x: 1.15, y: -0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ddf182ddd683b524e8f7fa9fff3573e9
+      internalID: -1603463363
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 657
+        y: 57
+        width: 20
+        height: 25
+      alignment: 9
+      pivot: {x: 1.2, y: -0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bb73004529a54fa499c126d6ea8d3ddf
+      internalID: 1734887166
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 679
+        y: 57
+        width: 20
+        height: 25
+      alignment: 9
+      pivot: {x: 0.95, y: -0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9025f636a4f77c0438c6ede5ca292d5e
+      internalID: 32837212
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_attack_3
+      rect:
+        serializedVersion: 2
+        x: 701
+        y: 57
+        width: 20
+        height: 25
+      alignment: 9
+      pivot: {x: 0.95, y: -0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7f90001eef3e85945a56b5969abedc3b
+      internalID: 1444545261
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 723
+        y: 57
+        width: 20
+        height: 25
+      alignment: 9
+      pivot: {x: 1.05, y: -0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ba50dd18c8ac73d4aac2eaacd5a3db9d
+      internalID: -781319340
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 422
+        y: 26
+        width: 20
+        height: 24
+      alignment: 9
+      pivot: {x: 0.45, y: -0.20833333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 34169137b85e25d4aa67992bbb2255b6
+      internalID: 275502949
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 376
+        y: 26
+        width: 21
+        height: 24
+      alignment: 9
+      pivot: {x: 0.47619048, y: -0.20833333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d8b82443ff8a3d241b98964149ea8c6c
+      internalID: -872202441
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 369
+        y: 57
+        width: 21
+        height: 25
+      alignment: 9
+      pivot: {x: 0.47619048, y: -0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eb3c792ccb0de484582438787a6852cd
+      internalID: 2059866828
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_cast_3
+      rect:
+        serializedVersion: 2
+        x: 444
+        y: 26
+        width: 20
+        height: 24
+      alignment: 9
+      pivot: {x: 0.45, y: -0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0b55a4f10eba20143ab70cd1eaaddf34
+      internalID: 1125484025
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_cast_4
+      rect:
+        serializedVersion: 2
+        x: 466
+        y: 26
+        width: 20
+        height: 24
+      alignment: 9
+      pivot: {x: 0.45, y: -0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2a88b65dc71a8194ebb69490e2df8499
+      internalID: -1824428450
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 745
+        y: 57
+        width: 20
+        height: 25
+      alignment: 9
+      pivot: {x: 0.45, y: -0.24}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 36138bc0a361c244b8cc92bfdd1b68e7
+      internalID: 1173817015
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_cast_6
+      rect:
+        serializedVersion: 2
+        x: 488
+        y: 26
+        width: 20
+        height: 24
+      alignment: 9
+      pivot: {x: 0.45, y: -0.29166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 287a0163454ba234a8cfa959f9921ad8
+      internalID: -437070765
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_cast_7
+      rect:
+        serializedVersion: 2
+        x: 510
+        y: 26
+        width: 20
+        height: 24
+      alignment: 9
+      pivot: {x: 0.45, y: -0.29166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 85f19942fc8476e4884c4800d3d41e60
+      internalID: 2110146778
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_cast_8
+      rect:
+        serializedVersion: 2
+        x: 767
+        y: 57
+        width: 20
+        height: 25
+      alignment: 9
+      pivot: {x: 0.45, y: -0.28}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0c114d3a5b1464b4587d3568c8035d85
+      internalID: -1934432792
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_cast_9
+      rect:
+        serializedVersion: 2
+        x: 532
+        y: 26
+        width: 20
+        height: 24
+      alignment: 9
+      pivot: {x: 0.45, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1eabd4fbfd1bbd54fb174a84743e070d
+      internalID: -1893028746
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_cast_10
+      rect:
+        serializedVersion: 2
+        x: 554
+        y: 26
+        width: 20
+        height: 24
+      alignment: 9
+      pivot: {x: 0.45, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cf066b643bc59004b91602b6d94c715d
+      internalID: -512571179
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_cast_11
+      rect:
+        serializedVersion: 2
+        x: 789
+        y: 57
+        width: 20
+        height: 25
+      alignment: 9
+      pivot: {x: 0.45, y: -0.32}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9822041de366f1245b255cae2b75ab4c
+      internalID: -329953792
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_cast_12
+      rect:
+        serializedVersion: 2
+        x: 576
+        y: 26
+        width: 20
+        height: 24
+      alignment: 9
+      pivot: {x: 0.45, y: -0.375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 009c6ebfd0e9c3647b729e4e35f86c29
+      internalID: 209585749
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_cast_13
+      rect:
+        serializedVersion: 2
+        x: 598
+        y: 26
+        width: 20
+        height: 24
+      alignment: 9
+      pivot: {x: 0.45, y: -0.375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ff4f4f46465bc9343a82f9fd0f859810
+      internalID: 1324735896
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_cast_14
+      rect:
+        serializedVersion: 2
+        x: 811
+        y: 57
+        width: 20
+        height: 25
+      alignment: 9
+      pivot: {x: 0.45, y: -0.36}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5d12a9d24b60d694891717ebc95a3c50
+      internalID: 781753977
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_cast_15
+      rect:
+        serializedVersion: 2
+        x: 620
+        y: 26
+        width: 20
+        height: 24
+      alignment: 9
+      pivot: {x: 0.45, y: -0.41666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 54047a290850fb84cb87f13f8776fcee
+      internalID: 624338693
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_cast_16
+      rect:
+        serializedVersion: 2
+        x: 642
+        y: 26
+        width: 20
+        height: 24
+      alignment: 9
+      pivot: {x: 0.45, y: -0.41666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5b4029a0f45abe7459a2633d475c3bbb
+      internalID: 525259555
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_cast_17
+      rect:
+        serializedVersion: 2
+        x: 833
+        y: 57
+        width: 20
+        height: 25
+      alignment: 9
+      pivot: {x: 0.45, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 91b1861ebc20e384dba360f4bff7fe42
+      internalID: -1669976844
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_cast_18
+      rect:
+        serializedVersion: 2
+        x: 664
+        y: 26
+        width: 20
+        height: 24
+      alignment: 9
+      pivot: {x: 0.45, y: -0.45833334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 874842b7eb213094ea81c0b91df9f3ef
+      internalID: -1884265199
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_cast_19
+      rect:
+        serializedVersion: 2
+        x: 686
+        y: 26
+        width: 20
+        height: 24
+      alignment: 9
+      pivot: {x: 0.45, y: -0.45833334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a38cfe5cdbb353949b8ed7db5c5a86f9
+      internalID: 1478174775
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_cast_20
+      rect:
+        serializedVersion: 2
+        x: 855
+        y: 57
+        width: 20
+        height: 25
+      alignment: 9
+      pivot: {x: 0.45, y: -0.44}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aa48d4ada581e314dae9eed95071f659
+      internalID: 878166068
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_cast_21
+      rect:
+        serializedVersion: 2
+        x: 708
+        y: 26
+        width: 20
+        height: 24
+      alignment: 9
+      pivot: {x: 0.45, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 54a6d6b6278e4ac459100486cd01b6d5
+      internalID: 1126893062
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_cast_22
+      rect:
+        serializedVersion: 2
+        x: 730
+        y: 26
+        width: 20
+        height: 24
+      alignment: 9
+      pivot: {x: 0.45, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6f9b4c651bd2f6c4cb44c9423f0ea82a
+      internalID: -1094760256
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_cast_23
+      rect:
+        serializedVersion: 2
+        x: 752
+        y: 26
+        width: 20
+        height: 24
+      alignment: 9
+      pivot: {x: 0.7, y: -0.45833334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 61901fefb16a7d445b8fdccba0e9410f
+      internalID: -851222034
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_cast_24
+      rect:
+        serializedVersion: 2
+        x: 877
+        y: 57
+        width: 20
+        height: 25
+      alignment: 9
+      pivot: {x: 1.05, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 94c5484b2a769ea4387e964a26434cd7
+      internalID: -1413515286
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_cast_25
+      rect:
+        serializedVersion: 2
+        x: 899
+        y: 57
+        width: 20
+        height: 25
+      alignment: 9
+      pivot: {x: 1.05, y: -0.32}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2877519320d2ddb45ae9fdd15f516e45
+      internalID: -1744046324
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_cast_26
+      rect:
+        serializedVersion: 2
+        x: 921
+        y: 57
+        width: 20
+        height: 25
+      alignment: 9
+      pivot: {x: 1.1, y: -0.24}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3051be1b4ed73d64e950dd9f0ee987f2
+      internalID: -1769061563
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 283
+        y: 56
+        width: 20
+        height: 26
+      alignment: 9
+      pivot: {x: 1.25, y: -0.1923077}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6dc0102171ea02d45b309552f4c8938d
+      internalID: -1092440241
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 943
+        y: 57
+        width: 20
+        height: 25
+      alignment: 9
+      pivot: {x: 1.4, y: -0.24}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bbf3fedffc0ef254dbf1ab1345b169b4
+      internalID: -653729347
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 965
+        y: 57
+        width: 20
+        height: 25
+      alignment: 9
+      pivot: {x: 1.45, y: -0.24}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0d5e3058ffa029745b73a46e9cea206f
+      internalID: -44595113
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 987
+        y: 57
+        width: 20
+        height: 25
+      alignment: 9
+      pivot: {x: 1.3, y: -0.24}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 719ad784df793924ea765283c4e0cc28
+      internalID: 1285110140
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 25
+        width: 20
+        height: 25
+      alignment: 9
+      pivot: {x: 1.15, y: -0.24}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 176f8d3d641c7194ba92f734be7cb976
+      internalID: -1834757649
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 22
+        y: 25
+        width: 20
+        height: 25
+      alignment: 9
+      pivot: {x: 0.95, y: -0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 400bf3f44b8ff6244b86bc288147f338
+      internalID: 47915196
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 44
+        y: 25
+        width: 20
+        height: 25
+      alignment: 9
+      pivot: {x: 0.95, y: -0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 68491f7851c50a04dac9203f91e945f0
+      internalID: 8147347
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 66
+        y: 25
+        width: 20
+        height: 25
+      alignment: 9
+      pivot: {x: 1.05, y: -0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dea4f25f3d299cd4e86628dab3bcfe58
+      internalID: -2119039913
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 141
+        y: 55
+        width: 20
+        height: 27
+      alignment: 9
+      pivot: {x: 1.25, y: -0.14814815}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0df2a2dd0184ffd48a551faf1fb852e8
+      internalID: -1045849095
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 14
+        height: 23
+      alignment: 9
+      pivot: {x: 0.5714286, y: -0.17391305}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4a254371d42520c4baf95d4855df50e4
+      internalID: 1772009667
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 774
+        y: 26
+        width: 16
+        height: 24
+      alignment: 9
+      pivot: {x: -0.4375, y: -0.29166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a35025b9f1e662045a0f6682a3898469
+      internalID: 362320646
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 601
+        y: 9
+        width: 10
+        height: 14
+      alignment: 9
+      pivot: {x: -0.5, y: -1.6428572}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 69786df2f9b0b7e4998acf49ff855811
+      internalID: 694088955
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 83
+        y: 53
+        width: 12
+        height: 29
+      alignment: 9
+      pivot: {x: 1.5833334, y: -0.2413793}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2b25e5769c137cf4e81c1bf972e9e1dd
+      internalID: 1653131122
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 305
+        y: 56
+        width: 20
+        height: 26
+      alignment: 9
+      pivot: {x: 1.2, y: -0.15384616}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c476657b57e20c446a0d10b5ff2f1d6d
+      internalID: -486395032
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_spin_6
+      rect:
+        serializedVersion: 2
+        x: 327
+        y: 56
+        width: 20
+        height: 26
+      alignment: 9
+      pivot: {x: 1.1, y: -0.15384616}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 078d68504139931429a2df3c2cd43814
+      internalID: 1186569420
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 88
+        y: 25
+        width: 20
+        height: 25
+      alignment: 9
+      pivot: {x: 1.1, y: -0.16}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 74bfe1b2a9c21f845bd90e3034fd67b0
+      internalID: -1607198181
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 110
+        y: 25
+        width: 20
+        height: 25
+      alignment: 9
+      pivot: {x: 1.2, y: -0.24}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f9b1f24c465147740b62df246d822031
+      internalID: 317902377
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 237
+        y: 56
+        width: 21
+        height: 26
+      alignment: 9
+      pivot: {x: 1.1904762, y: -0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e86708e9fb7eb954d898e848e1893083
+      internalID: 1266125958
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 132
+        y: 25
+        width: 20
+        height: 25
+      alignment: 9
+      pivot: {x: 0.9, y: -0.16}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 56d47539dd61b9649a7d9b997f2e3fd1
+      internalID: 2020352470
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 154
+        y: 25
+        width: 20
+        height: 25
+      alignment: 9
+      pivot: {x: 0.9, y: -0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c822d89b9a7dc8942b4a375854e446b2
+      internalID: 1427981026
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 176
+        y: 25
+        width: 20
+        height: 25
+      alignment: 9
+      pivot: {x: 1.05, y: -0.16}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b5403cfacd1d8a547ae6a980949df0f5
+      internalID: 116367497
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 198
+        y: 25
+        width: 20
+        height: 25
+      alignment: 9
+      pivot: {x: 1, y: -0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3be55b6e8fe68924a9b6e7046774a592
+      internalID: -1388799085
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 220
+        y: 25
+        width: 20
+        height: 25
+      alignment: 9
+      pivot: {x: 0.95, y: -0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0de28563d63cc6042905f4345d306b07
+      internalID: 737625626
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 242
+        y: 25
+        width: 20
+        height: 25
+      alignment: 9
+      pivot: {x: 1, y: -0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5a49d8b043eb12346a2c9230a279400a
+      internalID: 1805925153
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_shout_0
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 25
+        width: 20
+        height: 25
+      alignment: 9
+      pivot: {x: 1.1, y: -0.16}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 79f7508060471294090edcfc5ea8c2e4
+      internalID: -447711520
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 286
+        y: 25
+        width: 20
+        height: 25
+      alignment: 9
+      pivot: {x: 1.1, y: -0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: be64c47205386ca4f9014ddaa9631007
+      internalID: -917482330
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 308
+        y: 25
+        width: 20
+        height: 25
+      alignment: 9
+      pivot: {x: 1.15, y: -0.24}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 74373f8195d66164aa4ce2cb261c8665
+      internalID: -1823516846
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_one_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 260
+        y: 56
+        width: 21
+        height: 26
+      alignment: 9
+      pivot: {x: 1.1428572, y: -0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 762747df85b5f3845a0afbeef204c626
+      internalID: 1251671317
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_dual_idle_0
+      rect:
+        serializedVersion: 2
+        x: 248
+        y: 5
+        width: 28
+        height: 18
+      alignment: 9
+      pivot: {x: 1.1071428, y: 0.11111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1fe9e7cf881ed214094e4aae07931c8b
+      internalID: -137133859
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_dual_idle_1
+      rect:
+        serializedVersion: 2
+        x: 308
+        y: 6
+        width: 28
+        height: 17
+      alignment: 9
+      pivot: {x: 1.1071428, y: 0.11764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f98e5a3e61d772a4a9ae3ae29874a9cf
+      internalID: -1307352810
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_dual_idle_2
+      rect:
+        serializedVersion: 2
+        x: 278
+        y: 5
+        width: 28
+        height: 18
+      alignment: 9
+      pivot: {x: 1.1071428, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fe8a3aad28abe0243924dcc1866c903c
+      internalID: -1250630194
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_dual_ready_0
+      rect:
+        serializedVersion: 2
+        x: 819
+        y: 27
+        width: 24
+        height: 23
+      alignment: 9
+      pivot: {x: 1.0833334, y: -0.2173913}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c983986843260234193994f616e7ae4f
+      internalID: 1713292980
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_dual_ready_1
+      rect:
+        serializedVersion: 2
+        x: 845
+        y: 27
+        width: 24
+        height: 23
+      alignment: 9
+      pivot: {x: 1.0833334, y: -0.17391305}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: da33943331bb80348bc5d73b4b17eb93
+      internalID: 356918678
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_dual_ready_2
+      rect:
+        serializedVersion: 2
+        x: 871
+        y: 27
+        width: 24
+        height: 23
+      alignment: 9
+      pivot: {x: 1.0833334, y: -0.17391305}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 57bece82e01acaf45ab13ede012de4d7
+      internalID: 763943246
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_dual_walk_0
+      rect:
+        serializedVersion: 2
+        x: 897
+        y: 27
+        width: 24
+        height: 23
+      alignment: 9
+      pivot: {x: 1.0833334, y: -0.2173913}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9bf242254fc00e74c8952bbe2a31003c
+      internalID: 1070695871
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_dual_walk_1
+      rect:
+        serializedVersion: 2
+        x: 71
+        y: 1
+        width: 24
+        height: 22
+      alignment: 9
+      pivot: {x: 1.125, y: -0.22727273}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b778cbe77a647764eac3be76eca90743
+      internalID: 1503774288
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_dual_walk_2
+      rect:
+        serializedVersion: 2
+        x: 97
+        y: 1
+        width: 24
+        height: 22
+      alignment: 9
+      pivot: {x: 1.125, y: -0.22727273}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ffebffd0849a08346a17d4ee65d2138e
+      internalID: -1235851309
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_dual_walk_4
+      rect:
+        serializedVersion: 2
+        x: 123
+        y: 1
+        width: 24
+        height: 22
+      alignment: 9
+      pivot: {x: 1.0416666, y: -0.22727273}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d8bda42e45e7c08409f84eae002d51a0
+      internalID: 1744101813
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_dual_die_0
+      rect:
+        serializedVersion: 2
+        x: 338
+        y: 6
+        width: 28
+        height: 17
+      alignment: 9
+      pivot: {x: 1.1428572, y: 0.29411766}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 152063ba9a387894b91679c601690134
+      internalID: 106169507
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_dual_attack_0
+      rect:
+        serializedVersion: 2
+        x: 44
+        y: 1
+        width: 25
+        height: 22
+      alignment: 9
+      pivot: {x: 1.16, y: -0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 100f3b9017ce29649a7178d784259d31
+      internalID: 38401769
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_dual_attack_1
+      rect:
+        serializedVersion: 2
+        x: 399
+        y: 26
+        width: 21
+        height: 24
+      alignment: 9
+      pivot: {x: 1.1428572, y: -0.375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d2d6d1c6e59cd004dac402f01a717265
+      internalID: -726084753
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_dual_attack_2
+      rect:
+        serializedVersion: 2
+        x: 203
+        y: 55
+        width: 15
+        height: 27
+      alignment: 9
+      pivot: {x: 1.4, y: -0.6666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7581e5035434af849aad085bcb48ab05
+      internalID: -1863789489
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_dual_attack_3
+      rect:
+        serializedVersion: 2
+        x: 51
+        y: 53
+        width: 14
+        height: 29
+      alignment: 9
+      pivot: {x: 1.2142857, y: -0.6896552}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e85bb6cc63329a749a77af7e14edab62
+      internalID: -8360620
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_dual_attack_4
+      rect:
+        serializedVersion: 2
+        x: 426
+        y: 8
+        width: 31
+        height: 15
+      alignment: 9
+      pivot: {x: -0.41935483, y: -0.46666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bcd0b099e404b2e40a4d4f8373ef6f01
+      internalID: 2021414270
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_dual_attack_5
+      rect:
+        serializedVersion: 2
+        x: 190
+        y: 3
+        width: 28
+        height: 20
+      alignment: 9
+      pivot: {x: -0.39285713, y: 0.3}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c8bcb7c9ce449b94ca2c0724f354c0c6
+      internalID: -2062631213
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_dual_attack_6
+      rect:
+        serializedVersion: 2
+        x: 163
+        y: 55
+        width: 18
+        height: 27
+      alignment: 9
+      pivot: {x: 0.3888889, y: -0.074074075}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 27ac959038893ed4db509b2fa71d7e99
+      internalID: -184065646
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_dual_spin_0
+      rect:
+        serializedVersion: 2
+        x: 368
+        y: 6
+        width: 26
+        height: 17
+      alignment: 9
+      pivot: {x: 0.07692308, y: 0.23529412}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ef41185aa399ad345afb4753161af2ca
+      internalID: 1956061972
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_dual_spin_1
+      rect:
+        serializedVersion: 2
+        x: 522
+        y: 8
+        width: 24
+        height: 15
+      alignment: 9
+      pivot: {x: -0.5416667, y: -0.46666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dd03c1070e14afa4c891d872e68c3d0e
+      internalID: 125921307
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_dual_spin_2
+      rect:
+        serializedVersion: 2
+        x: 613
+        y: 12
+        width: 5
+        height: 11
+      alignment: 9
+      pivot: {x: 1.6, y: -1.5454545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 61f00ea665586ca43b61c34c67c171d7
+      internalID: 166965929
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_dual_spin_3
+      rect:
+        serializedVersion: 2
+        x: 580
+        y: 9
+        width: 19
+        height: 14
+      alignment: 9
+      pivot: {x: 2.0526316, y: -0.35714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d675307bae744ef42b430ae02f686454
+      internalID: -329688765
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_dual_spin_4
+      rect:
+        serializedVersion: 2
+        x: 178
+        y: 2
+        width: 10
+        height: 21
+      alignment: 9
+      pivot: {x: 1.3, y: 0.23809524}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 915d08f86983943469b975724499a147
+      internalID: 63337065
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_dual_spin_5
+      rect:
+        serializedVersion: 2
+        x: 396
+        y: 7
+        width: 28
+        height: 16
+      alignment: 9
+      pivot: {x: -0.071428575, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 63de1626efdfc544a81129c43d834031
+      internalID: 1106411153
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_dual_spin_6
+      rect:
+        serializedVersion: 2
+        x: 548
+        y: 9
+        width: 30
+        height: 14
+      alignment: 9
+      pivot: {x: -0.2, y: -0.071428575}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 089f3e934190acb40917c0f4bee7df1f
+      internalID: 1576274927
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_dual_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 67
+        y: 53
+        width: 14
+        height: 29
+      alignment: 9
+      pivot: {x: 1.7142857, y: -0.51724136}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1383b7539f0365140b481edb1b800695
+      internalID: 124713221
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_dual_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 18
+        y: 52
+        width: 14
+        height: 30
+      alignment: 9
+      pivot: {x: 1.2857143, y: -0.8333333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 51b840643cd62a24a9cbe041526dcb48
+      internalID: 570222549
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_dual_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 52
+        width: 16
+        height: 30
+      alignment: 9
+      pivot: {x: 1.3125, y: -0.8666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ec9ea38f2dc45754fa6a332d9e127971
+      internalID: 511685846
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_dual_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 459
+        y: 8
+        width: 30
+        height: 15
+      alignment: 9
+      pivot: {x: -0.3, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4a9d0fe3350862742a0c9ca3d19ead28
+      internalID: -625536584
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_dual_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 149
+        y: 2
+        width: 27
+        height: 21
+      alignment: 9
+      pivot: {x: -0.33333334, y: 0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6411b0c947fc8a343805e2b292972eb4
+      internalID: 298787284
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_dual_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 220
+        y: 55
+        width: 15
+        height: 27
+      alignment: 9
+      pivot: {x: 1, y: -0.11111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6827938f40ad47342816bb57985dceb4
+      internalID: -240049335
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_dual_double_0
+      rect:
+        serializedVersion: 2
+        x: 349
+        y: 56
+        width: 18
+        height: 26
+      alignment: 9
+      pivot: {x: 1.4444444, y: -0.3846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2c261555bce3c48478d3eb1ae02c0f50
+      internalID: -890063076
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_dual_double_1
+      rect:
+        serializedVersion: 2
+        x: 392
+        y: 57
+        width: 21
+        height: 25
+      alignment: 9
+      pivot: {x: 1.1904762, y: -0.44}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3a8d2d525d9a4f94aa38bc96e3f0a274
+      internalID: -566378114
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_dual_double_2
+      rect:
+        serializedVersion: 2
+        x: 220
+        y: 3
+        width: 26
+        height: 20
+      alignment: 9
+      pivot: {x: 1.0769231, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d975d11d39696cf4c9562d43e870cfd8
+      internalID: -2038543896
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_dual_double_3
+      rect:
+        serializedVersion: 2
+        x: 97
+        y: 54
+        width: 21
+        height: 28
+      alignment: 9
+      pivot: {x: 0.95238096, y: 0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fd9aeeb6479ccba46a26af132288530b
+      internalID: -1685279973
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_dual_double_4
+      rect:
+        serializedVersion: 2
+        x: 351
+        y: 26
+        width: 23
+        height: 24
+      alignment: 9
+      pivot: {x: -0.4347826, y: 0.375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 012377d617496ff43b4182601552ed0d
+      internalID: 1497944279
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_dual_double_5
+      rect:
+        serializedVersion: 2
+        x: 491
+        y: 8
+        width: 29
+        height: 15
+      alignment: 9
+      pivot: {x: -0.4827586, y: -0.8666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e867e94c7779c0e4d991372b2dc90742
+      internalID: 567598274
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_dual_double_6
+      rect:
+        serializedVersion: 2
+        x: 120
+        y: 54
+        width: 19
+        height: 28
+      alignment: 9
+      pivot: {x: -0.68421054, y: -0.60714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0b1b6f7a3973cd4408a5f58b3de7b032
+      internalID: 2093340936
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_dual_double_7
+      rect:
+        serializedVersion: 2
+        x: 183
+        y: 55
+        width: 18
+        height: 27
+      alignment: 9
+      pivot: {x: 0.3888889, y: -0.14814815}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9a3847b701c60844b9fea1c9cb01c6b5
+      internalID: 1874729518
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_dual_shout_0
+      rect:
+        serializedVersion: 2
+        x: 923
+        y: 27
+        width: 24
+        height: 23
+      alignment: 9
+      pivot: {x: 1.0833334, y: -0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9f1b66d158c134b438e8a485108be60c
+      internalID: 307134918
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_dual_shout_1
+      rect:
+        serializedVersion: 2
+        x: 975
+        y: 27
+        width: 23
+        height: 23
+      alignment: 9
+      pivot: {x: 1.1304348, y: -0.2173913}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5731b5c401c3d9b41ad8c583ad925eaf
+      internalID: 1525383814
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_dual_shout_2
+      rect:
+        serializedVersion: 2
+        x: 1000
+        y: 27
+        width: 23
+        height: 23
+      alignment: 9
+      pivot: {x: 1.173913, y: -0.26086956}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a862a919a9d5b0e489c58effdb036216
+      internalID: 156081437
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_axe_offhand_dual_shout_3
+      rect:
+        serializedVersion: 2
+        x: 949
+        y: 27
+        width: 24
+        height: 23
+      alignment: 9
+      pivot: {x: 1.1666666, y: -0.26086956}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: acea3eb554752b547bafe71fea63abd3
+      internalID: 206473682
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 4550f702d3f3f1b46b1fad2bc43dc321
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      greywatch_axe_offhand_dual_attack_0: 38401769
+      greywatch_axe_offhand_dual_attack_1: -726084753
+      greywatch_axe_offhand_dual_attack_2: -1863789489
+      greywatch_axe_offhand_dual_attack_3: -8360620
+      greywatch_axe_offhand_dual_attack_4: 2021414270
+      greywatch_axe_offhand_dual_attack_5: -2062631213
+      greywatch_axe_offhand_dual_attack_6: -184065646
+      greywatch_axe_offhand_dual_die_0: 106169507
+      greywatch_axe_offhand_dual_double_0: -890063076
+      greywatch_axe_offhand_dual_double_1: -566378114
+      greywatch_axe_offhand_dual_double_2: -2038543896
+      greywatch_axe_offhand_dual_double_3: -1685279973
+      greywatch_axe_offhand_dual_double_4: 1497944279
+      greywatch_axe_offhand_dual_double_5: 567598274
+      greywatch_axe_offhand_dual_double_6: 2093340936
+      greywatch_axe_offhand_dual_double_7: 1874729518
+      greywatch_axe_offhand_dual_heavy_0: 124713221
+      greywatch_axe_offhand_dual_heavy_1: 570222549
+      greywatch_axe_offhand_dual_heavy_2: 511685846
+      greywatch_axe_offhand_dual_heavy_3: -625536584
+      greywatch_axe_offhand_dual_heavy_4: 298787284
+      greywatch_axe_offhand_dual_heavy_5: -240049335
+      greywatch_axe_offhand_dual_idle_0: -137133859
+      greywatch_axe_offhand_dual_idle_1: -1307352810
+      greywatch_axe_offhand_dual_idle_2: -1250630194
+      greywatch_axe_offhand_dual_ready_0: 1713292980
+      greywatch_axe_offhand_dual_ready_1: 356918678
+      greywatch_axe_offhand_dual_ready_2: 763943246
+      greywatch_axe_offhand_dual_shout_0: 307134918
+      greywatch_axe_offhand_dual_shout_1: 1525383814
+      greywatch_axe_offhand_dual_shout_2: 156081437
+      greywatch_axe_offhand_dual_shout_3: 206473682
+      greywatch_axe_offhand_dual_spin_0: 1956061972
+      greywatch_axe_offhand_dual_spin_1: 125921307
+      greywatch_axe_offhand_dual_spin_2: 166965929
+      greywatch_axe_offhand_dual_spin_3: -329688765
+      greywatch_axe_offhand_dual_spin_4: 63337065
+      greywatch_axe_offhand_dual_spin_5: 1106411153
+      greywatch_axe_offhand_dual_spin_6: 1576274927
+      greywatch_axe_offhand_dual_walk_0: 1070695871
+      greywatch_axe_offhand_dual_walk_1: 1503774288
+      greywatch_axe_offhand_dual_walk_2: -1235851309
+      greywatch_axe_offhand_dual_walk_4: 1744101813
+      greywatch_axe_offhand_one_handed_attack_0: -1603463363
+      greywatch_axe_offhand_one_handed_attack_1: 1734887166
+      greywatch_axe_offhand_one_handed_attack_2: 32837212
+      greywatch_axe_offhand_one_handed_attack_3: 1444545261
+      greywatch_axe_offhand_one_handed_attack_4: -781319340
+      greywatch_axe_offhand_one_handed_cast_0: 275502949
+      greywatch_axe_offhand_one_handed_cast_1: -872202441
+      greywatch_axe_offhand_one_handed_cast_10: -512571179
+      greywatch_axe_offhand_one_handed_cast_11: -329953792
+      greywatch_axe_offhand_one_handed_cast_12: 209585749
+      greywatch_axe_offhand_one_handed_cast_13: 1324735896
+      greywatch_axe_offhand_one_handed_cast_14: 781753977
+      greywatch_axe_offhand_one_handed_cast_15: 624338693
+      greywatch_axe_offhand_one_handed_cast_16: 525259555
+      greywatch_axe_offhand_one_handed_cast_17: -1669976844
+      greywatch_axe_offhand_one_handed_cast_18: -1884265199
+      greywatch_axe_offhand_one_handed_cast_19: 1478174775
+      greywatch_axe_offhand_one_handed_cast_2: 2059866828
+      greywatch_axe_offhand_one_handed_cast_20: 878166068
+      greywatch_axe_offhand_one_handed_cast_21: 1126893062
+      greywatch_axe_offhand_one_handed_cast_22: -1094760256
+      greywatch_axe_offhand_one_handed_cast_23: -851222034
+      greywatch_axe_offhand_one_handed_cast_24: -1413515286
+      greywatch_axe_offhand_one_handed_cast_25: -1744046324
+      greywatch_axe_offhand_one_handed_cast_26: -1769061563
+      greywatch_axe_offhand_one_handed_cast_3: 1125484025
+      greywatch_axe_offhand_one_handed_cast_4: -1824428450
+      greywatch_axe_offhand_one_handed_cast_5: 1173817015
+      greywatch_axe_offhand_one_handed_cast_6: -437070765
+      greywatch_axe_offhand_one_handed_cast_7: 2110146778
+      greywatch_axe_offhand_one_handed_cast_8: -1934432792
+      greywatch_axe_offhand_one_handed_cast_9: -1893028746
+      greywatch_axe_offhand_one_handed_die_0: -1539809401
+      greywatch_axe_offhand_one_handed_die_1: 1413704589
+      greywatch_axe_offhand_one_handed_die_2: 310765053
+      greywatch_axe_offhand_one_handed_die_3: 1824613571
+      greywatch_axe_offhand_one_handed_double_4: -1388799085
+      greywatch_axe_offhand_one_handed_double_5: 737625626
+      greywatch_axe_offhand_one_handed_double_6: 1805925153
+      greywatch_axe_offhand_one_handed_heavy_0: -1607198181
+      greywatch_axe_offhand_one_handed_heavy_1: 317902377
+      greywatch_axe_offhand_one_handed_heavy_2: 1266125958
+      greywatch_axe_offhand_one_handed_heavy_3: 2020352470
+      greywatch_axe_offhand_one_handed_heavy_4: 1427981026
+      greywatch_axe_offhand_one_handed_heavy_5: 116367497
+      greywatch_axe_offhand_one_handed_idle_0: 1533696341
+      greywatch_axe_offhand_one_handed_idle_1: 874162052
+      greywatch_axe_offhand_one_handed_idle_2: -1590417609
+      greywatch_axe_offhand_one_handed_ready_0: -352186138
+      greywatch_axe_offhand_one_handed_ready_1: 474538425
+      greywatch_axe_offhand_one_handed_ready_2: -1042006537
+      greywatch_axe_offhand_one_handed_shout_0: -447711520
+      greywatch_axe_offhand_one_handed_shout_1: -917482330
+      greywatch_axe_offhand_one_handed_shout_2: -1823516846
+      greywatch_axe_offhand_one_handed_shout_3: 1251671317
+      greywatch_axe_offhand_one_handed_spin_0: -1045849095
+      greywatch_axe_offhand_one_handed_spin_1: 1772009667
+      greywatch_axe_offhand_one_handed_spin_2: 362320646
+      greywatch_axe_offhand_one_handed_spin_3: 694088955
+      greywatch_axe_offhand_one_handed_spin_4: 1653131122
+      greywatch_axe_offhand_one_handed_spin_5: -486395032
+      greywatch_axe_offhand_one_handed_spin_6: 1186569420
+      greywatch_axe_offhand_one_handed_sweep_0: -1092440241
+      greywatch_axe_offhand_one_handed_sweep_1: -653729347
+      greywatch_axe_offhand_one_handed_sweep_2: -44595113
+      greywatch_axe_offhand_one_handed_sweep_3: 1285110140
+      greywatch_axe_offhand_one_handed_sweep_4: -1834757649
+      greywatch_axe_offhand_one_handed_sweep_5: 47915196
+      greywatch_axe_offhand_one_handed_sweep_6: 8147347
+      greywatch_axe_offhand_one_handed_sweep_7: -2119039913
+      greywatch_axe_offhand_one_handed_walk_0: -1012106543
+      greywatch_axe_offhand_one_handed_walk_1: 366724602
+      greywatch_axe_offhand_one_handed_walk_2: 94477055
+      greywatch_axe_offhand_one_handed_walk_4: -580538379
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

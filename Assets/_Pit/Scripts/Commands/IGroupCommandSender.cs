@@ -9,7 +9,7 @@ namespace Pit.Commands
         /// <summary>Anywhere; <paramref name="members"/> are exactly the group's members in their new order, the first one leading.</summary>
         void ReorderGroup(Entity group, IReadOnlyList<Entity> members);
 
-        /// <summary>In the hub only; Entity.Null moves the character to the pool.</summary>
+        /// <summary>For a character in the hub; the group may be out in a location, and Entity.Null is the pool.</summary>
         void MoveMember(Entity character, Entity toGroup);
 
         /// <summary>Anywhere; a name too long for the simulation is cut at a whole character.</summary>

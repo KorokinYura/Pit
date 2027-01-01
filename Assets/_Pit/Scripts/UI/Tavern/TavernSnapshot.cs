@@ -15,7 +15,13 @@ namespace Pit.UI.Tavern
 
         public bool HasEconomy { get; internal set; }
 
-        /// <summary>Every character ever hired, the dead too: what the hire's cost and the starter rule count.</summary>
+        /// <summary>Every character there is, the dead too: what the limit and the starter rule count.</summary>
+        public int CharacterCount { get; internal set; }
+
+        /// <summary>How many characters there may be at all.</summary>
+        public int CharacterLimit { get; internal set; }
+
+        /// <summary>Every character ever hired, the dismissed too: what the hire's cost counts.</summary>
         public int HiredCount { get; internal set; }
 
         public long Gold { get; internal set; }

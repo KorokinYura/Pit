@@ -35,7 +35,7 @@ namespace Pit.UI.BottomBar
         private readonly ContentAssetIndex _assets;
         private readonly SlotLooks _looks;
         private readonly WindowStack _windows;
-        private readonly Rejections _rejections;
+        private readonly BarNews _news;
         private readonly Controls _controls;
         private readonly KeyNames _keys;
         private readonly UiConfig _config;
@@ -51,7 +51,7 @@ namespace Pit.UI.BottomBar
         // Whose cooldown message shows.
         private Entity _cooling;
 
-        public BottomBarController(BottomBarView view, BottomBarReader reader, CharacterOrders orders, Aiming aiming, ICharacterCommandSender commands, ContentAssetIndex assets, SlotLooks looks, WindowStack windows, Rejections rejections, Controls controls, KeyNames keys, UiConfig config, UiDrag drag, TickClock clock)
+        public BottomBarController(BottomBarView view, BottomBarReader reader, CharacterOrders orders, Aiming aiming, ICharacterCommandSender commands, ContentAssetIndex assets, SlotLooks looks, WindowStack windows, BarNews news, Controls controls, KeyNames keys, UiConfig config, UiDrag drag, TickClock clock)
         {
             _view = view;
             _reader = reader;
@@ -61,7 +61,7 @@ namespace Pit.UI.BottomBar
             _assets = assets;
             _looks = looks;
             _windows = windows;
-            _rejections = rejections;
+            _news = news;
             _controls = controls;
             _keys = keys;
             _config = config;
@@ -149,11 +149,11 @@ namespace Pit.UI.BottomBar
             {
                 SwitchToggle(slot);
             }
-            else if (IsReady(slot) && _aiming.IsAimed(slot.Content))
+            else if (slot.IsReady && _aiming.IsAimed(slot.Content))
             {
                 _aiming.Begin(Shown.Character, index, slot.Content);
             }
-            else if (slot.SecondsLeft == 0 || IsBlocked(slot))
+            else if (slot.SecondsLeft == 0 || slot.IsBlocked)
             {
                 _orders.UseSlot(Shown.Character, index, slot.Content, default);
             }
@@ -177,32 +177,28 @@ namespace Pit.UI.BottomBar
             }
         }
 
-        /// <summary>Waiting for its cooldown or mana doesn't help: no item left, a stun or a requirement not met.</summary>
-        private bool IsBlocked(in BottomBarSlot slot)
-        {
-            return slot.IsStunned || slot.Availability == SkillAvailability.Blocked;
-        }
-
-        /// <summary>It would be used at once: cooled down, no stun, with what it needs in hand and the mana for it.</summary>
-        private bool IsReady(in BottomBarSlot slot)
-        {
-            return slot.SecondsLeft == 0 && slot.CanBeUsed;
-        }
-
         /// <summary>
-        /// The aiming ends once its slot can't be used any more, or no body is left to raise with it. That, no item left, a stun, other
-        /// gear or too little mana is said as a refusal is; a skill that cools down, since a use that waited has gone off, shows it on
-        /// its slot.
+        /// The aiming ends once its slot, or its item in the bag, can't be used any more, or no body is left to raise with it.
+        /// That, no item left, a stun, other gear or too little mana is said as a refusal is. A slot's skill that cools down, since
+        /// a use that waited has gone off, shows it on its slot; for an item of the bag, which need not be on the bar, it is said.
         /// </summary>
         private void StopLostAim()
         {
-            if (!_aiming.IsOn || _aiming.Character != Shown.Character || _aiming.Slot >= Shown.Slots.Count)
+            if (!_aiming.IsOn || _aiming.Character != Shown.Character)
             {
                 return;
             }
 
-            var slot = Shown.Slots[_aiming.Slot];
-            bool isReady = IsReady(slot);
+            bool isFromBag = _aiming.Slot == null;
+            // Whoever began the aiming found the item ready, and it changes only with what the reader walks for.
+            bool isUnchanged = isFromBag && !_reader.HasWalked;
+            BottomBarSlot slot = default;
+            if (!isUnchanged && !TryGetAimed(out slot))
+            {
+                return;
+            }
+
+            bool isReady = isUnchanged || slot.IsReady;
             if (isReady && _aiming.HasTarget)
             {
                 return;
@@ -213,7 +209,7 @@ namespace Pit.UI.BottomBar
             {
                 SayLine(HandUseRefusal.NobodyToRaise);
             }
-            else if (IsBlocked(slot))
+            else if (slot.IsBlocked)
             {
                 SayLine(BlockedReason(slot));
             }
@@ -221,6 +217,23 @@ namespace Pit.UI.BottomBar
             {
                 SayLine(Mana.NotEnough);
             }
+            else if (isFromBag)
+            {
+                SayLine(slot.DescribeCooldown(_assets.ItemName(slot.ItemId)));
+            }
+        }
+
+        /// <summary>The aimed slot as the bar shows it, or the item aimed from the bag as a slot would show it.</summary>
+        private bool TryGetAimed(out BottomBarSlot slot)
+        {
+            if (_aiming.Slot is not int index)
+            {
+                return _reader.TryReadItem(_aiming.Character, _aiming.ItemId, out slot);
+            }
+
+            bool isSlot = index < Shown.Slots.Count;
+            slot = isSlot ? Shown.Slots[index] : default;
+            return isSlot;
         }
 
         /// <summary>What the simulation says for a use of a blocked slot, in its order.</summary>
@@ -234,12 +247,16 @@ namespace Pit.UI.BottomBar
             return slot.IsStunned ? HandUseRefusal.Stunned : SkillRequirements.NotMet;
         }
 
-        /// <summary>The place of the aimed slot; null when nothing is aimed or its slot is on another page.</summary>
+        /// <summary>The place of the aimed slot; null when none is aimed or it is on another page.</summary>
         private int? FindAimed()
         {
-            int place = _aiming.Slot - _view.SlotIndex(Page, 0);
-            bool isOnPage = place >= 0 && place < SlotsPerPage;
-            return isOnPage && _aiming.IsAt(Shown.Character, _aiming.Slot) ? place : null;
+            if (_aiming.Slot is not int index || !_aiming.IsAt(Shown.Character, index))
+            {
+                return null;
+            }
+
+            int place = index - _view.SlotIndex(Page, 0);
+            return place >= 0 && place < SlotsPerPage ? place : null;
         }
 
         private void ReadKeys()
@@ -444,9 +461,10 @@ namespace Pit.UI.BottomBar
 
         private void ShowRejection()
         {
-            if (_rejections.IsNew)
+            string? newest = _news.Newest();
+            if (newest != null)
             {
-                SayLine(_rejections.Reasons[_rejections.Reasons.Count - 1]);
+                SayLine(newest);
             }
             else if (_now >= _rejectionEnd)
             {
@@ -458,7 +476,7 @@ namespace Pit.UI.BottomBar
         {
             _cooling = Shown.Character;
             _cooldownEnd = _now + _config.CooldownMessageSeconds;
-            _view.ShowCooldown(slot.ItemId.IsNone ? Shown.User.NameOf(slot.SkillId, _assets) : _assets.ItemName(slot.ItemId), slot.SecondsLeft);
+            _view.ShowCooldown(slot.DescribeCooldown(slot.ItemId.IsNone ? Shown.User.NameOf(slot.SkillId, _assets) : _assets.ItemName(slot.ItemId)));
         }
 
         /// <summary>The seconds left go after their time, or with the character they are for.</summary>

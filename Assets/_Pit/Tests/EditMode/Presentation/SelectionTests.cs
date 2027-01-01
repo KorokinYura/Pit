@@ -106,19 +106,126 @@ namespace Pit.Tests.Presentation
             Assert.That(_selection.Selected, Is.EqualTo(_a));
         }
 
+        /// <summary>The player may look at a dead one; it stays selected for as long as it lies.</summary>
         [Test]
-        public void TrySelect_DeadMember_Refused()
+        public void TrySelect_DeadMember_KeptWhileItLies()
         {
             Sync();
-            _sim.DisableSystem<CharacterDeathSystem>();
-            _sim.RequestDamage(_b, 100000);
-            _sim.Tick();
-            Assert.That(_sim.EntityManager.IsComponentEnabled<Dead>(_b), Is.True, "precondition: b is dead and still in the group");
-            _watched.Refresh();
+            Fell(_b);
 
-            Assert.That(_selection.TrySelect(_b), Is.False);
+            Assert.That(_selection.TrySelect(_b), Is.True);
+
+            Assert.That(_selection.Selected, Is.EqualTo(_b));
+            Sync();
+            _sim.Tick();
+            Sync();
+            Assert.That(_selection.Selected, Is.EqualTo(_b));
+        }
+
+        [Test]
+        public void TrySelect_DeadOfAnotherGroup_Refused()
+        {
+            var stranger = _sim.Hire("stranger", "warrior");
+            _sim.SendGroup(_sim.CreateGroup(stranger), "field");
+            Fell(stranger);
+            Sync();
+
+            Assert.That(_selection.TrySelect(stranger), Is.False);
 
             Assert.That(_selection.Selected, Is.EqualTo(_a));
+        }
+
+        /// <summary>Also when no frame saw it alive in between.</summary>
+        [Test]
+        public void DeadOneChosen_BackInTheGroup_Kept_DiesAgain_FirstLivingSelected([Values] bool isSeenAlive)
+        {
+            Fell(_b);
+            Sync();
+            Assert.That(_selection.TrySelect(_b), Is.True, "precondition");
+            Sync();
+
+            _sim.Rejoin(_group);
+            Assert.That(_sim.EntityManager.IsComponentEnabled<Fallen>(_b), Is.False, "precondition: it is back");
+            if (isSeenAlive)
+            {
+                Sync();
+                Assert.That(_selection.Selected, Is.EqualTo(_b), "still the chosen one");
+            }
+
+            Fell(_b);
+            Sync();
+
+            Assert.That(_selection.Selected, Is.EqualTo(_a));
+        }
+
+        /// <summary>Chosen alive, it is let go at each of its deaths.</summary>
+        [Test]
+        public void SelectedDies_BackSelectedAlive_DiesAgain_FirstLivingEachTime()
+        {
+            Sync();
+            for (int death = 0; death < 2; death++)
+            {
+                Assert.That(_selection.TrySelect(_c), Is.True, "precondition: alive");
+                Sync();
+                Fell(_c);
+                Sync();
+                Assert.That(_selection.Selected, Is.EqualTo(_a), $"death {death}");
+                _sim.Rejoin(_group);
+                Sync();
+                Assert.That(_selection.Selected, Is.EqualTo(_a), "its return changes nothing");
+            }
+        }
+
+        [Test]
+        public void DeadOneChosen_WatchMovesAwayAndBack_ChoiceForgotten([Values] bool isToHub)
+        {
+            var other = _sim.Hire("other", "warrior");
+            var otherGroup = _sim.CreateGroup(other);
+            _sim.SendGroup(otherGroup, "field");
+            Fell(_b);
+            Sync();
+            Assert.That(_selection.TrySelect(_b), Is.True, "precondition");
+            Sync();
+
+            _sim.Observe(isToHub ? Entity.Null : otherGroup);
+            Sync();
+            Assert.That(_selection.Selected, Is.EqualTo(isToHub ? Entity.Null : other));
+            _sim.Observe(_group);
+            Sync();
+
+            Assert.That(_selection.Selected, Is.EqualTo(_a));
+        }
+
+        /// <summary>The Recall raises it in the hub, where nobody is selected by itself.</summary>
+        [Test]
+        public void DeadOneChosen_GroupRecalled_SelectionNone()
+        {
+            Fell(_b);
+            Sync();
+            Assert.That(_selection.TrySelect(_b), Is.True, "precondition");
+
+            _sim.Recall(_group);
+            Sync();
+
+            Assert.That(_watched.IsLocation, Is.False, "precondition: in the hub");
+            Assert.That(_selection.Selected, Is.EqualTo(Entity.Null));
+        }
+
+        [Test]
+        public void Pick_DeadMemberOfUnwatchedGroup_AppliedWhenWatched()
+        {
+            var other = HubGroup(out _, out var second);
+            _sim.SendGroup(other, "cellar");
+            Fell(second);
+            Sync();
+
+            _selection.Pick(second);
+            _sim.Observe(other);
+            Sync();
+
+            Assert.That(_selection.Selected, Is.EqualTo(second), "not the first living one");
+            Sync();
+            Assert.That(_selection.Selected, Is.EqualTo(second), "kept");
         }
 
         [Test]
@@ -169,7 +276,9 @@ namespace Pit.Tests.Presentation
             Assert.DoesNotThrow(Sync);
             Assert.That(_watched.IsLocation, Is.True, "the wiped group lies in the field, still watched");
             Assert.That(_selection.Selected, Is.EqualTo(Entity.Null));
-            Assert.That(_selection.TrySelect(solo), Is.False, "the dead can't be selected");
+            Assert.That(_selection.TrySelect(solo), Is.True, "until the player picks somebody");
+            Sync();
+            Assert.That(_selection.Selected, Is.EqualTo(solo));
         }
 
         [Test]
@@ -184,6 +293,67 @@ namespace Pit.Tests.Presentation
             Sync();
 
             Assert.That(_selection.Selected, Is.EqualTo(solo));
+        }
+
+        [Test]
+        public void WatchedGroupWiped_OneJoinsIt_SelectsTheJoined()
+        {
+            _sim.ActiveCharacterLimit = 10;
+            WipedSoloGroupIn("field", out var soloGroup);
+            var joined = _sim.Hire("joined", "warrior");
+
+            _sim.MoveMember(joined, soloGroup);
+            Sync();
+
+            Assert.That(_selection.Selected, Is.EqualTo(joined));
+        }
+
+        [Test]
+        public void WatchedGroupWiped_DeadOneChosen_OneJoinsIt_SelectionKept()
+        {
+            _sim.ActiveCharacterLimit = 10;
+            var solo = WipedSoloGroupIn("field", out var soloGroup);
+            var joined = _sim.Hire("joined", "warrior");
+            Assert.That(_selection.TrySelect(solo), Is.True, "precondition: the dead one is chosen");
+
+            _sim.MoveMember(joined, soloGroup);
+            Sync();
+
+            Assert.That(_selection.Selected, Is.EqualTo(solo));
+        }
+
+        [Test]
+        public void WatchedGroup_OneJoinsIt_SelectionKept_JoinedSelectable()
+        {
+            _sim.ActiveCharacterLimit = 10;
+            var joined = _sim.Hire("joined", "warrior");
+            Sync();
+            _selection.TrySelect(_b);
+
+            _sim.MoveMember(joined, _group);
+            Sync();
+
+            Assert.That(_selection.Selected, Is.EqualTo(_b));
+            Assert.That(_selection.TrySelect(joined), Is.True);
+        }
+
+        [Test]
+        public void HubView_SelectedJoinsAGroupInLocation_SelectsNone()
+        {
+            _sim.ActiveCharacterLimit = 10;
+            var pooled = _sim.Hire("pooled", "warrior");
+            _sim.Observe(Entity.Null);
+            Sync();
+            Assert.That(_selection.TrySelect(pooled), Is.True, "precondition");
+
+            _sim.MoveMember(pooled, _group);
+            Sync();
+
+            Assert.That(_selection.Selected, Is.EqualTo(Entity.Null), "as a member of a group that is sent");
+            _selection.Pick(pooled);
+            _sim.Observe(_group);
+            Sync();
+            Assert.That(_selection.Selected, Is.EqualTo(pooled), "a click on it watches its group");
         }
 
         [Test]
@@ -295,14 +465,38 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
-        public void HubView_RefusesFallenOfALoadedGroup()
+        public void HubView_SelectsFallenOfALoadedGroup()
         {
             HubGroup(out var first, out _);
             _sim.EntityManager.SetComponentEnabled<Fallen>(first, true);
             _sim.Observe(Entity.Null);
             Sync();
 
-            Assert.That(_selection.TrySelect(first), Is.False);
+            Assert.That(_selection.TrySelect(first), Is.True);
+            Sync();
+
+            Assert.That(_selection.Selected, Is.EqualTo(first), "kept");
+        }
+
+        [Test]
+        public void FirstLivingOf_SkipsTheDead([Values] bool isInHub)
+        {
+            var group = isInHub ? HubGroup(out _, out _) : _group;
+            _sim.Observe(isInHub ? Entity.Null : _group);
+            var members = _sim.EntityManager.GetBuffer<GroupMemberEntry>(group);
+            var (first, second) = (members[0].Character, members[1].Character);
+            if (isInHub)
+            {
+                _sim.EntityManager.SetComponentEnabled<Fallen>(first, true);
+            }
+            else
+            {
+                Fell(first);
+            }
+
+            Sync();
+
+            Assert.That(_selection.FirstLivingOf(group), Is.EqualTo(second));
         }
 
         [Test]
@@ -491,6 +685,13 @@ namespace Pit.Tests.Presentation
             var group = _sim.CreateGroup(first, second);
             Assert.That(group, Is.Not.EqualTo(Entity.Null), "precondition: a group");
             return group;
+        }
+
+        /// <summary>Dies out in a location and lies there.</summary>
+        private void Fell(Entity character)
+        {
+            _sim.RequestDamage(character, 100000);
+            TickUntilFallen(character);
         }
 
         private void TickUntilFallen(Entity character)

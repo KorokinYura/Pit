@@ -1,0 +1,3520 @@
+fileFormatVersion: 2
+guid: ee413bcdf322f7d46a9b982ec568343f
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -9079593318614961694
+    second: militia_axe_offhand_0
+  - first:
+      213: -1925584743935019325
+    second: militia_axe_offhand_1
+  - first:
+      213: -8700592426049696555
+    second: militia_axe_offhand_2
+  - first:
+      213: -7240406328796319622
+    second: militia_axe_offhand_3
+  - first:
+      213: -8955629486925506587
+    second: militia_axe_offhand_4
+  - first:
+      213: -2614328609856978110
+    second: militia_axe_offhand_5
+  - first:
+      213: -1480698303165667901
+    second: militia_axe_offhand_6
+  - first:
+      213: -7699363275172464347
+    second: militia_axe_offhand_7
+  - first:
+      213: -1519557665898313255
+    second: militia_axe_offhand_8
+  - first:
+      213: -7194930732900958286
+    second: militia_axe_offhand_9
+  - first:
+      213: -7706346034862515884
+    second: militia_axe_offhand_10
+  - first:
+      213: -4448184665909916627
+    second: militia_axe_offhand_11
+  - first:
+      213: -3671582759613470411
+    second: militia_axe_offhand_12
+  - first:
+      213: 5662343339557487836
+    second: militia_axe_offhand_13
+  - first:
+      213: -2264295884784719585
+    second: militia_axe_offhand_14
+  - first:
+      213: 2124509765024888968
+    second: militia_axe_offhand_15
+  - first:
+      213: 832776992188950540
+    second: militia_axe_offhand_16
+  - first:
+      213: 5800031890301613149
+    second: militia_axe_offhand_17
+  - first:
+      213: 5582848422947890972
+    second: militia_axe_offhand_18
+  - first:
+      213: -8336953801358234494
+    second: militia_axe_offhand_19
+  - first:
+      213: 2874396880095142442
+    second: militia_axe_offhand_20
+  - first:
+      213: 6835949564715847507
+    second: militia_axe_offhand_21
+  - first:
+      213: -3748612931467951823
+    second: militia_axe_offhand_22
+  - first:
+      213: -5717410754050119482
+    second: militia_axe_offhand_23
+  - first:
+      213: 1968129970966286397
+    second: militia_axe_offhand_24
+  - first:
+      213: -6281120236448350149
+    second: militia_axe_offhand_25
+  - first:
+      213: -7853656977268652354
+    second: militia_axe_offhand_26
+  - first:
+      213: 6443353710425198009
+    second: militia_axe_offhand_27
+  - first:
+      213: 9024414033383924472
+    second: militia_axe_offhand_28
+  - first:
+      213: 4678022896758156306
+    second: militia_axe_offhand_29
+  - first:
+      213: 7564676137636788424
+    second: militia_axe_offhand_30
+  - first:
+      213: -4615268470150651726
+    second: militia_axe_offhand_31
+  - first:
+      213: -432938521281141704
+    second: militia_axe_offhand_32
+  - first:
+      213: 7401193716830174773
+    second: militia_axe_offhand_33
+  - first:
+      213: 5415176913427197017
+    second: militia_axe_offhand_34
+  - first:
+      213: -6021321035142559324
+    second: militia_axe_offhand_35
+  - first:
+      213: -4136614161781248996
+    second: militia_axe_offhand_36
+  - first:
+      213: 2550076256630271010
+    second: militia_axe_offhand_37
+  - first:
+      213: -3504708105997024500
+    second: militia_axe_offhand_38
+  - first:
+      213: 2006345476139058896
+    second: militia_axe_offhand_39
+  - first:
+      213: 3458992117465983786
+    second: militia_axe_offhand_40
+  - first:
+      213: -6074208350227984898
+    second: militia_axe_offhand_41
+  - first:
+      213: -8304175213861904192
+    second: militia_axe_offhand_42
+  - first:
+      213: -9150202699048768328
+    second: militia_axe_offhand_43
+  - first:
+      213: 268380901157478410
+    second: militia_axe_offhand_44
+  - first:
+      213: -3818566183960676005
+    second: militia_axe_offhand_45
+  - first:
+      213: -3387470825377525781
+    second: militia_axe_offhand_46
+  - first:
+      213: 5733019153542729986
+    second: militia_axe_offhand_47
+  - first:
+      213: -4834030731889576848
+    second: militia_axe_offhand_48
+  - first:
+      213: -8648897857108068229
+    second: militia_axe_offhand_49
+  - first:
+      213: -3845909973223304738
+    second: militia_axe_offhand_50
+  - first:
+      213: -4348174355350746965
+    second: militia_axe_offhand_51
+  - first:
+      213: -2236560643675619624
+    second: militia_axe_offhand_52
+  - first:
+      213: 4411529932930114494
+    second: militia_axe_offhand_53
+  - first:
+      213: 4558228268315941232
+    second: militia_axe_offhand_54
+  - first:
+      213: 3280139691155390638
+    second: militia_axe_offhand_55
+  - first:
+      213: -3010286121806081131
+    second: militia_axe_offhand_56
+  - first:
+      213: -9037053391448104854
+    second: militia_axe_offhand_57
+  - first:
+      213: 8561792766672647001
+    second: militia_axe_offhand_58
+  - first:
+      213: 3294800069080745704
+    second: militia_axe_offhand_59
+  - first:
+      213: 1150743892886712972
+    second: militia_axe_offhand_60
+  - first:
+      213: 1570705494839534202
+    second: militia_axe_offhand_61
+  - first:
+      213: 3098223535771769299
+    second: militia_axe_offhand_62
+  - first:
+      213: 8676560201024524517
+    second: militia_axe_offhand_63
+  - first:
+      213: 2780558518239329227
+    second: militia_axe_offhand_64
+  - first:
+      213: 8975101723081995577
+    second: militia_axe_offhand_65
+  - first:
+      213: 5186643815836421333
+    second: militia_axe_offhand_66
+  - first:
+      213: 3986493340882198641
+    second: militia_axe_offhand_67
+  - first:
+      213: 650863236049252023
+    second: militia_axe_offhand_68
+  - first:
+      213: -2748803587354335400
+    second: militia_axe_offhand_69
+  - first:
+      213: 7380080400930345522
+    second: militia_axe_offhand_70
+  - first:
+      213: -3889006078226791613
+    second: militia_axe_offhand_71
+  - first:
+      213: 1450002392804153471
+    second: militia_axe_offhand_72
+  - first:
+      213: -8237738380358347833
+    second: militia_axe_offhand_73
+  - first:
+      213: -8987705996257056219
+    second: militia_axe_offhand_74
+  - first:
+      213: 7150938766542674507
+    second: militia_axe_offhand_75
+  - first:
+      213: 749417920774127067
+    second: militia_axe_offhand_76
+  - first:
+      213: 5009429372325882227
+    second: militia_axe_offhand_77
+  - first:
+      213: -4908551488969163856
+    second: militia_axe_offhand_78
+  - first:
+      213: 3580630927717945792
+    second: militia_axe_offhand_79
+  - first:
+      213: -5097029362427946920
+    second: militia_axe_offhand_80
+  - first:
+      213: 5922054378169852420
+    second: militia_axe_offhand_81
+  - first:
+      213: 2178178056110896540
+    second: militia_axe_offhand_82
+  - first:
+      213: 2534960791209619646
+    second: militia_axe_offhand_83
+  - first:
+      213: -3817556208490820120
+    second: militia_axe_offhand_84
+  - first:
+      213: -8784613767270271544
+    second: militia_axe_offhand_85
+  - first:
+      213: -7150165390266556245
+    second: militia_axe_offhand_86
+  - first:
+      213: 7162226733456321286
+    second: militia_axe_offhand_87
+  - first:
+      213: -6934997498354095565
+    second: militia_axe_offhand_88
+  - first:
+      213: 3728797721969778638
+    second: militia_axe_offhand_89
+  - first:
+      213: -6515949791848439864
+    second: militia_axe_offhand_90
+  - first:
+      213: 8682902548093078353
+    second: militia_axe_offhand_91
+  - first:
+      213: -7693524169795709346
+    second: militia_axe_offhand_92
+  - first:
+      213: -5484009171605639004
+    second: militia_axe_offhand_93
+  - first:
+      213: -3866905591401964879
+    second: militia_axe_offhand_94
+  - first:
+      213: -7403916364695719755
+    second: militia_axe_offhand_95
+  - first:
+      213: 2002059057348283322
+    second: militia_axe_offhand_96
+  - first:
+      213: 3547685068543426033
+    second: militia_axe_offhand_97
+  - first:
+      213: 342248196374806896
+    second: militia_axe_offhand_98
+  - first:
+      213: 1290962248259423521
+    second: militia_axe_offhand_99
+  - first:
+      213: 5930552751028071907
+    second: militia_axe_offhand_100
+  - first:
+      213: 659077389710659762
+    second: militia_axe_offhand_101
+  - first:
+      213: -6697249201918022627
+    second: militia_axe_offhand_102
+  - first:
+      213: -5109618632524763674
+    second: militia_axe_offhand_103
+  - first:
+      213: -6914580288943808984
+    second: militia_axe_offhand_104
+  - first:
+      213: -8414813724976828947
+    second: militia_axe_offhand_105
+  - first:
+      213: -4342764907682354254
+    second: militia_axe_offhand_106
+  - first:
+      213: 2251980470031821667
+    second: militia_axe_offhand_107
+  - first:
+      213: -2964236861544983399
+    second: militia_axe_offhand_108
+  - first:
+      213: -2374710834118605392
+    second: militia_axe_offhand_109
+  - first:
+      213: -4020401210180674870
+    second: militia_axe_offhand_110
+  - first:
+      213: 3785366003627241263
+    second: militia_axe_offhand_111
+  - first:
+      213: -1985060659414990043
+    second: militia_axe_offhand_112
+  - first:
+      213: -3011197371219093267
+    second: militia_axe_offhand_113
+  - first:
+      213: -209423597573455821
+    second: militia_axe_offhand_114
+  - first:
+      213: 7195370237415255032
+    second: militia_axe_offhand_115
+  - first:
+      213: 6543475506590971471
+    second: militia_axe_offhand_116
+  - first:
+      213: -2562522517499451834
+    second: militia_axe_offhand_117
+  - first:
+      213: 5784298702186482396
+    second: militia_axe_offhand_118
+  - first:
+      213: 5158578351054273565
+    second: militia_axe_offhand_119
+  - first:
+      213: 3875229521089269176
+    second: militia_axe_offhand_120
+  - first:
+      213: 4682354460064847910
+    second: militia_axe_offhand_121
+  - first:
+      213: 7427163948340625113
+    second: militia_axe_offhand_122
+  - first:
+      213: -2311044069341952747
+    second: militia_axe_offhand_123
+  - first:
+      213: -7141539575772979276
+    second: militia_axe_offhand_124
+  - first:
+      213: -4855049431361215008
+    second: militia_axe_offhand_125
+  - first:
+      213: 3816677356229740435
+    second: militia_axe_offhand_126
+  - first:
+      213: 5685534051625208583
+    second: militia_axe_offhand_127
+  - first:
+      213: -6131609016064867588
+    second: militia_axe_offhand_128
+  - first:
+      213: 4483278338731156158
+    second: militia_axe_offhand_129
+  - first:
+      213: 7773320636686477337
+    second: militia_axe_offhand_130
+  - first:
+      213: 362394633289788409
+    second: militia_axe_offhand_131
+  - first:
+      213: -8144751805767261598
+    second: militia_axe_offhand_132
+  - first:
+      213: 1210781529591466810
+    second: militia_axe_offhand_133
+  - first:
+      213: -3104328688573470781
+    second: militia_axe_offhand_134
+  - first:
+      213: -8572540788648520782
+    second: militia_axe_offhand_135
+  - first:
+      213: -817250288101731529
+    second: militia_axe_offhand_136
+  - first:
+      213: 8828633503969412337
+    second: militia_axe_offhand_137
+  - first:
+      213: 1734270865943439714
+    second: militia_axe_offhand_138
+  - first:
+      213: -721721048821015461
+    second: militia_axe_offhand_139
+  - first:
+      213: -8462897753562880027
+    second: militia_axe_offhand_140
+  - first:
+      213: 5566236536694944481
+    second: militia_axe_offhand_141
+  - first:
+      213: -6551485355895549305
+    second: militia_axe_offhand_142
+  - first:
+      213: -6215709752313625205
+    second: militia_axe_offhand_143
+  - first:
+      213: 942449849852944356
+    second: militia_axe_offhand_144
+  - first:
+      213: 590402538874740855
+    second: militia_axe_offhand_145
+  - first:
+      213: 3924668811972197621
+    second: militia_axe_offhand_146
+  - first:
+      213: 2364873912272805938
+    second: militia_axe_offhand_147
+  - first:
+      213: -8286947602713089584
+    second: militia_axe_offhand_148
+  - first:
+      213: 6163293622654474164
+    second: militia_axe_offhand_149
+  - first:
+      213: 3041905238138877829
+    second: militia_axe_offhand_150
+  - first:
+      213: 3161277486177061660
+    second: militia_axe_offhand_151
+  - first:
+      213: -5780699746472532692
+    second: militia_axe_offhand_152
+  - first:
+      213: 2291247999851102096
+    second: militia_axe_offhand_153
+  - first:
+      213: 5963841683027073016
+    second: militia_axe_offhand_154
+  - first:
+      213: -7450108984355563182
+    second: militia_axe_offhand_155
+  - first:
+      213: 505932140428614103
+    second: militia_axe_offhand_156
+  - first:
+      213: -1004374596118432689
+    second: militia_axe_offhand_157
+  - first:
+      213: -1225416995579417482
+    second: militia_axe_offhand_158
+  - first:
+      213: 8870422949369603820
+    second: militia_axe_offhand_159
+  - first:
+      213: 327052954083105768
+    second: militia_axe_offhand_160
+  - first:
+      213: -6464677763447106570
+    second: militia_axe_offhand_161
+  - first:
+      213: 3861454995033599836
+    second: militia_axe_offhand_162
+  - first:
+      213: 1961278428482064622
+    second: militia_axe_offhand_163
+  - first:
+      213: -3552934762648235952
+    second: militia_axe_offhand_164
+  - first:
+      213: -37023949772523821
+    second: militia_axe_offhand_165
+  - first:
+      213: -8914591234633862338
+    second: militia_axe_offhand_166
+  - first:
+      213: -1319246171398383965
+    second: militia_axe_offhand_167
+  - first:
+      213: -276346276623472213
+    second: militia_axe_offhand_168
+  - first:
+      213: -674944718975871078
+    second: militia_axe_offhand_169
+  - first:
+      213: -658555150816643141
+    second: militia_axe_offhand_170
+  - first:
+      213: 1728239484688308473
+    second: militia_axe_offhand_171
+  - first:
+      213: 1686124233541943523
+    second: militia_axe_offhand_172
+  - first:
+      213: -9108272536584664328
+    second: militia_axe_offhand_173
+  - first:
+      213: 1149485329074696615
+    second: militia_axe_offhand_174
+  - first:
+      213: -441796797113770244
+    second: militia_axe_offhand_175
+  - first:
+      213: 1365988706751339914
+    second: militia_axe_offhand_176
+  - first:
+      213: 999904546370244935
+    second: militia_axe_offhand_177
+  - first:
+      213: 3993201906853562108
+    second: militia_axe_offhand_178
+  - first:
+      213: -1701003254046798195
+    second: militia_axe_offhand_179
+  - first:
+      213: -765633637248326321
+    second: militia_axe_offhand_180
+  - first:
+      213: -3823688395949590352
+    second: militia_axe_offhand_181
+  - first:
+      213: -2324618494635186769
+    second: militia_axe_offhand_182
+  - first:
+      213: -6543386524292366944
+    second: militia_axe_offhand_183
+  - first:
+      213: 1425805669957780797
+    second: militia_axe_offhand_184
+  - first:
+      213: -6828032787880800348
+    second: militia_axe_offhand_185
+  - first:
+      213: 1949183909687285290
+    second: militia_axe_offhand_186
+  - first:
+      213: -3422645782605631530
+    second: militia_axe_offhand_187
+  - first:
+      213: 6925187425169409612
+    second: militia_axe_offhand_188
+  - first:
+      213: -4060368984669509416
+    second: militia_axe_offhand_189
+  - first:
+      213: -6314826703501103987
+    second: militia_axe_offhand_190
+  - first:
+      213: -7558537143164830326
+    second: militia_axe_offhand_191
+  - first:
+      213: -8417785864572029761
+    second: militia_axe_offhand_192
+  - first:
+      213: 7312321882017900028
+    second: militia_axe_offhand_193
+  - first:
+      213: 352757486073689842
+    second: militia_axe_offhand_194
+  - first:
+      213: 1263483959070205830
+    second: militia_axe_offhand_195
+  - first:
+      213: 4027816520611095346
+    second: militia_axe_offhand_196
+  - first:
+      213: -2907840000543420675
+    second: militia_axe_offhand_197
+  - first:
+      213: 5952332396453942280
+    second: militia_axe_offhand_198
+  - first:
+      213: 3256209492193752310
+    second: militia_axe_offhand_199
+  - first:
+      213: 2791086478806472299
+    second: militia_axe_offhand_200
+  - first:
+      213: -3166732315079686751
+    second: militia_axe_offhand_201
+  - first:
+      213: -3902481849169438789
+    second: militia_axe_offhand_202
+  - first:
+      213: 3018998717631581376
+    second: militia_axe_offhand_203
+  - first:
+      213: -3661580504621565924
+    second: militia_axe_offhand_204
+  - first:
+      213: -2134810348084280211
+    second: militia_axe_offhand_205
+  - first:
+      213: -5663398931787994249
+    second: militia_axe_offhand_206
+  - first:
+      213: 8541547112305680091
+    second: militia_axe_offhand_207
+  - first:
+      213: -2812169303751990078
+    second: militia_axe_offhand_208
+  - first:
+      213: 7278995535272443219
+    second: militia_axe_offhand_209
+  - first:
+      213: -7965378202045718483
+    second: militia_axe_offhand_210
+  - first:
+      213: 3571501813592239764
+    second: militia_axe_offhand_211
+  - first:
+      213: 965204197715409418
+    second: militia_axe_offhand_212
+  - first:
+      213: -4444536617751107694
+    second: militia_axe_offhand_213
+  - first:
+      213: -4762271501686047800
+    second: militia_axe_offhand_214
+  - first:
+      213: 8532692842791869917
+    second: militia_axe_offhand_215
+  - first:
+      213: 3631891208300564895
+    second: militia_axe_offhand_216
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 544
+        y: 49
+        width: 18
+        height: 23
+      alignment: 9
+      pivot: {x: 1.1111112, y: -0.26086956}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1b2b30cb92dad54468eb7e45030b048e
+      internalID: 1071466986
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_idle_1
+      rect:
+        serializedVersion: 2
+        x: 564
+        y: 49
+        width: 18
+        height: 23
+      alignment: 9
+      pivot: {x: 1.1111112, y: -0.26086956}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2ec0c6aabda6c084087fc0da6234f8f2
+      internalID: 1505405167
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 185
+        y: 48
+        width: 18
+        height: 24
+      alignment: 9
+      pivot: {x: 1.1111112, y: -0.20833333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c2b1785658dd7b743b0b8f49b78551ad
+      internalID: -1363807963
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_ready_0
+      rect:
+        serializedVersion: 2
+        x: 584
+        y: 49
+        width: 18
+        height: 23
+      alignment: 9
+      pivot: {x: 1.1111112, y: -0.26086956}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ddd67c7086411334f922e39817b00cc6
+      internalID: 1980648939
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_ready_1
+      rect:
+        serializedVersion: 2
+        x: 205
+        y: 48
+        width: 18
+        height: 24
+      alignment: 9
+      pivot: {x: 1.1111112, y: -0.20833333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4e639079598d1c84d880f1fc61c65a9a
+      internalID: -1045108714
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 604
+        y: 49
+        width: 18
+        height: 23
+      alignment: 9
+      pivot: {x: 1.1111112, y: -0.2173913}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b49cc5f890fc44740866d2738cc3db1f
+      internalID: -269132418
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_walk_0
+      rect:
+        serializedVersion: 2
+        x: 225
+        y: 48
+        width: 18
+        height: 24
+      alignment: 9
+      pivot: {x: 1.1111112, y: -0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f6dc2f0df66848a4bbf7b0978fbeb1c9
+      internalID: 972389699
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_walk_1
+      rect:
+        serializedVersion: 2
+        x: 245
+        y: 48
+        width: 18
+        height: 24
+      alignment: 9
+      pivot: {x: 1.1666666, y: -0.20833333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 69b0300d0bc9c18478b487bb46c017c3
+      internalID: -1691610759
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_walk_2
+      rect:
+        serializedVersion: 2
+        x: 265
+        y: 48
+        width: 18
+        height: 24
+      alignment: 9
+      pivot: {x: 1.1666666, y: -0.20833333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d181eb331e8eb0444a7cfda13716dba3
+      internalID: -2065441121
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_walk_4
+      rect:
+        serializedVersion: 2
+        x: 285
+        y: 48
+        width: 18
+        height: 24
+      alignment: 9
+      pivot: {x: 1.0555556, y: -0.20833333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 132f771d0f0a72a48b8f24c5ca3b75cb
+      internalID: 817187441
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 624
+        y: 49
+        width: 18
+        height: 23
+      alignment: 9
+      pivot: {x: 1.2222222, y: -0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 281d311a42eacda4680c61eb9e9621f2
+      internalID: -88306103
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_die_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 45
+        width: 11
+        height: 27
+      alignment: 9
+      pivot: {x: 0.54545456, y: 0.4814815}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9e24e13784853f240a1a1fe53c74f77c
+      internalID: -1830556730
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_die_2
+      rect:
+        serializedVersion: 2
+        x: 701
+        y: 22
+        width: 22
+        height: 21
+      alignment: 9
+      pivot: {x: -0.13636364, y: 0.8095238}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e03dfc71f82294e4cbe9efc5513a5656
+      internalID: 91726736
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_die_3
+      rect:
+        serializedVersion: 2
+        x: 909
+        y: 23
+        width: 23
+        height: 20
+      alignment: 9
+      pivot: {x: -0.17391305, y: 0.9}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f8e6ee21056b43c49be9be6a9579c91f
+      internalID: -1674527313
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 644
+        y: 49
+        width: 18
+        height: 23
+      alignment: 9
+      pivot: {x: 1.1666666, y: -0.26086956}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4f82d03efcf2d364faddc6a354faa84f
+      internalID: -1688066363
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 664
+        y: 49
+        width: 18
+        height: 23
+      alignment: 9
+      pivot: {x: 1.2222222, y: -0.26086956}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f6f8b0f6314bf1a438ba9775994b6a3d
+      internalID: 90007118
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 684
+        y: 49
+        width: 18
+        height: 23
+      alignment: 9
+      pivot: {x: 1, y: -0.26086956}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2088b8b0eb70c6249a716dff2ce4e0e7
+      internalID: 623927195
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_attack_3
+      rect:
+        serializedVersion: 2
+        x: 704
+        y: 49
+        width: 18
+        height: 23
+      alignment: 9
+      pivot: {x: 1, y: -0.26086956}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b77fc663722fcc641b7319c7cb3e6c7a
+      internalID: 1854448969
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 724
+        y: 49
+        width: 18
+        height: 23
+      alignment: 9
+      pivot: {x: 1.1111112, y: -0.26086956}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c014816f70e178547b867c8eb797fdba
+      internalID: -1841413709
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 351
+        y: 21
+        width: 18
+        height: 22
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aeed0d3f2d26ec14ea575e72cfea6061
+      internalID: -282276934
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 371
+        y: 21
+        width: 18
+        height: 22
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fed28abd1062ca34182c070cf87ea99c
+      internalID: 1557280880
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 744
+        y: 49
+        width: 18
+        height: 23
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.26086956}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6674759b9f048184aa728f15af5f56f8
+      internalID: 2070481335
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_cast_3
+      rect:
+        serializedVersion: 2
+        x: 391
+        y: 21
+        width: 18
+        height: 22
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.3181818}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 696d6bff049107e4c917509d3c62bb1a
+      internalID: 1498399441
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_cast_4
+      rect:
+        serializedVersion: 2
+        x: 411
+        y: 21
+        width: 18
+        height: 22
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.3181818}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8af9b7c2b5d867747909ecf35d402d95
+      internalID: 1734076917
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 764
+        y: 49
+        width: 18
+        height: 23
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.3043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a08738df5587dc94ca38a6449ebb7bb3
+      internalID: 773767282
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_cast_6
+      rect:
+        serializedVersion: 2
+        x: 431
+        y: 21
+        width: 18
+        height: 22
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.36363637}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ea84613a1d4455f4e8cf1ca386382cfd
+      internalID: -1334869575
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_cast_7
+      rect:
+        serializedVersion: 2
+        x: 451
+        y: 21
+        width: 18
+        height: 22
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.36363637}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d7c5c5974bcb21f4fade6cbd53ad108a
+      internalID: -1403557285
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_cast_8
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 49
+        width: 18
+        height: 23
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.3478261}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e2bfc2405a800744ca3026d9017c26ab
+      internalID: -293093201
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_cast_9
+      rect:
+        serializedVersion: 2
+        x: 471
+        y: 21
+        width: 18
+        height: 22
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.4090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d7d78d6b808dfc14ca49e6002c7ace29
+      internalID: -442354753
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_cast_10
+      rect:
+        serializedVersion: 2
+        x: 491
+        y: 21
+        width: 18
+        height: 22
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.4090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e78a2c5811d38c945b9418b9b22a0702
+      internalID: -1243451123
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_cast_11
+      rect:
+        serializedVersion: 2
+        x: 804
+        y: 49
+        width: 18
+        height: 23
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.39130434}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c3944b47cc6db564283ac662756c3f40
+      internalID: 999246349
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_cast_12
+      rect:
+        serializedVersion: 2
+        x: 511
+        y: 21
+        width: 18
+        height: 22
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.45454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bb5b3236bbd23eb4dba5e0e501789f03
+      internalID: 463766181
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_cast_13
+      rect:
+        serializedVersion: 2
+        x: 531
+        y: 21
+        width: 18
+        height: 22
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.45454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c56d3587555353946877e37f7b3aaaf3
+      internalID: 967479152
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_cast_14
+      rect:
+        serializedVersion: 2
+        x: 824
+        y: 49
+        width: 18
+        height: 23
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.4347826}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 624082cbe3271bb4da392f107be13650
+      internalID: -1245386450
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_cast_15
+      rect:
+        serializedVersion: 2
+        x: 551
+        y: 21
+        width: 18
+        height: 22
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 355e7940c5fd46a4abb6f89fb7e2ccbd
+      internalID: 444137770
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_cast_16
+      rect:
+        serializedVersion: 2
+        x: 571
+        y: 21
+        width: 18
+        height: 22
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e3aee9eb4c2258544b5dd6fb19279db2
+      internalID: 4316391
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_cast_17
+      rect:
+        serializedVersion: 2
+        x: 844
+        y: 49
+        width: 18
+        height: 23
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.47826087}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: de1b6e74aef71df428d17e6b377ebac1
+      internalID: 1060788146
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_cast_18
+      rect:
+        serializedVersion: 2
+        x: 591
+        y: 21
+        width: 18
+        height: 22
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.54545456}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4e8a3d14bd06cb6409ec44c19840e72b
+      internalID: -1585623298
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_cast_19
+      rect:
+        serializedVersion: 2
+        x: 611
+        y: 21
+        width: 18
+        height: 22
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.54545456}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ae02a47b0f88a9744adec686308cdb47
+      internalID: 1907702005
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_cast_20
+      rect:
+        serializedVersion: 2
+        x: 864
+        y: 49
+        width: 18
+        height: 23
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.5217391}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 24badafafe329d646b38bc0cfeb41f82
+      internalID: -582610892
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_cast_21
+      rect:
+        serializedVersion: 2
+        x: 631
+        y: 21
+        width: 18
+        height: 22
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.59090906}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0c1529dbd92325140930a88cbafc1cdb
+      internalID: 57663166
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_cast_22
+      rect:
+        serializedVersion: 2
+        x: 651
+        y: 21
+        width: 18
+        height: 22
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.59090906}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 30a5d086f6041d541b4ecc87976b41e9
+      internalID: 373009212
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_cast_23
+      rect:
+        serializedVersion: 2
+        x: 884
+        y: 49
+        width: 18
+        height: 23
+      alignment: 9
+      pivot: {x: 0.7222222, y: -0.5217391}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 36dfd2acaac00184d97117244e10400d
+      internalID: 676302752
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_cast_24
+      rect:
+        serializedVersion: 2
+        x: 904
+        y: 49
+        width: 18
+        height: 23
+      alignment: 9
+      pivot: {x: 1.1111112, y: -0.47826087}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e8b27b824aee066438f2ef4fba8c73e4
+      internalID: -1782387202
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_cast_25
+      rect:
+        serializedVersion: 2
+        x: 924
+        y: 49
+        width: 18
+        height: 23
+      alignment: 9
+      pivot: {x: 1.1111112, y: -0.39130434}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cd39b75022037094289a4ed3b88d7a1b
+      internalID: -333799377
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_cast_26
+      rect:
+        serializedVersion: 2
+        x: 944
+        y: 49
+        width: 18
+        height: 23
+      alignment: 9
+      pivot: {x: 1.1111112, y: -0.3043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 77d7e2b565ccc5c4a897da68c4321719
+      internalID: 141880923
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 305
+        y: 48
+        width: 18
+        height: 24
+      alignment: 9
+      pivot: {x: 1.3333334, y: -0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0b712813549cfb54b9fec0f2063ff138
+      internalID: 411146562
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 964
+        y: 49
+        width: 18
+        height: 23
+      alignment: 9
+      pivot: {x: 1.5, y: -0.3043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ef81ce65756918947b12ef3a049c1cea
+      internalID: 629648386
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 984
+        y: 49
+        width: 18
+        height: 23
+      alignment: 9
+      pivot: {x: 1.5555556, y: -0.3043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 767234e458a3af24d84bb3c645f20065
+      internalID: -1493237125
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 240
+        y: 20
+        width: 17
+        height: 23
+      alignment: 9
+      pivot: {x: 1.4117647, y: -0.3043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 391bc9cbcdcb41740a08b0f1ec48b897
+      internalID: 1392486797
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 1004
+        y: 49
+        width: 18
+        height: 23
+      alignment: 9
+      pivot: {x: 1.2222222, y: -0.3043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8d7d5572292450446b7a553d994c6bc5
+      internalID: -1666025379
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 20
+        width: 18
+        height: 23
+      alignment: 9
+      pivot: {x: 0.9444444, y: -0.26086956}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b8356ee1633a1d1498c40eb6f51cd45d
+      internalID: -1926752477
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 20
+        y: 20
+        width: 18
+        height: 23
+      alignment: 9
+      pivot: {x: 1, y: -0.26086956}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ee1d8043d59983146af41ab078e69176
+      internalID: 890771410
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 40
+        y: 20
+        width: 18
+        height: 23
+      alignment: 9
+      pivot: {x: 1.1111112, y: -0.26086956}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 50bf531dd3bca464b9aaba6998200e66
+      internalID: 1519764834
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 99
+        y: 47
+        width: 18
+        height: 25
+      alignment: 9
+      pivot: {x: 1.3333334, y: -0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 235a684d72c083644966bfae678a0853
+      internalID: 1814159055
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 687
+        y: 21
+        width: 12
+        height: 22
+      alignment: 9
+      pivot: {x: 0.5833333, y: -0.18181819}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3cb5d87e0b60a624fb6faf62b242efe5
+      internalID: -1843949841
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 671
+        y: 21
+        width: 14
+        height: 22
+      alignment: 9
+      pivot: {x: -0.5714286, y: -0.36363637}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 606e627f7b3090346aff101c14bdca33
+      internalID: -924578970
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 332
+        y: 6
+        width: 9
+        height: 12
+      alignment: 9
+      pivot: {x: -0.5555556, y: -2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b645ab13de3b89242b8481b7b87e527c
+      internalID: 1984911875
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 13
+        y: 45
+        width: 11
+        height: 27
+      alignment: 9
+      pivot: {x: 1.6363636, y: -0.2962963}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1a54524d3c2f2dd43a7f4f1d0ffc1137
+      internalID: -686834495
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 325
+        y: 48
+        width: 18
+        height: 24
+      alignment: 9
+      pivot: {x: 1.2777778, y: -0.20833333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3bf395dc5e2e68a4b87127a2466d1018
+      internalID: -690211927
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_spin_6
+      rect:
+        serializedVersion: 2
+        x: 345
+        y: 48
+        width: 18
+        height: 24
+      alignment: 9
+      pivot: {x: 1.1111112, y: -0.20833333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 18b086c038e9de84bb1c86de8c7bdc85
+      internalID: 1961155937
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 365
+        y: 48
+        width: 18
+        height: 24
+      alignment: 9
+      pivot: {x: 1.1666666, y: -0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ced8bfdac78cdcc4b8a5d697ae0dec38
+      internalID: 920240101
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 60
+        y: 20
+        width: 18
+        height: 23
+      alignment: 9
+      pivot: {x: 1.2777778, y: -0.3043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1bcc619bb39586c478cdd71e7541c706
+      internalID: -1249974110
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 385
+        y: 48
+        width: 18
+        height: 24
+      alignment: 9
+      pivot: {x: 1.2777778, y: -0.29166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6ec2fe07fc91a8946a2448d69e6a1d16
+      internalID: 1963145510
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 80
+        y: 20
+        width: 18
+        height: 23
+      alignment: 9
+      pivot: {x: 0.9444444, y: -0.2173913}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5bc3cf39c6b854c4b9096140b87c387d
+      internalID: -2027745743
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 100
+        y: 20
+        width: 18
+        height: 23
+      alignment: 9
+      pivot: {x: 0.8888889, y: -0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8d6d3372e81d5784a9332b9d990d1659
+      internalID: 1958770573
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 405
+        y: 48
+        width: 18
+        height: 24
+      alignment: 9
+      pivot: {x: 1.0555556, y: -0.20833333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 31ee29c1f2e96ec47b8526c2ba0715dc
+      internalID: -1709062488
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 120
+        y: 20
+        width: 18
+        height: 23
+      alignment: 9
+      pivot: {x: 1.0555556, y: -0.26086956}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 93e953185b1b31145976652352215cd6
+      internalID: -271141916
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 140
+        y: 20
+        width: 18
+        height: 23
+      alignment: 9
+      pivot: {x: 1, y: -0.26086956}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 68d280e679355104ebdf96b0590e3fa1
+      internalID: 88446314
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 160
+        y: 20
+        width: 18
+        height: 23
+      alignment: 9
+      pivot: {x: 1.0555556, y: -0.26086956}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4d3d5fc2f58b8bf43a580a0be4158cd3
+      internalID: 1415146882
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 180
+        y: 20
+        width: 18
+        height: 23
+      alignment: 9
+      pivot: {x: 1.1111112, y: -0.26086956}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 85c7a715b035a89429ab08b2eeb7da33
+      internalID: -992770193
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_shout_0
+      rect:
+        serializedVersion: 2
+        x: 425
+        y: 48
+        width: 18
+        height: 24
+      alignment: 9
+      pivot: {x: 1.1111112, y: -0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f37ff33607b4df9448b50a97f2578683
+      internalID: -1582244056
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 200
+        y: 20
+        width: 18
+        height: 23
+      alignment: 9
+      pivot: {x: 1.1666666, y: -0.26086956}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 63051c200d879ba4589a8a2829916cab
+      internalID: -1069701915
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 220
+        y: 20
+        width: 18
+        height: 23
+      alignment: 9
+      pivot: {x: 1.2222222, y: -0.3043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c279e201004ff1e4b8520be77476ef46
+      internalID: -247762660
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_one_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 445
+        y: 48
+        width: 18
+        height: 24
+      alignment: 9
+      pivot: {x: 1.2222222, y: -0.29166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a13885ef22964ce4d8b0c7af91499720
+      internalID: -1648870784
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_dual_idle_0
+      rect:
+        serializedVersion: 2
+        x: 81
+        y: 3
+        width: 26
+        height: 15
+      alignment: 9
+      pivot: {x: 1.1538461, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4875afe9e93860a45be5cc27c318eb1e
+      internalID: -1281660905
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_dual_idle_1
+      rect:
+        serializedVersion: 2
+        x: 109
+        y: 3
+        width: 26
+        height: 15
+      alignment: 9
+      pivot: {x: 1.1538461, y: 0.06666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4595585b77bb42a42bd7e9a50b7bcdad
+      internalID: 27089489
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_dual_idle_2
+      rect:
+        serializedVersion: 2
+        x: 137
+        y: 3
+        width: 26
+        height: 15
+      alignment: 9
+      pivot: {x: 1.1538461, y: 0.06666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 628cd3de5e703a840a29a7a03948de2e
+      internalID: -1866388496
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_dual_ready_0
+      rect:
+        serializedVersion: 2
+        x: 725
+        y: 22
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 1.1428572, y: -0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cb9a43901caff7346943fcf257409590
+      internalID: -929224698
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_dual_ready_1
+      rect:
+        serializedVersion: 2
+        x: 748
+        y: 22
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 1.1428572, y: -0.23809524}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fbaac2a53c7b14e4c970caba8f6210c4
+      internalID: -1602557372
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_dual_ready_2
+      rect:
+        serializedVersion: 2
+        x: 771
+        y: 22
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 1.1428572, y: -0.23809524}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5e11abae46e970540b286b1463b945a1
+      internalID: 1065628235
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_dual_walk_0
+      rect:
+        serializedVersion: 2
+        x: 794
+        y: 22
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 1.1428572, y: -0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6cbc5e32ff253e043adca3025c8249e6
+      internalID: 195100227
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_dual_walk_1
+      rect:
+        serializedVersion: 2
+        x: 259
+        y: 21
+        width: 21
+        height: 22
+      alignment: 9
+      pivot: {x: 1.1904762, y: -0.22727273}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0173f2135963ce8468871be50144ff01
+      internalID: 1064304971
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_dual_walk_2
+      rect:
+        serializedVersion: 2
+        x: 282
+        y: 21
+        width: 21
+        height: 22
+      alignment: 9
+      pivot: {x: 1.1904762, y: -0.22727273}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dcb5bf93716d26e40b7ab3cef203a9a8
+      internalID: 1665921393
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_dual_walk_4
+      rect:
+        serializedVersion: 2
+        x: 305
+        y: 21
+        width: 21
+        height: 22
+      alignment: 9
+      pivot: {x: 1.0952381, y: -0.22727273}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9c751a48730d2f34e984719c34e6ca5f
+      internalID: -244495497
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_dual_walk_5
+      rect:
+        serializedVersion: 2
+        x: 328
+        y: 21
+        width: 21
+        height: 22
+      alignment: 9
+      pivot: {x: 1.0952381, y: -0.22727273}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ef50ee8be82a8ed44a0677a93a38d42d
+      internalID: 235856223
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_dual_die_0
+      rect:
+        serializedVersion: 2
+        x: 52
+        y: 3
+        width: 27
+        height: 15
+      alignment: 9
+      pivot: {x: 1.1851852, y: 0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 752dc48003a1cd145b86a67f1b8da4e7
+      internalID: 1607328403
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_dual_attack_0
+      rect:
+        serializedVersion: 2
+        x: 959
+        y: 23
+        width: 22
+        height: 20
+      alignment: 9
+      pivot: {x: 1.2272727, y: -0.35}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a83db2d64848b044cb994c11bbd0f2f5
+      internalID: -589863823
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_dual_attack_1
+      rect:
+        serializedVersion: 2
+        x: 500
+        y: 49
+        width: 20
+        height: 23
+      alignment: 9
+      pivot: {x: 1.15, y: -0.39130434}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2419e9cadece5724d82c93901d6f6c5e
+      internalID: -439611809
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_dual_attack_2
+      rect:
+        serializedVersion: 2
+        x: 157
+        y: 47
+        width: 12
+        height: 25
+      alignment: 9
+      pivot: {x: 1.5833334, y: -0.76}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c64fcbe47c17eb247a1f14870f98f1a5
+      internalID: 1365920648
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_dual_attack_3
+      rect:
+        serializedVersion: 2
+        x: 39
+        y: 45
+        width: 10
+        height: 27
+      alignment: 9
+      pivot: {x: 1.4, y: -0.7777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4d187d2ceaa9ca84e92f8859ae5363c5
+      internalID: -386637274
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_dual_attack_4
+      rect:
+        serializedVersion: 2
+        x: 343
+        y: 8
+        width: 27
+        height: 10
+      alignment: 9
+      pivot: {x: -0.5555556, y: -0.8}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 66ade3f1a5af29447a8d42e8fdf57929
+      internalID: 333377336
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_dual_attack_5
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 1
+        width: 24
+        height: 17
+      alignment: 9
+      pivot: {x: -0.5416667, y: 0.29411766}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 42a516c43d82eef43b6114cd1a1f20a8
+      internalID: -1226932247
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_dual_attack_6
+      rect:
+        serializedVersion: 2
+        x: 465
+        y: 48
+        width: 16
+        height: 24
+      alignment: 9
+      pivot: {x: 0.375, y: -0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b9ca999748694c84d809eda4a99e66a0
+      internalID: 1924236656
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_dual_spin_0
+      rect:
+        serializedVersion: 2
+        x: 165
+        y: 3
+        width: 23
+        height: 15
+      alignment: 9
+      pivot: {x: 0.04347826, y: 0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a73315d015ae6774c81461d4f0a157f9
+      internalID: -1993806592
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_dual_spin_1
+      rect:
+        serializedVersion: 2
+        x: 372
+        y: 8
+        width: 20
+        height: 10
+      alignment: 9
+      pivot: {x: -0.75, y: -0.8}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5bb642bb21237c14f9f3467d5a8334cc
+      internalID: 1817725661
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_dual_spin_2
+      rect:
+        serializedVersion: 2
+        x: 394
+        y: 17
+        width: 1
+        height: 1
+      alignment: 9
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d5ec525de05b30b4f9db5eb012a71daa
+      internalID: 2045878245
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_dual_spin_3
+      rect:
+        serializedVersion: 2
+        x: 313
+        y: 6
+        width: 17
+        height: 12
+      alignment: 9
+      pivot: {x: 2.1764705, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2bc27d12782f86448b06c60f7faf9129
+      internalID: -1083046742
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_dual_spin_4
+      rect:
+        serializedVersion: 2
+        x: 190
+        y: 3
+        width: 7
+        height: 15
+      alignment: 9
+      pivot: {x: 1.5714285, y: 0.26666668}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 26462caa4e08664449286d1b3f4ac4f3
+      internalID: -1694840295
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_dual_spin_5
+      rect:
+        serializedVersion: 2
+        x: 199
+        y: 4
+        width: 26
+        height: 14
+      alignment: 9
+      pivot: {x: -0.115384616, y: 0.071428575}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bd0b3580108559a4794bf71539b5536d
+      internalID: -325084338
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_dual_spin_6
+      rect:
+        serializedVersion: 2
+        x: 285
+        y: 6
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: -0.30769232, y: -0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 91f46f573bdf631488e6dae778bc04a8
+      internalID: 989327737
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_dual_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 45
+        width: 11
+        height: 27
+      alignment: 9
+      pivot: {x: 1.9090909, y: -0.5925926}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 531f6f1b1c0bf9549a0aed5dced0aabb
+      internalID: 1353958825
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_dual_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 51
+        y: 46
+        width: 13
+        height: 26
+      alignment: 9
+      pivot: {x: 1.3846154, y: -1.0384616}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6feed2ad957dfbd49bd2008da01f10b0
+      internalID: 703354064
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_dual_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 66
+        y: 46
+        width: 10
+        height: 26
+      alignment: 9
+      pivot: {x: 1.7, y: -1.0769231}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 43eaca439f3d72248aee1c4002a594b3
+      internalID: 770202109
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_dual_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 227
+        y: 5
+        width: 27
+        height: 13
+      alignment: 9
+      pivot: {x: -0.37037036, y: -0.07692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3761762bb577c6a488719e57ec4cf79a
+      internalID: 1820505546
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_dual_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 934
+        y: 23
+        width: 23
+        height: 20
+      alignment: 9
+      pivot: {x: -0.47826087, y: 0.45}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cfbe468df3844364aa4d0c3afa708d8e
+      internalID: -321993354
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_dual_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 171
+        y: 47
+        width: 12
+        height: 25
+      alignment: 9
+      pivot: {x: 1.0833334, y: -0.16}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cdd801b435e9b4344bf820b71a59c772
+      internalID: -1691187014
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_dual_double_0
+      rect:
+        serializedVersion: 2
+        x: 139
+        y: 47
+        width: 16
+        height: 25
+      alignment: 9
+      pivot: {x: 1.5, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cd2dbe0ce700b71469f09dfefcc0618e
+      internalID: -1835569085
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_dual_double_1
+      rect:
+        serializedVersion: 2
+        x: 522
+        y: 49
+        width: 20
+        height: 23
+      alignment: 9
+      pivot: {x: 1.2, y: -0.5217391}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2b9f5713c0e18a44eb06f84ccb3aa7ee
+      internalID: 879012748
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_dual_double_2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 24
+        height: 18
+      alignment: 9
+      pivot: {x: 1.125, y: -0.6111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f8bd3e2b6f3f3cf4ba5a54c2b118ffa3
+      internalID: 2125946825
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_dual_double_3
+      rect:
+        serializedVersion: 2
+        x: 78
+        y: 47
+        width: 19
+        height: 25
+      alignment: 9
+      pivot: {x: 1, y: 0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3915d925be8861548b3a8ec75cb34471
+      internalID: -1242791167
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_dual_double_4
+      rect:
+        serializedVersion: 2
+        x: 983
+        y: 23
+        width: 20
+        height: 20
+      alignment: 9
+      pivot: {x: -0.6, y: 0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e17cf1ca566b3f14387161a399c86dfd
+      internalID: 65063981
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_dual_double_5
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 6
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: -0.5555556, y: -1.1666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4e7262214b72dcc4dbaa4abfe3b92cba
+      internalID: 12559815
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_dual_double_6
+      rect:
+        serializedVersion: 2
+        x: 119
+        y: 47
+        width: 18
+        height: 25
+      alignment: 9
+      pivot: {x: -0.7222222, y: -0.72}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a3845dbd3c95d7341b366f9e2ff24edf
+      internalID: -1080640978
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_dual_double_7
+      rect:
+        serializedVersion: 2
+        x: 483
+        y: 48
+        width: 15
+        height: 24
+      alignment: 9
+      pivot: {x: 0.4, y: -0.20833333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a49a55defc6d73440a886ae91c77a866
+      internalID: 328355508
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_dual_shout_0
+      rect:
+        serializedVersion: 2
+        x: 817
+        y: 22
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 1.1428572, y: -0.1904762}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d0d14a2e7859b444da37e72ca8c2a17d
+      internalID: -433008587
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_dual_shout_1
+      rect:
+        serializedVersion: 2
+        x: 840
+        y: 22
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 1.1904762, y: -0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ca1ebff2e5c04f749a6d0164bd19385f
+      internalID: 188221420
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_dual_shout_2
+      rect:
+        serializedVersion: 2
+        x: 863
+        y: 22
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 1.2380953, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 26c185d9141d0ed4e8bafba176d6149a
+      internalID: 488104538
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_axe_offhand_dual_shout_3
+      rect:
+        serializedVersion: 2
+        x: 886
+        y: 22
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 1.2380953, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e1b3397f783291c42917cb5471e278b4
+      internalID: -1005547516
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 58ee09e3f0036f446a55b04a4dd740f4
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      militia_axe_offhand_dual_attack_0: -589863823
+      militia_axe_offhand_dual_attack_1: -439611809
+      militia_axe_offhand_dual_attack_2: 1365920648
+      militia_axe_offhand_dual_attack_3: -386637274
+      militia_axe_offhand_dual_attack_4: 333377336
+      militia_axe_offhand_dual_attack_5: -1226932247
+      militia_axe_offhand_dual_attack_6: 1924236656
+      militia_axe_offhand_dual_die_0: 1607328403
+      militia_axe_offhand_dual_double_0: -1835569085
+      militia_axe_offhand_dual_double_1: 879012748
+      militia_axe_offhand_dual_double_2: 2125946825
+      militia_axe_offhand_dual_double_3: -1242791167
+      militia_axe_offhand_dual_double_4: 65063981
+      militia_axe_offhand_dual_double_5: 12559815
+      militia_axe_offhand_dual_double_6: -1080640978
+      militia_axe_offhand_dual_double_7: 328355508
+      militia_axe_offhand_dual_heavy_0: 1353958825
+      militia_axe_offhand_dual_heavy_1: 703354064
+      militia_axe_offhand_dual_heavy_2: 770202109
+      militia_axe_offhand_dual_heavy_3: 1820505546
+      militia_axe_offhand_dual_heavy_4: -321993354
+      militia_axe_offhand_dual_heavy_5: -1691187014
+      militia_axe_offhand_dual_idle_0: -1281660905
+      militia_axe_offhand_dual_idle_1: 27089489
+      militia_axe_offhand_dual_idle_2: -1866388496
+      militia_axe_offhand_dual_ready_0: -929224698
+      militia_axe_offhand_dual_ready_1: -1602557372
+      militia_axe_offhand_dual_ready_2: 1065628235
+      militia_axe_offhand_dual_shout_0: -433008587
+      militia_axe_offhand_dual_shout_1: 188221420
+      militia_axe_offhand_dual_shout_2: 488104538
+      militia_axe_offhand_dual_shout_3: -1005547516
+      militia_axe_offhand_dual_spin_0: -1993806592
+      militia_axe_offhand_dual_spin_1: 1817725661
+      militia_axe_offhand_dual_spin_2: 2045878245
+      militia_axe_offhand_dual_spin_3: -1083046742
+      militia_axe_offhand_dual_spin_4: -1694840295
+      militia_axe_offhand_dual_spin_5: -325084338
+      militia_axe_offhand_dual_spin_6: 989327737
+      militia_axe_offhand_dual_walk_0: 195100227
+      militia_axe_offhand_dual_walk_1: 1064304971
+      militia_axe_offhand_dual_walk_2: 1665921393
+      militia_axe_offhand_dual_walk_4: -244495497
+      militia_axe_offhand_dual_walk_5: 235856223
+      militia_axe_offhand_one_handed_attack_0: -1688066363
+      militia_axe_offhand_one_handed_attack_1: 90007118
+      militia_axe_offhand_one_handed_attack_2: 623927195
+      militia_axe_offhand_one_handed_attack_3: 1854448969
+      militia_axe_offhand_one_handed_attack_4: -1841413709
+      militia_axe_offhand_one_handed_cast_0: -282276934
+      militia_axe_offhand_one_handed_cast_1: 1557280880
+      militia_axe_offhand_one_handed_cast_10: -1243451123
+      militia_axe_offhand_one_handed_cast_11: 999246349
+      militia_axe_offhand_one_handed_cast_12: 463766181
+      militia_axe_offhand_one_handed_cast_13: 967479152
+      militia_axe_offhand_one_handed_cast_14: -1245386450
+      militia_axe_offhand_one_handed_cast_15: 444137770
+      militia_axe_offhand_one_handed_cast_16: 4316391
+      militia_axe_offhand_one_handed_cast_17: 1060788146
+      militia_axe_offhand_one_handed_cast_18: -1585623298
+      militia_axe_offhand_one_handed_cast_19: 1907702005
+      militia_axe_offhand_one_handed_cast_2: 2070481335
+      militia_axe_offhand_one_handed_cast_20: -582610892
+      militia_axe_offhand_one_handed_cast_21: 57663166
+      militia_axe_offhand_one_handed_cast_22: 373009212
+      militia_axe_offhand_one_handed_cast_23: 676302752
+      militia_axe_offhand_one_handed_cast_24: -1782387202
+      militia_axe_offhand_one_handed_cast_25: -333799377
+      militia_axe_offhand_one_handed_cast_26: 141880923
+      militia_axe_offhand_one_handed_cast_3: 1498399441
+      militia_axe_offhand_one_handed_cast_4: 1734076917
+      militia_axe_offhand_one_handed_cast_5: 773767282
+      militia_axe_offhand_one_handed_cast_6: -1334869575
+      militia_axe_offhand_one_handed_cast_7: -1403557285
+      militia_axe_offhand_one_handed_cast_8: -293093201
+      militia_axe_offhand_one_handed_cast_9: -442354753
+      militia_axe_offhand_one_handed_die_0: -88306103
+      militia_axe_offhand_one_handed_die_1: -1830556730
+      militia_axe_offhand_one_handed_die_2: 91726736
+      militia_axe_offhand_one_handed_die_3: -1674527313
+      militia_axe_offhand_one_handed_double_4: -271141916
+      militia_axe_offhand_one_handed_double_5: 88446314
+      militia_axe_offhand_one_handed_double_6: 1415146882
+      militia_axe_offhand_one_handed_double_7: -992770193
+      militia_axe_offhand_one_handed_heavy_0: 920240101
+      militia_axe_offhand_one_handed_heavy_1: -1249974110
+      militia_axe_offhand_one_handed_heavy_2: 1963145510
+      militia_axe_offhand_one_handed_heavy_3: -2027745743
+      militia_axe_offhand_one_handed_heavy_4: 1958770573
+      militia_axe_offhand_one_handed_heavy_5: -1709062488
+      militia_axe_offhand_one_handed_idle_0: 1071466986
+      militia_axe_offhand_one_handed_idle_1: 1505405167
+      militia_axe_offhand_one_handed_idle_2: -1363807963
+      militia_axe_offhand_one_handed_ready_0: 1980648939
+      militia_axe_offhand_one_handed_ready_1: -1045108714
+      militia_axe_offhand_one_handed_ready_2: -269132418
+      militia_axe_offhand_one_handed_shout_0: -1582244056
+      militia_axe_offhand_one_handed_shout_1: -1069701915
+      militia_axe_offhand_one_handed_shout_2: -247762660
+      militia_axe_offhand_one_handed_shout_3: -1648870784
+      militia_axe_offhand_one_handed_spin_0: 1814159055
+      militia_axe_offhand_one_handed_spin_1: -1843949841
+      militia_axe_offhand_one_handed_spin_2: -924578970
+      militia_axe_offhand_one_handed_spin_3: 1984911875
+      militia_axe_offhand_one_handed_spin_4: -686834495
+      militia_axe_offhand_one_handed_spin_5: -690211927
+      militia_axe_offhand_one_handed_spin_6: 1961155937
+      militia_axe_offhand_one_handed_sweep_0: 411146562
+      militia_axe_offhand_one_handed_sweep_1: 629648386
+      militia_axe_offhand_one_handed_sweep_2: -1493237125
+      militia_axe_offhand_one_handed_sweep_3: 1392486797
+      militia_axe_offhand_one_handed_sweep_4: -1666025379
+      militia_axe_offhand_one_handed_sweep_5: -1926752477
+      militia_axe_offhand_one_handed_sweep_6: 890771410
+      militia_axe_offhand_one_handed_sweep_7: 1519764834
+      militia_axe_offhand_one_handed_walk_0: 972389699
+      militia_axe_offhand_one_handed_walk_1: -1691610759
+      militia_axe_offhand_one_handed_walk_2: -2065441121
+      militia_axe_offhand_one_handed_walk_4: 817187441
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -21,6 +21,8 @@ namespace Pit.Save.Records
         public long Gold;
         /// <summary>The wallet's, from quests; null in a save from before there were any, which may be owed one (OwedSteps).</summary>
         public int? FreeHires;
+        /// <summary>How many characters were ever hired (PlayerWallet.HiredCount); null in a save from before any could be dismissed, which has them all.</summary>
+        public int? HiredCount;
         public int ActiveCharacterLimit;
         /// <summary>Ordered by PersistentId.</summary>
         public List<CharacterRecord> Characters = new List<CharacterRecord>();
@@ -43,5 +45,10 @@ namespace Pit.Save.Records
         /// location open.
         /// </summary>
         public List<int>? OpenedLocations;
+        /// <summary>
+        /// The recipes the player has learned, ordered; those known from the start aren't listed. Null in a save from before recipes
+        /// were learned: it loads knowing those that were in the game then (RecipeBlob.IsKnownToOldSaves).
+        /// </summary>
+        public List<int>? LearnedRecipes;
     }
 }

@@ -73,7 +73,7 @@ namespace Pit.Tests.UI.Tavern
             {
                 view.Frame.Title, view.Frame.CloseButton, view.ClassScroll, view.ClassScroll.verticalScrollbar, view.WearLabel, view.Portrait,
                 view.Plate, view.Name, view.Die, view.LookRows.HairLeft, view.LookRows.HairRight, view.LookRows.HairBox, view.LookRows.BeardLeft, view.LookRows.BeardRight, view.LookRows.BeardBox,
-                view.LookRows.RandomLook, view.PriceLabel, view.Free, view.GoldIcon, view.Gold, view.FreeLeft, view.Message, view.Hire,
+                view.LookRows.RandomLook, view.PriceLabel, view.Free, view.GoldIcon, view.Gold, view.FreeLeft, view.Characters, view.Message, view.Hire,
             };
             foreach (var part in parts.Concat(view.Tabs).Append(view.ClassHeader).Append(view.Stats.Title).Concat(view.Stats.Labels).Concat(view.Stats.Values).Concat(view.WearLines)
                 .Concat(view.LookRows.Labels).Append(view.NameLabel).Concat(view.LookRows.Bodies).Concat(view.LookRows.Swatches.Where(swatch => swatch.gameObject.activeSelf)))
@@ -120,7 +120,7 @@ namespace Pit.Tests.UI.Tavern
             string longestName = assets.MaleNames.Concat(assets.FemaleNames).OrderByDescending(name => name.Length).First();
             AssertFits(view.Plate, longestName);
             AssertFits(view.Message, $"Hired: {longestName}.");
-            foreach (var check in new[] { HireCheck.NoName, HireCheck.UnknownClass, HireCheck.NotStarter, HireCheck.UnknownLook, HireCheck.NoGold })
+            foreach (var check in new[] { HireCheck.TooMany, HireCheck.NoName, HireCheck.UnknownClass, HireCheck.NotStarter, HireCheck.UnknownLook, HireCheck.NoGold })
             {
                 AssertFits(view.Message, new HireRule().ReasonOf(check).ToString());
             }
@@ -131,6 +131,7 @@ namespace Pit.Tests.UI.Tavern
             AssertFits(view.Free, "Free");
             AssertFits(view.FreeLeft, "Free hires left: 99");
             AssertFits(view.Gold, "99,999,999");
+            AssertFits(view.Characters, "Characters: 100 / 100");
             AssertFits(view.PriceLabel, "Price");
             foreach (var label in view.TabLabels.Concat(view.LookRows.BodyLabels).Concat(view.LookRows.Labels).Append(view.NameLabel))
             {
@@ -207,7 +208,7 @@ namespace Pit.Tests.UI.Tavern
             var parts = new Component[]
             {
                 view.HubHeader, view.HubScroll, view.HubScroll.verticalScrollbar, view.Portrait, view.Plate, view.LookRows.HairLeft, view.LookRows.HairRight,
-                view.LookRows.HairBox, view.LookRows.BeardLeft, view.LookRows.BeardRight, view.LookRows.BeardBox, view.LookRows.RandomLook, view.LooksMessage, view.Reset, view.Apply,
+                view.LookRows.HairBox, view.LookRows.BeardLeft, view.LookRows.BeardRight, view.LookRows.BeardBox, view.LookRows.RandomLook, view.LooksMessage, view.Reset, view.Apply, view.Dismiss,
             };
             Assert.That(view.LookRows.Bodies.Select(body => body.gameObject.activeSelf).Append(view.LookRows.Labels[LookRowsView.BodyRow].gameObject.activeSelf), Has.All.False, "no body row");
             foreach (var part in parts.Concat(view.LookRows.Labels.Skip(LookRowsView.HairRow)).Concat(view.LookRows.Swatches.Where(swatch => swatch.gameObject.activeSelf)))
@@ -237,6 +238,12 @@ namespace Pit.Tests.UI.Tavern
             _stage.Leave(rows[0].ClassTip);
             AssertFits(view.Plate, longestName);
             AssertFits(view.LooksMessage, $"Look changed: {longestName}.");
+            AssertFits(view.LooksMessage, $"Dismissed: {longestName}.");
+            foreach (var check in System.Enum.GetValues(typeof(DismissCheck)).Cast<DismissCheck>())
+            {
+                AssertFits(view.LooksMessage, new DismissRule().ReasonOf(check).ToString());
+            }
+
             foreach (string refusal in new[] { RosterRefusals.UnknownLook, RosterRefusals.LookTwice, RosterRefusals.NotACharacter, RosterRefusals.BodyFixed })
             {
                 AssertFits(view.LooksMessage, refusal);
@@ -247,7 +254,7 @@ namespace Pit.Tests.UI.Tavern
             AssertFits(tab, tab.text);
             AssertFits(view.HubEmpty, "No one is in the village.");
             AssertFits(view.HubHeader, view.HubHeader.text);
-            foreach (var button in new[] { view.Reset, view.Apply })
+            foreach (var button in new[] { view.Reset, view.Apply, view.Dismiss })
             {
                 AssertFits(button.Label, button.Label.text);
             }

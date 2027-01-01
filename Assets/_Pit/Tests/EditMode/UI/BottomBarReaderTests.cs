@@ -389,18 +389,40 @@ namespace Pit.Tests.UI
             Assert.That(stage.Snapshot.Slots, Has.Count.EqualTo(BottomBarStage.SlotCount));
         }
 
-        /// <summary>As read in the frame it fell, before the selection lets it go.</summary>
+        /// <summary>Selected as it lies: its bar and its experience, with no health and no mana.</summary>
+        [Test]
+        public void DeadOneSelected_ShowsIt()
+        {
+            using var stage = new BottomBarStage(heroes: 2);
+            var dead = stage.Heroes[1];
+            stage.SetXp(dead, 45);
+            stage.SetSlot(dead, 0, skillKey: "battle_cry");
+            stage.Sim.RequestDamage(dead, 100000);
+            stage.Sim.Tick();
+            Read(stage);
+            Assert.That(stage.Selection.TrySelect(dead), Is.True, "precondition");
+
+            Read(stage);
+
+            var snapshot = stage.Snapshot;
+            Assert.That((snapshot.Character, snapshot.Name.ToString(), snapshot.Xp), Is.EqualTo((dead, "hero1", 45L)));
+            Assert.That((snapshot.Health, snapshot.MaxHealth), Is.EqualTo((0, stage.Sim.EntityManager.StatsInPoints(dead).MaxHp)));
+            Assert.That((snapshot.Mana, snapshot.MaxMana), Is.EqualTo((0, 100)));
+            Assert.That(snapshot.Slots[0].SkillId, Is.EqualTo(new ContentId("battle_cry")));
+        }
+
+        /// <summary>A loaded group's.</summary>
         [Test]
         public void FallenHubCharacter_ShowsNoHealth()
         {
             using var stage = new BottomBarStage();
             var entityManager = stage.Sim.EntityManager;
             stage.Sim.Recall(entityManager.GetComponentData<GroupMember>(stage.Hero).Group);
+            entityManager.SetComponentEnabled<Fallen>(stage.Hero, true);
             stage.Select();
             Assert.That(stage.Selection.TrySelect(stage.Hero), Is.True, "precondition");
-            entityManager.SetComponentEnabled<Fallen>(stage.Hero, true);
 
-            stage.Reader.Read();
+            Read(stage);
 
             Assert.That(stage.Snapshot.Character, Is.EqualTo(stage.Hero), "precondition");
             Assert.That((stage.Snapshot.Health, stage.Snapshot.MaxHealth), Is.EqualTo((0, entityManager.StatsInPoints(stage.Hero).MaxHp)));
@@ -435,17 +457,17 @@ namespace Pit.Tests.UI
             Assert.That((stage.Snapshot.Mana, stage.Snapshot.MaxMana), Is.EqualTo((100, 100)));
         }
 
-        /// <summary>As read in the frame it fell, before the selection lets it go.</summary>
+        /// <summary>A loaded group's.</summary>
         [Test]
         public void Read_Fallen_NoMana()
         {
             using var stage = new BottomBarStage();
             stage.Sim.Recall(stage.Sim.EntityManager.GetComponentData<GroupMember>(stage.Hero).Group);
+            stage.Sim.EntityManager.SetComponentEnabled<Fallen>(stage.Hero, true);
             stage.Select();
             Assert.That(stage.Selection.TrySelect(stage.Hero), Is.True, "precondition");
-            stage.Sim.EntityManager.SetComponentEnabled<Fallen>(stage.Hero, true);
 
-            stage.Reader.Read();
+            Read(stage);
 
             Assert.That(stage.Snapshot.Character, Is.EqualTo(stage.Hero), "precondition");
             Assert.That((stage.Snapshot.Mana, stage.Snapshot.MaxMana), Is.EqualTo((0, 100)));

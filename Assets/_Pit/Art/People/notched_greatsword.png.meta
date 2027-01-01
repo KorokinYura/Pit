@@ -1,0 +1,2764 @@
+fileFormatVersion: 2
+guid: b17b7e2a91cc23a4ab68946172b92c3a
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 532006174859942699
+    second: notched_greatsword_0
+  - first:
+      213: 6561081428505402233
+    second: notched_greatsword_1
+  - first:
+      213: 6044908899072444047
+    second: notched_greatsword_2
+  - first:
+      213: 5897627290034721834
+    second: notched_greatsword_3
+  - first:
+      213: -6498930533415075361
+    second: notched_greatsword_4
+  - first:
+      213: -364558197863745052
+    second: notched_greatsword_5
+  - first:
+      213: 4699174517885847520
+    second: notched_greatsword_6
+  - first:
+      213: -6966324151391703999
+    second: notched_greatsword_7
+  - first:
+      213: -532497961632520697
+    second: notched_greatsword_8
+  - first:
+      213: 8233763622745973367
+    second: notched_greatsword_9
+  - first:
+      213: 5230647716632544022
+    second: notched_greatsword_10
+  - first:
+      213: 3375771348815313511
+    second: notched_greatsword_11
+  - first:
+      213: -6534199239788236916
+    second: notched_greatsword_12
+  - first:
+      213: -3034882760083730573
+    second: notched_greatsword_13
+  - first:
+      213: 7074994929682252393
+    second: notched_greatsword_14
+  - first:
+      213: -2583331960952655186
+    second: notched_greatsword_15
+  - first:
+      213: -5896709943919917462
+    second: notched_greatsword_16
+  - first:
+      213: 1269775587596815737
+    second: notched_greatsword_17
+  - first:
+      213: -3576098209849302243
+    second: notched_greatsword_18
+  - first:
+      213: -6922020172722429113
+    second: notched_greatsword_19
+  - first:
+      213: -1013727758778726226
+    second: notched_greatsword_20
+  - first:
+      213: 664778444583139964
+    second: notched_greatsword_21
+  - first:
+      213: 7988285783320787209
+    second: notched_greatsword_22
+  - first:
+      213: 6334200695986014923
+    second: notched_greatsword_23
+  - first:
+      213: -4359923997043759526
+    second: notched_greatsword_24
+  - first:
+      213: 8770601262523272035
+    second: notched_greatsword_25
+  - first:
+      213: -4731485137012610589
+    second: notched_greatsword_26
+  - first:
+      213: 3454785524323959812
+    second: notched_greatsword_27
+  - first:
+      213: -2730627725779080777
+    second: notched_greatsword_28
+  - first:
+      213: -1997651663617374928
+    second: notched_greatsword_29
+  - first:
+      213: -3741352859543286677
+    second: notched_greatsword_30
+  - first:
+      213: 3934635244277219296
+    second: notched_greatsword_31
+  - first:
+      213: 1569488113332590884
+    second: notched_greatsword_32
+  - first:
+      213: 2964646916390307878
+    second: notched_greatsword_33
+  - first:
+      213: 500581120024265010
+    second: notched_greatsword_34
+  - first:
+      213: -1998044165362192082
+    second: notched_greatsword_35
+  - first:
+      213: -7677367307243637104
+    second: notched_greatsword_36
+  - first:
+      213: 8087714024402154697
+    second: notched_greatsword_37
+  - first:
+      213: -5830437935935160849
+    second: notched_greatsword_38
+  - first:
+      213: 5993159332213652690
+    second: notched_greatsword_39
+  - first:
+      213: -3836621803101908007
+    second: notched_greatsword_40
+  - first:
+      213: -3432113120474461080
+    second: notched_greatsword_41
+  - first:
+      213: -2482194436815090628
+    second: notched_greatsword_42
+  - first:
+      213: -3803668595937785117
+    second: notched_greatsword_43
+  - first:
+      213: -1269554296813463993
+    second: notched_greatsword_44
+  - first:
+      213: -7851287707607495906
+    second: notched_greatsword_45
+  - first:
+      213: 6188405606241613984
+    second: notched_greatsword_46
+  - first:
+      213: 8422827204151655452
+    second: notched_greatsword_47
+  - first:
+      213: 6052865819680968690
+    second: notched_greatsword_48
+  - first:
+      213: -3494670528387619355
+    second: notched_greatsword_49
+  - first:
+      213: -7848232829501276677
+    second: notched_greatsword_50
+  - first:
+      213: 1726808274255643572
+    second: notched_greatsword_51
+  - first:
+      213: 7196306330850103567
+    second: notched_greatsword_52
+  - first:
+      213: 2588545530473565095
+    second: notched_greatsword_53
+  - first:
+      213: -4309926925996756673
+    second: notched_greatsword_54
+  - first:
+      213: 7984670302658726952
+    second: notched_greatsword_55
+  - first:
+      213: 4120505743576730398
+    second: notched_greatsword_56
+  - first:
+      213: -1520994630514087036
+    second: notched_greatsword_57
+  - first:
+      213: 4956613494990788054
+    second: notched_greatsword_58
+  - first:
+      213: 2310348137305363289
+    second: notched_greatsword_59
+  - first:
+      213: 1842398179079302770
+    second: notched_greatsword_60
+  - first:
+      213: -4636465712418906577
+    second: notched_greatsword_61
+  - first:
+      213: 9184978998717766364
+    second: notched_greatsword_62
+  - first:
+      213: 9086937458036960954
+    second: notched_greatsword_63
+  - first:
+      213: 4768803580187477040
+    second: notched_greatsword_64
+  - first:
+      213: -7953837781643459361
+    second: notched_greatsword_65
+  - first:
+      213: 7478824557323426754
+    second: notched_greatsword_66
+  - first:
+      213: -3591119022635407822
+    second: notched_greatsword_67
+  - first:
+      213: -9190081896881629947
+    second: notched_greatsword_68
+  - first:
+      213: -5998181690096559017
+    second: notched_greatsword_69
+  - first:
+      213: -5447775427179565616
+    second: notched_greatsword_70
+  - first:
+      213: 8772921251261165180
+    second: notched_greatsword_71
+  - first:
+      213: 1845446839592303472
+    second: notched_greatsword_72
+  - first:
+      213: 5930543235794839377
+    second: notched_greatsword_73
+  - first:
+      213: -7277756249664927509
+    second: notched_greatsword_74
+  - first:
+      213: -487393177726787308
+    second: notched_greatsword_75
+  - first:
+      213: 4571729925938777886
+    second: notched_greatsword_76
+  - first:
+      213: 613605273483993517
+    second: notched_greatsword_77
+  - first:
+      213: 3139614957940141346
+    second: notched_greatsword_78
+  - first:
+      213: 2818660519639184443
+    second: notched_greatsword_79
+  - first:
+      213: -2737440294748366306
+    second: notched_greatsword_80
+  - first:
+      213: -4730637399929769003
+    second: notched_greatsword_81
+  - first:
+      213: 8670230502709987901
+    second: notched_greatsword_82
+  - first:
+      213: -1105461156416574794
+    second: notched_greatsword_83
+  - first:
+      213: 2493403193797205173
+    second: notched_greatsword_84
+  - first:
+      213: -1097812056935684698
+    second: notched_greatsword_85
+  - first:
+      213: 1737428450996737786
+    second: notched_greatsword_86
+  - first:
+      213: -6533011568271758121
+    second: notched_greatsword_87
+  - first:
+      213: 8184989255648131493
+    second: notched_greatsword_88
+  - first:
+      213: 2202747111187685743
+    second: notched_greatsword_89
+  - first:
+      213: 2887925088498954866
+    second: notched_greatsword_90
+  - first:
+      213: 8201352160966349946
+    second: notched_greatsword_91
+  - first:
+      213: -7403475694542793157
+    second: notched_greatsword_92
+  - first:
+      213: -641568144523091885
+    second: notched_greatsword_93
+  - first:
+      213: -2686188756018702992
+    second: notched_greatsword_94
+  - first:
+      213: 6691382899013076604
+    second: notched_greatsword_95
+  - first:
+      213: 7829320616972256600
+    second: notched_greatsword_96
+  - first:
+      213: 786155288228463361
+    second: notched_greatsword_97
+  - first:
+      213: 8485863526011740097
+    second: notched_greatsword_98
+  - first:
+      213: -8938092518529490356
+    second: notched_greatsword_99
+  - first:
+      213: -1430893968230478752
+    second: notched_greatsword_100
+  - first:
+      213: -8585731363328067055
+    second: notched_greatsword_101
+  - first:
+      213: -3138109587621327502
+    second: notched_greatsword_102
+  - first:
+      213: -2481784456677518140
+    second: notched_greatsword_103
+  - first:
+      213: 2135312012406706237
+    second: notched_greatsword_104
+  - first:
+      213: -6202140042043457965
+    second: notched_greatsword_105
+  - first:
+      213: -4495193833268677720
+    second: notched_greatsword_106
+  - first:
+      213: 7904115240438596477
+    second: notched_greatsword_107
+  - first:
+      213: -1980627562127017291
+    second: notched_greatsword_108
+  - first:
+      213: -4046012054873193173
+    second: notched_greatsword_109
+  - first:
+      213: -5673554883735210274
+    second: notched_greatsword_110
+  - first:
+      213: -5872166399393545516
+    second: notched_greatsword_111
+  - first:
+      213: -966789475610767459
+    second: notched_greatsword_112
+  - first:
+      213: -6389256347586674608
+    second: notched_greatsword_113
+  - first:
+      213: -2371089932294199299
+    second: notched_greatsword_114
+  - first:
+      213: 5789766676935846108
+    second: notched_greatsword_115
+  - first:
+      213: -5648895790024925411
+    second: notched_greatsword_116
+  - first:
+      213: -213236246029529200
+    second: notched_greatsword_117
+  - first:
+      213: 8263080278114387735
+    second: notched_greatsword_118
+  - first:
+      213: 155394491043275832
+    second: notched_greatsword_119
+  - first:
+      213: 3343272049594456172
+    second: notched_greatsword_120
+  - first:
+      213: -3371166925453220608
+    second: notched_greatsword_121
+  - first:
+      213: -7406682279118215739
+    second: notched_greatsword_122
+  - first:
+      213: -6058261713225427792
+    second: notched_greatsword_123
+  - first:
+      213: 2400056334802130922
+    second: notched_greatsword_124
+  - first:
+      213: -8958588707326536671
+    second: notched_greatsword_125
+  - first:
+      213: -4021390301073064291
+    second: notched_greatsword_126
+  - first:
+      213: -6813783914731342957
+    second: notched_greatsword_127
+  - first:
+      213: -475184803070514036
+    second: notched_greatsword_128
+  - first:
+      213: 2328184183062245571
+    second: notched_greatsword_129
+  - first:
+      213: -6306743953702076949
+    second: notched_greatsword_130
+  - first:
+      213: -2327239337778868056
+    second: notched_greatsword_131
+  - first:
+      213: -5647851583072595614
+    second: notched_greatsword_132
+  - first:
+      213: -828362833824620194
+    second: notched_greatsword_133
+  - first:
+      213: -2490446183820359928
+    second: notched_greatsword_134
+  - first:
+      213: 5759107842088711174
+    second: notched_greatsword_135
+  - first:
+      213: 1530508462256929878
+    second: notched_greatsword_136
+  - first:
+      213: 5725416068021272081
+    second: notched_greatsword_137
+  - first:
+      213: -4656713357224579781
+    second: notched_greatsword_138
+  - first:
+      213: 8607742745373861097
+    second: notched_greatsword_139
+  - first:
+      213: -1476788276801334513
+    second: notched_greatsword_140
+  - first:
+      213: 1235155951829219182
+    second: notched_greatsword_141
+  - first:
+      213: -8198976045056057103
+    second: notched_greatsword_142
+  - first:
+      213: -9156313732323506650
+    second: notched_greatsword_143
+  - first:
+      213: 5813448812466646853
+    second: notched_greatsword_144
+  - first:
+      213: 5522186891444266659
+    second: notched_greatsword_145
+  - first:
+      213: 7427792545771793747
+    second: notched_greatsword_146
+  - first:
+      213: 5272849411509192745
+    second: notched_greatsword_147
+  - first:
+      213: -2798104123308852184
+    second: notched_greatsword_148
+  - first:
+      213: 6016857667762208429
+    second: notched_greatsword_149
+  - first:
+      213: 7038510939216822386
+    second: notched_greatsword_150
+  - first:
+      213: 1618786641254020947
+    second: notched_greatsword_151
+  - first:
+      213: 72553281379418619
+    second: notched_greatsword_152
+  - first:
+      213: 4776811116338412486
+    second: notched_greatsword_153
+  - first:
+      213: 2149121693956570630
+    second: notched_greatsword_154
+  - first:
+      213: -8621596911250464477
+    second: notched_greatsword_155
+  - first:
+      213: 123564939155719787
+    second: notched_greatsword_156
+  - first:
+      213: -422058653576885363
+    second: notched_greatsword_157
+  - first:
+      213: 6324672748440101664
+    second: notched_greatsword_158
+  - first:
+      213: -4632275100149108837
+    second: notched_greatsword_159
+  - first:
+      213: -7720459308826657389
+    second: notched_greatsword_160
+  - first:
+      213: 5393452910051042408
+    second: notched_greatsword_161
+  - first:
+      213: 2779458350180546633
+    second: notched_greatsword_162
+  - first:
+      213: -7833315770094896288
+    second: notched_greatsword_163
+  - first:
+      213: 7338931376417727030
+    second: notched_greatsword_164
+  - first:
+      213: -2150698420000027668
+    second: notched_greatsword_165
+  - first:
+      213: -7437916238875460874
+    second: notched_greatsword_166
+  - first:
+      213: -58129882220101530
+    second: notched_greatsword_167
+  - first:
+      213: -7824263029058502959
+    second: notched_greatsword_168
+  - first:
+      213: 234233506802366709
+    second: notched_greatsword_169
+  - first:
+      213: -7834892049381143928
+    second: notched_greatsword_170
+  - first:
+      213: 5403441570234083705
+    second: notched_greatsword_171
+  - first:
+      213: 1718144694211591977
+    second: notched_greatsword_172
+  - first:
+      213: 6399479942280857032
+    second: notched_greatsword_173
+  - first:
+      213: 2323579684606657528
+    second: notched_greatsword_174
+  - first:
+      213: 7489689945062386717
+    second: notched_greatsword_175
+  - first:
+      213: -4719631479462535256
+    second: notched_greatsword_176
+  - first:
+      213: -7341353396121678749
+    second: notched_greatsword_177
+  - first:
+      213: 76034853965321353
+    second: notched_greatsword_178
+  - first:
+      213: 8257903953598333483
+    second: notched_greatsword_179
+  - first:
+      213: -6559480581775713336
+    second: notched_greatsword_180
+  - first:
+      213: -607474475797792332
+    second: notched_greatsword_181
+  - first:
+      213: 4667483314345069499
+    second: notched_greatsword_182
+  - first:
+      213: 8537786988039326747
+    second: notched_greatsword_183
+  - first:
+      213: 4258458762575837227
+    second: notched_greatsword_184
+  - first:
+      213: -8393685434871963501
+    second: notched_greatsword_185
+  - first:
+      213: -7446454071507545142
+    second: notched_greatsword_186
+  - first:
+      213: 9055067822703978898
+    second: notched_greatsword_187
+  - first:
+      213: 1107012081595245409
+    second: notched_greatsword_188
+  - first:
+      213: 7458348249312076377
+    second: notched_greatsword_189
+  - first:
+      213: -2066984355524189077
+    second: notched_greatsword_190
+  - first:
+      213: 4236664497019531034
+    second: notched_greatsword_191
+  - first:
+      213: -994024828127148300
+    second: notched_greatsword_192
+  - first:
+      213: -784417535481824120
+    second: notched_greatsword_193
+  - first:
+      213: 1770974808521541443
+    second: notched_greatsword_194
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 689
+        y: 53
+        width: 24
+        height: 38
+      alignment: 9
+      pivot: {x: -0.083333336, y: 0.02631579}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: acc935ebd6dc9d5449a78b0cd0dfbe9b
+      internalID: -1385437306
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_idle_1
+      rect:
+        serializedVersion: 2
+        x: 585
+        y: 52
+        width: 24
+        height: 39
+      alignment: 9
+      pivot: {x: -0.083333336, y: 0.051282052}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 590d84772ef65314482691c9d3de7b81
+      internalID: 201377674
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 611
+        y: 52
+        width: 24
+        height: 39
+      alignment: 9
+      pivot: {x: -0.083333336, y: 0.051282052}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e3333f73d68f7d24889ddcf37b947904
+      internalID: 88539948
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_ready_0
+      rect:
+        serializedVersion: 2
+        x: 903
+        y: 62
+        width: 38
+        height: 29
+      alignment: 9
+      pivot: {x: 0.13157895, y: -0.10344828}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 71a580ae255cf7e4cb418b92968ecd0f
+      internalID: -1303497940
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_ready_1
+      rect:
+        serializedVersion: 2
+        x: 983
+        y: 63
+        width: 38
+        height: 28
+      alignment: 9
+      pivot: {x: 0.13157895, y: -0.10714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 44ea1599cc2af54459b3f8dd4b18fccd
+      internalID: -2118711459
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 943
+        y: 62
+        width: 38
+        height: 29
+      alignment: 9
+      pivot: {x: 0.13157895, y: -0.06896552}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ff906c817811179489fd7799de939253
+      internalID: 1245730593
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_walk_0
+      rect:
+        serializedVersion: 2
+        x: 531
+        y: 52
+        width: 25
+        height: 39
+      alignment: 9
+      pivot: {x: -0.08, y: 0.025641026}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1a5c900e05c409a43afbccef90371d02
+      internalID: -1230054469
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_walk_1
+      rect:
+        serializedVersion: 2
+        x: 807
+        y: 54
+        width: 26
+        height: 37
+      alignment: 9
+      pivot: {x: -0.07692308, y: 0.027027028}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b8a779e9bbe449d4db231377d9595a41
+      internalID: 1731051096
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_walk_2
+      rect:
+        serializedVersion: 2
+        x: 778
+        y: 54
+        width: 27
+        height: 37
+      alignment: 9
+      pivot: {x: -0.037037037, y: 0.027027028}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e0212be72c72a5841a4e436ceec814a2
+      internalID: 2134467311
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_walk_3
+      rect:
+        serializedVersion: 2
+        x: 558
+        y: 52
+        width: 25
+        height: 39
+      alignment: 9
+      pivot: {x: -0.08, y: 0.025641026}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bad63127c9c32d94d9121915b50d62d7
+      internalID: 445514201
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_walk_4
+      rect:
+        serializedVersion: 2
+        x: 637
+        y: 52
+        width: 24
+        height: 39
+      alignment: 9
+      pivot: {x: -0.083333336, y: 0.051282052}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 65e056e560c09e94f9e9c2eb19ac7420
+      internalID: -897317462
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 663
+        y: 52
+        width: 24
+        height: 39
+      alignment: 9
+      pivot: {x: -0.041666668, y: 0.102564104}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c58d6c37947f3164fa6b2043411b4511
+      internalID: 1294093090
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_die_1
+      rect:
+        serializedVersion: 2
+        x: 492
+        y: 26
+        width: 45
+        height: 17
+      alignment: 9
+      pivot: {x: -0.06666667, y: -0.7647059}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9034620bcdb0ba546aff7a5091393313
+      internalID: 291908366
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_die_2
+      rect:
+        serializedVersion: 2
+        x: 446
+        y: 24
+        width: 44
+        height: 19
+      alignment: 9
+      pivot: {x: 0.022727273, y: -0.84210527}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ce91dc2b06a1e0a4ea17deb8f404b1d5
+      internalID: 742657557
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_die_3
+      rect:
+        serializedVersion: 2
+        x: 275
+        y: 21
+        width: 43
+        height: 22
+      alignment: 9
+      pivot: {x: 0.046511628, y: -0.6363636}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4bbbfc4862ebae5449baa9ce87a3fbe1
+      internalID: 1163609678
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 186
+        y: 47
+        width: 14
+        height: 44
+      alignment: 9
+      pivot: {x: -0.5714286, y: -0.18181819}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 11f3ab15168f96f4595013323fafe4d2
+      internalID: -1668839754
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 165
+        y: 47
+        width: 19
+        height: 44
+      alignment: 9
+      pivot: {x: 0, y: -0.29545453}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 24645078de5af654bb79a6f45f7f0cd3
+      internalID: -829200571
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 775
+        y: 30
+        width: 46
+        height: 13
+      alignment: 9
+      pivot: {x: -0.13043478, y: -0.9230769}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0312b9f23f8b83d468919a410ea9cd44
+      internalID: -2100494771
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_attack_3
+      rect:
+        serializedVersion: 2
+        x: 539
+        y: 27
+        width: 46
+        height: 16
+      alignment: 9
+      pivot: {x: -0.08695652, y: -0.0625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9b755ffd786ccff47be0f09af04ad828
+      internalID: -1962713242
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 681
+        y: 29
+        width: 45
+        height: 14
+      alignment: 9
+      pivot: {x: 0.06666667, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 856cbd56efe31ee4892a0031808e0751
+      internalID: -845636010
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 202
+        y: 47
+        width: 13
+        height: 44
+      alignment: 9
+      pivot: {x: -0.53846157, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 31189e822d551754f94fdeacfae38da4
+      internalID: 622735305
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 307
+        y: 47
+        width: 12
+        height: 44
+      alignment: 9
+      pivot: {x: -0.5833333, y: -0.022727273}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6c50326001ee9cb48ab843bc2f38967e
+      internalID: 377673124
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 321
+        y: 47
+        width: 12
+        height: 44
+      alignment: 9
+      pivot: {x: -0.5833333, y: -0.022727273}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9452305559ffe9249a89608cfa5cf7eb
+      internalID: 1213406426
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_cast_3
+      rect:
+        serializedVersion: 2
+        x: 13
+        y: 46
+        width: 13
+        height: 45
+      alignment: 9
+      pivot: {x: -0.46153846, y: -0.044444446}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0e03c5d8a2fd0be4ca4ab98a46981039
+      internalID: 1794301426
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_cast_4
+      rect:
+        serializedVersion: 2
+        x: 217
+        y: 47
+        width: 13
+        height: 44
+      alignment: 9
+      pivot: {x: -0.46153846, y: -0.06818182}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4dc0591ada529f04ea8de2decaee07ff
+      internalID: 1223223059
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 232
+        y: 47
+        width: 13
+        height: 44
+      alignment: 9
+      pivot: {x: -0.46153846, y: -0.09090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0d5bb0a6819f41c42b8d69e1923e31f2
+      internalID: -1429715781
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_cast_6
+      rect:
+        serializedVersion: 2
+        x: 247
+        y: 47
+        width: 13
+        height: 44
+      alignment: 9
+      pivot: {x: -0.46153846, y: -0.11363637}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9321487a27783ce4e8474e3809f8f76e
+      internalID: -1587460367
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_cast_7
+      rect:
+        serializedVersion: 2
+        x: 43
+        y: 46
+        width: 12
+        height: 45
+      alignment: 9
+      pivot: {x: -0.5, y: -0.11111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8d7d3e70f4c9e8c458bf7aae36545015
+      internalID: 1211274901
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_cast_8
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 46
+        width: 13
+        height: 45
+      alignment: 9
+      pivot: {x: -0.3846154, y: -0.13333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d2986eaa03806fe4eb336d23b7d3b9bd
+      internalID: 848764452
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_cast_9
+      rect:
+        serializedVersion: 2
+        x: 335
+        y: 47
+        width: 12
+        height: 44
+      alignment: 9
+      pivot: {x: -0.5, y: -0.1590909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 84f6a78d964adcb4fa3af06ab4d8c601
+      internalID: 17083697
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_cast_10
+      rect:
+        serializedVersion: 2
+        x: 349
+        y: 47
+        width: 12
+        height: 44
+      alignment: 9
+      pivot: {x: -0.5, y: -0.18181819}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3b676db82dfeb7749b0424100cb7f48a
+      internalID: -2085825640
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_cast_11
+      rect:
+        serializedVersion: 2
+        x: 262
+        y: 47
+        width: 13
+        height: 44
+      alignment: 9
+      pivot: {x: -0.3846154, y: -0.20454545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b4f5e29502752484c88a1efe68954085
+      internalID: -937293083
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_cast_12
+      rect:
+        serializedVersion: 2
+        x: 363
+        y: 47
+        width: 12
+        height: 44
+      alignment: 9
+      pivot: {x: -0.41666666, y: -0.22727273}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b5c1a3d671d529740a865355a4f4aae8
+      internalID: 1004261730
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_cast_13
+      rect:
+        serializedVersion: 2
+        x: 113
+        y: 46
+        width: 11
+        height: 45
+      alignment: 9
+      pivot: {x: -0.54545456, y: -0.22222222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5e732242dc4d886479e381db1ea0751c
+      internalID: -1798875122
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_cast_14
+      rect:
+        serializedVersion: 2
+        x: 377
+        y: 47
+        width: 12
+        height: 44
+      alignment: 9
+      pivot: {x: -0.41666666, y: -0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d240f40cc4fba3f40bf4d12a8a48fdfd
+      internalID: 1888479253
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_cast_15
+      rect:
+        serializedVersion: 2
+        x: 57
+        y: 46
+        width: 12
+        height: 45
+      alignment: 9
+      pivot: {x: -0.41666666, y: -0.26666668}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4c6a6eee41a21b44ead0066ab8a6c56d
+      internalID: 1725531389
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_cast_16
+      rect:
+        serializedVersion: 2
+        x: 405
+        y: 47
+        width: 11
+        height: 44
+      alignment: 9
+      pivot: {x: -0.54545456, y: -0.29545453}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0965d205ab7653e4c82a4a2df8b38021
+      internalID: -1309914343
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_cast_17
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 47
+        width: 11
+        height: 44
+      alignment: 9
+      pivot: {x: -0.54545456, y: -0.3181818}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0ecb31262a2b224429fa6f37bdacffd1
+      internalID: 1391285107
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_cast_18
+      rect:
+        serializedVersion: 2
+        x: 431
+        y: 47
+        width: 11
+        height: 44
+      alignment: 9
+      pivot: {x: -0.45454547, y: -0.3409091}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d0f9bdc67cff62748a720b5f64973eaa
+      internalID: -1368136224
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_cast_19
+      rect:
+        serializedVersion: 2
+        x: 126
+        y: 46
+        width: 11
+        height: 45
+      alignment: 9
+      pivot: {x: -0.45454547, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cb463f28fe86f374baf469aff6f4ea69
+      internalID: 1435255891
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_cast_20
+      rect:
+        serializedVersion: 2
+        x: 139
+        y: 46
+        width: 11
+        height: 45
+      alignment: 9
+      pivot: {x: -0.45454547, y: -0.35555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9344f139358938f47b3713c84d894a67
+      internalID: -219072223
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_cast_21
+      rect:
+        serializedVersion: 2
+        x: 71
+        y: 46
+        width: 12
+        height: 45
+      alignment: 9
+      pivot: {x: -0.33333334, y: -0.37777779}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e9eea3014974b8e42b811806a0f7b5e5
+      internalID: -1897806862
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_cast_22
+      rect:
+        serializedVersion: 2
+        x: 391
+        y: 47
+        width: 12
+        height: 44
+      alignment: 9
+      pivot: {x: -0.33333334, y: -0.4090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d070b9485db642a409e1a58264c2574e
+      internalID: -214675734
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_cast_23
+      rect:
+        serializedVersion: 2
+        x: 489
+        y: 49
+        width: 19
+        height: 42
+      alignment: 9
+      pivot: {x: -0.36842105, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e34a59791eabc6f48b4c539b1b16f1b3
+      internalID: -338629130
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_cast_24
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 17
+        width: 41
+        height: 26
+      alignment: 9
+      pivot: {x: -0.14634146, y: -0.42307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8a8f15584be68d44c881fa2884c65537
+      internalID: -685795896
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_cast_25
+      rect:
+        serializedVersion: 2
+        x: 198
+        y: 19
+        width: 42
+        height: 24
+      alignment: 9
+      pivot: {x: -0.11904762, y: -0.45833334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2b61e87413e2cd247853d53f98efb22f
+      internalID: -1688325103
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_cast_26
+      rect:
+        serializedVersion: 2
+        x: 747
+        y: 54
+        width: 29
+        height: 37
+      alignment: 9
+      pivot: {x: -0.20689656, y: -0.16216215}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 20961f89de0729048aaa261161ae25ef
+      internalID: -1562071087
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_cast_27
+      rect:
+        serializedVersion: 2
+        x: 510
+        y: 50
+        width: 19
+        height: 41
+      alignment: 9
+      pivot: {x: -0.31578946, y: -0.09756097}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bf724cb7fd1d16348930f927b7e51d1d
+      internalID: -862559773
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 40
+        y: 15
+        width: 29
+        height: 28
+      alignment: 9
+      pivot: {x: 0.4827586, y: -0.14285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5da66dfad3fb6f54cb5cf58531a3adb8
+      internalID: -851512621
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 728
+        y: 29
+        width: 45
+        height: 14
+      alignment: 9
+      pivot: {x: 0.7111111, y: -0.64285713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ab47a61c3bb4e9549a06f9b4cd3fe471
+      internalID: 1714234440
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 823
+        y: 30
+        width: 46
+        height: 13
+      alignment: 9
+      pivot: {x: 0.7173913, y: -0.6923077}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 12e7f6018062c154c9bafe440bb5e0ca
+      internalID: 812218601
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 871
+        y: 60
+        width: 30
+        height: 31
+      alignment: 9
+      pivot: {x: 0.36666667, y: 0.2580645}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f2ef46ee404ab9242a66ad75ba01e80a
+      internalID: 704558062
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 242
+        y: 19
+        width: 31
+        height: 24
+      alignment: 9
+      pivot: {x: -0.22580644, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5def47d73a9336f4d8ef76542151660c
+      internalID: 1331268489
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 450
+        y: 1
+        width: 46
+        height: 12
+      alignment: 9
+      pivot: {x: -0.13043478, y: -0.75}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 99ac259b4abb679469762c475256b549
+      internalID: -857244518
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 365
+        y: 22
+        width: 43
+        height: 21
+      alignment: 9
+      pivot: {x: -0.13953489, y: -0.52380955}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4ff64eab0709fdd46bc1e5d9e7583c39
+      internalID: -147530380
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 71
+        y: 16
+        width: 39
+        height: 27
+      alignment: 9
+      pivot: {x: 0.07692308, y: -0.14814815}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 80deccc9ac168db45b4014ca727fa6da
+      internalID: -1756492828
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 95
+        y: 0
+        width: 40
+        height: 13
+      alignment: 9
+      pivot: {x: 0.05, y: -0.53846157}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 23c4d450d6213f44aabad7c39931a6b8
+      internalID: -1796160188
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 410
+        y: 23
+        width: 34
+        height: 20
+      alignment: 9
+      pivot: {x: -0.23529412, y: -0.7}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 32139ee19d5e3ef4197736f59de216a0
+      internalID: 551620850
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 167
+        y: 0
+        width: 18
+        height: 13
+      alignment: 9
+      pivot: {x: 1.2222222, y: -2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f616c814d77cc9a4db4c11f363d53217
+      internalID: -1755092855
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 137
+        y: 0
+        width: 28
+        height: 13
+      alignment: 9
+      pivot: {x: 1.75, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1596f1210441787438450b099e28370d
+      internalID: 877710107
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 187
+        y: 0
+        width: 16
+        height: 13
+      alignment: 9
+      pivot: {x: 0.625, y: -0.46153846}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 096451aa5cf367a439c07a00b2ad11f2
+      internalID: 1864439985
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 0
+        width: 45
+        height: 13
+      alignment: 9
+      pivot: {x: 0, y: -0.6923077}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0b526f447c5526945914dc9f6b48fa93
+      internalID: -1320016656
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_spin_6
+      rect:
+        serializedVersion: 2
+        x: 498
+        y: 1
+        width: 46
+        height: 12
+      alignment: 9
+      pivot: {x: -0.06521739, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3cce4799dbaf78b45b6aedc9a2ffa43e
+      internalID: -1935308335
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 85
+        y: 46
+        width: 12
+        height: 45
+      alignment: 9
+      pivot: {x: -0.16666667, y: -0.044444446}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bfceca233825b9543afd66830cf916da
+      internalID: 1660229155
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 467
+        y: 48
+        width: 20
+        height: 43
+      alignment: 9
+      pivot: {x: 0.3, y: -0.6744186}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: febc6c226df6873468aef04a206ad1c0
+      internalID: -301282807
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 835
+        y: 59
+        width: 34
+        height: 32
+      alignment: 9
+      pivot: {x: 0.5882353, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 290e198cbdbcd9c4b9f56f5a0bf0bc02
+      internalID: 1139299102
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 871
+        y: 30
+        width: 46
+        height: 13
+      alignment: 9
+      pivot: {x: -0.1521739, y: -0.53846157}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4d7fbb77445c3fc499e5b92d52d0a55a
+      internalID: 1715082720
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 919
+        y: 30
+        width: 46
+        height: 13
+      alignment: 9
+      pivot: {x: -0.13043478, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2145e6563af7cab4d8be96a83049d179
+      internalID: -332768421
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 967
+        y: 30
+        width: 46
+        height: 13
+      alignment: 9
+      pivot: {x: -0.13043478, y: 0.07692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: caf888f3dc88f5d49aa378501fe11470
+      internalID: 1012988277
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_heavy_6
+      rect:
+        serializedVersion: 2
+        x: 546
+        y: 1
+        width: 46
+        height: 12
+      alignment: 9
+      pivot: {x: 0.08695652, y: -0.41666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b06f719d9b9950344af85a017a64cfee
+      internalID: -1699872907
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_double_0
+      rect:
+        serializedVersion: 2
+        x: 99
+        y: 46
+        width: 12
+        height: 45
+      alignment: 9
+      pivot: {x: -0.5833333, y: -0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3a750d8b1bdffde48bff36272acd693c
+      internalID: -2086687956
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_double_1
+      rect:
+        serializedVersion: 2
+        x: 444
+        y: 48
+        width: 21
+        height: 43
+      alignment: 9
+      pivot: {x: 0.2857143, y: -0.53488374}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0fe25cae1f29c4441b22ad03b2754618
+      internalID: 268289255
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_double_2
+      rect:
+        serializedVersion: 2
+        x: 715
+        y: 54
+        width: 30
+        height: 37
+      alignment: 9
+      pivot: {x: -0.2, y: -0.4054054}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1aaa0a1cf7fb46d439de524ed0c03ef5
+      internalID: -418795416
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_double_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 46
+        height: 13
+      alignment: 9
+      pivot: {x: -0.13043478, y: -0.53846157}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8b32dd5b8b46fe84e8f3c70a576ef061
+      internalID: 250307427
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 21
+        width: 43
+        height: 22
+      alignment: 9
+      pivot: {x: -0.11627907, y: 0.22727273}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 13df51106249fba4490bec8f2007334a
+      internalID: 1863194637
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 587
+        y: 27
+        width: 45
+        height: 16
+      alignment: 9
+      pivot: {x: 0.022222223, y: 0.0625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2529e86b125187b4384e41fe305cb885
+      internalID: -1096221921
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 205
+        y: 1
+        width: 47
+        height: 12
+      alignment: 9
+      pivot: {x: 0.23404256, y: -0.41666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c908a7c0d61ea4343a7b8afefcd6a7e6
+      internalID: -610722535
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 254
+        y: 1
+        width: 47
+        height: 12
+      alignment: 9
+      pivot: {x: 0.34042552, y: -0.5833333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7330a71e57547d843b06afe0543f3a62
+      internalID: 2098969428
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_double_8
+      rect:
+        serializedVersion: 2
+        x: 303
+        y: 1
+        width: 47
+        height: 12
+      alignment: 9
+      pivot: {x: 0.3617021, y: -0.5833333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aa4802f8933db7146857e30dce22d300
+      internalID: 677616489
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_double_9
+      rect:
+        serializedVersion: 2
+        x: 352
+        y: 1
+        width: 47
+        height: 12
+      alignment: 9
+      pivot: {x: 0, y: -0.75}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c71bb2e074fd34f4baacf55a50258197
+      internalID: -233727663
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_double_10
+      rect:
+        serializedVersion: 2
+        x: 594
+        y: 1
+        width: 46
+        height: 12
+      alignment: 9
+      pivot: {x: -0.2173913, y: -0.8333333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2c48a11b645c1ff46ad310a60f0c7d9f
+      internalID: -1013033678
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_double_11
+      rect:
+        serializedVersion: 2
+        x: 401
+        y: 1
+        width: 47
+        height: 12
+      alignment: 9
+      pivot: {x: -0.19148937, y: -0.8333333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a67c60e5919669c439b9061dd28c8181
+      internalID: -45852911
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_double_12
+      rect:
+        serializedVersion: 2
+        x: 634
+        y: 28
+        width: 45
+        height: 15
+      alignment: 9
+      pivot: {x: -0.022222223, y: -0.53333336}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 51ba9a638cb678f42b1eabe936bf2457
+      internalID: 126268840
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_double_13
+      rect:
+        serializedVersion: 2
+        x: 155
+        y: 18
+        width: 41
+        height: 25
+      alignment: 9
+      pivot: {x: 0.09756097, y: -0.16}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 85ac71a7cbd54a54c90bdf93a0123e2b
+      internalID: 1974116930
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_shout_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 15
+        width: 38
+        height: 28
+      alignment: 9
+      pivot: {x: 0.13157895, y: -0.071428575}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3e2df48c62e287747b0147f9b8e0f1fd
+      internalID: 1107138393
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 277
+        y: 47
+        width: 13
+        height: 44
+      alignment: 9
+      pivot: {x: -0.53846157, y: -0.20454545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2a103ffa207928646ad0ce4f9341cb46
+      internalID: 601801567
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 152
+        y: 46
+        width: 11
+        height: 45
+      alignment: 9
+      pivot: {x: -0.6363636, y: -0.35555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d223d619ce64fc14ebdb4dda6f8dd021
+      internalID: 657445
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 45
+        width: 11
+        height: 46
+      alignment: 9
+      pivot: {x: -0.6363636, y: -0.3478261}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 65385be6614d6cf418f82f552bed6bb3
+      internalID: 669284647
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: notched_greatsword_two_handed_shout_4
+      rect:
+        serializedVersion: 2
+        x: 292
+        y: 47
+        width: 13
+        height: 44
+      alignment: 9
+      pivot: {x: -0.61538464, y: -0.20454545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eb0bec0bd44f05d4d850710ff8b13588
+      internalID: 1643282165
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 35c59d55f477d654282e1af4e9a30e31
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      notched_greatsword_two_handed_attack_0: -1668839754
+      notched_greatsword_two_handed_attack_1: -829200571
+      notched_greatsword_two_handed_attack_2: -2100494771
+      notched_greatsword_two_handed_attack_3: -1962713242
+      notched_greatsword_two_handed_attack_4: -845636010
+      notched_greatsword_two_handed_cast_0: 622735305
+      notched_greatsword_two_handed_cast_1: 377673124
+      notched_greatsword_two_handed_cast_10: -2085825640
+      notched_greatsword_two_handed_cast_11: -937293083
+      notched_greatsword_two_handed_cast_12: 1004261730
+      notched_greatsword_two_handed_cast_13: -1798875122
+      notched_greatsword_two_handed_cast_14: 1888479253
+      notched_greatsword_two_handed_cast_15: 1725531389
+      notched_greatsword_two_handed_cast_16: -1309914343
+      notched_greatsword_two_handed_cast_17: 1391285107
+      notched_greatsword_two_handed_cast_18: -1368136224
+      notched_greatsword_two_handed_cast_19: 1435255891
+      notched_greatsword_two_handed_cast_2: 1213406426
+      notched_greatsword_two_handed_cast_20: -219072223
+      notched_greatsword_two_handed_cast_21: -1897806862
+      notched_greatsword_two_handed_cast_22: -214675734
+      notched_greatsword_two_handed_cast_23: -338629130
+      notched_greatsword_two_handed_cast_24: -685795896
+      notched_greatsword_two_handed_cast_25: -1688325103
+      notched_greatsword_two_handed_cast_26: -1562071087
+      notched_greatsword_two_handed_cast_27: -862559773
+      notched_greatsword_two_handed_cast_3: 1794301426
+      notched_greatsword_two_handed_cast_4: 1223223059
+      notched_greatsword_two_handed_cast_5: -1429715781
+      notched_greatsword_two_handed_cast_6: -1587460367
+      notched_greatsword_two_handed_cast_7: 1211274901
+      notched_greatsword_two_handed_cast_8: 848764452
+      notched_greatsword_two_handed_cast_9: 17083697
+      notched_greatsword_two_handed_die_0: 1294093090
+      notched_greatsword_two_handed_die_1: 291908366
+      notched_greatsword_two_handed_die_2: 742657557
+      notched_greatsword_two_handed_die_3: 1163609678
+      notched_greatsword_two_handed_double_0: -2086687956
+      notched_greatsword_two_handed_double_1: 268289255
+      notched_greatsword_two_handed_double_10: -1013033678
+      notched_greatsword_two_handed_double_11: -45852911
+      notched_greatsword_two_handed_double_12: 126268840
+      notched_greatsword_two_handed_double_13: 1974116930
+      notched_greatsword_two_handed_double_2: -418795416
+      notched_greatsword_two_handed_double_3: 250307427
+      notched_greatsword_two_handed_double_4: 1863194637
+      notched_greatsword_two_handed_double_5: -1096221921
+      notched_greatsword_two_handed_double_6: -610722535
+      notched_greatsword_two_handed_double_7: 2098969428
+      notched_greatsword_two_handed_double_8: 677616489
+      notched_greatsword_two_handed_double_9: -233727663
+      notched_greatsword_two_handed_heavy_0: 1660229155
+      notched_greatsword_two_handed_heavy_1: -301282807
+      notched_greatsword_two_handed_heavy_2: 1139299102
+      notched_greatsword_two_handed_heavy_3: 1715082720
+      notched_greatsword_two_handed_heavy_4: -332768421
+      notched_greatsword_two_handed_heavy_5: 1012988277
+      notched_greatsword_two_handed_heavy_6: -1699872907
+      notched_greatsword_two_handed_idle_0: -1385437306
+      notched_greatsword_two_handed_idle_1: 201377674
+      notched_greatsword_two_handed_idle_2: 88539948
+      notched_greatsword_two_handed_ready_0: -1303497940
+      notched_greatsword_two_handed_ready_1: -2118711459
+      notched_greatsword_two_handed_ready_2: 1245730593
+      notched_greatsword_two_handed_shout_0: 1107138393
+      notched_greatsword_two_handed_shout_1: 601801567
+      notched_greatsword_two_handed_shout_2: 657445
+      notched_greatsword_two_handed_shout_3: 669284647
+      notched_greatsword_two_handed_shout_4: 1643282165
+      notched_greatsword_two_handed_spin_0: -1796160188
+      notched_greatsword_two_handed_spin_1: 551620850
+      notched_greatsword_two_handed_spin_2: -1755092855
+      notched_greatsword_two_handed_spin_3: 877710107
+      notched_greatsword_two_handed_spin_4: 1864439985
+      notched_greatsword_two_handed_spin_5: -1320016656
+      notched_greatsword_two_handed_spin_6: -1935308335
+      notched_greatsword_two_handed_sweep_0: -851512621
+      notched_greatsword_two_handed_sweep_1: 1714234440
+      notched_greatsword_two_handed_sweep_2: 812218601
+      notched_greatsword_two_handed_sweep_3: 704558062
+      notched_greatsword_two_handed_sweep_4: 1331268489
+      notched_greatsword_two_handed_sweep_5: -857244518
+      notched_greatsword_two_handed_sweep_6: -147530380
+      notched_greatsword_two_handed_sweep_7: -1756492828
+      notched_greatsword_two_handed_walk_0: -1230054469
+      notched_greatsword_two_handed_walk_1: 1731051096
+      notched_greatsword_two_handed_walk_2: 2134467311
+      notched_greatsword_two_handed_walk_3: 445514201
+      notched_greatsword_two_handed_walk_4: -897317462
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

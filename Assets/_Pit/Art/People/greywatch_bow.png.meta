@@ -1,0 +1,1031 @@
+fileFormatVersion: 2
+guid: 84377e168883f9d4badf1f98d0c16189
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -8540608654088800991
+    second: greywatch_bow_0
+  - first:
+      213: 8748801089166065488
+    second: greywatch_bow_1
+  - first:
+      213: -6506050048493337387
+    second: greywatch_bow_2
+  - first:
+      213: -6960394865437822607
+    second: greywatch_bow_3
+  - first:
+      213: 7951522982866115888
+    second: greywatch_bow_4
+  - first:
+      213: 6465029353690558354
+    second: greywatch_bow_5
+  - first:
+      213: 5589891599222994045
+    second: greywatch_bow_6
+  - first:
+      213: 6008358977934897217
+    second: greywatch_bow_7
+  - first:
+      213: -1989608093745662717
+    second: greywatch_bow_8
+  - first:
+      213: -3619291816417487498
+    second: greywatch_bow_9
+  - first:
+      213: -8141912864801898649
+    second: greywatch_bow_10
+  - first:
+      213: 8203482303211210320
+    second: greywatch_bow_11
+  - first:
+      213: -1594199597389497936
+    second: greywatch_bow_12
+  - first:
+      213: 8409637565497102939
+    second: greywatch_bow_13
+  - first:
+      213: -4663594935284210685
+    second: greywatch_bow_14
+  - first:
+      213: -990634758629185620
+    second: greywatch_bow_15
+  - first:
+      213: -2770167848500330977
+    second: greywatch_bow_16
+  - first:
+      213: 2848095165757153109
+    second: greywatch_bow_17
+  - first:
+      213: -6444522090829856559
+    second: greywatch_bow_18
+  - first:
+      213: -3462099558767618284
+    second: greywatch_bow_19
+  - first:
+      213: -4640095782531452176
+    second: greywatch_bow_20
+  - first:
+      213: -7156542871764744209
+    second: greywatch_bow_21
+  - first:
+      213: 4903870472309628179
+    second: greywatch_bow_22
+  - first:
+      213: 5176883375072552317
+    second: greywatch_bow_23
+  - first:
+      213: 6456703933291159339
+    second: greywatch_bow_24
+  - first:
+      213: -5776595627373768238
+    second: greywatch_bow_25
+  - first:
+      213: 2054601269191891844
+    second: greywatch_bow_26
+  - first:
+      213: -1412879191249358445
+    second: greywatch_bow_27
+  - first:
+      213: -2865234585585530507
+    second: greywatch_bow_28
+  - first:
+      213: 3403551507525623721
+    second: greywatch_bow_29
+  - first:
+      213: -2867584433823302915
+    second: greywatch_bow_30
+  - first:
+      213: -9148444098060856480
+    second: greywatch_bow_31
+  - first:
+      213: 7117415078520507780
+    second: greywatch_bow_32
+  - first:
+      213: -1460984436570410433
+    second: greywatch_bow_33
+  - first:
+      213: -3116930977075710999
+    second: greywatch_bow_34
+  - first:
+      213: -7429583012838869704
+    second: greywatch_bow_35
+  - first:
+      213: 6557008485199393456
+    second: greywatch_bow_36
+  - first:
+      213: 1091089597405139662
+    second: greywatch_bow_37
+  - first:
+      213: -6570972144352470752
+    second: greywatch_bow_38
+  - first:
+      213: -8593551545465186172
+    second: greywatch_bow_39
+  - first:
+      213: 5883799108397037902
+    second: greywatch_bow_40
+  - first:
+      213: 4783933729231790717
+    second: greywatch_bow_41
+  - first:
+      213: 2417400320728723946
+    second: greywatch_bow_42
+  - first:
+      213: 2607866691185382772
+    second: greywatch_bow_43
+  - first:
+      213: -5770946069513242874
+    second: greywatch_bow_44
+  - first:
+      213: -8232413727964910710
+    second: greywatch_bow_45
+  - first:
+      213: 314935320339053967
+    second: greywatch_bow_46
+  - first:
+      213: -3785491597696673718
+    second: greywatch_bow_47
+  - first:
+      213: -9082762410673866178
+    second: greywatch_bow_48
+  - first:
+      213: -1101834653340131048
+    second: greywatch_bow_49
+  - first:
+      213: -7844936936205903656
+    second: greywatch_bow_50
+  - first:
+      213: 1037405691429522825
+    second: greywatch_bow_51
+  - first:
+      213: 294751627353624574
+    second: greywatch_bow_52
+  - first:
+      213: 8654550191009842953
+    second: greywatch_bow_53
+  - first:
+      213: -193617311835814998
+    second: greywatch_bow_54
+  - first:
+      213: 1919490799028472328
+    second: greywatch_bow_55
+  - first:
+      213: 7075432822350925017
+    second: greywatch_bow_56
+  - first:
+      213: -1489863190547942985
+    second: greywatch_bow_57
+  - first:
+      213: -5578040715184525992
+    second: greywatch_bow_58
+  - first:
+      213: -2061185617393381
+    second: greywatch_bow_59
+  - first:
+      213: 912677818632869818
+    second: greywatch_bow_60
+  - first:
+      213: -6567961658883845610
+    second: greywatch_bow_61
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: greywatch_bow_bow_idle_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 40
+        width: 42
+        height: 45
+      alignment: 9
+      pivot: {x: 0.45238096, y: 0.11111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3b5decc3801a62944ae209b43e1b8cf8
+      internalID: 1816148392
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_bow_bow_idle_1
+      rect:
+        serializedVersion: 2
+        x: 44
+        y: 40
+        width: 42
+        height: 45
+      alignment: 9
+      pivot: {x: 0.45238096, y: 0.11111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 958c406b8f8f9154d98987be52b79432
+      internalID: 949265105
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_bow_bow_idle_2
+      rect:
+        serializedVersion: 2
+        x: 88
+        y: 40
+        width: 42
+        height: 45
+      alignment: 9
+      pivot: {x: 0.45238096, y: 0.13333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a29b26cb85a8e0f40896c33232fdcab9
+      internalID: 750205737
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_bow_bow_ready_0
+      rect:
+        serializedVersion: 2
+        x: 592
+        y: 45
+        width: 50
+        height: 40
+      alignment: 9
+      pivot: {x: 0.38, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 477e0fede819b4c4ab7a40586f029f88
+      internalID: 1887739406
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_bow_bow_ready_1
+      rect:
+        serializedVersion: 2
+        x: 798
+        y: 46
+        width: 50
+        height: 39
+      alignment: 9
+      pivot: {x: 0.38, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b4c6a142e5ad3c248bdb99bddd6baee2
+      internalID: -1987983620
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_bow_bow_ready_2
+      rect:
+        serializedVersion: 2
+        x: 644
+        y: 45
+        width: 50
+        height: 40
+      alignment: 9
+      pivot: {x: 0.38, y: 0.025}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0993a50718053d649bdf7110c15764e3
+      internalID: -134555064
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_bow_bow_walk_0
+      rect:
+        serializedVersion: 2
+        x: 226
+        y: 42
+        width: 43
+        height: 43
+      alignment: 9
+      pivot: {x: 0.44186047, y: 0.069767445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1491c911a55e0c044967d0efcb89cd32
+      internalID: 254541967
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_bow_bow_walk_1
+      rect:
+        serializedVersion: 2
+        x: 361
+        y: 43
+        width: 45
+        height: 42
+      alignment: 9
+      pivot: {x: 0.42222223, y: 0.071428575}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f6f691b1946661a43b3521b8c7711ec2
+      internalID: 2135044449
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_bow_bow_walk_3
+      rect:
+        serializedVersion: 2
+        x: 271
+        y: 42
+        width: 43
+        height: 43
+      alignment: 9
+      pivot: {x: 0.44186047, y: 0.069767445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 12e77786b67fe6d4da521161a22b54a4
+      internalID: -1987378323
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_bow_bow_walk_4
+      rect:
+        serializedVersion: 2
+        x: 455
+        y: 43
+        width: 42
+        height: 42
+      alignment: 9
+      pivot: {x: 0.45238096, y: 0.071428575}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2b6d7f14c7fdf6b4aaf951fbbedfaefd
+      internalID: -1149231185
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_bow_bow_walk_5
+      rect:
+        serializedVersion: 2
+        x: 499
+        y: 43
+        width: 42
+        height: 42
+      alignment: 9
+      pivot: {x: 0.45238096, y: 0.071428575}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 58a13d543979a0945bfab01011d65907
+      internalID: -1130820094
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_bow_bow_die_0
+      rect:
+        serializedVersion: 2
+        x: 132
+        y: 40
+        width: 42
+        height: 45
+      alignment: 9
+      pivot: {x: 0.47619048, y: 0.17777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1eb8dae0101edb8438f0a5e2f6ff42fb
+      internalID: 1743707036
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_bow_bow_die_1
+      rect:
+        serializedVersion: 2
+        x: 450
+        y: 4
+        width: 52
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44230768, y: -0.23529412}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9ca196ef47908bd4aaaeba540f3d0db6
+      internalID: -761470773
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_bow_bow_die_2
+      rect:
+        serializedVersion: 2
+        x: 213
+        y: 1
+        width: 49
+        height: 37
+      alignment: 9
+      pivot: {x: 0.36734694, y: 0.08108108}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e0e311c9a2680c849b5db1fd113718f0
+      internalID: 309274048
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_bow_bow_die_3
+      rect:
+        serializedVersion: 2
+        x: 850
+        y: 46
+        width: 47
+        height: 39
+      alignment: 9
+      pivot: {x: 0.3617021, y: 0.17948718}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9a133bc5a72fdb94da56291e5f434690
+      internalID: -636728125
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_bow_bow_attack_0
+      rect:
+        serializedVersion: 2
+        x: 696
+        y: 45
+        width: 50
+        height: 40
+      alignment: 9
+      pivot: {x: 0.38, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b8aa11bcd6e835c47bb33782a5bcd5e7
+      internalID: -1732989773
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_bow_bow_attack_1
+      rect:
+        serializedVersion: 2
+        x: 899
+        y: 47
+        width: 54
+        height: 38
+      alignment: 9
+      pivot: {x: 0.35185185, y: -0.078947365}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b5baa5dcefb57e84bb49f9b83f495da3
+      internalID: 1536473261
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_bow_bow_attack_2
+      rect:
+        serializedVersion: 2
+        x: 51
+        y: 0
+        width: 48
+        height: 38
+      alignment: 9
+      pivot: {x: 0.39583334, y: -0.078947365}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 61137bfcbbc0b9d468d65d87b606a44b
+      internalID: -2054742320
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_bow_bow_attack_3
+      rect:
+        serializedVersion: 2
+        x: 748
+        y: 45
+        width: 48
+        height: 40
+      alignment: 9
+      pivot: {x: 0.39583334, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a87dc04ae05aed54887a402493810422
+      internalID: -707873731
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_bow_bow_attack_4
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 43
+        width: 45
+        height: 42
+      alignment: 9
+      pivot: {x: 0.42222223, y: 0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e07212ad243a1434ca5e1e08b6bbc6f4
+      internalID: -185163453
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_bow_bow_power_shot_0
+      rect:
+        serializedVersion: 2
+        x: 176
+        y: 41
+        width: 48
+        height: 44
+      alignment: 9
+      pivot: {x: 0.39583334, y: 0.13636364}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eba003a30276ad14c84d46191198a6c0
+      internalID: 1941847371
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_bow_bow_power_shot_1
+      rect:
+        serializedVersion: 2
+        x: 955
+        y: 47
+        width: 54
+        height: 38
+      alignment: 9
+      pivot: {x: 0.37037036, y: -0.05263158}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f2eef2b608628b844812d4a8898527a7
+      internalID: -915665857
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_bow_bow_power_shot_2
+      rect:
+        serializedVersion: 2
+        x: 101
+        y: 1
+        width: 54
+        height: 37
+      alignment: 9
+      pivot: {x: 0.37037036, y: -0.08108108}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1536786f698163b4b9fb065bf05eb56e
+      internalID: 86792843
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_bow_bow_power_shot_3
+      rect:
+        serializedVersion: 2
+        x: 157
+        y: 1
+        width: 54
+        height: 37
+      alignment: 9
+      pivot: {x: 0.3888889, y: -0.08108108}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ada159330ac41894a838406e7d1a10b7
+      internalID: 2031794263
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_bow_bow_power_shot_4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 49
+        height: 38
+      alignment: 9
+      pivot: {x: 0.42857143, y: -0.078947365}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 09dc8399f936fed48a2b2a26b767c3c2
+      internalID: 887788884
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_bow_bow_power_shot_5
+      rect:
+        serializedVersion: 2
+        x: 543
+        y: 44
+        width: 47
+        height: 41
+      alignment: 9
+      pivot: {x: 0.40425533, y: 0.048780486}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 95d05f5cc884af740909ddc6406b770d
+      internalID: 1926708261
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_bow_bow_shout_0
+      rect:
+        serializedVersion: 2
+        x: 316
+        y: 42
+        width: 43
+        height: 43
+      alignment: 9
+      pivot: {x: 0.44186047, y: 0.11627907}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6b5f16ba8fbf3774fbf5ddbfb2223321
+      internalID: -1305854890
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_bow_bow_shout_1
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 2
+        width: 45
+        height: 36
+      alignment: 9
+      pivot: {x: 0.42222223, y: -0.30555555}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9830528584f9b2f48bf8236a58ace210
+      internalID: 410306216
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_bow_bow_shout_2
+      rect:
+        serializedVersion: 2
+        x: 358
+        y: 2
+        width: 44
+        height: 36
+      alignment: 9
+      pivot: {x: 0.45454547, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f656487ac85b08c4ca7d3ffec5a62e8a
+      internalID: 1867881311
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_bow_bow_shout_3
+      rect:
+        serializedVersion: 2
+        x: 404
+        y: 2
+        width: 44
+        height: 36
+      alignment: 9
+      pivot: {x: 0.45454547, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3983a840ac42cf44493156c75c2ea6b5
+      internalID: 1275227372
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_bow_bow_shout_4
+      rect:
+        serializedVersion: 2
+        x: 311
+        y: 2
+        width: 45
+        height: 36
+      alignment: 9
+      pivot: {x: 0.42222223, y: -0.30555555}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a88976f2c41f53b44a16b56a6955a4e2
+      internalID: -759278404
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 4ac7c547d9f98bf4ab74648dd69a4516
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      greywatch_bow_bow_attack_0: -1732989773
+      greywatch_bow_bow_attack_1: 1536473261
+      greywatch_bow_bow_attack_2: -2054742320
+      greywatch_bow_bow_attack_3: -707873731
+      greywatch_bow_bow_attack_4: -185163453
+      greywatch_bow_bow_die_0: 1743707036
+      greywatch_bow_bow_die_1: -761470773
+      greywatch_bow_bow_die_2: 309274048
+      greywatch_bow_bow_die_3: -636728125
+      greywatch_bow_bow_idle_0: 1816148392
+      greywatch_bow_bow_idle_1: 949265105
+      greywatch_bow_bow_idle_2: 750205737
+      greywatch_bow_bow_power_shot_0: 1941847371
+      greywatch_bow_bow_power_shot_1: -915665857
+      greywatch_bow_bow_power_shot_2: 86792843
+      greywatch_bow_bow_power_shot_3: 2031794263
+      greywatch_bow_bow_power_shot_4: 887788884
+      greywatch_bow_bow_power_shot_5: 1926708261
+      greywatch_bow_bow_ready_0: 1887739406
+      greywatch_bow_bow_ready_1: -1987983620
+      greywatch_bow_bow_ready_2: -134555064
+      greywatch_bow_bow_shout_0: -1305854890
+      greywatch_bow_bow_shout_1: 410306216
+      greywatch_bow_bow_shout_2: 1867881311
+      greywatch_bow_bow_shout_3: 1275227372
+      greywatch_bow_bow_shout_4: -759278404
+      greywatch_bow_bow_walk_0: 254541967
+      greywatch_bow_bow_walk_1: 2135044449
+      greywatch_bow_bow_walk_3: -1987378323
+      greywatch_bow_bow_walk_4: -1149231185
+      greywatch_bow_bow_walk_5: -1130820094
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

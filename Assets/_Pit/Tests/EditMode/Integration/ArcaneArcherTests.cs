@@ -84,8 +84,8 @@ namespace Pit.Tests.Integration
         }
 
         /// <summary>The magic bow opens nothing new: the same arrows, stronger through both its attacks.</summary>
-        [TestCase(ArcherContent.ArcaneArrow, 2400 + 1800, 3200 + 3600)]
-        [TestCase(ArcaneArcherContent.FrostArrow, 1200 + 1200, 1600 + 2400)]
+        [TestCase(ArcherContent.ArcaneArrow, 2400 + 1800, 3520 + 3900)]
+        [TestCase(ArcaneArcherContent.FrostArrow, 1200 + 1200, 1760 + 2600)]
         public void RuneBow_MakesArrowsStronger(string arrow, int withShortBow, int withRuneBow)
         {
             Assert.That(DamageWith(BowContent.ShortBow, arrow), Is.EqualTo(withShortBow));
@@ -144,7 +144,7 @@ namespace Pit.Tests.Integration
 
         /// <summary>10% more of the whole magic attack, the bow's too, with a bow of either kind in hand and with nothing else.</summary>
         [TestCase(BowContent.ShortBow, 1200, 1320)]
-        [TestCase(BowContent.RuneBow, 2400, 2640)]
+        [TestCase(BowContent.RuneBow, 2600, 2860)]
         [TestCase(RustySword, 500, 500)]
         public void ArcaneString_OnlyWithBow(string weapon, int without, int with)
         {

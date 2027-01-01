@@ -3,6 +3,7 @@ using NUnit.Framework;
 using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
+using Pit.Sim.Crafting;
 using Pit.Sim.Effects;
 using Pit.Sim.Locations;
 using Pit.Sim.Loot;
@@ -119,6 +120,36 @@ namespace Pit.Tests.Integration
         }
 
         [Test]
+        public void LearnedRecipe_ChangesHash()
+        {
+            using var sim = new SimTestWorld(ticks: 1);
+            using var query = sim.EntityManager.CreateEntityQuery(ComponentType.ReadWrite<LearnedRecipe>());
+
+            AssertChangesHash(sim, "a recipe learned", () => query.GetSingletonBuffer<LearnedRecipe>().Add(new LearnedRecipe { RecipeId = new ContentId("long_sword") }));
+            AssertChangesHash(sim, "another one", () =>
+            {
+                var learned = query.GetSingletonBuffer<LearnedRecipe>();
+                learned[0] = new LearnedRecipe { RecipeId = new ContentId("treated_leather") };
+            });
+        }
+
+        /// <summary>A load lists them in the content's order, the game in the order they were learned: the same state.</summary>
+        [Test]
+        public void LearnedRecipes_OrderDoesNotChangeHash()
+        {
+            using var sim = new SimTestWorld(ticks: 1);
+            using var query = sim.EntityManager.CreateEntityQuery(ComponentType.ReadWrite<LearnedRecipe>());
+            var learned = query.GetSingletonBuffer<LearnedRecipe>();
+            learned.Add(new LearnedRecipe { RecipeId = new ContentId("long_sword") });
+            learned.Add(new LearnedRecipe { RecipeId = new ContentId("treated_leather") });
+            var before = new SimStateHasher().Hash(sim);
+
+            (learned[0], learned[1]) = (learned[1], learned[0]);
+
+            Assert.That(new SimStateHasher().Hash(sim), Is.EqualTo(before));
+        }
+
+        [Test]
         public void Appearance_ChangesHash()
         {
             using var sim = new SimTestWorld();
@@ -221,6 +252,16 @@ namespace Pit.Tests.Integration
         }
 
         private delegate void StandEdit(ref ChosenStand stand);
+
+        [Test]
+        public void Hash_ChangesWith_LastBlow()
+        {
+            using var sim = new SimTestWorld();
+            var hero = sim.Hire("a", "warrior");
+            sim.SendGroup(sim.CreateGroup(hero), "arena");
+
+            AssertChangesHash(sim, "last blow", () => sim.EntityManager.SetComponentData(hero, new LastBlow { Tick = 7 }));
+        }
 
         /// <summary>
         /// What the interface's commands touch: a group's order and location, control, the two attack settings, the skill bar
@@ -450,6 +491,7 @@ namespace Pit.Tests.Integration
 
             AssertChangesHash(sim, "gold", () => sim.Gold++);
             AssertChangesHash(sim, "free hires", () => sim.FreeHires++);
+            AssertChangesHash(sim, "ever hired", () => sim.HiredCount++);
         }
 
         private void AssertChangesHash(SimTestWorld sim, string what, Action change)

@@ -10,8 +10,9 @@ using UnityEngine.UI;
 namespace Pit.UI.GroupPanel
 {
     /// <summary>
-    /// One member on the group panel: its class icon, its name, with a crown for the leader, and its health and mana
-    /// bars. It writes only what changed, decides nothing and is reused for any member.
+    /// One member on the group panel: its class icon, its name, with a crown for the leader and, at the right end, the marks
+    /// (dead, under manual control, attacked), and its health and mana bars. It writes only what changed, decides nothing and is
+    /// reused for any member.
     /// </summary>
     public sealed class MemberEntryView : MonoBehaviour, IPointerClickHandler, IPointerEnterHandler, IPointerExitHandler
     {
@@ -25,9 +26,19 @@ namespace Pit.UI.GroupPanel
         public TMP_Text Name = null!;
         [Tooltip("The dead mark.")]
         public Image Dead = null!;
+        [Tooltip("The open hand: under manual control. At the right end, or left of the dead mark.")]
+        public Image ByHand = null!;
+        [Tooltip("The \"!\" left of the hand: attacked under manual control.")]
+        public Image Attacked = null!;
+        [Tooltip("The two pictures Attacked shows in turn.")]
+        public Sprite AttackedBright = null!;
+        public Sprite AttackedDim = null!;
+        [Tooltip("Between two marks, and from the name's end to the first.")]
+        public float MarkGap;
 
         private ContentAssetIndex _assets = null!;
         private RosterCharacter _drawn;
+        private (bool IsDead, bool IsByHand, bool IsAttacked) _marks;
         private bool _isHovered;
 
         public Action<MemberEntryView>? Clicked { get; set; }
@@ -51,12 +62,16 @@ namespace Pit.UI.GroupPanel
             HealthFill.fillAmount = 0f;
             ManaFill.fillAmount = 0f;
             Dead.enabled = false;
+            ByHand.enabled = false;
+            Attacked.enabled = false;
             Control.onClick.AddListener(() => Clicked?.Invoke(this));
         }
 
-        public void Show(in RosterCharacter member)
+        /// <param name="isSelected">The player controls it, so nothing tells that it is attacked.</param>
+        public void Show(in RosterCharacter member, bool isSelected)
         {
             gameObject.SetActive(true);
+            DrawMarks(member.IsDead, member.IsByHand, member.IsByHand && member.IsAttacked && !isSelected);
             if (member.Equals(_drawn))
             {
                 return;
@@ -85,17 +100,18 @@ namespace Pit.UI.GroupPanel
                 ManaFill.fillAmount = member.ManaShare;
             }
 
-            if (member.IsDead != _drawn.IsDead)
-            {
-                Dead.enabled = member.IsDead;
-            }
-
             bool isTooltipNew = !ShowsSame(member, _drawn);
             _drawn = member;
             if (_isHovered && isTooltipNew)
             {
                 Hovered?.Invoke(this, true);
             }
+        }
+
+        /// <summary>Which of its two pictures the "!" shows now, seen or not; the same one again writes nothing.</summary>
+        public void Blink(bool isDim)
+        {
+            Attacked.sprite = isDim ? AttackedDim : AttackedBright;
         }
 
         /// <summary>Until the next <see cref="Show"/>.</summary>
@@ -125,6 +141,33 @@ namespace Pit.UI.GroupPanel
             SetHovered(false);
         }
 
+        /// <summary>Each mark stands left of the one before it, and the name gets the room they leave.</summary>
+        private void DrawMarks(bool isDead, bool isByHand, bool isAttacked)
+        {
+            if ((isDead, isByHand, isAttacked) == _marks)
+            {
+                return;
+            }
+
+            _marks = (isDead, isByHand, isAttacked);
+            float right = 0f;
+            Place(Dead, isDead, ref right);
+            Place(ByHand, isByHand, ref right);
+            Place(Attacked, isAttacked, ref right);
+            Name.rectTransform.offsetMax = new Vector2(right, Name.rectTransform.offsetMax.y);
+        }
+
+        private void Place(Image mark, bool isShown, ref float right)
+        {
+            mark.enabled = isShown;
+            if (isShown)
+            {
+                var rect = mark.rectTransform;
+                rect.anchoredPosition = new Vector2(right, rect.anchoredPosition.y);
+                right -= rect.rect.width + MarkGap;
+            }
+        }
+
         /// <summary>Whether it is the same member with the same tooltip, in the same place: its effects push it away.</summary>
         private bool ShowsSame(in RosterCharacter a, in RosterCharacter b)
         {
@@ -139,6 +182,7 @@ namespace Pit.UI.GroupPanel
                 && a.Mana == b.Mana
                 && a.MaxMana == b.MaxMana
                 && a.IsDead == b.IsDead
+                && a.IsByHand == b.IsByHand
                 && a.EffectCount == b.EffectCount;
         }
 

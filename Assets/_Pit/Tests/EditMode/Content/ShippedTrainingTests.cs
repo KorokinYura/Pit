@@ -181,7 +181,7 @@ namespace Pit.Tests.Content
             var rule = new DismantleRule(blob, economy);
 
             Assert.That(rule.CrystalsOf(new ContentId("long_sword")), Is.Positive, "precondition: the rule gives crystals");
-            Assert.That(FangRecipes(), Has.Count.EqualTo(8));
+            Assert.That(FangRecipes(), Has.Count.EqualTo(7));
             foreach (var recipe in FangRecipes())
             {
                 Assert.That(rule.CrystalsOf(new ContentId(recipe.Result)), Is.Zero, recipe.Key);
@@ -203,7 +203,7 @@ namespace Pit.Tests.Content
             Assert.That(_config.TrainingSteps.Select(step => step.Controls.Length), Has.All.Positive);
         }
 
-        /// <summary>What a control serves is there; only Odo's last step has any: the tavern until somebody is hired, the weapon and the groups until the visit.</summary>
+        /// <summary>What a control serves is there; only Odo's last step has any: the tavern until somebody is hired, the weapon, autobattle and the groups until the visit.</summary>
         [Test]
         public void Controls_ServeTheirObjective()
         {
@@ -214,6 +214,8 @@ namespace Pit.Tests.Content
                 (Chain[10], "Groups: Recall to village", QuestObjectiveKind.Visit),
                 (Chain[10], "Storehouse: take the weapon", QuestObjectiveKind.Visit),
                 (Chain[10], "Tavern: hire a companion", QuestObjectiveKind.Hire),
+                (Chain[10], "Select your companion", QuestObjectiveKind.Visit),
+                (Chain[10], "Autobattle on and off", QuestObjectiveKind.Visit),
                 (Chain[10], "Groups: add and send", QuestObjectiveKind.Visit),
             }));
         }

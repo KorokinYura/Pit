@@ -99,7 +99,7 @@ namespace Pit.UI.Shop
             var data = Reader.Snapshot;
             var goods = data.Value.Goods;
             // Each version only grows, so their sum changes when any did.
-            if (View.Goods.Place(_shown.Count, data.Version + List.Version + FilterVersion))
+            if (View.Goods.Place(_shown.Count, data.Version + List.Version + FilterVersion + View.LooksVersion))
             {
                 for (int i = 0; i < View.Goods.ViewCount; i++)
                 {

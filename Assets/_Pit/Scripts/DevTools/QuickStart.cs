@@ -13,12 +13,12 @@ namespace Pit.DevTools
     /// <summary>
     /// One button from an empty roster to a fight, one step per new tick: a training not done, or a closed location, is done with first; a group waiting in the hub (the one with the
     /// smallest PersistentId, such as a group recalled after a wipe) is sent to the first location of the player's list and
-    /// watched; without one, it hires a hero of the config's QuickStartClass when the pool is empty, groups the first pool
-    /// character, sends the group and watches it. While the watched group is already in a location (a wiped-out one too,
-    /// lying there until Recall) it does nothing. A refused command, or a step whose result doesn't show up on the next
-    /// tick, stops it. While player commands wait for the save to load (CommandHold), it waits too, and then for the first
-    /// tick after the load, whose roster has what the save brought. It reads what the presentation read after the newest
-    /// tick and acts only through the command senders.
+    /// watched; without one, it hires a hero of the config's QuickStartClass when the pool is empty and switches it to
+    /// autobattle, groups the first pool character, sends the group and watches it. While the watched group is
+    /// already in a location (a wiped-out one too, lying there until Recall) it does nothing. A refused command, or a
+    /// step whose result doesn't show up on the next tick, stops it. While player commands wait for the
+    /// save to load (CommandHold), it waits too, and then for the first tick after the load, whose roster has what the save
+    /// brought. It reads what the presentation read after the newest tick and acts only through the command senders.
     /// </summary>
     public sealed class QuickStart
     {
@@ -64,6 +64,7 @@ namespace Pit.DevTools
             Open = 0,
             /// <summary>Sends a group waiting in the hub, or groups a pool character, or hires one.</summary>
             Begin = 5,
+            /// <summary>Groups the hero it hired and switches it to autobattle: a hire starts under manual control.</summary>
             Group = 10,
             Send = 20,
             Watch = 30,
@@ -136,7 +137,7 @@ namespace Pit.DevTools
                     Begin();
                     break;
                 case Step.Group:
-                    CreateGroup();
+                    GroupHired();
                     break;
                 case Step.Send:
                     Send();
@@ -203,6 +204,15 @@ namespace Pit.DevTools
 
             _recruiter.Hire(new ContentId(_config.QuickStartClass.name));
             _step = Step.Group;
+        }
+
+        private void GroupHired()
+        {
+            CreateGroup();
+            if (_character != Entity.Null)
+            {
+                _commands.SetControlMode(_character, ControlMode.Auto);
+            }
         }
 
         private void CreateGroup()

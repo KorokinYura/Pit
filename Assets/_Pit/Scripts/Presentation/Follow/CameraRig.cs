@@ -9,16 +9,16 @@ using UnityEngine;
 namespace Pit.Presentation.Follow
 {
     /// <summary>
-    /// Points the follow camera: moves <see cref="PresentationScene.CameraTarget"/> to the selected character's drawn view
-    /// (with nothing selected it stays where it is) and sets the zoom, the follow camera's orthographic size. A pan
-    /// frees the camera from the selection until <see cref="Follow"/>, another character is selected or another location
-    /// is watched; it never takes the target past the drawn map's outline (its corners are rounded; a followed character
-    /// is never held back by it, and a pan that starts past it may stay as far out, but goes no farther). Entering the
-    /// hub view moves the target to the hub's entry
-    /// (the village gate) and frees it: in the hub it never follows (a selection change or Follow does nothing) and only
-    /// pans. Entering a location follows again; while nobody can be followed there (a wiped-out group), the target is at
-    /// the group's first drawn body, or at the location's entry without one. Either way the picture is on the new target
-    /// at once: the last map's coordinates mean nothing on this one.
+    /// Points the follow camera: moves <see cref="PresentationScene.CameraTarget"/> to the selected character's drawn view,
+    /// or to its body's while it lies dead (with nothing selected it stays where it is), and sets the zoom, the follow
+    /// camera's orthographic size. A pan frees the camera from the selection until <see cref="Follow"/>, another character
+    /// is selected or another location is watched; it never takes the target past the drawn map's outline (its corners are
+    /// rounded; a followed character is never held back by it, and a pan that starts past it may stay as far out, but goes
+    /// no farther). Entering the hub view moves the target to the hub's entry (the village gate) and frees it: in the
+    /// hub it never follows (a selection change or Follow does nothing) and only pans. Entering a location follows again;
+    /// while nobody is selected there (a wiped-out group), the target is at the group's first drawn body, or at the
+    /// location's entry without one. Either way the picture is on the new target at once: the last map's coordinates mean
+    /// nothing on this one.
     /// </summary>
     public sealed class CameraRig
     {
@@ -99,7 +99,7 @@ namespace Pit.Presentation.Follow
                 IsFollowing = true;
             }
 
-            if (!IsFollowing || !_units.TryGetViewPosition(_selection.Selected, out var viewPosition))
+            if (!IsFollowing || !TryGetDrawnPosition(_selection.Selected, out var viewPosition))
             {
                 return;
             }
@@ -145,6 +145,12 @@ namespace Pit.Presentation.Follow
         public void Zoom(float steps)
         {
             SetZoom(CurrentZoom + steps * _config.ZoomStep);
+        }
+
+        /// <summary>Where a character is drawn, standing or lying dead: its body goes in the frame its unit comes.</summary>
+        private bool TryGetDrawnPosition(Entity character, out Vector3 viewPosition)
+        {
+            return _units.TryGetViewPosition(character, out viewPosition) || _units.TryGetLyingPosition(character, out viewPosition);
         }
 
         /// <summary>

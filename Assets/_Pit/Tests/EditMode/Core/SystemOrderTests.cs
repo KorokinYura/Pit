@@ -103,6 +103,14 @@ namespace Pit.Tests.Core
             Assert.That(IsDeclaredAfter(later, earlier), Is.True, $"{later.Name} is not declared to run after {earlier.Name}");
         }
 
+        /// <summary>A recipe learned in a tick can be crafted in the same one, and the crafts come after the tick's dismantling as before.</summary>
+        [TestCase(typeof(Pit.Sim.Crafting.LearnRecipeSystem), typeof(DismantleItemSystem))]
+        [TestCase(typeof(Pit.Sim.Crafting.CraftItemSystem), typeof(Pit.Sim.Crafting.LearnRecipeSystem))]
+        public void CommandGroup_LearnRecipeHasAFixedSlot(Type later, Type earlier)
+        {
+            Assert.That(IsDeclaredAfter(later, earlier), Is.True, $"{later.Name} is not declared to run after {earlier.Name}");
+        }
+
         /// <summary>
         /// A look changes no rule, so it is set last among the commands, after the hire that rolled the first one (and
         /// after turning in quests, the chain's previous end).
@@ -187,6 +195,21 @@ namespace Pit.Tests.Core
         [TestCase(typeof(ReviveSystem), typeof(HealGroupSystem))]
         [TestCase(typeof(ObserveGroupSystem), typeof(ReviveSystem))]
         public void CommandGroup_ReviveAfterHealBeforeObserve(Type later, Type earlier)
+        {
+            Assert.That(IsDeclaredAfter(later, earlier), Is.True, $"{later.Name} is not declared to run after {earlier.Name}");
+        }
+
+        /// <summary>
+        /// A dismissal sees where the tick's hires, groups, sends and recalls left the character, and every command that names a
+        /// character or asks what is watched finds the dismissed one gone.
+        /// </summary>
+        [TestCase(typeof(DismissCharacterSystem), typeof(HireCharacterSystem))]
+        [TestCase(typeof(DismissCharacterSystem), typeof(SendGroupSystem))]
+        [TestCase(typeof(DismissCharacterSystem), typeof(ReviveSystem))]
+        [TestCase(typeof(ObserveGroupSystem), typeof(DismissCharacterSystem))]
+        [TestCase(typeof(GiveItemSystem), typeof(DismissCharacterSystem))]
+        [TestCase(typeof(ItemCommandSystem), typeof(DismissCharacterSystem))]
+        public void CommandGroup_DismissAfterTheGroupsBeforeObserve(Type later, Type earlier)
         {
             Assert.That(IsDeclaredAfter(later, earlier), Is.True, $"{later.Name} is not declared to run after {earlier.Name}");
         }

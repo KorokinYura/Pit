@@ -58,6 +58,8 @@ namespace Pit.Save.Load
         public IReadOnlyList<ItemStack> ToStash => _toStash;
         /// <summary>The characters saved as fallen that no restored group has taken.</summary>
         public IReadOnlyCollection<CharacterRecord> FallenLeft => _fallen.Values;
+        /// <summary>How many loaded characters are in no group yet: all of them before the groups are restored.</summary>
+        public int CharacterCount => _characters.Count;
         /// <summary>Whether a loaded character is in no group.</summary>
         public bool HasCharacterLeft => _characters.Count > 0;
 

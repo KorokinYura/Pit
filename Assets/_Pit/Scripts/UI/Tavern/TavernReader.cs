@@ -18,7 +18,7 @@ namespace Pit.UI.Tavern
     /// Reads the tavern window's part of the world, read-only, while the window is open (made with each opening by
     /// <see cref="TavernWindowFactory"/>, its queries built once there), and what a new game's creation screen shows. The classes (in the catalog's order, those the
     /// content has) and the look options are copied from the content blob only when the blob changed; the economy's rules
-    /// are compared each frame; the hired count, the gold and the free hires are the roster's (<see cref="RosterSnapshot"/>), never read a
+    /// are compared each frame; the counts, the gold and the free hires are the roster's (<see cref="RosterSnapshot"/>), never read a
     /// second time. The read changes only with what is in it, so a steady frame allocates nothing. A hire is checked by the
     /// simulation's own <see cref="HireRule"/>, so the window offers only what the simulation takes (decision 52). On
     /// Looks only (decision 53) it lists the living characters in the hub in the roster's order, listed again only when the
@@ -124,9 +124,12 @@ namespace Pit.UI.Tavern
             }
 
             var roster = _roster.Snapshot.Value;
-            if (roster.CharacterCount != snapshot.HiredCount || roster.Gold != snapshot.Gold || roster.FreeHires != snapshot.FreeHires)
+            if (roster.CharacterCount != snapshot.CharacterCount || roster.CharacterLimit != snapshot.CharacterLimit || roster.HiredCount != snapshot.HiredCount
+                || roster.Gold != snapshot.Gold || roster.FreeHires != snapshot.FreeHires)
             {
-                snapshot.HiredCount = roster.CharacterCount;
+                snapshot.CharacterCount = roster.CharacterCount;
+                snapshot.CharacterLimit = roster.CharacterLimit;
+                snapshot.HiredCount = roster.HiredCount;
                 snapshot.Gold = roster.Gold;
                 snapshot.FreeHires = roster.FreeHires;
                 isChanged = true;
@@ -150,7 +153,8 @@ namespace Pit.UI.Tavern
                 return HireCheck.UnknownClass;
             }
 
-            return new HireRule().Check(name, classId, true, look, ref _readContent.Value, snapshot.Economy, snapshot.HiredCount, new PlayerWallet { Gold = snapshot.Gold, FreeHires = snapshot.FreeHires }, out _);
+            var wallet = new PlayerWallet { Gold = snapshot.Gold, FreeHires = snapshot.FreeHires, HiredCount = snapshot.HiredCount };
+            return new HireRule(snapshot.CharacterLimit).Check(name, classId, true, look, ref _readContent.Value, snapshot.Economy, snapshot.CharacterCount, wallet, out _);
         }
 
         /// <summary>A random valid look from a seed, as the content's options roll one; the default look before the content is read.</summary>
