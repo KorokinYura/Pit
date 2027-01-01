@@ -29,7 +29,7 @@
 - **Planned: a pair is two one-handed swords. [Yura]** Beside an axe or a staff fits only a shield. **[builder]** The passive names what may be paired.
   - What can't stand beside the item that comes in goes back to the inventory: an axe sends the second sword back, a sword dragged into the off hand the axe. A right click on a sword beside an axe takes the main hand. **[builder]**
   - An axe or a staff dragged into the off hand is refused: "This weapon can't be one of a pair." **[builder]**
-  - Of an old save's other pair the off hand's weapon goes to the stash (a warning). **[builder]**
+  - Of an old pair the off hand's weapon goes to the stash (a warning). **[builder]**
 - **A spear and a shield [Yura, 2026-12-24]; built.** A spear takes both hands for every class but the tank (the Guardian, see classes), who may hold a shield in the off hand beside it. **[builder]** A passive known from the hire allows it: its skill field `ShieldBeside` names the two-handed melee weapons its owner may hold with a shield. Only a shield, never a weapon. Starting gear is checked with the class's starting skills.
 - What a shield gives: [block](block-and-parry.md).
 - **The two-handed weapon in the off hand [Yura, 2026-12-12]:** while the main hand holds a two-handed weapon, the inventory window draws it, darker, in the empty off-hand slot too, so it is plain that it takes both hands. **[builder]** Not for a character that may hold a shield beside that weapon: it sees an ordinary empty slot. The drawn weapon is no item of that slot: it doesn't drag, a right click on it does nothing, its hover shows the weapon's short tooltip, and a drop on the slot is a drop on an empty off hand.
