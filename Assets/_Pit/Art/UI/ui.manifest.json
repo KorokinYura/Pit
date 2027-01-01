@@ -9672,6 +9672,28 @@
           0.5
         ]
       },
+      "fine_silk": {
+        "file": "Icons/Items/fine_silk.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "thick_bear_hide": {
+        "file": "Icons/Items/thick_bear_hide.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
       "recipe_greywatch_robe": {
         "file": "Icons/Items/recipe_greywatch_robe.png",
         "size": [

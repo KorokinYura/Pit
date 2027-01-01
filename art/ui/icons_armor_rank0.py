@@ -4,6 +4,7 @@ import numpy as np
 from icons import DARK_LEATHER, GOLDM, LEATHER, LINEN, N, OL, TAN, paint, put
 from icons_p08m2 import IVORY
 from icons_p08m3 import BLUE
+from icons_p08m4 import BEAR, SILK, WOOD
 from icons_rank0 import BOAR, BRISTLE, BRONZE, CASTLE, GREEN, WORN, _part, recipe
 from pix import Canvas, capsule, dilate, edge, ellipse, grid, polygon, rect
 
@@ -466,7 +467,43 @@ def greywatch_cloak():
     return _cloak(CLOTH, GOLDM, ((66, 30, 34), (46, 22, 28)), GOLDM, [(150, 138, 126), (112, 100, 92), (80, 70, 66), (54, 46, 46)])
 
 
+# ---------- the rare parts of its second step ----------
+
+def fine_silk():
+    """A spool wound with the finest silk: even threads with a golden sheen, a loose end."""
+    c, (yy, xx) = Canvas(N, N), np.mgrid[0:N, 0:N]
+    gilt = [(255, 255, 244), (250, 236, 190), (222, 196, 136), (164, 134, 92)]
+    wound = polygon(N, N, [(7, 9), (24, 9), (26, 16), (24, 23), (7, 23), (5, 16)])
+    paint(c, wound, gilt)
+    c.fill(wound & (yy % 3 == 0), gilt[2])
+    c.fill(wound & (yy % 3 == 0) & (xx > 19), gilt[3])
+    c.fill(wound & (yy % 3 == 1) & (xx > 8) & (xx < 14), SILK[0])
+    for y in (4, 23):
+        _part(c, rect(N, N, 5, y, 26, y + 4), WOOD)
+    c.fill(capsule(N, N, [(24, 20), (29, 21), (28, 26), (30, 30)], .6), gilt[1])
+    c.outline(OL)
+    return c
+
+
+def thick_bear_hide():
+    """An old bear's hide, folded: the dark shaggy fur outside, the pale skin at the fold, tied with a cord."""
+    c, (yy, xx) = Canvas(N, N), np.mgrid[0:N, 0:N]
+    fold = polygon(N, N, [(4, 20), (28, 20), (29, 26), (26, 29), (6, 29), (3, 26)])
+    paint(c, fold, TAN)
+    c.fill(fold & (yy == 24), TAN[3])
+    fur = polygon(N, N, [(5, 5), (9, 3), (23, 3), (27, 5), (30, 12), (29, 21), (26, 23), (22, 21), (18, 24), (14, 21), (9, 24), (6, 21), (3, 22), (2, 12)])
+    _part(c, fur, BEAR)
+    c.fill(fur & ((xx * 2 + yy) % 5 == 0), BEAR[3])
+    c.fill(fur & ((xx * 2 + yy) % 5 == 2) & (xx + yy < 30), (206, 156, 104))
+    cord = (np.abs(xx - 16) <= 1) & (fur | fold)
+    _part(c, cord, LINEN)
+    c.fill(cord & (yy % 3 == 0), LINEN[3])
+    _part(c, ellipse(N, N, 16.5, 13, 2.8, 2.4), LINEN)
+    c.outline(OL)
+    return c
+
+
 ARMOR = {draw.__name__: draw for draw in (
     battered_helmet, militia_robe, militia_hood, boarhide_armor, boarhide_cap, militia_armor, militia_helmet, militia_gloves, militia_boots, militia_cloak,
     greywatch_robe, greywatch_hood, greywatch_leathers, greywatch_cap, greywatch_armor, greywatch_helmet, greywatch_gloves, greywatch_boots, greywatch_cloak)}
-ITEMS = {**ARMOR, **{f"recipe_{key}": (lambda draw=draw: recipe(draw, tones=(100, 52))) for key, draw in ARMOR.items() if key.startswith("greywatch_")}}
+ITEMS = {**ARMOR, "fine_silk": fine_silk, "thick_bear_hide": thick_bear_hide, **{f"recipe_{key}": (lambda draw=draw: recipe(draw, tones=(100, 52))) for key, draw in ARMOR.items() if key.startswith("greywatch_")}}
