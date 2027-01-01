@@ -149,7 +149,7 @@ namespace Pit.UI.BottomBar
             {
                 SwitchToggle(slot);
             }
-            else if (IsReady(slot) && _aiming.IsAimed(slot.Content))
+            else if (slot.IsReady && _aiming.IsAimed(slot.Content))
             {
                 _aiming.Begin(Shown.Character, index, slot.Content);
             }
@@ -183,26 +183,28 @@ namespace Pit.UI.BottomBar
             return slot.IsStunned || slot.Availability == SkillAvailability.Blocked;
         }
 
-        /// <summary>It would be used at once: cooled down, no stun, with what it needs in hand and the mana for it.</summary>
-        private bool IsReady(in BottomBarSlot slot)
-        {
-            return slot.SecondsLeft == 0 && slot.CanBeUsed;
-        }
-
         /// <summary>
-        /// The aiming ends once its slot can't be used any more, or no body is left to raise with it. That, no item left, a stun, other
-        /// gear or too little mana is said as a refusal is; a skill that cools down, since a use that waited has gone off, shows it on
-        /// its slot.
+        /// The aiming ends once its slot, or its item in the bag, can't be used any more, or no body is left to raise with it.
+        /// That, no item left, a stun, other gear or too little mana is said as a refusal is. A slot's skill that cools down, since
+        /// a use that waited has gone off, shows it on its slot; for an item of the bag, which need not be on the bar, it is said.
         /// </summary>
         private void StopLostAim()
         {
-            if (!_aiming.IsOn || _aiming.Character != Shown.Character || _aiming.Slot >= Shown.Slots.Count)
+            if (!_aiming.IsOn || _aiming.Character != Shown.Character)
             {
                 return;
             }
 
-            var slot = Shown.Slots[_aiming.Slot];
-            bool isReady = IsReady(slot);
+            bool isFromBag = _aiming.Slot == null;
+            // Whoever began the aiming found the item ready, and it changes only with what the reader walks for.
+            bool isUnchanged = isFromBag && !_reader.HasWalked;
+            BottomBarSlot slot = default;
+            if (!isUnchanged && !TryGetAimed(out slot))
+            {
+                return;
+            }
+
+            bool isReady = isUnchanged || slot.IsReady;
             if (isReady && _aiming.HasTarget)
             {
                 return;
@@ -221,6 +223,23 @@ namespace Pit.UI.BottomBar
             {
                 SayLine(Mana.NotEnough);
             }
+            else if (isFromBag)
+            {
+                SayLine(HandUseRefusal.NotReady);
+            }
+        }
+
+        /// <summary>The aimed slot as the bar shows it, or the item aimed from the bag as a slot would show it.</summary>
+        private bool TryGetAimed(out BottomBarSlot slot)
+        {
+            if (_aiming.Slot is not int index)
+            {
+                return _reader.TryReadItem(_aiming.Character, _aiming.ItemId, out slot);
+            }
+
+            bool isSlot = index < Shown.Slots.Count;
+            slot = isSlot ? Shown.Slots[index] : default;
+            return isSlot;
         }
 
         /// <summary>What the simulation says for a use of a blocked slot, in its order.</summary>
@@ -234,12 +253,16 @@ namespace Pit.UI.BottomBar
             return slot.IsStunned ? HandUseRefusal.Stunned : SkillRequirements.NotMet;
         }
 
-        /// <summary>The place of the aimed slot; null when nothing is aimed or its slot is on another page.</summary>
+        /// <summary>The place of the aimed slot; null when none is aimed or it is on another page.</summary>
         private int? FindAimed()
         {
-            int place = _aiming.Slot - _view.SlotIndex(Page, 0);
-            bool isOnPage = place >= 0 && place < SlotsPerPage;
-            return isOnPage && _aiming.IsAt(Shown.Character, _aiming.Slot) ? place : null;
+            if (_aiming.Slot is not int index || !_aiming.IsAt(Shown.Character, index))
+            {
+                return null;
+            }
+
+            int place = index - _view.SlotIndex(Page, 0);
+            return place >= 0 && place < SlotsPerPage ? place : null;
         }
 
         private void ReadKeys()

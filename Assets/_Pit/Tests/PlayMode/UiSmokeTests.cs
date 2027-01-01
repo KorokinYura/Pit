@@ -106,7 +106,7 @@ namespace Pit.Tests.PlayMode
                 entityManager.GetBuffer<SkillCooldown>(hero).Clear();
                 yield return _game.NextTick();
                 yield return Press(Key.Digit1);
-                Assert.That((aiming.IsOn, aiming.Character, aiming.Slot), Is.EqualTo((true, hero, 0)));
+                Assert.That(aiming.IsAt(hero, 0), Is.True);
             }
             finally
             {

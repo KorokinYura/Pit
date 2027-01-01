@@ -118,11 +118,12 @@ namespace Pit.Sim.Roster
     }
 
     /// <summary>
-    /// The player's current order for a manually controlled character: a move, attack, follow or approach order, and beside it a skill-bar
-    /// slot used by hand, used once: in the same tick, when the swing in progress ends, or when the character has walked up to
-    /// the one, or the point, the player named. The order and the use are set and end each on its own, except that the
-    /// walk ends a move or approach order and a new order drops a use the character walks for, or a skill that waited.
-    /// AutoTarget is no order but the AI's own pick (AutoAttack), kept here because it ends with the orders; IsHoldingPlace outlasts a move or approach order.
+    /// The player's current order for a manually controlled character: a move, attack, follow or approach order, and beside it
+    /// a skill-bar slot or a consumable of the bag used by hand, once: in the same tick, when the swing in progress ends, or
+    /// when the character has walked up to the one, or the point, the player named. The order and the use are set and end each
+    /// on its own, except that the walk ends a move or approach order and a new order drops a use the character walks for, or a
+    /// skill that waited. AutoTarget is no order but the AI's own pick (AutoAttack), kept here because it ends with the orders;
+    /// IsHoldingPlace outlasts a move or approach order.
     /// </summary>
     public struct ManualOrder : IComponentData
     {

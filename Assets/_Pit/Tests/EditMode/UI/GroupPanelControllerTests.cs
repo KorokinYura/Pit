@@ -136,7 +136,7 @@ namespace Pit.Tests.UI
         }
 
         [Test]
-        public void ClickDeadMember_ObservesGroupOnly()
+        public void ClickDeadMember_ObservesAndPicks()
         {
             _stage.Sim.RequestDamage(_stage.Member(_away, 1), 100000);
             _stage.Sim.Tick();
@@ -147,20 +147,37 @@ namespace Pit.Tests.UI
 
             AssertObserved(_away);
             Follow();
-            Assert.That(_stage.Selection.Selected, Is.EqualTo(_stage.Member(_away, 0)), "the first living one, as any watched group's");
+            Assert.That(_stage.Selection.Selected, Is.EqualTo(_stage.Member(_away, 1)), "the clicked one, not the first living");
         }
 
         [Test]
-        public void ClickDeadMember_WatchedGroup_SendsNothing()
+        public void ClickDeadMember_WatchedGroup_SelectsIt_CameraFollows()
         {
             _stage.Sim.RequestDamage(_stage.Member(_watched, 1), 100000);
             _stage.Sim.Tick();
             _stage.Refresh();
+            _stage.Camera.Pan(Vector2.right);
+            Assert.That(_stage.Camera.IsFollowing, Is.False, "precondition: panned away");
 
             _stage.Click(Entry(0, 1));
 
             AssertObserved();
-            Assert.That(_stage.Selection.Selected, Is.EqualTo(_stage.Member(_watched, 0)));
+            Assert.That(_stage.Selection.Selected, Is.EqualTo(_stage.Member(_watched, 1)));
+            Assert.That(_stage.Camera.IsFollowing, Is.True);
+        }
+
+        /// <summary>A loaded group's.</summary>
+        [Test]
+        public void ClickDeadHubMember_HubViewAndPicks()
+        {
+            Fell(_stage.Member(_home, 1));
+            _stage.Refresh();
+
+            _stage.Click(Entry(2, 1));
+
+            AssertObserved(Entity.Null);
+            Follow();
+            Assert.That(_stage.Selection.Selected, Is.EqualTo(_stage.Member(_home, 1)));
         }
 
         [Test]

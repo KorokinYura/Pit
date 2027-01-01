@@ -194,6 +194,25 @@ namespace Pit.Tests.UI
             Assert.That(_stage.Bar.Orders.Sent, Is.Empty);
         }
 
+        /// <summary>A dead one is somebody else too: the aiming ends, and nothing is said.</summary>
+        [Test]
+        public void AimedAtNoAlly_ClickOnDeadMembersEntry_SelectsIt([Values(Nothing, Plain, Circle)] int slot)
+        {
+            _stage.Fall((Member, new float2(2.5f, 5.5f)));
+            Aim(slot);
+
+            ClickEntry(Member);
+            Draw(Soon);
+
+            Assert.That(_stage.Bar.Selection.Selected, Is.EqualTo(Member));
+            Assert.That(_stage.Aiming.IsOn, Is.False);
+            Assert.That(_stage.Reason, Is.Null);
+            Assert.That(_stage.Bar.Orders.Sent, Is.Empty);
+
+            _stage.Press(Mend);
+            Assert.That(_stage.Aiming.IsOn, Is.False, "a dead one aims nothing");
+        }
+
         [Test]
         public void HealAimed_ClickOnGroupsHeader_WatchesIt_AimingGoesOn()
         {

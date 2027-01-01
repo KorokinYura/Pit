@@ -9,16 +9,16 @@ using Unity.Entities;
 namespace Pit.Sim.AI
 {
     /// <summary>
-    /// Whether SkillUsability refuses a skill-bar slot used by hand, and the words the player reads for it: the one place
-    /// of the words for the swing start's refusals (those for unmet requirements are SkillRequirements.NotMet, which a
-    /// toggle's switch says too, and those for too little mana Mana.NotEnough: the bottom bar says both when an aiming ends;
-    /// those for a blocked line are ShotLine.NotClear, which a strike with an aimed skill says too),
-    /// asked at the click (ManualCommandSystem) and again when the slot is used (ManualOrders).
-    /// <see cref="Stunned"/> is said for a stunned character's toggles too, by their switch and by a bar change that would switch one
-    /// off (SwitchToggleSystem, SetSkillBarSlotSystem), and by the bottom bar when an aiming ends.
-    /// Aiming with the mouse says <see cref="NoLongerRaisable"/>, <see cref="NoEnemyThere"/> and <see cref="NoAllyThere"/> too,
-    /// for a click it doesn't send, and the bottom bar <see cref="NoneLeft"/> and <see cref="NobodyToRaise"/> when an aiming ends.
-    /// ManualOrders takes <see cref="Unusable"/>, <see cref="TooFarToRaise"/>,
+    /// Whether SkillUsability refuses a skill-bar slot or a bag's consumable used by hand, and the words the player reads for
+    /// it: the one place of the words for the swing start's refusals (those for unmet requirements are
+    /// SkillRequirements.NotMet, which a toggle's switch says too, and those for too little mana Mana.NotEnough: the bottom bar
+    /// says both when an aiming ends; those for a blocked line are ShotLine.NotClear, which a strike with an aimed skill says
+    /// too), asked at the click (ManualCommandSystem) and again when it is used (ManualOrders). <see cref="Stunned"/> is said
+    /// for a stunned character's toggles too, by their switch and by a bar change that would switch one off
+    /// (SwitchToggleSystem, SetSkillBarSlotSystem), and by the bottom bar when an aiming ends. Aiming with the mouse says
+    /// <see cref="NoLongerRaisable"/>, <see cref="NoEnemyThere"/> and <see cref="NoAllyThere"/> too, for a click it doesn't
+    /// send, and the bottom bar <see cref="NoneLeft"/>, <see cref="NobodyToRaise"/> and, for one from the bag,
+    /// <see cref="NotReady"/> when an aiming ends. ManualOrders takes <see cref="Unusable"/>, <see cref="TooFarToRaise"/>,
     /// <see cref="NoLongerRaisable"/>, <see cref="StrongerEffect"/>, <see cref="OutOfRange"/>, <see cref="TooClose"/>,
     /// <see cref="NoEnemyThere"/>, <see cref="NoAllyThere"/>, <see cref="NoClearWay"/>, <see cref="NoWayThere"/> and
     /// <see cref="NoRoomThere"/> from here too: all but the first and the last two, as ShotLine.NotClear, for what
@@ -86,10 +86,16 @@ namespace Pit.Sim.AI
         /// <summary>The inventory holds none of the slot's item.</summary>
         public const string NoneLeft = "None left.";
 
+        /// <summary>What is used from the bag is no consumable, or nothing the content knows; asked at the click (ManualCommandSystem).</summary>
+        public const string NotConsumable = "Only a consumable can be used from the bag.";
+
         /// <summary>A place to aim at that is no place on the ground (SkillAim.IsMeasurableFrom); asked at the click (ManualCommandSystem).</summary>
         public const string NoPlace = "Nothing to aim at.";
 
-        /// <summary>The skill cools down, or an aimed one comes with nothing named: its slot was pressed while the bar showed it as not usable.</summary>
+        /// <summary>
+        /// The skill cools down: mostly a use from the bag, as the bar says so itself for its slots. Or an aimed one comes with
+        /// nothing named: its slot was pressed while the bar showed it as not usable.
+        /// </summary>
         public const string NotReady = "Not ready yet.";
 
         /// <summary>
