@@ -75,7 +75,7 @@ Magic; a two-handed staff; a robe; slow casts of 2 to 3 s.
 
 ### Cleric (`healer`)
 
-Magic; any weapon; a robe; not a starter class. Built but for the two blessings and Robe mastery, which come with Plan 07 M3. The name: **[Yura]**; the key stays `healer`.
+Magic; any weapon; a robe; not a starter class. Built but for the light of its casts, which comes with Plan 07 M3. The name: **[Yura]**; the key stays `healer`.
 
 - **Its peculiarity:** its mana holds the whole group: it keeps it alive, strong and supplied with mana, and hardly hits. **[Yura]**
 - **It uses its skills with any weapon, or none.** **[Yura, 2026-12-28]** It starts with a one-handed staff, which its own passive makes the best for healing.
