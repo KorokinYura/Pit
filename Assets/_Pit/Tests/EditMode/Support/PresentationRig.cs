@@ -283,10 +283,12 @@ namespace Pit.Tests.Support
             Config.CharacterHitColor = Color.red;
             Config.HealColor = Color.green;
             Config.ManaColor = Color.blue;
+            Config.BlockColor = Color.cyan;
             // The size and the start heights as the game ships them: whether two numbers of one tick overlap depends on all three.
             Config.NumberSize = 0.35f;
             Config.NumberStartHeight = 0.7f;
             Config.ManaNumberStartHeight = 1.1f;
+            Config.BlockNumberStartHeight = 1.55f;
             Config.CritNumberScale = 1.5f;
             Config.NumberRise = 0.6f;
             Config.NumberSeconds = 1f;
@@ -313,6 +315,7 @@ namespace Pit.Tests.Support
                 TrailWideCrit = CreateClip(4, HitFramesPerSecond),
                 Impact = CreateClip(3, HitFramesPerSecond),
                 ImpactCrit = CreateClip(3, HitFramesPerSecond),
+                BlockSparks = CreateClip(8, HitFramesPerSecond),
                 Blood = new[] { CreateClip(9, HitFramesPerSecond), CreateClip(9, HitFramesPerSecond) },
                 BloodCrit = CreateClip(10, HitFramesPerSecond),
                 Dust = CreateClip(8, HitFramesPerSecond),

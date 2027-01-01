@@ -34,6 +34,7 @@ namespace Pit.Presentation
         private readonly PassageMarks _passages;
         private readonly ProjectileViews _projectiles;
         private readonly FallingSpells _spells;
+        private readonly BlockMoves _blocks;
         private readonly HitReactions _reactions;
         private readonly HitEffects _effects;
         private readonly MoveTrails _trails;
@@ -60,7 +61,7 @@ namespace Pit.Presentation
         private readonly GrassPress _press;
         private readonly CameraShake _shake;
 
-        public PresentationLoop(ScreenMode screen, WatchedLocation watched, SwitchFade switchFade, MapView map, BuildingHover hover, TickClock clock, CombatEvents events, Rejections rejections, FieldDetails details, UnitViews units, NpcViews npcs, PassageMarks passages, ProjectileViews projectiles, FallingSpells spells, HitReactions reactions, HitEffects effects, MoveTrails trails, PropFade fade, Wind wind, HitNumbers numbers, LootViews loot, LootLabels lootLabels, HealThresholdEdits healEdits, ManaThresholdEdits manaEdits, SearchRadiusEdits radiusEdits, Selection selection, Aiming aiming, AimedUnitHighlight unitHighlight, PathLines paths, AimShape aimShape, RosterReader roster, NpcRemarks remarks, HubWalkers walkers, Standers standers, WaterSteps steps, CameraRig camera, MeadowStrips meadows, GrassPress press, CameraShake shake)
+        public PresentationLoop(ScreenMode screen, WatchedLocation watched, SwitchFade switchFade, MapView map, BuildingHover hover, TickClock clock, CombatEvents events, Rejections rejections, FieldDetails details, UnitViews units, NpcViews npcs, PassageMarks passages, ProjectileViews projectiles, FallingSpells spells, BlockMoves blocks, HitReactions reactions, HitEffects effects, MoveTrails trails, PropFade fade, Wind wind, HitNumbers numbers, LootViews loot, LootLabels lootLabels, HealThresholdEdits healEdits, ManaThresholdEdits manaEdits, SearchRadiusEdits radiusEdits, Selection selection, Aiming aiming, AimedUnitHighlight unitHighlight, PathLines paths, AimShape aimShape, RosterReader roster, NpcRemarks remarks, HubWalkers walkers, Standers standers, WaterSteps steps, CameraRig camera, MeadowStrips meadows, GrassPress press, CameraShake shake)
         {
             _screen = screen;
             _watched = watched;
@@ -76,6 +77,7 @@ namespace Pit.Presentation
             _passages = passages;
             _projectiles = projectiles;
             _spells = spells;
+            _blocks = blocks;
             _reactions = reactions;
             _effects = effects;
             _trails = trails;
@@ -129,6 +131,8 @@ namespace Pit.Presentation
             // In the order it reads: what is in the field, then the signs of a hit; nothing visible depends on it.
             _projectiles.Sync(now);
             _spells.Sync(now);
+            // On the unit views just drawn, over their standing clip, and before the sparks, which fly from the lifted shield.
+            _blocks.Sync(now);
             // On the unit views just drawn, this tick's corpses and bodies too; scaled time, so they stand still in a paused game.
             _reactions.Sync(now);
             // Where those views stand; under the numbers, on the same time.

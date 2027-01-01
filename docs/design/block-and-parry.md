@@ -1,6 +1,6 @@
 # Block, parry and counter
 
-A shield blocks and a weapon parries, so that both mean more than their numbers. **[Yura]** What the marks mean: [README.md](README.md). The block is built but for how it is seen and heard ([Plan 07 M4](../plans/2027-01-01-07-m4-guardian.md)); parry and counter are planned, with the warrior after it.
+A shield blocks and a weapon parries, so that both mean more than their numbers. **[Yura]** What the marks mean: [README.md](README.md). The block is built but for its sound ([Plan 07 M4](../plans/2027-01-01-07-m4-guardian.md)); parry and counter are planned, with the warrior after it.
 
 ## Block
 
@@ -12,7 +12,7 @@ A shield blocks and a weapon parries, so that both mean more than their numbers.
 - Each hit rolls for itself: every blow of a pair of weapons, every hit of a skill, everyone in an area. **[builder]**
 - A stunned or pushed unit doesn't block, a swinging or walking one can. **[builder]**
 - An enemy blocks only if its content says so; none does yet. **[builder]**
-- **Planned: it is seen** as the word "Block", sparks on the shield and a short move of it. **[Yura]** The word stands beside the lowered number; the move plays only on a unit that stands still, so that it never cuts off a swing or a walk. **[builder]**
+- **It is seen** as the word "Block", sparks on the shield and a short move of it. **[Yura]** The word stands beside the lowered number; the move plays only on a unit that stands still, so that it never cuts off a swing or a walk, and a step or a swing ends it. **[builder]** The rest: [interface-and-graphics.md](interface-and-graphics.md), Hit reactions, Hit effects and Damage and heal numbers.
 - Planned with the sounds: a sound of its own. **[Yura]**
 
 ## Parry and counter (planned)

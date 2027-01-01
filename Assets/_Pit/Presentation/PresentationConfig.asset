@@ -353,9 +353,11 @@ MonoBehaviour:
   CharacterHitColor: {r: 1, g: 0.2, b: 0.2, a: 1}
   HealColor: {r: 0.35, g: 0.95, b: 0.35, a: 1}
   ManaColor: {r: 0.4, g: 0.65, b: 1, a: 1}
+  BlockColor: {r: 0.76862746, g: 0.84705883, b: 0.9254902, a: 1}
   NumberSize: 0.35
   NumberStartHeight: 0.7
   ManaNumberStartHeight: 1.1
+  BlockNumberStartHeight: 1.55
   CritNumberScale: 1.5
   NumberRise: 0.6
   NumberSeconds: 0.9
@@ -419,6 +421,17 @@ MonoBehaviour:
       - {fileID: -8909418402224811443, guid: 1582c992ccc289a4ab629d3441128a87, type: 3}
       - {fileID: -306393240601428037, guid: 1582c992ccc289a4ab629d3441128a87, type: 3}
       - {fileID: -8987642414612605874, guid: 1582c992ccc289a4ab629d3441128a87, type: 3}
+      FramesPerSecond: 20
+    BlockSparks:
+      Frames:
+      - {fileID: -3705867514582197399, guid: 0ea25f88a4944854594696b23e47e05f, type: 3}
+      - {fileID: -6261214812004041865, guid: 0ea25f88a4944854594696b23e47e05f, type: 3}
+      - {fileID: 4031791184737342993, guid: 0ea25f88a4944854594696b23e47e05f, type: 3}
+      - {fileID: -1562737250, guid: 0ea25f88a4944854594696b23e47e05f, type: 3}
+      - {fileID: 463415487, guid: 0ea25f88a4944854594696b23e47e05f, type: 3}
+      - {fileID: -1079498557, guid: 0ea25f88a4944854594696b23e47e05f, type: 3}
+      - {fileID: 1268181563, guid: 0ea25f88a4944854594696b23e47e05f, type: 3}
+      - {fileID: 871496884, guid: 0ea25f88a4944854594696b23e47e05f, type: 3}
       FramesPerSecond: 20
     Blood:
     - Frames:
