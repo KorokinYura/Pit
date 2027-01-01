@@ -35,6 +35,7 @@ import kit_m5c  # noqa: E402
 import kit_m5d  # noqa: E402
 import kit_p06m4  # noqa: E402
 import kit_p08m2  # noqa: E402
+import kit_marks  # noqa: E402
 
 PPU = 32
 
@@ -433,6 +434,7 @@ del GROUP_PANEL["header"]["gold"]
 GROUP_PANEL["header"]["note"] = "button_hub, button_groups and button_quests side by side at the panel's top, one every buttonPitch (the gold is on the top bar since M3c; Quests since M5, decision 32)"
 GROUP_PANEL["header"]["buttons"] = ["hub", "groups", "quests"]
 
+kit_marks.add_to(GROUP_PANEL["entry"]["member"])
 GROUP_PANEL["header"]["mark"] = {"button": "quests", "x": 23, "y": -2, "sprite": "quest_ready", "note": "over button_quests' top right while any taken quest is ready to claim (decision 39)"}
 TOP_BAR = {"anchor": "top center", "x": 0, "y": 0, "w": 132, "h": 20, "sprite": "top_bar",
            "gold": {"icon": {"x": 8, "y": 6, "sprite": "icon_gold"},
@@ -844,6 +846,8 @@ def write(out):
         save(name, canvas, border, note)
     for name, canvas, border, note in kit_p08m2.sprites():   # Plan 08 M2 (Task 5): the quest plate's controls
         save(name, canvas, border, note)
+    for name, canvas, border, note in kit_marks.sprites():   # the group panel's marks of a member without autobattle
+        save(name, canvas, border, note)
     map_files = {}
     for path, canvas, note in kit_m5c.map_sprites():      # Plan 05 M5c (Task 23a): the path line's goal ring
         os.makedirs(os.path.dirname(f"{out}/{path}"), exist_ok=True)
@@ -879,9 +883,9 @@ def write(out):
                 icon_map[group][key]["role"] = SKILL_ROLES[key]
 
     manifest = {
-        "version": 30,
+        "version": 31,
         "step": "full set (Plan 05 Task 2 Step 2), the look of sample v3d; v6 adds the skill bar's layout lock; v7 adds "
-                "the M2 pieces (Plan 05 Task 8b: the group panel and the groups window); v8 Yura's review of M2 (Task 10c); v9 the character windows (Plan 05 M3 Task 11); v10 Yura's notes on them (M3b); v11 the top bar, skills tabs and Dual wield (M3c Task 14g); v12 the stash and shop windows (M4b Task 17b); v13 the shop on lists (M4c Task 19a); v14 the shop's category filter (M4d Task 19d); v15 the shop's long list (M4e Task 19g); v16 the quests and forge windows, the Quests button (M5 Task 20a); v17 the tavern window (M5b Task 21a); v18 the settings window, the save message, the top bar's gear and the path goal ring (M5c Task 23a); v19 the Debug window and its button (M5d Task 25a); v20 mana, the third slider and the toggles (Plan 06 M4); v21 the bows, the archer's skills and class (Plan 06 M5); v22 the staff, the upgrades and the elemental mage (Plan 06 M6); v23 Blade storm, Cleave and Spark (Plan 06 M6); v24 the taunt, the healer and the resurrection (Plan 06 M7); v25 the charge, the force wave and the stun (Plan 06 M8); v26 both archers' new skills, their effects and the arcane archer (Plan 07 M1); v27 the elemental mage's new skills and effects, the tall staff, Spark as lightning (Plan 07 M2); v28 the main menu, Save and leave to menu (Plan 08 M2); v29 the creation screen (Plan 08 M2); v30 the quest plate (Plan 08 M2)",
+                "the M2 pieces (Plan 05 Task 8b: the group panel and the groups window); v8 Yura's review of M2 (Task 10c); v9 the character windows (Plan 05 M3 Task 11); v10 Yura's notes on them (M3b); v11 the top bar, skills tabs and Dual wield (M3c Task 14g); v12 the stash and shop windows (M4b Task 17b); v13 the shop on lists (M4c Task 19a); v14 the shop's category filter (M4d Task 19d); v15 the shop's long list (M4e Task 19g); v16 the quests and forge windows, the Quests button (M5 Task 20a); v17 the tavern window (M5b Task 21a); v18 the settings window, the save message, the top bar's gear and the path goal ring (M5c Task 23a); v19 the Debug window and its button (M5d Task 25a); v20 mana, the third slider and the toggles (Plan 06 M4); v21 the bows, the archer's skills and class (Plan 06 M5); v22 the staff, the upgrades and the elemental mage (Plan 06 M6); v23 Blade storm, Cleave and Spark (Plan 06 M6); v24 the taunt, the healer and the resurrection (Plan 06 M7); v25 the charge, the force wave and the stun (Plan 06 M8); v26 both archers' new skills, their effects and the arcane archer (Plan 07 M1); v27 the elemental mage's new skills and effects, the tall staff, Spark as lightning (Plan 07 M2); v28 the main menu, Save and leave to menu (Plan 08 M2); v29 the creation screen (Plan 08 M2); v30 the quest plate (Plan 08 M2); v31 the marks of a member without autobattle",
         "root": "Assets/_Pit/Art",
         "paths": "every file path is relative to root",
         "wear": kit.WEAR,
