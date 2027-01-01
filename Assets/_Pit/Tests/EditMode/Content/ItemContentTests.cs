@@ -1829,7 +1829,8 @@ namespace Pit.Tests.Content
 
         /// <summary>
         /// What the Cleric learns (Plan 07 M3; every number a placeholder): Renewal, which heals one ally by 35% of the magic attack
-        /// every two seconds for twelve, any weapon in hand, and Mending staff, which raises its heals with a one-handed staff.
+        /// every two seconds for twelve, any weapon in hand; Mending staff, which raises its heals with a one-handed staff; Mana transfer
+        /// and Group heal, any weapon in hand too; and Inner peace, which doubles what mana comes back by itself.
         /// </summary>
         [Test]
         public void ClericLearned_ShippedValues()
@@ -1837,7 +1838,14 @@ namespace Pit.Tests.Content
             using var blob = BuildShipped();
             ref var content = ref blob.Value;
             ref var cleric = ref content.Classes[content.FindClass(new ContentId("healer"))];
-            Assert.That(cleric.Learnable.ToArray().Select(learnable => (learnable.SkillId, NeedsOf(learnable.Needs))), Is.EqualTo(new[] { (new ContentId("renewal"), (2, 300, true)), (new ContentId("mending_staff"), (2, 300, true)) }));
+            Assert.That(cleric.Learnable.ToArray().Select(learnable => (learnable.SkillId, NeedsOf(learnable.Needs))), Is.EqualTo(new[]
+            {
+                (new ContentId("renewal"), (2, 300, true)),
+                (new ContentId("mending_staff"), (2, 300, true)),
+                (new ContentId("mana_transfer"), (2, 300, true)),
+                (new ContentId("inner_peace"), (4, 600, true)),
+                (new ContentId("group_heal"), (5, 800, true)),
+            }));
 
             ref var renewal = ref content.Skills[content.FindSkill(new ContentId("renewal"))];
             Assert.That((renewal.Target, renewal.Kind, renewal.ImpactTicks, renewal.MaxLevel, renewal.Weapons, renewal.EffectId, renewal.EffectChancePermille), Is.EqualTo((SkillTarget.Ally, SkillKind.Magic, 10, 3, WeaponType.None, new ContentId("renewal_fx"), 1000)));
@@ -1854,6 +1862,25 @@ namespace Pit.Tests.Content
             ref var mending = ref content.Skills[content.FindSkill(new ContentId("mending_staff"))];
             Assert.That((mending.IsPassive, mending.MaxLevel, mending.Weapons, mending.Armors), Is.EqualTo((true, 1, WeaponType.OneHandedStaff, ArmorType.None)));
             Assert.That(mending.AtLevel(1).PassiveModifiers.ToArray().Select(modifier => (modifier.Stat, modifier.Flat, modifier.Percent)), Is.EqualTo(new[] { (StatType.HealDealt, 20, 0) }));
+
+            ref var transfer = ref content.Skills[content.FindSkill(new ContentId("mana_transfer"))];
+            Assert.That((transfer.Target, transfer.Kind, transfer.ImpactTicks, transfer.MaxLevel, transfer.Weapons, transfer.EffectId.IsNone, transfer.SkipsItsKnowers), Is.EqualTo((SkillTarget.Ally, SkillKind.Magic, 20, 3, WeaponType.None, true, true)));
+            ref var groupHeal = ref content.Skills[content.FindSkill(new ContentId("group_heal"))];
+            Assert.That((groupHeal.Target, groupHeal.Kind, groupHeal.ImpactTicks, groupHeal.MaxLevel, groupHeal.Weapons, groupHeal.EffectId.IsNone, groupHeal.LeastInNeed), Is.EqualTo((SkillTarget.Group, SkillKind.Magic, 30, 3, WeaponType.None, true, 2)));
+            for (int level = 1; level <= 3; level++)
+            {
+                ref var gift = ref transfer.AtLevel(level);
+                Assert.That((gift.ManaAmount, gift.ManaPercent, gift.ManaCost, gift.CooldownTicks, gift.Range), Is.EqualTo((10 + 10 * level, 0, 5 + 5 * level, 100, 5f)), $"mana_transfer level {level}");
+                ref var healing = ref groupHeal.AtLevel(level);
+                Assert.That((healing.HealMagicPercent, healing.HealPercent, healing.HealAmount, healing.ManaCost, healing.CooldownTicks, healing.Range), Is.EqualTo((120 + 30 * level, 0, 0, 12, 150, 6f)), $"group_heal level {level}");
+            }
+
+            Assert.That((NeedsOf(transfer.AtLevel(2).Needs), NeedsOf(transfer.AtLevel(3).Needs)), Is.EqualTo(((5, 400, true), (8, 1000, true))));
+            Assert.That((NeedsOf(groupHeal.AtLevel(2).Needs), NeedsOf(groupHeal.AtLevel(3).Needs)), Is.EqualTo(((8, 400, true), (11, 1000, true))));
+
+            ref var peace = ref content.Skills[content.FindSkill(new ContentId("inner_peace"))];
+            Assert.That((peace.IsPassive, peace.MaxLevel, peace.Weapons, peace.Armors), Is.EqualTo((true, 1, WeaponType.None, ArmorType.None)));
+            Assert.That(peace.AtLevel(1).PassiveModifiers.ToArray().Select(modifier => (modifier.Stat, modifier.Flat, modifier.Percent)), Is.EqualTo(new[] { (StatType.ManaRegen, 0, 100) }));
         }
 
         /// <summary>There are only staves (Yura, 2026-12-28): nothing shipped is a wand, needs one or speaks of one, and a saved one is a Wooden staff.</summary>

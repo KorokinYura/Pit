@@ -44,8 +44,11 @@ namespace Pit.ContentAssets
         [Tooltip("Percent of the user's magic attack restored to each target at once, may be above 100; adds to the two above.")]
         public int HealMagicPercent;
         [Range(0, 100)]
-        [Tooltip("Percent of each target's MaxMana restored at once; above 0 on every level or on none.")]
+        [Tooltip("Percent of each target's MaxMana restored at once; adds to Mana Amount. Every level restores mana, or none.")]
         public int ManaPercent;
+        [Min(0)]
+        [Tooltip("Points of mana restored to each target at once; adds to Mana Percent.")]
+        public int ManaAmount;
         [Range(0, 100)]
         [Tooltip("Percent of its maximum health and mana a dead member of the group gets up with: 1 to 100 on a Fallen Ally skill, 0 on any other.")]
         public int RevivePercent;

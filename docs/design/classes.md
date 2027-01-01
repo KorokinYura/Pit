@@ -75,7 +75,7 @@ Magic; a two-handed staff; a robe; slow casts of 2 to 3 s.
 
 ### Cleric (`healer`)
 
-Magic; any weapon; a robe; not a starter class. Heal, Resurrection, Holy bolt, Renewal and Mending staff are built; the rest comes with Plan 07 M3. The name: **[Yura]**; the key stays `healer`.
+Magic; any weapon; a robe; not a starter class. Built but for the two blessings and Robe mastery, which come with Plan 07 M3. The name: **[Yura]**; the key stays `healer`.
 
 - **Its peculiarity:** its mana holds the whole group: it keeps it alive, strong and supplied with mana, and hardly hits. **[Yura]**
 - **It uses its skills with any weapon, or none.** **[Yura, 2026-12-28]** It starts with a one-handed staff, which its own passive makes the best for healing.
@@ -86,16 +86,16 @@ Magic; any weapon; a robe; not a starter class. Heal, Resurrection, Holy bolt, R
 
 **Healing:**
 
-- Its healing spells are cheap **[Yura]** (built: Heal, Renewal), Resurrection too **[builder; built]**.
-- Its casts (built for Heal, Resurrection, Holy bolt and Renewal) are long enough to be felt, so that cast speed matters: Holy bolt and Renewal are the shortest, so that they hold up no heal, Resurrection is the longest. **[Yura]** A light grows in front of it while it casts, as the mage's spells do. **[Yura]**
+- Its healing spells are cheap **[Yura]**, Resurrection too **[builder]**.
+- Its casts are long enough to be felt, so that cast speed matters: Holy bolt and Renewal are the shortest, so that they hold up no heal, Resurrection is the longest. **[Yura]** A light grows in front of it while it casts, as the mage's spells do. **[Yura]**
 - **Group heal** heals the Cleric and every member near it. On autobattle it waits until at least two of them are below their own heal thresholds; one wounded is Heal's. **[Yura]** As for every looped skill the order of the slots decides, so it has to stand left of Heal and Holy bolt to go first. **[builder]**
 - **Renewal** heals one ally over time. On autobattle only one below its heal threshold who has none yet gets it, whether or not an enemy is near. Of two on one unit the stronger stays, as of two [bleedings](combat.md#damage-over-time). **[Yura]**
 
 **Mana transfer:**
 
 - It gives an ally a fixed number of points, twice what it costs; both grow with the level. **[Yura]** The next cast waits, so it doesn't cover all a mage can spend. **[builder]**
-- Never on itself or on another who knows it: two Clerics would have endless mana. **[builder]**
-- On autobattle it goes to the ally with the lowest share of mana among those below their own mana threshold, and only while the Cleric's own mana is not below its own. **[builder]**
+- Nobody who knows it gets it, or two Clerics would have endless mana (see [skills.md](skills.md), The Cleric's skills). **[builder]**
+- Whom it goes to on autobattle, and when the Cleric keeps its mana: see [skills.md](skills.md), The mana threshold. **[builder]**
 
 **The two blessings:**
 

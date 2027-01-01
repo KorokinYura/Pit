@@ -160,6 +160,8 @@ namespace Pit.Sim.Units
         Stunned = 120,
         /// <summary>The target stands nearer than the skill's MinRange (SkillReach.IsTooClose); asked only when a use starts.</summary>
         TooClose = 130,
+        /// <summary>The target knows the skill, which is never used on one who does (SkillBlob.SkipsItsKnowers); asked before the range.</summary>
+        TargetKnowsSkill = 140,
     }
 
     /// <summary>Outcome of the unit's last skill attempt; read by tests.</summary>

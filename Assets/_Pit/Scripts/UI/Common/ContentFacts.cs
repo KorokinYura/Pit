@@ -533,7 +533,7 @@ namespace Pit.UI.Common
 
             if (level.RestoresMana)
             {
-                default(NumberText).AppendWhole(NewLine().Append("Restores "), level.ManaPercent).Append("% of maximum mana");
+                AppendManaRestore(ref level);
             }
 
             if (level.Revives)
@@ -718,6 +718,27 @@ namespace Pit.UI.Common
             if (newName.Length > 0)
             {
                 raw.AppendName(raw.AppendName(NewLine(), name).Append(": becomes "), newName);
+            }
+        }
+
+        /// <summary>"Restores 20% of maximum mana and 5 mana": only the parts it has.</summary>
+        private void AppendManaRestore(ref SkillLevelBlob level)
+        {
+            var number = default(NumberText);
+            NewLine().Append("Restores ");
+            if (level.ManaPercent > 0)
+            {
+                number.AppendWhole(_text, level.ManaPercent).Append("% of maximum mana");
+            }
+
+            if (level.ManaPercent > 0 && level.ManaAmount > 0)
+            {
+                _text.Append(" and ");
+            }
+
+            if (level.ManaAmount > 0)
+            {
+                number.AppendWhole(_text, level.ManaAmount).Append(" mana");
             }
         }
 

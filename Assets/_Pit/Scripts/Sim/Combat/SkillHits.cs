@@ -6,6 +6,7 @@ using Pit.Sim.Locations;
 using Pit.Sim.Movement;
 using Pit.Sim.Physics;
 using Pit.Sim.Roster;
+using Pit.Sim.Skills;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Unity.Collections;
@@ -23,7 +24,7 @@ namespace Pit.Sim.Combat
     /// shots, bursts too, through the same rules. A system creates it in OnCreate and updates it at the start of every OnUpdate. Rules
     /// callers rely on: a Group skill always reaches its user, and of the user's group only the members alive in its location
     /// whose bodies' edges are within the skill's Range of the user's (only the user for a unit without a group); an Ally skill
-    /// may target the user itself.
+    /// may target the user itself, unless it skips those who know it.
     /// </summary>
     public struct SkillHits
     {
@@ -37,6 +38,7 @@ namespace Pit.Sim.Combat
         private ComponentLookup<FallenBody> _bodies;
         private BufferLookup<GroupMemberEntry> _groupEntries;
         private BufferLookup<ActiveEffect> _effects;
+        private SkillLevels _levels;
         private EntityManager _entities;
         private EntityArchetype _damageArchetype;
         private EntityArchetype _healArchetype;
@@ -59,6 +61,7 @@ namespace Pit.Sim.Combat
             _bodies = state.GetComponentLookup<FallenBody>(true);
             _groupEntries = state.GetBufferLookup<GroupMemberEntry>(true);
             _effects = state.GetBufferLookup<ActiveEffect>(true);
+            _levels = new SkillLevels(ref state);
             _entities = state.EntityManager;
             // A request entity is created with its archetype: one structural change instead of two.
             Span<ComponentType> request = stackalloc ComponentType[1];
@@ -91,6 +94,7 @@ namespace Pit.Sim.Combat
             _bodies.Update(ref state);
             _groupEntries.Update(ref state);
             _effects.Update(ref state);
+            _levels.Update(ref state);
             _entities = state.EntityManager;
         }
 
@@ -332,7 +336,7 @@ namespace Pit.Sim.Combat
 
             if (level.RestoresMana)
             {
-                int amount = rules.CalculateManaRestore(_finalStats[target].Value.MaxMana, level.ManaPercent);
+                int amount = rules.CalculateManaRestore(_finalStats[target].Value.MaxMana, level.ManaPercent, level.ManaAmount);
                 var restore = commands.CreateEntity(_manaArchetype);
                 commands.SetComponent(restore, new RestoreManaRequest { Target = target, Amount = amount });
             }
@@ -433,13 +437,19 @@ namespace Pit.Sim.Combat
         }
 
         /// <summary>
-        /// The chosen unit when it is alive in the user's location, on the side the skill wants and in range, or at any distance.
+        /// The chosen unit when it is alive in the user's location, on the side the skill wants and in range, or at any distance. That it
+        /// knows a skill which skips its knowers is said before the range, so nobody walks up to it (ManualOrders).
         /// </summary>
         private SkillUseResult CollectChosenTarget(Entity user, Entity chosenTarget, bool isAnyDistance, ref SkillBlob skill, in SkillReach reach, ref NativeList<Entity> targets)
         {
             if (!IsAliveOnSide(user, chosenTarget, wantsEnemy: skill.Target == SkillTarget.Enemy))
             {
                 return SkillUseResult.InvalidTarget;
+            }
+
+            if (skill.SkipsItsKnowers && _levels.Knows(chosenTarget, skill.Id))
+            {
+                return SkillUseResult.TargetKnowsSkill;
             }
 
             if (!isAnyDistance && !reach.IsInRange(Body(user), Body(chosenTarget)))

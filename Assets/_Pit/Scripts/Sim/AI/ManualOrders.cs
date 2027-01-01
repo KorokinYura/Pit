@@ -353,17 +353,21 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// The words for what SkillHits.CollectStartTargets refuses: a blocked line or way, an enemy too close (nobody walks
-        /// for it; but the blocked line or way is named when there is one between them too (<paramref name="isWayBlocked"/>), since
-        /// stepping back would not help, and when the walk that was to clear it ended there: a player who never saw the enemy
-        /// near would read "Too close." as a mistake), an exclusive buff, and whom or the point the player named
-        /// (<paramref name="isNamed"/>) out of range, no enemy or ally here, or a member that can't be raised any more. Any other
-        /// refusal is left to the swing start.
+        /// The words for what SkillHits.CollectStartTargets refuses: an ally that knows a skill which skips those who do, a blocked
+        /// line or way, an enemy too close, an exclusive buff, and whom or the point the player named (<paramref name="isNamed"/>)
+        /// out of range, no enemy or ally here, or a member that can't be raised any more. Any other refusal is left to the swing
+        /// start. Nobody walks for an enemy too close. The blocked line or way is named instead of it when there is one between them
+        /// too (<paramref name="isWayBlocked"/>), since stepping back would not help, and when the walk that was to clear it ended
+        /// there: a player who never saw the enemy near would read "Too close." as a mistake.
         /// </summary>
         private bool IsStartRefused(SkillUseResult start, bool isNamed, bool isWayBlocked, ref SkillBlob skill, out FixedString128Bytes reason)
         {
             switch (start)
             {
+                case SkillUseResult.TargetKnowsSkill:
+                    reason = HandUseRefusal.KnowsSkill;
+                    return true;
+
                 case SkillUseResult.NoClearLine:
                 case SkillUseResult.TooClose when isWayBlocked:
                     reason = BlockedWords(ref skill);

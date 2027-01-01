@@ -19,18 +19,20 @@ namespace Pit.Sim.AI
     {
         /// <summary>
         /// Uses the looped skill-bar slot worth using now: a consumable that restores what the character is low on, whatever its
-        /// slot (TryUseNeededRestorative), else the first in slot order that is one of these: a usable skill (a Self buff the
-        /// character lacks, a Self heal or mana restore when the character is below its heal or mana threshold, a Group skill of these when any
-        /// living member of the group lacks the effect or is below its threshold, an Ally one for a group member in range
-        /// that needs it (for a heal, at once or over time, the most wounded), a FallenAlly one for a dead member it can raise from here
-        /// (RaiseTargets), one that pushes around its user when it would hit anybody now, the target or not
-        /// (TryFindAnyoneAround), one for whoever comes near when it would hit the target or an enemy that fights the group
-        /// (TryFindFighterAround), or another skill used on enemies on the target its reach covers, the line it may need included; one
-        /// that hits every enemy around or in front too, so a single enemy is enough for it) or a consumable whose trigger holds (see
-        /// TryUseConsumable). A unit "lacks" a buff when it holds neither the effect nor one of its exclusive group at the
-        /// level the use counts at or higher (DecisionContext.WantsEffect), so a buff the swing start would refuse is skipped
-        /// for the next slot. So is a buff that costs mana while there is nothing to fight (IsWorthItsMana). A healing over time
-        /// it lacks when it is below its heal threshold and holds none of it.
+        /// slot (TryUseNeededRestorative), else the first in slot order that is a usable skill worth using or a consumable whose
+        /// trigger holds (TryUseConsumable). A skill is worth using by whom it is for:
+        /// Self: a buff the character lacks, a heal or mana restore when it is below its heal or mana threshold.
+        /// Group: the same of the character or any living member in range; a heal may ask for several below their thresholds
+        /// (SkillBlob.LeastInNeed).
+        /// Ally: a member in range that needs it (TryFindAllyInNeed). FallenAlly: a dead member it can raise from here (RaiseTargets).
+        /// Enemies: one that pushes around its user when it would hit anybody now, the target or not (TryFindAnyoneAround); one for
+        /// whoever comes near when it would hit the target or an enemy that fights the group (TryFindFighterAround); any other when
+        /// its reach covers the target, the line it may need included, so a single enemy is enough for one that hits every enemy
+        /// around or in front.
+        /// A unit "lacks" a buff when it holds neither the effect nor one of its exclusive group at the level the use counts at or
+        /// higher (DecisionContext.WantsEffect), so a buff the swing start would refuse is skipped for the next slot. It lacks a
+        /// healing over time when it is below its heal threshold and holds none of it. Skipped too are a buff that costs mana while
+        /// there is nothing to fight, and a gift of mana from one short of it (IsWorthItsMana).
         /// </summary>
         public bool TryUseLoopedSkill(Entity character, Entity target, ref DecisionContext context)
         {
@@ -169,16 +171,23 @@ namespace Pit.Sim.AI
         /// Mana is scarce, so a skill that costs some at its known level and is a buff and nothing more
         /// (ExclusiveEffects.IsBuffOnly) waits until the character has a target to attack or a living enemy is near
         /// (DecisionContext.IsEnemyNear) that it doesn't spare: while DecisionContext.SparesCalm nobody but calm ones is near.
-        /// Every other skill is worth its mana, a healing over time too: it is wanted only by the wounded (DecisionContext.WantsEffect).
+        /// One that costs mana and restores it to an ally waits while the character is below its own mana threshold. Every other skill is
+        /// worth its mana, a healing over time too: it is wanted only by the wounded (DecisionContext.WantsEffect).
         /// </summary>
         private bool IsWorthItsMana(Entity character, Entity target, ref SkillBlob skill, ref DecisionContext context)
         {
-            if (target != Entity.Null || (context.IsEnemyNear && !context.SparesCalm))
+            bool givesMana = skill.Target == SkillTarget.Ally && skill.RestoresMana;
+            if (!givesMana && (target != Entity.Null || (context.IsEnemyNear && !context.SparesCalm)))
             {
                 return true;
             }
 
             ref var level = ref skill.AtLevel(context.Levels.LevelOf(character, ref skill));
+            if (givesMana)
+            {
+                return level.ManaCost == 0 || !context.IsBelowManaThreshold(character);
+            }
+
             return level.ManaCost == 0 || context.HealsOverTime(skill.EffectId) || !default(ExclusiveEffects).IsBuffOnly(ref skill, ref level, ref context.Content.Value);
         }
 
@@ -418,11 +427,13 @@ namespace Pit.Sim.AI
 
         /// <summary>
         /// A Group skill is worth using when it is worth using on the character itself or on any other member of its group
-        /// that it would reach (GroupReach, as SkillHits collects them); see IsWanted.
+        /// that it would reach (GroupReach, as SkillHits collects them); see IsWanted. One that asks for several in need
+        /// (SkillBlob.LeastInNeed) is when so many of them are below their own heal thresholds.
         /// </summary>
         private bool IsWantedByGroup(Entity character, ref SkillBlob skill, int level, ref DecisionContext context)
         {
-            if (IsWanted(character, ref skill, level, ref context))
+            int missing = skill.LeastInNeed - (IsInNeed(character, ref skill, level, ref context) ? 1 : 0);
+            if (missing <= 0)
             {
                 return true;
             }
@@ -440,7 +451,10 @@ namespace Pit.Sim.AI
             for (int i = 0; i < members.Length; i++)
             {
                 var member = members[i].Character;
-                if (member != character && reach.Reaches(body, context.LocationIndex, member, range) && IsWanted(member, ref skill, level, ref context))
+                if (member != character
+                    && reach.Reaches(body, context.LocationIndex, member, range)
+                    && IsInNeed(member, ref skill, level, ref context)
+                    && --missing <= 0)
                 {
                     return true;
                 }
@@ -449,10 +463,17 @@ namespace Pit.Sim.AI
             return false;
         }
 
+        /// <summary>Whether the unit counts for a Group skill: below its heal threshold for one that asks for several, else IsWanted.</summary>
+        private bool IsInNeed(Entity unit, ref SkillBlob skill, int level, ref DecisionContext context)
+        {
+            return skill.LeastInNeed > 1 ? context.IsBelowHealThreshold(unit) : IsWanted(unit, ref skill, level, ref context);
+        }
+
         /// <summary>
         /// Of the members of the character's group (itself included) in range and alive here (GroupReach) that the skill is
-        /// worth using on (IsWanted, so a heal by each one's own threshold): the one with the lowest health share (HealthShares)
-        /// for a skill that heals, at once or over time, the first in the group's order for one that doesn't.
+        /// worth using on (IsWanted, so a heal or a gift of mana by each one's own threshold) and that may get it (not one who knows a
+        /// skill with SkillBlob.SkipsItsKnowers): the one with the lowest health share (HealthShares) for a skill that heals, at once or
+        /// over time, with the lowest mana share (ManaShares) for one that restores mana, the first in the group's order for any other.
         /// </summary>
         private bool TryFindAllyInNeed(Entity character, ref SkillBlob skill, int level, ref DecisionContext context, out Entity ally)
         {
@@ -464,7 +485,8 @@ namespace Pit.Sim.AI
             }
 
             var reach = context.Reach;
-            var shares = context.HealthShares;
+            var healthShares = context.HealthShares;
+            var manaShares = context.ManaShares;
             float range = context.ReachOf(character, ref skill, level).Range;
             var body = context.Body(character);
             var members = context.GroupEntries[group];
@@ -475,10 +497,11 @@ namespace Pit.Sim.AI
                 var member = members[i].Character;
                 if (reach.Reaches(body, context.LocationIndex, member, range)
                     && IsWanted(member, ref skill, level, ref context)
-                    && (ally == Entity.Null || shares.IsLower(member, ally)))
+                    && !(skill.SkipsItsKnowers && context.Levels.Knows(member, skill.Id))
+                    && (ally == Entity.Null || (heals ? healthShares.IsLower(member, ally) : manaShares.IsLower(member, ally))))
                 {
                     ally = member;
-                    isSearching = heals;
+                    isSearching = heals || skill.RestoresMana;
                 }
             }
 

@@ -651,6 +651,15 @@ namespace Pit.Tests.UI
             AssertLines(_facts.Skill(Id("renewal"), 3), "Restores 49% of magic attack as health every 2\u00A0s", "Duration 12 s", "Range 5", "Costs 5 mana", "Cast 0.4 s", "Cooldown 3 s");
         }
 
+        /// <summary>Points of mana alone, and beside a share of the maximum, as a heal's parts are.</summary>
+        [Test]
+        public void ManaRestore_Points()
+        {
+            AssertLines(_facts.Skill(Id("mana_transfer"), 1), "Restores 20 mana", "Range 5", "Costs 10 mana", "Cooldown 10 s");
+            AssertLines(_facts.Skill(Id("mana_transfer"), 2), "Restores 30 mana", "Range 5", "Costs 15 mana", "Cooldown 10 s");
+            AssertLines(_facts.Skill(Id("deep_draught")), "Restores 20% of maximum mana and 5 mana", "Cooldown 30 s");
+        }
+
         [Test]
         public void Passive_HealDealt_NamedByItsStatLine()
         {
@@ -1088,6 +1097,8 @@ namespace Pit.Tests.UI
                 ManaPercent = 20,
                 Raises = { new SkillLevelDefinition { CooldownTicks = 300, HealPercent = 10, ManaPercent = 25 } },
             });
+            content.Skills.Add(new SkillDefinition { Key = "deep_draught", Target = SkillTarget.Self, CooldownTicks = 300, ManaPercent = 20, ManaAmount = 5 });
+            new ManaTransferContent().Add(content);
             content.Skills.Add(new SkillDefinition { Key = "mend", Target = SkillTarget.Self, CooldownTicks = 300, HealPercent = 10, HealAmount = 5 });
             content.Skills.Add(new SkillDefinition { Key = "full_heal", Target = SkillTarget.Self, CooldownTicks = 300, HealPercent = 10, HealAmount = 5, HealMagicPercent = 150 });
             content.Skills.Add(new SkillDefinition

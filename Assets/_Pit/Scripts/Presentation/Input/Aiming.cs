@@ -63,6 +63,9 @@ namespace Pit.Presentation.Input
         /// <summary>Whom the aimed skill is for; once the aiming is over, the last one's.</summary>
         public SkillTarget Target { get; private set; }
 
+        /// <summary>The aimed skill is never used on one who knows it (SkillBlob.SkipsItsKnowers); once the aiming is over, the last one's.</summary>
+        public bool SkipsItsKnowers { get; private set; }
+
         /// <summary>
         /// Whether there is still something to aim at: for a skill that raises, while a body lies here that can be raised; any other
         /// is aimed with nobody near too, since units move. Read only while <see cref="IsOn"/>.
@@ -153,6 +156,7 @@ namespace Pit.Presentation.Input
             SkillId = aimed.Id;
             Kind = KindOf(ref aimed);
             Target = aimed.Target;
+            SkipsItsKnowers = aimed.SkipsItsKnowers;
             _seen = seen;
             _group = _watched.Group;
             // From here on a click is this aiming's.

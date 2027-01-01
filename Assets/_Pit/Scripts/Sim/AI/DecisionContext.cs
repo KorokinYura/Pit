@@ -174,6 +174,9 @@ namespace Pit.Sim.AI
         /// <summary>Which of two members a heal goes to first, from this context's lookups.</summary>
         public HealthShares HealthShares => new HealthShares(Healths, Stats, PersistentIds);
 
+        /// <summary>Which of two members a gift of mana goes to first, from this context's lookups.</summary>
+        public ManaShares ManaShares => new ManaShares(Manas, Stats, PersistentIds);
+
         public UnitBody Body(Entity unit)
         {
             return new UnitBody(Transforms[unit].Position.xy, Radii[unit].Value);
@@ -229,7 +232,8 @@ namespace Pit.Sim.AI
                 return false;
             }
 
-            return (long)Manas[unit].Current * 100 < (long)Stats[unit].Value.MaxMana * ManaThresholds[unit].Percent;
+            // Read in place: the indexer would copy the whole StatBlock.
+            return (long)Manas[unit].Current * 100 < (long)Stats.GetRefRO(unit).ValueRO.Value.MaxMana * ManaThresholds[unit].Percent;
         }
 
         /// <summary>

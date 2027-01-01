@@ -116,10 +116,11 @@ namespace Pit.Sim.Combat
             return (int)math.max((long)maximum * percent / 100, atLeast);
         }
 
-        /// <summary>maxMana * manaPercent / 100, at least 1 for a skill that restores mana; 0 for one that doesn't.</summary>
-        public int CalculateManaRestore(int maxMana, int manaPercent)
+        /// <summary>maxMana * manaPercent / 100 + manaAmount, at least 1 for a skill that restores mana; 0 for one that doesn't.</summary>
+        public int CalculateManaRestore(int maxMana, int manaPercent, int manaAmount)
         {
-            return manaPercent > 0 ? (int)math.clamp((long)maxMana * manaPercent / 100, 1L, int.MaxValue) : 0;
+            bool restores = manaPercent > 0 || manaAmount > 0;
+            return restores ? (int)math.clamp((long)maxMana * manaPercent / 100 + manaAmount, 1L, int.MaxValue) : 0;
         }
 
         /// <summary>

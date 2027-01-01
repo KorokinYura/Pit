@@ -24,7 +24,7 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 - **Stronger heals** (`HealDealt`, percent; only modifiers give it): they raise the part from magic attack alone, so no potion and no Second wind. **[builder]**
 - Defense doesn't lower a heal; it has no crit and no spread.
 - **Automatic heals follow the heal threshold of the unit to be healed**, not the user's. **[Yura]** A looped mana potion follows its owner's mana threshold **[Yura]**, a skill that restores mana the threshold of the unit it restores.
-- On autobattle a heal for one ally takes the most wounded one in range below its own threshold **[Yura]**; nobody walks to a wounded member out of range. Healing over time does the same among those who hold no such effect yet **[Yura]**, whoever cast it and at whatever level. Any other skill for one ally takes the first in the group's order that needs it.
+- On autobattle a heal for one ally takes the most wounded one in range below its own threshold **[Yura]**; nobody walks to a wounded member out of range. Healing over time does the same among those who hold no such effect yet **[Yura]**, whoever cast it and at whatever level. A gift of mana goes to the lowest share of mana instead (see skills, Mana). Any other skill for one ally takes the first in the group's order that needs it.
 - By hand the player picks the member, also one at full health; the character walks to one out of range. **[Yura]**
 
 ## Buffs and debuffs
