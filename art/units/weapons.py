@@ -142,7 +142,11 @@ class _RoundShield:
 
     def planks(self, p, x, y):
         """The texture: a dark gap between the planks."""
-        return -.20 * (np.abs(np.mod(((p - self.center) @ self.axes)[..., 0] + 1.7, 3.4) - 1.7) > 1.25)
+        return -.20 * (np.abs(np.mod(self.flat(p)[..., 0] + 1.7, 3.4) - 1.7) > 1.25)
+
+    def flat(self, p):
+        """A texture's points in the shield's own space."""
+        return (p - self.center) @ self.axes
 
     def _out(self, p):
         return np.sqrt(p[..., 0] ** 2 + p[..., 1] ** 2)

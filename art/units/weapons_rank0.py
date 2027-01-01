@@ -79,21 +79,39 @@ def greywatch_bow(figure, side):
 
 
 def militia_shield(figure, side):
-    """The village's planks painted blue, a white band across them, a bronze rim."""
+    """As the militia's jackets: blue cloth quilted over the planks, a bronze rim and boss."""
     shield = _RoundShield(figure, 8.6)
     put = shield.put
-    band = both(shield.dish(.35), lambda p: np.abs(p[..., 0] * .5 + p[..., 1] * .87) - 1.9)
-    return figure.settle([Part("blue", put(shield.dish()), "OffHand", bias=.02, texture=shield.planks), Part("arms_white", put(band), "OffHand", bias=-.12, is_lined=False, texture=shield.planks),
-                          Part("bronze", put(shield.rim), "OffHand"), Part("bronze", put(ellipsoid((0, 0, .7), (2.8, 2.8, 2.4))), "OffHand", bias=.12)])
+
+    def quilt(p, x, y):
+        q = shield.flat(p)
+        return -.22 * (np.minimum(np.abs(np.mod(q[..., 0] + q[..., 1] + 2.1, 4.2) - 2.1), np.abs(np.mod(q[..., 0] - q[..., 1] + 2.1, 4.2) - 2.1)) < .5)
+    return figure.settle([Part("blue", put(shield.dish()), "OffHand", bias=.02, texture=quilt), Part("bronze", put(shield.rim), "OffHand"),
+                          Part("bronze", put(ellipsoid((0, 0, .7), (2.8, 2.8, 2.4))), "OffHand", bias=.12)])
+
+
+def boarhide_shield(figure, side):
+    """A boar's hide stretched over the wood: bristles round the rim, two belts crossed under an iron boss."""
+    shield = _RoundShield(figure, 8.8)
+    put = shield.put
+    belts = both(shield.dish(.4), lambda p: np.minimum(np.abs(p[..., 0] + p[..., 1]), np.abs(p[..., 0] - p[..., 1])) * .71 - .9)
+    tufts = lambda p: shield.rim(p) - .3 * np.sin(np.arctan2(p[..., 1], p[..., 0]) * 12)
+    return figure.settle([Part("leather", put(shield.dish()), "OffHand", bias=.14), Part("leather_dark", put(belts), "OffHand", bias=-.06, is_lined=False),
+                          Part("boar_bristle", put(tufts), "OffHand", bias=.08),
+                          Part("steel", put(ellipsoid((0, 0, .8), (3.0, 3.0, 2.6))), "OffHand")])
 
 
 def greywatch_shield(figure, side):
-    """Dark steel all over, a gold rim, a gold cross under the boss."""
+    """As the castle's plate: dark steel plates nailed side by side in a steel rim, a thin gold line across them."""
     shield = _RoundShield(figure, 9.0)
     put = shield.put
-    cross = both(shield.dish(.4), lambda p: np.minimum(np.abs(p[..., 0]), np.abs(p[..., 1])) - .8)
-    return figure.settle([Part("castle_steel", put(shield.dish()), "OffHand", bias=-.10), Part("gold", put(cross), "OffHand", bias=-.12, is_lined=False),
-                          Part("gold", put(shield.rim), "OffHand", bias=-.1), Part("castle_steel", put(ellipsoid((0, 0, .9), (3.1, 3.1, 2.8))), "OffHand", bias=.2)])
+
+    def seams(p, x, y):
+        q = shield.flat(p)
+        return -.40 * (np.abs(np.mod(np.arctan2(q[..., 1], q[..., 0]), np.pi / 3) - np.pi / 6) * np.hypot(q[..., 0], q[..., 1]) < .75)
+    line = both(shield.dish(.4), lambda p: np.abs(np.hypot(p[..., 0], p[..., 1]) - 7.2) - .6)
+    return figure.settle([Part("castle_steel", put(shield.dish()), "OffHand", bias=.06, texture=seams), Part("gold", put(line), "OffHand", bias=-.05, is_lined=False),
+                          Part("castle_steel", put(shield.rim), "OffHand", bias=-.04), Part("castle_steel", put(ellipsoid((0, 0, .9), (3.3, 3.3, 3.0))), "OffHand", bias=.24)])
 
 
 def ash_staff(figure, side):
@@ -167,4 +185,4 @@ _TWO, _STAFF, _BOW, _SHIELD = (("two_handed",), ()), (("staff",), ()), (("bow",)
 HELD = {draw.__name__: (draw, *sets) for sets, drawers in (
     (_ONE, (hatchet, militia_sword, militia_axe, ash_staff, greywatch_sword, greywatch_axe, greywatch_staff)),
     (_TWO, (notched_greatsword, felling_axe, militia_greatsword, militia_great_axe, greywatch_greatsword, greywatch_great_axe)),
-    (_STAFF, (tall_ash_staff, greywatch_tall_staff)), (_BOW, (hunting_bow, greywatch_bow)), (_SHIELD, (militia_shield, greywatch_shield))) for draw in drawers}
+    (_STAFF, (tall_ash_staff, greywatch_tall_staff)), (_BOW, (hunting_bow, greywatch_bow)), (_SHIELD, (militia_shield, boarhide_shield, greywatch_shield))) for draw in drawers}
