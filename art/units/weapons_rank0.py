@@ -160,11 +160,44 @@ def greywatch_tall_staff(figure, side):
                                 ("gem_green", ellipsoid((0, 24, .5), (2.5 + glow * .5, 4.4 + glow * .5, 2.4 + glow * .5)), .2 + glow * .5, True)])
 
 
+def _spear_head(metal, low, reach, half_width, edge_bias=.34, flat_bias=-.10):
+    """A leaf on a socket, widest low down, its two edges lighter than its flat."""
+    along = lambda p: np.clip((p[..., 1] - low) / (reach - low), 0, 1)
+    width = lambda p, half: half * np.minimum(.35 + along(p) * 3.0, np.sqrt(np.clip(1.06 - along(p), 0, 1)) * 1.12)
+    leaf = lambda p, half: np.maximum.reduce([(np.abs(p[..., 0]) - width(p, half)) * .8, np.abs(p[..., 2]) - .9, low - p[..., 1], p[..., 1] - reach])
+    flat = lambda p: np.maximum(leaf(p, half_width - .9) - .2, np.abs(p[..., 2]) - 1.2)
+    return [(metal, lambda p: leaf(p, half_width), edge_bias, True), (metal, flat, flat_bias, False)]
+
+
+def _spear(figure, side, haft, head, *bindings):
+    """Its foot is on the ground when it is held upright beside the body."""
+    return _held(figure, side, [_haft(haft, -19.4, 21, 1.15), *bindings, *head])
+
+
+def old_spear(figure, side):
+    """A worn ash pole, a dull iron point tied on with cord."""
+    return _spear(figure, side, "wood", _spear_head("mail", 20.4, 30, 2.5), ("cord", capsule((0, 18.4, 0), (0, 20.8, 0), 1.55), -.1, True))
+
+
+def militia_spear(figure, side):
+    return _spear(figure, side, "wood", _spear_head("bronze", 20.4, 31.4, 2.7), ("bronze", capsule((0, 18.6, 0), (0, 21.4, 0), 1.6), .05, True), _cloth(-3, 3, 1.4),
+                  ("blue", capsule((0, 17.6, 0), (0, 18.6, 0), 1.7), .06, True))
+
+
+def greywatch_spear(figure, side):
+    """A long winged point."""
+    wings = chain([(-4.4, 21.6, 0), (-2, 19.8, 0), (2, 19.8, 0), (4.4, 21.6, 0)], [.6, 1.1, 1.1, .6])
+    return _spear(figure, side, "leather_dark", _spear_head("castle_steel", 21, 33.4, 3.0, .34, -.14), ("gold", wings, .08, True), ("gold", capsule((0, 17.4, 0), (0, 18.4, 0), 1.8), .08, True),
+                  ("gold", capsule((0, -20, 0), (0, -17.6, 0), 1.6), .08, True))
+
+
+
 _ONE = (ONE_HAND, ("one_handed", "dual"))
 _TWO, _STAFF, _BOW, _SHIELD = (("two_handed",), ()), (("staff",), ()), (("bow",), ()), ((), ("one_handed", "spear_shield"))
+_SPEAR = (("spear", "spear_shield"), ())
 
 # As weapons.HELD: item: (drawer, the sets in the leading hand, the sets in the other hand)
 HELD = {draw.__name__: (draw, *sets) for sets, drawers in (
     (_ONE, (hatchet, militia_sword, militia_axe, ash_staff, greywatch_sword, greywatch_axe, greywatch_staff)),
     (_TWO, (notched_greatsword, felling_axe, militia_greatsword, militia_great_axe, greywatch_greatsword, greywatch_great_axe)),
-    (_STAFF, (tall_ash_staff, greywatch_tall_staff)), (_BOW, (hunting_bow, greywatch_bow)), (_SHIELD, (militia_shield, greywatch_shield))) for draw in drawers}
+    (_SPEAR, (old_spear, militia_spear, greywatch_spear)), (_STAFF, (tall_ash_staff, greywatch_tall_staff)), (_BOW, (hunting_bow, greywatch_bow)), (_SHIELD, (militia_shield, greywatch_shield))) for draw in drawers}

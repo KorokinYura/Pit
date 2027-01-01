@@ -169,6 +169,16 @@ def burst(seed, count, palette, spread, frames, size, pivot, back, fall=0.2, big
     return sheet
 
 
+def sparks():
+    """What a shield's rim throws up when it stops a blow: a short white flash, hot drops of metal that fly up and to both sides."""
+    sheet = burst(12, 20, ((255, 250, 222), (255, 214, 98), (246, 142, 42)), 3.4, 8, (64, 56), (32, 24), back=.5, fall=.28, big=.25)
+    flash = star(8, AIR[0])
+    for i, frame in enumerate(flash.frames):
+        seen = frame[..., 3] > 0
+        sheet.frames[i][16:48, 16:48][seen] = frame[seen]
+    return sheet
+
+
 def heal():
     """A ring of light that opens at the feet and small crosses that rise around the body."""
     frames = 18
@@ -884,6 +894,7 @@ def sheets():
         "blood_1": burst(21, 18, BLOOD, 2.9, 9, (64, 56), (26, 24), back=0.15),
         "blood_crit": burst(33, 38, BLOOD, 3.7, 10, (88, 64), (36, 26), back=0.15),
         "dust": burst(7, 14, DUST, 2.0, 8, (48, 24), (24, 6), back=0.5, fall=0.12),
+        "block_sparks": sparks(),
         "heal": heal(),
         "poison": cloud(),
         "taunt_wave": wave(),
