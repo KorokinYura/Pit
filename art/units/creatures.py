@@ -19,7 +19,7 @@ PAWS = {NEAR: "near paw", FAR_SIDE: "far paw"}      # Part.name
 LEGS = ((FRONT, FAR_SIDE), (HIND, FAR_SIDE), (HIND, NEAR), (FRONT, NEAR))
 # What is painted over the lit pixels: the letters of Beast.paint.
 GLOW = {"o": (236, 120, 84), "O": (255, 96, 48), "Y": (255, 214, 130), "A": (250, 196, 70), "w": (190, 168, 146)}   # eyes
-PAINTS = {"K": (16, 8, 10), "s": (196, 112, 104), **GLOW}
+PAINTS = {"K": (16, 8, 10), "s": (196, 112, 104), "R": (206, 74, 48), **GLOW}
 
 
 # ---------- how they move ----------
