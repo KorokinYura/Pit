@@ -69,9 +69,9 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 - It calms down once it has no target and nobody attacked it for `RetaliationTicks`.
 - **Enemies answer [Yura, for now].** An enemy that was attacked goes for its attacker from any distance and walks home when nobody attacked it for `RetaliationTicks`. It does so only while no character it can reach is in its aggro range.
 - It answers the last one that attacked it. An attacker that fell is forgotten, also after a Rejoin.
-- **Social:** an enemy with a `Clan` comes to help when a character attacks one of the same clan within its `AssistRange`, a passive one too. **[Yura]** The bandits and their archers are one clan.
+- **Social:** an enemy with a `Clan` comes to help when a character attacks one of the same clan within its `AssistRange`, a passive one too. **[Yura]**
 - Only an attack calls, a killing blow too, so a helper calls nobody until it is attacked itself. To the one that comes, a call counts as an attack on itself, but it never takes it off an attacker it already has.
-- The rat is passive and alone, the wolf passive and social, the bandits aggressive and social, the rat king passive. **[Yura]** The viper is passive and alone, the fox passive and social, the big rat aggressive and alone.
+- The rat is passive and alone, the wolf passive and social, the bandits aggressive and social, the rat king passive. **[Yura]**
 - Postponed: fleeing at low health. **[Yura]**
 
 ### Territory
@@ -100,7 +100,6 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 - Each hit is checked as an impact of its own, at the skill level of the start. One that reaches nobody ends the use, so a target that steps out of reach and back is safe from the rest (not one named by hand, nor from a skill's shots).
 - An area around the user and a cone look anew for whoever is in them at each hit; one around a target asks for the target and the range again after its first hit.
 - A shot sends one projectile per hit; of a skill's, only the first once its target is dead or gone.
-- A basic attack with two weapons is two hits too: [dual wield](stats-and-damage.md#dual-wield).
 
 ## Area hits
 
@@ -115,8 +114,6 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 - A use at a place needs nobody there and still costs its mana and cooldown; the place is fixed when the swing starts. An area that only an upgrade gives doesn't make a skill an aimed one. Autobattle and enemies always use a skill on a target.
 
 ## Control effects
-
-How control and taunt look: [interface-and-graphics.md](interface-and-graphics.md), Signs over a head and Hit effects.
 
 Planned: a weapon's on-hit effect with a chance (a dagger that makes a target bleed), by its holder's basic attacks.
 
@@ -250,7 +247,7 @@ Each group has a setting for how its characters on autobattle pick enemies. **[Y
 - The line is asked for only at the swing's start, so a target that steps behind a tree is still hit.
 - A shot by hand goes to the enemy the player picks, walks to it when needed and never takes another one. **[Yura]**
 - **The arrow [Yura].** It leaves at the impact and flies after its target at `ProjectileSpeed`, much faster than anyone walks, through every other unit: nobody walks out of its way. When the target dies or leaves, a basic attack's vanishes, so several archers on one weak enemy waste arrows; a skill's flies on (see Hit timing).
-- Any active skill on an enemy but a toggle may have a `ProjectileSpeed`; keep it well above walking speed, nothing checks that. All arrows from bows share one speed, which Yura set **[Yura]**; the flying spells have their own. Arrows aren't saved.
+- All arrows from bows share one speed, which Yura set **[Yura]**; the flying spells have their own. Arrows aren't saved.
 - **What counts when [Yura]:** the shooter's stats are fixed when the arrow leaves; the target's defense, the spread and the crit are taken at the hit. An arrow whose shooter is dead or gone still hurts, but its kill gives no experience or gold.
 - An archer may shoot point-blank and doesn't run from an enemy that reaches it. **[Yura]**
 - There are physical bows (the archer's) and magic bows; the arcane archer uses either, and a magic one makes its skills stronger by its higher magic attack. **[Yura]** Only bows shoot: a staff's basic attack is melee, and its magic is in its holder's skills. **[Yura]**
