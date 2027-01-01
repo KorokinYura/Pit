@@ -468,7 +468,7 @@ namespace Pit.Tests.UI
             foreach (string value in new[] { "1", "i", "11", "9 / 10", "98 / 105", "A refusal.", "Another refusal." })
             {
                 view.ShowRejection(value);
-                view.ShowCooldown(value, 12);
+                view.ShowCooldown(value);
                 foreach (var text in texts)
                 {
                     text.SetText(value);
@@ -676,7 +676,7 @@ namespace Pit.Tests.UI
             _stage.Refresh();
             var view = _stage.View;
 
-            view.ShowCooldown("Battle Cry", 12);
+            view.ShowCooldown("Battle Cry: 12 s");
 
             Assert.That(view.CooldownLine.activeSelf, Is.True);
             Assert.That(view.CooldownText.text, Is.EqualTo("Battle Cry: 12 s"));
@@ -696,18 +696,18 @@ namespace Pit.Tests.UI
         {
             _stage.Refresh();
             var view = _stage.View;
-            view.ShowCooldown("Battle Cry", 12);
+            view.ShowCooldown("Battle Cry: 12 s");
             float alone = Bounds(view.CooldownLine.transform).yMin;
             view.HideCooldown();
 
             if (isRejectionFirst)
             {
                 view.ShowRejection("A refusal.");
-                view.ShowCooldown("Battle Cry", 12);
+                view.ShowCooldown("Battle Cry: 12 s");
             }
             else
             {
-                view.ShowCooldown("Battle Cry", 12);
+                view.ShowCooldown("Battle Cry: 12 s");
                 view.ShowRejection("A refusal.");
             }
 
@@ -745,7 +745,7 @@ namespace Pit.Tests.UI
                 view.ShowRejection("A refusal.");
             }
 
-            view.ShowCooldown("Battle Cry", 12);
+            view.ShowCooldown("Battle Cry: 12 s");
 
             AssertApart(_stage.Tooltip, view.CooldownLine.transform);
             AssertApart(_stage.Tooltip, view);

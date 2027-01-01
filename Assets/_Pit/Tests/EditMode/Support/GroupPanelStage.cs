@@ -104,7 +104,7 @@ namespace Pit.Tests.Support
                 ItemCategories = new ItemCategories(Assets);
                 StashOrder = new StashOrder(Assets, ItemCategories);
                 ItemOrders = new ItemOrders(Sim.World, Clock, Items);
-                BagUse = new BagUse(new CharacterReads(Sim.World).CreateBar(Selection, Parts.Looks, Assets, Roster), Selection, Aiming, BarOrders);
+                BagUse = new BagUse(new CharacterReads(Sim.World).CreateBar(Selection, Parts.Looks, Assets, Roster), Selection, Aiming, BarOrders, Assets, Rejections);
                 if (hasWindows)
                 {
                     Ui.UseShippedWindows();

@@ -1943,7 +1943,7 @@ namespace Pit.Tests.UI
 
             stage.Tooltip.Show(slot.Rect, slot.Rect, "Name", "Description");
             stage.View.ShowRejection("A refusal.");
-            stage.View.ShowCooldown("Battle Cry", 12);
+            stage.View.ShowCooldown("Battle Cry: 12 s");
 
             foreach (var line in new[] { stage.View.Rejection, stage.View.CooldownLine })
             {

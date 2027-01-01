@@ -1,3 +1,4 @@
+using Pit.Presentation;
 using Pit.Presentation.Follow;
 using Pit.Presentation.Input;
 using Pit.Sim.Content;
@@ -8,7 +9,8 @@ namespace Pit.UI.Inventory
 {
     /// <summary>
     /// The right click on a consumable in a character's bag: that character uses one, whoever is selected, by the rules of a skill bar's
-    /// slot. What can't be used now is sent all the same, for the simulation to say why.
+    /// slot. What only cools down isn't sent: its seconds left are said in the bar's words. What can't be used otherwise is sent all the
+    /// same, for the simulation to say why.
     /// </summary>
     public sealed class BagUse
     {
@@ -16,13 +18,17 @@ namespace Pit.UI.Inventory
         private readonly Selection _selection;
         private readonly Aiming _aiming;
         private readonly CharacterOrders _orders;
+        private readonly ContentAssetIndex _assets;
+        private readonly Rejections _rejections;
 
-        public BagUse(BottomBarReader reader, Selection selection, Aiming aiming, CharacterOrders orders)
+        public BagUse(BottomBarReader reader, Selection selection, Aiming aiming, CharacterOrders orders, ContentAssetIndex assets, Rejections rejections)
         {
             _reader = reader;
             _selection = selection;
             _aiming = aiming;
             _orders = orders;
+            _assets = assets;
+            _rejections = rejections;
         }
 
         /// <summary>
@@ -36,7 +42,11 @@ namespace Pit.UI.Inventory
                 return;
             }
 
-            if (CanAim(character, itemId) && (_selection.Selected == character || _selection.TrySelect(character)))
+            if (TryReadCooling(character, itemId, out var cooling))
+            {
+                _rejections.Say(cooling.DescribeCooldown(_assets.ItemName(itemId)));
+            }
+            else if (CanAim(character, itemId) && (_selection.Selected == character || _selection.TrySelect(character)))
             {
                 _aiming.BeginFromBag(character, itemId);
             }
@@ -44,6 +54,12 @@ namespace Pit.UI.Inventory
             {
                 _orders.UseBagItem(character, itemId, default);
             }
+        }
+
+        /// <summary>Whether it only cools down for a character that could use it, as <see cref="BottomBarController.UseSlot"/> asks of a slot.</summary>
+        private bool TryReadCooling(Entity character, ContentId itemId, out BottomBarSlot item)
+        {
+            return _reader.TryReadItem(character, itemId, out item) && item.SecondsLeft > 0 && !item.IsBlocked && _orders.TakesOrders(character);
         }
 
         /// <summary>Whether it is used by pointing, and would be used at once.</summary>

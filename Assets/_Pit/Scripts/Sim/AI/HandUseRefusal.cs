@@ -93,7 +93,7 @@ namespace Pit.Sim.AI
         public const string NoPlace = "Nothing to aim at.";
 
         /// <summary>
-        /// The skill cools down: mostly a use from the bag, as the bar says so itself for its slots. Or an aimed one comes with
+        /// The skill cools down, which the bar and the bag mostly say themselves, with the seconds left. Or an aimed one comes with
         /// nothing named: its slot was pressed while the bar showed it as not usable.
         /// </summary>
         public const string NotReady = "Not ready yet.";
