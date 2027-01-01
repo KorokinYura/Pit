@@ -48,6 +48,7 @@ using Pit.UI.Stash;
 using Pit.UI.Stats;
 using Pit.UI.Tavern;
 using Pit.UI.Training;
+using Pit.UI.Wiki;
 using Pit.UI.Windowing;
 using Unity.Collections;
 using Unity.Entities;
@@ -309,6 +310,13 @@ namespace Pit.Tests.Presentation
         public void ShopFrame_WithListsOnEveryTab_LeavesStateHash()
         {
             Assert.That(RunShop(withReads: true), Is.EqualTo(RunShop(withReads: false)));
+        }
+
+        /// <summary>The wiki opened, closed, searched and read, "Show all" on and off, while a group fights in the field: nothing changes.</summary>
+        [Test]
+        public void WikiFrame_ListSearchAndPage_LeavesStateHash()
+        {
+            Assert.That(RunWiki(withReads: true), Is.EqualTo(RunWiki(withReads: false)));
         }
 
         /// <summary>
@@ -1092,6 +1100,69 @@ namespace Pit.Tests.Presentation
             {
                 Assert.That(view, Is.Not.Null, "the quests window opened");
                 Assert.That(wasMarked, Is.True, "the mark showed with the window closed");
+            }
+
+            return new SimStateHasher().Hash(sim);
+        }
+
+        private ulong RunWiki(bool withReads)
+        {
+            using var sim = new SimTestWorld(seed: 3);
+            using var rig = new PresentationRig();
+            using var stage = new UiStage();
+            stage.UseShippedWindows();
+            var builder = new GameContainer(sim, rig, stage).Builder;
+            using var container = builder.Build();
+            var loops = container.Resolve<IReadOnlyList<ILateTickable>>();
+            var loop = loops.OfType<PresentationLoop>().Single();
+            var uiLoop = loops.OfType<UiLoop>().Single();
+            sim.SendGroup(sim.CreateGroup(sim.Hire("hero", "warrior")), "field");
+            sim.Observe(Entity.Null);
+            var windows = container.Resolve<WindowStack>();
+            var knowledge = container.Resolve<WikiKnowledge>();
+            WikiView? view = null;
+            bool hadPage = false;
+            for (int tick = 0; tick < Ticks; tick++)
+            {
+                sim.Tick();
+                if (!withReads)
+                {
+                    continue;
+                }
+
+                loop.LateTick();
+                uiLoop.LateTick();
+                if (tick % 50 == 0)
+                {
+                    windows.Toggle(WindowId.Wiki);
+                    if (view == null)
+                    {
+                        view = stage.Canvas.GetComponentInChildren<WikiView>();
+                    }
+
+                    knowledge.CanShowAll = tick >= Ticks / 2;
+                }
+                else if (windows.IsOpen(WindowId.Wiki))
+                {
+                    if (tick % 7 == 0)
+                    {
+                        view!.ShowAll.onClick.Invoke();
+                    }
+
+                    view!.Enemies.Search.Field.text = tick % 20 < 5 ? "rat" : "";
+                    var rows = view.Enemies.Rows.Where(row => row.gameObject.activeSelf && row.Button.interactable).ToArray();
+                    if (rows.Length > 0)
+                    {
+                        rows[tick % rows.Length].Button.onClick.Invoke();
+                    }
+
+                    hadPage |= view.Details.gameObject.activeSelf;
+                }
+            }
+
+            if (withReads)
+            {
+                Assert.That(hadPage, Is.True, "an enemy's page was shown");
             }
 
             return new SimStateHasher().Hash(sim);

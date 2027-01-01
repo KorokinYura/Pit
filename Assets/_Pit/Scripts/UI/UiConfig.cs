@@ -246,6 +246,13 @@ namespace Pit.UI
         [Min(1)]
         public int QuestRows = 11;
 
+        [Header("Wiki window")]
+        [Tooltip("A name that leads to an open entry (manifest wiki.link); under the pointer it has the chosen color.")]
+        public Color LinkColor;
+        [Tooltip("The enemies list's rows shown at once, scrolled by whole rows (manifest wiki.enemies.list.rows); only these rows have views.")]
+        [Min(1)]
+        public int WikiEnemyRows = 15;
+
         [Header("Forge window")]
         [Tooltip("The forge's recipe list's rows shown at once, scrolled by whole rows (manifest forge.craft.list.rows); only these rows have views.")]
         [Min(1)]

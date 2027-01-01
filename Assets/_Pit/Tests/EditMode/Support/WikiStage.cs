@@ -5,7 +5,6 @@ using Pit.ContentAssets;
 using Pit.Presentation;
 using Pit.Presentation.Roster;
 using Pit.Sim.Content;
-using Pit.Sim.Discovery;
 using Pit.Sim.Quests;
 using Pit.UI.Common;
 using Pit.UI.Wiki;
@@ -30,6 +29,7 @@ namespace Pit.Tests.Support
             Sim = new SimTestWorld(content, decisions: false, ticks: 1, startLocation: startLocation);
             try
             {
+                Player = new TestDiscoveries(Sim);
                 var assets = new ContentAssetIndex(CreateCatalog(content));
                 Recipes = new KnownRecipes(Sim.World);
                 Quests = new QuestsReader(Sim.World, assets);
@@ -45,6 +45,8 @@ namespace Pit.Tests.Support
         }
 
         public SimTestWorld Sim { get; }
+
+        private TestDiscoveries Player { get; } = null!;
 
         public KnownRecipes Recipes { get; } = null!;
 
@@ -62,31 +64,18 @@ namespace Pit.Tests.Support
             Knowledge.Read();
         }
 
-        public void Meet(string enemy, int kills = 0)
-        {
-            Buffer<MetEnemy>().Add(new MetEnemy { EnemyId = new ContentId(enemy), Kills = kills });
-        }
+        public void Meet(string enemy, int kills = 0) => Player.Meet(enemy, kills);
 
-        public void FindDrop(string enemy, string item)
-        {
-            Buffer<FoundDrop>().Add(new FoundDrop { EnemyId = new ContentId(enemy), ItemId = new ContentId(item) });
-        }
+        public void FindDrop(string enemy, string item) => Player.FindDrop(enemy, item);
 
-        public void FindItem(string item)
-        {
-            Buffer<FoundItem>().Add(new FoundItem { ItemId = new ContentId(item) });
-        }
+        public void FindItem(string item) => Player.FindItem(item);
 
         public DynamicBuffer<ActiveQuest> TakenQuests => Buffer<ActiveQuest>();
 
         public DynamicBuffer<CompletedQuest> CompletedQuests => Buffer<CompletedQuest>();
 
         /// <summary>The singleton buffer, for writing.</summary>
-        public DynamicBuffer<T> Buffer<T>() where T : unmanaged, IBufferElementData
-        {
-            using var query = Sim.EntityManager.CreateEntityQuery(ComponentType.ReadWrite<T>());
-            return query.GetSingletonBuffer<T>();
-        }
+        public DynamicBuffer<T> Buffer<T>() where T : unmanaged, IBufferElementData => Player.Buffer<T>();
 
         public void Dispose()
         {

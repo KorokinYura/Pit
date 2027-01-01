@@ -23,6 +23,7 @@ using Pit.UI.Tavern;
 using Pit.UI.TopBar;
 using Pit.UI.Training;
 using Pit.UI.Village;
+using Pit.UI.Wiki;
 using Pit.UI.Windowing;
 using UnityEngine;
 using UnityEngine.UI;
@@ -99,6 +100,10 @@ namespace Pit.UI
             builder.Register<NpcTalk>(Lifetime.Singleton);
             builder.Register<NpcWindowFactory>(Lifetime.Singleton).As<IWindowFactory>();
             builder.Register<NpcTalks>(Lifetime.Singleton);
+            builder.Register<WikiFacts>(Lifetime.Singleton);
+            builder.Register<WikiKnowledge>(Lifetime.Singleton);
+            builder.Register<EnemyNumbersReader>(Lifetime.Singleton);
+            builder.Register<WikiWindowFactory>(Lifetime.Singleton).As<IWindowFactory>();
             builder.Register<ForgeWindowFactory>(Lifetime.Singleton).As<IWindowFactory>();
             builder.Register<TavernWindowFactory>(Lifetime.Singleton).As<IWindowFactory>();
             // The game settings window: its lines over the live settings and the defaults; the settings store, the

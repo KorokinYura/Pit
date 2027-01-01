@@ -27,6 +27,7 @@ using Pit.UI.Stash;
 using Pit.UI.Stats;
 using Pit.UI.Tavern;
 using Pit.UI.TopBar;
+using Pit.UI.Wiki;
 using Pit.UI.Windowing;
 using TMPro;
 using Unity.Entities;
@@ -348,11 +349,12 @@ namespace Pit.Tests.UI
         {
             var place = JObject.Parse(File.ReadAllText("Assets/_Pit/Art/UI/ui.manifest.json"))["stats"]!["autoAttack"]!;
             var sprites = place["sprites"]!.Select(name => (string)name!).ToArray();
-            var windows = new[] { WindowId.Stats, WindowId.Settings };
+            var wikiLabel = JObject.Parse(File.ReadAllText("Assets/_Pit/Art/UI/ui.manifest.json"))["wiki"]!["showAll"]!;
+            var windows = new[] { WindowId.Stats, WindowId.Settings, WindowId.Wiki };
             var prefabs = Config().WindowPrefabs.Where(window => windows.Contains(window.Id)).ToArray();
             Assert.That(prefabs, Has.Length.EqualTo(windows.Length), "precondition");
             var boxes = prefabs.SelectMany(window => window.Prefab.GetComponentsInChildren<CheckBox>(true)).ToArray();
-            Assert.That(boxes, Has.Length.EqualTo(3), "the stats window's two and the settings' template");
+            Assert.That(boxes, Has.Length.EqualTo(4), "the stats window's two, the settings' template and the wiki's");
             foreach (var box in boxes)
             {
                 Assert.That(new[] { box.Off, box.OffHover, box.OffDisabled, box.On, box.OnHover, box.OnDisabled }.Select(sprite => sprite.name), Is.EqualTo(sprites), box.name);
@@ -360,7 +362,9 @@ namespace Pit.Tests.UI
 
                 var label = box.GetComponentInChildren<TMP_Text>(true);
                 Assert.That(label.raycastTarget, Is.True, box.name);
-                Assert.That(label.rectTransform.anchoredPosition.x, Is.EqualTo((float)place["label"]!["x"]!), box.name);
+                // The wiki's own block has its label nearer.
+                float labelX = box.name == "ShowAll" ? (float)wikiLabel["label"]!["x"]! - (float)wikiLabel["box"]!["x"]! : (float)place["label"]!["x"]!;
+                Assert.That(label.rectTransform.anchoredPosition.x, Is.EqualTo(labelX), box.name);
                 float boxRight = box.image.rectTransform.anchoredPosition.x + box.image.rectTransform.rect.width;
                 Assert.That(label.rectTransform.anchoredPosition.x + label.raycastPadding.x, Is.EqualTo(boxRight), box.name);
             }
@@ -679,6 +683,130 @@ namespace Pit.Tests.UI
             Assert.That(Place(view.RewardTemplate.Mark.rectTransform), Is.EqualTo(new Rect(2f, 2f, 32f, 32f)), "over the slot's back");
             var indent = (float)((JArray)details["column"]!).Single(part => (string)part["part"]! == "objectives")["indent"]!;
             Assert.That(Place((RectTransform)view.LineTemplate.transform).x, Is.EqualTo(indent));
+        }
+
+        /// <summary>The wiki window's size, its counts and steps, the texts it never cuts or reads as markup (manifest wiki).</summary>
+        [Test]
+        public void WikiWindow_IsShipped()
+        {
+            var config = Config();
+            var prefab = config.WindowPrefabs.Single(window => window.Id == WindowId.Wiki).Prefab;
+            var view = prefab.GetComponent<WikiView>();
+            var wiki = JObject.Parse(File.ReadAllText("Assets/_Pit/Art/UI/ui.manifest.json"))["wiki"]!;
+            var list = wiki["enemies"]!["list"]!;
+            var column = view.Details;
+
+            Assert.That(view.Frame, Is.SameAs(prefab));
+            Assert.That(((RectTransform)prefab.transform).rect.size, Is.EqualTo(new Vector2((float)wiki["w"]!, (float)wiki["h"]!)));
+            Assert.That(prefab.Title.text, Is.EqualTo((string)wiki["title"]!));
+            Assert.That(view.TabLabels.Select(label => label.text), Is.EqualTo(new[] { (string)wiki["tabs"]!["labels"]![0]! }), "the items' comes with its tab");
+            Assert.That((view.ShowAllLabel.text, view.ShowAll.gameObject.activeSelf), Is.EqualTo(((string)wiki["showAll"]!["label"]!["text"]!, false)));
+            Assert.That(config.WikiEnemyRows, Is.EqualTo((int)list["rows"]!));
+            Assert.That(view.Enemies.Pitch, Is.EqualTo((float)list["row"]!["pitch"]!));
+            Assert.That(view.Enemies.Scroll.Step, Is.EqualTo(view.Enemies.Pitch));
+            Assert.That(view.Enemies.Empty.text, Is.EqualTo((string)list["empty"]!["text"]!));
+            Assert.That(view.Nothing.text, Is.EqualTo((string)wiki["nothingChosen"]!["texts"]![0]!));
+            var link = wiki["link"]!["color"]!.Select(part => (byte)part!).ToArray();
+            Assert.That((Color32)config.LinkColor, Is.EqualTo(new Color32(link[0], link[1], link[2], 255)));
+
+            Assert.That((column.LineHeight, column.Scroll.Step), Is.EqualTo(((float)wiki["enemies"]!["details"]!["step"]!, column.LineHeight)));
+            Assert.That(column.TextLift, Is.EqualTo(2f), "a 16 px text over a 12 px line");
+            Assert.That(column.HeaderLines, Is.EqualTo((int)wiki["header"]!["lines"]!));
+            Assert.That((column.DropColumns, column.DropPitch, column.GridLines), Is.EqualTo(((int)wiki["drops"]!["columns"]!, (float)wiki["drops"]!["pitchX"]!, (int)wiki["drops"]!["lines"]!)));
+            Assert.That((column.SlotColumns, column.SlotPitch, column.GridLines), Is.EqualTo(((int)wiki["rare"]!["columns"]!, (float)wiki["rare"]!["pitchX"]!, (int)wiki["rare"]!["lines"]!)));
+            Assert.That(new Component[] { view.Enemies.RowTemplate, column.HeaderTemplate, column.LineTemplate, column.DropTemplate, column.SlotTemplate }.Any(template => template.gameObject.activeSelf), Is.False);
+            Assert.That(view.Enemies.Scroll.verticalScrollbarVisibility, Is.EqualTo(ScrollRect.ScrollbarVisibility.Permanent));
+            Assert.That(column.Scroll.verticalScrollbarVisibility, Is.EqualTo(ScrollRect.ScrollbarVisibility.AutoHide), "shown only while the column is longer");
+
+            var page = view.EnemyPage;
+            var head = wiki["enemyHead"]!;
+            Assert.That((page.HeadLines, page.Floor), Is.EqualTo(((int)head["lines"]!, (float)head["picture"]!["floor"]!)));
+            Assert.That(page.StatLabels.Select(label => label.text), Is.EqualTo(head["stats"]!["labels"]!.Select(label => (string)label!)));
+            Assert.That(page.StatValues, Has.Length.EqualTo(page.StatLabels.Length));
+            Assert.That(page.Behavior.textWrappingMode, Is.EqualTo(TextWrappingModes.Normal));
+            foreach (var cut in new[] { view.Enemies.RowTemplate.Name, column.LineTemplate.Text, column.DropTemplate.Name.Text, page.Name })
+            {
+                Assert.That(cut.overflowMode, Is.EqualTo(TextOverflowModes.Ellipsis), cut.name);
+            }
+
+            Assert.That(prefab.GetComponentsInChildren<TMP_Text>(true).Where(text => text.richText), Is.Empty, "the content's words are never read as markup");
+            page.Killed.SetText((string)head["killed"]!["widest"]!);
+            Assert.That(page.Killed.preferredWidth, Is.LessThanOrEqualTo(page.Killed.rectTransform.rect.width));
+            Assert.That(page.Killed.rectTransform.anchoredPosition.x, Is.GreaterThanOrEqualTo(page.Kind.rectTransform.anchoredPosition.x + page.Kind.preferredWidth), "the widest count beside the kind");
+        }
+
+        /// <summary>Every part of the wiki window sits where the manifest's wiki block puts it.</summary>
+        [Test]
+        public void WikiWindow_PartsSitWhereTheManifestSays()
+        {
+            var prefab = Config().WindowPrefabs.Single(window => window.Id == WindowId.Wiki).Prefab;
+            var view = prefab.GetComponent<WikiView>();
+            var wiki = JObject.Parse(File.ReadAllText("Assets/_Pit/Art/UI/ui.manifest.json"))["wiki"]!;
+            var enemies = wiki["enemies"]!;
+            var list = enemies["list"]!;
+            var row = list["row"]!;
+            var details = enemies["details"]!;
+            var nothing = TextLine(wiki["nothingChosen"]!);
+            var box = Block(wiki["showAll"]!["box"]!);
+            var content = (RectTransform)prefab.transform.Find("Content");
+            var tabPlace = Block(wiki["tabs"]!);
+            Assert.That(Place((RectTransform)content.Find("Tabs")), Is.EqualTo(tabPlace));
+            Assert.That(Place((RectTransform)content.Find("Body")), Is.EqualTo(Block(wiki["body"]!)));
+            Assert.That(Place((RectTransform)view.Details.transform), Is.EqualTo(Block(details)));
+            Assert.That(Place(view.Nothing.rectTransform), Is.EqualTo(Moved(nothing, Block(details).position)));
+            Assert.That(Moved(Place(view.ShowAll.image.rectTransform), Place((RectTransform)view.ShowAll.transform).position), Is.EqualTo(box));
+            Assert.That(Place((RectTransform)view.Enemies.transform).position, Is.EqualTo(Vector2.zero));
+            AssertParts((RectTransform)view.Enemies.transform, new Dictionary<string, Rect> { ["Search"] = Block(enemies["search"]!), ["List"] = Block(list) });
+
+            // Exception: the viewport holds the rows from the first row's corner, every pitch, rows of them.
+            AssertParts((RectTransform)view.Enemies.Scroll.transform, new Dictionary<string, Rect>
+            {
+                ["Viewport"] = new Rect((float)row["x"]!, (float)row["y"]!, (float)row["w"]!, (int)list["rows"]! * (float)row["pitch"]!),
+                ["Scrollbar"] = Block(list["scrollBar"]!),
+                ["Empty"] = TextLine(list["empty"]!),
+            });
+            var rowName = row["name"]!;
+            Assert.That(((RectTransform)view.Enemies.RowTemplate.transform).rect.size, Is.EqualTo(new Vector2((float)row["w"]!, (float)row["h"]!)));
+            Assert.That(Place(view.Enemies.RowTemplate.Name.rectTransform), Is.EqualTo(new Rect((float)rowName["x"]!, 0f, (float)row["w"]! - (float)rowName["x"]! - (float)rowName["right"]!, (float)rowName["h"]!)));
+            Assert.That(Place((RectTransform)view.Details.Scroll.verticalScrollbar.transform), Is.EqualTo(Block(details["scrollBar"]!)));
+
+            var head = wiki["enemyHead"]!;
+            var page = view.EnemyPage;
+            float width = (float)details["w"]!;
+            Assert.That(Place((RectTransform)page.Picture.transform.parent), Is.EqualTo(Block(head["picture"]!)));
+            Assert.That(Place(page.Name.rectTransform), Is.EqualTo(TextLine(head["name"]!)));
+            Assert.That(Place(page.Kind.rectTransform).position, Is.EqualTo(new Vector2((float)head["kind"]!["x"]!, (float)head["kind"]!["y"]! - 2f)));
+            Assert.That((Place(page.Killed.rectTransform).y, Place(page.Killed.rectTransform).xMax), Is.EqualTo(((float)head["killed"]!["y"]! - 2f, width - (float)head["killed"]!["right"]!)));
+            var stats = head["stats"]!;
+            for (int i = 0; i < page.StatLabels.Length; i++)
+            {
+                float y = (float)stats["y"]! + i * (float)stats["pitch"]! - 2f;
+                Assert.That(Place(page.StatLabels[i].rectTransform).position, Is.EqualTo(new Vector2((float)stats["x"]!, y)));
+                Assert.That((Place(page.StatValues[i].rectTransform).y, Place(page.StatValues[i].rectTransform).xMax), Is.EqualTo((y, (float)stats["x"]! + (float)stats["w"]!)));
+                Assert.That(page.StatValues[i].horizontalAlignment, Is.EqualTo(HorizontalAlignmentOptions.Right));
+            }
+
+            var column = view.Details;
+            var header = wiki["header"]!;
+            var label = header["label"]!;
+            Assert.That(Place((RectTransform)column.HeaderTemplate.transform), Is.EqualTo(Block(header)));
+            Assert.That(Place(column.HeaderTemplate.Label.rectTransform).position, Is.EqualTo(new Vector2((float)label["x"]!, (float)label["y"]! - 2f)));
+            Assert.That(Place(column.HeaderTemplate.Right.rectTransform).xMax, Is.EqualTo((float)header["w"]! - (float)header["right"]!["right"]!));
+            var lines = wiki["lines"]!;
+            Assert.That(Place(column.LineTemplate.Text.rectTransform), Is.EqualTo(new Rect((float)lines["x"]!, -2f, (float)lines["w"]!, 16f)));
+            Assert.That((Place(page.Behavior.rectTransform).x, page.Behavior.rectTransform.rect.width), Is.EqualTo(((float)lines["x"]!, (float)lines["w"]!)));
+            var drops = wiki["drops"]!;
+            var drop = column.DropTemplate;
+            Assert.That(((RectTransform)drop.transform).rect.width, Is.EqualTo((float)drops["w"]!));
+            Assert.That(Place((RectTransform)drop.Slot.transform).position, Is.EqualTo(new Vector2((float)drops["slot"]!["x"]!, (float)drops["slot"]!["y"]!)));
+            Assert.That(Place(drop.Name.Text.rectTransform).position, Is.EqualTo(new Vector2((float)drops["name"]!["x"]!, (float)drops["name"]!["y"]! - 2f)));
+            Assert.That((Place(drop.Value.rectTransform).y, Place(drop.Value.rectTransform).xMax), Is.EqualTo(((float)drops["value"]!["y"]! - 2f, (float)drops["w"]! - (float)drops["value"]!["right"]!)));
+            Assert.That(Place((RectTransform)column.SlotTemplate.transform).position, Is.EqualTo(new Vector2((float)wiki["rare"]!["slot"]!["x"]!, (float)wiki["rare"]!["slot"]!["y"]!)));
+
+            var slot = wiki["slot"]!;
+            Assert.That(((RectTransform)column.SlotTemplate.transform).rect.size, Is.EqualTo(new Vector2((float)slot["w"]!, (float)slot["h"]!)));
+            Assert.That(Place(column.SlotTemplate.Back.rectTransform).position, Is.EqualTo(new Vector2((float)slot["back"]!["x"]!, (float)slot["back"]!["y"]!)));
+            Assert.That(Place(column.SlotTemplate.Icon.rectTransform), Is.EqualTo(Block(slot["icon"]!)));
         }
 
         /// <summary>An NPC's window (manifest npc): its size, its parts' places, the texts it never cuts or reads as markup.</summary>
@@ -1871,7 +1999,7 @@ namespace Pit.Tests.UI
             {
                 (WindowId.Inventory, stage.Hero), (WindowId.Skills, stage.Hero), (WindowId.Stats, stage.Hero), (WindowId.Enhancement, stage.Hero),
                 (WindowId.Groups, Entity.Null), (WindowId.Stash, Entity.Null), (WindowId.Shop, Entity.Null), (WindowId.Quests, Entity.Null), (WindowId.Forge, Entity.Null),
-                (WindowId.Tavern, Entity.Null), (WindowId.Settings, Entity.Null),
+                (WindowId.Tavern, Entity.Null), (WindowId.Settings, Entity.Null), (WindowId.Wiki, Entity.Null),
             };
             // The NPC's opens only on a talk: NpcWindowTests.EveryTipHovered_ThrowsNothing.
             Assert.That(windows.Select(window => window.Item1).Append(WindowId.Npc), Is.EquivalentTo(Config().WindowPrefabs.Select(window => window.Id)), "every shipped window");
@@ -2060,6 +2188,13 @@ namespace Pit.Tests.UI
                 // The frame and its title, the list and the details' column (the wheel scrolls them), their scrollbars'
                 // tracks; a row's name, an objective line, which have tooltips.
                 return new[] { "QuestsWindow", "TitleBand", "List", "Scrollbar", "Name", "Scroll", "Scrollbar", "Line" };
+            }
+
+            if (prefab.GetComponent<WikiView>() != null)
+            {
+                // The frame and its title, the list and the page's column (the wheel scrolls them), their scrollbars' tracks;
+                // the box's label, which toggles it; the names that have tooltips or lead on, and the slots.
+                return new[] { "Wiki", "TitleBand", "ShowAllLabel", "List", "Scrollbar", "Name", "Details", "Scrollbar", "Line", "DropName", "Frame", "Frame" };
             }
 
             if (prefab.GetComponent<NpcView>() != null)

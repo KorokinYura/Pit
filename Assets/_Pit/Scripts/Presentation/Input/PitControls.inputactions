@@ -255,6 +255,16 @@
                     "priority": 0
                 },
                 {
+                    "name": "OpenWiki",
+                    "type": "Button",
+                    "id": "a3d5e0c7-61b9-4f24-8e0a-7b2c94d1f586",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
                     "name": "OpenDebug",
                     "type": "Button",
                     "id": "7c0d4b5e-2f61-4a8e-9b37-5d1e8f6a2c94",
@@ -501,6 +511,17 @@
                     "processors": "",
                     "groups": "",
                     "action": "OpenQuests",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "5f8b27d4-0c3e-49a6-b1d7-e62a9f4c8035",
+                    "path": "<Keyboard>/b",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "OpenWiki",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

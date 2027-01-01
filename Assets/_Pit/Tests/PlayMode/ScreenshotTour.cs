@@ -25,6 +25,7 @@ using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Crafting;
+using Pit.Sim.Discovery;
 using Pit.Sim.Effects;
 using Pit.Sim.Items;
 using Pit.Sim.Locations;
@@ -46,6 +47,7 @@ using Pit.UI.NewGame;
 using Pit.UI.Settings;
 using Pit.UI.Skills;
 using Pit.UI.Training;
+using Pit.UI.Wiki;
 using Pit.UI.Windowing;
 using TMPro;
 using Unity.Collections;
@@ -539,6 +541,47 @@ namespace Pit.Tests.PlayMode
             yield return Frames(3);
             Assert.That((view.Chosen, view.Message.text), Is.EqualTo((bread, "Needs level 5")));
             yield return ShootWindow(WindowId.Quests, Entity.Null, "150-quest-needs-level");
+        }
+
+        /// <summary>
+        /// The wiki on the bandits' page with every other drop found and nobody else met, so open lines stand beside closed ones. The
+        /// quest log and what the player has met and found are put back after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator Wiki()
+        {
+            var bandit = new ContentId("bandit");
+            yield return StartInField();
+            FreezeDecisions();
+            LeaveTrainingBehind();
+            MeetAlone(bandit, 1234);
+            yield return _game.NextTick();
+            yield return OpenByKey(Key.B);
+            yield return Frames(3);
+            var view = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<WikiView>();
+            Click(view.Enemies.Rows.Single(row => row.gameObject.activeSelf && row.Entry == bandit).Button);
+            yield return Frames(3);
+            Assert.That(view.EnemyPage.Killed.text, Is.EqualTo("Killed: 1,234"));
+            var drops = view.Details.GetComponentsInChildren<DropRowView>();
+            Assert.That(drops.Select(drop => drop.Name.Target.IsNone).Distinct().Count(), Is.EqualTo(2), "open drops and closed ones");
+            yield return ShootWindow(WindowId.Wiki, Entity.Null, "170-wiki-enemy");
+        }
+
+        /// <summary>The buttons over the groups, all four there, with the dev tools' wrench and as a release build has them. The quest log and the buttons are put back after.</summary>
+        [UnityTest]
+        public IEnumerator ButtonsOverTheGroups()
+        {
+            yield return StartInField();
+            LeaveTrainingBehind();
+            yield return _game.NextTick();
+            yield return Frames(3);
+            var panel = _game.Container.Resolve<GroupPanelView>();
+            Assert.That((panel.ToolButton.gameObject.activeSelf, panel.WikiButton.gameObject.activeSelf), Is.EqualTo((true, true)));
+            Shoot("171-buttons-with-wrench");
+
+            TakeWrenchAway(panel);
+            yield return Frames(3);
+            Shoot("172-buttons");
         }
 
         [UnityTest]
@@ -5198,6 +5241,56 @@ namespace Pit.Tests.PlayMode
             var first = new ContentId("bread_for_an_army");
             TakeAlone(first);
             WriteLog(Array.Empty<ActiveQuest>(), QuestsBefore(first));
+        }
+
+        /// <summary>A setup shortcut: the player has met this enemy only and found every other of its drops; the tear-down puts back what was met and found.</summary>
+        private void MeetAlone(ContentId enemy, int kills)
+        {
+            var facts = _game.Container.Resolve<WikiFacts>();
+            facts.Read();
+            var drops = facts.DropsOf(enemy).Select(drop => drop.ItemId).Concat(facts.RareListsOf(enemy).SelectMany(list => list.Items)).Distinct();
+            var found = drops.Where((_, place) => place % 2 == 0).Select(item => new FoundDrop { EnemyId = enemy, ItemId = item }).ToArray();
+            var entityManager = _game.World.EntityManager;
+            using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<Discoveries>());
+            var discoveries = query.GetSingletonEntity();
+            var metBefore = entityManager.GetBuffer<MetEnemy>(discoveries, true).AsNativeArray().ToArray();
+            var foundBefore = entityManager.GetBuffer<FoundDrop>(discoveries, true).AsNativeArray().ToArray();
+            WriteDiscoveries(discoveries, new[] { new MetEnemy { EnemyId = enemy, Kills = kills } }, found);
+            _restore += () => WriteDiscoveries(discoveries, metBefore, foundBefore);
+        }
+
+        private void WriteDiscoveries(Entity discoveries, MetEnemy[] met, FoundDrop[] found)
+        {
+            var entityManager = _game.World.EntityManager;
+            var enemies = entityManager.GetBuffer<MetEnemy>(discoveries);
+            enemies.Clear();
+            foreach (var enemy in met)
+            {
+                enemies.Add(enemy);
+            }
+
+            var drops = entityManager.GetBuffer<FoundDrop>(discoveries);
+            drops.Clear();
+            foreach (var drop in found)
+            {
+                drops.Add(drop);
+            }
+        }
+
+        /// <summary>The header as a build without the dev tools has it; the tear-down puts the wrench back.</summary>
+        private void TakeWrenchAway(GroupPanelView panel)
+        {
+            void Show(bool isShown)
+            {
+                panel.ToolButton.gameObject.SetActive(isShown);
+                foreach (var button in new[] { panel.HubButton, panel.GroupsButton, panel.QuestsButton, panel.WikiButton })
+                {
+                    ((RectTransform)button.transform).anchoredPosition += new Vector2(isShown ? panel.HeaderPitch : -panel.HeaderPitch, 0f);
+                }
+            }
+
+            Show(false);
+            _restore += () => Show(true);
         }
 
         /// <summary>A setup shortcut: nobody is above this level; the tear-down puts the levels back.</summary>
