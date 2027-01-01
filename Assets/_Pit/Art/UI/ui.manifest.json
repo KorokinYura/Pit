@@ -8879,17 +8879,6 @@
           0.5
         ]
       },
-      "fang_shield": {
-        "file": "Icons/Items/fang_shield.png",
-        "size": [
-          32,
-          32
-        ],
-        "pivot": [
-          0.5,
-          0.5
-        ]
-      },
       "boar_meat": {
         "file": "Icons/Items/boar_meat.png",
         "size": [
@@ -9002,6 +8991,17 @@
       },
       "militia_shield": {
         "file": "Icons/Items/militia_shield.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "boarhide_shield": {
+        "file": "Icons/Items/boarhide_shield.png",
         "size": [
           32,
           32
@@ -9145,6 +9145,17 @@
       },
       "greywatch_steel": {
         "file": "Icons/Items/greywatch_steel.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "thick_hide": {
+        "file": "Icons/Items/thick_hide.png",
         "size": [
           32,
           32
