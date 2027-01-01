@@ -357,7 +357,7 @@ MonoBehaviour:
   NumberSize: 0.35
   NumberStartHeight: 0.7
   ManaNumberStartHeight: 1.1
-  BlockNumberStartHeight: 1.55
+  BlockNumberStartHeight: 1.1
   CritNumberScale: 1.5
   NumberRise: 0.6
   NumberSeconds: 0.9

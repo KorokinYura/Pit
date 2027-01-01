@@ -288,7 +288,7 @@ namespace Pit.Tests.Support
             Config.NumberSize = 0.35f;
             Config.NumberStartHeight = 0.7f;
             Config.ManaNumberStartHeight = 1.1f;
-            Config.BlockNumberStartHeight = 1.55f;
+            Config.BlockNumberStartHeight = 1.1f;
             Config.CritNumberScale = 1.5f;
             Config.NumberRise = 0.6f;
             Config.NumberSeconds = 1f;

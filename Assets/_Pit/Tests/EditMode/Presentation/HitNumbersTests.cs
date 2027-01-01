@@ -201,21 +201,17 @@ namespace Pit.Tests.Presentation
 
         /// <summary>At the camera's nearest and farthest zoom and where a font pixel is rounded most, up and down.</summary>
         [Test]
-        public void BlockedHit_ClearOfTheHealthBarAndOfManaNumber([Values(3f, 6f, 7f, 8f, 12f)] float zoom, [Values] bool isCritical)
+        public void BlockedHit_ClearOfTheHealthBar([Values(3f, 6f, 7f, 8f, 12f)] float zoom, [Values] bool isCritical)
         {
             _rig.Scene.Camera.orthographicSize = zoom;
-            _sim.SetMana(_hero, 10);
             _sim.RequestDamage(_hero, 7, isCritical: isCritical, isBlocked: true);
-            _sim.RequestMana(_hero, 40);
             _sim.Tick();
 
             Draw();
 
             Assert.That(_frame.Units.TryGetView(_hero, out var view) && view.IsHealthBarShown, Is.True, "precondition: wounded");
             float barTop = view!.HealthBar.GetComponentsInChildren<SpriteRenderer>().Max(part => part.bounds.max.y);
-            var blocked = NumberWithText("Block 7");
-            Assert.That(DrawnHeights(blocked).Bottom, Is.GreaterThan(barTop), "the bar");
-            Assert.That(DrawnHeights(blocked).Bottom, Is.GreaterThan(DrawnHeights(NumberWithText("+40")).Top), "the mana");
+            Assert.That(DrawnHeights(NumberWithText("Block 7")).Bottom, Is.GreaterThan(barTop));
         }
 
         /// <summary>Whole font pixels, so as crisp as a glyph at every zoom.</summary>

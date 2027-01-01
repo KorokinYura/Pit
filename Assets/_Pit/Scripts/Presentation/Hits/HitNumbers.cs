@@ -24,7 +24,7 @@ namespace Pit.Presentation.Hits
     /// <see cref="PresentationConfig.NumberStartHeight"/> above where its target is drawn, one that fell in the same tick as
     /// its corpse or body too (where the event says, when it isn't drawn), as <see cref="HitEffects"/> are; a mana one
     /// <see cref="PresentationConfig.ManaNumberStartHeight"/>, so it never covers the health that came back in the same tick, a blocked
-    /// one <see cref="PresentationConfig.BlockNumberStartHeight"/>, over the health bar and the mana;
+    /// one <see cref="PresentationConfig.BlockNumberStartHeight"/>, over the health bar;
     /// it rises over <see cref="PresentationConfig.NumberSeconds"/>, then goes back to the pool. It keeps its color's alpha
     /// for <see cref="PresentationConfig.NumberHoldShare"/> of that time and fades evenly to nothing over the rest; a
     /// number's text is laid out once, when it appears, and the fade rewrites only the alphas of its mesh. The font is a

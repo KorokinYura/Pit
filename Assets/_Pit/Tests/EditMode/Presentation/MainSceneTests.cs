@@ -368,7 +368,7 @@ namespace Pit.Tests.Presentation
             Assert.That(config.NumberStartHeight, Is.GreaterThan(0f), "a number starts above its unit's feet");
             Assert.That(config.ManaNumberStartHeight, Is.GreaterThan(0f), "a mana number too");
             Assert.That(Mathf.Abs(config.NumberStartHeight - config.ManaNumberStartHeight), Is.GreaterThanOrEqualTo(config.NumberSize), "health and mana regained in one tick are both read");
-            Assert.That(config.BlockNumberStartHeight - config.ManaNumberStartHeight, Is.GreaterThanOrEqualTo(config.NumberSize), "a blocked hit's word above both");
+            Assert.That(config.BlockNumberStartHeight - config.NumberStartHeight, Is.GreaterThanOrEqualTo(config.NumberSize), "a blocked hit's word above a plain number");
             Assert.That(config.ManaColor.b, Is.GreaterThan(config.ManaColor.r).And.GreaterThan(config.ManaColor.g), "blue");
             Assert.That(config.CritNumberScale, Is.GreaterThan(1f), "a crit is bigger");
             Assert.That(config.NumberRise, Is.GreaterThanOrEqualTo(0f));

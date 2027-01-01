@@ -445,7 +445,7 @@ namespace Pit.Presentation
         public float NumberStartHeight;
         [Tooltip("The same for a mana number: a height of its own, a number's size or more away from the other, so health and mana that come back in one tick are both read.")]
         public float ManaNumberStartHeight;
-        [Tooltip("The same for a blocked hit's word and number, crit or not: above the health bar of whoever can hold a shield, and a number's size or more above a mana number, so neither is covered.")]
+        [Tooltip("The same for a blocked hit's word and number, crit or not: above the health bar of whoever can hold a shield, and a number's size or more above a plain number. It may cover a mana number of the same moment.")]
         public float BlockNumberStartHeight;
         [Tooltip("A crit's number is this many times bigger, on either side, to the nearest whole screen pixels per font pixel.")]
         public float CritNumberScale;
