@@ -167,13 +167,16 @@ namespace Pit.Tests.Combat
         [TestCase(Always)]
         public void RatKingsSparkStrike_NotBlocked(int chanceOfTheShield)
         {
+            var defenses = new List<int>();
             AssertNotBlocked(chanceOfTheShield, chance => HiredWithShield(new ShippedContent().CreateOnTestMaps(ratHealth: 30), chance), sim =>
             {
                 var hero = Hero(sim);
                 var king = sim.SpawnEnemy("rat_king", Arena, At(0f, 1.2f));
                 Use(sim, king, "spark_strike", hero);
+                defenses.Add(sim.EntityManager.GetComponentData<FinalStats>(hero).Value.BlockDefense);
                 return HitsOver(sim, 10);
             });
+            Assert.That(defenses[0], Is.GreaterThan(0), "precondition: the first world's hero could block");
         }
 
         [Test]

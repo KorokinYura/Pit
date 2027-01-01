@@ -59,6 +59,8 @@ namespace Pit.Tests.Performance
         /// <summary>Slot 0 has battle_cry, which every tank knows from the start.</summary>
         private const int FirstLoopedSlot = 1;
         private const int GroupSize = 8;
+        /// <summary>As shipped (SimConfigAuthoring); with the test config's 1000 a hit on a Shield wall would not be rolled.</summary>
+        private const int MaxBlockChance = 900;
         /// <summary>Below RetaliationTicks (TestConfig), so a provoked rat never forgets its attacker.</summary>
         private const int ProvokeIntervalTicks = 40;
 
@@ -97,6 +99,7 @@ namespace Pit.Tests.Performance
             }
 
             _groupSize = groupSize;
+            Blocks = new BlockCounts(_arms.Stance);
             Charges = new ChargeCounts(new ContentId(_arms.AreRatsCharging ? BoarContent.Charge : ChargeContent.Charge));
             Falls = new CrowdFalls(_arms.BodiesPerGroup, _arms.LoopsRaising);
             _provoked = provoked;
@@ -177,6 +180,9 @@ namespace Pit.Tests.Performance
 
         /// <summary>What the charges of the tanks, or of the rats, did in the measured ticks (all empty without them).</summary>
         public ChargeCounts Charges { get; }
+
+        /// <summary>The hits on tanks in a stance and their blocks in the measured ticks (all empty without one).</summary>
+        public BlockCounts Blocks { get; }
 
         /// <summary>How many shots left the tanks' buffs by themselves in the measured ticks.</summary>
         public int Spikes { get; private set; }
@@ -307,12 +313,12 @@ namespace Pit.Tests.Performance
                 content.Enemies.Find(enemy => enemy.Key == "rat").Skills.Add(BoarContent.Charge);
             }
 
-            if (_arms.IsShooting)
+            if (_arms.AreRatsShooting)
             {
                 GiveBows(content);
             }
 
-            if (_arms.Looped.Length > 0)
+            if (_arms.Skills.Any())
             {
                 GiveSkills(content);
             }
@@ -346,6 +352,13 @@ namespace Pit.Tests.Performance
             measured.Add(SpawnTickMs);
             sim.ActiveCharacterLimit = _locationCount * _tanksPerLocation;
             sim.CharacterLimit = _locationCount * _tanksPerLocation;
+            if (_arms.Shield.Length > 0)
+            {
+                var rules = sim.GetSingleton<StatRules>();
+                rules.MaxBlockChance = MaxBlockChance;
+                sim.SetSingleton(rules);
+            }
+
             if (_arms.IsManual)
             {
                 // The rats stand farther than the shipped auto-attack looks.
@@ -371,6 +384,11 @@ namespace Pit.Tests.Performance
                     if (_arms.IsPair)
                     {
                         sim.Equip(members[t], _arms.Weapon, default(EquipmentLayout).SlotOf(EquipmentSlotKind.OffHand));
+                    }
+
+                    if (_arms.Shield.Length > 0)
+                    {
+                        sim.Equip(members[t], _arms.Shield, default(EquipmentLayout).SlotOf(EquipmentSlotKind.OffHand));
                     }
 
                     LoopSkills(sim, members[t], t);
@@ -465,7 +483,7 @@ namespace Pit.Tests.Performance
                 Flying.Add(sim.CountEntitiesWith<Projectile>());
                 FarChasers.Add(CountFarChasers(sim, content));
                 BasicAttacks += CountBasicAttacks(sim);
-                if (_arms.IsShooting)
+                if (_arms.AreRatsShooting)
                 {
                     Lines.Look(sim);
                 }
@@ -514,6 +532,11 @@ namespace Pit.Tests.Performance
                 if (_arms.IsCaring)
                 {
                     Care.Look(sim, _tanks);
+                }
+
+                if (_arms.Stance.Length > 0)
+                {
+                    Blocks.Look(sim, _tanks);
                 }
 
                 if (split != null)
@@ -590,7 +613,7 @@ namespace Pit.Tests.Performance
         }
 
         /// <summary>
-        /// The shipped skills the tanks use join the content, with a shipped weapon it lacks, a shooting crowd's made longer and
+        /// The shipped skills the tanks use join the content, with a shipped weapon it lacks and the shipped shield, a shooting crowd's made longer and
         /// faster, and the tanks get mana for them.
         /// </summary>
         private void GiveSkills(ContentDefinitions content)
@@ -599,7 +622,19 @@ namespace Pit.Tests.Performance
             // A falling crowd's staff is no shipped item; it comes with the resurrection (CrowdFalls.AddContent).
             if (_arms.Weapon.Length > 0 && !_arms.IsFalling && !content.Items.Exists(item => item.Key == _arms.Weapon))
             {
-                content.Items.Add(shipped.Items.Find(item => item.Key == _arms.Weapon));
+                var weapon = shipped.Items.Find(item => item.Key == _arms.Weapon);
+                content.Items.Add(weapon);
+                if (!string.IsNullOrEmpty(weapon.BasicAttackSkill) && !content.Skills.Exists(skill => skill.Key == weapon.BasicAttackSkill))
+                {
+                    content.Skills.Add(shipped.Skills.Find(skill => skill.Key == weapon.BasicAttackSkill));
+                }
+            }
+
+            if (_arms.Shield.Length > 0)
+            {
+                // The test content's own shield of that name blocks next to nothing.
+                content.Items.RemoveAll(item => item.Key == _arms.Shield);
+                content.Items.Add(shipped.Items.Find(item => item.Key == _arms.Shield));
             }
 
             foreach (string key in _arms.Skills)
@@ -664,6 +699,14 @@ namespace Pit.Tests.Performance
 
                 sim.SetKnownLevel(tank, skill, 1);
                 sim.PutOnBar(tank, slot++, skill, isLooped: skill != TauntContent.Taunt || _arms.LoopsTaunt);
+            }
+
+            if (_arms.Stance.Length > 0)
+            {
+                sim.SetKnownLevel(tank, _arms.Stance, 1);
+                // Only a toggle on the bar can be switched on.
+                sim.PutOnBar(tank, slot, _arms.Stance);
+                sim.SwitchToggle(tank, _arms.Stance, true);
             }
         }
 
