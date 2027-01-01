@@ -655,9 +655,17 @@ namespace Pit.Tests.UI
         [Test]
         public void ManaRestore_Points()
         {
-            AssertLines(_facts.Skill(Id("mana_transfer"), 1), "Restores 20 mana", "Range 5", "Costs 10 mana", "Cooldown 10 s");
-            AssertLines(_facts.Skill(Id("mana_transfer"), 2), "Restores 30 mana", "Range 5", "Costs 15 mana", "Cooldown 10 s");
+            AssertLines(_facts.Skill(Id("mana_transfer"), 1), "Restores 20 mana", "On autobattle waits while its user's mana is below the threshold", "Range 5", "Costs 10 mana", "Cooldown 10 s");
+            AssertLines(_facts.Skill(Id("mana_transfer"), 2), "Restores 30 mana", "On autobattle waits while its user's mana is below the threshold", "Range 5", "Costs 15 mana", "Cooldown 10 s");
             AssertLines(_facts.Skill(Id("deep_draught")), "Restores 20% of maximum mana and 5 mana", "Cooldown 30 s");
+        }
+
+        /// <summary>Only a gift to an ally that costs mana waits for the threshold.</summary>
+        [Test]
+        public void ManaRestore_FreeOrForOneself_NoWaitNamed()
+        {
+            AssertLines(_facts.Skill(Id("free_mana")), "Restores 5 mana", "Range 5", "Cooldown 10 s");
+            AssertLines(_facts.Skill(Id("meditation")), "Restores 5 mana", "Costs 1 mana", "Cooldown 10 s");
         }
 
         /// <summary>For how many wounded autobattle waits (LeastInNeed), under what the heal restores; one is no wait and no line.</summary>
@@ -1108,6 +1116,8 @@ namespace Pit.Tests.UI
             });
             content.Skills.Add(new SkillDefinition { Key = "deep_draught", Target = SkillTarget.Self, CooldownTicks = 300, ManaPercent = 20, ManaAmount = 5 });
             new ManaTransferContent().Add(content);
+            content.Skills.Add(new SkillDefinition { Key = "free_mana", Target = SkillTarget.Ally, Range = 5f, CooldownTicks = 100, ManaAmount = 5 });
+            content.Skills.Add(new SkillDefinition { Key = "meditation", Target = SkillTarget.Self, CooldownTicks = 100, ManaCost = 1, ManaAmount = 5 });
             content.Skills.Add(new SkillDefinition { Key = "mass_heal", Target = SkillTarget.Group, Range = 6f, CooldownTicks = 300, HealAmount = 20, LeastInNeed = 4 });
             content.Skills.Add(new SkillDefinition { Key = "mend", Target = SkillTarget.Self, CooldownTicks = 300, HealPercent = 10, HealAmount = 5 });
             content.Skills.Add(new SkillDefinition { Key = "full_heal", Target = SkillTarget.Self, CooldownTicks = 300, HealPercent = 10, HealAmount = 5, HealMagicPercent = 150 });
