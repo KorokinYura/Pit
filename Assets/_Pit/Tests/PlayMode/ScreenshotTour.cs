@@ -269,7 +269,7 @@ namespace Pit.Tests.PlayMode
 
         /// <summary>
         /// Skill levels (Plan 06 M3 Task 4): the hero knows its first known skill of three levels or more at level 2; the Learn
-        /// tab lists its next level after the skills to learn, with Raise and the pointer on it, and the Active or Passive
+        /// tab lists its next level, with Raise and the pointer on it, and the Active or Passive
         /// tab shows the level in the icon's corner. The world is put back after.
         /// </summary>
         [UnityTest]
@@ -282,15 +282,24 @@ namespace Pit.Tests.PlayMode
             var view = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<SkillsView>();
 
             Click(view.Tabs[(int)SkillTab.Learn]);
-            view.LearnScroll.verticalNormalizedPosition = 0f;
             yield return Frames(2);
             SkillRowView? raise = null;
-            foreach (var row in view.Rows)
+            int place = 0;
+            for (int i = 0; i < view.Rows.Count; i++)
             {
-                raise = raise == null && row.gameObject.activeSelf && row.Drawn.Skill == skill ? row : raise;
+                var row = view.Rows[i];
+                if (raise == null && row.gameObject.activeSelf && row.Drawn.Skill == skill)
+                {
+                    (raise, place) = (row, i);
+                }
             }
 
             Assert.That(raise, Is.Not.Null, "the skill's next level is listed");
+            // Its row to the top of the list, or as near as the list's end lets it.
+            var list = view.LearnScroll;
+            float end = Mathf.Max(0f, list.content.rect.height - list.viewport.rect.height);
+            list.content.anchoredPosition = new Vector2(0f, Mathf.Min(place * list.Step, end));
+            yield return Frames(2);
             Assert.That(raise!.Learn.Label.text, Is.EqualTo("Raise"));
             yield return Hover(raise);
             Shoot("18-skills-raise");

@@ -8,16 +8,19 @@ using Pit.UI.Windowing;
 using TMPro;
 using Unity.Collections;
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 namespace Pit.UI.Skills
 {
     /// <summary>
     /// The skills window's content, on its prefab: three tabs, the known active and passive skills as grids by category
-    /// and, as a list of rows, the skills to learn, then the next level of each known skill below its maximum. Every tab is
-    /// drawn on a new snapshot; a tab switch only shows another.
+    /// and, as a list of rows, the skills to learn and the next level of each known skill below its maximum, by the
+    /// character level they need. Every tab is drawn on a new snapshot; a tab switch only shows another.
+    /// When the Learn list changes while the pointer is on one of its buttons, none of them works until the pointer is away
+    /// from the click or the wheel turns: another skill may have come under it, and the next click was meant for what stood there.
     /// It tells <see cref="SkillsController"/> what the player did; it decides nothing.
     /// </summary>
-    public sealed class SkillsView : MonoBehaviour, IViewReset
+    public sealed class SkillsView : MonoBehaviour, IViewReset, IPointerMoveHandler
     {
         private const string Kind = "Skills";
 
@@ -38,8 +41,6 @@ namespace Pit.UI.Skills
         public SkillRowView Template = null!;
         [Tooltip("In the Learn list when nothing is left to learn.")]
         public TMP_Text NothingToLearn = null!;
-        [Tooltip("A line, as a category header's, in the gap between the last skill to learn and the first to raise; it ignores the layout, so the rows stay a scroll step apart.")]
-        public RectTransform RaiseDivider = null!;
 
         private readonly SkillCategories _categories = new SkillCategories();
         private readonly List<SkillRowView> _rows = new List<SkillRowView>();
@@ -52,12 +53,12 @@ namespace Pit.UI.Skills
         private SkillNeedsText _needsText = null!;
         private uint _version;
         private FixedString64Bytes _name;
-        // The Learn list's shown rows.
-        private int _rowCount;
-        // The skills to learn above the divider when it was placed; -1: not placed.
-        private int _dividerRows = -1;
+        // The snapshot's rows that the Learn list shows, by index, in its order; its shown rows are as many.
+        private readonly List<int> _listed = new List<int>();
+        // The list changed under the pointer on a button, and the pointer hasn't gone away since.
+        private bool _isGuarded;
 
-        /// <summary>Every row of the Learn list made so far; those past the skills to learn are hidden.</summary>
+        /// <summary>Every row of the Learn list made so far; those past what the list holds are hidden.</summary>
         public IReadOnlyList<SkillRowView> Rows => _rows;
 
         /// <summary>The tab shown.</summary>
@@ -88,6 +89,7 @@ namespace Pit.UI.Skills
             _skillTooltip = skillTooltip;
             _needsText = needsText;
             Template.gameObject.SetActive(false);
+            LearnScroll.Turned = () => _isGuarded = false;
             TitleTip.Attach(tooltip);
             NothingToLearn.color = config.DisabledTextColor;
             foreach (var grid in new[] { ActiveGrid, PassiveGrid })
@@ -113,9 +115,8 @@ namespace Pit.UI.Skills
         {
             _version = 0;
             _name = default;
-            _rowCount = 0;
-            _dividerRows = -1;
-            RaiseDivider.gameObject.SetActive(false);
+            _listed.Clear();
+            _isGuarded = false;
             LearnClicked = null;
             RaiseClicked = null;
             DragStarted = null;
@@ -147,9 +148,27 @@ namespace Pit.UI.Skills
                 DrawRows(skills);
             }
 
-            for (int i = 0; i < _rowCount; i++)
+            for (int i = 0; i < _listed.Count; i++)
             {
-                _rows[i].Hold(held.IsHeld(_rows[i].Drawn.Skill));
+                _rows[i].Hold(_isGuarded || held.IsHeld(_rows[i].Drawn.Skill));
+            }
+        }
+
+        /// <summary>
+        /// A pointer gone the drag threshold away from its last press aims anew; a hand that double clicks shifts it less, and
+        /// one that holds a press from before doesn't aim.
+        /// </summary>
+        public void OnPointerMove(PointerEventData pointer)
+        {
+            if (!_isGuarded)
+            {
+                return;
+            }
+
+            float reach = EventSystem.current.pixelDragThreshold;
+            if (pointer.pointerPress == null && (pointer.position - pointer.pressPosition).sqrMagnitude >= reach * reach)
+            {
+                _isGuarded = false;
             }
         }
 
@@ -165,6 +184,7 @@ namespace Pit.UI.Skills
         private void Present(SkillTab tab)
         {
             Tab = tab;
+            _isGuarded &= tab == SkillTab.Learn;
             ShowBody(ActiveGrid, tab == SkillTab.Active);
             ShowBody(PassiveGrid, tab == SkillTab.Passive);
             ShowBody(LearnScroll, tab == SkillTab.Learn);
@@ -192,59 +212,59 @@ namespace Pit.UI.Skills
             }
         }
 
-        /// <summary>The class's skills not known yet, then the known ones below their maximum level, each in the snapshot's order.</summary>
+        /// <summary>The skills to learn and the known ones to raise, by the character level they need.</summary>
         private void DrawRows(SkillsSnapshot skills)
         {
-            _rowCount = 0;
-            AddRows(skills, isRaise: false);
-            int learnRows = _rowCount;
-            AddRows(skills, isRaise: true);
-            DrawDivider(learnRows, _rowCount > learnRows);
-            for (int i = _rowCount; i < _rows.Count; i++)
+            bool isOnButton = false;
+            for (int i = 0; i < _rows.Count; i++)
             {
-                _rows[i].gameObject.SetActive(false);
+                isOnButton |= _rows[i].IsButtonHovered;
             }
 
-            NothingToLearn.gameObject.SetActive(_rowCount == 0);
-        }
-
-        /// <summary>The line before the raise rows, when skills to learn stand above them; centered in the gap that ends the last one's step.</summary>
-        private void DrawDivider(int learnRows, bool hasRaises)
-        {
-            bool isShown = learnRows > 0 && hasRaises;
-            RaiseDivider.gameObject.SetActive(isShown);
-            if (!isShown || learnRows == _dividerRows)
+            int shown = _listed.Count;
+            _listed.Clear();
+            ListByLevel(skills.Rows);
+            bool isChanged = _listed.Count != shown;
+            for (int i = 0; i < _listed.Count; i++)
             {
-                return;
-            }
-
-            _dividerRows = learnRows;
-            float gap = LearnScroll.Step - ((RectTransform)Template.transform).rect.height;
-            // Its middle on the gap's middle, on whole units, so it reads as a separator, not as either row's edge.
-            float middle = -(learnRows * LearnScroll.Step) + gap / 2f;
-            float height = RaiseDivider.rect.height;
-            RaiseDivider.anchoredPosition = new Vector2(RaiseDivider.anchoredPosition.x, Mathf.Round(middle + (RaiseDivider.pivot.y - 0.5f) * height));
-        }
-
-        /// <summary>Shows the next rows: the skills to learn, or the known ones to raise.</summary>
-        private void AddRows(SkillsSnapshot skills, bool isRaise)
-        {
-            for (int i = 0; i < skills.Rows.Count; i++)
-            {
-                var shown = skills.Rows[i];
-                if (isRaise ? !shown.IsRaisable : !shown.IsLearnable)
-                {
-                    continue;
-                }
-
-                if (_rowCount == _rows.Count)
+                if (i == _rows.Count)
                 {
                     MakeRow();
                 }
 
-                var row = _rows[_rowCount++];
+                var row = _rows[i];
+                var listed = skills.Rows[_listed[i]];
+                isChanged |= i < shown && (row.Drawn.Skill != listed.Skill || row.Drawn.IsRaisable != listed.IsRaisable);
                 row.gameObject.SetActive(true);
-                row.Show(shown, skills.IsDead, skills.User);
+                row.Show(listed, skills.IsDead, skills.User);
+            }
+
+            for (int i = _listed.Count; i < _rows.Count; i++)
+            {
+                _rows[i].gameObject.SetActive(false);
+            }
+
+            NothingToLearn.gameObject.SetActive(_listed.Count == 0);
+            _isGuarded |= isOnButton && isChanged;
+        }
+
+        /// <summary>Puts each skill to learn or raise after the listed ones that need no higher level, so equal ones keep the class's order.</summary>
+        private void ListByLevel(IReadOnlyList<SkillRow> rows)
+        {
+            for (int i = 0; i < rows.Count; i++)
+            {
+                if (!rows[i].IsLearnable && !rows[i].IsRaisable)
+                {
+                    continue;
+                }
+
+                int place = _listed.Count;
+                while (place > 0 && rows[_listed[place - 1]].Level > rows[i].Level)
+                {
+                    place--;
+                }
+
+                _listed.Insert(place, i);
             }
         }
 
