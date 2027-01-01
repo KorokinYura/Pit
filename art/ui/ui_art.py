@@ -21,6 +21,7 @@ import icons_p06m8  # noqa: E402
 import icons_p07m1  # noqa: E402
 import icons_p07m2  # noqa: E402
 import icons_p07m3  # noqa: E402
+import icons_p07m4  # noqa: E402
 import icons_p08m2  # noqa: E402
 import icons_p08m3  # noqa: E402
 import icons_p08m4  # noqa: E402
@@ -68,6 +69,8 @@ SKILL_ROLES = {"slash": "attack", "battle_cry": "buff", "second_wind": "buff", "
                "arcane_string": "passive", "clear_mind": "passive",
                "ring_of_frost": "attack", "robe_mastery": "passive", "ignite": "passive", "two_handed_focus": "passive",
                "one_handed_focus": "passive", "ice_spikes": "buff", "meteor": "attack",
+               "spear_thrust": "attack", "shield_bash": "attack", "wide_sweep": "attack", "shield_wall": "buff", "bulwark": "buff",
+               "shield_mastery": "passive", "steadfast": "passive", "heavy_armor_mastery": "passive", "spear_and_shield": "passive",
                "renewal": "buff", "group_heal": "buff", "mana_transfer": "buff", "war_blessing": "buff", "guard_blessing": "buff",
                "mending_staff": "passive", "inner_peace": "passive"}
 # EquipmentSlotKind -> its empty slot's silhouette (the two ring and the two earring slots share theirs).
@@ -870,19 +873,20 @@ def write(out):
                **dict.fromkeys(icons_p06m8.EFFECTS, icons_p06m8.effect_icon),
                **dict.fromkeys(icons_p07m1.EFFECTS, icons_p07m1.effect_icon),
                **dict.fromkeys(icons_p07m2.EFFECTS, icons_p07m2.effect_icon),
-               **dict.fromkeys(icons_p07m3.EFFECTS, icons_p07m3.effect_icon)}
+               **dict.fromkeys(icons_p07m3.EFFECTS, icons_p07m3.effect_icon),
+               **dict.fromkeys(icons_p07m4.EFFECTS, icons_p07m4.effect_icon)}
     for key, draw in effects.items():
         path = f"Icons/Effects/{key}.png"
         draw(key).image().save(f"{out}/{path}")
         icon_map["effects"][key] = {"file": path, "size": [10, 10], "pivot": [0.5, 0.5]}
     for key, draw in {"warrior": kit_m2.class_icon_warrior, "archer": icons_p06m5.class_icon_archer,
                       "elemental_mage": icons_p06m6.class_icon_elemental_mage, "healer": icons_p06m7.class_icon_healer,
-                      "arcane_archer": icons_p07m1.class_icon_arcane_archer}.items():
+                      "arcane_archer": icons_p07m1.class_icon_arcane_archer, "guardian": icons_p07m4.class_icon_guardian}.items():
         path = f"Icons/Classes/{key}.png"
         draw().image().save(f"{out}/{path}")
         icon_map["classes"][key] = {"file": path, "size": [16, 16], "pivot": [0.5, 0.5]}
-    for group, table, folder in (("items", {**icons.ITEMS, **icons_p06m4.ITEMS, **icons_p06m5.ITEMS, **icons_p06m6.ITEMS, **icons_p06m7.ITEMS, **icons_p07m2.ITEMS, **icons_p08m2.ITEMS, **icons_p08m3.ITEMS, **icons_p08m4.ITEMS, **icons_rank0.ITEMS}, "Items"),
-                                 ("skills", {**icons.SKILLS, **icons_p06m4.SKILLS, **icons_p06m5.SKILLS, **icons_p06m6.SKILLS, **icons_p06m7.SKILLS, **icons_p06m8.SKILLS, **icons_p07m1.SKILLS, **icons_p07m2.SKILLS, **icons_p07m3.SKILLS}, "Skills")):
+    for group, table, folder in (("items", {**icons.ITEMS, **icons_p06m4.ITEMS, **icons_p06m5.ITEMS, **icons_p06m6.ITEMS, **icons_p06m7.ITEMS, **icons_p07m2.ITEMS, **icons_p08m2.ITEMS, **icons_p08m3.ITEMS, **icons_p08m4.ITEMS, **icons_rank0.ITEMS, **icons_p07m4.ITEMS}, "Items"),
+                                 ("skills", {**icons.SKILLS, **icons_p06m4.SKILLS, **icons_p06m5.SKILLS, **icons_p06m6.SKILLS, **icons_p06m7.SKILLS, **icons_p06m8.SKILLS, **icons_p07m1.SKILLS, **icons_p07m2.SKILLS, **icons_p07m3.SKILLS, **icons_p07m4.SKILLS}, "Skills")):
         for key, draw in table.items():
             path = f"Icons/{folder}/{key}.png"
             draw().image().save(f"{out}/{path}")
@@ -891,10 +895,9 @@ def write(out):
                 icon_map[group][key]["role"] = SKILL_ROLES[key]
 
     manifest = {
-        "version": 31,
+        "version": 32,
         "step": "full set (Plan 05 Task 2 Step 2), the look of sample v3d; v6 adds the skill bar's layout lock; v7 adds "
-                "the M2 pieces (Plan 05 Task 8b: the group panel and the groups window); v8 Yura's review of M2 (Task 10c); v9 the character windows (Plan 05 M3 Task 11); v10 Yura's notes on them (M3b); v11 the top bar, skills tabs and Dual wield (M3c Task 14g); v12 the stash and shop windows (M4b Task 17b); v13 the shop on lists (M4c Task 19a); v14 the shop's category filter (M4d Task 19d); v15 the shop's long list (M4e Task 19g); v16 the quests and forge windows, the Quests button (M5 Task 20a); v17 the tavern window (M5b Task 21a); v18 the settings window, the save message, the top bar's gear and the path goal ring (M5c Task 23a); v19 the Debug window and its button (M5d Task 25a); v20 mana, the third slider and the toggles (Plan 06 M4); v21 the bows, the archer's skills and class (Plan 06 M5); v22 the staff, the upgrades and the elemental mage (Plan 06 M6); v23 Blade storm, Cleave and Spark (Plan 06 M6); v24 the taunt, the healer and the resurrection (Plan 06 M7); v25 the charge, the force wave and the stun (Plan 06 M8); v26 both archers' new skills, their effects and the arcane archer (Plan 07 M1); v27 the elemental mage's new skills and effects, the tall staff, Spark as lightning (Plan 07 M2); v28 the main menu, Save and leave to menu (Plan 08 M2); v29 the creation screen (Plan 08 M2); v30 the quest plate (Plan 08 M2); v31 the other weapons of rank 0, the recipes, their known mark, the ingot and the steel (Plan 08 M3), the marks of a member without autobattle",
-
+                "the M2 pieces (Plan 05 Task 8b: the group panel and the groups window); v8 Yura's review of M2 (Task 10c); v9 the character windows (Plan 05 M3 Task 11); v10 Yura's notes on them (M3b); v11 the top bar, skills tabs and Dual wield (M3c Task 14g); v12 the stash and shop windows (M4b Task 17b); v13 the shop on lists (M4c Task 19a); v14 the shop's category filter (M4d Task 19d); v15 the shop's long list (M4e Task 19g); v16 the quests and forge windows, the Quests button (M5 Task 20a); v17 the tavern window (M5b Task 21a); v18 the settings window, the save message, the top bar's gear and the path goal ring (M5c Task 23a); v19 the Debug window and its button (M5d Task 25a); v20 mana, the third slider and the toggles (Plan 06 M4); v21 the bows, the archer's skills and class (Plan 06 M5); v22 the staff, the upgrades and the elemental mage (Plan 06 M6); v23 Blade storm, Cleave and Spark (Plan 06 M6); v24 the taunt, the healer and the resurrection (Plan 06 M7); v25 the charge, the force wave and the stun (Plan 06 M8); v26 both archers' new skills, their effects and the arcane archer (Plan 07 M1); v27 the elemental mage's new skills and effects, the tall staff, Spark as lightning (Plan 07 M2); v28 the main menu, Save and leave to menu (Plan 08 M2); v29 the creation screen (Plan 08 M2); v30 the quest plate (Plan 08 M2); v31 the other weapons of rank 0, the recipes, their known mark, the ingot and the steel (Plan 08 M3), the marks of a member without autobattle; v32 the Guardian, its skills and effects, the spears and the cuirass (Plan 07 M4)",
         "root": "Assets/_Pit/Art",
         "paths": "every file path is relative to root",
         "wear": kit.WEAR,
