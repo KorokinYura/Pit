@@ -104,6 +104,7 @@ namespace Pit.Tests.Support
                 ItemCategories = new ItemCategories(Assets);
                 StashOrder = new StashOrder(Assets, ItemCategories);
                 ItemOrders = new ItemOrders(Sim.World, Clock, Items);
+                BagUse = new BagUse(new CharacterReads(Sim.World).CreateBar(Selection, Parts.Looks, Assets, Roster), Selection, Aiming, BarOrders, Assets, Rejections);
                 if (hasWindows)
                 {
                     Ui.UseShippedWindows();
@@ -122,7 +123,7 @@ namespace Pit.Tests.Support
                 Statistics = Object.Instantiate(Ui.Config.StatisticsPrefab, Ui.Canvas.transform, false);
                 Statistics.Attach(Ui.Config);
                 StatisticsController = new StatisticsController(Statistics, Ui.Config, Settings, Counters, Watched, units, Screen, Load, new ViewDestroyer());
-                Controller = new GroupPanelController(View, Roster, Quests, Watched, Locations, Focus, Orders, Windows, Controls, Keys, Aiming, strike);
+                Controller = new GroupPanelController(View, Roster, Quests, Watched, Selection, Locations, Focus, Orders, Windows, Controls, Keys, Aiming, strike);
             }
             catch
             {
@@ -264,6 +265,9 @@ namespace Pit.Tests.Support
         /// <summary>The windows' item orders, sent to <see cref="Items"/>.</summary>
         public ItemOrders ItemOrders { get; private set; } = null!;
 
+        /// <summary>The uses of the inventory windows' consumables, sent to <see cref="Orders"/>.</summary>
+        public BagUse BagUse { get; } = null!;
+
         /// <summary>The groups the panel shows, in order.</summary>
         public GroupEntryView[] Shown => View.Groups.Where(group => group.gameObject.activeSelf).ToArray();
 
@@ -332,7 +336,7 @@ namespace Pit.Tests.Support
             Reorders.Sync();
             Talks.Sync();
             Windows.Refresh(_now);
-            Controller.Refresh();
+            Controller.Refresh(_now);
             TopBarController.Refresh();
             Parts.Sync();
         }
@@ -399,12 +403,12 @@ namespace Pit.Tests.Support
 
         private TavernWindowFactory CreateTavernFactory()
         {
-            return new TavernWindowFactory(Sim.World, Roster, Clock, Orders, CharacterOrders, Rejections, Assets, Watched, Ui.Config, _rig!.Config, CreateStyler(), Tooltip);
+            return new TavernWindowFactory(Sim.World, Roster, Clock, Orders, CharacterOrders, Rejections, Assets, Watched, Ui.Config, _rig!.Config, CreateStyler(), Tooltip, Parts.Confirm);
         }
 
         private InventoryWindowFactory CreateInventoryFactory()
         {
-            return new InventoryWindowFactory(Sim.World, Roster, new HandOverReach(Sim.World, new CharacterPlace(Sim.World), new CharacterHealth(Sim.World)), Clock, CreateStyler(), _rig!.Config, Ui.Config, Assets, Parts.Looks, Tooltip, Parts.ItemTooltip, Parts.Drag, Parts.Card, ItemOrders, Choice, Stash, Rejections, Controls);
+            return new InventoryWindowFactory(Sim.World, Roster, new HandOverReach(Sim.World, new CharacterPlace(Sim.World), new CharacterHealth(Sim.World)), Clock, CreateStyler(), _rig!.Config, Ui.Config, Assets, Parts.Looks, Tooltip, Parts.ItemTooltip, Parts.Drag, Parts.Card, ItemOrders, BagUse, Choice, Stash, Rejections, Controls);
         }
 
         private EnhancementWindowFactory CreateEnhancementFactory()

@@ -55,6 +55,12 @@ namespace Pit.Commands
         /// </summary>
         void UseSkillBarSlot(Entity character, int slot, ContentId skillId, ContentId itemId, in SkillAim aim);
 
+        /// <summary>
+        /// Uses one consumable of the character's inventory by hand, by the rules of a slot's; <paramref name="aim"/> is the dead
+        /// member pointed at, for an item that raises one.
+        /// </summary>
+        void UseBagItem(Entity character, ContentId itemId, in SkillAim aim);
+
         void SetControlMode(Entity character, ControlMode mode);
 
         /// <summary>The group's autobattle target mode.</summary>

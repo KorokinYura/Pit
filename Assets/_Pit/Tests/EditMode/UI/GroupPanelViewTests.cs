@@ -4,6 +4,7 @@ using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using Pit.Sim.AI;
 using Pit.Sim.Content;
+using Pit.Sim.Core;
 using Pit.Sim.Progression;
 using Pit.Sim.Roster;
 using Pit.Sim.Stats;
@@ -1083,6 +1084,200 @@ namespace Pit.Tests.UI
             }
         }
 
+        [Test]
+        public void Hand_OnMembersUnderManualControl_InTheVillageAndOut([Values] bool isOut)
+        {
+            var group = _stage.CreateGroup(2, isOut ? "arena" : null);
+            SetByHand(_stage.Member(group, 1));
+            _stage.Refresh();
+            var members = _stage.MembersOf(_stage.Shown[0]);
+
+            Assert.That(members.Select(member => member.ByHand.enabled), Is.EqualTo(new[] { false, true }));
+            Assert.That(members.Select(member => member.Attacked.enabled), Has.All.False);
+            Assert.That(members[1].ByHand.sprite.name, Is.EqualTo("icon_by_hand"));
+
+            _stage.Sim.SetControlMode(_stage.Member(group, 1), ControlMode.Auto);
+            _stage.Refresh();
+            Assert.That(members[1].ByHand.enabled, Is.False);
+        }
+
+        [Test]
+        public void MemberTooltip_SaysAutobattleIsOff_WhileHovered()
+        {
+            var group = _stage.CreateGroup(1);
+            _stage.Refresh();
+            _stage.Hover(_stage.MembersOf(_stage.Shown[0])[0]);
+            Assert.That(_stage.Tooltip.Description.text, Does.Not.Contain("Autobattle"));
+
+            SetByHand(_stage.Member(group, 0));
+            _stage.Refresh();
+            Assert.That(default(DrawnText).Of(_stage.Tooltip.Description), Does.EndWith("Mana: 100/100\nAutobattle: off"));
+
+            _stage.Sim.SetControlMode(_stage.Member(group, 0), ControlMode.Auto);
+            _stage.Refresh();
+            Assert.That(_stage.Tooltip.Description.text, Does.Not.Contain("Autobattle"));
+        }
+
+        /// <summary>Nobody watches their groups; the one on autobattle is hit too.</summary>
+        [Test]
+        public void Attacked_BlinksBesideTheHand_AllTogether_UntilTheTimeIsOut()
+        {
+            var first = _stage.CreateGroup(2, "arena");
+            var second = _stage.CreateGroup(1, "arena");
+            SetByHand(_stage.Member(first, 0));
+            SetByHand(_stage.Member(second, 0));
+            Hit(_stage.Member(first, 0), _stage.Member(first, 1), _stage.Member(second, 0));
+            _stage.Refresh();
+            var members = _stage.Shown.SelectMany(group => _stage.MembersOf(group)).ToArray();
+            Assert.That(members.Select(member => member.Attacked.enabled), Is.EqualTo(new[] { true, false, true }));
+            float half = _stage.Ui.Config.AttackedBlinkSeconds;
+
+            for (int i = 0; i < 4; i++)
+            {
+                _stage.View.Animate((i + 0.5f) * half);
+                string sprite = i % 2 == 0 ? "icon_attacked" : "icon_attacked_dim";
+                Assert.That((members[0].Attacked.sprite.name, members[2].Attacked.sprite.name), Is.EqualTo((sprite, sprite)), $"half {i}");
+            }
+
+            _stage.Sim.Tick((int)(new ShippedPresentation().LoadConfig().AttackedSeconds * _stage.Sim.GetSingleton<SimConfig>().TicksPerSecond));
+            _stage.Refresh();
+            Assert.That(members[0].Attacked.enabled, Is.True, "the last tick of it");
+            _stage.Sim.Tick();
+            _stage.Refresh();
+            Assert.That(members.Select(member => member.Attacked.enabled), Has.All.False);
+            Assert.That(members[0].ByHand.enabled, Is.True);
+        }
+
+        /// <summary>A mark that comes in the dark half is dark, as the others.</summary>
+        [Test]
+        public void Attacked_StartsInThePhaseOfTheOthers()
+        {
+            var group = _stage.CreateGroup(2, "arena");
+            SetByHand(_stage.Member(group, 0));
+            SetByHand(_stage.Member(group, 1));
+            float dark = 1.5f * _stage.Ui.Config.AttackedBlinkSeconds;
+            Hit(_stage.Member(group, 0));
+            _stage.ReadRosterOnNewTick();
+            _stage.Controller.Refresh(dark);
+
+            Hit(_stage.Member(group, 1));
+            _stage.ReadRosterOnNewTick();
+            _stage.Controller.Refresh(dark);
+
+            Assert.That(_stage.MembersOf(_stage.Shown[0]).Select(member => (member.Attacked.enabled, member.Attacked.sprite.name)), Has.All.EqualTo((true, "icon_attacked_dim")));
+        }
+
+        [Test]
+        public void Attacked_SwitchedToAutobattle_Goes()
+        {
+            var group = _stage.CreateGroup(1, "arena");
+            SetByHand(_stage.Member(group, 0));
+            Hit(_stage.Member(group, 0));
+            _stage.Refresh();
+            var member = _stage.MembersOf(_stage.Shown[0])[0];
+            Assert.That(member.Attacked.enabled, Is.True, "precondition");
+
+            _stage.Sim.SetControlMode(_stage.Member(group, 0), ControlMode.Auto);
+            _stage.Refresh();
+
+            Assert.That((member.Attacked.enabled, member.ByHand.enabled), Is.EqualTo((false, false)));
+            Assert.That(NameEnd(member), Is.Zero);
+        }
+
+        [Test]
+        public void Attacked_NotOnTheSelectedOne_FollowsTheSelection()
+        {
+            var group = _stage.CreateGroup(2, "arena");
+            SetByHand(_stage.Member(group, 0));
+            SetByHand(_stage.Member(group, 1));
+            _stage.Sim.Observe(group);
+            Hit(_stage.Member(group, 0), _stage.Member(group, 1));
+            _stage.Refresh();
+            var members = _stage.MembersOf(_stage.Shown[0]);
+            Assert.That(_stage.Selection.Selected, Is.EqualTo(_stage.Member(group, 0)), "precondition");
+            Assert.That(members.Select(member => (member.ByHand.enabled, member.Attacked.enabled)), Is.EqualTo(new[] { (true, false), (true, true) }));
+
+            Assert.That(_stage.Selection.TrySelect(_stage.Member(group, 1)), Is.True);
+            _stage.RefreshOnRealTicks();
+
+            Assert.That(members.Select(member => (member.ByHand.enabled, member.Attacked.enabled)), Is.EqualTo(new[] { (true, true), (true, false) }));
+        }
+
+        /// <summary>The widest name in every set of marks: it ends before the leftmost one and gets its room back.</summary>
+        [Test]
+        public void Marks_NameEndsBeforeThem_AndGetsItsRoomBack()
+        {
+            var group = _stage.CreateGroup(1, "arena");
+            var hero = _stage.Member(group, 0);
+            _stage.Sim.EntityManager.SetComponentData(hero, new CharacterName { Value = new string('W', 40) });
+            _stage.Refresh();
+            var member = _stage.MembersOf(_stage.Shown[0])[0];
+            AssertNameEndsBefore(member, null);
+
+            SetByHand(hero);
+            _stage.Refresh();
+            AssertNameEndsBefore(member, member.ByHand);
+
+            Hit(hero);
+            _stage.Refresh();
+            AssertNameEndsBefore(member, member.Attacked);
+            Assert.That(Bounds(member.ByHand).xMin - Bounds(member.Attacked).xMax, Is.EqualTo(2f).Within(0.01f));
+
+            _stage.Sim.RequestDamage(hero, 100000);
+            _stage.Sim.Tick();
+            _stage.Refresh();
+            Assert.That((member.Dead.enabled, member.ByHand.enabled, member.Attacked.enabled), Is.EqualTo((true, true, false)));
+            AssertNameEndsBefore(member, member.ByHand);
+            Assert.That(Bounds(member.Dead).xMin - Bounds(member.ByHand).xMax, Is.EqualTo(2f).Within(0.01f), "left of the skull");
+
+            _stage.Sim.SetControlMode(hero, ControlMode.Auto);
+            _stage.Refresh();
+            AssertNameEndsBefore(member, member.Dead);
+
+            _stage.Sim.Recall(group);
+            _stage.Refresh();
+            AssertNameEndsBefore(member, null);
+        }
+
+        /// <summary>Between the blink's halves nothing is drawn anew, and a half turned redraws the marks alone.</summary>
+        [Test]
+        public void Attacked_Blink_NoAllocation_RedrawsTheMarkAlone()
+        {
+            var group = _stage.CreateGroup(2, "arena");
+            SetByHand(_stage.Member(group, 0));
+            Hit(_stage.Member(group, 0));
+            _stage.Refresh();
+            float half = _stage.Ui.Config.AttackedBlinkSeconds;
+            _stage.Controller.Refresh(0f);
+            LayOut();
+            var member = _stage.MembersOf(_stage.Shown[0])[0];
+            int marks = 0;
+            int others = 0;
+            int layouts = 0;
+            foreach (var graphic in _stage.View.GetComponentsInChildren<Graphic>())
+            {
+                graphic.RegisterDirtyLayoutCallback(() => layouts++);
+                if (graphic == member.Attacked)
+                {
+                    graphic.RegisterDirtyVerticesCallback(() => marks++);
+                }
+                else
+                {
+                    graphic.RegisterDirtyVerticesCallback(() => others++);
+                }
+            }
+
+            _stage.Controller.Refresh(0.3f * half);
+            _stage.Controller.Refresh(0.6f * half);
+            Assert.That((marks, others, layouts), Is.EqualTo((0, 0, 0)), "the same half");
+
+            _stage.Controller.Refresh(1.5f * half);
+            Assert.That(marks, Is.GreaterThan(0), "the other half");
+            Assert.That((others, layouts), Is.EqualTo((0, 0)));
+
+            Assert.That(() => Blink(half), Is.Not.AllocatingGCMemory());
+        }
+
         /// <summary>The sizes the art manifest's group panel block says.</summary>
         [Test]
         public void Layout_AsTheManifestSays()
@@ -1117,6 +1312,62 @@ namespace Pit.Tests.UI
             Assert.That(Place(members[0], members[0].ManaFill.transform.parent), Is.EqualTo(PlaceOf(member["mana"]!)));
             Assert.That(Bounds(members[1].Name).xMin - Bounds(members[1]).xMin, Is.EqualTo((float)member["name"]!["x"]!).Within(0.01f));
             Assert.That(Bounds(members[0].Name).xMin - Bounds(members[1].Name).xMin, Is.EqualTo(13f).Within(0.01f), "the crown's room");
+            SetByHand(members[0].Drawn.Character);
+            _stage.Refresh();
+            LayOut();
+            AssertPlace(members[0].ByHand, Bounds(members[0]), xFromRight: -(float)member["byHand"]!["right"]!, y: (float)member["byHand"]!["y"]!);
+            Assert.That(Bounds(members[0]).yMax - Bounds(members[0].Attacked).yMax, Is.EqualTo((float)member["attacked"]!["y"]!).Within(0.01f));
+            Assert.That(Bounds(members[0].ByHand).xMax, Is.EqualTo(Bounds(members[0].HealthFill.transform.parent).xMax).Within(0.01f));
+            foreach (var mark in new[] { members[0].ByHand, members[0].Attacked })
+            {
+                Assert.That(mark.rectTransform.rect.size, Is.EqualTo(mark.sprite.rect.size), mark.name);
+                Assert.That(Bounds(mark).yMin, Is.GreaterThanOrEqualTo(Bounds(members[0].HealthFill.transform.parent).yMax - 0.01f), $"{mark.name} over the health bar");
+            }
+
+            Assert.That(config.AttackedBlinkSeconds, Is.EqualTo((float)member["attacked"]!["seconds"]!));
+        }
+
+        private void SetByHand(Entity character)
+        {
+            _stage.Sim.SetControlMode(character, ControlMode.Manual);
+        }
+
+        /// <summary>A blow of an enemy on each, landed.</summary>
+        private void Hit(params Entity[] characters)
+        {
+            var rat = _stage.Sim.SpawnEnemy("rat", "arena", new float2(7.5f, 7.5f));
+            foreach (var character in characters)
+            {
+                _stage.Sim.RequestDamage(character, 1, source: rat);
+            }
+
+            _stage.Sim.Tick();
+        }
+
+        /// <summary>Frames of several turns of the blink.</summary>
+        private void Blink(float half)
+        {
+            for (int i = 0; i < 20; i++)
+            {
+                _stage.Controller.Refresh(i * 0.5f * half);
+            }
+        }
+
+        /// <summary>From the name's right end to the member's.</summary>
+        private float NameEnd(MemberEntryView member)
+        {
+            return Bounds(member).xMax - Bounds(member.Name).xMax;
+        }
+
+        /// <summary>The name ends 2 before the mark, or at the entry's end without one, and its letters stay in its box.</summary>
+        private void AssertNameEndsBefore(MemberEntryView member, Image? mark)
+        {
+            LayOut();
+            float end = mark == null ? Bounds(member).xMax : Bounds(mark).xMin - 2f;
+            Assert.That(Bounds(member.Name).xMax, Is.EqualTo(end).Within(0.01f));
+            member.Name.ForceMeshUpdate();
+            Assert.That(member.Name.textBounds.max.x, Is.LessThanOrEqualTo(member.Name.rectTransform.rect.xMax + 0.01f));
+            Assert.That(member.Name.textInfo.characterCount, Is.GreaterThan(1), "something of it is left");
         }
 
         /// <summary>A part's top left corner, from its owner's.</summary>

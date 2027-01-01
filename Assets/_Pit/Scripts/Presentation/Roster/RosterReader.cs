@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Pit.Commands;
 using Pit.Presentation.Units;
 using Pit.Sim.AI;
+using Pit.Sim.Combat;
 using Pit.Sim.Core;
 using Pit.Sim.Locations;
 using Pit.Sim.Progression;
@@ -21,7 +22,8 @@ namespace Pit.Presentation.Roster
     /// leave the tick number as it was): nothing else changes what it reads. While a baked singleton is missing it keeps the
     /// last snapshot and any walk due stays owed until it is back; its return alone makes none due. A group in a location
     /// is in combat while a living enemy targets a living member, and for
-    /// <see cref="PresentationConfig.InCombatSeconds"/> of simulation time after the last tick one did.
+    /// <see cref="PresentationConfig.InCombatSeconds"/> of simulation time after the last tick one did. A member is attacked for
+    /// <see cref="PresentationConfig.AttackedSeconds"/> after its <see cref="LastBlow"/>, whoever is watched.
     /// </summary>
     public sealed class RosterReader
     {
@@ -115,6 +117,8 @@ namespace Pit.Presentation.Roster
             var wallet = _wallet.TryGetSingleton<PlayerWallet>(out var found) ? found : default;
             _next.Gold = wallet.Gold;
             _next.FreeHires = wallet.FreeHires;
+            _next.HiredCount = wallet.HiredCount;
+            _next.CharacterLimit = config.CharacterLimit;
             ReadGroups(config, leveling);
             ReadPool(config, leveling);
             if (_next.IsSameAs(Snapshot.Value))
@@ -238,6 +242,8 @@ namespace Pit.Presentation.Roster
                 maxMana,
                 isFallen,
                 isLeader,
+                _entityManager.GetComponentData<Control>(entity).Mode == ControlMode.Manual,
+                IsAttacked(entity, config.TicksPerSecond),
                 firstEffect,
                 effectCount);
         }
@@ -263,8 +269,24 @@ namespace Pit.Presentation.Roster
 
         private bool IsInCombat(Entity group, int ticksPerSecond)
         {
-            int holdTicks = (int)math.round(_look.InCombatSeconds * ticksPerSecond);
-            return _targetedAt.TryGetValue(group, out uint tick) && _clock.Tick - tick <= holdTicks;
+            return _targetedAt.TryGetValue(group, out uint tick) && IsWithin(tick, _look.InCombatSeconds, ticksPerSecond);
+        }
+
+        private bool IsAttacked(Entity character, int ticksPerSecond)
+        {
+            if (!IsLivingCharacter(character))
+            {
+                return false;
+            }
+
+            uint tick = _entityManager.GetComponentData<LastBlow>(character).Tick;
+            return tick != 0 && IsWithin(tick, _look.AttackedSeconds, ticksPerSecond);
+        }
+
+        /// <summary>Whether no more than this simulation time has passed since the tick.</summary>
+        private bool IsWithin(uint tick, float seconds, int ticksPerSecond)
+        {
+            return _clock.Tick - tick <= (int)math.round(seconds * ticksPerSecond);
         }
 
         /// <summary>The query's entities by PersistentId; the caller disposes the array.</summary>

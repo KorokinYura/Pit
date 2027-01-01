@@ -191,6 +191,21 @@ namespace Pit.Tests.Core
             Assert.That(IsDeclaredAfter(later, earlier), Is.True, $"{later.Name} is not declared to run after {earlier.Name}");
         }
 
+        /// <summary>
+        /// A dismissal sees where the tick's hires, groups, sends and recalls left the character, and every command that names a
+        /// character or asks what is watched finds the dismissed one gone.
+        /// </summary>
+        [TestCase(typeof(DismissCharacterSystem), typeof(HireCharacterSystem))]
+        [TestCase(typeof(DismissCharacterSystem), typeof(SendGroupSystem))]
+        [TestCase(typeof(DismissCharacterSystem), typeof(ReviveSystem))]
+        [TestCase(typeof(ObserveGroupSystem), typeof(DismissCharacterSystem))]
+        [TestCase(typeof(GiveItemSystem), typeof(DismissCharacterSystem))]
+        [TestCase(typeof(ItemCommandSystem), typeof(DismissCharacterSystem))]
+        public void CommandGroup_DismissAfterTheGroupsBeforeObserve(Type later, Type earlier)
+        {
+            Assert.That(IsDeclaredAfter(later, earlier), Is.True, $"{later.Name} is not declared to run after {earlier.Name}");
+        }
+
         /// <summary>Reentering a location comes after the death outcomes and level-ups of the tick.</summary>
         [TestCase(typeof(ReenterLocationSystem), typeof(CharacterDeathSystem))]
         [TestCase(typeof(ReenterLocationSystem), typeof(LevelUpSystem))]

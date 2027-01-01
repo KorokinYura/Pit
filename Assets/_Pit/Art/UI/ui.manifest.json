@@ -1,6 +1,6 @@
 {
-  "version": 30,
-  "step": "full set (Plan 05 Task 2 Step 2), the look of sample v3d; v6 adds the skill bar's layout lock; v7 adds the M2 pieces (Plan 05 Task 8b: the group panel and the groups window); v8 Yura's review of M2 (Task 10c); v9 the character windows (Plan 05 M3 Task 11); v10 Yura's notes on them (M3b); v11 the top bar, skills tabs and Dual wield (M3c Task 14g); v12 the stash and shop windows (M4b Task 17b); v13 the shop on lists (M4c Task 19a); v14 the shop's category filter (M4d Task 19d); v15 the shop's long list (M4e Task 19g); v16 the quests and forge windows, the Quests button (M5 Task 20a); v17 the tavern window (M5b Task 21a); v18 the settings window, the save message, the top bar's gear and the path goal ring (M5c Task 23a); v19 the Debug window and its button (M5d Task 25a); v20 mana, the third slider and the toggles (Plan 06 M4); v21 the bows, the archer's skills and class (Plan 06 M5); v22 the staff, the upgrades and the elemental mage (Plan 06 M6); v23 Blade storm, Cleave and Spark (Plan 06 M6); v24 the taunt, the healer and the resurrection (Plan 06 M7); v25 the charge, the force wave and the stun (Plan 06 M8); v26 both archers' new skills, their effects and the arcane archer (Plan 07 M1); v27 the elemental mage's new skills and effects, the tall staff, Spark as lightning (Plan 07 M2); v28 the main menu, Save and leave to menu (Plan 08 M2); v29 the creation screen (Plan 08 M2); v30 the quest plate (Plan 08 M2)",
+  "version": 31,
+  "step": "full set (Plan 05 Task 2 Step 2), the look of sample v3d; v6 adds the skill bar's layout lock; v7 adds the M2 pieces (Plan 05 Task 8b: the group panel and the groups window); v8 Yura's review of M2 (Task 10c); v9 the character windows (Plan 05 M3 Task 11); v10 Yura's notes on them (M3b); v11 the top bar, skills tabs and Dual wield (M3c Task 14g); v12 the stash and shop windows (M4b Task 17b); v13 the shop on lists (M4c Task 19a); v14 the shop's category filter (M4d Task 19d); v15 the shop's long list (M4e Task 19g); v16 the quests and forge windows, the Quests button (M5 Task 20a); v17 the tavern window (M5b Task 21a); v18 the settings window, the save message, the top bar's gear and the path goal ring (M5c Task 23a); v19 the Debug window and its button (M5d Task 25a); v20 mana, the third slider and the toggles (Plan 06 M4); v21 the bows, the archer's skills and class (Plan 06 M5); v22 the staff, the upgrades and the elemental mage (Plan 06 M6); v23 Blade storm, Cleave and Spark (Plan 06 M6); v24 the taunt, the healer and the resurrection (Plan 06 M7); v25 the charge, the force wave and the stun (Plan 06 M8); v26 both archers' new skills, their effects and the arcane archer (Plan 07 M1); v27 the elemental mage's new skills and effects, the tall staff, Spark as lightning (Plan 07 M2); v28 the main menu, Save and leave to menu (Plan 08 M2); v29 the creation screen (Plan 08 M2); v30 the quest plate (Plan 08 M2); v31 the marks of a member without autobattle",
   "root": "Assets/_Pit/Art",
   "paths": "every file path is relative to root",
   "wear": false,
@@ -3752,7 +3752,7 @@
         "top": 0
       },
       "imageType": "Simple",
-      "note": "32x32: the reward row icon of the character slots and of the free hires (a figure and a gold +)"
+      "note": "32x32: the character slots' reward row icon (a figure and a gold +)"
     },
     {
       "name": "slot_big",
@@ -4653,6 +4653,66 @@
       },
       "imageType": "Simple",
       "note": "9x11, Simple: the right mouse button, in the quest plate's controls"
+    },
+    {
+      "name": "icon_by_hand",
+      "file": "UI/icon_by_hand.png",
+      "size": [
+        12,
+        12
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "12x12, Simple: a member whose autobattle is off (groupPanel.entry.member.byHand)"
+    },
+    {
+      "name": "icon_attacked",
+      "file": "UI/icon_attacked.png",
+      "size": [
+        5,
+        11
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "5x11, Simple: a member without autobattle is attacked, the blink's bright half (groupPanel.entry.member.attacked)"
+    },
+    {
+      "name": "icon_attacked_dim",
+      "file": "UI/icon_attacked_dim.png",
+      "size": [
+        5,
+        11
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "5x11, Simple: the blink's dark half"
     }
   ],
   "slot": {
@@ -4933,6 +4993,21 @@
           ],
           "icon": "Icons/Effects/<key>.png at (1, 1)",
           "note": "outside the panel, over the map; a row per member; hidden by the group's toggle; each from the back: an opaque dark 10x10 at (1, 1), the icon, the frame's ring over both"
+        },
+        "byHand": {
+          "sprite": "icon_by_hand",
+          "right": 0,
+          "y": -2,
+          "note": "its right edge on the health bar's right end; left of icon_dead, 2 between them, for a dead member; the name ends 2 before the leftmost mark"
+        },
+        "attacked": {
+          "sprites": [
+            "icon_attacked",
+            "icon_attacked_dim"
+          ],
+          "y": -1,
+          "seconds": 0.4,
+          "note": "2 left of byHand, each sprite for `seconds` in turn, while the member is attacked"
         }
       },
       "buttons": {
@@ -5987,7 +6062,7 @@
     }
   },
   "confirm": {
-    "w": 200,
+    "w": 252,
     "h": 92,
     "coords": "x and y in the content rect (window.content), w and h of the whole window",
     "sprite": "window",
@@ -5995,7 +6070,7 @@
       "y": 4,
       "lineH": 12,
       "lines": 3,
-      "note": "centered, wrapped; the title band names the action; three lines since v16 (M5: the Dismantle question with its enhanced-items sentence), the dialog 12 px taller"
+      "note": "centered, wrapped; the title band names the action; the Dismiss question's longest name and its second line set the width"
     },
     "buttons": {
       "labels": [
@@ -6179,7 +6254,7 @@
         {
           "part": "rewards",
           "lines": "3 per row",
-          "note": "Yura 2026-12-17, 11:39 (his reference): one row per reward, each 36 px (3 lines) as rewardRow; the gold first, then the items in the quest's order, then the character slots. Builder: the free hires come last"
+          "note": "Yura 2026-12-17, 11:39 (his reference): one row per reward, each 36 px (3 lines) as rewardRow; the gold first, then the items in the quest's order, then the character slots"
         }
       ],
       "rewardRow": {
@@ -6189,14 +6264,14 @@
         "slot": {
           "x": 0,
           "y": 0,
-          "note": "the bag's slot; the item's icon, tooltip and card (no padlock); gold, character slots and free hires: slot_back in colors.emptySlot with reward_gold / reward_characters (both of the last two)"
+          "note": "the bag's slot; the item's icon, tooltip and card (no padlock); gold and character slots: slot_back in colors.emptySlot with reward_gold / reward_characters"
         },
         "name": {
           "x": 42,
           "y": 4,
           "h": 12,
           "color": "text",
-          "note": "the item's name in its rarity's text color; 'Gold'; 'Character slots'; 'Free hire'; cut with an ellipsis"
+          "note": "the item's name in its rarity's text color; 'Gold'; 'Character slots'; cut with an ellipsis"
         },
         "amount": {
           "x": 42,
@@ -6204,7 +6279,7 @@
           "h": 12,
           "color": "digits",
           "widest": "99,999,999",
-          "note": "the gold grouped (NumberText.AppendAmount); an item's count; '+N' character slots or free hires"
+          "note": "the gold grouped (NumberText.AppendAmount); an item's count; '+N' character slots"
         }
       }
     },
@@ -6888,7 +6963,7 @@
         },
         "note": "UiConfig.TavernRows rows, scrolled by whole rows (RowList, PixelScroll)"
       },
-      "emptyState": "an empty list: the backdrop alone (no drawing, no plate), the editor's rows hidden, Reset and Apply off"
+      "emptyState": "an empty list: the backdrop alone (no drawing, no plate), the editor's rows hidden, Dismiss, Reset and Apply off"
     },
     "portrait": {
       "x": 158,
@@ -7073,6 +7148,30 @@
         "note": "only while N > 0 (EconomyRules.FreeHiresLeft)"
       }
     },
+    "characters": {
+      "x": 334,
+      "y": 232,
+      "w": 168,
+      "h": 16,
+      "color": "text",
+      "format": "Characters: N / 100",
+      "widest": "Characters: 100 / 100",
+      "note": "on Hire, over the price: every character the player has, the dead too, of SimConfig.CharacterLimit"
+    },
+    "dismiss": {
+      "x": 378,
+      "y": 246,
+      "w": 124,
+      "h": 18,
+      "label": "Dismiss",
+      "sprites": [
+        "button",
+        "button_hover",
+        "button_pressed",
+        "button_disabled"
+      ],
+      "note": "on Appearance, under the editor's rows and apart from Reset and Apply: it can't be undone; off with the reason in its tooltip"
+    },
     "bottom": {
       "y": 288,
       "h": 20,
@@ -7106,7 +7205,7 @@
       "color": "warning",
       "done": "success",
       "widest": "No such look: an unknown option, or a beard on a female body.",
-      "note": "the window's line along the bottom strip, left of the buttons: refusals, 'Hired: <name>.', 'Look changed: <name>.'; every text the window can say fits both widths with the game font (preview_m5b.check_layout); a longer one is cut with an ellipsis, whole in its tooltip"
+      "note": "the window's line along the bottom strip, left of the buttons: refusals, 'Hired: <name>.', 'Look changed: <name>.', 'Dismissed: <name>.'; every text the window can say fits both widths with the game font (preview_m5b.check_layout); a longer one is cut with an ellipsis, whole in its tooltip"
     }
   },
   "settings": {

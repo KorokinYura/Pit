@@ -6,7 +6,7 @@ using Unity.Mathematics;
 
 namespace Pit.Sim.Roster
 {
-    /// <summary>A hired character. It lives for the whole game; unit components come and go as it travels.</summary>
+    /// <summary>A hired character. It lives until it is dismissed (DismissCharacterSystem); unit components come and go as it travels.</summary>
     public struct Character : IComponentData
     {
         public ContentId ClassId;
@@ -81,9 +81,9 @@ namespace Pit.Sim.Roster
     }
 
     /// <summary>
-    /// Enabled while the character, back from a Rejoin or a resurrection, is on its way to its group: it leads only when every living
+    /// Enabled while the character, back from a Rejoin or a resurrection or new in a group that is out, is on its way to its group: it leads only when every living
     /// member of its group is on its way (GroupLeaders) and, on autobattle, decides as a member in defend mode.
-    /// RejoinRaise and ReviveSystem enable it on each member they raise; RejoinArrivalSystem disables it once the member is back with
+    /// RejoinRaise and ReviveSystem enable it on each member they raise, MoveMemberSystem on who joins; RejoinArrivalSystem disables it once the member is back with
     /// its group; FallenMembers.Fall and RecallGroupSystem disable it when the member stops being a unit. Added disabled
     /// at hire (CharacterFactory). Not saved: after a load nobody is on the way.
     /// </summary>
@@ -118,11 +118,12 @@ namespace Pit.Sim.Roster
     }
 
     /// <summary>
-    /// The player's current order for a manually controlled character: a move, attack, follow or approach order, and beside it a skill-bar
-    /// slot used by hand, used once: in the same tick, when the swing in progress ends, or when the character has walked up to
-    /// the one, or the point, the player named. The order and the use are set and end each on its own, except that the
-    /// walk ends a move or approach order and a new order drops a use the character walks for, or a skill that waited.
-    /// AutoTarget is no order but the AI's own pick (AutoAttack), kept here because it ends with the orders; IsHoldingPlace outlasts a move or approach order.
+    /// The player's current order for a manually controlled character: a move, attack, follow or approach order, and beside it
+    /// a skill-bar slot or a consumable of the bag used by hand, once: in the same tick, when the swing in progress ends, or
+    /// when the character has walked up to the one, or the point, the player named. The order and the use are set and end each
+    /// on its own, except that the walk ends a move or approach order and a new order drops a use the character walks for, or a
+    /// skill that waited. AutoTarget is no order but the AI's own pick (AutoAttack), kept here because it ends with the orders;
+    /// IsHoldingPlace outlasts a move or approach order.
     /// </summary>
     public struct ManualOrder : IComponentData
     {

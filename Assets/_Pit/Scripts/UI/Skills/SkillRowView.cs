@@ -58,6 +58,8 @@ namespace Pit.UI.Skills
         /// <summary>As drawn.</summary>
         public ref readonly SkillRow Drawn => ref _drawn;
 
+        public bool IsButtonHovered => _isLearnHovered;
+
         private RectTransform Rect => (RectTransform)transform;
 
         /// <summary>Once, before the first draw.</summary>
@@ -88,6 +90,7 @@ namespace Pit.UI.Skills
             _name = "";
             _needs = "";
             _missing = "";
+            _isLearnHovered = false;
             Slot.Forget();
         }
 
@@ -124,7 +127,7 @@ namespace Pit.UI.Skills
             DrawTooltip();
         }
 
-        /// <summary>Whether an order to learn or raise it is on its way.</summary>
+        /// <summary>Whether its button is to wait: an order is on its way, or the list changed under the pointer.</summary>
         public void Hold(bool isHeld)
         {
             Learn.interactable = !isHeld && _drawn.HasEverything && !_isDead;

@@ -161,6 +161,19 @@ namespace Pit.Presentation.Units
             return false;
         }
 
+        /// <summary>Where the drawn body of a character that lies dead is, in the view root's space (as <see cref="TryGetViewPosition"/>).</summary>
+        public bool TryGetLyingPosition(Entity character, out Vector3 viewPosition)
+        {
+            if (_bodies.TryGetViewOf(character, out var view))
+            {
+                viewPosition = view.Root.transform.localPosition;
+                return true;
+            }
+
+            viewPosition = default;
+            return false;
+        }
+
         /// <summary>
         /// The dead member of the watched group whose drawn figure holds a point of the view root's space
         /// (<see cref="Bodies.TryPick"/>).

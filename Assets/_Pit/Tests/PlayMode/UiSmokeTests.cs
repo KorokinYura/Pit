@@ -106,7 +106,7 @@ namespace Pit.Tests.PlayMode
                 entityManager.GetBuffer<SkillCooldown>(hero).Clear();
                 yield return _game.NextTick();
                 yield return Press(Key.Digit1);
-                Assert.That((aiming.IsOn, aiming.Character, aiming.Slot), Is.EqualTo((true, hero, 0)));
+                Assert.That(aiming.IsAt(hero, 0), Is.True);
             }
             finally
             {
@@ -378,7 +378,9 @@ namespace Pit.Tests.PlayMode
             var mouse = InputSystem.AddDevice<Mouse>();
             try
             {
-                wallets.SetSingleton(new PlayerWallet { Gold = long.MaxValue / 2, FreeHires = wallet.FreeHires });
+                var rich = wallet;
+                rich.Gold = long.MaxValue / 2;
+                wallets.SetSingleton(rich);
                 var known = AllOf(characters);
                 container.Resolve<ISimCommandSender>().Hire("Recruit", new ContentId("warrior"));
                 Time.timeScale = 1f;

@@ -81,6 +81,31 @@ namespace Pit.Tests.DevTools
             Assert.That(_sim.EntityManager.GetComponentData<CharacterName>(members[0].Character).Value.ToString(), Is.EqualTo("Hero 1"));
         }
 
+        /// <summary>A hire starts under manual control; the hero Quick start hires fights by itself.</summary>
+        [Test]
+        public void ItsHire_IsOnAutobattle()
+        {
+            _quickStart.Start();
+            Run();
+
+            Assert.That(_sim.EntityManager.GetComponentData<Control>(_sim.FindCharacter("Hero 1")).Mode, Is.EqualTo(ControlMode.Auto));
+        }
+
+        /// <summary>It switches only the hero it hires: a character that was there keeps the mode the player gave it.</summary>
+        [Test]
+        public void PoolCharacter_KeepsItsControlMode([Values(ControlMode.Auto, ControlMode.Manual)] ControlMode mode)
+        {
+            var a = _sim.Hire("a", "warrior");
+            _sim.SetControlMode(a, mode);
+
+            Read();
+            _quickStart.Start();
+            Run();
+
+            Assert.That(_sim.GetSingleton<ObservedGroup>().Group, Is.EqualTo(_sim.EntityManager.GetComponentData<GroupMember>(a).Group), "precondition: it was sent");
+            Assert.That(_sim.EntityManager.GetComponentData<Control>(a).Mode, Is.EqualTo(mode));
+        }
+
         /// <summary>In a new game with one place open it opens the others first, then goes to the field as ever.</summary>
         [Test]
         public void ClosedLocations_OpenedFirst()

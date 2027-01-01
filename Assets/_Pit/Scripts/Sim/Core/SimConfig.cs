@@ -16,6 +16,8 @@ namespace Pit.Sim.Core
         /// <summary>How many filled slots the shared stash holds (SharedStash.Capacity).</summary>
         public int StashCapacity;
         public int SkillBarSlotCount;
+        /// <summary>How many characters the player may have at all, in groups and the pool, the dead too: a hire over it is refused (HireRule). A save with more loads them all.</summary>
+        public int CharacterLimit;
         /// <summary>The active character limit at the start of a game; quest rewards raise it (ActiveCharacterLimit).</summary>
         public int StartingActiveCharacterLimit;
         /// <summary>

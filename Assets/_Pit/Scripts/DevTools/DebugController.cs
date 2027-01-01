@@ -115,7 +115,7 @@ namespace Pit.DevTools
             _view.DrawQuickStart(WhyNoQuickStart());
         }
 
-        /// <summary>The kills are the selected character's (in a location always a living member there); nobody's when none is selected.</summary>
+        /// <summary>The kills are the selected character's; nobody's when none is selected, or a dead one, whom the simulation gives no credit.</summary>
         private void KillEnemies()
         {
             if (WhyNoKill() == On)
@@ -240,7 +240,7 @@ namespace Pit.DevTools
 
         /// <summary>
         /// The group to heal is the selected character's; in a location nobody is selected only when the whole watched group
-        /// has fallen, and then it is that group.
+        /// has fallen and the player picked none of it, and then it is that group.
         /// </summary>
         private string WhyNoHeal(out Entity group)
         {

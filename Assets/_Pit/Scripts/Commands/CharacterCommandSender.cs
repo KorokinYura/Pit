@@ -82,5 +82,10 @@ namespace Pit.Commands
         {
             _writer.Write(new SetAppearanceRequest { Character = character, Value = appearance });
         }
+
+        public void Dismiss(Entity character)
+        {
+            _writer.Write(new DismissCharacterRequest { Character = character });
+        }
     }
 }

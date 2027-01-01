@@ -44,11 +44,17 @@ namespace Pit.Sim.Roster
         public Entity Character;
     }
 
-    /// <summary>Puts a character into a group in the hub, or back into the pool with Entity.Null; in the hub only.</summary>
+    /// <summary>Puts a character that is in the hub into a group, also one out in a location, or back into the pool with Entity.Null.</summary>
     public struct MoveMemberRequest : IComponentData
     {
         public Entity Character;
         public Entity ToGroup;
+    }
+
+    /// <summary>Lets a living character in the hub go for good, its items into the stash; DismissRule decides whether it is taken.</summary>
+    public struct DismissCharacterRequest : IComponentData
+    {
+        public Entity Character;
     }
 
     /// <summary>Sets the order of a group's members, anywhere; the new order is in the request entity's ReorderGroupRequestMember buffer.</summary>
@@ -170,6 +176,18 @@ namespace Pit.Sim.Roster
         public ContentId SkillId;
         public ContentId ItemId;
         /// <summary>What the player pointed at; none is right only for a skill that goes at once, one that needs pointing is refused.</summary>
+        public SkillAim Aim;
+    }
+
+    /// <summary>
+    /// Uses one consumable of the character's own inventory by hand, on its skill bar or not, by the rules of
+    /// <see cref="UseSkillBarSlotRequest"/>, with which it is handled. It names the item alone: any stack of it will do, a locked one too.
+    /// </summary>
+    public struct UseBagItemRequest : IComponentData
+    {
+        public Entity Character;
+        public ContentId ItemId;
+        /// <summary>The dead member the player pointed at, for an item that raises one.</summary>
         public SkillAim Aim;
     }
 

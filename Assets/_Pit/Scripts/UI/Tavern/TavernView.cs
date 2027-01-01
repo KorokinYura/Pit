@@ -87,6 +87,9 @@ namespace Pit.UI.Tavern
         [Tooltip("'Free hires left: N', while N > 0.")]
         public TMP_Text FreeLeft = null!;
 
+        [Tooltip("'Characters: N / most': all the player has, the dead too, over the price.")]
+        public TMP_Text Characters = null!;
+
         [Header("Looks")]
         [Tooltip("'In the village'.")]
         public TMP_Text HubHeader = null!;
@@ -100,11 +103,15 @@ namespace Pit.UI.Tavern
         public TMP_Text HubEmpty = null!;
         [Tooltip("How far up the editor's rows sit on Looks (manifest tavern.editor rowsHire.hair minus rowsLooks.hair).")]
         public float LooksEditorShift;
-        [Tooltip("Looks' line: a refusal, or 'Look changed: <name>.'.")]
+        [Tooltip("Looks' line: a refusal, 'Look changed: <name>.' or 'Dismissed: <name>.'.")]
         public TMP_Text LooksMessage = null!;
         public FullNameTip LooksMessageTip = null!;
         public TextButton Reset = null!;
         public TextButton Apply = null!;
+        [Tooltip("Lets the chosen character go for good, under the editor's rows.")]
+        public TextButton Dismiss = null!;
+        [Tooltip("On Dismiss: why it is off.")]
+        public HoverTip DismissTip = null!;
 
         [Header("Bottom")]
         [Tooltip("The window's line: a refusal, or 'Hired: <name>.'.")]
@@ -129,6 +136,7 @@ namespace Pit.UI.Tavern
         private long _cost = -1;
         private bool? _isShort;
         private int _freeLeft = -1;
+        private (int Count, int Limit) _characters;
         private bool _isHireUsable = true;
         private string _whyNot = "";
         private string _message = "";
@@ -138,6 +146,8 @@ namespace Pit.UI.Tavern
         private bool? _isBlank;
         private bool? _canReset;
         private bool? _canApply;
+        private bool? _canDismiss;
+        private string _whyNoDismiss = "";
 
         public TavernTab Tab { get; private set; }
 
@@ -164,6 +174,8 @@ namespace Pit.UI.Tavern
         public Action? ResetClicked { get; set; }
 
         public Action? ApplyClicked { get; set; }
+
+        public Action? DismissClicked { get; set; }
 
         /// <summary>Once, when the view is made: the list's rows, the buttons, the texts' colors.</summary>
         /// <param name="looks">Makes what a portrait draws: the drawing's and each Looks row's head.</param>
@@ -209,6 +221,9 @@ namespace Pit.UI.Tavern
             Reset.onClick.AddListener(() => ResetClicked?.Invoke());
             Apply.Attach(config);
             Apply.onClick.AddListener(() => ApplyClicked?.Invoke());
+            Dismiss.Attach(config);
+            Dismiss.onClick.AddListener(() => DismissClicked?.Invoke());
+            DismissTip.Attach(tooltip, "", "");
             HubHeader.color = config.HotkeyColor;
             HubEmpty.color = config.DisabledTextColor;
             ClassHeader.color = config.HotkeyColor;
@@ -223,6 +238,7 @@ namespace Pit.UI.Tavern
             PriceLabel.color = config.HotkeyColor;
             Free.color = config.SuccessColor;
             FreeLeft.color = config.DisabledTextColor;
+            Characters.color = config.TextColor;
             Plate.color = config.TitleColor;
             Message.color = config.WarningColor;
             Forget();
@@ -238,6 +254,7 @@ namespace Pit.UI.Tavern
             CharacterClicked = null;
             ResetClicked = null;
             ApplyClicked = null;
+            DismissClicked = null;
             _classes.Forget();
             _hub.Forget();
             Name.Forget();
@@ -251,6 +268,8 @@ namespace Pit.UI.Tavern
             _cost = -1;
             _isShort = null;
             _freeLeft = -1;
+            _characters = (-1, -1);
+            Characters.SetText("");
             _isHireUsable = true;
             Hire.interactable = true;
             _whyNot = "";
@@ -261,6 +280,8 @@ namespace Pit.UI.Tavern
             _canReset = null;
             _canApply = null;
             DrawLooksButtons(false, false);
+            _canDismiss = null;
+            DrawDismiss(false, "");
             Present(TavernTab.Hire);
         }
 
@@ -361,7 +382,23 @@ namespace Pit.UI.Tavern
             }
         }
 
-        /// <summary>Looks' line: a refusal in the warning color, a done look change in the success color; empty for none.</summary>
+        /// <summary>Dismiss: whether it can be clicked, the tooltip saying why not (empty while held and for no one chosen).</summary>
+        public void DrawDismiss(bool isUsable, string whyNot)
+        {
+            if (isUsable != _canDismiss)
+            {
+                _canDismiss = isUsable;
+                Dismiss.interactable = isUsable;
+            }
+
+            if (!ReferenceEquals(whyNot, _whyNoDismiss))
+            {
+                _whyNoDismiss = whyNot;
+                DismissTip.Say(whyNot, "");
+            }
+        }
+
+        /// <summary>Looks' line: a refusal in the warning color, a done look change or dismissal in the success color; empty for none.</summary>
         public void DrawLooksMessage(string message, bool isSuccess)
         {
             if (string.Equals(message, _looksMessage, StringComparison.Ordinal) && isSuccess == _isLooksMessageSuccess)
@@ -439,6 +476,18 @@ namespace Pit.UI.Tavern
                 FreeLeft.gameObject.SetActive(freeLeft > 0);
                 FreeLeft.SetText(_text.Clear().Append(FreeHiresLeft).Append(freeLeft));
             }
+        }
+
+        /// <summary>All the characters the player has, of the most there may be; written when a number changed.</summary>
+        public void DrawCharacters(int count, int limit)
+        {
+            if (_characters == (count, limit))
+            {
+                return;
+            }
+
+            _characters = (count, limit);
+            Characters.SetText(_text.Clear().Append("Characters: ").Append(count).Append(" / ").Append(limit));
         }
 
         /// <summary>Hire: whether it can be clicked, the tooltip saying why not (empty while held).</summary>

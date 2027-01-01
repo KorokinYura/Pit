@@ -332,7 +332,7 @@ namespace Pit.Tests.DevTools
             Assert.That(view.Heal.interactable, Is.False, "filled");
         }
 
-        /// <summary>A wiped group lies in its location, still watched, and nobody can be selected there: the group is the one to raise.</summary>
+        /// <summary>A wiped group lies in its location, still watched, and nobody is selected there by itself: the group is the one to raise.</summary>
         [Test]
         public void HealGroup_WatchedGroupAllFallen_NobodySelected_SendsWatchedGroup()
         {
@@ -616,8 +616,42 @@ namespace Pit.Tests.DevTools
             _stage.Frame(ticks: 1);
             Assert.That(view.Mana.text, Is.EqualTo($"MP {Grouped(row.MaxMana - 9)} / {Grouped(row.MaxMana)}"));
 
-            view.DrawCharacter(new RosterCharacter(hero, 1, "Aldric", row.ClassId, row.ClassName, 13, 0, row.XpToNext, 0, full, isHealthFull: false, 0, row.MaxMana, isDead: true, isLeader: false, 0, 0));
+            view.DrawCharacter(new RosterCharacter(hero, 1, "Aldric", row.ClassId, row.ClassName, 13, 0, row.XpToNext, 0, full, isHealthFull: false, 0, row.MaxMana, isDead: true, isLeader: false, isByHand: false, isAttacked: false, 0, 0));
             Assert.That((view.Health.text, view.Mana.text, view.ClassLevel.text), Is.EqualTo(("HP: dead", "", $"{row.ClassName}, level 13")));
+        }
+
+        /// <summary>A dead member the player selected: the column is its, its group can be healed, and the kills are nobody's.</summary>
+        [Test]
+        public void DeadOneSelected_Shown_GroupHealed_KillsNobodys()
+        {
+            _stage.Start();
+            var view = _stage.Open();
+            var living = Sim.Hire("Living", "warrior");
+            var dead = Sim.Hire("Dead", "warrior");
+            var group = Sim.CreateGroup(living, dead);
+            Sim.SendGroup(group, "arena");
+            Sim.Observe(group);
+            Sim.RequestDamage(dead, 100000);
+            _stage.Frame(ticks: 1);
+            Assert.That(view.CharacterName.text, Is.EqualTo("Living"), "precondition");
+            long goldBefore = Sim.Gold;
+            KillRat(view);
+            long xp = Xp(living);
+            long gold = Sim.Gold;
+            Assert.That((xp > 0, gold > goldBefore), Is.EqualTo((true, true)), "precondition: a living one's kill pays");
+            Assert.That(_stage.Container.Resolve<Selection>().TrySelect(dead), Is.True, "precondition");
+            _stage.Frame();
+
+            Assert.That((view.CharacterName.text, view.Health.text, view.Mana.text), Is.EqualTo(("Dead", "HP: dead", "")));
+            Assert.That((view.AddXp.interactable, view.Heal.interactable), Is.EqualTo((true, true)));
+
+            KillRat(view);
+            Assert.That((Xp(dead), Xp(living), Sim.Gold), Is.EqualTo((0L, xp, gold)), "to nobody's credit");
+
+            _stage.Click(view.Heal);
+            Assert.That(Requests<HealGroupRequest>().Select(request => request.Group), Is.EqualTo(new[] { group }));
+            _stage.Frame(ticks: 1);
+            Assert.That(_stage.Container.Resolve<Selection>().Selected, Is.EqualTo(dead), "raised, still the chosen one");
         }
 
         /// <summary>Decision 77: Add XP gives the field's number, within its cap; To next level what the level still takes, past the cap too.</summary>
@@ -900,7 +934,7 @@ namespace Pit.Tests.DevTools
             _stage.Frame();
             string name = new string('W', 60);
             string className = "Stormcaller of the Northern Wastes";
-            view.DrawCharacter(new RosterCharacter(hero, 1, name, default, className, 100, 99_999_999, 99_999_999, 99_999, 99_999, isHealthFull: true, 99_999, 99_999, isDead: false, isLeader: false, 0, 0));
+            view.DrawCharacter(new RosterCharacter(hero, 1, name, default, className, 100, 99_999_999, 99_999_999, 99_999, 99_999, isHealthFull: true, 99_999, 99_999, isDead: false, isLeader: false, isByHand: false, isAttacked: false, 0, 0));
             string line = new string('m', 60);
             view.Bag.Rows[0].Show(line);
             var layout = new UiLayout(_stage.Ui.Canvas);
@@ -969,6 +1003,21 @@ namespace Pit.Tests.DevTools
             _stage.Frame();
             Assert.That(_stage.Container.Resolve<Selection>().TrySelect(character), Is.True, "precondition: picked in the hub");
             _stage.Frame();
+        }
+
+        private long Xp(Entity character)
+        {
+            return Sim.EntityManager.GetComponentData<Character>(character).Xp;
+        }
+
+        /// <summary>Kills a new rat in the arena, the watched location, with the panel's button.</summary>
+        private void KillRat(DebugView view)
+        {
+            Sim.SpawnEnemy("rat", "arena", new float2(7.5f, 7.5f));
+            _stage.Frame(ticks: 1);
+            _stage.Click(view.Kill);
+            _stage.Frame(ticks: 1);
+            Assert.That(view.Kill.interactable, Is.False, "killed");
         }
 
         private void SetXp(Entity hero, long xp, int level)

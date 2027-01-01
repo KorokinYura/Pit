@@ -83,6 +83,7 @@ namespace Pit.UI
             builder.Register<GroupsWindowFactory>(Lifetime.Singleton).As<IWindowFactory>();
             builder.Register<CharacterWindowKeys>(Lifetime.Singleton);
             builder.Register<ItemOrders>(Lifetime.Singleton);
+            builder.Register<BagUse>(Lifetime.Singleton);
             builder.Register<EnhancementChoice>(Lifetime.Singleton);
             builder.Register<InventoryWindowFactory>(Lifetime.Singleton).As<IWindowFactory>();
             builder.Register<SkillsWindowFactory>(Lifetime.Singleton).As<IWindowFactory>();

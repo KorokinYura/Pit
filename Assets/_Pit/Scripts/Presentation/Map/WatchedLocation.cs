@@ -91,7 +91,7 @@ namespace Pit.Presentation.Map
 
         /// <summary>
         /// Whether a character is a living unit of the watched group, out in the watched location, as of the newest tick:
-        /// the player can select it and, under manual control, order it.
+        /// under manual control it takes the player's orders.
         /// </summary>
         public bool IsLivingMember(Entity character)
         {

@@ -108,6 +108,7 @@ namespace Pit.Tests.App
             sender.OrderFollow(character, target);
             sender.OrderApproach(character, target);
             sender.OrderStop(character);
+            sender.UseBagItem(character, new ContentId("heal_potion"), new SkillAim { Kind = AimKind.Unit, Unit = target });
             sender.SetControlMode(character, ControlMode.Manual);
             sender.UseSkillBarSlot(character, 3, new ContentId("battle_cry"), new ContentId("rage_potion"), new SkillAim { Kind = AimKind.Place, Unit = target, Place = new float2(5f, 6f) });
 
@@ -150,6 +151,9 @@ namespace Pit.Tests.App
             Assert.That(use.SkillId, Is.EqualTo(new ContentId("battle_cry")));
             Assert.That(use.ItemId, Is.EqualTo(new ContentId("rage_potion")));
             Assert.That((use.Aim.Kind, use.Aim.Unit, use.Aim.Place), Is.EqualTo((AimKind.Place, target, new float2(5f, 6f))));
+            var bagUse = Request<UseBagItemRequest>(entityManager);
+            Assert.That((bagUse.Character, bagUse.ItemId), Is.EqualTo((character, new ContentId("heal_potion"))));
+            Assert.That((bagUse.Aim.Kind, bagUse.Aim.Unit), Is.EqualTo((AimKind.Unit, target)));
         }
 
         [Test]

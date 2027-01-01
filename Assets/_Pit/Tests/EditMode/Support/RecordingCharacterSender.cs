@@ -31,6 +31,8 @@ namespace Pit.Tests.Support
 
         public List<(Entity Character, Appearance Look)> Looks { get; } = new List<(Entity Character, Appearance Look)>();
 
+        public List<Entity> Dismissed { get; } = new List<Entity>();
+
         public void SetSkillBarSlot(Entity character, int slot, ContentId skillId, ContentId itemId, bool isLooped)
         {
             Sent.Add(new SentSlot(character, slot, skillId, itemId, isLooped));
@@ -79,6 +81,11 @@ namespace Pit.Tests.Support
         public void SwitchToggle(Entity character, ContentId skillId, bool isOn)
         {
             Switched.Add((character, skillId, isOn));
+        }
+
+        public void Dismiss(Entity character)
+        {
+            Dismissed.Add(character);
         }
 
         public void SetAppearance(Entity character, Appearance appearance)

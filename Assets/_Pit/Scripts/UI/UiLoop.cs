@@ -103,7 +103,7 @@ namespace Pit.UI
             _selectedSets.Read();
             // The save's messages before a new game's creation screen, which waits for them (decision 68).
             _messages.Sync();
-            // Unscaled: the portraits, the running lights and the rejection line go on while the game is paused.
+            // Unscaled: the portraits, the running lights, the attacked members' marks and the rejection line go on while the game is paused.
             float now = Time.unscaledTime;
             // After PresentationLoop read the roster and the facts its tooltips say were read.
             _newGame.Sync(now);
@@ -111,7 +111,7 @@ namespace Pit.UI
             // By the quests just read; the window it opens is drawn in the same frame.
             _npcTalks.Sync();
             _windows.Refresh(now);
-            _panel.Refresh();
+            _panel.Refresh(now);
             _top.Refresh();
             _bar.Refresh(now);
             // After the bar's read, which says whether the character is on autobattle.

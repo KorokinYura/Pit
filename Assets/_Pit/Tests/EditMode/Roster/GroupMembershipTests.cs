@@ -16,7 +16,7 @@ namespace Pit.Tests.Roster
 {
     /// <summary>
     /// Who is in a group, in which order, its first mode and its name: MoveMemberSystem, ReorderGroupSystem,
-    /// RenameGroupSystem and what CreateGroupSystem takes from its request.
+    /// RenameGroupSystem and what CreateGroupSystem takes from its request. A move into a group out in a location: JoinInLocationTests.
     /// </summary>
     public sealed class GroupMembershipTests
     {
@@ -94,20 +94,6 @@ namespace Pit.Tests.Roster
             Assert.That(_sim.RejectionReasons(), Is.EqualTo(new[] { NotInHub, NotInHub }));
             AssertMembers(from, a, b);
             AssertMembers(to, c);
-        }
-
-        [Test]
-        public void Move_IntoGroupInLocation_Refused()
-        {
-            var (a, b) = (Hire("a"), Hire("b"));
-            var group = _sim.CreateGroup(a);
-            _sim.SendGroup(group, "arena");
-
-            _sim.MoveMember(b, group);
-
-            Assert.That(_sim.RejectionReasons(), Is.EqualTo(new[] { NotInHub }));
-            AssertMembers(group, a);
-            AssertInPool(b);
         }
 
         /// <summary>A dead character is in the hub only in the tick a loaded group's send back is handled, after the moves.</summary>
@@ -223,18 +209,16 @@ namespace Pit.Tests.Roster
         [Test]
         public void Move_TwiceSameTick_FirstValidByIdOrderWins([Values(false, true)] bool reversed)
         {
-            var (a, b, c, d) = (Hire("a"), Hire("b"), Hire("c"), Hire("d"));
-            var away = _sim.CreateGroup(b);
+            var (a, c, d) = (Hire("a"), Hire("c"), Hire("d"));
             var first = _sim.CreateGroup(c);
             var second = _sim.CreateGroup(d);
-            _sim.SendGroup(away, "arena");
 
-            QueueInOrder(reversed, Move(a, away), Move(a, first), Move(a, second));
+            QueueInOrder(reversed, Move(a, Entity.Null), Move(a, first), Move(a, second));
             _sim.Tick();
 
             AssertMembers(first, c, a);
             AssertMembers(second, d);
-            Assert.That(_sim.RejectionReasons(), Is.EqualTo(new[] { NotInHub, AlreadyMoved }), "the refused first request blocks nothing");
+            Assert.That(_sim.RejectionReasons(), Is.EqualTo(new[] { "Already in that group.", AlreadyMoved }), "the refused first request blocks nothing");
 
             QueueInOrder(reversed, Move(a, second), Move(a, Entity.Null));
             _sim.Tick();

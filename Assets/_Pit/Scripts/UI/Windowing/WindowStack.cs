@@ -40,6 +40,8 @@ namespace Pit.UI.Windowing
         private readonly Dictionary<WindowId, ViewPool<WindowView>> _pools = new Dictionary<WindowId, ViewPool<WindowView>>();
         private readonly List<WindowId> _ids = new List<WindowId>();
         private readonly Dictionary<(Entity Character, WindowId Id), Vector2> _positions = new Dictionary<(Entity Character, WindowId Id), Vector2>();
+        // The places ForgetGonePlaces is about to drop.
+        private readonly List<(Entity Character, WindowId Id)> _gone = new List<(Entity Character, WindowId Id)>();
         private readonly List<OpenWindow> _open = new List<OpenWindow>();
         // The windows a refresh goes through: they may open and close windows meanwhile.
         private readonly List<IWindow> _refreshing = new List<IWindow>();
@@ -269,7 +271,7 @@ namespace Pit.UI.Windowing
                 if (window.Character != Entity.Null && !_world.EntityManager.Exists(window.Character))
                 {
                     CloseAt(index);
-                    ForgetPlacesOf(window.Character);
+                    ForgetGonePlaces();
                     continue;
                 }
 
@@ -278,12 +280,29 @@ namespace Pit.UI.Windowing
         }
 
         /// <summary>No window of a character that no longer exists opens again: the places its windows were put in would only pile up.</summary>
-        private void ForgetPlacesOf(Entity character)
+        private void ForgetGonePlaces()
         {
-            foreach (var id in _ids)
+            foreach (var key in _positions.Keys)
             {
-                _positions.Remove((character, id));
+                if (key.Character != Entity.Null && !_world.EntityManager.Exists(key.Character))
+                {
+                    _gone.Add(key);
+                }
             }
+
+            foreach (var key in _gone)
+            {
+                _positions.Remove(key);
+            }
+
+            _gone.Clear();
+        }
+
+        /// <summary>Keeps where the player put a window; a character may have gone with none of its windows open.</summary>
+        private void KeepPlace((Entity Character, WindowId Id) key, Vector2 corner)
+        {
+            _positions[key] = corner;
+            ForgetGonePlaces();
         }
 
         /// <summary>With the scope: closes every window and destroys the views, the pooled ones too.</summary>
@@ -369,7 +388,7 @@ namespace Pit.UI.Windowing
             var key = (window.Character, window.Id);
             var drag = view.TitleBand.GetComponent<WindowDrag>();
             // Its top left corner: a window that grows from its bottom keeps its title there.
-            drag.Attach(view, _canvas, _config.WindowHandleWidth, () => _positions[key] = TopLeftOf(view.Rect));
+            drag.Attach(view, _canvas, _config.WindowHandleWidth, () => KeepPlace(key, TopLeftOf(view.Rect)));
             if (_positions.TryGetValue(key, out var lastCorner))
             {
                 view.Rect.anchoredPosition += lastCorner - TopLeftOf(view.Rect);

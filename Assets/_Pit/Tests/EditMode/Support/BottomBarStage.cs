@@ -12,6 +12,7 @@ using Pit.Sim.Content;
 using Pit.Sim.Roster;
 using Pit.UI.BottomBar;
 using Pit.UI.Common;
+using Pit.UI.Inventory;
 using Unity.Entities;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -71,6 +72,7 @@ namespace Pit.Tests.Support
                 Roster = reads.CreateRoster(Assets, _rosterClock.Clock, new ShippedPresentation().LoadConfig(), Load);
                 Parts = new UiParts(Ui, Assets, Controls, Selection);
                 Reader = reads.CreateBar(Selection, Parts.Looks, Assets, Roster);
+                BagUse = new BagUse(Reader, Selection, Aiming, CharacterOrders, Assets, Rejections);
                 View = Object.Instantiate(Ui.Config.BottomBarPrefab, Ui.Canvas.transform, false);
                 View.Attach(Ui.Config, Parts.Looks, Tooltip, Parts.ItemTooltip, Parts.SkillTooltip, Parts.Drag);
                 Controller = new BottomBarController(View, Reader, CharacterOrders, Aiming, Bar, Assets, Parts.Looks, Ui.CreateStack(), Rejections, Controls, Keys, Ui.Config, Parts.Drag, Clock);
@@ -132,6 +134,9 @@ namespace Pit.Tests.Support
         public LoadStatus Load { get; } = new LoadStatus();
 
         public BottomBarReader Reader { get; } = null!;
+
+        /// <summary>What a right click on a consumable in an inventory window calls.</summary>
+        public BagUse BagUse { get; } = null!;
 
         public BottomBarView View { get; } = null!;
 

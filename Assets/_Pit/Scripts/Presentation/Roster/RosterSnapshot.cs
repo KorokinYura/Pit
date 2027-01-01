@@ -45,6 +45,12 @@ namespace Pit.Presentation.Roster
         /// <summary>The wallet's free hires, without the economy's own.</summary>
         public int FreeHires { get; internal set; }
 
+        /// <summary>How many characters were ever hired, the dismissed too: what a hire's price counts.</summary>
+        public int HiredCount { get; internal set; }
+
+        /// <summary>How many characters the player may have at all (SimConfig.CharacterLimit).</summary>
+        public int CharacterLimit { get; internal set; }
+
         public RosterCharacter MemberOf(in RosterGroup group, int index)
         {
             return _members[group.FirstMember + index];
@@ -173,6 +179,8 @@ namespace Pit.Presentation.Roster
             ActiveLimit = 0;
             Gold = 0;
             FreeHires = 0;
+            HiredCount = 0;
+            CharacterLimit = 0;
         }
 
         public bool IsSameAs(RosterSnapshot other)
@@ -180,6 +188,8 @@ namespace Pit.Presentation.Roster
             return ActiveLimit == other.ActiveLimit
                 && Gold == other.Gold
                 && FreeHires == other.FreeHires
+                && HiredCount == other.HiredCount
+                && CharacterLimit == other.CharacterLimit
                 && IsSame(_groups, other._groups)
                 && IsSame(_members, other._members)
                 && IsSame(_effects, other._effects)

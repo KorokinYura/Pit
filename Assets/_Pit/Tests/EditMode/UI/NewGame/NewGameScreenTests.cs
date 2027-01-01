@@ -101,7 +101,7 @@ namespace Pit.Tests.UI.NewGame
             Frame();
             Assert.That(_screen.IsOpen, Is.False);
 
-            // Characters are never destroyed in a game; here only to make every other check pass.
+            // The last character is never dismissed in a game; here only to make every other check pass.
             _stage.Sim.EntityManager.DestroyEntity(mira);
             Frame();
             Assert.That(_stage.Roster.Snapshot.Value.CharacterCount, Is.Zero, "precondition: every check passes now");

@@ -302,10 +302,10 @@ namespace Pit.UI.BottomBar
             }
         }
 
-        /// <summary>Says over the bar how long a skill still cools down.</summary>
-        public void ShowCooldown(string name, int seconds)
+        /// <summary>Shows a ready line over the bar: how long a slot still cools down, in its own words.</summary>
+        public void ShowCooldown(string line)
         {
-            CooldownText.SetText($"{name}: {seconds} s");
+            CooldownText.SetText(line);
             CooldownLine.SetActive(true);
             PlaceLines();
         }
