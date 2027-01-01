@@ -1,4 +1,4 @@
-"""Plan 08 M3 icons: the eight weapons made of the rat king's fang and the trophies of the fields' beasts."""
+"""Plan 08 M3 icons: the seven weapons made of the rat king's fang and the trophies of the fields' beasts."""
 import math
 
 import numpy as np

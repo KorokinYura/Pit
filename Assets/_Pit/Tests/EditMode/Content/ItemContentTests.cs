@@ -24,7 +24,7 @@ namespace Pit.Tests.Content
         {
             new[] { "rusty_sword", "hatchet", "notched_greatsword", "felling_axe", "short_bow", "wooden_staff", "tall_staff", "wooden_shield" },
             new[] { "militia_sword", "militia_axe", "militia_greatsword", "militia_great_axe", "hunting_bow", "ash_staff", "tall_ash_staff", "militia_shield" },
-            new[] { "fang_sword", "fang_axe", "fang_greatsword", "fang_great_axe", "fang_bow", "fang_staff", "fang_tall_staff", "fang_shield" },
+            new[] { "fang_sword", "fang_axe", "fang_greatsword", "fang_great_axe", "fang_bow", "fang_staff", "fang_tall_staff", "boarhide_shield" },
             new[] { "greywatch_sword", "greywatch_axe", "greywatch_greatsword", "greywatch_great_axe", "greywatch_bow", "greywatch_staff", "greywatch_tall_staff", "greywatch_shield" },
         };
 
@@ -329,7 +329,7 @@ namespace Pit.Tests.Content
             }
         }
 
-        /// <summary>Meat from every boar, young or grown; a grown one leaves a tusk or leather now and then, and rarely a crystal.</summary>
+        /// <summary>Meat from every boar, young or grown; a grown one leaves a tusk or leather now and then, rarely a crystal and very rarely a thick hide.</summary>
         [Test]
         public void ShippedFieldsBeasts_TheirLoot()
         {
@@ -337,7 +337,7 @@ namespace Pit.Tests.Content
 
             Assert.That(EntriesOf("young_boar"), Is.EqualTo(new[] { ("boar_meat", 1000, 1, 1) }));
             Assert.That(EntriesOf("wild_dog"), Is.EqualTo(new[] { ("torn_collar", 1000, 1, 1) }));
-            Assert.That(EntriesOf("boar"), Is.EqualTo(new[] { ("boar_meat", 1000, 1, 1), ("boar_tusk", 400, 1, 1), ("leather", 300, 1, 1), ("crystal", 5, 1, 1) }));
+            Assert.That(EntriesOf("boar"), Is.EqualTo(new[] { ("boar_meat", 1000, 1, 1), ("boar_tusk", 400, 1, 1), ("leather", 300, 1, 1), ("crystal", 5, 1, 1), ("thick_hide", 1, 1, 1) }));
             var things = new[] { "boar_meat", "torn_collar", "boar_tusk" }.Select(key => content.Items.Find(item => item.Key == key)).Select(item => (item.Kind, item.Price, item.IsSellable));
             Assert.That(things, Is.EqualTo(new[] { (ItemKind.Resource, 8, true), (ItemKind.Trophy, 12, true), (ItemKind.Trophy, 20, true) }));
 
@@ -483,7 +483,7 @@ namespace Pit.Tests.Content
                 Assert.That(ways, Is.EqualTo(recipe.Key == "long_sword" ? 0 : 1), recipe.Key);
             }
 
-            Assert.That(content.Recipes.Where(recipe => recipe.IsKnownFromStart).Select(recipe => recipe.Key), Is.SupersetOf(_steps[2].Append("treated_leather")), "the fang's and the refining");
+            Assert.That(content.Recipes.Where(recipe => recipe.IsKnownFromStart).Select(recipe => recipe.Key), Is.SupersetOf(_steps[2].Append("treated_leather")), "the third step's and the refining");
             Assert.That(content.Recipes.Where(recipe => recipe.IsKnownToOldSaves).Select(recipe => recipe.Key), Is.EqualTo(new[] { "long_sword" }));
         }
 
@@ -1377,7 +1377,7 @@ namespace Pit.Tests.Content
 
             Assert.That((fang.Kind, fang.MaxStack, fang.Price, fang.IsSellable), Is.EqualTo((ItemKind.Part, blade.MaxStack, blade.Price, false)));
             var recipes = content.Recipes.Where(recipe => recipe.Ingredients.Any(ingredient => ingredient.Item == "kings_fang")).ToList();
-            Assert.That(recipes.Select(recipe => (recipe.Key, recipe.Result, recipe.ResultCount)), Is.EquivalentTo(_steps[2].Select(key => (key, key, 1))));
+            Assert.That(recipes.Select(recipe => (recipe.Key, recipe.Result, recipe.ResultCount)), Is.EquivalentTo(_steps[2].Where(key => key != "boarhide_shield").Select(key => (key, key, 1))));
             foreach (var recipe in recipes)
             {
                 Assert.That(recipe.Ingredients.Select(ingredient => (ingredient.Item, ingredient.Count)), Is.EqualTo(new[] { ("kings_fang", 1), ("iron_ore", 2), ("leather", 2) }), recipe.Key);
@@ -1388,6 +1388,26 @@ namespace Pit.Tests.Content
             Assert.That(dropped, Is.EqualTo(new[] { ("rat_king_loot", 50) }));
             var always = content.LootTables.Single(table => table.Key == "rat_king_loot").Entries.Where(entry => entry.Item is "iron_ore" or "leather");
             Assert.That(always.Select(entry => (entry.Item, entry.ChancePermille, entry.Min, entry.Max)), Is.EquivalentTo(new[] { ("iron_ore", 1000, 1, 2), ("leather", 1000, 1, 2) }));
+        }
+
+        /// <summary>The shield of the fang's step is made of a boar's thick hide, a part that can't be sold or bought and that only a boar drops, very rarely.</summary>
+        [Test]
+        public void ThickHide_APartOfTheBoarhideShield()
+        {
+            var content = new ShippedContent().Create();
+            var hide = content.Items.Single(item => item.Key == "thick_hide");
+            var fang = content.Items.Single(item => item.Key == "kings_fang");
+
+            Assert.That((hide.Kind, hide.MaxStack, hide.Price, hide.IsSellable), Is.EqualTo((ItemKind.Part, fang.MaxStack, 50, false)));
+            var recipe = content.Recipes.Single(candidate => candidate.Ingredients.Any(ingredient => ingredient.Item == "thick_hide"));
+            Assert.That((recipe.Key, recipe.Result, recipe.ResultCount, recipe.IsKnownFromStart), Is.EqualTo(("boarhide_shield", "boarhide_shield", 1, true)));
+            Assert.That(recipe.Ingredients.Select(ingredient => (ingredient.Item, ingredient.Count)), Is.EqualTo(new[] { ("thick_hide", 1), ("treated_leather", 3), ("iron_ore", 2) }));
+
+            var dropped = content.LootTables.SelectMany(table => table.Entries.Where(entry => entry.Item == "thick_hide").Select(entry => (table.Key, entry.ChancePermille, entry.Min, entry.Max)));
+            Assert.That(dropped, Is.EqualTo(new[] { ("boar_loot", 1, 1, 1) }));
+            Assert.That(content.LootTables.SelectMany(table => table.Rolls.SelectMany(roll => roll.Items)), Has.No.Member("thick_hide"));
+            Assert.That(content.Shops.SelectMany(shop => shop.Items), Has.No.Member("thick_hide"));
+            Assert.That(content.Quests.SelectMany(quest => quest.RewardItems.Select(reward => reward.Item)), Has.No.Member("thick_hide"));
         }
 
         /// <summary>
@@ -1448,7 +1468,7 @@ namespace Pit.Tests.Content
             var content = new ShippedContent().Create();
             var rankZero = content.Recipes.Where(recipe => content.Items.Single(item => item.Key == recipe.Result).Rank == 0).ToList();
 
-            Assert.That(rankZero, Has.Count.EqualTo(18), "precondition: treated leather, iron ingots, the fang's and Greywatch's");
+            Assert.That(rankZero, Has.Count.EqualTo(18), "precondition: treated leather, iron ingots, the two top steps");
             foreach (var recipe in rankZero)
             {
                 Assert.That(recipe.Ingredients.Select(ingredient => ingredient.Item), Has.No.Member("crystal"), recipe.Key);

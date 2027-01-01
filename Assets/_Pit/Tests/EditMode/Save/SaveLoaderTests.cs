@@ -1925,6 +1925,40 @@ namespace Pit.Tests.Save
             Assert.That(sim.SkillsSwung(healer, 30), Has.Member(new ContentId(HealerContent.Heal)));
         }
 
+        /// <summary>The fang's shield gave way to the boarhide one: one in the stash, in a bag, in a hand or sold is the new one, and comes back for the price it was sold for.</summary>
+        [Test]
+        public void OldSave_FangShield_IsABoarhideShield()
+        {
+            const int soldFor = 777;
+            var content = new ShippedContent().Create();
+            var save = SaveOf(world => world.Hire("a", "warrior"), content);
+            save.Gold = 1000;
+            save.Stash.Clear();
+            var hero = save.Characters[0];
+            int offHand = default(EquipmentLayout).SlotOf(EquipmentSlotKind.OffHand);
+            hero.Equipment.RemoveAll(slot => slot.Slot == offHand);
+            hero.Equipment.Add(new EquipmentSlotRecord { Slot = offHand, ItemId = Id("fang_shield") });
+            hero.Inventory.Clear();
+            hero.Inventory.Add(new ItemSlotRecord { Slot = 0, ItemId = Id("fang_shield"), Count = 1 });
+            save.Stash.Add(new ItemSlotRecord { Slot = 0, ItemId = Id("fang_shield"), Count = 1 });
+            save.Buyback.Add(new BuybackRecord { ItemId = Id("fang_shield"), Count = 1, Price = soldFor });
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), content, out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            var character = sim.FindCharacter("a");
+            var shield = new ContentId("boarhide_shield");
+            Assert.That(sim.EntityManager.GetBuffer<EquipmentSlot>(character)[offHand].ItemId, Is.EqualTo(shield), "in the hand");
+            Assert.That(sim.EntityManager.GetBuffer<InventorySlot>(character)[0].ItemId, Is.EqualTo(shield), "in the bag");
+            Assert.That(sim.EntityManager.GetBuffer<InventorySlot>(sim.Stash)[0].ItemId, Is.EqualTo(shield), "in the stash");
+            Assert.That(sim.BuybackList.Select(sale => (sale.ItemId, sale.Price)), Is.EqualTo(new[] { (shield, (long)soldFor) }), "sold");
+
+            sim.Buyback(0);
+
+            Assert.That(sim.RejectionReasons(), Is.Empty);
+            Assert.That((sim.Gold, sim.CountOf(sim.Stash, "boarhide_shield")), Is.EqualTo((1000L - soldFor, 2)));
+        }
+
         [Test]
         public void Load_ItemsThatLostTheirSlot_MovedToStash()
         {
