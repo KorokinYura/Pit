@@ -61,7 +61,7 @@ Magic; any weapon; a robe; a starter class. **Built**, with all it knows and lea
 - **Spark** costs mana, or the mage would do too well without help. **[Yura]** It looks like blue lightning. **[Yura]**
 - **Ring of frost** and **Ignite**: see [skills.md](skills.md), Weapon skills and Skill upgrades.
 - **The two staffs** ([their numbers](stats-and-damage.md#attack-comes-from-the-weapon)): the passives add magic attack for the two-handed one and cast speed for the one-handed one, so the one-handed staff wins where the damage is enough anyway. **[Yura]**
-- **Ice spikes**: the rules are in [skills.md](skills.md), Weapon skills. Learned with the Rare spellbook, the book the warrior's Whirlwind takes, so one book teaches skills of two classes.
+- **Ice spikes**: the rules are in [skills.md](skills.md), Weapon skills. Learned with the Rare spellbook, the book the warrior's Crushing blow (Whirlwind) takes, so one book teaches skills of two classes.
 - **Meteor**: it falls where the target is when the cast ends, or last was if it died; by hand it is aimed at a place. **[Yura]** The rest: [skills.md](skills.md), Weapon skills; how it looks: [interface-and-graphics.md](interface-and-graphics.md), Hit effects.
 - Fire and frost work on bosses in full, landing by the debuff chance. **[Yura]**
 
@@ -119,17 +119,32 @@ Hybrid; a one-handed staff and a shield; light armor. It stands by the fighters 
 
 ### Warrior (`warrior`)
 
-Physical; one- and two-handed swords and axes, two one-handed ones at once; light and heavy armor; a starter class. Its skills differ by its weapon. **[Yura, 2026-12-08, 2026-12-24]**
+Physical; one- and two-handed swords and axes; light and heavy armor; a starter class. Built but for what is marked planned here ([the plan](../plans/2027-01-02-07-warrior.md)).
 
-- Swords, one- and two-handed: Double strike (built), **Parry** (a passive).
-- Axes, one- and two-handed: Cleave (built), **Rend** (bleeding).
-- A two-handed sword or axe: Whirlwind becomes the main two-handed blow, about 400%, and is called **Crushing blow** (its key stays `whirlwind`).
-- **[builder]** Today each of these three built skills works with any sword or axe. A warrior that knows one keeps it, and with another weapon it is dimmed and its tooltip names what it needs, as for any skill.
-- Any of its weapons: Blade storm and Charge (built). No weapon needed: Battle cry, Second wind, the two stances. Passive: Toughness, Pack mule, Second spin, Dual wield (all built), **Counter**.
-- Dual wield keeps its level and gold (`Level` and `GoldCost` on the warrior's `Learnable` list), without a book. **[Yura, 2026-12-24]** Two swords, two axes or one of each; **[builder]** the off hand still takes any one-handed weapon, as built, but the class's skills need a sword or an axe.
-- **[Yura, 2026-12-24]** It starts with the Rusty sword besides the leather armor (built): without a weapon it could use none of its blows.
+- **Its peculiarity:** it fights differently with every kind of weapon. **[Yura]** A new weapon changes what it can do, so it pays to carry a second one. **[builder]**
+- **Planned: its blows belong to a weapon**, also for a warrior that learned them before. **[Yura]** With another weapon they are dimmed and the tooltip names what they need; nothing is forgotten.
+
+| In its hands | Its blows | What it is good at **[builder]** |
+|---|---|---|
+| a sword, one- or two-handed | Double strike | one enemy, often |
+| two one-handed swords | Double strike, and the passive Parry | the same, and it takes fewer blows |
+| an axe, one- or two-handed | Cleave, **Rend** (`rend`) | a crowd in front; an enemy that bleeds for a while |
+| a two-handed sword or axe | **Crushing blow** (the key stays `whirlwind`), beside the sword's or the axe's | one heavy blow |
+| any of them | Blade storm, Charge | |
+
+- No weapon needed: Battle cry, Second wind, the two stances. Passive: Toughness, Pack mule, Second spin, Dual wield (built), **Parry** (planned).
+- **Planned: only two one-handed swords make a pair.** Two axes, or an axe and a sword, can't be worn. **[Yura]** See [items](items-and-enhancement.md#equipment-slots-yura-2026-12-02), Hands.
+- Dual wield is learned for a level and gold, without a book. **[Yura, 2026-12-24]**
+- **[Yura, 2026-12-24]** It starts with the Rusty sword besides the leather armor: without a weapon it could use none of its blows.
 - It has Double strike from the hire, and learns Battle cry at the level the [training](new-game-and-tutorial.md#the-training) asks for in step 4. **[Yura]** A warrior of a save from before that keeps its Battle cry with the level it has.
-- It no longer teaches the taunt: that is the Guardian's. Built.
+- It no longer teaches the taunt: that is the Guardian's.
+
+**The skills (planned):**
+
+- **Parry:** see [block, parry and counter](block-and-parry.md#parry-and-counter-planned).
+- **Rend** is a weak blow that leaves the archer's bleeding (`bleeding`) and a red wound on the one it strikes. **[Yura]** So of a warrior's and an archer's bleeding on one enemy the stronger stays ([combat](combat.md#damage-over-time)).
+- **Crushing blow** is Whirlwind under a new name and much stronger, for two-handed weapons alone; it still takes the Rare spellbook. **[Yura]** The ground cracks under the one it strikes. **[Yura]**
+- **[Yura]** for these trial numbers: Rend's damage, its bleeding and its cooldown; Crushing blow's damage on its first and last level and its cooldown; the counter's chance. Not his but an agent's: Parry's chance, mana costs, prices, the levels to learn and raise at and what a raise adds.
 
 ### Guardian (`guardian`, the tank)
 
