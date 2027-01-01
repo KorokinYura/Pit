@@ -13,7 +13,7 @@
 - A character knows its class's starting skills from the hire. Other skills of the class are learned later (from the character's skills window): some are free (only a level requirement), some cost gold, some take a **skill book**. **[Yura]** The list per class: `Learnable` on the class asset. Skills are learned anywhere, also in a location; a book comes from the character's own inventory anywhere and from the stash only while the character is in the hub; a dead character learns nothing (see characters, Death). **[Yura, 2026-12-09]** **[builder]** The gold is the player's, so it is paid anywhere; with a book in both, the character's own is taken first; a book in a locked slot is taken too.
 - Books are generic, not tied to one skill: one book (for example a Rare Spellbook) teaches any of several skills of one or more classes, and each learnable skill names the book it takes. **[Yura]**
 - Books have a rarity, are bought in the shop for a lot of gold or dropped by bosses. **[Yura]**
-- A new hire starts on autobattle with the class's starting skills (other than the basic attack) on its skill bar, already looped (except a toggle, see Toggles), in the class's order, as many as the bar has slots (`SkillBarSlotCount`, config). **[builder]**
+- A new hire has the class's starting skills (other than the basic attack) on its skill bar, already looped (except a toggle, see Toggles), in the class's order, as many as the bar has slots (`SkillBarSlotCount`, config). **[builder]**
 - A learned active skill is not put on the skill bar by itself.
 
 ## The skill bar

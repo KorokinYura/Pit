@@ -150,7 +150,7 @@ namespace Pit.Tests.UI.Training
             Frame();
             Assert.That((View.Title.text, View.Objectives[0].Words.text, View.Objectives[0].Counter.text), Is.EqualTo(("Nothing stays buried", "Talk to Sergeant Bruna", "")));
             Assert.That(Rows(View.Objectives), Is.EqualTo(1));
-            Assert.That(ShownWords(), Is.EqualTo(new[] { "Autobattle off" }), "a hired character is on autobattle");
+            Assert.That(ShownWords(), Is.EqualTo(new[] { "Autobattle off" }), "on autobattle");
 
             Panel.Sim.SetControlMode(_hero, ControlMode.Manual);
             Frame();

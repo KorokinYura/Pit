@@ -33,6 +33,21 @@ namespace Pit.Tests.Roster
             Assert.That(bar[1].SkillId.IsNone, Is.True);
         }
 
+        /// <summary>Paid for or free (the training's companion), and whatever its class's auto-attack starts as.</summary>
+        [Test]
+        public void Hire_StartsUnderManualControl([Values("warrior", "archer", "elemental_mage", "healer")] string classKey, [Values] bool isFree)
+        {
+            using var sim = new SimTestWorld(new ShippedContent().Create(), decisions: false);
+            sim.Hire("first", "warrior");
+            (sim.FreeHires, sim.Gold) = (isFree ? 1 : 0, isFree ? 0 : 1_000_000);
+
+            sim.Queue(new HireCharacterRequest { Name = "a", ClassId = new ContentId(classKey) });
+            sim.Tick();
+
+            Assert.That(sim.RejectionReasons(), Is.Empty);
+            Assert.That(sim.EntityManager.GetComponentData<Control>(sim.FindCharacter("a")).Mode, Is.EqualTo(ControlMode.Manual));
+        }
+
         [Test]
         public void Hire_WearsClassStartingGear()
         {

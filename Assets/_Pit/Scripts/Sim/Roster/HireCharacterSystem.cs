@@ -14,10 +14,10 @@ namespace Pit.Sim.Roster
     /// <summary>
     /// Hires characters into the pool when HireRule allows it (a name, a known class, a starter class for the first
     /// character, a valid chosen look, the gold), asked with the count and the wallet the requests before it left, so a
-    /// refusal says RosterRefusals' words and pays nothing. A hire gets level 1 stats from the class, wears its starting
-    /// gear for free (see CharacterFactory.CreateNew), keeps its name without the spaces around it, and takes its chosen
-    /// look, or without one a look rolled from its own seed (AppearanceOptions.RollFor), so a hire never draws from
-    /// SimRandom. A new game's first character comes from StartGameSystem. Each hire pays from the
+    /// refusal says RosterRefusals' words and pays nothing. A hire starts under manual control, gets level 1 stats from the
+    /// class, wears its starting gear for free (see CharacterFactory.CreateNew), keeps its name without the spaces around
+    /// it, and takes its chosen look, or without one a look rolled from its own seed (AppearanceOptions.RollFor), so a hire
+    /// never draws from SimRandom. A new game's first character comes from StartGameSystem. Each hire pays from the
     /// wallet (EconomyRules.PayHire). Requests are handled in class, name and look order (Appearance.CompareTo), rolled before chosen,
     /// so who is hired when gold runs short never depends on entity indices (several requests in one tick are a batch;
     /// the UI sends one per click).
@@ -78,7 +78,8 @@ namespace Pit.Sim.Roster
                 var stats = leveling.CalculateBaseStats(characterClass.BaseStats, characterClass.GrowthPerLevel, 1);
                 ulong persistentId = ids.Allocate();
                 var appearance = request.IsLookChosen ? request.Look : content.Value.Appearance.RollFor(persistentId, config.RandomSeed);
-                characters.CreateNew(persistentId, names.Trim(request.Name), ref characterClass, stats, appearance, config, decisions);
+                var character = characters.CreateNew(persistentId, names.Trim(request.Name), ref characterClass, stats, appearance, config, decisions);
+                commands.SetComponent(character, new Control { Mode = ControlMode.Manual });
                 hiredCount++;
             }
 

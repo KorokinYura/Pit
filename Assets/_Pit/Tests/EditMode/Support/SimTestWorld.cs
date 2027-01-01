@@ -889,21 +889,32 @@ namespace Pit.Tests.Support
             return entity;
         }
 
-        /// <summary>Hires a character and returns it, or Entity.Null when the request was rejected.</summary>
+        /// <summary>
+        /// Hires a character, switches it to autobattle, so that it fights by itself, and returns it, or Entity.Null when the
+        /// request was rejected. A hire of the game stays under manual control: a test of that queues the request.
+        /// </summary>
         public Entity Hire(string name, string classKey)
         {
-            var request = EntityManager.CreateEntity();
-            EntityManager.AddComponentData(request, new HireCharacterRequest { Name = name, ClassId = new ContentId(classKey) });
-            Tick();
-            return FindCharacter(name);
+            return HireOnAutobattle(new HireCharacterRequest { Name = name, ClassId = new ContentId(classKey) });
         }
 
-        /// <summary>Hires a character with a chosen look and returns it, or Entity.Null when the request was rejected.</summary>
+        /// <summary>As the other Hire, with a chosen look.</summary>
         public Entity Hire(string name, string classKey, in Appearance look)
         {
-            Queue(new HireCharacterRequest { Name = name, ClassId = new ContentId(classKey), IsLookChosen = true, Look = look });
+            return HireOnAutobattle(new HireCharacterRequest { Name = name, ClassId = new ContentId(classKey), IsLookChosen = true, Look = look });
+        }
+
+        private Entity HireOnAutobattle(in HireCharacterRequest request)
+        {
+            Queue(request);
             Tick();
-            return FindCharacter(name);
+            var character = FindCharacter(request.Name.ToString());
+            if (character != Entity.Null)
+            {
+                EntityManager.SetComponentData(character, new Control { Mode = ControlMode.Auto });
+            }
+
+            return character;
         }
 
         /// <summary>Hires a character of any class after "starter", a warrior: a class that is no starter can't be the first.</summary>

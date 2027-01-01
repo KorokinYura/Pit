@@ -765,7 +765,7 @@ namespace Pit.Tests.PlayMode
             _game.World.EntityManager.SetComponentData(rulesHolder, rules);
         }
 
-        /// <summary>Hires the warriors, for gold it adds, and groups them in the hub, while time runs.</summary>
+        /// <summary>Hires the warriors, for gold it adds, switches them to autobattle and groups them in the hub, while time runs.</summary>
         private IEnumerator CreateGroups()
         {
             var sender = _game.Container.Resolve<ISimCommandSender>();
@@ -789,12 +789,22 @@ namespace Pit.Tests.PlayMode
             yield return Until(() => Hired().Length == GroupCount * GroupSize);
             var hired = Hired();
             _warriors = hired;
+            foreach (var warrior in hired)
+            {
+                // A hire starts under manual control; these are measured in a fight of their own.
+                sender.SetControlMode(warrior, ControlMode.Auto);
+            }
+
             for (int i = 0; i < GroupCount; i++)
             {
                 sender.CreateGroup(hired.Skip(i * GroupSize).Take(GroupSize).ToArray(), GroupTargetMode.Defend, i == 0 ? "The long and winding name" : "");
             }
 
             yield return Until(() => Groups().Length == GroupCount);
+            Assert.That(
+                _warriors.Select(warrior => _game.World.EntityManager.GetComponentData<Control>(warrior).Mode),
+                Has.All.EqualTo(ControlMode.Auto),
+                "the measured fight is of characters that fight by themselves");
         }
 
         private IEnumerator SendGroups(ContentId location)

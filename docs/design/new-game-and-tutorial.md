@@ -40,7 +40,7 @@ A chain of quests. An NPC of the camp explains each step in a few lines and give
 
 - **The training lasts to level 5 [Yura]:** the kills its quests ask for bring a character there before the rat king.
 - **The king's fang.** The rat king drops the key part (`kings_fang`) of a rank 0 weapon of the step below the top. The quest makes sure of the first one, later ones drop rarely. **[Yura]** It can't be sold, one fang serves every class, each weapon type that has a rank 0 has a recipe of its own that takes it (the arcane archer's is the plain bow's). **[Yura]**
-- The first character starts on manual control, since on autobattle it takes no orders; step 5 switches autobattle on.
+- The first character starts on manual control, as every new one ([control modes](characters-and-progression.md#control-modes)); step 5 switches autobattle on.
 - The auto-attack and holding a place are taught on the first rats (step 3). **[Yura]**
 - A first character that is a mage keeps the auto-attack off, as every mage does, and learns to cast on the dummy. **[Yura]**
 - Every starter class has a skill to learn at the level of step 4, and none it can learn there needs other gear than its starting one. The training's quests give the gold for one skill at each of the levels 2, 3 and 4: the first by step 3, the others at the claim of the step in which the level is reached.

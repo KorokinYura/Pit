@@ -34,7 +34,7 @@ namespace Pit.Tests.Presentation
             _sim.Observe(group);
             _watched.Refresh();
             Assert.That(_watched.IsLocation, Is.True, "precondition: the arena is watched");
-            Assert.That(ModeOf(_hero), Is.EqualTo(ControlMode.Auto), "precondition: a new character is on autobattle");
+            Assert.That(ModeOf(_hero), Is.EqualTo(ControlMode.Auto), "precondition: on autobattle");
         }
 
         [TearDown]
