@@ -1,6 +1,6 @@
 # Block, parry and counter
 
-A shield blocks and a weapon parries, so that both mean more than their numbers. **[Yura]** What the marks mean: [README.md](README.md). The block is built but for its sound ([Plan 07 M4](../plans/2027-01-01-07-m4-guardian.md)); parry and counter are planned, with the warrior after it.
+A shield blocks and a weapon parries, so that both mean more than their numbers. **[Yura]** What the marks mean: [README.md](README.md). The block is built but for its sound; parry and counter are planned, with the warrior by weapon.
 
 ## Block
 
