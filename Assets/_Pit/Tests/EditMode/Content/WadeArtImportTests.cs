@@ -197,7 +197,7 @@ namespace Pit.Tests.Content
             {
                 foreach (var look in enemy.AllLooks)
                 {
-                    bodies.Add((enemy.name, enemy.name is "rat" or "big_rat" or "rat_king" or "young_boar" or "boar" or "bandit" or "bandit_archer", look, FramesOf(look.Idle, look.Ready), FramesOf(look.Walk), new List<Sprite>()));
+                    bodies.Add((enemy.name, enemy.name is "rat" or "big_rat" or "rat_king" or "young_boar" or "boar" or "bandit" or "bandit_archer", look, FramesOf(look.Idle, look.Ready, look.Block), FramesOf(look.Walk), new List<Sprite>()));
                 }
             }
 
@@ -210,7 +210,7 @@ namespace Pit.Tests.Content
                 {
                     var worn = gear.Select(clips => clips.Of(body.Set)!).ToList();
                     var look = body.Look;
-                    var steady = FramesOf(look.Idle, look.Ready).Concat(worn.SelectMany(clips => FramesOf(clips.Idle, clips.Ready))).ToList();
+                    var steady = FramesOf(look.Idle, look.Ready, look.Block).Concat(worn.SelectMany(clips => FramesOf(clips.Idle, clips.Ready, clips.Block))).ToList();
                     var walking = FramesOf(look.Walk).Concat(worn.SelectMany(clips => FramesOf(clips.Walk))).ToList();
                     bodies.Add(($"{name} {body.Set}", false, look, steady, walking, SwingsOf(look.Swings).Concat(worn.SelectMany(clips => SwingsOf(clips.Swings))).ToList()));
                 }

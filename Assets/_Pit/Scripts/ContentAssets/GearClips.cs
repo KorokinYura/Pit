@@ -15,13 +15,15 @@ namespace Pit.ContentAssets
         public SpriteClip Idle = new SpriteClip();
         [Tooltip("Empty: whoever wears it stands idle between strikes.")]
         public SpriteClip Ready = new SpriteClip();
+        [Tooltip("Empty: whoever wears it shows no block.")]
+        public SpriteClip Block = new SpriteClip();
         public SpriteClip Walk = new SpriteClip();
         public SpriteClip Die = new SpriteClip();
         [Tooltip("One clip for each motion; Strike is needed. Their hit frames are the body's.")]
         public List<SwingClip> Swings = new List<SwingClip>();
 
         /// <summary>No frames in any clip: the gear has no look of this kind.</summary>
-        public bool IsEmpty => IsBlank(Idle) && IsBlank(Ready) && IsBlank(Walk) && IsBlank(Die) && Swings.TrueForAll(swing => IsBlank(swing.Clip));
+        public bool IsEmpty => IsBlank(Idle) && IsBlank(Ready) && IsBlank(Block) && IsBlank(Walk) && IsBlank(Die) && Swings.TrueForAll(swing => IsBlank(swing.Clip));
 
         /// <summary>The clip of a motion; null when the gear has none.</summary>
         public SpriteClip? SwingOf(SwingMotion motion)
@@ -48,6 +50,11 @@ namespace Pit.ContentAssets
             if (!IsBlank(Ready) && !IsBlank(body.Ready))
             {
                 AddIfMisfit(misfits, nameof(Ready), Ready, body.Ready);
+            }
+
+            if (!IsBlank(Block) && !IsBlank(body.Block))
+            {
+                AddIfMisfit(misfits, nameof(Block), Block, body.Block);
             }
 
             foreach (var swing in body.Swings)

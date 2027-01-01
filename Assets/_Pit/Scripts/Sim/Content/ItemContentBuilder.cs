@@ -128,17 +128,18 @@ namespace Pit.Sim.Content
         }
 
         /// <summary>
-        /// A physical or magic bow names the shot its holder's basic attack is, and nothing else names one (Plan 06 M5). It
-        /// flies to an enemy (RejectBadProjectileSpeed lets nothing else fly) and is a physical hit alone, since a magic bow's
-        /// basic shot is physical too; what else every basic attack must be is RejectBadFixedSkills'.
+        /// A physical or magic bow names the shot its holder's basic attack is, a spear the blow, and nothing else names one. The
+        /// shot flies to an enemy (RejectBadProjectileSpeed lets nothing else fly), the blow does not. Each is a physical hit
+        /// alone, since a magic bow's basic shot is physical too; what else every basic attack must be is RejectBadFixedSkills'.
         /// </summary>
         private ContentId BuildBasicAttack(ItemDefinition definition, List<SkillDefinition> skills, KnownIds ids)
         {
             bool isBow = definition.Weapon == WeaponType.PhysicalBow || definition.Weapon == WeaponType.MagicBow;
+            bool needsAttack = isBow || definition.Weapon == WeaponType.Spear;
             bool hasAttack = !string.IsNullOrEmpty(definition.BasicAttackSkill);
-            if (isBow != hasAttack)
+            if (needsAttack != hasAttack)
             {
-                throw new ArgumentOutOfRangeException(nameof(definition), $"Item '{definition.Key}' {(isBow ? "is a bow, so it needs a basic attack" : "is not a bow, so it has no basic attack")}.");
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Item '{definition.Key}' {(needsAttack ? "is a bow or a spear, so it needs a basic attack" : "is no bow or spear, so it has no basic attack")}.");
             }
 
             if (!hasAttack)
@@ -149,9 +150,10 @@ namespace Pit.Sim.Content
             var skillId = _keys.ResolveRequired(definition.BasicAttackSkill!, ids.Skills, "skill", definition.Key);
             var skill = skills.Find(candidate => candidate.Key == definition.BasicAttackSkill);
             bool isPhysical = skill.Kind == SkillKind.Physical && skill.DamagePercent > 0 && skill.MagicDamagePercent == 0;
-            if (skill.ProjectileSpeed <= 0f || !isPhysical)
+            if (isBow != (skill.ProjectileSpeed > 0f) || !isPhysical)
             {
-                throw new ArgumentOutOfRangeException(nameof(definition), $"Bow '{definition.Key}' needs a basic attack that flies (ProjectileSpeed above 0) and deals physical damage only; '{skill.Key}' does not.");
+                string wanted = isBow ? "flies (ProjectileSpeed above 0)" : "is a blow (ProjectileSpeed 0)";
+                throw new ArgumentOutOfRangeException(nameof(definition), $"{(isBow ? "Bow" : "Spear")} '{definition.Key}' needs a basic attack that {wanted} and deals physical damage only; '{skill.Key}' does not.");
             }
 
             return skillId;

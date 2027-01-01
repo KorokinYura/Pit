@@ -22,15 +22,15 @@ namespace Pit.Tests.Content
         /// <summary>The weapons and shields of rank 0, a row a step from the weakest; every row has the kinds of <see cref="_stepKinds"/> in their order.</summary>
         private readonly string[][] _steps =
         {
-            new[] { "rusty_sword", "hatchet", "notched_greatsword", "felling_axe", "short_bow", "wooden_staff", "tall_staff", "wooden_shield" },
-            new[] { "militia_sword", "militia_axe", "militia_greatsword", "militia_great_axe", "hunting_bow", "ash_staff", "tall_ash_staff", "militia_shield" },
-            new[] { "fang_sword", "fang_axe", "fang_greatsword", "fang_great_axe", "fang_bow", "fang_staff", "fang_tall_staff", "boarhide_shield" },
-            new[] { "greywatch_sword", "greywatch_axe", "greywatch_greatsword", "greywatch_great_axe", "greywatch_bow", "greywatch_staff", "greywatch_tall_staff", "greywatch_shield" },
+            new[] { "rusty_sword", "hatchet", "notched_greatsword", "felling_axe", "old_spear", "short_bow", "wooden_staff", "tall_staff", "wooden_shield" },
+            new[] { "militia_sword", "militia_axe", "militia_greatsword", "militia_great_axe", "militia_spear", "hunting_bow", "ash_staff", "tall_ash_staff", "militia_shield" },
+            new[] { "fang_sword", "fang_axe", "fang_greatsword", "fang_great_axe", "fang_spear", "fang_bow", "fang_staff", "fang_tall_staff", "boarhide_shield" },
+            new[] { "greywatch_sword", "greywatch_axe", "greywatch_greatsword", "greywatch_great_axe", "greywatch_spear", "greywatch_bow", "greywatch_staff", "greywatch_tall_staff", "greywatch_shield" },
         };
 
         private readonly WeaponType[] _stepKinds =
         {
-            WeaponType.OneHandedSword, WeaponType.OneHandedAxe, WeaponType.TwoHandedSword, WeaponType.TwoHandedAxe,
+            WeaponType.OneHandedSword, WeaponType.OneHandedAxe, WeaponType.TwoHandedSword, WeaponType.TwoHandedAxe, WeaponType.Spear,
             WeaponType.PhysicalBow, WeaponType.OneHandedStaff, WeaponType.TwoHandedStaff, WeaponType.Shield,
         };
 
@@ -566,7 +566,7 @@ namespace Pit.Tests.Content
             var armor = new (string Key, ArmorType Type)[]
             {
                 ("cloth_hood", ArmorType.Robe), ("cloth_armor", ArmorType.Robe), ("cloth_gloves", ArmorType.Robe), ("cloth_boots", ArmorType.Robe),
-                ("leather_cap", ArmorType.Light), ("leather_armor", ArmorType.Light), ("iron_helmet", ArmorType.Heavy), ("iron_armor", ArmorType.Heavy),
+                ("leather_cap", ArmorType.Light), ("leather_armor", ArmorType.Light), ("iron_helmet", ArmorType.Heavy), ("iron_armor", ArmorType.Heavy), ("battered_cuirass", ArmorType.Heavy),
             };
 
             foreach (var (key, type) in weapons)
@@ -624,13 +624,13 @@ namespace Pit.Tests.Content
             ref var content = ref blob.Value;
             var expected = new (string Key, int Attack, int MagicAttack, int Speed, int AttackPerLevel, int MagicPerLevel)[]
             {
-                ("rusty_sword", 15, 5, 100, 0, 0), ("hatchet", 15, 5, 100, 0, 0), ("notched_greatsword", 22, 8, 80, 0, 0), ("felling_axe", 22, 8, 80, 0, 0),
+                ("rusty_sword", 15, 5, 100, 0, 0), ("hatchet", 15, 5, 100, 0, 0), ("notched_greatsword", 22, 8, 80, 0, 0), ("felling_axe", 22, 8, 80, 0, 0), ("old_spear", 19, 6, 80, 0, 0),
                 ("short_bow", 30, 12, 50, 0, 0), ("wooden_staff", 5, 16, 100, 0, 0), ("tall_staff", 6, 18, 80, 0, 0),
-                ("militia_sword", 17, 6, 100, 0, 0), ("militia_axe", 17, 6, 100, 0, 0), ("militia_greatsword", 25, 9, 80, 0, 0), ("militia_great_axe", 25, 9, 80, 0, 0),
+                ("militia_sword", 17, 6, 100, 0, 0), ("militia_axe", 17, 6, 100, 0, 0), ("militia_greatsword", 25, 9, 80, 0, 0), ("militia_great_axe", 25, 9, 80, 0, 0), ("militia_spear", 21, 7, 80, 0, 0),
                 ("hunting_bow", 34, 13, 50, 0, 0), ("ash_staff", 5, 18, 100, 0, 0), ("tall_ash_staff", 7, 20, 80, 0, 0),
-                ("fang_sword", 18, 6, 100, 0, 0), ("fang_axe", 18, 6, 100, 0, 0), ("fang_greatsword", 27, 9, 80, 0, 0), ("fang_great_axe", 27, 9, 80, 0, 0),
+                ("fang_sword", 18, 6, 100, 0, 0), ("fang_axe", 18, 6, 100, 0, 0), ("fang_greatsword", 27, 9, 80, 0, 0), ("fang_great_axe", 27, 9, 80, 0, 0), ("fang_spear", 23, 8, 80, 0, 0),
                 ("fang_bow", 36, 14, 50, 0, 0), ("fang_staff", 5, 19, 100, 0, 0), ("fang_tall_staff", 7, 21, 80, 0, 0),
-                ("greywatch_sword", 20, 7, 100, 0, 0), ("greywatch_axe", 20, 7, 100, 0, 0), ("greywatch_greatsword", 30, 10, 80, 0, 0), ("greywatch_great_axe", 30, 10, 80, 0, 0),
+                ("greywatch_sword", 20, 7, 100, 0, 0), ("greywatch_axe", 20, 7, 100, 0, 0), ("greywatch_greatsword", 30, 10, 80, 0, 0), ("greywatch_great_axe", 30, 10, 80, 0, 0), ("greywatch_spear", 25, 9, 80, 0, 0),
                 ("greywatch_bow", 40, 16, 50, 0, 0), ("greywatch_staff", 6, 21, 100, 0, 0), ("greywatch_tall_staff", 7, 23, 80, 0, 0),
                 ("iron_sword", 22, 8, 100, 1, 0), ("long_sword", 24, 9, 100, 2, 0), ("great_axe", 33, 11, 80, 3, 0), ("rune_bow", 44, 26, 50, 3, 1),
             };
@@ -653,8 +653,8 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>
-        /// The four steps of rank 0 (placeholders), one weapon of each kind but the spear and the magic bow: a step has one price, its
-        /// shield a price and a block defense of its own, and every shield one chance, and every bow shoots as the short bow. The table names every weapon and shield of the rank.
+        /// The four steps of rank 0 (placeholders), one weapon of each kind but the magic bow: a step has one price, its
+        /// shield a price and a block defense of its own, and every shield one chance, every bow shoots as the short bow and every spear jabs as the old one. The table names every weapon and shield of the rank.
         /// </summary>
         [Test]
         public void ShippedStepsOfRankZero_PricesShieldsAndShots()
@@ -662,7 +662,7 @@ namespace Pit.Tests.Content
             using var blob = BuildShipped();
             ref var content = ref blob.Value;
             var numbers = new (int Price, int ShieldPrice, int BlockDefense)[] { (500, 500, 90), (2000, 1500, 102), (8000, 6000, 108), (30000, 25000, 120) };
-            var shot = new ContentId("bow_shot");
+            var attacks = new Dictionary<WeaponType, ContentId> { [WeaponType.PhysicalBow] = new ContentId("bow_shot"), [WeaponType.Spear] = new ContentId("spear_jab") };
             for (int step = 0; step < _steps.Length; step++)
             {
                 foreach (string key in _steps[step])
@@ -671,7 +671,7 @@ namespace Pit.Tests.Content
                     bool isShield = item.Weapon == WeaponType.Shield;
                     Assert.That((item.Kind, item.Rank, item.MaxEnhancementLevel, item.IsSellable), Is.EqualTo((ItemKind.Equipment, 0, 0, true)), key);
                     Assert.That(item.Price, Is.EqualTo(isShield ? numbers[step].ShieldPrice : numbers[step].Price), key);
-                    Assert.That(item.BasicAttackSkillId, Is.EqualTo(item.Weapon == WeaponType.PhysicalBow ? shot : default), key);
+                    Assert.That(item.BasicAttackSkillId, Is.EqualTo(attacks.GetValueOrDefault(item.Weapon)), key);
                     var stats = item.Modifiers.ToArray().Select(modifier => modifier.Stat);
                     Assert.That(stats, Is.EqualTo(isShield ? new[] { StatType.BlockChance, StatType.BlockDefense } : new[] { StatType.Attack, StatType.MagicAttack }), key);
                     Assert.That((FlatOf(ref item, StatType.BlockChance), FlatOf(ref item, StatType.BlockDefense)), Is.EqualTo(isShield ? (200, numbers[step].BlockDefense) : (0, 0)), key);
@@ -692,7 +692,8 @@ namespace Pit.Tests.Content
 
         /// <summary>
         /// In each step of rank 0 the axe equals the sword, a two-handed weapon has one and a half times their attack and a bow twice,
-        /// and a two-handed staff only a tenth more magic attack than the one-handed (the staff's tenth: Yura).
+        /// and a two-handed staff only a tenth more magic attack than the one-handed (the staff's tenth: Yura). A spear, which reaches
+        /// farther, deals about the sword's damage in the same time.
         /// </summary>
         [Test]
         public void ShippedStepsOfRankZero_KindsAgainstTheOneHanded()
@@ -714,7 +715,51 @@ namespace Pit.Tests.Content
                 Assert.That(attacks[WeaponType.TwoHandedAxe], Is.EqualTo(attacks[WeaponType.TwoHandedSword]), step[0]);
                 Assert.That(attacks[WeaponType.PhysicalBow].Physical, Is.EqualTo(sword.Physical * 2), step[0]);
                 Assert.That(attacks[WeaponType.TwoHandedStaff].Magic, Is.EqualTo(attacks[WeaponType.OneHandedStaff].Magic * 1.1).Within(0.5), step[0]);
+                double perSwordTime = attacks[WeaponType.Spear].Physical * SpeedOf(ref content, step, WeaponType.Spear) / (double)SpeedOf(ref content, step, WeaponType.OneHandedSword);
+                Assert.That(perSwordTime, Is.EqualTo(sword.Physical).Within(10).Percent, step[0]);
             }
+
+            int SpeedOf(ref ContentBlob items, string[] step, WeaponType kind) => items.Items[ItemIndex(ref items, step[Array.IndexOf(_stepKinds, kind)])].AttackSpeed;
+        }
+
+        /// <summary>The spears' blow: the slash in everything the simulation reads, from farther.</summary>
+        [Test]
+        public void ShippedSpearJab_ASlashThatReachesFarther()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            ref var jab = ref content.Skills[SkillIndex(ref content, "spear_jab")];
+            ref var slash = ref content.Skills[SkillIndex(ref content, "slash")];
+
+            Assert.That((jab.AtLevel(1).Range, slash.AtLevel(1).Range), Is.EqualTo((0.9f, 0.5f)));
+            Assert.That((jab.Target, jab.Kind, jab.ImpactTicks, jab.ProjectileSpeed, jab.IsBasicAttack), Is.EqualTo((slash.Target, slash.Kind, slash.ImpactTicks, slash.ProjectileSpeed, true)));
+            Assert.That((jab.AtLevel(1).CooldownTicks, jab.AtLevel(1).DamagePercent, jab.AtLevel(1).MagicDamagePercent), Is.EqualTo((slash.AtLevel(1).CooldownTicks, slash.AtLevel(1).DamagePercent, 0)));
+        }
+
+        /// <summary>The Guardian's passive: a shield beside a spear, and nothing else.</summary>
+        [Test]
+        public void ShippedSpearAndShield_AShieldBesideASpear()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            ref var passive = ref content.Skills[SkillIndex(ref content, "spear_and_shield")];
+
+            Assert.That((passive.IsPassive, passive.ShieldBeside, passive.AllowsDualWield, passive.MaxLevel), Is.EqualTo((true, WeaponType.Spear, false, 1)));
+            Assert.That(passive.AtLevel(1).PassiveModifiers.Length, Is.Zero);
+        }
+
+        /// <summary>The plain heavy armor of the starting rank: better than the leather armor at keeping blows off, dearer, and sold.</summary>
+        [Test]
+        public void ShippedBatteredCuirass_HeavyArmorOfTheStartingRank()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            ref var cuirass = ref content.Items[ItemIndex(ref content, "battered_cuirass")];
+
+            Assert.That((cuirass.Kind, cuirass.Equipment, cuirass.Armor, cuirass.Rank), Is.EqualTo((ItemKind.Equipment, EquipmentType.Armor, ArmorType.Heavy, 0)));
+            Assert.That(cuirass.Modifiers.ToArray().Select(modifier => (modifier.Stat, modifier.Flat, modifier.Percent)), Is.EqualTo(new[] { (StatType.Defense, 40, 0), (StatType.MaxHp, 10, 0) }));
+            Assert.That((cuirass.Price, cuirass.IsSellable, cuirass.MaxStack), Is.EqualTo((600, true, 1)));
+            Assert.That(content.Shops[content.FindShop(new ContentId("general_store"))].Sells(cuirass.Id), Is.True);
         }
 
         /// <summary>The ranks don't overlap (Yura): every weapon of rank 1 is better in both attacks than each of its kind in rank 0, the magic bow than the physical ones, and dearer.</summary>
@@ -790,6 +835,7 @@ namespace Pit.Tests.Content
                 [WeaponType.TwoHandedSword] = 80,
                 [WeaponType.TwoHandedAxe] = 80,
                 [WeaponType.TwoHandedStaff] = 80,
+                [WeaponType.Spear] = 80,
                 [WeaponType.PhysicalBow] = 50,
                 [WeaponType.MagicBow] = 50,
             };
@@ -1489,7 +1535,7 @@ namespace Pit.Tests.Content
             var content = new ShippedContent().Create();
             var rankZero = content.Recipes.Where(recipe => content.Items.Single(item => item.Key == recipe.Result).Rank == 0).ToList();
 
-            Assert.That(rankZero, Has.Count.EqualTo(18), "precondition: treated leather, iron ingots, the two top steps");
+            Assert.That(rankZero, Has.Count.EqualTo(20), "precondition: treated leather, iron ingots, the two top steps");
             foreach (var recipe in rankZero)
             {
                 Assert.That(recipe.Ingredients.Select(ingredient => ingredient.Item), Has.No.Member("crystal"), recipe.Key);
@@ -2247,6 +2293,13 @@ namespace Pit.Tests.Content
         private int ItemIndex(ref ContentBlob content, string key)
         {
             int index = content.FindItem(new ContentId(key));
+            Assert.That(index, Is.GreaterThanOrEqualTo(0), $"{key} ships");
+            return index;
+        }
+
+        private int SkillIndex(ref ContentBlob content, string key)
+        {
+            int index = content.FindSkill(new ContentId(key));
             Assert.That(index, Is.GreaterThanOrEqualTo(0), $"{key} ships");
             return index;
         }

@@ -409,8 +409,8 @@ namespace Pit.Sim.Content
         /// </summary>
         public WeaponType Weapon;
         /// <summary>
-        /// The shot that is the basic attack of whoever holds it, in place of its class's; required on a physical or magic
-        /// bow and only there.
+        /// The basic attack of whoever holds it, in place of its class's: a bow's shot or a spear's blow; required on a physical or
+        /// magic bow and on a spear, and only there.
         /// </summary>
         public string? BasicAttackSkill;
         /// <summary>Percent; above 0 on every weapon, which needs a flat Attack and MagicAttack above 0 too, and 0 on a shield and anything else.</summary>

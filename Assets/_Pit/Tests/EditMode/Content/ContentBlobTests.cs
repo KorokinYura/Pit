@@ -3247,6 +3247,34 @@ namespace Pit.Tests.Content
             Assert.That(() => new ContentBlobBuilder().Build(unknown), Throws.TypeOf<KeyNotFoundException>().With.Message.Contains("'short_bow'"));
         }
 
+        /// <summary>A spear names its own basic attack too: a blow of physical damage alone, where a bow's flies.</summary>
+        [Test]
+        public void Build_BadSpearAttack_Throws()
+        {
+            var cases = new (Action<ContentDefinitions> Break, string Key)[]
+            {
+                (d => Item(d, TestContent.Spear).BasicAttackSkill = null, "'spear'"),
+                (d => Item(d, TestContent.Spear).BasicAttackSkill = "", "'spear'"),
+                (d => Item(d, "rusty_sword").BasicAttackSkill = TestContent.SpearJab, "'rusty_sword'"),
+                (d => Skill(d, TestContent.SpearJab).ProjectileSpeed = 12f, "'spear'"),
+                (d => Skill(d, TestContent.SpearJab).MagicDamagePercent = 50, "'spear'"),
+                (d => Skill(d, TestContent.SpearJab).Kind = SkillKind.Magic, "'spear'"),
+                (d => (Skill(d, TestContent.SpearJab).DamagePercent, Skill(d, TestContent.SpearJab).Effect) = (0, "poison"), "'spear'"),
+            };
+
+            for (int i = 0; i < cases.Length; i++)
+            {
+                var definitions = new TestContent().CreateWithGuardian();
+                cases[i].Break(definitions);
+                Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains(cases[i].Key), $"case {i}");
+            }
+
+            using var blob = new ContentBlobBuilder().Build(new TestContent().CreateWithGuardian());
+            ref var content = ref blob.Value;
+            Assert.That(content.Items[content.FindItem(new ContentId(TestContent.Spear))].BasicAttackSkillId, Is.EqualTo(new ContentId(TestContent.SpearJab)));
+            Assert.That(content.Skills[content.FindSkill(new ContentId(TestContent.SpearJab))].IsBasicAttack, Is.True);
+        }
+
         /// <summary>
         /// A basic attack, whoever's it is, is no class's or enemy's ordinary skill: used as one it would share the basic
         /// attack's cooldown and crits. A class may list its own (the characters don't know it as a skill), and an enemy may

@@ -5,8 +5,8 @@ using Unity.Entities;
 namespace Pit.Sim.Combat
 {
     /// <summary>
-    /// Which skill a character's basic attack is (Plan 06 M5): the one its main-hand item names (a bow's shot, for any
-    /// class), else its class's. The one place of that rule, for the AI and for whoever shows it; an attack already begun
+    /// Which skill a character's basic attack is (Plan 06 M5): the one its main-hand item names (a bow's shot or a
+    /// spear's blow, for any class), else its class's. The one place of that rule, for the AI and for whoever shows it; an attack already begun
     /// keeps its own (Swing.SkillId), whatever the hand holds at its impact. <c>default(WeaponAttack)</c> is enough to call
     /// it.
     /// </summary>

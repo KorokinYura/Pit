@@ -378,6 +378,17 @@ namespace Pit.Tests.UI
             Assert.That(_facts.BasicAttack(Id("no_such_item")), Is.Empty);
         }
 
+        /// <summary>A spear's blow as a bow's shot: how far it reaches is what it has over the class's own.</summary>
+        [Test]
+        public void BasicAttack_Spear_RangeOnly()
+        {
+            using var sim = new SimTestWorld(new TestContent().CreateWithGuardian(), decisions: false);
+            var facts = new ContentFacts(sim.World, _config, _assets);
+            facts.Read();
+
+            AssertLines(facts.BasicAttack(Id(TestContent.Spear)), "Range 0.9");
+        }
+
         [Test]
         public void Use_ItemWithoutUseSkill_WritesNothing()
         {

@@ -1,0 +1,4146 @@
+fileFormatVersion: 2
+guid: 9ab7254a867c60542a2af107e94558a8
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -6060365879212950468
+    second: old_spear_0
+  - first:
+      213: -4532819390983377543
+    second: old_spear_1
+  - first:
+      213: -4896820047935944708
+    second: old_spear_2
+  - first:
+      213: -5731994572834352665
+    second: old_spear_3
+  - first:
+      213: -496193669262779436
+    second: old_spear_4
+  - first:
+      213: 381308827193325816
+    second: old_spear_5
+  - first:
+      213: -5935030037815039203
+    second: old_spear_6
+  - first:
+      213: -9106485849032176562
+    second: old_spear_7
+  - first:
+      213: -2654922273598934885
+    second: old_spear_8
+  - first:
+      213: -4321515267104913861
+    second: old_spear_9
+  - first:
+      213: 708658291200977580
+    second: old_spear_10
+  - first:
+      213: 4571632229380487206
+    second: old_spear_11
+  - first:
+      213: -3885567105285395616
+    second: old_spear_12
+  - first:
+      213: 5260293090237229446
+    second: old_spear_13
+  - first:
+      213: -8174108807572292903
+    second: old_spear_14
+  - first:
+      213: -6127739685783576945
+    second: old_spear_15
+  - first:
+      213: -7188217765610073496
+    second: old_spear_16
+  - first:
+      213: -1090932905830781312
+    second: old_spear_17
+  - first:
+      213: -7287661880307931547
+    second: old_spear_18
+  - first:
+      213: -2795032964295217480
+    second: old_spear_19
+  - first:
+      213: 976282651207362723
+    second: old_spear_20
+  - first:
+      213: 2635896695821555285
+    second: old_spear_21
+  - first:
+      213: -621059773174832916
+    second: old_spear_22
+  - first:
+      213: 696153372946978839
+    second: old_spear_23
+  - first:
+      213: -940533142597878845
+    second: old_spear_24
+  - first:
+      213: -3890553984715996750
+    second: old_spear_25
+  - first:
+      213: 1614112387878600895
+    second: old_spear_26
+  - first:
+      213: -6380939142445286108
+    second: old_spear_27
+  - first:
+      213: -4289988992316546728
+    second: old_spear_28
+  - first:
+      213: 7546862028708813050
+    second: old_spear_29
+  - first:
+      213: 1767903638834950075
+    second: old_spear_30
+  - first:
+      213: -77550925004352131
+    second: old_spear_31
+  - first:
+      213: -773660099961061328
+    second: old_spear_32
+  - first:
+      213: 7229170375443862879
+    second: old_spear_33
+  - first:
+      213: 2656274951739336945
+    second: old_spear_34
+  - first:
+      213: -5585675002479516646
+    second: old_spear_35
+  - first:
+      213: -8429153537205137191
+    second: old_spear_36
+  - first:
+      213: -720450690472690502
+    second: old_spear_37
+  - first:
+      213: -1955805476091485240
+    second: old_spear_38
+  - first:
+      213: 3131872676821403424
+    second: old_spear_39
+  - first:
+      213: 2984947520827530092
+    second: old_spear_40
+  - first:
+      213: 5359541125405537350
+    second: old_spear_41
+  - first:
+      213: -8511359894152284004
+    second: old_spear_42
+  - first:
+      213: 1586101247333922230
+    second: old_spear_43
+  - first:
+      213: -6557017072445504810
+    second: old_spear_44
+  - first:
+      213: -6449425650720386677
+    second: old_spear_45
+  - first:
+      213: 2423215911050714771
+    second: old_spear_46
+  - first:
+      213: -2252820509748114890
+    second: old_spear_47
+  - first:
+      213: 2542118872251758181
+    second: old_spear_48
+  - first:
+      213: 7750062715353028288
+    second: old_spear_49
+  - first:
+      213: 8686896419485000325
+    second: old_spear_50
+  - first:
+      213: 5111221532057663350
+    second: old_spear_51
+  - first:
+      213: 2113127318366446798
+    second: old_spear_52
+  - first:
+      213: -7714309245123786932
+    second: old_spear_53
+  - first:
+      213: -7086600551295795948
+    second: old_spear_54
+  - first:
+      213: 5033937615234872232
+    second: old_spear_55
+  - first:
+      213: 4540351493130933336
+    second: old_spear_56
+  - first:
+      213: -7567505366470636077
+    second: old_spear_57
+  - first:
+      213: 6485179245929465767
+    second: old_spear_58
+  - first:
+      213: -7962099533923330116
+    second: old_spear_59
+  - first:
+      213: -5530838463362192915
+    second: old_spear_60
+  - first:
+      213: 6060629391456303924
+    second: old_spear_61
+  - first:
+      213: -4967858021359535851
+    second: old_spear_62
+  - first:
+      213: -77268406242334667
+    second: old_spear_63
+  - first:
+      213: 8156160378545929213
+    second: old_spear_64
+  - first:
+      213: -6181707671041323709
+    second: old_spear_65
+  - first:
+      213: -6585763113565795243
+    second: old_spear_66
+  - first:
+      213: -4037699723133853583
+    second: old_spear_67
+  - first:
+      213: -3382323801132958748
+    second: old_spear_68
+  - first:
+      213: 390962418649369929
+    second: old_spear_69
+  - first:
+      213: 71116781825631060
+    second: old_spear_70
+  - first:
+      213: 2875464807849324529
+    second: old_spear_71
+  - first:
+      213: -5175055563354640951
+    second: old_spear_72
+  - first:
+      213: -5465702115477082139
+    second: old_spear_73
+  - first:
+      213: 5323777141232300082
+    second: old_spear_74
+  - first:
+      213: -7308379348741722160
+    second: old_spear_75
+  - first:
+      213: -60684970627411427
+    second: old_spear_76
+  - first:
+      213: 3910872523457947542
+    second: old_spear_77
+  - first:
+      213: 9145408549017318854
+    second: old_spear_78
+  - first:
+      213: 4984507237813952801
+    second: old_spear_79
+  - first:
+      213: 3177858379255691345
+    second: old_spear_80
+  - first:
+      213: 1094143913590487074
+    second: old_spear_81
+  - first:
+      213: 6761530452830699324
+    second: old_spear_82
+  - first:
+      213: 7491274478562288219
+    second: old_spear_83
+  - first:
+      213: 8364177849819036613
+    second: old_spear_84
+  - first:
+      213: 7768621314735092402
+    second: old_spear_85
+  - first:
+      213: -2701986260383112767
+    second: old_spear_86
+  - first:
+      213: 8242568480938655384
+    second: old_spear_87
+  - first:
+      213: -8513221087966822177
+    second: old_spear_88
+  - first:
+      213: -5469548299303608611
+    second: old_spear_89
+  - first:
+      213: 544391897152924535
+    second: old_spear_90
+  - first:
+      213: 7684976206892998601
+    second: old_spear_91
+  - first:
+      213: 4929202175731198269
+    second: old_spear_92
+  - first:
+      213: 6256961712563580105
+    second: old_spear_93
+  - first:
+      213: -985934132716956955
+    second: old_spear_94
+  - first:
+      213: -7715284434140516599
+    second: old_spear_95
+  - first:
+      213: -7670657008341254414
+    second: old_spear_96
+  - first:
+      213: -3196611027805053737
+    second: old_spear_97
+  - first:
+      213: 5255044580840889118
+    second: old_spear_98
+  - first:
+      213: -3746599534368766934
+    second: old_spear_99
+  - first:
+      213: 4071289138865880922
+    second: old_spear_100
+  - first:
+      213: 4602205365491745898
+    second: old_spear_101
+  - first:
+      213: -5749476276468597538
+    second: old_spear_102
+  - first:
+      213: -8916473204999625808
+    second: old_spear_103
+  - first:
+      213: 5651720074078393268
+    second: old_spear_104
+  - first:
+      213: 323202065357698184
+    second: old_spear_105
+  - first:
+      213: 7082116133276968444
+    second: old_spear_106
+  - first:
+      213: -381321378304048717
+    second: old_spear_107
+  - first:
+      213: 7250944408459258155
+    second: old_spear_108
+  - first:
+      213: -4732396704744566565
+    second: old_spear_109
+  - first:
+      213: 1043603491502635418
+    second: old_spear_110
+  - first:
+      213: 7418827054895059870
+    second: old_spear_111
+  - first:
+      213: -813855922499201436
+    second: old_spear_112
+  - first:
+      213: -5793402273074536575
+    second: old_spear_113
+  - first:
+      213: -4712677262060559431
+    second: old_spear_114
+  - first:
+      213: -1109480274456669697
+    second: old_spear_115
+  - first:
+      213: -1242134063782349344
+    second: old_spear_116
+  - first:
+      213: 3522319038790810339
+    second: old_spear_117
+  - first:
+      213: 6532652231740300313
+    second: old_spear_118
+  - first:
+      213: -3198805448593237476
+    second: old_spear_119
+  - first:
+      213: -1553608593382913144
+    second: old_spear_120
+  - first:
+      213: -1785821862016121602
+    second: old_spear_121
+  - first:
+      213: -3971600912802637443
+    second: old_spear_122
+  - first:
+      213: -660950386627585383
+    second: old_spear_123
+  - first:
+      213: -192388237564324932
+    second: old_spear_124
+  - first:
+      213: 3045793353912351130
+    second: old_spear_125
+  - first:
+      213: -1949765516873388009
+    second: old_spear_126
+  - first:
+      213: 6991903981003354105
+    second: old_spear_127
+  - first:
+      213: 2237167985697940667
+    second: old_spear_128
+  - first:
+      213: 1695305212500607725
+    second: old_spear_129
+  - first:
+      213: -7693355164702953946
+    second: old_spear_130
+  - first:
+      213: -2126940719150578731
+    second: old_spear_131
+  - first:
+      213: -3293855366259670209
+    second: old_spear_132
+  - first:
+      213: -8320384881930809012
+    second: old_spear_133
+  - first:
+      213: -1093296584736872243
+    second: old_spear_134
+  - first:
+      213: -1396676813199101369
+    second: old_spear_135
+  - first:
+      213: -3332103902150572249
+    second: old_spear_136
+  - first:
+      213: 2680360712413053603
+    second: old_spear_137
+  - first:
+      213: -9114889611582238708
+    second: old_spear_138
+  - first:
+      213: 5308390152539901528
+    second: old_spear_139
+  - first:
+      213: 1244546018277985830
+    second: old_spear_140
+  - first:
+      213: 7147764649467220953
+    second: old_spear_141
+  - first:
+      213: 6166832233579670352
+    second: old_spear_142
+  - first:
+      213: -3316957431792543642
+    second: old_spear_143
+  - first:
+      213: -8254367533211743534
+    second: old_spear_144
+  - first:
+      213: -2242385164217943293
+    second: old_spear_145
+  - first:
+      213: -925458619892225296
+    second: old_spear_146
+  - first:
+      213: 3072537152694649586
+    second: old_spear_147
+  - first:
+      213: 2825785604182880100
+    second: old_spear_148
+  - first:
+      213: -7616220317986502076
+    second: old_spear_149
+  - first:
+      213: 5146980868759906796
+    second: old_spear_150
+  - first:
+      213: 2621394808733129251
+    second: old_spear_151
+  - first:
+      213: 1431491350735746650
+    second: old_spear_152
+  - first:
+      213: 1413196095883546062
+    second: old_spear_153
+  - first:
+      213: 5791713580333389904
+    second: old_spear_154
+  - first:
+      213: -6322026235098129458
+    second: old_spear_155
+  - first:
+      213: -1828353650699022039
+    second: old_spear_156
+  - first:
+      213: -747307539281359290
+    second: old_spear_157
+  - first:
+      213: 903589011944940651
+    second: old_spear_158
+  - first:
+      213: 6885112734879223963
+    second: old_spear_159
+  - first:
+      213: -9011275720680426654
+    second: old_spear_160
+  - first:
+      213: 2864719618176945173
+    second: old_spear_161
+  - first:
+      213: -1533626243431481941
+    second: old_spear_162
+  - first:
+      213: -74992983804053090
+    second: old_spear_163
+  - first:
+      213: 6467519003272066045
+    second: old_spear_164
+  - first:
+      213: 1641421647786813359
+    second: old_spear_165
+  - first:
+      213: -5590190413835068952
+    second: old_spear_166
+  - first:
+      213: 3471792664791028501
+    second: old_spear_167
+  - first:
+      213: -3377282250406495194
+    second: old_spear_168
+  - first:
+      213: 5411137589079975610
+    second: old_spear_169
+  - first:
+      213: 3448892704647150096
+    second: old_spear_170
+  - first:
+      213: 588018126043749194
+    second: old_spear_171
+  - first:
+      213: -7305026572963571969
+    second: old_spear_172
+  - first:
+      213: -1062854726088545241
+    second: old_spear_173
+  - first:
+      213: -903395610353554276
+    second: old_spear_174
+  - first:
+      213: -385925734553080640
+    second: old_spear_175
+  - first:
+      213: 5646949043558277754
+    second: old_spear_176
+  - first:
+      213: -1851590311216440972
+    second: old_spear_177
+  - first:
+      213: 190888204718078705
+    second: old_spear_178
+  - first:
+      213: -4356877465218275935
+    second: old_spear_179
+  - first:
+      213: 5856144168031645777
+    second: old_spear_180
+  - first:
+      213: -7125009430415210173
+    second: old_spear_181
+  - first:
+      213: -5392461504998328846
+    second: old_spear_182
+  - first:
+      213: 7819196915556593074
+    second: old_spear_183
+  - first:
+      213: -7175513674715206212
+    second: old_spear_184
+  - first:
+      213: -5372695655697717164
+    second: old_spear_185
+  - first:
+      213: 1732454979488867962
+    second: old_spear_186
+  - first:
+      213: 658549042468027846
+    second: old_spear_187
+  - first:
+      213: 6045255003828000940
+    second: old_spear_188
+  - first:
+      213: 4097258683623385030
+    second: old_spear_189
+  - first:
+      213: -2047675841701652223
+    second: old_spear_190
+  - first:
+      213: -3026562388846549698
+    second: old_spear_191
+  - first:
+      213: 1042750815737088845
+    second: old_spear_192
+  - first:
+      213: -7694809541235679634
+    second: old_spear_193
+  - first:
+      213: 8446604593185502711
+    second: old_spear_194
+  - first:
+      213: 6556401941184159817
+    second: old_spear_195
+  - first:
+      213: -3402047782408848859
+    second: old_spear_196
+  - first:
+      213: 8804700779727140224
+    second: old_spear_197
+  - first:
+      213: -5803674985361948611
+    second: old_spear_198
+  - first:
+      213: 2059838512790333702
+    second: old_spear_199
+  - first:
+      213: 2243585132659536893
+    second: old_spear_200
+  - first:
+      213: 2539343368557040399
+    second: old_spear_201
+  - first:
+      213: -9008014199862470773
+    second: old_spear_202
+  - first:
+      213: -8310238958176540286
+    second: old_spear_203
+  - first:
+      213: -101240549347765139
+    second: old_spear_204
+  - first:
+      213: -7408727335071530538
+    second: old_spear_205
+  - first:
+      213: -547050880309200248
+    second: old_spear_206
+  - first:
+      213: -2534864256885808918
+    second: old_spear_207
+  - first:
+      213: -419445476546695102
+    second: old_spear_208
+  - first:
+      213: -5454023983276491432
+    second: old_spear_209
+  - first:
+      213: 2313350013232396416
+    second: old_spear_210
+  - first:
+      213: 1572167538346527314
+    second: old_spear_211
+  - first:
+      213: 8848122306721368773
+    second: old_spear_212
+  - first:
+      213: 5395418705173701046
+    second: old_spear_213
+  - first:
+      213: 1974730352388089661
+    second: old_spear_214
+  - first:
+      213: -4402524625482387430
+    second: old_spear_215
+  - first:
+      213: -3471060927920818208
+    second: old_spear_216
+  - first:
+      213: 6565492003587742462
+    second: old_spear_217
+  - first:
+      213: 8207322667393640033
+    second: old_spear_218
+  - first:
+      213: 6250444472203111616
+    second: old_spear_219
+  - first:
+      213: 1842810287623714548
+    second: old_spear_220
+  - first:
+      213: 5717425993650045343
+    second: old_spear_221
+  - first:
+      213: 848581422319332941
+    second: old_spear_222
+  - first:
+      213: -8169143350737625512
+    second: old_spear_223
+  - first:
+      213: 7111305837165379838
+    second: old_spear_224
+  - first:
+      213: 7809018915363423198
+    second: old_spear_225
+  - first:
+      213: -8366303684259794682
+    second: old_spear_226
+  - first:
+      213: 3860301363494670793
+    second: old_spear_227
+  - first:
+      213: -4843619185383390121
+    second: old_spear_228
+  - first:
+      213: 7142454447382720818
+    second: old_spear_229
+  - first:
+      213: -1089206114028340292
+    second: old_spear_230
+  - first:
+      213: 5443405769771031745
+    second: old_spear_231
+  - first:
+      213: -4282861268697357756
+    second: old_spear_232
+  - first:
+      213: 5893733688227129649
+    second: old_spear_233
+  - first:
+      213: -3401693586455403987
+    second: old_spear_234
+  - first:
+      213: 709043055193823743
+    second: old_spear_235
+  - first:
+      213: 6909013861161620946
+    second: old_spear_236
+  - first:
+      213: -4624557177898276917
+    second: old_spear_237
+  - first:
+      213: -475065222291636392
+    second: old_spear_238
+  - first:
+      213: 5230776462187528709
+    second: old_spear_239
+  - first:
+      213: -2935149432970296089
+    second: old_spear_240
+  - first:
+      213: 4936929550765085767
+    second: old_spear_241
+  - first:
+      213: -8225734207040014182
+    second: old_spear_242
+  - first:
+      213: 387835572501702730
+    second: old_spear_243
+  - first:
+      213: 8093153281809126859
+    second: old_spear_244
+  - first:
+      213: -5197116276336233194
+    second: old_spear_245
+  - first:
+      213: -8253238902747037688
+    second: old_spear_246
+  - first:
+      213: 802303283278668155
+    second: old_spear_247
+  - first:
+      213: -5503184464779066146
+    second: old_spear_248
+  - first:
+      213: 4013911865741739381
+    second: old_spear_249
+  - first:
+      213: 180028106468004563
+    second: old_spear_250
+  - first:
+      213: -479001441676344607
+    second: old_spear_251
+  - first:
+      213: 5304469390645153269
+    second: old_spear_252
+  - first:
+      213: 8600460990522336972
+    second: old_spear_253
+  - first:
+      213: 3736066839260567042
+    second: old_spear_254
+  - first:
+      213: 3850798075385766509
+    second: old_spear_255
+  - first:
+      213: 280643921790866933
+    second: old_spear_256
+  - first:
+      213: 9079728469240180239
+    second: old_spear_257
+  - first:
+      213: 4225997212422343981
+    second: old_spear_258
+  - first:
+      213: 7719739660104743260
+    second: old_spear_259
+  - first:
+      213: 8323054130943553734
+    second: old_spear_260
+  - first:
+      213: -7551750959831536638
+    second: old_spear_261
+  - first:
+      213: -2037984712136717075
+    second: old_spear_262
+  - first:
+      213: 1805500808471088780
+    second: old_spear_263
+  - first:
+      213: 8175160679084674895
+    second: old_spear_264
+  - first:
+      213: -2410954553905822933
+    second: old_spear_265
+  - first:
+      213: 8233168320389007763
+    second: old_spear_266
+  - first:
+      213: 2369087075921677395
+    second: old_spear_267
+  - first:
+      213: -6296162810771602515
+    second: old_spear_268
+  - first:
+      213: 2348221528628797558
+    second: old_spear_269
+  - first:
+      213: -5838888991952953821
+    second: old_spear_270
+  - first:
+      213: -5526483127926109893
+    second: old_spear_271
+  - first:
+      213: -4104273138054580523
+    second: old_spear_272
+  - first:
+      213: -2307442038917580321
+    second: old_spear_273
+  - first:
+      213: -3493249719095324947
+    second: old_spear_274
+  - first:
+      213: -5018271509998617796
+    second: old_spear_275
+  - first:
+      213: -5555986607409798835
+    second: old_spear_276
+  - first:
+      213: 222809987944320689
+    second: old_spear_277
+  - first:
+      213: 386152834813770155
+    second: old_spear_278
+  - first:
+      213: 7206880667619446918
+    second: old_spear_279
+  - first:
+      213: 3725807230121547957
+    second: old_spear_280
+  - first:
+      213: 6432982958089005079
+    second: old_spear_281
+  - first:
+      213: 4516197998679387271
+    second: old_spear_282
+  - first:
+      213: -7680246903633804089
+    second: old_spear_283
+  - first:
+      213: 3309774440555523043
+    second: old_spear_284
+  - first:
+      213: -2146023928164322651
+    second: old_spear_285
+  - first:
+      213: 5131318347741614913
+    second: old_spear_286
+  - first:
+      213: 1322268436731891217
+    second: old_spear_287
+  - first:
+      213: 2420334769898108660
+    second: old_spear_288
+  - first:
+      213: -8720325664485555870
+    second: old_spear_289
+  - first:
+      213: -2060534259637859585
+    second: old_spear_290
+  - first:
+      213: -2695360907053408983
+    second: old_spear_291
+  - first:
+      213: -8566881389346491068
+    second: old_spear_292
+  - first:
+      213: -203794978974999396
+    second: old_spear_293
+  - first:
+      213: 174297179638419108
+    second: old_spear_294
+  - first:
+      213: 2391045128059440710
+    second: old_spear_295
+  - first:
+      213: 7297892512617823403
+    second: old_spear_296
+  - first:
+      213: 558378511041551995
+    second: old_spear_297
+  - first:
+      213: 7215476003530663887
+    second: old_spear_298
+  - first:
+      213: -182013091187243098
+    second: old_spear_299
+  - first:
+      213: 2224980718847934570
+    second: old_spear_300
+  - first:
+      213: 2464335459702408124
+    second: old_spear_301
+  - first:
+      213: -5829277844867888956
+    second: old_spear_302
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: old_spear_spear_idle_0
+      rect:
+        serializedVersion: 2
+        x: 116
+        y: 77
+        width: 8
+        height: 51
+      alignment: 9
+      pivot: {x: -1.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fb1f958c2075fbd4cb61ff5a16499fa6
+      internalID: -477438036
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_idle_1
+      rect:
+        serializedVersion: 2
+        x: 379
+        y: 78
+        width: 8
+        height: 50
+      alignment: 9
+      pivot: {x: -1.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3126de6186778c2439db2242d054ed39
+      internalID: -1209316723
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_idle_2
+      rect:
+        serializedVersion: 2
+        x: 126
+        y: 77
+        width: 8
+        height: 51
+      alignment: 9
+      pivot: {x: -1.5, y: 0.019607844}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ad29aef12e844b549b232153f75cb107
+      internalID: 722891530
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_ready_0
+      rect:
+        serializedVersion: 2
+        x: 950
+        y: 52
+        width: 48
+        height: 22
+      alignment: 9
+      pivot: {x: 0.1875, y: -0.22727273}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bb40f759d553cb24d8d62c7dbf8996b7
+      internalID: -1704869584
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_ready_1
+      rect:
+        serializedVersion: 2
+        x: 753
+        y: 51
+        width: 49
+        height: 23
+      alignment: 9
+      pivot: {x: 0.18367347, y: -0.17391305}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: be8c0f72aaf7db643b1dd903f740d8c7
+      internalID: 1889832693
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_ready_2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 10
+        width: 48
+        height: 22
+      alignment: 9
+      pivot: {x: 0.1875, y: -0.18181819}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 76e0a3791063fbd459ec4f717b8d3266
+      internalID: -22879348
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_walk_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 34
+        width: 34
+        height: 40
+      alignment: 9
+      pivot: {x: 0.0882353, y: 0.05}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4c80c45a377a16f45b76ae21cbc0b40d
+      internalID: -2104863830
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_walk_1
+      rect:
+        serializedVersion: 2
+        x: 296
+        y: 41
+        width: 27
+        height: 33
+      alignment: 9
+      pivot: {x: -0.14814815, y: -0.121212125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b41373d04f10f0546a4461284ffdfa2d
+      internalID: -784841487
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_walk_2
+      rect:
+        serializedVersion: 2
+        x: 184
+        y: 38
+        width: 30
+        height: 36
+      alignment: 9
+      pivot: {x: -0.033333335, y: -0.027777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3ec546b354da96648ba6a6e9162b5811
+      internalID: -1464356581
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_walk_3
+      rect:
+        serializedVersion: 2
+        x: 108
+        y: 34
+        width: 33
+        height: 40
+      alignment: 9
+      pivot: {x: 0.060606062, y: 0.05}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fccac845db7cad944ac4a6f590e28346
+      internalID: -252679917
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_walk_4
+      rect:
+        serializedVersion: 2
+        x: 36
+        y: 34
+        width: 34
+        height: 40
+      alignment: 9
+      pivot: {x: 0.0882353, y: 0.075}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8b8d94543d800d242a3b4c99ff9db537
+      internalID: 1825576246
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_walk_5
+      rect:
+        serializedVersion: 2
+        x: 72
+        y: 34
+        width: 34
+        height: 40
+      alignment: 9
+      pivot: {x: 0.0882353, y: 0.075}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d7741287322edc44f84a0e2e7b900444
+      internalID: -249065938
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_die_0
+      rect:
+        serializedVersion: 2
+        x: 136
+        y: 77
+        width: 8
+        height: 51
+      alignment: 9
+      pivot: {x: -1.25, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f0c69e0e9000c30479a4fa50d121bc9f
+      internalID: 445569228
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_die_1
+      rect:
+        serializedVersion: 2
+        x: 178
+        y: 15
+        width: 45
+        height: 17
+      alignment: 9
+      pivot: {x: -0.044444446, y: -0.7647059}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 87e25980dc8959941ad09a2c641a2699
+      internalID: -1144355210
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_die_2
+      rect:
+        serializedVersion: 2
+        x: 50
+        y: 12
+        width: 45
+        height: 20
+      alignment: 9
+      pivot: {x: 0.044444446, y: -0.75}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c2951289abc790444bc00bd327a68434
+      internalID: -704629952
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_die_3
+      rect:
+        serializedVersion: 2
+        x: 905
+        y: 51
+        width: 43
+        height: 23
+      alignment: 9
+      pivot: {x: 0.069767445, y: -0.5652174}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d4b55fb8e48402f498850d2b0c2585b1
+      internalID: -359539830
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_attack_0
+      rect:
+        serializedVersion: 2
+        x: 438
+        y: 19
+        width: 52
+        height: 13
+      alignment: 9
+      pivot: {x: 0.30769232, y: -0.7692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b66b50eeef2d1454b86133e97a1c3cc4
+      internalID: -653780615
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_attack_1
+      rect:
+        serializedVersion: 2
+        x: 759
+        y: 22
+        width: 53
+        height: 10
+      alignment: 9
+      pivot: {x: 0.41509435, y: -1.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b3d320f8f53222e4f9669733e3746099
+      internalID: -2064362355
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_attack_2
+      rect:
+        serializedVersion: 2
+        x: 257
+        y: 1
+        width: 52
+        height: 7
+      alignment: 9
+      pivot: {x: -0.03846154, y: -2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e0f2b4964fd39b940b87ea3608490852
+      internalID: -905156254
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_attack_3
+      rect:
+        serializedVersion: 2
+        x: 311
+        y: 1
+        width: 52
+        height: 7
+      alignment: 9
+      pivot: {x: -0.01923077, y: -2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0c0ddce5a730b4944b66aaab3381fbbb
+      internalID: 2110164797
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_attack_4
+      rect:
+        serializedVersion: 2
+        x: 225
+        y: 16
+        width: 51
+        height: 16
+      alignment: 9
+      pivot: {x: 0.1764706, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3f73fa27099b9b942a04a401dac3e156
+      internalID: -1518779832
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_cast_0
+      rect:
+        serializedVersion: 2
+        x: 273
+        y: 78
+        width: 11
+        height: 50
+      alignment: 9
+      pivot: {x: -0.72727275, y: 0.14}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: daa11d6fc9e4d95418e8e2daab9fe695
+      internalID: -880853206
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_cast_1
+      rect:
+        serializedVersion: 2
+        x: 286
+        y: 78
+        width: 10
+        height: 50
+      alignment: 9
+      pivot: {x: -0.8, y: 0.12}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: af646e4f5e5369041a4b999c14737f76
+      internalID: -3162237
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_cast_2
+      rect:
+        serializedVersion: 2
+        x: 346
+        y: 78
+        width: 9
+        height: 50
+      alignment: 9
+      pivot: {x: -1, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 991e205439dc0eb4780412c18d75896d
+      internalID: -1591173155
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_cast_3
+      rect:
+        serializedVersion: 2
+        x: 357
+        y: 78
+        width: 9
+        height: 50
+      alignment: 9
+      pivot: {x: -1, y: 0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aae853bd9ae53084abd036e86aeb480b
+      internalID: -770599145
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_cast_4
+      rect:
+        serializedVersion: 2
+        x: 389
+        y: 78
+        width: 8
+        height: 50
+      alignment: 9
+      pivot: {x: -1.125, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d195e1977d276b7439ddbc0b741725bd
+      internalID: 220297670
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_cast_5
+      rect:
+        serializedVersion: 2
+        x: 399
+        y: 78
+        width: 8
+        height: 50
+      alignment: 9
+      pivot: {x: -1.125, y: 0.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 50b3a80a73a4924409321940fa3902d9
+      internalID: -1940541255
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_cast_6
+      rect:
+        serializedVersion: 2
+        x: 146
+        y: 77
+        width: 8
+        height: 51
+      alignment: 9
+      pivot: {x: -1.125, y: 0.039215688}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 324c7063fd3bb674cad1b2f44c8080c9
+      internalID: 1013899456
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_cast_7
+      rect:
+        serializedVersion: 2
+        x: 176
+        y: 77
+        width: 7
+        height: 51
+      alignment: 9
+      pivot: {x: -1.2857143, y: 0.019607844}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7fac9b51d0becef4db11e44293f3c353
+      internalID: 1904563694
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_cast_8
+      rect:
+        serializedVersion: 2
+        x: 479
+        y: 78
+        width: 7
+        height: 50
+      alignment: 9
+      pivot: {x: -1.2857143, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5e7563faeae064f4ebe63f82d0dfdba8
+      internalID: 1348724180
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_cast_9
+      rect:
+        serializedVersion: 2
+        x: 409
+        y: 78
+        width: 8
+        height: 50
+      alignment: 9
+      pivot: {x: -1, y: -0.02}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8272d711aec68b549932b4ad4cd3a31e
+      internalID: -1164492349
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_cast_10
+      rect:
+        serializedVersion: 2
+        x: 488
+        y: 78
+        width: 7
+        height: 50
+      alignment: 9
+      pivot: {x: -1.1428572, y: -0.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d60d27aa498fdf74998702e984f7fc20
+      internalID: -2006234072
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_cast_11
+      rect:
+        serializedVersion: 2
+        x: 185
+        y: 77
+        width: 7
+        height: 51
+      alignment: 9
+      pivot: {x: -1.1428572, y: -0.039215688}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 46182b2b8605f074083cb18d663f3686
+      internalID: 494757946
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_cast_12
+      rect:
+        serializedVersion: 2
+        x: 156
+        y: 77
+        width: 8
+        height: 51
+      alignment: 9
+      pivot: {x: -0.875, y: -0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 86bea846d0fd67e4faa52aa2a57eaeec
+      internalID: -1957734772
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_cast_13
+      rect:
+        serializedVersion: 2
+        x: 194
+        y: 77
+        width: 7
+        height: 51
+      alignment: 9
+      pivot: {x: -1, y: -0.078431375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6ba480c346e804e41b97d32b8232bfa1
+      internalID: 934850927
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_cast_14
+      rect:
+        serializedVersion: 2
+        x: 497
+        y: 78
+        width: 7
+        height: 50
+      alignment: 9
+      pivot: {x: -1, y: -0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0f015af3a1b8dce48b2538ad0f6f57a9
+      internalID: -400885214
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_cast_15
+      rect:
+        serializedVersion: 2
+        x: 419
+        y: 78
+        width: 8
+        height: 50
+      alignment: 9
+      pivot: {x: -0.75, y: -0.12}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2a23cfae7e04e9645bde65e8f0e1bb1d
+      internalID: -420406637
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_cast_16
+      rect:
+        serializedVersion: 2
+        x: 429
+        y: 78
+        width: 8
+        height: 50
+      alignment: 9
+      pivot: {x: -0.75, y: -0.14}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b282512ad4b5b6c439d98def6b1f2470
+      internalID: -1857706269
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_cast_17
+      rect:
+        serializedVersion: 2
+        x: 166
+        y: 77
+        width: 8
+        height: 51
+      alignment: 9
+      pivot: {x: -0.75, y: -0.13725491}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ffeff361d40f6184f9b24c275e724933
+      internalID: 535137024
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_cast_18
+      rect:
+        serializedVersion: 2
+        x: 83
+        y: 77
+        width: 9
+        height: 51
+      alignment: 9
+      pivot: {x: -0.5555556, y: -0.15686275}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 862da763512e3924dbc46b4e8ae8dde0
+      internalID: -1274237156
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_cast_19
+      rect:
+        serializedVersion: 2
+        x: 94
+        y: 77
+        width: 9
+        height: 51
+      alignment: 9
+      pivot: {x: -0.5555556, y: -0.1764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0123c6ac3e3719349a089337fe6b862c
+      internalID: -2049403831
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_cast_20
+      rect:
+        serializedVersion: 2
+        x: 368
+        y: 78
+        width: 9
+        height: 50
+      alignment: 9
+      pivot: {x: -0.5555556, y: -0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 367cc1193839bf5438b854060f942830
+      internalID: -1461365701
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_cast_21
+      rect:
+        serializedVersion: 2
+        x: 298
+        y: 78
+        width: 10
+        height: 50
+      alignment: 9
+      pivot: {x: -0.4, y: -0.22}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fa82c64248e4ebb4780150c4d97122e6
+      internalID: 2077685009
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_cast_22
+      rect:
+        serializedVersion: 2
+        x: 310
+        y: 78
+        width: 10
+        height: 50
+      alignment: 9
+      pivot: {x: -0.4, y: -0.24}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ca0348b2149ff404cb259797a0faea97
+      internalID: -240905429
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_cast_23
+      rect:
+        serializedVersion: 2
+        x: 793
+        y: 80
+        width: 21
+        height: 48
+      alignment: 9
+      pivot: {x: -0.23809524, y: -0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f8125bbcb772e2e4298610ab03829666
+      internalID: 1736984434
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_cast_24
+      rect:
+        serializedVersion: 2
+        x: 490
+        y: 45
+        width: 45
+        height: 29
+      alignment: 9
+      pivot: {x: -0.022222223, y: -0.27586207}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d0c5c5d0f54cfb64e9e1e226be56064a
+      internalID: 640654603
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_cast_25
+      rect:
+        serializedVersion: 2
+        x: 613
+        y: 47
+        width: 46
+        height: 27
+      alignment: 9
+      pivot: {x: 0, y: -0.2962963}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 51167bd12e9f72a4c9bab46b6acd7226
+      internalID: 1853034345
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_cast_26
+      rect:
+        serializedVersion: 2
+        x: 956
+        y: 87
+        width: 33
+        height: 41
+      alignment: 9
+      pivot: {x: -0.060606062, y: -0.048780486}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5b2df978f3f50164482a16a0f8e98a4e
+      internalID: 285245829
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_cast_27
+      rect:
+        serializedVersion: 2
+        x: 918
+        y: 81
+        width: 21
+        height: 47
+      alignment: 9
+      pivot: {x: -0.1904762, y: 0.04255319}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4d045f279f2ea344fa854d7990853655
+      internalID: -301968457
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_thrust_0
+      rect:
+        serializedVersion: 2
+        x: 597
+        y: 21
+        width: 52
+        height: 11
+      alignment: 9
+      pivot: {x: 0.34615386, y: -0.8181818}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 74600d409c8c7be499c37b496fe29dfe
+      internalID: -1468674335
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_thrust_1
+      rect:
+        serializedVersion: 2
+        x: 869
+        y: 23
+        width: 53
+        height: 9
+      alignment: 9
+      pivot: {x: 0.4528302, y: -1.1111112}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ec4fc461ab824e143891284de541f070
+      internalID: 568268685
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_thrust_2
+      rect:
+        serializedVersion: 2
+        x: 953
+        y: 24
+        width: 53
+        height: 8
+      alignment: 9
+      pivot: {x: 0.4716981, y: -1.375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 759bdaecc246dae449f4eb0c1880ff9f
+      internalID: -1221662782
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_thrust_3
+      rect:
+        serializedVersion: 2
+        x: 365
+        y: 1
+        width: 52
+        height: 7
+      alignment: 9
+      pivot: {x: -0.03846154, y: -1.5714285}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f7c5bd2945a49e142beb60c410e260bb
+      internalID: 1397497140
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_thrust_4
+      rect:
+        serializedVersion: 2
+        x: 419
+        y: 1
+        width: 52
+        height: 7
+      alignment: 9
+      pivot: {x: -0.01923077, y: -1.5714285}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3ac97578d166a20469ebbecefa9d9abd
+      internalID: 240276251
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_thrust_5
+      rect:
+        serializedVersion: 2
+        x: 278
+        y: 17
+        width: 52
+        height: 15
+      alignment: 9
+      pivot: {x: 0.17307693, y: -0.53333336}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 92cbf91f8cc52d744a0160c2576ff27f
+      internalID: -1332882420
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 455
+        y: 43
+        width: 33
+        height: 31
+      alignment: 9
+      pivot: {x: 0.42424244, y: -0.032258064}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f86411566947aad41b492eaae71e5c73
+      internalID: 1804095390
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 332
+        y: 17
+        width: 51
+        height: 15
+      alignment: 9
+      pivot: {x: 0.60784316, y: -0.53333336}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 98bdf2aac56c852439aa83d5dff134d8
+      internalID: -965638989
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 651
+        y: 21
+        width: 52
+        height: 11
+      alignment: 9
+      pivot: {x: 0.63461536, y: -0.90909094}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 67840203f3675d94d9eb2cb6baf0d84c
+      internalID: 377021499
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 216
+        y: 39
+        width: 33
+        height: 35
+      alignment: 9
+      pivot: {x: 0.33333334, y: 0.22857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 78cf3fa5a64153849b799252f518527e
+      internalID: -112405205
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 97
+        y: 14
+        width: 26
+        height: 18
+      alignment: 9
+      pivot: {x: -0.46153846, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ed5e62e4ad0011245ad38f90538995ce
+      internalID: 124860416
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 53
+        height: 8
+      alignment: 9
+      pivot: {x: 0.018867925, y: -1.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1ae927619f0d638489234358cd6910b5
+      internalID: 596367088
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 701
+        y: 51
+        width: 50
+        height: 23
+      alignment: 9
+      pivot: {x: 0.02, y: -0.39130434}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0b90d9ac44162e84f9139db93e8b9600
+      internalID: -355611876
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 371
+        y: 43
+        width: 43
+        height: 31
+      alignment: 9
+      pivot: {x: 0.18604651, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bccc34a1d81033c4ab1635bb7b5eace3
+      internalID: -2042007849
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shout_0
+      rect:
+        serializedVersion: 2
+        x: 804
+        y: 51
+        width: 49
+        height: 23
+      alignment: 9
+      pivot: {x: 0.18367347, y: -0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 60804c5c5460b0649b3475bede8b790c
+      internalID: 725439955
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shout_1
+      rect:
+        serializedVersion: 2
+        x: 230
+        y: 78
+        width: 13
+        height: 50
+      alignment: 9
+      pivot: {x: -0.53846157, y: -0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 360cd68fd129b8b4fb819a1aa217e4de
+      internalID: -1984103645
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shout_2
+      rect:
+        serializedVersion: 2
+        x: 203
+        y: 77
+        width: 7
+        height: 51
+      alignment: 9
+      pivot: {x: -1.2857143, y: -0.19607843}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a201e5f3a4952124a82a6088aa00a858
+      internalID: 1296735088
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shout_3
+      rect:
+        serializedVersion: 2
+        x: 212
+        y: 77
+        width: 7
+        height: 51
+      alignment: 9
+      pivot: {x: -1.2857143, y: -0.19607843}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 015ef631123854a4eb684a7cd9c25f1f
+      internalID: -1356374726
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shout_4
+      rect:
+        serializedVersion: 2
+        x: 245
+        y: 78
+        width: 12
+        height: 50
+      alignment: 9
+      pivot: {x: -0.6666667, y: -0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: adc72c138ed649145a27cc384e836fa2
+      internalID: 1233982287
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_ready_0
+      rect:
+        serializedVersion: 2
+        x: 559
+        y: 79
+        width: 14
+        height: 49
+      alignment: 9
+      pivot: {x: -0.64285713, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4862db2d5d4d36444af8a0ef42b4463e
+      internalID: 984462737
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_ready_1
+      rect:
+        serializedVersion: 2
+        x: 575
+        y: 79
+        width: 14
+        height: 49
+      alignment: 9
+      pivot: {x: -0.64285713, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b019606d1133bb649a9aff08976b031f
+      internalID: -486438758
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_ready_2
+      rect:
+        serializedVersion: 2
+        x: 591
+        y: 79
+        width: 14
+        height: 49
+      alignment: 9
+      pivot: {x: -0.64285713, y: 0.020408163}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c4dfbbdf3b4460a4c92651fc10d56829
+      internalID: 557701426
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_walk_0
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 80
+        width: 14
+        height: 48
+      alignment: 9
+      pivot: {x: -0.64285713, y: -0.020833334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 830ce52d7402fd640ae5831a66b53351
+      internalID: 1067281009
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_walk_1
+      rect:
+        serializedVersion: 2
+        x: 816
+        y: 80
+        width: 18
+        height: 48
+      alignment: 9
+      pivot: {x: -0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b454cb0e2f918f24f870cad9fa57d8a5
+      internalID: -829414607
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_walk_3
+      rect:
+        serializedVersion: 2
+        x: 852
+        y: 80
+        width: 14
+        height: 48
+      alignment: 9
+      pivot: {x: -0.64285713, y: -0.020833334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fae1bb7172708ed468383be71c85e5f6
+      internalID: 1044045707
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_walk_4
+      rect:
+        serializedVersion: 2
+        x: 868
+        y: 80
+        width: 11
+        height: 48
+      alignment: 9
+      pivot: {x: -0.8181818, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e47063de82b3180498c173edc37c16df
+      internalID: -1583609281
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_walk_5
+      rect:
+        serializedVersion: 2
+        x: 881
+        y: 80
+        width: 11
+        height: 48
+      alignment: 9
+      pivot: {x: -0.8181818, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 430da22d7922d984cbbeea2a405d6bd5
+      internalID: -1521535445
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_attack_0
+      rect:
+        serializedVersion: 2
+        x: 924
+        y: 23
+        width: 27
+        height: 9
+      alignment: 9
+      pivot: {x: -0.44444445, y: -2.3333333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bbf43177da285f64ca7179ebc9a85dba
+      internalID: -266433710
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_attack_1
+      rect:
+        serializedVersion: 2
+        x: 814
+        y: 22
+        width: 53
+        height: 10
+      alignment: 9
+      pivot: {x: 0.3773585, y: -2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a3deb2d91a08fcc43bfb3c7698347443
+      internalID: -764885827
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_attack_2
+      rect:
+        serializedVersion: 2
+        x: 473
+        y: 1
+        width: 46
+        height: 7
+      alignment: 9
+      pivot: {x: -0.19565217, y: -2.4285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 83e0df59ad43ce949a3fb8f2b853dc80
+      internalID: 1768957980
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_attack_3
+      rect:
+        serializedVersion: 2
+        x: 521
+        y: 1
+        width: 46
+        height: 7
+      alignment: 9
+      pivot: {x: -0.17391305, y: -2.4285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aee6db45d60b3394fb641eb97125cac4
+      internalID: -1597891237
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_attack_4
+      rect:
+        serializedVersion: 2
+        x: 251
+        y: 41
+        width: 43
+        height: 33
+      alignment: 9
+      pivot: {x: 0.023255814, y: -0.121212125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 85b7401bd80f31c448232856a3d7f194
+      internalID: 926475339
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_cast_0
+      rect:
+        serializedVersion: 2
+        x: 671
+        y: 79
+        width: 13
+        height: 49
+      alignment: 9
+      pivot: {x: -0.53846157, y: 0.12244898}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b0c641c68ad9fcf409c970096a8381cb
+      internalID: -125590711
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_cast_1
+      rect:
+        serializedVersion: 2
+        x: 686
+        y: 79
+        width: 12
+        height: 49
+      alignment: 9
+      pivot: {x: -0.6666667, y: 0.10204082}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 02b994fecbbd9654ca22114dd30705b1
+      internalID: -1811492355
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_cast_2
+      rect:
+        serializedVersion: 2
+        x: 700
+        y: 79
+        width: 12
+        height: 49
+      alignment: 9
+      pivot: {x: -0.6666667, y: 0.08163265}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4bcaa2fe47a17264d86f5affff64ec51
+      internalID: 747030662
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_cast_3
+      rect:
+        serializedVersion: 2
+        x: 714
+        y: 79
+        width: 11
+        height: 49
+      alignment: 9
+      pivot: {x: -0.8181818, y: 0.06122449}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4e4a889cb5ce34246ae15260fd08ffd7
+      internalID: 1875179326
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_cast_4
+      rect:
+        serializedVersion: 2
+        x: 727
+        y: 79
+        width: 10
+        height: 49
+      alignment: 9
+      pivot: {x: -0.9, y: 0.040816326}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e13023e1cd335fd489db4694477b67f2
+      internalID: 142243062
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_cast_5
+      rect:
+        serializedVersion: 2
+        x: 739
+        y: 79
+        width: 10
+        height: 49
+      alignment: 9
+      pivot: {x: -0.9, y: 0.020408163}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c2bfd1e267b95c046b598590cd2db548
+      internalID: 1475720248
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_cast_6
+      rect:
+        serializedVersion: 2
+        x: 751
+        y: 79
+        width: 9
+        height: 49
+      alignment: 9
+      pivot: {x: -1.1111112, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 55905aa11946f2947a7d155c3063fcf4
+      internalID: 995600440
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_cast_7
+      rect:
+        serializedVersion: 2
+        x: 762
+        y: 79
+        width: 9
+        height: 49
+      alignment: 9
+      pivot: {x: -1.1111112, y: -0.020408163}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 59c8ea24c98279247bc53ebfdcfbe5eb
+      internalID: -857882549
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_cast_8
+      rect:
+        serializedVersion: 2
+        x: 773
+        y: 79
+        width: 8
+        height: 49
+      alignment: 9
+      pivot: {x: -1.25, y: -0.040816326}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f60c42d181288fc48ac0445adb559d03
+      internalID: 618361814
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_cast_9
+      rect:
+        serializedVersion: 2
+        x: 783
+        y: 79
+        width: 8
+        height: 49
+      alignment: 9
+      pivot: {x: -1.25, y: -0.06122449}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 92e571d0ceaf0584eb26b26b83709fdb
+      internalID: 1575289575
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_cast_10
+      rect:
+        serializedVersion: 2
+        x: 506
+        y: 78
+        width: 7
+        height: 50
+      alignment: 9
+      pivot: {x: -1.5714285, y: -0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b108311d51afa9a458537f65de938b1b
+      internalID: 1199148150
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_cast_11
+      rect:
+        serializedVersion: 2
+        x: 439
+        y: 78
+        width: 8
+        height: 50
+      alignment: 9
+      pivot: {x: -1.25, y: -0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 757286ecd2addb9489187e5c046d381d
+      internalID: 198396382
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_cast_12
+      rect:
+        serializedVersion: 2
+        x: 515
+        y: 78
+        width: 7
+        height: 50
+      alignment: 9
+      pivot: {x: -1.4285715, y: -0.12}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 08fb74f2450460d45b60fa8cad391ca0
+      internalID: -1380397593
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_cast_13
+      rect:
+        serializedVersion: 2
+        x: 524
+        y: 78
+        width: 7
+        height: 50
+      alignment: 9
+      pivot: {x: -1.4285715, y: -0.14}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 06ff6df2703d5984ea80b70932a4c75b
+      internalID: 1648356146
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_cast_14
+      rect:
+        serializedVersion: 2
+        x: 533
+        y: 78
+        width: 7
+        height: 50
+      alignment: 9
+      pivot: {x: -1.4285715, y: -0.16}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9f37dec831a1528499ea357e425d8710
+      internalID: -985164449
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_cast_15
+      rect:
+        serializedVersion: 2
+        x: 449
+        y: 78
+        width: 8
+        height: 50
+      alignment: 9
+      pivot: {x: -1.125, y: -0.18}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d2726ea48c0ff1841b95186640530e30
+      internalID: 122703880
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_cast_16
+      rect:
+        serializedVersion: 2
+        x: 459
+        y: 78
+        width: 8
+        height: 50
+      alignment: 9
+      pivot: {x: -1.125, y: -0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b6ae716f7f3155e4081ca3d7ba41ffae
+      internalID: 1893691891
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_cast_17
+      rect:
+        serializedVersion: 2
+        x: 469
+        y: 78
+        width: 8
+        height: 50
+      alignment: 9
+      pivot: {x: -1.125, y: -0.22}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aa805972f86761c4d8d9fb5c12bcd3c2
+      internalID: 1785159509
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_cast_18
+      rect:
+        serializedVersion: 2
+        x: 105
+        y: 77
+        width: 9
+        height: 51
+      alignment: 9
+      pivot: {x: -1, y: -0.21568628}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ddfbbff2a5fb9ba4d90f945346a17e2d
+      internalID: -803856714
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_cast_19
+      rect:
+        serializedVersion: 2
+        x: 322
+        y: 78
+        width: 10
+        height: 50
+      alignment: 9
+      pivot: {x: -0.8, y: -0.26}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1e4d8803ea98a6148a8628e17e64d0a9
+      internalID: 1357264996
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_cast_20
+      rect:
+        serializedVersion: 2
+        x: 334
+        y: 78
+        width: 10
+        height: 50
+      alignment: 9
+      pivot: {x: -0.8, y: -0.28}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ae1a8748368fed74ead73e1665fa4b8e
+      internalID: -18696815
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_cast_21
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 77
+        width: 11
+        height: 51
+      alignment: 9
+      pivot: {x: -0.72727275, y: -0.27450982}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 849ac59bc46ddbe44aa3e945c732a709
+      internalID: 1513219084
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_cast_22
+      rect:
+        serializedVersion: 2
+        x: 259
+        y: 78
+        width: 12
+        height: 50
+      alignment: 9
+      pivot: {x: -0.5833333, y: -0.32}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b089f631aacdc724c9692c65ef25edd4
+      internalID: 1782668583
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_cast_23
+      rect:
+        serializedVersion: 2
+        x: 894
+        y: 81
+        width: 22
+        height: 47
+      alignment: 9
+      pivot: {x: -0.4090909, y: -0.25531915}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7d7034a52d1748d4fbc250f50afaf2b1
+      internalID: -1398709966
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_cast_24
+      rect:
+        serializedVersion: 2
+        x: 855
+        y: 51
+        width: 48
+        height: 23
+      alignment: 9
+      pivot: {x: -0.125, y: -0.6086956}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bf1f7bf8e3e783d449fa0ac498609f88
+      internalID: -2094569908
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_cast_25
+      rect:
+        serializedVersion: 2
+        x: 569
+        y: 46
+        width: 42
+        height: 28
+      alignment: 9
+      pivot: {x: -0.14285715, y: -0.35714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5e334e1e12a4d6f42b1083ed75d8b886
+      internalID: 1837161565
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_cast_26
+      rect:
+        serializedVersion: 2
+        x: 143
+        y: 38
+        width: 39
+        height: 36
+      alignment: 9
+      pivot: {x: -0.051282052, y: -0.083333336}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4e2c08c3f052ca641a556779b19a47e9
+      internalID: 379484669
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_bash_0
+      rect:
+        serializedVersion: 2
+        x: 71
+        y: 77
+        width: 10
+        height: 51
+      alignment: 9
+      pivot: {x: -0.8, y: 0.09803922}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a50644cb84e657742a6ae0633a712b6b
+      internalID: 730519123
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_bash_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 76
+        width: 7
+        height: 52
+      alignment: 9
+      pivot: {x: -1.1428572, y: 0.09615385}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 45e3e1676d16ab94882b0f8b8e98a175
+      internalID: 1344550546
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_bash_2
+      rect:
+        serializedVersion: 2
+        x: 45
+        y: 77
+        width: 11
+        height: 51
+      alignment: 9
+      pivot: {x: -0.45454547, y: 0.039215688}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 13a5352a152fbcc4ca4c46710d3fde63
+      internalID: 1287413248
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_bash_3
+      rect:
+        serializedVersion: 2
+        x: 58
+        y: 77
+        width: 11
+        height: 51
+      alignment: 9
+      pivot: {x: -0.45454547, y: 0.039215688}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d4c2fe24a46f38b4e9ae90eea2217875
+      internalID: -1479468113
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_bash_4
+      rect:
+        serializedVersion: 2
+        x: 18
+        y: 77
+        width: 12
+        height: 51
+      alignment: 9
+      pivot: {x: -0.8333333, y: 0.078431375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 51903ae6bbdcc4d4c96aef645f8a7e3a
+      internalID: -1547824813
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_thrust_0
+      rect:
+        serializedVersion: 2
+        x: 492
+        y: 19
+        width: 52
+        height: 13
+      alignment: 9
+      pivot: {x: 0.28846154, y: -1.1538461}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 43addd0c1beeda046943f3b203da9437
+      internalID: 611180523
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_thrust_1
+      rect:
+        serializedVersion: 2
+        x: 110
+        y: 0
+        width: 52
+        height: 8
+      alignment: 9
+      pivot: {x: 0.42307693, y: -2.375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6cc8f3825943c66468ec1a279f2700bc
+      internalID: 1220595580
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_thrust_2
+      rect:
+        serializedVersion: 2
+        x: 55
+        y: 0
+        width: 53
+        height: 8
+      alignment: 9
+      pivot: {x: 0.4528302, y: -2.375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3dc5219f1558c6541b4ee28f3b4cbb0d
+      internalID: 928172576
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_thrust_3
+      rect:
+        serializedVersion: 2
+        x: 164
+        y: 0
+        width: 45
+        height: 8
+      alignment: 9
+      pivot: {x: -0.22222222, y: -1.625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 411c1e6cd9a92d34084ec550c535d9a2
+      internalID: 5744605
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_thrust_4
+      rect:
+        serializedVersion: 2
+        x: 211
+        y: 0
+        width: 44
+        height: 8
+      alignment: 9
+      pivot: {x: -0.22727273, y: -1.625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dae70cf25b653f14a9e0e614dbf14288
+      internalID: -788474141
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_thrust_5
+      rect:
+        serializedVersion: 2
+        x: 325
+        y: 43
+        width: 44
+        height: 31
+      alignment: 9
+      pivot: {x: 0.022727273, y: -0.16129032}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6900a2f20f10538419df5bbb8b81f922
+      internalID: 1764703331
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 661
+        y: 49
+        width: 38
+        height: 25
+      alignment: 9
+      pivot: {x: 0.39473686, y: -0.16}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2fdedfea2d1a7674081b4e7fe8953182
+      internalID: 623489622
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 385
+        y: 18
+        width: 51
+        height: 14
+      alignment: 9
+      pivot: {x: 0.5294118, y: -0.71428573}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b3e9b4dfccbced143905def9c72a3921
+      internalID: 220390216
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 705
+        y: 21
+        width: 52
+        height: 11
+      alignment: 9
+      pivot: {x: 0.5576923, y: -1.0909091}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 17c0c201955d7d7479e587cc32451e1c
+      internalID: -1354995196
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 416
+        y: 43
+        width: 37
+        height: 31
+      alignment: 9
+      pivot: {x: 0.3243243, y: 0.16129032}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7a88468668188af4683c3cdba768b3c4
+      internalID: 565144617
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 537
+        y: 45
+        width: 30
+        height: 29
+      alignment: 9
+      pivot: {x: -0.26666668, y: 0.20689656}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7af013ca478b2fb419c39a6074114db0
+      internalID: 1523388525
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 546
+        y: 19
+        width: 49
+        height: 13
+      alignment: 9
+      pivot: {x: -0.10204082, y: -0.61538464}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 32df094462e38564e98610c0dcc64e80
+      internalID: -187802854
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 125
+        y: 15
+        width: 51
+        height: 17
+      alignment: 9
+      pivot: {x: -0.078431375, y: -0.7647059}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3c328bff1ebfd38429c958da4a9937f8
+      internalID: -896251384
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 991
+        y: 87
+        width: 33
+        height: 41
+      alignment: 9
+      pivot: {x: -0.09090909, y: -0.048780486}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 170799180f7c3344689740cdd9930510
+      internalID: -1607339586
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_shout_0
+      rect:
+        serializedVersion: 2
+        x: 607
+        y: 79
+        width: 14
+        height: 49
+      alignment: 9
+      pivot: {x: -0.64285713, y: 0.020408163}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e17991c651b6b084cb017abd0312532d
+      internalID: -1799984001
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_shout_1
+      rect:
+        serializedVersion: 2
+        x: 542
+        y: 79
+        width: 15
+        height: 49
+      alignment: 9
+      pivot: {x: -0.6666667, y: -0.18367347}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 999ed4bd6047a904d9edb5f3f4398385
+      internalID: -1776849027
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_shout_2
+      rect:
+        serializedVersion: 2
+        x: 221
+        y: 77
+        width: 7
+        height: 51
+      alignment: 9
+      pivot: {x: -1.7142857, y: -0.29411766}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 80d0e8c5ba1771f498a54d034810ce8b
+      internalID: 568395922
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_shout_3
+      rect:
+        serializedVersion: 2
+        x: 9
+        y: 76
+        width: 7
+        height: 52
+      alignment: 9
+      pivot: {x: -1.7142857, y: -0.28846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 739b0c01089b79f418fd4afc227f9257
+      internalID: 748612052
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_shout_4
+      rect:
+        serializedVersion: 2
+        x: 623
+        y: 79
+        width: 14
+        height: 49
+      alignment: 9
+      pivot: {x: -0.78571427, y: -0.18367347}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 07d849d9a13747a4da5aea15b12e35c4
+      internalID: 1158341208
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_block_0
+      rect:
+        serializedVersion: 2
+        x: 639
+        y: 79
+        width: 14
+        height: 49
+      alignment: 9
+      pivot: {x: -0.71428573, y: 0.020408163}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 67cb865d87af1e948a66f613a380500c
+      internalID: -1863818476
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_block_1
+      rect:
+        serializedVersion: 2
+        x: 941
+        y: 82
+        width: 13
+        height: 46
+      alignment: 9
+      pivot: {x: -0.61538464, y: -0.04347826}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1427e68067f26c14a8edc6563b04df6a
+      internalID: 1674061250
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: old_spear_spear_shield_block_2
+      rect:
+        serializedVersion: 2
+        x: 655
+        y: 79
+        width: 14
+        height: 49
+      alignment: 9
+      pivot: {x: -0.64285713, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 21d7fbb96fc068a488c3ac297d178ff4
+      internalID: -218847933
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 756b9f8bd3bfbcc4fbf5d22a81b6550a
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      old_spear_spear_attack_0: -653780615
+      old_spear_spear_attack_1: -2064362355
+      old_spear_spear_attack_2: -905156254
+      old_spear_spear_attack_3: 2110164797
+      old_spear_spear_attack_4: -1518779832
+      old_spear_spear_cast_0: -880853206
+      old_spear_spear_cast_1: -3162237
+      old_spear_spear_cast_10: -2006234072
+      old_spear_spear_cast_11: 494757946
+      old_spear_spear_cast_12: -1957734772
+      old_spear_spear_cast_13: 934850927
+      old_spear_spear_cast_14: -400885214
+      old_spear_spear_cast_15: -420406637
+      old_spear_spear_cast_16: -1857706269
+      old_spear_spear_cast_17: 535137024
+      old_spear_spear_cast_18: -1274237156
+      old_spear_spear_cast_19: -2049403831
+      old_spear_spear_cast_2: -1591173155
+      old_spear_spear_cast_20: -1461365701
+      old_spear_spear_cast_21: 2077685009
+      old_spear_spear_cast_22: -240905429
+      old_spear_spear_cast_23: 1736984434
+      old_spear_spear_cast_24: 640654603
+      old_spear_spear_cast_25: 1853034345
+      old_spear_spear_cast_26: 285245829
+      old_spear_spear_cast_27: -301968457
+      old_spear_spear_cast_3: -770599145
+      old_spear_spear_cast_4: 220297670
+      old_spear_spear_cast_5: -1940541255
+      old_spear_spear_cast_6: 1013899456
+      old_spear_spear_cast_7: 1904563694
+      old_spear_spear_cast_8: 1348724180
+      old_spear_spear_cast_9: -1164492349
+      old_spear_spear_die_0: 445569228
+      old_spear_spear_die_1: -1144355210
+      old_spear_spear_die_2: -704629952
+      old_spear_spear_die_3: -359539830
+      old_spear_spear_idle_0: -477438036
+      old_spear_spear_idle_1: -1209316723
+      old_spear_spear_idle_2: 722891530
+      old_spear_spear_ready_0: -1704869584
+      old_spear_spear_ready_1: 1889832693
+      old_spear_spear_ready_2: -22879348
+      old_spear_spear_shield_attack_0: -266433710
+      old_spear_spear_shield_attack_1: -764885827
+      old_spear_spear_shield_attack_2: 1768957980
+      old_spear_spear_shield_attack_3: -1597891237
+      old_spear_spear_shield_attack_4: 926475339
+      old_spear_spear_shield_bash_0: 730519123
+      old_spear_spear_shield_bash_1: 1344550546
+      old_spear_spear_shield_bash_2: 1287413248
+      old_spear_spear_shield_bash_3: -1479468113
+      old_spear_spear_shield_bash_4: -1547824813
+      old_spear_spear_shield_block_0: -1863818476
+      old_spear_spear_shield_block_1: 1674061250
+      old_spear_spear_shield_block_2: -218847933
+      old_spear_spear_shield_cast_0: -125590711
+      old_spear_spear_shield_cast_1: -1811492355
+      old_spear_spear_shield_cast_10: 1199148150
+      old_spear_spear_shield_cast_11: 198396382
+      old_spear_spear_shield_cast_12: -1380397593
+      old_spear_spear_shield_cast_13: 1648356146
+      old_spear_spear_shield_cast_14: -985164449
+      old_spear_spear_shield_cast_15: 122703880
+      old_spear_spear_shield_cast_16: 1893691891
+      old_spear_spear_shield_cast_17: 1785159509
+      old_spear_spear_shield_cast_18: -803856714
+      old_spear_spear_shield_cast_19: 1357264996
+      old_spear_spear_shield_cast_2: 747030662
+      old_spear_spear_shield_cast_20: -18696815
+      old_spear_spear_shield_cast_21: 1513219084
+      old_spear_spear_shield_cast_22: 1782668583
+      old_spear_spear_shield_cast_23: -1398709966
+      old_spear_spear_shield_cast_24: -2094569908
+      old_spear_spear_shield_cast_25: 1837161565
+      old_spear_spear_shield_cast_26: 379484669
+      old_spear_spear_shield_cast_3: 1875179326
+      old_spear_spear_shield_cast_4: 142243062
+      old_spear_spear_shield_cast_5: 1475720248
+      old_spear_spear_shield_cast_6: 995600440
+      old_spear_spear_shield_cast_7: -857882549
+      old_spear_spear_shield_cast_8: 618361814
+      old_spear_spear_shield_cast_9: 1575289575
+      old_spear_spear_shield_ready_0: 984462737
+      old_spear_spear_shield_ready_1: -486438758
+      old_spear_spear_shield_ready_2: 557701426
+      old_spear_spear_shield_shout_0: -1799984001
+      old_spear_spear_shield_shout_1: -1776849027
+      old_spear_spear_shield_shout_2: 568395922
+      old_spear_spear_shield_shout_3: 748612052
+      old_spear_spear_shield_shout_4: 1158341208
+      old_spear_spear_shield_sweep_0: 623489622
+      old_spear_spear_shield_sweep_1: 220390216
+      old_spear_spear_shield_sweep_2: -1354995196
+      old_spear_spear_shield_sweep_3: 565144617
+      old_spear_spear_shield_sweep_4: 1523388525
+      old_spear_spear_shield_sweep_5: -187802854
+      old_spear_spear_shield_sweep_6: -896251384
+      old_spear_spear_shield_sweep_7: -1607339586
+      old_spear_spear_shield_thrust_0: 611180523
+      old_spear_spear_shield_thrust_1: 1220595580
+      old_spear_spear_shield_thrust_2: 928172576
+      old_spear_spear_shield_thrust_3: 5744605
+      old_spear_spear_shield_thrust_4: -788474141
+      old_spear_spear_shield_thrust_5: 1764703331
+      old_spear_spear_shield_walk_0: 1067281009
+      old_spear_spear_shield_walk_1: -829414607
+      old_spear_spear_shield_walk_3: 1044045707
+      old_spear_spear_shield_walk_4: -1583609281
+      old_spear_spear_shield_walk_5: -1521535445
+      old_spear_spear_shout_0: 725439955
+      old_spear_spear_shout_1: -1984103645
+      old_spear_spear_shout_2: 1296735088
+      old_spear_spear_shout_3: -1356374726
+      old_spear_spear_shout_4: 1233982287
+      old_spear_spear_sweep_0: 1804095390
+      old_spear_spear_sweep_1: -965638989
+      old_spear_spear_sweep_2: 377021499
+      old_spear_spear_sweep_3: -112405205
+      old_spear_spear_sweep_4: 124860416
+      old_spear_spear_sweep_5: 596367088
+      old_spear_spear_sweep_6: -355611876
+      old_spear_spear_sweep_7: -2042007849
+      old_spear_spear_thrust_0: -1468674335
+      old_spear_spear_thrust_1: 568268685
+      old_spear_spear_thrust_2: -1221662782
+      old_spear_spear_thrust_3: 1397497140
+      old_spear_spear_thrust_4: 240276251
+      old_spear_spear_thrust_5: -1332882420
+      old_spear_spear_walk_0: -2104863830
+      old_spear_spear_walk_1: -784841487
+      old_spear_spear_walk_2: -1464356581
+      old_spear_spear_walk_3: -252679917
+      old_spear_spear_walk_4: 1825576246
+      old_spear_spear_walk_5: -249065938
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

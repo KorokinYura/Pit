@@ -704,8 +704,8 @@ namespace Pit.Sim.Content
         /// <summary>One type on a weapon or a shield (it decides <see cref="Equipment"/>), None on anything else.</summary>
         public WeaponType Weapon;
         /// <summary>
-        /// The basic attack of whoever holds it in the main hand, in place of its class's (WeaponAttack): a bow's shot; none
-        /// on anything else.
+        /// The basic attack of whoever holds it in the main hand, in place of its class's (WeaponAttack): a bow's shot, a
+        /// spear's blow; none on anything else.
         /// </summary>
         public ContentId BasicAttackSkillId;
         /// <summary>Percent, 100 = as the holder's own; above 0 on every weapon (its base of both attacks is in <see cref="Modifiers"/>), 0 on a shield and anything else.</summary>

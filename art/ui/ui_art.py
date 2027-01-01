@@ -346,7 +346,7 @@ SKILLS = {'w': 380,
                    'note': 'a learnable skill: the Learn text button (button*) at the bottom right, on the needs line, '
                            'disabled until all is met'}}}
 STATS = {'w': 260,
- 'h': 426,
+ 'h': 440,
  'coords': 'x and y in the content rect (window.content), w and h of the whole window',
  'note': "442 at most: between the top bar and the bottom bar on the smallest canvas (960x540); so the experience and "
          "the health, and the heal and mana sliders, share a line, in the base stats' columns; 8 px of room "
@@ -355,16 +355,16 @@ STATS = {'w': 260,
  'xp': {'x': 0, 'y': 14, 'w': 117, 'h': 12, 'name': {'x': 6, 'text': 'XP'},
         'note': "bar_back with bar_xp inside (2 px inset), its name at the left inside, the value centered ('45/600')"},
  'health': {'x': 129, 'y': 14, 'w': 117, 'h': 12, 'note': 'bar_back with bar_health inside, the value centered'},
- 'list': {'x': 0, 'y': 30, 'w': 246, 'h': 280, 'sprite': 'panel', 'inset': 6, 'lineH': 12,
+ 'list': {'x': 0, 'y': 30, 'w': 246, 'h': 294, 'sprite': 'panel', 'inset': 6, 'lineH': 12,
           'baseStats': {'columns': 2, 'rows': 3, 'w': 111, 'gap': 12, 'h': 36,
                         'note': "the six base stats above the others, down the left column and then the right: Strength, "
                                 "Dexterity, Vitality; Intelligence, Wisdom, Willpower"},
-          'groupGap': 8,
+          'groupGap': 6,
           'note': "one line per UiConfig.StatLines entry but those for tooltips only: the name left (colors.text.text), "
                   "the value right (colors.text.digits); groupGap above each line that starts a group "
-                  "(StatLine.StartsGroup); the base stats, 16 stats and 5 gaps fill it; the stat's description is its "
+                  "(StatLine.StartsGroup); the base stats, 18 stats and 5 gaps fill it; the stat's description is its "
                   "tooltip"},
- 'sliders': {'y': [314, 344],
+ 'sliders': {'y': [328, 358],
              'columns': [{'x': 0, 'w': 117}, {'x': 129, 'w': 117}],
              'label': {'h': 12, 'note': "the name left, the value right (colors.text.digits): 'Heal at' 40%, "
                                         "'Mana restore at' 30%, 'Search distance' 6.0"},
@@ -377,13 +377,13 @@ STATS = {'w': 260,
                                               'slider_thumb_disabled']}},
              'note': 'the heal threshold and the mana threshold in the two columns, then the search distance over the whole '
                      'width; each a label row and, 14 below it, the slider'},
- 'autoAttack': {'x': 0, 'y': 374, 'w': 117, 'h': 12, 'box': 12, 'label': {'x': 18},
+ 'autoAttack': {'x': 0, 'y': 388, 'w': 117, 'h': 12, 'box': 12, 'label': {'x': 18},
                 'sprites': ['checkbox', 'checkbox_hover', 'checkbox_disabled',
                             'checkbox_on', 'checkbox_on_hover', 'checkbox_on_disabled'],
                 'note': 'a check box under the sliders, in the left column: the box and, 18 right of it, its '
                         'label; checked while the character uses its basic attack without an attack order, on autobattle '
                         'and under manual control'},
- 'autoLoot': {'x': 129, 'y': 374, 'w': 117,
+ 'autoLoot': {'x': 129, 'y': 388, 'w': 117,
               'note': 'a check box like autoAttack, in the right column; checked while the character walks to loot on '
                       'autobattle'}}
 ENHANCEMENT = {'w': 260,

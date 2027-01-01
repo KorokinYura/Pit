@@ -181,7 +181,7 @@ namespace Pit.Tests.Content
             var rule = new DismantleRule(blob, economy);
 
             Assert.That(rule.CrystalsOf(new ContentId("long_sword")), Is.Positive, "precondition: the rule gives crystals");
-            Assert.That(FangRecipes(), Has.Count.EqualTo(7));
+            Assert.That(FangRecipes(), Has.Count.EqualTo(8));
             foreach (var recipe in FangRecipes())
             {
                 Assert.That(rule.CrystalsOf(new ContentId(recipe.Result)), Is.Zero, recipe.Key);

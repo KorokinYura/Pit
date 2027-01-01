@@ -41,6 +41,9 @@ MonoBehaviour:
     DamageDealt: 0
     Resistance: 0
     ShotMagic: 0
+    HealDealt: 0
+    BlockChance: 0
+    BlockDefense: 0
   GrowthPerLevel:
     MaxHp: 10
     Attack: 0
@@ -64,6 +67,9 @@ MonoBehaviour:
     DamageDealt: 0
     Resistance: 0
     ShotMagic: 0
+    HealDealt: 0
+    BlockChance: 0
+    BlockDefense: 0
   CharacterStats:
     Strength: 36
     Dexterity: 29
@@ -87,6 +93,12 @@ MonoBehaviour:
       - {fileID: 1269965954, guid: da0cb48595e1beb409a74c3bd96de2b8, type: 3}
       - {fileID: -2046735820, guid: da0cb48595e1beb409a74c3bd96de2b8, type: 3}
       FramesPerSecond: 4
+    Block:
+      Frames:
+      - {fileID: -1022252606, guid: da0cb48595e1beb409a74c3bd96de2b8, type: 3}
+      - {fileID: 1135335790, guid: da0cb48595e1beb409a74c3bd96de2b8, type: 3}
+      - {fileID: -1028591330, guid: da0cb48595e1beb409a74c3bd96de2b8, type: 3}
+      FramesPerSecond: 12
     Walk:
       Frames:
       - {fileID: 664963763, guid: da0cb48595e1beb409a74c3bd96de2b8, type: 3}

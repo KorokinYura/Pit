@@ -17,6 +17,8 @@ namespace Pit.Tests.Support
         public const float WholeMapLeash = 100f;
         /// <summary>A two-handed weapon of the starting rank, in <see cref="CreateWithGuardian"/>.</summary>
         public const string Spear = "spear";
+        /// <summary>The spear's own basic attack: the slash from 0.9 tiles.</summary>
+        public const string SpearJab = "spear_jab";
         /// <summary>The passive that lets a shield stand beside a spear, in <see cref="CreateWithGuardian"/>.</summary>
         public const string SpearAndShield = "spear_and_shield";
         private const float UnitRadius = 0.3f;
@@ -56,7 +58,10 @@ namespace Pit.Tests.Support
         public ContentDefinitions CreateWithGuardian()
         {
             var content = Create();
-            Weapon(AddEquipment(content, Spear, EquipmentType.TwoHandedWeapon, 0, 300, Flat(StatType.Attack, 16), Flat(StatType.MagicAttack, 1)), WeaponType.Spear);
+            content.Skills.Add(new SkillDefinition { Key = SpearJab, Target = SkillTarget.Enemy, Range = 0.9f, CooldownTicks = 10, DamagePercent = 100 });
+            var spear = AddEquipment(content, Spear, EquipmentType.TwoHandedWeapon, 0, 300, Flat(StatType.Attack, 16), Flat(StatType.MagicAttack, 1));
+            Weapon(spear, WeaponType.Spear);
+            spear.BasicAttackSkill = SpearJab;
             content.Skills.Add(new SkillDefinition { Key = SpearAndShield, IsPassive = true, ShieldBeside = WeaponType.Spear });
             content.Classes.Add(new ClassDefinition
             {

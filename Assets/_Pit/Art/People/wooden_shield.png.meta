@@ -278,7 +278,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 23
+        y: 46
         width: 22
         height: 21
       alignment: 9
@@ -300,7 +300,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 24
-        y: 23
+        y: 46
         width: 22
         height: 21
       alignment: 9
@@ -321,7 +321,7 @@ TextureImporter:
       name: wooden_shield_one_handed_idle_2
       rect:
         serializedVersion: 2
-        x: 593
+        x: 110
         y: 1
         width: 22
         height: 20
@@ -344,7 +344,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 48
-        y: 23
+        y: 46
         width: 22
         height: 21
       alignment: 9
@@ -366,7 +366,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 72
-        y: 23
+        y: 46
         width: 22
         height: 21
       alignment: 9
@@ -388,7 +388,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 96
-        y: 23
+        y: 46
         width: 22
         height: 21
       alignment: 9
@@ -410,7 +410,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 120
-        y: 23
+        y: 46
         width: 22
         height: 21
       alignment: 9
@@ -432,7 +432,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 144
-        y: 23
+        y: 46
         width: 22
         height: 21
       alignment: 9
@@ -454,7 +454,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 168
-        y: 23
+        y: 46
         width: 22
         height: 21
       alignment: 9
@@ -476,7 +476,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 192
-        y: 23
+        y: 46
         width: 22
         height: 21
       alignment: 9
@@ -498,7 +498,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 216
-        y: 23
+        y: 46
         width: 22
         height: 21
       alignment: 9
@@ -519,8 +519,8 @@ TextureImporter:
       name: wooden_shield_one_handed_die_0
       rect:
         serializedVersion: 2
-        x: 648
-        y: 23
+        x: 816
+        y: 46
         width: 21
         height: 21
       alignment: 9
@@ -541,7 +541,7 @@ TextureImporter:
       name: wooden_shield_one_handed_die_1
       rect:
         serializedVersion: 2
-        x: 617
+        x: 230
         y: 1
         width: 21
         height: 20
@@ -563,7 +563,7 @@ TextureImporter:
       name: wooden_shield_one_handed_die_2
       rect:
         serializedVersion: 2
-        x: 663
+        x: 345
         y: 2
         width: 22
         height: 19
@@ -585,7 +585,7 @@ TextureImporter:
       name: wooden_shield_one_handed_die_3
       rect:
         serializedVersion: 2
-        x: 640
+        x: 253
         y: 1
         width: 21
         height: 20
@@ -608,7 +608,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 240
-        y: 23
+        y: 46
         width: 22
         height: 21
       alignment: 9
@@ -630,7 +630,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 264
-        y: 23
+        y: 46
         width: 22
         height: 21
       alignment: 9
@@ -651,8 +651,8 @@ TextureImporter:
       name: wooden_shield_one_handed_attack_2
       rect:
         serializedVersion: 2
-        x: 671
-        y: 23
+        x: 839
+        y: 46
         width: 21
         height: 21
       alignment: 9
@@ -673,8 +673,8 @@ TextureImporter:
       name: wooden_shield_one_handed_attack_3
       rect:
         serializedVersion: 2
-        x: 694
-        y: 23
+        x: 862
+        y: 46
         width: 21
         height: 21
       alignment: 9
@@ -696,7 +696,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 288
-        y: 23
+        y: 46
         width: 22
         height: 21
       alignment: 9
@@ -717,8 +717,8 @@ TextureImporter:
       name: wooden_shield_one_handed_cast_0
       rect:
         serializedVersion: 2
-        x: 717
-        y: 23
+        x: 885
+        y: 46
         width: 21
         height: 21
       alignment: 9
@@ -739,8 +739,8 @@ TextureImporter:
       name: wooden_shield_one_handed_cast_1
       rect:
         serializedVersion: 2
-        x: 740
-        y: 23
+        x: 908
+        y: 46
         width: 21
         height: 21
       alignment: 9
@@ -761,8 +761,8 @@ TextureImporter:
       name: wooden_shield_one_handed_cast_2
       rect:
         serializedVersion: 2
-        x: 763
-        y: 23
+        x: 931
+        y: 46
         width: 21
         height: 21
       alignment: 9
@@ -783,8 +783,8 @@ TextureImporter:
       name: wooden_shield_one_handed_cast_3
       rect:
         serializedVersion: 2
-        x: 786
-        y: 23
+        x: 954
+        y: 46
         width: 21
         height: 21
       alignment: 9
@@ -805,8 +805,8 @@ TextureImporter:
       name: wooden_shield_one_handed_cast_4
       rect:
         serializedVersion: 2
-        x: 809
-        y: 23
+        x: 977
+        y: 46
         width: 21
         height: 21
       alignment: 9
@@ -827,8 +827,8 @@ TextureImporter:
       name: wooden_shield_one_handed_cast_5
       rect:
         serializedVersion: 2
-        x: 832
-        y: 23
+        x: 1000
+        y: 46
         width: 21
         height: 21
       alignment: 9
@@ -849,8 +849,8 @@ TextureImporter:
       name: wooden_shield_one_handed_sweep_0
       rect:
         serializedVersion: 2
-        x: 253
-        y: 0
+        x: 414
+        y: 23
         width: 21
         height: 21
       alignment: 9
@@ -871,8 +871,8 @@ TextureImporter:
       name: wooden_shield_one_handed_sweep_1
       rect:
         serializedVersion: 2
-        x: 276
-        y: 0
+        x: 437
+        y: 23
         width: 21
         height: 21
       alignment: 9
@@ -894,7 +894,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 384
-        y: 23
+        y: 46
         width: 22
         height: 21
       alignment: 9
@@ -915,8 +915,8 @@ TextureImporter:
       name: wooden_shield_one_handed_sweep_3
       rect:
         serializedVersion: 2
-        x: 299
-        y: 0
+        x: 460
+        y: 23
         width: 21
         height: 21
       alignment: 9
@@ -938,7 +938,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 408
-        y: 23
+        y: 46
         width: 22
         height: 21
       alignment: 9
@@ -960,7 +960,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 432
-        y: 23
+        y: 46
         width: 22
         height: 21
       alignment: 9
@@ -982,7 +982,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 456
-        y: 23
+        y: 46
         width: 22
         height: 21
       alignment: 9
@@ -1003,8 +1003,8 @@ TextureImporter:
       name: wooden_shield_one_handed_sweep_7
       rect:
         serializedVersion: 2
-        x: 322
-        y: 0
+        x: 483
+        y: 23
         width: 21
         height: 21
       alignment: 9
@@ -1025,7 +1025,7 @@ TextureImporter:
       name: wooden_shield_one_handed_spin_0
       rect:
         serializedVersion: 2
-        x: 550
+        x: 67
         y: 0
         width: 18
         height: 21
@@ -1047,7 +1047,7 @@ TextureImporter:
       name: wooden_shield_one_handed_spin_1
       rect:
         serializedVersion: 2
-        x: 506
+        x: 23
         y: 0
         width: 20
         height: 21
@@ -1069,7 +1069,7 @@ TextureImporter:
       name: wooden_shield_one_handed_spin_2
       rect:
         serializedVersion: 2
-        x: 570
+        x: 87
         y: 0
         width: 11
         height: 21
@@ -1091,7 +1091,7 @@ TextureImporter:
       name: wooden_shield_one_handed_spin_3
       rect:
         serializedVersion: 2
-        x: 687
+        x: 369
         y: 2
         width: 21
         height: 19
@@ -1113,7 +1113,7 @@ TextureImporter:
       name: wooden_shield_one_handed_spin_4
       rect:
         serializedVersion: 2
-        x: 583
+        x: 100
         y: 0
         width: 8
         height: 21
@@ -1135,7 +1135,7 @@ TextureImporter:
       name: wooden_shield_one_handed_spin_5
       rect:
         serializedVersion: 2
-        x: 528
+        x: 45
         y: 0
         width: 20
         height: 21
@@ -1158,7 +1158,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 480
-        y: 23
+        y: 46
         width: 22
         height: 21
       alignment: 9
@@ -1179,8 +1179,8 @@ TextureImporter:
       name: wooden_shield_one_handed_heavy_0
       rect:
         serializedVersion: 2
-        x: 345
-        y: 0
+        x: 506
+        y: 23
         width: 21
         height: 21
       alignment: 9
@@ -1202,7 +1202,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 504
-        y: 23
+        y: 46
         width: 22
         height: 21
       alignment: 9
@@ -1223,8 +1223,8 @@ TextureImporter:
       name: wooden_shield_one_handed_heavy_2
       rect:
         serializedVersion: 2
-        x: 368
-        y: 0
+        x: 529
+        y: 23
         width: 21
         height: 21
       alignment: 9
@@ -1245,8 +1245,8 @@ TextureImporter:
       name: wooden_shield_one_handed_heavy_3
       rect:
         serializedVersion: 2
-        x: 391
-        y: 0
+        x: 552
+        y: 23
         width: 21
         height: 21
       alignment: 9
@@ -1268,7 +1268,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 528
-        y: 23
+        y: 46
         width: 22
         height: 21
       alignment: 9
@@ -1290,7 +1290,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 552
-        y: 23
+        y: 46
         width: 22
         height: 21
       alignment: 9
@@ -1311,8 +1311,8 @@ TextureImporter:
       name: wooden_shield_one_handed_double_4
       rect:
         serializedVersion: 2
-        x: 414
-        y: 0
+        x: 575
+        y: 23
         width: 21
         height: 21
       alignment: 9
@@ -1334,7 +1334,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 576
-        y: 23
+        y: 46
         width: 22
         height: 21
       alignment: 9
@@ -1356,7 +1356,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 600
-        y: 23
+        y: 46
         width: 22
         height: 21
       alignment: 9
@@ -1378,7 +1378,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 624
-        y: 23
+        y: 46
         width: 22
         height: 21
       alignment: 9
@@ -1399,8 +1399,8 @@ TextureImporter:
       name: wooden_shield_one_handed_shout_1
       rect:
         serializedVersion: 2
-        x: 437
-        y: 0
+        x: 598
+        y: 23
         width: 21
         height: 21
       alignment: 9
@@ -1421,8 +1421,8 @@ TextureImporter:
       name: wooden_shield_one_handed_shout_2
       rect:
         serializedVersion: 2
-        x: 460
-        y: 0
+        x: 621
+        y: 23
         width: 21
         height: 21
       alignment: 9
@@ -1443,8 +1443,8 @@ TextureImporter:
       name: wooden_shield_one_handed_shout_3
       rect:
         serializedVersion: 2
-        x: 483
-        y: 0
+        x: 644
+        y: 23
         width: 21
         height: 21
       alignment: 9
@@ -1465,7 +1465,7 @@ TextureImporter:
       name: wooden_shield_one_handed_cast_6
       rect:
         serializedVersion: 2
-        x: 855
+        x: 0
         y: 23
         width: 21
         height: 21
@@ -1487,7 +1487,7 @@ TextureImporter:
       name: wooden_shield_one_handed_cast_7
       rect:
         serializedVersion: 2
-        x: 878
+        x: 23
         y: 23
         width: 21
         height: 21
@@ -1509,7 +1509,7 @@ TextureImporter:
       name: wooden_shield_one_handed_cast_8
       rect:
         serializedVersion: 2
-        x: 901
+        x: 46
         y: 23
         width: 21
         height: 21
@@ -1531,7 +1531,7 @@ TextureImporter:
       name: wooden_shield_one_handed_cast_9
       rect:
         serializedVersion: 2
-        x: 924
+        x: 69
         y: 23
         width: 21
         height: 21
@@ -1553,7 +1553,7 @@ TextureImporter:
       name: wooden_shield_one_handed_cast_10
       rect:
         serializedVersion: 2
-        x: 947
+        x: 92
         y: 23
         width: 21
         height: 21
@@ -1575,7 +1575,7 @@ TextureImporter:
       name: wooden_shield_one_handed_cast_11
       rect:
         serializedVersion: 2
-        x: 970
+        x: 115
         y: 23
         width: 21
         height: 21
@@ -1597,7 +1597,7 @@ TextureImporter:
       name: wooden_shield_one_handed_cast_12
       rect:
         serializedVersion: 2
-        x: 993
+        x: 138
         y: 23
         width: 21
         height: 21
@@ -1619,8 +1619,8 @@ TextureImporter:
       name: wooden_shield_one_handed_cast_13
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
+        x: 161
+        y: 23
         width: 21
         height: 21
       alignment: 9
@@ -1641,8 +1641,8 @@ TextureImporter:
       name: wooden_shield_one_handed_cast_14
       rect:
         serializedVersion: 2
-        x: 23
-        y: 0
+        x: 184
+        y: 23
         width: 21
         height: 21
       alignment: 9
@@ -1663,8 +1663,8 @@ TextureImporter:
       name: wooden_shield_one_handed_cast_15
       rect:
         serializedVersion: 2
-        x: 46
-        y: 0
+        x: 207
+        y: 23
         width: 21
         height: 21
       alignment: 9
@@ -1685,8 +1685,8 @@ TextureImporter:
       name: wooden_shield_one_handed_cast_16
       rect:
         serializedVersion: 2
-        x: 69
-        y: 0
+        x: 230
+        y: 23
         width: 21
         height: 21
       alignment: 9
@@ -1707,8 +1707,8 @@ TextureImporter:
       name: wooden_shield_one_handed_cast_17
       rect:
         serializedVersion: 2
-        x: 92
-        y: 0
+        x: 253
+        y: 23
         width: 21
         height: 21
       alignment: 9
@@ -1729,8 +1729,8 @@ TextureImporter:
       name: wooden_shield_one_handed_cast_18
       rect:
         serializedVersion: 2
-        x: 115
-        y: 0
+        x: 276
+        y: 23
         width: 21
         height: 21
       alignment: 9
@@ -1751,8 +1751,8 @@ TextureImporter:
       name: wooden_shield_one_handed_cast_19
       rect:
         serializedVersion: 2
-        x: 138
-        y: 0
+        x: 299
+        y: 23
         width: 21
         height: 21
       alignment: 9
@@ -1773,8 +1773,8 @@ TextureImporter:
       name: wooden_shield_one_handed_cast_20
       rect:
         serializedVersion: 2
-        x: 161
-        y: 0
+        x: 322
+        y: 23
         width: 21
         height: 21
       alignment: 9
@@ -1795,8 +1795,8 @@ TextureImporter:
       name: wooden_shield_one_handed_cast_21
       rect:
         serializedVersion: 2
-        x: 184
-        y: 0
+        x: 345
+        y: 23
         width: 21
         height: 21
       alignment: 9
@@ -1817,8 +1817,8 @@ TextureImporter:
       name: wooden_shield_one_handed_cast_22
       rect:
         serializedVersion: 2
-        x: 207
-        y: 0
+        x: 368
+        y: 23
         width: 21
         height: 21
       alignment: 9
@@ -1840,7 +1840,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 312
-        y: 23
+        y: 46
         width: 22
         height: 21
       alignment: 9
@@ -1862,7 +1862,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 336
-        y: 23
+        y: 46
         width: 22
         height: 21
       alignment: 9
@@ -1883,8 +1883,8 @@ TextureImporter:
       name: wooden_shield_one_handed_cast_25
       rect:
         serializedVersion: 2
-        x: 230
-        y: 0
+        x: 391
+        y: 23
         width: 21
         height: 21
       alignment: 9
@@ -1906,7 +1906,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 360
-        y: 23
+        y: 46
         width: 22
         height: 21
       alignment: 9
@@ -1919,6 +1919,666 @@ TextureImporter:
       bones: []
       spriteID: 0b77e0426e6845d4e93e1d7e6f8b98aa
       internalID: -355211658
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_shield_one_handed_block_0
+      rect:
+        serializedVersion: 2
+        x: 134
+        y: 1
+        width: 22
+        height: 20
+      alignment: 9
+      pivot: {x: 0.4090909, y: -0.3}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c92618d0e8e9180489eab4105974dfe5
+      internalID: 246563439
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_shield_one_handed_block_1
+      rect:
+        serializedVersion: 2
+        x: 276
+        y: 1
+        width: 21
+        height: 20
+      alignment: 9
+      pivot: {x: 0.6666667, y: -0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 07e413d77fc1b59439db81d53510c999
+      internalID: 1696415675
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_shield_one_handed_block_2
+      rect:
+        serializedVersion: 2
+        x: 667
+        y: 23
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 0.8095238, y: -0.0952381}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9f8ebfb936effcd4ab6f79a15ab6ffc3
+      internalID: -916450047
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_shield_spear_shield_idle_0
+      rect:
+        serializedVersion: 2
+        x: 648
+        y: 46
+        width: 22
+        height: 21
+      alignment: 9
+      pivot: {x: 0.8636364, y: -0.0952381}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d56360ef15859fc429a7aa2590cbbc76
+      internalID: -597004517
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_shield_spear_shield_idle_1
+      rect:
+        serializedVersion: 2
+        x: 158
+        y: 1
+        width: 22
+        height: 20
+      alignment: 9
+      pivot: {x: 0.8636364, y: -0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 231edf1ec218e9f438a6fdc2ee6d0202
+      internalID: 1126762343
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_shield_spear_shield_idle_2
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 46
+        width: 22
+        height: 21
+      alignment: 9
+      pivot: {x: 0.8636364, y: -0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 22c0201d93af6ba4a8c4c6c9dbd19956
+      internalID: -881548044
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_shield_spear_shield_die_0
+      rect:
+        serializedVersion: 2
+        x: 690
+        y: 23
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 0.95238096, y: 0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9819e7e216ba68a40aa50bab9e3c8d22
+      internalID: 471625405
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_shield_spear_shield_attack_0
+      rect:
+        serializedVersion: 2
+        x: 696
+        y: 46
+        width: 22
+        height: 21
+      alignment: 9
+      pivot: {x: 0.90909094, y: -0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4ec7f71aa79666d4eb5e88aae0cb5f75
+      internalID: 1871394950
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_shield_spear_shield_attack_1
+      rect:
+        serializedVersion: 2
+        x: 720
+        y: 46
+        width: 22
+        height: 21
+      alignment: 9
+      pivot: {x: 0.95454544, y: -0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ffad7f51fcafdfb43b5432f897b87501
+      internalID: 2050182090
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_shield_spear_shield_attack_2
+      rect:
+        serializedVersion: 2
+        x: 713
+        y: 23
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 0.71428573, y: -0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7cfeb8ca98bba4e449f2626e9dc02934
+      internalID: -1151264833
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_shield_spear_shield_bash_0
+      rect:
+        serializedVersion: 2
+        x: 736
+        y: 23
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 1.0476191, y: -0.14285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f903fe8461ee7b84798f31ce7690595e
+      internalID: 1457277113
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_shield_spear_shield_bash_1
+      rect:
+        serializedVersion: 2
+        x: 759
+        y: 23
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 1.1904762, y: -0.1904762}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4bc1e2fe23ada4d42932e9e3778bdeb3
+      internalID: -1129400981
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_shield_spear_shield_bash_2
+      rect:
+        serializedVersion: 2
+        x: 744
+        y: 46
+        width: 22
+        height: 21
+      alignment: 9
+      pivot: {x: -0.36363637, y: -0.23809524}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9b2c45f7818d1404d87dc5c2dc9d1d2f
+      internalID: -1842454007
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_shield_spear_shield_bash_3
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 46
+        width: 22
+        height: 21
+      alignment: 9
+      pivot: {x: -0.4090909, y: -0.23809524}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 44c33130962a1844e8024bc4b6d39cf4
+      internalID: 1920450272
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_shield_spear_shield_bash_4
+      rect:
+        serializedVersion: 2
+        x: 782
+        y: 23
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 0.52380955, y: -0.0952381}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: efe0b1701de630b40bd424aa76587c23
+      internalID: 614612312
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_shield_spear_shield_thrust_0
+      rect:
+        serializedVersion: 2
+        x: 805
+        y: 23
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 0.71428573, y: -0.0952381}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c52bad40927c3a44b90631b24d4dc3cf
+      internalID: 1162398662
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_shield_spear_shield_thrust_1
+      rect:
+        serializedVersion: 2
+        x: 828
+        y: 23
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 0.61904764, y: -0.0952381}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 60eb359296414274f9bf9be6b9adcddd
+      internalID: 1557003023
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_shield_spear_shield_thrust_2
+      rect:
+        serializedVersion: 2
+        x: 851
+        y: 23
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 0.61904764, y: -0.0952381}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7ff890f06c3a69d4daf28734217dae58
+      internalID: -64815770
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_shield_spear_shield_thrust_3
+      rect:
+        serializedVersion: 2
+        x: 299
+        y: 1
+        width: 21
+        height: 20
+      alignment: 9
+      pivot: {x: 0.7619048, y: -0.05}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bcc53fb783c330644ba4558dfb81ca38
+      internalID: 430825356
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_shield_spear_shield_thrust_4
+      rect:
+        serializedVersion: 2
+        x: 182
+        y: 1
+        width: 22
+        height: 20
+      alignment: 9
+      pivot: {x: 0.77272725, y: -0.05}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9481919cc768d4844867b00874c20625
+      internalID: -19341254
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_shield_spear_shield_thrust_5
+      rect:
+        serializedVersion: 2
+        x: 792
+        y: 46
+        width: 22
+        height: 21
+      alignment: 9
+      pivot: {x: 0.8181818, y: -0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ea3189d9ead1f264382501922f57f723
+      internalID: 978865325
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_shield_spear_shield_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 874
+        y: 23
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 1.0476191, y: -0.14285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 80b6a276a54d4a54a9829acb72d3b656
+      internalID: -257856009
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_shield_spear_shield_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 897
+        y: 23
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 1.1904762, y: -0.14285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3b37b73b6f4eabb43ac3743585d064fb
+      internalID: -793406418
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_shield_spear_shield_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 920
+        y: 23
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 1.2380953, y: -0.14285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 012e1d2e672e058408760642b6035ad0
+      internalID: -867991683
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_shield_spear_shield_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 943
+        y: 23
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 1.0952381, y: -0.14285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b3e448ddf65be3f4b983cb3a1fd482a4
+      internalID: 30520766
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_shield_spear_shield_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 966
+        y: 23
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 0.95238096, y: -0.14285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6673d82613999bc4289bd1d68cbd29db
+      internalID: 608779797
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_shield_spear_shield_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 989
+        y: 23
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 0.8095238, y: -0.14285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: acf5901ba29961e4cb71679fde45659e
+      internalID: -1975349367
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_shield_spear_shield_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 0.7619048, y: -0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5772c084aaa89314c815a0a7cc129ede
+      internalID: 681410747
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_shield_spear_shield_block_0
+      rect:
+        serializedVersion: 2
+        x: 206
+        y: 1
+        width: 22
+        height: 20
+      alignment: 9
+      pivot: {x: 0.4090909, y: -0.3}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1c12dccbd579716439c47a18d1b8a1db
+      internalID: 1501682170
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_shield_spear_shield_block_1
+      rect:
+        serializedVersion: 2
+        x: 322
+        y: 1
+        width: 21
+        height: 20
+      alignment: 9
+      pivot: {x: 0.6666667, y: -0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 003ba9998a8e9134badbf43ff596425f
+      internalID: -450719464
       vertices: []
       indices: 
       edges: []
@@ -1942,6 +2602,9 @@ TextureImporter:
       wooden_shield_one_handed_attack_2: 220775844
       wooden_shield_one_handed_attack_3: -2133722556
       wooden_shield_one_handed_attack_4: 1523362010
+      wooden_shield_one_handed_block_0: 246563439
+      wooden_shield_one_handed_block_1: 1696415675
+      wooden_shield_one_handed_block_2: -916450047
       wooden_shield_one_handed_cast_0: -978284659
       wooden_shield_one_handed_cast_1: 657085784
       wooden_shield_one_handed_cast_10: -1846241509
@@ -2012,6 +2675,33 @@ TextureImporter:
       wooden_shield_one_handed_walk_3: -957420598
       wooden_shield_one_handed_walk_4: 1944006929
       wooden_shield_one_handed_walk_5: 1438974908
+      wooden_shield_spear_shield_attack_0: 1871394950
+      wooden_shield_spear_shield_attack_1: 2050182090
+      wooden_shield_spear_shield_attack_2: -1151264833
+      wooden_shield_spear_shield_bash_0: 1457277113
+      wooden_shield_spear_shield_bash_1: -1129400981
+      wooden_shield_spear_shield_bash_2: -1842454007
+      wooden_shield_spear_shield_bash_3: 1920450272
+      wooden_shield_spear_shield_bash_4: 614612312
+      wooden_shield_spear_shield_block_0: 1501682170
+      wooden_shield_spear_shield_block_1: -450719464
+      wooden_shield_spear_shield_die_0: 471625405
+      wooden_shield_spear_shield_idle_0: -597004517
+      wooden_shield_spear_shield_idle_1: 1126762343
+      wooden_shield_spear_shield_idle_2: -881548044
+      wooden_shield_spear_shield_sweep_0: -257856009
+      wooden_shield_spear_shield_sweep_1: -793406418
+      wooden_shield_spear_shield_sweep_2: -867991683
+      wooden_shield_spear_shield_sweep_3: 30520766
+      wooden_shield_spear_shield_sweep_4: 608779797
+      wooden_shield_spear_shield_sweep_5: -1975349367
+      wooden_shield_spear_shield_sweep_6: 681410747
+      wooden_shield_spear_shield_thrust_0: 1162398662
+      wooden_shield_spear_shield_thrust_1: 1557003023
+      wooden_shield_spear_shield_thrust_2: -64815770
+      wooden_shield_spear_shield_thrust_3: 430825356
+      wooden_shield_spear_shield_thrust_4: -19341254
+      wooden_shield_spear_shield_thrust_5: 978865325
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

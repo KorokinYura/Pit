@@ -14,8 +14,8 @@ using UnityEngine;
 namespace Pit.UI.Common
 {
     /// <summary>
-    /// What each skill (on each of its levels), consumable, effect, bow's shot and armor set's step gives, written from the
-    /// baked content a line each, for the tooltips and the item card, and which items each set holds. The texts are built
+    /// What each skill (on each of its levels), consumable, effect, weapon's own basic attack and armor set's step gives,
+    /// written from the baked content a line each, for the tooltips and the item card, and which items each set holds. The texts are built
     /// when the content changes, so a tooltip only looks one up. Two are written when first asked for, then kept until the
     /// content changes: an effect's at a strength other than its own, from the values kept here, and, reading the content
     /// singleton, a skill's with what a character brings to it (its shot range, its upgrades). Stats are named and
@@ -180,7 +180,7 @@ namespace Pit.UI.Common
         /// <summary>What using an item gives, each line in its kind's color (<see cref="Markup"/>); empty for an item without a use skill.</summary>
         public string Use(ContentId item) => Find(_uses, item);
 
-        /// <summary>How the basic attack an item gives whoever holds it goes (a bow's shot): its range in a skill's line, before the holder's shot range; empty for an item without one.</summary>
+        /// <summary>How the basic attack an item gives whoever holds it goes (a bow's shot, a spear's blow): its range in a skill's line, before the holder's shot range; empty for an item without one.</summary>
         public string BasicAttack(ContentId item) => Find(_basicAttacks, item);
 
         /// <summary>
@@ -565,8 +565,8 @@ namespace Pit.UI.Common
             }
 
             start = _text.Length;
-            // An item names it where it matters: a bow's shot, and what raises the dead, whose user goes to the body.
-            if (place == TextPlace.Skill || skill.IsShot || skill.Target == SkillTarget.FallenAlly)
+            // An item names it where it matters: its holder's basic attack, a shot, and what raises the dead, whose user goes to the body.
+            if (place != TextPlace.ItemUse || skill.IsShot || skill.Target == SkillTarget.FallenAlly)
             {
                 AppendReach(ref skill, levelNumber, shotRange);
             }
@@ -1055,7 +1055,7 @@ namespace Pit.UI.Common
             Skill = 0,
             /// <summary>What using an item does: no damage and nobody it hits, its reach only of a shot and of what raises the dead.</summary>
             ItemUse = 10,
-            /// <summary>The basic attack an item gives: as a use, and no cooldown, since the item's attack speed, among its stats, changes it.</summary>
+            /// <summary>The basic attack an item gives: as a use, but always its reach, and no cooldown, since the item's attack speed, among its stats, changes it.</summary>
             ItemBasicAttack = 20,
         }
 

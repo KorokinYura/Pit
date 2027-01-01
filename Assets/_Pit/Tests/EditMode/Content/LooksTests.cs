@@ -707,7 +707,7 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>
-        /// The fight stance or a motion other than the strike may be missing, but one that is there has the body's length; what a body
+        /// The fight stance, the block or a motion other than the strike may be missing, but one that is there has the body's length; what a body
         /// lacks it never plays, so the gear's doesn't matter.
         /// </summary>
         [Test]
@@ -716,19 +716,31 @@ namespace Pit.Tests.Content
             using var rig = new PresentationRig();
             var body = rig.CreateCastingLook();
             body.Ready = rig.CreateClip(4);
+            body.Block = rig.CreateClip(3);
             var plain = rig.Config.FallbackLook;
             var gear = new GearClips { Idle = body.Idle, Walk = body.Walk, Die = body.Die, Swings = { body.Swings[0] } };
-            Assert.That(gear.Misfits(body), Is.Empty, "neither of them");
+            Assert.That(gear.Misfits(body), Is.Empty, "none of them");
 
             int length = body.SwingOf(SwingMotion.Cast)!.Clip.Frames.Length;
             gear.Ready = rig.CreateClip(3);
+            gear.Block = rig.CreateClip(2);
             gear.Swings.Add(rig.CreateSwing(SwingMotion.Cast, length - 1));
-            Assert.That(gear.Misfits(body), Is.EqualTo(new[] { "Ready", "Cast" }));
-            Assert.That(gear.Misfits(plain), Is.Empty, "a body that has neither");
+            Assert.That(gear.Misfits(body), Is.EqualTo(new[] { "Ready", "Block", "Cast" }));
+            Assert.That(gear.Misfits(plain), Is.Empty, "a body that has none of them");
 
             gear.Ready = rig.CreateClip(4);
+            gear.Block = rig.CreateClip(3);
             gear.Swings[1] = rig.CreateSwing(SwingMotion.Cast, length);
             Assert.That(gear.Misfits(body), Is.Empty);
+        }
+
+        [Test]
+        public void GearClips_BlockAlone_NotEmpty()
+        {
+            using var rig = new PresentationRig();
+
+            Assert.That(new GearClips().IsEmpty, Is.True, "precondition");
+            Assert.That(new GearClips { Block = rig.CreateClip(3) }.IsEmpty, Is.False);
         }
 
         /// <summary>
@@ -786,6 +798,7 @@ namespace Pit.Tests.Content
         [TestCase("heal", SwingMotion.Cast)]
         [TestCase("resurrection", SwingMotion.Cast)]
         [TestCase("slash", SwingMotion.Strike)]
+        [TestCase("spear_jab", SwingMotion.Strike)]
         [TestCase("spark_strike", SwingMotion.Strike)]
         [TestCase("bandit_shot", SwingMotion.Strike)]
         public void Skill_NamesItsMotion(string key, SwingMotion motion)
@@ -995,7 +1008,7 @@ namespace Pit.Tests.Content
 
         private IEnumerable<Sprite> Sprites(GearSets gear)
         {
-            return gear.Sets.Select(entry => entry.Clips).SelectMany(clips => clips.Swings.Select(swing => swing.Clip).Prepend(clips.Die).Prepend(clips.Walk).Prepend(clips.Ready).Prepend(clips.Idle)).SelectMany(clip => clip.Frames);
+            return gear.Sets.Select(entry => entry.Clips).SelectMany(clips => clips.Swings.Select(swing => swing.Clip).Prepend(clips.Block).Prepend(clips.Die).Prepend(clips.Walk).Prepend(clips.Ready).Prepend(clips.Idle)).SelectMany(clip => clip.Frames);
         }
 
         private float SecondsOf(SpriteClip clip) => clip.Frames.Length / clip.FramesPerSecond;
@@ -1022,7 +1035,7 @@ namespace Pit.Tests.Content
 
         private IEnumerable<Sprite> Sprites(BodyLook look)
         {
-            return look.Swings.Select(swing => swing.Clip).Prepend(look.Die).Prepend(look.Walk).Prepend(look.Ready).Prepend(look.Idle).SelectMany(clip => clip.Frames);
+            return look.Swings.Select(swing => swing.Clip).Prepend(look.Block).Prepend(look.Die).Prepend(look.Walk).Prepend(look.Ready).Prepend(look.Idle).SelectMany(clip => clip.Frames);
         }
 
         private void AssertComplete(BodyLook look, string name)

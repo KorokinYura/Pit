@@ -580,8 +580,8 @@ TextureImporter:
       name: hatchet_one_handed_idle_0
       rect:
         serializedVersion: 2
-        x: 104
-        y: 11
+        x: 177
+        y: 13
         width: 23
         height: 17
       alignment: 9
@@ -602,8 +602,8 @@ TextureImporter:
       name: hatchet_one_handed_idle_1
       rect:
         serializedVersion: 2
-        x: 892
-        y: 38
+        x: 957
+        y: 40
         width: 23
         height: 18
       alignment: 9
@@ -624,8 +624,8 @@ TextureImporter:
       name: hatchet_one_handed_idle_2
       rect:
         serializedVersion: 2
-        x: 129
-        y: 11
+        x: 202
+        y: 13
         width: 23
         height: 17
       alignment: 9
@@ -646,8 +646,8 @@ TextureImporter:
       name: hatchet_one_handed_ready_0
       rect:
         serializedVersion: 2
-        x: 688
-        y: 36
+        x: 709
+        y: 38
         width: 20
         height: 20
       alignment: 9
@@ -669,7 +669,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 557
-        y: 35
+        y: 37
         width: 20
         height: 21
       alignment: 9
@@ -690,8 +690,8 @@ TextureImporter:
       name: hatchet_one_handed_ready_2
       rect:
         serializedVersion: 2
-        x: 710
-        y: 36
+        x: 731
+        y: 38
         width: 20
         height: 20
       alignment: 9
@@ -713,7 +713,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 579
-        y: 35
+        y: 37
         width: 20
         height: 21
       alignment: 9
@@ -734,8 +734,8 @@ TextureImporter:
       name: hatchet_one_handed_walk_1
       rect:
         serializedVersion: 2
-        x: 665
-        y: 36
+        x: 686
+        y: 38
         width: 21
         height: 20
       alignment: 9
@@ -757,7 +757,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 623
-        y: 35
+        y: 37
         width: 19
         height: 21
       alignment: 9
@@ -779,7 +779,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 644
-        y: 35
+        y: 37
         width: 19
         height: 21
       alignment: 9
@@ -800,8 +800,8 @@ TextureImporter:
       name: hatchet_one_handed_die_0
       rect:
         serializedVersion: 2
-        x: 0
-        y: 11
+        x: 73
+        y: 13
         width: 24
         height: 17
       alignment: 9
@@ -822,8 +822,8 @@ TextureImporter:
       name: hatchet_one_handed_die_1
       rect:
         serializedVersion: 2
-        x: 417
-        y: 14
+        x: 490
+        y: 16
         width: 25
         height: 14
       alignment: 9
@@ -844,8 +844,8 @@ TextureImporter:
       name: hatchet_one_handed_die_2
       rect:
         serializedVersion: 2
-        x: 636
-        y: 16
+        x: 709
+        y: 18
         width: 25
         height: 12
       alignment: 9
@@ -866,8 +866,8 @@ TextureImporter:
       name: hatchet_one_handed_die_3
       rect:
         serializedVersion: 2
-        x: 564
-        y: 15
+        x: 637
+        y: 17
         width: 25
         height: 13
       alignment: 9
@@ -888,8 +888,8 @@ TextureImporter:
       name: hatchet_one_handed_attack_0
       rect:
         serializedVersion: 2
-        x: 240
-        y: 11
+        x: 313
+        y: 13
         width: 11
         height: 17
       alignment: 9
@@ -911,7 +911,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 15
-        y: 30
+        y: 32
         width: 11
         height: 26
       alignment: 9
@@ -932,8 +932,8 @@ TextureImporter:
       name: hatchet_one_handed_attack_2
       rect:
         serializedVersion: 2
-        x: 79
-        y: 0
+        x: 143
+        y: 1
         width: 17
         height: 9
       alignment: 9
@@ -954,8 +954,8 @@ TextureImporter:
       name: hatchet_one_handed_attack_3
       rect:
         serializedVersion: 2
-        x: 385
-        y: 13
+        x: 458
+        y: 15
         width: 15
         height: 15
       alignment: 9
@@ -976,8 +976,8 @@ TextureImporter:
       name: hatchet_one_handed_attack_4
       rect:
         serializedVersion: 2
-        x: 444
-        y: 14
+        x: 517
+        y: 16
         width: 25
         height: 14
       alignment: 9
@@ -999,7 +999,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 245
-        y: 32
+        y: 34
         width: 12
         height: 24
       alignment: 9
@@ -1021,7 +1021,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 259
-        y: 32
+        y: 34
         width: 12
         height: 24
       alignment: 9
@@ -1043,7 +1043,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 273
-        y: 32
+        y: 34
         width: 12
         height: 24
       alignment: 9
@@ -1065,7 +1065,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 287
-        y: 32
+        y: 34
         width: 12
         height: 24
       alignment: 9
@@ -1087,7 +1087,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 315
-        y: 32
+        y: 34
         width: 11
         height: 24
       alignment: 9
@@ -1109,7 +1109,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 328
-        y: 32
+        y: 34
         width: 11
         height: 24
       alignment: 9
@@ -1131,7 +1131,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 341
-        y: 32
+        y: 34
         width: 10
         height: 24
       alignment: 9
@@ -1153,7 +1153,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 353
-        y: 32
+        y: 34
         width: 10
         height: 24
       alignment: 9
@@ -1175,7 +1175,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 365
-        y: 32
+        y: 34
         width: 10
         height: 24
       alignment: 9
@@ -1197,7 +1197,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 377
-        y: 32
+        y: 34
         width: 10
         height: 24
       alignment: 9
@@ -1219,7 +1219,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 389
-        y: 32
+        y: 34
         width: 10
         height: 24
       alignment: 9
@@ -1241,7 +1241,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 401
-        y: 32
+        y: 34
         width: 10
         height: 24
       alignment: 9
@@ -1263,7 +1263,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 413
-        y: 32
+        y: 34
         width: 9
         height: 24
       alignment: 9
@@ -1285,7 +1285,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 424
-        y: 32
+        y: 34
         width: 9
         height: 24
       alignment: 9
@@ -1307,7 +1307,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 435
-        y: 32
+        y: 34
         width: 9
         height: 24
       alignment: 9
@@ -1329,7 +1329,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 446
-        y: 32
+        y: 34
         width: 9
         height: 24
       alignment: 9
@@ -1351,7 +1351,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 149
-        y: 31
+        y: 33
         width: 9
         height: 25
       alignment: 9
@@ -1373,7 +1373,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 160
-        y: 31
+        y: 33
         width: 9
         height: 25
       alignment: 9
@@ -1395,7 +1395,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 28
-        y: 30
+        y: 32
         width: 10
         height: 26
       alignment: 9
@@ -1417,7 +1417,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 137
-        y: 31
+        y: 33
         width: 10
         height: 25
       alignment: 9
@@ -1439,7 +1439,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 40
-        y: 30
+        y: 32
         width: 9
         height: 26
       alignment: 9
@@ -1461,7 +1461,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 51
-        y: 30
+        y: 32
         width: 9
         height: 26
       alignment: 9
@@ -1483,7 +1483,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 171
-        y: 31
+        y: 33
         width: 9
         height: 25
       alignment: 9
@@ -1505,7 +1505,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 475
-        y: 33
+        y: 35
         width: 14
         height: 23
       alignment: 9
@@ -1526,8 +1526,8 @@ TextureImporter:
       name: hatchet_one_handed_cast_24
       rect:
         serializedVersion: 2
-        x: 591
-        y: 15
+        x: 664
+        y: 17
         width: 25
         height: 13
       alignment: 9
@@ -1548,8 +1548,8 @@ TextureImporter:
       name: hatchet_one_handed_cast_25
       rect:
         serializedVersion: 2
-        x: 253
-        y: 12
+        x: 326
+        y: 14
         width: 24
         height: 16
       alignment: 9
@@ -1570,8 +1570,8 @@ TextureImporter:
       name: hatchet_one_handed_cast_26
       rect:
         serializedVersion: 2
-        x: 917
-        y: 38
+        x: 982
+        y: 40
         width: 23
         height: 18
       alignment: 9
@@ -1592,8 +1592,8 @@ TextureImporter:
       name: hatchet_one_handed_sweep_0
       rect:
         serializedVersion: 2
-        x: 663
-        y: 16
+        x: 736
+        y: 18
         width: 23
         height: 12
       alignment: 9
@@ -1614,8 +1614,8 @@ TextureImporter:
       name: hatchet_one_handed_sweep_1
       rect:
         serializedVersion: 2
-        x: 471
-        y: 14
+        x: 544
+        y: 16
         width: 25
         height: 14
       alignment: 9
@@ -1636,8 +1636,8 @@ TextureImporter:
       name: hatchet_one_handed_sweep_2
       rect:
         serializedVersion: 2
-        x: 774
-        y: 17
+        x: 847
+        y: 19
         width: 18
         height: 11
       alignment: 9
@@ -1658,8 +1658,8 @@ TextureImporter:
       name: hatchet_one_handed_sweep_3
       rect:
         serializedVersion: 2
-        x: 204
-        y: 11
+        x: 277
+        y: 13
         width: 20
         height: 17
       alignment: 9
@@ -1680,8 +1680,8 @@ TextureImporter:
       name: hatchet_one_handed_sweep_4
       rect:
         serializedVersion: 2
-        x: 402
-        y: 13
+        x: 475
+        y: 15
         width: 13
         height: 15
       alignment: 9
@@ -1702,8 +1702,8 @@ TextureImporter:
       name: hatchet_one_handed_sweep_5
       rect:
         serializedVersion: 2
-        x: 698
-        y: 17
+        x: 771
+        y: 19
         width: 26
         height: 11
       alignment: 9
@@ -1724,8 +1724,8 @@ TextureImporter:
       name: hatchet_one_handed_sweep_6
       rect:
         serializedVersion: 2
-        x: 794
-        y: 18
+        x: 867
+        y: 20
         width: 26
         height: 10
       alignment: 9
@@ -1746,8 +1746,8 @@ TextureImporter:
       name: hatchet_one_handed_sweep_7
       rect:
         serializedVersion: 2
-        x: 942
-        y: 38
+        x: 0
+        y: 12
         width: 23
         height: 18
       alignment: 9
@@ -1768,8 +1768,8 @@ TextureImporter:
       name: hatchet_one_handed_spin_0
       rect:
         serializedVersion: 2
-        x: 905
-        y: 18
+        x: 978
+        y: 20
         width: 23
         height: 10
       alignment: 9
@@ -1790,8 +1790,8 @@ TextureImporter:
       name: hatchet_one_handed_spin_1
       rect:
         serializedVersion: 2
-        x: 753
-        y: 17
+        x: 826
+        y: 19
         width: 19
         height: 11
       alignment: 9
@@ -1812,8 +1812,8 @@ TextureImporter:
       name: hatchet_one_handed_spin_2
       rect:
         serializedVersion: 2
-        x: 1001
-        y: 18
+        x: 52
+        y: 0
         width: 10
         height: 10
       alignment: 9
@@ -1834,8 +1834,8 @@ TextureImporter:
       name: hatchet_one_handed_spin_3
       rect:
         serializedVersion: 2
-        x: 930
-        y: 18
+        x: 1003
+        y: 20
         width: 17
         height: 10
       alignment: 9
@@ -1856,8 +1856,8 @@ TextureImporter:
       name: hatchet_one_handed_spin_4
       rect:
         serializedVersion: 2
-        x: 688
-        y: 16
+        x: 761
+        y: 18
         width: 8
         height: 12
       alignment: 9
@@ -1878,8 +1878,8 @@ TextureImporter:
       name: hatchet_one_handed_spin_5
       rect:
         serializedVersion: 2
-        x: 878
-        y: 18
+        x: 951
+        y: 20
         width: 25
         height: 10
       alignment: 9
@@ -1900,8 +1900,8 @@ TextureImporter:
       name: hatchet_one_handed_spin_6
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
+        x: 64
+        y: 1
         width: 25
         height: 9
       alignment: 9
@@ -1923,7 +1923,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 110
-        y: 31
+        y: 33
         width: 12
         height: 25
       alignment: 9
@@ -1945,7 +1945,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 95
-        y: 31
+        y: 33
         width: 13
         height: 25
       alignment: 9
@@ -1967,7 +1967,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 491
-        y: 34
+        y: 36
         width: 20
         height: 22
       alignment: 9
@@ -1988,8 +1988,8 @@ TextureImporter:
       name: hatchet_one_handed_heavy_3
       rect:
         serializedVersion: 2
-        x: 949
-        y: 18
+        x: 0
+        y: 0
         width: 17
         height: 10
       alignment: 9
@@ -2010,8 +2010,8 @@ TextureImporter:
       name: hatchet_one_handed_heavy_4
       rect:
         serializedVersion: 2
-        x: 359
-        y: 13
+        x: 432
+        y: 15
         width: 24
         height: 15
       alignment: 9
@@ -2032,8 +2032,8 @@ TextureImporter:
       name: hatchet_one_handed_heavy_5
       rect:
         serializedVersion: 2
-        x: 498
-        y: 14
+        x: 571
+        y: 16
         width: 25
         height: 14
       alignment: 9
@@ -2055,7 +2055,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 229
-        y: 32
+        y: 34
         width: 14
         height: 24
       alignment: 9
@@ -2076,8 +2076,8 @@ TextureImporter:
       name: hatchet_one_handed_double_5
       rect:
         serializedVersion: 2
-        x: 726
-        y: 17
+        x: 799
+        y: 19
         width: 25
         height: 11
       alignment: 9
@@ -2099,7 +2099,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 457
-        y: 33
+        y: 35
         width: 16
         height: 23
       alignment: 9
@@ -2120,8 +2120,8 @@ TextureImporter:
       name: hatchet_one_handed_double_7
       rect:
         serializedVersion: 2
-        x: 967
-        y: 38
+        x: 25
+        y: 12
         width: 22
         height: 18
       alignment: 9
@@ -2143,7 +2143,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 601
-        y: 35
+        y: 37
         width: 20
         height: 21
       alignment: 9
@@ -2165,7 +2165,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 124
-        y: 31
+        y: 33
         width: 11
         height: 25
       alignment: 9
@@ -2187,7 +2187,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 62
-        y: 30
+        y: 32
         width: 9
         height: 26
       alignment: 9
@@ -2209,7 +2209,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 182
-        y: 31
+        y: 33
         width: 9
         height: 25
       alignment: 9
@@ -2231,7 +2231,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 301
-        y: 32
+        y: 34
         width: 12
         height: 24
       alignment: 9
@@ -2252,8 +2252,8 @@ TextureImporter:
       name: hatchet_dual_idle_0
       rect:
         serializedVersion: 2
-        x: 26
-        y: 11
+        x: 99
+        y: 13
         width: 24
         height: 17
       alignment: 9
@@ -2274,8 +2274,8 @@ TextureImporter:
       name: hatchet_dual_idle_1
       rect:
         serializedVersion: 2
-        x: 279
-        y: 12
+        x: 352
+        y: 14
         width: 24
         height: 16
       alignment: 9
@@ -2296,8 +2296,8 @@ TextureImporter:
       name: hatchet_dual_idle_2
       rect:
         serializedVersion: 2
-        x: 52
-        y: 11
+        x: 125
+        y: 13
         width: 24
         height: 17
       alignment: 9
@@ -2318,8 +2318,8 @@ TextureImporter:
       name: hatchet_dual_ready_0
       rect:
         serializedVersion: 2
-        x: 732
-        y: 37
+        x: 797
+        y: 39
         width: 21
         height: 19
       alignment: 9
@@ -2340,8 +2340,8 @@ TextureImporter:
       name: hatchet_dual_ready_1
       rect:
         serializedVersion: 2
-        x: 755
-        y: 37
+        x: 820
+        y: 39
         width: 21
         height: 19
       alignment: 9
@@ -2362,8 +2362,8 @@ TextureImporter:
       name: hatchet_dual_ready_2
       rect:
         serializedVersion: 2
-        x: 778
-        y: 37
+        x: 843
+        y: 39
         width: 21
         height: 19
       alignment: 9
@@ -2384,8 +2384,8 @@ TextureImporter:
       name: hatchet_dual_walk_0
       rect:
         serializedVersion: 2
-        x: 801
-        y: 37
+        x: 866
+        y: 39
         width: 21
         height: 19
       alignment: 9
@@ -2406,8 +2406,8 @@ TextureImporter:
       name: hatchet_dual_walk_1
       rect:
         serializedVersion: 2
-        x: 991
-        y: 38
+        x: 49
+        y: 12
         width: 22
         height: 18
       alignment: 9
@@ -2428,8 +2428,8 @@ TextureImporter:
       name: hatchet_dual_walk_4
       rect:
         serializedVersion: 2
-        x: 870
-        y: 37
+        x: 935
+        y: 39
         width: 20
         height: 19
       alignment: 9
@@ -2450,8 +2450,8 @@ TextureImporter:
       name: hatchet_dual_die_0
       rect:
         serializedVersion: 2
-        x: 78
-        y: 11
+        x: 151
+        y: 13
         width: 24
         height: 17
       alignment: 9
@@ -2473,7 +2473,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 73
-        y: 30
+        y: 32
         width: 9
         height: 26
       alignment: 9
@@ -2494,8 +2494,8 @@ TextureImporter:
       name: hatchet_dual_attack_1
       rect:
         serializedVersion: 2
-        x: 98
-        y: 0
+        x: 162
+        y: 1
         width: 17
         height: 9
       alignment: 9
@@ -2516,8 +2516,8 @@ TextureImporter:
       name: hatchet_dual_attack_2
       rect:
         serializedVersion: 2
-        x: 546
-        y: 14
+        x: 619
+        y: 16
         width: 16
         height: 14
       alignment: 9
@@ -2538,8 +2538,8 @@ TextureImporter:
       name: hatchet_dual_attack_3
       rect:
         serializedVersion: 2
-        x: 154
-        y: 11
+        x: 227
+        y: 13
         width: 23
         height: 17
       alignment: 9
@@ -2560,8 +2560,8 @@ TextureImporter:
       name: hatchet_dual_attack_4
       rect:
         serializedVersion: 2
-        x: 305
-        y: 13
+        x: 378
+        y: 15
         width: 25
         height: 15
       alignment: 9
@@ -2582,8 +2582,8 @@ TextureImporter:
       name: hatchet_dual_attack_5
       rect:
         serializedVersion: 2
-        x: 618
-        y: 15
+        x: 691
+        y: 17
         width: 16
         height: 13
       alignment: 9
@@ -2604,8 +2604,8 @@ TextureImporter:
       name: hatchet_dual_attack_6
       rect:
         serializedVersion: 2
-        x: 824
-        y: 37
+        x: 889
+        y: 39
         width: 21
         height: 19
       alignment: 9
@@ -2626,8 +2626,8 @@ TextureImporter:
       name: hatchet_dual_spin_0
       rect:
         serializedVersion: 2
-        x: 54
-        y: 0
+        x: 118
+        y: 1
         width: 23
         height: 9
       alignment: 9
@@ -2648,8 +2648,8 @@ TextureImporter:
       name: hatchet_dual_spin_1
       rect:
         serializedVersion: 2
-        x: 525
-        y: 14
+        x: 598
+        y: 16
         width: 19
         height: 14
       alignment: 9
@@ -2670,8 +2670,8 @@ TextureImporter:
       name: hatchet_dual_spin_2
       rect:
         serializedVersion: 2
-        x: 987
-        y: 18
+        x: 38
+        y: 0
         width: 12
         height: 10
       alignment: 9
@@ -2692,8 +2692,8 @@ TextureImporter:
       name: hatchet_dual_spin_3
       rect:
         serializedVersion: 2
-        x: 968
-        y: 18
+        x: 19
+        y: 0
         width: 17
         height: 10
       alignment: 9
@@ -2714,8 +2714,8 @@ TextureImporter:
       name: hatchet_dual_spin_4
       rect:
         serializedVersion: 2
-        x: 117
-        y: 0
+        x: 181
+        y: 1
         width: 8
         height: 9
       alignment: 9
@@ -2736,8 +2736,8 @@ TextureImporter:
       name: hatchet_dual_spin_5
       rect:
         serializedVersion: 2
-        x: 27
-        y: 0
+        x: 91
+        y: 1
         width: 25
         height: 9
       alignment: 9
@@ -2758,8 +2758,8 @@ TextureImporter:
       name: hatchet_dual_spin_6
       rect:
         serializedVersion: 2
-        x: 822
-        y: 18
+        x: 895
+        y: 20
         width: 26
         height: 10
       alignment: 9
@@ -2780,8 +2780,8 @@ TextureImporter:
       name: hatchet_dual_heavy_0
       rect:
         serializedVersion: 2
-        x: 226
-        y: 11
+        x: 299
+        y: 13
         width: 12
         height: 17
       alignment: 9
@@ -2803,7 +2803,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 84
-        y: 30
+        y: 32
         width: 9
         height: 26
       alignment: 9
@@ -2825,7 +2825,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 30
+        y: 32
         width: 13
         height: 26
       alignment: 9
@@ -2846,8 +2846,8 @@ TextureImporter:
       name: hatchet_dual_heavy_3
       rect:
         serializedVersion: 2
-        x: 850
-        y: 18
+        x: 923
+        y: 20
         width: 26
         height: 10
       alignment: 9
@@ -2868,8 +2868,8 @@ TextureImporter:
       name: hatchet_dual_heavy_4
       rect:
         serializedVersion: 2
-        x: 332
-        y: 13
+        x: 405
+        y: 15
         width: 25
         height: 15
       alignment: 9
@@ -2890,8 +2890,8 @@ TextureImporter:
       name: hatchet_dual_heavy_5
       rect:
         serializedVersion: 2
-        x: 179
-        y: 11
+        x: 252
+        y: 13
         width: 23
         height: 17
       alignment: 9
@@ -2913,7 +2913,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 534
-        y: 35
+        y: 37
         width: 21
         height: 21
       alignment: 9
@@ -2935,7 +2935,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 212
-        y: 32
+        y: 34
         width: 15
         height: 24
       alignment: 9
@@ -2957,7 +2957,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 193
-        y: 32
+        y: 34
         width: 17
         height: 24
       alignment: 9
@@ -2979,7 +2979,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 513
-        y: 34
+        y: 36
         width: 19
         height: 22
       alignment: 9
@@ -3000,8 +3000,8 @@ TextureImporter:
       name: hatchet_dual_shout_0
       rect:
         serializedVersion: 2
-        x: 847
-        y: 37
+        x: 912
+        y: 39
         width: 21
         height: 19
       alignment: 9
@@ -3014,6 +3014,72 @@ TextureImporter:
       bones: []
       spriteID: 91f22ead7a8307045b1b5acae87b8aa4
       internalID: 1265593357
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_block_0
+      rect:
+        serializedVersion: 2
+        x: 753
+        y: 38
+        width: 20
+        height: 20
+      alignment: 9
+      pivot: {x: -0.55, y: -0.45}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1c8c43213cc922a44ae105e2ac4b0f97
+      internalID: 320510880
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_block_1
+      rect:
+        serializedVersion: 2
+        x: 775
+        y: 38
+        width: 20
+        height: 20
+      alignment: 9
+      pivot: {x: -0.4, y: -0.45}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0cb52c1c651be254598bdc30b8f92e18
+      internalID: -1851368060
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hatchet_one_handed_block_2
+      rect:
+        serializedVersion: 2
+        x: 665
+        y: 37
+        width: 19
+        height: 21
+      alignment: 9
+      pivot: {x: -0.5263158, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9f5dc785b7a7abd4ba8e1c5865800149
+      internalID: -314599585
       vertices: []
       indices: 
       edges: []
@@ -3072,6 +3138,9 @@ TextureImporter:
       hatchet_one_handed_attack_2: 311249509
       hatchet_one_handed_attack_3: 493240176
       hatchet_one_handed_attack_4: -1172878543
+      hatchet_one_handed_block_0: 320510880
+      hatchet_one_handed_block_1: -1851368060
+      hatchet_one_handed_block_2: -314599585
       hatchet_one_handed_cast_0: -682734816
       hatchet_one_handed_cast_1: 1312307347
       hatchet_one_handed_cast_10: 753763805

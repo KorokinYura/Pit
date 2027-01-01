@@ -368,6 +368,7 @@ namespace Pit.Tests.Support
             {
                 Idle = CreateClip(look.Idle.Frames.Length),
                 Ready = CreateClip(look.Ready.Frames.Length),
+                Block = CreateClip(look.Block.Frames.Length),
                 Walk = CreateClip(look.Walk.Frames.Length),
                 Die = CreateClip(look.Die.Frames.Length),
                 Swings = look.Swings.ConvertAll(swing => CreateSwing(swing.Motion, swing.Clip.Frames.Length, swing.HitFrames)),
@@ -383,6 +384,7 @@ namespace Pit.Tests.Support
             {
                 Idle = CreateClip(look.Idle.Frames.Length),
                 Ready = CreateClip(look.Ready.Frames.Length),
+                Block = CreateClip(look.Block.Frames.Length),
                 Walk = CreateClip(look.Walk.Frames.Length),
                 Die = CreateClip(look.Die.Frames.Length),
                 Swings = look.Swings.ConvertAll(swing => CreateSwing(swing.Motion, swing.Clip.Frames.Length)),
