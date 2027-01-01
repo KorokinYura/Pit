@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.SkillAsset
   DisplayName: Mending staff
   Description: Strengthens healing with a one-handed staff.
-  Icon: {fileID: 21300000, guid: 396266155d7065d43bd8947746c1d928, type: 3}
+  Icon: {fileID: 21300000, guid: 13c99f7d97c10af408487c8029ba6c01, type: 3}
   Category: 120
   Motion: 0
   CastClip: []

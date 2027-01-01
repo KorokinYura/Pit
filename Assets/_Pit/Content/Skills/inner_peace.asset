@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.SkillAsset
   DisplayName: Inner peace
   Description: Mana comes back faster.
-  Icon: {fileID: 21300000, guid: f61e8580c08d8e34ba534fbf6b559896, type: 3}
+  Icon: {fileID: 21300000, guid: 0892c58c1fc5243448e87a7ffb20ecd4, type: 3}
   Category: 110
   Motion: 0
   CastClip: []

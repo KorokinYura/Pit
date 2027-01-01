@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.EffectAsset
   DisplayName: Renewal
   Description: Restores health little by little.
-  Icon: {fileID: 21300000, guid: 004211a5d31174544a0b80059c363bff, type: 3}
+  Icon: {fileID: 21300000, guid: 724be2b72eafce74b83f9c701bfea6e5, type: 3}
   TickClip:
     Frames:
     - {fileID: -1049461823314036041, guid: 54ea0b4b462d5994a89ba416f3d98ab9, type: 3}

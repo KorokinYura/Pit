@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.SkillAsset
   DisplayName: Mana transfer
   Description: Gives mana to a member of the group who doesn't know this skill.
-  Icon: {fileID: 21300000, guid: f61e8580c08d8e34ba534fbf6b559896, type: 3}
+  Icon: {fileID: 21300000, guid: 43f27d14ab3ae0a4981e7106e4400544, type: 3}
   Category: 30
   Motion: 20
   CastClip: []

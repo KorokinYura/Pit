@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.SkillAsset
   DisplayName: Renewal
   Description: Mends the wounds of a member of the group little by little.
-  Icon: {fileID: 21300000, guid: 0bff1b09a260b0542a33ddba383ca30b, type: 3}
+  Icon: {fileID: 21300000, guid: 92340237d086c9c4f922cd42a625c630, type: 3}
   Category: 30
   Motion: 20
   CastClip: []
