@@ -51,6 +51,16 @@ namespace Pit.Save.Load
             {
                 sale.ItemId = Current(sale.ItemId);
             }
+
+            if (save.FoundDrops != null)
+            {
+                ReplaceInDrops(save.FoundDrops);
+            }
+
+            if (save.FoundItems != null)
+            {
+                ReplaceInFound(save.FoundItems);
+            }
         }
 
         /// <summary>A bar holds an item once, so a gone item's slot goes when the bar has the item of today already.</summary>
@@ -71,6 +81,48 @@ namespace Pit.Save.Load
                 }
 
                 slot.ItemId = current;
+            }
+        }
+
+        /// <summary>An enemy's drop is listed once, so a gone item's line goes when the enemy has one of today's item already.</summary>
+        private void ReplaceInDrops(List<FoundDropRecord> drops)
+        {
+            foreach (var drop in drops.Where(drop => drop != null).ToList())
+            {
+                int current = Current(drop.ItemId);
+                if (current == drop.ItemId)
+                {
+                    continue;
+                }
+
+                if (drops.Exists(other => other != null && other.EnemyId == drop.EnemyId && other.ItemId == current))
+                {
+                    drops.Remove(drop);
+                    continue;
+                }
+
+                drop.ItemId = current;
+            }
+        }
+
+        /// <summary>An item is listed once, so a gone one goes when today's is listed already.</summary>
+        private void ReplaceInFound(List<int> items)
+        {
+            for (int i = items.Count - 1; i >= 0; i--)
+            {
+                int current = Current(items[i]);
+                if (current == items[i])
+                {
+                    continue;
+                }
+
+                if (items.Contains(current))
+                {
+                    items.RemoveAt(i);
+                    continue;
+                }
+
+                items[i] = current;
             }
         }
 
