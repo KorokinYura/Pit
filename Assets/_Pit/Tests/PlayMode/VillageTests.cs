@@ -479,32 +479,9 @@ namespace Pit.Tests.PlayMode
         [UnityTest]
         public IEnumerator Village_ForgeDismantle1000Items_QuestTaken_Scrolled_FrameUnderCeiling()
         {
-            if (!_game.UsesScratchSave())
-            {
-                Assert.Ignore("Run through tools/run-editmode-tests.ps1 -Platform PlayMode, which keeps the real save untouched.");
-            }
-
-            yield return _game.Load();
-            var container = _game.Container;
-            var watched = container.Resolve<WatchedLocation>();
-            yield return _game.StartFresh();
-            _calmEnemies = _game.MakeEnemiesAggressive();
-            _windBefore = _game.SetWind(WindChoice.Light);
-            Time.timeScale = 1f;
-            int fieldIndex = watched.Index;
-            _heroGroup = watched.Group;
-            SetZoom(container.Resolve<PresentationConfig>().DefaultZoom);
-            var commands = container.Resolve<ISimCommandSender>();
-            commands.ObserveGroup(Entity.Null);
+            yield return WatchHubWithHeroInField();
             TakeBringQuest();
-            float deadline = Time.realtimeSinceStartup + HireSeconds;
-            while (!watched.IsHub && Time.realtimeSinceStartup < deadline)
-            {
-                yield return null;
-            }
-
-            Assert.That(watched.IsHub, Is.True, "the hub view is watched");
-            yield return _game.FadeEnd();
+            var container = _game.Container;
             Assert.That(IsQuestActive(BringQuest), Is.True, "the Bring quest is taken");
             // Another first kind than the other sets: the opening orders anew.
             FillStash(2, hasEnhanced: true);
@@ -556,7 +533,7 @@ namespace Pit.Tests.PlayMode
             int listRows = Mathf.RoundToInt(view.DismantleListScroll.content.sizeDelta.y / view.SlotPitch) - ui.DismantleListRows;
             Assert.That(rows, Is.GreaterThan(0), "the grid scrolls");
             Assert.That(listRows, Is.GreaterThan(0), "the list scrolls");
-            frames.CountFights(fieldIndex);
+            frames.CountFights(_fieldIndex, _heroGroup);
             for (int frame = 0; frame < WarmUpFrames || frames.NeedsTickFrames(); frame++)
             {
                 view.DismantleScroll.content.anchoredPosition = new Vector2(0f, frame % rows * view.SlotPitch);
