@@ -100,6 +100,25 @@ namespace Pit.Tests.UI
             Assert.That(tile.Place.text, Is.EqualTo("Village"));
         }
 
+        /// <summary>A place too long for the tile is whole in the tooltip, under the group's name, also when it changes under the pointer.</summary>
+        [Test]
+        public void Tile_PlaceCut_WholeInTheTooltip()
+        {
+            const string longPlace = "Pack leader's den";
+            var group = _stage.Panel.CreateGroup(1);
+            _stage.Open();
+            LayOut();
+            var tile = _stage.Tiles[0];
+            var tooltip = _stage.Panel.Tooltip;
+            _stage.Panel.Hover(tile);
+            Assert.That(tooltip.gameObject.activeSelf, Is.False, "precondition: nothing is cut");
+            var row = new RosterGroup(group, 1, "Group 1", new ContentId("den"), longPlace, true, false, GroupTargetMode.Focus, false, 0, 1);
+
+            tile.Show(row, false);
+
+            Assert.That((tooltip.gameObject.activeSelf, tooltip.Name.text, tooltip.Description.text), Is.EqualTo((true, "Group 1", $"<noparse>{longPlace}</noparse>")));
+        }
+
         [Test]
         public void Rows_NameLevelClass()
         {

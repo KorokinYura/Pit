@@ -37,13 +37,9 @@ namespace Pit.Tests.Content
         private const string ArtFolder = "Assets/_Pit/Art/";
         private const string ProjectilesFolder = ArtFolder + "Projectiles";
         private const float FallbackPixelsPerUnit = 128f;
-        private readonly string[] _beasts = { "rat", "big_rat", "rat_king", "viper", "fox", "wolf", "wild_dog", "young_boar", "boar", "spider", "bear" };
+        private readonly string[] _beasts = { "rat", "big_rat", "rat_king", "viper", "fox", "wolf", "wild_dog", "young_boar", "boar", "spider", "bear", "pack_leader" };
         private readonly string[] _soldiers = { "soldier", "soldier_shield", "soldier_archer", "soldier_knight", "sergeant_bruna" };
-        private readonly string[] _folk = { "marta" };
-        /// <summary>Drawn with the old forest and imported with it; the pack leader and its den give them their enemy and their NPC.</summary>
-        private readonly string[] _enemySheetsOfTheDen = { "pack_leader" };
-        /// <inheritdoc cref="_enemySheetsOfTheDen"/>
-        private readonly string[] _folkOfTheDen = { "hask" };
+        private readonly string[] _folk = { "marta", "hask" };
         // The sheets each enemy is drawn from, its Look's first and its OtherLooks' in their order.
         private readonly Dictionary<string, string[]> _enemySheets = new Dictionary<string, string[]>
         {
@@ -52,6 +48,7 @@ namespace Pit.Tests.Content
             ["wild_dog"] = new[] { "wild_dog" }, ["young_boar"] = new[] { "young_boar" }, ["boar"] = new[] { "boar" },
             ["bandit"] = new[] { "bandit", "bandit_shaved", "bandit_bandana" }, ["bandit_archer"] = new[] { "bandit_archer" },
             ["spider"] = new[] { "spider" }, ["bear"] = new[] { "bear" }, ["looter"] = new[] { "looter", "looter_surcoat", "looter_sack" },
+            ["pack_leader"] = new[] { "pack_leader" },
         };
 
         [Test]
@@ -248,8 +245,7 @@ namespace Pit.Tests.Content
         [Test]
         public void EnemiesFolder_OnlyTheEnemiesSheets()
         {
-            var used = EnemyLooks().SelectMany(enemy => Sprites(enemy.Look)).Select(AssetDatabase.GetAssetPath).Distinct()
-                .Concat(_enemySheetsOfTheDen.Select(sheet => $"{EnemiesFolder}{sheet}.png"));
+            var used = EnemyLooks().SelectMany(enemy => Sprites(enemy.Look)).Select(AssetDatabase.GetAssetPath).Distinct();
             Assert.That(Directory.GetFiles(EnemiesFolder, "*.png").Select(path => path.Replace('\\', '/')), Is.EquivalentTo(used));
             Assert.That(Directory.GetFiles(EnemiesFolder, "*.manifest.json").Select(Path.GetFileName), Is.EqualTo(new[] { EnemiesManifest }));
         }
@@ -418,9 +414,10 @@ namespace Pit.Tests.Content
                 {
                     var look = looks[i];
                     var sheet = manifest["sheets"]![sheets[i]]!;
-                    Assert.That(look.Swings.Select(swing => swing.Motion), Is.EqualTo(new[] { SwingMotion.Strike }), $"{sheets[i]}: it only strikes");
                     AssertClips(sheets[i], sheet, look);
-                    Assert.That(look.Swings[0].HitFrames, Is.EqualTo(sheet["hitFrames"]!["attack"]!.Select(frame => (int)frame)), sheets[i]);
+                    bool howls = sheet["clips"]!["shout"] != null;
+                    Assert.That(look.Swings.Select(swing => swing.Motion), Is.EqualTo(howls ? new[] { SwingMotion.Strike, SwingMotion.Shout } : new[] { SwingMotion.Strike }), sheets[i]);
+                    Assert.That(look.Swings.Select(swing => swing.HitFrames), Is.EqualTo((howls ? new[] { "attack", "shout" } : new[] { "attack" }).Select(clip => sheet["hitFrames"]![clip]!.Select(frame => (int)frame).ToArray())), sheets[i]);
                     float[] frame = sheet["frame"]!.Select(value => (float)value / pixelsPerUnit).ToArray();
                     Assert.That(look.Frame, Is.EqualTo(new Rect(frame[0], frame[1], frame[2], frame[3])), sheets[i]);
                     Assert.That(look.Tint, Is.EqualTo(Color.white), $"{sheets[i]}: drawn in its own colors");
@@ -481,7 +478,7 @@ namespace Pit.Tests.Content
         [Test]
         public void EnemySheets_CutAsTheManifestSays()
         {
-            AssertSheetsCut(EnemiesFolder, LoadEnemiesManifest(), _enemySheets.Values.SelectMany(names => names).Concat(_enemySheetsOfTheDen));
+            AssertSheetsCut(EnemiesFolder, LoadEnemiesManifest(), _enemySheets.Values.SelectMany(names => names));
         }
 
         /// <summary>The duke's soldiers, by their own manifest: the folder holds its sheets and no other.</summary>
@@ -496,8 +493,8 @@ namespace Pit.Tests.Content
         [Test]
         public void FolkSheets_CutAsTheManifestSays()
         {
-            Assert.That(Directory.GetFiles(FolkFolder, "*.png").Select(Path.GetFileNameWithoutExtension), Is.EquivalentTo(_folk.Concat(_folkOfTheDen)));
-            AssertSheetsCut(FolkFolder, JObject.Parse(File.ReadAllText(FolkFolder + FolkManifest)), _folk.Concat(_folkOfTheDen));
+            Assert.That(Directory.GetFiles(FolkFolder, "*.png").Select(Path.GetFileNameWithoutExtension), Is.EquivalentTo(_folk));
+            AssertSheetsCut(FolkFolder, JObject.Parse(File.ReadAllText(FolkFolder + FolkManifest)), _folk);
         }
 
         private void AssertSheetsCut(string folder, JObject manifest, IEnumerable<string> names)
@@ -811,19 +808,21 @@ namespace Pit.Tests.Content
         [TestCase("spear_jab", SwingMotion.Strike)]
         [TestCase("spark_strike", SwingMotion.Strike)]
         [TestCase("bandit_shot", SwingMotion.Strike)]
+        [TestCase("pack_howl", SwingMotion.Shout)]
         public void Skill_NamesItsMotion(string key, SwingMotion motion)
         {
             var skill = new ShippedContent().LoadCatalog().Assets.OfType<SkillAsset>().Single(asset => asset.name == key);
             Assert.That(skill.Motion, Is.EqualTo(motion));
         }
 
+        /// <summary>But a howl, for which its enemy has a clip (<see cref="EnemyLooks_TheManifestsClips"/>).</summary>
         [Test]
         public void EnemysSkill_Strikes()
         {
             var skills = new ShippedContent().LoadCatalog().Assets.OfType<EnemyAsset>().SelectMany(enemy => enemy.Skills.Append(enemy.BasicAttack)).Distinct().ToList();
 
             Assert.That(skills, Is.Not.Empty);
-            Assert.That(skills.Select(skill => skill!.Motion), Is.All.EqualTo(SwingMotion.Strike));
+            Assert.That(skills.Where(skill => skill!.Motion != SwingMotion.Strike).Select(skill => skill!.name), Is.EqualTo(new[] { "pack_howl" }));
         }
 
         /// <summary>
@@ -907,7 +906,7 @@ namespace Pit.Tests.Content
         /// <summary>The clips are the sheet's sprites that the manifest numbers for them, at its frame rates; one it doesn't have is empty.</summary>
         private void AssertClips(string name, JToken sheet, BodyLook look)
         {
-            foreach (var (clip, sprites) in new[] { ("idle", look.Idle), ("ready", look.Ready), ("walk", look.Walk), ("attack", look.SwingOf(SwingMotion.Strike)!.Clip), ("die", look.Die) })
+            foreach (var (clip, sprites) in new[] { ("idle", look.Idle), ("ready", look.Ready), ("walk", look.Walk), ("attack", look.SwingOf(SwingMotion.Strike)!.Clip), ("shout", look.SwingOf(SwingMotion.Shout)?.Clip ?? new SpriteClip()), ("die", look.Die) })
             {
                 string label = $"{name} {clip}";
                 var numbers = sheet["clips"]![clip];

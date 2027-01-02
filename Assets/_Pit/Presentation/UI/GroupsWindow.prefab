@@ -14288,7 +14288,7 @@ MonoBehaviour:
   Tip: {fileID: 1461173022928007322}
   Box: {fileID: 5944243870755652492}
   Height: 16
-  KeyHeight: 28
+  KeyHeight: 32
 --- !u!1 &5722514485204789127
 GameObject:
   m_ObjectHideFlags: 0

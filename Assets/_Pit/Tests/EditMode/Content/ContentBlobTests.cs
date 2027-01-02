@@ -902,7 +902,7 @@ namespace Pit.Tests.Content
                 Assert.That(TemperamentOf(ref blob.Value, key), Is.EqualTo(Temperament.Passive), key);
             }
 
-            foreach (string key in new[] { "bandit", "bandit_archer", "looter", "spider" })
+            foreach (string key in new[] { "bandit", "bandit_archer", "looter", "spider", "pack_leader" })
             {
                 Assert.That(TemperamentOf(ref blob.Value, key), Is.EqualTo(Temperament.Aggressive), key);
             }
@@ -963,7 +963,7 @@ namespace Pit.Tests.Content
             });
         }
 
-        /// <summary>Wolves help wolves, looters looters, the bandits and their archers each other; the rats and their king, spiders and bears are alone.</summary>
+        /// <summary>Wolves help wolves and their leader, looters looters, the bandits and their archers each other; the rats and their king, spiders and bears are alone.</summary>
         [Test]
         public void ShippedEnemies_Clans()
         {
@@ -972,7 +972,7 @@ namespace Pit.Tests.Content
             var expected = new[]
             {
                 ("rat", string.Empty), ("rat_king", string.Empty), ("wolf", "wolves"), ("bandit", "bandits"), ("bandit_archer", "bandits"),
-                ("spider", string.Empty), ("bear", string.Empty), ("looter", "looters"),
+                ("spider", string.Empty), ("bear", string.Empty), ("looter", "looters"), ("pack_leader", "wolves"),
             };
             foreach (var (key, clan) in expected)
             {
@@ -2236,6 +2236,7 @@ namespace Pit.Tests.Content
                 ("wild_dog", CreatureKind.Beast),
                 ("spider", CreatureKind.Beast),
                 ("bear", CreatureKind.Beast),
+                ("pack_leader", CreatureKind.Beast),
                 ("training_dummy", CreatureKind.Humanoid),
                 ("bandit", CreatureKind.Humanoid),
                 ("bandit_archer", CreatureKind.Humanoid),
@@ -2269,7 +2270,7 @@ namespace Pit.Tests.Content
             ref var content = ref blob.Value;
             var owners = new Dictionary<ContentId, string>();
 
-            foreach (var key in new[] { "rat", "rat_king", "wolf", "viper", "fox", "big_rat", "young_boar", "wild_dog", "boar", "bandit", "bandit_archer", "spider", "looter", "bear" })
+            foreach (var key in new[] { "rat", "rat_king", "wolf", "viper", "fox", "big_rat", "young_boar", "wild_dog", "boar", "bandit", "bandit_archer", "spider", "looter", "bear", "pack_leader" })
             {
                 Assert.That(content.FindEnemy(new ContentId(key)), Is.GreaterThanOrEqualTo(0), $"{key} ships");
             }
@@ -2508,6 +2509,46 @@ namespace Pit.Tests.Content
                 var enemy = enemies.Find(definition => definition.Key == key);
                 return (enemy.BasicAttackSkill, string.Join(",", enemy.Skills));
             }
+        }
+
+        /// <summary>The leader of the wolves attacks first and calls its clan from far, sees as far as it leaps, follows through its whole den, and nothing stuns it.</summary>
+        [Test]
+        public void ShippedPackLeader_ItsNumbers()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            ref var leader = ref content.Enemies[content.FindEnemy(new ContentId("pack_leader"))];
+            ref var wolf = ref content.Enemies[content.FindEnemy(new ContentId("wolf"))];
+            ref var king = ref content.Enemies[content.FindEnemy(new ContentId("rat_king"))];
+
+            Assert.That((leader.Stats.MaxHp, leader.Stats.Attack, leader.Stats.Defense, leader.Stats.MagicDefense), Is.EqualTo((15000, 18, 150, 130)));
+            Assert.That((leader.XpReward, leader.GoldMax, leader.BodyRadius, leader.IsControlImmune), Is.EqualTo((1500, 0, 0.6f, true)));
+            Assert.That((leader.AggroRange, leader.LeashRange, leader.AssistRange), Is.EqualTo((8f, 30f, 20f)));
+            Assert.That(leader.Stats.DebuffResist, Is.EqualTo(king.Stats.DebuffResist));
+            Assert.That((leader.Stats.MoveSpeed, leader.Stats.AttackSpeed, leader.Stats.BlockChance), Is.EqualTo((wolf.Stats.MoveSpeed, wolf.Stats.AttackSpeed, 0)), "as the wolf");
+        }
+
+        /// <summary>It bites, leaps at whoever stands farthest, who bleeds from it, and howls twice for four wolves that come from all around.</summary>
+        [Test]
+        public void ShippedPackLeader_ItsSkills()
+        {
+            var content = new ShippedContent().Create();
+            var leader = content.Enemies.Find(enemy => enemy.Key == "pack_leader");
+            Assert.That(leader.BasicAttackSkill, Is.EqualTo("leader_bite"));
+            Assert.That(leader.Skills, Is.EqualTo(new[] { "leader_leap", "pack_howl" }));
+
+            var bite = Skill(content, "leader_bite");
+            Assert.That((bite.Target, bite.Range, bite.ImpactTicks, bite.CooldownTicks), Is.EqualTo((SkillTarget.Enemy, 0.6f, 5, 12)));
+            Assert.That((bite.Kind, bite.DamagePercent, bite.MagicDamagePercent), Is.EqualTo((SkillKind.Physical, 100, 0)), "a blow a shield blocks");
+
+            var leap = Skill(content, "leader_leap");
+            Assert.That((leap.Target, leap.PicksFarthest, leap.MinRange, leap.Range, leap.ChargeSpeed), Is.EqualTo((SkillTarget.Enemy, true, 2f, 8f, 10f)));
+            Assert.That((leap.ImpactTicks, leap.CooldownTicks, leap.DamagePercent, leap.Effect, leap.EffectChancePermille), Is.EqualTo((2, 100, 120, "bleeding", 1000)));
+
+            var howl = Skill(content, "pack_howl");
+            Assert.That((howl.Target, howl.ImpactTicks, howl.CooldownTicks, howl.DamagePercent), Is.EqualTo((SkillTarget.Self, 10, 0, 0)));
+            Assert.That(howl.HealthTriggers, Is.EqualTo(new[] { 70, 35 }));
+            Assert.That((howl.Summon, howl.SummonCount, howl.SummonMinDistance, howl.SummonMaxDistance), Is.EqualTo(("wolf", 4, 6f, 10f)));
         }
 
         /// <summary>A bear strikes everyone in front of it at once, harder than it bites.</summary>

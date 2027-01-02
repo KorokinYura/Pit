@@ -97,7 +97,7 @@ namespace Pit.Tests.Content
         /// king, of the boars and of the bandits a club, a bow, a muzzle or a tail may hang low over the water: they don't come down to the soles' two rows, as a foot
         /// there would (the far paws, which stand higher on the screen, are checked part by part in art/tests/test_water.py).
         /// The viper has no feet: it lies in the water, and a rat's patch hides the middle of it, so only what is farther aside than the patch stays dry.
-        /// The spider steps wider than its patch, and lives where there is no water (<see cref="Spiders_WhereNoWaterIs"/>).
+        /// The spider steps wider than its patch and the pack leader stands wider, and both live where there is no water (<see cref="WiderThanItsPatch_WhereNoWaterIs"/>).
         /// </summary>
         [Test]
         public void ShippedLooks_FeetUnderTheirPatch()
@@ -127,7 +127,7 @@ namespace Pit.Tests.Content
                     bool isSwing = !isWalk && !steady.Contains(sprite);
                     foreach (var pixel in body.Select(pixel => pixel - new Vector2Int(0, lowest)).Where(pixel => pixel.y < depth && !(isSwing && IsTip(pixel)) && !(isWalk && IsHem(sprite, pixel))))
                     {
-                        Assert.That(wet.Contains(pixel) || (name == "viper" && IsBeside(pixel)) || (name == "spider" && isWalk && IsBeside(pixel)) || (mayHang && IsHangingBeside(body, pixel)), Is.True, $"{sprite.name} at {pixel} is dry");
+                        Assert.That(wet.Contains(pixel) || (name == "viper" && IsBeside(pixel)) || (name == "spider" && isWalk && IsBeside(pixel)) || (name == "pack_leader" && IsBeside(pixel)) || (mayHang && IsHangingBeside(body, pixel)), Is.True, $"{sprite.name} at {pixel} is dry");
                     }
                 }
 
@@ -150,11 +150,12 @@ namespace Pit.Tests.Content
             }
         }
 
-        /// <summary>Its steps are let off the patch for that (<see cref="ShippedLooks_FeetUnderTheirPatch"/>): in water its feet would show.</summary>
-        [Test]
-        public void Spiders_WhereNoWaterIs()
+        /// <summary>It is let off the patch for that (<see cref="ShippedLooks_FeetUnderTheirPatch"/>): in water its feet would show.</summary>
+        [TestCase("spider")]
+        [TestCase("pack_leader")]
+        public void WiderThanItsPatch_WhereNoWaterIs(string enemy)
         {
-            var homes = new ShippedContent().LoadCatalog().Assets.OfType<LocationAsset>().Where(location => location.SpawnZones.Exists(zone => zone.Enemy!.name == "spider")).ToList();
+            var homes = new ShippedContent().LoadCatalog().Assets.OfType<LocationAsset>().Where(location => location.SpawnZones.Exists(zone => zone.Enemy!.name == enemy)).ToList();
             Assert.That(homes, Is.Not.Empty, "precondition");
             foreach (var home in homes)
             {

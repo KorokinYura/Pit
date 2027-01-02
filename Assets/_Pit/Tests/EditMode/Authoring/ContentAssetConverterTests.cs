@@ -1226,7 +1226,7 @@ namespace Pit.Tests.Authoring
 
             using var blob = new ContentBlobBuilder().Build(new ContentAssetConverter(new MapReader()).Convert(assets));
 
-            Assert.That(blob.Value.Locations.Length, Is.EqualTo(6));
+            Assert.That(blob.Value.Locations.Length, Is.EqualTo(7));
             for (int l = 0; l < blob.Value.Locations.Length; l++)
             {
                 ref var location = ref blob.Value.Locations[l];
@@ -1258,7 +1258,7 @@ namespace Pit.Tests.Authoring
             var blob = new ContentBlobBuilder().Build(new ContentAssetConverter(new MapReader()).Convert(assets));
             try
             {
-                Assert.That(blob.Value.Locations.Length, Is.EqualTo(6));
+                Assert.That(blob.Value.Locations.Length, Is.EqualTo(7));
                 Assert.That(blob.Value.Enemies[blob.Value.FindEnemy(new ContentId("rat"))].XpReward, Is.EqualTo(20));
                 Assert.That(blob.Value.Classes[blob.Value.FindClass(new ContentId("warrior"))].BaseStats.MaxHp, Is.EqualTo(100));
                 Assert.That(blob.Value.Classes[blob.Value.FindClass(new ContentId("warrior"))].IsStarter, Is.True, "the first hire needs a starter class");

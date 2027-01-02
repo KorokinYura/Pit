@@ -1,6 +1,6 @@
 # The demo
 
-**Planned, but the outpost, its cellar, the fields with their quests, the old forest without its boss and the weapons of rank 0.** The first version of Pit for others: Yura's friends play it. What is in it, its story, its locations and the siege. The rules it needs are in the system files this file links to; how it is built: [the demo plan](../plans/2026-12-26-08-demo.md).
+**Planned, but the outpost, its cellar, the fields with their quests, the old forest with the pack leader's den and the weapons of rank 0.** The first version of Pit for others: Yura's friends play it. What is in it, its story, its locations and the siege. The rules it needs are in the system files this file links to; how it is built: [the demo plan](../plans/2026-12-26-08-demo.md).
 
 ## What it is
 
@@ -54,19 +54,19 @@ The list, the order and what ties each to the siege: **[Yura]**. The names, the 
 ### The old forest
 
 - Old dark oaks, moss, ferns and clearings with stumps, in dim light.
-- `old_forest` holds the zones, `ShippedForestTests` their distances, kept as in the fields; the first pack of wolves stands where a group on autobattle finds it from the entry. Planned: Hask on the woodcutters' clearing with his quests, and the way into the den among the rocks.
+- `old_forest` holds the zones, `ShippedForestTests` their distances, kept as in the fields; the first pack of wolves stands where a group on autobattle finds it from the entry. Hask stands on the woodcutters' clearing, and the way into the den lies among the rocks.
 - **Wolves [Yura]** are passive and social, and stronger than boars.
 - **Spiders [Yura]** are aggressive and alone, with the viper's poison.
 - **Bears [Yura]** are rare and passive, the strongest there, with a swipe at everyone in front.
-- **Looters** are its weak bandits, Rask's men who robbed the castle: aggressive, social, one kind, without archers. **[Yura]** They drop Greywatch steel rarely (1 in 500), and each of Hask's two side quests (planned) gives one sure steel. **[Yura]** They drop iron ore often.
+- **Looters** are its weak bandits, Rask's men who robbed the castle: aggressive, social, one kind, without archers. **[Yura]** They drop Greywatch steel rarely (1 in 500), and each of Hask's two side quests gives one sure steel. **[Yura]** They drop iron ore often.
 
 ## Bosses
 
 - A location doesn't need a boss: one is rather an exception. **[Yura]** The demo has four, of which the pack leader and the foreman have lairs, small locations of their own ([boss locations](boss-locations.md)).
 - A boss has at least 100 times the health of its location's ordinary enemies: it is a fight for a group. **[Yura]**
 - The rat king is the exception, since one new character has to beat it: about 30 times a rat's health and a weak attack, for a character of level 5 with potions. Yura tests it himself. **[Yura]**
-- **The pack leader [Yura]** (planned): its den is a cave. Its bite is physical, so a shield blocks it. It leaps on the farthest character, up to 8 away, and makes it bleed: the one blow from outside a [search distance](combat.md#search-distance), since it lands beside its target. At 70% and at 35% of its health it howls, and four wolves come.
-- What its skills need is built; the leader itself and its den are planned:
+- **The pack leader [Yura]**: its den is a cave. Its bite is physical, so a shield blocks it. It leaps on the farthest character, up to 8 away, and makes it bleed: the one blow from outside a [search distance](combat.md#search-distance), since it lands beside its target. At 70% and at 35% of its health it howls, and four wolves come.
+- `pack_leader` holds its numbers, `pack_leader_den` its den, where it sees nobody at the entry and a group on autobattle finds it from there (`ShippedDenTests`). The rules of its skills:
   - **The farthest:** with a target to fight, the enemy uses such a skill (`PicksFarthest`) on the farthest living character that it covers and that stands in its territory. Its ordinary target stays what it was. A taunted enemy uses it on its taunter or not at all.
   - Only such a charge may reach past `MinSearchRadius`, and no farther than `DefaultSearchRadius`.
   - **The howl:** when the enemy's health falls to one of the skill's `HealthTriggers` or below, it calls `SummonCount` others (`Summon`) before it does anything else, as soon as it isn't busy. Each trigger counts once, when the howl lands, so one broken off is made again and healing brings none back. A blow past two gives two howls, one after the other. An enemy that dies first calls nobody.

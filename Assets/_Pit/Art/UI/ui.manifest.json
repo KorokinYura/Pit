@@ -5220,9 +5220,9 @@
     },
     "locations": {
       "buttonH": 16,
-      "keyButtonH": 28,
+      "keyButtonH": 32,
       "gap": 4,
-      "note": "a boss location's button is keyButtonH high: its name in the upper half, its key and how many there are in the lower, colors.text.disabled"
+      "note": "a boss location's button is keyButtonH high: its name in the upper half, its key and how many there are in the lower, both colors.text.text, colors.text.disabled while it is off"
     }
   },
   "window": {

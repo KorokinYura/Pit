@@ -19,7 +19,7 @@
 - A quest's name and description, and the enemy names its objectives show, are fields of the content (`QuestAsset.DisplayName`, `QuestAsset.Description`, `EnemyAsset.DisplayName`), shown as written; the rules never read them. **[builder]**
 - A quest may require another quest to be completed first (chains). A quest waiting for another one is not shown in the quests window until it can be taken **[Yura, 2026-12-17]**.
 - A quest may ask for a level (`QuestAsset.RequiredLevel`, 0 for none; [level gates](#the-main-chain-and-side-quests-yura-2026-12-20)). It is asked only at the take, so a taken quest goes on and can be claimed. The dead and the characters in the village count too. An NPC says nothing of a quest whose level isn't reached; the quests window lists it. A training quest has no level. **[builder]**
-- A reward is gold, items (into the stash; an NPC's into a bag), more active character slots **[Yura]**, [free hires](economy.md#gold-in-and-out) and/or [opened locations](world-and-locations.md#opening-locations) (`QuestAsset.OpensLocations`) **[Yura]**; the windows say it in one line, "Opens Fields". A quest may ask for a trophy but never gives one as its reward **[Yura, 2026-12-14]** (the content build refuses it; see economy).
+- A reward is gold, items, [boss keys](boss-locations.md#keys) among them (into the stash; an NPC's into a bag), more active character slots **[Yura]**, [free hires](economy.md#gold-in-and-out) and/or [opened locations](world-and-locations.md#opening-locations) (`QuestAsset.OpensLocations`) **[Yura]**; the windows say it in one line, "Opens Fields". A quest may ask for a trophy but never gives one as its reward **[Yura, 2026-12-14]** (the content build refuses it; see economy).
 - A quest that isn't an NPC's can't be claimed while its reward items don't all fit the stash ("The stash is full."): it stays finished and loses nothing. Slots freed by the brought items count as free. **[Yura, 2026-12-18]**
 - A repeatable quest can't raise the active character limit (it may not give character slots) or give free hires, and a quest has a fixed maximum number of objectives (`ActiveQuest.MaxObjectives`; content that exceeds it fails the build). **[builder]**
 - Claiming takes the brought items from the stash's non-upgraded stacks (instanced, upgraded items are skipped) without looking at their locks (a lock guards only selling, dismantling and unloading, see items and enhancement, Locks). **[builder]** (Yura agreed, 2026-12-12)
@@ -53,7 +53,6 @@
 
 ## Planned: new rewards **[Yura, 2026-12-07]**
 
-- A new reward: **boss keys** (an item reward, see [boss locations](boss-locations.md)). **[Yura]**
 - **Planned [Yura, 2026-12-08]:** **reputation** with the settlement whose NPC gave the quest, a reward of settlement quests (contracts; see world, settlements and reputation). **[builder]** The amount is a field of the quest's reward; a quest from the hub's board gives none.
 
 Content: `Assets/_Pit/Content/Quests/`.

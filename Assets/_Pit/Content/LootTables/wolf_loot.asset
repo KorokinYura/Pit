@@ -21,6 +21,10 @@ MonoBehaviour:
     ChancePermille: 500
     Min: 1
     Max: 1
+  - Item: {fileID: 11400000, guid: 64806b7c4e3f0f043b32e9020a8e7c04, type: 2}
+    ChancePermille: 5
+    Min: 1
+    Max: 1
   Rolls:
   - ChancePerMillion: 1000
     Items:

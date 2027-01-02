@@ -126,6 +126,22 @@ namespace Pit.Tests.UI
             Assert.That((sent.Kind, sent.Target, sent.LocationId), Is.EqualTo((SentCommandKind.SendGroup, group, new ContentId(Den))));
         }
 
+        /// <summary>The key's line is as readable as the name over it.</summary>
+        [Test]
+        public void KeyLine_ColorOfTheName_DimmedOnlyWhileTheRowIsOff()
+        {
+            var config = _stage.Panel.Ui.Config;
+            var group = _stage.Panel.CreateGroup(1);
+            OpenLocations(group);
+            var row = Row(Den);
+            Assert.That((row.Key.color, row.Control.Label.color), Is.EqualTo((config.DisabledTextColor, config.DisabledTextColor)), "without a key");
+
+            _stage.Sim.Give(_stage.Sim.Stash, Key, 1);
+            _stage.Panel.Refresh();
+
+            Assert.That((row.Key.color, row.Control.Label.color), Is.EqualTo((config.TextColor, config.TextColor)), "with one");
+        }
+
         [Test]
         public void OrdinaryLocations_NoKeyLine_AlwaysOn()
         {
@@ -163,7 +179,7 @@ namespace Pit.Tests.UI
             }
         }
 
-        /// <summary>The sizes the art manifest says; both lines are inside the row, one under the other.</summary>
+        /// <summary>The sizes the art manifest says; both lines are inside the row, one under the other, as far from its edges as an ordinary row's name.</summary>
         [Test]
         public void Rows_AsTheManifestSays()
         {
@@ -192,7 +208,8 @@ namespace Pit.Tests.UI
             den.Control.Label.ForceMeshUpdate();
             Assert.That((den.Control.Label.isTextTruncated, den.Key.isTextTruncated), Is.EqualTo((false, false)));
             Assert.That(den.Key.preferredWidth, Is.LessThan(box.width));
-            Assert.That(den.Key.preferredHeight, Is.EqualTo(key.height).Within(0.1f));
+            Assert.That((name.height, key.height), Is.EqualTo(((float)layout["buttonH"]!, (float)layout["buttonH"]!)), "each line as high as an ordinary row");
+            Assert.That(den.Key.preferredHeight, Is.LessThanOrEqualTo(key.height));
         }
 
         /// <summary>A list longer than its viewport, its rows of both heights, scrolls to its last row and no further.</summary>

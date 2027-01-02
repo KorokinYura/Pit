@@ -28,6 +28,8 @@ namespace Pit.Tests.Content
         private const string OutpostPalettePath = "Assets/_Pit/Art/Palettes/Outpost.prefab";
         private const string FieldsPalettePath = "Assets/_Pit/Art/Palettes/Fields.prefab";
         private const string ForestPalettePath = "Assets/_Pit/Art/Palettes/Forest.prefab";
+        private const string CavePalettePath = "Assets/_Pit/Art/Palettes/Cave.prefab";
+        private const string CaveManifestPath = "Assets/_Pit/Art/Cave/cave.manifest.json";
         private const int LeastWalkSpots = 40;
         private const int ZoneTileCount = 16;
         private const string GardenTile = "garden_row_tile";
@@ -397,7 +399,7 @@ namespace Pit.Tests.Content
         public void EveryShippedTile_IsAMapTileOnItsOwnLayer()
         {
             var paletteTiles = new List<TileBase>();
-            foreach (var path in new[] { PalettePath, ZonePalettePath, VillagePalettePath, OutpostPalettePath, FieldsPalettePath, ForestPalettePath })
+            foreach (var path in new[] { PalettePath, ZonePalettePath, VillagePalettePath, OutpostPalettePath, FieldsPalettePath, ForestPalettePath, CavePalettePath })
             {
                 foreach (var tilemap in AssetDatabase.LoadAssetAtPath<GameObject>(path).GetComponentsInChildren<Tilemap>())
                 {
@@ -965,7 +967,8 @@ namespace Pit.Tests.Content
 
         /// <summary>
         /// What lies flat in play is decor whose Flat is what painting shows too, but for the cells beside the bridge, whose sprite is
-        /// the rail that stands there. Each piece is a cell's own; only the floor of the outpost's ruins is one picture over many.
+        /// the rail that stands there. Each piece is a cell's own; the floor of the outpost's ruins is one picture over many, and the cave's
+        /// rock lies flat as what lies on its floor does, so that it covers nobody.
         /// </summary>
         [Test]
         public void FlatTiles_ShownAsPainted_ButTheRails()
@@ -976,6 +979,7 @@ namespace Pit.Tests.Content
                 .ToList();
 
             Assert.That(flats.Select(tile => tile.name), Is.EquivalentTo(_placeholders.Lilies.Concat(_placeholders.Bridge).Concat(_placeholders.Jetty)
+                .Concat(FlatInTheCave())
                 .Concat(new[] { "ruins_floor_tile", "rat_bones_tile", "bones_tile", "light_spot_a_tile", "light_spot_b_tile", "light_spot_c_tile", "light_spot_d_tile" })));
             Assert.That(flats.Select(tile => tile.Flat), Is.Unique);
             foreach (var tile in flats)
@@ -1083,7 +1087,8 @@ namespace Pit.Tests.Content
         public void GroundTiles_BareButTheGrasses()
         {
             const string advice = "a new ground: set IsBare if nothing grows on it, then list it here";
-            var bare = new[] { "floor_tile", "floor_dark_tile", "floor_light_tile", "road_tile", "dirt_tile", "cobble_tile", "wheat_soil_tile", "forest_path_tile" }.Concat(_placeholders.Water);
+            var bare = new[] { "floor_tile", "floor_dark_tile", "floor_light_tile", "road_tile", "dirt_tile", "cobble_tile", "wheat_soil_tile", "forest_path_tile" }.Concat(_placeholders.Water)
+                .Concat(NamesIn(JObject.Parse(File.ReadAllText(CaveManifestPath))["ground"]!));
             var grasses = new[]
             {
                 "grass_a_tile", "grass_b_tile", "grass_c_tile", "grass_leaves_tile", "grass_twigs_tile", "grass_clover_tile", "worn_grass_tile", "grass_dark_tile", "grass_dry_tile",
@@ -1286,6 +1291,16 @@ namespace Pit.Tests.Content
 
             return tiles;
         }
+
+        /// <summary>The cave's tiles that lie flat: its rock, a piece a cell, and the objects its manifest says so of.</summary>
+        private IEnumerable<string> FlatInTheCave()
+        {
+            var manifest = JObject.Parse(File.ReadAllText(CaveManifestPath));
+            var flat = ((JObject)manifest["objects"]!).Properties().Where(entry => (string?)entry.Value["layer"] == "Flat").Select(entry => entry.Name + "_tile");
+            return manifest["walls"]!["pieces"]!.Select(piece => (string)piece["name"]! + "_tile").Concat(flat);
+        }
+
+        private IEnumerable<string> NamesIn(JToken group) => ((JObject)group).Properties().Select(entry => entry.Name + "_tile");
 
         /// <summary>The names of the forest's objects that grow.</summary>
         private IEnumerable<string> ForestPlants()

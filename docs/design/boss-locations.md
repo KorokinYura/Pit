@@ -1,6 +1,6 @@
 # Boss locations
 
-Lairs: how a group gets into one, what ends a run, the keys. Which bosses the demo has and how they fight: [demo.md](demo.md#bosses). **Planned (Plan 08 M4):** the lairs themselves.
+Lairs: how a group gets into one, what ends a run, the keys. Which bosses the demo has and how they fight: [demo.md](demo.md#bosses).
 
 ## A run
 

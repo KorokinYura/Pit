@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using Pit.ContentAssets;
+using Pit.Presentation.Roster;
 using Pit.Sim.AI;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
@@ -601,20 +602,50 @@ namespace Pit.Tests.UI.Npc
             }, Is.Not.AllocatingGCMemory());
         }
 
-        /// <summary>The longest words of the demo and two rewards need no scroll bar.</summary>
+        /// <summary>
+        /// Whatever a shipped NPC says needs no scroll bar: a line of an offer, the last one with what the quest asks and gives, its words
+        /// while the quest is taken, and the thanks with the reward. Only the rat king's rewards leave no room for its words: the player
+        /// scrolls to them, and the words are seen at once.
+        /// </summary>
         [Test]
-        public void LongestShippedLines_Fit()
+        public void ShippedQuests_EveryLine_Fits()
         {
-            _report.OfferLines.Clear();
-            _report.OfferLines.Add("Count Vane gave his knights to the king and kept too few for himself. Now a robber knight sits in Greywatch and wants money for the count.");
             Talk();
             var view = View();
+            var assets = _stage.Panel.Assets;
+            using var shipped = new SimTestWorld(new ShippedContent().Create(), ticks: 1);
+            var reader = new QuestsReader(shipped.World, assets);
+            reader.Read();
+            var quests = reader.Snapshot.Value.Quests.Where(quest => !quest.Giver.IsNone).ToList();
+            var tooLong = new List<string>();
 
-            Assert.That(view.Words.textInfo.lineCount, Is.GreaterThan(1), "wrapped");
-            // Laid out anew in the place made for it.
-            view.Words.ForceMeshUpdate();
-            Assert.That(view.Words.isTextOverflowing, Is.False);
-            Assert.That(view.Scroll.content.rect.height, Is.LessThanOrEqualTo(view.Scroll.viewport.rect.height));
+            foreach (var quest in quests)
+            {
+                Assert.That(assets.TryGetQuest(quest.Id, out var words), Is.True);
+                Draw(quest, words!.OfferLines, isOffer: true, isTaken: false);
+                Draw(quest, words.MetLines.Count > 0 ? words.MetLines : words.OfferLines, isOffer: false, isTaken: true);
+                Draw(quest, words.DoneLines, isOffer: false, isTaken: false);
+            }
+
+            Assert.That(quests, Has.Count.GreaterThan(3), "precondition: Marta's and Hask's at least");
+            Assert.That(tooLong, Is.Empty);
+
+            void Draw(QuestFacts quest, IReadOnlyList<string> lines, bool isOffer, bool isTaken)
+            {
+                for (int i = 0; i < lines.Count; i++)
+                {
+                    bool isLast = i == lines.Count - 1;
+                    view.DrawWords(quest, lines[i], isLast && !isTaken, isTaken || (isLast && isOffer), isTaken, default);
+                    // Laid out anew in the place made for it.
+                    view.Words.ForceMeshUpdate();
+                    bool isOnlyWords = quest.Id == new ContentId("the_rat_king");
+                    float height = isOnlyWords ? (1 + view.Words.textInfo.lineCount) * view.LineHeight : view.Scroll.content.rect.height;
+                    if (view.Words.isTextOverflowing || height > view.Scroll.viewport.rect.height)
+                    {
+                        tooLong.Add(lines[i]);
+                    }
+                }
+            }
         }
 
         /// <summary>The quests window shows the guard's quest with who gives it, and only lets it be abandoned.</summary>

@@ -25,6 +25,8 @@ namespace Pit.UI.Groups
         [Tooltip("The height of a boss location's row, in canvas units: the name in the upper half, the key in the lower.")]
         public float KeyHeight;
 
+        private Color _usableColor = Color.white;
+        private Color _disabledColor = Color.white;
         private int _keyCount;
 
         /// <summary>The location drawn; the default for none.</summary>
@@ -35,7 +37,8 @@ namespace Pit.UI.Groups
         public void Attach(UiConfig config, Tooltip tooltip, RectTransform beside)
         {
             Control.Attach(config);
-            Key.color = config.DisabledTextColor;
+            _usableColor = config.TextColor;
+            _disabledColor = config.DisabledTextColor;
             Tip.Attach(tooltip, "", "", beside);
         }
 
@@ -59,6 +62,7 @@ namespace Pit.UI.Groups
 
             bool canGo = !location.NeedsKey || keyCount > 0;
             Control.interactable = canGo;
+            Key.color = canGo ? _usableColor : _disabledColor;
             Tip.Say(canGo ? "" : location.DisplayName, canGo ? "" : LocationRefusals.NoKey);
         }
 

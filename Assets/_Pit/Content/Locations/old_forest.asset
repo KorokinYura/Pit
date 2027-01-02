@@ -64,8 +64,26 @@ MonoBehaviour:
     y: 30.5
   IsHub: 0
   KeyItem: {fileID: 0}
-  Npcs: []
-  Passages: []
+  Npcs:
+  - Npc: {fileID: 11400000, guid: 37367f17044341a4bb0dcb44803e243d, type: 2}
+    Cell:
+      x: 21
+      y: 15
+    Faces:
+      x: -1
+      y: -1
+  Passages:
+  - Position:
+      x: 93.5
+      y: 73.5
+    AreaMin:
+      x: 94
+      y: 74
+    AreaSize:
+      x: 4
+      y: 4
+    Target: {fileID: 11400000, guid: b2cc47474843bd149bcb06898fc2a62e, type: 2}
+    IsFoundByWalking: 0
   Villagers: []
   Shop: {fileID: 0}
   Edges:

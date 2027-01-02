@@ -20,12 +20,13 @@ namespace Pit.Tests.Content
 {
     /// <summary>
     /// The shipped old forest (Plan 08 M4): wolves in packs, the first not far from the entry, spiders between their webs, looters at
-    /// their fires and bears alone; none of them reaches the entry, the woodcutters' clearing or the den's mouth. Like
+    /// their fires and bears alone; none of them reaches the entry, Hask among his stumps or the den's mouth. Like
     /// <see cref="ShippedFieldsTests"/> these check the rules of the layout, not its cells.
     /// </summary>
     public sealed class ShippedForestTests
     {
         private const string ForestKey = "old_forest";
+        private const string DenKey = "pack_leader_den";
         private const string Wolf = "wolf";
         private const string Spider = "spider";
         private const string Looter = "looter";
@@ -39,8 +40,9 @@ namespace Pit.Tests.Content
         private const int CellsPerSpider = 18;
         /// <summary>From a camp's or a web's place to the thing it is known by.</summary>
         private const float Beside = 3f;
-        /// <summary>Where the head woodcutter's place is, among the stumps.</summary>
-        private readonly int2 _woodcutters = new int2(21, 15);
+        /// <summary>The ticks of a night beside the den: ten minutes.</summary>
+        private const int NightTicks = 6000;
+        private const int WolfTicks = 200;
 
         private ShippedLocation _forest = null!;
 
@@ -56,13 +58,13 @@ namespace Pit.Tests.Content
             _forest?.Dispose();
         }
 
-        /// <summary>After every other: Quick start sends to the first, which stays the field.</summary>
+        /// <summary>After every other but its den: Quick start sends to the first, which stays the field.</summary>
         [Test]
-        public void LastOfTheLocations()
+        public void LastOfTheLocations_BeforeItsDen()
         {
             var locations = new ShippedContent().LoadCatalog().Assets.OfType<LocationAsset>().Select(location => location.name).ToList();
 
-            Assert.That(locations[^1], Is.EqualTo(ForestKey));
+            Assert.That(locations.Skip(locations.Count - 2), Is.EqualTo(new[] { ForestKey, DenKey }));
             Assert.That(locations.First(name => name != "hub"), Is.EqualTo("field"));
         }
 
@@ -142,9 +144,9 @@ namespace Pit.Tests.Content
             }
         }
 
-        /// <summary>From nowhere in its zone does an enemy see anybody at the entry, among the stumps or at the den's mouth, not even one that is calm.</summary>
+        /// <summary>From nowhere in its zone does an enemy see anybody at the entry, at Hask's side or at the den's mouth, not even one that is calm.</summary>
         [Test]
-        public void EntryClearingAndDen_NoEnemyReachesThem()
+        public void EntryHaskAndDen_NoEnemyReachesThem()
         {
             ref var content = ref _forest.Content;
             float widest = Enumerable.Range(0, content.Classes.Length).Max(i => _forest.Content.Classes[i].BodyRadius);
@@ -152,7 +154,7 @@ namespace Pit.Tests.Content
             {
                 ref var enemy = ref content.Enemies[content.FindEnemy(new ContentId(zone.Enemy))];
                 float reach = enemy.AggroRange + enemy.BodyRadius + widest;
-                foreach (var (what, place) in new[] { ("the entry", _forest.Baked.EntryPosition), ("the woodcutters", _woodcutters + new float2(0.5f)), ("the den", DenMouth() + new float2(0.5f)) })
+                foreach (var (what, place) in new[] { ("the entry", _forest.Baked.EntryPosition), ("Hask", Hask().Cell + new float2(0.5f)), ("the den", DenMouth() + new float2(0.5f)) })
                 {
                     Assert.That(zone.Cells.Min(cell => math.distance((float2)cell + 0.5f, place)), Is.GreaterThan(reach), $"{zone.Enemy} at {zone.Cells[0]} and {what}");
                 }
@@ -160,7 +162,7 @@ namespace Pit.Tests.Content
         }
 
         [Test]
-        public void ZonesClearingAndDen_CanBeWalkedTo()
+        public void ZonesHaskAndDen_CanBeWalkedTo()
         {
             int entry = _forest.EntryRegion;
             Assert.That(entry, Is.GreaterThanOrEqualTo(0), "precondition");
@@ -173,19 +175,48 @@ namespace Pit.Tests.Content
                 }
             }
 
-            Assert.That(_forest.RegionOf(_woodcutters), Is.EqualTo(entry), "the woodcutters' clearing");
-            Assert.That(_forest.RegionOf(DenMouth()), Is.EqualTo(entry), "the den's mouth");
+            Assert.That(_forest.RegionOf(Hask().Cell + (int2)Hask().Faces), Is.EqualTo(entry), "whoever stands before Hask");
+            Assert.That(_forest.RegionOf((int2)math.floor(Den().Position)), Is.EqualTo(entry), "whoever goes into the den");
         }
 
-        /// <summary>A group starts on the path, which leads past the woodcutters, whose clearing with its stumps lies beside it.</summary>
+        /// <summary>A group starts on the path; Hask stands off it, on the woodcutters' clearing among its stumps.</summary>
         [Test]
-        public void Path_FromTheEntry_TheClearingOffIt()
+        public void Path_FromTheEntry_HaskOffIt()
         {
             var stumps = CellsOf(_forest.Asset.Map!.Walls, "oak_stump_");
 
             Assert.That(GroundAt((int2)math.floor(_forest.Baked.EntryPosition)), Is.EqualTo(PlaceholderTiles.ForestPath));
-            Assert.That(GroundAt(_woodcutters), Is.EqualTo(ClearingTile));
-            Assert.That(stumps.Count(stump => math.distance(stump, _woodcutters) < 8f), Is.GreaterThan(3));
+            Assert.That(GroundAt(Hask().Cell), Is.EqualTo(ClearingTile));
+            Assert.That(stumps.Count(stump => math.distance(stump, Hask().Cell) < 8f), Is.GreaterThan(3));
+        }
+
+        [Test]
+        public void Hask_WithQuestsToGive_NothingHidesHim()
+        {
+            Assert.That((Hask().Npc!.name, Hask().Npc!.DisplayName), Is.EqualTo(("hask", "Hask")));
+            Assert.That(_forest.Content.GivesQuest(new ContentId("hask")), Is.True);
+            var walls = _forest.Asset.Map!.Walls;
+            var opaque = new OpaquePixels();
+            var body = opaque.Of(Hask().Npc!.Look.Idle.Frames[0]).Where(pixel => pixel.y > OpaquePixels.FeetPixels).ToList();
+            Assert.That(body, Is.Not.Empty, "precondition");
+            foreach (var (cell, wall, cellsAway) in opaque.WallsBefore(walls, new Vector2Int(Hask().Cell.x, Hask().Cell.y)))
+            {
+                Assert.That(opaque.CoveredBy(wall, cellsAway, body), Is.Empty, $"{walls.GetTile(cell).name} at {cell} hides him");
+            }
+        }
+
+        /// <summary>The one way out is the den's mouth, which walking by doesn't open; a click on any cell of the rocks is one on it.</summary>
+        [Test]
+        public void Passage_IntoTheDen_OpenedByAQuest()
+        {
+            Assert.That((Den().Target!.name, Den().IsFoundByWalking), Is.EqualTo((DenKey, false)));
+            Assert.That(Den().Position, Is.EqualTo(DenMouth() + new float2(0.5f)));
+            var rocks = CellsOf(_forest.Asset.Map!.Walls, "den_s");
+            Assert.That(rocks, Is.Not.Empty, "precondition");
+            foreach (var cell in rocks)
+            {
+                Assert.That(_forest.Baked.Passages[0].Area.Contains(cell + new float2(0.5f)), Is.True, $"{cell}");
+            }
         }
 
         /// <summary>Deep in the forest: no enemy's place but the farthest bears' is as far from the entry as the den.</summary>
@@ -264,6 +295,50 @@ namespace Pit.Tests.Content
             Assert.That(isStruckBack, Is.True);
         }
 
+        /// <summary>Review Focus 4 of the old forest's plan: a night on autobattle at the den's mouth, the den open and its keys in the stash. The group hunts wolves that come right to the mouth, where no zone is as near as it looks for enemies; it never goes in, and no key is spent.</summary>
+        [Test]
+        public void NightAtTheDensMouth_NobodyGoesIn_NoKeySpent()
+        {
+            const string key = "wolf_lure";
+            var content = new ShippedContent().Create();
+            foreach (var characterClass in content.Classes)
+            {
+                // Nobody dies, which would end the night.
+                characterClass.BaseStats.MaxHp = 100_000;
+            }
+
+            using var subscene = new SimulationSubscene();
+            using var sim = new SimTestWorld(content, settings: subscene.Find<SimConfigAuthoring>());
+            sim.Tick();
+            sim.Gold = 1_000_000;
+            sim.Give(sim.Stash, key, 3);
+            var members = new[] { ("a", "warrior"), ("b", "guardian"), ("c", "archer") }.Select(member => sim.Hire(member.Item1, member.Item2)).ToArray();
+            var group = sim.CreateGroup(members);
+            sim.SendGroup(group, ForestKey);
+            Assert.That(sim.OpenOf(DenKey), Is.Not.Empty, "precondition: the den is open");
+            foreach (var member in members)
+            {
+                sim.Teleport(member, Den().Position);
+            }
+
+            var forest = sim.GetLocation(ForestKey);
+            var struck = new HashSet<Entity>();
+            for (int tick = 0; tick < NightTicks; tick++)
+            {
+                if (tick % WolfTicks == 0)
+                {
+                    sim.SpawnEnemy(Wolf, ForestKey, Den().Position);
+                }
+
+                sim.Tick();
+                Assert.That(sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(forest), $"tick {tick}");
+                struck.UnionWith(sim.Events<HitEvent>().Where(hit => members.Contains(hit.Source)).Select(hit => hit.Target));
+            }
+
+            Assert.That(struck, Has.Count.GreaterThan(NightTicks / WolfTicks / 2), "they hunted");
+            Assert.That(sim.CountOf(sim.Stash, key), Is.EqualTo(3));
+        }
+
         /// <summary>A bear nobody touched is calm; struck, it swipes at both who stand before it, in one blow.</summary>
         [Test]
         public void Bear_Struck_SwipesAtEveryoneInFront()
@@ -292,6 +367,10 @@ namespace Pit.Tests.Content
 
             Assert.That(struckAtOnce, Is.EqualTo(heroes.Length));
         }
+
+        private LocationAsset.NpcPlace Hask() => _forest.Asset.Npcs.Single();
+
+        private LocationAsset.PassagePlace Den() => _forest.Asset.Passages.Single();
 
         /// <summary>The cell before the near corner of the den's rocks.</summary>
         private int2 DenMouth() => CellsOf(_forest.Asset.Map!.Walls, "den_s03_tile").Single() - 1;

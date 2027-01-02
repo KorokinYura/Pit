@@ -689,6 +689,22 @@ namespace Pit.Tests.Authoring
             }
         }
 
+        /// <summary>
+        /// Nothing hits a character from beyond the least search distance it can have, for it wouldn't answer, but the pack leader's leap,
+        /// which Yura allowed: the bake lets any leap at the farthest through.
+        /// </summary>
+        [Test]
+        public void ShippedEnemies_OnlyThePackLeaderReachesPastTheLeastSearchDistance()
+        {
+            using var subscene = new SimulationSubscene();
+            float least = subscene.Find<SimConfigAuthoring>().MinSearchRadius;
+
+            var far = subscene.Catalog.Assets.OfType<EnemyAsset>().SelectMany(enemy => enemy.Skills.Append(enemy.BasicAttack), (enemy, skill) => (Enemy: enemy, Skill: skill!))
+                .Where(use => use.Skill != null && use.Skill.Target != SkillTarget.Self && use.Skill.Range > least);
+
+            Assert.That(far.Select(use => (use.Enemy.name, use.Skill.name)), Is.EqualTo(new[] { ("pack_leader", "leader_leap") }));
+        }
+
         [Test]
         public void Enhancement_ChancesClampedToTheTable()
         {

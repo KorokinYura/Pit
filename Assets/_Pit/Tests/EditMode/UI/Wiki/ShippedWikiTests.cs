@@ -4,8 +4,11 @@ using Pit.Authoring;
 using Pit.Presentation;
 using Pit.Sim.Content;
 using Pit.Sim.Items;
+using Pit.Sim.Locations;
 using Pit.Tests.Support;
 using Pit.UI.Wiki;
+using Unity.Collections;
+using Unity.Entities;
 
 namespace Pit.Tests.UI.Wiki
 {
@@ -49,6 +52,33 @@ namespace Pit.Tests.UI.Wiki
         public void OnlyTheOldField_CantBeReached()
         {
             Assert.That(_content.Locations.Select(location => location.Key).Where(key => !_facts.CanBeReached(new ContentId(key))), Is.EqualTo(new[] { "field" }));
+        }
+
+        /// <summary>A quest opens the den, so a new game can come to its leader and get what it drops; two groups in dens of their own make it no second place.</summary>
+        [Test]
+        public void PackLeader_TheDenOnce_WhileTwoInstancesExist()
+        {
+            var (leader, claw, key, den) = (new ContentId("pack_leader"), new ContentId("leaders_claw"), new ContentId("wolf_lure"), new ContentId("pack_leader_den"));
+            using var sim = new SimTestWorld(_content, decisions: false, enemyDecisions: false, ticks: 1);
+            sim.Gold = 1_000_000;
+            sim.Give(sim.Stash, "wolf_lure", 2);
+            foreach (string name in new[] { "a", "b" })
+            {
+                sim.SendGroup(sim.CreateGroup(sim.Hire(name, "warrior")), "pack_leader_den");
+                Assert.That(sim.RejectionReasons(), Is.Empty, "precondition: in its den");
+            }
+
+            using var locations = sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<Location>());
+            Assert.That(locations.ToComponentDataArray<Location>(Allocator.Temp).ToArray().Count(location => location.DefinitionId == den), Is.EqualTo(2), "precondition");
+            var facts = new WikiFacts(sim.World, new ContentAssetIndex(new ShippedContent().LoadCatalog()));
+
+            facts.Read();
+
+            Assert.That(facts.Enemies.Count(enemy => enemy == leader), Is.EqualTo(1));
+            Assert.That(facts.PlacesOf(leader), Is.EqualTo(new[] { den }));
+            Assert.That(facts.DroppedBy(claw).Select(source => source.EnemyId), Is.EqualTo(new[] { leader }));
+            Assert.That((facts.CanBeReached(den), facts.CanBeGot(claw), facts.CanBeGot(key)), Is.EqualTo((true, true, true)));
+            Assert.That(facts.QuestsGiving(key), Is.EqualTo(new[] { new ContentId("timber"), new ContentId("wolves_again") }));
         }
 
         /// <summary>The blade came from a retired quest and the long sword needs it; the rest has no source at all.</summary>
