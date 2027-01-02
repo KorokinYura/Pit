@@ -350,7 +350,8 @@ namespace Pit.Tests.Content
                     continue;
                 }
 
-                foreach (var sprite in tile.Blend.Concat(tile.Frames).Append(tile.sprite).Append(tile.HoverSprite).Append(tile.Flat).Where(sprite => sprite != null))
+                var frames = tile is AnimatedMapTile moving ? moving.Frames : Enumerable.Empty<Sprite>();
+                foreach (var sprite in tile.Blend.Concat(frames).Append(tile.sprite).Append(tile.HoverSprite).Append(tile.Flat).Where(sprite => sprite != null))
                 {
                     checkedSprites++;
                     Assert.That(SecondaryTexturesOf(sprite!), Is.Empty, $"{tile.name}: {sprite!.name}");
@@ -1006,9 +1007,8 @@ namespace Pit.Tests.Content
         [Test]
         public void TilesWithFrames_TheirOwnSpriteFirst_OneSizeAndPivot()
         {
-            var moving = AssetDatabase.FindAssets("t:MapTile", new[] { ArtFolder })
-                .Select(guid => AssetDatabase.LoadAssetAtPath<MapTile>(AssetDatabase.GUIDToAssetPath(guid)))
-                .Where(tile => tile.Frames.Length > 0 || tile.FrameRate != 0f).ToList();
+            var moving = AssetDatabase.FindAssets("t:AnimatedMapTile", new[] { ArtFolder })
+                .Select(guid => AssetDatabase.LoadAssetAtPath<AnimatedMapTile>(AssetDatabase.GUIDToAssetPath(guid))).ToList();
 
             Assert.That(moving.Select(tile => tile.name), Is.EquivalentTo(new[] { CampfireTile }));
             foreach (var tile in moving)
@@ -1018,6 +1018,17 @@ namespace Pit.Tests.Content
                 Assert.That(tile.Frames[0], Is.SameAs(tile.sprite), tile.name);
                 Assert.That(tile.Frames.Select(frame => (frame.rect.size, frame.pivot, frame.pixelsPerUnit)).Distinct().Count(), Is.EqualTo(1), $"{tile.name}: one size and pivot");
             }
+        }
+
+        /// <summary>An override of the animation callback is called for every tile of its type when a map is made.</summary>
+        [Test]
+        public void OnlyTilesThatMove_AskedForTheirAnimation()
+        {
+            var asked = AssetDatabase.FindAssets("t:MapTile", new[] { ArtFolder })
+                .Select(guid => AssetDatabase.LoadAssetAtPath<MapTile>(AssetDatabase.GUIDToAssetPath(guid)))
+                .Where(tile => tile.GetType().GetMethod(nameof(TileBase.GetTileAnimationData))!.DeclaringType != typeof(TileBase)).ToList();
+
+            Assert.That(asked.Select(tile => tile.name), Is.EquivalentTo(new[] { CampfireTile }));
         }
 
         /// <summary>

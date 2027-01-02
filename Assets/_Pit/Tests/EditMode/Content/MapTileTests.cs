@@ -88,23 +88,19 @@ namespace Pit.Tests.Content
             Assert.That(_map.Walls.GetAnimationFrameCount(new Vector3Int(2, 1)), Is.Zero);
         }
 
+        /// <summary>Unity calls an override for every tile of a map when it is made, which a big location's way in pays for.</summary>
+        [Test]
+        public void PlainTile_HasNoAnimationCallback()
+        {
+            Assert.That(typeof(MapTile).GetMethod(nameof(TileBase.GetTileAnimationData))!.DeclaringType, Is.Not.EqualTo(typeof(MapTile)));
+        }
+
         private bool DataAt(MapTile tile, Vector3Int cell, out TileAnimationData data)
         {
             data = default;
             return tile.GetTileAnimationData(cell, null!, ref data);
         }
 
-        private MapTile CreateMoving()
-        {
-            var tile = _maps.CreateTile("fire_tile", MapLayer.Walls, 64);
-            tile.Frames = new Sprite[FrameCount];
-            for (int i = 0; i < FrameCount; i++)
-            {
-                tile.Frames[i] = _maps.CreateTile($"fire_{i}_tile", MapLayer.Walls, 64).sprite;
-            }
-
-            tile.FrameRate = FrameRate;
-            return tile;
-        }
+        private AnimatedMapTile CreateMoving() => _maps.CreateAnimatedTile("fire_tile", FrameCount, FrameRate);
     }
 }
