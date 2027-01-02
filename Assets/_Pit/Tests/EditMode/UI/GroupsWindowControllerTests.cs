@@ -1482,7 +1482,7 @@ namespace Pit.Tests.UI
         /// <summary>The buttons the location list shows.</summary>
         private TextButton[] Locations()
         {
-            return _stage.View.Locations.Buttons.Where(button => button.gameObject.activeSelf).ToArray();
+            return _stage.View.Locations.Rows.Where(row => row.gameObject.activeSelf).Select(row => row.Control).ToArray();
         }
 
         private Entity[] Members(Entity group)

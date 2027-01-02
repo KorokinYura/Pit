@@ -15,17 +15,15 @@ namespace Pit.Sim.Quests
     public struct GroupsTogether
     {
         private readonly EntityQuery _groups;
-        private readonly LocationLookup _registry;
         private readonly ComponentLookup<Location> _locations;
         private readonly ComponentLookup<Group> _places;
         private readonly BufferLookup<GroupMemberEntry> _members;
         private LivingUnits _living;
 
         /// <param name="groups">A query over Group.</param>
-        public GroupsTogether(EntityQuery groups, LocationLookup registry, ComponentLookup<Location> locations, ComponentLookup<Group> places, BufferLookup<GroupMemberEntry> members, LivingUnits living)
+        public GroupsTogether(EntityQuery groups, ComponentLookup<Location> locations, ComponentLookup<Group> places, BufferLookup<GroupMemberEntry> members, LivingUnits living)
         {
             _groups = groups;
-            _registry = registry;
             _locations = locations;
             _places = places;
             _members = members;
@@ -35,19 +33,14 @@ namespace Pit.Sim.Quests
         /// <summary>The most any group has there now; 0 where nobody is.</summary>
         public int CountMost(ContentId locationId)
         {
-            if (!_registry.TryFindLocation(locationId, _locations, out var location))
-            {
-                return 0;
-            }
-
-            int index = _locations[location].Index;
             int most = 0;
             var groups = _groups.ToEntityArray(Allocator.Temp);
             for (int g = 0; g < groups.Length; g++)
             {
-                if (_places[groups[g]].Location == location)
+                // A boss location has as many entities as groups were ever in it at once.
+                if (_locations.TryGetComponent(_places[groups[g]].Location, out var location) && location.DefinitionId == locationId)
                 {
-                    most = math.max(most, CountLiving(_members[groups[g]], index));
+                    most = math.max(most, CountLiving(_members[groups[g]], location.Index));
                 }
             }
 

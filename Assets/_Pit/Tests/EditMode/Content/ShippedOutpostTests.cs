@@ -39,35 +39,25 @@ namespace Pit.Tests.Content
         private const int CoveredShare = 30;
         private readonly string[] _beasts = { "rat", "viper", "fox", "big_rat" };
 
-        private BlobAssetReference<ContentBlob> _blob;
-        private LocationAsset _asset = null!;
-        private DecisionRules _rules;
+        private ShippedLocation _outpost = null!;
 
         [OneTimeSetUp]
         public void BuildShippedContent()
         {
-            using var subscene = new SimulationSubscene();
-            _rules = subscene.Find<SimConfigAuthoring>().CreateDecisionRules();
-            var assets = subscene.Catalog.Assets;
-            _blob = new ContentBlobBuilder().Build(new ContentAssetConverter(new MapReader()).Convert(assets));
-            _asset = assets.OfType<LocationAsset>().Single(location => location.name == OutpostKey);
+            _outpost = new ShippedLocation(OutpostKey);
         }
 
         [OneTimeTearDown]
         public void DisposeShippedContent()
         {
-            if (_blob.IsCreated)
-            {
-                _blob.Dispose();
-            }
+            _outpost?.Dispose();
         }
 
         /// <summary>One zone a beast, each farther from the entry than the one before it, and one dummy, in the camp.</summary>
         [Test]
         public void Zones_InTheOrderOfTheQuests()
         {
-            ref var outpost = ref Outpost();
-            var zones = ZonesByDistance(ref outpost);
+            var zones = _outpost.ZonesByDistance();
 
             Assert.That(zones.Where(zone => zone.Enemy != Dummy).Select(zone => zone.Enemy), Is.EqualTo(_beasts));
             var dummy = zones.Single(zone => zone.Enemy == Dummy);
@@ -78,7 +68,7 @@ namespace Pit.Tests.Content
         [Test]
         public void Zones_AtLeastAsLargeAsTheirCount()
         {
-            foreach (var zone in ZonesByDistance(ref Outpost()))
+            foreach (var zone in _outpost.ZonesByDistance())
             {
                 Assert.That(zone.Cells.Count, Is.GreaterThanOrEqualTo(zone.Count), zone.Enemy);
             }
@@ -88,8 +78,8 @@ namespace Pit.Tests.Content
         [Test]
         public void Zones_OfDifferentEnemies_ApartByMoreThanDefaultSearch()
         {
-            var zones = ZonesByDistance(ref Outpost()).Where(zone => zone.Enemy != Dummy).ToList();
-            float apart = _rules.DefaultSearchRadius + _rules.RegroupDistance;
+            var zones = _outpost.ZonesByDistance().Where(zone => zone.Enemy != Dummy).ToList();
+            float apart = _outpost.Rules.DefaultSearchRadius + _outpost.Rules.RegroupDistance;
             for (int a = 0; a < zones.Count; a++)
             {
                 for (int b = a + 1; b < zones.Count; b++)
@@ -104,20 +94,19 @@ namespace Pit.Tests.Content
         [Test]
         public void ZonesAndDoor_CanBeWalkedTo()
         {
-            ref var outpost = ref Outpost();
-            int entry = outpost.Regions[IndexOf(ref outpost, (int2)math.floor(outpost.EntryPosition))];
+            int entry = _outpost.EntryRegion;
 
-            foreach (var zone in ZonesByDistance(ref outpost))
+            foreach (var zone in _outpost.ZonesByDistance())
             {
                 foreach (var cell in zone.Cells)
                 {
-                    Assert.That(outpost.Regions[IndexOf(ref outpost, cell)], Is.EqualTo(entry), $"{zone.Enemy} at {cell}");
+                    Assert.That(_outpost.RegionOf(cell), Is.EqualTo(entry), $"{zone.Enemy} at {cell}");
                 }
             }
 
             foreach (var door in DoorCells())
             {
-                Assert.That(outpost.Regions[IndexOf(ref outpost, door)], Is.EqualTo(entry), $"the door at {door}");
+                Assert.That(_outpost.RegionOf(door), Is.EqualTo(entry), $"the door at {door}");
             }
         }
 
@@ -128,13 +117,13 @@ namespace Pit.Tests.Content
         [Test]
         public void Passages_TheDoorIsFound_TheRoadIsKnown()
         {
-            ref var outpost = ref Outpost();
-            var passages = _asset.Passages;
+            ref var outpost = ref _outpost.Baked;
+            var passages = _outpost.Asset.Passages;
             Assert.That(passages.Select(passage => (passage.Target!.name, passage.IsFoundByWalking)), Is.EqualTo(new[] { ("cellar", true), ("hub", false) }));
 
             Assert.That(DoorCells(), Has.Member((int2)math.floor(passages[0].Position)));
-            Assert.That(math.distance(passages[0].Position, outpost.EntryPosition), Is.GreaterThan(_rules.DefaultSearchRadius * 2f), "far from the entry");
-            var guards = _asset.Npcs.Where(place => place.Npc!.AlwaysRemarks).Select(place => (float2)place.Cell + 0.5f).ToList();
+            Assert.That(math.distance(passages[0].Position, outpost.EntryPosition), Is.GreaterThan(_outpost.Rules.DefaultSearchRadius * 2f), "far from the entry");
+            var guards = _outpost.Asset.Npcs.Where(place => place.Npc!.AlwaysRemarks).Select(place => (float2)place.Cell + 0.5f).ToList();
             Assert.That(guards, Has.Count.EqualTo(2), "precondition: two bar the road");
             foreach (var guard in guards)
             {
@@ -142,10 +131,10 @@ namespace Pit.Tests.Content
                 Assert.That(math.distance(passages[1].Position, outpost.EntryPosition), Is.LessThan(math.distance(guard, outpost.EntryPosition)), "on the camp's side of them");
             }
 
-            int entry = outpost.Regions[IndexOf(ref outpost, (int2)math.floor(outpost.EntryPosition))];
+            int entry = _outpost.EntryRegion;
             foreach (var passage in passages)
             {
-                Assert.That(outpost.Regions[IndexOf(ref outpost, (int2)math.floor(passage.Position))], Is.EqualTo(entry), $"to {passage.Target!.name}");
+                Assert.That(_outpost.RegionOf((int2)math.floor(passage.Position)), Is.EqualTo(entry), $"to {passage.Target!.name}");
             }
         }
 
@@ -153,14 +142,14 @@ namespace Pit.Tests.Content
         [Test]
         public void DoorsArea_CoversTheDrawnStairs()
         {
-            var decor = _asset.Map!.Decor;
+            var decor = _outpost.Asset.Map!.Decor;
             var floor = CellsOf(decor).Single(cell => decor.GetTile(cell) != null && decor.GetTile(cell).name == "ruins_floor_tile");
             var picture = decor.GetSprite(floor);
             // The pit's corners in the picture: left, near, right, far.
             foreach (var corner in new[] { new int2(66, 42), new int2(108, 62), new int2(171, 30), new int2(131, 10) })
             {
                 var ground = new DrawnGround().Of(picture, new int2(floor.x, floor.y), corner);
-                Assert.That(Outpost().Passages[0].Area.Contains(ground), Is.True, $"{corner} is over {ground}");
+                Assert.That(_outpost.Baked.Passages[0].Area.Contains(ground), Is.True, $"{corner} is over {ground}");
             }
         }
 
@@ -168,14 +157,14 @@ namespace Pit.Tests.Content
         [Test]
         public void Camp_NothingAttacksFirst()
         {
-            ref var content = ref _blob.Value;
-            ref var outpost = ref Outpost();
-            float widest = Enumerable.Range(0, content.Classes.Length).Max(i => _blob.Value.Classes[i].BodyRadius);
+            ref var content = ref _outpost.Content;
+            ref var outpost = ref _outpost.Baked;
+            float widest = Enumerable.Range(0, content.Classes.Length).Max(i => _outpost.Content.Classes[i].BodyRadius);
             var camp = CampBounds();
             Assert.That(camp.Contains(new Vector2(outpost.EntryPosition.x, outpost.EntryPosition.y)), Is.True, "precondition: the entry is in the camp");
             int angry = 0;
 
-            foreach (var zone in ZonesByDistance(ref outpost))
+            foreach (var zone in _outpost.ZonesByDistance())
             {
                 ref var enemy = ref content.Enemies[content.FindEnemy(new ContentId(zone.Enemy))];
                 if (enemy.Temperament != Temperament.Aggressive)
@@ -199,9 +188,9 @@ namespace Pit.Tests.Content
         [Test]
         public void Npcs_TheSoldiersInTheirPlaces()
         {
-            var inside = _asset.Npcs.Where(place => IsInCamp(place.Cell)).Select(place => place.Npc!.name).ToList();
+            var inside = _outpost.Asset.Npcs.Where(place => IsInCamp(place.Cell)).Select(place => place.Npc!.name).ToList();
 
-            Assert.That(_asset.Npcs, Has.Count.EqualTo(7));
+            Assert.That(_outpost.Asset.Npcs, Has.Count.EqualTo(7));
             Assert.That(inside, Is.EquivalentTo(new[] { "sergeant_bruna", "soldier_knight", "soldier_archer" }));
         }
 
@@ -209,10 +198,10 @@ namespace Pit.Tests.Content
         [Test]
         public void Npcs_WhoRemarks()
         {
-            foreach (var place in _asset.Npcs)
+            foreach (var place in _outpost.Asset.Npcs)
             {
                 var npc = place.Npc!;
-                bool barsTheRoad = _asset.Edges.Roads.Exists(road => math.cmax(math.abs(road.Cell - place.Cell)) < RoadEndLength);
+                bool barsTheRoad = _outpost.Asset.Edges.Roads.Exists(road => math.cmax(math.abs(road.Cell - place.Cell)) < RoadEndLength);
 
                 Assert.That(npc.Remarks.Count > 1, Is.EqualTo(npc.name != "sergeant_bruna"), $"{npc.name}: more than one, so that none is said twice in a row");
                 Assert.That(npc.AlwaysRemarks, Is.EqualTo(barsTheRoad), npc.name);
@@ -230,7 +219,7 @@ namespace Pit.Tests.Content
             {
                 var text = new PixelTextFactory(config).Create(holder, holder, 0);
                 text.Mesh.richText = false;
-                var remarks = _asset.Npcs.SelectMany(place => place.Npc!.Remarks).Distinct().ToList();
+                var remarks = _outpost.Asset.Npcs.SelectMany(place => place.Npc!.Remarks).Distinct().ToList();
                 Assert.That(remarks, Is.Not.Empty, "precondition");
                 foreach (string remark in remarks)
                 {
@@ -254,13 +243,13 @@ namespace Pit.Tests.Content
         [Test]
         public void Npcs_NothingHidesThem()
         {
-            var walls = _asset.Map!.Walls;
+            var walls = _outpost.Asset.Map!.Walls;
             var opaque = new OpaquePixels();
             int looked = 0;
             int bars = 0;
-            foreach (var place in _asset.Npcs)
+            foreach (var place in _outpost.Asset.Npcs)
             {
-                bool barsTheRoad = _asset.Edges.Roads.Exists(road => math.cmax(math.abs(road.Cell - place.Cell)) < RoadEndLength);
+                bool barsTheRoad = _outpost.Asset.Edges.Roads.Exists(road => math.cmax(math.abs(road.Cell - place.Cell)) < RoadEndLength);
                 bars += barsTheRoad ? 1 : 0;
                 var idle = place.Npc!.Look.Idle.Frames;
                 var bodies = (barsTheRoad ? idle : idle.Take(1)).Select(frame => opaque.Of(frame).Where(pixel => barsTheRoad || pixel.y > OpaquePixels.FeetPixels).ToList()).ToList();
@@ -285,7 +274,7 @@ namespace Pit.Tests.Content
         [Test]
         public void Ruins_FloorUnderEveryPiece()
         {
-            var map = Object.Instantiate(_asset.Map!);
+            var map = Object.Instantiate(_outpost.Asset.Map!);
             var config = new ShippedPresentation().LoadConfig();
             var flats = new FlatDecor(config, new ViewDestroyer());
             try
@@ -311,15 +300,15 @@ namespace Pit.Tests.Content
         [Test]
         public void Road_ClosedByTheSoldiers()
         {
-            ref var outpost = ref Outpost();
-            int entry = outpost.Regions[IndexOf(ref outpost, (int2)math.floor(outpost.EntryPosition))];
+            ref var outpost = ref _outpost.Baked;
+            int entry = _outpost.EntryRegion;
 
-            Assert.That(_asset.Edges.Roads, Is.Not.Empty);
-            foreach (var road in _asset.Edges.Roads)
+            Assert.That(_outpost.Asset.Edges.Roads, Is.Not.Empty);
+            foreach (var road in _outpost.Asset.Edges.Roads)
             {
-                int cell = IndexOf(ref outpost, road.Cell);
+                int cell = _outpost.IndexOf(road.Cell);
                 Assert.That(outpost.Walkable[cell], Is.True, $"{road.Cell} is road");
-                Assert.That(outpost.Regions[cell], Is.Not.EqualTo(entry), $"{road.Cell} can't be reached");
+                Assert.That(_outpost.RegionOf(road.Cell), Is.Not.EqualTo(entry), $"{road.Cell} can't be reached");
             }
         }
 
@@ -331,7 +320,7 @@ namespace Pit.Tests.Content
             using (var original = new SimTestWorld(content))
             {
                 original.SendGroup(original.CreateGroup(original.HireAfterStarter("a", "warrior")), OutpostKey);
-                Assert.That(original.EntityManager.GetComponentData<Group>(GroupOf(original)).Location, Is.EqualTo(original.GetLocation(OutpostKey)), "precondition");
+                Assert.That(original.EntityManager.GetComponentData<Group>(_outpost.GroupOf(original, "a")).Location, Is.EqualTo(original.GetLocation(OutpostKey)), "precondition");
                 json = new SaveSerializer().Serialize(new SaveWriter().Write(original.World));
             }
 
@@ -340,8 +329,8 @@ namespace Pit.Tests.Content
             sim.Tick(2);
 
             Assert.That(report.Warnings, Is.Empty);
-            Assert.That(sim.EntityManager.GetComponentData<Group>(GroupOf(sim)).Location, Is.EqualTo(sim.GetLocation(OutpostKey)));
-            Assert.That(math.distance(sim.LocalPosition(sim.FindCharacter("a")), _asset.EntryPosition), Is.LessThan(0.5f));
+            Assert.That(sim.EntityManager.GetComponentData<Group>(_outpost.GroupOf(sim, "a")).Location, Is.EqualTo(sim.GetLocation(OutpostKey)));
+            Assert.That(math.distance(sim.LocalPosition(sim.FindCharacter("a")), _outpost.Asset.EntryPosition), Is.LessThan(0.5f));
         }
 
         /// <summary>A character on autobattle at the entry goes out to the rats, past the dummy, and nobody walks it into a fight before.</summary>
@@ -382,18 +371,12 @@ namespace Pit.Tests.Content
             return cells;
         }
 
-        private Entity GroupOf(SimTestWorld sim) => sim.EntityManager.GetComponentData<GroupMember>(sim.FindCharacter("a")).Group;
-
-        private ref LocationBlob Outpost() => ref _blob.Value.Locations[_blob.Value.FindLocation(new ContentId(OutpostKey))];
-
-        private int IndexOf(ref LocationBlob location, int2 cell) => cell.y * location.Size.x + cell.x;
-
         private bool IsInCamp(int2 cell) => CampBounds().Contains(new Vector2(cell.x + 0.5f, cell.y + 0.5f));
 
         /// <summary>The cells of the door in the ruins the cellar lies behind: the art says how far they are from the house's near corner.</summary>
         private List<int2> DoorCells()
         {
-            var walls = _asset.Map!.Walls;
+            var walls = _outpost.Asset.Map!.Walls;
             var corner = CellsOf(walls).Single(cell => walls.GetTile(cell) != null && walls.GetTile(cell).name == "ruins_00_tile");
             var door = JObject.Parse(File.ReadAllText("Assets/_Pit/Art/Outpost/outpost.manifest.json"))["ruins"]!["door"]!;
             var cells = door.Select(cell => new int2(corner.x + (int)cell[0]!, corner.y + (int)cell[1]!)).ToList();
@@ -404,7 +387,7 @@ namespace Pit.Tests.Content
         /// <summary>The square of cells inside the palisade.</summary>
         private Rect CampBounds()
         {
-            var walls = _asset.Map!.Walls;
+            var walls = _outpost.Asset.Map!.Walls;
             var min = new Vector2(float.MaxValue, float.MaxValue);
             var max = new Vector2(float.MinValue, float.MinValue);
             foreach (var cell in walls.cellBounds.allPositionsWithin)
@@ -418,21 +401,6 @@ namespace Pit.Tests.Content
             }
 
             return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
-        }
-
-        /// <summary>The zones by the way as the crow flies from the entry to their nearest cell.</summary>
-        private List<(string Enemy, int Count, List<int2> Cells)> ZonesByDistance(ref LocationBlob location)
-        {
-            var zones = new List<(string Enemy, int Count, List<int2> Cells)>();
-            for (int i = 0; i < location.SpawnZones.Length; i++)
-            {
-                ref var zone = ref location.SpawnZones[i];
-                ref var enemy = ref _blob.Value.Enemies[_blob.Value.FindEnemy(zone.EnemyId)];
-                zones.Add((enemy.Key.ToString(), zone.Count, zone.Cells.ToArray().ToList()));
-            }
-
-            var entry = location.EntryPosition;
-            return zones.OrderBy(zone => zone.Cells.Min(cell => math.distance((float2)cell + 0.5f, entry))).ToList();
         }
     }
 }

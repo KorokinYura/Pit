@@ -71,8 +71,8 @@ namespace Pit.Tests.PlayMode
     /// Pictures of the real game for agents to look at: the fight, the village and every window, one stop each, at
     /// 1920×1080 in TestResults/screenshots/. A stop checks that what it shows is open, not how it looks. Run it only with
     /// tools/run-editmode-tests.ps1 -Screenshots: a normal PlayMode run leaves the category out. It names no class,
-    /// location or item, so new content changes the pictures and breaks no stop; but the stops of the fields are of that place
-    /// and its beasts.
+    /// location or item, so new content changes the pictures and breaks no stop; but the stops of the fields, of the
+    /// old forest and of its den are of those places and their enemies.
     /// </summary>
     [Explicit("Run with tools/run-editmode-tests.ps1 -Screenshots")]
     [Category("Screenshots")]
@@ -123,6 +123,11 @@ namespace Pit.Tests.PlayMode
         private const string YoungBoar = "young_boar";
         private const string Boar = "boar";
         private const string WildDog = "wild_dog";
+        private const string Wolf = "wolf";
+        private const string Spider = "spider";
+        private const string Looter = "looter";
+        private const string Bear = "bear";
+        private const string PackLeader = "pack_leader";
         // How much of a picture's middle ShootClose enlarges (its pixels), and how many times.
         private const int CloseScale = 3;
         // From the picture's middle up to that of _closeTall, so that a blocked hit's word is on it.
@@ -2934,7 +2939,7 @@ namespace Pit.Tests.PlayMode
             Shoot("139-fields-entry");
 
             var farms = CellsOfWalls("empty_");
-            var (dog, farm) = PlacesOf(WildDog).SelectMany(place => farms, (place, cell) => (place, cell)).OrderBy(pair => math.distancesq(pair.place, pair.cell)).First();
+            var (dog, farm) = Closest(PlacesOf(WildDog), farms);
             yield return LookAtBuilt(zoom, (dog + farm) / 2f);
             Assert.That(PlacesOf(WildDog).Count(place => view.Shows(place)), Is.GreaterThan(1), "a pack is on the screen");
             Assert.That(view.Shows(farm), Is.True, "at the empty farm");
@@ -2945,6 +2950,148 @@ namespace Pit.Tests.PlayMode
             Assert.That(view.Shows(marta.LocalPosition) && marta.View.Root.activeInHierarchy, Is.True, "Marta is on the screen");
             AssertOpenWindows(0);
             Shoot("143-fields-marta");
+        }
+
+        /// <summary>
+        /// The old forest as it is, nobody deciding, without the canvas: the entry with its first wolves, a looters' camp at its fire,
+        /// a spider by its web, a bear, Hask on his clearing among the stumps and the den's rocks with the mark over their mouth,
+        /// then with the canvas and the pointer on that mouth, whose tooltip counts the group's keys.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator OldForest()
+        {
+            yield return StartInField();
+            FreezeDecisions();
+            yield return EnterLocation(new ContentId("old_forest"));
+            HideCanvas();
+            float zoom = _game.Container.Resolve<PresentationConfig>().DefaultZoom;
+            yield return WaitUntil(() => new[] { Wolf, Spider, Looter, Bear }.All(enemy => PlacesOf(enemy).Count > 0), "the enemies stand in the forest");
+            var view = View();
+
+            var hero = _game.World.EntityManager.GetComponentData<LocalTransform>(Selected()).Position.xy - _game.Container.Resolve<WatchedLocation>().Origin;
+            var wolf = PlacesOf(Wolf).OrderBy(place => math.distancesq(place, hero)).First();
+            yield return LookAtBuilt(zoom, (hero + wolf) / 2f);
+            Assert.That(view.Shows(hero) && view.Shows(wolf), Is.True, "the group at the entry and a wolf are on the screen");
+            Shoot("190-forest-entry");
+
+            var fire = CellsOfWalls("campfire_").First();
+            yield return LookAtBuilt(zoom, fire);
+            Assert.That(PlacesOf(Looter).Count(place => view.Shows(place)), Is.GreaterThan(1), "looters are on the screen");
+            Assert.That(view.Shows(fire), Is.True, "at their fire");
+            Shoot("191-forest-looters");
+
+            var (spider, tree) = Closest(PlacesOf(Spider), CellsOfWalls("beech_"));
+            yield return LookAtBuilt(zoom, (spider + tree) / 2f);
+            Assert.That(view.Shows(spider), Is.True, "a spider is on the screen");
+            Shoot("192-forest-spiders");
+
+            var bear = PlacesOf(Bear).OrderBy(place => math.distancesq(place, hero)).First();
+            yield return LookAtBuilt(zoom, bear);
+            Assert.That(view.Shows(bear), Is.True, "a bear is on the screen");
+            Shoot("193-forest-bear");
+
+            var hask = NpcOf(new ContentId("hask"));
+            yield return LookAtBuilt(zoom, hask.LocalPosition);
+            Assert.That(view.Shows(hask.LocalPosition) && hask.View.Root.activeInHierarchy, Is.True, "Hask is on the screen");
+            Assert.That(CellsOfWalls("oak_stump_").Count(cell => view.Shows(cell)), Is.GreaterThan(3), "among the stumps");
+            Shoot("194-forest-hask");
+
+            var den = _game.Container.Resolve<PassageMarks>().Visible.Single();
+            yield return LookAtBuilt(zoom, den.LocalPosition);
+            Assert.That(view.Shows(den.LocalPosition) && den.View.Root.activeInHierarchy, Is.True, "the den's mouth and its mark are on the screen");
+            AssertOpenWindows(0);
+            Shoot("195-forest-den");
+
+            PutInStash(KeyOf(den.Target), 1);
+            yield return PointAtPassage(den);
+            Shoot("201-forest-den-tip");
+        }
+
+        /// <summary>
+        /// The pointer on a marked passage that needs a key, with the canvas, for the hero on manual control, as a right click there
+        /// wants it: its tooltip shows. As in <see cref="PointAtBody"/> the picture is taken before the next frame draws, in which
+        /// the mouse, wherever it is, moves the pointer.
+        /// </summary>
+        private IEnumerator PointAtPassage(VisiblePassage passage)
+        {
+            TakeOrders(Selected());
+            var container = _game.Container;
+            var scene = container.Resolve<PresentationScene>();
+            Vector2 point = scene.Camera.WorldToScreenPoint(scene.ViewRoot.TransformPoint(container.Resolve<IsoProjection>().ToView(passage.LocalPosition)));
+            // Before the canvas is back: nothing of it is under the mouse yet, which would take the pointer.
+            container.Resolve<PlayerOrders>().Hover(point);
+            Assert.That(container.Resolve<HoveredPassage>().Target, Is.EqualTo(passage.Target), "the pointer is on the passage");
+            container.Resolve<Canvas>().enabled = true;
+            yield return null;
+            var location = container.Resolve<SendableLocations>().All.Single(sendable => sendable.Id == passage.Target);
+            var tooltip = container.Resolve<Tooltip>();
+            Assert.That(tooltip.gameObject.activeSelf, Is.True, "the tooltip shows");
+            Assert.That(tooltip.Name.GetParsedText(), Is.EqualTo(location.DisplayName));
+            Assert.That(tooltip.Description.GetParsedText(), Does.StartWith($"{location.KeyName}: "), "the key and how many the group has");
+        }
+
+        /// <summary>
+        /// The pack leader's den as a group finds it, nobody deciding, without the canvas: the group at the entry and the leader, then the
+        /// leader as close as the camera goes, its middle enlarged too.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator PackLeadersDen()
+        {
+            var den = new ContentId("pack_leader_den");
+            yield return StartInField();
+            FreezeDecisions();
+            PutInStash(KeyOf(den), 1);
+            yield return EnterLocation(den);
+            HideCanvas();
+            yield return WaitUntil(() => PlacesOf(PackLeader).Count > 0, "the leader stands in its den");
+            var config = _game.Container.Resolve<PresentationConfig>();
+            var hero = _game.World.EntityManager.GetComponentData<LocalTransform>(Selected()).Position.xy - _game.Container.Resolve<WatchedLocation>().Origin;
+            var leader = PlacesOf(PackLeader).Single();
+
+            yield return LookAtBuilt(config.DefaultZoom, (hero + leader) / 2f);
+            Assert.That(View().Shows(hero) && View().Shows(leader), Is.True, "the group at the entry and the leader are on the screen");
+            Shoot("196-den");
+
+            yield return LookAtBuilt(config.MinZoom, leader);
+            Assert.That(View().Shows(leader), Is.True, "the leader is on the screen");
+            AssertOpenWindows(0);
+            ShootClose("197-den-leader", new Vector2Int(300, 300));
+        }
+
+        /// <summary>Where the group can be sent, down to a boss's den: without its key, the tooltip over its row, and with a key in the stash.</summary>
+        [UnityTest]
+        public IEnumerator LocationsWithAKey()
+        {
+            yield return StartRecalled();
+            yield return OpenByKey(Key.G);
+            yield return _game.NextTick();
+            yield return Frames(3);
+            var view = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<Pit.UI.Groups.GroupsWindowView>();
+            view.Tiles.Single(tile => tile.gameObject.activeSelf && tile.Group == _group).Control.onClick.Invoke();
+            yield return Frames(3);
+            view.Settings.SendButton.onClick.Invoke();
+            yield return Frames(3);
+            view.Locations.Scroll.verticalNormalizedPosition = 0f;
+            yield return Frames(3);
+            var den = view.Locations.Rows.First(row => row.gameObject.activeInHierarchy && row.Location.NeedsKey);
+            Assert.That(den.Control.interactable, Is.False, "nobody can go without a key");
+            Shoot("198-locations-without-key");
+
+            yield return Hover(den.Tip);
+            Shoot("199-locations-without-key-tip");
+            Leave(den.Tip);
+
+            PutInStash(KeyOf(den.Location.Id), 1);
+            yield return _game.NextTick();
+            yield return Frames(3);
+            Assert.That(den.Control.interactable, Is.True, "a key opens it");
+            AssertOpenWindows(1);
+            Shoot("200-locations-with-key");
+        }
+
+        private (float2 From, float2 To) Closest(List<float2> from, List<float2> to)
+        {
+            return from.SelectMany(place => to, (place, other) => (place, other)).OrderBy(pair => math.distancesq(pair.place, pair.other)).First();
         }
 
         /// <summary>
@@ -3990,17 +4137,32 @@ namespace Pit.Tests.PlayMode
         {
             var entityManager = _game.World.EntityManager;
             using var contentQuery = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
-            using var stashQuery = entityManager.CreateEntityQuery(ComponentType.ReadOnly<SharedStash>());
-            var stash = stashQuery.GetSingletonEntity();
-            var slots = entityManager.GetBuffer<InventorySlot>(stash);
-            var previous = slots.AsNativeArray().ToArray();
-            _restore += () => entityManager.GetBuffer<InventorySlot>(stash).CopyFrom(previous);
             ref var content = ref contentQuery.GetSingleton<ContentDatabase>().Blob.Value;
             ref var ingredients = ref content.Recipes[content.FindRecipe(recipe)].Ingredients;
             for (int i = 0; i < ingredients.Length; i++)
             {
-                slots.Add(new InventorySlot { ItemId = ingredients[i].ItemId, Count = ingredients[i].Count });
+                PutInStash(ingredients[i].ItemId, ingredients[i].Count);
             }
+        }
+
+        /// <summary>A setup shortcut: a stack more in the stash; the tear-down puts the stash back.</summary>
+        private void PutInStash(ContentId item, int count)
+        {
+            var entityManager = _game.World.EntityManager;
+            using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<SharedStash>());
+            var stash = query.GetSingletonEntity();
+            var slots = entityManager.GetBuffer<InventorySlot>(stash);
+            var previous = slots.AsNativeArray().ToArray();
+            Action undo = () => entityManager.GetBuffer<InventorySlot>(stash).CopyFrom(previous);
+            _restore = undo + _restore;
+            slots.Add(new InventorySlot { ItemId = item, Count = count });
+        }
+
+        /// <summary>The item a group spends to enter the location.</summary>
+        private ContentId KeyOf(ContentId location)
+        {
+            Assert.That(_game.Container.Resolve<ContentAssetIndex>().TryGetLocation(location, out var asset), Is.True);
+            return new ContentId(asset!.KeyItem!.name);
         }
 
         /// <summary>A setup shortcut: the player knows the recipe, its item not used up; the tear-down takes it back.</summary>

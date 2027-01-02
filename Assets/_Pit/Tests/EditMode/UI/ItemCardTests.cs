@@ -191,6 +191,14 @@ namespace Pit.Tests.UI
             Assert.That(Parsed(), Does.Not.Contain("Right click:"));
         }
 
+        [Test]
+        public void Card_BossKey_KindLineInWords_ItsLocation_NoRightClickHint()
+        {
+            Open(new ShownItem(_stage.DenKey, place: ItemPlace.Inventory));
+
+            Assert.That(Parsed(), Does.StartWith("Boss key\nOpens Old den\n").And.Not.Contain("Right click:"));
+        }
+
         /// <summary>What a consumable gives stands with the stats, before its description.</summary>
         [Test]
         public void Card_RagePotion_WhatItGivesThenDescription()

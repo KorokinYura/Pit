@@ -2,6 +2,7 @@ using System;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Items;
 using Pit.Sim.Locations;
 using Pit.Sim.Navigation;
 using Pit.Sim.Roster;
@@ -66,6 +67,7 @@ namespace Pit.Sim.AI
             state.RequireForUpdate<ObservedGroup>();
             state.RequireForUpdate<ContentDatabase>();
             state.RequireForUpdate<SimClock>();
+            state.RequireForUpdate<SharedStash>();
         }
 
         [BurstCompile]
@@ -418,12 +420,25 @@ namespace Pit.Sim.AI
                     continue;
                 }
 
+                if (isPassage && !HasKeyTo(ref state, ref content.Locations[content.FindLocation(passage.Target)], request.Character))
+                {
+                    rejections.Reject(LocationRefusals.NoKey);
+                    continue;
+                }
+
                 SetOrder(ref state, request.Character, ManualOrderKind.Approach, StandablePlace(ref state, request.Character, keys[k].Position), request.Target);
                 actions.BreakBasicAttack(request.Character, ref content);
             }
 
             approaches.Dispose();
             keys.Dispose();
+        }
+
+        /// <summary>Whether the character's group has a key to go in with, if the location takes one; the entry looks again (UsePassageSystem).</summary>
+        private bool HasKeyTo(ref SystemState state, ref LocationBlob location, Entity character)
+        {
+            return !location.IsBossLocation
+                || new BossKeys(state.EntityManager, SystemAPI.GetSingletonEntity<SharedStash>()).TryFindOwner(SystemAPI.GetComponent<GroupMember>(character).Group, location.KeyItemId, out _);
         }
 
         /// <summary>Whether the slot still holds what the player saw there, and that is a skill or an item.</summary>

@@ -1,0 +1,678 @@
+fileFormatVersion: 2
+guid: d1847bc931bf0fb45bb48290941728a8
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 4961395841573675657
+    second: looter_sack_0
+  - first:
+      213: -2498296161261041223
+    second: looter_sack_1
+  - first:
+      213: 647392443320305502
+    second: looter_sack_2
+  - first:
+      213: -2090628290405535160
+    second: looter_sack_3
+  - first:
+      213: 3819977966103485653
+    second: looter_sack_4
+  - first:
+      213: -4018796010054544497
+    second: looter_sack_5
+  - first:
+      213: 7550218898546807874
+    second: looter_sack_6
+  - first:
+      213: -7138863315743878560
+    second: looter_sack_7
+  - first:
+      213: 8439106349413701509
+    second: looter_sack_8
+  - first:
+      213: 5454369182035481287
+    second: looter_sack_9
+  - first:
+      213: -5044123885477346290
+    second: looter_sack_10
+  - first:
+      213: -51857076204364977
+    second: looter_sack_11
+  - first:
+      213: 6130665645457116026
+    second: looter_sack_12
+  - first:
+      213: 4801528981429613967
+    second: looter_sack_13
+  - first:
+      213: 6915199622820287587
+    second: looter_sack_14
+  - first:
+      213: -3945473906036126527
+    second: looter_sack_15
+  - first:
+      213: -6089848395152029634
+    second: looter_sack_16
+  - first:
+      213: 953310279161927511
+    second: looter_sack_17
+  - first:
+      213: 3867265275964946263
+    second: looter_sack_18
+  - first:
+      213: 5836909190913605491
+    second: looter_sack_19
+  - first:
+      213: 2360129222533681
+    second: looter_sack_20
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: looter_sack_idle_0
+      rect:
+        serializedVersion: 2
+        x: 146
+        y: 53
+        width: 56
+        height: 53
+      alignment: 9
+      pivot: {x: 0.39285713, y: 0.056603774}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2fcf60f3ac805f64281a25bfe3896be0
+      internalID: -1499742428
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: looter_sack_idle_1
+      rect:
+        serializedVersion: 2
+        x: 204
+        y: 53
+        width: 56
+        height: 53
+      alignment: 9
+      pivot: {x: 0.39285713, y: 0.056603774}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0c0e7c8fc079bef40ad3db9cccfe007c
+      internalID: 528094720
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: looter_sack_idle_2
+      rect:
+        serializedVersion: 2
+        x: 513
+        y: 54
+        width: 56
+        height: 52
+      alignment: 9
+      pivot: {x: 0.39285713, y: 0.057692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 20ba2b6240e57bc4599576f847d7b268
+      internalID: 793741571
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: looter_sack_ready_0
+      rect:
+        serializedVersion: 2
+        x: 626
+        y: 54
+        width: 52
+        height: 52
+      alignment: 9
+      pivot: {x: 0.42307693, y: 0.057692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cf9afe4d48204af458d6164ac0d1bb38
+      internalID: -1282287675
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: looter_sack_ready_1
+      rect:
+        serializedVersion: 2
+        x: 680
+        y: 54
+        width: 52
+        height: 52
+      alignment: 9
+      pivot: {x: 0.42307693, y: 0.057692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2ed2693c7cfe25047b223c23ef6a3339
+      internalID: -959867352
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: looter_sack_ready_2
+      rect:
+        serializedVersion: 2
+        x: 839
+        y: 55
+        width: 52
+        height: 51
+      alignment: 9
+      pivot: {x: 0.42307693, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ba9de68c46a2cf149be3e7d2e8e014e0
+      internalID: -318442000
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: looter_sack_walk_0
+      rect:
+        serializedVersion: 2
+        x: 734
+        y: 54
+        width: 52
+        height: 52
+      alignment: 9
+      pivot: {x: 0.42307693, y: 0.03846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4d58750433948584b93486d6f1225fa8
+      internalID: 1264519503
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: looter_sack_walk_1
+      rect:
+        serializedVersion: 2
+        x: 571
+        y: 54
+        width: 53
+        height: 52
+      alignment: 9
+      pivot: {x: 0.3962264, y: 0.057692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a45199086409fce4fafb280d9c4802c0
+      internalID: 878702870
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: looter_sack_walk_2
+      rect:
+        serializedVersion: 2
+        x: 42
+        y: 52
+        width: 53
+        height: 54
+      alignment: 9
+      pivot: {x: 0.3962264, y: 0.09259259}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a4e7e5fcda191de40abe1d7eaf39067a
+      internalID: -1316430115
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: looter_sack_walk_3
+      rect:
+        serializedVersion: 2
+        x: 262
+        y: 53
+        width: 52
+        height: 53
+      alignment: 9
+      pivot: {x: 0.42307693, y: 0.056603774}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4aba4b9f60e638d449b3bb1d325d63d1
+      internalID: 69569157
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: looter_sack_walk_4
+      rect:
+        serializedVersion: 2
+        x: 893
+        y: 55
+        width: 49
+        height: 51
+      alignment: 9
+      pivot: {x: 0.4489796, y: 0.039215688}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2be75fc9e36c08147b5c811b81d12f64
+      internalID: 1039204207
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: looter_sack_walk_5
+      rect:
+        serializedVersion: 2
+        x: 788
+        y: 54
+        width: 49
+        height: 52
+      alignment: 9
+      pivot: {x: 0.4489796, y: 0.057692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c6b98b76c00e69d4aa49f3c190e404c1
+      internalID: 1868326235
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: looter_sack_attack_0
+      rect:
+        serializedVersion: 2
+        x: 97
+        y: 52
+        width: 47
+        height: 54
+      alignment: 9
+      pivot: {x: 0.4893617, y: 0.055555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 89f80883437baa94bac12d8fde280ea9
+      internalID: 808400678
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: looter_sack_attack_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 48
+        width: 40
+        height: 58
+      alignment: 9
+      pivot: {x: 0.575, y: 0.05172414}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7c033fbc8f50a194196cc8f1c51befea
+      internalID: 2138182466
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: looter_sack_attack_2
+      rect:
+        serializedVersion: 2
+        x: 316
+        y: 54
+        width: 69
+        height: 52
+      alignment: 9
+      pivot: {x: 0.3043478, y: 0.057692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f81cd022f15e12644bc4221ca2178922
+      internalID: 1472962194
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: looter_sack_attack_3
+      rect:
+        serializedVersion: 2
+        x: 387
+        y: 54
+        width: 63
+        height: 52
+      alignment: 9
+      pivot: {x: 0.33333334, y: 0.057692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d6626e52eb7b2fa4fb645f93dc1ffbf9
+      internalID: -1197277911
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: looter_sack_attack_4
+      rect:
+        serializedVersion: 2
+        x: 452
+        y: 54
+        width: 59
+        height: 52
+      alignment: 9
+      pivot: {x: 0.37288135, y: 0.057692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dd63820fe8064b544bf23750c92c4b1b
+      internalID: -1730057233
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: looter_sack_die_0
+      rect:
+        serializedVersion: 2
+        x: 944
+        y: 56
+        width: 55
+        height: 50
+      alignment: 9
+      pivot: {x: 0.4, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2a1d704d12b238d40ad2846067ee729d
+      internalID: -1689771131
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: looter_sack_die_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 61
+        height: 46
+      alignment: 9
+      pivot: {x: 0.36065573, y: 0.02173913}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b721e31f8e8766c40abd279de37b460f
+      internalID: 280750705
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: looter_sack_die_2
+      rect:
+        serializedVersion: 2
+        x: 123
+        y: 3
+        width: 60
+        height: 43
+      alignment: 9
+      pivot: {x: 0.43333334, y: 0.23255815}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 60db89f49f4288440bf9d1e2fc9865f3
+      internalID: -1613056656
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: looter_sack_die_3
+      rect:
+        serializedVersion: 2
+        x: 63
+        y: 2
+        width: 58
+        height: 44
+      alignment: 9
+      pivot: {x: 0.44827586, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a565ce3a8361a0e44a066efa53b66c87
+      internalID: -1421397893
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: cb3dc3554df530f44b6f3ce0a69f8cb6
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      looter_sack_attack_0: 808400678
+      looter_sack_attack_1: 2138182466
+      looter_sack_attack_2: 1472962194
+      looter_sack_attack_3: -1197277911
+      looter_sack_attack_4: -1730057233
+      looter_sack_die_0: -1689771131
+      looter_sack_die_1: 280750705
+      looter_sack_die_2: -1613056656
+      looter_sack_die_3: -1421397893
+      looter_sack_idle_0: -1499742428
+      looter_sack_idle_1: 528094720
+      looter_sack_idle_2: 793741571
+      looter_sack_ready_0: -1282287675
+      looter_sack_ready_1: -959867352
+      looter_sack_ready_2: -318442000
+      looter_sack_walk_0: 1264519503
+      looter_sack_walk_1: 878702870
+      looter_sack_walk_2: -1316430115
+      looter_sack_walk_3: 69569157
+      looter_sack_walk_4: 1039204207
+      looter_sack_walk_5: 1868326235
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

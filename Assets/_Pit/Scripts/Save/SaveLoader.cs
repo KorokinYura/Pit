@@ -91,7 +91,7 @@ namespace Pit.Save
             new RecipeRestorer(context).RestoreLearned(save);
             new DiscoveryRestorer(context).RestoreDiscoveries(save);
             groups.RestoreGroups(save, activeCharacterLimit);
-            new LocationRestorer(context).RestoreOpened(save, groups.EnteredLocations, groups.HasHubGroup || context.HasCharacterLeft);
+            new LocationRestorer(context).RestoreOpened(save, groups.EnteredLocations, groups.HasHubGroup || context.HasCharacterLeft, groups.HasBroughtHome);
             RestorePersistentIds(context, save.NextPersistentId);
         }
 

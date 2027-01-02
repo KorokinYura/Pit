@@ -13,6 +13,8 @@ namespace Pit.Tests.Support
         /// <summary>The waist-high one of <see cref="Meadow"/>.</summary>
         public const string HighMeadow = "meadow_grass_high_tile";
         public const string Road = "road_tile";
+        /// <summary>The old forest's road.</summary>
+        public const string ForestPath = "forest_path_tile";
         // The short tufts of grass (Living world Task 4) cover this share of a map's walkable plain grass.
         public const float LeastTuftShare = 0.12f;
         public const float MostTuftShare = 0.2f;
@@ -113,7 +115,7 @@ namespace Pit.Tests.Support
         /// <summary>Whether a painted ground is a road, the water a bridge carries it over among it; none is not.</summary>
         public bool IsRoad(TileBase? ground)
         {
-            return ground is MapTile { Water: WaterDepth.Covered } || (ground != null && ground.name == Road);
+            return ground is MapTile { Water: WaterDepth.Covered } || (ground != null && ground.name is Road or ForestPath);
         }
 
         /// <summary>

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
@@ -33,6 +34,8 @@ namespace Pit.Sim.AI
     /// basic attack that needn't be used beside its target sends it to the nearest place that covers it instead (Stands); a swinging or
     /// pushed enemy (BusyUnits) gets no ActionIntent until its swing has landed or the push is over. Without a target it walks back home,
     /// LedOut on its way when the target it had went outside the territory.
+    /// A skill that picks the farthest (SkillBlob.PicksFarthest) goes at another than the target, which stays what it is (TryPickFarthest).
+    /// Before any of that an enemy that calls others does so once its health has fallen far enough (TrySummon).
     /// Every enemy's EnemyTarget is set to its target, or Entity.Null without one, every tick. Enemies are processed
     /// per location in registry order, then by PersistentId, so the result is deterministic.
     /// </summary>
@@ -155,6 +158,11 @@ namespace Pit.Sim.AI
                     var enemy = enemies[i];
                     ref var definition = ref context.Content.Value.Enemies[context.Content.Value.FindEnemy(SystemAPI.GetComponent<EnemyUnit>(enemy).DefinitionId)];
                     Decide(enemy, ref definition, SystemAPI.GetComponent<HomePosition>(enemy).Value, map, ref context);
+                    if (definition.CanSummon)
+                    {
+                        // After its target is written, whom those it calls will go for.
+                        TrySummon(enemy, ref definition, SystemAPI.GetComponent<Health>(enemy).Current, SystemAPI.GetComponent<SummonState>(enemy).Used, ref context);
+                    }
                 }
 
                 enemies.Dispose();
@@ -164,6 +172,27 @@ namespace Pit.Sim.AI
             // The copy's search memory may have grown, and it counted on.
             _stands = context.Stands;
             context.Sensed.Dispose();
+        }
+
+        /// <summary>
+        /// Once the enemy's health is at its next trigger or below, it uses its skill that summons instead of whatever it decided, as
+        /// soon as it can: not in a swing, a push, a charge or a stun. The use counts when it lands (SummonState), so until then the
+        /// trigger stays the next one.
+        /// </summary>
+        private void TrySummon(Entity enemy, ref EnemyBlob definition, int health, int used, ref EnemyDecisionContext context)
+        {
+            ref var skill = ref context.Content.Value.Skills[context.Content.Value.FindSkill(definition.SummonSkillId)];
+            if (used >= skill.HealthTriggers.Length
+                || health * 100L > (long)context.Stats.GetRefRO(enemy).ValueRO.Value.MaxHp * skill.HealthTriggers[used]
+                || context.Busy.IsBusy(enemy)
+                || context.Usability.Check(enemy, ref skill, default, context.Content, context.Tick) != SkillUseResult.None)
+            {
+                return;
+            }
+
+            context.MoveIntents.SetComponentEnabled(enemy, false);
+            context.ActionIntents[enemy] = new ActionIntent { SkillId = skill.Id, Target = enemy };
+            context.ActionIntents.SetComponentEnabled(enemy, true);
         }
 
         private void Decide(Entity enemy, ref EnemyBlob definition, float2 home, in NavGridView map, ref EnemyDecisionContext context)
@@ -186,13 +215,13 @@ namespace Pit.Sim.AI
             }
 
             var targetBody = context.Body(target);
-            if (TryPickSkill(enemy, ref definition, body, targetBody, ref context, out var skillId))
+            if (TryPickSkill(enemy, ref definition, territory, body, target, targetBody, ref context, out var skillId, out var skillTarget))
             {
                 KeepMemory(enemy, target, isRemembered, isBasicAttack: skillId == definition.BasicAttackSkillId, ref context);
                 context.MoveIntents.SetComponentEnabled(enemy, false);
                 if (!context.Busy.IsBusy(enemy))
                 {
-                    context.ActionIntents[enemy] = new ActionIntent { SkillId = skillId, Target = target };
+                    context.ActionIntents[enemy] = new ActionIntent { SkillId = skillId, Target = skillTarget };
                     context.ActionIntents.SetComponentEnabled(enemy, true);
                 }
 
@@ -407,18 +436,33 @@ namespace Pit.Sim.AI
 
         /// <summary>
         /// The first skill aimed at enemies that covers the target and that the enemy can use now: own skills in order, then
-        /// the basic attack. The line is asked for last, so only a usable one in range casts its ray.
+        /// the basic attack. The line is asked for last, so only a usable one in range casts its ray. One that picks the farthest
+        /// needs somebody it covers, whoever the target is.
         /// </summary>
-        private bool TryPickSkill(Entity enemy, ref EnemyBlob definition, in UnitBody body, in UnitBody target, ref EnemyDecisionContext context, out ContentId skillId)
+        /// <param name="skillTarget">Whom to use it on: the target, but for a skill that picks the farthest.</param>
+        private bool TryPickSkill(Entity enemy, ref EnemyBlob definition, in Territory territory, in UnitBody body, Entity target, in UnitBody targetBody, ref EnemyDecisionContext context, out ContentId skillId, out Entity skillTarget)
         {
+            skillTarget = target;
             for (int i = 0; i <= definition.SkillIds.Length; i++)
             {
                 skillId = i < definition.SkillIds.Length ? definition.SkillIds[i] : definition.BasicAttackSkillId;
                 ref var skill = ref context.Content.Value.Skills[context.Content.Value.FindSkill(skillId)];
                 var reach = context.ReachOf(enemy, ref skill);
-                if (skill.IsUsedOnEnemies && reach.IsInRange(body, target)
+                if (skill.PicksFarthest)
+                {
+                    if (context.Usability.Check(enemy, ref skill, default, context.Content, context.Tick) == SkillUseResult.None
+                        && TryPickFarthest(enemy, territory, body, reach, ref context, out var farthest))
+                    {
+                        skillTarget = farthest;
+                        return true;
+                    }
+
+                    continue;
+                }
+
+                if (skill.IsUsedOnEnemies && reach.IsInRange(body, targetBody)
                     && context.Usability.Check(enemy, ref skill, default, context.Content, context.Tick) == SkillUseResult.None
-                    && reach.Covers(body, target, context.Line))
+                    && reach.Covers(body, targetBody, context.Line))
                 {
                     return true;
                 }
@@ -426,6 +470,42 @@ namespace Pit.Sim.AI
 
             skillId = default;
             return false;
+        }
+
+        /// <summary>
+        /// The farthest player unit that the reach covers and that stands in the enemy's territory; of equally far ones the one with the
+        /// lower PersistentId. A taunted enemy picks its taunter, wherever that one stands, or nobody.
+        /// </summary>
+        private bool TryPickFarthest(Entity enemy, in Territory territory, in UnitBody body, in SkillReach reach, ref EnemyDecisionContext context, out Entity farthest)
+        {
+            if (context.Taunts.TryGetTaunter(enemy, out farthest))
+            {
+                return reach.Covers(body, context.Body(farthest), context.Line);
+            }
+
+            context.Sensor.CollectNearestFirst(body, reach.Range, CollisionLayers.Player, enemy, ref context.Sensed);
+            context.Sensed.Sort(default(FarthestFirst));
+            for (int i = 0; i < context.Sensed.Length; i++)
+            {
+                farthest = context.Sensed[i].Unit;
+                var candidate = context.Body(farthest);
+                if (territory.Contains(candidate.Position) && reach.Covers(body, candidate, context.Line))
+                {
+                    return true;
+                }
+            }
+
+            farthest = Entity.Null;
+            return false;
+        }
+
+        private struct FarthestFirst : IComparer<SensedUnit>
+        {
+            public int Compare(SensedUnit a, SensedUnit b)
+            {
+                int order = b.Distance.CompareTo(a.Distance);
+                return order != 0 ? order : a.Id.CompareTo(b.Id);
+            }
         }
 
         /// <summary>Per-update values and lookups shared by every enemy decided this tick.</summary>

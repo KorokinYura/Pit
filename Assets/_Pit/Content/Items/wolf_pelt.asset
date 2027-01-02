@@ -15,14 +15,16 @@ MonoBehaviour:
   DisplayName: Wolf pelt
   Description: A resource taken from wolves.
   Icon: {fileID: 21300000, guid: 70896a9f447901548959bb39bbfbce34, type: 3}
+  FormerKeys: []
   Kind: 0
   MaxStack: 99
-  Price: 8
+  Price: 20
   IsSellable: 1
   Rarity: 0
   Equipment: 0
   Weapon: 0
   BasicAttack: {fileID: 0}
+  AttackSpeed: 0
   Armor: 0
   Rank: 0
   Modifiers: []
@@ -42,3 +44,4 @@ MonoBehaviour:
   UseSkill: {fileID: 0}
   UseTrigger: 0
   EffectPriority: 1
+  TaughtRecipe: {fileID: 0}

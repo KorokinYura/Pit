@@ -133,6 +133,18 @@ namespace Pit.Tests.Units
             }
         }
 
+        /// <summary>The same for an enemy that calls others.</summary>
+        [TestCase(PackContent.Leader, true)]
+        [TestCase(PackContent.Wolf, false)]
+        public void Enemy_CountsItsCalls_OnlyWithASkillForIt(string key, bool canSummon)
+        {
+            using var sim = new SimTestWorld(new PackContent().Add(new TestContent().Create()), decisions: false, ticks: 1);
+
+            var enemy = sim.SpawnEnemy(key, "arena", new float2(5.5f, 5.5f));
+
+            Assert.That(sim.EntityManager.HasComponent<SummonState>(enemy), Is.EqualTo(canSummon));
+        }
+
         /// <summary>The team decides who has mana and regenerates, not the maximum it is given; an enemy's charge comes from its kind.</summary>
         [Test]
         public void Enemy_HasNoManaNorCharge()

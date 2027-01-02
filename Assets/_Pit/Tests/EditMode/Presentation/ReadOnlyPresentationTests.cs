@@ -267,7 +267,7 @@ namespace Pit.Tests.Presentation
             Assert.That(RunWatchedField(withReads: true, showsDetails: true), Is.EqualTo(RunWatchedField(withReads: false, showsDetails: true)));
         }
 
-        /// <summary>The locations that a group in the hub can be sent to.</summary>
+        /// <summary>The locations that a group in the hub can be sent to, a boss location with its keys counted.</summary>
         [Test]
         public void LocationsFrame_LeavesStateHash()
         {
@@ -1658,7 +1658,7 @@ namespace Pit.Tests.Presentation
         /// </summary>
         private ulong RunWatchedField(bool withReads, bool killsMember = false, bool isManual = false, bool readsLocations = false, bool readsPanel = false, bool readsWindow = false, bool readsSettings = false, bool hasHubGroup = false, bool hasEffect = false, bool readsInventory = false, bool readsSkillsAndStats = false, bool readsEnhancement = false, bool readsHandOver = false, bool readsPaths = false, bool wearsSet = false, bool showsDetails = false, bool aims = false, bool raisesMember = false, string? unitSkill = null, bool hasControl = false, bool aimsFromBag = false)
         {
-            using var sim = new SimTestWorld(wearsSet ? new ClothSetContent().Create() : aims ? BurstingShot() : raisesMember ? new ReviveContent().Add(new TestContent().Create()) : unitSkill != null ? UnitSkills() : hasControl ? ControlSkills() : WithSoldier(), seed: 3);
+            using var sim = new SimTestWorld(wearsSet ? new ClothSetContent().Create() : aims ? BurstingShot() : raisesMember ? new ReviveContent().Add(new TestContent().Create()) : unitSkill != null ? UnitSkills() : hasControl ? ControlSkills() : hasHubGroup ? new TestContent().AddDen(WithSoldier()) : WithSoldier(), seed: 3);
             using var rig = new PresentationRig();
             using var stage = new UiStage();
             if (readsWindow || readsSettings || readsInventory || readsSkillsAndStats || readsEnhancement)
@@ -1697,6 +1697,7 @@ namespace Pit.Tests.Presentation
                 if (hasHubGroup)
                 {
                     sim.CreateGroup(sim.Hire("reserve", "warrior"));
+                    sim.Give(sim.Stash, TestContent.DenKey, 2);
                 }
 
                 var bag = sim.InventoryOf(hero);
@@ -2013,7 +2014,7 @@ namespace Pit.Tests.Presentation
                     {
                         var locations = stage.Canvas.GetComponentInChildren<GroupsWindowView>().Locations;
                         Assert.That(locations.isActiveAndEnabled, Is.True, "the locations are open");
-                        Assert.That(locations.Buttons, Is.Not.Empty, "and listed");
+                        Assert.That(locations.Rows.Single(row => row.Location.NeedsKey).Key.text, Does.EndWith(": 2"), "and listed, the den's keys counted");
                     }
                     else if (readsSettings)
                     {

@@ -16,6 +16,7 @@ using UnityEngine;
 using UnityEngine.TestTools;
 using VContainer;
 using VContainer.Unity;
+using Group = Pit.Sim.Roster.Group;
 
 namespace Pit.Tests.Save
 {
@@ -449,6 +450,49 @@ namespace Pit.Tests.Save
 
             Assert.That(sim.Gold, Is.EqualTo(250));
             Assert.That(File.ReadAllText(path + ".broken"), Is.EqualTo("garbled"));
+        }
+
+        /// <summary>The game closes in a run, after a frame of several ticks: the key stays spent, and the group is home, its dead member alive.</summary>
+        [Test]
+        public void Session_EntryIntoADen_SavedInItsFrame_LoadsAtHomeWithoutTheKey()
+        {
+            string path = Path.Combine(_directory, "save.json");
+            var content = new TestContent().CreateWithDen();
+            using (var played = new SimTestWorld(content))
+            {
+                var rig = new SaveSessionRig();
+                rig.Settings.AutosaveMinutes = 0;
+                var session = rig.Create(played, CreateService(played.World, new FileSaveStore(path, new AtomicFile())), isNewGame: true);
+                played.DisableDecisions();
+                var dead = played.Hire("b", "warrior");
+                var group = played.CreateGroup(played.Hire("a", "warrior"), dead);
+                played.Give(played.Stash, TestContent.DenKey, 1);
+                session.Tick();
+                session.LateTick();
+                Assert.That(File.Exists(path), Is.False, "precondition: nothing saved before the entry");
+
+                played.SendGroup(group, TestContent.Den);
+                played.RequestDamage(dead, 100_000);
+                played.Tick(3);
+                Assert.That(played.RejectionReasons(), Is.Empty);
+                Assert.That(played.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(played.GetLocation(TestContent.Den)), "precondition: in the den");
+                Assert.That(played.EntityManager.IsComponentEnabled<Fallen>(dead), Is.True, "precondition: dead");
+                session.LateTick();
+            }
+
+            using var sim = new SimTestWorld(content);
+            sim.Tick();
+            new SaveSessionRig().Create(sim, CreateService(sim.World, new FileSaveStore(path, new AtomicFile()))).Tick();
+            sim.Tick(3);
+
+            Assert.That(sim.CountOf(sim.Stash, TestContent.DenKey), Is.Zero, "the key stays spent");
+            foreach (string name in new[] { "a", "b" })
+            {
+                var character = sim.FindCharacter(name);
+                var group = sim.EntityManager.GetComponentData<GroupMember>(character).Group;
+                Assert.That(sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(Entity.Null), name);
+                Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(character), Is.False, name);
+            }
         }
 
         /// <summary>

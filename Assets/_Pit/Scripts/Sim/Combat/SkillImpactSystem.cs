@@ -1,3 +1,5 @@
+using System;
+using Pit.Sim.AI;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Effects;
@@ -38,6 +40,7 @@ namespace Pit.Sim.Combat
     /// A shot (a skill with a ProjectileSpeed) requests nothing here: for each target a Projectile leaves from the user's
     /// position with its stats, crit and side of now and that same radius, and ProjectileFlightSystem lands the hit, or the
     /// burst, when it arrives; at a place one leaves for each hit, whoever is there.
+    /// A skill that summons (SkillBlob.Summons) counts its use (SummonState) and leaves one SummonRequest.
     /// </summary>
     [UpdateInGroup(typeof(SimActionGroup))]
     [UpdateAfter(typeof(SkillExecutionSystem))]
@@ -50,6 +53,8 @@ namespace Pit.Sim.Combat
         private ComponentLookup<LocalTransform> _transforms;
         private ComponentLookup<Team> _teams;
         private ComponentLookup<Swing> _swings;
+        private ComponentLookup<SummonState> _summonStates;
+        private EntityArchetype _summonRequest;
         private ProjectileLauncher _launcher;
         private SkillHits _hits;
 
@@ -75,6 +80,9 @@ namespace Pit.Sim.Combat
             _transforms = state.GetComponentLookup<LocalTransform>(true);
             _teams = state.GetComponentLookup<Team>(true);
             _swings = state.GetComponentLookup<Swing>();
+            _summonStates = state.GetComponentLookup<SummonState>();
+            Span<ComponentType> summonRequest = stackalloc ComponentType[] { ComponentType.ReadWrite<SummonRequest>() };
+            _summonRequest = state.EntityManager.CreateArchetype(summonRequest);
             _launcher = new ProjectileLauncher(state.EntityManager);
             _hits = new SkillHits(ref state);
         }
@@ -90,6 +98,7 @@ namespace Pit.Sim.Combat
             _transforms.Update(ref state);
             _teams.Update(ref state);
             _swings.Update(ref state);
+            _summonStates.Update(ref state);
             _hits.Update(ref state);
 
             var rules = SystemAPI.GetSingleton<CombatRules>();
@@ -221,6 +230,12 @@ namespace Pit.Sim.Combat
                 return false;
             }
 
+            if (skill.Summons)
+            {
+                Summon(user, ref skill, ref commands);
+                return true;
+            }
+
             if (!swing.Aim.IsPlace && skill.RadiusAtImpact(swing.ExtraAreaRadius) > 0f)
             {
                 RaiseArea(user, _transforms[swing.Target].Position.xy, float2.zero, skill.Id, ref commands);
@@ -240,6 +255,12 @@ namespace Pit.Sim.Combat
             }
 
             return true;
+        }
+
+        private void Summon(Entity user, ref SkillBlob skill, ref EntityCommandBuffer commands)
+        {
+            _summonStates.GetRefRW(user).ValueRW.Used++;
+            commands.SetComponent(commands.CreateEntity(_summonRequest), new SummonRequest { Caller = user, EnemyId = skill.SummonedEnemyId, Count = skill.SummonCount, MinDistance = skill.SummonMinDistance, MaxDistance = skill.SummonMaxDistance });
         }
 
         /// <summary>

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using Pit.Authoring;
 using Pit.ContentAssets;
@@ -26,14 +27,21 @@ namespace Pit.Tests.Content
         private const string VillagePalettePath = "Assets/_Pit/Art/Palettes/Village.prefab";
         private const string OutpostPalettePath = "Assets/_Pit/Art/Palettes/Outpost.prefab";
         private const string FieldsPalettePath = "Assets/_Pit/Art/Palettes/Fields.prefab";
+        private const string ForestPalettePath = "Assets/_Pit/Art/Palettes/Forest.prefab";
+        private const string CavePalettePath = "Assets/_Pit/Art/Palettes/Cave.prefab";
+        private const string CaveManifestPath = "Assets/_Pit/Art/Cave/cave.manifest.json";
         private const int LeastWalkSpots = 40;
         private const int ZoneTileCount = 16;
         private const string GardenTile = "garden_row_tile";
         private const string WheatTile = "wheat_tile";
         private const string FlowerBedTile = "flower_bed_tile";
         private const string YoungPineTile = "young_pine_tile";
+        private const string CampfireTile = "campfire_tile";
+        private const int CampfireFrames = 8;
         private const string TilesFolder = PlaceholderTiles.Folder;
         private const string VillageTilesFolder = "Assets/_Pit/Art/Village/Tiles/";
+        private const string ForestFolder = "Assets/_Pit/Art/Forest/";
+        private const string ForestTilesFolder = ForestFolder + "Tiles/";
         private const string ArtFolder = "Assets/_Pit/Art";
         private const string SwayMask = "_SwayMask";
         private const string GrassMixPath = "Assets/_Pit/Art/Palettes/GrassMix.asset";
@@ -44,6 +52,8 @@ namespace Pit.Tests.Content
         private const TilemapRenderer.SortOrder WallSortOrder = TilemapRenderer.SortOrder.BottomLeft;
 
         private readonly PlaceholderTiles _placeholders = new PlaceholderTiles();
+        /// <summary>What does not grow in the old forest, by the start of its name: the wind leaves it.</summary>
+        private readonly string[] _stillInTheForest = { "mossy_", "oak_stump_", "toadstools_", "cobweb_", "bones", "light_spot_" };
         /// <summary>
         /// The outpost's trees where a tall one would cover the road's end, which nobody walks on past the soldiers.
         /// </summary>
@@ -200,19 +210,24 @@ namespace Pit.Tests.Content
             }
         }
 
-        /// <summary>Road and dirt blend into the grass, dark grass around the groves, dry grass in the meadows and worn grass too.</summary>
+        /// <summary>
+        /// Road and dirt blend into the grass, dark grass around the groves, dry grass in the meadows and worn grass too. In the old
+        /// forest the dirt and the worn grass blend into its floor, over the moss.
+        /// </summary>
         [Test]
         public void BlendingGroundTiles_HaveTheirBlends()
         {
             var blending = new[]
             {
-                ("road_tile", "road", "grass_a_tile", 30), ("dirt_tile", "dirt", "grass_b_tile", 20),
-                ("grass_dark_tile", "grass_dark", "grass_a_tile", 10), ("grass_dry_tile", "grass_dry", "grass_c_tile", 0),
-                ("worn_grass_tile", "worn_grass", "grass_a_tile", 5),
+                (TilesFolder, "road_tile", "road", "grass_a_tile", 30), (TilesFolder, "dirt_tile", "dirt", "grass_b_tile", 20),
+                (TilesFolder, "grass_dark_tile", "grass_dark", "grass_a_tile", 10), (TilesFolder, "grass_dry_tile", "grass_dry", "grass_c_tile", 0),
+                (TilesFolder, "worn_grass_tile", "worn_grass", "grass_a_tile", 5),
+                (ForestTilesFolder, "moss_tile", "moss", "forest_floor_a_tile", 0), (ForestTilesFolder, "forest_path_tile", "dirt", "forest_floor_a_tile", 10),
+                (ForestTilesFolder, "forest_clearing_tile", "worn_grass", "forest_floor_a_tile", 20),
             };
-            foreach (var (name, art, under, order) in blending)
+            foreach (var (folder, name, art, under, order) in blending)
             {
-                var tile = AssetDatabase.LoadAssetAtPath<MapTile>(TilesFolder + name + ".asset");
+                var tile = AssetDatabase.LoadAssetAtPath<MapTile>(folder + name + ".asset");
                 Assert.That(tile, Is.Not.Null, name);
                 Assert.That(tile.sprite.name, Is.EqualTo(art), $"{name}: the full tile is what painting shows");
                 Assert.That(tile.Blend.Length, Is.EqualTo(16), name);
@@ -221,7 +236,7 @@ namespace Pit.Tests.Content
                     Assert.That(tile.Blend[mask].name, Is.EqualTo($"{art}_blend_{mask:00}"), $"{name} blend {mask}");
                 }
 
-                Assert.That(tile.Under, Is.SameAs(AssetDatabase.LoadAssetAtPath<MapTile>(TilesFolder + under + ".asset")), name);
+                Assert.That(tile.Under, Is.SameAs(AssetDatabase.LoadAssetAtPath<MapTile>(folder + under + ".asset")), name);
                 Assert.That(tile.BlendOrder, Is.EqualTo(order), name);
             }
         }
@@ -291,7 +306,7 @@ namespace Pit.Tests.Content
         /// <summary>
         /// A tile that blocks is low, so that shots fly over it, just when nothing of its sprite stands higher than an arrow flies: the
         /// top of the picture over the far corner of the cell. A new tile can't be forgotten, nor one redrawn taller. Tall by
-        /// decision, whatever they measure: a boulder, which reaches a person's chest, and a hall's walls, the near ones cut low in the
+        /// decision, whatever they measure: a boulder, mossy or not, which reaches a person's chest, and a hall's walls, the near ones cut low in the
         /// picture alone so that they hide nobody.
         /// </summary>
         [Test]
@@ -310,7 +325,7 @@ namespace Pit.Tests.Content
                 }
 
                 float height = TopOf(tile.sprite) - farCorner;
-                bool isTallByDecision = tile.name.StartsWith("hall_wall_") || tile.name == "boulder_tile";
+                bool isTallByDecision = tile.name.StartsWith("hall_wall_") || tile.name == "boulder_tile" || tile.name.StartsWith("mossy_boulder_");
                 Assert.That(tile.IsLow, Is.EqualTo(height <= arrow && !isTallByDecision), $"{tile.name} stands {height:F3} high, an arrow flies at {arrow}");
                 if (tile.IsLow)
                 {
@@ -335,7 +350,7 @@ namespace Pit.Tests.Content
                     continue;
                 }
 
-                foreach (var sprite in tile.Blend.Append(tile.sprite).Append(tile.HoverSprite).Append(tile.Flat).Where(sprite => sprite != null))
+                foreach (var sprite in tile.Blend.Concat(tile.Frames).Append(tile.sprite).Append(tile.HoverSprite).Append(tile.Flat).Where(sprite => sprite != null))
                 {
                     checkedSprites++;
                     Assert.That(SecondaryTexturesOf(sprite!), Is.Empty, $"{tile.name}: {sprite!.name}");
@@ -384,7 +399,7 @@ namespace Pit.Tests.Content
         public void EveryShippedTile_IsAMapTileOnItsOwnLayer()
         {
             var paletteTiles = new List<TileBase>();
-            foreach (var path in new[] { PalettePath, ZonePalettePath, VillagePalettePath, OutpostPalettePath, FieldsPalettePath })
+            foreach (var path in new[] { PalettePath, ZonePalettePath, VillagePalettePath, OutpostPalettePath, FieldsPalettePath, ForestPalettePath, CavePalettePath })
             {
                 foreach (var tilemap in AssetDatabase.LoadAssetAtPath<GameObject>(path).GetComponentsInChildren<Tilemap>())
                 {
@@ -952,7 +967,8 @@ namespace Pit.Tests.Content
 
         /// <summary>
         /// What lies flat in play is decor whose Flat is what painting shows too, but for the cells beside the bridge, whose sprite is
-        /// the rail that stands there. Each piece is a cell's own; only the floor of the outpost's ruins is one picture over many.
+        /// the rail that stands there. Each piece is a cell's own; the floor of the outpost's ruins is one picture over many, and the cave's
+        /// rock lies flat as what lies on its floor does, so that it covers nobody.
         /// </summary>
         [Test]
         public void FlatTiles_ShownAsPainted_ButTheRails()
@@ -962,7 +978,9 @@ namespace Pit.Tests.Content
                 .Where(tile => tile.Flat != null)
                 .ToList();
 
-            Assert.That(flats.Select(tile => tile.name), Is.EquivalentTo(_placeholders.Lilies.Concat(_placeholders.Bridge).Concat(_placeholders.Jetty).Append("ruins_floor_tile").Append("rat_bones_tile")));
+            Assert.That(flats.Select(tile => tile.name), Is.EquivalentTo(_placeholders.Lilies.Concat(_placeholders.Bridge).Concat(_placeholders.Jetty)
+                .Concat(FlatInTheCave())
+                .Concat(new[] { "ruins_floor_tile", "rat_bones_tile", "bones_tile", "light_spot_a_tile", "light_spot_b_tile", "light_spot_c_tile", "light_spot_d_tile" })));
             Assert.That(flats.Select(tile => tile.Flat), Is.Unique);
             foreach (var tile in flats)
             {
@@ -981,13 +999,101 @@ namespace Pit.Tests.Content
             Assert.That(village.Select(tile => tile.name), Is.SupersetOf(_placeholders.Jetty), "the jetty is on the village's palette");
         }
 
+        /// <summary>
+        /// A tile that moves plays its frames where it is painted: the first is the one painting shows, and all have one size and one pivot,
+        /// so that the thing keeps its place. The campfire alone does.
+        /// </summary>
+        [Test]
+        public void TilesWithFrames_TheirOwnSpriteFirst_OneSizeAndPivot()
+        {
+            var moving = AssetDatabase.FindAssets("t:MapTile", new[] { ArtFolder })
+                .Select(guid => AssetDatabase.LoadAssetAtPath<MapTile>(AssetDatabase.GUIDToAssetPath(guid)))
+                .Where(tile => tile.Frames.Length > 0 || tile.FrameRate != 0f).ToList();
+
+            Assert.That(moving.Select(tile => tile.name), Is.EquivalentTo(new[] { CampfireTile }));
+            foreach (var tile in moving)
+            {
+                Assert.That(tile.FrameRate, Is.Positive, tile.name);
+                Assert.That(tile.Frames, Has.Length.GreaterThan(1).And.Unique.And.No.Null, tile.name);
+                Assert.That(tile.Frames[0], Is.SameAs(tile.sprite), tile.name);
+                Assert.That(tile.Frames.Select(frame => (frame.rect.size, frame.pivot, frame.pixelsPerUnit)).Distinct().Count(), Is.EqualTo(1), $"{tile.name}: one size and pivot");
+            }
+        }
+
+        /// <summary>
+        /// A map's prefab keeps what its moving tiles play as they were when it was last refreshed, so after a change of a tile's
+        /// frames or rate every map painted with it is refreshed and saved. The fires burn in the duke's camp and in the looters'.
+        /// </summary>
+        [Test]
+        public void MovingTiles_StoredAsTheyPlayNow()
+        {
+            var moving = new List<string>();
+            foreach (var location in ShippedLocations())
+            {
+                foreach (var tilemap in location.Map!.GetComponentsInChildren<Tilemap>(true))
+                {
+                    string where = $"{location.name}, {tilemap.name}";
+                    var stored = StoredAnimations(tilemap);
+                    var now = new Dictionary<Vector3Int, TileAnimationData>();
+                    foreach (var (cell, tile) in PaintedTiles(tilemap))
+                    {
+                        var data = default(TileAnimationData);
+                        if (tile is MapTile && tile.GetTileAnimationData(cell, null!, ref data))
+                        {
+                            now.Add(cell, data);
+                            moving.Add($"{location.name} {tile.name}");
+                        }
+                    }
+
+                    Assert.That(stored.Keys, Is.EquivalentTo(now.Keys), where);
+                    foreach (var (cell, data) in now)
+                    {
+                        Assert.That(stored[cell].animatedSprites, Is.EqualTo(data.animatedSprites), $"{where} {cell}");
+                        Assert.That(stored[cell].animationSpeed, Is.EqualTo(data.animationSpeed), $"{where} {cell}");
+                        Assert.That(stored[cell].animationStartTime, Is.EqualTo(data.animationStartTime).Within(1e-5f), $"{where} {cell}");
+                        Assert.That(stored[cell].flags, Is.EqualTo(data.flags), $"{where} {cell}");
+                    }
+                }
+            }
+
+            Assert.That(moving.Distinct(), Is.SupersetOf(new[] { $"outpost {CampfireTile}", $"old_forest {CampfireTile}" }));
+        }
+
+        /// <summary>A prop that covers a unit fades by its color (PropFade): a fire burns on behind it.</summary>
+        [Test]
+        public void Campfire_Faded_BurnsOn()
+        {
+            var faded = new Color(1f, 1f, 1f, 0.4f);
+            var drawn = Object.Instantiate(ShippedLocations().Find(location => location.name == "outpost").Map!);
+            try
+            {
+                var fire = PaintedTiles(drawn.Walls).First(wall => wall.Value.name == CampfireTile).Key;
+                Assert.That(drawn.Walls.GetAnimationFrameCount(fire), Is.EqualTo(CampfireFrames), "precondition");
+
+                drawn.Walls.RemoveTileFlags(fire, TileFlags.LockColor);
+                drawn.Walls.SetColor(fire, faded);
+
+                Assert.That(drawn.Walls.GetColor(fire), Is.EqualTo(faded));
+                Assert.That(drawn.Walls.GetAnimationFrameCount(fire), Is.EqualTo(CampfireFrames));
+            }
+            finally
+            {
+                Object.DestroyImmediate(drawn.gameObject);
+            }
+        }
+
         /// <summary>A meadow frays onto every grass and onto nothing bare, so every ground says which it is.</summary>
         [Test]
         public void GroundTiles_BareButTheGrasses()
         {
             const string advice = "a new ground: set IsBare if nothing grows on it, then list it here";
-            var bare = new[] { "floor_tile", "floor_dark_tile", "floor_light_tile", "road_tile", "dirt_tile", "cobble_tile", "wheat_soil_tile" }.Concat(_placeholders.Water);
-            var grasses = new[] { "grass_a_tile", "grass_b_tile", "grass_c_tile", "grass_leaves_tile", "grass_twigs_tile", "grass_clover_tile", "worn_grass_tile", "grass_dark_tile", "grass_dry_tile" };
+            var bare = new[] { "floor_tile", "floor_dark_tile", "floor_light_tile", "road_tile", "dirt_tile", "cobble_tile", "wheat_soil_tile", "forest_path_tile" }.Concat(_placeholders.Water)
+                .Concat(NamesIn(JObject.Parse(File.ReadAllText(CaveManifestPath))["ground"]!));
+            var grasses = new[]
+            {
+                "grass_a_tile", "grass_b_tile", "grass_c_tile", "grass_leaves_tile", "grass_twigs_tile", "grass_clover_tile", "worn_grass_tile", "grass_dark_tile", "grass_dry_tile",
+                "forest_floor_a_tile", "forest_floor_b_tile", "forest_floor_c_tile", "forest_floor_d_tile", "forest_floor_e_tile", "moss_tile", "forest_clearing_tile",
+            };
             var grounds = AssetDatabase.FindAssets("t:MapTile", new[] { ArtFolder })
                 .Select(guid => AssetDatabase.LoadAssetAtPath<MapTile>(AssetDatabase.GUIDToAssetPath(guid)))
                 .Where(tile => tile.Layer == MapLayer.Ground)
@@ -1169,11 +1275,12 @@ namespace Pit.Tests.Content
             return new int2(ground.Keys.Max(cell => cell.x), ground.Keys.Max(cell => cell.y)) + 1;
         }
 
-        /// <summary>The tiles of everything that grows: the field's plants and the village's two beds.</summary>
+        /// <summary>The tiles of everything that grows: the field's plants, the village's two beds and the old forest's trees and undergrowth.</summary>
         private List<MapTile> PlantTiles()
         {
             var paths = _placeholders.Plants.Select(name => TilesFolder + name)
-                .Concat(new[] { VillageTilesFolder + FlowerBedTile, VillageTilesFolder + GardenTile });
+                .Concat(new[] { VillageTilesFolder + FlowerBedTile, VillageTilesFolder + GardenTile })
+                .Concat(ForestPlants().Select(name => $"{ForestTilesFolder}{name}_tile"));
             var tiles = new List<MapTile>();
             foreach (var path in paths)
             {
@@ -1183,6 +1290,23 @@ namespace Pit.Tests.Content
             }
 
             return tiles;
+        }
+
+        /// <summary>The cave's tiles that lie flat: its rock, a piece a cell, and the objects its manifest says so of.</summary>
+        private IEnumerable<string> FlatInTheCave()
+        {
+            var manifest = JObject.Parse(File.ReadAllText(CaveManifestPath));
+            var flat = ((JObject)manifest["objects"]!).Properties().Where(entry => (string?)entry.Value["layer"] == "Flat").Select(entry => entry.Name + "_tile");
+            return manifest["walls"]!["pieces"]!.Select(piece => (string)piece["name"]! + "_tile").Concat(flat);
+        }
+
+        private IEnumerable<string> NamesIn(JToken group) => ((JObject)group).Properties().Select(entry => entry.Name + "_tile");
+
+        /// <summary>The names of the forest's objects that grow.</summary>
+        private IEnumerable<string> ForestPlants()
+        {
+            var objects = (JObject)JObject.Parse(File.ReadAllText(ForestFolder + "forest.manifest.json"))["objects"]!;
+            return objects.Properties().Select(entry => entry.Name).Where(name => !_stillInTheForest.Any(name.StartsWith));
         }
 
         /// <summary>
@@ -1261,6 +1385,32 @@ namespace Pit.Tests.Content
             }
 
             return reached;
+        }
+
+        /// <summary>What a tilemap of a prefab keeps of its moving tiles, by cell.</summary>
+        private Dictionary<Vector3Int, TileAnimationData> StoredAnimations(Tilemap tilemap)
+        {
+            using var serialized = new SerializedObject(tilemap);
+            var tiles = serialized.FindProperty("m_AnimatedTiles");
+            Assert.That(tiles, Is.Not.Null, "the tilemap keeps its moving tiles under this name");
+            var stored = new Dictionary<Vector3Int, TileAnimationData>();
+            for (int i = 0; i < tiles.arraySize; i++)
+            {
+                var entry = tiles.GetArrayElementAtIndex(i);
+                var cell = entry.FindPropertyRelative("first");
+                var tile = entry.FindPropertyRelative("second");
+                var sprites = tile.FindPropertyRelative("m_AnimatedSprites");
+                var data = new TileAnimationData
+                {
+                    animatedSprites = Enumerable.Range(0, sprites.arraySize).Select(frame => (Sprite)sprites.GetArrayElementAtIndex(frame).objectReferenceValue).ToArray(),
+                    animationSpeed = tile.FindPropertyRelative("m_AnimationSpeed").floatValue,
+                    animationStartTime = tile.FindPropertyRelative("m_AnimationTimeOffset").floatValue,
+                    flags = (TileAnimationFlags)tile.FindPropertyRelative("m_Flags").intValue,
+                };
+                stored.Add(new Vector3Int(cell.FindPropertyRelative("x").intValue, cell.FindPropertyRelative("y").intValue, cell.FindPropertyRelative("z").intValue), data);
+            }
+
+            return stored;
         }
 
         private Dictionary<Vector3Int, TileBase> PaintedTiles(Tilemap tilemap)

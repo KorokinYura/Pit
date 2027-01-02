@@ -5,6 +5,7 @@ using NUnit.Framework;
 using Pit.App;
 using Pit.Commands;
 using Pit.Save;
+using Pit.Sim.Locations;
 using Pit.Sim.Roster;
 using Pit.Tests.Support;
 using UnityEngine;
@@ -335,6 +336,86 @@ namespace Pit.Tests.App
             Assert.That(TakeOne().HasSave, Is.True, "a loaded game");
         }
 
+        /// <summary>The key is spent for good: the entry is written in its own frame, tick or not, and whatever the autosave is set to.</summary>
+        [Test]
+        public void RunStart_SavedInItsFrame_Once([Values(0, 1)] int autosaveMinutes)
+        {
+            var saves = new FakeSaves();
+            _rig.Settings.AutosaveMinutes = autosaveMinutes;
+            var session = Load(saves);
+            Frame(1f, session, isTick: true);
+            Assert.That(saves.Saves, Is.Zero, "precondition");
+
+            StartRun();
+            Frame(2f, session, isTick: true);
+            Assert.That(saves.Saves, Is.EqualTo(1));
+            Frame(3f, session, isTick: true);
+            Frame(4f, session, isTick: false);
+            Assert.That(saves.Saves, Is.EqualTo(1), "one entry, one save");
+
+            StartRun();
+            Frame(5f, session, isTick: true);
+            Assert.That(saves.Saves, Is.EqualTo(2), "the next entry");
+            At(64f, session);
+            Assert.That(saves.Saves, Is.EqualTo(2), "the autosave's timer restarted at the save");
+        }
+
+        [Test]
+        public void RunStart_WriteFailed_PostedOncePerSession_NotTriedEachFrame()
+        {
+            var saves = new FakeSaves { SaveError = new IOException("disk full") };
+            _rig.Settings.AutosaveMinutes = 0;
+            var session = Load(saves);
+
+            StartRun();
+            LogAssert.Expect(LogType.Error, new Regex("saving failed"));
+            Frame(1f, session, isTick: true);
+            var notice = TakeOne();
+            Assert.That((notice.Kind, notice.Reason, notice.Exit), Is.EqualTo((SaveNoticeKind.WriteFailed, "disk full", SaveNoticeExit.None)));
+            At(2f, session);
+            Assert.That(saves.Saves, Is.EqualTo(1), "not tried again each frame");
+
+            StartRun();
+            LogAssert.Expect(LogType.Error, new Regex("saving failed"));
+            Frame(3f, session, isTick: true);
+            Assert.That((saves.Saves, _rig.Notices.IsPending), Is.EqualTo((2, false)), "told once a session");
+        }
+
+        /// <summary>The save of an entry restarts the autosave whole, also one that had waited for a frame without a tick.</summary>
+        [Test]
+        public void RunStart_WhileADueAutosaveWaits_TheNextOneWaitsAgain()
+        {
+            var saves = new FakeSaves();
+            _rig.Settings.AutosaveMinutes = 1;
+            var session = Load(saves);
+            Frame(60f, session, isTick: true);
+            Assert.That(saves.Saves, Is.Zero, "precondition: due, and waiting");
+            StartRun();
+            Frame(60.1f, session, isTick: true);
+            Assert.That(saves.Saves, Is.EqualTo(1), "precondition: the entry");
+
+            Frame(121f, session, isTick: true);
+            Assert.That(saves.Saves, Is.EqualTo(1), "not in the frame of a tick");
+            Frame(121f, session, isTick: false);
+            Assert.That(saves.Saves, Is.EqualTo(2));
+        }
+
+        /// <summary>A due autosave that meets a failed save of an entry waits for its next turn: one failure a frame.</summary>
+        [Test]
+        public void RunStart_WithTheAutosaveDue_OneWrite([Values] bool isFailing)
+        {
+            var saves = new FakeSaves { SaveError = isFailing ? new IOException("disk full") : null };
+            _rig.Settings.AutosaveMinutes = 1;
+            var session = Load(saves);
+
+            StartRun();
+            LogAssert.ignoreFailingMessages = isFailing;
+            Frame(60f, session, isTick: false);
+            LogAssert.ignoreFailingMessages = false;
+
+            Assert.That(saves.Saves, Is.EqualTo(1));
+        }
+
         [Test]
         public void GameWithoutACharacter_NeverWritten_LeavingItIsNoFailure()
         {
@@ -368,6 +449,12 @@ namespace Pit.Tests.App
             LogAssert.ignoreFailingMessages = false;
             Assert.That(_rig.Status.IsDone, Is.True, "precondition: loaded");
             return session;
+        }
+
+        /// <summary>As BossRuns leaves it behind in the coming tick.</summary>
+        private void StartRun()
+        {
+            _sim.SetSingleton(new LastRunStart { Tick = _sim.GetSingleton<LastRunStart>().Tick + 1 });
         }
 
         /// <summary>Two frames at this time: one with a simulation tick, then one without (where a due autosave writes).</summary>

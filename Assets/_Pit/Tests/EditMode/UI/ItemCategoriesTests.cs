@@ -55,6 +55,7 @@ namespace Pit.Tests.UI
                 Assert.That(found == ItemCategory.Other, Is.EqualTo(kind == ItemKind.Trophy), $"{kind}: only trophies are Other");
             }
 
+            Assert.That(_categories.Categorize(ItemKind.BossKey, EquipmentType.None), Is.EqualTo(ItemCategory.Materials));
             Assert.That(_categories.Categorize(ItemKind.Equipment, EquipmentType.OneHandedWeapon), Is.EqualTo(ItemCategory.Weapons));
             Assert.That(_categories.Categorize(ItemKind.Equipment, EquipmentType.TwoHandedWeapon), Is.EqualTo(ItemCategory.Weapons));
             Assert.That(_categories.Categorize(ItemKind.Equipment, EquipmentType.Shield), Is.EqualTo(ItemCategory.Armor));

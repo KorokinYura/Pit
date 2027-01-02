@@ -25,7 +25,7 @@ FOOT = 16  # a plant's foot, its pivot, above its sprite's bottom
 # The farthest the shader bends a plant at full wind strength (1), to the right and to the left, and the most its flutter
 # reaches, in shares of G. The light wind is about 0.4 of it.
 BEND_RIGHT, BEND_LEFT, FLUTTER_PEAK = 2.0, 0.6, 1.5
-FIELD, VILLAGE = "Placeholders", "Village/Objects"
+FIELD, VILLAGE, FOREST = "Placeholders", "Village/Objects", "Forest"
 
 # Trees and bushes bend as one: the top's sway at bend 1 and the leaves' flutter in art pixels, and the height above the
 # foot where the leaves begin.
@@ -35,6 +35,19 @@ TREES = {
 }
 # Low plants are several stalks, each standing on its own spot: the tallest stalk's sway and flutter at its tip.
 STALKS = {"fern": (2.5, 0.6), "tall_grass": (3.0, 0.0), "flowers_red": (2.2, 0.0), "flowers_yellow": (2.2, 0.0)}
+# The old forest's, which stand in a folder of their own.
+FOREST_TREES = {
+    **{f"old_oak_{letter}": (4.2, 1.4, 92) for letter in "abcdef"}, **{f"beech_{letter}": (5.4, 1.5, 100) for letter in "abc"},
+    **{f"spruce_{letter}": (5.6, 0.9, 20) for letter in "abc"}, "young_spruce": (3.4, 0.9, 10),
+    **{f"old_birch_{letter}": (6.0, 1.6, 78) for letter in "ab"}, **{f"rowan_{letter}": (4.0, 1.3, 52) for letter in "ab"},
+    **{f"hazel_{letter}": (2.6, 1.2, 18) for letter in "ab"}, **{f"snag_{letter}": (0.8, 0.0, 0) for letter in "ab"},
+}
+# A plant here is one clump, its leaves joined, so it bends as one from its foot.
+FOREST_PLANTS = {
+    **{f"big_fern_{letter}": (2.4, 0.7, 5) for letter in "abcd"}, **{f"{name}_{letter}": sway for letter in "ab" for name, sway in (
+        ("bracken", (2.4, 0.7, 5)), ("burdock", (1.4, 0.5, 6)), ("nettles", (2.4, 0.7, 6)), ("brambles", (1.0, 0.6, 6)), ("foxglove", (2.8, 0.5, 10)),
+        ("lilies", (1.6, 0.5, 4)), ("blueberries", (0.8, 0.5, 4)), ("sedge", (3.0, 0.4, 6)))},
+}
 # In a bed only what grows moves: its sway and flutter; the stones and the soil around it stand still.
 BEDS = {"flower_bed": (1.3, 0.6), "garden_row": (0.8, 0.6)}
 # From the root to the tip, the flat grass's own greens.
@@ -173,16 +186,17 @@ def read(art_root, folder, name):
 
 
 def write(art_root):
-    for folder in (FIELD, VILLAGE):
+    for folder in (FIELD, VILLAGE, FOREST):
         os.makedirs(f"{art_root}/{folder}", exist_ok=True)
 
     def save(folder, name, rgba, sway, flutter):
         mask(name, rgba, sway, flutter).save(f"{art_root}/{folder}/{name}_sway.png")
 
-    for name, (sway, leaf, leaves_from) in TREES.items():
-        rgba = read(art_root, FIELD, name)
+    for folder, name, (sway, leaf, leaves_from) in [*((FIELD, *tree) for tree in TREES.items()),
+                                                    *((FOREST, *plant) for plant in (FOREST_TREES | FOREST_PLANTS).items())]:
+        rgba = read(art_root, folder, name)
         # The shadow on the ground is see-through; it lies at the foot, where nothing moves.
-        save(FIELD, name, rgba, *tree_sway(rgba[..., 3] > 250, rgba.shape[0] - FOOT - 1, sway, leaf, leaves_from))
+        save(folder, name, rgba, *tree_sway(rgba[..., 3] > 250, rgba.shape[0] - FOOT - 1, sway, leaf, leaves_from))
     for name, (sway, leaf) in STALKS.items():
         rgba = read(art_root, FIELD, name)
         save(FIELD, name, rgba, *stalk_sway(rgba[..., 3] > 250, sway, leaf))

@@ -107,6 +107,15 @@ namespace Pit.Sim.Roster
         public Entity Passage;
     }
 
+    /// <summary>
+    /// Takes a group whose run in a boss location has ended back to where it came from through a passage (UsePassageSystem); made
+    /// by BossRunSystem while somebody is alive. Everybody else gets a RecallGroupRequest.
+    /// </summary>
+    public struct LeaveRunRequest : IComponentData
+    {
+        public Entity Group;
+    }
+
     /// <summary>Entity.Null switches to the hub view.</summary>
     public struct ObserveGroupRequest : IComponentData
     {

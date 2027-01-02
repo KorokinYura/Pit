@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 27a07e22c89628d4190b58c58c183bc2, type: 3}
+  m_Name: winter_coats
+  m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.QuestAsset
+  DisplayName: Winter coats
+  Description: The cutters sleep on the ground, and the nights are getting cold. Bring bear hides.
+  Giver: {fileID: 11400000, guid: 37367f17044341a4bb0dcb44803e243d, type: 2}
+  OfferLines:
+  - Coats are on Odo's list. So is everything else.
+  MetLines: []
+  DoneLines:
+  - These will do. Thank you.
+  Objectives:
+  - Kind: 10
+    Enemy: {fileID: 0}
+    Location: {fileID: 0}
+    Item: {fileID: 11400000, guid: a307851be1b14fa448a9405285b89b41, type: 2}
+    Npc: {fileID: 0}
+    Count: 5
+  Requires: {fileID: 11400000, guid: e345b4a7908748e98a98b87d69853ee2, type: 2}
+  RequiredLevel: 9
+  IsRepeatable: 0
+  IsTraining: 0
+  IsRetired: 0
+  RewardGold: 400
+  RewardActiveCharacterSlots: 0
+  RewardFreeHires: 0
+  RewardItems:
+  - Item: {fileID: 11400000, guid: 08e9df5245f6482cad0a0625afcf1ec0, type: 2}
+    Count: 1
+  OpensLocations: []
