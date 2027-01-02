@@ -101,7 +101,7 @@ namespace Pit.Tests.Save
                 Assert.That(worn[slot].ItemId, Is.EqualTo(new ContentId(item)), item);
             }
 
-            Assert.That(default(SetPieces).Deal(worn, ref baked).CountOf(new ContentId("cloth_set")), Is.EqualTo(4));
+            Assert.That(default(SetPieces).Read(worn, ref baked).CountOf(new ContentId("cloth_set")), Is.EqualTo(4));
         }
 
         /// <summary>Before its first tick a loaded character shows its own level's stats with bare hands, the level's percent of both attacks and both defenses too.</summary>

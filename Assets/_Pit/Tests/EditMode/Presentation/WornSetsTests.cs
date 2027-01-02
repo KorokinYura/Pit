@@ -8,7 +8,7 @@ using Unity.Entities;
 namespace Pit.Tests.Presentation
 {
     /// <summary>
-    /// The set pieces a character wears, as the item card shows them (Plan 06 M2 Task 6): what each counts for, the counts, the
+    /// The set pieces a character wears, as the item card shows them (Plan 06 M2 Task 6): which are worn, the counts, the
     /// reached steps and the set an item shows are the simulation's rule's (SetPieces), read from the equipment.
     /// </summary>
     public sealed class WornSetsTests
@@ -40,8 +40,8 @@ namespace Pit.Tests.Presentation
             var sets = Read();
 
             Assert.That(sets.IsRead, Is.True);
-            Assert.That((sets.IsCounted(_clothSet, new ContentId("cloth_hood")), sets.IsCounted(_clothSet, new ContentId("cloth_armor"))), Is.EqualTo((true, true)));
-            Assert.That((sets.IsCounted(_clothSet, new ContentId("cloth_gloves")), sets.IsCounted(_clothSet, new ContentId("cloth_boots"))), Is.EqualTo((false, false)));
+            Assert.That((sets.IsWorn(new ContentId("cloth_hood")), sets.IsWorn(new ContentId("cloth_armor"))), Is.EqualTo((true, true)));
+            Assert.That((sets.IsWorn(new ContentId("cloth_gloves")), sets.IsWorn(new ContentId("cloth_boots"))), Is.EqualTo((false, false)));
             Assert.That(sets.CountOf(_clothSet), Is.EqualTo(2));
             Assert.That((sets.IsReached(_clothSet, 0), sets.IsReached(_clothSet, 1)), Is.EqualTo((true, false)), "2 pieces, not 4");
         }
@@ -73,6 +73,29 @@ namespace Pit.Tests.Presentation
             Assert.That(sets.IsReached(_clothSet, 0), Is.False);
             Assert.That(sets, Is.Not.EqualTo(default(WornSets)), "read, though empty");
             Assert.That(default(WornSets).IsRead, Is.False, "no one's");
+        }
+
+        /// <summary>Of two sets that share worn pieces both count them, but only the one that gives its bonuses has a step reached.</summary>
+        [Test]
+        public void SetsSharingWornPieces_BothCount_OneReached()
+        {
+            using var sim = new SimTestWorld(new ShippedContent().Create(), decisions: false);
+            var hero = sim.Hire("Bran", "warrior");
+            TakeOffAll(sim, hero);
+            var layout = default(EquipmentLayout);
+            sim.Equip(hero, "greywatch_cap", layout.SlotOf(EquipmentSlotKind.Helmet));
+            sim.Equip(hero, "greywatch_robe", layout.SlotOf(EquipmentSlotKind.Armor));
+            sim.Equip(hero, "greywatch_gloves", layout.SlotOf(EquipmentSlotKind.Gloves));
+            sim.Equip(hero, "greywatch_boots", layout.SlotOf(EquipmentSlotKind.Boots));
+
+            var sets = Read(sim, hero);
+
+            var robe = new ContentId("greywatch_robe_set");
+            var light = new ContentId("greywatch_leathers_set");
+            Assert.That((sets.CountOf(robe), sets.CountOf(light)), Is.EqualTo((3, 3)));
+            Assert.That((sets.IsReached(robe, 0), sets.IsReached(robe, 1)), Is.EqualTo((true, false)));
+            Assert.That((sets.IsReached(light, 0), sets.IsReached(light, 1)), Is.EqualTo((false, false)), "the robe set gives them");
+            Assert.That((SetOf(sim, sets, "greywatch_gloves"), SetOf(sim, sets, "greywatch_cap")), Is.EqualTo((robe, light)));
         }
 
         /// <summary>Another body armor can change the set that shared gloves show, also when no set's piece is worn: never the same read.</summary>

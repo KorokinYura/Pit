@@ -142,8 +142,8 @@ namespace Pit.Sim.Content
         }
 
         /// <summary>
-        /// Sets that share an item each have a body armor, of different types: a worn shared piece counts for one of them, and the
-        /// worn armor's type breaks the ties (SetPieces).
+        /// Sets that share an item each have a body armor, of different types, and the same first step: of those with a worn piece in
+        /// common one gives its bonuses, and the worn armor's type, which breaks the ties (SetPieces), never decides the shared pieces' own.
         /// </summary>
         private void RejectBadSharing(SetDefinition set, SetDefinition other, string item, List<ItemDefinition> items)
         {
@@ -153,6 +153,24 @@ namespace Pit.Sim.Content
             {
                 throw new ArgumentOutOfRangeException(nameof(set), $"Set '{set.Key}' (body armor: {armor}) lists '{item}', which is in set '{other.Key}' (body armor: {otherArmor}) too; sets that share an item need a body armor each, of different types.");
             }
+
+            // A set without steps is refused when it is built.
+            if (set.Steps.Count > 0 && other.Steps.Count > 0 && !IsSameStep(set.Steps[0], other.Steps[0]))
+            {
+                throw new ArgumentOutOfRangeException(nameof(set), $"Set '{set.Key}' lists '{item}', which is in set '{other.Key}' too, but their first steps differ; sets that share an item have the same one, pieces and modifiers.");
+            }
+        }
+
+        private bool IsSameStep(SetStepDefinition step, SetStepDefinition other)
+        {
+            bool isSame = step.Pieces == other.Pieces && step.Modifiers.Count == other.Modifiers.Count;
+            for (int i = 0; isSame && i < step.Modifiers.Count; i++)
+            {
+                var (modifier, otherModifier) = (step.Modifiers[i], other.Modifiers[i]);
+                isSame = modifier.Stat == otherModifier.Stat && modifier.Flat == otherModifier.Flat && modifier.Percent == otherModifier.Percent;
+            }
+
+            return isSame;
         }
 
         /// <summary>The type of the set's body armor; None for a set without one.</summary>

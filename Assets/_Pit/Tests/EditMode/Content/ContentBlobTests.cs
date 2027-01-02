@@ -4414,7 +4414,7 @@ namespace Pit.Tests.Content
             Assert.That(content.Items[content.FindItem(new ContentId("plate"))].SetIds.ToArray(), Is.EqualTo(new[] { new ContentId("heavy_set") }));
         }
 
-        /// <summary>Sets that share an item each have a body armor, of different types, which decide whom the item counts for; an armor itself is never shared.</summary>
+        /// <summary>Sets that share an item each have a body armor, of different types, which break the ties between them; an armor itself is never shared.</summary>
         [Test]
         public void Build_SharedItem_WithoutArmorsOfDifferentTypes_Throws()
         {
@@ -4433,6 +4433,29 @@ namespace Pit.Tests.Content
                 AddSet(definitions, "second_set", second);
                 Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>()
                     .With.Message.Contains("'second_set'").And.Message.Contains("'first_set'").And.Message.Contains($"'{item}'"), string.Join(", ", second));
+            }
+        }
+
+        /// <summary>Sets that share an item have the same first step, pieces and modifiers, so that the shared pieces give the same whichever set counts them.</summary>
+        [Test]
+        public void Build_SharedItem_FirstStepsDiffer_Throws()
+        {
+            var changes = new (string Name, Action<SetStepDefinition> Apply)[]
+            {
+                ("pieces", step => step.Pieces = 2),
+                ("stat", step => step.Modifiers[0] = new StatModifier { Stat = StatType.MaxHp, Flat = 1 }),
+                ("flat", step => step.Modifiers[0] = new StatModifier { Stat = StatType.Defense, Flat = 2 }),
+                ("percent", step => step.Modifiers[0] = new StatModifier { Stat = StatType.Defense, Flat = 1, Percent = 1 }),
+                ("one more", step => step.Modifiers.Add(new StatModifier { Stat = StatType.MaxHp, Flat = 1 })),
+            };
+
+            foreach (var (name, apply) in changes)
+            {
+                var definitions = WithSharedGloves();
+                AddSet(definitions, "robe_set", "cloth_hood", "cloth_armor", "gloves");
+                apply(AddSet(definitions, "light_set", "leather_cap", "jerkin", "gloves").Steps[0]);
+                Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>()
+                    .With.Message.Contains("'robe_set'").And.Message.Contains("'light_set'").And.Message.Contains("first step"), name);
             }
         }
 

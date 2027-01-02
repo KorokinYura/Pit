@@ -24,9 +24,6 @@ MonoBehaviour:
     - Stat: 20
       Flat: 11
       Percent: 0
-    - Stat: 0
-      Flat: 10
-      Percent: 0
   - Pieces: 4
     Modifiers:
     - Stat: 20

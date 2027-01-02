@@ -7,8 +7,8 @@ using Unity.Entities;
 namespace Pit.Presentation.Items
 {
     /// <summary>
-    /// The set pieces a character wears, as the item card shows them (Plan 06 M2 Task 6): which set each counts for, how many
-    /// count for a set, which steps are reached and which of its sets an item shows, all asked of the simulation's rule
+    /// The set pieces a character wears, as the item card shows them (Plan 06 M2 Task 6): which are worn, how many of a set,
+    /// which steps are reached and which of its sets an item shows, all asked of the simulation's rule
     /// (SetPieces), so the interface counts nothing. The default value is read from no one: an item of no one's (a stash's, a
     /// shop's), whose card counts the selected character's instead.
     /// </summary>
@@ -18,7 +18,7 @@ namespace Pit.Presentation.Items
         private const int MaxSteps = 32;
 
         // The worn body armor's type is in it too: another one can change the set an item shows with no other piece changed.
-        private readonly DealtPieces _pieces;
+        private readonly WornSetPieces _pieces;
         // Only of the sets with a reached step: at most four, as the pieces.
         private readonly FixedList64Bytes<ReachedSteps> _reached;
 
@@ -27,16 +27,15 @@ namespace Pit.Presentation.Items
         {
             var rule = default(SetPieces);
             IsRead = true;
-            _pieces = rule.Deal(worn.AsNativeArray(), ref content);
+            _pieces = rule.Read(worn.AsNativeArray(), ref content);
             _reached = default;
             for (int i = 0; i < content.Sets.Length && _reached.Length < _reached.Capacity; i++)
             {
                 ref var set = ref content.Sets[i];
-                int count = _pieces.CountOf(set.Id);
                 int reached = 0;
                 for (int step = 0; step < set.Steps.Length && step < MaxSteps; step++)
                 {
-                    reached |= rule.IsReached(ref set.Steps[step], count) ? 1 << step : 0;
+                    reached |= rule.IsReached(ref set, step, _pieces) ? 1 << step : 0;
                 }
 
                 if (reached != 0)
@@ -49,16 +48,16 @@ namespace Pit.Presentation.Items
         /// <summary>Read from a character, even one wearing no set piece; false for the default value.</summary>
         public bool IsRead { get; }
 
-        /// <summary>Whether an item is worn and counts for this set (an enhanced one counts as its template).</summary>
-        public bool IsCounted(ContentId set, ContentId item) => !set.IsNone && _pieces.SetOf(item) == set;
+        /// <summary>Whether an item is a worn set piece (an enhanced one counts as its template).</summary>
+        public bool IsWorn(ContentId item) => _pieces.IsWorn(item);
 
-        /// <summary>How many worn pieces count for the set.</summary>
+        /// <summary>How many of the set's pieces are worn.</summary>
         public int CountOf(ContentId set) => _pieces.CountOf(set);
 
         /// <summary>The one of its sets an item shows, worn or not (SetPieces.ShownSetOf); none for an item of no set.</summary>
         public ContentId SetOf(ref ItemBlob item, ref ContentBlob content) => default(SetPieces).ShownSetOf(ref item, _pieces, ref content);
 
-        /// <summary>Whether the set's step, by its index in the set's steps, is reached.</summary>
+        /// <summary>Whether the set's step, by its index in the set's steps, is reached; none of a set that leaves its bonuses to another (SetPieces).</summary>
         public bool IsReached(ContentId set, int step)
         {
             int steps = 0;

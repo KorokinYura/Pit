@@ -6,26 +6,31 @@ using Unity.Collections;
 namespace Pit.Sim.Items
 {
     /// <summary>
-    /// Armor set bonuses (Yura, 2026-12-20/21; Plan 06 M2): every worn piece counts for exactly one set, and every step whose
-    /// piece count is at most the set's count is reached and adds its modifiers. An item can be in several sets (a step's
-    /// gloves and boots), so that two pieces of one set and two of another give both their bonuses (Yura). The one place of that rule:
-    /// PermanentStats adds the reached steps through it, and the item card and the tooltip ask it too (WornSets).
+    /// Armor set bonuses (Yura, 2026-12-20/21; Plan 06 M2): every step whose piece count is at most the number of the set's worn
+    /// pieces is reached and adds its modifiers. An item can be in several sets (a step's gloves and boots) and counts in each, but
+    /// of the sets that share a worn piece only one gives its bonuses: two pieces of different sets give none (Yura). The one place of
+    /// that rule: PermanentStats adds the reached steps through it, and the item card and the tooltip ask it too (WornSets).
     /// <c>default(SetPieces)</c> is enough to call it.
     /// </summary>
     public struct SetPieces
     {
-        /// <summary>Adds the modifiers of every reached step of every set, once (tagged with the set by the bake).</summary>
+        /// <summary>A rank counts the pieces in steps of this, above every ArmorType, which ranks the sets of a count.</summary>
+        private const int RankOfAPiece = 2 * (int)ArmorType.Heavy;
+        /// <summary>Above the rank of any count.</summary>
+        private const int RankOfGiving = 1 << 16;
+
+        /// <summary>Adds the modifiers of every reached step, once (tagged with the set by the bake).</summary>
         public void AddReachedSteps(NativeList<StatModifier> modifiers, NativeArray<EquipmentSlot> equipment, ref ContentBlob content)
         {
-            var dealt = Deal(equipment, ref content);
+            var worn = Read(equipment, ref content);
             for (int i = 0; i < content.Sets.Length; i++)
             {
                 ref var set = ref content.Sets[i];
-                int count = dealt.CountOf(set.Id);
                 for (int s = 0; s < set.Steps.Length; s++)
                 {
                     ref var step = ref set.Steps[s];
-                    for (int m = 0; IsReached(ref step, count) && m < step.Modifiers.Length; m++)
+                    bool isReached = IsReached(ref set, s, worn);
+                    for (int m = 0; isReached && m < step.Modifiers.Length; m++)
                     {
                         modifiers.Add(step.Modifiers[m]);
                     }
@@ -34,87 +39,121 @@ namespace Pit.Sim.Items
         }
 
         /// <summary>
-        /// Deals every worn piece to a set: a piece of one set to it, then the shared ones in slot order. An item missing from
-        /// content or of no set is left out.
+        /// The worn set pieces and their sets. The sets are taken best first (<see cref="RankOf"/>), and one gives its bonuses unless
+        /// it shares a worn piece with one that already does. An item missing from content or of no set is left out.
         /// </summary>
-        public DealtPieces Deal(NativeArray<EquipmentSlot> equipment, ref ContentBlob content)
+        public WornSetPieces Read(NativeArray<EquipmentSlot> equipment, ref ContentBlob content)
         {
-            var own = new DealtPieces(default(SkillRequirements).GearOf(equipment, ref content).Worn);
+            var worn = new WornSetPieces(default(SkillRequirements).GearOf(equipment, ref content).Worn);
             for (int slot = 0; slot < equipment.Length; slot++)
             {
                 int item = equipment[slot].IsEmpty ? -1 : content.FindItem(equipment[slot].ItemId);
-                if (item >= 0 && content.Items[item].SetIds.Length == 1)
+                if (item >= 0 && content.Items[item].SetIds.Length > 0)
                 {
-                    own.Add(content.Items[item].Id, content.Items[item].SetIds[0]);
+                    worn.AddPiece(content.Items[item].Id);
                 }
             }
 
-            var dealt = own;
-            for (int slot = 0; slot < equipment.Length; slot++)
+            for (int i = 0; i < content.Sets.Length; i++)
             {
-                int item = equipment[slot].IsEmpty ? -1 : content.FindItem(equipment[slot].ItemId);
-                if (item >= 0 && content.Items[item].SetIds.Length > 1)
+                int best = FindBestLeft(worn, ref content);
+                if (best < 0)
                 {
-                    dealt.Add(content.Items[item].Id, PickShared(ref content.Items[item], own, dealt, ref content));
+                    break;
                 }
+
+                ref var set = ref content.Sets[best];
+                worn.AddSet(set.Id, CountWorn(ref set, worn), givesBonuses: !SharesWithGiving(ref set, worn, ref content));
             }
 
-            return dealt;
+            return worn;
         }
 
         /// <summary>
-        /// The one set an item shows: a worn one's is the one it counts for, any other's the one of its sets with the most
-        /// counted pieces, a tie broken as in the dealing; none for an item of no set.
+        /// The one set an item shows: the one of its sets that gives its bonuses, else the best (<see cref="RankOf"/>); none for an
+        /// item of no set.
         /// </summary>
-        public ContentId ShownSetOf(ref ItemBlob item, in DealtPieces dealt, ref ContentBlob content)
+        public ContentId ShownSetOf(ref ItemBlob item, in WornSetPieces worn, ref ContentBlob content)
         {
-            var pick = new SetPick { Set = dealt.SetOf(item.Id), Rank = int.MaxValue };
+            var shown = default(ContentId);
+            int shownRank = -1;
             for (int i = 0; i < item.SetIds.Length; i++)
             {
                 ref var set = ref content.Sets[content.FindSet(item.SetIds[i])];
-                pick.Offer(set.Id, dealt.CountOf(set.Id), isOfWornType: set.Armor == dealt.Armor);
-            }
-
-            return pick.Set;
-        }
-
-        /// <summary>Whether the step counts at this many worn pieces of its set.</summary>
-        public bool IsReached(ref SetStepBlob step, int worn)
-        {
-            return step.Pieces <= worn;
-        }
-
-        /// <summary>
-        /// The set a shared piece counts for: of those with a worn piece of their own the one with the fewest pieces so far, so
-        /// that they even out; without such a set no count tells, and every shared piece goes to the same one.
-        /// </summary>
-        private ContentId PickShared(ref ItemBlob item, in DealtPieces own, in DealtPieces dealt, ref ContentBlob content)
-        {
-            var pick = default(SetPick);
-            for (int i = 0; i < item.SetIds.Length; i++)
-            {
-                ref var set = ref content.Sets[content.FindSet(item.SetIds[i])];
-                int rank = own.CountOf(set.Id) > 0 ? -dealt.CountOf(set.Id) : int.MinValue;
-                pick.Offer(set.Id, rank, isOfWornType: set.Armor == dealt.Armor);
-            }
-
-            return pick.Set;
-        }
-
-        /// <summary>The best of an item's sets, offered by armor type (ItemBlob.SetIds): at a tie the one of the worn body armor's type, then the first.</summary>
-        private struct SetPick
-        {
-            public ContentId Set;
-            public int Rank;
-
-            public void Offer(ContentId set, int rank, bool isOfWornType)
-            {
-                if (Set.IsNone || rank > Rank || (rank == Rank && isOfWornType))
+                int rank = RankOf(ref set, worn.CountOf(set.Id), worn.Armor) + (worn.GivesBonuses(set.Id) ? RankOfGiving : 0);
+                if (rank > shownRank)
                 {
-                    Set = set;
-                    Rank = rank;
+                    shown = set.Id;
+                    shownRank = rank;
                 }
             }
+
+            return shown;
+        }
+
+        /// <summary>Whether the set's step, by its index, adds its modifiers.</summary>
+        public bool IsReached(ref SetBlob set, int step, in WornSetPieces worn)
+        {
+            return set.Steps[step].Pieces <= worn.CountOf(set.Id) && worn.GivesBonuses(set.Id);
+        }
+
+        /// <summary>The best set with worn pieces that isn't counted yet; -1 when none is left.</summary>
+        private int FindBestLeft(in WornSetPieces worn, ref ContentBlob content)
+        {
+            int best = -1;
+            int bestRank = -1;
+            for (int i = 0; i < content.Sets.Length; i++)
+            {
+                ref var set = ref content.Sets[i];
+                int count = CountWorn(ref set, worn);
+                int rank = RankOf(ref set, count, worn.Armor);
+                if (count > 0 && worn.CountOf(set.Id) == 0 && rank > bestRank)
+                {
+                    best = i;
+                    bestRank = rank;
+                }
+            }
+
+            return best;
+        }
+
+        /// <summary>More worn pieces rank higher; at a tie the set of the worn body armor's type, then robe, light, heavy.</summary>
+        private int RankOf(ref SetBlob set, int count, ArmorType worn)
+        {
+            return (count * RankOfAPiece) + (set.Armor == worn ? RankOfAPiece - 1 : (int)ArmorType.Heavy - (int)set.Armor);
+        }
+
+        private int CountWorn(ref SetBlob set, in WornSetPieces worn)
+        {
+            int count = 0;
+            for (int i = 0; i < set.ItemIds.Length; i++)
+            {
+                count += worn.IsWorn(set.ItemIds[i]) ? 1 : 0;
+            }
+
+            return count;
+        }
+
+        private bool SharesWithGiving(ref SetBlob set, in WornSetPieces worn, ref ContentBlob content)
+        {
+            for (int i = 0; i < set.ItemIds.Length; i++)
+            {
+                if (!worn.IsWorn(set.ItemIds[i]))
+                {
+                    continue;
+                }
+
+                ref var item = ref content.Items[content.FindItem(set.ItemIds[i])];
+                for (int s = 0; s < item.SetIds.Length; s++)
+                {
+                    if (worn.GivesBonuses(item.SetIds[s]))
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
         }
     }
 }

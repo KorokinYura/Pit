@@ -7,9 +7,9 @@ namespace Pit.UI.Common
 {
     /// <summary>
     /// What an armor piece's text says of its set (Yura's reference, 2026-12-20, answer 10): the tooltip's one line "Cloth
-    /// set (2/4)", and the card's block, the set's pieces (those that count for it in <see cref="UiConfig.SetLitColor"/>, the
+    /// set (2/4)", and the card's block, the set's pieces (those worn in <see cref="UiConfig.SetLitColor"/>, the
     /// others in <see cref="UiConfig.SetDimColor"/>) and its steps ("2 pieces: Physical defense +1", reached ones lit). Which of an
-    /// item's sets it shows, which pieces count for it, the count and the reached steps are the simulation's rule's, over the gear of
+    /// item's sets it shows, which pieces are worn, the count and the reached steps are the simulation's rule's, over the gear of
     /// the snapshot (<see cref="WornSets"/>); the steps' texts are <see cref="ContentFacts.SetSteps"/>, in the baked order that the
     /// reached steps' indices follow, and a set's pieces are the baked content's too (<see cref="ContentFacts.SetPieces"/>); the
     /// assets give only the names. This only writes them, into a text that reads markup, the content's words inside noparse. It
@@ -65,7 +65,7 @@ namespace Pit.UI.Common
             for (int i = 0; i < pieces.Count; i++)
             {
                 var piece = pieces[i];
-                NewLine(text).Append(worn.IsCounted(set, piece) ? _lit : _dim).Append(Indent);
+                NewLine(text).Append(worn.IsWorn(piece) ? _lit : _dim).Append(Indent);
                 default(RawText).Append(text, _assets.ItemName(piece)).Append(EndColor);
             }
 

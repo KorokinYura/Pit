@@ -471,8 +471,8 @@ namespace Pit.Sim.Content
 
     /// <summary>
     /// An armor set (Plan 06 M2): two or more of a helmet, an armor, gloves and boots, and its steps in ascending piece counts;
-    /// every step whose <see cref="SetStepDefinition.Pieces"/> is at most the number of worn pieces that count for the set adds its
-    /// modifiers. Sets that share an item have a body armor each, of different types.
+    /// every step whose <see cref="SetStepDefinition.Pieces"/> is at most the number of its worn pieces adds its modifiers;
+    /// of sets with a worn piece in common only one's do. Sets that share an item have a body armor each, of different types, and the same first step.
     /// </summary>
     public sealed class SetDefinition
     {

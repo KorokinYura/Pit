@@ -1336,10 +1336,10 @@ namespace Pit.Tests.Content
 
         /// <summary>
         /// cloth_set of the first step's robe, and for each later step a set for each armor type, of its helmet and armor and the step's gloves
-        /// and boots, with bonuses of its own for two and for four pieces, which grow with the step (trial numbers).
+        /// and boots, with one bonus for two pieces in all three and one of its own for four, which grow with the step (trial numbers).
         /// </summary>
         [Test]
-        public void ShippedArmorSets_OneAnArmorType_BonusesOfItsOwn()
+        public void ShippedArmorSets_OneAnArmorType_TheirBonuses()
         {
             using var blob = BuildShipped();
             ref var content = ref blob.Value;
@@ -1348,22 +1348,22 @@ namespace Pit.Tests.Content
                 ("cloth_set", new[] { "cloth_hood", "cloth_armor", "cloth_gloves", "cloth_boots" },
                     new[] { (StatType.Defense, 10, 0) }, new[] { (StatType.MagicDefense, 10, 0), (StatType.MaxHp, 10, 0) }),
                 ("militia_robe_set", new[] { "militia_hood", "militia_robe", "militia_gloves", "militia_boots" },
-                    new[] { (StatType.Defense, 11, 0), (StatType.MaxMana, 10, 0) },
+                    new[] { (StatType.Defense, 11, 0) },
                     new[] { (StatType.Defense, 9, 0), (StatType.MagicDefense, 11, 0), (StatType.MaxHp, 12, 0), (StatType.CastSpeed, 0, 5) }),
                 ("boarhide_set", new[] { "boarhide_cap", "boarhide_armor", "militia_gloves", "militia_boots" },
-                    new[] { (StatType.Defense, 11, 0), (StatType.BasicCritChance, 20, 0) },
-                    new[] { (StatType.Defense, 9, 0), (StatType.MaxHp, 12, 0), (StatType.AttackSpeed, 0, 5) }),
+                    new[] { (StatType.Defense, 11, 0) },
+                    new[] { (StatType.Defense, 9, 0), (StatType.MaxHp, 12, 0), (StatType.AttackSpeed, 0, 5), (StatType.BasicCritChance, 20, 0) }),
                 ("militia_armor_set", new[] { "militia_helmet", "militia_armor", "militia_gloves", "militia_boots" },
-                    new[] { (StatType.Defense, 11, 0), (StatType.MaxHp, 10, 0) },
+                    new[] { (StatType.Defense, 11, 0) },
                     new[] { (StatType.Defense, 9, 0), (StatType.MaxHp, 20, 0), (StatType.DebuffResist, 5, 0) }),
                 ("greywatch_robe_set", new[] { "greywatch_hood", "greywatch_robe", "greywatch_gloves", "greywatch_boots" },
-                    new[] { (StatType.Defense, 12, 0), (StatType.MaxMana, 15, 0) },
+                    new[] { (StatType.Defense, 12, 0) },
                     new[] { (StatType.Defense, 10, 0), (StatType.MagicDefense, 12, 0), (StatType.MaxHp, 15, 0), (StatType.CastSpeed, 0, 6) }),
                 ("greywatch_leathers_set", new[] { "greywatch_cap", "greywatch_leathers", "greywatch_gloves", "greywatch_boots" },
-                    new[] { (StatType.Defense, 12, 0), (StatType.BasicCritChance, 30, 0) },
-                    new[] { (StatType.Defense, 10, 0), (StatType.MaxHp, 15, 0), (StatType.AttackSpeed, 0, 6) }),
+                    new[] { (StatType.Defense, 12, 0) },
+                    new[] { (StatType.Defense, 10, 0), (StatType.MaxHp, 15, 0), (StatType.AttackSpeed, 0, 6), (StatType.BasicCritChance, 30, 0) }),
                 ("greywatch_armor_set", new[] { "greywatch_helmet", "greywatch_armor", "greywatch_gloves", "greywatch_boots" },
-                    new[] { (StatType.Defense, 12, 0), (StatType.MaxHp, 12, 0) },
+                    new[] { (StatType.Defense, 12, 0) },
                     new[] { (StatType.Defense, 10, 0), (StatType.MaxHp, 25, 0), (StatType.DebuffResist, 6, 0) }),
             };
 

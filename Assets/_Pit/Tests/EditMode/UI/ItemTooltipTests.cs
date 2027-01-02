@@ -308,11 +308,11 @@ namespace Pit.Tests.UI
             Assert.That(Tooltip.Description.gameObject.activeSelf, Is.False, "no set, no stats");
         }
 
-        /// <summary>Gloves in several sets say the one they count for on their wearer, the robe's for no one's.</summary>
+        /// <summary>Gloves in several sets say the one that gives its bonuses to their wearer, the robe's for no one's.</summary>
         [TestCase("greywatch_robe", "Greywatch robe set (2/4)")]
         [TestCase("greywatch_armor", "Greywatch armor set (2/4)")]
         [TestCase("", "Greywatch robe set (0/4)")]
-        public void Tooltip_SharedGloves_TheSetTheyCountFor(string armor, string line)
+        public void Tooltip_SharedGloves_TheSetThatGivesItsBonuses(string armor, string line)
         {
             using var sim = new SimTestWorld(new ShippedContent().Create(), decisions: false);
             using var ui = new UiStage(sim.World);
