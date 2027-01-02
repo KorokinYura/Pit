@@ -853,11 +853,11 @@ namespace Pit.Tests.UI
 
         /// <summary>
         /// A set's count is out of how many of its pieces can be worn at once, one an equipment slot: a set of eight pieces for four slots
-        /// reads out of four in the line and in the block, as one with a piece a slot does; the block still lists every piece.
+        /// reads out of four in the line and in the block, as one with a piece a slot does; the block lists the eight a line an armor type.
         /// </summary>
-        [TestCase("cloth_hood", 4)]
-        [TestCase("militia_helmet", 8)]
-        public void SetCount_OutOfTheMostWornAtOnce(string piece, int pieces)
+        [TestCase("cloth_hood", 4, 4)]
+        [TestCase("militia_helmet", 8, 4)]
+        public void SetCount_OutOfTheMostWornAtOnce(string piece, int pieces, int rows)
         {
             using var sim = new SimTestWorld(new ShippedContent().Create(), decisions: false);
             var facts = new ContentFacts(sim.World, _config, _assets);
@@ -874,7 +874,7 @@ namespace Pit.Tests.UI
             setText.AppendBlock(text, Id(piece), default);
             string[] lines = text.ToString().Split('\n');
             Assert.That(lines[0], Does.EndWith(" (0/4)"));
-            Assert.That(lines, Has.Length.EqualTo(1 + pieces + facts.SetSteps(set).Count), "the header, the pieces and the steps, a line each");
+            Assert.That(lines, Has.Length.EqualTo(1 + rows + facts.SetSteps(set).Count), "the header, the rows of pieces and the steps");
         }
 
         [Test]

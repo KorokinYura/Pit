@@ -1372,6 +1372,26 @@ namespace Pit.Tests.Content
             }
         }
 
+        /// <summary>A set lists its pieces of an armor type together: the item card writes a line of them.</summary>
+        [Test]
+        public void ShippedArmorSets_PiecesOfATypeTogether()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            for (int i = 0; i < content.Sets.Length; i++)
+            {
+                ref var set = ref content.Sets[i];
+                var types = new List<ArmorType>();
+                for (int piece = 0; piece < set.ItemIds.Length; piece++)
+                {
+                    types.Add(content.Items[content.FindItem(set.ItemIds[piece])].Armor);
+                }
+
+                int rows = types.Where((type, piece) => piece == 0 || type != types[piece - 1]).Count();
+                Assert.That(rows, Is.EqualTo(types.Distinct().Count()), $"{set.Key}: {string.Join(", ", types)}");
+            }
+        }
+
         /// <summary>
         /// A whole step of armor, its set's bonuses too, gives more defense than any other outfit of the type's pieces of that step and the
         /// earlier ones, and no less magic defense and health.

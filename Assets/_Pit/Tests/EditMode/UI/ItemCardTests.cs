@@ -5,6 +5,8 @@ using System.Text.RegularExpressions;
 using NUnit.Framework;
 using Pit.ContentAssets;
 using Pit.Presentation;
+using Pit.Presentation.Input;
+using Pit.Presentation.Items;
 using Pit.Sim.Content;
 using Pit.Sim.Items;
 using Pit.Sim.Stats;
@@ -694,6 +696,85 @@ namespace Pit.Tests.UI
             AssertLineColor("4 pieces: Magic defense +1, Max health +10", config.SetLitColor);
         }
 
+        /// <summary>A set with several pieces for a slot lists them a line an armor type, each piece bright or dim by itself.</summary>
+        [Test]
+        public void SetBlock_SeveralPiecesASlot_ALineAnArmorType()
+        {
+            var config = _stage.Ui.Config;
+            using var sim = new SimTestWorld(new ShippedContent().Create(), decisions: false);
+            var hero = sim.Hire("a", "warrior");
+            sim.Equip(hero, "greywatch_helmet", default(EquipmentLayout).SlotOf(EquipmentSlotKind.Helmet));
+            var content = sim.GetSingleton<ContentDatabase>();
+            var worn = new WornSets(sim.EntityManager.GetBuffer<EquipmentSlot>(hero, true), ref content.Blob.Value);
+            var block = new StringBuilder();
+            ShippedSets(sim, out _).AppendBlock(block, new ContentId("greywatch_helmet"), worn);
+
+            // Drawn by the card's own text, which the color checks read.
+            Card.Open(_slot);
+            Card.Box.Description.text = block.ToString();
+
+            const string HeavyRow = "  Greywatch helmet, Greywatch armor";
+            Assert.That(Parsed().Split('\n').Take(5), Is.EqualTo(new[]
+            {
+                "Greywatch set (1/4)", "  Greywatch hood, Greywatch robe", "  Greywatch cap, Greywatch leathers", HeavyRow, "  Greywatch gloves, Greywatch boots",
+            }));
+            AssertLineColor("  Greywatch helmet", config.SetLitColor, HeavyRow);
+            int armor = LineStart(HeavyRow) + HeavyRow.IndexOf("Greywatch armor", StringComparison.Ordinal);
+            AssertColor(armor, 1, config.SetDimColor, "the armor beside it starts");
+            AssertColor(LineStart(HeavyRow) + HeavyRow.Length - 1, 1, config.SetDimColor, "the armor beside it ends");
+            AssertLineColor("  Greywatch gloves, Greywatch boots", config.SetDimColor);
+        }
+
+        /// <summary>Every row of every shipped set's pieces fits on one of the card's lines.</summary>
+        [Test]
+        public void SetBlock_EveryShippedRowFitsOneLine()
+        {
+            var config = _stage.Ui.Config;
+            using var sim = new SimTestWorld(new ShippedContent().Create(), decisions: false);
+            var sets = ShippedSets(sim, out var facts);
+            var body = Card.Box.Description;
+            float margins = body.margin.x + body.margin.z;
+            ref var content = ref sim.GetSingleton<ContentDatabase>().Blob.Value;
+            Assert.That(content.Sets.Length, Is.GreaterThan(0), "precondition");
+            for (int i = 0; i < content.Sets.Length; i++)
+            {
+                var block = new StringBuilder();
+                sets.AppendBlock(block, content.Sets[i].ItemIds[0], default);
+                string[] lines = block.ToString().Split('\n');
+                for (int row = 1; row < lines.Length - facts.SetSteps(content.Sets[i].Id).Count; row++)
+                {
+                    float width = body.GetPreferredValues(lines[row], float.PositiveInfinity, float.PositiveInfinity).x + margins;
+                    Assert.That(width + 4f, Is.LessThanOrEqualTo(config.ItemCardTextWidth), lines[row]);
+                }
+            }
+        }
+
+        /// <summary>The card of every shipped set's piece is no taller than the canvas of a full HD screen.</summary>
+        [Test]
+        public void Card_EveryShippedSetPiece_FitsTheCanvas()
+        {
+            var screen = new Vector2(960f, 540f);
+            using var sim = new SimTestWorld(new ShippedContent().Create(), decisions: false);
+            using var ui = new UiStage(sim.World);
+            var canvas = (RectTransform)ui.Canvas.transform;
+            canvas.sizeDelta = screen;
+            var card = new UiParts(ui, new ContentAssetIndex(new ShippedContent().LoadCatalog()), new Controls()).Card;
+            var slot = new GameObject("Slot", typeof(RectTransform));
+            slot.transform.SetParent(canvas, false);
+
+            ref var content = ref sim.GetSingleton<ContentDatabase>().Blob.Value;
+            for (int i = 0; i < content.Sets.Length; i++)
+            {
+                for (int piece = 0; piece < content.Sets[i].ItemIds.Length; piece++)
+                {
+                    var item = content.Sets[i].ItemIds[piece];
+                    card.Open(new TestCardSlot((RectTransform)slot.transform) { Item = new ShownItem(item, place: ItemPlace.Inventory) });
+                    Assert.That(card.IsOpen, Is.True, item.ToString());
+                    Assert.That(((RectTransform)card.transform).rect.height, Is.LessThanOrEqualTo(screen.y), item.ToString());
+                }
+            }
+        }
+
         /// <summary>A set step's line wraps between its modifiers, never inside one (Task 8 review: "Max" / "health +10").</summary>
         [Test]
         public void Card_SetStep_WrapsBetweenModifiers()
@@ -750,6 +831,15 @@ namespace Pit.Tests.UI
 
             Assert.That((config.SetLitColor.a, config.SetDimColor.a), Is.EqualTo((1f, 1f)));
             Assert.That(config.SetLitColor, Is.Not.EqualTo(config.SetDimColor));
+        }
+
+        /// <summary>The shipped sets' texts, over a world of the shipped content.</summary>
+        private ItemSetText ShippedSets(SimTestWorld sim, out ContentFacts facts)
+        {
+            var assets = new ContentAssetIndex(new ShippedContent().LoadCatalog());
+            facts = new ContentFacts(sim.World, _stage.Ui.Config, assets);
+            facts.Read();
+            return new ItemSetText(assets, _stage.Ui.Config, facts);
         }
 
         private void Open(in ShownItem item)

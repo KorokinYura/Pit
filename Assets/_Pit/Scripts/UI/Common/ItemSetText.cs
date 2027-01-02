@@ -12,12 +12,12 @@ namespace Pit.UI.Common
     /// the count and the reached steps are the snapshot's (<see cref="WornSets"/>, the simulation's rule); the steps' texts
     /// are <see cref="ContentFacts.SetSteps"/>, in the baked order that the reached steps' indices follow, and which set an
     /// item is in and its pieces are the baked content's too (<see cref="ContentFacts.SetPieces"/>); the assets give only the
-    /// names. This only writes
-    /// them, into a text that reads markup, the content's words inside noparse. It allocates nothing once warm.
+    /// names and the armor types. This only writes them, into a text that reads markup, the content's words inside noparse. It allocates nothing once warm.
     /// </summary>
     public sealed class ItemSetText
     {
         private const string Indent = "  ";
+        private const string Separator = ", ";
         private const string EndColor = ColorTag.End;
 
         private readonly ContentAssetIndex _assets;
@@ -50,8 +50,8 @@ namespace Pit.UI.Common
         }
 
         /// <summary>
-        /// The set's block, a line each, after what the text holds: its header, its pieces indented and its steps; nothing
-        /// for an item of no set.
+        /// The set's block after what the text holds: its header, its pieces indented and its steps, a line each; nothing for
+        /// an item of no set. A set with several pieces for a slot has a line an armor type, as the set lists them.
         /// </summary>
         public void AppendBlock(StringBuilder text, ContentId item, in WornSets worn)
         {
@@ -62,10 +62,15 @@ namespace Pit.UI.Common
 
             AppendHeader(NewLine(text), set, worn);
             var pieces = _facts.SetPieces(set);
+            bool isLinePerType = pieces.Count > _facts.MostWornOf(set);
+            var previous = ArmorType.None;
             for (int i = 0; i < pieces.Count; i++)
             {
                 var piece = pieces[i];
-                NewLine(text).Append(worn.IsWorn(piece) ? _lit : _dim).Append(Indent);
+                var type = _assets.TryGetItem(piece, out var asset) ? asset.Armor : ArmorType.None;
+                bool isFirst = i == 0 || !isLinePerType || type != previous;
+                previous = type;
+                (isFirst ? NewLine(text) : text).Append(worn.IsWorn(piece) ? _lit : _dim).Append(isFirst ? Indent : Separator);
                 default(RawText).Append(text, _assets.ItemName(piece)).Append(EndColor);
             }
 
