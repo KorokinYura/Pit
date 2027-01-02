@@ -88,6 +88,14 @@ namespace Pit.Tests.PlayMode
         private const float StagedFrameSeconds = 0.01f;
         // Where a blow's flash, trail, star and blood are all drawn.
         private const float BlowSeconds = 0.04f;
+        // On from there until two swords that parried fling the blow aside.
+        private const float FlingSeconds = 0.26f;
+        // Into a blow's own clip: the wound whole, the cracks run out.
+        private const float OwnClipSeconds = 0.12f;
+        // On from there until the cracks' clods and dust fly.
+        private const float ClodsSeconds = 0.15f;
+        // On from there until the cracks are left alone.
+        private const float CracksSeconds = 0.3f;
         // Where an area's own clip shows best, with the stars of those it hits.
         private const float AreaSeconds = 0.08f;
         // Into a light on whom a cast helps: its circle whole, what climbs halfway up.
@@ -1748,7 +1756,7 @@ namespace Pit.Tests.PlayMode
         /// <summary>
         /// A character of the first class that learns to parry, the warrior, with a sword in each hand, staged as
         /// <see cref="GuardianBlocks"/>: to the right and to the left it turns a blow aside where it stands (the crossed swords, the
-        /// sparks, the word alone), then another as it walks, its swords at its sides. The hero is put back after.
+        /// sparks, the word alone; then the fling), then another as it walks, its swords at its sides. The hero is put back after.
         /// </summary>
         [UnityTest]
         public IEnumerator WarriorParries()
@@ -1776,6 +1784,9 @@ namespace Pit.Tests.PlayMode
                 yield return Strike(new[] { (enemy, hero, 0, false) }, areParried: true);
                 AssertParries(view!, UnitClip.Block, facing);
                 ShootClose($"190-parry-{side}", _closeTall, CloseTallRise);
+                yield return Step(FlingSeconds);
+                Assert.That(view!.Clip, Is.EqualTo(UnitClip.Block), "its swords still move");
+                ShootClose($"190-parry-{side}-later", _closeTall, CloseTallRise);
 
                 yield return Step(ClearSeconds);
                 _game.Stand(hero, middle - LineSteps * step);
@@ -1800,7 +1811,8 @@ namespace Pit.Tests.PlayMode
 
         /// <summary>
         /// The same warrior's blows with a weapon for each, staged as <see cref="Areas"/>: the one with a wound of its own on a
-        /// humanoid and on the smallest beast, then the one that cracks the ground under whom it strikes.
+        /// humanoid and on the smallest beast, then the one that cracks the ground under whom it strikes: the cracks, the clods and
+        /// the dust over them, and the cracks alone.
         /// </summary>
         [UnityTest]
         public IEnumerator WarriorBlows()
@@ -1827,14 +1839,17 @@ namespace Pit.Tests.PlayMode
             var enemy = SpawnSturdyEnemies(hero, new[] { (KindWithTrail(), OnScreen(0.65f, 0f)) })[0];
             yield return LandBlow(hero, crushing, enemy, () => IsDrawn(assets.StruckClip(crushing)));
             ShootClose("193-cracked-ground", _closeTall, CloseTallRise);
-            yield return Step(AreaSeconds);
+            yield return Step(ClodsSeconds);
             ShootClose("193-cracked-ground-later", _closeTall, CloseTallRise);
+            yield return Step(CracksSeconds);
+            Assert.That(IsDrawn(assets.StruckClip(crushing)), Is.True, "the cracks are still there");
+            ShootClose("193-cracked-ground-end", _closeTall, CloseTallRise);
         }
 
         /// <summary>
         /// The skills window of the same warrior: the Learn tab scrolled to that wounding blow and to the parry, then, all learned and a
-        /// sword in each hand, the passive skills, where the icon of the pair is near the parry's, and the parry's tooltip.
-        /// The hero is put back after.
+        /// sword in each hand, the passive skills, where the icon of the pair is near the parry's, and the tooltips of both; last
+        /// its blows with an axe in hand, those of the other weapons dimmed. The hero is put back after.
         /// </summary>
         [UnityTest]
         public IEnumerator WarriorLearnTab()
@@ -1871,7 +1886,62 @@ namespace Pit.Tests.PlayMode
             yield return Hover(SlotOf(view.PassiveGrid, parry));
             Shoot("195-parry-tip");
             Leave(SlotOf(view.PassiveGrid, parry));
+            yield return Hover(SlotOf(view.PassiveGrid, pair));
+            Shoot("195-dual-wield-tip");
+            Leave(SlotOf(view.PassiveGrid, pair));
+
+            var blows = TeachBlows(hero, WeaponType.OneHandedAxe);
+            ArmWith(hero, WeaponType.OneHandedAxe);
+            yield return _game.NextTick();
+            // A blow it can't pay for is dimmed too.
+            SetMana(hero, 100);
+            Click(view.Tabs[(int)SkillTab.Active]);
+            yield return _game.NextTick();
+            yield return Frames(3);
+            var crushing = LearnableWith(hero, skill => assets.StruckClip(skill) != null, "a skill that cracks the ground");
+            Assert.That(blows, Has.Member((wounding, true)).And.Member((crushing, false)), "blows of an axe and of another weapon");
+            foreach (var (skill, isOfTheAxe) in blows)
+            {
+                AssertDimmed(SlotOf(view.ActiveGrid, skill), !isOfTheAxe, isOfTheAxe ? "a blow an axe can strike" : "a blow of another weapon");
+            }
+
+            Shoot("196-blows-with-an-axe");
         }
+
+        /// <summary>
+        /// A setup shortcut: the hero, who knows only what its class starts with (<see cref="ForgetLearned"/>), learns every active
+        /// skill of its class that needs a weapon. Those skills and the class's first ones like them, and whether this type is
+        /// enough for each.
+        /// </summary>
+        private List<(ContentId Skill, bool IsOfTheType)> TeachBlows(Entity hero, WeaponType type)
+        {
+            var entityManager = _game.World.EntityManager;
+            using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var content = ref query.GetSingleton<ContentDatabase>().Blob.Value;
+            ref var learnable = ref content.Classes[content.FindClass(entityManager.GetComponentData<Character>(hero).ClassId)].Learnable;
+            var known = entityManager.GetBuffer<KnownSkill>(hero);
+            for (int i = 0; i < learnable.Length; i++)
+            {
+                if (IsBlow(ref content.Skills[content.FindSkill(learnable[i].SkillId)]))
+                {
+                    known.Add(new KnownSkill { SkillId = learnable[i].SkillId, Level = 1 });
+                }
+            }
+
+            var blows = new List<(ContentId Skill, bool IsOfTheType)>();
+            for (int i = 0; i < known.Length; i++)
+            {
+                ref var skill = ref content.Skills[content.FindSkill(known[i].SkillId)];
+                if (IsBlow(ref skill))
+                {
+                    blows.Add((skill.Id, (skill.Weapons & type) != 0));
+                }
+            }
+
+            return blows;
+        }
+
+        private bool IsBlow(ref SkillBlob skill) => !skill.IsPassive && skill.Weapons != WeaponType.None;
 
         /// <summary>A parried hit as it should be seen: the sparks and the word, no number; the swords move only on one that stands.</summary>
         private void AssertParries(UnitView view, UnitClip clip, Facing facing)
@@ -1881,11 +1951,11 @@ namespace Pit.Tests.PlayMode
             Assert.That(NumbersShown(), Is.EqualTo(new[] { "Parry" }), "the word alone");
         }
 
-        /// <summary>The user's swing of a skill at one enemy lands by the simulation's rules, and the blow's own clip is drawn.</summary>
+        /// <summary>The user's swing of a skill at one enemy lands by the simulation's rules, and the blow's own clip is drawn, stopped where that shows best.</summary>
         private IEnumerator LandBlow(Entity user, ContentId skill, Entity target, Func<bool> isClipDrawn)
         {
             yield return Land(user, new Swing { SkillId = skill, Target = target }, isClipDrawn);
-            yield return Step(BlowSeconds);
+            yield return Step(OwnClipSeconds);
             Assert.That(isClipDrawn(), Is.True, "the blow's own clip");
         }
 

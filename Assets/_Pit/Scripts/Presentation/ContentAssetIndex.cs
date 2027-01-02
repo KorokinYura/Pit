@@ -421,9 +421,15 @@ namespace Pit.Presentation
         /// <summary>The clip, or null for an empty one and, with one warning per asset, for one only half filled in.</summary>
         private SpriteClip? Filled(ContentId id, ScriptableObject asset, string field, SpriteClip clip, string shownInstead)
         {
+            // Every blow asks, and few skills have one.
+            if (clip.Frames.Length == 0)
+            {
+                return null;
+            }
+
             if (!_shownClips.TryGetValue((id, field), out bool isShown))
             {
-                isShown = LookThrough(id, asset, field, clip.Frames.Length == 0, clip.IsComplete, "a missing frame or no frame rate", shownInstead);
+                isShown = LookThrough(id, asset, field, isEmpty: false, clip.IsComplete, "a missing frame or no frame rate", shownInstead);
             }
 
             return isShown ? clip : null;
@@ -432,9 +438,14 @@ namespace Pit.Presentation
         /// <summary>As the other, for a clip in parts.</summary>
         private AreaClip? Filled(ContentId id, ScriptableObject asset, string field, AreaClip clip, string shownInstead)
         {
+            if (clip.IsEmpty)
+            {
+                return null;
+            }
+
             if (!_shownClips.TryGetValue((id, field), out bool isShown))
             {
-                isShown = LookThrough(id, asset, field, clip.IsEmpty, clip.IsComplete, "a missing frame, parts of different lengths or no frame rate", shownInstead);
+                isShown = LookThrough(id, asset, field, isEmpty: false, clip.IsComplete, "a missing frame, parts of different lengths or no frame rate", shownInstead);
             }
 
             return isShown ? clip : null;

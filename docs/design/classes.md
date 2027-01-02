@@ -142,6 +142,7 @@ Physical; one- and two-handed swords and axes; light and heavy armor; a starter 
 **The skills:**
 
 - **Parry:** see [block, parry and counter](block-and-parry.md#parry-and-counter).
+- Rend and Parry are learned for gold, without a book; Parry does nothing until the warrior may hold two swords (Dual wield). **[builder]**
 - **Rend** is a weak blow that leaves the archer's bleeding (`bleeding`) and a red wound on the one it strikes. **[Yura]** So of a warrior's and an archer's bleeding on one enemy the stronger stays ([combat](combat.md#damage-over-time)).
 - **Crushing blow** is one heavy blow at one enemy, for two-handed weapons alone; it takes the Rare spellbook. **[Yura]** The ground cracks under the one it strikes. **[Yura]**
 - **[Yura]** for these trial numbers: Rend's damage, its bleeding and its cooldown; Crushing blow's damage on its first and last level and its cooldown; the counter's chance. Not his but an agent's: Parry's chance, mana costs, prices, the levels to learn and raise at and what a raise adds.

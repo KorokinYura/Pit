@@ -1,6 +1,6 @@
 # Stances and strikes
 
-How a character stands, walks and strikes with each kind of weapon. The figure and every set are built: stances, walks, basic attacks, the skills' motions, the block and the parry. Yura approved the look and the motions on moving samples; what is marked **[Yura]** here he said on 2026-12-26. The rest of how units are drawn: [character-graphics.md](character-graphics.md).
+How a character stands, walks and strikes with each kind of weapon. The figure and every set are built: stances, walks, basic attacks, the skills' motions, the block and the parry. Yura approved the look and the motions on moving samples. The rest of how units are drawn: [character-graphics.md](character-graphics.md).
 
 ## The figure
 

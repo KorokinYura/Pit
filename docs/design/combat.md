@@ -110,7 +110,7 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 - Every enemy hit has its own damage, crit, effect chance and number. **[Yura]** An area never hurts its own side. Every kill is the user's (a burst's as an arrow's, see Bows). `MaxTargets` caps the enemies of an area (0: all): the nearest stay, the target itself first.
 - Walls and deep water don't stop an area, as they don't stop a blow. **[Yura]**
 - **The cone** points where it did when the swing began, whatever its target does meanwhile, and hits whoever stands in it at the impact. **[Yura]** `ConeAngle` is the whole opening. An enemy is hit when its body touches the cone.
-- Around the user and in a cone, a use with nobody there is refused and costs nothing, unless aimed at a place; whoever is there at the impact is hit.
+- Around the user and in a cone, a use with nobody there is refused and costs nothing, unless aimed at a place.
 - **A shot that bursts.** A shot with an area bursts at its target, or, with the target gone, where that one last was. **[Yura]** The burst is around where the target stands when the shot arrives, hurts only the shooter's enemies, and happens also with nobody there or after the shooter died.
 - Autobattle uses an area skill on a single enemy too and doesn't wait for a crowd. **[Yura]**
 - **Aimed at a place.** By hand, a cone and a skill with an `AreaRadius` of its own (Cleave, Fireball) are aimed at a place; Blade storm goes at once. **[Yura]** Out of range or line the character walks up first **[Yura]**, but a cone points there from where the character stands.
@@ -189,7 +189,7 @@ When a looped slot is needed:
 - **A character on autobattle and an enemy that go round something remember their target until they get there**, whatever stands between them. **[Yura]** So does an auto-attacking one.
 - The target is remembered from the first step of a way longer than the straight line by `DetourPercent`; the unit goes on after it only when the usual rules hold nobody.
 - The unit walks on to where the target is now, for as long as the way was and `ChaseRoomPercent` more.
-- The way really walked counts, not the time: a slow, a stun, a swing or a push costs nothing. A unit that others block pays `BlockedStepPercent` of a step.
+- The way really walked counts, not the time: a slow, a stun, a swing or a push costs nothing. A unit that others block pays `BlockedStepPercent` of a step, so one blocked for good still gives up.
 - With a place chosen on this side, the way to that place counts, and one close by is no way round: an archer that sees its target only over water gives it up sooner, as on open ground.
 - It ends when the walk is used up, the target dies, falls or leaves (for an enemy also its territory), the usual rules hold another one, or the unit stands in the reach it fights at. For a character also with a change of its control mode, auto-attack switched off (on autobattle only with no attack skill looped), an order, a walk for a use by hand, a smaller search distance, another group mode, the target dropped as unreachable, or its own shots sure to kill it (a survivor is picked anew).
 - A remembered enemy counts as a picked one for skills and modes; loot and a body to raise still come first. The leader and a character in spread have no leash, so they stay where the chase took them.

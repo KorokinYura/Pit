@@ -17,7 +17,7 @@ namespace Pit.Sim.Items
         /// <summary>The shared stash has no room (SharedStash.Capacity) for anything of what would go in, or for all of an all-or-nothing result.</summary>
         public const string StashFull = "The stash is full.";
         /// <summary>A one-handed weapon into the off hand of a character whose HandRights.Paired is empty.</summary>
-        public const string OffHandWeapon = "A weapon in the off hand needs the Dual wield skill.";
+        public const string OffHandWeapon = "A sword in the off hand needs the Dual wield skill.";
         /// <summary>
         /// A one-handed weapon that is not in HandRights.Paired into the off hand of a character that may hold others there, and
         /// any move that leaves two hands that make no pair.

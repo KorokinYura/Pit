@@ -3742,7 +3742,7 @@ namespace Pit.Tests.Performance
         /// <summary>The systems that start swings and land their hits (Plan 06 M6), as <see cref="Split"/> prints them.</summary>
         private string Striking(Dictionary<string, double> msBySystem, int ticks)
         {
-            var systems = new[] { nameof(CharacterDecisionSystem), nameof(SkillExecutionSystem), nameof(SkillImpactSystem), nameof(ProjectileFlightSystem), nameof(ApplyDamageSystem) };
+            var systems = new[] { nameof(CharacterDecisionSystem), nameof(CounterSystem), nameof(SkillExecutionSystem), nameof(SkillImpactSystem), nameof(ProjectileFlightSystem), nameof(ApplyDamageSystem) };
             return TimesOf(systems, msBySystem, ticks);
         }
 

@@ -209,7 +209,6 @@ namespace Pit.Presentation.Hits
         /// <summary>What the tick's hits do to the ground under whom they strike: in the shallows there is none to crack.</summary>
         private void ShowStruckGround(float now)
         {
-            var axes = _projection.Axes();
             var hits = _events.Hits;
             for (int i = 0; i < hits.Count; i++)
             {
@@ -217,7 +216,7 @@ namespace Pit.Presentation.Hits
                 if (!hit.IsOverTime && !hit.IsParried && _assets.StruckClip(hit.SkillId) is { } clip)
                 {
                     var feet = FeetOf(hit.Target, hit.Position, out _);
-                    if (!IsInShallows(feet, axes))
+                    if (!IsInShallows(feet, _projection.Axes()))
                     {
                         ShowArea(clip, feet, IsBlownLeft(hit, feet), now);
                     }

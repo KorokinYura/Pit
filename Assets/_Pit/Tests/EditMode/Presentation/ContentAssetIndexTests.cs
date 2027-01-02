@@ -502,6 +502,18 @@ namespace Pit.Tests.Presentation
             LogAssert.NoUnexpectedReceived();
         }
 
+        /// <summary>Every blow asks for both, and few skills have one: the answer is given at once, and nothing is kept of it.</summary>
+        [Test]
+        public void HitAndStruckClips_Empty_FirstAskAllocatesNothing()
+        {
+            var index = IndexOf(Create<SkillAsset>("jab"));
+            var id = new ContentId("jab");
+
+            Assert.That(() => { index.HitClip(id); }, Is.Not.AllocatingGCMemory());
+            Assert.That(() => { index.StruckClip(id); }, Is.Not.AllocatingGCMemory());
+            Assert.That((index.HitClip(id), index.StruckClip(id)), Is.EqualTo(((SpriteClip?)null, (AreaClip?)null)));
+        }
+
         [Test]
         public void AreaClip_HalfFilled_NoneWithOneWarning_EmptySilent([Values] bool isGround)
         {

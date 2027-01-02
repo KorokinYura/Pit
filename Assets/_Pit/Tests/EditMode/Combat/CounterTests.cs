@@ -6,6 +6,7 @@ using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Effects;
+using Pit.Sim.Locations;
 using Pit.Sim.Movement;
 using Pit.Sim.Roster;
 using Pit.Sim.Units;
@@ -34,6 +35,7 @@ namespace Pit.Tests.Combat
         {
             AttackerDies,
             AttackerOutOfReach,
+            AttackerLeft,
             HolderStunned,
             HolderPushed,
             HolderSwings,
@@ -138,6 +140,8 @@ namespace Pit.Tests.Combat
 
             Assert.That(IsWaiting(sim, hero), Is.False);
             Assert.That(ReadyTick(sim, hero), Is.LessThanOrEqualTo(due), "ready all the same");
+            // SkillExecutionSystem refuses a target out of reach or elsewhere too, so its last result tells whether a blow was asked for.
+            Assert.That(sim.EntityManager.GetComponentData<LastSkillResult>(hero).SkillId, Is.Not.EqualTo(new ContentId(Slash)), "not even tried");
             var expected = usesSkill ? new[] { new ContentId(Crush) } : new ContentId[0];
             Assert.That(HitsOver(sim, 50).Where(hit => hit.Source == hero).Select(hit => hit.SkillId), Is.EqualTo(expected));
         }
@@ -152,6 +156,11 @@ namespace Pit.Tests.Combat
                     return false;
                 case Turn.AttackerOutOfReach:
                     sim.Teleport(attacker, At(0f, 1.3f));
+                    return false;
+                case Turn.AttackerLeft:
+                    // Its coordinates stay, so only the location sets it apart.
+                    var elsewhere = sim.EntityManager.GetComponentData<Location>(sim.GetLocation("cellar"));
+                    sim.EntityManager.SetSharedComponent(attacker, new LocationId { Index = elsewhere.Index });
                     return false;
                 case Turn.HolderStunned:
                     sim.LandEffect(hero, StunContent.Stunned);
@@ -389,10 +398,10 @@ namespace Pit.Tests.Combat
         [Test]
         public void SameSeed_SameFight()
         {
-            var first = Fight(out int counters);
+            var first = Fight(out int waitingTicks);
             var second = Fight(out _);
 
-            Assert.That(counters, Is.GreaterThan(0), "precondition: struck back");
+            Assert.That(waitingTicks, Is.GreaterThan(0), "precondition: a counter waited");
             Assert.That(second, Is.EqualTo(first));
 
             ulong[] Fight(out int waited)
