@@ -60,7 +60,7 @@ namespace Pit.UI.Common
         private readonly Dictionary<ContentId, EffectValues> _effectValues = new Dictionary<ContentId, EffectValues>();
         // An effect's text as a unit has it, other than its own: written when first asked for, then kept.
         private readonly Dictionary<(ContentId Effect, int PowerPercent, int HitDamage), string> _heldEffects = new Dictionary<(ContentId Effect, int PowerPercent, int HitDamage), string>();
-        private readonly Dictionary<ContentId, string[]> _setSteps = new Dictionary<ContentId, string[]>();
+        private readonly Dictionary<ContentId, (int Pieces, string Text)[]> _setSteps = new Dictionary<ContentId, (int Pieces, string Text)[]>();
         // The sets' membership, from the blob as their steps are: each set item's first set, each set's items.
         private readonly Dictionary<ContentId, ContentId> _firstSets = new Dictionary<ContentId, ContentId>();
         private readonly Dictionary<ContentId, ContentId[]> _setPieces = new Dictionary<ContentId, ContentId[]>();
@@ -234,13 +234,13 @@ namespace Pit.UI.Common
         }
 
         /// <summary>
-        /// A set's steps, "2 pieces: Physical defense +1", one each in the baked order, so a step's index is its index in
-        /// the set's <see cref="SetBlob.Steps"/> (which WornSets' reached steps use); empty for an unknown set. For the card,
-        /// which reads markup: each modifier is kept whole on a line (&lt;nobr&gt;), so a step wraps between them.
+        /// A set's steps, "2 pieces: Physical defense +1", each with its piece count (<see cref="WornSets.IsReached"/> takes it), in
+        /// the baked order; empty for an unknown set. For the card, which reads markup: each modifier is kept whole on a line
+        /// (&lt;nobr&gt;), so a step wraps between them.
         /// </summary>
-        public IReadOnlyList<string> SetSteps(ContentId set)
+        public IReadOnlyList<(int Pieces, string Text)> SetSteps(ContentId set)
         {
-            return _setSteps.TryGetValue(set, out var steps) ? steps : System.Array.Empty<string>();
+            return _setSteps.TryGetValue(set, out var steps) ? steps : System.Array.Empty<(int Pieces, string Text)>();
         }
 
         /// <summary>Whether the item is in a set (<see cref="ItemBlob.SetIds"/>).</summary>
@@ -408,9 +408,9 @@ namespace Pit.UI.Common
         }
 
         /// <summary>"2 pieces: Physical defense +1", "4 pieces: Magic defense +1, Max health +10", each modifier in &lt;nobr&gt;.</summary>
-        private string[] StepsOf(ref SetBlob set)
+        private (int Pieces, string Text)[] StepsOf(ref SetBlob set)
         {
-            var steps = new string[set.Steps.Length];
+            var steps = new (int Pieces, string Text)[set.Steps.Length];
             for (int s = 0; s < steps.Length; s++)
             {
                 ref var step = ref set.Steps[s];
@@ -422,7 +422,7 @@ namespace Pit.UI.Common
                     AppendModifier(step.Modifiers[m], ", ", start, isWhole: true);
                 }
 
-                steps[s] = _text.ToString();
+                steps[s] = (step.Pieces, _text.ToString());
             }
 
             return steps;

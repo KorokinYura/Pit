@@ -43,7 +43,7 @@ namespace Pit.Tests.Presentation
             Assert.That((sets.IsWorn(new ContentId("cloth_hood")), sets.IsWorn(new ContentId("cloth_armor"))), Is.EqualTo((true, true)));
             Assert.That((sets.IsWorn(new ContentId("cloth_gloves")), sets.IsWorn(new ContentId("cloth_boots"))), Is.EqualTo((false, false)));
             Assert.That(sets.CountOf(_clothSet), Is.EqualTo(2));
-            Assert.That((sets.IsReached(_clothSet, 0), sets.IsReached(_clothSet, 1)), Is.EqualTo((true, false)), "2 pieces, not 4");
+            Assert.That((sets.IsReached(_clothSet, 2), sets.IsReached(_clothSet, 4)), Is.EqualTo((true, false)), "2 pieces, not 4");
         }
 
         [Test]
@@ -57,7 +57,7 @@ namespace Pit.Tests.Presentation
             var sets = Read();
 
             Assert.That(sets.CountOf(_clothSet), Is.EqualTo(4));
-            Assert.That((sets.IsReached(_clothSet, 0), sets.IsReached(_clothSet, 1)), Is.EqualTo((true, true)));
+            Assert.That((sets.IsReached(_clothSet, 2), sets.IsReached(_clothSet, 4)), Is.EqualTo((true, true)));
             Assert.That(sets, Is.EqualTo(Read()), "the same gear reads the same");
             Wear("leather_cap", EquipmentSlotKind.Helmet);
             Assert.That(Read(), Is.Not.EqualTo(sets), "a piece taken off");
@@ -70,14 +70,14 @@ namespace Pit.Tests.Presentation
 
             Assert.That(sets.IsRead, Is.True);
             Assert.That(sets.CountOf(_clothSet), Is.Zero);
-            Assert.That(sets.IsReached(_clothSet, 0), Is.False);
+            Assert.That(sets.IsReached(_clothSet, 2), Is.False);
             Assert.That(sets, Is.Not.EqualTo(default(WornSets)), "read, though empty");
             Assert.That(default(WornSets).IsRead, Is.False, "no one's");
         }
 
-        /// <summary>Of two sets that share worn pieces both count them, but only the one that gives its bonuses has a step reached.</summary>
+        /// <summary>Sets that share worn pieces all count them and have the steps of that count reached, whichever gives the bonus (the same one).</summary>
         [Test]
-        public void SetsSharingWornPieces_BothCount_OneReached()
+        public void SetsSharingWornPieces_BothCountAndReach()
         {
             using var sim = new SimTestWorld(new ShippedContent().Create(), decisions: false);
             var hero = sim.Hire("Bran", "warrior");
@@ -93,8 +93,8 @@ namespace Pit.Tests.Presentation
             var robe = new ContentId("greywatch_robe_set");
             var light = new ContentId("greywatch_leathers_set");
             Assert.That((sets.CountOf(robe), sets.CountOf(light)), Is.EqualTo((3, 3)));
-            Assert.That((sets.IsReached(robe, 0), sets.IsReached(robe, 1)), Is.EqualTo((true, false)));
-            Assert.That((sets.IsReached(light, 0), sets.IsReached(light, 1)), Is.EqualTo((false, false)), "the robe set gives them");
+            Assert.That((sets.IsReached(robe, 2), sets.IsReached(robe, 4)), Is.EqualTo((true, false)));
+            Assert.That((sets.IsReached(light, 2), sets.IsReached(light, 4)), Is.EqualTo((true, false)), "though the robe set gives the bonus");
             Assert.That((SetOf(sim, sets, "greywatch_gloves"), SetOf(sim, sets, "greywatch_cap")), Is.EqualTo((robe, light)));
         }
 

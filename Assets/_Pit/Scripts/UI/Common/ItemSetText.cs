@@ -10,10 +10,9 @@ namespace Pit.UI.Common
     /// set (2/4)", and the card's block, the set's pieces (those worn in <see cref="UiConfig.SetLitColor"/>, the
     /// others in <see cref="UiConfig.SetDimColor"/>) and its steps ("2 pieces: Physical defense +1", reached ones lit). Which of an
     /// item's sets it shows, which pieces are worn, the count and the reached steps are the simulation's rule's, over the gear of
-    /// the snapshot (<see cref="WornSets"/>); the steps' texts are <see cref="ContentFacts.SetSteps"/>, in the baked order that the
-    /// reached steps' indices follow, and a set's pieces are the baked content's too (<see cref="ContentFacts.SetPieces"/>); the
-    /// assets give only the names. This only writes them, into a text that reads markup, the content's words inside noparse. It
-    /// allocates nothing once warm.
+    /// the snapshot (<see cref="WornSets"/>); the steps' texts are <see cref="ContentFacts.SetSteps"/>, and a set's pieces
+    /// are the baked content's too (<see cref="ContentFacts.SetPieces"/>); the assets give only the names. This only writes them,
+    /// into a text that reads markup, the content's words inside noparse. It allocates nothing once warm.
     /// </summary>
     public sealed class ItemSetText
     {
@@ -70,9 +69,9 @@ namespace Pit.UI.Common
             }
 
             var steps = _facts.SetSteps(set);
-            for (int step = 0; step < steps.Count; step++)
+            for (int i = 0; i < steps.Count; i++)
             {
-                NewLine(text).Append(worn.IsReached(set, step) ? _lit : _dim).Append(steps[step]).Append(EndColor);
+                NewLine(text).Append(worn.IsReached(set, steps[i].Pieces) ? _lit : _dim).Append(steps[i].Text).Append(EndColor);
             }
         }
 

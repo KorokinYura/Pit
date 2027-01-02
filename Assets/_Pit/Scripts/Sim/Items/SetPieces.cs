@@ -26,10 +26,11 @@ namespace Pit.Sim.Items
             for (int i = 0; i < content.Sets.Length; i++)
             {
                 ref var set = ref content.Sets[i];
+                int count = worn.GivesBonuses(set.Id) ? worn.CountOf(set.Id) : 0;
                 for (int s = 0; s < set.Steps.Length; s++)
                 {
                     ref var step = ref set.Steps[s];
-                    bool isReached = IsReached(ref set, s, worn);
+                    bool isReached = IsReached(step.Pieces, count);
                     for (int m = 0; isReached && m < step.Modifiers.Length; m++)
                     {
                         modifiers.Add(step.Modifiers[m]);
@@ -91,10 +92,10 @@ namespace Pit.Sim.Items
             return shown;
         }
 
-        /// <summary>Whether the set's step, by its index, adds its modifiers.</summary>
-        public bool IsReached(ref SetBlob set, int step, in WornSetPieces worn)
+        /// <summary>Whether a step of this many pieces is reached at the set's count. Of sets with a worn piece in common only one adds its steps.</summary>
+        public bool IsReached(int pieces, int count)
         {
-            return set.Steps[step].Pieces <= worn.CountOf(set.Id) && worn.GivesBonuses(set.Id);
+            return pieces <= count;
         }
 
         /// <summary>The best set with worn pieces that isn't counted yet; -1 when none is left.</summary>

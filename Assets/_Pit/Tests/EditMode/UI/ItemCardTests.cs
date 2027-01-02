@@ -718,9 +718,9 @@ namespace Pit.Tests.UI
             AssertLineColor("2 pieces: Physical defense +12", lit);
         }
 
-        /// <summary>A set that leaves its bonuses to another sharing its worn pieces has those bright and counted, but its steps dim: nothing is promised twice.</summary>
+        /// <summary>A set that shares its worn pieces with the one that gives the bonus lights the step its count reaches too: the bonus works, whichever gives it.</summary>
         [Test]
-        public void SetBlock_AnotherSetGivesTheBonuses_StepsDim()
+        public void SetBlock_AnotherSetGivesTheBonus_ReachedStepLit()
         {
             using var sim = new SimTestWorld(new ShippedContent().Create(), decisions: false);
 
@@ -732,7 +732,8 @@ namespace Pit.Tests.UI
             AssertLineColor("  Greywatch leathers", config.SetDimColor);
             AssertLineColor("  Greywatch gloves", config.SetLitColor);
             AssertLineColor("  Greywatch boots", config.SetLitColor);
-            AssertLineColor("2 pieces: Physical defense +12", config.SetDimColor);
+            AssertLineColor("2 pieces: Physical defense +12", config.SetLitColor);
+            AssertLineColor(Parsed().Split('\n').Single(line => line.StartsWith("4 pieces: ", StringComparison.Ordinal)), config.SetDimColor);
         }
 
         /// <summary>On no one, gloves in several sets show the first, the robe's.</summary>
