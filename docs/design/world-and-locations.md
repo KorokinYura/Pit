@@ -142,7 +142,7 @@ Built: the NPCs, and locations opened by quests and passages; the order: `docs/p
 
 ### Boss locations
 
-- A boss has a small location of its own, entered for a key and made anew for every entry: [boss-locations.md](boss-locations.md). **[Yura]**
+[boss-locations.md](boss-locations.md)
 
 ### Settlements and reputation **[Yura, 2026-12-08]**
 

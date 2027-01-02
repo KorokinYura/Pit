@@ -1,9 +1,7 @@
-using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
-using Pit.ContentAssets;
 using Pit.Presentation.Roster;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
@@ -27,31 +25,21 @@ namespace Pit.Tests.UI
         private const string Den = TestContent.Den;
         private const string Key = TestContent.DenKey;
 
-        private readonly List<Object> _created = new List<Object>();
+        private DenCatalog _catalog = null!;
         private GroupsWindowStage _stage = null!;
 
         [SetUp]
         public void CreateStage()
         {
-            var catalog = Create<ContentCatalog>("catalog");
-            catalog.Assets.AddRange(new ShippedContent().LoadCatalog().Assets);
-            var key = Create<ItemAsset>(Key);
-            key.DisplayName = "Wolf lure";
-            key.Kind = ItemKind.BossKey;
-            var den = Create<LocationAsset>(Den);
-            den.DisplayName = "Old den";
-            den.KeyItem = key;
-            catalog.Assets.Add(key);
-            catalog.Assets.Add(den);
-            _stage = new GroupsWindowStage(catalog, new TestContent().CreateWithDen());
+            _catalog = new DenCatalog();
+            _stage = new GroupsWindowStage(_catalog.Catalog, new TestContent().CreateWithDen());
         }
 
         [TearDown]
         public void DisposeStage()
         {
             _stage.Dispose();
-            _created.ForEach(Object.DestroyImmediate);
-            _created.Clear();
+            _catalog.Dispose();
         }
 
         /// <summary>The count is what an entry would take from: the group's bags and the stash, whatever is locked, and no other group's.</summary>
@@ -112,7 +100,7 @@ namespace Pit.Tests.UI
             var tooltip = _stage.Panel.Tooltip;
             AssertKeys(group, 0);
             Assert.That(row.Control.interactable, Is.False);
-            Assert.That((tooltip.gameObject.activeSelf, tooltip.Name.text, tooltip.Description.text), Is.EqualTo((true, "Old den", LocationRefusals.NoKey)));
+            Assert.That((tooltip.gameObject.activeSelf, tooltip.Name.text, tooltip.Description.text), Is.EqualTo((true, "Old den", "You need a key to go in.")));
             Assert.That(Bounds(tooltip).xMin, Is.GreaterThanOrEqualTo(Bounds(_stage.View).xMax), "beside the window, over no row");
             _stage.Click(row.Control);
             Assert.That(_stage.Panel.Orders.Sent, Is.Empty);
@@ -316,16 +304,7 @@ namespace Pit.Tests.UI
 
             Assert.That(_stage.Panel.GroupOrders.Moves.Single(), Is.EqualTo((hired, group)));
             _stage.Sim.MoveMember(hired, group);
-            Assert.That(_stage.Sim.RejectionReasons(), Is.EqualTo(new[] { LocationRefusals.NoJoinInDen }));
-        }
-
-        private T Create<T>(string key)
-            where T : ScriptableObject
-        {
-            var asset = ScriptableObject.CreateInstance<T>();
-            asset.name = key;
-            _created.Add(asset);
-            return asset;
+            Assert.That(_stage.Sim.RejectionReasons(), Is.EqualTo(new[] { "Nobody can join a group in a boss's lair." }));
         }
 
         /// <summary>The list's sizes in the art manifest.</summary>

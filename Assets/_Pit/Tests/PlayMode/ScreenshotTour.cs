@@ -2954,7 +2954,8 @@ namespace Pit.Tests.PlayMode
 
         /// <summary>
         /// The old forest as it is, nobody deciding, without the canvas: the entry with its first wolves, a looters' camp at its fire,
-        /// a spider by its web, a bear, Hask on his clearing among the stumps and the den's rocks with the mark over their mouth.
+        /// a spider by its web, a bear, Hask on his clearing among the stumps and the den's rocks with the mark over their mouth,
+        /// then with the canvas and the pointer on that mouth, whose tooltip counts the group's keys.
         /// </summary>
         [UnityTest]
         public IEnumerator OldForest()
@@ -3000,6 +3001,33 @@ namespace Pit.Tests.PlayMode
             Assert.That(view.Shows(den.LocalPosition) && den.View.Root.activeInHierarchy, Is.True, "the den's mouth and its mark are on the screen");
             AssertOpenWindows(0);
             Shoot("195-forest-den");
+
+            PutInStash(KeyOf(den.Target), 1);
+            yield return PointAtPassage(den);
+            Shoot("201-forest-den-tip");
+        }
+
+        /// <summary>
+        /// The pointer on a marked passage that needs a key, with the canvas, for the hero on manual control, as a right click there
+        /// wants it: its tooltip shows. As in <see cref="PointAtBody"/> the picture is taken before the next frame draws, in which
+        /// the mouse, wherever it is, moves the pointer.
+        /// </summary>
+        private IEnumerator PointAtPassage(VisiblePassage passage)
+        {
+            TakeOrders(Selected());
+            var container = _game.Container;
+            var scene = container.Resolve<PresentationScene>();
+            Vector2 point = scene.Camera.WorldToScreenPoint(scene.ViewRoot.TransformPoint(container.Resolve<IsoProjection>().ToView(passage.LocalPosition)));
+            // Before the canvas is back: nothing of it is under the mouse yet, which would take the pointer.
+            container.Resolve<PlayerOrders>().Hover(point);
+            Assert.That(container.Resolve<HoveredPassage>().Target, Is.EqualTo(passage.Target), "the pointer is on the passage");
+            container.Resolve<Canvas>().enabled = true;
+            yield return null;
+            var location = container.Resolve<SendableLocations>().All.Single(sendable => sendable.Id == passage.Target);
+            var tooltip = container.Resolve<Tooltip>();
+            Assert.That(tooltip.gameObject.activeSelf, Is.True, "the tooltip shows");
+            Assert.That(tooltip.Name.GetParsedText(), Is.EqualTo(location.DisplayName));
+            Assert.That(tooltip.Description.GetParsedText(), Does.StartWith($"{location.KeyName}: "), "the key and how many the group has");
         }
 
         /// <summary>

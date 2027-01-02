@@ -22,5 +22,8 @@ namespace Pit.Presentation.Roster
 
         /// <summary>A boss location, entered with a key.</summary>
         public bool NeedsKey => !KeyId.IsNone;
+
+        /// <summary>The key with how many a group has: "Wolf lure: 2".</summary>
+        public string KeyLine(int count) => $"{KeyName}: {count}";
     }
 }

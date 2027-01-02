@@ -14,6 +14,7 @@ using Pit.Sim.Roster;
 using Pit.Sim.Skills;
 using Pit.Sim.Units;
 using Pit.Tests.Support;
+using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Transforms;
@@ -554,6 +555,22 @@ namespace Pit.Tests.Integration
 
             AssertChangesHash(sim, "charging", () => entities.SetComponentEnabled<Charge>(boar, true));
             AssertChangesHash(sim, "charge end", () => entities.SetComponentData(boar, new Charge { EndTick = 5 }));
+        }
+
+        /// <summary>A boss's den is made while the game runs, so two runs may differ only in which location stands at an index.</summary>
+        [Test]
+        public void LocationDefinition_ChangesHash()
+        {
+            using var sim = new SimTestWorld(ticks: 1);
+            using var query = sim.EntityManager.CreateEntityQuery(typeof(Location));
+            using var locations = query.ToEntityArray(Allocator.Temp);
+            var place = sim.EntityManager.GetComponentData<Location>(locations[0]);
+
+            AssertChangesHash(sim, "definition", () =>
+            {
+                place.DefinitionId = new ContentId("elsewhere");
+                sim.EntityManager.SetComponentData(locations[0], place);
+            });
         }
 
         [Test]

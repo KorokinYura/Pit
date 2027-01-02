@@ -1,6 +1,6 @@
 # The demo's story
 
-**Planned, but the outpost's soldiers, the training, Marta with the quests of the fields, and Hask with those of the old forest.** The story, the people and the quests of the [demo](demo.md). The English texts: [demo-texts.md](demo-texts.md).
+**Planned, but the outpost's soldiers, the training, Marta with the quests of the fields, and those of the old forest, Hask's and Odo's (`the_pack_leader` opens nothing until the mine is built).** The story, the people and the quests of the [demo](demo.md). The English texts: [demo-texts.md](demo-texts.md).
 
 ## What happened
 

@@ -217,10 +217,10 @@ All on Yura's PC, the EditMode harness, ms per tick as average / p99 / worst; tw
 | `ShippedLocationsTests.GroupsInTheOutpost_ZonesFull_TickUnderCeiling` | the first two | 0.930 / 1.600 / 1.853 | 2026-12-31, 05a03410 | as above |
 | `ShippedLocationsTests.GroupsInTheFields_ZonesFull_TickUnderCeiling` | 2, worst 4 | 0.91, worst 1.42; in noise 1.15, 2.38 | 2027-01-01, 8162b919 | quiet, the worse of two |
 | `ShippedLocationsTests.GroupsInTheOldForest_ZonesFull_TickUnderCeiling`, `GroupsInTheField_…` | 2, worst 4; 2.5, worst 5 | 0.938 / 1.429 / 1.590; 1.395 / 2.180 / 2.555 | 2027-01-02, c70bbb18 | noisy, the worse of two |
-| `ShippedLocationsTests.GroupsInEveryLocation_ZonesFull_TickUnderCeiling` | the first two | 1.905 / 2.596 / 2.765 | 2027-01-02, bf431e8e | noisy |
+| `ShippedLocationsTests.GroupsInEveryLocation_ZonesFull_TickUnderCeiling` | the first two | 2.083 / 3.459 / 3.873 | 2027-01-02, c70bbb18 | noisy, the worse of two |
 | `ShippedLocationsTests.EveryLocationEnteredInOneTick_UnderCeilings` | entry 7, freeze 1, return 4 | median (worst) of all five: entry 3.595 (4.982), freeze 0.309 (0.467), return 2.045 (2.397) | 2027-01-02, bf431e8e | noisy |
 | `ShippedLocationsTests.EntryReturnAndFreezeInOneTick_UnderCeiling` | 5.5 | 2.21 (2.54); in noise worst 3.43 | 2027-01-01, 8162b919 | quiet, the worse of two |
-| `ShippedLocationsTests.SeveralGroupsIntoTheDenAndOut_EachInOneTick_UnderCeiling` | `SpawnTickCeilingMs` 10 | median (worst): in 2.185 (2.890), out 1.516 (1.657), 8 called wolves a den | 2027-01-02, c70bbb18 | noisy, the worse of two |
+| `ShippedLocationsTests.SeveralGroupsIntoTheDenAndOut_EachInOneTick_UnderCeiling` | 4.5 | median (worst): in 2.185 (2.890), out 1.516 (1.657), 8 called wolves a den | 2027-01-02, c70bbb18 | noisy, the worse of two |
 | `ShippedLocationsTests.UnmetVisit_QuestProgress_Printed` | printed | µs a tick, with / without the unmet Visit: 3 characters 11.62 / 8.66, 50 in 10 groups 18.74 / 9.43 | 2026-12-31, 48eea799 | `QuestProgressSystem` alone, three noisy runs |
 | `StressTests.OneCrowdedLocation_200Units_EnemiesCharge` | 5.5 (average) | 2.94, worst 4.90; in noise 3.59 | 2027-01-01, 8162b919 | quiet, the worse of two |
 | `StressTests.OneCrowdedLocation_200Units_EnemiesLeapAtTheFarthest` | 4 (average) | 2.13, worst 3.34; in noise 2.39 | 2027-01-02, 966de7d8 | light foreign load |
@@ -332,7 +332,8 @@ All on Yura's PC, the EditMode harness, ms per tick as average / p99 / worst; tw
 
 **What it means for later work:**
 - A late game's autosave is a hitch the player sees; a save grows with the roster and the stash, and the full-stash figure is no upper bound, since it held no enhanced items.
-- An autosave (every 5 minutes) can fall into a measured set of the rendered tests and be its worst frame; the printout then names `Pit.Save`.
+- Entering a den saves too, in a frame with a tick (`Pit.Save`).
+- An autosave can be a rendered set's worst frame, named `Pit.Save` in the printout.
 
 ## Atlas pages
 

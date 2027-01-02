@@ -16,7 +16,7 @@ namespace Pit.Sim.Roster
     /// Ends the runs that BossRuns begins. A run's end is set SimConfig.BossRunLootTicks after its enemies are all dead, and
     /// BossRunWipeTicks after nobody of the group lives, is getting up or is about to (a ReviveRequest waits); the sooner holds. In
     /// that tick it sends a group that came through a passage, with somebody alive, back there (LeaveRunRequest), and asks for any
-    /// other's recall, or as soon as the hub is open. Once the group is elsewhere, by whatever way,
+    /// other's recall, at once or as soon as the hub is open. Once the group is elsewhere, by whatever way,
     /// everything that is left there goes in the same tick, the enemies without a slot too, and the location waits for the next
     /// entry. After the tick's deaths, so that a boss and a last member who die in one tick end the run once.
     /// </summary>

@@ -52,7 +52,7 @@ namespace Pit.Tests.Performance
         private const int CalledWolves = 8;
         /// <summary>The training's quest that asks for characters together in the fields.</summary>
         private const string VisitQuest = "two_is_a_company";
-        // At least 1.5 times the worst value of three noisy runs, of two for the forest and the field (measurements.md): they catch a tick grown far dearer, not a small change.
+        // At least 1.5 times the worst value of three noisy runs, of two for the forest, the field and the den (measurements.md): they catch a tick grown far dearer, not a small change.
         private const double EntryCeilingMs = 7.0;
         private const double FreezeCeilingMs = 1.0;
         private const double ReturnCeilingMs = 4.0;
@@ -63,6 +63,7 @@ namespace Pit.Tests.Performance
         private const double ForestWorstTickCeilingMs = 4.0;
         private const double FieldTickCeilingMs = 2.5;
         private const double FieldWorstTickCeilingMs = 5.0;
+        private const double DenCeilingMs = 4.5;
 
         [OneTimeSetUp]
         public void RequireSynchronousBurstAndWarmUp()
@@ -204,7 +205,7 @@ namespace Pit.Tests.Performance
         /// <summary>
         /// The tick in which several groups enter the pack leader's den, the first into the instance that is there from the start and each
         /// other into one made for it, and the one in which all are recalled: every den is emptied, of its leader and of the wolves it called, and
-        /// the instances stay. The medians of the rounds, each in a new world, are under the ceiling.
+        /// the instances stay. The medians of the rounds, each in a new world, are under the ceiling. The ticks between the two, with the howls, are printed only.
         /// </summary>
         [Test]
         public void SeveralGroupsIntoTheDenAndOut_EachInOneTick_UnderCeiling()
@@ -213,6 +214,7 @@ namespace Pit.Tests.Performance
             var content = SturdyContent(subscene);
             var settings = subscene.Find<SimConfigAuthoring>();
             var entries = new List<double>();
+            var fights = new List<double>();
             var recalls = new List<double>();
             using var measured = new MeasuredTime();
             for (int round = 0; round < Rounds; round++)
@@ -228,7 +230,11 @@ namespace Pit.Tests.Performance
                 Assert.That(sim.CountEntitiesWith<EnemyUnit>(), Is.EqualTo(GroupsPerLocation), "a leader in each");
 
                 CallBothPacks(sim);
-                sim.Tick(WarmUpTicks);
+                for (int i = 0; i < WarmUpTicks; i++)
+                {
+                    fights.Add(MeasureTick(sim, measured));
+                }
+
                 Assert.That(sim.CountEntitiesWith<EnemyUnit>(), Is.EqualTo(GroupsPerLocation * (1 + CalledWolves)), "and the wolves of both howls");
                 groups.ForEach(group => sim.Queue(new RecallGroupRequest { Group = group }));
                 recalls.Add(MeasureTick(sim, measured));
@@ -238,8 +244,9 @@ namespace Pit.Tests.Performance
 
             var (entry, recall) = (MedianOf(entries), MedianOf(recalls));
             TestContext.WriteLine($"[Stress] {GroupsPerLocation} groups of {GroupSize} into {Den} in one tick: median of {Rounds} rounds {entry:F3} ms, worst {entries.Max():F3} ms; recalled in one tick: {recall:F3} ms, worst {recalls.Max():F3} ms");
-            Assert.That(entry, Is.LessThan(StressTests.SpawnTickCeilingMs), "the entry of all");
-            Assert.That(recall, Is.LessThan(StressTests.SpawnTickCeilingMs), "the recall of all");
+            TestContext.WriteLine($"[Stress] the {WarmUpTicks} ticks between them, both howls among them, {GroupsPerLocation * (1 + CalledWolves)} enemies at the end: average {fights.Average():F3} ms, worst {fights.Max():F3} ms");
+            Assert.That(entry, Is.LessThan(DenCeilingMs), "the entry of all");
+            Assert.That(recall, Is.LessThan(DenCeilingMs), "the recall of all");
         }
 
         /// <summary>

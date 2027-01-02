@@ -1,5 +1,6 @@
 using System;
 using Pit.Presentation;
+using Pit.Presentation.Follow;
 using Pit.Presentation.Input;
 using Pit.Presentation.Roster;
 using Pit.Presentation.Village;
@@ -25,6 +26,7 @@ using Pit.UI.Training;
 using Pit.UI.Village;
 using Pit.UI.Wiki;
 using Pit.UI.Windowing;
+using Unity.Entities;
 using UnityEngine;
 using UnityEngine.UI;
 using VContainer;
@@ -200,7 +202,7 @@ namespace Pit.UI
             var owner = new GameObject("BuildingTip", typeof(RectTransform));
             owner.layer = _canvas.gameObject.layer;
             owner.transform.SetParent(_canvas.transform, false);
-            return new BuildingTip(resolver.Resolve<HoveredBuilding>(), resolver.Resolve<HoveredPassage>(), resolver.Resolve<ContentAssetIndex>(), resolver.Resolve<Tooltip>(), _config, (RectTransform)owner.transform);
+            return new BuildingTip(resolver.Resolve<World>(), resolver.Resolve<HoveredBuilding>(), resolver.Resolve<HoveredPassage>(), resolver.Resolve<Selection>(), resolver.Resolve<ContentAssetIndex>(), resolver.Resolve<SendableLocations>(), resolver.Resolve<KeyCounts>(), resolver.Resolve<Tooltip>(), _config, (RectTransform)owner.transform);
         }
 
         private StatisticsView CreateStatistics(IObjectResolver resolver)

@@ -163,6 +163,7 @@ namespace Pit.Tests.Support
             AddProjectiles(sim);
             foreach (var location in SortedByLocationIndex(sim))
             {
+                Add(sim.EntityManager.GetComponentData<Location>(location).DefinitionId.Value);
                 var rest = sim.EntityManager.GetComponentData<LocationRest>(location);
                 Add((ulong)rest.LeftTick);
                 Add((ulong)rest.FrozenTick);

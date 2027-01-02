@@ -71,7 +71,7 @@ The list, the order and what ties each to the siege: **[Yura]**. The names, the 
   - Only such a charge may reach past `MinSearchRadius`, and no farther than `DefaultSearchRadius`.
   - **The howl:** when the enemy's health falls to one of the skill's `HealthTriggers` or below, it calls `SummonCount` others (`Summon`) before it does anything else, as soon as it isn't busy. Each trigger counts once, when the howl lands, so one broken off is made again and healing brings none back. A blow past two gives two howls, one after the other. An enemy that dies first calls nobody.
   - They come on random free cells `SummonMinDistance` to `SummonMaxDistance` from it, or on the nearest free ones when there are too few. They act as if its target had attacked them, within their own territory, passive ones too; without a living target they come calm. They give experience, loot and quest kills as any other and never come again. Only an enemy of a boss location may call, since the end of the run clears away whom it called.
-- Every boss drops a part of its own, which recipes for better gear take. **[Yura]** The pack leader always gives its part and two crystals, and rarely (1 in 10) the Rare spellbook, which the rat king no longer drops. **[Yura]**
+- Every boss drops a part of its own, which recipes for better gear take. The Rare spellbook is a rare drop of the pack leader, no longer of the rat king. **[Yura]** The pack leader always gives its part and two crystals, the spellbook in 1 of 10 kills. **[Yura]**
 
 ## Items
 

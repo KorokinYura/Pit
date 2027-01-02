@@ -87,7 +87,7 @@ namespace Pit.Tests.Locations
 
             _sim.SendGroup(group, Den);
 
-            Assert.That(_sim.RejectionReasons(), Is.EqualTo(new[] { "There is no key to go in." }));
+            Assert.That(_sim.RejectionReasons(), Is.EqualTo(new[] { "You need a key to go in." }));
             Assert.That(PlaceOf(group), Is.EqualTo(Entity.Null));
             Assert.That(IsOn(_sim.GetLocation(Den)), Is.False);
             Assert.That(EnemiesIn(DenIndex), Is.Empty);
@@ -452,7 +452,7 @@ namespace Pit.Tests.Locations
 
             _sim.Rejoin(group);
 
-            Assert.That(_sim.RejectionReasons(), Is.EqualTo(new[] { "Nobody can rejoin in a boss's den." }));
+            Assert.That(_sim.RejectionReasons(), Is.EqualTo(new[] { "Nobody can rejoin in a boss's lair." }));
             Assert.That(IsFallen("a"), Is.True);
             _sim.AssertNoBodyLeaks();
         }

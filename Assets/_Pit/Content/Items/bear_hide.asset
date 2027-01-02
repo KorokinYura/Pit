@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: bear_hide
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.ItemAsset
   DisplayName: Bear hide
-  Description: The heavy hide of a forest bear; the shop buys it.
+  Description: The heavy hide of a forest bear; some quests ask for it, and the shop buys it.
   Icon: {fileID: 21300000, guid: 832e9ae702bdbf644b3784e43497fc62, type: 3}
   FormerKeys: []
   Kind: 60

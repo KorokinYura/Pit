@@ -12,10 +12,10 @@ namespace Pit.Sim.Locations
         /// <summary>A send to a location that isn't open yet.</summary>
         public const string LocationClosed = "The way there isn't open yet.";
         /// <summary>An entry into a boss location without its key.</summary>
-        public const string NoKey = "There is no key to go in.";
+        public const string NoKey = "You need a key to go in.";
         /// <summary>A rejoin in a boss location: only a resurrection raises the dead there.</summary>
-        public const string NoRejoinInDen = "Nobody can rejoin in a boss's den.";
+        public const string NoRejoinInDen = "Nobody can rejoin in a boss's lair.";
         /// <summary>A move from the hub into a group that is in a boss location.</summary>
-        public const string NoJoinInDen = "Nobody can join a group in a boss's den.";
+        public const string NoJoinInDen = "Nobody can join a group in a boss's lair.";
     }
 }

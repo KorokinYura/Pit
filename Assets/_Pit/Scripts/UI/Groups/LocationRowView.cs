@@ -57,7 +57,7 @@ namespace Pit.UI.Groups
             if (location.NeedsKey && (isNew || keyCount != _keyCount))
             {
                 _keyCount = keyCount;
-                Key.SetText($"{location.KeyName}: {keyCount}");
+                Key.SetText(location.KeyLine(keyCount));
             }
 
             bool canGo = !location.NeedsKey || keyCount > 0;
