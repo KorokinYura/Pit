@@ -101,7 +101,7 @@ namespace Pit.Tests.UI.NewGame
             _stage.Hover(card.Skills[1]);
 
             Assert.That(_stage.Tooltip.Name.text, Does.Contain("Dual wield"));
-            Assert.That(_stage.Tooltip.Description.text, Does.Contain("A one-handed weapon fits the off hand."));
+            Assert.That(_stage.Tooltip.Description.text, Does.Contain("A second weapon fits the off hand: one-handed sword."));
         }
 
         /// <summary>The widest shipped texts fit their places: nothing of a card is cut.</summary>

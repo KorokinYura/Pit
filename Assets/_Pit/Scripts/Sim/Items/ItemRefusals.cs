@@ -16,8 +16,13 @@ namespace Pit.Sim.Items
         public const string TooFar = "The characters are too far apart.";
         /// <summary>The shared stash has no room (SharedStash.Capacity) for anything of what would go in, or for all of an all-or-nothing result.</summary>
         public const string StashFull = "The stash is full.";
-        /// <summary>A one-handed weapon into the off hand of a character without HandRights.DualWield.</summary>
+        /// <summary>A one-handed weapon into the off hand of a character whose HandRights.Paired is empty.</summary>
         public const string OffHandWeapon = "A weapon in the off hand needs the Dual wield skill.";
+        /// <summary>
+        /// A one-handed weapon that is not in HandRights.Paired into the off hand of a character that may hold others there, and
+        /// any move that leaves two hands that make no pair.
+        /// </summary>
+        public const string NoPair = "This weapon can't be one of a pair.";
         /// <summary>HandOver.NotHere, and anything from the stash to a character out in a location.</summary>
         public const string NotHere = "Items reach a character out in a location only from a character close to it there.";
         /// <summary>An order for a slot that holds something else than the player saw in it.</summary>

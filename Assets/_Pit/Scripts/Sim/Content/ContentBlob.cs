@@ -417,8 +417,8 @@ namespace Pit.Sim.Content
         /// <summary>A toggle's group (the id of its name), of which a character has one switched on; none for no group.</summary>
         public ContentId ToggleGroupId;
         public int InventorySlotBonus;
-        /// <summary>A passive: while it is known, a one-handed weapon fits the off hand.</summary>
-        public bool AllowsDualWield;
+        /// <summary>A passive: the one-handed weapons its owner may hold in the off hand, alone or beside another of them; None for none (HandRights).</summary>
+        public WeaponType PairedWeapons;
         /// <summary>A passive: the two-handed weapons its owner may hold with a shield; None for none (HandRights).</summary>
         public WeaponType ShieldBeside;
         /// <summary>A passive: the skill it upgrades while it is known and its requirements are met (SkillUpgrades); none for no upgrade.</summary>

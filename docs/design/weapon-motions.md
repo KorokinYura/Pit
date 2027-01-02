@@ -21,7 +21,7 @@ How a character stands, walks and strikes with each kind of weapon. The figure a
 | Set | Held by | Out of a fight | Basic attack |
 |---|---|---|---|
 | One-handed | a one-handed sword, axe or staff, with or without a shield | the weapon lowered | one blow to the front |
-| Dual wield | two one-handed weapons (planned: swords only) | both lowered | two blows |
+| Dual wield | two one-handed swords | both lowered | two blows |
 | Two-handed | a two-handed sword or axe | upright in front of the body | a swing |
 | Spear | a spear in both hands | its end on the ground | a thrust |
 | Spear and shield | the Guardian | its end on the ground | a thrust past the shield |

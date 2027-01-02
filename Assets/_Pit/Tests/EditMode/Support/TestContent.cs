@@ -21,6 +21,10 @@ namespace Pit.Tests.Support
         public const string SpearJab = "spear_jab";
         /// <summary>The passive that lets a shield stand beside a spear, in <see cref="CreateWithGuardian"/>.</summary>
         public const string SpearAndShield = "spear_and_shield";
+        /// <summary>A one-handed axe of the starting rank, in <see cref="CreateWithAxeAndStaff"/>.</summary>
+        public const string Hatchet = "hatchet";
+        /// <summary>A one-handed staff of the starting rank, in <see cref="CreateWithAxeAndStaff"/>.</summary>
+        public const string Staff = "wooden_staff";
         private const float UnitRadius = 0.3f;
 
         public ContentDefinitions Create()
@@ -74,6 +78,15 @@ namespace Pit.Tests.Support
                 Skills = new List<string> { "slash", SpearAndShield, "battle_cry" },
                 StartingGear = new List<string> { Spear, "wooden_shield" },
             });
+            return content;
+        }
+
+        /// <summary>The test content with the one-handed weapons that make no pair beside its one-handed swords, which do.</summary>
+        public ContentDefinitions CreateWithAxeAndStaff()
+        {
+            var content = Create();
+            Weapon(AddEquipment(content, Hatchet, EquipmentType.OneHandedWeapon, 0, 300, Flat(StatType.Attack, 15), Flat(StatType.MagicAttack, 1)), WeaponType.OneHandedAxe);
+            Weapon(AddEquipment(content, Staff, EquipmentType.OneHandedWeapon, 0, 300, Flat(StatType.Attack, 1), Flat(StatType.MagicAttack, 15)), WeaponType.OneHandedStaff);
             return content;
         }
 
@@ -203,7 +216,7 @@ namespace Pit.Tests.Support
             content.Skills.Add(new SkillDefinition { Key = "second_wind", Target = SkillTarget.Self, Range = 0f, CooldownTicks = 300, DamagePercent = 0, HealPercent = 30 });
             content.Skills.Add(new SkillDefinition { Key = "pack_mule", IsPassive = true, InventorySlotBonus = 10 });
             // Known by no class and learnable by none: a test gives it to a character itself.
-            content.Skills.Add(new SkillDefinition { Key = "dual_wield", IsPassive = true, AllowsDualWield = true });
+            content.Skills.Add(new SkillDefinition { Key = "dual_wield", IsPassive = true, PairedWeapons = WeaponType.OneHandedSword });
             content.Skills.Add(new SkillDefinition
             {
                 Key = "toughness",

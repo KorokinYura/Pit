@@ -194,8 +194,8 @@ namespace Pit.Sim.Content
         public List<StatModifier> PassiveModifiers = new List<StatModifier>();
         /// <summary>Only for passive skills: extra inventory slots.</summary>
         public int InventorySlotBonus;
-        /// <summary>Only for passive skills: while it is known, a one-handed weapon fits the off hand (EquipmentFit.AreHandsValid).</summary>
-        public bool AllowsDualWield;
+        /// <summary>Only for passive skills: while it is known, a one-handed weapon of one of these types fits the off hand, alone or beside another of them (EquipmentFit.AreHandsValid).</summary>
+        public WeaponType PairedWeapons;
         /// <summary>Only for passive skills: while it is known, a shield fits the off hand beside a two-handed melee weapon of one of these types (EquipmentFit.AreHandsValid).</summary>
         public WeaponType ShieldBeside;
         /// <summary>

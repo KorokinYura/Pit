@@ -133,7 +133,7 @@ Physical; one- and two-handed swords and axes; light and heavy armor; a starter 
 | any of them | Blade storm, Charge | |
 
 - No weapon needed: Battle cry, Second wind, the two stances. Passive: Toughness, Pack mule, Second spin, Dual wield (built), **Parry** (planned).
-- **Planned: only two one-handed swords make a pair.** Two axes, or an axe and a sword, can't be worn. **[Yura]** See [items](items-and-enhancement.md#equipment-slots-yura-2026-12-02), Hands.
+- **Only two one-handed swords make a pair.** Two axes, or an axe and a sword, can't be worn. **[Yura]** See [items](items-and-enhancement.md#equipment-slots-yura-2026-12-02), Hands.
 - Dual wield is learned for a level and gold, without a book. **[Yura, 2026-12-24]**
 - **[Yura, 2026-12-24]** It starts with the Rusty sword besides the leather armor: without a weapon it could use none of its blows.
 - It has Double strike from the hire, and learns Battle cry at the level the [training](new-game-and-tutorial.md#the-training) asks for in step 4. **[Yura]** A warrior of a save from before that keeps its Battle cry with the level it has.

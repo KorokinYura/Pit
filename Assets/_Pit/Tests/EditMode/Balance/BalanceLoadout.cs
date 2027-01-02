@@ -29,45 +29,42 @@ namespace Pit.Tests.Balance
         /// <summary>The layout slot index of each item; throws ArgumentException naming an item that can't be placed.</summary>
         public IReadOnlyList<int> Place(IReadOnlyList<string> gearKeys)
         {
-            var occupied = new EquipmentType[_layout.Count];
-            var mainWeapon = WeaponType.None;
+            var worn = new ItemDefinition?[_layout.Count];
             var slots = new List<int>(gearKeys.Count);
             foreach (var key in gearKeys)
             {
                 var item = EquipmentOf(key);
-                int slot = FindSlot(item, occupied, mainWeapon);
+                int slot = FindSlot(item, worn);
                 if (slot < 0)
                 {
                     throw new ArgumentException($"No free slot fits '{key}' next to the gear placed before it.", nameof(gearKeys));
                 }
 
-                occupied[slot] = item.Equipment;
-                mainWeapon = _layout.KindAt(slot) == EquipmentSlotKind.MainHand ? item.Weapon : mainWeapon;
+                worn[slot] = item;
                 slots.Add(slot);
             }
 
             return slots;
         }
 
-        private int FindSlot(ItemDefinition item, EquipmentType[] occupied, WeaponType mainWeapon)
+        private int FindSlot(ItemDefinition item, ItemDefinition?[] worn)
         {
-            var type = item.Equipment;
-            var mainHand = occupied[_layout.SlotOf(EquipmentSlotKind.MainHand)];
-            var offHand = occupied[_layout.SlotOf(EquipmentSlotKind.OffHand)];
-            for (int i = 0; i < occupied.Length; i++)
+            var mainHand = worn[_layout.SlotOf(EquipmentSlotKind.MainHand)]?.Weapon ?? WeaponType.None;
+            var offHand = worn[_layout.SlotOf(EquipmentSlotKind.OffHand)]?.Weapon ?? WeaponType.None;
+            for (int i = 0; i < worn.Length; i++)
             {
                 var kind = _layout.KindAt(i);
-                if (occupied[i] != EquipmentType.None || !_fit.Fits(type, kind))
+                if (worn[i] != null || !_fit.Fits(item.Equipment, kind))
                 {
                     continue;
                 }
 
-                if (kind == EquipmentSlotKind.MainHand && !_fit.AreHandsValid(type, item.Weapon, offHand, default))
+                if (kind == EquipmentSlotKind.MainHand && !_fit.AreHandsValid(item.Weapon, offHand, default))
                 {
                     continue;
                 }
 
-                if (kind == EquipmentSlotKind.OffHand && !_fit.AreHandsValid(mainHand, mainWeapon, type, default))
+                if (kind == EquipmentSlotKind.OffHand && !_fit.AreHandsValid(mainHand, item.Weapon, default))
                 {
                     continue;
                 }

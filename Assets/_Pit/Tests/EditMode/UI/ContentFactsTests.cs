@@ -334,9 +334,9 @@ namespace Pit.Tests.UI
         }
 
         [Test]
-        public void ContentFacts_DualWield_SaysOffHand()
+        public void ContentFacts_PairedWeapons_NamesThem()
         {
-            AssertLines(_facts.Skill(Id("dual_wield")), "A one-handed weapon fits the off hand.");
+            AssertLines(_facts.Skill(Id("dual_wield")), "A second weapon fits the off hand: one-handed sword.");
         }
 
         [Test]

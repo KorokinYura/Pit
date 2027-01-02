@@ -65,7 +65,7 @@ MonoBehaviour:
   IsPassive: 1
   PassiveModifiers: []
   InventorySlotBonus: 0
-  AllowsDualWield: 0
+  PairedWeapons: 0
   ShieldBeside: 16
   UpgradedSkill: {fileID: 0}
   ExtraHits: 0

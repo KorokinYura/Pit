@@ -127,8 +127,8 @@ namespace Pit.ContentAssets
         public List<StatModifierEntry> PassiveModifiers = new List<StatModifierEntry>();
         [Min(0)]
         public int InventorySlotBonus;
-        [Tooltip("A passive only: while the character knows it, a one-handed weapon fits the off hand.")]
-        public bool AllowsDualWield;
+        [Tooltip("A passive only: while the character knows it, a second weapon of one of these types fits the off hand, alone or beside another of them. One-handed types only; none: no weapon fits the off hand.")]
+        public WeaponType PairedWeapons;
         [Tooltip("A passive only: while the character knows it, a shield fits the off hand beside a weapon of one of these types. Two-handed melee weapons only; none: a two-handed weapon needs the off hand empty.")]
         public WeaponType ShieldBeside;
         [Tooltip("A passive only: the active skill it makes better while the character knows it and meets this passive's own requirements; several upgrades of one skill add up. An active skill used on enemies, never a basic attack or a toggle. An upgrade has no raises. None: no upgrade.")]

@@ -3606,6 +3606,26 @@ namespace Pit.Tests.Content
             }
         }
 
+        /// <summary>A pair has a weapon in each hand.</summary>
+        [Test]
+        public void Build_PairedWeapons_OneHandedTypesOnly()
+        {
+            foreach (var types in new[] { WeaponType.OneHandedSword, WeaponType.OneHandedAxe | WeaponType.OneHandedStaff })
+            {
+                var definitions = new TestContent().Create();
+                Skill(definitions, "dual_wield").PairedWeapons = types;
+                using var blob = new ContentBlobBuilder().Build(definitions);
+                Assert.That(blob.Value.Skills[blob.Value.FindSkill(new ContentId("dual_wield"))].PairedWeapons, Is.EqualTo(types));
+            }
+
+            foreach (var type in new[] { WeaponType.TwoHandedSword, WeaponType.TwoHandedAxe, WeaponType.Spear, WeaponType.Shield, WeaponType.PhysicalBow, WeaponType.MagicBow, WeaponType.TwoHandedStaff, (WeaponType)1024 })
+            {
+                var definitions = new TestContent().Create();
+                Skill(definitions, "dual_wield").PairedWeapons = WeaponType.OneHandedSword | type;
+                AssertRefusedWith(definitions, "dual_wield", "PairedWeapons");
+            }
+        }
+
         [Test]
         public void Build_ShieldBesideOnActiveSkill_Throws()
         {

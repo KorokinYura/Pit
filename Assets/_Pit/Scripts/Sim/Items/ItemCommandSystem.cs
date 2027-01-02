@@ -23,11 +23,10 @@ namespace Pit.Sim.Items
     /// equipment) the item, or what doesn't merge, just goes into the target inventory's free room. A move that would fill
     /// more of the stash's slots than it may (InventoryEditor's limit) is refused, also onto a named empty slot or as a
     /// split inside it. Only a character's own inventory or equipment
-    /// can equip it: the whole stack moves and displaces what the slot holds (and the other hand when two-handed rules
-    /// demand it) back into the source container. A move that can't be completed, or that would break the hands
-    /// (EquipmentFit.AreHandsValid: a two-handed weapon next to an off-hand item, or a weapon in the off hand, without
-    /// the known skill that allows it), is rejected and leaves every container as it was. Changed equipment
-    /// flags the owner's permanent stats. A fallen character takes no orders: any move from or to its containers is
+    /// can equip it: the whole stack moves and displaces what the slot holds, and the other hand's item when the two can't
+    /// stand together (EquipmentFit.AreHandsValid), back into the source container. A weapon that the character's HandRights
+    /// keep out of its off hand is refused. A move that is refused or can't be completed leaves every container as it was.
+    /// Changed equipment flags the owner's permanent stats. A fallen character takes no orders: any move from or to its containers is
     /// rejected (only the unload, UnloadInventorySystem, moves its items).
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
@@ -241,16 +240,10 @@ namespace Pit.Sim.Items
                 var toBackup = Backup(to);
                 bool isMoved = TryApply(request, stack, count, out reason);
 
-                // Displaced items return to the source by slot fit alone, which can't see the other hand.
-                if (isMoved && (!AreHandsValid(from, mayDualWieldAnyway: true) || !AreHandsValid(to, mayDualWieldAnyway: true)))
+                // A safeguard: no move makes valid hands invalid, so this refuses only for hands that were invalid before it.
+                if (isMoved)
                 {
-                    reason = "A two-handed weapon needs a free off hand.";
-                    isMoved = false;
-                }
-                else if (isMoved && (!AreHandsValid(from) || !AreHandsValid(to)))
-                {
-                    reason = ItemRefusals.OffHandWeapon;
-                    isMoved = false;
+                    isMoved = AreHandsValid(from, out reason) && AreHandsValid(to, out reason);
                 }
 
                 if (isMoved)
@@ -329,9 +322,10 @@ namespace Pit.Sim.Items
             }
 
             /// <summary>
-            /// Puts the whole stack into an equipment slot. Displaced: the slot's item, and the other hand's when the two
-            /// can't stand together (MayStandBeside). The first displaced item takes the source slot if it fits there; the
-            /// rest go anywhere into the source container, which belongs to the same character.
+            /// Puts the whole stack into an equipment slot; a weapon that the character may not hold in the off hand at all is
+            /// refused first. Displaced: the slot's item, and the other hand's when the two can't stand together
+            /// (MayStandBeside). The first displaced item takes the source slot if it fits there; the rest go anywhere into
+            /// the source container, which belongs to the same character.
             /// </summary>
             private bool TryEquip(in ItemContainerRef from, int fromSlot, in ItemStack stack, in ItemContainerRef to, int toSlot, out FixedString128Bytes reason)
             {
@@ -344,6 +338,17 @@ namespace Pit.Sim.Items
 
                 var kind = SeenEquipment[to.Owner][toSlot].Kind;
                 var rights = RightsOf(to.Owner);
+                if (kind == EquipmentSlotKind.OffHand && !default(EquipmentFit).AreHandsValid(WeaponType.None, WeaponOf(stack.ItemId), rights))
+                {
+                    reason = ItemRefusals.OffHandWeapon;
+                    if (rights.Paired != WeaponType.None)
+                    {
+                        reason = ItemRefusals.NoPair;
+                    }
+
+                    return false;
+                }
+
                 var displacedSlots = new FixedList32Bytes<int>();
                 if (!Seen.Get(to, toSlot).IsEmpty)
                 {
@@ -366,12 +371,6 @@ namespace Pit.Sim.Items
                 if (!HasRoomFor(from, fromSlot, displaced))
                 {
                     reason = NoRoomForDisplaced;
-                    return false;
-                }
-
-                if (kind == EquipmentSlotKind.OffHand && !default(EquipmentFit).AreHandsValid(EquipmentType.None, WeaponType.None, TypeOf(stack.ItemId), rights))
-                {
-                    reason = ItemRefusals.OffHandWeapon;
                     return false;
                 }
 
@@ -416,16 +415,12 @@ namespace Pit.Sim.Items
                 };
             }
 
-            /// <summary>
-            /// Whether what the other hand holds stays there when the item comes into the hand of <paramref name="kind"/>. A
-            /// weapon in the off hand without the right to dual wield isn't asked here: it displaces nothing, it is refused.
-            /// </summary>
-            private bool MayStandBeside(in ItemContainerRef container, int otherHand, EquipmentSlotKind kind, ContentId itemId, HandRights rights)
+            /// <summary>Whether what the other hand holds stays there when the item comes into the hand of <paramref name="kind"/>.</summary>
+            private bool MayStandBeside(in ItemContainerRef container, int otherHand, EquipmentSlotKind kind, ContentId itemId, in HandRights rights)
             {
-                rights.DualWield = true;
                 var heldId = Seen.Get(container, otherHand).ItemId;
                 var (main, off) = kind == EquipmentSlotKind.MainHand ? (itemId, heldId) : (heldId, itemId);
-                return default(EquipmentFit).AreHandsValid(TypeOf(main), WeaponOf(main), TypeOf(off), rights);
+                return default(EquipmentFit).AreHandsValid(WeaponOf(main), WeaponOf(off), rights);
             }
 
             /// <summary>
@@ -589,29 +584,26 @@ namespace Pit.Sim.Items
             }
 
             /// <summary>
-            /// The main hand for a one-handed weapon while that hand holds a two-handed one; else the first empty slot the
-            /// item fits, else the first slot it fits, else -1. The off hand is never picked for a one-handed weapon of a
-            /// character that may not dual wield, so it takes the main hand.
+            /// The main hand for a one-handed weapon that can't stand in the off hand beside what the main hand holds; else the
+            /// first empty slot the item fits, else the first slot it fits, else -1.
             /// </summary>
             private int FindEquipmentSlot(in ItemContainerRef container, in ItemStack stack)
             {
-                var type = TypeOf(stack.ItemId);
+                var fit = default(EquipmentFit);
+                var weapon = WeaponOf(stack.ItemId);
                 int mainHand = FindSlot(container, EquipmentSlotKind.MainHand);
                 if (mainHand >= 0
-                    && type == EquipmentType.OneHandedWeapon
-                    && TypeOf(Seen.Get(container, mainHand).ItemId) == EquipmentType.TwoHandedWeapon)
+                    && fit.EquipmentTypeOf(weapon) == EquipmentType.OneHandedWeapon
+                    && !fit.AreHandsValid(WeaponOf(Seen.Get(container, mainHand).ItemId), weapon, RightsOf(container.Owner)))
                 {
                     return mainHand;
                 }
 
-                var fit = default(EquipmentFit);
-                bool mayTakeOffHand = fit.AreHandsValid(EquipmentType.None, WeaponType.None, type, RightsOf(container.Owner));
-                int offHand = mayTakeOffHand ? -1 : FindSlot(container, EquipmentSlotKind.OffHand);
                 int fitting = -1;
                 int count = Seen.SlotCount(container);
                 for (int slot = 0; slot < count; slot++)
                 {
-                    if (!Seen.Accepts(container, slot, stack, Content) || slot == offHand)
+                    if (!Seen.Accepts(container, slot, stack, Content))
                     {
                         continue;
                     }
@@ -683,12 +675,6 @@ namespace Pit.Sim.Items
                 return -1;
             }
 
-            private EquipmentType TypeOf(ContentId itemId)
-            {
-                int index = Content.Value.FindItem(itemId);
-                return index < 0 ? EquipmentType.None : Content.Value.Items[index].Equipment;
-            }
-
             private WeaponType WeaponOf(ContentId itemId)
             {
                 int index = Content.Value.FindItem(itemId);
@@ -701,10 +687,10 @@ namespace Pit.Sim.Items
                 return index < 0 ? 0 : Content.Value.Items[index].MaxStack;
             }
 
-            /// <summary>The hands of an equipment container as EquipmentFit.AreHandsValid has them; any other container has none.</summary>
-            /// <param name="mayDualWieldAnyway">Leaves out the right to dual wield, which has a refusal of its own.</param>
-            private bool AreHandsValid(in ItemContainerRef container, bool mayDualWieldAnyway = false)
+            /// <summary>Whether the hands of an equipment container are as EquipmentFit.AreHandsValid has them, else why not; any other container has none.</summary>
+            private bool AreHandsValid(in ItemContainerRef container, out FixedString128Bytes reason)
             {
+                reason = default;
                 if (container.Kind != ContainerKind.Equipment)
                 {
                     return true;
@@ -717,10 +703,20 @@ namespace Pit.Sim.Items
                     return true;
                 }
 
-                var rights = RightsOf(container.Owner);
-                rights.DualWield |= mayDualWieldAnyway;
-                var mainId = Seen.Get(container, mainHand).ItemId;
-                return default(EquipmentFit).AreHandsValid(TypeOf(mainId), WeaponOf(mainId), TypeOf(Seen.Get(container, offHand).ItemId), rights);
+                var fit = default(EquipmentFit);
+                var mainWeapon = WeaponOf(Seen.Get(container, mainHand).ItemId);
+                if (fit.AreHandsValid(mainWeapon, WeaponOf(Seen.Get(container, offHand).ItemId), RightsOf(container.Owner)))
+                {
+                    return true;
+                }
+
+                reason = ItemRefusals.NoPair;
+                if (fit.BlocksOffHand(fit.EquipmentTypeOf(mainWeapon)))
+                {
+                    reason = "A two-handed weapon needs a free off hand.";
+                }
+
+                return false;
             }
 
             /// <summary>What a character's known skills allow its hands.</summary>

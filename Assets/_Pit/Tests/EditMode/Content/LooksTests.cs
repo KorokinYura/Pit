@@ -822,7 +822,7 @@ namespace Pit.Tests.Content
 
         /// <summary>
         /// Whoever can use a skill has its motion: with each shipped weapon alone, with two of it and beside a shield where the hands
-        /// allow one, whenever what is held is what the skill needs, both bodies of that
+        /// allow them, whenever what is held is what the skill needs, both bodies of that
         /// set and all that can be worn over them have the clip, so nobody strikes in its place. But for a cast that
         /// needs no weapon with a bow, which has none: the mage and the healer cast with any, and shoot it then. And but for a bash
         /// beside a one-handed weapon, which looks like a strike: only a spear's set has it drawn.
@@ -838,7 +838,7 @@ namespace Pit.Tests.Content
                 .Concat(ShippedMainSlotItems().SelectMany(item => new[] { (item.name, item.Look.Worn), (item.name, item.Look.OffHand), (item.name, item.Look.Over) })).ToList();
             var shield = catalog.Assets.OfType<ItemAsset>().First(item => item.Weapon == WeaponType.Shield);
             var fit = default(EquipmentFit);
-            var rights = new HandRights { ShieldBeside = catalog.Assets.OfType<SkillAsset>().Aggregate(WeaponType.None, (all, skill) => all | skill.ShieldBeside) };
+            var rights = catalog.Assets.OfType<SkillAsset>().Aggregate(default(HandRights), (all, skill) => new HandRights { Paired = all.Paired | skill.PairedWeapons, ShieldBeside = all.ShieldBeside | skill.ShieldBeside });
             var played = new HashSet<(SwingMotion, WeaponSet)>();
             foreach (var skill in catalog.Assets.OfType<SkillAsset>().Where(skill => skill.Motion != SwingMotion.Strike))
             {
@@ -846,8 +846,13 @@ namespace Pit.Tests.Content
                 {
                     var main = new EquipmentSlot { Kind = EquipmentSlotKind.MainHand, ItemId = new ContentId(weapon.name) };
                     var twin = new EquipmentSlot { Kind = EquipmentSlotKind.OffHand, ItemId = main.ItemId };
-                    var hands = new List<(WeaponType Types, WeaponSet Set)> { (weapon.Weapon, held.Of(new[] { main })), (weapon.Weapon, held.Of(new[] { main, twin })) };
-                    if (fit.AreHandsValid(fit.EquipmentTypeOf(weapon.Weapon), weapon.Weapon, EquipmentType.Shield, rights))
+                    var hands = new List<(WeaponType Types, WeaponSet Set)> { (weapon.Weapon, held.Of(new[] { main })) };
+                    if (fit.AreHandsValid(weapon.Weapon, weapon.Weapon, rights))
+                    {
+                        hands.Add((weapon.Weapon, held.Of(new[] { main, twin })));
+                    }
+
+                    if (fit.AreHandsValid(weapon.Weapon, WeaponType.Shield, rights))
                     {
                         hands.Add((weapon.Weapon | WeaponType.Shield, held.Of(new[] { main, new EquipmentSlot { Kind = EquipmentSlotKind.OffHand, ItemId = new ContentId(shield.name) } })));
                     }

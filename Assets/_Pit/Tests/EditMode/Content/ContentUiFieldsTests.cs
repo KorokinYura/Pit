@@ -207,8 +207,8 @@ namespace Pit.Tests.Content
             var dualWield = assets.OfType<SkillAsset>().Single(skill => skill.name == "dual_wield");
             var learnable = assets.OfType<ClassAsset>().Single(characterClass => characterClass.name == "warrior").Learnable.Single(entry => entry.Skill == dualWield);
 
-            Assert.That((dualWield.IsPassive, dualWield.AllowsDualWield, dualWield.Category), Is.EqualTo((true, true, SkillCategory.Weapon)));
-            Assert.That((dualWield.DisplayName, dualWield.Description), Is.EqualTo(("Dual wield", "Holds a one-handed weapon in the off hand. Basic attacks use both hands, a little slower.")));
+            Assert.That((dualWield.IsPassive, dualWield.PairedWeapons, dualWield.Category), Is.EqualTo((true, WeaponType.OneHandedSword, SkillCategory.Weapon)));
+            Assert.That((dualWield.DisplayName, dualWield.Description), Is.EqualTo(("Dual wield", "Fights with a sword in each hand. Basic attacks use both, a little slower.")));
             Assert.That(dualWield.Icon, Is.SameAs(AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Pit/Art/Icons/Skills/dual_wield.png")));
             Assert.That(learnable.Book == null, Is.True, "no book");
         }

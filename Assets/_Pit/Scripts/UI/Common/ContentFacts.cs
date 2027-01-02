@@ -486,9 +486,9 @@ namespace Pit.UI.Common
                 number.AppendWhole(NewLine().Append("Inventory +"), skill.InventorySlotBonus).Append(" slots");
             }
 
-            if (skill.AllowsDualWield)
+            if (skill.PairedWeapons != WeaponType.None)
             {
-                NewLine().Append("A one-handed weapon fits the off hand.");
+                default(GearNames).AppendWeapons(NewLine().Append("A second weapon fits the off hand: "), skill.PairedWeapons).Append('.');
             }
 
             if (skill.ShieldBeside != WeaponType.None)

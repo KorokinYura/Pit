@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
@@ -2210,6 +2211,36 @@ namespace Pit.Tests.Save
             Assert.That(equipment[1].ItemId, Is.EqualTo(new ContentId("iron_sword")));
             Assert.That(sim.EntityManager.GetBuffer<InventorySlot>(sim.Stash).Length, Is.Zero);
             Assert.That(report.Warnings, Is.Empty);
+        }
+
+        /// <summary>With the skill too, a weapon that makes no pair leaves the off hand, whether it or the main hand's is none of a pair's.</summary>
+        [TestCase("rusty_sword", TestContent.Hatchet)]
+        [TestCase(TestContent.Hatchet, "iron_sword")]
+        [TestCase(TestContent.Staff, TestContent.Staff)]
+        [TestCase(null, TestContent.Hatchet)]
+        public void Load_ForbiddenPair_OffHandToStash_Warned(string? main, string off)
+        {
+            var content = new TestContent().CreateWithAxeAndStaff();
+            var offItem = content.Items.Find(item => item.Key == off);
+            offItem.Rank = 1;
+            offItem.MaxEnhancementLevel = 3;
+            offItem.EnhancementModifiers = new List<StatModifier> { new StatModifier { Stat = StatType.Attack, Flat = 1 } };
+            var save = SaveOf(world => world.Hire("a", "warrior"), content);
+            save.Characters[0].LearnedSkills.Add(Id("dual_wield"));
+            if (main != null)
+            {
+                save.Characters[0].Equipment.Add(new EquipmentSlotRecord { Slot = 0, ItemId = Id(main) });
+            }
+
+            save.Instances.Add(new ItemInstanceRecord { Id = 900, ItemId = Id(off), EnhancementLevel = 3 });
+            save.Characters[0].Equipment.Add(new EquipmentSlotRecord { Slot = 1, ItemId = Id(off), InstanceId = 900, IsLocked = true });
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), content, out var report);
+
+            Assert.That(HandsOf(sim, "a"), Is.EqualTo((main == null ? default : new ContentId(main), default(ContentId))));
+            var stashed = sim.EntityManager.GetBuffer<InventorySlot>(sim.Stash).AsNativeArray().ToArray().Single(slot => !slot.IsEmpty);
+            Assert.That((stashed.ItemId, stashed.IsLocked, sim.EntityManager.GetComponentData<Enhancement>(stashed.Instance).Level), Is.EqualTo((new ContentId(off), true, 3)), "whole");
+            Assert.That(report.Warnings, Is.EqualTo(new[] { "Character 'a' can't hold its off-hand weapon there, or not beside the main hand's; it is moved to the stash." }));
         }
 
         /// <summary>

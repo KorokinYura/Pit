@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using Pit.Sim.AI;
+using Pit.Sim.Items;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Unity.Entities;
@@ -52,7 +53,7 @@ namespace Pit.Sim.Content
                 entry.IsToggle = definition.IsToggle;
                 entry.ToggleGroupId = string.IsNullOrEmpty(definition.ToggleGroup) ? default : new ContentId(definition.ToggleGroup);
                 entry.InventorySlotBonus = definition.InventorySlotBonus;
-                entry.AllowsDualWield = definition.AllowsDualWield;
+                entry.PairedWeapons = definition.PairedWeapons;
                 entry.ShieldBeside = definition.ShieldBeside;
                 entry.UpgradedSkillId = _keys.ResolveOptional(definition.UpgradedSkill, ids.Skills, "skill", definition.Key);
                 entry.ExtraHits = definition.ExtraHits;
@@ -66,11 +67,11 @@ namespace Pit.Sim.Content
                 entry.Weapons = definition.Weapons;
                 entry.Armors = definition.Armors;
                 RejectBadRequirements(definition);
-                RejectBadShieldBeside(definition);
+                RejectBadHandTypes(definition);
                 bool hasPassiveData = definition.PassiveModifiers.Count > 0 || ChangesSlots(definition);
                 if (definition.InventorySlotBonus < 0 || (hasPassiveData && !definition.IsPassive))
                 {
-                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{definition.Key}': only a passive skill has passive modifiers, AllowsDualWield, ShieldBeside or a non-negative InventorySlotBonus.");
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{definition.Key}': only a passive skill has passive modifiers, PairedWeapons, ShieldBeside or a non-negative InventorySlotBonus.");
                 }
 
                 var first = definition.FirstLevel;
@@ -322,7 +323,7 @@ namespace Pit.Sim.Content
         {
             if (ChangesSlots(definition) && definition.Raises.Count > 0)
             {
-                throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' has AllowsDualWield, ShieldBeside or an InventorySlotBonus, so it has one level and no raises.");
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' has PairedWeapons, ShieldBeside or an InventorySlotBonus, so it has one level and no raises.");
             }
 
             var levels = builder.Allocate(ref entry.Levels, 1 + definition.Raises.Count);
@@ -478,23 +479,32 @@ namespace Pit.Sim.Content
             bool hasUnknownBits = (definition.Weapons & ~ContentBlobBuilder.KnownWeaponTypes) != WeaponType.None || (definition.Armors & ~ContentBlobBuilder.KnownArmorTypes) != ArmorType.None;
             if (hasUnknownBits || (definition.Armors != ArmorType.None && !definition.IsPassive) || (IsBound(definition) && ChangesSlots(definition)))
             {
-                throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' needs weapon types {definition.Weapons} and armor types {definition.Armors}; only known types, an armor type only on a passive skill, and none on a passive with AllowsDualWield, ShieldBeside or an InventorySlotBonus.");
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' needs weapon types {definition.Weapons} and armor types {definition.Armors}; only known types, an armor type only on a passive skill, and none on a passive with PairedWeapons, ShieldBeside or an InventorySlotBonus.");
             }
         }
 
         /// <summary>Whether knowing the skill changes what the hands may hold (HandRights) or the bag's size.</summary>
         private bool ChangesSlots(SkillDefinition definition)
         {
-            return definition.AllowsDualWield || definition.ShieldBeside != WeaponType.None || definition.InventorySlotBonus != 0;
+            return definition.PairedWeapons != WeaponType.None || definition.ShieldBeside != WeaponType.None || definition.InventorySlotBonus != 0;
         }
 
-        /// <summary>A shield stands beside a one-handed weapon without any skill, and a bow needs the other hand to draw it.</summary>
-        private void RejectBadShieldBeside(SkillDefinition definition)
+        /// <summary>
+        /// A pair has a weapon in each hand. A shield stands beside a one-handed weapon without any skill, and a bow needs the
+        /// other hand to draw it.
+        /// </summary>
+        private void RejectBadHandTypes(SkillDefinition definition)
         {
             const WeaponType twoHandedMelee = WeaponType.TwoHandedSword | WeaponType.TwoHandedAxe | WeaponType.Spear | WeaponType.TwoHandedStaff;
-            if ((definition.ShieldBeside & ~twoHandedMelee) != WeaponType.None)
+            RejectTypesOutside(definition, nameof(definition.PairedWeapons), definition.PairedWeapons, EquipmentFit.OneHandedWeapons);
+            RejectTypesOutside(definition, nameof(definition.ShieldBeside), definition.ShieldBeside, twoHandedMelee);
+        }
+
+        private void RejectTypesOutside(SkillDefinition definition, string field, WeaponType types, WeaponType allowed)
+        {
+            if ((types & ~allowed) != WeaponType.None)
             {
-                throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' has a ShieldBeside of {definition.ShieldBeside}; only {twoHandedMelee} may be in it.");
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' has a {field} of {types}; only {allowed} may be in it.");
             }
         }
 

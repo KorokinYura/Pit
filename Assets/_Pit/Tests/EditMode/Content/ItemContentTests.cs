@@ -152,10 +152,24 @@ namespace Pit.Tests.Content
             Class(definitions, "warrior").StartingGear.AddRange(new[] { "rusty_sword", "rusty_sword" });
 
             Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>()
-                .With.Message.StartsWith("Class 'warrior' starts with a weapon in the off hand, but with no skill that allows one there (AllowsDualWield)."));
+                .With.Message.StartsWith("Class 'warrior' starts with 'rusty_sword' in the off hand, but with no skill that allows it there (PairedWeapons)."));
 
             Class(definitions, "warrior").Skills.Add("dual_wield");
             Assert.That(StartingSlots(definitions, "warrior"), Is.EqualTo(new[] { 0, 1 }));
+        }
+
+        /// <summary>The starting passive pairs swords alone: an axe beside one or another axe is refused, whichever is listed first.</summary>
+        [Test]
+        public void Content_StartingGearWithAnAxe_NoPairOfIt()
+        {
+            foreach (var gear in new[] { new[] { "rusty_sword", TestContent.Hatchet }, new[] { TestContent.Hatchet, "rusty_sword" }, new[] { TestContent.Hatchet, TestContent.Hatchet } })
+            {
+                var definitions = new TestContent().CreateWithAxeAndStaff();
+                Class(definitions, "warrior").Skills.Add("dual_wield");
+                Class(definitions, "warrior").StartingGear.AddRange(gear);
+
+                Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("'warrior'").And.Message.Contains("PairedWeapons"), string.Join(", ", gear));
+            }
         }
 
         /// <summary>The hands of the starting gear follow the class's starting skills, in either order of the list.</summary>
@@ -177,10 +191,10 @@ namespace Pit.Tests.Content
         }
 
         [Test]
-        public void Content_AllowsDualWieldOnActiveSkill_Refused()
+        public void Content_PairedWeaponsOnActiveSkill_Refused()
         {
             var definitions = new TestContent().Create();
-            definitions.Skills.Add(new SkillDefinition { Key = "twin_strike", Target = SkillTarget.Enemy, Range = 0.5f, CooldownTicks = 10, DamagePercent = 100, AllowsDualWield = true });
+            definitions.Skills.Add(new SkillDefinition { Key = "twin_strike", Target = SkillTarget.Enemy, Range = 0.5f, CooldownTicks = 10, DamagePercent = 100, PairedWeapons = WeaponType.OneHandedSword });
 
             Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("twin_strike"));
             Assert.That(() => new ContentBlobBuilder().Build(new TestContent().Create()), Throws.Nothing, "the passive dual_wield");
@@ -744,7 +758,7 @@ namespace Pit.Tests.Content
             ref var content = ref blob.Value;
             ref var passive = ref content.Skills[SkillIndex(ref content, "spear_and_shield")];
 
-            Assert.That((passive.IsPassive, passive.ShieldBeside, passive.AllowsDualWield, passive.MaxLevel), Is.EqualTo((true, WeaponType.Spear, false, 1)));
+            Assert.That((passive.IsPassive, passive.ShieldBeside, passive.PairedWeapons, passive.MaxLevel), Is.EqualTo((true, WeaponType.Spear, WeaponType.None, 1)));
             Assert.That(passive.AtLevel(1).PassiveModifiers.Length, Is.Zero);
         }
 
