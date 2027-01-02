@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: taunt
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.SkillAsset
   DisplayName: Taunt
-  Description: A bellow that turns the enemies around on the warrior.
+  Description: A bellow that makes the enemies around attack the one who shouts.
   Icon: {fileID: 21300000, guid: b072a5afa4b0ca641b785d528cf3d171, type: 3}
   Category: 40
   Motion: 80

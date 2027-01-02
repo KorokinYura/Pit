@@ -1,0 +1,114 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6f988119201447e4e8c34b9f5026c119, type: 3}
+  m_Name: old_forest
+  m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.LocationAsset
+  DisplayName: Old forest
+  Map: {fileID: 3918518008669127600, guid: 3bbb7bca7bed56048849e7d0c92cd167, type: 3}
+  SpawnZones:
+  - Tile: {fileID: 11400000, guid: bea0a939ea79c7d4ea5bdedb119702b5, type: 2}
+    Enemy: {fileID: 11400000, guid: ac0cfde7dafe5ec43b4c88f58a0d4bf6, type: 2}
+    Count: 5
+    RespawnTicks: 400
+  - Tile: {fileID: 11400000, guid: 96809fdc28099af43a1e7f2817ea44b4, type: 2}
+    Enemy: {fileID: 11400000, guid: ac0cfde7dafe5ec43b4c88f58a0d4bf6, type: 2}
+    Count: 5
+    RespawnTicks: 400
+  - Tile: {fileID: 11400000, guid: 4f98fb19824165046a596bc3112c5557, type: 2}
+    Enemy: {fileID: 11400000, guid: ac0cfde7dafe5ec43b4c88f58a0d4bf6, type: 2}
+    Count: 5
+    RespawnTicks: 400
+  - Tile: {fileID: 11400000, guid: d400b9c9bf7c384499131d32d110c705, type: 2}
+    Enemy: {fileID: 11400000, guid: ac0cfde7dafe5ec43b4c88f58a0d4bf6, type: 2}
+    Count: 5
+    RespawnTicks: 400
+  - Tile: {fileID: 11400000, guid: 927547cc856b82c4784e9c569248de4e, type: 2}
+    Enemy: {fileID: 11400000, guid: a0164376b8eb8af46993bf6ecba407f0, type: 2}
+    Count: 6
+    RespawnTicks: 400
+  - Tile: {fileID: 11400000, guid: 4c3784c39c8060d41b3b4ec686fc1833, type: 2}
+    Enemy: {fileID: 11400000, guid: a0164376b8eb8af46993bf6ecba407f0, type: 2}
+    Count: 6
+    RespawnTicks: 400
+  - Tile: {fileID: 11400000, guid: 6353b1cdf001fc240b5a2f84c8bde5a2, type: 2}
+    Enemy: {fileID: 11400000, guid: a7a8d432ef474eb41b6a361110c352a9, type: 2}
+    Count: 5
+    RespawnTicks: 400
+  - Tile: {fileID: 11400000, guid: dcbd92f7b99381e478ca8b28a2e88674, type: 2}
+    Enemy: {fileID: 11400000, guid: a7a8d432ef474eb41b6a361110c352a9, type: 2}
+    Count: 5
+    RespawnTicks: 400
+  - Tile: {fileID: 11400000, guid: 3a1a9dcd02362e44986e3a24710b8992, type: 2}
+    Enemy: {fileID: 11400000, guid: 111cbf5859ba1d441b6dc1267779a71c, type: 2}
+    Count: 1
+    RespawnTicks: 1800
+  - Tile: {fileID: 11400000, guid: 8a581cb52908b1f46ad3812ba7ce4c28, type: 2}
+    Enemy: {fileID: 11400000, guid: 111cbf5859ba1d441b6dc1267779a71c, type: 2}
+    Count: 1
+    RespawnTicks: 1800
+  - Tile: {fileID: 11400000, guid: ecd38df02a2dab742832d086ac8fde72, type: 2}
+    Enemy: {fileID: 11400000, guid: 111cbf5859ba1d441b6dc1267779a71c, type: 2}
+    Count: 1
+    RespawnTicks: 1800
+  EntryPosition:
+    x: 6.5
+    y: 30.5
+  IsHub: 0
+  KeyItem: {fileID: 0}
+  Npcs:
+  - Npc: {fileID: 11400000, guid: 37367f17044341a4bb0dcb44803e243d, type: 2}
+    Cell:
+      x: 21
+      y: 15
+    Faces:
+      x: -1
+      y: -1
+  Passages:
+  - Position:
+      x: 93.5
+      y: 73.5
+    AreaMin:
+      x: 94
+      y: 74
+    AreaSize:
+      x: 4
+      y: 4
+    Target: {fileID: 11400000, guid: b2cc47474843bd149bcb06898fc2a62e, type: 2}
+    IsFoundByWalking: 0
+  Villagers: []
+  Shop: {fileID: 0}
+  Edges:
+    TopLeft: {fileID: 11400000, guid: 7691c4e74da22e7498854c05b38d86bd, type: 2}
+    TopRight: {fileID: 11400000, guid: 7691c4e74da22e7498854c05b38d86bd, type: 2}
+    BottomRight: {fileID: 11400000, guid: 7691c4e74da22e7498854c05b38d86bd, type: 2}
+    BottomLeft: {fileID: 11400000, guid: 7691c4e74da22e7498854c05b38d86bd, type: 2}
+    SideRadius: 20
+    EndRadius: 14
+    Roads:
+    - Cell:
+        x: 0
+        y: 29
+      Step:
+        x: -1
+        y: 0
+    - Cell:
+        x: 0
+        y: 30
+      Step:
+        x: -1
+        y: 0
+    - Cell:
+        x: 0
+        y: 31
+      Step:
+        x: -1
+        y: 0

@@ -10,5 +10,7 @@ namespace Pit.Presentation.Units
         /// <summary>The clip of a motion, <see cref="UnitView.Motion"/>.</summary>
         Swing,
         Die,
+        /// <summary>The shield's short move at a blocked hit; only looks that hold a shield have it.</summary>
+        Block,
     }
 }

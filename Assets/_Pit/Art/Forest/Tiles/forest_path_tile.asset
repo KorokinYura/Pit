@@ -1,0 +1,68 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 905144ebb5634673b070703f765c0001, type: 3}
+  m_Name: forest_path_tile
+  m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.MapTile
+  m_Sprite: {fileID: 21300000, guid: 71d185837f6f5a94dba903b78ac4540f, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Transform:
+    e00: 1
+    e01: 0
+    e02: 0
+    e03: 0
+    e10: 0
+    e11: 1
+    e12: 0
+    e13: 0
+    e20: 0
+    e21: 0
+    e22: 1
+    e23: 0
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  m_InstancedGameObject: {fileID: 0}
+  m_Flags: 1
+  m_ColliderType: 0
+  Layer: 0
+  Blend:
+  - {fileID: 21300000, guid: 6c593f26fc8447e4a405ca1e076c5f48, type: 3}
+  - {fileID: 21300000, guid: ae44d4d2d51c4fbf82c7fd971fa8f0f1, type: 3}
+  - {fileID: 21300000, guid: ece36116b9c54d30a078122f475e5d77, type: 3}
+  - {fileID: 21300000, guid: 99135b7a53a44ffd9b613ff9d30e09cb, type: 3}
+  - {fileID: 21300000, guid: 378d423ea2ab4dc0a60bd3ba7d1a798d, type: 3}
+  - {fileID: 21300000, guid: bd3713d1ff63434eaa8fe36643ff43c7, type: 3}
+  - {fileID: 21300000, guid: 9e3f980821b9464eb5c03f8c3d4cf3ca, type: 3}
+  - {fileID: 21300000, guid: 087ebb9e091541e3b37cf102eb6814d0, type: 3}
+  - {fileID: 21300000, guid: 4d0b98c11a5c496b8da5d7b51a735bfd, type: 3}
+  - {fileID: 21300000, guid: eaed7a07c07149fa941d68c1d878af33, type: 3}
+  - {fileID: 21300000, guid: e7da3e8f614745d48790d054341df2e3, type: 3}
+  - {fileID: 21300000, guid: 83a0b6bdca64498a8df2a3280ae5f80c, type: 3}
+  - {fileID: 21300000, guid: 19025f6ae3284bbba41b6db2f9272d77, type: 3}
+  - {fileID: 21300000, guid: 2cf6195e027e48bd971308a3142064c2, type: 3}
+  - {fileID: 21300000, guid: 738a9a361e01442b8d392f9ca32640ff, type: 3}
+  - {fileID: 21300000, guid: 63a00ea088b4431684f25b918bad0a20, type: 3}
+  Under: {fileID: 11400000, guid: 54099003c7a4976429c53c6952fc8d3e, type: 2}
+  BlendOrder: 10
+  IsBare: 1
+  IsLow: 0
+  Water: 0
+  WaterLook: {fileID: 0}
+  Building: 0
+  HoverSprite: {fileID: 0}
+  IsWalkSpot: 0
+  IsTuft: 0
+  Flat: {fileID: 0}
+  Clumps: []
+  Soil: {fileID: 0}
+  IsSown: 0

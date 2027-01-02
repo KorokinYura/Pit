@@ -39,6 +39,8 @@ namespace Pit.Tests.Support
                 MaxActiveQuests = 5,
                 RejoinDelayTicks = 0,
                 RiseTicks = 10,
+                BossRunLootTicks = 300,
+                BossRunWipeTicks = 30,
                 HandOverDistance = 2f,
                 TalkRange = 1.5f,
                 PassageRange = 1f,
@@ -67,6 +69,8 @@ namespace Pit.Tests.Support
                 DualWieldWeakerPercent = 20,
                 DualWieldAttackPercent = 125,
                 DualWieldSpeedPercent = 80,
+                // The game caps it lower; here a chance of 1000 always blocks.
+                MaxBlockChance = StatRules.MaxCritChance,
             };
         }
 

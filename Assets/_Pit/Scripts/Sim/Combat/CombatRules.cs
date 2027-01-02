@@ -129,12 +129,18 @@ namespace Pit.Sim.Combat
         /// </summary>
         public bool RollCrit(ref SimRandom random, int critChance)
         {
-            if (critChance <= 0)
-            {
-                return false;
-            }
+            return RollChance(ref random, critChance);
+        }
 
-            return critChance >= StatRules.MaxCritChance || random.RollPermille(critChance);
+        /// <summary>Whether a holder blocks a hit that it can block, for its BlockChance; 0 and 1000 draw nothing, as in <see cref="RollCrit"/>.</summary>
+        public bool RollBlock(ref SimRandom random, int blockChance)
+        {
+            return RollChance(ref random, blockChance);
+        }
+
+        private bool RollChance(ref SimRandom random, int chancePermille)
+        {
+            return chancePermille > 0 && (chancePermille >= 1000 || random.RollPermille(chancePermille));
         }
 
         /// <summary>A crit's damage: the final hit (after defense) times critPower / 100, at most int.MaxValue.</summary>

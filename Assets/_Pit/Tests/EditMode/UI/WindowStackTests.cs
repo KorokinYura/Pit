@@ -218,6 +218,32 @@ namespace Pit.Tests.UI
             Assert.That(TopOf(((TestWindow)_stack.Open(_global)).View.Rect), Is.EqualTo(new Vector2(-260f, 100f)));
         }
 
+        /// <summary>
+        /// The wiki's first place is the middle of the screen, though it is a free window; on a screen too narrow for it beside the quest
+        /// plate, left of the plate. Another free window keeps its own place under the plate.
+        /// </summary>
+        [TestCase(960f, -260f)]
+        [TestCase(720f, -337f)]
+        public void FirstPlace_WithTheQuestPlate_IsClearOfIt(float canvasWidth, float left)
+        {
+            ((RectTransform)_stage.Canvas.transform).sizeDelta = new Vector2(canvasWidth, 540f);
+            var wiki = _stage.Add((int)WindowId.Wiki, WindowKind.Free);
+            SizePrefab(wiki, new Vector2(520f, 409f));
+            var other = _stage.Add(1050, WindowKind.Free);
+            var stack = Restack();
+            var middle = TopOf(((TestWindow)stack.Open(wiki)).View.Rect);
+            Assert.That(middle.x, Is.EqualTo(-260f), "after the training");
+            stack.Close(wiki);
+
+            _stage.Training.HasPlate = true;
+            var view = ((TestWindow)stack.Open(wiki)).View.Rect;
+            Assert.That(TopOf(view), Is.EqualTo(new Vector2(left, middle.y)));
+            Assert.That(TopOf(view).x + view.rect.width, Is.LessThanOrEqualTo((canvasWidth / 2f) - _stage.Training.PlateReach));
+
+            var free = ((TestWindow)stack.Open(other)).View.Rect;
+            Assert.That(TopOf(free), Is.EqualTo(new Vector2((canvasWidth / 2f) - free.rect.width, 270f - _stage.Config.TrainingWindowFirstPlace.y)));
+        }
+
         /// <summary>Esc closes the one in front first; a character window never cascades from it nor opens beside it.</summary>
         [Test]
         public void FreeWindow_EscClosesFocusedFirst_NoCharacterWindowCascadesFromIt()

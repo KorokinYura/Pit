@@ -14,10 +14,12 @@ namespace Pit.Sim.Content
     internal sealed class EffectContentBuilder
     {
         private readonly ContentKeys _keys;
+        private readonly BlockContentChecks _blocks;
 
-        public EffectContentBuilder(ContentKeys keys)
+        public EffectContentBuilder(ContentKeys keys, BlockContentChecks blocks)
         {
             _keys = keys;
+            _blocks = blocks;
         }
 
         /// <summary>
@@ -80,6 +82,7 @@ namespace Pit.Sim.Content
                 entry.IsStun = definition.IsStun;
                 entry.LaunchedSkillId = _keys.ResolveOptional(definition.LaunchedSkill, ids.Skills, "skill", definition.Key);
                 entry.GroupId = hasGroup ? new ContentId(definition.ExclusiveGroup) : default;
+                _blocks.RejectBadModifiers(definition.Modifiers, $"Effect '{definition.Key}'");
                 var modifiers = builder.Allocate(ref entry.Modifiers, definition.Modifiers.Count);
                 for (int m = 0; m < definition.Modifiers.Count; m++)
                 {
@@ -273,11 +276,11 @@ namespace Pit.Sim.Content
                 }
 
                 var shot = definitions.Skills.Find(skill => skill.Key == effect.LaunchedSkill);
-                bool isPlain = shot.ProjectileSpeed > 0f && shot.AreaRadius == 0f && shot.MinRange == 0f && shot.ImpactTicks == 0 && shot.ManaCost == 0 && shot.Weapons == WeaponType.None && shot.Raises.Count == 0;
+                bool isPlain = shot.ProjectileSpeed > 0f && shot.AreaRadius == 0f && shot.MinRange == 0f && !shot.PicksFarthest && shot.ImpactTicks == 0 && shot.ManaCost == 0 && shot.Weapons == WeaponType.None && shot.Raises.Count == 0;
                 bool isUsed = IsCharacters(shot.Key, definitions) || IsEnemys(shot.Key, definitions);
                 if (!isPlain || isUsed || shot.CooldownTicks < math.max(1, shot.HitIntervalTicks))
                 {
-                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{shot.Key}' is launched by the effect '{effect.Key}'; it must be a shot that nobody has, without AreaRadius, MinRange, ImpactTicks, mana, weapons or raises, and with CooldownTicks {shot.CooldownTicks} at least 1 and its HitIntervalTicks {shot.HitIntervalTicks}.");
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{shot.Key}' is launched by the effect '{effect.Key}'; it must be a shot that nobody has, without AreaRadius, MinRange, PicksFarthest, ImpactTicks, mana, weapons or raises, and with CooldownTicks {shot.CooldownTicks} at least 1 and its HitIntervalTicks {shot.HitIntervalTicks}.");
                 }
 
                 var other = definitions.Effects.Find(candidate => candidate != effect && candidate.LaunchedSkill == shot.Key);

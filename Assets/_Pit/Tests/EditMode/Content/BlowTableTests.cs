@@ -18,7 +18,7 @@ namespace Pit.Tests.Content
 {
     /// <summary>
     /// The shipped numbers side by side: a new hire of every class in its starting gear, at levels 1 and 10, trades basic attacks
-    /// with a rat, a bandit and the rat king, by the shipped config, without spread and crits. The table is printed into the test's output.
+    /// with a rat, a wolf, a looter, a bandit and the rat king, by the shipped config, without spread and crits. The table is printed into the test's output.
     /// </summary>
     public sealed class BlowTableTests
     {
@@ -42,7 +42,7 @@ namespace Pit.Tests.Content
             var table = new StringBuilder();
             table.AppendLine("In starting gear no blow is the lowest possible damage (1 point).").AppendLine();
 
-            foreach (string enemyKey in new[] { "rat", "bandit", "rat_king" })
+            foreach (string enemyKey in new[] { "rat", "wolf", "looter", "bandit", "rat_king" })
             {
                 table.AppendLine($"## Against a {enemyKey}").AppendLine();
                 table.AppendLine("| Class | Level | Attack | Magic attack | Defense | Magic defense | Max health | Basic attack | Its damage | Blows to kill | Seconds to kill | Enemy's damage | Share of max health |");
@@ -59,6 +59,7 @@ namespace Pit.Tests.Content
             }
 
             TestContext.WriteLine(table.ToString());
+            Assert.That(table.ToString(), Does.Contain("| guardian | 1 |").And.Contain("| guardian | 10 |"), "the tank too");
         }
 
         private void AppendRow(StringBuilder table, SimTestWorld sim, ref ContentBlob content, string enemyKey, string classKey, int level, string[] skillKeys)

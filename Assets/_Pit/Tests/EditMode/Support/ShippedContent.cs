@@ -34,11 +34,12 @@ namespace Pit.Tests.Support
             return content;
         }
 
-        /// <summary>The test content's locations in place of the shipped ones, and no quests: they name the people and places of those.</summary>
+        /// <summary>The test content's locations in place of the shipped ones, and no quests: they name the people and places of those. A boss key, which would open none, is a part there.</summary>
         public void UseTestMaps(ContentDefinitions content)
         {
             content.Locations = new TestContent().Create().Locations;
             content.Quests.Clear();
+            content.Items.FindAll(item => item.Kind == ItemKind.BossKey).ForEach(key => key.Kind = ItemKind.Part);
         }
 
         /// <summary>The neutral content on the test content's locations, its rats with this much health.</summary>

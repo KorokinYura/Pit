@@ -608,6 +608,46 @@ namespace Pit.Tests.Presentation
             Assert.That(OffsetOf(ViewOf(_rat)).magnitude, Is.EqualTo(_rig.Config.RecoilDistance * _rig.Config.CritRecoilScale).Within(Pixel));
         }
 
+        /// <summary>The sparks are in the white flash's place; an enemy that blocks is still driven back, and nothing is left after.</summary>
+        [Test]
+        public void BlockedHitOnEnemy_NoFlash_RecoilStays([Values] bool isCritical)
+        {
+            var view = ViewOf(_rat);
+            var own = view.Body.sharedMaterial;
+
+            Block(_rat, _hero, isCritical);
+            AssertMaterial(view, own);
+            Draw(_rig.Config.RecoilSeconds * 0.5f);
+            AssertAway(view, _hero, OffsetOf(view));
+            Assert.That(OffsetOf(view).magnitude, Is.EqualTo(_rig.Config.RecoilDistance * (isCritical ? _rig.Config.CritRecoilScale : 1f)).Within(Pixel));
+            AssertMaterial(view, own);
+
+            Draw(_rig.Config.RecoilSeconds);
+            Assert.That(OffsetOf(view), Is.EqualTo(Vector2.zero));
+            Assert.That((_reactions.ActiveCount, view.IsReacting), Is.EqualTo((0, false)));
+        }
+
+        /// <summary>A character in trouble is seen at a glance, its shield up or not.</summary>
+        [Test]
+        public void BlockedHitOnCharacter_FlashesRed([Values] bool isCritical)
+        {
+            Block(_hero, _rat, isCritical);
+
+            AssertFlash(ViewOf(_hero), FlashKind.Character, 0);
+        }
+
+        /// <summary>A plain hit on an enemy in the same tick as a blocked one flashes as ever, and a blocked crit doesn't put it out.</summary>
+        [Test]
+        public void BlockedCritBesideAPlainHit_Flashes()
+        {
+            _sim.RequestDamage(_rat, 1, source: _hero);
+
+            Block(_rat, _hero, isCritical: true);
+
+            Assert.That(_frame.Events.Hits, Has.Count.EqualTo(2), "precondition: both");
+            AssertFlash(ViewOf(_rat), FlashKind.Enemy, 0);
+        }
+
         /// <summary>A helmet that appears in the middle of a flash is drawn in it too.</summary>
         [Test]
         public void GearSwappedDuringFlash_AllLayersFlash()
@@ -719,6 +759,14 @@ namespace Pit.Tests.Presentation
         private void Hit(Entity target, Entity source, int amount = 1, bool isCritical = false)
         {
             _sim.RequestDamage(target, amount, isCritical, source);
+            _sim.Tick();
+            Draw(Step);
+        }
+
+        /// <summary>As <see cref="Hit"/>, a blow that a shield took a part of.</summary>
+        private void Block(Entity target, Entity source, bool isCritical = false)
+        {
+            _sim.RequestDamage(target, 1, isCritical, source, isBlocked: true);
             _sim.Tick();
             Draw(Step);
         }

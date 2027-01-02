@@ -78,6 +78,18 @@ namespace Pit.Tests.UI
             }
         }
 
+        [Test]
+        public void OpenWiki_BoundToB_NoOtherAction()
+        {
+            foreach (var asset in _assets)
+            {
+                var action = asset.FindAction("Ui/OpenWiki", throwIfNotFound: true);
+                Assert.That(action.type, Is.EqualTo(InputActionType.Button));
+                Assert.That(PathsOf(asset, "Ui/OpenWiki"), Is.EquivalentTo(new[] { "<Keyboard>/b" }));
+                Assert.That(ActionsOn(asset, "<Keyboard>/b"), Is.EqualTo(new[] { "OpenWiki" }));
+            }
+        }
+
         /// <summary>Decision 71: ` opens or closes the Debug window, which only the dev tools have.</summary>
         [Test]
         public void OpenDebug_BoundToBackquote_NoOtherAction()

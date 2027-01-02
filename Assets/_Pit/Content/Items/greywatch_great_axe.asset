@@ -18,7 +18,7 @@ MonoBehaviour:
   FormerKeys: []
   Kind: 10
   MaxStack: 1
-  Price: 30000
+  Price: 50000
   IsSellable: 1
   Rarity: 0
   Equipment: 20
@@ -55,6 +55,9 @@ MonoBehaviour:
             - {fileID: -46523049, guid: ff4e269139b269a4ab099fdebb9b6a06, type: 3}
             - {fileID: 465021012, guid: ff4e269139b269a4ab099fdebb9b6a06, type: 3}
             FramesPerSecond: 4
+          Block:
+            Frames: []
+            FramesPerSecond: 8
           Walk:
             Frames:
             - {fileID: 1854600416, guid: ff4e269139b269a4ab099fdebb9b6a06, type: 3}
@@ -192,3 +195,4 @@ MonoBehaviour:
   UseSkill: {fileID: 0}
   UseTrigger: 0
   EffectPriority: 1
+  TaughtRecipe: {fileID: 0}

@@ -15,6 +15,12 @@ namespace Pit.Tests.Performance
         public string Weapon = string.Empty;
         /// <summary>A second such weapon in every tank's off hand, so its basic attack is two blows (<see cref="CrowdRun.SecondBlows"/>).</summary>
         public bool IsPair;
+        /// <summary>The shipped shield in every tank's off hand, beside a spear with the passive for it among <see cref="Upgrades"/>; empty for none.</summary>
+        public string Shield = string.Empty;
+        /// <summary>A shipped toggle every tank has switched on, with mana for it, from before the warm-up (<see cref="CrowdRun.Blocks"/>); empty for none.</summary>
+        public string Stance = string.Empty;
+        /// <summary>The rats are as <see cref="AreRatsShooting"/> says, whatever the tanks hold.</summary>
+        public bool IsShotAt;
         /// <summary>Shipped active skills every tank loops, with mana for all of them.</summary>
         public string[] Looped = Array.Empty<string>();
         /// <summary>More of them that only every second tank loops.</summary>
@@ -48,6 +54,8 @@ namespace Pit.Tests.Performance
         public bool AreRatsOneClan;
         /// <summary>Every rat has a boar's charge (<see cref="BoarContent"/>), ready again as often as the looped skills.</summary>
         public bool AreRatsCharging;
+        /// <summary>That charge is a leap at the farthest tank (SkillDefinition.PicksFarthest), from as far as the pack leader's (<see cref="PackContent"/>).</summary>
+        public bool AreChargesAtTheFarthest;
         /// <summary>Damage over time of three kinds lands on every rat again and again (<see cref="CrowdWounds"/>).</summary>
         public bool IsWounding;
         /// <summary>
@@ -57,10 +65,15 @@ namespace Pit.Tests.Performance
         public bool IsCaring;
 
         /// <summary>
-        /// Every tank picks a target of its own, every second zone's rat shoots the bow's shot too, the shots are made longer
-        /// and faster, and the rats are slower and see a player only <see cref="CrowdRun.ArcherAggroRange"/> away.
+        /// The tanks shoot: every one picks a target of its own, and the rats are as <see cref="AreRatsShooting"/> says.
         /// </summary>
         public bool IsShooting => Weapon == BowContent.ShortBow;
+
+        /// <summary>
+        /// Every second zone's rat shoots the bow's shot, which is made longer and faster, and all rats are slower and see a player
+        /// only <see cref="CrowdRun.ArcherAggroRange"/> away.
+        /// </summary>
+        public bool AreRatsShooting => IsShooting || IsShotAt;
 
         /// <summary>The tanks die by schedule and can raise their dead.</summary>
         public bool IsFalling => BodiesPerGroup > 0;
@@ -78,6 +91,6 @@ namespace Pit.Tests.Performance
         public bool IsCharging => AreRatsCharging || Looped.Contains(ChargeContent.Charge);
 
         /// <summary>Every shipped skill the crowd's content needs.</summary>
-        public IEnumerable<string> Skills => Looped.Concat(LoopedByEverySecond).Concat(Upgrades);
+        public IEnumerable<string> Skills => Looped.Concat(LoopedByEverySecond).Concat(Upgrades).Concat(Stance.Length > 0 ? new[] { Stance } : Array.Empty<string>());
     }
 }

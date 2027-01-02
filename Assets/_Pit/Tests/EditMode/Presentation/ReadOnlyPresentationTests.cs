@@ -48,6 +48,7 @@ using Pit.UI.Stash;
 using Pit.UI.Stats;
 using Pit.UI.Tavern;
 using Pit.UI.Training;
+using Pit.UI.Wiki;
 using Pit.UI.Windowing;
 using Unity.Collections;
 using Unity.Entities;
@@ -266,7 +267,7 @@ namespace Pit.Tests.Presentation
             Assert.That(RunWatchedField(withReads: true, showsDetails: true), Is.EqualTo(RunWatchedField(withReads: false, showsDetails: true)));
         }
 
-        /// <summary>The locations that a group in the hub can be sent to.</summary>
+        /// <summary>The locations that a group in the hub can be sent to, a boss location with its keys counted.</summary>
         [Test]
         public void LocationsFrame_LeavesStateHash()
         {
@@ -309,6 +310,13 @@ namespace Pit.Tests.Presentation
         public void ShopFrame_WithListsOnEveryTab_LeavesStateHash()
         {
             Assert.That(RunShop(withReads: true), Is.EqualTo(RunShop(withReads: false)));
+        }
+
+        /// <summary>The wiki opened, closed, searched and read, "Show all" on and off, while a group fights in the field: nothing changes.</summary>
+        [Test]
+        public void WikiFrame_ListSearchAndPage_LeavesStateHash()
+        {
+            Assert.That(RunWiki(withReads: true), Is.EqualTo(RunWiki(withReads: false)));
         }
 
         /// <summary>
@@ -1097,6 +1105,75 @@ namespace Pit.Tests.Presentation
             return new SimStateHasher().Hash(sim);
         }
 
+        private ulong RunWiki(bool withReads)
+        {
+            using var sim = new SimTestWorld(seed: 3);
+            using var rig = new PresentationRig();
+            using var stage = new UiStage();
+            stage.UseShippedWindows();
+            var builder = new GameContainer(sim, rig, stage).Builder;
+            using var container = builder.Build();
+            var loops = container.Resolve<IReadOnlyList<ILateTickable>>();
+            var loop = loops.OfType<PresentationLoop>().Single();
+            var uiLoop = loops.OfType<UiLoop>().Single();
+            sim.SendGroup(sim.CreateGroup(sim.Hire("hero", "warrior")), "field");
+            sim.Observe(Entity.Null);
+            var windows = container.Resolve<WindowStack>();
+            var knowledge = container.Resolve<WikiKnowledge>();
+            WikiView? view = null;
+            bool hadEnemy = false;
+            bool hadItem = false;
+            for (int tick = 0; tick < Ticks; tick++)
+            {
+                sim.Tick();
+                if (!withReads)
+                {
+                    continue;
+                }
+
+                loop.LateTick();
+                uiLoop.LateTick();
+                if (tick % 50 == 0)
+                {
+                    windows.Toggle(WindowId.Wiki);
+                    if (view == null)
+                    {
+                        view = stage.Canvas.GetComponentInChildren<WikiView>();
+                    }
+
+                    knowledge.CanShowAll = tick >= Ticks / 2;
+                }
+                else if (windows.IsOpen(WindowId.Wiki))
+                {
+                    if (tick % 7 == 0)
+                    {
+                        view!.ShowAll.onClick.Invoke();
+                    }
+
+                    var tab = view!.Tabs[tick / 10 % view.Tabs.Length];
+                    tab.onClick.Invoke();
+                    var list = view.Items.gameObject.activeSelf ? view.Items : view.Enemies;
+                    list.Search.Field.text = tick % 20 < 5 ? "rat" : "";
+                    view.Filters[tick / 20 % view.Filters.Length].onClick.Invoke();
+                    var rows = list.Rows.Where(row => row.gameObject.activeSelf && row.Button.interactable).ToArray();
+                    if (rows.Length > 0)
+                    {
+                        rows[tick % rows.Length].Button.onClick.Invoke();
+                    }
+
+                    hadEnemy |= view.EnemyPage.gameObject.activeInHierarchy;
+                    hadItem |= view.ItemPage.gameObject.activeInHierarchy;
+                }
+            }
+
+            if (withReads)
+            {
+                Assert.That((hadEnemy, hadItem), Is.EqualTo((true, true)), "an enemy's page and an item's were shown");
+            }
+
+            return new SimStateHasher().Hash(sim);
+        }
+
         private ulong RunForge(bool withReads)
         {
             using var sim = new SimTestWorld(ShippedOnTestMaps(), seed: 3);
@@ -1581,7 +1658,7 @@ namespace Pit.Tests.Presentation
         /// </summary>
         private ulong RunWatchedField(bool withReads, bool killsMember = false, bool isManual = false, bool readsLocations = false, bool readsPanel = false, bool readsWindow = false, bool readsSettings = false, bool hasHubGroup = false, bool hasEffect = false, bool readsInventory = false, bool readsSkillsAndStats = false, bool readsEnhancement = false, bool readsHandOver = false, bool readsPaths = false, bool wearsSet = false, bool showsDetails = false, bool aims = false, bool raisesMember = false, string? unitSkill = null, bool hasControl = false, bool aimsFromBag = false)
         {
-            using var sim = new SimTestWorld(wearsSet ? new ClothSetContent().Create() : aims ? BurstingShot() : raisesMember ? new ReviveContent().Add(new TestContent().Create()) : unitSkill != null ? UnitSkills() : hasControl ? ControlSkills() : WithSoldier(), seed: 3);
+            using var sim = new SimTestWorld(wearsSet ? new ClothSetContent().Create() : aims ? BurstingShot() : raisesMember ? new ReviveContent().Add(new TestContent().Create()) : unitSkill != null ? UnitSkills() : hasControl ? ControlSkills() : hasHubGroup ? new TestContent().AddDen(WithSoldier()) : WithSoldier(), seed: 3);
             using var rig = new PresentationRig();
             using var stage = new UiStage();
             if (readsWindow || readsSettings || readsInventory || readsSkillsAndStats || readsEnhancement)
@@ -1620,6 +1697,7 @@ namespace Pit.Tests.Presentation
                 if (hasHubGroup)
                 {
                     sim.CreateGroup(sim.Hire("reserve", "warrior"));
+                    sim.Give(sim.Stash, TestContent.DenKey, 2);
                 }
 
                 var bag = sim.InventoryOf(hero);
@@ -1936,7 +2014,7 @@ namespace Pit.Tests.Presentation
                     {
                         var locations = stage.Canvas.GetComponentInChildren<GroupsWindowView>().Locations;
                         Assert.That(locations.isActiveAndEnabled, Is.True, "the locations are open");
-                        Assert.That(locations.Buttons, Is.Not.Empty, "and listed");
+                        Assert.That(locations.Rows.Single(row => row.Location.NeedsKey).Key.text, Does.EndWith(": 2"), "and listed, the den's keys counted");
                     }
                     else if (readsSettings)
                     {

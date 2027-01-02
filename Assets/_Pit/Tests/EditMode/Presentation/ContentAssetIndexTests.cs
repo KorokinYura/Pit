@@ -83,6 +83,17 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
+        public void EnemyIds_InTheCatalogsOrder()
+        {
+            var catalog = Create<ContentCatalog>("catalog");
+            catalog.Assets.Add(Create<EnemyAsset>("wolf"));
+            catalog.Assets.Add(Create<ItemAsset>("sword"));
+            catalog.Assets.Add(Create<EnemyAsset>("bat"));
+
+            Assert.That(new ContentAssetIndex(catalog).EnemyIds, Is.EqualTo(new[] { new ContentId("wolf"), new ContentId("bat") }));
+        }
+
+        [Test]
         public void Index_DuplicateNameInOneKind_ThrowsNamingIt()
         {
             var catalog = Create<ContentCatalog>("catalog");

@@ -7,10 +7,9 @@ using UnityEngine.UI;
 namespace Pit.UI.Common
 {
     /// <summary>
-    /// A window's row of category tabs over a list of items (the shop's, the forge's, the Debug window's): the chosen tab
-    /// chosen with its glyph lit, the others plain, each saying its category's name in its tooltip below it, and the chosen
-    /// name in the row's label when it has one. A plain class a view makes in its Attach from its own serialized fields; it
-    /// writes only when the choice changed.
+    /// A window's row of category tabs over a list of items: the chosen tab pressed with its glyph lit, the others
+    /// plain, each saying its category's name in its tooltip below it, and the chosen name in the row's label when it has one.
+    /// A plain class a view makes in its Attach from its own serialized fields; it writes only when the choice changed.
     /// </summary>
     public sealed class FilterStrip
     {

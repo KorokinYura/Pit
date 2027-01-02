@@ -10,6 +10,7 @@ using Pit.Sim.Core;
 using Pit.Sim.Locations;
 using Pit.Sim.Quests;
 using Pit.Sim.Roster;
+using Pit.Sim.Stats;
 using Pit.Tests.Support;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -23,13 +24,15 @@ namespace Pit.Tests.Save
     public sealed class OldSaveTests
     {
         private const string Outpost = "outpost";
+        private const string Forest = "old_forest";
+        private const string Den = "pack_leader_den";
         private const string Craft = "something_to_hold";
         private const string Company = "two_is_a_company";
         /// <summary>The filled slots a stash of <see cref="LoadedSmall"/> takes.</summary>
         private const int SmallStash = 5;
         /// <summary>From before the demo; all of them fill the log of <see cref="LoadedSmall"/>.</summary>
         private static readonly string[] OldQuests = { "king_slayer", "veteran", "rat_hunt", "tail_collector" };
-        private static readonly string[] Shipped = { "hub", "field", "cellar", Outpost, "fields" };
+        private static readonly string[] Shipped = { "hub", "field", "cellar", Outpost, "fields", Forest, Den };
         private static readonly string[] TestKeys = { "field", "cellar", "arena", "hub" };
 
         private readonly SaveWriter _writer = new SaveWriter();
@@ -77,6 +80,22 @@ namespace Pit.Tests.Save
 
             Assert.That(sim.RejectionReasons(), Is.Empty);
             Assert.That(sim.CountOf(sim.Stash, "long_sword"), Is.EqualTo(1));
+        }
+
+        /// <summary>A shield worn since before shields blocked: its holder has the block it gives now, grown with the level, and no defense of it.</summary>
+        [Test]
+        public void OldWornShield_BlocksWithItsNewNumbers()
+        {
+            using var sim = Loaded(Old(SaveFromBeforeTheDemo()), out _);
+            sim.Tick();
+            var veteran = sim.FindCharacter("Veteran");
+            var content = sim.GetSingleton<ContentDatabase>().Blob;
+            int ownDefense = content.Value.Classes[content.Value.FindClass(new ContentId("warrior"))].BaseStats.Defense;
+
+            var stats = sim.EntityManager.GetComponentData<FinalStats>(veteran).Value;
+
+            Assert.That((stats.BlockChance, stats.BlockDefense), Is.EqualTo((200, 90 * 108)), "level 9 adds 8%");
+            Assert.That(stats.Defense, Is.EqualTo(ownDefense * 108));
         }
 
         /// <summary>An old warrior that never learned Double strike has it now, as a new one does, beside its Battle cry.</summary>
@@ -133,6 +152,37 @@ namespace Pit.Tests.Save
             Assert.That(sim.KnownLevel(sim.FindCharacter("Mira"), HealerContent.Renewal), Is.EqualTo(1), "it learns what the Cleric does");
 
             bool IsMira(CharacterRecord character) => character.Name == "Mira";
+        }
+
+        /// <summary>A warrior that learned the taunt before it became the Guardian's keeps it, on its bar and raisable; no other warrior learns it.</summary>
+        [Test]
+        public void OldWarrior_KeepsItsTaunt()
+        {
+            var save = SaveAfterTheKing();
+            save.Characters.Add(new CharacterRecord
+            {
+                Id = 90,
+                Name = "Mira",
+                ClassId = Id("warrior"),
+                Level = 9,
+                LearnedSkills = { Id(TauntContent.Taunt) },
+                SkillLevels = { new SkillLevelRecord { Skill = Id(TauntContent.Taunt), Level = 2 } },
+                SkillBar = { new SkillBarSlotRecord { Slot = 3, SkillId = Id(TauntContent.Taunt), IsLooped = true } },
+            });
+
+            using var sim = Loaded(_serializer.Serialize(save), out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            var (warrior, other) = (sim.FindCharacter("Mira"), sim.FindCharacter("Bran"));
+            Assert.That(sim.KnownLevel(warrior, TauntContent.Taunt), Is.EqualTo(2));
+            Assert.That(sim.BarOf(warrior)[3], Is.EqualTo((new ContentId(TauntContent.Taunt), true)));
+            sim.Gold = 100_000;
+            sim.Raise(warrior, TauntContent.Taunt);
+            Assert.That(sim.KnownLevel(warrior, TauntContent.Taunt), Is.EqualTo(3), "still raised");
+
+            sim.SetLevel(other, 9);
+            sim.Learn(other, TauntContent.Taunt);
+            Assert.That(sim.KnownLevel(other, TauntContent.Taunt), Is.Zero, "the Guardian's now");
         }
 
         /// <summary>Only a save from before the demo gives Battle cry: a new warrior's save is one without it.</summary>
@@ -255,7 +305,7 @@ namespace Pit.Tests.Save
         {
             var save = SaveFromBeforeTheDemo();
             save.CompletedQuests.AddRange(KingsAndBefore());
-            save.OpenedLocations = Shipped.Where(key => key != "fields").Select(Id).ToList();
+            save.OpenedLocations = Shipped.Where(key => key is not ("fields" or Forest or Den)).Select(Id).ToList();
 
             using var sim = Loaded(_serializer.Serialize(save), out var report);
 
@@ -455,6 +505,31 @@ namespace Pit.Tests.Save
             Assert.That(sim.GetSingleton<ObservedGroup>().Group, Is.EqualTo(group));
         }
 
+        /// <summary>Review Focus 1 of the old forest's plan: a save that did "Meat will do" before it opened anything, or "Timber", has all the same what they open now.</summary>
+        [TestCase(new string[0], new string[0])]
+        [TestCase(new[] { "meat_will_do" }, new[] { Forest })]
+        [TestCase(new[] { "meat_will_do", "timber" }, new[] { Forest, Den })]
+        public void SaveWithoutTheForest_OpensWhatItsQuestsOpen(string[] done, string[] open)
+        {
+            SaveGame save;
+            using (var original = new SimTestWorld(new ShippedContent().Create(), decisions: false, ticks: 1, startLocation: Outpost))
+            {
+                original.StartGame("Bran", "warrior");
+                original.Tick();
+                save = _writer.Write(original.World);
+            }
+
+            save.ActiveQuests.Clear();
+            save.CompletedQuests.AddRange(Training().Append(Id("bread_for_an_army")));
+            save.CompletedQuests.AddRange(done.Select(Id));
+            save.OpenedLocations = new[] { "hub", "cellar", Outpost, "fields" }.Select(Id).ToList();
+
+            using var sim = Loaded(_serializer.Serialize(save), out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            Assert.That(sim.OpenOf(Forest, Den), Is.EqualTo(open));
+        }
+
         /// <summary>Closed right after Begin, in the tick before the group enters: it still enters after the load.</summary>
         [Test]
         public void SavedBeforeTheGroupEntered_EntersAfterTheLoad()
@@ -608,7 +683,7 @@ namespace Pit.Tests.Save
 
             save.ActiveQuests.Clear();
             save.CompletedQuests.AddRange(KingsAndBefore());
-            save.OpenedLocations = Shipped.Where(key => key != "fields").Select(Id).ToList();
+            save.OpenedLocations = Shipped.Where(key => key is not ("fields" or Forest or Den)).Select(Id).ToList();
             // That build knew no free hires.
             save.FreeHires = null;
             return save;

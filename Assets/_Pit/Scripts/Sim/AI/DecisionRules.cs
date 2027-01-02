@@ -45,11 +45,12 @@ namespace Pit.Sim.AI
         /// finished. A skill used by hand never waits for it.
         /// </summary>
         public int StandCellsPerTick;
-        /// <summary>A new character's SearchRadius (edge distance).</summary>
+        /// <summary>A new character's SearchRadius (edge distance), and the farthest an enemy's charge that picks the farthest reaches (checked at bake).</summary>
         public float DefaultSearchRadius;
         /// <summary>
         /// The smallest SearchRadius a character can have; no enemy attack or enemy-targeted skill reaches farther, so
-        /// nothing hits a character from outside its radius (checked at bake).
+        /// nothing hits a character from outside its radius (checked at bake), but for a charge that picks the farthest, which lands
+        /// beside it and reaches up to <see cref="DefaultSearchRadius"/>.
         /// </summary>
         public float MinSearchRadius;
         /// <summary>The largest SearchRadius a character can have.</summary>

@@ -721,7 +721,7 @@ TextureImporter:
       name: hair_pixie_dual_attack_3
       rect:
         serializedVersion: 2
-        x: 742
+        x: 768
         y: 25
         width: 24
         height: 16
@@ -743,7 +743,7 @@ TextureImporter:
       name: hair_pixie_dual_attack_4
       rect:
         serializedVersion: 2
-        x: 768
+        x: 794
         y: 25
         width: 24
         height: 16
@@ -765,7 +765,7 @@ TextureImporter:
       name: hair_pixie_dual_heavy_0
       rect:
         serializedVersion: 2
-        x: 794
+        x: 820
         y: 25
         width: 24
         height: 16
@@ -787,7 +787,7 @@ TextureImporter:
       name: hair_pixie_dual_heavy_1
       rect:
         serializedVersion: 2
-        x: 820
+        x: 846
         y: 25
         width: 24
         height: 16
@@ -809,7 +809,7 @@ TextureImporter:
       name: hair_pixie_dual_heavy_2
       rect:
         serializedVersion: 2
-        x: 846
+        x: 872
         y: 25
         width: 24
         height: 16
@@ -831,7 +831,7 @@ TextureImporter:
       name: hair_pixie_dual_heavy_4
       rect:
         serializedVersion: 2
-        x: 872
+        x: 898
         y: 25
         width: 24
         height: 16
@@ -853,7 +853,7 @@ TextureImporter:
       name: hair_pixie_two_handed_attack_1
       rect:
         serializedVersion: 2
-        x: 898
+        x: 924
         y: 25
         width: 24
         height: 16
@@ -875,8 +875,8 @@ TextureImporter:
       name: hair_pixie_two_handed_heavy_1
       rect:
         serializedVersion: 2
-        x: 976
-        y: 25
+        x: 0
+        y: 0
         width: 24
         height: 16
       alignment: 9
@@ -897,7 +897,7 @@ TextureImporter:
       name: hair_pixie_two_handed_heavy_2
       rect:
         serializedVersion: 2
-        x: 0
+        x: 26
         y: 0
         width: 24
         height: 16
@@ -919,7 +919,7 @@ TextureImporter:
       name: hair_pixie_two_handed_double_1
       rect:
         serializedVersion: 2
-        x: 26
+        x: 52
         y: 0
         width: 24
         height: 16
@@ -941,7 +941,7 @@ TextureImporter:
       name: hair_pixie_two_handed_double_3
       rect:
         serializedVersion: 2
-        x: 52
+        x: 78
         y: 0
         width: 24
         height: 16
@@ -963,7 +963,7 @@ TextureImporter:
       name: hair_pixie_two_handed_double_4
       rect:
         serializedVersion: 2
-        x: 78
+        x: 104
         y: 0
         width: 24
         height: 16
@@ -985,7 +985,7 @@ TextureImporter:
       name: hair_pixie_two_handed_double_5
       rect:
         serializedVersion: 2
-        x: 104
+        x: 130
         y: 0
         width: 24
         height: 16
@@ -1007,7 +1007,7 @@ TextureImporter:
       name: hair_pixie_two_handed_double_7
       rect:
         serializedVersion: 2
-        x: 130
+        x: 156
         y: 0
         width: 24
         height: 16
@@ -1029,7 +1029,7 @@ TextureImporter:
       name: hair_pixie_two_handed_double_10
       rect:
         serializedVersion: 2
-        x: 156
+        x: 182
         y: 0
         width: 24
         height: 16
@@ -1051,7 +1051,7 @@ TextureImporter:
       name: hair_pixie_two_handed_shout_3
       rect:
         serializedVersion: 2
-        x: 182
+        x: 208
         y: 0
         width: 24
         height: 16
@@ -1073,7 +1073,7 @@ TextureImporter:
       name: hair_pixie_bow_power_shot_1
       rect:
         serializedVersion: 2
-        x: 208
+        x: 338
         y: 0
         width: 24
         height: 16
@@ -1095,7 +1095,7 @@ TextureImporter:
       name: hair_pixie_bow_power_shot_2
       rect:
         serializedVersion: 2
-        x: 234
+        x: 364
         y: 0
         width: 24
         height: 16
@@ -1117,7 +1117,7 @@ TextureImporter:
       name: hair_pixie_bow_power_shot_3
       rect:
         serializedVersion: 2
-        x: 260
+        x: 390
         y: 0
         width: 24
         height: 16
@@ -1131,28 +1131,6 @@ TextureImporter:
       bones: []
       spriteID: ba478b993d73b1c48a037b2e234e52c3
       internalID: -1356871898
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hair_pixie_bow_power_shot_4
-      rect:
-        serializedVersion: 2
-        x: 286
-        y: 0
-        width: 24
-        height: 16
-      alignment: 9
-      pivot: {x: 0.625, y: -1.9375}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 5a6c3de5191fc044494119538eb8d40f
-      internalID: 1437453116
       vertices: []
       indices: 
       edges: []
@@ -1337,7 +1315,7 @@ TextureImporter:
       name: hair_pixie_two_handed_cast_20
       rect:
         serializedVersion: 2
-        x: 924
+        x: 950
         y: 25
         width: 24
         height: 16
@@ -1359,7 +1337,7 @@ TextureImporter:
       name: hair_pixie_two_handed_cast_21
       rect:
         serializedVersion: 2
-        x: 950
+        x: 976
         y: 25
         width: 24
         height: 16
@@ -1373,6 +1351,116 @@ TextureImporter:
       bones: []
       spriteID: 0c2a24db360ebb143aca8739b86465b6
       internalID: -135194465
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_pixie_one_handed_block_1
+      rect:
+        serializedVersion: 2
+        x: 742
+        y: 25
+        width: 24
+        height: 16
+      alignment: 9
+      pivot: {x: 0.5833333, y: -2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 761eb03a29277864990aad4f631960e0
+      internalID: -1793867094
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_pixie_spear_attack_2
+      rect:
+        serializedVersion: 2
+        x: 234
+        y: 0
+        width: 24
+        height: 16
+      alignment: 9
+      pivot: {x: 0.25, y: -2.0625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7945a1ef3cf358f4d8113a98bc2bc670
+      internalID: -1822552374
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_pixie_spear_thrust_1
+      rect:
+        serializedVersion: 2
+        x: 260
+        y: 0
+        width: 24
+        height: 16
+      alignment: 9
+      pivot: {x: 0.625, y: -1.9375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5b6c052c71669c048841deca3e0c74a0
+      internalID: 2007168333
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_pixie_spear_thrust_2
+      rect:
+        serializedVersion: 2
+        x: 286
+        y: 0
+        width: 24
+        height: 16
+      alignment: 9
+      pivot: {x: 0.6666667, y: -1.9375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 030dbe64bcdd018429c8763d82e7caa2
+      internalID: 1798121249
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_pixie_spear_thrust_3
+      rect:
+        serializedVersion: 2
+        x: 312
+        y: 0
+        width: 24
+        height: 16
+      alignment: 9
+      pivot: {x: 0.20833333, y: -1.9375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6467b21159eb8094c8e8f3f05c8c0205
+      internalID: -257437838
       vertices: []
       indices: 
       edges: []
@@ -1394,7 +1482,6 @@ TextureImporter:
       hair_pixie_bow_power_shot_1: -139473365
       hair_pixie_bow_power_shot_2: -1321464799
       hair_pixie_bow_power_shot_3: -1356871898
-      hair_pixie_bow_power_shot_4: 1437453116
       hair_pixie_dual_attack_3: -741038658
       hair_pixie_dual_attack_4: -388552624
       hair_pixie_dual_heavy_0: 1822707296
@@ -1405,6 +1492,7 @@ TextureImporter:
       hair_pixie_one_handed_attack_1: -1369999621
       hair_pixie_one_handed_attack_2: 536006682
       hair_pixie_one_handed_attack_4: -1472819503
+      hair_pixie_one_handed_block_1: -1793867094
       hair_pixie_one_handed_cast_1: -169038061
       hair_pixie_one_handed_cast_14: -1426602446
       hair_pixie_one_handed_cast_18: -362160431
@@ -1430,6 +1518,10 @@ TextureImporter:
       hair_pixie_one_handed_spin_3: 1308606395
       hair_pixie_one_handed_spin_4: 717205682
       hair_pixie_one_handed_spin_5: -1589812936
+      hair_pixie_spear_attack_2: -1822552374
+      hair_pixie_spear_thrust_1: 2007168333
+      hair_pixie_spear_thrust_2: 1798121249
+      hair_pixie_spear_thrust_3: -257437838
       hair_pixie_two_handed_attack_1: -389050243
       hair_pixie_two_handed_cast_20: -1006757570
       hair_pixie_two_handed_cast_21: -135194465

@@ -217,6 +217,7 @@ namespace Pit.Authoring
                 PassiveModifiers = ToModifiers(asset.PassiveModifiers),
                 InventorySlotBonus = asset.InventorySlotBonus,
                 AllowsDualWield = asset.AllowsDualWield,
+                ShieldBeside = asset.ShieldBeside,
                 UpgradedSkill = asset.UpgradedSkill != null ? asset.UpgradedSkill.name : null,
                 ExtraHits = asset.ExtraHits,
                 ExtraAreaRadius = asset.ExtraAreaRadius,
@@ -224,6 +225,12 @@ namespace Pit.Authoring
                 StrikesWhoComesNear = asset.StrikesWhoComesNear,
                 PushDistance = asset.PushDistance,
                 ChargeSpeed = asset.ChargeSpeed,
+                PicksFarthest = asset.PicksFarthest,
+                Summon = asset.Summon != null ? asset.Summon.name : null,
+                SummonCount = asset.SummonCount,
+                SummonMinDistance = asset.SummonMinDistance,
+                SummonMaxDistance = asset.SummonMaxDistance,
+                HealthTriggers = new List<int>(asset.HealthTriggers),
                 Weapons = asset.Weapons,
                 Armors = asset.Armors,
                 Raises = asset.Raises.ConvertAll(raise => new SkillLevelDefinition
@@ -461,6 +468,7 @@ namespace Pit.Authoring
                 LowCells = new List<int2>(cells.LowCells),
                 EntryPosition = asset.EntryPosition,
                 IsHub = asset.IsHub,
+                KeyItem = KeyOf(asset.KeyItem),
             };
             for (int i = 0; i < asset.Npcs.Count; i++)
             {

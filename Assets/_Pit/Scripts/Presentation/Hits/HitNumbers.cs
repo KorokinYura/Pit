@@ -16,14 +16,15 @@ namespace Pit.Presentation.Hits
 {
     /// <summary>
     /// Shows a number for every hit, heal and mana restore in the watched location: the damage of each
-    /// <see cref="HitEvent"/> (a crit bigger), the HP each <see cref="HealEvent"/> and the mana each
-    /// <see cref="ManaEvent"/> restored (what regenerated too, by a switch of its own), colored by who was hit, heals and
+    /// <see cref="HitEvent"/> (a crit bigger, a blocked one after the word), the HP each <see cref="HealEvent"/> and the mana each
+    /// <see cref="ManaEvent"/> restored (what regenerated too, by a switch of its own), colored by who was hit, blocks, heals and
     /// mana each in their own color (<see cref="PresentationConfig"/>).
     /// The events are this frame's <see cref="CombatEvents"/>; when several ticks ran in one frame only the newest tick's
     /// are there, so the numbers of the skipped ones are lost. A number starts
     /// <see cref="PresentationConfig.NumberStartHeight"/> above where its target is drawn, one that fell in the same tick as
     /// its corpse or body too (where the event says, when it isn't drawn), as <see cref="HitEffects"/> are; a mana one
-    /// <see cref="PresentationConfig.ManaNumberStartHeight"/>, so it never covers the health that came back in the same tick;
+    /// <see cref="PresentationConfig.ManaNumberStartHeight"/>, so it never covers the health that came back in the same tick, a blocked
+    /// one <see cref="PresentationConfig.BlockNumberStartHeight"/>, over the health bar;
     /// it rises over <see cref="PresentationConfig.NumberSeconds"/>, then goes back to the pool. It keeps its color's alpha
     /// for <see cref="PresentationConfig.NumberHoldShare"/> of that time and fades evenly to nothing over the rest; a
     /// number's text is laid out once, when it appears, and the fade rewrites only the alphas of its mesh. The font is a
@@ -36,6 +37,7 @@ namespace Pit.Presentation.Hits
     {
         private const string HitFormat = "{0}";
         private const string HealFormat = "+{0}";
+        private const string BlockFormat = "Block {0}";
 
         private readonly CombatEvents _events;
         private readonly WatchedLocation _watched;
@@ -82,9 +84,10 @@ namespace Pit.Presentation.Hits
         public int ActiveCount => _active.Count;
 
         /// <summary>
-        /// Makes <see cref="PresentationConfig.HitNumberPrewarm"/> hidden numbers and lays each out once, in the kinds' sizes
-        /// and texts by turns and with every digit among them, so the first hits pay neither for the objects nor for the first
-        /// use of TextMeshPro's code, which costs most (<see cref="HitPrewarm"/>). The font is static: no layout fills its atlas.
+        /// Makes <see cref="PresentationConfig.HitNumberPrewarm"/> hidden numbers and lays each out twice: with the longest text,
+        /// so that its mesh has room for any other, then in the kinds' sizes and texts by turns and with every digit among them.
+        /// So the first hits pay neither for the objects nor for the first use of TextMeshPro's code, which costs most
+        /// (<see cref="HitPrewarm"/>). The font is static: no layout fills its atlas.
         /// </summary>
         public void Prewarm()
         {
@@ -99,6 +102,7 @@ namespace Pit.Presentation.Hits
             for (int i = 0; i < count; i++)
             {
                 views[i] = _pool.Get();
+                LayOut(views[i], _config.EnemyHitColor, NumberKind.CritBlock, amounts[0], screen);
                 LayOut(views[i], _config.EnemyHitColor, kinds[i % kinds.Length], amounts[i % amounts.Length], screen);
             }
 
@@ -142,11 +146,22 @@ namespace Pit.Presentation.Hits
             for (int i = 0; i < hits.Count; i++)
             {
                 var hit = hits[i];
-                var color = hit.TargetTeam == TeamKind.Players ? _config.CharacterHitColor
+                var color = hit.IsBlocked ? _config.BlockColor
+                    : hit.TargetTeam == TeamKind.Players ? _config.CharacterHitColor
                     : hit.IsCritical ? _config.EnemyCritColor
                     : _config.EnemyHitColor;
-                Show(hit.Target, hit.Position, color, hit.IsCritical ? NumberKind.CritDamage : NumberKind.Damage, default(ShownPoints).Amount(hit.Amount), now);
+                Show(hit.Target, hit.Position, color, KindOf(hit), default(ShownPoints).Amount(hit.Amount), now);
             }
+        }
+
+        private NumberKind KindOf(in HitEvent hit)
+        {
+            if (hit.IsBlocked)
+            {
+                return hit.IsCritical ? NumberKind.CritBlock : NumberKind.Block;
+            }
+
+            return hit.IsCritical ? NumberKind.CritDamage : NumberKind.Damage;
         }
 
         private void ShowHeals(float now)
@@ -186,8 +201,7 @@ namespace Pit.Presentation.Hits
             var view = _pool.Get();
             float tile = _scene.Grid.cellSize.x;
             var feet = _units.TryGetDrawn(target, out var drawn) ? drawn.Position : _projection.ToView(position - _watched.Origin);
-            float height = kind is NumberKind.Mana or NumberKind.ManaRegeneration ? _config.ManaNumberStartHeight : _config.NumberStartHeight;
-            var start = feet + new Vector3(0f, height * tile, 0f);
+            var start = feet + new Vector3(0f, StartHeightOf(kind) * tile, 0f);
             LayOut(view, color, kind, amount, new ScreenPixels(_scene.Camera, _scene.ViewRoot));
             view.Start = start;
             view.StartTime = now;
@@ -203,9 +217,32 @@ namespace Pit.Presentation.Hits
             // Before the mesh is built: TextMeshPro uploads a built one again when its scale changes.
             view.Text.Resize(ScaleOf(kind, screen));
             // No string allocated per number. The mesh is built now, once: the fade then only rewrites its vertex alphas.
-            view.Text.Mesh.SetText(kind is NumberKind.Damage or NumberKind.CritDamage ? HitFormat : HealFormat, amount);
+            view.Text.Mesh.SetText(FormatOf(kind), amount);
             view.Text.Mesh.ForceMeshUpdate();
         }
+
+        /// <summary>Above the target's feet, in screen tiles.</summary>
+        private float StartHeightOf(NumberKind kind)
+        {
+            return kind switch
+            {
+                NumberKind.Mana or NumberKind.ManaRegeneration => _config.ManaNumberStartHeight,
+                NumberKind.Block or NumberKind.CritBlock => _config.BlockNumberStartHeight,
+                _ => _config.NumberStartHeight,
+            };
+        }
+
+        private string FormatOf(NumberKind kind)
+        {
+            return kind switch
+            {
+                NumberKind.Damage or NumberKind.CritDamage => HitFormat,
+                NumberKind.Block or NumberKind.CritBlock => BlockFormat,
+                _ => HealFormat,
+            };
+        }
+
+        private bool IsCrit(NumberKind kind) => kind is NumberKind.CritDamage or NumberKind.CritBlock;
 
         /// <summary>
         /// Moves every number up and, after its hold, fades it by how far it is into its life, at the size the zoom gives
@@ -240,7 +277,7 @@ namespace Pit.Presentation.Hits
                 }
 
                 view.Root.transform.localPosition = screen.Settle(view.Start + new Vector3(0f, rise * progress, 0f));
-                view.Text.Resize(view.Kind == NumberKind.CritDamage ? critScale : scale);
+                view.Text.Resize(IsCrit(view.Kind) ? critScale : scale);
                 // During the hold the mesh keeps the alpha Show built it with.
                 if (progress > hold)
                 {
@@ -262,7 +299,7 @@ namespace Pit.Presentation.Hits
             float fontPixels = _config.FieldFont.faceInfo.pointSize;
             float size = _config.NumberSize * _scene.Grid.cellSize.x;
             int pixels = screen.PerFontPixel(size, fontPixels);
-            if (kind == NumberKind.CritDamage)
+            if (IsCrit(kind))
             {
                 // Far zoomed out both may round to the same: a crit stays the bigger one.
                 pixels = Mathf.Max(pixels + 1, screen.PerFontPixel(size * _config.CritNumberScale, fontPixels));
@@ -352,6 +389,7 @@ namespace Pit.Presentation.Hits
             var text = _texts.Create(root, root, _config.NumberOrder);
             // Instead of the one its font brings.
             text.Mesh.fontSharedMaterial = _material;
+            text.Mesh.wordSpacing = _config.NumberWordSpacing;
             return new HitNumberView(root, text);
         }
     }

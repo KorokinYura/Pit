@@ -36,6 +36,7 @@ using Pit.UI.Tavern;
 using Pit.UI.TopBar;
 using Pit.UI.Training;
 using Pit.UI.Village;
+using Pit.UI.Wiki;
 using Pit.UI.Windowing;
 using Unity.Entities;
 using UnityEngine;
@@ -64,9 +65,10 @@ namespace Pit.Tests.Support
         /// <param name="hasEnhancement">So can the enhancement window.</param>
         /// <param name="catalog">The content the UI shows; null for the shipped catalog.</param>
         /// <param name="content">The simulation's content; null for the test content.</param>
-        public GroupPanelStage(bool hasWindows = false, bool hasEnhancement = false, ContentCatalog? catalog = null, ContentDefinitions? content = null)
+        /// <param name="startLocation">Where a new game begins, the only open location; null for every location open.</param>
+        public GroupPanelStage(bool hasWindows = false, bool hasEnhancement = false, ContentCatalog? catalog = null, ContentDefinitions? content = null, string? startLocation = null)
         {
-            Sim = new SimTestWorld(content, decisions: false, ticks: 1);
+            Sim = new SimTestWorld(content, decisions: false, ticks: 1, startLocation: startLocation);
             try
             {
                 Sim.SetSingleton(new ActiveCharacterLimit { Value = 100 });
@@ -105,11 +107,13 @@ namespace Pit.Tests.Support
                 StashOrder = new StashOrder(Assets, ItemCategories);
                 ItemOrders = new ItemOrders(Sim.World, Clock, Items);
                 BagUse = new BagUse(new CharacterReads(Sim.World).CreateBar(Selection, Parts.Looks, Assets, Roster), Selection, Aiming, BarOrders, Assets, Rejections);
+                WikiFacts = new WikiFacts(Sim.World, Assets);
+                Wiki = new WikiKnowledge(Sim.World, WikiFacts, Parts.KnownRecipes, Locations, Quests);
                 if (hasWindows)
                 {
                     Ui.UseShippedWindows();
                     // The enhancement window last: without it the others are shipped.
-                    var shipped = new IWindowFactory[] { CreateGroupsFactory(Ui), CreateInventoryFactory(), CreateSkillsFactory(), CreateStatsFactory(), CreateStashFactory(), CreateShopFactory(), CreateQuestsFactory(), CreateNpcFactory(), CreateForgeFactory(), CreateTavernFactory(), CreateSettingsFactory(), CreateEnhancementFactory() };
+                    var shipped = new IWindowFactory[] { CreateGroupsFactory(Ui), CreateInventoryFactory(), CreateSkillsFactory(), CreateStatsFactory(), CreateStashFactory(), CreateShopFactory(), CreateQuestsFactory(), CreateNpcFactory(), CreateForgeFactory(), CreateTavernFactory(), CreateSettingsFactory(), CreateWikiFactory(), CreateEnhancementFactory() };
                     Windows = Ui.CreateStack(shipped.Take(hasEnhancement ? shipped.Length : shipped.Length - 1).ToArray());
                 }
                 else
@@ -161,6 +165,11 @@ namespace Pit.Tests.Support
         public QuestsReader Quests { get; } = null!;
 
         public NpcQuests NpcQuests { get; } = null!;
+
+        /// <summary>What the wiki window shows as open.</summary>
+        public WikiKnowledge Wiki { get; } = null!;
+
+        private WikiFacts WikiFacts { get; } = null!;
 
         /// <summary>The newest talk with an NPC, which opens its window (<see cref="Talks"/>).</summary>
         public NpcTalk Talk { get; } = null!;
@@ -354,7 +363,7 @@ namespace Pit.Tests.Support
         /// <summary>The UI's frames, over this stage's windows, a bar and its aiming.</summary>
         public UiLoop CreateLoop(BottomBarController bar, Aiming aiming)
         {
-            return new UiLoop(new UiScale(Ui.Config, Ui.Scaler), Controls, Reorders, Quests, Windows, Controller, TopBarController, bar, Parts.Drag, Parts.Confirm, aiming, Parts.Card, new CharacterWindowKeys(Controls, Selection, Windows), Parts.Facts, CreateBuildingTip(), CreateNewGame(), new LoadCurtain(Load, Ui.Canvas), Talks, Parts.Message, Parts.Messages, Parts.SelectedSets, Parts.KnownRecipes, Parts.ItemTooltip, StatisticsController, CreatePlate(new CharacterReads(Sim.World).CreateBar(Selection, Parts.Looks, Assets, Roster)));
+            return new UiLoop(new UiScale(Ui.Config, Ui.Scaler), Controls, Reorders, Quests, Windows, Controller, TopBarController, bar, Parts.Drag, Parts.Confirm, aiming, Parts.Card, new CharacterWindowKeys(Controls, Selection, Windows), Parts.Facts, CreateBuildingTip(new HoveredPassage()), CreateNewGame(), new LoadCurtain(Load, Ui.Canvas), Talks, Parts.Message, Parts.Messages, Parts.SelectedSets, Parts.KnownRecipes, Parts.ItemTooltip, StatisticsController, CreatePlate(new CharacterReads(Sim.World).CreateBar(Selection, Parts.Looks, Assets, Roster)));
         }
 
         /// <summary>The fade between places, which the creation screen waits for; it runs only while a test syncs it.</summary>
@@ -377,18 +386,18 @@ namespace Pit.Tests.Support
             return new NewGameScreen(Load, Roster, Watched, Locations, Controls, Parts.Notices, Windows, Fade, factory, new ViewDestroyer());
         }
 
-        /// <summary>The name at the pointer of a building or a passage, with nothing hovered, on this stage's canvas.</summary>
-        private BuildingTip CreateBuildingTip()
+        /// <summary>The name at the pointer of this passage, with no building hovered, on this stage's canvas.</summary>
+        public BuildingTip CreateBuildingTip(HoveredPassage passage)
         {
             var owner = new GameObject("BuildingTip", typeof(RectTransform));
             owner.transform.SetParent(Ui.Canvas.transform, false);
-            return new BuildingTip(new HoveredBuilding(), new HoveredPassage(), Assets, Parts.Tooltip, Ui.Config, (RectTransform)owner.transform);
+            return new BuildingTip(Sim.World, new HoveredBuilding(), passage, Selection, Assets, Locations, new KeyCounts(Sim.World, Locations), Parts.Tooltip, Ui.Config, (RectTransform)owner.transform);
         }
 
         /// <summary>The groups window's factory over this world, for a UI's windows.</summary>
         public GroupsWindowFactory CreateGroupsFactory(UiStage ui)
         {
-            return new GroupsWindowFactory(Sim.World, Roster, Focus, Reorders, Locations, Orders, GroupOrders, ui.Config, Tooltip, Parts.Drag, Parts.Confirm);
+            return new GroupsWindowFactory(Sim.World, Roster, Focus, Reorders, Locations, new KeyCounts(Sim.World, Locations), Orders, GroupOrders, ui.Config, Tooltip, Parts.Drag, Parts.Confirm);
         }
 
         private SettingsWindowFactory CreateSettingsFactory()
@@ -430,6 +439,11 @@ namespace Pit.Tests.Support
         private QuestsWindowFactory CreateQuestsFactory()
         {
             return new QuestsWindowFactory(Quests, Clock, QuestOrders, Rejections, Ui.Config, Assets, Parts.Looks, Tooltip, Parts.ItemTooltip, Parts.Card, Parts.Confirm);
+        }
+
+        private WikiWindowFactory CreateWikiFactory()
+        {
+            return new WikiWindowFactory(WikiFacts, Wiki, new EnemyNumbersReader(Sim.World), Ui.Config, Assets, ItemCategories, Parts.ItemText, Parts.Looks, Tooltip, Parts.ItemTooltip);
         }
 
         private NpcWindowFactory CreateNpcFactory()

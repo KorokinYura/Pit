@@ -584,6 +584,7 @@ namespace Pit.Tests.Content
                 (d => Skill(d, "spike").ManaCost = 1, "'spike'"),
                 (d => Skill(d, "spike").Weapons = WeaponType.OneHandedStaff, "'spike'"),
                 (d => Skill(d, "spike").MinRange = 1f, "'spike'"),
+                (d => Skill(d, "spike").PicksFarthest = true, "'spike'"),
                 (d => Skill(d, "spike").Raises.Add(new SkillLevelDefinition { Level = 2, CooldownTicks = 10, MagicDamagePercent = 60 }), "'spike'"),
                 (d => d.Classes.Find(c => c.Key == "warrior").Skills.Add("spike"), "'spike'"),
                 (d => d.Enemies.Find(e => e.Key == "rat").Skills.Add("spike"), "'spike'"),
@@ -890,18 +891,18 @@ namespace Pit.Tests.Content
             AssertEachThrows<ArgumentOutOfRangeException>(new (Action<ContentDefinitions> Break, string Key)[] { (d => Rat(d).Temperament = (Temperament)5, "rat") });
         }
 
-        /// <summary>Animals attack only once attacked, bandits first.</summary>
+        /// <summary>Animals attack only once attacked, but for the spider; bandits and looters attack first.</summary>
         [Test]
         public void ShippedEnemies_Temperaments()
         {
             using var blob = BuildShipped();
 
-            foreach (string key in new[] { "rat", "wolf", "rat_king" })
+            foreach (string key in new[] { "rat", "wolf", "rat_king", "bear" })
             {
                 Assert.That(TemperamentOf(ref blob.Value, key), Is.EqualTo(Temperament.Passive), key);
             }
 
-            foreach (string key in new[] { "bandit", "bandit_archer" })
+            foreach (string key in new[] { "bandit", "bandit_archer", "looter", "spider", "pack_leader" })
             {
                 Assert.That(TemperamentOf(ref blob.Value, key), Is.EqualTo(Temperament.Aggressive), key);
             }
@@ -962,13 +963,17 @@ namespace Pit.Tests.Content
             });
         }
 
-        /// <summary>Wolves help wolves, the bandits and their archers each other; the rats and their king are alone.</summary>
+        /// <summary>Wolves help wolves and their leader, looters looters, the bandits and their archers each other; the rats and their king, spiders and bears are alone.</summary>
         [Test]
         public void ShippedEnemies_Clans()
         {
             using var blob = BuildShipped();
 
-            var expected = new[] { ("rat", string.Empty), ("rat_king", string.Empty), ("wolf", "wolves"), ("bandit", "bandits"), ("bandit_archer", "bandits") };
+            var expected = new[]
+            {
+                ("rat", string.Empty), ("rat_king", string.Empty), ("wolf", "wolves"), ("bandit", "bandits"), ("bandit_archer", "bandits"),
+                ("spider", string.Empty), ("bear", string.Empty), ("looter", "looters"), ("pack_leader", "wolves"),
+            };
             foreach (var (key, clan) in expected)
             {
                 Assert.That(ClanOf(ref blob.Value, key), Is.EqualTo(clan.Length == 0 ? default : new ContentId(clan)), key);
@@ -1776,6 +1781,151 @@ namespace Pit.Tests.Content
             Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("'boar_charge'").And.Message.Contains("charge"));
         }
 
+        [Test]
+        public void Build_LeapAndHowl_InTheBlob()
+        {
+            using var blob = new ContentBlobBuilder().Build(Pack());
+
+            ref var content = ref blob.Value;
+            ref var leap = ref content.Skills[content.FindSkill(new ContentId(PackContent.Leap))];
+            ref var howl = ref content.Skills[content.FindSkill(new ContentId(PackContent.Howl))];
+            Assert.That((leap.PicksFarthest, leap.Summons, howl.PicksFarthest, howl.Summons), Is.EqualTo((true, false, false, true)));
+            Assert.That((howl.SummonedEnemyId, howl.SummonCount), Is.EqualTo((new ContentId(PackContent.Wolf), PackContent.WolvesACall)));
+            Assert.That((howl.SummonMinDistance, howl.SummonMaxDistance), Is.EqualTo((PackContent.MinDistance, PackContent.MaxDistance)));
+            Assert.That(howl.HealthTriggers.ToArray(), Is.EqualTo(new[] { PackContent.FirstTrigger, PackContent.SecondTrigger }));
+            Assert.That(leap.HealthTriggers.Length, Is.Zero);
+            ref var leader = ref content.Enemies[content.FindEnemy(new ContentId(PackContent.Leader))];
+            ref var wolf = ref content.Enemies[content.FindEnemy(new ContentId(PackContent.Wolf))];
+            Assert.That((leader.SummonSkillId, leader.CanSummon, wolf.CanSummon), Is.EqualTo((new ContentId(PackContent.Howl), true, false)));
+        }
+
+        /// <summary>Only an enemy's active skill at one enemy that is nobody's basic attack picks the farthest.</summary>
+        [Test]
+        public void Build_BadPicksFarthest_Throws()
+        {
+            var cases = new (Action<ContentDefinitions> Break, string Message)[]
+            {
+                (d => Skill(d, "bite").PicksFarthest = true, "'bite' has PicksFarthest"),
+                (d => Skill(d, PackContent.Howl).PicksFarthest = true, "'howl' has PicksFarthest"),
+                (d => (Skill(d, PackContent.Leap).ChargeSpeed, Skill(d, PackContent.Leap).MinRange, Skill(d, PackContent.Leap).AreaRadius) = (0f, 0f, 1f), "'leap' has PicksFarthest"),
+                (d => (Skill(d, "toughness").Target, Skill(d, "toughness").PicksFarthest) = (SkillTarget.Enemy, true), "'toughness' has PicksFarthest"),
+                (d => Warrior(d).Skills.Add(PackContent.Leap), "'leap' is a skill of class 'warrior'"),
+                (d => Warrior(d).Learnable.Add(new LearnableSkillDefinition { Skill = PackContent.Leap }), "'leap' is a skill of class 'warrior'"),
+                (d => (Skill(d, PackContent.Leap).ChargeSpeed, d.Items.Find(item => item.Key == "rage_potion").UseSkill) = (0f, PackContent.Leap), "'leap' is the use skill of item 'rage_potion'"),
+            };
+
+            AssertEachThrows<ArgumentOutOfRangeException>(cases, Pack);
+        }
+
+        /// <summary>
+        /// A character is hit from beyond its search distance only by an enemy that lands beside it, and never from beyond the distance a
+        /// character has from the start.
+        /// </summary>
+        [TestCase(8f, true, true, true)]
+        [TestCase(8.5f, true, true, false)]
+        [TestCase(8f, false, true, false)]
+        [TestCase(8f, true, false, false)]
+        public void Build_FarthestChargeBeyondMinSearchRadius(float range, bool picksFarthest, bool charges, bool isBuilt)
+        {
+            var rules = new DecisionRules { DefaultSearchRadius = 8f, MinSearchRadius = 5f, MaxSearchRadius = 20f };
+            var definitions = Pack();
+            var leap = Skill(definitions, PackContent.Leap);
+            (leap.Range, leap.PicksFarthest, leap.ChargeSpeed) = (range, picksFarthest, charges ? leap.ChargeSpeed : 0f);
+
+            if (isBuilt)
+            {
+                Assert.DoesNotThrow(() => new ContentBlobBuilder().Build(definitions, default, rules).Dispose());
+            }
+            else
+            {
+                Assert.That(() => new ContentBlobBuilder().Build(definitions, default, rules), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("'leap'").And.Message.Contains("SearchRadius"));
+            }
+        }
+
+        /// <summary>The three fields of a call only together and in their bounds, on an enemy's Self skill that does nothing else.</summary>
+        [Test]
+        public void Build_BadSummon_Throws()
+        {
+            var cases = new (Action<ContentDefinitions> Break, string Message)[]
+            {
+                (d => Skill(d, PackContent.Howl).Summon = null, "'howl' has Summon"),
+                (d => Skill(d, PackContent.Howl).SummonCount = 0, "'howl' has Summon"),
+                (d => Skill(d, PackContent.Howl).SummonCount = -1, "'howl' has Summon"),
+                (d => Skill(d, PackContent.Howl).SummonCount = 9, "'howl' has Summon"),
+                (d => Triggers(d), "'howl' has Summon"),
+                (d => Triggers(d, 100), "'howl' has Summon"),
+                (d => Triggers(d, 0), "'howl' has Summon"),
+                (d => Triggers(d, 50, 50), "'howl' has Summon"),
+                (d => Triggers(d, 35, 70), "'howl' has Summon"),
+                (d => Triggers(d, 90, 70, 50, 30, 10), "'howl' has Summon"),
+                (d => (Skill(d, PackContent.Howl).Summon, Skill(d, PackContent.Howl).SummonCount) = (null, 0), "'howl' has Summon"),
+                (d => Skill(d, PackContent.Howl).SummonMinDistance = -1f, "'howl' has Summon"),
+                (d => Skill(d, PackContent.Howl).SummonMinDistance = PackContent.MaxDistance + 1f, "'howl' has Summon"),
+                (d => Skill(d, PackContent.Howl).SummonMinDistance = float.NaN, "'howl' has Summon"),
+                (d => (Skill(d, PackContent.Howl).SummonMinDistance, Skill(d, PackContent.Howl).SummonMaxDistance) = (0f, 0f), "'howl' has Summon"),
+                (d => Skill(d, PackContent.Howl).SummonMaxDistance = float.PositiveInfinity, "'howl' has Summon"),
+                (d => Skill(d, PackContent.Leap).SummonMinDistance = 1f, "'leap' has Summon"),
+                (d => Skill(d, PackContent.Leap).SummonMaxDistance = 1f, "'leap' has Summon"),
+                (d => Skill(d, PackContent.Howl).HealPercent = 10, "'howl' calls 'wolf'"),
+                (d => Skill(d, PackContent.Howl).ManaAmount = 10, "'howl' calls 'wolf'"),
+                (d => Skill(d, PackContent.Howl).Effect = "rage_fx", "'howl' calls 'wolf'"),
+                (d => Skill(d, PackContent.Howl).IsPassive = true, "'howl'"),
+                (d => (Skill(d, PackContent.Howl).Target, Skill(d, PackContent.Howl).Range) = (SkillTarget.Group, 5f), "'howl' calls 'wolf'"),
+                (d => Skill(d, PackContent.Howl).Target = SkillTarget.Enemy, "'howl' calls 'wolf'"),
+                (d => Kind(d, "rat").BasicAttackSkill = PackContent.Howl, "'howl' calls 'wolf'"),
+                (d => Warrior(d).Skills.Add(PackContent.Howl), "'howl' is a skill of class 'warrior'"),
+                (d => Warrior(d).Learnable.Add(new LearnableSkillDefinition { Skill = PackContent.Howl }), "'howl' is a skill of class 'warrior'"),
+                (d => d.Items.Find(item => item.Key == "rage_potion").UseSkill = PackContent.Howl, "'howl' is the use skill of item 'rage_potion'"),
+                (d => Kind(d, PackContent.Wolf).BodyRadius = 0.5f, "'leader' calls 'wolf'"),
+                (d => Skill(d, PackContent.Howl).Summon = PackContent.Leader, "'leader' calls 'leader'"),
+                (d => AddSecondHowl(d), "'leader' has two skills that call"),
+            };
+
+            AssertEachThrows<ArgumentOutOfRangeException>(cases, Pack);
+
+            var dummies = new DummyContent().Add(Pack());
+            Skill(dummies, PackContent.Howl).Summon = DummyContent.Dummy;
+            Assert.That(() => new ContentBlobBuilder().Build(dummies), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains($"'leader' calls '{DummyContent.Dummy}'"));
+
+            var unknown = Pack();
+            Skill(unknown, PackContent.Howl).Summon = "no_such";
+            Assert.That(() => new ContentBlobBuilder().Build(unknown), Throws.TypeOf<KeyNotFoundException>().With.Message.Contains("no_such"));
+
+            void Triggers(ContentDefinitions definitions, params int[] percents)
+            {
+                Skill(definitions, PackContent.Howl).HealthTriggers = new List<int>(percents);
+            }
+
+            void AddSecondHowl(ContentDefinitions definitions)
+            {
+                definitions.Skills.Add(new SkillDefinition { Key = "second_howl", Target = SkillTarget.Self, Summon = PackContent.Wolf, SummonCount = 1, SummonMaxDistance = 1f, HealthTriggers = new List<int> { 50 } });
+                Kind(definitions, PackContent.Leader).Skills.Add("second_howl");
+            }
+        }
+
+        /// <summary>Anywhere else nothing would clear away whom it called.</summary>
+        [Test]
+        public void Build_CallerOutsideABossLocation_Throws()
+        {
+            var definitions = Pack();
+            definitions.Locations.Find(location => location.Key == "field").SpawnZones[0].Enemy = PackContent.Leader;
+
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentException>().With.Message.Contains("'field'").And.Message.Contains("'leader'"));
+        }
+
+        /// <summary>The den of a leader that leaps and howls.</summary>
+        private ContentDefinitions Pack()
+        {
+            var definitions = new PackContent().AddLeap(new PackContent().AddWithDen(new TestContent().Create()));
+            Kind(definitions, PackContent.Leader).Skills.Add(PackContent.Leap);
+            return definitions;
+        }
+
+        private EnemyDefinition Kind(ContentDefinitions definitions, string key)
+        {
+            return definitions.Enemies.Find(enemy => enemy.Key == key);
+        }
+
         /// <summary>A charge strikes once and one enemy, so nothing upgrades it.</summary>
         [TestCase(1, 0f)]
         [TestCase(0, 1f)]
@@ -2084,9 +2234,13 @@ namespace Pit.Tests.Content
                 ("young_boar", CreatureKind.Beast),
                 ("boar", CreatureKind.Beast),
                 ("wild_dog", CreatureKind.Beast),
+                ("spider", CreatureKind.Beast),
+                ("bear", CreatureKind.Beast),
+                ("pack_leader", CreatureKind.Beast),
                 ("training_dummy", CreatureKind.Humanoid),
                 ("bandit", CreatureKind.Humanoid),
                 ("bandit_archer", CreatureKind.Humanoid),
+                ("looter", CreatureKind.Humanoid),
             }));
         }
 
@@ -2116,7 +2270,7 @@ namespace Pit.Tests.Content
             ref var content = ref blob.Value;
             var owners = new Dictionary<ContentId, string>();
 
-            foreach (var key in new[] { "rat", "rat_king", "wolf", "viper", "fox", "big_rat", "young_boar", "wild_dog", "boar", "bandit", "bandit_archer" })
+            foreach (var key in new[] { "rat", "rat_king", "wolf", "viper", "fox", "big_rat", "young_boar", "wild_dog", "boar", "bandit", "bandit_archer", "spider", "looter", "bear", "pack_leader" })
             {
                 Assert.That(content.FindEnemy(new ContentId(key)), Is.GreaterThanOrEqualTo(0), $"{key} ships");
             }
@@ -2229,18 +2383,17 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>
-        /// A location's enemies get harder in this order: hit points, attack, experience and what a kill is worth on average strictly
-        /// rise. The orders of two locations aren't compared: a wolf is weaker than a boar until its own location is made.
+        /// The demo's enemies get harder in this order, and a location's in its own: hit points, attack, experience and what a kill is
+        /// worth on average strictly rise. Not compared are the bandits, who keep their numbers until their own location is made.
         /// </summary>
-        [TestCase("rat", "wolf", "bandit")]
+        [TestCase("rat", "young_boar", "boar", "wolf", "looter")]
         [TestCase("young_boar", "wild_dog", "boar")]
-        public void ShippedEnemies_DifficultyOrder(string first, string second, string third)
+        public void ShippedEnemies_DifficultyOrder(params string[] order)
         {
             using var subscene = new SimulationSubscene();
             var economy = subscene.Find<SimConfigAuthoring>().CreateEconomyRules();
             using var blob = BuildShipped();
             ref var content = ref blob.Value;
-            var order = new[] { first, second, third };
 
             for (int i = 1; i < order.Length; i++)
             {
@@ -2319,6 +2472,93 @@ namespace Pit.Tests.Content
             Assert.That((beast.Temperament, beast.ClanId), Is.EqualTo(isDog ? (Temperament.Aggressive, new ContentId("wild_dogs")) : (Temperament.Passive, default)));
             Assert.That((beast.AggroRange, beast.LeashRange, beast.AssistRange), Is.EqualTo(isDog ? (6f, 15f, 5f) : (5f, 15f, 0f)));
             Assert.That(beast.CanCharge, Is.EqualTo(key == "boar"));
+        }
+
+        /// <summary>
+        /// The old forest's enemies: wolves calm but together, spiders that attack first but each on its own, looters who do both, and
+        /// the bear, calm and alone, with more than twice the health of any other.
+        /// </summary>
+        [TestCase("wolf", 0.39f, 130, 10, 100, 90, 110)]
+        [TestCase("spider", 0.39f, 100, 10, 90, 90, 110)]
+        [TestCase("looter", 0.3f, 150, 11, 130, 110, 130)]
+        [TestCase("bear", 0.5f, 400, 18, 130, 120, 350)]
+        public void ShippedForestEnemy_ItsNumbers(string key, float radius, int health, int attack, int defense, int magicDefense, int experience)
+        {
+            using var blob = BuildShipped();
+            ref var enemy = ref blob.Value.Enemies[blob.Value.FindEnemy(new ContentId(key))];
+
+            Assert.That((enemy.Stats.MaxHp, enemy.Stats.Attack, enemy.Stats.Defense, enemy.Stats.MagicDefense), Is.EqualTo((health, attack, defense, magicDefense)));
+            Assert.That((enemy.BodyRadius, enemy.XpReward), Is.EqualTo((radius, experience)));
+            Assert.That((enemy.GoldMin, enemy.GoldMax), Is.EqualTo(key == "looter" ? (5, 11) : (0, 0)));
+            Assert.That((enemy.AggroRange, enemy.LeashRange, enemy.AssistRange), Is.EqualTo((6f, 15f, key is "wolf" or "looter" ? 5f : 0f)));
+        }
+
+        /// <summary>What each of them fights with: a spider has the viper's poison, a looter the bandit's slash, a bear its swipe besides its bite.</summary>
+        [Test]
+        public void ShippedForestEnemies_TheirSkills()
+        {
+            var enemies = new ShippedContent().Create().Enemies;
+
+            Assert.That(SkillsOf("wolf"), Is.EqualTo(("wolf_bite", string.Empty)));
+            Assert.That(SkillsOf("spider"), Is.EqualTo(("wolf_bite", "poison_bite")));
+            Assert.That(SkillsOf("looter"), Is.EqualTo((SkillsOf("bandit").Basic, string.Empty)));
+            Assert.That(SkillsOf("bear"), Is.EqualTo(("wolf_bite", "bear_swipe")));
+
+            (string? Basic, string Others) SkillsOf(string key)
+            {
+                var enemy = enemies.Find(definition => definition.Key == key);
+                return (enemy.BasicAttackSkill, string.Join(",", enemy.Skills));
+            }
+        }
+
+        /// <summary>The leader of the wolves attacks first and calls its clan from far, sees as far as it leaps, follows through its whole den, and nothing stuns it.</summary>
+        [Test]
+        public void ShippedPackLeader_ItsNumbers()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            ref var leader = ref content.Enemies[content.FindEnemy(new ContentId("pack_leader"))];
+            ref var wolf = ref content.Enemies[content.FindEnemy(new ContentId("wolf"))];
+            ref var king = ref content.Enemies[content.FindEnemy(new ContentId("rat_king"))];
+
+            Assert.That((leader.Stats.MaxHp, leader.Stats.Attack, leader.Stats.Defense, leader.Stats.MagicDefense), Is.EqualTo((15000, 18, 150, 130)));
+            Assert.That((leader.XpReward, leader.GoldMax, leader.BodyRadius, leader.IsControlImmune), Is.EqualTo((1500, 0, 0.6f, true)));
+            Assert.That((leader.AggroRange, leader.LeashRange, leader.AssistRange), Is.EqualTo((8f, 30f, 20f)));
+            Assert.That(leader.Stats.DebuffResist, Is.EqualTo(king.Stats.DebuffResist));
+            Assert.That((leader.Stats.MoveSpeed, leader.Stats.AttackSpeed, leader.Stats.BlockChance), Is.EqualTo((wolf.Stats.MoveSpeed, wolf.Stats.AttackSpeed, 0)), "as the wolf");
+        }
+
+        /// <summary>It bites, leaps at whoever stands farthest, who bleeds from it, and howls twice for four wolves that come from all around.</summary>
+        [Test]
+        public void ShippedPackLeader_ItsSkills()
+        {
+            var content = new ShippedContent().Create();
+            var leader = content.Enemies.Find(enemy => enemy.Key == "pack_leader");
+            Assert.That(leader.BasicAttackSkill, Is.EqualTo("leader_bite"));
+            Assert.That(leader.Skills, Is.EqualTo(new[] { "leader_leap", "pack_howl" }));
+
+            var bite = Skill(content, "leader_bite");
+            Assert.That((bite.Target, bite.Range, bite.ImpactTicks, bite.CooldownTicks), Is.EqualTo((SkillTarget.Enemy, 0.6f, 5, 12)));
+            Assert.That((bite.Kind, bite.DamagePercent, bite.MagicDamagePercent), Is.EqualTo((SkillKind.Physical, 100, 0)), "a blow a shield blocks");
+
+            var leap = Skill(content, "leader_leap");
+            Assert.That((leap.Target, leap.PicksFarthest, leap.MinRange, leap.Range, leap.ChargeSpeed), Is.EqualTo((SkillTarget.Enemy, true, 2f, 8f, 10f)));
+            Assert.That((leap.ImpactTicks, leap.CooldownTicks, leap.DamagePercent, leap.Effect, leap.EffectChancePermille), Is.EqualTo((2, 100, 120, "bleeding", 1000)));
+
+            var howl = Skill(content, "pack_howl");
+            Assert.That((howl.Target, howl.ImpactTicks, howl.CooldownTicks, howl.DamagePercent), Is.EqualTo((SkillTarget.Self, 10, 0, 0)));
+            Assert.That(howl.HealthTriggers, Is.EqualTo(new[] { 70, 35 }));
+            Assert.That((howl.Summon, howl.SummonCount, howl.SummonMinDistance, howl.SummonMaxDistance), Is.EqualTo(("wolf", 4, 6f, 10f)));
+        }
+
+        /// <summary>A bear strikes everyone in front of it at once, harder than it bites.</summary>
+        [Test]
+        public void ShippedBearSwipe_EveryoneInFront()
+        {
+            var swipe = Skill(new ShippedContent().Create(), "bear_swipe");
+
+            Assert.That((swipe.Target, swipe.ConeAngle, swipe.Range, swipe.MaxTargets), Is.EqualTo((SkillTarget.EnemiesInCone, 120, 1f, 0)));
+            Assert.That((swipe.ImpactTicks, swipe.CooldownTicks, swipe.DamagePercent, swipe.Kind), Is.EqualTo((6, 60, 130, SkillKind.Physical)));
         }
 
         /// <summary>A boar charges from wherever it can't gore, harder than it gores and without a stun; its other blow is a plain one.</summary>
@@ -2454,6 +2694,42 @@ namespace Pit.Tests.Content
             };
 
             AssertEachThrows<ArgumentOutOfRangeException>(cases);
+        }
+
+        [Test]
+        public void Build_BossLocation_KeepsItsKey_ItsEnemiesNeverComeAgain()
+        {
+            using var blob = new ContentBlobBuilder().Build(new TestContent().CreateWithDen());
+
+            ref var den = ref blob.Value.Locations[blob.Value.FindLocation(new ContentId(TestContent.Den))];
+            Assert.That((den.KeyItemId, den.IsBossLocation, den.SpawnZones[0].RespawnTicks), Is.EqualTo((new ContentId(TestContent.DenKey), true, 0)));
+            ref var field = ref blob.Value.Locations[blob.Value.FindLocation(new ContentId("field"))];
+            Assert.That((field.KeyItemId.IsNone, field.IsBossLocation), Is.EqualTo((true, false)));
+            Assert.That(blob.Value.Items[blob.Value.FindItem(new ContentId(TestContent.DenKey))].Kind, Is.EqualTo(ItemKind.BossKey));
+        }
+
+        [Test]
+        public void Build_BadBossLocation_Throws()
+        {
+            var cases = new (string Name, Action<ContentDefinitions, LocationDefinition> Break, string Words)[]
+            {
+                ("a key that isn't an item", (d, den) => den.KeyItem = "no_such_key", "no_such_key"),
+                ("a key of another kind", (d, den) => den.KeyItem = "coal", "coal"),
+                ("two locations of one key", (d, den) => { var arena = Location(d, "arena"); arena.KeyItem = TestContent.DenKey; arena.SpawnZones.Add(new TestContent().Zone("rat", 0, new int2(5, 5))); }, TestContent.DenKey),
+                ("a key that opens nothing", (d, den) => d.Items.Add(new ItemDefinition { Key = "spare_key", Kind = ItemKind.BossKey, MaxStack = 99, IsSellable = false }), "spare_key"),
+                ("the hub", (d, den) => { Location(d, "hub").IsHub = false; den.IsHub = true; }, TestContent.Den),
+                ("an NPC", (d, den) => den.Npcs.Add(new NpcDefinition { Key = "guard", Cell = new int2(3, 3), Faces = new float2(-1f, 0f) }), TestContent.Den),
+                ("a passage", (d, den) => den.Passages.Add(new PassageDefinition { Position = new float2(3.5f, 3.5f), Area = new PassageArea { Min = new float2(3f, 3f), Size = new float2(1f, 1f) }, Target = "field" }), TestContent.Den),
+                ("nobody in it", (d, den) => den.SpawnZones.Clear(), TestContent.Den),
+                ("an enemy that comes again", (d, den) => den.SpawnZones[0].RespawnTicks = 300, TestContent.Den),
+            };
+
+            foreach (var (name, change, words) in cases)
+            {
+                var definitions = new TestContent().CreateWithDen();
+                change(definitions, Location(definitions, TestContent.Den));
+                Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.InstanceOf<Exception>().With.Message.Contains($"'{words}'"), name);
+            }
         }
 
         [Test]
@@ -2845,6 +3121,123 @@ namespace Pit.Tests.Content
             }
         }
 
+        /// <summary>A shield is what it blocks with, and its defense counts only on a hit it blocks.</summary>
+        [TestCase(StatType.BlockChance)]
+        [TestCase(StatType.BlockDefense)]
+        public void Build_ShieldWithoutItsBlock_Throws(StatType stat)
+        {
+            var without = new TestContent().Create();
+            Item(without, "wooden_shield").Modifiers.RemoveAll(modifier => modifier.Stat == stat);
+            AssertItemThrows(without, "wooden_shield");
+
+            var negative = new TestContent().Create();
+            Item(negative, "wooden_shield").Modifiers.Add(new StatModifier { Stat = stat, Flat = -5 });
+            AssertItemThrows(negative, "wooden_shield");
+        }
+
+        [Test]
+        public void Build_ShieldWithDefense_Throws([Values] bool isEnhancement, [Values] bool isPercent)
+        {
+            var definitions = EnhanceableShield();
+            var defense = new StatModifier { Stat = StatType.Defense, Flat = isPercent ? 0 : 1, Percent = isPercent ? 1 : 0 };
+            var shield = Item(definitions, "wooden_shield");
+            (isEnhancement ? shield.EnhancementModifiers : shield.Modifiers).Add(defense);
+
+            AssertRefusedWith(definitions, "wooden_shield", "Defense");
+        }
+
+        [Test]
+        public void Build_EnhancementRaisesAShieldsBlock_Built()
+        {
+            using var blob = new ContentBlobBuilder().Build(EnhanceableShield());
+
+            ref var shield = ref blob.Value.Items[blob.Value.FindItem(new ContentId("wooden_shield"))];
+            Assert.That((shield.EnhancementModifiers[0].Stat, shield.EnhancementModifiers[0].Flat), Is.EqualTo((StatType.BlockDefense, 3)));
+        }
+
+        /// <summary>Only a held shield blocks, so what makes a block possible stands on shields alone; and it is a number of points.</summary>
+        [TestCase(0, 1)]
+        [TestCase(1, 0)]
+        [TestCase(-1, 0)]
+        public void Build_BlockDefenseOnAnythingButAShield_Throws(int percent, int flat)
+        {
+            AssertModifierRefusedEverywhere(new StatModifier { Stat = StatType.BlockDefense, Flat = flat, Percent = percent });
+        }
+
+        /// <summary>Chances add up in points, so a percent of one would be something else than it says.</summary>
+        [Test]
+        public void Build_PercentOfBlockChance_Throws()
+        {
+            AssertModifierRefusedEverywhere(new StatModifier { Stat = StatType.BlockChance, Flat = 50, Percent = 10 });
+        }
+
+        /// <summary>A raise has the modifiers of the first level in other numbers, so one of its own may be a percent.</summary>
+        [Test]
+        public void Build_PercentOfBlockChanceInARaise_Throws()
+        {
+            var definitions = new TestContent().Create();
+            var passive = Skill(definitions, "toughness");
+            passive.PassiveModifiers = new List<StatModifier> { new StatModifier { Stat = StatType.BlockChance, Flat = 50 } };
+            passive.Raises.Add(new SkillLevelDefinition { Level = 2, GoldCost = 400, PassiveModifiers = { new StatModifier { Stat = StatType.BlockChance, Flat = 60, Percent = 10 } } });
+
+            AssertRefusedWith(definitions, "toughness", "BlockChance");
+        }
+
+        [Test]
+        public void Build_PercentOfABlockOnAShield_Throws([Values(StatType.BlockChance, StatType.BlockDefense)] StatType stat, [Values] bool isEnhancement)
+        {
+            var definitions = EnhanceableShield();
+            var shield = Item(definitions, "wooden_shield");
+            (isEnhancement ? shield.EnhancementModifiers : shield.Modifiers).Add(new StatModifier { Stat = stat, Percent = 10 });
+
+            AssertRefusedWith(definitions, "wooden_shield", stat.ToString());
+        }
+
+        /// <summary>A passive, a buff, a set and any item may raise the chance of whoever holds a shield.</summary>
+        [Test]
+        public void Build_FlatBlockChance_AnywhereBuilt()
+        {
+            foreach (var (place, _, modifiers) in ModifierPlaces(out var definitions))
+            {
+                modifiers.Add(new StatModifier { Stat = StatType.BlockChance, Flat = 150 });
+                Assert.That(() => new ContentBlobBuilder().Build(definitions).Dispose(), Throws.Nothing, place);
+            }
+        }
+
+        /// <summary>A class blocks by its shield.</summary>
+        [Test]
+        public void Build_BaseBlockOnAClass_Throws([Values(StatType.BlockChance, StatType.BlockDefense)] StatType stat)
+        {
+            var definitions = new TestContent().Create();
+            definitions.Classes.Find(definition => definition.Key == "warrior").BaseStats.Set(stat, 1);
+
+            AssertRefusedWith(definitions, "warrior", stat.ToString());
+        }
+
+        /// <summary>An enemy has no shield to take off: it blocks with both numbers or has neither.</summary>
+        [TestCase(0, 0, false)]
+        [TestCase(200, 50, false)]
+        [TestCase(200, 0, true)]
+        [TestCase(0, 50, true)]
+        [TestCase(-1, -1, true)]
+        [TestCase(1001, 50, true)]
+        public void Build_EnemyBlock_BothOrNeither(int chance, int defense, bool isRefused)
+        {
+            var definitions = new TestContent().Create();
+            var rat = definitions.Enemies.Find(enemy => enemy.Key == "rat");
+            (rat.Stats.BlockChance, rat.Stats.BlockDefense) = (chance, defense);
+
+            if (isRefused)
+            {
+                AssertRefusedWith(definitions, "rat", "BlockChance");
+                return;
+            }
+
+            using var blob = new ContentBlobBuilder().Build(definitions);
+            var stats = blob.Value.Enemies[blob.Value.FindEnemy(new ContentId("rat"))].Stats;
+            Assert.That((stats.BlockChance, stats.BlockDefense), Is.EqualTo((chance, defense)));
+        }
+
         [Test]
         public void Build_AttackSpeed_InTheBlob()
         {
@@ -3130,6 +3523,34 @@ namespace Pit.Tests.Content
             Assert.That(() => new ContentBlobBuilder().Build(unknown), Throws.TypeOf<KeyNotFoundException>().With.Message.Contains("'short_bow'"));
         }
 
+        /// <summary>A spear names its own basic attack too: a blow of physical damage alone, where a bow's flies.</summary>
+        [Test]
+        public void Build_BadSpearAttack_Throws()
+        {
+            var cases = new (Action<ContentDefinitions> Break, string Key)[]
+            {
+                (d => Item(d, TestContent.Spear).BasicAttackSkill = null, "'spear'"),
+                (d => Item(d, TestContent.Spear).BasicAttackSkill = "", "'spear'"),
+                (d => Item(d, "rusty_sword").BasicAttackSkill = TestContent.SpearJab, "'rusty_sword'"),
+                (d => Skill(d, TestContent.SpearJab).ProjectileSpeed = 12f, "'spear'"),
+                (d => Skill(d, TestContent.SpearJab).MagicDamagePercent = 50, "'spear'"),
+                (d => Skill(d, TestContent.SpearJab).Kind = SkillKind.Magic, "'spear'"),
+                (d => (Skill(d, TestContent.SpearJab).DamagePercent, Skill(d, TestContent.SpearJab).Effect) = (0, "poison"), "'spear'"),
+            };
+
+            for (int i = 0; i < cases.Length; i++)
+            {
+                var definitions = new TestContent().CreateWithGuardian();
+                cases[i].Break(definitions);
+                Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains(cases[i].Key), $"case {i}");
+            }
+
+            using var blob = new ContentBlobBuilder().Build(new TestContent().CreateWithGuardian());
+            ref var content = ref blob.Value;
+            Assert.That(content.Items[content.FindItem(new ContentId(TestContent.Spear))].BasicAttackSkillId, Is.EqualTo(new ContentId(TestContent.SpearJab)));
+            Assert.That(content.Skills[content.FindSkill(new ContentId(TestContent.SpearJab))].IsBasicAttack, Is.True);
+        }
+
         /// <summary>
         /// A basic attack, whoever's it is, is no class's or enemy's ordinary skill: used as one it would share the basic
         /// attack's cooldown and crits. A class may list its own (the characters don't know it as a skill), and an enemy may
@@ -3197,6 +3618,10 @@ namespace Pit.Tests.Content
             var packMule = new TestContent().Create();
             Skill(packMule, "pack_mule").Armors = ArmorType.Light;
             AssertSkillThrows(packMule, "pack_mule");
+
+            var beside = new TestContent().CreateWithGuardian();
+            Skill(beside, TestContent.SpearAndShield).Weapons = WeaponType.Spear;
+            AssertSkillThrows(beside, TestContent.SpearAndShield);
         }
 
         /// <summary>Active skills are bound only to weapon types (Yura, 2026-12-21).</summary>
@@ -3431,6 +3856,39 @@ namespace Pit.Tests.Content
             var dualWield = new TestContent().Create();
             Skill(dualWield, "dual_wield").Raises.Add(new SkillLevelDefinition());
             AssertSkillThrows(dualWield, "dual_wield");
+
+            var beside = new TestContent().CreateWithGuardian();
+            Skill(beside, TestContent.SpearAndShield).Raises.Add(new SkillLevelDefinition());
+            AssertSkillThrows(beside, TestContent.SpearAndShield);
+        }
+
+        /// <summary>A shield stands beside two-handed melee weapons only: one hand leaves room for it anyway, and a bow has none.</summary>
+        [Test]
+        public void Build_ShieldBeside_TwoHandedMeleeTypesOnly()
+        {
+            foreach (var types in new[] { WeaponType.Spear, WeaponType.TwoHandedSword | WeaponType.TwoHandedAxe | WeaponType.TwoHandedStaff })
+            {
+                var definitions = new TestContent().Create();
+                Skill(definitions, "dual_wield").ShieldBeside = types;
+                using var blob = new ContentBlobBuilder().Build(definitions);
+                Assert.That(blob.Value.Skills[blob.Value.FindSkill(new ContentId("dual_wield"))].ShieldBeside, Is.EqualTo(types));
+            }
+
+            foreach (var type in new[] { WeaponType.OneHandedSword, WeaponType.OneHandedAxe, WeaponType.OneHandedStaff, WeaponType.Shield, WeaponType.PhysicalBow, WeaponType.MagicBow, (WeaponType)1024 })
+            {
+                var definitions = new TestContent().Create();
+                Skill(definitions, "dual_wield").ShieldBeside = WeaponType.Spear | type;
+                AssertRefusedWith(definitions, "dual_wield", "ShieldBeside");
+            }
+        }
+
+        [Test]
+        public void Build_ShieldBesideOnActiveSkill_Throws()
+        {
+            var definitions = new TestContent().Create();
+            Skill(definitions, "whirlwind").ShieldBeside = WeaponType.Spear;
+
+            AssertSkillThrows(definitions, "whirlwind");
         }
 
         /// <summary>
@@ -3969,6 +4427,55 @@ namespace Pit.Tests.Content
         private void AssertItemThrows(ContentDefinitions definitions, string key)
         {
             Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains($"'{key}'"), key);
+        }
+
+        private void AssertRefusedWith(ContentDefinitions definitions, string key, string field)
+        {
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains($"'{key}'").And.Message.Contains(field), key);
+        }
+
+        /// <summary>Everything but a shield that has modifiers: what it is, the key a refusal names and the list itself.</summary>
+        private List<(string Place, string Key, List<StatModifier> Modifiers)> ModifierPlaces(out ContentDefinitions definitions)
+        {
+            definitions = new TestContent().Create();
+            var set = AddSet(definitions, "robe_set", "cloth_hood", "cloth_armor");
+            return new List<(string, string, List<StatModifier>)>
+            {
+                ("an armor", "leather_cap", Item(definitions, "leather_cap").Modifiers),
+                ("a weapon", "rusty_sword", Item(definitions, "rusty_sword").Modifiers),
+                ("an enhancement", "iron_helmet", Item(definitions, "iron_helmet").EnhancementModifiers),
+                ("an effect", "battle_cry_fx", Effect(definitions, "battle_cry_fx").Modifiers),
+                ("a set", "robe_set", set.Steps[0].Modifiers),
+                ("a passive", "toughness", Skill(definitions, "toughness").PassiveModifiers),
+            };
+        }
+
+        private void AssertModifierRefusedEverywhere(StatModifier modifier)
+        {
+            foreach (var (_, key, modifiers) in ModifierPlaces(out var definitions))
+            {
+                modifiers.Add(modifier);
+                AssertRefusedWith(definitions, key, modifier.Stat.ToString());
+                modifiers.Remove(modifier);
+            }
+
+            Assert.That(() => new ContentBlobBuilder().Build(CleanPlaces()).Dispose(), Throws.Nothing, "precondition: without it all is built");
+
+            ContentDefinitions CleanPlaces()
+            {
+                ModifierPlaces(out var clean);
+                return clean;
+            }
+        }
+
+        /// <summary>The test's shield, of a rank that can be enhanced: each level adds 3 to its block defense.</summary>
+        private ContentDefinitions EnhanceableShield()
+        {
+            var definitions = new TestContent().Create();
+            var shield = Item(definitions, "wooden_shield");
+            (shield.Rank, shield.MaxEnhancementLevel) = (1, 5);
+            shield.EnhancementModifiers.Add(new StatModifier { Stat = StatType.BlockDefense, Flat = 3 });
+            return definitions;
         }
 
         private ContentDefinitions Charging()

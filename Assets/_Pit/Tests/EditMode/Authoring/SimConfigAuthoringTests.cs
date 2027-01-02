@@ -45,6 +45,8 @@ namespace Pit.Tests.Authoring
             var expectedStats = _expected.CreateStatRules();
             expectedStats.HpRegenPermille = 10;
             expectedStats.ManaRegenPermille = 10;
+            // TestConfig has no cap so a test's blocker always blocks; the game stops at 90%.
+            expectedStats.MaxBlockChance = 900;
             Assert.That(_authoring.CreateStatRules(), Is.EqualTo(expectedStats));
             Assert.That(_authoring.CreateRegenRules(), Is.EqualTo(_expected.CreateRegenRules()));
             // TestConfig has no damage spread so tests keep their numbers; the game spreads by 10%.
@@ -94,6 +96,17 @@ namespace Pit.Tests.Authoring
             _authoring.RiseTicks = 0;
 
             Assert.That(() => _authoring.CreateSimConfig(), Throws.ArgumentException.With.Message.Contains("RiseTicks"));
+        }
+
+        [Test]
+        public void CreateSimConfig_BossRunTicksBelowOne_Throws()
+        {
+            _authoring.BossRunLootTicks = 0;
+            Assert.That(() => _authoring.CreateSimConfig(), Throws.ArgumentException.With.Message.Contains("BossRunLootTicks"));
+
+            _authoring.BossRunLootTicks = 1;
+            _authoring.BossRunWipeTicks = 0;
+            Assert.That(() => _authoring.CreateSimConfig(), Throws.ArgumentException.With.Message.Contains("BossRunWipeTicks"));
         }
 
         [Test]
@@ -188,7 +201,9 @@ namespace Pit.Tests.Authoring
             Assert.That(() => _authoring.CreateStatRules(), Throws.ArgumentException.With.Message.Contains("ManaRegenPermille"));
 
             _authoring.ManaRegenPermille = 0;
-            Assert.That(_authoring.CreateStatRules(), Is.EqualTo(_expected.CreateStatRules()), "0 is valid: no regeneration");
+            var expected = _expected.CreateStatRules();
+            expected.MaxBlockChance = _authoring.MaxBlockChance;
+            Assert.That(_authoring.CreateStatRules(), Is.EqualTo(expected), "0 is valid: no regeneration");
         }
 
         [TestCase(nameof(SimConfigAuthoring.NeutralBaseStat), 0)]
@@ -219,6 +234,16 @@ namespace Pit.Tests.Authoring
             typeof(SimConfigAuthoring).GetField(field).SetValue(_authoring, value);
 
             Assert.That(() => _authoring.CreateStatRules(), Throws.ArgumentException.With.Message.Contains(field));
+        }
+
+        [Test]
+        public void CreateStatRules_MaxBlockChanceOutsideItsRange_Throws([Values(-1, 1001)] int chance)
+        {
+            _authoring.MaxBlockChance = chance;
+            Assert.That(() => _authoring.CreateStatRules(), Throws.ArgumentException.With.Message.Contains("MaxBlockChance"));
+
+            _authoring.MaxBlockChance = math.clamp(chance, 0, 1000);
+            Assert.That(_authoring.CreateStatRules().MaxBlockChance, Is.EqualTo(_authoring.MaxBlockChance), "the bound is valid");
         }
 
         /// <summary>A second weapon never lowers the damage a second: the pair's attack makes up for its speed.</summary>
@@ -664,6 +689,22 @@ namespace Pit.Tests.Authoring
             }
         }
 
+        /// <summary>
+        /// Nothing hits a character from beyond the least search distance it can have, for it wouldn't answer, but the pack leader's leap,
+        /// which Yura allowed: the bake lets any leap at the farthest through.
+        /// </summary>
+        [Test]
+        public void ShippedEnemies_OnlyThePackLeaderReachesPastTheLeastSearchDistance()
+        {
+            using var subscene = new SimulationSubscene();
+            float least = subscene.Find<SimConfigAuthoring>().MinSearchRadius;
+
+            var far = subscene.Catalog.Assets.OfType<EnemyAsset>().SelectMany(enemy => enemy.Skills.Append(enemy.BasicAttack), (enemy, skill) => (Enemy: enemy, Skill: skill!))
+                .Where(use => use.Skill != null && use.Skill.Target != SkillTarget.Self && use.Skill.Range > least);
+
+            Assert.That(far.Select(use => (use.Enemy.name, use.Skill.name)), Is.EqualTo(new[] { ("pack_leader", "leader_leap") }));
+        }
+
         [Test]
         public void Enhancement_ChancesClampedToTheTable()
         {
@@ -720,12 +761,13 @@ namespace Pit.Tests.Authoring
             }
         }
 
-        /// <summary>A game can't begin in the hub, where no group is sent, or in a place the content doesn't have.</summary>
+        /// <summary>A game can't begin in the hub, where no group is sent, in a boss's den, which asks for a key, or in a place the content doesn't have.</summary>
         [Test]
-        public void StartLocation_HubOrOutsideTheCatalog_Refused()
+        public void StartLocation_HubDenOrOutsideTheCatalog_Refused()
         {
             var catalog = ScriptableObject.CreateInstance<ContentCatalog>();
             var location = ScriptableObject.CreateInstance<LocationAsset>();
+            var key = ScriptableObject.CreateInstance<ItemAsset>();
             location.name = "outpost";
             try
             {
@@ -739,9 +781,14 @@ namespace Pit.Tests.Authoring
 
                 location.IsHub = true;
                 Assert.That(() => _authoring.CheckStartLocation(catalog), Throws.ArgumentException.With.Message.Contains("'outpost'"), "the hub");
+
+                location.IsHub = false;
+                location.KeyItem = key;
+                Assert.That(() => _authoring.CheckStartLocation(catalog), Throws.ArgumentException.With.Message.Contains("'outpost'"), "a boss's den");
             }
             finally
             {
+                Object.DestroyImmediate(key);
                 Object.DestroyImmediate(location);
                 Object.DestroyImmediate(catalog);
             }

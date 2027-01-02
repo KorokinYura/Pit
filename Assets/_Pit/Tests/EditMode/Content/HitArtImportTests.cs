@@ -15,7 +15,7 @@ namespace Pit.Tests.Content
 {
     /// <summary>
     /// The hit effects' art is imported and cut as its two manifests say and packed into one atlas of its own, and the shipped
-    /// clips play whole sheets of it: the config's trails, stars, blood, dust, lights of a heal and of mana, rise, streaks of a charge and
+    /// clips play whole sheets of it: the config's trails, stars, sparks of a block, blood, dust, lights of a heal and of mana, rise, streaks of a charge and
     /// dust of a push, each damage and healing over time's own, each landing's light and each skill's area, cast, fall and hit.
     /// </summary>
     public sealed class HitArtImportTests
@@ -109,6 +109,7 @@ namespace Pit.Tests.Content
             AssertPlays(clips.TrailWideCrit, "trail_wide_crit");
             AssertPlays(clips.Impact, "impact");
             AssertPlays(clips.ImpactCrit, "impact_crit");
+            AssertPlays(clips.BlockSparks, "block_sparks");
             Assert.That(clips.Blood, Has.Length.EqualTo(2));
             AssertPlays(clips.Blood[0], "blood_0");
             AssertPlays(clips.Blood[1], "blood_1");
@@ -231,10 +232,13 @@ namespace Pit.Tests.Content
             AssertStands(skills.Single(skill => skill.name == "bursting_arrow").AreaClip, "arcane_burst_parts");
             AssertStands(skills.Single(skill => skill.name == "ring_of_frost").AreaClip, "ring_of_frost_parts");
             AssertStands(skills.Single(skill => skill.name == "meteor").AreaClip, "meteor_burst_parts");
-            var cleave = skills.Single(skill => skill.name == "cleave").ConeClips;
-            for (int way = 0; way < cleave.Length; way++)
+            foreach (string name in new[] { "cleave", "wide_sweep", "bear_swipe" })
             {
-                AssertStands(cleave[way], $"cleave_{way}_parts");
+                var sweep = skills.Single(skill => skill.name == name).ConeClips;
+                for (int way = 0; way < sweep.Length; way++)
+                {
+                    AssertStands(sweep[way], $"{name}_{way}_parts");
+                }
             }
         }
 

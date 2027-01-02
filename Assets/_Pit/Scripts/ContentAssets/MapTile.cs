@@ -15,6 +15,7 @@ namespace Pit.ContentAssets
     /// drawn map puts <see cref="Under"/> in its cells and draws the water as its <see cref="WaterLook"/> says (WaterSurface).
     /// A Decor tile with a <see cref="Flat"/> has something lying on the ground: a cell of a bridge's deck or of a jetty, lily pads. The drawn
     /// map puts it under all that stands (FlatDecor); the tile's own sprite stays on Decor only when it is another one, a rail.
+    /// A tile that moves where it stands is an <see cref="AnimatedMapTile"/>.
     /// A building is drawn in strips, one Walls tile per cell of its two front edges, the rest of its footprint holding a
     /// sprite-less block tile; a building with a window (the hub's) has its <see cref="Building"/> kind on every strip and
     /// block and a lit copy of each strip in <see cref="HoverSprite"/>. A walk spot is a Zones tile with
@@ -22,7 +23,7 @@ namespace Pit.ContentAssets
     /// allowed only on the hub's map, one building of each kind there, each strip with its lit copy (MapReader checks them); presentation reads them, the baked blob never holds them.
     /// </summary>
     [CreateAssetMenu(menuName = "Pit/Content/Map Tile")]
-    public sealed class MapTile : Tile
+    public class MapTile : Tile
     {
         public MapLayer Layer;
 

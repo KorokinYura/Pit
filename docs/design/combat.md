@@ -8,7 +8,8 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 - Every basic attack is physical, a staff's and a bow's too **[Yura]**; only a bow's shot can carry a magic part (`ShotMagic`, see Bows).
 - The rat king has a purely magic melee strike (`spark_strike`), so that magic defense matters in play. **[Yura]**
 - **Damage spread.** Every hit varies within ±`DamageSpreadPercent`, rolled after defense, never below `MinDamage`; damage over time and heals don't spread. **[Yura]**
-- There is no miss chance yet. Planned: accuracy and dodge, for physical and magic skills too. **[Yura]**
+- Shields [block](block-and-parry.md); planned: parry and counter.
+- No miss chance yet; planned: accuracy and dodge, for physical and magic skills too. **[Yura]**
 
 ## Critical hits
 
@@ -22,7 +23,7 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 - A heal gives a percent of the healed unit's max health, a flat amount, a percent of its user's magic attack, or a sum of them (`HealPercent`, `HealAmount`, `HealMagicPercent`), at least 1 and never above max health. **[Yura]**
 - The part from magic attack makes its user's level and staff count; potions and Second wind stay a share of max health. **[Yura]**
 - **Stronger heals** (`HealDealt`, percent; only modifiers give it): they raise the part from magic attack alone, so no potion and no Second wind. **[builder]**
-- Defense doesn't lower a heal; it has no crit and no spread.
+- Defense doesn't lower a heal; it has no crit.
 - **Automatic heals follow the heal threshold of the unit to be healed**, not the user's. **[Yura]** A looped mana potion follows its owner's mana threshold **[Yura]**, a skill that restores mana the threshold of the unit it restores.
 - On autobattle a heal for one ally takes the most wounded one in range below its own threshold **[Yura]**; nobody walks to a wounded member out of range. Healing over time does the same among those who hold no such effect yet **[Yura]**, whoever cast it and at whatever level. A gift of mana goes to the lowest share of mana instead (see skills, Mana). Any other skill for one ally takes the first in the group's order that needs it.
 - By hand the player picks the member, also one at full health; the character walks to one out of range. **[Yura]**
@@ -50,8 +51,8 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 
 ## Enemies
 
-- An enemy attacks the nearest living character within its aggro range that it can walk to or hit from where it stands, if its temperament and territory (below) let it. It uses its first ready skill on enemies that is in range, in the order of its content, then the basic attack.
-- With everything on cooldown it waits in basic attack range; otherwise it walks up (an archer until its line opens, see Autobattle, Using a skill from this side). Without a target it walks back to its home, the center of the cell it spawned on.
+- An enemy attacks the nearest living character within its aggro range that it can walk to or hit from where it stands, if its temperament and territory (below) let it. It uses its first ready skill on enemies that is in range, in the order of its content, then the basic attack. A [boss](demo.md#bosses) may pick the farthest and call others.
+- With everything on cooldown it waits in basic attack range; otherwise it walks up (an archer until its line opens). Without a target it walks back to its home, the center of the cell it spawned on.
 
 ### Taunt
 
@@ -61,7 +62,7 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 - **Every taunt skill applies the same effect, `taunted`**: of two different ones on one enemy, the first would hold it against the later.
 - Taunted enemies follow the taunter anywhere, also past their aggro range; one that can neither walk to it nor hit it picks its target as usual meanwhile. **[Yura]** The taunt ends when the taunter dies **[Yura]** or leaves the location, and doesn't come back with a Rejoin.
 - Autobattle uses a looped taunt as any attack skill, also when the character fights alone. **[Yura]**
-- The radius of the warrior's taunt stays a little under the enemies' aggro ranges, so that it wakes no other aggressive one; calm passive ones in it turn on the taunter. Planned: it becomes the tank's, and a warrior that knows it keeps it. **[Yura]**
+- The radius of the taunt stays a little under the enemies' aggro ranges, so that it wakes no other aggressive one; calm passive ones in it turn on the taunter. It is the Guardian's: new warriors don't learn it, one that knows it keeps it. **[Yura]**
 
 ### Temperament
 
@@ -133,7 +134,7 @@ Planned: a weapon's on-hit effect with a chance (a dagger that makes a target bl
 - **Orders:** the last order given meanwhile is carried out after the stun; a skill or potion by hand is refused ("Stunned.") and not remembered. **[Yura]** So is one that was waiting when the stun landed, and an aiming in progress.
 - **Stances** go on working and draining mana and can't be switched on or off. **[Yura]** So a working one can't be taken off the bar, only moved.
 - A stunned character can still change gear, hand items over, learn, raise and enhance (an open question, [README.md](README.md), section 6).
-- Who stuns: the warrior's charge and the rat king's `tail_strike` (one target, a weaker blow, a long cooldown); common enemies don't. **[Yura]**
+- Who stuns: the warrior's charge, the Guardian's Shield bash and the rat king's `tail_strike` (one target, a weaker blow, a long cooldown); common enemies don't. **[Yura]**
 
 ### Knockback
 
@@ -142,16 +143,6 @@ Planned: a weapon's on-hit effect with a chance (a dagger that makes a target bl
 - It breaks a swing, a cast **[Yura]** or a charge. Where the resistance leaves nothing of the push, nothing is broken. **[Yura]**
 - A pushed unit starts nothing for that moment, but its orders stay and a skill by hand waits instead of being refused. It still picks up loot it passes.
 - Only the mage's force wave pushes; neither the warrior nor the archer does. **[Yura]**
-
-## Planned: block, parry and counter
-
-- A shield blocks and a weapon parries, so that both mean more than their numbers. **[Yura]** After a block or a parry a character may counter. **[Yura]** The counter is a passive skill of the warrior. **[Yura]**
-- **The shield's rule [Yura].** A shield's defense counts only on a hit the shield blocks, for everyone who holds one; the tank blocks more often.
-- So a shield carries `BlockChance` (permille) and `BlockDefense` instead of `Defense` (the bake refuses `Defense` on it), and its enhancement raises the second. A blocked hit adds it to the defense of its physical part, before spread and crit; the hit's effect still lands. Only a held shield blocks. The shipped shield needs a higher number than its defense of today, or it would be worth a fraction.
-- A parry cancels the hit and its effect; its `ParryChance` comes from the warrior's sword passive. Order: dodge, parry, block.
-- Only basic attacks and physical skills can be blocked or parried, an arrow only blocked; magic skills and damage over time neither.
-- A counter's chance is a field of the passive, not of gear: the basic attack becomes ready at once and, with the attacker in its range and no swing going on, starts as an ordinary swing, which can itself be blocked or parried. In either control mode.
-- Enemies block and parry only if their content gives them the stats, and counter only with a counter skill. A stunned or pushed unit does none of it, a swinging one can.
 
 ## Planned: life steal
 
@@ -167,7 +158,7 @@ The first that applies:
 4. Attacks the reachable enemy its group's target mode picks (ties by id), else the one it goes round something after.
 5. Idle, it keeps to its leader as the mode says.
 
-- **No shot too many.** By itself, auto-attack included, a character leaves out an enemy its own shots in flight are sure to kill: at the lowest spread, no crit. One that heals on its way home is never sure. Orders and uses by hand don't; ice spikes keep their own rule.
+- **No shot too many.** By itself, auto-attack included, a character leaves out an enemy its own shots in flight are sure to kill: at the lowest spread, no crit, and blocked if the target can block. One that heals on its way home is never sure. Orders and uses by hand don't; ice spikes keep their own rule.
 
 When a looped slot is needed:
 
@@ -181,7 +172,7 @@ When a looped slot is needed:
 - On autobattle a character looks only for enemies and items within its own `SearchRadius`, a setting of each character. **[Yura]** Manual orders and the auto-attack ignore it.
 - It starts at `DefaultSearchRadius` **[Yura]** and lies within `MinSearchRadius`…`MaxSearchRadius`. The spacing of the spawn zones holds for the default: with a raised one a group may be drawn into the next zone, by the player's choice. **[Yura]**
 - It doesn't limit whom the basic attack reaches from where the character stands, nor the one it already goes round something after.
-- **Nothing hits a character from outside its search distance [Yura]** (planned: but the [pack leader](demo.md#bosses)'s leap). So no enemy skill, an archer's shot or an area included, goes past `MinSearchRadius`, `AutoAttackRadius` is no smaller (the bake checks both), and no effect used on an enemy may raise `ShotRange`.
+- **Nothing hits a character from outside its search distance [Yura]** but the [pack leader](demo.md#bosses)'s leap. No other enemy skill, shot or area goes past `MinSearchRadius`, `AutoAttackRadius` is no smaller (the bake checks), and no effect on an enemy may raise `ShotRange`.
 - A saved value below the minimum loads as the minimum, silently **[Yura]**; other wrong ones are clamped with a warning.
 
 ### Using a skill from this side

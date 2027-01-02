@@ -54,7 +54,7 @@ namespace Pit.Authoring
                 }
 
                 // The content is checked against the config next to it: the crystal item and its value, and enemy reach
-                // against the smallest search distance.
+                // against the smallest search distance, a charge that picks the farthest against the default one.
                 var config = GetComponent<SimConfigAuthoring>();
                 var economy = config != null ? config.CreateEconomyRules() : default;
                 var decisions = config != null ? config.CreateDecisionRules() : default;

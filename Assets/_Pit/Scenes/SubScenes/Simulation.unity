@@ -177,6 +177,8 @@ MonoBehaviour:
   MaxActiveQuests: 5
   RejoinDelayTicks: 0
   RiseTicks: 10
+  BossRunLootTicks: 300
+  BossRunWipeTicks: 30
   HandOverDistance: 2
   TalkRange: 1.5
   PassageRange: 1
@@ -203,6 +205,7 @@ MonoBehaviour:
   DualWieldWeakerPercent: 20
   DualWieldAttackPercent: 125
   DualWieldSpeedPercent: 80
+  MaxBlockChance: 900
   DualWieldHitIntervalTicks: 3
   RegenIntervalTicks: 50
   ToggleWakePercent: 30

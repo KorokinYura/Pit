@@ -98,6 +98,21 @@ namespace Pit.ContentAssets
         [Min(0f)]
         [Tooltip("Tiles a second the user runs straight at the target before the blow, through other units, whatever its own speed, on every level; the use needs a way its body fits through, and Impact Ticks counts from the arrival. 0: no charge. Only on a class's or an enemy's active skill with one blow at one enemy (Target Enemy, no Area Radius, no Projectile Speed, Hit Count 1), never a toggle, a basic attack or a consumable's use skill, and nothing upgrades it. Its way in one tick stays within the config's SensorMargin. The streaks of light behind it (PresentationConfig, ChargeStreaks) are drawn for one tile a tick: at a lower speed neighbouring ones overlap, at a higher one they leave gaps.")]
         public float ChargeSpeed;
+        [Tooltip("With a target to fight, the enemy uses it not on that one but on the farthest living character it covers within its territory; a taunted enemy only on its taunter. With a Charge Speed its Range may go past the config's MinSearchRadius, up to DefaultSearchRadius, since its user then lands beside the target. Only on an enemy's active skill used on one enemy, never a toggle, a basic attack or one with an Area Radius.")]
+        public bool PicksFarthest;
+        [Tooltip("The enemy it calls, each time its user's health falls to one of the Health Triggers; they appear Summon Min Distance to Summon Max Distance away with its target as their attacker. Needs Summon Count, Summon Max Distance and Health Triggers. Not a dummy nor a wide enemy (Body Radius 0.5 or more), and it calls nobody itself. Only on an enemy's active skill with Target Self that does nothing else, and that enemy stands only in boss locations. Empty: it calls nobody.")]
+        public EnemyAsset? Summon;
+        [Range(0, ContentBlobBuilder.MaxSummonCount)]
+        [Tooltip("How many enemies one use calls: at least 1 with a Summon, 0 without one.")]
+        public int SummonCount;
+        [Min(0f)]
+        [Tooltip("The nearest the called ones appear, in tiles from its user's center to the center of their cell. At most Summon Max Distance; 0 without a Summon.")]
+        public float SummonMinDistance;
+        [Min(0f)]
+        [Tooltip("The farthest the called ones appear, measured the same way; whoever finds no free cell between the two takes the nearest free one anywhere. Above 0 with a Summon, 0 without one.")]
+        public float SummonMaxDistance;
+        [Tooltip("Percents of its user's maximum health, each from 1 to 99 and below the one before, at most 4 of them: when its health falls to one or below, the enemy uses the skill before anything else, once for each. Only with a Summon.")]
+        public List<int> HealthTriggers = new List<int>();
         [Range(0, 100)]
         [Tooltip("Percent of each target's MaxHp restored at once; adds to Heal Amount and Heal Magic Percent.")]
         public int HealPercent;
@@ -129,6 +144,8 @@ namespace Pit.ContentAssets
         public int InventorySlotBonus;
         [Tooltip("A passive only: while the character knows it, a one-handed weapon fits the off hand.")]
         public bool AllowsDualWield;
+        [Tooltip("A passive only: while the character knows it, a shield fits the off hand beside a weapon of one of these types. Two-handed melee weapons only; none: a two-handed weapon needs the off hand empty.")]
+        public WeaponType ShieldBeside;
         [Tooltip("A passive only: the active skill it makes better while the character knows it and meets this passive's own requirements; several upgrades of one skill add up. An active skill used on enemies, never a basic attack or a toggle. An upgrade has no raises. None: no upgrade.")]
         public SkillAsset? UpgradedSkill;
         [Range(0, ContentBlobBuilder.MaxHitCount)]
@@ -150,12 +167,12 @@ namespace Pit.ContentAssets
         [Tooltip("A toggle only: mana taken every second while it works, in hundredths of a point (50 is half a point). Without that much it falls asleep.")]
         public int ManaDrain;
         [Header("Requirements")]
-        [Tooltip("Usable (a passive: works) only while the character holds a weapon of one of these types, in either hand; none: no weapon needed. Never on a basic attack, a consumable's use skill, an enemy's skill, or a passive that allows dual wield or adds inventory slots.")]
+        [Tooltip("Usable (a passive: works) only while the character holds a weapon of one of these types, in either hand; none: no weapon needed. Never on a basic attack, a consumable's use skill, an enemy's skill, or a passive that gives the hands a right or adds inventory slots.")]
         public WeaponType Weapons;
         [Tooltip("A passive only: works only while the character's body armor is of one of these types; none: any armor or none.")]
         public ArmorType Armors;
         [Header("Levels")]
-        [Tooltip("The fields above are level 1; these are levels 2 and up, in order, each with its needs. Empty: one level. Never on a basic attack, an enemy's skill, a consumable's use skill, or a passive that allows dual wield or adds inventory slots.")]
+        [Tooltip("The fields above are level 1; these are levels 2 and up, in order, each with its needs. Empty: one level. Never on a basic attack, an enemy's skill, a consumable's use skill, or a passive that gives the hands a right or adds inventory slots.")]
         public List<SkillLevelEntry> Raises = new List<SkillLevelEntry>();
     }
 }

@@ -6,6 +6,7 @@ using Pit.Presentation.Settings;
 using Pit.Save;
 using Pit.Sim.Core;
 using Pit.Sim.Items;
+using Pit.Sim.Locations;
 using Pit.Sim.Roster;
 using Unity.Collections;
 using Unity.Entities;
@@ -37,7 +38,9 @@ namespace Pit.App
     ///   one waits for a frame without a tick, so its write and a tick don't share a frame, but at most one frame (a frame
     ///   rate below the tick rate ticks in every frame). No save is written twice in one simulation tick (the quit right
     ///   after an autosave, or Save and quit's save then the quit's): nothing changed between them.
-    /// - A failed autosave is posted once a session (later ones only go to the log); a failed save on the way out is always
+    /// - An entry into a boss location (LastRunStart) is saved at once, in the same frame as its tick and with the autosave off too, so
+    ///   that closing the game never gives the key back. A write that fails waits for the next save.
+    /// - A failed autosave or save of an entry is posted once a session (later ones only go to the log); a failed save on the way out is always
     ///   posted. The save's time is the "Pit.Save" profiler marker.
     /// Saving only at quit and on a timer misses what happened since the last autosave in a crash.
     /// </summary>
@@ -66,7 +69,8 @@ namespace Pit.App
         private readonly bool _isNewGame;
         // Made at the first save: the world has the player state by then.
         private EntityQuery _simClock;
-        private bool _hasClockQuery;
+        private EntityQuery _runStart;
+        private bool _hasQueries;
         private bool _hasTriedLoad;
         private bool _canSave;
         // The autosave's timer: when it started and at what interval.
@@ -80,6 +84,8 @@ namespace Pit.App
         private bool _hasToldWriteFailure;
         // The simulation tick seen at the last LateTick: another one means this frame ticked.
         private uint _seenTick;
+        // The LastRunStart seen at the last LateTick: another one means a group went into a boss location.
+        private uint _seenRunStart;
         // A due autosave already waited one frame for a frame without a tick.
         private bool _hasWaited;
 
@@ -151,6 +157,14 @@ namespace Pit.App
             uint tick = CurrentTick();
             bool isTickFrame = tick != _seenTick;
             _seenTick = tick;
+            uint runStart = RunStart();
+            if (runStart != _seenRunStart)
+            {
+                _seenRunStart = runStart;
+                WriteUnasked();
+                return;
+            }
+
             Autosave(isTickFrame);
         }
 
@@ -214,6 +228,12 @@ namespace Pit.App
 
             _hasWaited = false;
             _timerStart = now;
+            WriteUnasked();
+        }
+
+        /// <summary>A save nobody asked for: its failure is told once a session.</summary>
+        private void WriteUnasked()
+        {
             if (!TryWrite(out string reason) && !_hasToldWriteFailure)
             {
                 _hasToldWriteFailure = true;
@@ -260,6 +280,7 @@ namespace Pit.App
                 _hasSave = true;
                 _savedTick = tick;
                 _timerStart = _clock.Now;
+                _hasWaited = false;
                 return true;
             }
             catch (Exception exception)
@@ -287,13 +308,26 @@ namespace Pit.App
 
         private uint CurrentTick()
         {
-            if (!_hasClockQuery)
+            MakeQueries();
+            return _simClock.TryGetSingleton<SimClock>(out var clock) ? clock.Tick : 0u;
+        }
+
+        private uint RunStart()
+        {
+            MakeQueries();
+            return _runStart.TryGetSingleton<LastRunStart>(out var start) ? start.Tick : 0u;
+        }
+
+        private void MakeQueries()
+        {
+            if (_hasQueries)
             {
-                _hasClockQuery = true;
-                _simClock = _world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<SimClock>());
+                return;
             }
 
-            return _simClock.TryGetSingleton<SimClock>(out var clock) ? clock.Tick : 0u;
+            _hasQueries = true;
+            _simClock = _world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<SimClock>());
+            _runStart = _world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<LastRunStart>());
         }
 
         /// <summary>Loads the save, or its backup; returns whether the session may write the save.</summary>

@@ -1,0 +1,775 @@
+fileFormatVersion: 2
+guid: 6c8c3390c821ad84faa85677df0b7757
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 3079023768510560741
+    second: bear_swipe_2_parts_0
+  - first:
+      213: -5419945154312426111
+    second: bear_swipe_2_parts_1
+  - first:
+      213: -5643600155282005232
+    second: bear_swipe_2_parts_2
+  - first:
+      213: -4378551061355272844
+    second: bear_swipe_2_parts_3
+  - first:
+      213: 6350964063846042945
+    second: bear_swipe_2_parts_4
+  - first:
+      213: 9056776014618645099
+    second: bear_swipe_2_parts_5
+  - first:
+      213: -856989320544223012
+    second: bear_swipe_2_parts_6
+  - first:
+      213: 4729361991475096078
+    second: bear_swipe_2_parts_7
+  - first:
+      213: -3530010162295767228
+    second: bear_swipe_2_parts_8
+  - first:
+      213: -8949261151014402052
+    second: bear_swipe_2_parts_9
+  - first:
+      213: 2248847012055593401
+    second: bear_swipe_2_parts_10
+  - first:
+      213: -6673748079857606866
+    second: bear_swipe_2_parts_11
+  - first:
+      213: 5045095558918339469
+    second: bear_swipe_2_parts_12
+  - first:
+      213: -8618684744074897508
+    second: bear_swipe_2_parts_13
+  - first:
+      213: 8700854432036831083
+    second: bear_swipe_2_parts_14
+  - first:
+      213: 6924966313457051171
+    second: bear_swipe_2_parts_15
+  - first:
+      213: 295791304360576745
+    second: bear_swipe_2_parts_16
+  - first:
+      213: 6762836249584502597
+    second: bear_swipe_2_parts_17
+  - first:
+      213: -5633450425567920390
+    second: bear_swipe_2_parts_18
+  - first:
+      213: 4569276106879268247
+    second: bear_swipe_2_parts_19
+  - first:
+      213: 6302428845026489502
+    second: bear_swipe_2_parts_20
+  - first:
+      213: -2592824318182540133
+    second: bear_swipe_2_parts_21
+  - first:
+      213: -2178289042731488830
+    second: bear_swipe_2_parts_22
+  - first:
+      213: 1957737760081136328
+    second: bear_swipe_2_parts_23
+  - first:
+      213: -4463310939644442903
+    second: bear_swipe_2_parts_24
+  - first:
+      213: -6119816302954678374
+    second: bear_swipe_2_parts_25
+  - first:
+      213: -1326035538574338122
+    second: bear_swipe_2_parts_26
+  - first:
+      213: -7927274421255218852
+    second: bear_swipe_2_parts_27
+  - first:
+      213: 6801036437888121861
+    second: bear_swipe_2_parts_28
+  - first:
+      213: -6356406176808575180
+    second: bear_swipe_2_parts_29
+  - first:
+      213: -5553761960654156533
+    second: bear_swipe_2_parts_30
+  - first:
+      213: 1026741556428816819
+    second: bear_swipe_2_parts_31
+  - first:
+      213: -7919701449630793570
+    second: bear_swipe_2_parts_32
+  - first:
+      213: 5262909246575792407
+    second: bear_swipe_2_parts_33
+  - first:
+      213: 159246927562820527
+    second: bear_swipe_2_parts_34
+  - first:
+      213: -7892903136471406087
+    second: bear_swipe_2_parts_35
+  - first:
+      213: 2163792862200970941
+    second: bear_swipe_2_parts_36
+  - first:
+      213: -3864697364336252223
+    second: bear_swipe_2_parts_37
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: bear_swipe_2_parts_0_0
+      rect:
+        serializedVersion: 2
+        x: 884
+        y: 15
+        width: 71
+        height: 9
+      alignment: 9
+      pivot: {x: 0.52112675, y: 0.44444445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 10a738fb58ef49d4bbcb75b4fcf2c2d6
+      internalID: -1144499208
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bear_swipe_2_parts_0_1
+      rect:
+        serializedVersion: 2
+        x: 680
+        y: 13
+        width: 82
+        height: 11
+      alignment: 9
+      pivot: {x: 0.4512195, y: 0.36363637}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 699bb9f37dcae3c4a86393de7bc734fb
+      internalID: 1028164740
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bear_swipe_2_parts_0_2
+      rect:
+        serializedVersion: 2
+        x: 603
+        y: 12
+        width: 75
+        height: 12
+      alignment: 9
+      pivot: {x: 0.4, y: 0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6542c1624dc610e4a8362bc91f99911e
+      internalID: -1167032551
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bear_swipe_2_parts_0_3
+      rect:
+        serializedVersion: 2
+        x: 202
+        y: 9
+        width: 75
+        height: 15
+      alignment: 9
+      pivot: {x: 0.4, y: 0.26666668}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2892e7acd65c9b94298690ffacb8074b
+      internalID: -348872561
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bear_swipe_2_parts_0_4
+      rect:
+        serializedVersion: 2
+        x: 865
+        y: 14
+        width: 17
+        height: 10
+      alignment: 9
+      pivot: {x: -1.6470588, y: 0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: afb241ab1d28a024cb73fef225f5f0b9
+      internalID: -774611411
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bear_swipe_2_parts_0_5
+      rect:
+        serializedVersion: 2
+        x: 153
+        y: 3
+        width: 1
+        height: 1
+      alignment: 9
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dc782924d8bec4040917b330ba55c740
+      internalID: 984393247
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bear_swipe_2_parts_1_0
+      rect:
+        serializedVersion: 2
+        x: 764
+        y: 14
+        width: 57
+        height: 10
+      alignment: 9
+      pivot: {x: 0.49122807, y: 0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 76223910a80444b41aaa5a2b31fbff14
+      internalID: 647806911
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bear_swipe_2_parts_1_1
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 11
+        width: 88
+        height: 13
+      alignment: 9
+      pivot: {x: 0.3181818, y: 0.30769232}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6c8201589432afd48a91a4ccaa8ce6e5
+      internalID: -1598324675
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bear_swipe_2_parts_1_2
+      rect:
+        serializedVersion: 2
+        x: 335
+        y: 10
+        width: 81
+        height: 14
+      alignment: 9
+      pivot: {x: 0.25925925, y: 0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 99ba43a38811d9046ae72ae2a92fb0ca
+      internalID: 2018525209
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bear_swipe_2_parts_1_3
+      rect:
+        serializedVersion: 2
+        x: 97
+        y: 8
+        width: 51
+        height: 16
+      alignment: 9
+      pivot: {x: -0.1764706, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 161b9770d6f98e442b38baf418616f56
+      internalID: 1453830539
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bear_swipe_2_parts_1_4
+      rect:
+        serializedVersion: 2
+        x: 49
+        y: 6
+        width: 46
+        height: 18
+      alignment: 9
+      pivot: {x: -0.3043478, y: 0.22222222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 547ebfd1f1e46a7429914af64f33d091
+      internalID: -1625689616
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bear_swipe_2_parts_1_5
+      rect:
+        serializedVersion: 2
+        x: 957
+        y: 15
+        width: 23
+        height: 9
+      alignment: 9
+      pivot: {x: -1.6086956, y: 0.44444445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f9da982679298914ba422e06b14ce4d7
+      internalID: -1434705528
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bear_swipe_2_parts_2_0
+      rect:
+        serializedVersion: 2
+        x: 42
+        y: 0
+        width: 36
+        height: 4
+      alignment: 9
+      pivot: {x: 0.5277778, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1c8862f89d5a7a344948e3d3b683b60e
+      internalID: -1175049285
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bear_swipe_2_parts_2_1
+      rect:
+        serializedVersion: 2
+        x: 508
+        y: 11
+        width: 57
+        height: 13
+      alignment: 9
+      pivot: {x: -0.1754386, y: 0.30769232}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 010f375d7902df34d80d75620da5b2ae
+      internalID: -1473491890
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bear_swipe_2_parts_2_2
+      rect:
+        serializedVersion: 2
+        x: 279
+        y: 9
+        width: 54
+        height: 15
+      alignment: 9
+      pivot: {x: -0.24074075, y: 0.26666668}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 143a9926f02f93241976ccebf7f1084f
+      internalID: 1995984176
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bear_swipe_2_parts_2_3
+      rect:
+        serializedVersion: 2
+        x: 150
+        y: 8
+        width: 50
+        height: 16
+      alignment: 9
+      pivot: {x: -0.34, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3348e9bbc1b98674891d05c1b83f0da6
+      internalID: 1799934368
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bear_swipe_2_parts_2_4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 6
+        width: 47
+        height: 18
+      alignment: 9
+      pivot: {x: -0.42553192, y: 0.22222222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0996b6749f274ce4e882c8a3a3c97d0b
+      internalID: 892624997
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bear_swipe_2_parts_2_5
+      rect:
+        serializedVersion: 2
+        x: 823
+        y: 14
+        width: 40
+        height: 10
+      alignment: 9
+      pivot: {x: -0.675, y: 0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d20e5ccefc7a9d74d8fecc8d017f8786
+      internalID: 702381431
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bear_swipe_2_parts_3_1
+      rect:
+        serializedVersion: 2
+        x: 982
+        y: 20
+        width: 42
+        height: 4
+      alignment: 9
+      pivot: {x: -0.61904764, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 54092e4acbe6f544b9d3a017531300cb
+      internalID: 1147939247
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bear_swipe_2_parts_3_2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 40
+        height: 4
+      alignment: 9
+      pivot: {x: -0.7, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e662cf95aa61a9c408987d4a3a77e996
+      internalID: -262316865
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bear_swipe_2_parts_3_3
+      rect:
+        serializedVersion: 2
+        x: 80
+        y: 1
+        width: 35
+        height: 3
+      alignment: 9
+      pivot: {x: -0.94285715, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e001b134d8bf81241b1f68e5cdfd573e
+      internalID: -2106535766
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bear_swipe_2_parts_3_4
+      rect:
+        serializedVersion: 2
+        x: 567
+        y: 11
+        width: 34
+        height: 13
+      alignment: 9
+      pivot: {x: -1, y: -0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4e516572940449c41aabb67387fe6296
+      internalID: -1328293824
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bear_swipe_2_parts_3_5
+      rect:
+        serializedVersion: 2
+        x: 117
+        y: 1
+        width: 34
+        height: 3
+      alignment: 9
+      pivot: {x: -1, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f9b5a79953024934198ed384b4e4b6e8
+      internalID: 1839125304
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 957df60ba2114b242ab285beb7076ee8
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      bear_swipe_2_parts_0_0: -1144499208
+      bear_swipe_2_parts_0_1: 1028164740
+      bear_swipe_2_parts_0_2: -1167032551
+      bear_swipe_2_parts_0_3: -348872561
+      bear_swipe_2_parts_0_4: -774611411
+      bear_swipe_2_parts_0_5: 984393247
+      bear_swipe_2_parts_1_0: 647806911
+      bear_swipe_2_parts_1_1: -1598324675
+      bear_swipe_2_parts_1_2: 2018525209
+      bear_swipe_2_parts_1_3: 1453830539
+      bear_swipe_2_parts_1_4: -1625689616
+      bear_swipe_2_parts_1_5: -1434705528
+      bear_swipe_2_parts_2_0: -1175049285
+      bear_swipe_2_parts_2_1: -1473491890
+      bear_swipe_2_parts_2_2: 1995984176
+      bear_swipe_2_parts_2_3: 1799934368
+      bear_swipe_2_parts_2_4: 892624997
+      bear_swipe_2_parts_2_5: 702381431
+      bear_swipe_2_parts_3_1: 1147939247
+      bear_swipe_2_parts_3_2: -262316865
+      bear_swipe_2_parts_3_3: -2106535766
+      bear_swipe_2_parts_3_4: -1328293824
+      bear_swipe_2_parts_3_5: 1839125304
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

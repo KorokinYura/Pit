@@ -37,9 +37,9 @@ namespace Pit.Tests.Content
         private const string ArtFolder = "Assets/_Pit/Art/";
         private const string ProjectilesFolder = ArtFolder + "Projectiles";
         private const float FallbackPixelsPerUnit = 128f;
-        private readonly string[] _beasts = { "rat", "big_rat", "rat_king", "viper", "fox", "wolf", "wild_dog", "young_boar", "boar" };
+        private readonly string[] _beasts = { "rat", "big_rat", "rat_king", "viper", "fox", "wolf", "wild_dog", "young_boar", "boar", "spider", "bear", "pack_leader" };
         private readonly string[] _soldiers = { "soldier", "soldier_shield", "soldier_archer", "soldier_knight", "sergeant_bruna" };
-        private readonly string[] _folk = { "marta" };
+        private readonly string[] _folk = { "marta", "hask" };
         // The sheets each enemy is drawn from, its Look's first and its OtherLooks' in their order.
         private readonly Dictionary<string, string[]> _enemySheets = new Dictionary<string, string[]>
         {
@@ -47,6 +47,8 @@ namespace Pit.Tests.Content
             ["big_rat"] = new[] { "big_rat" }, ["viper"] = new[] { "viper" }, ["fox"] = new[] { "fox" },
             ["wild_dog"] = new[] { "wild_dog" }, ["young_boar"] = new[] { "young_boar" }, ["boar"] = new[] { "boar" },
             ["bandit"] = new[] { "bandit", "bandit_shaved", "bandit_bandana" }, ["bandit_archer"] = new[] { "bandit_archer" },
+            ["spider"] = new[] { "spider" }, ["bear"] = new[] { "bear" }, ["looter"] = new[] { "looter", "looter_surcoat", "looter_sack" },
+            ["pack_leader"] = new[] { "pack_leader" },
         };
 
         [Test]
@@ -143,13 +145,13 @@ namespace Pit.Tests.Content
             }
         }
 
-        /// <summary>The bandit swings a blade, its archer shoots, a beast bites; a class's look has none, since a character's is its weapon's.</summary>
+        /// <summary>The bandit and the looter swing a blade, the bandits' archer shoots, a beast bites; a class's look has none, since a character's is its weapon's.</summary>
         [Test]
-        public void ShippedLooks_OnlyTheBanditHasATrail()
+        public void ShippedLooks_OnlyTheBanditAndTheLooterHaveATrail()
         {
             foreach (var (name, look, _) in ShippedLooks())
             {
-                Assert.That(look.Trail, Is.EqualTo(name == "bandit" ? SwingTrail.Blade : SwingTrail.None), name);
+                Assert.That(look.Trail, Is.EqualTo(name is "bandit" or "looter" ? SwingTrail.Blade : SwingTrail.None), name);
             }
         }
 
@@ -412,9 +414,10 @@ namespace Pit.Tests.Content
                 {
                     var look = looks[i];
                     var sheet = manifest["sheets"]![sheets[i]]!;
-                    Assert.That(look.Swings.Select(swing => swing.Motion), Is.EqualTo(new[] { SwingMotion.Strike }), $"{sheets[i]}: it only strikes");
                     AssertClips(sheets[i], sheet, look);
-                    Assert.That(look.Swings[0].HitFrames, Is.EqualTo(sheet["hitFrames"]!["attack"]!.Select(frame => (int)frame)), sheets[i]);
+                    bool howls = sheet["clips"]!["shout"] != null;
+                    Assert.That(look.Swings.Select(swing => swing.Motion), Is.EqualTo(howls ? new[] { SwingMotion.Strike, SwingMotion.Shout } : new[] { SwingMotion.Strike }), sheets[i]);
+                    Assert.That(look.Swings.Select(swing => swing.HitFrames), Is.EqualTo((howls ? new[] { "attack", "shout" } : new[] { "attack" }).Select(clip => sheet["hitFrames"]![clip]!.Select(frame => (int)frame).ToArray())), sheets[i]);
                     float[] frame = sheet["frame"]!.Select(value => (float)value / pixelsPerUnit).ToArray();
                     Assert.That(look.Frame, Is.EqualTo(new Rect(frame[0], frame[1], frame[2], frame[3])), sheets[i]);
                     Assert.That(look.Tint, Is.EqualTo(Color.white), $"{sheets[i]}: drawn in its own colors");
@@ -603,14 +606,14 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>
-        /// An enemy whose zone has more than one cell has a radius under half a cell, so two of them on neighboring cells
-        /// (1.0 apart) don't touch. A one-cell zone has no neighboring cells.
+        /// An enemy that stands in its zone with others has a radius under half a cell, so two of them on neighboring cells
+        /// (1.0 apart) don't touch. One that has its zone alone (the rat king, a bear) may be wider.
         /// </summary>
         [Test]
         public void ShippedEnemies_OnNeighboringZoneCells_DontTouch()
         {
             var definitions = new ContentAssetConverter(new MapReader()).Convert(new ShippedContent().LoadCatalog().Assets);
-            var zones = definitions.Locations.SelectMany(location => location.SpawnZones).Where(zone => zone.Cells.Count > 1).ToList();
+            var zones = definitions.Locations.SelectMany(location => location.SpawnZones).Where(zone => zone.Count > 1).ToList();
 
             Assert.That(zones, Is.Not.Empty);
             foreach (var zone in zones)
@@ -667,14 +670,14 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>
-        /// Every bandit, whatever its look, and the archer are as wide as a person's frame and hardly higher, so the bars of a fight are at
+        /// Every bandit and looter, whatever its look, and the archer are as wide as a person's frame and hardly higher, so the bars of a fight are at
         /// about one height.
         /// </summary>
         [Test]
         public void Bandits_AsWideAsAPerson_HardlyHigher()
         {
-            var bandits = EnemyLooks().FindAll(enemy => enemy.Name.StartsWith("bandit"));
-            Assert.That(bandits, Has.Count.EqualTo(4));
+            var bandits = EnemyLooks().FindAll(enemy => enemy.Name.StartsWith("bandit") || enemy.Name.StartsWith("looter"));
+            Assert.That(bandits, Has.Count.EqualTo(7));
             foreach (var (name, bandit, _) in bandits)
             {
                 foreach (var body in Bodies(ShippedAppearance()))
@@ -707,7 +710,7 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>
-        /// The fight stance or a motion other than the strike may be missing, but one that is there has the body's length; what a body
+        /// The fight stance, the block or a motion other than the strike may be missing, but one that is there has the body's length; what a body
         /// lacks it never plays, so the gear's doesn't matter.
         /// </summary>
         [Test]
@@ -716,19 +719,31 @@ namespace Pit.Tests.Content
             using var rig = new PresentationRig();
             var body = rig.CreateCastingLook();
             body.Ready = rig.CreateClip(4);
+            body.Block = rig.CreateClip(3);
             var plain = rig.Config.FallbackLook;
             var gear = new GearClips { Idle = body.Idle, Walk = body.Walk, Die = body.Die, Swings = { body.Swings[0] } };
-            Assert.That(gear.Misfits(body), Is.Empty, "neither of them");
+            Assert.That(gear.Misfits(body), Is.Empty, "none of them");
 
             int length = body.SwingOf(SwingMotion.Cast)!.Clip.Frames.Length;
             gear.Ready = rig.CreateClip(3);
+            gear.Block = rig.CreateClip(2);
             gear.Swings.Add(rig.CreateSwing(SwingMotion.Cast, length - 1));
-            Assert.That(gear.Misfits(body), Is.EqualTo(new[] { "Ready", "Cast" }));
-            Assert.That(gear.Misfits(plain), Is.Empty, "a body that has neither");
+            Assert.That(gear.Misfits(body), Is.EqualTo(new[] { "Ready", "Block", "Cast" }));
+            Assert.That(gear.Misfits(plain), Is.Empty, "a body that has none of them");
 
             gear.Ready = rig.CreateClip(4);
+            gear.Block = rig.CreateClip(3);
             gear.Swings[1] = rig.CreateSwing(SwingMotion.Cast, length);
             Assert.That(gear.Misfits(body), Is.Empty);
+        }
+
+        [Test]
+        public void GearClips_BlockAlone_NotEmpty()
+        {
+            using var rig = new PresentationRig();
+
+            Assert.That(new GearClips().IsEmpty, Is.True, "precondition");
+            Assert.That(new GearClips { Block = rig.CreateClip(3) }.IsEmpty, Is.False);
         }
 
         /// <summary>
@@ -775,6 +790,10 @@ namespace Pit.Tests.Content
         [TestCase("power_shot", SwingMotion.PowerShot)]
         [TestCase("battle_cry", SwingMotion.Shout)]
         [TestCase("taunt", SwingMotion.Shout)]
+        [TestCase("spear_thrust", SwingMotion.Thrust)]
+        [TestCase("shield_bash", SwingMotion.Bash)]
+        [TestCase("wide_sweep", SwingMotion.Sweep)]
+        [TestCase("shield_wall", SwingMotion.Shout)]
         [TestCase("second_wind", SwingMotion.Shout)]
         [TestCase("hunters_zeal", SwingMotion.Shout)]
         [TestCase("rain_of_arrows", SwingMotion.Strike)]
@@ -786,27 +805,32 @@ namespace Pit.Tests.Content
         [TestCase("heal", SwingMotion.Cast)]
         [TestCase("resurrection", SwingMotion.Cast)]
         [TestCase("slash", SwingMotion.Strike)]
+        [TestCase("spear_jab", SwingMotion.Strike)]
         [TestCase("spark_strike", SwingMotion.Strike)]
         [TestCase("bandit_shot", SwingMotion.Strike)]
+        [TestCase("pack_howl", SwingMotion.Shout)]
         public void Skill_NamesItsMotion(string key, SwingMotion motion)
         {
             var skill = new ShippedContent().LoadCatalog().Assets.OfType<SkillAsset>().Single(asset => asset.name == key);
             Assert.That(skill.Motion, Is.EqualTo(motion));
         }
 
+        /// <summary>But a howl, for which its enemy has a clip (<see cref="EnemyLooks_TheManifestsClips"/>).</summary>
         [Test]
         public void EnemysSkill_Strikes()
         {
             var skills = new ShippedContent().LoadCatalog().Assets.OfType<EnemyAsset>().SelectMany(enemy => enemy.Skills.Append(enemy.BasicAttack)).Distinct().ToList();
 
             Assert.That(skills, Is.Not.Empty);
-            Assert.That(skills.Select(skill => skill!.Motion), Is.All.EqualTo(SwingMotion.Strike));
+            Assert.That(skills.Where(skill => skill!.Motion != SwingMotion.Strike).Select(skill => skill!.name), Is.EqualTo(new[] { "pack_howl" }));
         }
 
         /// <summary>
-        /// Whoever can use a skill has its motion: with each shipped weapon the skill allows, and with two of it, both bodies of that
+        /// Whoever can use a skill has its motion: with each shipped weapon alone, with two of it and beside a shield where the hands
+        /// allow one, whenever what is held is what the skill needs, both bodies of that
         /// set and all that can be worn over them have the clip, so nobody strikes in its place. But for a cast that
-        /// needs no weapon with a bow, which has none: the mage and the healer cast with any, and shoot it then.
+        /// needs no weapon with a bow, which has none: the mage and the healer cast with any, and shoot it then. And but for a bash
+        /// beside a one-handed weapon, which looks like a strike: only a spear's set has it drawn.
         /// </summary>
         [Test]
         public void EverySkillsMotion_InEverySetThatCanUseIt()
@@ -817,16 +841,36 @@ namespace Pit.Tests.Content
             var weapons = catalog.Assets.OfType<ItemAsset>().Where(item => item.Weapon != WeaponType.None && item.Weapon != WeaponType.Shield).ToList();
             var worn = appearance.MaleHairstyles.Concat(appearance.FemaleHairstyles).Concat(appearance.Beards).Select(option => (Name: option.Key, Sets: option.Look))
                 .Concat(ShippedMainSlotItems().SelectMany(item => new[] { (item.name, item.Look.Worn), (item.name, item.Look.OffHand), (item.name, item.Look.Over) })).ToList();
+            var shield = catalog.Assets.OfType<ItemAsset>().First(item => item.Weapon == WeaponType.Shield);
+            var fit = default(EquipmentFit);
+            var rights = new HandRights { ShieldBeside = catalog.Assets.OfType<SkillAsset>().Aggregate(WeaponType.None, (all, skill) => all | skill.ShieldBeside) };
             var played = new HashSet<(SwingMotion, WeaponSet)>();
             foreach (var skill in catalog.Assets.OfType<SkillAsset>().Where(skill => skill.Motion != SwingMotion.Strike))
             {
-                foreach (var weapon in weapons.Where(weapon => skill.Weapons == WeaponType.None || (skill.Weapons & weapon.Weapon) != WeaponType.None))
+                foreach (var weapon in weapons)
                 {
                     var main = new EquipmentSlot { Kind = EquipmentSlotKind.MainHand, ItemId = new ContentId(weapon.name) };
-                    var off = new EquipmentSlot { Kind = EquipmentSlotKind.OffHand, ItemId = main.ItemId };
-                    foreach (var set in new[] { held.Of(new[] { main }), held.Of(new[] { main, off }) })
+                    var twin = new EquipmentSlot { Kind = EquipmentSlotKind.OffHand, ItemId = main.ItemId };
+                    var hands = new List<(WeaponType Types, WeaponSet Set)> { (weapon.Weapon, held.Of(new[] { main })), (weapon.Weapon, held.Of(new[] { main, twin })) };
+                    if (fit.AreHandsValid(fit.EquipmentTypeOf(weapon.Weapon), weapon.Weapon, EquipmentType.Shield, rights))
+                    {
+                        hands.Add((weapon.Weapon | WeaponType.Shield, held.Of(new[] { main, new EquipmentSlot { Kind = EquipmentSlotKind.OffHand, ItemId = new ContentId(shield.name) } })));
+                    }
+
+                    foreach (var (_, set) in hands.Where(hold => skill.Weapons == WeaponType.None || (skill.Weapons & hold.Types) != WeaponType.None))
                     {
                         played.Add((skill.Motion, set));
+                        if (skill.Motion == SwingMotion.Bash && set == WeaponSet.OneHanded)
+                        {
+                            foreach (var body in new[] { appearance.MaleBody, appearance.FemaleBody })
+                            {
+                                var look = body.Of(set)!;
+                                Assert.That((look.SwingOf(SwingMotion.Bash) == null, look.SwingOf(SwingMotion.Strike) != null), Is.EqualTo((true, true)), $"{skill.name} with {weapon.name}: a strike instead");
+                            }
+
+                            continue;
+                        }
+
                         if (skill.Motion == SwingMotion.Cast && skill.Weapons == WeaponType.None && set == WeaponSet.Bow)
                         {
                             continue;
@@ -845,7 +889,7 @@ namespace Pit.Tests.Content
                 }
             }
 
-            Assert.That(played, Has.Member((SwingMotion.Double, WeaponSet.Dual)).And.Member((SwingMotion.Heavy, WeaponSet.TwoHanded)).And.Member((SwingMotion.PowerShot, WeaponSet.Bow)).And.Member((SwingMotion.Shout, WeaponSet.Bow)).And.Member((SwingMotion.Cast, WeaponSet.OneHanded)).And.Member((SwingMotion.Cast, WeaponSet.Dual)).And.Member((SwingMotion.Cast, WeaponSet.TwoHanded)).And.Member((SwingMotion.Cast, WeaponSet.Staff)), "precondition: sets of every kind were asked");
+            Assert.That(played, Has.Member((SwingMotion.Double, WeaponSet.Dual)).And.Member((SwingMotion.Heavy, WeaponSet.TwoHanded)).And.Member((SwingMotion.PowerShot, WeaponSet.Bow)).And.Member((SwingMotion.Shout, WeaponSet.Bow)).And.Member((SwingMotion.Cast, WeaponSet.OneHanded)).And.Member((SwingMotion.Cast, WeaponSet.Dual)).And.Member((SwingMotion.Cast, WeaponSet.TwoHanded)).And.Member((SwingMotion.Cast, WeaponSet.Staff)).And.Member((SwingMotion.Thrust, WeaponSet.Spear)).And.Member((SwingMotion.Thrust, WeaponSet.SpearShield)).And.Member((SwingMotion.Bash, WeaponSet.SpearShield)).And.Member((SwingMotion.Bash, WeaponSet.OneHanded)), "precondition: sets of every kind were asked");
         }
 
         /// <summary>The import of pixel art: its pixels as drawn.</summary>
@@ -862,7 +906,7 @@ namespace Pit.Tests.Content
         /// <summary>The clips are the sheet's sprites that the manifest numbers for them, at its frame rates; one it doesn't have is empty.</summary>
         private void AssertClips(string name, JToken sheet, BodyLook look)
         {
-            foreach (var (clip, sprites) in new[] { ("idle", look.Idle), ("ready", look.Ready), ("walk", look.Walk), ("attack", look.SwingOf(SwingMotion.Strike)!.Clip), ("die", look.Die) })
+            foreach (var (clip, sprites) in new[] { ("idle", look.Idle), ("ready", look.Ready), ("walk", look.Walk), ("attack", look.SwingOf(SwingMotion.Strike)!.Clip), ("shout", look.SwingOf(SwingMotion.Shout)?.Clip ?? new SpriteClip()), ("die", look.Die) })
             {
                 string label = $"{name} {clip}";
                 var numbers = sheet["clips"]![clip];
@@ -995,7 +1039,7 @@ namespace Pit.Tests.Content
 
         private IEnumerable<Sprite> Sprites(GearSets gear)
         {
-            return gear.Sets.Select(entry => entry.Clips).SelectMany(clips => clips.Swings.Select(swing => swing.Clip).Prepend(clips.Die).Prepend(clips.Walk).Prepend(clips.Ready).Prepend(clips.Idle)).SelectMany(clip => clip.Frames);
+            return gear.Sets.Select(entry => entry.Clips).SelectMany(clips => clips.Swings.Select(swing => swing.Clip).Prepend(clips.Block).Prepend(clips.Die).Prepend(clips.Walk).Prepend(clips.Ready).Prepend(clips.Idle)).SelectMany(clip => clip.Frames);
         }
 
         private float SecondsOf(SpriteClip clip) => clip.Frames.Length / clip.FramesPerSecond;
@@ -1022,7 +1066,7 @@ namespace Pit.Tests.Content
 
         private IEnumerable<Sprite> Sprites(BodyLook look)
         {
-            return look.Swings.Select(swing => swing.Clip).Prepend(look.Die).Prepend(look.Walk).Prepend(look.Ready).Prepend(look.Idle).SelectMany(clip => clip.Frames);
+            return look.Swings.Select(swing => swing.Clip).Prepend(look.Block).Prepend(look.Die).Prepend(look.Walk).Prepend(look.Ready).Prepend(look.Idle).SelectMany(clip => clip.Frames);
         }
 
         private void AssertComplete(BodyLook look, string name)

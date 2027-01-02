@@ -18,7 +18,7 @@ MonoBehaviour:
   FormerKeys: []
   Kind: 10
   MaxStack: 1
-  Price: 30000
+  Price: 50000
   IsSellable: 1
   Rarity: 0
   Equipment: 10
@@ -55,6 +55,12 @@ MonoBehaviour:
             - {fileID: -1974684558, guid: 709c8f051412c0b44ad0ecf9fd031f48, type: 3}
             - {fileID: -2066096817, guid: 709c8f051412c0b44ad0ecf9fd031f48, type: 3}
             FramesPerSecond: 4
+          Block:
+            Frames:
+            - {fileID: 33867685, guid: 709c8f051412c0b44ad0ecf9fd031f48, type: 3}
+            - {fileID: 1376878522, guid: 709c8f051412c0b44ad0ecf9fd031f48, type: 3}
+            - {fileID: -504288333, guid: 709c8f051412c0b44ad0ecf9fd031f48, type: 3}
+            FramesPerSecond: 12
           Walk:
             Frames:
             - {fileID: 1942115167, guid: 709c8f051412c0b44ad0ecf9fd031f48, type: 3}
@@ -189,6 +195,9 @@ MonoBehaviour:
             - {fileID: -350062993, guid: 709c8f051412c0b44ad0ecf9fd031f48, type: 3}
             - {fileID: -927801678, guid: 709c8f051412c0b44ad0ecf9fd031f48, type: 3}
             FramesPerSecond: 4
+          Block:
+            Frames: []
+            FramesPerSecond: 8
           Walk:
             Frames:
             - {fileID: 1084971279, guid: 709c8f051412c0b44ad0ecf9fd031f48, type: 3}
@@ -327,6 +336,12 @@ MonoBehaviour:
             - {fileID: 214469993, guid: dbd9a175623faa645988243c3c40c258, type: 3}
             - {fileID: 2137764288, guid: dbd9a175623faa645988243c3c40c258, type: 3}
             FramesPerSecond: 4
+          Block:
+            Frames:
+            - {fileID: -637416660, guid: dbd9a175623faa645988243c3c40c258, type: 3}
+            - {fileID: -1936622252, guid: dbd9a175623faa645988243c3c40c258, type: 3}
+            - {fileID: -956041191, guid: dbd9a175623faa645988243c3c40c258, type: 3}
+            FramesPerSecond: 12
           Walk:
             Frames:
             - {fileID: -1685622683, guid: dbd9a175623faa645988243c3c40c258, type: 3}
@@ -461,6 +476,9 @@ MonoBehaviour:
             - {fileID: -931505536, guid: dbd9a175623faa645988243c3c40c258, type: 3}
             - {fileID: -1774795091, guid: dbd9a175623faa645988243c3c40c258, type: 3}
             FramesPerSecond: 4
+          Block:
+            Frames: []
+            FramesPerSecond: 8
           Walk:
             Frames:
             - {fileID: 2106227842, guid: dbd9a175623faa645988243c3c40c258, type: 3}
@@ -590,3 +608,4 @@ MonoBehaviour:
   UseSkill: {fileID: 0}
   UseTrigger: 0
   EffectPriority: 1
+  TaughtRecipe: {fileID: 0}

@@ -141,7 +141,7 @@ namespace Pit.Sim.Content
         public FixedString64Bytes Key;
         public bool IsStarter;
         public StatBlock BaseStats;
-        /// <summary>Of MaxHp and MaxMana only; both attacks and both defenses grow by StatRules.LevelBonusPercent.</summary>
+        /// <summary>Of MaxHp and MaxMana only; both attacks, both defenses and the block defense grow by StatRules.LevelBonusPercent.</summary>
         public StatBlock GrowthPerLevel;
         /// <summary>The six base stats; no level changes them.</summary>
         public BaseStatBlock CharacterStats;
@@ -419,6 +419,8 @@ namespace Pit.Sim.Content
         public int InventorySlotBonus;
         /// <summary>A passive: while it is known, a one-handed weapon fits the off hand.</summary>
         public bool AllowsDualWield;
+        /// <summary>A passive: the two-handed weapons its owner may hold with a shield; None for none (HandRights).</summary>
+        public WeaponType ShieldBeside;
         /// <summary>A passive: the skill it upgrades while it is known and its requirements are met (SkillUpgrades); none for no upgrade.</summary>
         public ContentId UpgradedSkillId;
         /// <summary>An upgrade: hits added to each use of the upgraded skill.</summary>
@@ -437,6 +439,16 @@ namespace Pit.Sim.Content
         public float PushDistance;
         /// <summary>Tiles a second its user runs at the target before the blow; 0: the blow starts at once (<see cref="IsCharge"/>).</summary>
         public float ChargeSpeed;
+        /// <summary>An enemy's: used on the farthest character it covers, not on the enemy's target (EnemyDecisionSystem).</summary>
+        public bool PicksFarthest;
+        /// <summary>An enemy's: whom each use calls (<see cref="Summons"/>); none for no one.</summary>
+        public ContentId SummonedEnemyId;
+        public int SummonCount;
+        /// <summary>Where the called ones appear, in tiles from the caller's center to a cell's (SummonSystem).</summary>
+        public float SummonMinDistance;
+        public float SummonMaxDistance;
+        /// <summary>Falling percents of its user's maximum health; the enemy uses the skill once for each it falls to (SummonState).</summary>
+        public BlobArray<int> HealthTriggers;
         /// <summary>Any of these held in either hand; None: no weapon needed (SkillRequirements).</summary>
         public WeaponType Weapons;
         /// <summary>A passive's: the body armor is one of these; None: any (SkillRequirements).</summary>
@@ -458,6 +470,9 @@ namespace Pit.Sim.Content
 
         /// <summary>Its use runs the user at the target (Pit.Sim.Combat.Charge), and the blow starts on arrival.</summary>
         public bool IsCharge => ChargeSpeed > 0f;
+
+        /// <summary>Its use calls enemies (SummonRequest) and does nothing else.</summary>
+        public bool Summons => SummonCount > 0;
 
         /// <summary><see cref="AreaRadius"/> with what a use's upgrades add (SkillBonus.AreaRadius, Swing.ExtraAreaRadius).</summary>
         public float AreaRadiusWith(float extraAreaRadius)
@@ -672,6 +687,8 @@ namespace Pit.Sim.Content
         public BlobArray<ContentId> SkillIds;
         /// <summary>One of its skills is a charge (SkillBlob.IsCharge): it gets the state of one (Charge).</summary>
         public bool CanCharge;
+        /// <summary>The one of its skills that calls others (SkillBlob.Summons): it gets the count of its uses (SummonState). None: it calls nobody.</summary>
+        public ContentId SummonSkillId;
         public int XpReward;
         public int GoldMin;
         public int GoldMax;
@@ -689,6 +706,9 @@ namespace Pit.Sim.Content
         /// <summary>It gets the Dummy tag; the bake makes it IsControlImmune too.</summary>
         public bool IsDummy;
 
+        /// <summary>It calls others when its health falls far enough.</summary>
+        public bool CanSummon => !SummonSkillId.IsNone;
+
         ContentId IContentEntry.Id => Id;
     }
 
@@ -702,8 +722,8 @@ namespace Pit.Sim.Content
         /// <summary>One type on a weapon or a shield (it decides <see cref="Equipment"/>), None on anything else.</summary>
         public WeaponType Weapon;
         /// <summary>
-        /// The basic attack of whoever holds it in the main hand, in place of its class's (WeaponAttack): a bow's shot; none
-        /// on anything else.
+        /// The basic attack of whoever holds it in the main hand, in place of its class's (WeaponAttack): a bow's shot, a
+        /// spear's blow; none on anything else.
         /// </summary>
         public ContentId BasicAttackSkillId;
         /// <summary>Percent, 100 = as the holder's own; above 0 on every weapon (its base of both attacks is in <see cref="Modifiers"/>), 0 on a shield and anything else.</summary>
@@ -888,6 +908,7 @@ namespace Pit.Sim.Content
         public BlobArray<int2> Cells;
         public ContentId EnemyId;
         public int Count;
+        /// <summary>0 in a boss location: its enemies never come again within a run.</summary>
         public int RespawnTicks;
     }
 
@@ -902,14 +923,19 @@ namespace Pit.Sim.Content
         public BlobArray<bool> IsLow;
         /// <summary>Connected region of each cell (index as Walkable); -1 for blocked cells. Equal labels = reachable.</summary>
         public BlobArray<int> Regions;
-        /// <summary>In content order; the location's spawn slots follow it (LocationBootstrapSystem).</summary>
+        /// <summary>In content order; the location's spawn slots follow it (LocationFactory).</summary>
         public BlobArray<SpawnZoneBlob> SpawnZones;
         public float2 EntryPosition;
         public bool IsHub;
+        /// <summary>The boss key an entry takes; none for a location that isn't a boss's.</summary>
+        public ContentId KeyItemId;
         /// <summary>In content order; each stands in the middle of its cell, which is not walkable and low.</summary>
         public BlobArray<NpcBlob> Npcs;
         /// <summary>In content order; none in the hub.</summary>
         public BlobArray<PassageBlob> Passages;
+
+        /// <summary>A group gets in for a key and has it for itself until its run ends (BossRun).</summary>
+        public readonly bool IsBossLocation => !KeyItemId.IsNone;
 
         ContentId IContentEntry.Id => Id;
     }

@@ -16,10 +16,12 @@ namespace Pit.Sim.Content
     internal sealed class ItemContentBuilder
     {
         private readonly ContentKeys _keys;
+        private readonly BlockContentChecks _blocks;
 
-        public ItemContentBuilder(ContentKeys keys)
+        public ItemContentBuilder(ContentKeys keys, BlockContentChecks blocks)
         {
             _keys = keys;
+            _blocks = blocks;
         }
 
         public void BuildItems(ref BlobBuilder builder, ref ContentBlob root, List<ItemDefinition> definitions, List<SkillDefinition> skills, Dictionary<ContentId, ContentId> setOfItem, KnownIds ids)
@@ -31,6 +33,7 @@ namespace Pit.Sim.Content
             {
                 var definition = sorted[i];
                 ValidateItem(definition);
+                _blocks.RejectBadItem(definition);
                 ref var entry = ref array[i];
                 entry.UseSkillId = BuildUseSkill(definition, skills, ids, out var useSkill);
                 entry.EffectPriority = BuildEffectPriority(definition, useSkill);
@@ -125,17 +128,18 @@ namespace Pit.Sim.Content
         }
 
         /// <summary>
-        /// A physical or magic bow names the shot its holder's basic attack is, and nothing else names one (Plan 06 M5). It
-        /// flies to an enemy (RejectBadProjectileSpeed lets nothing else fly) and is a physical hit alone, since a magic bow's
-        /// basic shot is physical too; what else every basic attack must be is RejectBadFixedSkills'.
+        /// A physical or magic bow names the shot its holder's basic attack is, a spear the blow, and nothing else names one. The
+        /// shot flies to an enemy (RejectBadProjectileSpeed lets nothing else fly), the blow does not. Each is a physical hit
+        /// alone, since a magic bow's basic shot is physical too; what else every basic attack must be is RejectBadFixedSkills'.
         /// </summary>
         private ContentId BuildBasicAttack(ItemDefinition definition, List<SkillDefinition> skills, KnownIds ids)
         {
             bool isBow = definition.Weapon == WeaponType.PhysicalBow || definition.Weapon == WeaponType.MagicBow;
+            bool needsAttack = isBow || definition.Weapon == WeaponType.Spear;
             bool hasAttack = !string.IsNullOrEmpty(definition.BasicAttackSkill);
-            if (isBow != hasAttack)
+            if (needsAttack != hasAttack)
             {
-                throw new ArgumentOutOfRangeException(nameof(definition), $"Item '{definition.Key}' {(isBow ? "is a bow, so it needs a basic attack" : "is not a bow, so it has no basic attack")}.");
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Item '{definition.Key}' {(needsAttack ? "is a bow or a spear, so it needs a basic attack" : "is no bow or spear, so it has no basic attack")}.");
             }
 
             if (!hasAttack)
@@ -146,9 +150,10 @@ namespace Pit.Sim.Content
             var skillId = _keys.ResolveRequired(definition.BasicAttackSkill!, ids.Skills, "skill", definition.Key);
             var skill = skills.Find(candidate => candidate.Key == definition.BasicAttackSkill);
             bool isPhysical = skill.Kind == SkillKind.Physical && skill.DamagePercent > 0 && skill.MagicDamagePercent == 0;
-            if (skill.ProjectileSpeed <= 0f || !isPhysical)
+            if (isBow != (skill.ProjectileSpeed > 0f) || !isPhysical)
             {
-                throw new ArgumentOutOfRangeException(nameof(definition), $"Bow '{definition.Key}' needs a basic attack that flies (ProjectileSpeed above 0) and deals physical damage only; '{skill.Key}' does not.");
+                string wanted = isBow ? "flies (ProjectileSpeed above 0)" : "is a blow (ProjectileSpeed 0)";
+                throw new ArgumentOutOfRangeException(nameof(definition), $"{(isBow ? "Bow" : "Spear")} '{definition.Key}' needs a basic attack that {wanted} and deals physical damage only; '{skill.Key}' does not.");
             }
 
             return skillId;
@@ -263,6 +268,11 @@ namespace Pit.Sim.Content
             {
                 throw new ArgumentOutOfRangeException(nameof(definition), $"Item '{definition.Key}' is a trophy, so it is sellable with a price above 0.");
             }
+
+            if (definition.Kind == ItemKind.BossKey && (definition.IsSellable || definition.MaxStack < 2))
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Item '{definition.Key}' is a boss key, so it stacks (MaxStack above 1) and is not sellable.");
+            }
         }
 
         /// <summary>
@@ -329,7 +339,7 @@ namespace Pit.Sim.Content
             return (value & ~known) == 0 && (value & (value - 1)) == 0;
         }
 
-        /// <summary>A shop sells only priced items (a free one would let a single request fill the whole stash), and never a trophy.</summary>
+        /// <summary>A shop sells only priced items (a free one would let a single request fill the whole stash), and never a trophy or a boss key.</summary>
         public void BuildShops(ref BlobBuilder builder, ref ContentBlob root, List<ShopDefinition> definitions, List<ItemDefinition> itemDefinitions, KnownIds ids)
         {
             var sorted = _keys.SortById(definitions, shop => shop.Key);
@@ -359,6 +369,11 @@ namespace Pit.Sim.Content
                     if (sold.Kind == ItemKind.Trophy)
                     {
                         throw new ArgumentOutOfRangeException(nameof(definitions), $"Shop '{definition.Key}' sells '{key}', a trophy; trophies are only sold to the shop.");
+                    }
+
+                    if (sold.Kind == ItemKind.BossKey)
+                    {
+                        throw new ArgumentOutOfRangeException(nameof(definitions), $"Shop '{definition.Key}' sells '{key}', a boss key; no shop sells those.");
                     }
                 }
             }
@@ -411,6 +426,18 @@ namespace Pit.Sim.Content
                     }
 
                     ingredients[n] = new RecipeIngredientBlob { ItemId = itemId, Count = ingredient.Count };
+                }
+            }
+        }
+
+        /// <summary>Every boss key opens a location; that it opens no second one is LocationContentBuilder's check.</summary>
+        public void RejectIdleBossKeys(ContentDefinitions definitions)
+        {
+            foreach (var item in definitions.Items)
+            {
+                if (item.Kind == ItemKind.BossKey && !definitions.Locations.Exists(location => location.KeyItem == item.Key))
+                {
+                    throw new ArgumentException($"Boss key '{item.Key}' opens no location: name it as the KeyItem of one.");
                 }
             }
         }

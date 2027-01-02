@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
@@ -1799,6 +1800,115 @@ namespace Pit.Tests.Save
             sim.AssertNoBodyLeaks();
         }
 
+        /// <summary>
+        /// Saved in the tick of its entry or later in the run: the key stays spent, and the group is in the village alive, a dead
+        /// member too, without a warning. It is watched there, not sent in again.
+        /// </summary>
+        [Test]
+        public void Load_GroupSavedInABossLocation_HomeAlive_KeySpent([Values] bool hasDead)
+        {
+            var content = new TestContent().CreateWithDen();
+            var save = SaveOf(
+                world =>
+                {
+                    EnterDen(world);
+                    if (hasDead)
+                    {
+                        world.RequestDamage(world.FindCharacter("a"), 100_000);
+                        world.Tick();
+                    }
+                },
+                content);
+            Assert.That((save.Groups.Single().LocationId, save.Characters.Count(character => character.IsFallen)), Is.EqualTo((Id(TestContent.Den), hasDead ? 1 : 0)), "precondition");
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), content, out var report);
+            sim.Tick(2);
+
+            Assert.That(report.Warnings, Is.Empty);
+            AssertHome(sim, "a", "b");
+            Assert.That(sim.CountOf(sim.Stash, TestContent.DenKey), Is.EqualTo(1), "one of two spent");
+            Assert.That(sim.GetSingleton<ObservedGroup>().Group, Is.EqualTo(GroupOf(sim, "a")));
+            Assert.That(sim.GetSingleton<LastRunStart>().Tick, Is.Zero, "nobody went in");
+            sim.AssertNoBodyLeaks();
+        }
+
+        /// <summary>A send that waits when the game is saved has taken no key yet.</summary>
+        [Test]
+        public void Load_GroupOnItsWayIntoABossLocation_Home_KeyKept()
+        {
+            var content = new TestContent().CreateWithDen();
+            var save = SaveOf(
+                world =>
+                {
+                    var group = world.CreateGroup(world.Hire("a", "warrior"));
+                    world.Give(world.Stash, TestContent.DenKey, 1);
+                    world.Queue(new SendGroupRequest { Group = group, LocationId = new ContentId(TestContent.Den) });
+                },
+                content);
+            Assert.That(save.Groups.Single().LocationId, Is.EqualTo(Id(TestContent.Den)), "precondition");
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), content, out var report);
+            sim.Tick(2);
+
+            Assert.That(report.Warnings, Is.Empty);
+            AssertHome(sim, "a");
+            Assert.That(sim.CountOf(sim.Stash, TestContent.DenKey), Is.EqualTo(1));
+        }
+
+        /// <summary>The save from before an entry has both the group and the key.</summary>
+        [Test]
+        public void Load_SavedBeforeAnEntry_GroupAndKeyThere()
+        {
+            var content = new TestContent().CreateWithDen();
+            var save = SaveOf(
+                world =>
+                {
+                    world.CreateGroup(world.Hire("a", "warrior"));
+                    world.Give(world.Stash, TestContent.DenKey, 1);
+                },
+                content);
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), content, out var report);
+            sim.SendGroup(GroupOf(sim, "a"), TestContent.Den);
+
+            Assert.That(report.Warnings, Is.Empty);
+            Assert.That(sim.RejectionReasons(), Is.Empty);
+            Assert.That(sim.EntityManager.GetComponentData<Group>(GroupOf(sim, "a")).Location, Is.EqualTo(sim.GetLocation(TestContent.Den)));
+        }
+
+        /// <summary>A group that is brought home stands in the village, so it is open, and nobody is told of a repair.</summary>
+        [Test]
+        public void Load_GroupSavedInABossLocation_HubClosed_OpenedWithoutAWarning()
+        {
+            var content = new TestContent().CreateWithDen();
+            var save = SaveOf(EnterDen, content);
+            save.OpenedLocations = new List<int> { Id(TestContent.Den) };
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), content, out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            Assert.That(sim.OpenOf("hub", "arena", TestContent.Den), Is.EqualTo(new[] { "hub", TestContent.Den }));
+        }
+
+        /// <summary>A quest that came to open a location after it was completed opens it at the load; one not completed doesn't.</summary>
+        [Test]
+        public void Load_CompletedQuestsLocations_Open_WithoutAWarning([Values] bool isCompleted)
+        {
+            var content = new TestContent().CreateWithDen();
+            content.Quests[0].OpensLocations.Add(TestContent.Den);
+            var save = SaveOf(world => world.Hire("a", "warrior"), content);
+            save.OpenedLocations = new List<int> { Id("hub") };
+            if (isCompleted)
+            {
+                save.CompletedQuests.Add(Id(content.Quests[0].Key));
+            }
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), content, out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            Assert.That(sim.OpenOf("hub", "arena", TestContent.Den), Is.EqualTo(isCompleted ? new[] { "hub", TestContent.Den } : new[] { "hub" }));
+        }
+
         [Test]
         public void Load_FallenInThePool_LoadedLivingWithWarning()
         {
@@ -2212,6 +2322,58 @@ namespace Pit.Tests.Save
             Assert.That(report.Warnings, Is.Empty);
         }
 
+        /// <summary>
+        /// The guardian's right comes from a skill of its class, which no save lists; a warrior's only from one it learned. Without
+        /// it the shield goes to the stash, never lost.
+        /// </summary>
+        [Test]
+        public void Load_ShieldBesideSpear_KeptWithTheSkill_ElseToStash()
+        {
+            var content = new TestContent().CreateWithGuardian();
+            var save = SaveOf(world =>
+            {
+                world.Hire("plain", "warrior");
+                world.Hire("trained", "warrior");
+                world.Hire("guardian", "guardian");
+            }, content);
+            foreach (var record in save.Characters.Where(record => record.Name != "guardian"))
+            {
+                record.Equipment.Add(new EquipmentSlotRecord { Slot = 0, ItemId = Id(TestContent.Spear) });
+                record.Equipment.Add(new EquipmentSlotRecord { Slot = 1, ItemId = Id("wooden_shield") });
+            }
+
+            save.Characters.Single(record => record.Name == "trained").LearnedSkills.Add(Id(TestContent.SpearAndShield));
+            Assert.That(save.Characters.Single(record => record.Name == "guardian").LearnedSkills, Is.Empty, "precondition: a class skill isn't saved");
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), content, out var report);
+
+            var pair = (new ContentId(TestContent.Spear), new ContentId("wooden_shield"));
+            Assert.That(HandsOf(sim, "guardian"), Is.EqualTo(pair));
+            Assert.That(HandsOf(sim, "trained"), Is.EqualTo(pair));
+            Assert.That(HandsOf(sim, "plain"), Is.EqualTo((new ContentId(TestContent.Spear), default(ContentId))));
+            var stash = sim.EntityManager.GetBuffer<InventorySlot>(sim.Stash).AsNativeArray().ToArray();
+            Assert.That(stash.Where(slot => !slot.IsEmpty).Select(slot => slot.ItemId), Is.EqualTo(new[] { new ContentId("wooden_shield") }));
+            Assert.That(report.Warnings, Is.EqualTo(new[] { "Character 'plain' holds a two-handed weapon; its off-hand item is moved to the stash." }));
+        }
+
+        /// <summary>A hire that started with a passive, saved and loaded: its skills, bar and worn pair are as they were, without a warning.</summary>
+        [Test]
+        public void RoundTrip_StartingPassive_SameRecords()
+        {
+            var content = new TestContent().CreateWithGuardian();
+            string json = _serializer.Serialize(SaveOf(world => world.HireAfterStarter("g", "guardian"), content));
+
+            using var sim = LoadedWorld(json, content, out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            var saved = _serializer.Deserialize(json).Characters;
+            Assert.That(JToken.FromObject(_writer.Write(sim.World).Characters).ToString(), Is.EqualTo(JToken.FromObject(saved).ToString()));
+            var guardian = sim.FindCharacter("g");
+            Assert.That(HandsOf(sim, "g"), Is.EqualTo((new ContentId(TestContent.Spear), new ContentId("wooden_shield"))));
+            Assert.That(sim.KnownLevel(guardian, TestContent.SpearAndShield), Is.EqualTo(1));
+            Assert.That(sim.BarOf(guardian).Select(slot => slot.Skill).Where(skill => !skill.IsNone), Is.EqualTo(new[] { new ContentId("battle_cry") }));
+        }
+
         [Test]
         public void Load_SkillBarEntriesTheBarRejects_Cleared()
         {
@@ -2352,6 +2514,12 @@ namespace Pit.Tests.Save
             return LoadedWorld(json, null, out report);
         }
 
+        private (ContentId Main, ContentId Off) HandsOf(SimTestWorld sim, string name)
+        {
+            var worn = sim.EntityManager.GetBuffer<EquipmentSlot>(sim.FindCharacter(name), true);
+            return (worn[0].ItemId, worn[1].ItemId);
+        }
+
         /// <summary>A fresh world of <paramref name="content"/> (the test content when null) after its bootstrap tick with the save loaded into it.</summary>
         private SimTestWorld LoadedWorld(string json, ContentDefinitions? content, out SaveLoadReport report)
         {
@@ -2451,6 +2619,27 @@ namespace Pit.Tests.Save
                 world.Tick();
                 world.Tick(3);
             });
+        }
+
+        /// <summary>"a" and "b", watched, in the den with one of the stash's two keys spent.</summary>
+        private void EnterDen(SimTestWorld sim)
+        {
+            sim.DisableDecisions();
+            var group = sim.CreateGroup(sim.Hire("a", "warrior"), sim.Hire("b", "warrior"));
+            sim.Give(sim.Stash, TestContent.DenKey, 2);
+            sim.Observe(group);
+            sim.SendGroup(group, TestContent.Den);
+            Assert.That(sim.RejectionReasons(), Is.Empty, "precondition: in the den");
+        }
+
+        /// <summary>Their group is in the village, and all of them live.</summary>
+        private void AssertHome(SimTestWorld sim, params string[] names)
+        {
+            foreach (string name in names)
+            {
+                Assert.That(sim.EntityManager.GetComponentData<Group>(GroupOf(sim, name)).Location, Is.EqualTo(Entity.Null), name);
+                Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(sim.FindCharacter(name)), Is.False, name);
+            }
         }
 
         private string[] RejectionReasons(SimTestWorld sim)

@@ -428,21 +428,37 @@ namespace Pit.Tests.Skills
             Assert.That(blob.Value.Items[blob.Value.FindItem(new ContentId("rat_tail"))].Rarity, Is.EqualTo(ItemRarity.Common));
         }
 
+        /// <summary>A class may start with a passive that a hire's stats and bag don't have to count.</summary>
         [Test]
-        public void Build_PassiveSkillInClassSkills_Throws()
+        public void Build_PassiveInClassSkills_OneOfTheHandsTaken()
         {
-            var inSkills = new TestContent().Create();
-            Class(inSkills, "warrior").Skills.Add("pack_mule");
+            var definitions = new TestContent().Create();
+            Class(definitions, "warrior").Skills.Add("dual_wield");
+
+            using var blob = new ContentBlobBuilder().Build(definitions);
+
+            Assert.That(blob.Value.Classes[blob.Value.FindClass(new ContentId("warrior"))].HasStartingSkill(new ContentId("dual_wield")), Is.True);
+        }
+
+        /// <summary>One that changes stats or the bag's size is only learned; a basic attack, an enemy's skill and a consumable's are never passive.</summary>
+        [Test]
+        public void Build_PassiveWhereItCantWork_Throws()
+        {
+            var withSlots = new TestContent().Create();
+            Class(withSlots, "warrior").Skills.Add("pack_mule");
+            var withStats = new TestContent().Create();
+            Class(withStats, "warrior").Skills.Add("toughness");
             var asBasicAttack = new TestContent().Create();
             Class(asBasicAttack, "warrior").BasicAttackSkill = "pack_mule";
             var onEnemy = new TestContent().Create();
-            onEnemy.Enemies.Find(enemy => enemy.Key == "rat").Skills.Add("toughness");
+            onEnemy.Enemies.Find(enemy => enemy.Key == "rat").Skills.Add("dual_wield");
             var enemyBasicAttack = new TestContent().Create();
             enemyBasicAttack.Enemies.Find(enemy => enemy.Key == "rat").BasicAttackSkill = "toughness";
             var useSkill = new TestContent().Create();
             useSkill.Items.Find(item => item.Key == "rage_potion").UseSkill = "toughness";
 
-            Assert.That(() => new ContentBlobBuilder().Build(inSkills), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("warrior"));
+            Assert.That(() => new ContentBlobBuilder().Build(withSlots), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("'warrior'").And.Message.Contains("'pack_mule'"));
+            Assert.That(() => new ContentBlobBuilder().Build(withStats), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("'warrior'").And.Message.Contains("'toughness'"));
             Assert.That(() => new ContentBlobBuilder().Build(asBasicAttack), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("warrior"));
             Assert.That(() => new ContentBlobBuilder().Build(onEnemy), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("rat"));
             Assert.That(() => new ContentBlobBuilder().Build(enemyBasicAttack), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("rat"));

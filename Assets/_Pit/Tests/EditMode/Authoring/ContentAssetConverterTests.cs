@@ -278,6 +278,23 @@ namespace Pit.Tests.Authoring
         }
 
         [Test]
+        public void Convert_SkillThatPicksFarthest_AndOneThatSummons()
+        {
+            var leap = Create<SkillAsset>("leap");
+            leap.PicksFarthest = true;
+            var howl = Create<SkillAsset>("howl");
+            (howl.SummonMinDistance, howl.SummonMaxDistance) = (6f, 10f);
+            (howl.Summon, howl.SummonCount, howl.HealthTriggers) = (Create<EnemyAsset>("wolf"), 4, new List<int> { 70, 35 });
+
+            var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { leap, howl });
+
+            Assert.That((content.Skills[0].PicksFarthest, content.Skills[0].Summon, content.Skills[0].SummonCount, content.Skills[0].HealthTriggers.Count), Is.EqualTo((true, (string?)null, 0, 0)));
+            Assert.That((content.Skills[1].PicksFarthest, content.Skills[1].Summon, content.Skills[1].SummonCount), Is.EqualTo((false, "wolf", 4)));
+            Assert.That((content.Skills[1].SummonMinDistance, content.Skills[1].SummonMaxDistance), Is.EqualTo((6f, 10f)));
+            Assert.That(content.Skills[1].HealthTriggers, Is.EqualTo(new[] { 70, 35 }));
+        }
+
+        [Test]
         public void Convert_SkillChargeSpeed()
         {
             var charge = Create<SkillAsset>("charge");
@@ -817,6 +834,7 @@ namespace Pit.Tests.Authoring
             toughness.PassiveModifiers.Add(new StatModifierEntry { Stat = StatType.MaxHp, Percent = 10 });
             toughness.InventorySlotBonus = 5;
             toughness.AllowsDualWield = true;
+            toughness.ShieldBeside = WeaponType.Spear;
             var book = Create<ItemAsset>("toughness_book");
             book.Kind = ItemKind.SkillBook;
             book.Rarity = ItemRarity.Epic;
@@ -839,6 +857,7 @@ namespace Pit.Tests.Authoring
             Assert.That(passive.PassiveModifiers[0].Percent, Is.EqualTo(10));
             Assert.That(passive.InventorySlotBonus, Is.EqualTo(5));
             Assert.That(passive.AllowsDualWield, Is.True);
+            Assert.That(passive.ShieldBeside, Is.EqualTo(WeaponType.Spear));
             Assert.That(content.Items[0].Rarity, Is.EqualTo(ItemRarity.Epic));
         }
 
@@ -1082,6 +1101,18 @@ namespace Pit.Tests.Authoring
         }
 
         [Test]
+        public void Convert_LocationKey()
+        {
+            var assets = CreateFieldContent();
+            var field = (LocationAsset)System.Array.Find(assets, asset => asset.name == "field");
+            Assert.That(new ContentAssetConverter(new MapReader()).Convert(assets).Locations.Single().KeyItem, Is.Empty, "an ordinary location");
+
+            field.KeyItem = Create<ItemAsset>("lure");
+
+            Assert.That(new ContentAssetConverter(new MapReader()).Convert(assets).Locations.Single().KeyItem, Is.EqualTo("lure"));
+        }
+
+        [Test]
         public void Convert_Passages()
         {
             var assets = CreateFieldContent();
@@ -1195,7 +1226,7 @@ namespace Pit.Tests.Authoring
 
             using var blob = new ContentBlobBuilder().Build(new ContentAssetConverter(new MapReader()).Convert(assets));
 
-            Assert.That(blob.Value.Locations.Length, Is.EqualTo(5));
+            Assert.That(blob.Value.Locations.Length, Is.EqualTo(7));
             for (int l = 0; l < blob.Value.Locations.Length; l++)
             {
                 ref var location = ref blob.Value.Locations[l];
@@ -1227,7 +1258,7 @@ namespace Pit.Tests.Authoring
             var blob = new ContentBlobBuilder().Build(new ContentAssetConverter(new MapReader()).Convert(assets));
             try
             {
-                Assert.That(blob.Value.Locations.Length, Is.EqualTo(5));
+                Assert.That(blob.Value.Locations.Length, Is.EqualTo(7));
                 Assert.That(blob.Value.Enemies[blob.Value.FindEnemy(new ContentId("rat"))].XpReward, Is.EqualTo(20));
                 Assert.That(blob.Value.Classes[blob.Value.FindClass(new ContentId("warrior"))].BaseStats.MaxHp, Is.EqualTo(100));
                 Assert.That(blob.Value.Classes[blob.Value.FindClass(new ContentId("warrior"))].IsStarter, Is.True, "the first hire needs a starter class");
@@ -1294,7 +1325,7 @@ namespace Pit.Tests.Authoring
                 crystals += recipe.Ingredients[i].ItemId == economy.CrystalItemId ? recipe.Ingredients[i].Count : 0;
             }
 
-            Assert.That(crystals, Is.EqualTo(120), "as many as the long sword dismantles into");
+            Assert.That(crystals, Is.EqualTo(200), "as many as the long sword dismantles into");
         }
 
         [Test]
@@ -1325,7 +1356,7 @@ namespace Pit.Tests.Authoring
                 Assert.That(content.FindRecipe(new ContentId("long_sword")), Is.GreaterThanOrEqualTo(0));
                 Assert.That(content.Quests[content.FindQuest(new ContentId("king_slayer"))].RequiredQuestId, Is.EqualTo(new ContentId("rat_hunt")));
                 Assert.That(content.Skills[content.FindSkill(new ContentId("drink_bandage"))].AtLevel(1).HealAmount, Is.EqualTo(PointReads.Hundredths(30)));
-                Assert.That(content.Classes[content.FindClass(new ContentId("warrior"))].Learnable.Length, Is.EqualTo(13), "pack_mule, toughness, whirlwind, second_wind, dual_wield, berserker_stance, guard_stance, blade_storm, cleave, battle_cry, second_spin, taunt, charge");
+                Assert.That(content.Classes[content.FindClass(new ContentId("warrior"))].Learnable.Length, Is.EqualTo(12), "pack_mule, toughness, whirlwind, second_wind, dual_wield, berserker_stance, guard_stance, blade_storm, cleave, battle_cry, second_spin, charge");
                 int chanceTableLength = configObject.AddComponent<SimConfigAuthoring>().EnhanceSuccessChancePermille.Length;
                 for (int i = 0; i < content.Items.Length; i++)
                 {

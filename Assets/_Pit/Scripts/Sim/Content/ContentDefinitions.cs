@@ -164,6 +164,23 @@ namespace Pit.Sim.Content
         public string? Effect;
         /// <summary>0…1000; 1000 with a buff or a stun, which always land.</summary>
         public int EffectChancePermille = 1000;
+        /// <summary>
+        /// Only for an enemy's skill at one enemy, never its basic attack: with a target to fight, the enemy uses it on the farthest
+        /// character it covers (EnemyDecisionSystem).
+        /// </summary>
+        public bool PicksFarthest;
+        /// <summary>
+        /// The enemy it calls, <see cref="SummonCount"/> of them each time its user's health falls to one of the
+        /// <see cref="HealthTriggers"/>; the three only together, on an enemy's Self skill that does nothing else. Null for none.
+        /// </summary>
+        public string? Summon;
+        /// <summary>1…ContentBlobBuilder.MaxSummonCount with a <see cref="Summon"/>, else 0.</summary>
+        public int SummonCount;
+        /// <summary>The nearest and the farthest the called ones appear, in tiles from its user's center to a cell's; 0 ≤ nearest ≤ farthest, farthest above 0 with a <see cref="Summon"/>, both 0 without one.</summary>
+        public float SummonMinDistance;
+        public float SummonMaxDistance;
+        /// <summary>Percents of the user's maximum health, 1…99, falling; at most ContentBlobBuilder.MaxHealthTriggers, and none without a <see cref="Summon"/>.</summary>
+        public List<int> HealthTriggers = new List<int>();
         /// <summary>Percent of each target's MaxHp restored at once (0…100); adds to <see cref="HealAmount"/> and <see cref="HealMagicPercent"/>.</summary>
         public int HealPercent;
         /// <summary>HP restored to each target at once (≥ 0); adds to <see cref="HealPercent"/> and <see cref="HealMagicPercent"/>.</summary>
@@ -196,6 +213,8 @@ namespace Pit.Sim.Content
         public int InventorySlotBonus;
         /// <summary>Only for passive skills: while it is known, a one-handed weapon fits the off hand (EquipmentFit.AreHandsValid).</summary>
         public bool AllowsDualWield;
+        /// <summary>Only for passive skills: while it is known, a shield fits the off hand beside a two-handed melee weapon of one of these types (EquipmentFit.AreHandsValid).</summary>
+        public WeaponType ShieldBeside;
         /// <summary>
         /// Only for passive skills: the skill this one upgrades (SkillUpgrades), an active one used on enemies that is no toggle
         /// and nobody's basic attack; null for none. An upgrade gives extra hits, extra area or both, and has no raises.
@@ -407,8 +426,8 @@ namespace Pit.Sim.Content
         /// </summary>
         public WeaponType Weapon;
         /// <summary>
-        /// The shot that is the basic attack of whoever holds it, in place of its class's; required on a physical or magic
-        /// bow and only there.
+        /// The basic attack of whoever holds it, in place of its class's: a bow's shot or a spear's blow; required on a physical or
+        /// magic bow and on a spear, and only there.
         /// </summary>
         public string? BasicAttackSkill;
         /// <summary>Percent; above 0 on every weapon, which needs a flat Attack and MagicAttack above 0 too, and 0 on a shield and anything else.</summary>
@@ -567,6 +586,7 @@ namespace Pit.Sim.Content
         public string Enemy = string.Empty;
         /// <summary>1…ContentBlobBuilder.MaxZoneEnemies; may exceed the number of cells (enemies share cells).</summary>
         public int Count = 1;
+        /// <summary>0, never again, in a boss location and only there.</summary>
         public int RespawnTicks;
     }
 
@@ -583,6 +603,8 @@ namespace Pit.Sim.Content
         /// <summary>Local to the location.</summary>
         public float2 EntryPosition;
         public bool IsHub;
+        /// <summary>The item of kind BossKey an entry takes, which makes this a boss location; empty for any other.</summary>
+        public string? KeyItem;
         /// <summary>Who stands here without being a unit, each on a free cell of its own; the bake makes that cell blocked and low.</summary>
         public List<NpcDefinition> Npcs = new List<NpcDefinition>();
         /// <summary>The ways to other locations; none in the hub.</summary>

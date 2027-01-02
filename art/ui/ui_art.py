@@ -40,6 +40,7 @@ import kit_m5c  # noqa: E402
 import kit_m5d  # noqa: E402
 import kit_p06m4  # noqa: E402
 import kit_p08m2  # noqa: E402
+import kit_p11  # noqa: E402
 import kit_marks  # noqa: E402
 
 PPU = 32
@@ -259,7 +260,12 @@ GROUPS_WINDOW = {'w': 432,
               'modePitch': 34,
               'buttons': ['Send', 'Recall', 'Rejoin', 'Disband'],
               'buttonH': 16,
-              'dropLine': 'drop_line'}}
+              'dropLine': 'drop_line'},
+ 'locations': {'buttonH': 16,
+               'keyButtonH': 32,
+               'gap': 4,
+               'note': "a boss location's button is keyButtonH high: its name in the upper half, its key and how many there "
+                       'are in the lower, both colors.text.text, colors.text.disabled while it is off'}}
 
 
 # Plan 05 M3 (Task 11): the character windows, in art px. Every window is a character window on the window sprite; its
@@ -348,7 +354,7 @@ SKILLS = {'w': 380,
                    'note': 'a learnable skill: the Learn text button (button*) at the bottom right, on the needs line, '
                            'disabled until all is met'}}}
 STATS = {'w': 260,
- 'h': 426,
+ 'h': 440,
  'coords': 'x and y in the content rect (window.content), w and h of the whole window',
  'note': "442 at most: between the top bar and the bottom bar on the smallest canvas (960x540); so the experience and "
          "the health, and the heal and mana sliders, share a line, in the base stats' columns; 8 px of room "
@@ -357,16 +363,16 @@ STATS = {'w': 260,
  'xp': {'x': 0, 'y': 14, 'w': 117, 'h': 12, 'name': {'x': 6, 'text': 'XP'},
         'note': "bar_back with bar_xp inside (2 px inset), its name at the left inside, the value centered ('45/600')"},
  'health': {'x': 129, 'y': 14, 'w': 117, 'h': 12, 'note': 'bar_back with bar_health inside, the value centered'},
- 'list': {'x': 0, 'y': 30, 'w': 246, 'h': 280, 'sprite': 'panel', 'inset': 6, 'lineH': 12,
+ 'list': {'x': 0, 'y': 30, 'w': 246, 'h': 294, 'sprite': 'panel', 'inset': 6, 'lineH': 12,
           'baseStats': {'columns': 2, 'rows': 3, 'w': 111, 'gap': 12, 'h': 36,
                         'note': "the six base stats above the others, down the left column and then the right: Strength, "
                                 "Dexterity, Vitality; Intelligence, Wisdom, Willpower"},
-          'groupGap': 8,
+          'groupGap': 6,
           'note': "one line per UiConfig.StatLines entry but those for tooltips only: the name left (colors.text.text), "
                   "the value right (colors.text.digits); groupGap above each line that starts a group "
-                  "(StatLine.StartsGroup); the base stats, 16 stats and 5 gaps fill it; the stat's description is its "
+                  "(StatLine.StartsGroup); the base stats, 18 stats and 5 gaps fill it; the stat's description is its "
                   "tooltip"},
- 'sliders': {'y': [314, 344],
+ 'sliders': {'y': [328, 358],
              'columns': [{'x': 0, 'w': 117}, {'x': 129, 'w': 117}],
              'label': {'h': 12, 'note': "the name left, the value right (colors.text.digits): 'Heal at' 40%, "
                                         "'Mana restore at' 30%, 'Search distance' 6.0"},
@@ -379,13 +385,13 @@ STATS = {'w': 260,
                                               'slider_thumb_disabled']}},
              'note': 'the heal threshold and the mana threshold in the two columns, then the search distance over the whole '
                      'width; each a label row and, 14 below it, the slider'},
- 'autoAttack': {'x': 0, 'y': 374, 'w': 117, 'h': 12, 'box': 12, 'label': {'x': 18},
+ 'autoAttack': {'x': 0, 'y': 388, 'w': 117, 'h': 12, 'box': 12, 'label': {'x': 18},
                 'sprites': ['checkbox', 'checkbox_hover', 'checkbox_disabled',
                             'checkbox_on', 'checkbox_on_hover', 'checkbox_on_disabled'],
                 'note': 'a check box under the sliders, in the left column: the box and, 18 right of it, its '
                         'label; checked while the character uses its basic attack without an attack order, on autobattle '
                         'and under manual control'},
- 'autoLoot': {'x': 129, 'y': 374, 'w': 117,
+ 'autoLoot': {'x': 129, 'y': 388, 'w': 117,
               'note': 'a check box like autoAttack, in the right column; checked while the character walks to loot on '
                       'autobattle'}}
 ENHANCEMENT = {'w': 260,
@@ -440,8 +446,8 @@ def sprite(name, size, border=None, note="", pivot=(0.5, 0.5)):
 # center); the skills window gets the tabs Active, Passive and Learn, a grid of known skills by category, and grows by
 # the tabs' height so Learn keeps its 6 rows.
 del GROUP_PANEL["header"]["gold"]
-GROUP_PANEL["header"]["note"] = "button_hub, button_groups and button_quests side by side at the panel's top, one every buttonPitch (the gold is on the top bar since M3c; Quests since M5, decision 32)"
-GROUP_PANEL["header"]["buttons"] = ["hub", "groups", "quests"]
+GROUP_PANEL["header"]["note"] = "button_hub, button_groups, button_quests and button_wiki side by side at the panel's top, one every buttonPitch; the fourth's right edge passes the panel's 128 by 6 px, over the map"
+GROUP_PANEL["header"]["buttons"] = ["hub", "groups", "quests", "wiki"]
 
 kit_marks.add_to(GROUP_PANEL["entry"]["member"])
 GROUP_PANEL["header"]["mark"] = {"button": "quests", "x": 23, "y": -2, "sprite": "quest_ready", "note": "over button_quests' top right while any taken quest is ready to claim (decision 39)"}
@@ -857,6 +863,8 @@ def write(out):
         save(name, canvas, border, note)
     for name, canvas, border, note in kit_p08m2.sprites():   # Plan 08 M2 (Task 5): the quest plate's controls
         save(name, canvas, border, note)
+    for name, canvas, border, note in kit_p11.sprites():   # Plan 11 (Task 4): the wiki
+        save(name, canvas, border, note)
     for name, canvas, border, note in kit_marks.sprites():   # the group panel's marks of a member without autobattle
         save(name, canvas, border, note)
     map_files = {}
@@ -896,9 +904,9 @@ def write(out):
                 icon_map[group][key]["role"] = SKILL_ROLES[key]
 
     manifest = {
-        "version": 32,
+        "version": 33,
         "step": "full set (Plan 05 Task 2 Step 2), the look of sample v3d; v6 adds the skill bar's layout lock; v7 adds "
-                "the M2 pieces (Plan 05 Task 8b: the group panel and the groups window); v8 Yura's review of M2 (Task 10c); v9 the character windows (Plan 05 M3 Task 11); v10 Yura's notes on them (M3b); v11 the top bar, skills tabs and Dual wield (M3c Task 14g); v12 the stash and shop windows (M4b Task 17b); v13 the shop on lists (M4c Task 19a); v14 the shop's category filter (M4d Task 19d); v15 the shop's long list (M4e Task 19g); v16 the quests and forge windows, the Quests button (M5 Task 20a); v17 the tavern window (M5b Task 21a); v18 the settings window, the save message, the top bar's gear and the path goal ring (M5c Task 23a); v19 the Debug window and its button (M5d Task 25a); v20 mana, the third slider and the toggles (Plan 06 M4); v21 the bows, the archer's skills and class (Plan 06 M5); v22 the staff, the upgrades and the elemental mage (Plan 06 M6); v23 Blade storm, Cleave and Spark (Plan 06 M6); v24 the taunt, the healer and the resurrection (Plan 06 M7); v25 the charge, the force wave and the stun (Plan 06 M8); v26 both archers' new skills, their effects and the arcane archer (Plan 07 M1); v27 the elemental mage's new skills and effects, the tall staff, Spark as lightning (Plan 07 M2); v28 the main menu, Save and leave to menu (Plan 08 M2); v29 the creation screen (Plan 08 M2); v30 the quest plate (Plan 08 M2); v31 the other weapons of rank 0, the recipes, their known mark, the ingot and the steel (Plan 08 M3), the marks of a member without autobattle; v32 the Guardian, its skills and effects, the spears and the cuirass (Plan 07 M4)",
+                "the M2 pieces (Plan 05 Task 8b: the group panel and the groups window); v8 Yura's review of M2 (Task 10c); v9 the character windows (Plan 05 M3 Task 11); v10 Yura's notes on them (M3b); v11 the top bar, skills tabs and Dual wield (M3c Task 14g); v12 the stash and shop windows (M4b Task 17b); v13 the shop on lists (M4c Task 19a); v14 the shop's category filter (M4d Task 19d); v15 the shop's long list (M4e Task 19g); v16 the quests and forge windows, the Quests button (M5 Task 20a); v17 the tavern window (M5b Task 21a); v18 the settings window, the save message, the top bar's gear and the path goal ring (M5c Task 23a); v19 the Debug window and its button (M5d Task 25a); v20 mana, the third slider and the toggles (Plan 06 M4); v21 the bows, the archer's skills and class (Plan 06 M5); v22 the staff, the upgrades and the elemental mage (Plan 06 M6); v23 Blade storm, Cleave and Spark (Plan 06 M6); v24 the taunt, the healer and the resurrection (Plan 06 M7); v25 the charge, the force wave and the stun (Plan 06 M8); v26 both archers' new skills, their effects and the arcane archer (Plan 07 M1); v27 the elemental mage's new skills and effects, the tall staff, Spark as lightning (Plan 07 M2); v28 the main menu, Save and leave to menu (Plan 08 M2); v29 the creation screen (Plan 08 M2); v30 the quest plate (Plan 08 M2); v31 the other weapons of rank 0, the recipes, their known mark, the ingot and the steel (Plan 08 M3), the marks of a member without autobattle; v32 the wiki (Plan 11); v33 the Guardian, its skills and effects, the spears and the cuirass (Plan 07 M4)",
         "root": "Assets/_Pit/Art",
         "paths": "every file path is relative to root",
         "wear": kit.WEAR,
@@ -945,6 +953,7 @@ def write(out):
         "newGame": kit_m5c.new_game_block(),
         "npc": kit_m5c.npc_block(),
         "questPlate": kit_p08m2.quest_plate_block(),
+        "wiki": kit_p11.wiki_block(),
         "message": kit_m5c.message_block(),
         "debug": kit_m5d.debug_block(),
         "mapSprites": map_files,

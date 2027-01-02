@@ -51,6 +51,7 @@ namespace Pit.UI.Common
                     return ItemCategory.ScrollsAndBooks;
                 case ItemKind.Resource:
                 case ItemKind.Part:
+                case ItemKind.BossKey:
                     return ItemCategory.Materials;
                 case ItemKind.Trophy:
                     return ItemCategory.Other;
@@ -72,7 +73,7 @@ namespace Pit.UI.Common
 
         /// <summary>
         /// Whether a filter shows an item: All shows everything without a lookup, any other its own category's items. The
-        /// filter's one rule, for the Sell tab's order and Buy's goods.
+        /// filter's one rule.
         /// </summary>
         public bool Shows(ItemCategory filter, ContentId item)
         {
@@ -80,12 +81,18 @@ namespace Pit.UI.Common
         }
 
         /// <summary>
-        /// Whether an item's name contains a search, case ignored (decision 24); no search finds everything without reading
-        /// a name. The search's one rule, for the stash's order and Buy's goods.
+        /// Whether an item's name contains a search (<see cref="IsNameFound"/>); no search finds everything without reading
+        /// a name.
         /// </summary>
         public bool IsFound(ContentId item, string search)
         {
-            return search.Length == 0 || _assets.ItemName(item).IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0;
+            return search.Length == 0 || IsNameFound(_assets.ItemName(item), search);
+        }
+
+        /// <summary>The one rule of every search of names: the name contains it, case ignored (decision 24).</summary>
+        public bool IsNameFound(string name, string search)
+        {
+            return name.IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
         private void Fill()

@@ -117,7 +117,7 @@ namespace Pit.Tests.Content
             {
                 Assert.That(line.Name, Is.Not.Empty, line.Stat.ToString());
                 Assert.That(line.Description, Is.Not.Empty, line.Stat.ToString());
-                bool isPermille = line.Stat == StatType.BasicCritChance || line.Stat == StatType.PhysicalCritChance || line.Stat == StatType.MagicCritChance;
+                bool isPermille = line.Stat == StatType.BasicCritChance || line.Stat == StatType.PhysicalCritChance || line.Stat == StatType.MagicCritChance || line.Stat == StatType.BlockChance;
                 Assert.That(line.Format == StatFormat.PermilleAsPercent, Is.EqualTo(isPermille), line.Stat.ToString());
                 bool isRegeneration = line.Stat == StatType.HpRegen || line.Stat == StatType.ManaRegen;
                 Assert.That(line.Format == StatFormat.PerInterval, Is.EqualTo(isRegeneration), line.Stat.ToString());
@@ -148,7 +148,7 @@ namespace Pit.Tests.Content
                 new[] { StatType.Strength, StatType.Dexterity, StatType.Vitality, StatType.Intelligence, StatType.Wisdom, StatType.Willpower },
                 new[] { StatType.MaxHp, StatType.MaxMana },
                 new[] { StatType.Attack, StatType.MagicAttack },
-                new[] { StatType.Defense, StatType.MagicDefense, StatType.DebuffResist },
+                new[] { StatType.Defense, StatType.MagicDefense, StatType.BlockChance, StatType.BlockDefense, StatType.DebuffResist },
                 new[] { StatType.AttackSpeed, StatType.CastSpeed, StatType.MoveSpeed },
                 new[] { StatType.BasicCritChance, StatType.BasicCritPower, StatType.PhysicalCritChance, StatType.PhysicalCritPower, StatType.MagicCritChance, StatType.MagicCritPower },
             }));
@@ -220,8 +220,8 @@ namespace Pit.Tests.Content
             var locations = assets.OfType<LocationAsset>().Select(location => (location.name, location.DisplayName)).ToList();
             var classes = assets.OfType<ClassAsset>().Select(characterClass => (characterClass.name, characterClass.DisplayName)).ToList();
 
-            Assert.That(locations, Is.EquivalentTo(new[] { ("hub", "Village"), ("field", "Old field"), ("cellar", "Rat cellar"), ("outpost", "Outpost"), ("fields", "Fields") }));
-            Assert.That(classes, Is.EquivalentTo(new[] { ("warrior", "Warrior"), ("archer", "Archer"), ("arcane_archer", "Arcane archer"), ("elemental_mage", "Elemental mage"), ("healer", "Cleric") }));
+            Assert.That(locations, Is.EquivalentTo(new[] { ("hub", "Village"), ("field", "Old field"), ("cellar", "Rat cellar"), ("outpost", "Outpost"), ("fields", "Fields"), ("old_forest", "Old forest"), ("pack_leader_den", "Pack leader's den") }));
+            Assert.That(classes, Is.EquivalentTo(new[] { ("warrior", "Warrior"), ("archer", "Archer"), ("arcane_archer", "Arcane archer"), ("elemental_mage", "Elemental mage"), ("healer", "Cleric"), ("guardian", "Guardian") }));
         }
 
         /// <summary>The item card names an armor piece's set (Plan 06 M2 Task 6).</summary>
@@ -240,8 +240,8 @@ namespace Pit.Tests.Content
             var quests = assets.OfType<QuestAsset>().Select(quest => (quest.name, quest.DisplayName)).ToList();
             var enemies = assets.OfType<EnemyAsset>().Select(enemy => (enemy.name, enemy.DisplayName)).ToList();
 
-            Assert.That(quests, Is.EquivalentTo(new[] { ("king_slayer", "King slayer"), ("rat_hunt", "Rat hunt"), ("tail_collector", "Tail collector"), ("veteran", "Veteran"), ("report_to_the_sergeant", "Report to the sergeant"), ("straw_man", "Straw man"), ("rats_in_the_stores", "Rats in the stores"), ("worth_teaching", "Worth teaching"), ("without_thinking", "Without thinking"), ("no_water_today", "No water today"), ("nothing_stays_buried", "Nothing stays buried"), ("fat_on_our_bread", "Fat on our bread"), ("the_rat_king", "The rat king"), ("something_to_hold", "Something to hold"), ("two_is_a_company", "Two is a company"), ("bread_for_an_army", "Bread for an army"), ("meat_will_do", "Meat will do"), ("boars_again", "Boars again"), ("nobodys_dogs", "Nobody's dogs"), ("tusks_for_the_fence", "Tusks for the fence") }));
-            Assert.That(enemies, Is.EquivalentTo(new[] { ("rat", "Rat"), ("rat_king", "Rat king"), ("wolf", "Wolf"), ("viper", "Viper"), ("fox", "Fox"), ("big_rat", "Big rat"), ("bandit", "Bandit"), ("bandit_archer", "Bandit archer"), ("training_dummy", "Training dummy"), ("young_boar", "Young boar"), ("boar", "Boar"), ("wild_dog", "Wild dog") }));
+            Assert.That(quests, Is.EquivalentTo(new[] { ("king_slayer", "King slayer"), ("rat_hunt", "Rat hunt"), ("tail_collector", "Tail collector"), ("veteran", "Veteran"), ("report_to_the_sergeant", "Report to the sergeant"), ("straw_man", "Straw man"), ("rats_in_the_stores", "Rats in the stores"), ("worth_teaching", "Worth teaching"), ("without_thinking", "Without thinking"), ("no_water_today", "No water today"), ("nothing_stays_buried", "Nothing stays buried"), ("fat_on_our_bread", "Fat on our bread"), ("the_rat_king", "The rat king"), ("something_to_hold", "Something to hold"), ("two_is_a_company", "Two is a company"), ("bread_for_an_army", "Bread for an army"), ("meat_will_do", "Meat will do"), ("boars_again", "Boars again"), ("nobodys_dogs", "Nobody's dogs"), ("tusks_for_the_fence", "Tusks for the fence"), ("timber", "Timber"), ("the_pack_leader", "The pack leader"), ("wolves_again", "Wolves again"), ("webs_in_the_crowns", "Webs in the crowns"), ("winter_coats", "Winter coats") }));
+            Assert.That(enemies, Is.EquivalentTo(new[] { ("rat", "Rat"), ("rat_king", "Rat king"), ("wolf", "Wolf"), ("viper", "Viper"), ("fox", "Fox"), ("big_rat", "Big rat"), ("bandit", "Bandit"), ("bandit_archer", "Bandit archer"), ("training_dummy", "Training dummy"), ("young_boar", "Young boar"), ("boar", "Boar"), ("wild_dog", "Wild dog"), ("spider", "Spider"), ("looter", "Looter"), ("bear", "Bear"), ("pack_leader", "Pack leader") }));
             foreach (var quest in assets.OfType<QuestAsset>())
             {
                 Assert.That(quest.Description, Is.Not.Empty, $"{quest.name}: no description");

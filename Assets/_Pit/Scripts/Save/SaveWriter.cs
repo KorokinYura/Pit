@@ -6,6 +6,7 @@ using Pit.Sim.AI;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Crafting;
+using Pit.Sim.Discovery;
 using Pit.Sim.Economy;
 using Pit.Sim.Items;
 using Pit.Sim.Locations;
@@ -52,6 +53,7 @@ namespace Pit.Save
             WriteQuests(entities, ref content, save);
             save.OpenedLocations = OpenedLocationsOf(entities);
             save.LearnedRecipes = LearnedRecipesOf(entities);
+            WriteDiscoveries(entities, save);
             return save;
         }
 
@@ -76,6 +78,21 @@ namespace Pit.Save
 
             learned.Sort();
             return learned;
+        }
+
+        /// <summary>The world's lists have no order of their own; the saved ones are ordered by their ids.</summary>
+        private void WriteDiscoveries(EntityManager entities, SaveGame save)
+        {
+            var discoveries = GetSingletonEntity<Discoveries>(entities);
+            save.MetEnemies = entities.GetBuffer<MetEnemy>(discoveries, true).AsNativeArray()
+                .Select(met => new MetEnemyRecord { EnemyId = met.EnemyId.Value, Kills = met.Kills })
+                .OrderBy(met => met.EnemyId).ToList();
+            save.FoundDrops = entities.GetBuffer<FoundDrop>(discoveries, true).AsNativeArray()
+                .Select(drop => new FoundDropRecord { EnemyId = drop.EnemyId.Value, ItemId = drop.ItemId.Value })
+                .OrderBy(drop => drop.EnemyId).ThenBy(drop => drop.ItemId).ToList();
+            save.FoundItems = entities.GetBuffer<FoundItem>(discoveries, true).AsNativeArray()
+                .Select(item => item.ItemId.Value)
+                .OrderBy(id => id).ToList();
         }
 
         private void WriteCharacters(EntityManager entities, ref ContentBlob content, uint tick, List<CharacterRecord> records)

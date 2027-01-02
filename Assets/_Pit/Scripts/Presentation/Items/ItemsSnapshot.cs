@@ -26,10 +26,10 @@ namespace Pit.Presentation.Items
 
         public Appearance? Appearance { get; private set; }
 
-        /// <summary>A known skill lets a one-handed weapon into the off hand (EquipmentFit.AllowsDualWield).</summary>
-        public bool MayDualWield { get; private set; }
+        /// <summary>What its known skills allow its hands (EquipmentFit.RightsOf).</summary>
+        public HandRights HandRights { get; private set; }
 
-        /// <summary>The main hand holds a weapon that takes both hands (EquipmentFit.BlocksOffHand).</summary>
+        /// <summary>The off hand is empty and the main hand's weapon leaves no room there, not even for a shield (EquipmentFit.AreHandsValid).</summary>
         public bool IsOffHandBlocked { get; private set; }
 
         /// <summary>The inventory's slots, in order.</summary>
@@ -60,14 +60,14 @@ namespace Pit.Presentation.Items
             return true;
         }
 
-        internal bool SetHands(bool mayDualWield, bool isOffHandBlocked)
+        internal bool SetHands(in HandRights rights, bool isOffHandBlocked)
         {
-            if (MayDualWield == mayDualWield && IsOffHandBlocked == isOffHandBlocked)
+            if (HandRights.Equals(rights) && IsOffHandBlocked == isOffHandBlocked)
             {
                 return false;
             }
 
-            MayDualWield = mayDualWield;
+            HandRights = rights;
             IsOffHandBlocked = isOffHandBlocked;
             return true;
         }
