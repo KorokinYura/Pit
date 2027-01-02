@@ -34,7 +34,6 @@ namespace Pit.Tests.Combat
         {
             AttackerDies,
             AttackerOutOfReach,
-            HolderInAnotherLocation,
             HolderStunned,
             HolderPushed,
             HolderSwings,
@@ -154,12 +153,6 @@ namespace Pit.Tests.Combat
                 case Turn.AttackerOutOfReach:
                     sim.Teleport(attacker, At(0f, 1.3f));
                     return false;
-                case Turn.HolderInAnotherLocation:
-                    var group = sim.EntityManager.GetComponentData<GroupMember>(hero).Group;
-                    sim.Recall(group);
-                    sim.SendGroup(group, "field");
-                    Assert.That(sim.CurrentTick, Is.LessThan(due), "precondition");
-                    return false;
                 case Turn.HolderStunned:
                     sim.LandEffect(hero, StunContent.Stunned);
                     return false;
@@ -220,6 +213,26 @@ namespace Pit.Tests.Combat
             sim.Tick(Delay);
 
             Assert.That((IsWaiting(sim, hero), ReadyTick(sim, hero)), Is.EqualTo((false, later)));
+        }
+
+        /// <summary>Back at the attacker before the blow was due: it left its location, so it neither strikes nor has its attack ready.</summary>
+        [Test]
+        public void RecalledAndSentAgainInTheDelay_Ends()
+        {
+            using var sim = NewSim(ParryContent(counter: Always));
+            var (hero, attacker) = Parried(sim);
+            uint due = sim.CurrentTick + Delay;
+            SetReadyTick(sim, hero, Slash, due + 100);
+            var group = sim.EntityManager.GetComponentData<GroupMember>(hero).Group;
+
+            sim.Recall(group);
+            sim.SendGroup(group, Arena);
+            sim.Teleport(hero, Center);
+            Assert.That((sim.CurrentTick < due, math.distance(sim.LocalPosition(hero), sim.LocalPosition(attacker)) < 1f), Is.EqualTo((true, true)), "precondition: in time and in reach");
+
+            Assert.That(IsWaiting(sim, hero), Is.False);
+            Assert.That(HitsOver(sim, LongEnough).Where(hit => hit.Source == hero), Is.Empty);
+            Assert.That(ReadyTick(sim, hero), Is.EqualTo(due + 100), "nothing is given");
         }
 
         /// <summary>Dead, or up again after a fall in the delay: what the parry gave was for the life before.</summary>

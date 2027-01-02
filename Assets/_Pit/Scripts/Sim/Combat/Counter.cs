@@ -4,8 +4,8 @@ namespace Pit.Sim.Combat
 {
     /// <summary>
     /// A blow back that waits since a parry: SkillImpactSystem enables it, CounterSystem ends it CombatRules.CounterDelayTicks
-    /// later. While it is enabled another parry leaves it alone. A passage ends it too (UnitFactory.MoveUnit). On characters alone
-    /// (CharacterFactory), disabled, and not saved.
+    /// later. While it is enabled another parry leaves it alone. A passage (UnitFactory.MoveUnit) and a recall (RecallGroupSystem)
+    /// end it too. On characters alone (CharacterFactory), disabled, and not saved.
     /// </summary>
     public struct Counter : IComponentData, IEnableableComponent
     {
