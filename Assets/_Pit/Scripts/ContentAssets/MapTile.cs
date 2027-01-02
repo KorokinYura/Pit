@@ -1,5 +1,4 @@
 using System;
-using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
@@ -16,7 +15,7 @@ namespace Pit.ContentAssets
     /// drawn map puts <see cref="Under"/> in its cells and draws the water as its <see cref="WaterLook"/> says (WaterSurface).
     /// A Decor tile with a <see cref="Flat"/> has something lying on the ground: a cell of a bridge's deck or of a jetty, lily pads. The drawn
     /// map puts it under all that stands (FlatDecor); the tile's own sprite stays on Decor only when it is another one, a rail.
-    /// A tile with <see cref="Frames"/> moves where it stands (a campfire): its tilemap plays them, no code of ours does.
+    /// A tile that moves where it stands is an <see cref="AnimatedMapTile"/>.
     /// A building is drawn in strips, one Walls tile per cell of its two front edges, the rest of its footprint holding a
     /// sprite-less block tile; a building with a window (the hub's) has its <see cref="Building"/> kind on every strip and
     /// block and a lit copy of each strip in <see cref="HoverSprite"/>. A walk spot is a Zones tile with
@@ -24,7 +23,7 @@ namespace Pit.ContentAssets
     /// allowed only on the hub's map, one building of each kind there, each strip with its lit copy (MapReader checks them); presentation reads them, the baked blob never holds them.
     /// </summary>
     [CreateAssetMenu(menuName = "Pit/Content/Map Tile")]
-    public sealed class MapTile : Tile
+    public class MapTile : Tile
     {
         public MapLayer Layer;
 
@@ -72,30 +71,5 @@ namespace Pit.ContentAssets
 
         [Tooltip("The clumps keep to their cells, as a sown field does; without it a meadow's corners are rounded and its edge frays.")]
         public bool IsSown;
-
-        [Tooltip("The pictures of a thing that moves where it stands, a campfire, played one after another for ever: sprites of one size and one pivot, the tile's own first. Empty: it stands still.")]
-        public Sprite[] Frames = Array.Empty<Sprite>();
-
-        [Min(0f)]
-        [Tooltip("Frames a second of the Frames; at 0 they stand still.")]
-        public float FrameRate;
-
-        /// <summary>
-        /// The <see cref="Frames"/>, if there are any, begun at a place of the loop picked by the cell, so that two fires don't flicker
-        /// alike. Unscaled, as the wind: a fire burns on in a paused game and doesn't race in a fast one.
-        /// </summary>
-        public override bool GetTileAnimationData(Vector3Int position, ITilemap tilemap, ref TileAnimationData tileAnimationData)
-        {
-            if (Frames.Length == 0 || FrameRate <= 0f)
-            {
-                return false;
-            }
-
-            tileAnimationData.animatedSprites = Frames;
-            tileAnimationData.animationSpeed = FrameRate;
-            tileAnimationData.animationStartTime = Unity.Mathematics.Random.CreateFromIndex(math.hash(new int2(position.x, position.y)) >> 1).NextFloat(Frames.Length / FrameRate);
-            tileAnimationData.flags = TileAnimationFlags.UnscaledTime;
-            return true;
-        }
     }
 }

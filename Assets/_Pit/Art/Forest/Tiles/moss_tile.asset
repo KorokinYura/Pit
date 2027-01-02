@@ -66,5 +66,3 @@ MonoBehaviour:
   Clumps: []
   Soil: {fileID: 0}
   IsSown: 0
-  Frames: []
-  FrameRate: 0

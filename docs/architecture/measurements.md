@@ -43,7 +43,7 @@ The fixture `WallDenseFieldTests`, harness, tick frames, ms, at 1920×1080 and 6
 | `WallDenseMap_250Humanoids_FrameUnderCeiling` | `FrameCeilingMs` 16.67, `HumanoidTickFrameP99CeilingMs` 35 | tick frames average / p99 14.51 / 24.78 at 1920×1080, 14.44 / 21.95 at 640×480; with left Alt held 15.47 and 15.36 on average | 2026-12-27, after be817575 | the redrawn people on one atlas page; `MaxLayeredCharactersOnScreen` layered characters among 250 units |
 | `WallDenseMap_50Hitting_FrameUnderCeiling` | `FrameCeilingMs` 16.67, `HumanoidTickFrameP99CeilingMs` 35 | average / p99, medians of three: 15.38 / 24.45 at 1920×1080, 15.39 / 23.62 at 640×480, the worst average 16.04. Later, in turn at 1920×1080: main 16.75 (red) and 16.49, cc89dbc6 16.60 and 16.35, 16.94 (red) in its suite | 2027-01-02, 74f14db4 and cc89dbc6 | the fullest screen without water; 24 of the 50 characters with two swords |
 | `LocationFramesTests.Fields_FightInTheWheat_FrameUnderCeiling` | `FrameCeilingMs` 16.67 | tick frames average / p99 9.71 / 14.59 at 1920×1080, 9.20 / 14.67 at 640×480; the wheat's soil takes 0.34 and 0.22 of a tick frame | 2027-01-02, bf431e8e | one run, load 10 % |
-| `LocationFramesTests.OldForest_FightOnTheFullestScreen_FrameUnderCeiling` | the same | 10.89 / 15.20, 10.07 / 14.05; the moss takes 0.53 and 0.58; `ReserveScratchMemory` 0.00 | 2027-01-02, bf431e8e | same run |
+| `LocationFramesTests.OldForest_FightOnTheFullestScreen_FrameUnderCeiling` | the same | 10.89 / 15.20, 10.07 / 14.05, built game's main thread 3.94; the moss takes 0.53 and 0.58; `ReserveScratchMemory` 0.00 | 2027-01-02, bf431e8e | same run |
 | `WallDenseMap_50Hitting_ByThePond_Printed` | printed, none [Yura, 2026-12-24] | average, two runs: 15.99 / 16.07 and 16.01 / 15.96 | 2026-12-24, bc94b3e6 | by the field's far pond, quiet PC |
 | `WallDenseMap_50Hitting_InGrass_Printed` | printed | tick frames' average with / without grass: `MaxZoom` 15.93 / 15.67 (1920×1080) and 15.14 / 15.04 (640×480), default zoom 14.26 / 14.12 and 14.11 / 13.67 | 2026-12-24, a9dcd4ce | quiet PC, one run |
 | `WallDenseMap_50Hitting_InAFord_Printed` | printed | wading adds 2.42 and 2.70 to a tick frame net; first all-wading frame 70.18 and 52.92 | 2026-12-24, - | 260 units in a planted ford |
@@ -105,7 +105,7 @@ Harness unless "built game" is named; ms; pairs "a / b" in Conditions order are 
 | the same, switch into the field (worst frame) | `EntryCeilingMs` 150 | Harness 135.0 and 126.8 | 2026-12-24, 900c1de4 | harness: 1920×1080 / 640×480, full PlayMode suite |
 | the same, switch to the hub (worst frame) | `HubEntryCeilingMs` 49 | 37.91 / 31.92 | 2026-12-23, 88cc206a | no other Unity |
 | `BigFieldTests.BigField_FullestBorder_FrameUnderCeiling` | `FrameCeilingMs` 16.7 (p99 printed) | Tick frames average / p99 8.26 / 10.91 and 7.97 / 9.96 | 2026-12-28, d64046df | full suite |
-| `BigFieldTests.BigField_EntryIntoTheDearestMeadow_MedianUnderCeiling` | `EntryCeilingMs` 150, held against the median | Median / single worst: 139.5 / 162.2 and 138.3 / 160.8 at 1920×1080; 137.3 / 146.9 and 141.6 / 157.3 at 640×480 (two runs) | 2026-12-24, 757ecc5a | with the painted waters, `MaxZoom`, group by (64, 84), 15 entries, quiet PC |
+| `BigFieldTests.BigField_EntryIntoTheDearestMeadow_MedianUnderCeiling` | `EntryCeilingMs` 150, held against the median | Median 135.4 at 1920×1080, 132.5 at 640×480; built game 85.1 | 2027-01-02, f946ecac | `MaxZoom`, group by (64, 84), 9 entries |
 
 **What it means for later work:**
 - `EntryCeilingMs` rose from 120 to 150 ms for the forest past the map, which is drawn once at the entry; Yura let it rise to 150 ms at most ("it isn't critical", 2026-12-22) [Yura].
@@ -168,7 +168,7 @@ Harness unless "built game" is named; ms; pairs "a / b" in Conditions order are 
 | The groups window on its settings | `SettingsTickFrameP99CeilingMs` 33; `FrameCeilingMs` | 15.20–15.48 / 21.98; main 15.09 / 18.84 | 2027-01-02 | the same runs |
 | Two inventories | `WindowsTickFrameP99CeilingMs` 38; `FrameCeilingMs` | 15.01–15.54 / 23.76; main 15.46 / 20.53 | 2027-01-02 | the same runs |
 | Every M1-M3 window | `WindowsTickFrameP99CeilingMs` 38; `FrameCeilingMs` | 16.07–16.17 / 20.58; main 16.08 / 19.99 | 2027-01-02 | the same runs |
-| Every path | `PathsTickFrameP99CeilingMs` 33; `FrameCeilingMs` | 16.14–16.65 / 20.68; main 16.32 / 20.98 | 2027-01-02 | the same runs |
+| Every path | `PathsTickFrameP99CeilingMs` 33; `FrameCeilingMs` | 16.14–16.65 / 20.68; main 16.32 / 20.98, later in noise 16.75–16.89 (red, #197) | 2027-01-02 | the same runs |
 | All by hand, attacked | `TickFrameP99CeilingMs`; `FrameCeilingMs` | 14.53–14.97 / 21.10; main 14.64 / 18.66 | 2027-01-02 | the same runs |
 | Opening frames | printed | hero's inventory 35.54, warrior's 27.98, skills + stats + groups 34.09, enhancement 15.24; groups window 19.26 | 2026-12-12, 800d69d | 1920×1080, single frames, whole suite, editor and Medal closed |
 | Reopening frames from the pools | printed | medians: hero's inventory 23.25, warrior's 20.54, skills + stats + groups 23.68, enhancement 18.80; max 32.64 | 2026-12-12, 2a34504 | 1920×1080, 10 reopenings, whole suite, one run, not a baseline |
