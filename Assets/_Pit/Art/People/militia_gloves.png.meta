@@ -1,0 +1,7584 @@
+fileFormatVersion: 2
+guid: a3a4b2af9e8bea56b0fab122281a5ec7
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 26
+        width: 31
+        height: 13
+      alignment: 9
+      pivot: {x: 0.41935483, y: -0.53846157}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cc2614f2b8358c3bc11fd9cafb567c84
+      internalID: 1914565889
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_idle_1
+      rect:
+        serializedVersion: 2
+        x: 285
+        y: 26
+        width: 31
+        height: 13
+      alignment: 9
+      pivot: {x: 0.41935483, y: -0.53846157}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6efaa15cf13ed61430231a2a9c10c8b6
+      internalID: -936830311
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 318
+        y: 26
+        width: 31
+        height: 13
+      alignment: 9
+      pivot: {x: 0.41935483, y: -0.53846157}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 74cf8578b6f0def2dc496fdef24f3126
+      internalID: 834935746
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_ready_0
+      rect:
+        serializedVersion: 2
+        x: 176
+        y: 57
+        width: 32
+        height: 15
+      alignment: 9
+      pivot: {x: 0.40625, y: -0.46666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 92ff6ac432779bbefc7a6fb32ef7a353
+      internalID: 1400007361
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_ready_1
+      rect:
+        serializedVersion: 2
+        x: 392
+        y: 41
+        width: 32
+        height: 14
+      alignment: 9
+      pivot: {x: 0.40625, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 56db043dc35c6e935a5dac5bb1789c58
+      internalID: -381309973
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 210
+        y: 57
+        width: 32
+        height: 15
+      alignment: 9
+      pivot: {x: 0.40625, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3af599dbcee3fed59dafab65d4e56b53
+      internalID: 59019606
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_walk_0
+      rect:
+        serializedVersion: 2
+        x: 426
+        y: 41
+        width: 32
+        height: 14
+      alignment: 9
+      pivot: {x: 0.40625, y: -0.5714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 77aa4abeedcbbefb18b7551aa926c44e
+      internalID: -307002512
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_walk_1
+      rect:
+        serializedVersion: 2
+        x: 75
+        y: 41
+        width: 34
+        height: 14
+      alignment: 9
+      pivot: {x: 0.4117647, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9d514fff876765467966b04c95f87795
+      internalID: -929757882
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_walk_3
+      rect:
+        serializedVersion: 2
+        x: 460
+        y: 41
+        width: 32
+        height: 14
+      alignment: 9
+      pivot: {x: 0.40625, y: -0.5714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f322a36b8a38bf105dab56205b918de3
+      internalID: 472025612
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_walk_4
+      rect:
+        serializedVersion: 2
+        x: 378
+        y: 57
+        width: 30
+        height: 15
+      alignment: 9
+      pivot: {x: 0.4, y: -0.46666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 344dd68a35caaeee018f8e21e235e967
+      internalID: 22571890
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_walk_5
+      rect:
+        serializedVersion: 2
+        x: 410
+        y: 57
+        width: 30
+        height: 15
+      alignment: 9
+      pivot: {x: 0.4, y: -0.46666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 18a5b1e99fa7d343dcb29a49a4414d0f
+      internalID: -2068021853
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 417
+        y: 26
+        width: 30
+        height: 13
+      alignment: 9
+      pivot: {x: 0.46666667, y: -0.30769232}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1628602bbf42a2d85b7aac23ff7fed8a
+      internalID: -2047127256
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_die_1
+      rect:
+        serializedVersion: 2
+        x: 496
+        y: 142
+        width: 29
+        height: 26
+      alignment: 9
+      pivot: {x: 0.27586207, y: -0.115384616}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 568319988e7d53cc0b52c5fbfae98ab7
+      internalID: -298957763
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_die_2
+      rect:
+        serializedVersion: 2
+        x: 190
+        y: 136
+        width: 15
+        height: 32
+      alignment: 9
+      pivot: {x: -0.13333334, y: 0.15625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ef096f44ddda0712e76360230bf8efba
+      internalID: -1273609537
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_die_3
+      rect:
+        serializedVersion: 2
+        x: 66
+        y: 135
+        width: 13
+        height: 33
+      alignment: 9
+      pivot: {x: -0.23076923, y: 0.21212122}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3e5460f6b5742700751efe1bae6263d3
+      internalID: 1961010917
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 315
+        y: 141
+        width: 34
+        height: 27
+      alignment: 9
+      pivot: {x: 0.4117647, y: -0.25925925}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b4abfc992fe9ad1e77824065b4301507
+      internalID: 1545469422
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 243
+        y: 137
+        width: 33
+        height: 31
+      alignment: 9
+      pivot: {x: 0.45454547, y: -0.22580644}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 237004622fc252e0cb170e5ba0871ec0
+      internalID: -826382884
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 376
+        y: 114
+        width: 39
+        height: 18
+      alignment: 9
+      pivot: {x: 0.25641027, y: -0.3888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d9eee07d8e7f3f35b290a2cb81dc60a6
+      internalID: 1446624169
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_attack_3
+      rect:
+        serializedVersion: 2
+        x: 937
+        y: 27
+        width: 37
+        height: 12
+      alignment: 9
+      pivot: {x: 0.27027026, y: -0.5833333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f5821d1395bd36a610a59f7d2ee92057
+      internalID: 2078386542
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 147
+        y: 41
+        width: 33
+        height: 14
+      alignment: 9
+      pivot: {x: 0.36363637, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 12bf08d6ef8cc1c27092929c6c1f294d
+      internalID: 973473895
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 760
+        y: 26
+        width: 19
+        height: 13
+      alignment: 9
+      pivot: {x: 0.10526316, y: -0.53846157}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1cb4cb0311e45cd643bdc6fc3e9ad2dc
+      internalID: -2085486394
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 671
+        y: 41
+        width: 19
+        height: 14
+      alignment: 9
+      pivot: {x: 0.10526316, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7101e4cee1d2c1fd4cda315b32a53ade
+      internalID: -1898586889
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 781
+        y: 26
+        width: 19
+        height: 13
+      alignment: 9
+      pivot: {x: 0.10526316, y: -0.61538464}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aa004f9ea0ec055262a2c5d5ee1f8ed0
+      internalID: 529910122
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_cast_3
+      rect:
+        serializedVersion: 2
+        x: 692
+        y: 41
+        width: 19
+        height: 14
+      alignment: 9
+      pivot: {x: 0.10526316, y: -0.5714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4ba6c5e723352f868b16e2fb1d0b5634
+      internalID: 485144030
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_cast_4
+      rect:
+        serializedVersion: 2
+        x: 612
+        y: 57
+        width: 19
+        height: 15
+      alignment: 9
+      pivot: {x: 0.10526316, y: -0.53333336}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d094312658c9adab5648198c7175f9d2
+      internalID: 301359178
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 633
+        y: 57
+        width: 19
+        height: 15
+      alignment: 9
+      pivot: {x: 0.10526316, y: -0.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1de2593d7a66d55b204aa0ed6ed3a83b
+      internalID: -314371133
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_cast_6
+      rect:
+        serializedVersion: 2
+        x: 590
+        y: 57
+        width: 20
+        height: 15
+      alignment: 9
+      pivot: {x: 0.1, y: -0.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 470b423f294dcb08fc547aedc2ca41a9
+      internalID: -363239563
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_cast_7
+      rect:
+        serializedVersion: 2
+        x: 296
+        y: 75
+        width: 20
+        height: 16
+      alignment: 9
+      pivot: {x: 0.1, y: -0.5625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ec53acb93393fa1b07dbea552edb8be6
+      internalID: -1994715968
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_cast_8
+      rect:
+        serializedVersion: 2
+        x: 318
+        y: 75
+        width: 20
+        height: 16
+      alignment: 9
+      pivot: {x: 0.1, y: -0.625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f874f0c0e1b2e13368b1f43acf85138f
+      internalID: -1045590234
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_cast_9
+      rect:
+        serializedVersion: 2
+        x: 601
+        y: 93
+        width: 20
+        height: 17
+      alignment: 9
+      pivot: {x: 0.1, y: -0.5882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 94712373ce690d7220a9153d0b975fab
+      internalID: -377123070
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_cast_10
+      rect:
+        serializedVersion: 2
+        x: 724
+        y: 114
+        width: 20
+        height: 18
+      alignment: 9
+      pivot: {x: 0.1, y: -0.5555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0f16050bd683feb32f4ac1bd9ffae566
+      internalID: -1997926859
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_cast_11
+      rect:
+        serializedVersion: 2
+        x: 746
+        y: 114
+        width: 20
+        height: 18
+      alignment: 9
+      pivot: {x: 0.1, y: -0.6111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ffa4a22f1a58f8f59385c0f57c3d514c
+      internalID: 2074437368
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_cast_12
+      rect:
+        serializedVersion: 2
+        x: 312
+        y: 113
+        width: 20
+        height: 19
+      alignment: 9
+      pivot: {x: 0.1, y: -0.57894737}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8cf5fde8f0ca9b6ec21a54ed647d7236
+      internalID: 1534878986
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_cast_13
+      rect:
+        serializedVersion: 2
+        x: 120
+        y: 112
+        width: 20
+        height: 20
+      alignment: 9
+      pivot: {x: 0.1, y: -0.55}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b8dc9896c304e737606cd1af2c0fb619
+      internalID: -559419994
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_cast_14
+      rect:
+        serializedVersion: 2
+        x: 142
+        y: 112
+        width: 20
+        height: 20
+      alignment: 9
+      pivot: {x: 0.1, y: -0.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 28fa0cb4ca73786208066598a13d638f
+      internalID: 1917159288
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_cast_15
+      rect:
+        serializedVersion: 2
+        x: 952
+        y: 147
+        width: 20
+        height: 21
+      alignment: 9
+      pivot: {x: 0.1, y: -0.5714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 12c4015154677302c5480178ca95f194
+      internalID: -1488265887
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_cast_16
+      rect:
+        serializedVersion: 2
+        x: 806
+        y: 146
+        width: 20
+        height: 22
+      alignment: 9
+      pivot: {x: 0.1, y: -0.54545456}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e0f3a83e4635803592bd9e5cf0103e56
+      internalID: -90600769
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_cast_17
+      rect:
+        serializedVersion: 2
+        x: 828
+        y: 146
+        width: 20
+        height: 22
+      alignment: 9
+      pivot: {x: 0.1, y: -0.59090906}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7e6c091c4e42e5a00116b86b8b8275fb
+      internalID: 2054614516
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_cast_18
+      rect:
+        serializedVersion: 2
+        x: 722
+        y: 145
+        width: 20
+        height: 23
+      alignment: 9
+      pivot: {x: 0.1, y: -0.5652174}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c098f4f972da557bdf241abcc32509fa
+      internalID: 570884220
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_cast_19
+      rect:
+        serializedVersion: 2
+        x: 610
+        y: 144
+        width: 20
+        height: 24
+      alignment: 9
+      pivot: {x: 0.1, y: -0.5416667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fef6e227c30b059fcb42d0303f7ea986
+      internalID: -404756267
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_cast_20
+      rect:
+        serializedVersion: 2
+        x: 632
+        y: 144
+        width: 20
+        height: 24
+      alignment: 9
+      pivot: {x: 0.1, y: -0.5833333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f5484eab42f71730ace195ba8e3e8233
+      internalID: -1894675374
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_cast_21
+      rect:
+        serializedVersion: 2
+        x: 549
+        y: 143
+        width: 20
+        height: 25
+      alignment: 9
+      pivot: {x: 0.1, y: -0.56}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6c145a3bc9b7f7e9542fbe8f50c8b85e
+      internalID: -1355863842
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_cast_22
+      rect:
+        serializedVersion: 2
+        x: 527
+        y: 142
+        width: 20
+        height: 26
+      alignment: 9
+      pivot: {x: 0.1, y: -0.53846157}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d24479d2c11b7bf37e37d3a5e2d9dbe8
+      internalID: -136633397
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_cast_23
+      rect:
+        serializedVersion: 2
+        x: 776
+        y: 146
+        width: 28
+        height: 22
+      alignment: 9
+      pivot: {x: 0.21428572, y: -0.59090906}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f35f8539e9be894ed18d444ae4f5d2b0
+      internalID: -516150921
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_cast_24
+      rect:
+        serializedVersion: 2
+        x: 51
+        y: 75
+        width: 40
+        height: 16
+      alignment: 9
+      pivot: {x: 0.3, y: -0.75}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 546285262dc9d31abbfe56ad90b3d05b
+      internalID: 450449725
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_cast_25
+      rect:
+        serializedVersion: 2
+        x: 841
+        y: 76
+        width: 37
+        height: 15
+      alignment: 9
+      pivot: {x: 0.3243243, y: -0.6666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eee472c757a011980aedd92941d7837b
+      internalID: 710381497
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_cast_26
+      rect:
+        serializedVersion: 2
+        x: 958
+        y: 76
+        width: 35
+        height: 15
+      alignment: 9
+      pivot: {x: 0.37142858, y: -0.53333336}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cd60d7073ccfd7198fad27bc28cf3a39
+      internalID: 286476073
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 449
+        y: 26
+        width: 30
+        height: 13
+      alignment: 9
+      pivot: {x: 0.53333336, y: -0.61538464}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a0d3cb254b171fddf9e6f7bb368b5f7e
+      internalID: 90216475
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 474
+        y: 57
+        width: 28
+        height: 15
+      alignment: 9
+      pivot: {x: 0.64285713, y: -0.53333336}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e565940d536908f779c4e28ec1e40a12
+      internalID: 698663883
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 504
+        y: 57
+        width: 27
+        height: 15
+      alignment: 9
+      pivot: {x: 0.7037037, y: -0.53333336}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 29aee80f1ffa73b3191c3163b1343c9a
+      internalID: 1282580097
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 351
+        y: 26
+        width: 31
+        height: 13
+      alignment: 9
+      pivot: {x: 0.516129, y: -0.61538464}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6929282c0f91a0d5df3ac47690243c0d
+      internalID: -1186325066
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 78
+        y: 26
+        width: 35
+        height: 13
+      alignment: 9
+      pivot: {x: 0.37142858, y: -0.61538464}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f9e36efb60113039a6712216e517ea16
+      internalID: -1820687175
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 721
+        y: 76
+        width: 38
+        height: 15
+      alignment: 9
+      pivot: {x: 0.2631579, y: -0.46666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c04063010997b69649813a40ccdf645a
+      internalID: 1476690551
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 269
+        y: 113
+        width: 41
+        height: 19
+      alignment: 9
+      pivot: {x: 0.24390244, y: -0.36842105}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 76b4567d91ecaddc53b794ad28ac9d1b
+      internalID: 295897065
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 244
+        y: 57
+        width: 32
+        height: 15
+      alignment: 9
+      pivot: {x: 0.375, y: -0.46666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 93fb8be542450a40c4d84f2e37c62e1d
+      internalID: -771296314
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 937
+        y: 42
+        width: 38
+        height: 13
+      alignment: 9
+      pivot: {x: 0.39473686, y: -0.53846157}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ce32e7c7a4dc50a98ded4f9ba9650284
+      internalID: 831079396
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 692
+        y: 145
+        width: 28
+        height: 23
+      alignment: 9
+      pivot: {x: 0.21428572, y: -0.2173913}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 303eb5ccbe72354b5f20026d4d93d648
+      internalID: 1602861121
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 918
+        y: 147
+        width: 32
+        height: 21
+      alignment: 9
+      pivot: {x: 0.5, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f652fb54bdd83c756f150d52cbbcca4e
+      internalID: 1090674107
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 35
+        height: 10
+      alignment: 9
+      pivot: {x: 0.74285716, y: -1.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8f85a0f4fd5e862dad57d5a0c9ce7196
+      internalID: -540035214
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 684
+        y: 26
+        width: 24
+        height: 13
+      alignment: 9
+      pivot: {x: 0.625, y: -0.61538464}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3f67f77fcec5e53f8417b88921c12959
+      internalID: -1304212659
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 679
+        y: 76
+        width: 40
+        height: 15
+      alignment: 9
+      pivot: {x: 0.35, y: -0.46666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2705ec6a88f0c01302a463b5a574827b
+      internalID: 1501182077
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_spin_6
+      rect:
+        serializedVersion: 2
+        x: 334
+        y: 114
+        width: 40
+        height: 18
+      alignment: 9
+      pivot: {x: 0.325, y: -0.3888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 45927d4f0c644e032b6a35cfcf18d82d
+      internalID: 73859175
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 882
+        y: 147
+        width: 34
+        height: 21
+      alignment: 9
+      pivot: {x: 0.4117647, y: -0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6515eb94f65328fc0b7f23a3eecaa0f1
+      internalID: -1390425497
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 134
+        width: 31
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48387095, y: -0.23529412}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 868076eb1e00a58591428b2f34b689bb
+      internalID: -145656419
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 33
+        y: 134
+        width: 31
+        height: 34
+      alignment: 9
+      pivot: {x: 0.516129, y: -0.2647059}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8efbbe0fc8c141cbd9f24f4fdbf5d07c
+      internalID: 40842400
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 873
+        y: 115
+        width: 39
+        height: 17
+      alignment: 9
+      pivot: {x: 0.23076923, y: -0.3529412}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: db0c8c24f9e236aa89d1e75669b0a1c5
+      internalID: 791231130
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 976
+        y: 27
+        width: 37
+        height: 12
+      alignment: 9
+      pivot: {x: 0.24324325, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1644d40df779f3d2957e6f6ec1bd86df
+      internalID: 1944446568
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 115
+        y: 26
+        width: 33
+        height: 13
+      alignment: 9
+      pivot: {x: 0.36363637, y: -0.53846157}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5335f35510d81049079a510cd8178804
+      internalID: -2037231744
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 12
+        width: 29
+        height: 12
+      alignment: 9
+      pivot: {x: 0.37931034, y: -0.5833333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 23cc8fcb562b5bbc1c666f629b084f16
+      internalID: -477702006
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 43
+        y: 112
+        width: 40
+        height: 20
+      alignment: 9
+      pivot: {x: 0.25, y: -0.35}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0c733deba7313eb406699c55994af6f8
+      internalID: -2115724092
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 571
+        y: 144
+        width: 37
+        height: 24
+      alignment: 9
+      pivot: {x: 0.2972973, y: -0.29166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 47cfcce52035ca3806e290ba8c2e0faf
+      internalID: 686745963
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 278
+        y: 57
+        width: 32
+        height: 15
+      alignment: 9
+      pivot: {x: 0.375, y: -0.46666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 17a085b96e115cbe394158cd922eb95e
+      internalID: 1961981131
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_shout_0
+      rect:
+        serializedVersion: 2
+        x: 494
+        y: 41
+        width: 32
+        height: 14
+      alignment: 9
+      pivot: {x: 0.40625, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7e600af059e919fa8c01f1db958fc4c8
+      internalID: -938408420
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 388
+        y: 142
+        width: 34
+        height: 26
+      alignment: 9
+      pivot: {x: 0.4117647, y: -0.26923078}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 042f59ea31853d8d69d0961aa652869c
+      internalID: 63360155
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 118
+        y: 136
+        width: 34
+        height: 32
+      alignment: 9
+      pivot: {x: 0.44117647, y: -0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3d4b2e830210139753a977f89289d7eb
+      internalID: -33794685
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 207
+        y: 137
+        width: 34
+        height: 31
+      alignment: 9
+      pivot: {x: 0.44117647, y: -0.29032257}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 227447c2b182f8d125d37bfd6fc386fa
+      internalID: 119106084
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_shout_4
+      rect:
+        serializedVersion: 2
+        x: 424
+        y: 142
+        width: 34
+        height: 26
+      alignment: 9
+      pivot: {x: 0.38235295, y: -0.26923078}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cf3136eb045f9f905e48379eccc08b27
+      internalID: -1479694975
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_block_0
+      rect:
+        serializedVersion: 2
+        x: 820
+        y: 13
+        width: 24
+        height: 11
+      alignment: 9
+      pivot: {x: 0.16666667, y: -0.90909094}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7f700f470ffd972aaa3bed6af060801b
+      internalID: -301184443
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_block_1
+      rect:
+        serializedVersion: 2
+        x: 736
+        y: 13
+        width: 27
+        height: 11
+      alignment: 9
+      pivot: {x: 0.37037036, y: -0.90909094}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 637f17e9a4c50b7d8e0ab29fdab9ca38
+      internalID: -551946099
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_one_handed_block_2
+      rect:
+        serializedVersion: 2
+        x: 481
+        y: 26
+        width: 30
+        height: 13
+      alignment: 9
+      pivot: {x: 0.4, y: -0.61538464}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 402443c9e80f9fa0b933f7dd42ca311d
+      internalID: 532509430
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_dual_idle_0
+      rect:
+        serializedVersion: 2
+        x: 182
+        y: 41
+        width: 33
+        height: 14
+      alignment: 9
+      pivot: {x: 0.45454547, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0c419ce40e1a5fab27b0359666bb4915
+      internalID: 1983770875
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_dual_idle_1
+      rect:
+        serializedVersion: 2
+        x: 217
+        y: 41
+        width: 33
+        height: 14
+      alignment: 9
+      pivot: {x: 0.45454547, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ba2d053f5fa98d729a7386a5e67ba2d9
+      internalID: 1655966372
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_dual_idle_2
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 41
+        width: 33
+        height: 14
+      alignment: 9
+      pivot: {x: 0.45454547, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 93d356eab8cbc1b62defa1ee9f7d8a6c
+      internalID: 1925586771
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_dual_ready_0
+      rect:
+        serializedVersion: 2
+        x: 287
+        y: 41
+        width: 33
+        height: 14
+      alignment: 9
+      pivot: {x: 0.42424244, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 673cec954392984758bf1cc86d0bf933
+      internalID: 2102006643
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_dual_ready_1
+      rect:
+        serializedVersion: 2
+        x: 36
+        y: 57
+        width: 33
+        height: 15
+      alignment: 9
+      pivot: {x: 0.42424244, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 288088aa7dceeae91a348c86e219a99f
+      internalID: -645692435
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_dual_ready_2
+      rect:
+        serializedVersion: 2
+        x: 322
+        y: 41
+        width: 33
+        height: 14
+      alignment: 9
+      pivot: {x: 0.42424244, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e4c4766cfa2a2641845b1ff18904b830
+      internalID: -1962268832
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_dual_walk_0
+      rect:
+        serializedVersion: 2
+        x: 71
+        y: 57
+        width: 33
+        height: 15
+      alignment: 9
+      pivot: {x: 0.42424244, y: -0.46666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2fa770ebf65e89e83732299958e0fd9b
+      internalID: -638617179
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_dual_walk_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 57
+        width: 34
+        height: 15
+      alignment: 9
+      pivot: {x: 0.4117647, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 217f6b502b053435d34246be886ea3a6
+      internalID: 232253628
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_dual_walk_4
+      rect:
+        serializedVersion: 2
+        x: 312
+        y: 57
+        width: 31
+        height: 15
+      alignment: 9
+      pivot: {x: 0.41935483, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 515378d2ab01ae185808a40edcac858b
+      internalID: -55670406
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_dual_walk_5
+      rect:
+        serializedVersion: 2
+        x: 345
+        y: 57
+        width: 31
+        height: 15
+      alignment: 9
+      pivot: {x: 0.41935483, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2356dd21fd3dacd4b8b11f89454e0b0b
+      internalID: -1730331929
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_dual_die_0
+      rect:
+        serializedVersion: 2
+        x: 357
+        y: 41
+        width: 33
+        height: 14
+      alignment: 9
+      pivot: {x: 0.4848485, y: -0.21428572}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ffe6128570e39f2189a1ee440a2f10ad
+      internalID: -925570485
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_dual_attack_0
+      rect:
+        serializedVersion: 2
+        x: 278
+        y: 139
+        width: 35
+        height: 29
+      alignment: 9
+      pivot: {x: 0.45714286, y: -0.2413793}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 23583afc05b7ccce90b451bf4ea65744
+      internalID: -490114206
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_dual_attack_1
+      rect:
+        serializedVersion: 2
+        x: 819
+        y: 58
+        width: 42
+        height: 14
+      alignment: 9
+      pivot: {x: 0.30952382, y: -0.78571427}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 304bc00fd29c303529bfddb713217b68
+      internalID: 1657240740
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_dual_attack_2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 112
+        width: 41
+        height: 20
+      alignment: 9
+      pivot: {x: 0.3902439, y: -0.45}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 068faa3c7b3d8206470c322a5d94cc7b
+      internalID: -668541977
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_dual_attack_3
+      rect:
+        serializedVersion: 2
+        x: 85
+        y: 112
+        width: 33
+        height: 20
+      alignment: 9
+      pivot: {x: 0.45454547, y: -0.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1a22102dad048a7c712e9c1ca0d497eb
+      internalID: 1229006558
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_dual_attack_4
+      rect:
+        serializedVersion: 2
+        x: 442
+        y: 12
+        width: 17
+        height: 12
+      alignment: 9
+      pivot: {x: -0.47058824, y: -0.9166667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e365ffe826e54b31920d45b52801e8bc
+      internalID: 1176198301
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_dual_attack_5
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 114
+        width: 15
+        height: 18
+      alignment: 9
+      pivot: {x: -0.46666667, y: -0.2777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 03f254cfd6c2d9f68bc4eaa15880ab15
+      internalID: 195841198
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_dual_attack_6
+      rect:
+        serializedVersion: 2
+        x: 470
+        y: 93
+        width: 27
+        height: 17
+      alignment: 9
+      pivot: {x: 0.2962963, y: -0.29411766}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 850fbbf016c60a3a4ad6a6ca58e84a2a
+      internalID: 1743119125
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_dual_spin_0
+      rect:
+        serializedVersion: 2
+        x: 194
+        y: 75
+        width: 25
+        height: 16
+      alignment: 9
+      pivot: {x: 0.12, y: -0.375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 10fe616d22947ed30fe0c65fcff8fdf7
+      internalID: 1914154855
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_dual_spin_1
+      rect:
+        serializedVersion: 2
+        x: 846
+        y: 114
+        width: 12
+        height: 18
+      alignment: 9
+      pivot: {x: -0.8333333, y: -0.6111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3efa339fbdb158d2173641ff818a7c92
+      internalID: 92349449
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_dual_spin_2
+      rect:
+        serializedVersion: 2
+        x: 293
+        y: 0
+        width: 9
+        height: 10
+      alignment: 9
+      pivot: {x: 1.6666666, y: -2.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 860172e7b98b7a6f7355d5093e67168b
+      internalID: 839024004
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_dual_spin_3
+      rect:
+        serializedVersion: 2
+        x: 375
+        y: 1
+        width: 15
+        height: 9
+      alignment: 9
+      pivot: {x: 1.6666666, y: -1.5555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f70235eeab8d3a80b258419a36b8d3c8
+      internalID: 1400240998
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_dual_spin_4
+      rect:
+        serializedVersion: 2
+        x: 736
+        y: 26
+        width: 22
+        height: 13
+      alignment: 9
+      pivot: {x: 0.59090906, y: -0.53846157}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 94de2a16a447440c0027ab90554ab63f
+      internalID: -176739171
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_dual_spin_5
+      rect:
+        serializedVersion: 2
+        x: 499
+        y: 93
+        width: 24
+        height: 17
+      alignment: 9
+      pivot: {x: -0.041666668, y: -0.4117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: df665921efdf2cb5c13b7dff402524c9
+      internalID: 1085606939
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_dual_spin_6
+      rect:
+        serializedVersion: 2
+        x: 577
+        y: 93
+        width: 22
+        height: 17
+      alignment: 9
+      pivot: {x: -0.18181819, y: -0.5294118}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ed58fa132c6c08b8e27e53c459532020
+      internalID: -2013508257
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_dual_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 761
+        y: 76
+        width: 38
+        height: 15
+      alignment: 9
+      pivot: {x: 0.5, y: -1.0666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3b7c2716500304bcb13d4b0360df12bc
+      internalID: -1693192818
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_dual_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 801
+        y: 76
+        width: 38
+        height: 15
+      alignment: 9
+      pivot: {x: 0.5263158, y: -1.6666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d19f1d0c82e933fb823066cf332e0dac
+      internalID: 1799518861
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_dual_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 880
+        y: 76
+        width: 37
+        height: 15
+      alignment: 9
+      pivot: {x: 0.5405405, y: -1.8}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4a31f1fe82f9a57d4cef71ebca99a1ae
+      internalID: -1806298795
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_dual_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 701
+        y: 114
+        width: 21
+        height: 18
+      alignment: 9
+      pivot: {x: -0.3809524, y: -0.44444445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c9ede22738b27749c6365b0d8da07dcc
+      internalID: -1023871733
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_dual_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 273
+        y: 75
+        width: 21
+        height: 16
+      alignment: 9
+      pivot: {x: -0.33333334, y: -0.1875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b81ab258108a0229abb5421186223d2e
+      internalID: 375384024
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_dual_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 442
+        y: 57
+        width: 30
+        height: 15
+      alignment: 9
+      pivot: {x: 0.33333334, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cff18ba1aeb4e2accd82b6b2c68e3938
+      internalID: -1149517006
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_dual_double_0
+      rect:
+        serializedVersion: 2
+        x: 706
+        y: 13
+        width: 28
+        height: 11
+      alignment: 9
+      pivot: {x: 0.64285713, y: -1.0909091}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a6298a052b30f0ebfc717f22b79458fa
+      internalID: -900590439
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_dual_double_1
+      rect:
+        serializedVersion: 2
+        x: 40
+        y: 26
+        width: 36
+        height: 13
+      alignment: 9
+      pivot: {x: 0.3888889, y: -0.7692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1850d31f3008b7536f0c6af4947243fb
+      internalID: -762538578
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_dual_double_2
+      rect:
+        serializedVersion: 2
+        x: 593
+        y: 13
+        width: 41
+        height: 11
+      alignment: 9
+      pivot: {x: 0.31707317, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5385b258d39d5e501532aae55c1b5b6e
+      internalID: -782613864
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_dual_double_3
+      rect:
+        serializedVersion: 2
+        x: 654
+        y: 145
+        width: 36
+        height: 23
+      alignment: 9
+      pivot: {x: 0.25, y: -0.2173913}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7f3369423322fce87551158724ccdc1f
+      internalID: -1845583865
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_dual_double_4
+      rect:
+        serializedVersion: 2
+        x: 974
+        y: 147
+        width: 13
+        height: 21
+      alignment: 9
+      pivot: {x: -0.46153846, y: -0.23809524}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5407ee3285956dbe354b22e7907297f1
+      internalID: -1037184586
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_dual_double_5
+      rect:
+        serializedVersion: 2
+        x: 461
+        y: 12
+        width: 17
+        height: 12
+      alignment: 9
+      pivot: {x: -0.47058824, y: -1.0833334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 82ec9928a0007d932efc19758ff7353d
+      internalID: -981557798
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_dual_double_6
+      rect:
+        serializedVersion: 2
+        x: 711
+        y: 57
+        width: 15
+        height: 15
+      alignment: 9
+      pivot: {x: -0.4, y: -0.8666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3331b8d1d7e44ab9ecb6f1abe02c3b67
+      internalID: -412387684
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_dual_double_7
+      rect:
+        serializedVersion: 2
+        x: 533
+        y: 57
+        width: 27
+        height: 15
+      alignment: 9
+      pivot: {x: 0.2962963, y: -0.46666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6c598d12927b5ca3dad687eb2231ea71
+      internalID: -554958431
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_dual_shout_0
+      rect:
+        serializedVersion: 2
+        x: 106
+        y: 57
+        width: 33
+        height: 15
+      alignment: 9
+      pivot: {x: 0.42424244, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1437258a53b428d6107c62e65c2b9ff0
+      internalID: -637357443
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_dual_shout_1
+      rect:
+        serializedVersion: 2
+        x: 460
+        y: 142
+        width: 34
+        height: 26
+      alignment: 9
+      pivot: {x: 0.4117647, y: -0.26923078}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cdbb591c24a9f97cb80fd3c5f43429f8
+      internalID: -2055726762
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_dual_shout_2
+      rect:
+        serializedVersion: 2
+        x: 154
+        y: 136
+        width: 34
+        height: 32
+      alignment: 9
+      pivot: {x: 0.44117647, y: -0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a8af7a80f637130939b6fad7903657d0
+      internalID: -1306691696
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_dual_shout_3
+      rect:
+        serializedVersion: 2
+        x: 81
+        y: 136
+        width: 35
+        height: 32
+      alignment: 9
+      pivot: {x: 0.45714286, y: -0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9582eec1debb620ef37746f895aabeab
+      internalID: -1229059399
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_dual_shout_4
+      rect:
+        serializedVersion: 2
+        x: 351
+        y: 142
+        width: 35
+        height: 26
+      alignment: 9
+      pivot: {x: 0.4, y: -0.26923078}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e933ba85ed9723998caff6431b41bbf9
+      internalID: -631553404
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_dual_block_0
+      rect:
+        serializedVersion: 2
+        x: 561
+        y: 41
+        width: 27
+        height: 14
+      alignment: 9
+      pivot: {x: -0.074074075, y: -0.5714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7f0779098afd62d44d93ea2dc62b25f9
+      internalID: -577405875
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_dual_block_1
+      rect:
+        serializedVersion: 2
+        x: 574
+        y: 26
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: 0.115384616, y: -0.53846157}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 932988d420ad4d9d5eee84c8576305dc
+      internalID: -827280810
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_dual_block_2
+      rect:
+        serializedVersion: 2
+        x: 602
+        y: 26
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: -0.03846154, y: -0.7692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8b62ebf586a96d92c5e13d35c1ed69d0
+      internalID: -1454651132
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_dual_block_3
+      rect:
+        serializedVersion: 2
+        x: 863
+        y: 58
+        width: 41
+        height: 14
+      alignment: 9
+      pivot: {x: 0.31707317, y: -0.9285714}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8348a7a2941b9f6156bc48c2c13f73e7
+      internalID: 2133656281
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_dual_block_4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 41
+        width: 36
+        height: 14
+      alignment: 9
+      pivot: {x: 0.3888889, y: -0.5714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8b2d6840dc67442096ed641302217d8d
+      internalID: 1199418312
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 623
+        y: 93
+        width: 16
+        height: 17
+      alignment: 9
+      pivot: {x: 0.0625, y: -0.11764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1ab9a403af227bb3bdd8fe3123b0d484
+      internalID: 1938344090
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_idle_1
+      rect:
+        serializedVersion: 2
+        x: 641
+        y: 93
+        width: 16
+        height: 17
+      alignment: 9
+      pivot: {x: 0.0625, y: -0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0f4db8c0abd4861e515a870b7e76e89c
+      internalID: -904044488
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 659
+        y: 93
+        width: 16
+        height: 17
+      alignment: 9
+      pivot: {x: 0.0625, y: -0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 554c6f8d41340f2e1c50d914884a6d0e
+      internalID: 206612783
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_ready_0
+      rect:
+        serializedVersion: 2
+        x: 654
+        y: 57
+        width: 17
+        height: 15
+      alignment: 9
+      pivot: {x: 0.29411766, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d256a4db80bedaf5e2bf433f6f7a09d7
+      internalID: 1642453713
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_ready_1
+      rect:
+        serializedVersion: 2
+        x: 755
+        y: 41
+        width: 17
+        height: 14
+      alignment: 9
+      pivot: {x: 0.29411766, y: -0.35714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f301edf1672bd79ff115332ff50110b3
+      internalID: 1137006565
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 673
+        y: 57
+        width: 17
+        height: 15
+      alignment: 9
+      pivot: {x: 0.29411766, y: -0.26666668}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 246c45bfba5fb51799eecb7b0f4f6736
+      internalID: 1123001051
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_walk_0
+      rect:
+        serializedVersion: 2
+        x: 677
+        y: 93
+        width: 16
+        height: 17
+      alignment: 9
+      pivot: {x: 0.0625, y: -0.11764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bb91f256d625887980a195e830abbcfd
+      internalID: -93948746
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_walk_1
+      rect:
+        serializedVersion: 2
+        x: 359
+        y: 75
+        width: 16
+        height: 16
+      alignment: 9
+      pivot: {x: 0.0625, y: -0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 07280c09386e77e766fba11e35d6992c
+      internalID: 129185020
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_walk_2
+      rect:
+        serializedVersion: 2
+        x: 377
+        y: 75
+        width: 16
+        height: 16
+      alignment: 9
+      pivot: {x: 0.0625, y: -0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3369454ee63b458c61950d320123a454
+      internalID: 1069434856
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_walk_3
+      rect:
+        serializedVersion: 2
+        x: 695
+        y: 93
+        width: 16
+        height: 17
+      alignment: 9
+      pivot: {x: 0.0625, y: -0.11764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1f956f9405b554a61554ac0a35b076df
+      internalID: -2071038038
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_walk_4
+      rect:
+        serializedVersion: 2
+        x: 713
+        y: 93
+        width: 16
+        height: 17
+      alignment: 9
+      pivot: {x: 0.0625, y: -0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cb9ce2d01a2988f28d3f04bb13781734
+      internalID: 1813750413
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_walk_5
+      rect:
+        serializedVersion: 2
+        x: 731
+        y: 93
+        width: 16
+        height: 17
+      alignment: 9
+      pivot: {x: 0.0625, y: -0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d3f686b03aa5d6957ffcb12ef8612b8c
+      internalID: -1335651095
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 62
+        y: 12
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5185185, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1b67464b291fff7f214d9926fc9ccf5a
+      internalID: -1385356979
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 728
+        y: 57
+        width: 14
+        height: 15
+      alignment: 9
+      pivot: {x: -0.21428572, y: -0.73333335}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5f67307568cd3c3e5f58178b1310a7ff
+      internalID: 1863360069
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 791
+        y: 57
+        width: 12
+        height: 15
+      alignment: 9
+      pivot: {x: -0.5, y: -1.0666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3a517ec2ee0593bbba393ca8f683f851
+      internalID: 1014449641
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 872
+        y: 13
+        width: 18
+        height: 11
+      alignment: 9
+      pivot: {x: -0.33333334, y: -1.1818181}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 60cf873e9b630ae59006f6944e1faf1f
+      internalID: 1304554798
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_attack_3
+      rect:
+        serializedVersion: 2
+        x: 362
+        y: 12
+        width: 18
+        height: 12
+      alignment: 9
+      pivot: {x: -0.22222222, y: -0.6666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c1361c69cbc6f056d775dae49064eb6b
+      internalID: 2143983875
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 842
+        y: 26
+        width: 17
+        height: 13
+      alignment: 9
+      pivot: {x: 0.11764706, y: -0.46153846}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3b8e37d712a7f1d04f4b37e32bce74f2
+      internalID: -859123837
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 785
+        y: 114
+        width: 14
+        height: 18
+      alignment: 9
+      pivot: {x: -0.21428572, y: -0.11111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f86081a785f2653c6c542bba01b813de
+      internalID: -363173074
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 801
+        y: 114
+        width: 13
+        height: 18
+      alignment: 9
+      pivot: {x: -0.23076923, y: -0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fa08e745e30861125b7f7172484168a0
+      internalID: -2110290248
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 816
+        y: 114
+        width: 13
+        height: 18
+      alignment: 9
+      pivot: {x: -0.23076923, y: -0.22222222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f5ac19af1d7a3699f454c4d7dbb9aeba
+      internalID: 1076526996
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_cast_3
+      rect:
+        serializedVersion: 2
+        x: 902
+        y: 93
+        width: 13
+        height: 17
+      alignment: 9
+      pivot: {x: -0.23076923, y: -0.29411766}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7d75f7d8de542f7cd719ca727cd05395
+      internalID: -1075826720
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_cast_4
+      rect:
+        serializedVersion: 2
+        x: 831
+        y: 114
+        width: 13
+        height: 18
+      alignment: 9
+      pivot: {x: -0.23076923, y: -0.2777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6ce4c5e9b422bfaf42232ffcf34e3fa9
+      internalID: 433152244
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 917
+        y: 93
+        width: 13
+        height: 17
+      alignment: 9
+      pivot: {x: -0.23076923, y: -0.3529412}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1277c4e49ab75367c4ddf74778702283
+      internalID: -2044363386
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_cast_6
+      rect:
+        serializedVersion: 2
+        x: 932
+        y: 93
+        width: 13
+        height: 17
+      alignment: 9
+      pivot: {x: -0.23076923, y: -0.4117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fb55cc6785663ae4873e247f6ba4bf1c
+      internalID: 789942363
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_cast_7
+      rect:
+        serializedVersion: 2
+        x: 478
+        y: 75
+        width: 13
+        height: 16
+      alignment: 9
+      pivot: {x: -0.23076923, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 651a03a9a83539acec5a0bd1942ac2ce
+      internalID: -622799756
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_cast_8
+      rect:
+        serializedVersion: 2
+        x: 493
+        y: 75
+        width: 13
+        height: 16
+      alignment: 9
+      pivot: {x: -0.23076923, y: -0.5625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 18fd498ec2018b2df31bbe6fce4708f4
+      internalID: 1032852526
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_cast_9
+      rect:
+        serializedVersion: 2
+        x: 947
+        y: 93
+        width: 13
+        height: 17
+      alignment: 9
+      pivot: {x: -0.23076923, y: -0.5294118}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9821c3cecc0428b59ced25e219f6818d
+      internalID: 308843377
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_cast_10
+      rect:
+        serializedVersion: 2
+        x: 508
+        y: 75
+        width: 13
+        height: 16
+      alignment: 9
+      pivot: {x: -0.23076923, y: -0.625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3c88a306b27889e2e401189094ee3dea
+      internalID: 1898457398
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_cast_11
+      rect:
+        serializedVersion: 2
+        x: 523
+        y: 75
+        width: 13
+        height: 16
+      alignment: 9
+      pivot: {x: -0.23076923, y: -0.6875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 13e1907a4560f081905c17af7c616f12
+      internalID: -2040361117
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_cast_12
+      rect:
+        serializedVersion: 2
+        x: 538
+        y: 75
+        width: 13
+        height: 16
+      alignment: 9
+      pivot: {x: -0.23076923, y: -0.75}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 00bd78ebf31df213bd0dce57c61624d9
+      internalID: -640543789
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_cast_13
+      rect:
+        serializedVersion: 2
+        x: 962
+        y: 93
+        width: 13
+        height: 17
+      alignment: 9
+      pivot: {x: -0.23076923, y: -0.7058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d392a9391373c57dd6e857cddc9644c6
+      internalID: 43329281
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_cast_14
+      rect:
+        serializedVersion: 2
+        x: 583
+        y: 75
+        width: 12
+        height: 16
+      alignment: 9
+      pivot: {x: -0.33333334, y: -0.8125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7a841a281078c6ff616a69868027767d
+      internalID: 2021803605
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_cast_15
+      rect:
+        serializedVersion: 2
+        x: 553
+        y: 75
+        width: 13
+        height: 16
+      alignment: 9
+      pivot: {x: -0.23076923, y: -0.875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 432209842d832c8677cfd5671df02aa3
+      internalID: -1944851824
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_cast_16
+      rect:
+        serializedVersion: 2
+        x: 653
+        y: 75
+        width: 11
+        height: 16
+      alignment: 9
+      pivot: {x: -0.36363637, y: -0.9375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 86e43a2792a249f618c9c1f4c1e440db
+      internalID: -287268254
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_cast_17
+      rect:
+        serializedVersion: 2
+        x: 992
+        y: 93
+        width: 12
+        height: 17
+      alignment: 9
+      pivot: {x: -0.25, y: -0.88235295}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b46cd04830b20c052b0eb93cf5765e93
+      internalID: -901810982
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_cast_18
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 74
+        width: 11
+        height: 17
+      alignment: 9
+      pivot: {x: -0.36363637, y: -0.9411765}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a3bfe73eb5be583831f0406886a8d44a
+      internalID: 316527938
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_cast_19
+      rect:
+        serializedVersion: 2
+        x: 13
+        y: 74
+        width: 11
+        height: 17
+      alignment: 9
+      pivot: {x: -0.36363637, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e1527ca33cdf3c5906c70b65c417772f
+      internalID: 197980338
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_cast_20
+      rect:
+        serializedVersion: 2
+        x: 860
+        y: 114
+        width: 11
+        height: 18
+      alignment: 9
+      pivot: {x: -0.36363637, y: -0.9444444}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1679f1bcc5bd791e2cd8da317f3dec7a
+      internalID: -663401600
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_cast_21
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 74
+        width: 11
+        height: 17
+      alignment: 9
+      pivot: {x: -0.36363637, y: -1.0588236}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7e4dbc2dc4fd8ea1dec72606e1f9c511
+      internalID: -1337252383
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_cast_22
+      rect:
+        serializedVersion: 2
+        x: 1006
+        y: 93
+        width: 12
+        height: 17
+      alignment: 9
+      pivot: {x: -0.25, y: -1.117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a63a16cebd4983fbedbfbaa270df60a9
+      internalID: -367351470
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_cast_23
+      rect:
+        serializedVersion: 2
+        x: 413
+        y: 75
+        width: 15
+        height: 16
+      alignment: 9
+      pivot: {x: -0.2, y: -0.9375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0eb07bfe62ad36a88950a31f23e82178
+      internalID: -135378985
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_cast_24
+      rect:
+        serializedVersion: 2
+        x: 713
+        y: 41
+        width: 19
+        height: 14
+      alignment: 9
+      pivot: {x: -0.21052632, y: -0.78571427}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ccb59ead57768986353be6c8b3cdac36
+      internalID: 1683652356
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_cast_25
+      rect:
+        serializedVersion: 2
+        x: 734
+        y: 41
+        width: 19
+        height: 14
+      alignment: 9
+      pivot: {x: -0.15789473, y: -0.78571427}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fafbc03971c732e104ac977a7b6f8f04
+      internalID: -933175126
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_cast_26
+      rect:
+        serializedVersion: 2
+        x: 395
+        y: 75
+        width: 16
+        height: 16
+      alignment: 9
+      pivot: {x: -0.1875, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8d578c70924e7b8f1387a5a66fddc030
+      internalID: -411470906
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_cast_27
+      rect:
+        serializedVersion: 2
+        x: 803
+        y: 93
+        width: 15
+        height: 17
+      alignment: 9
+      pivot: {x: -0.13333334, y: -0.3529412}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f20642a1c2b317ec846d42c93c06285a
+      internalID: -269741037
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 881
+        y: 41
+        width: 13
+        height: 14
+      alignment: 9
+      pivot: {x: 0, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e686d6e2ea18726d906510483ab0a7d4
+      internalID: 577795619
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 516
+        y: 12
+        width: 13
+        height: 12
+      alignment: 9
+      pivot: {x: 0.3846154, y: -0.75}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d48bb9834e335d79ecd431a4a2e1f214
+      internalID: 1286568845
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 972
+        y: 13
+        width: 13
+        height: 11
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.90909094}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a10d0237280a9d297a2e827a08ede677
+      internalID: 1934746643
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 880
+        y: 26
+        width: 12
+        height: 13
+      alignment: 9
+      pivot: {x: -0.25, y: -0.61538464}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e7eb552217cb7b31db72ab0f70d02b69
+      internalID: 640145046
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 12
+        width: 16
+        height: 12
+      alignment: 9
+      pivot: {x: -0.1875, y: -0.75}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6f325a7f4a45ef27c2acbcfaf26cc679
+      internalID: -1966258011
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 892
+        y: 13
+        width: 18
+        height: 11
+      alignment: 9
+      pivot: {x: -0.33333334, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b6389bad3bf55a245dfe0adcf734bbe0
+      internalID: -797195971
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 861
+        y: 26
+        width: 17
+        height: 13
+      alignment: 9
+      pivot: {x: -0.3529412, y: -0.9230769}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8781ab3eb2ecbd1a1facdeb731744156
+      internalID: -1136317371
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 692
+        y: 57
+        width: 17
+        height: 15
+      alignment: 9
+      pivot: {x: 0.1764706, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ef9a52563926617922237f1868ab2701
+      internalID: 204411355
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 230
+        y: 0
+        width: 17
+        height: 10
+      alignment: 9
+      pivot: {x: 0.11764706, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bc3a9db8958633673d63f5914766fcac
+      internalID: 120647185
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 498
+        y: 12
+        width: 16
+        height: 12
+      alignment: 9
+      pivot: {x: -0.4375, y: -1.1666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3d802ebbf9989b55165d4bcd261b8ae2
+      internalID: 1286521592
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 392
+        y: 7
+        width: 4
+        height: 3
+      alignment: 9
+      pivot: {x: 1.75, y: -8.666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e1f33eb60a2ab612f80f7c3de0185fef
+      internalID: 951501909
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 249
+        y: 0
+        width: 16
+        height: 10
+      alignment: 9
+      pivot: {x: 1.5, y: -1.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 589389f839e571d65426d78b7e7d3043
+      internalID: -805420823
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 531
+        y: 12
+        width: 13
+        height: 12
+      alignment: 9
+      pivot: {x: 0.7692308, y: -0.75}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9943ea5f76461fa24f4a7f3285f332a0
+      internalID: 2017182395
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 170
+        y: 0
+        width: 18
+        height: 10
+      alignment: 9
+      pivot: {x: -0.055555556, y: -1.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eb607c8a9a7d091162f312c10c6d122c
+      internalID: -1144991844
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_spin_6
+      rect:
+        serializedVersion: 2
+        x: 912
+        y: 13
+        width: 18
+        height: 11
+      alignment: 9
+      pivot: {x: -0.16666667, y: -1.0909091}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c2e061294409ea0c3fdcc957205d9b3e
+      internalID: 1476038884
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 568
+        y: 75
+        width: 13
+        height: 16
+      alignment: 9
+      pivot: {x: 0.07692308, y: -0.375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 38c9fffde684a227853a85e41e078132
+      internalID: -535268993
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 39
+        y: 74
+        width: 10
+        height: 17
+      alignment: 9
+      pivot: {x: -0.3, y: -1.7647059}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 04e4e191917349aaeb4540238939ab79
+      internalID: -1571253326
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 666
+        y: 75
+        width: 11
+        height: 16
+      alignment: 9
+      pivot: {x: 0, y: -1.9375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cdec7dd65f40f007540dca09e5daaaf4
+      internalID: -1674341906
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 932
+        y: 13
+        width: 18
+        height: 11
+      alignment: 9
+      pivot: {x: -0.3888889, y: -0.90909094}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9a0ff65e6c569dcd95a77b6c610d942a
+      internalID: -1535709479
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 12
+        width: 19
+        height: 12
+      alignment: 9
+      pivot: {x: -0.31578946, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 14f2c19849fad4542e1d67ce81e6f686
+      internalID: -1222359185
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 341
+        y: 12
+        width: 19
+        height: 12
+      alignment: 9
+      pivot: {x: -0.31578946, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dc8b98161bd9919cbe14c132e1ea9a1f
+      internalID: 1608755325
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_heavy_6
+      rect:
+        serializedVersion: 2
+        x: 802
+        y: 26
+        width: 18
+        height: 13
+      alignment: 9
+      pivot: {x: 0.16666667, y: -0.3846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e3d4a5b2ad737eb5fa22cafeae75535f
+      internalID: -377292323
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_double_0
+      rect:
+        serializedVersion: 2
+        x: 744
+        y: 57
+        width: 14
+        height: 15
+      alignment: 9
+      pivot: {x: -0.21428572, y: -0.8666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8422b9d84af8ecd80da863c94134ebb3
+      internalID: 1523969651
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_double_1
+      rect:
+        serializedVersion: 2
+        x: 597
+        y: 75
+        width: 12
+        height: 16
+      alignment: 9
+      pivot: {x: -0.16666667, y: -1.5625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8a93dda0ac2d9c513ff4de9c4796ae8e
+      internalID: 1723382637
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_double_2
+      rect:
+        serializedVersion: 2
+        x: 831
+        y: 41
+        width: 15
+        height: 14
+      alignment: 9
+      pivot: {x: -0.33333334, y: -1.2142857}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2eb2bf46813b3e728f5fc7dc4ddd8cce
+      internalID: -762084377
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_double_3
+      rect:
+        serializedVersion: 2
+        x: 952
+        y: 13
+        width: 18
+        height: 11
+      alignment: 9
+      pivot: {x: -0.33333334, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 09adc2b7b58a20a6d9b8d4008ed94282
+      internalID: 495894647
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 822
+        y: 26
+        width: 18
+        height: 13
+      alignment: 9
+      pivot: {x: -0.2777778, y: -0.3846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9210d56ea0c941d4084ad9e300dd2606
+      internalID: -870643050
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 382
+        y: 12
+        width: 18
+        height: 12
+      alignment: 9
+      pivot: {x: 0.055555556, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1089ad27ca8ca3e7626b16ad2e1afbc3
+      internalID: -1745765284
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 402
+        y: 12
+        width: 18
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: -0.5833333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1610d08e5059a9689acdcc95f33fad48
+      internalID: -617210669
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 0
+        width: 19
+        height: 10
+      alignment: 9
+      pivot: {x: 0.7368421, y: -0.9}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a53f9c44a2a6912381bf76caf26bebd6
+      internalID: -2054280201
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_double_8
+      rect:
+        serializedVersion: 2
+        x: 354
+        y: 1
+        width: 19
+        height: 9
+      alignment: 9
+      pivot: {x: 0.7894737, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9579fa3de66f35cd0dc71df0f0d84abf
+      internalID: -142460491
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_double_9
+      rect:
+        serializedVersion: 2
+        x: 190
+        y: 0
+        width: 18
+        height: 10
+      alignment: 9
+      pivot: {x: -0.055555556, y: -1.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5a224d0067b0de86277cf2fff5c4a3e8
+      internalID: 311272102
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_double_10
+      rect:
+        serializedVersion: 2
+        x: 210
+        y: 0
+        width: 18
+        height: 10
+      alignment: 9
+      pivot: {x: -0.5555556, y: -1.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3e58eb53b28e65a3e5b52d506f6c9067
+      internalID: 1115627830
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_double_11
+      rect:
+        serializedVersion: 2
+        x: 149
+        y: 0
+        width: 19
+        height: 10
+      alignment: 9
+      pivot: {x: -0.47368422, y: -1.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 87ca8e185377de048436a0379827d57f
+      internalID: 1856161894
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_double_12
+      rect:
+        serializedVersion: 2
+        x: 422
+        y: 12
+        width: 18
+        height: 12
+      alignment: 9
+      pivot: {x: -0.055555556, y: -0.6666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 96f2d384b1febea6d2793d36c7593c17
+      internalID: 1897818689
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_double_13
+      rect:
+        serializedVersion: 2
+        x: 774
+        y: 41
+        width: 17
+        height: 14
+      alignment: 9
+      pivot: {x: 0.1764706, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 72fb4f4114b4d723b115a3308880e504
+      internalID: -134299946
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_shout_0
+      rect:
+        serializedVersion: 2
+        x: 793
+        y: 41
+        width: 17
+        height: 14
+      alignment: 9
+      pivot: {x: 0.29411766, y: -0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 883c915f4c1c0187f9577a191af589ee
+      internalID: -1066622273
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 865
+        y: 41
+        width: 14
+        height: 14
+      alignment: 9
+      pivot: {x: -0.21428572, y: -0.9285714}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fb88e1a5698adad05cba23c2b280b8b5
+      internalID: -373178795
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 805
+        y: 57
+        width: 12
+        height: 15
+      alignment: 9
+      pivot: {x: -0.33333334, y: -1.2666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bc196a0ea18e8a83e96a53b21de00cea
+      internalID: -1872255772
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 611
+        y: 75
+        width: 12
+        height: 16
+      alignment: 9
+      pivot: {x: -0.33333334, y: -1.1875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c71b1f37950880671402c61b8a79e6ce
+      internalID: 1697666421
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_two_handed_shout_4
+      rect:
+        serializedVersion: 2
+        x: 776
+        y: 57
+        width: 13
+        height: 15
+      alignment: 9
+      pivot: {x: -0.30769232, y: -0.8666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9f3ddca5adf4387d6730267bd8bbb7eb
+      internalID: -2086072703
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_idle_0
+      rect:
+        serializedVersion: 2
+        x: 495
+        y: 114
+        width: 33
+        height: 18
+      alignment: 9
+      pivot: {x: 0.42424244, y: -0.3888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5b0c46d783db79c9d63c50716bc79178
+      internalID: 500040799
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_idle_1
+      rect:
+        serializedVersion: 2
+        x: 530
+        y: 114
+        width: 33
+        height: 18
+      alignment: 9
+      pivot: {x: 0.42424244, y: -0.3888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bd136f9a9a91f5f03ca152ec9160e554
+      internalID: -1273584412
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_idle_2
+      rect:
+        serializedVersion: 2
+        x: 565
+        y: 114
+        width: 32
+        height: 18
+      alignment: 9
+      pivot: {x: 0.40625, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2821c2f5dd5a32db4a3c03c8a71d753d
+      internalID: 70347824
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_ready_0
+      rect:
+        serializedVersion: 2
+        x: 525
+        y: 93
+        width: 24
+        height: 17
+      alignment: 9
+      pivot: {x: 0.375, y: -0.23529412}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ca790ab22a18fa5ad4c00493727bcf53
+      internalID: -1016286901
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_ready_1
+      rect:
+        serializedVersion: 2
+        x: 221
+        y: 75
+        width: 24
+        height: 16
+      alignment: 9
+      pivot: {x: 0.375, y: -0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1802a4a947487b857fcb3bc816b34130
+      internalID: 1721975713
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_ready_2
+      rect:
+        serializedVersion: 2
+        x: 551
+        y: 93
+        width: 24
+        height: 17
+      alignment: 9
+      pivot: {x: 0.375, y: -0.1764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 25ff695916fd99f71b8f97088e05f2b8
+      internalID: -204860207
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_walk_0
+      rect:
+        serializedVersion: 2
+        x: 164
+        y: 112
+        width: 19
+        height: 20
+      alignment: 9
+      pivot: {x: 0.21052632, y: -0.05}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f5811ff3755caf83c5557bf392ea784f
+      internalID: -1165513704
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_walk_1
+      rect:
+        serializedVersion: 2
+        x: 185
+        y: 112
+        width: 19
+        height: 20
+      alignment: 9
+      pivot: {x: 0.21052632, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 91c8264e3511728643329e04d82d7446
+      internalID: 1379456810
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_walk_2
+      rect:
+        serializedVersion: 2
+        x: 206
+        y: 112
+        width: 19
+        height: 20
+      alignment: 9
+      pivot: {x: 0.21052632, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2508db3ac6a128608321d6e3067a3273
+      internalID: -725620547
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_walk_3
+      rect:
+        serializedVersion: 2
+        x: 227
+        y: 112
+        width: 19
+        height: 20
+      alignment: 9
+      pivot: {x: 0.21052632, y: -0.05}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 21617e3561c5a1e1e31276636548b614
+      internalID: -1446173170
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_walk_4
+      rect:
+        serializedVersion: 2
+        x: 248
+        y: 112
+        width: 19
+        height: 20
+      alignment: 9
+      pivot: {x: 0.21052632, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ea559d56d8b6f89f5e9dbc6a5c1e1016
+      internalID: -318934154
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_die_0
+      rect:
+        serializedVersion: 2
+        x: 599
+        y: 114
+        width: 32
+        height: 18
+      alignment: 9
+      pivot: {x: 0.46875, y: -0.22222222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 73c0906554ef3d4df1c3f02114137ce3
+      internalID: -1506418765
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_attack_0
+      rect:
+        serializedVersion: 2
+        x: 630
+        y: 26
+        width: 25
+        height: 13
+      alignment: 9
+      pivot: {x: 0.6, y: -0.6923077}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 88b1dcab40369e9ae6c97c7716cede5e
+      internalID: -525175937
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_attack_1
+      rect:
+        serializedVersion: 2
+        x: 846
+        y: 13
+        width: 24
+        height: 11
+      alignment: 9
+      pivot: {x: 0.75, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3072da81e7684bf5ad8aa50acd72f470
+      internalID: -205610163
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_attack_2
+      rect:
+        serializedVersion: 2
+        x: 101
+        y: 0
+        width: 25
+        height: 10
+      alignment: 9
+      pivot: {x: -0.04, y: -1.3}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ae96d6a2a22b1a6e02a2677de26ec00f
+      internalID: 2134234699
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_attack_3
+      rect:
+        serializedVersion: 2
+        x: 793
+        y: 13
+        width: 25
+        height: 11
+      alignment: 9
+      pivot: {x: 0, y: -1.0909091}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7dc306b39c5276555044e17e1b646720
+      internalID: -1027283101
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_attack_4
+      rect:
+        serializedVersion: 2
+        x: 590
+        y: 41
+        width: 25
+        height: 14
+      alignment: 9
+      pivot: {x: 0.36, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5c05541d7698a9c4a46194287c80101d
+      internalID: 799068773
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_thrust_0
+      rect:
+        serializedVersion: 2
+        x: 120
+        y: 12
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: 0.64, y: -0.6666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2e18de94b55a13d226718976de55004c
+      internalID: -129436753
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_thrust_1
+      rect:
+        serializedVersion: 2
+        x: 304
+        y: 1
+        width: 23
+        height: 9
+      alignment: 9
+      pivot: {x: 0.82608694, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 099fe446eb68d00db575349efbfd4338
+      internalID: -594842371
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_thrust_2
+      rect:
+        serializedVersion: 2
+        x: 329
+        y: 1
+        width: 23
+        height: 9
+      alignment: 9
+      pivot: {x: 0.8695652, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cab09565e954a8b96aed518ee42ba993
+      internalID: -1984397723
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_thrust_3
+      rect:
+        serializedVersion: 2
+        x: 765
+        y: 13
+        width: 26
+        height: 11
+      alignment: 9
+      pivot: {x: 0, y: -0.90909094}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4f07b77d7b4a0781ef1281836854184e
+      internalID: 1671824765
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_thrust_4
+      rect:
+        serializedVersion: 2
+        x: 72
+        y: 0
+        width: 27
+        height: 10
+      alignment: 9
+      pivot: {x: 0.037037037, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8134ab33499747a8989c0a271cc960eb
+      internalID: -718853828
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_thrust_5
+      rect:
+        serializedVersion: 2
+        x: 617
+        y: 41
+        width: 25
+        height: 14
+      alignment: 9
+      pivot: {x: 0.36, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c4668058e3aca3eb49a9b89c62e654c8
+      internalID: 1191160535
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_shout_0
+      rect:
+        serializedVersion: 2
+        x: 247
+        y: 75
+        width: 24
+        height: 16
+      alignment: 9
+      pivot: {x: 0.375, y: -0.1875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 074a093d9559cfec5ef1b3900f6c637b
+      internalID: -1541484196
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_shout_1
+      rect:
+        serializedVersion: 2
+        x: 850
+        y: 146
+        width: 15
+        height: 22
+      alignment: 9
+      pivot: {x: -0.13333334, y: -0.22727273}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9049a5c6df95cd7091cb7025577c85bb
+      internalID: -910634875
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_shout_2
+      rect:
+        serializedVersion: 2
+        x: 867
+        y: 146
+        width: 13
+        height: 22
+      alignment: 9
+      pivot: {x: -0.23076923, y: -0.54545456}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 648904acef47056cb0dbd665e76fd27d
+      internalID: 155952016
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_shout_3
+      rect:
+        serializedVersion: 2
+        x: 761
+        y: 145
+        width: 13
+        height: 23
+      alignment: 9
+      pivot: {x: -0.23076923, y: -0.5217391}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 75fc729549f39065b5bfbb07651bf277
+      internalID: -1465974140
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_shout_4
+      rect:
+        serializedVersion: 2
+        x: 744
+        y: 145
+        width: 15
+        height: 23
+      alignment: 9
+      pivot: {x: -0.13333334, y: -0.2173913}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 40968ce1d62690728b8195af3bc3b930
+      internalID: -188941914
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_shield_idle_0
+      rect:
+        serializedVersion: 2
+        x: 35
+        y: 93
+        width: 32
+        height: 17
+      alignment: 9
+      pivot: {x: 0.40625, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 13afc45b91e8b5763fdf77885f92c3dd
+      internalID: 2091379239
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_shield_idle_1
+      rect:
+        serializedVersion: 2
+        x: 69
+        y: 93
+        width: 32
+        height: 17
+      alignment: 9
+      pivot: {x: 0.40625, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ce98d8bfe01df1664e1dbb3fb35c2693
+      internalID: -871002512
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_shield_idle_2
+      rect:
+        serializedVersion: 2
+        x: 103
+        y: 93
+        width: 32
+        height: 17
+      alignment: 9
+      pivot: {x: 0.40625, y: -0.4117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a81742f1b27e1a1b2a6dd10941b45988
+      internalID: -895573979
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_shield_ready_0
+      rect:
+        serializedVersion: 2
+        x: 633
+        y: 114
+        width: 32
+        height: 18
+      alignment: 9
+      pivot: {x: 0.40625, y: -0.3888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a0376161f4006716f3cbdee0e94db5a5
+      internalID: -930701258
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_shield_ready_1
+      rect:
+        serializedVersion: 2
+        x: 137
+        y: 93
+        width: 32
+        height: 17
+      alignment: 9
+      pivot: {x: 0.40625, y: -0.4117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e7da403549471d68456db093c548e003
+      internalID: 387253284
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_shield_ready_2
+      rect:
+        serializedVersion: 2
+        x: 667
+        y: 114
+        width: 32
+        height: 18
+      alignment: 9
+      pivot: {x: 0.40625, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5463a6d3691233c3d1c83ee0d29e8c0e
+      internalID: 1276164513
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_shield_walk_0
+      rect:
+        serializedVersion: 2
+        x: 171
+        y: 93
+        width: 32
+        height: 17
+      alignment: 9
+      pivot: {x: 0.40625, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 16336ae265bb40c129ad20f6951611ee
+      internalID: 1016355999
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_shield_walk_1
+      rect:
+        serializedVersion: 2
+        x: 952
+        y: 115
+        width: 34
+        height: 17
+      alignment: 9
+      pivot: {x: 0.4117647, y: -0.4117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e34c33da690339f15419646656562916
+      internalID: 800833842
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_shield_walk_3
+      rect:
+        serializedVersion: 2
+        x: 205
+        y: 93
+        width: 32
+        height: 17
+      alignment: 9
+      pivot: {x: 0.40625, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f8b2e8549632479035d5850da5a1b268
+      internalID: -1847305323
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_shield_walk_4
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 93
+        width: 29
+        height: 17
+      alignment: 9
+      pivot: {x: 0.41379312, y: -0.4117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a8c8c789b4bba02fe6cee51b0187ce24
+      internalID: 1758093887
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_shield_walk_5
+      rect:
+        serializedVersion: 2
+        x: 439
+        y: 93
+        width: 29
+        height: 17
+      alignment: 9
+      pivot: {x: 0.41379312, y: -0.4117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2b1c7d2269d2d36d0f7dd9f0c04397f0
+      internalID: 678300327
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_shield_die_0
+      rect:
+        serializedVersion: 2
+        x: 375
+        y: 93
+        width: 31
+        height: 17
+      alignment: 9
+      pivot: {x: 0.4516129, y: -0.29411766}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f11aab472032fbbbf87d9bc165f0369a
+      internalID: -1761459836
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_shield_attack_0
+      rect:
+        serializedVersion: 2
+        x: 710
+        y: 26
+        width: 24
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5833333, y: -0.53846157}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d2e3c67688576ecfe4f6f0ce1ec6c691
+      internalID: 658079799
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_shield_attack_1
+      rect:
+        serializedVersion: 2
+        x: 987
+        y: 13
+        width: 9
+        height: 11
+      alignment: 9
+      pivot: {x: 1.6666666, y: -0.6363636}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 40d21b16021ba3b19ae786ee8feddd70
+      internalID: -895251191
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_shield_attack_2
+      rect:
+        serializedVersion: 2
+        x: 457
+        y: 114
+        width: 36
+        height: 18
+      alignment: 9
+      pivot: {x: 0.25, y: -0.3888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5edb20a503846db3b420f0fa2aa7ef2e
+      internalID: 578528793
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_shield_attack_3
+      rect:
+        serializedVersion: 2
+        x: 914
+        y: 115
+        width: 36
+        height: 17
+      alignment: 9
+      pivot: {x: 0.2777778, y: -0.4117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 49beefad12f50278af34b1ec82dc0ba1
+      internalID: -1619794115
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_shield_attack_4
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 75
+        width: 32
+        height: 16
+      alignment: 9
+      pivot: {x: 0.375, y: -0.4375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ad021f2a990fd8993b97357846232273
+      internalID: -1438013750
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_shield_bash_0
+      rect:
+        serializedVersion: 2
+        x: 150
+        y: 26
+        width: 32
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5, y: -0.6923077}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 137b16379e938fb8fbc8366c13c27cbb
+      internalID: -588115944
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_shield_bash_1
+      rect:
+        serializedVersion: 2
+        x: 37
+        y: 0
+        width: 33
+        height: 10
+      alignment: 9
+      pivot: {x: 0.54545456, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 309256979c69235a9d6f163d9e40f62c
+      internalID: 533099752
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_shield_bash_2
+      rect:
+        serializedVersion: 2
+        x: 848
+        y: 41
+        width: 15
+        height: 14
+      alignment: 9
+      pivot: {x: -0.53333336, y: -0.78571427}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 48bb2fda596cc058c1711e7cc080fe28
+      internalID: 1183641587
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_shield_bash_3
+      rect:
+        serializedVersion: 2
+        x: 812
+        y: 41
+        width: 17
+        height: 14
+      alignment: 9
+      pivot: {x: -0.47058824, y: -0.78571427}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0657aeacfda73933326daf6d2525b25e
+      internalID: 2042219936
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_shield_bash_4
+      rect:
+        serializedVersion: 2
+        x: 562
+        y: 57
+        width: 26
+        height: 15
+      alignment: 9
+      pivot: {x: 0.26923078, y: -0.53333336}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4c3fb5091869aad128178b5be9400749
+      internalID: -1690315432
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_shield_thrust_0
+      rect:
+        serializedVersion: 2
+        x: 254
+        y: 12
+        width: 20
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: -0.6666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f7023bd19755024385e8a5592a948863
+      internalID: 883533711
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_shield_thrust_1
+      rect:
+        serializedVersion: 2
+        x: 267
+        y: 0
+        width: 11
+        height: 10
+      alignment: 9
+      pivot: {x: 0.8181818, y: -0.8}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 64a502fa63acec7e168680b279d8cc92
+      internalID: 1623430505
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_shield_thrust_2
+      rect:
+        serializedVersion: 2
+        x: 280
+        y: 0
+        width: 11
+        height: 10
+      alignment: 9
+      pivot: {x: 0.8181818, y: -0.8}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d0e913869674135ff6ff51f3dad4ea69
+      internalID: 1025659692
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_shield_thrust_3
+      rect:
+        serializedVersion: 2
+        x: 919
+        y: 76
+        width: 37
+        height: 15
+      alignment: 9
+      pivot: {x: 0.27027026, y: -0.46666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 99eb0090d1be4d1e7a82c9c8e0dae223
+      internalID: -1629755031
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_shield_thrust_4
+      rect:
+        serializedVersion: 2
+        x: 987
+        y: 58
+        width: 37
+        height: 14
+      alignment: 9
+      pivot: {x: 0.27027026, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 13230b2cab6d40fe92c62809e2fe7363
+      internalID: -1149522906
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_shield_thrust_5
+      rect:
+        serializedVersion: 2
+        x: 93
+        y: 75
+        width: 33
+        height: 16
+      alignment: 9
+      pivot: {x: 0.36363637, y: -0.4375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 204573d2cce62982309ce1189043b239
+      internalID: -1881004652
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_shield_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 31
+        y: 12
+        width: 29
+        height: 12
+      alignment: 9
+      pivot: {x: 0.55172414, y: -0.75}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1fabbd835ef05618173e20f55e9e71df
+      internalID: 1783261696
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_shield_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 513
+        y: 26
+        width: 29
+        height: 13
+      alignment: 9
+      pivot: {x: 0.6551724, y: -0.6923077}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 880ce0cb14797bab4eeb2cb3023d177b
+      internalID: 762470661
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_shield_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 544
+        y: 26
+        width: 28
+        height: 13
+      alignment: 9
+      pivot: {x: 0.6785714, y: -0.6923077}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bca55a8dcb5966e3f2e3efcb50d33985
+      internalID: 1630568623
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_shield_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 673
+        y: 13
+        width: 31
+        height: 11
+      alignment: 9
+      pivot: {x: 0.516129, y: -0.8181818}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7ec32ca2ada3cc4297527d62f20e40f1
+      internalID: 1727717121
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_shield_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 636
+        y: 13
+        width: 35
+        height: 11
+      alignment: 9
+      pivot: {x: 0.4, y: -0.8181818}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aec32c25dd527187a3e9bc93375a5313
+      internalID: 1575000291
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_shield_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 977
+        y: 42
+        width: 38
+        height: 13
+      alignment: 9
+      pivot: {x: 0.28947368, y: -0.6923077}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5fddb767e8220979a5ec4eb281de9aca
+      internalID: 684959027
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_shield_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 417
+        y: 114
+        width: 38
+        height: 18
+      alignment: 9
+      pivot: {x: 0.2631579, y: -0.3888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a42926aa47bcc466438102d646614d4b
+      internalID: -494158912
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_shield_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 239
+        y: 93
+        width: 32
+        height: 17
+      alignment: 9
+      pivot: {x: 0.375, y: -0.4117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4af90cf67c0936f55b20dc6be92a124b
+      internalID: 1096462535
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_shield_shout_0
+      rect:
+        serializedVersion: 2
+        x: 273
+        y: 93
+        width: 32
+        height: 17
+      alignment: 9
+      pivot: {x: 0.40625, y: -0.3529412}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3e73e4303ee277fafaca049d4fa18cc4
+      internalID: 1620236228
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_shield_block_0
+      rect:
+        serializedVersion: 2
+        x: 228
+        y: 12
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.16666667, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c2dd7b346115915a9d4ea99fb5d7eb98
+      internalID: -819977936
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_shield_block_1
+      rect:
+        serializedVersion: 2
+        x: 91
+        y: 12
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.37037036, y: -0.9166667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4f33e89fbed39afa571c6f7fa0e4561c
+      internalID: -1346882931
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_spear_shield_block_2
+      rect:
+        serializedVersion: 2
+        x: 162
+        y: 75
+        width: 30
+        height: 16
+      alignment: 9
+      pivot: {x: 0.4, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: daabf0b1d55d3ba1349ccf57cf98bbfa
+      internalID: -767325815
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_bow_idle_0
+      rect:
+        serializedVersion: 2
+        x: 184
+        y: 26
+        width: 32
+        height: 13
+      alignment: 9
+      pivot: {x: 0.4375, y: -0.53846157}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 479238decc0a1ff73d6e52153edf3013
+      internalID: 1058639972
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_bow_idle_1
+      rect:
+        serializedVersion: 2
+        x: 218
+        y: 26
+        width: 32
+        height: 13
+      alignment: 9
+      pivot: {x: 0.4375, y: -0.53846157}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 14e38b4e623055c1bdeef323c00d69eb
+      internalID: 44502963
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_bow_idle_2
+      rect:
+        serializedVersion: 2
+        x: 528
+        y: 41
+        width: 31
+        height: 14
+      alignment: 9
+      pivot: {x: 0.41935483, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ce3973908a19b39883146eefdc228584
+      internalID: 1474831913
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_bow_ready_0
+      rect:
+        serializedVersion: 2
+        x: 147
+        y: 12
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: 0.08, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e5787440e18659ae355be28fae4951b6
+      internalID: 1491175195
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_bow_ready_1
+      rect:
+        serializedVersion: 2
+        x: 657
+        y: 26
+        width: 25
+        height: 13
+      alignment: 9
+      pivot: {x: 0.08, y: -0.84615386}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9b5c8407d42edd03a907dac9b7d9802c
+      internalID: 1238993025
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_bow_ready_2
+      rect:
+        serializedVersion: 2
+        x: 174
+        y: 12
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: 0.08, y: -0.9166667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 76742a4829e2815bd50efd3f44958642
+      internalID: 138222736
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_bow_die_0
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 26
+        width: 31
+        height: 13
+      alignment: 9
+      pivot: {x: 0.48387095, y: -0.30769232}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 760807725fdc5a0799282470758dca23
+      internalID: -1566379677
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_bow_attack_0
+      rect:
+        serializedVersion: 2
+        x: 201
+        y: 12
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: 0.12, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a9f93aaa84ce016c5c44d193263b2eb5
+      internalID: 1218406708
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_bow_attack_1
+      rect:
+        serializedVersion: 2
+        x: 38
+        y: 41
+        width: 35
+        height: 14
+      alignment: 9
+      pivot: {x: 0.25714287, y: -0.9285714}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8798f33c5e09eb541481b0edb5c89940
+      internalID: 351235918
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_bow_attack_2
+      rect:
+        serializedVersion: 2
+        x: 894
+        y: 27
+        width: 41
+        height: 12
+      alignment: 9
+      pivot: {x: 0.36585367, y: -1.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 06fc8d315b4ac87542bdffd9c3f7a86f
+      internalID: -1726166413
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_bow_attack_3
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 42
+        width: 39
+        height: 13
+      alignment: 9
+      pivot: {x: 0.3846154, y: -0.84615386}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 023cf61ab2f4f67582cb217361abdcff
+      internalID: -1435011486
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_bow_attack_4
+      rect:
+        serializedVersion: 2
+        x: 111
+        y: 41
+        width: 34
+        height: 14
+      alignment: 9
+      pivot: {x: 0.4117647, y: -0.5714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7481ce0ea6e73b05fa8a9d6d3c9f467d
+      internalID: -1279718623
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_bow_power_shot_0
+      rect:
+        serializedVersion: 2
+        x: 644
+        y: 41
+        width: 25
+        height: 14
+      alignment: 9
+      pivot: {x: 0.16, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 528eacde9770efbc0dcda77e03913215
+      internalID: 328941410
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_bow_power_shot_1
+      rect:
+        serializedVersion: 2
+        x: 141
+        y: 57
+        width: 33
+        height: 15
+      alignment: 9
+      pivot: {x: 0.24242425, y: -0.73333335}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3f6f75569fcc6b5a72115e70537522c9
+      internalID: 1813362305
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_bow_power_shot_2
+      rect:
+        serializedVersion: 2
+        x: 947
+        y: 58
+        width: 38
+        height: 14
+      alignment: 9
+      pivot: {x: 0.34210527, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6e8233e1c3e3e1fd5c4fa5618b02efd7
+      internalID: -177317309
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_bow_power_shot_3
+      rect:
+        serializedVersion: 2
+        x: 906
+        y: 58
+        width: 39
+        height: 14
+      alignment: 9
+      pivot: {x: 0.35897437, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 686f8a3154499618b449987e087a24e2
+      internalID: -1355383752
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_bow_power_shot_4
+      rect:
+        serializedVersion: 2
+        x: 546
+        y: 13
+        width: 45
+        height: 11
+      alignment: 9
+      pivot: {x: 0.44444445, y: -1.3636364}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 80b78ceee1b8db2707dbedb138d7d186
+      internalID: -483291689
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_bow_power_shot_5
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 26
+        width: 38
+        height: 13
+      alignment: 9
+      pivot: {x: 0.39473686, y: -0.6923077}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e3919b2b3d0eae03754ee03652e6711d
+      internalID: -240454706
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_staff_idle_0
+      rect:
+        serializedVersion: 2
+        x: 988
+        y: 115
+        width: 33
+        height: 17
+      alignment: 9
+      pivot: {x: 0.42424244, y: -0.4117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2b3a9c35f2ed48a4322c99b7c28a83ea
+      internalID: 1204252046
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_staff_idle_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 93
+        width: 33
+        height: 17
+      alignment: 9
+      pivot: {x: 0.42424244, y: -0.4117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7cc4fa34bb7957623f1b4976a98c5300
+      internalID: -1252272502
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_staff_idle_2
+      rect:
+        serializedVersion: 2
+        x: 307
+        y: 93
+        width: 32
+        height: 17
+      alignment: 9
+      pivot: {x: 0.40625, y: -0.3529412}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8d517d287fec1065bd0170ec8860fc43
+      internalID: -1704326970
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_staff_ready_0
+      rect:
+        serializedVersion: 2
+        x: 854
+        y: 93
+        width: 14
+        height: 17
+      alignment: 9
+      pivot: {x: -0.21428572, y: -0.3529412}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 696318fc3433624a57b4febfea7ddc13
+      internalID: -1059799239
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_staff_ready_1
+      rect:
+        serializedVersion: 2
+        x: 430
+        y: 75
+        width: 14
+        height: 16
+      alignment: 9
+      pivot: {x: -0.21428572, y: -0.375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9398ae137839ad3aeb6a1512db6723ec
+      internalID: 1216137973
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_staff_ready_2
+      rect:
+        serializedVersion: 2
+        x: 870
+        y: 93
+        width: 14
+        height: 17
+      alignment: 9
+      pivot: {x: -0.21428572, y: -0.29411766}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 483de07d0f64ec231148e8ecf5d39a8d
+      internalID: -1251778510
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_staff_walk_0
+      rect:
+        serializedVersion: 2
+        x: 749
+        y: 93
+        width: 16
+        height: 17
+      alignment: 9
+      pivot: {x: 0, y: -0.29411766}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 053de8b48341de5a0c9c488090b21235
+      internalID: 551386257
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_staff_walk_1
+      rect:
+        serializedVersion: 2
+        x: 820
+        y: 93
+        width: 15
+        height: 17
+      alignment: 9
+      pivot: {x: 0, y: -0.23529412}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1be79d62e2365ac97da1c863a90e3d9a
+      internalID: 1514793370
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_staff_walk_2
+      rect:
+        serializedVersion: 2
+        x: 837
+        y: 93
+        width: 15
+        height: 17
+      alignment: 9
+      pivot: {x: 0, y: -0.23529412}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 26efb3384c6c41a877815371b6ccfe66
+      internalID: -446380422
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_staff_walk_3
+      rect:
+        serializedVersion: 2
+        x: 767
+        y: 93
+        width: 16
+        height: 17
+      alignment: 9
+      pivot: {x: 0, y: -0.29411766}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 186dd8d411fd768ebc097363acb738e6
+      internalID: -252420303
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_staff_walk_4
+      rect:
+        serializedVersion: 2
+        x: 785
+        y: 93
+        width: 16
+        height: 17
+      alignment: 9
+      pivot: {x: 0, y: -0.23529412}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f489c1e3fd14ca6f69a9a9ac48b9c4bc
+      internalID: -729267606
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_staff_die_0
+      rect:
+        serializedVersion: 2
+        x: 341
+        y: 93
+        width: 32
+        height: 17
+      alignment: 9
+      pivot: {x: 0.46875, y: -0.23529412}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 68e030aec091690060f11f183f861bcc
+      internalID: -418709130
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_staff_attack_0
+      rect:
+        serializedVersion: 2
+        x: 886
+        y: 93
+        width: 14
+        height: 17
+      alignment: 9
+      pivot: {x: -0.21428572, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 114cfac838308b8434fca3e749367a60
+      internalID: 1465959212
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_staff_attack_1
+      rect:
+        serializedVersion: 2
+        x: 977
+        y: 93
+        width: 13
+        height: 17
+      alignment: 9
+      pivot: {x: -0.46153846, y: -0.7647059}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0871b7e7bf43ea9a7f6c3d804f50d342
+      internalID: -1314212413
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_staff_attack_2
+      rect:
+        serializedVersion: 2
+        x: 276
+        y: 12
+        width: 20
+        height: 12
+      alignment: 9
+      pivot: {x: -0.15, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 23b06529d0ef7185817626ef7f0e4cd7
+      internalID: 351367686
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_staff_attack_3
+      rect:
+        serializedVersion: 2
+        x: 298
+        y: 12
+        width: 20
+        height: 12
+      alignment: 9
+      pivot: {x: -0.05, y: -0.75}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2a9610a249e5c53a34312053b5d0094c
+      internalID: 447300622
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_staff_attack_4
+      rect:
+        serializedVersion: 2
+        x: 340
+        y: 75
+        width: 17
+        height: 16
+      alignment: 9
+      pivot: {x: 0, y: -0.375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e62551ab25a8e817515e5a28c5aba6e2
+      internalID: -1486168806
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_staff_shout_0
+      rect:
+        serializedVersion: 2
+        x: 446
+        y: 75
+        width: 14
+        height: 16
+      alignment: 9
+      pivot: {x: -0.21428572, y: -0.3125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4830c21f0b1657e123a9f2381c7903aa
+      internalID: 1418353837
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_staff_shout_1
+      rect:
+        serializedVersion: 2
+        x: 760
+        y: 57
+        width: 14
+        height: 15
+      alignment: 9
+      pivot: {x: -0.21428572, y: -0.8}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 33b4bfc2eb9157f9c00129379c0680df
+      internalID: 1610527285
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_staff_shout_2
+      rect:
+        serializedVersion: 2
+        x: 625
+        y: 75
+        width: 12
+        height: 16
+      alignment: 9
+      pivot: {x: -0.33333334, y: -1.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1a8e1340256f907aec3fa86b0b06f7a2
+      internalID: -1406418056
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_staff_shout_3
+      rect:
+        serializedVersion: 2
+        x: 639
+        y: 75
+        width: 12
+        height: 16
+      alignment: 9
+      pivot: {x: -0.33333334, y: -1.1875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3fd03f08e52e574792baa000c30efac1
+      internalID: -1066156525
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_gloves_staff_shout_4
+      rect:
+        serializedVersion: 2
+        x: 462
+        y: 75
+        width: 14
+        height: 16
+      alignment: 9
+      pivot: {x: -0.21428572, y: -0.75}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9f7dd29b1ee96f7422f626429cef4c91
+      internalID: 504580234
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 8d772fffeb0d408b0828f3dd40060ba3
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      militia_gloves_bow_attack_0: 1218406708
+      militia_gloves_bow_attack_1: 351235918
+      militia_gloves_bow_attack_2: -1726166413
+      militia_gloves_bow_attack_3: -1435011486
+      militia_gloves_bow_attack_4: -1279718623
+      militia_gloves_bow_die_0: -1566379677
+      militia_gloves_bow_idle_0: 1058639972
+      militia_gloves_bow_idle_1: 44502963
+      militia_gloves_bow_idle_2: 1474831913
+      militia_gloves_bow_power_shot_0: 328941410
+      militia_gloves_bow_power_shot_1: 1813362305
+      militia_gloves_bow_power_shot_2: -177317309
+      militia_gloves_bow_power_shot_3: -1355383752
+      militia_gloves_bow_power_shot_4: -483291689
+      militia_gloves_bow_power_shot_5: -240454706
+      militia_gloves_bow_ready_0: 1491175195
+      militia_gloves_bow_ready_1: 1238993025
+      militia_gloves_bow_ready_2: 138222736
+      militia_gloves_dual_attack_0: -490114206
+      militia_gloves_dual_attack_1: 1657240740
+      militia_gloves_dual_attack_2: -668541977
+      militia_gloves_dual_attack_3: 1229006558
+      militia_gloves_dual_attack_4: 1176198301
+      militia_gloves_dual_attack_5: 195841198
+      militia_gloves_dual_attack_6: 1743119125
+      militia_gloves_dual_block_0: -577405875
+      militia_gloves_dual_block_1: -827280810
+      militia_gloves_dual_block_2: -1454651132
+      militia_gloves_dual_block_3: 2133656281
+      militia_gloves_dual_block_4: 1199418312
+      militia_gloves_dual_die_0: -925570485
+      militia_gloves_dual_double_0: -900590439
+      militia_gloves_dual_double_1: -762538578
+      militia_gloves_dual_double_2: -782613864
+      militia_gloves_dual_double_3: -1845583865
+      militia_gloves_dual_double_4: -1037184586
+      militia_gloves_dual_double_5: -981557798
+      militia_gloves_dual_double_6: -412387684
+      militia_gloves_dual_double_7: -554958431
+      militia_gloves_dual_heavy_0: -1693192818
+      militia_gloves_dual_heavy_1: 1799518861
+      militia_gloves_dual_heavy_2: -1806298795
+      militia_gloves_dual_heavy_3: -1023871733
+      militia_gloves_dual_heavy_4: 375384024
+      militia_gloves_dual_heavy_5: -1149517006
+      militia_gloves_dual_idle_0: 1983770875
+      militia_gloves_dual_idle_1: 1655966372
+      militia_gloves_dual_idle_2: 1925586771
+      militia_gloves_dual_ready_0: 2102006643
+      militia_gloves_dual_ready_1: -645692435
+      militia_gloves_dual_ready_2: -1962268832
+      militia_gloves_dual_shout_0: -637357443
+      militia_gloves_dual_shout_1: -2055726762
+      militia_gloves_dual_shout_2: -1306691696
+      militia_gloves_dual_shout_3: -1229059399
+      militia_gloves_dual_shout_4: -631553404
+      militia_gloves_dual_spin_0: 1914154855
+      militia_gloves_dual_spin_1: 92349449
+      militia_gloves_dual_spin_2: 839024004
+      militia_gloves_dual_spin_3: 1400240998
+      militia_gloves_dual_spin_4: -176739171
+      militia_gloves_dual_spin_5: 1085606939
+      militia_gloves_dual_spin_6: -2013508257
+      militia_gloves_dual_walk_0: -638617179
+      militia_gloves_dual_walk_1: 232253628
+      militia_gloves_dual_walk_4: -55670406
+      militia_gloves_dual_walk_5: -1730331929
+      militia_gloves_one_handed_attack_0: 1545469422
+      militia_gloves_one_handed_attack_1: -826382884
+      militia_gloves_one_handed_attack_2: 1446624169
+      militia_gloves_one_handed_attack_3: 2078386542
+      militia_gloves_one_handed_attack_4: 973473895
+      militia_gloves_one_handed_block_0: -301184443
+      militia_gloves_one_handed_block_1: -551946099
+      militia_gloves_one_handed_block_2: 532509430
+      militia_gloves_one_handed_cast_0: -2085486394
+      militia_gloves_one_handed_cast_1: -1898586889
+      militia_gloves_one_handed_cast_10: -1997926859
+      militia_gloves_one_handed_cast_11: 2074437368
+      militia_gloves_one_handed_cast_12: 1534878986
+      militia_gloves_one_handed_cast_13: -559419994
+      militia_gloves_one_handed_cast_14: 1917159288
+      militia_gloves_one_handed_cast_15: -1488265887
+      militia_gloves_one_handed_cast_16: -90600769
+      militia_gloves_one_handed_cast_17: 2054614516
+      militia_gloves_one_handed_cast_18: 570884220
+      militia_gloves_one_handed_cast_19: -404756267
+      militia_gloves_one_handed_cast_2: 529910122
+      militia_gloves_one_handed_cast_20: -1894675374
+      militia_gloves_one_handed_cast_21: -1355863842
+      militia_gloves_one_handed_cast_22: -136633397
+      militia_gloves_one_handed_cast_23: -516150921
+      militia_gloves_one_handed_cast_24: 450449725
+      militia_gloves_one_handed_cast_25: 710381497
+      militia_gloves_one_handed_cast_26: 286476073
+      militia_gloves_one_handed_cast_3: 485144030
+      militia_gloves_one_handed_cast_4: 301359178
+      militia_gloves_one_handed_cast_5: -314371133
+      militia_gloves_one_handed_cast_6: -363239563
+      militia_gloves_one_handed_cast_7: -1994715968
+      militia_gloves_one_handed_cast_8: -1045590234
+      militia_gloves_one_handed_cast_9: -377123070
+      militia_gloves_one_handed_die_0: -2047127256
+      militia_gloves_one_handed_die_1: -298957763
+      militia_gloves_one_handed_die_2: -1273609537
+      militia_gloves_one_handed_die_3: 1961010917
+      militia_gloves_one_handed_double_4: -477702006
+      militia_gloves_one_handed_double_5: -2115724092
+      militia_gloves_one_handed_double_6: 686745963
+      militia_gloves_one_handed_double_7: 1961981131
+      militia_gloves_one_handed_heavy_0: -1390425497
+      militia_gloves_one_handed_heavy_1: -145656419
+      militia_gloves_one_handed_heavy_2: 40842400
+      militia_gloves_one_handed_heavy_3: 791231130
+      militia_gloves_one_handed_heavy_4: 1944446568
+      militia_gloves_one_handed_heavy_5: -2037231744
+      militia_gloves_one_handed_idle_0: 1914565889
+      militia_gloves_one_handed_idle_1: -936830311
+      militia_gloves_one_handed_idle_2: 834935746
+      militia_gloves_one_handed_ready_0: 1400007361
+      militia_gloves_one_handed_ready_1: -381309973
+      militia_gloves_one_handed_ready_2: 59019606
+      militia_gloves_one_handed_shout_0: -938408420
+      militia_gloves_one_handed_shout_1: 63360155
+      militia_gloves_one_handed_shout_2: -33794685
+      militia_gloves_one_handed_shout_3: 119106084
+      militia_gloves_one_handed_shout_4: -1479694975
+      militia_gloves_one_handed_spin_0: 831079396
+      militia_gloves_one_handed_spin_1: 1602861121
+      militia_gloves_one_handed_spin_2: 1090674107
+      militia_gloves_one_handed_spin_3: -540035214
+      militia_gloves_one_handed_spin_4: -1304212659
+      militia_gloves_one_handed_spin_5: 1501182077
+      militia_gloves_one_handed_spin_6: 73859175
+      militia_gloves_one_handed_sweep_0: 90216475
+      militia_gloves_one_handed_sweep_1: 698663883
+      militia_gloves_one_handed_sweep_2: 1282580097
+      militia_gloves_one_handed_sweep_3: -1186325066
+      militia_gloves_one_handed_sweep_4: -1820687175
+      militia_gloves_one_handed_sweep_5: 1476690551
+      militia_gloves_one_handed_sweep_6: 295897065
+      militia_gloves_one_handed_sweep_7: -771296314
+      militia_gloves_one_handed_walk_0: -307002512
+      militia_gloves_one_handed_walk_1: -929757882
+      militia_gloves_one_handed_walk_3: 472025612
+      militia_gloves_one_handed_walk_4: 22571890
+      militia_gloves_one_handed_walk_5: -2068021853
+      militia_gloves_spear_attack_0: -525175937
+      militia_gloves_spear_attack_1: -205610163
+      militia_gloves_spear_attack_2: 2134234699
+      militia_gloves_spear_attack_3: -1027283101
+      militia_gloves_spear_attack_4: 799068773
+      militia_gloves_spear_die_0: -1506418765
+      militia_gloves_spear_idle_0: 500040799
+      militia_gloves_spear_idle_1: -1273584412
+      militia_gloves_spear_idle_2: 70347824
+      militia_gloves_spear_ready_0: -1016286901
+      militia_gloves_spear_ready_1: 1721975713
+      militia_gloves_spear_ready_2: -204860207
+      militia_gloves_spear_shield_attack_0: 658079799
+      militia_gloves_spear_shield_attack_1: -895251191
+      militia_gloves_spear_shield_attack_2: 578528793
+      militia_gloves_spear_shield_attack_3: -1619794115
+      militia_gloves_spear_shield_attack_4: -1438013750
+      militia_gloves_spear_shield_bash_0: -588115944
+      militia_gloves_spear_shield_bash_1: 533099752
+      militia_gloves_spear_shield_bash_2: 1183641587
+      militia_gloves_spear_shield_bash_3: 2042219936
+      militia_gloves_spear_shield_bash_4: -1690315432
+      militia_gloves_spear_shield_block_0: -819977936
+      militia_gloves_spear_shield_block_1: -1346882931
+      militia_gloves_spear_shield_block_2: -767325815
+      militia_gloves_spear_shield_die_0: -1761459836
+      militia_gloves_spear_shield_idle_0: 2091379239
+      militia_gloves_spear_shield_idle_1: -871002512
+      militia_gloves_spear_shield_idle_2: -895573979
+      militia_gloves_spear_shield_ready_0: -930701258
+      militia_gloves_spear_shield_ready_1: 387253284
+      militia_gloves_spear_shield_ready_2: 1276164513
+      militia_gloves_spear_shield_shout_0: 1620236228
+      militia_gloves_spear_shield_sweep_0: 1783261696
+      militia_gloves_spear_shield_sweep_1: 762470661
+      militia_gloves_spear_shield_sweep_2: 1630568623
+      militia_gloves_spear_shield_sweep_3: 1727717121
+      militia_gloves_spear_shield_sweep_4: 1575000291
+      militia_gloves_spear_shield_sweep_5: 684959027
+      militia_gloves_spear_shield_sweep_6: -494158912
+      militia_gloves_spear_shield_sweep_7: 1096462535
+      militia_gloves_spear_shield_thrust_0: 883533711
+      militia_gloves_spear_shield_thrust_1: 1623430505
+      militia_gloves_spear_shield_thrust_2: 1025659692
+      militia_gloves_spear_shield_thrust_3: -1629755031
+      militia_gloves_spear_shield_thrust_4: -1149522906
+      militia_gloves_spear_shield_thrust_5: -1881004652
+      militia_gloves_spear_shield_walk_0: 1016355999
+      militia_gloves_spear_shield_walk_1: 800833842
+      militia_gloves_spear_shield_walk_3: -1847305323
+      militia_gloves_spear_shield_walk_4: 1758093887
+      militia_gloves_spear_shield_walk_5: 678300327
+      militia_gloves_spear_shout_0: -1541484196
+      militia_gloves_spear_shout_1: -910634875
+      militia_gloves_spear_shout_2: 155952016
+      militia_gloves_spear_shout_3: -1465974140
+      militia_gloves_spear_shout_4: -188941914
+      militia_gloves_spear_thrust_0: -129436753
+      militia_gloves_spear_thrust_1: -594842371
+      militia_gloves_spear_thrust_2: -1984397723
+      militia_gloves_spear_thrust_3: 1671824765
+      militia_gloves_spear_thrust_4: -718853828
+      militia_gloves_spear_thrust_5: 1191160535
+      militia_gloves_spear_walk_0: -1165513704
+      militia_gloves_spear_walk_1: 1379456810
+      militia_gloves_spear_walk_2: -725620547
+      militia_gloves_spear_walk_3: -1446173170
+      militia_gloves_spear_walk_4: -318934154
+      militia_gloves_staff_attack_0: 1465959212
+      militia_gloves_staff_attack_1: -1314212413
+      militia_gloves_staff_attack_2: 351367686
+      militia_gloves_staff_attack_3: 447300622
+      militia_gloves_staff_attack_4: -1486168806
+      militia_gloves_staff_die_0: -418709130
+      militia_gloves_staff_idle_0: 1204252046
+      militia_gloves_staff_idle_1: -1252272502
+      militia_gloves_staff_idle_2: -1704326970
+      militia_gloves_staff_ready_0: -1059799239
+      militia_gloves_staff_ready_1: 1216137973
+      militia_gloves_staff_ready_2: -1251778510
+      militia_gloves_staff_shout_0: 1418353837
+      militia_gloves_staff_shout_1: 1610527285
+      militia_gloves_staff_shout_2: -1406418056
+      militia_gloves_staff_shout_3: -1066156525
+      militia_gloves_staff_shout_4: 504580234
+      militia_gloves_staff_walk_0: 551386257
+      militia_gloves_staff_walk_1: 1514793370
+      militia_gloves_staff_walk_2: -446380422
+      militia_gloves_staff_walk_3: -252420303
+      militia_gloves_staff_walk_4: -729267606
+      militia_gloves_two_handed_attack_0: 1863360069
+      militia_gloves_two_handed_attack_1: 1014449641
+      militia_gloves_two_handed_attack_2: 1304554798
+      militia_gloves_two_handed_attack_3: 2143983875
+      militia_gloves_two_handed_attack_4: -859123837
+      militia_gloves_two_handed_cast_0: -363173074
+      militia_gloves_two_handed_cast_1: -2110290248
+      militia_gloves_two_handed_cast_10: 1898457398
+      militia_gloves_two_handed_cast_11: -2040361117
+      militia_gloves_two_handed_cast_12: -640543789
+      militia_gloves_two_handed_cast_13: 43329281
+      militia_gloves_two_handed_cast_14: 2021803605
+      militia_gloves_two_handed_cast_15: -1944851824
+      militia_gloves_two_handed_cast_16: -287268254
+      militia_gloves_two_handed_cast_17: -901810982
+      militia_gloves_two_handed_cast_18: 316527938
+      militia_gloves_two_handed_cast_19: 197980338
+      militia_gloves_two_handed_cast_2: 1076526996
+      militia_gloves_two_handed_cast_20: -663401600
+      militia_gloves_two_handed_cast_21: -1337252383
+      militia_gloves_two_handed_cast_22: -367351470
+      militia_gloves_two_handed_cast_23: -135378985
+      militia_gloves_two_handed_cast_24: 1683652356
+      militia_gloves_two_handed_cast_25: -933175126
+      militia_gloves_two_handed_cast_26: -411470906
+      militia_gloves_two_handed_cast_27: -269741037
+      militia_gloves_two_handed_cast_3: -1075826720
+      militia_gloves_two_handed_cast_4: 433152244
+      militia_gloves_two_handed_cast_5: -2044363386
+      militia_gloves_two_handed_cast_6: 789942363
+      militia_gloves_two_handed_cast_7: -622799756
+      militia_gloves_two_handed_cast_8: 1032852526
+      militia_gloves_two_handed_cast_9: 308843377
+      militia_gloves_two_handed_die_0: -1385356979
+      militia_gloves_two_handed_double_0: 1523969651
+      militia_gloves_two_handed_double_1: 1723382637
+      militia_gloves_two_handed_double_10: 1115627830
+      militia_gloves_two_handed_double_11: 1856161894
+      militia_gloves_two_handed_double_12: 1897818689
+      militia_gloves_two_handed_double_13: -134299946
+      militia_gloves_two_handed_double_2: -762084377
+      militia_gloves_two_handed_double_3: 495894647
+      militia_gloves_two_handed_double_4: -870643050
+      militia_gloves_two_handed_double_5: -1745765284
+      militia_gloves_two_handed_double_6: -617210669
+      militia_gloves_two_handed_double_7: -2054280201
+      militia_gloves_two_handed_double_8: -142460491
+      militia_gloves_two_handed_double_9: 311272102
+      militia_gloves_two_handed_heavy_0: -535268993
+      militia_gloves_two_handed_heavy_1: -1571253326
+      militia_gloves_two_handed_heavy_2: -1674341906
+      militia_gloves_two_handed_heavy_3: -1535709479
+      militia_gloves_two_handed_heavy_4: -1222359185
+      militia_gloves_two_handed_heavy_5: 1608755325
+      militia_gloves_two_handed_heavy_6: -377292323
+      militia_gloves_two_handed_idle_0: 1938344090
+      militia_gloves_two_handed_idle_1: -904044488
+      militia_gloves_two_handed_idle_2: 206612783
+      militia_gloves_two_handed_ready_0: 1642453713
+      militia_gloves_two_handed_ready_1: 1137006565
+      militia_gloves_two_handed_ready_2: 1123001051
+      militia_gloves_two_handed_shout_0: -1066622273
+      militia_gloves_two_handed_shout_1: -373178795
+      militia_gloves_two_handed_shout_2: -1872255772
+      militia_gloves_two_handed_shout_3: 1697666421
+      militia_gloves_two_handed_shout_4: -2086072703
+      militia_gloves_two_handed_spin_0: 120647185
+      militia_gloves_two_handed_spin_1: 1286521592
+      militia_gloves_two_handed_spin_2: 951501909
+      militia_gloves_two_handed_spin_3: -805420823
+      militia_gloves_two_handed_spin_4: 2017182395
+      militia_gloves_two_handed_spin_5: -1144991844
+      militia_gloves_two_handed_spin_6: 1476038884
+      militia_gloves_two_handed_sweep_0: 577795619
+      militia_gloves_two_handed_sweep_1: 1286568845
+      militia_gloves_two_handed_sweep_2: 1934746643
+      militia_gloves_two_handed_sweep_3: 640145046
+      militia_gloves_two_handed_sweep_4: -1966258011
+      militia_gloves_two_handed_sweep_5: -797195971
+      militia_gloves_two_handed_sweep_6: -1136317371
+      militia_gloves_two_handed_sweep_7: 204411355
+      militia_gloves_two_handed_walk_0: -93948746
+      militia_gloves_two_handed_walk_1: 129185020
+      militia_gloves_two_handed_walk_2: 1069434856
+      militia_gloves_two_handed_walk_3: -2071038038
+      militia_gloves_two_handed_walk_4: 1813750413
+      militia_gloves_two_handed_walk_5: -1335651095
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

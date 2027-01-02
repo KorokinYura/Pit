@@ -1,0 +1,7722 @@
+fileFormatVersion: 2
+guid: c3b093f8ace32278eb939b237318d767
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: militia_robe_one_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 34
+        y: 247
+        width: 31
+        height: 30
+      alignment: 9
+      pivot: {x: 0.4516129, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 709f826de49d01d670a3131c77ce1f92
+      internalID: 1097701792
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_idle_1
+      rect:
+        serializedVersion: 2
+        x: 67
+        y: 247
+        width: 31
+        height: 30
+      alignment: 9
+      pivot: {x: 0.4516129, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 234045a859c45531e14635b3fc8a89f4
+      internalID: -895044931
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 776
+        y: 152
+        width: 31
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4516129, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 308e89f32d1ed660a58890dea2fde2ec
+      internalID: -1204813009
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_ready_0
+      rect:
+        serializedVersion: 2
+        x: 809
+        y: 152
+        width: 31
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4516129, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1a896ab22bd680c9ca423d980a950619
+      internalID: -2124565470
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_ready_1
+      rect:
+        serializedVersion: 2
+        x: 842
+        y: 152
+        width: 31
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4516129, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5dd8e0e4770d94e88ae327904fad98d2
+      internalID: -417414494
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 924
+        y: 60
+        width: 31
+        height: 28
+      alignment: 9
+      pivot: {x: 0.4516129, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b83a27b6cf2c9a1c4074a7417127f55d
+      internalID: -1220203197
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_walk_0
+      rect:
+        serializedVersion: 2
+        x: 100
+        y: 247
+        width: 31
+        height: 30
+      alignment: 9
+      pivot: {x: 0.4516129, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ea4a3e7c3742057da609e1c0e9978a92
+      internalID: 943993536
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_walk_1
+      rect:
+        serializedVersion: 2
+        x: 587
+        y: 280
+        width: 33
+        height: 30
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.033333335}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d051b8232b6030a37564de682b67d4cc
+      internalID: 320573264
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_walk_2
+      rect:
+        serializedVersion: 2
+        x: 622
+        y: 280
+        width: 33
+        height: 30
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.033333335}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b09c45b05d164e5685b7fd173ce97065
+      internalID: -1234477941
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_walk_3
+      rect:
+        serializedVersion: 2
+        x: 133
+        y: 247
+        width: 31
+        height: 30
+      alignment: 9
+      pivot: {x: 0.4516129, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 13b38c84ff21407d35823d2164668b61
+      internalID: 1005828926
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_walk_4
+      rect:
+        serializedVersion: 2
+        x: 231
+        y: 121
+        width: 30
+        height: 29
+      alignment: 9
+      pivot: {x: 0.46666667, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 27330e93eb30657a12ad01e2087be818
+      internalID: -1940861789
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_walk_5
+      rect:
+        serializedVersion: 2
+        x: 263
+        y: 121
+        width: 30
+        height: 29
+      alignment: 9
+      pivot: {x: 0.46666667, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 61c89d6613c8810a0f4eca9bfcc9da3b
+      internalID: -883157259
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 957
+        y: 60
+        width: 31
+        height: 28
+      alignment: 9
+      pivot: {x: 0.516129, y: 0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ee8b5ad900489bfe1191796b766962fb
+      internalID: 1415146614
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_die_1
+      rect:
+        serializedVersion: 2
+        x: 466
+        y: 320
+        width: 34
+        height: 34
+      alignment: 9
+      pivot: {x: 0.29411766, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 027afb75687f94697ced978528b996d8
+      internalID: -1925593992
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_die_2
+      rect:
+        serializedVersion: 2
+        x: 595
+        y: 247
+        width: 30
+        height: 30
+      alignment: 9
+      pivot: {x: 0.2, y: 0.13333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cb9667b0d4a63e850d88503e0ad6becb
+      internalID: 1192954152
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_die_3
+      rect:
+        serializedVersion: 2
+        x: 902
+        y: 323
+        width: 29
+        height: 31
+      alignment: 9
+      pivot: {x: 0.20689656, y: 0.19354838}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a4fbc636df12f683cf8326777484f15c
+      internalID: 924499616
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 479
+        y: 280
+        width: 34
+        height: 30
+      alignment: 9
+      pivot: {x: 0.47058824, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0cf27edbbb125c0468d1e681a5b5cdca
+      internalID: 207001543
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 534
+        y: 321
+        width: 34
+        height: 33
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 137388153a149229e8e4601ba99ae3c9
+      internalID: 1151076548
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 261
+        y: 184
+        width: 39
+        height: 29
+      alignment: 9
+      pivot: {x: 0.35897437, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9504d57da38325b18ec7fff628bf1f2c
+      internalID: 1895357838
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_attack_3
+      rect:
+        serializedVersion: 2
+        x: 302
+        y: 184
+        width: 39
+        height: 29
+      alignment: 9
+      pivot: {x: 0.35897437, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ea690663cce90a59e28cf5c20be9613b
+      internalID: 659129797
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 329
+        y: 152
+        width: 33
+        height: 29
+      alignment: 9
+      pivot: {x: 0.42424244, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c402bed2076e787b8f28cdaa7789c8ee
+      internalID: -1548329427
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 453
+        y: 29
+        width: 28
+        height: 28
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c7e4fdffbc78208e8ea5e4bd06eb8ae0
+      internalID: -1839638799
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 801
+        y: 121
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5fa43164c90fa14aee0c26c9391bcd14
+      internalID: -1824271920
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 60
+        y: 90
+        width: 27
+        height: 29
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4ae636612a536bdd61cc16a4841da5ac
+      internalID: 675628605
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_cast_3
+      rect:
+        serializedVersion: 2
+        x: 89
+        y: 90
+        width: 27
+        height: 29
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4a3e4e9c7fafb949f761883c5cb7dbd8
+      internalID: 477136252
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_cast_4
+      rect:
+        serializedVersion: 2
+        x: 118
+        y: 90
+        width: 27
+        height: 29
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 10ae56e924b8c5d58c924202f76d4ef6
+      internalID: -1659290860
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 901
+        y: 90
+        width: 26
+        height: 29
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: da7b8ede6406ab88a0acc5ed64a10562
+      internalID: -354764034
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_cast_6
+      rect:
+        serializedVersion: 2
+        x: 929
+        y: 90
+        width: 26
+        height: 29
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 11b0229c0e3e878b8c4df89acbe886c3
+      internalID: -1141760084
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_cast_7
+      rect:
+        serializedVersion: 2
+        x: 147
+        y: 90
+        width: 27
+        height: 29
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e81b153e024c1aa88fc901e65f4674e6
+      internalID: -1157022416
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_cast_8
+      rect:
+        serializedVersion: 2
+        x: 831
+        y: 121
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b4382e552e03bd46368b9c139a80d672
+      internalID: 893089153
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_cast_9
+      rect:
+        serializedVersion: 2
+        x: 861
+        y: 121
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1b69d1120b66d7746dba2dc57a830575
+      internalID: -309150489
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_cast_10
+      rect:
+        serializedVersion: 2
+        x: 891
+        y: 121
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a4469c0fe51e4a5983c789e423ee8eb4
+      internalID: 1973652013
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_cast_11
+      rect:
+        serializedVersion: 2
+        x: 627
+        y: 247
+        width: 30
+        height: 30
+      alignment: 9
+      pivot: {x: 0.43333334, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 684c867b383c49128adf8db9558158d6
+      internalID: -1024697092
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_cast_12
+      rect:
+        serializedVersion: 2
+        x: 659
+        y: 247
+        width: 30
+        height: 30
+      alignment: 9
+      pivot: {x: 0.43333334, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1c67faeffbe382b9c458b5806dc286e4
+      internalID: -1236085862
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_cast_13
+      rect:
+        serializedVersion: 2
+        x: 691
+        y: 247
+        width: 30
+        height: 30
+      alignment: 9
+      pivot: {x: 0.43333334, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1b0cf32d61503d25d4810901728b3c26
+      internalID: -250790657
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_cast_14
+      rect:
+        serializedVersion: 2
+        x: 723
+        y: 247
+        width: 30
+        height: 30
+      alignment: 9
+      pivot: {x: 0.43333334, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1a63a463ee0d8384e12f54b9eea79bbf
+      internalID: 1334269667
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_cast_15
+      rect:
+        serializedVersion: 2
+        x: 755
+        y: 247
+        width: 30
+        height: 30
+      alignment: 9
+      pivot: {x: 0.43333334, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a6fb8bb1436cf0aff9448ce4d6b860eb
+      internalID: 1573442134
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_cast_16
+      rect:
+        serializedVersion: 2
+        x: 787
+        y: 247
+        width: 30
+        height: 30
+      alignment: 9
+      pivot: {x: 0.43333334, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 554ce8104c58508a5096488134c49d20
+      internalID: -80073561
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_cast_17
+      rect:
+        serializedVersion: 2
+        x: 819
+        y: 247
+        width: 30
+        height: 30
+      alignment: 9
+      pivot: {x: 0.43333334, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 62a82dde445245197c3a960eb1ea89c6
+      internalID: 249386623
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_cast_18
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 322
+        width: 30
+        height: 32
+      alignment: 9
+      pivot: {x: 0.43333334, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 73f1ef6b26dd0c5b09bd80cb7a6e9b39
+      internalID: 1307178136
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_cast_19
+      rect:
+        serializedVersion: 2
+        x: 502
+        y: 320
+        width: 30
+        height: 34
+      alignment: 9
+      pivot: {x: 0.43333334, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 14457dc0359737b25a4bcb351cba9340
+      internalID: -1913250533
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_cast_20
+      rect:
+        serializedVersion: 2
+        x: 406
+        y: 319
+        width: 30
+        height: 35
+      alignment: 9
+      pivot: {x: 0.43333334, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cdd854282ddf9d5e7f133dff240f6745
+      internalID: -1916247681
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_cast_21
+      rect:
+        serializedVersion: 2
+        x: 374
+        y: 318
+        width: 30
+        height: 36
+      alignment: 9
+      pivot: {x: 0.43333334, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 904714a1e7fd3116eb5a019d85ceea7b
+      internalID: -906758492
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_cast_22
+      rect:
+        serializedVersion: 2
+        x: 304
+        y: 316
+        width: 30
+        height: 38
+      alignment: 9
+      pivot: {x: 0.43333334, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e5c7f1f262790ced0fbf66d41fe61b58
+      internalID: -455989291
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_cast_23
+      rect:
+        serializedVersion: 2
+        x: 570
+        y: 321
+        width: 32
+        height: 33
+      alignment: 9
+      pivot: {x: 0.375, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f53cb4bb35f83e9c69f1ed5e1c370d61
+      internalID: 2113760400
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_cast_24
+      rect:
+        serializedVersion: 2
+        x: 625
+        y: 184
+        width: 37
+        height: 29
+      alignment: 9
+      pivot: {x: 0.3783784, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ba5fb854d2ddc2990bdb22f8e7119596
+      internalID: 2099100451
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_cast_25
+      rect:
+        serializedVersion: 2
+        x: 149
+        y: 152
+        width: 34
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4117647, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2fe10baf7d80fc62f0e940dd9dc34488
+      internalID: 1151150015
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_cast_26
+      rect:
+        serializedVersion: 2
+        x: 364
+        y: 152
+        width: 33
+        height: 29
+      alignment: 9
+      pivot: {x: 0.42424244, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f1c6cd3af68bbfdb2437fb152e8adcce
+      internalID: -742543387
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 399
+        y: 152
+        width: 33
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5151515, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: af634822cc11f24482bbac32ff848dbd
+      internalID: 623734566
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 166
+        y: 247
+        width: 31
+        height: 30
+      alignment: 9
+      pivot: {x: 0.5483871, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1cfe82ddb5239948933b3de59a1ddd8b
+      internalID: 69096959
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 199
+        y: 247
+        width: 31
+        height: 30
+      alignment: 9
+      pivot: {x: 0.58064514, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f44412b2c31b5fc3c2f125b9909940dd
+      internalID: 229506425
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 875
+        y: 152
+        width: 31
+        height: 29
+      alignment: 9
+      pivot: {x: 0.48387095, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c3ffead84ac93936e6897333f1eeb65f
+      internalID: -238477659
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 38
+        y: 152
+        width: 35
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 167178a37b7ba5d9f42af7b92fc7c2b8
+      internalID: -1855047503
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 135
+        y: 184
+        width: 40
+        height: 29
+      alignment: 9
+      pivot: {x: 0.35, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 71e05cbad3f8abd86ef7e2c112d27c90
+      internalID: -194156701
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 177
+        y: 184
+        width: 40
+        height: 29
+      alignment: 9
+      pivot: {x: 0.35, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 01c5988e05f58f340e590ef6b1993126
+      internalID: -1509592188
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 232
+        y: 247
+        width: 31
+        height: 30
+      alignment: 9
+      pivot: {x: 0.4516129, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4568e52dfdddaf9b690e7dc51104f47d
+      internalID: 2134892224
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 239
+        y: 0
+        width: 35
+        height: 27
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aaa27a98a369ac08d3a054cfe75ccbb6
+      internalID: -636272525
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 176
+        y: 90
+        width: 27
+        height: 29
+      alignment: 9
+      pivot: {x: 0.33333334, y: 0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 01dc81c1b5c17c9b050c2521880f75e9
+      internalID: 2127252970
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 295
+        y: 121
+        width: 30
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 358d174db8f16f2aa7d64dcd0562dabf
+      internalID: 191641204
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 657
+        y: 280
+        width: 33
+        height: 30
+      alignment: 9
+      pivot: {x: 0.6363636, y: 0.033333335}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 10a9def836caf643b50fc75ed41af678
+      internalID: 1510405523
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 964
+        y: 29
+        width: 23
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5217391, y: 0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c6ac1587af84c951c582ee5e3b10c2da
+      internalID: 94401324
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 425
+        y: 184
+        width: 38
+        height: 29
+      alignment: 9
+      pivot: {x: 0.39473686, y: 0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 11f4dfe62ea6cdb8cfce656a20b2e2ad
+      internalID: 1013399705
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_spin_6
+      rect:
+        serializedVersion: 2
+        x: 742
+        y: 184
+        width: 36
+        height: 29
+      alignment: 9
+      pivot: {x: 0.3888889, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 292a9853ea64b55f05e80011e7124c50
+      internalID: 2025999436
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 785
+        y: 60
+        width: 33
+        height: 28
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1b0bc4a70124b7656ecae02f637967be
+      internalID: -927451365
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 315
+        width: 32
+        height: 39
+      alignment: 9
+      pivot: {x: 0.53125, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f92f5bec6f63e6aff13e5af3ac387263
+      internalID: 1787606508
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 313
+        width: 32
+        height: 41
+      alignment: 9
+      pivot: {x: 0.5625, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b62ac1087e194c62a2fd02a7835b3396
+      internalID: -1916532591
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 388
+        y: 60
+        width: 40
+        height: 28
+      alignment: 9
+      pivot: {x: 0.375, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e037617a71785ba6bb0e8b961502a90a
+      internalID: -2125756726
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 506
+        y: 1
+        width: 42
+        height: 26
+      alignment: 9
+      pivot: {x: 0.3809524, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ad8487ef850c3c9caade18aff187e965
+      internalID: 2056529881
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 504
+        y: 152
+        width: 32
+        height: 29
+      alignment: 9
+      pivot: {x: 0.40625, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f496f892cdd8eb863ed05a600f9a4caa
+      internalID: 1294624484
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 538
+        y: 152
+        width: 32
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4375, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9ae2cb9e97e42898392342479cac2719
+      internalID: -965624208
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 343
+        y: 184
+        width: 39
+        height: 29
+      alignment: 9
+      pivot: {x: 0.35897437, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cd79b0e55dea9845d3da1965a96a0ef2
+      internalID: -852096161
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 367
+        y: 280
+        width: 36
+        height: 30
+      alignment: 9
+      pivot: {x: 0.3611111, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2f14e3d711412c7a98c02e5da57f036b
+      internalID: 830847234
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 265
+        y: 247
+        width: 31
+        height: 30
+      alignment: 9
+      pivot: {x: 0.4516129, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6c8c21fda00fbdb4f119cfeae633330e
+      internalID: 1829391002
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_shout_0
+      rect:
+        serializedVersion: 2
+        x: 990
+        y: 60
+        width: 31
+        height: 28
+      alignment: 9
+      pivot: {x: 0.4516129, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e1c6db45c2607ffdf544d6769324bb92
+      internalID: -1759726602
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 515
+        y: 280
+        width: 34
+        height: 30
+      alignment: 9
+      pivot: {x: 0.44117647, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 09c332ce92f1884b4858ff0bf4e65374
+      internalID: -693605804
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 162
+        y: 316
+        width: 34
+        height: 38
+      alignment: 9
+      pivot: {x: 0.47058824, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f7fa3e2ccd4d091a982a8026985adf42
+      internalID: 1021222336
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 234
+        y: 316
+        width: 33
+        height: 38
+      alignment: 9
+      pivot: {x: 0.4848485, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3639b409b67caf32232d34e001a20521
+      internalID: 1426529237
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_shout_4
+      rect:
+        serializedVersion: 2
+        x: 701
+        y: 323
+        width: 34
+        height: 31
+      alignment: 9
+      pivot: {x: 0.4117647, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1a08a81a1b32934f2b9958f4ff9ffaa8
+      internalID: -1111985139
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_block_0
+      rect:
+        serializedVersion: 2
+        x: 327
+        y: 121
+        width: 30
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cf40f65f9c035db105a435596c95594d
+      internalID: 743255038
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_block_1
+      rect:
+        serializedVersion: 2
+        x: 391
+        y: 29
+        width: 29
+        height: 28
+      alignment: 9
+      pivot: {x: 0.51724136, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2964f5b7931c1bca4a8d1103a6e37e37
+      internalID: 1074799282
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_one_handed_block_2
+      rect:
+        serializedVersion: 2
+        x: 908
+        y: 152
+        width: 31
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4516129, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 800e6b28dde537f89ed950b7c9cd1869
+      internalID: 1702570417
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_dual_idle_0
+      rect:
+        serializedVersion: 2
+        x: 727
+        y: 280
+        width: 32
+        height: 30
+      alignment: 9
+      pivot: {x: 0.46875, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2ae450191b70a7f79bb797819434ab72
+      internalID: 843758519
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_dual_idle_1
+      rect:
+        serializedVersion: 2
+        x: 761
+        y: 280
+        width: 32
+        height: 30
+      alignment: 9
+      pivot: {x: 0.46875, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ec1657cd40006c372d29c95012717d4c
+      internalID: 602583360
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_dual_idle_2
+      rect:
+        serializedVersion: 2
+        x: 572
+        y: 152
+        width: 32
+        height: 29
+      alignment: 9
+      pivot: {x: 0.46875, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aaa892289c179fcbd656d08b6e842cda
+      internalID: 1689175015
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_dual_ready_0
+      rect:
+        serializedVersion: 2
+        x: 941
+        y: 152
+        width: 31
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4516129, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 060c023870f631e83abb5f26478d8902
+      internalID: 1158230277
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_dual_ready_1
+      rect:
+        serializedVersion: 2
+        x: 974
+        y: 152
+        width: 31
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4516129, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aac698337c67e283efdddc50a99b5be5
+      internalID: -1111389670
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_dual_ready_2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 29
+        width: 31
+        height: 28
+      alignment: 9
+      pivot: {x: 0.4516129, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ca0158fc00a45905800fbf14f6716f86
+      internalID: -75572778
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_dual_walk_0
+      rect:
+        serializedVersion: 2
+        x: 298
+        y: 247
+        width: 31
+        height: 30
+      alignment: 9
+      pivot: {x: 0.4516129, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a635a30fa31991e02aa79de5a7b7ec5d
+      internalID: 33462818
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_dual_walk_1
+      rect:
+        serializedVersion: 2
+        x: 795
+        y: 280
+        width: 32
+        height: 30
+      alignment: 9
+      pivot: {x: 0.4375, y: 0.033333335}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2f0c3766f5b513c503b913d4768eb139
+      internalID: 1279180444
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_dual_walk_2
+      rect:
+        serializedVersion: 2
+        x: 829
+        y: 280
+        width: 32
+        height: 30
+      alignment: 9
+      pivot: {x: 0.4375, y: 0.033333335}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 71a99c090b41154273ca4687283f956f
+      internalID: 716731048
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_dual_walk_3
+      rect:
+        serializedVersion: 2
+        x: 331
+        y: 247
+        width: 31
+        height: 30
+      alignment: 9
+      pivot: {x: 0.4516129, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ee822e5f29e7482038bb74c205809617
+      internalID: -813039154
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_dual_walk_4
+      rect:
+        serializedVersion: 2
+        x: 359
+        y: 121
+        width: 30
+        height: 29
+      alignment: 9
+      pivot: {x: 0.46666667, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2f7cb48d884097b72879613f745a9d43
+      internalID: 1567132913
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_dual_walk_5
+      rect:
+        serializedVersion: 2
+        x: 391
+        y: 121
+        width: 30
+        height: 29
+      alignment: 9
+      pivot: {x: 0.46666667, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f3e495f00648609e26b3605d20339d90
+      internalID: 461009087
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_dual_die_0
+      rect:
+        serializedVersion: 2
+        x: 890
+        y: 60
+        width: 32
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5, y: 0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8129776671c04872a4614e0b9e8c9653
+      internalID: 1523870060
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_dual_attack_0
+      rect:
+        serializedVersion: 2
+        x: 604
+        y: 322
+        width: 34
+        height: 32
+      alignment: 9
+      pivot: {x: 0.47058824, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 993c5c949000b854069bf300c7685cb1
+      internalID: -1487844529
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_dual_attack_1
+      rect:
+        serializedVersion: 2
+        x: 465
+        y: 184
+        width: 38
+        height: 29
+      alignment: 9
+      pivot: {x: 0.36842105, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9bb27f8df2e70ce319c786c5b112e393
+      internalID: 1890416207
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_dual_attack_2
+      rect:
+        serializedVersion: 2
+        x: 208
+        y: 280
+        width: 39
+        height: 30
+      alignment: 9
+      pivot: {x: 0.41025642, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6ebe0f7db7e95520e7b4ae7c8ea19623
+      internalID: 1678931073
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_dual_attack_3
+      rect:
+        serializedVersion: 2
+        x: 863
+        y: 280
+        width: 32
+        height: 30
+      alignment: 9
+      pivot: {x: 0.5, y: 0.033333335}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 32665fa03861550d57bfe595d665968e
+      internalID: -571737875
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_dual_attack_4
+      rect:
+        serializedVersion: 2
+        x: 806
+        y: 323
+        width: 30
+        height: 31
+      alignment: 9
+      pivot: {x: 0.33333334, y: 0.032258064}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ef106c70802e5073f4f201c9f65a648d
+      internalID: 1735245195
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_dual_attack_5
+      rect:
+        serializedVersion: 2
+        x: 933
+        y: 323
+        width: 29
+        height: 31
+      alignment: 9
+      pivot: {x: 0.3448276, y: 0.032258064}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: daa8368b433e0b107f7313115ae43e88
+      internalID: 530149656
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_dual_attack_6
+      rect:
+        serializedVersion: 2
+        x: 615
+        y: 121
+        width: 29
+        height: 29
+      alignment: 9
+      pivot: {x: 0.41379312, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c773636906fdb338e01a796c4377182e
+      internalID: -1076049556
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_dual_spin_0
+      rect:
+        serializedVersion: 2
+        x: 350
+        y: 0
+        width: 33
+        height: 27
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 08d18c1e58c1332bd7e300a0158c430a
+      internalID: -1727226041
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_dual_spin_1
+      rect:
+        serializedVersion: 2
+        x: 921
+        y: 121
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.32142857, y: 0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0a3023a91b2ea208da7529d7792c1fdc
+      internalID: 1255511815
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_dual_spin_2
+      rect:
+        serializedVersion: 2
+        x: 155
+        y: 215
+        width: 28
+        height: 30
+      alignment: 9
+      pivot: {x: 0.53571427, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 11b23abed81f5c1929f524d76ebbcab8
+      internalID: -106616589
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_dual_spin_3
+      rect:
+        serializedVersion: 2
+        x: 897
+        y: 280
+        width: 32
+        height: 30
+      alignment: 9
+      pivot: {x: 0.625, y: 0.033333335}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4cd83384bc84ff021a49dc2bf1cc4573
+      internalID: -253335470
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_dual_spin_4
+      rect:
+        serializedVersion: 2
+        x: 886
+        y: 29
+        width: 24
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5, y: 0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9734bff8d8464ab49008deb360cfae2f
+      internalID: -1693122568
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_dual_spin_5
+      rect:
+        serializedVersion: 2
+        x: 674
+        y: 60
+        width: 35
+        height: 28
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 71588c9766d88b6b90b26b07b9ca6f2e
+      internalID: -2015589168
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_dual_spin_6
+      rect:
+        serializedVersion: 2
+        x: 780
+        y: 184
+        width: 36
+        height: 29
+      alignment: 9
+      pivot: {x: 0.3888889, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1c89b191d0cdf17fc32a34ce7ec87016
+      internalID: 1872822382
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_dual_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 818
+        y: 184
+        width: 36
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d64e27cd5d61850990e80af40613e7cb
+      internalID: -1098006975
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_dual_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 318
+        width: 36
+        height: 36
+      alignment: 9
+      pivot: {x: 0.5555556, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b5354ccec5461943612f82bb9fe85bca
+      internalID: -794750917
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_dual_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 90
+        y: 315
+        width: 36
+        height: 39
+      alignment: 9
+      pivot: {x: 0.5555556, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 88c23024b9a6a7c3e01b99e48dd67f5a
+      internalID: -2131266217
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_dual_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 289
+        y: 280
+        width: 37
+        height: 30
+      alignment: 9
+      pivot: {x: 0.35135135, y: 0.033333335}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c6e071627c9c6e0c482f158c53a1aad1
+      internalID: 841656910
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_dual_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 505
+        y: 184
+        width: 38
+        height: 29
+      alignment: 9
+      pivot: {x: 0.34210527, y: 0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 97b52fb0a78974f7c1e9a4d9336fe8e4
+      internalID: 1792058970
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_dual_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 423
+        y: 121
+        width: 30
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 102c5554a9e64740cfb05642e28e5be8
+      internalID: 1968376928
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_dual_double_0
+      rect:
+        serializedVersion: 2
+        x: 931
+        y: 280
+        width: 32
+        height: 30
+      alignment: 9
+      pivot: {x: 0.5625, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 82bdd0509fc2792e6d13eb5349cd5aaf
+      internalID: 1422310903
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_dual_double_1
+      rect:
+        serializedVersion: 2
+        x: 75
+        y: 152
+        width: 35
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8ad69e3db67a01ad49645d81640f7c7e
+      internalID: -2082516726
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_dual_double_2
+      rect:
+        serializedVersion: 2
+        x: 219
+        y: 184
+        width: 40
+        height: 29
+      alignment: 9
+      pivot: {x: 0.35, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: edb633c970139493a549afb1fb5dd972
+      internalID: 2017939731
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_dual_double_3
+      rect:
+        serializedVersion: 2
+        x: 405
+        y: 280
+        width: 35
+        height: 30
+      alignment: 9
+      pivot: {x: 0.37142858, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 85e36a9763c0a22fadd049400f66b00f
+      internalID: 1454928799
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_dual_double_4
+      rect:
+        serializedVersion: 2
+        x: 150
+        y: 279
+        width: 27
+        height: 31
+      alignment: 9
+      pivot: {x: 0.4074074, y: 0.032258064}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 28745308d7f2c37bab903601b3b0d791
+      internalID: -2140547839
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_dual_double_5
+      rect:
+        serializedVersion: 2
+        x: 838
+        y: 323
+        width: 30
+        height: 31
+      alignment: 9
+      pivot: {x: 0.33333334, y: 0.032258064}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3d7900ea99519b2bfbc00d523c245a14
+      internalID: -2093156580
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_dual_double_6
+      rect:
+        serializedVersion: 2
+        x: 185
+        y: 215
+        width: 28
+        height: 30
+      alignment: 9
+      pivot: {x: 0.39285713, y: 0.033333335}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 81f254221b43a28aca424755e94db163
+      internalID: -722727641
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_dual_double_7
+      rect:
+        serializedVersion: 2
+        x: 646
+        y: 121
+        width: 29
+        height: 29
+      alignment: 9
+      pivot: {x: 0.41379312, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8ea84bc6fe035210da9c463f65faf00f
+      internalID: 1852504030
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_dual_shout_0
+      rect:
+        serializedVersion: 2
+        x: 33
+        y: 29
+        width: 31
+        height: 28
+      alignment: 9
+      pivot: {x: 0.4516129, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4f06c355410be919d43cf7be98e6cb3e
+      internalID: 1777213328
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_dual_shout_1
+      rect:
+        serializedVersion: 2
+        x: 551
+        y: 280
+        width: 34
+        height: 30
+      alignment: 9
+      pivot: {x: 0.44117647, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d7d1bb2193f6512d7c01347db4590a22
+      internalID: -1478291308
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_dual_shout_2
+      rect:
+        serializedVersion: 2
+        x: 198
+        y: 316
+        width: 34
+        height: 38
+      alignment: 9
+      pivot: {x: 0.47058824, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0e8ed0920fe76837f560b8487dfdbab1
+      internalID: 128971632
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_dual_shout_3
+      rect:
+        serializedVersion: 2
+        x: 269
+        y: 316
+        width: 33
+        height: 38
+      alignment: 9
+      pivot: {x: 0.4848485, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5784c80031a44373c90d469129364c2f
+      internalID: 497892299
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_dual_shout_4
+      rect:
+        serializedVersion: 2
+        x: 737
+        y: 323
+        width: 34
+        height: 31
+      alignment: 9
+      pivot: {x: 0.4117647, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 85b4b24d9bed5be6a36433b4b59abf65
+      internalID: -342292068
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_dual_block_0
+      rect:
+        serializedVersion: 2
+        x: 635
+        y: 60
+        width: 37
+        height: 28
+      alignment: 9
+      pivot: {x: 0.2972973, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0865f5a7ab9963b42609f0cc4c1a8a37
+      internalID: 1752303498
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_dual_block_1
+      rect:
+        serializedVersion: 2
+        x: 820
+        y: 60
+        width: 33
+        height: 28
+      alignment: 9
+      pivot: {x: 0.36363637, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 45e894fb0551894dea43fd56d3fffbe0
+      internalID: 291021493
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_dual_block_2
+      rect:
+        serializedVersion: 2
+        x: 711
+        y: 60
+        width: 35
+        height: 28
+      alignment: 9
+      pivot: {x: 0.31428573, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5f34f269e857f9af097dfb6e884773a4
+      internalID: 2010625176
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_dual_block_3
+      rect:
+        serializedVersion: 2
+        x: 545
+        y: 184
+        width: 38
+        height: 29
+      alignment: 9
+      pivot: {x: 0.36842105, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e9946d68d364ed1f40f5c2c46ffe2610
+      internalID: -1139697825
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_dual_block_4
+      rect:
+        serializedVersion: 2
+        x: 692
+        y: 280
+        width: 33
+        height: 30
+      alignment: 9
+      pivot: {x: 0.42424244, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 97a2c56ad237cc997723e5a4a23fb8eb
+      internalID: -1797233846
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 693
+        y: 215
+        width: 26
+        height: 30
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4232c3a9ea60ce12445c1668819dd3f2
+      internalID: -1366674469
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_idle_1
+      rect:
+        serializedVersion: 2
+        x: 721
+        y: 215
+        width: 26
+        height: 30
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 40cacb16f2cd5ec9e89755e3b68e2751
+      internalID: 763364992
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 957
+        y: 90
+        width: 26
+        height: 29
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d0472a57c2dfded3a84ab773021e888a
+      internalID: -1060690161
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_ready_0
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 59
+        width: 24
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2a125f314a6a13a67aa9701f0b7980b0
+      internalID: -127725684
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_ready_1
+      rect:
+        serializedVersion: 2
+        x: 362
+        y: 59
+        width: 24
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5b53f7acc3c3c9fd8b0cc5cd6c9b5976
+      internalID: -1713612314
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 912
+        y: 29
+        width: 24
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9a5f4d6f282ec2de0126c5ae81787015
+      internalID: 346904444
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_walk_0
+      rect:
+        serializedVersion: 2
+        x: 749
+        y: 215
+        width: 26
+        height: 30
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5832e07056a15de362fdad5b7dd1b1d6
+      internalID: -631611392
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_walk_1
+      rect:
+        serializedVersion: 2
+        x: 945
+        y: 215
+        width: 25
+        height: 30
+      alignment: 9
+      pivot: {x: 0.44, y: 0.033333335}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5a04494c969f4c9b0331257330e64731
+      internalID: -1904678818
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_walk_2
+      rect:
+        serializedVersion: 2
+        x: 972
+        y: 215
+        width: 25
+        height: 30
+      alignment: 9
+      pivot: {x: 0.44, y: 0.033333335}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f4cde7cfeae013db9d6a2828166f6f81
+      internalID: -416022489
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_walk_3
+      rect:
+        serializedVersion: 2
+        x: 777
+        y: 215
+        width: 26
+        height: 30
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3745117296d9c31389a02563d0be0bdc
+      internalID: -52518315
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_walk_4
+      rect:
+        serializedVersion: 2
+        x: 985
+        y: 90
+        width: 26
+        height: 29
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 084c26bb2c122974a69fe04f874aa707
+      internalID: 405851133
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_walk_5
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 59
+        width: 26
+        height: 29
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: be3250ecfd05f76c253c5e55f35e41ee
+      internalID: 1933659097
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 231
+        y: 29
+        width: 30
+        height: 28
+      alignment: 9
+      pivot: {x: 0.53333336, y: 0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 27546578955a76b6c3bd856ddb417d6e
+      internalID: -548977997
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 215
+        y: 215
+        width: 28
+        height: 30
+      alignment: 9
+      pivot: {x: 0.4642857, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c3b2368cb96f99b5a48402a6caddc391
+      internalID: -2033107689
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 947
+        y: 247
+        width: 29
+        height: 30
+      alignment: 9
+      pivot: {x: 0.4827586, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4329506ad44fa09e45d5b0a70fdb7363
+      internalID: 923040746
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 856
+        y: 184
+        width: 36
+        height: 29
+      alignment: 9
+      pivot: {x: 0.3888889, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b572c2182b07d26ce027c64a017d9513
+      internalID: -25215926
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_attack_3
+      rect:
+        serializedVersion: 2
+        x: 442
+        y: 280
+        width: 35
+        height: 30
+      alignment: 9
+      pivot: {x: 0.4, y: 0.033333335}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 392fdcbed8ca0c9c7c1a1686e504e873
+      internalID: -1942439267
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 59
+        width: 26
+        height: 29
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f9688ca40b8ba845140754db252970c6
+      internalID: 377242633
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 573
+        y: 29
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e6c415b44c4f80b7a0cb3223a6b29e57
+      internalID: -1525370124
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 602
+        y: 29
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e2615dabd2c8bd42f26a86fa56cd98af
+      internalID: -1053860791
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 631
+        y: 29
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ba2c7591c6cc8c528026630f25e39957
+      internalID: 340058650
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_cast_3
+      rect:
+        serializedVersion: 2
+        x: 205
+        y: 90
+        width: 27
+        height: 29
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2526da4a0eb1beb16dc14ac8326847df
+      internalID: 1093932838
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_cast_4
+      rect:
+        serializedVersion: 2
+        x: 234
+        y: 90
+        width: 27
+        height: 29
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: be5a5caa7c31d1c6e7433f1ff990c84a
+      internalID: 1649891011
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 263
+        y: 90
+        width: 27
+        height: 29
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8de188099ee4f1e8d4dc158e36d065bc
+      internalID: -840818203
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_cast_6
+      rect:
+        serializedVersion: 2
+        x: 56
+        y: 59
+        width: 26
+        height: 29
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5901ed26e7a0d65de24ae1d88754180b
+      internalID: 1953405376
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_cast_7
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 59
+        width: 26
+        height: 29
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 463c660089530752bcdadf1efd4b15c4
+      internalID: 1674205670
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_cast_8
+      rect:
+        serializedVersion: 2
+        x: 292
+        y: 90
+        width: 27
+        height: 29
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 65df563a9e97df8849e355ff0a9d358f
+      internalID: 1827476630
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_cast_9
+      rect:
+        serializedVersion: 2
+        x: 321
+        y: 90
+        width: 27
+        height: 29
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4e2e4aa243f9866f8a562be28a3ce50b
+      internalID: 504181380
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_cast_10
+      rect:
+        serializedVersion: 2
+        x: 350
+        y: 90
+        width: 27
+        height: 29
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4ee20305912aab9926397723e7d67027
+      internalID: -851133131
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_cast_11
+      rect:
+        serializedVersion: 2
+        x: 245
+        y: 215
+        width: 28
+        height: 30
+      alignment: 9
+      pivot: {x: 0.4642857, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 62e6eb074e584a714c2dc4edd992df6d
+      internalID: -345044010
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_cast_12
+      rect:
+        serializedVersion: 2
+        x: 275
+        y: 215
+        width: 28
+        height: 30
+      alignment: 9
+      pivot: {x: 0.4642857, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 86f9356af20fc39a2e362762b5f53184
+      internalID: -864332842
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_cast_13
+      rect:
+        serializedVersion: 2
+        x: 305
+        y: 215
+        width: 28
+        height: 30
+      alignment: 9
+      pivot: {x: 0.4642857, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b8b027f2731758ed14108c2cd8f09432
+      internalID: 1575225647
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_cast_14
+      rect:
+        serializedVersion: 2
+        x: 335
+        y: 215
+        width: 28
+        height: 30
+      alignment: 9
+      pivot: {x: 0.4642857, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 37d36758316e58379a5808f87d6d9443
+      internalID: 1075503848
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_cast_15
+      rect:
+        serializedVersion: 2
+        x: 365
+        y: 215
+        width: 28
+        height: 30
+      alignment: 9
+      pivot: {x: 0.4642857, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 16f9ae4d8edbf2f5a8d7abdfe66503e1
+      internalID: 1759981972
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_cast_16
+      rect:
+        serializedVersion: 2
+        x: 395
+        y: 215
+        width: 28
+        height: 30
+      alignment: 9
+      pivot: {x: 0.4642857, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 200c8848d2ef83c9ae6bb426b0a03dcf
+      internalID: 21432691
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_cast_17
+      rect:
+        serializedVersion: 2
+        x: 425
+        y: 215
+        width: 28
+        height: 30
+      alignment: 9
+      pivot: {x: 0.4642857, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dafd6b1e0a7d66dd6bdd85f5d6bd87ab
+      internalID: 1139431397
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_cast_18
+      rect:
+        serializedVersion: 2
+        x: 455
+        y: 215
+        width: 28
+        height: 30
+      alignment: 9
+      pivot: {x: 0.4642857, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 24c868860040767293ea1113e9c1f987
+      internalID: -107047222
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_cast_19
+      rect:
+        serializedVersion: 2
+        x: 485
+        y: 215
+        width: 28
+        height: 30
+      alignment: 9
+      pivot: {x: 0.4642857, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 24c13e218b8edb6e559b69bcd1583466
+      internalID: 142939640
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_cast_20
+      rect:
+        serializedVersion: 2
+        x: 964
+        y: 323
+        width: 28
+        height: 31
+      alignment: 9
+      pivot: {x: 0.4642857, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e973fcba7b94d9d8628b823171b66921
+      internalID: -1781381466
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_cast_21
+      rect:
+        serializedVersion: 2
+        x: 179
+        y: 279
+        width: 27
+        height: 31
+      alignment: 9
+      pivot: {x: 0.4814815, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 600fd87cca6224d498ccbf5deeeba4c3
+      internalID: 2088978863
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_cast_22
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 322
+        width: 27
+        height: 32
+      alignment: 9
+      pivot: {x: 0.4814815, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bc0e0580d42b6219cad62539e68b86b6
+      internalID: 1286535990
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_cast_23
+      rect:
+        serializedVersion: 2
+        x: 978
+        y: 247
+        width: 29
+        height: 30
+      alignment: 9
+      pivot: {x: 0.41379312, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 81c58b2387f9c3e9e2507d8a6e569a9a
+      internalID: -68557347
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_cast_24
+      rect:
+        serializedVersion: 2
+        x: 434
+        y: 152
+        width: 33
+        height: 29
+      alignment: 9
+      pivot: {x: 0.42424244, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c2473f291ac66c1f74327adb6e31049e
+      internalID: 127717273
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_cast_25
+      rect:
+        serializedVersion: 2
+        x: 469
+        y: 152
+        width: 33
+        height: 29
+      alignment: 9
+      pivot: {x: 0.42424244, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bba407d88198e5c90ae8f16813f985f6
+      internalID: 1818522893
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_cast_26
+      rect:
+        serializedVersion: 2
+        x: 455
+        y: 121
+        width: 30
+        height: 29
+      alignment: 9
+      pivot: {x: 0.43333334, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 599388c64aaca7c36f7ee5aa0b42087a
+      internalID: -845908154
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_cast_27
+      rect:
+        serializedVersion: 2
+        x: 635
+        y: 215
+        width: 27
+        height: 30
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c9111df6c090a644f8b7819f9455c1bf
+      internalID: -32146714
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 59
+        width: 26
+        height: 29
+      alignment: 9
+      pivot: {x: 0.53846157, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7fa5f01cdc15375bcdd8a7f7e5078392
+      internalID: 1934624771
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 140
+        y: 59
+        width: 26
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5769231, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 12ccc14b0b683655a7d62bf30c3b3fda
+      internalID: -1166041398
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 59
+        width: 26
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5769231, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bfcaeee2ee5436d04b15129d5dc69c4b
+      internalID: 979398862
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 379
+        y: 90
+        width: 27
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4814815, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cdfc3a025b3df36e01b388f79eac84ac
+      internalID: -2014403017
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 606
+        y: 152
+        width: 32
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4375, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b378896c41d137c782838dd405ad3a92
+      internalID: 950315996
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 894
+        y: 184
+        width: 36
+        height: 29
+      alignment: 9
+      pivot: {x: 0.3888889, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3b86f66f69db6336cbcc113c54f38b5b
+      internalID: -938086908
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 185
+        y: 152
+        width: 34
+        height: 29
+      alignment: 9
+      pivot: {x: 0.38235295, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9aaf3c68f996b8a483c035817d7aa3b1
+      internalID: -1594119748
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 999
+        y: 215
+        width: 25
+        height: 30
+      alignment: 9
+      pivot: {x: 0.48, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c146853d08729decf42f1b1bc6cff6e2
+      internalID: -1196445375
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 385
+        y: 0
+        width: 29
+        height: 27
+      alignment: 9
+      pivot: {x: 0.4827586, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 458e3eac312d1260d86147947cc5cd8e
+      internalID: 200294740
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 90
+        width: 27
+        height: 29
+      alignment: 9
+      pivot: {x: 0.33333334, y: 0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1876fe47580bea753271284d8b2d77f0
+      internalID: 1745598826
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 437
+        y: 90
+        width: 27
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5185185, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4dcf5dda358492298f55575b7a38e188
+      internalID: 58693682
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 364
+        y: 247
+        width: 31
+        height: 30
+      alignment: 9
+      pivot: {x: 0.6451613, y: 0.033333335}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2c2a2059e104ce434c25a0e3765b2dd3
+      internalID: -170477505
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 989
+        y: 29
+        width: 22
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5, y: 0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 205f2e55dbd82d96bd3cafbb314c800d
+      internalID: -1248933989
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 487
+        y: 121
+        width: 30
+        height: 29
+      alignment: 9
+      pivot: {x: 0.46666667, y: 0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9460f46d8d63635d8d6bd325ad56a9e8
+      internalID: 290314854
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_spin_6
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 121
+        width: 31
+        height: 29
+      alignment: 9
+      pivot: {x: 0.41935483, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 15d23670491830c7586cc7b0ebffffc6
+      internalID: 599601398
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 832
+        y: 29
+        width: 25
+        height: 28
+      alignment: 9
+      pivot: {x: 0.48, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2444afe2e0844d983849e530ee441d7e
+      internalID: -1335198703
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 312
+        width: 26
+        height: 42
+      alignment: 9
+      pivot: {x: 0.53846157, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0dd0222e9f3e7bb9f797ab006790f139
+      internalID: 1021612897
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 62
+        y: 313
+        width: 26
+        height: 41
+      alignment: 9
+      pivot: {x: 0.5769231, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4d167726baf4e7d989cd0916faba150f
+      internalID: -1760331800
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 555
+        y: 60
+        width: 38
+        height: 28
+      alignment: 9
+      pivot: {x: 0.39473686, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 209d0cfa31b02a5a6432a3401b8d9b30
+      internalID: -1820621281
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 42
+        y: 0
+        width: 38
+        height: 27
+      alignment: 9
+      pivot: {x: 0.39473686, y: 0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 06bda7c9ffb41af57d29741ec205c3a1
+      internalID: -2086502705
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 82
+        y: 0
+        width: 38
+        height: 27
+      alignment: 9
+      pivot: {x: 0.39473686, y: 0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b6d6a7567a49bb503d0bf20fef7e0603
+      internalID: 1878376169
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_heavy_6
+      rect:
+        serializedVersion: 2
+        x: 196
+        y: 59
+        width: 26
+        height: 29
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bad06c1efa68e98e18be44fee157b773
+      internalID: -212623287
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_double_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 215
+        width: 29
+        height: 30
+      alignment: 9
+      pivot: {x: 0.44827586, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 11d728788e47f4c30ae47bbacd5a0d2d
+      internalID: 536561626
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_double_1
+      rect:
+        serializedVersion: 2
+        x: 438
+        y: 319
+        width: 26
+        height: 35
+      alignment: 9
+      pivot: {x: 0.53846157, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 26a56774885f8d9fb0b02155449e114a
+      internalID: -1787325203
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_double_2
+      rect:
+        serializedVersion: 2
+        x: 31
+        y: 215
+        width: 29
+        height: 30
+      alignment: 9
+      pivot: {x: 0.44827586, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 03eaaea7070f628660b7ee7ad3c6e167
+      internalID: -1590141315
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_double_3
+      rect:
+        serializedVersion: 2
+        x: 932
+        y: 184
+        width: 36
+        height: 29
+      alignment: 9
+      pivot: {x: 0.3888889, y: 0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9043db452d69a3873d2b21856f782d50
+      internalID: 516346279
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 276
+        y: 0
+        width: 35
+        height: 27
+      alignment: 9
+      pivot: {x: 0.4, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d5bcca946a0bbe8ea6a5a8ea681e6bc3
+      internalID: -1810971219
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 519
+        y: 121
+        width: 30
+        height: 29
+      alignment: 9
+      pivot: {x: 0.46666667, y: 0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8e00ed3551a22dfb00b4e5435e198119
+      internalID: -1930845834
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 859
+        y: 29
+        width: 25
+        height: 28
+      alignment: 9
+      pivot: {x: 0.48, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0351992b0d820b734530fadd9ce8c6ef
+      internalID: -325322483
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 422
+        y: 29
+        width: 29
+        height: 28
+      alignment: 9
+      pivot: {x: 0.55172414, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1b137d9c95540268aaf2f91b83950b8a
+      internalID: 659948305
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_double_8
+      rect:
+        serializedVersion: 2
+        x: 677
+        y: 121
+        width: 29
+        height: 29
+      alignment: 9
+      pivot: {x: 0.55172414, y: 0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bbdf9abd53fb5f61367428ae1283409a
+      internalID: -912926621
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_double_9
+      rect:
+        serializedVersion: 2
+        x: 66
+        y: 29
+        width: 31
+        height: 28
+      alignment: 9
+      pivot: {x: 0.4516129, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 535bae0c8b13e869b655742c7e5250a3
+      internalID: -974031203
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_double_10
+      rect:
+        serializedVersion: 2
+        x: 430
+        y: 60
+        width: 40
+        height: 28
+      alignment: 9
+      pivot: {x: 0.375, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ab7bf2feab8e057b036491844ad539a0
+      internalID: 452844024
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_double_11
+      rect:
+        serializedVersion: 2
+        x: 472
+        y: 60
+        width: 40
+        height: 28
+      alignment: 9
+      pivot: {x: 0.375, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b22159e06932a978ad04f09db34f3c83
+      internalID: 1261674893
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_double_12
+      rect:
+        serializedVersion: 2
+        x: 551
+        y: 121
+        width: 30
+        height: 29
+      alignment: 9
+      pivot: {x: 0.43333334, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3d5f991d115190258a15c7483e4e3b36
+      internalID: 268860537
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_double_13
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 183
+        width: 25
+        height: 30
+      alignment: 9
+      pivot: {x: 0.48, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 246c5d337b6cd3b43daf23622a546e4a
+      internalID: 1337670241
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_shout_0
+      rect:
+        serializedVersion: 2
+        x: 938
+        y: 29
+        width: 24
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: febdefedd37ca47096f73a2b304dbbd4
+      internalID: 1921198475
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 466
+        y: 90
+        width: 27
+        height: 29
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2ce360a5053b48c5dafbda6c0e316f85
+      internalID: 1611938259
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 994
+        y: 323
+        width: 28
+        height: 31
+      alignment: 9
+      pivot: {x: 0.4642857, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 05b7765f31f15ed65c47eba5e825e3a7
+      internalID: 657643105
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 279
+        width: 28
+        height: 31
+      alignment: 9
+      pivot: {x: 0.4642857, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 86a2ea9405ad2132d53d7e6dc0b04a0f
+      internalID: 1941650009
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_two_handed_shout_4
+      rect:
+        serializedVersion: 2
+        x: 495
+        y: 90
+        width: 27
+        height: 29
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d39c736bf85d08da1d7f35e79c3424fe
+      internalID: -69037657
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_idle_0
+      rect:
+        serializedVersion: 2
+        x: 851
+        y: 247
+        width: 30
+        height: 30
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dc0d65b17458b24fdb258d134a28445b
+      internalID: 649557466
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_idle_1
+      rect:
+        serializedVersion: 2
+        x: 62
+        y: 215
+        width: 29
+        height: 30
+      alignment: 9
+      pivot: {x: 0.51724136, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f9391342db9bd27b96174b0dbd39deff
+      internalID: 6597930
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_idle_2
+      rect:
+        serializedVersion: 2
+        x: 583
+        y: 121
+        width: 30
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 292175709b338626fadb352595608fca
+      internalID: 944259688
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_ready_0
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 59
+        width: 26
+        height: 29
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8d1091f732a652c09d2383f9414ef3c0
+      internalID: 751087828
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_ready_1
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 59
+        width: 26
+        height: 29
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 01b6be491fc7386a47500826fad96ace
+      internalID: -143177375
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_ready_2
+      rect:
+        serializedVersion: 2
+        x: 776
+        y: 29
+        width: 26
+        height: 28
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5e59276170654c08c3ac9737b26700a5
+      internalID: -1464835558
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_walk_0
+      rect:
+        serializedVersion: 2
+        x: 805
+        y: 215
+        width: 26
+        height: 30
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 33c729b5fa7cb2a7d2df85cabd901bcf
+      internalID: 129429067
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_walk_1
+      rect:
+        serializedVersion: 2
+        x: 27
+        y: 183
+        width: 25
+        height: 30
+      alignment: 9
+      pivot: {x: 0.44, y: 0.033333335}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3df4ee12c4f1061753efebab64efc50a
+      internalID: 258275287
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_walk_2
+      rect:
+        serializedVersion: 2
+        x: 54
+        y: 183
+        width: 25
+        height: 30
+      alignment: 9
+      pivot: {x: 0.44, y: 0.033333335}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 321539a57c29e14e7729a59c2e33e942
+      internalID: 900599486
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_walk_3
+      rect:
+        serializedVersion: 2
+        x: 833
+        y: 215
+        width: 26
+        height: 30
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d2960ca8635bdb8b5d97dad3f5c19660
+      internalID: 221737281
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_walk_4
+      rect:
+        serializedVersion: 2
+        x: 280
+        y: 59
+        width: 26
+        height: 29
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 29d7d4e7db6d5b3b25769c504e48bf68
+      internalID: 246856813
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_walk_5
+      rect:
+        serializedVersion: 2
+        x: 308
+        y: 59
+        width: 26
+        height: 29
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f3897d972705e28b74b5f84b301121ba
+      internalID: -1182563681
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_die_0
+      rect:
+        serializedVersion: 2
+        x: 263
+        y: 29
+        width: 30
+        height: 28
+      alignment: 9
+      pivot: {x: 0.53333336, y: 0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d1738fac8e295dca7fddcc53850753bb
+      internalID: 1594509423
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_attack_0
+      rect:
+        serializedVersion: 2
+        x: 515
+        y: 215
+        width: 28
+        height: 30
+      alignment: 9
+      pivot: {x: 0.5714286, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8de71a1204dc342c3f7c8fb4f575ea39
+      internalID: 26268085
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_attack_1
+      rect:
+        serializedVersion: 2
+        x: 861
+        y: 215
+        width: 26
+        height: 30
+      alignment: 9
+      pivot: {x: 0.53846157, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 222720cee1247fa445785bfe0a31ebf8
+      internalID: -494452292
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_attack_2
+      rect:
+        serializedVersion: 2
+        x: 328
+        y: 280
+        width: 37
+        height: 30
+      alignment: 9
+      pivot: {x: 0.3783784, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f7cb0f29490bd96a588d45e5c762a575
+      internalID: 1835597826
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_attack_3
+      rect:
+        serializedVersion: 2
+        x: 970
+        y: 184
+        width: 36
+        height: 29
+      alignment: 9
+      pivot: {x: 0.3888889, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3bd3646afc91b399842c042075ab2668
+      internalID: 1423417122
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_attack_4
+      rect:
+        serializedVersion: 2
+        x: 524
+        y: 90
+        width: 27
+        height: 29
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9319785d4cc458421a7d0f4b23ad5de0
+      internalID: -1534188514
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_thrust_0
+      rect:
+        serializedVersion: 2
+        x: 483
+        y: 29
+        width: 28
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5714286, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bb93ca36a74673f4da978c69d3a9ecc8
+      internalID: -665307107
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_thrust_1
+      rect:
+        serializedVersion: 2
+        x: 478
+        y: 0
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.53846157, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0799193d0af694f7c63dcec2c42cf3dc
+      internalID: 1828763161
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_thrust_2
+      rect:
+        serializedVersion: 2
+        x: 660
+        y: 29
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5555556, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4e433e51099fb76fff9435b79d141b41
+      internalID: -2129074427
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_thrust_3
+      rect:
+        serializedVersion: 2
+        x: 514
+        y: 60
+        width: 39
+        height: 28
+      alignment: 9
+      pivot: {x: 0.3846154, y: 0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 604c5dfd322e9bc76b57425e130d8932
+      internalID: 1928236674
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_thrust_4
+      rect:
+        serializedVersion: 2
+        x: 595
+        y: 60
+        width: 38
+        height: 28
+      alignment: 9
+      pivot: {x: 0.39473686, y: 0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 131af74d03ba07ba304849d265ce9358
+      internalID: -405894452
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_thrust_5
+      rect:
+        serializedVersion: 2
+        x: 951
+        y: 121
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4642857, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6ba00e156a95042ffb5c1fd9b6d060d4
+      internalID: -379519775
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_shout_0
+      rect:
+        serializedVersion: 2
+        x: 804
+        y: 29
+        width: 26
+        height: 28
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aca5ae9ab57644f09dde01b97e07b3e7
+      internalID: -1983726878
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_shout_1
+      rect:
+        serializedVersion: 2
+        x: 553
+        y: 90
+        width: 27
+        height: 29
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bd332f70646ee2c64cddb44cff082d92
+      internalID: 1851373837
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_shout_2
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 279
+        width: 28
+        height: 31
+      alignment: 9
+      pivot: {x: 0.4642857, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 50f3588325a123d90a835abbe3e83218
+      internalID: -1341756200
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_shout_3
+      rect:
+        serializedVersion: 2
+        x: 60
+        y: 279
+        width: 28
+        height: 31
+      alignment: 9
+      pivot: {x: 0.4642857, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 84d5f341ee219c639c2cb0adf75a0d7d
+      internalID: -1025906044
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_shout_4
+      rect:
+        serializedVersion: 2
+        x: 582
+        y: 90
+        width: 27
+        height: 29
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7aa8a4f3d3f78388af655b267f1fa566
+      internalID: 1144899473
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_shield_idle_0
+      rect:
+        serializedVersion: 2
+        x: 93
+        y: 215
+        width: 29
+        height: 30
+      alignment: 9
+      pivot: {x: 0.4827586, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 19d5070bbecd02325d481bbdb53a0b3a
+      internalID: -1259520843
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_shield_idle_1
+      rect:
+        serializedVersion: 2
+        x: 545
+        y: 215
+        width: 28
+        height: 30
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e2469d8fe1b1bf4276a0102308432345
+      internalID: -721511315
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_shield_idle_2
+      rect:
+        serializedVersion: 2
+        x: 708
+        y: 121
+        width: 29
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4827586, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dcef7276b529ebe7d9e5bac62fde2ccb
+      internalID: 1895120273
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_shield_ready_0
+      rect:
+        serializedVersion: 2
+        x: 981
+        y: 121
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e014d8e34e399c8358e529666d0269f6
+      internalID: -1200955006
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_shield_ready_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 90
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 19ede8c8259bc4282ef7643c96326fe3
+      internalID: -914016029
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_shield_ready_2
+      rect:
+        serializedVersion: 2
+        x: 513
+        y: 29
+        width: 28
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c43178953f878ba4666838439f850974
+      internalID: -1706734884
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_shield_walk_0
+      rect:
+        serializedVersion: 2
+        x: 575
+        y: 215
+        width: 28
+        height: 30
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2141272fce5305631e1a111880009061
+      internalID: -1371627959
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_shield_walk_1
+      rect:
+        serializedVersion: 2
+        x: 883
+        y: 247
+        width: 30
+        height: 30
+      alignment: 9
+      pivot: {x: 0.5, y: 0.033333335}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b9ab210eeedf1bb9ac3f02ae57f2e751
+      internalID: 20691355
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_shield_walk_2
+      rect:
+        serializedVersion: 2
+        x: 915
+        y: 247
+        width: 30
+        height: 30
+      alignment: 9
+      pivot: {x: 0.5, y: 0.033333335}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 523be8c43c17719a51ef29e3052d246e
+      internalID: 477747548
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_shield_walk_3
+      rect:
+        serializedVersion: 2
+        x: 605
+        y: 215
+        width: 28
+        height: 30
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4a87bd9ad252c7b72112a4895e32198e
+      internalID: -2000381116
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_shield_walk_4
+      rect:
+        serializedVersion: 2
+        x: 611
+        y: 90
+        width: 27
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5185185, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c6a97c65646ef1b70f3dc5202d2f21c1
+      internalID: 362006457
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_shield_walk_5
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 90
+        width: 27
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5185185, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9bfb5d8967295c976a76cb61804290ca
+      internalID: -877299481
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_shield_die_0
+      rect:
+        serializedVersion: 2
+        x: 295
+        y: 29
+        width: 30
+        height: 28
+      alignment: 9
+      pivot: {x: 0.53333336, y: 0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 16eed4dc0996b2278c307f496b4e7e24
+      internalID: -941675140
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_shield_attack_0
+      rect:
+        serializedVersion: 2
+        x: 397
+        y: 247
+        width: 31
+        height: 30
+      alignment: 9
+      pivot: {x: 0.516129, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fb186ef2e1b474575c1c879688c05624
+      internalID: -539075516
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_shield_attack_1
+      rect:
+        serializedVersion: 2
+        x: 739
+        y: 121
+        width: 29
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5862069, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: da0c62c5091495b8ebfc3c0f42d738ba
+      internalID: 367943210
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_shield_attack_2
+      rect:
+        serializedVersion: 2
+        x: 664
+        y: 184
+        width: 37
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4054054, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6197553289c80de1e216bd7aa1aa6cd0
+      internalID: 2019800363
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_shield_attack_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 152
+        width: 36
+        height: 29
+      alignment: 9
+      pivot: {x: 0.41666666, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ec03b693c39edcbca94c6d1a9003c0f0
+      internalID: 599772030
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_shield_attack_4
+      rect:
+        serializedVersion: 2
+        x: 33
+        y: 121
+        width: 31
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4516129, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e0626d2cdf6bfb674d0faed1ea05c544
+      internalID: -419415988
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_shield_bash_0
+      rect:
+        serializedVersion: 2
+        x: 99
+        y: 29
+        width: 31
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5483871, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b9d402e6e9142255f889a8a71b6b4dab
+      internalID: -632555341
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_shield_bash_1
+      rect:
+        serializedVersion: 2
+        x: 855
+        y: 60
+        width: 33
+        height: 28
+      alignment: 9
+      pivot: {x: 0.57575756, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4fdff284ac08a3b3d8e43d538df14315
+      internalID: -784736117
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_shield_bash_2
+      rect:
+        serializedVersion: 2
+        x: 870
+        y: 323
+        width: 30
+        height: 31
+      alignment: 9
+      pivot: {x: 0.36666667, y: 0.032258064}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b24b5e01d9cb4dd935ccada71aff66ac
+      internalID: 537419875
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_shield_bash_3
+      rect:
+        serializedVersion: 2
+        x: 773
+        y: 323
+        width: 31
+        height: 31
+      alignment: 9
+      pivot: {x: 0.3548387, y: 0.032258064}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4e8153fd1039d81c13b97bdaeecb0426
+      internalID: -1798365261
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_shield_bash_4
+      rect:
+        serializedVersion: 2
+        x: 770
+        y: 121
+        width: 29
+        height: 29
+      alignment: 9
+      pivot: {x: 0.41379312, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0853108da45adc4eac02062b2ce708ed
+      internalID: 1699803762
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_shield_thrust_0
+      rect:
+        serializedVersion: 2
+        x: 327
+        y: 29
+        width: 30
+        height: 28
+      alignment: 9
+      pivot: {x: 0.46666667, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6b07fc2783e6ba14049339a4d6bd08d6
+      internalID: -315434026
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_shield_thrust_1
+      rect:
+        serializedVersion: 2
+        x: 416
+        y: 0
+        width: 29
+        height: 27
+      alignment: 9
+      pivot: {x: 0.55172414, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2cbf7d87aad9cc28cf3644c5640dfd52
+      internalID: -2095847163
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_shield_thrust_2
+      rect:
+        serializedVersion: 2
+        x: 447
+        y: 0
+        width: 29
+        height: 27
+      alignment: 9
+      pivot: {x: 0.55172414, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 493206defffa6a482908c0ddee4f79f9
+      internalID: 1818893479
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_shield_thrust_3
+      rect:
+        serializedVersion: 2
+        x: 122
+        y: 0
+        width: 38
+        height: 27
+      alignment: 9
+      pivot: {x: 0.39473686, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a8b24d6c2275fb1cc5d276fe84718be9
+      internalID: 320016679
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_shield_thrust_4
+      rect:
+        serializedVersion: 2
+        x: 162
+        y: 0
+        width: 37
+        height: 27
+      alignment: 9
+      pivot: {x: 0.4054054, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 33c3e727dc93fcd50ea7b3b8687ca6f7
+      internalID: -1836302819
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_shield_thrust_5
+      rect:
+        serializedVersion: 2
+        x: 66
+        y: 121
+        width: 31
+        height: 29
+      alignment: 9
+      pivot: {x: 0.41935483, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6cf64f7b050202042e237e970eeafc7f
+      internalID: 1291891200
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_shield_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 152
+        width: 32
+        height: 29
+      alignment: 9
+      pivot: {x: 0.53125, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bb32e2a28fb851e46915c74116cec4a6
+      internalID: 915547348
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_shield_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 430
+        y: 247
+        width: 31
+        height: 30
+      alignment: 9
+      pivot: {x: 0.58064514, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bfa270b868f523de8eb069d52a77f5d4
+      internalID: 398544368
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_shield_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 463
+        y: 247
+        width: 31
+        height: 30
+      alignment: 9
+      pivot: {x: 0.58064514, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8949635003f5426938f1afafc242aad7
+      internalID: 618628952
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_shield_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 99
+        y: 121
+        width: 31
+        height: 29
+      alignment: 9
+      pivot: {x: 0.516129, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 71c4eb0742b7bd58b75f5a5c7eb339aa
+      internalID: -92439691
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_shield_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 221
+        y: 152
+        width: 34
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4117647, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8bea508ea2dddecf9e01bc7153586c49
+      internalID: -1220209911
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_shield_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 184
+        width: 39
+        height: 29
+      alignment: 9
+      pivot: {x: 0.3846154, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ff9897da382fe3fbf12f1a2fd9c79a44
+      internalID: -2128991972
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_shield_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 249
+        y: 280
+        width: 38
+        height: 30
+      alignment: 9
+      pivot: {x: 0.36842105, y: 0.033333335}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 14ce12c59ab05af6db6993007b48c4f7
+      internalID: -17902135
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_shield_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 496
+        y: 247
+        width: 31
+        height: 30
+      alignment: 9
+      pivot: {x: 0.4516129, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 00a48a32a0e09a7328482b60744a6f21
+      internalID: -1575120039
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_shield_shout_0
+      rect:
+        serializedVersion: 2
+        x: 543
+        y: 29
+        width: 28
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6ff73ff619b598fdae1e4fb9dd808dbd
+      internalID: 1996363954
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_shield_block_0
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 90
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 796b8eee9c0ed3d917016a9e6498f006
+      internalID: 1423364230
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_shield_block_1
+      rect:
+        serializedVersion: 2
+        x: 689
+        y: 29
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5555556, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ba1dc3bce8885cec420280cf2bf334ba
+      internalID: 671132949
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_spear_shield_block_2
+      rect:
+        serializedVersion: 2
+        x: 669
+        y: 90
+        width: 27
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5185185, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 17ddcfa8ee9cceba52553180d9800ae1
+      internalID: 1627854904
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_bow_idle_0
+      rect:
+        serializedVersion: 2
+        x: 965
+        y: 280
+        width: 32
+        height: 30
+      alignment: 9
+      pivot: {x: 0.46875, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d9e8bc694cfa6c480531ccabd5f3b035
+      internalID: 184754057
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_bow_idle_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 247
+        width: 32
+        height: 30
+      alignment: 9
+      pivot: {x: 0.46875, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a68fedee6337c1b915753fafae09cd51
+      internalID: -513689166
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_bow_idle_2
+      rect:
+        serializedVersion: 2
+        x: 674
+        y: 152
+        width: 32
+        height: 29
+      alignment: 9
+      pivot: {x: 0.46875, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5b76d3035ea2359fc48a233fa5c0143d
+      internalID: -2107072719
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_bow_ready_0
+      rect:
+        serializedVersion: 2
+        x: 708
+        y: 152
+        width: 32
+        height: 29
+      alignment: 9
+      pivot: {x: 0.375, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 611abd2a1e8dccebedcc471afe304680
+      internalID: -1069984356
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_bow_ready_1
+      rect:
+        serializedVersion: 2
+        x: 132
+        y: 121
+        width: 31
+        height: 29
+      alignment: 9
+      pivot: {x: 0.38709676, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 860a7e09fcbae31f44186a8b1ada9828
+      internalID: -928067545
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_bow_ready_2
+      rect:
+        serializedVersion: 2
+        x: 359
+        y: 29
+        width: 30
+        height: 28
+      alignment: 9
+      pivot: {x: 0.4, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1381aebf1487c8f2b235e17f5826c988
+      internalID: 1605094515
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_bow_die_0
+      rect:
+        serializedVersion: 2
+        x: 132
+        y: 29
+        width: 31
+        height: 28
+      alignment: 9
+      pivot: {x: 0.516129, y: 0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8cdc6e381dcc1fada33846be785ad9ea
+      internalID: -704321222
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_bow_attack_0
+      rect:
+        serializedVersion: 2
+        x: 165
+        y: 121
+        width: 31
+        height: 29
+      alignment: 9
+      pivot: {x: 0.38709676, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 03c35f0c3ba0c3ba33a65d6be6a79624
+      internalID: 525665313
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_bow_attack_1
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 152
+        width: 35
+        height: 29
+      alignment: 9
+      pivot: {x: 0.37142858, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 08496d4e39010d611b82b1922be1cf25
+      internalID: 2144443422
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_bow_attack_2
+      rect:
+        serializedVersion: 2
+        x: 585
+        y: 184
+        width: 38
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4473684, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6e67857002c794590a463af79fe82c0c
+      internalID: 1755942654
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_bow_attack_3
+      rect:
+        serializedVersion: 2
+        x: 703
+        y: 184
+        width: 37
+        height: 29
+      alignment: 9
+      pivot: {x: 0.43243244, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 28217b906018bc6df4e76618259c2e67
+      internalID: 763844354
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_bow_attack_4
+      rect:
+        serializedVersion: 2
+        x: 742
+        y: 152
+        width: 32
+        height: 29
+      alignment: 9
+      pivot: {x: 0.46875, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2dfa53df68f1893a4e4177443e165fd1
+      internalID: 77495965
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_bow_power_shot_0
+      rect:
+        serializedVersion: 2
+        x: 165
+        y: 29
+        width: 31
+        height: 28
+      alignment: 9
+      pivot: {x: 0.38709676, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 33c909458603345d0beccf7e474f2101
+      internalID: 1528610304
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_bow_power_shot_1
+      rect:
+        serializedVersion: 2
+        x: 550
+        y: 1
+        width: 36
+        height: 26
+      alignment: 9
+      pivot: {x: 0.41666666, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5f1e8ef7a3e515999dd3c14380575ed7
+      internalID: -21839630
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_bow_power_shot_2
+      rect:
+        serializedVersion: 2
+        x: 313
+        y: 0
+        width: 35
+        height: 27
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b7349b11a9d6e5826d5d734073a281db
+      internalID: 987999740
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_bow_power_shot_3
+      rect:
+        serializedVersion: 2
+        x: 201
+        y: 0
+        width: 36
+        height: 27
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 455b75ff47ad6288bffdcafa52e52a00
+      internalID: -1641718365
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_bow_power_shot_4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 40
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e42faacc7bee27ce9c3342aad12b0ad1
+      internalID: -757979920
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_bow_power_shot_5
+      rect:
+        serializedVersion: 2
+        x: 748
+        y: 60
+        width: 35
+        height: 28
+      alignment: 9
+      pivot: {x: 0.45714286, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c7755f82cd7d001128750885f322d00e
+      internalID: -1900152812
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_staff_idle_0
+      rect:
+        serializedVersion: 2
+        x: 529
+        y: 247
+        width: 31
+        height: 30
+      alignment: 9
+      pivot: {x: 0.48387095, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 42fc787a9d6748d866f6fea613918f03
+      internalID: 1091294413
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_staff_idle_1
+      rect:
+        serializedVersion: 2
+        x: 562
+        y: 247
+        width: 31
+        height: 30
+      alignment: 9
+      pivot: {x: 0.48387095, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3aec136a6adcdcd9cc4632587c721c3b
+      internalID: 1671206451
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_staff_idle_2
+      rect:
+        serializedVersion: 2
+        x: 198
+        y: 121
+        width: 31
+        height: 29
+      alignment: 9
+      pivot: {x: 0.48387095, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4d67a31684e8c4bc60beff9d1b275310
+      internalID: -196400600
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_staff_ready_0
+      rect:
+        serializedVersion: 2
+        x: 698
+        y: 90
+        width: 27
+        height: 29
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0aff173f16c6e6a118cb0728def8608d
+      internalID: 1213210950
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_staff_ready_1
+      rect:
+        serializedVersion: 2
+        x: 727
+        y: 90
+        width: 27
+        height: 29
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6b50104080a6ad72bf404581908694a0
+      internalID: -183878465
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_staff_ready_2
+      rect:
+        serializedVersion: 2
+        x: 718
+        y: 29
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1181441f07aa2d9ad20dbd121ab0fba7
+      internalID: -663630112
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_staff_walk_0
+      rect:
+        serializedVersion: 2
+        x: 889
+        y: 215
+        width: 26
+        height: 30
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f3936a46ce4f78a7c25cd10bd426156f
+      internalID: -2135243764
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_staff_walk_1
+      rect:
+        serializedVersion: 2
+        x: 81
+        y: 183
+        width: 25
+        height: 30
+      alignment: 9
+      pivot: {x: 0.44, y: 0.033333335}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7cb503994113002a0f61c86818742aa4
+      internalID: -1298065483
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_staff_walk_2
+      rect:
+        serializedVersion: 2
+        x: 108
+        y: 183
+        width: 25
+        height: 30
+      alignment: 9
+      pivot: {x: 0.44, y: 0.033333335}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4a4845099a529fd75e2ae42215fb07c1
+      internalID: 761304293
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_staff_walk_3
+      rect:
+        serializedVersion: 2
+        x: 917
+        y: 215
+        width: 26
+        height: 30
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e60c2b69e29138eec4b02ae2a9e31bab
+      internalID: 2024034183
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_staff_walk_4
+      rect:
+        serializedVersion: 2
+        x: 756
+        y: 90
+        width: 27
+        height: 29
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3b2951ece3ffe58cd773a1e4e9d08382
+      internalID: -1858148182
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_staff_walk_5
+      rect:
+        serializedVersion: 2
+        x: 785
+        y: 90
+        width: 27
+        height: 29
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7695a68bb07666eaf0c0f18c619528f0
+      internalID: 2007861847
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_staff_die_0
+      rect:
+        serializedVersion: 2
+        x: 198
+        y: 29
+        width: 31
+        height: 28
+      alignment: 9
+      pivot: {x: 0.516129, y: 0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 77e993787e666b03a728c4df828ce03c
+      internalID: 1048788064
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_staff_attack_0
+      rect:
+        serializedVersion: 2
+        x: 664
+        y: 215
+        width: 27
+        height: 30
+      alignment: 9
+      pivot: {x: 0.4814815, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3f6679be6f57bfc44e9959e1b387df1f
+      internalID: 522659327
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_staff_attack_1
+      rect:
+        serializedVersion: 2
+        x: 124
+        y: 215
+        width: 29
+        height: 30
+      alignment: 9
+      pivot: {x: 0.44827586, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 77442eb3318b5868a091db2ac287dbf4
+      internalID: 1480074727
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_staff_attack_2
+      rect:
+        serializedVersion: 2
+        x: 257
+        y: 152
+        width: 34
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4117647, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 846f323c7467c1670481eb2b54a12f1e
+      internalID: -413938252
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_staff_attack_3
+      rect:
+        serializedVersion: 2
+        x: 293
+        y: 152
+        width: 34
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4117647, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 761797fc2c228698701107c5f41c14fc
+      internalID: -1189733166
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_staff_attack_4
+      rect:
+        serializedVersion: 2
+        x: 814
+        y: 90
+        width: 27
+        height: 29
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0eac245e7ec4cf2913724a1842f1810c
+      internalID: -763944550
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_staff_shout_0
+      rect:
+        serializedVersion: 2
+        x: 747
+        y: 29
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 250b35d61dc5b782b8f4abe11219bb75
+      internalID: 87132870
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_staff_shout_1
+      rect:
+        serializedVersion: 2
+        x: 843
+        y: 90
+        width: 27
+        height: 29
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9853a0c5ad2403546129628c0c455c69
+      internalID: 1145082812
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_staff_shout_2
+      rect:
+        serializedVersion: 2
+        x: 90
+        y: 279
+        width: 28
+        height: 31
+      alignment: 9
+      pivot: {x: 0.4642857, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d1ed557cf44b493f82bcb21069206756
+      internalID: -174864127
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_staff_shout_3
+      rect:
+        serializedVersion: 2
+        x: 120
+        y: 279
+        width: 28
+        height: 31
+      alignment: 9
+      pivot: {x: 0.4642857, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 422620e1558217a0a15b18174730593b
+      internalID: 1822122081
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_robe_staff_shout_4
+      rect:
+        serializedVersion: 2
+        x: 872
+        y: 90
+        width: 27
+        height: 29
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 01035a60cb7e9a678cba8aebe72f4936
+      internalID: -514519185
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: d16ba6a9901ee303fc602f370f57b823
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      militia_robe_bow_attack_0: 525665313
+      militia_robe_bow_attack_1: 2144443422
+      militia_robe_bow_attack_2: 1755942654
+      militia_robe_bow_attack_3: 763844354
+      militia_robe_bow_attack_4: 77495965
+      militia_robe_bow_die_0: -704321222
+      militia_robe_bow_idle_0: 184754057
+      militia_robe_bow_idle_1: -513689166
+      militia_robe_bow_idle_2: -2107072719
+      militia_robe_bow_power_shot_0: 1528610304
+      militia_robe_bow_power_shot_1: -21839630
+      militia_robe_bow_power_shot_2: 987999740
+      militia_robe_bow_power_shot_3: -1641718365
+      militia_robe_bow_power_shot_4: -757979920
+      militia_robe_bow_power_shot_5: -1900152812
+      militia_robe_bow_ready_0: -1069984356
+      militia_robe_bow_ready_1: -928067545
+      militia_robe_bow_ready_2: 1605094515
+      militia_robe_dual_attack_0: -1487844529
+      militia_robe_dual_attack_1: 1890416207
+      militia_robe_dual_attack_2: 1678931073
+      militia_robe_dual_attack_3: -571737875
+      militia_robe_dual_attack_4: 1735245195
+      militia_robe_dual_attack_5: 530149656
+      militia_robe_dual_attack_6: -1076049556
+      militia_robe_dual_block_0: 1752303498
+      militia_robe_dual_block_1: 291021493
+      militia_robe_dual_block_2: 2010625176
+      militia_robe_dual_block_3: -1139697825
+      militia_robe_dual_block_4: -1797233846
+      militia_robe_dual_die_0: 1523870060
+      militia_robe_dual_double_0: 1422310903
+      militia_robe_dual_double_1: -2082516726
+      militia_robe_dual_double_2: 2017939731
+      militia_robe_dual_double_3: 1454928799
+      militia_robe_dual_double_4: -2140547839
+      militia_robe_dual_double_5: -2093156580
+      militia_robe_dual_double_6: -722727641
+      militia_robe_dual_double_7: 1852504030
+      militia_robe_dual_heavy_0: -1098006975
+      militia_robe_dual_heavy_1: -794750917
+      militia_robe_dual_heavy_2: -2131266217
+      militia_robe_dual_heavy_3: 841656910
+      militia_robe_dual_heavy_4: 1792058970
+      militia_robe_dual_heavy_5: 1968376928
+      militia_robe_dual_idle_0: 843758519
+      militia_robe_dual_idle_1: 602583360
+      militia_robe_dual_idle_2: 1689175015
+      militia_robe_dual_ready_0: 1158230277
+      militia_robe_dual_ready_1: -1111389670
+      militia_robe_dual_ready_2: -75572778
+      militia_robe_dual_shout_0: 1777213328
+      militia_robe_dual_shout_1: -1478291308
+      militia_robe_dual_shout_2: 128971632
+      militia_robe_dual_shout_3: 497892299
+      militia_robe_dual_shout_4: -342292068
+      militia_robe_dual_spin_0: -1727226041
+      militia_robe_dual_spin_1: 1255511815
+      militia_robe_dual_spin_2: -106616589
+      militia_robe_dual_spin_3: -253335470
+      militia_robe_dual_spin_4: -1693122568
+      militia_robe_dual_spin_5: -2015589168
+      militia_robe_dual_spin_6: 1872822382
+      militia_robe_dual_walk_0: 33462818
+      militia_robe_dual_walk_1: 1279180444
+      militia_robe_dual_walk_2: 716731048
+      militia_robe_dual_walk_3: -813039154
+      militia_robe_dual_walk_4: 1567132913
+      militia_robe_dual_walk_5: 461009087
+      militia_robe_one_handed_attack_0: 207001543
+      militia_robe_one_handed_attack_1: 1151076548
+      militia_robe_one_handed_attack_2: 1895357838
+      militia_robe_one_handed_attack_3: 659129797
+      militia_robe_one_handed_attack_4: -1548329427
+      militia_robe_one_handed_block_0: 743255038
+      militia_robe_one_handed_block_1: 1074799282
+      militia_robe_one_handed_block_2: 1702570417
+      militia_robe_one_handed_cast_0: -1839638799
+      militia_robe_one_handed_cast_1: -1824271920
+      militia_robe_one_handed_cast_10: 1973652013
+      militia_robe_one_handed_cast_11: -1024697092
+      militia_robe_one_handed_cast_12: -1236085862
+      militia_robe_one_handed_cast_13: -250790657
+      militia_robe_one_handed_cast_14: 1334269667
+      militia_robe_one_handed_cast_15: 1573442134
+      militia_robe_one_handed_cast_16: -80073561
+      militia_robe_one_handed_cast_17: 249386623
+      militia_robe_one_handed_cast_18: 1307178136
+      militia_robe_one_handed_cast_19: -1913250533
+      militia_robe_one_handed_cast_2: 675628605
+      militia_robe_one_handed_cast_20: -1916247681
+      militia_robe_one_handed_cast_21: -906758492
+      militia_robe_one_handed_cast_22: -455989291
+      militia_robe_one_handed_cast_23: 2113760400
+      militia_robe_one_handed_cast_24: 2099100451
+      militia_robe_one_handed_cast_25: 1151150015
+      militia_robe_one_handed_cast_26: -742543387
+      militia_robe_one_handed_cast_3: 477136252
+      militia_robe_one_handed_cast_4: -1659290860
+      militia_robe_one_handed_cast_5: -354764034
+      militia_robe_one_handed_cast_6: -1141760084
+      militia_robe_one_handed_cast_7: -1157022416
+      militia_robe_one_handed_cast_8: 893089153
+      militia_robe_one_handed_cast_9: -309150489
+      militia_robe_one_handed_die_0: 1415146614
+      militia_robe_one_handed_die_1: -1925593992
+      militia_robe_one_handed_die_2: 1192954152
+      militia_robe_one_handed_die_3: 924499616
+      militia_robe_one_handed_double_4: -965624208
+      militia_robe_one_handed_double_5: -852096161
+      militia_robe_one_handed_double_6: 830847234
+      militia_robe_one_handed_double_7: 1829391002
+      militia_robe_one_handed_heavy_0: -927451365
+      militia_robe_one_handed_heavy_1: 1787606508
+      militia_robe_one_handed_heavy_2: -1916532591
+      militia_robe_one_handed_heavy_3: -2125756726
+      militia_robe_one_handed_heavy_4: 2056529881
+      militia_robe_one_handed_heavy_5: 1294624484
+      militia_robe_one_handed_idle_0: 1097701792
+      militia_robe_one_handed_idle_1: -895044931
+      militia_robe_one_handed_idle_2: -1204813009
+      militia_robe_one_handed_ready_0: -2124565470
+      militia_robe_one_handed_ready_1: -417414494
+      militia_robe_one_handed_ready_2: -1220203197
+      militia_robe_one_handed_shout_0: -1759726602
+      militia_robe_one_handed_shout_1: -693605804
+      militia_robe_one_handed_shout_2: 1021222336
+      militia_robe_one_handed_shout_3: 1426529237
+      militia_robe_one_handed_shout_4: -1111985139
+      militia_robe_one_handed_spin_0: -636272525
+      militia_robe_one_handed_spin_1: 2127252970
+      militia_robe_one_handed_spin_2: 191641204
+      militia_robe_one_handed_spin_3: 1510405523
+      militia_robe_one_handed_spin_4: 94401324
+      militia_robe_one_handed_spin_5: 1013399705
+      militia_robe_one_handed_spin_6: 2025999436
+      militia_robe_one_handed_sweep_0: 623734566
+      militia_robe_one_handed_sweep_1: 69096959
+      militia_robe_one_handed_sweep_2: 229506425
+      militia_robe_one_handed_sweep_3: -238477659
+      militia_robe_one_handed_sweep_4: -1855047503
+      militia_robe_one_handed_sweep_5: -194156701
+      militia_robe_one_handed_sweep_6: -1509592188
+      militia_robe_one_handed_sweep_7: 2134892224
+      militia_robe_one_handed_walk_0: 943993536
+      militia_robe_one_handed_walk_1: 320573264
+      militia_robe_one_handed_walk_2: -1234477941
+      militia_robe_one_handed_walk_3: 1005828926
+      militia_robe_one_handed_walk_4: -1940861789
+      militia_robe_one_handed_walk_5: -883157259
+      militia_robe_spear_attack_0: 26268085
+      militia_robe_spear_attack_1: -494452292
+      militia_robe_spear_attack_2: 1835597826
+      militia_robe_spear_attack_3: 1423417122
+      militia_robe_spear_attack_4: -1534188514
+      militia_robe_spear_die_0: 1594509423
+      militia_robe_spear_idle_0: 649557466
+      militia_robe_spear_idle_1: 6597930
+      militia_robe_spear_idle_2: 944259688
+      militia_robe_spear_ready_0: 751087828
+      militia_robe_spear_ready_1: -143177375
+      militia_robe_spear_ready_2: -1464835558
+      militia_robe_spear_shield_attack_0: -539075516
+      militia_robe_spear_shield_attack_1: 367943210
+      militia_robe_spear_shield_attack_2: 2019800363
+      militia_robe_spear_shield_attack_3: 599772030
+      militia_robe_spear_shield_attack_4: -419415988
+      militia_robe_spear_shield_bash_0: -632555341
+      militia_robe_spear_shield_bash_1: -784736117
+      militia_robe_spear_shield_bash_2: 537419875
+      militia_robe_spear_shield_bash_3: -1798365261
+      militia_robe_spear_shield_bash_4: 1699803762
+      militia_robe_spear_shield_block_0: 1423364230
+      militia_robe_spear_shield_block_1: 671132949
+      militia_robe_spear_shield_block_2: 1627854904
+      militia_robe_spear_shield_die_0: -941675140
+      militia_robe_spear_shield_idle_0: -1259520843
+      militia_robe_spear_shield_idle_1: -721511315
+      militia_robe_spear_shield_idle_2: 1895120273
+      militia_robe_spear_shield_ready_0: -1200955006
+      militia_robe_spear_shield_ready_1: -914016029
+      militia_robe_spear_shield_ready_2: -1706734884
+      militia_robe_spear_shield_shout_0: 1996363954
+      militia_robe_spear_shield_sweep_0: 915547348
+      militia_robe_spear_shield_sweep_1: 398544368
+      militia_robe_spear_shield_sweep_2: 618628952
+      militia_robe_spear_shield_sweep_3: -92439691
+      militia_robe_spear_shield_sweep_4: -1220209911
+      militia_robe_spear_shield_sweep_5: -2128991972
+      militia_robe_spear_shield_sweep_6: -17902135
+      militia_robe_spear_shield_sweep_7: -1575120039
+      militia_robe_spear_shield_thrust_0: -315434026
+      militia_robe_spear_shield_thrust_1: -2095847163
+      militia_robe_spear_shield_thrust_2: 1818893479
+      militia_robe_spear_shield_thrust_3: 320016679
+      militia_robe_spear_shield_thrust_4: -1836302819
+      militia_robe_spear_shield_thrust_5: 1291891200
+      militia_robe_spear_shield_walk_0: -1371627959
+      militia_robe_spear_shield_walk_1: 20691355
+      militia_robe_spear_shield_walk_2: 477747548
+      militia_robe_spear_shield_walk_3: -2000381116
+      militia_robe_spear_shield_walk_4: 362006457
+      militia_robe_spear_shield_walk_5: -877299481
+      militia_robe_spear_shout_0: -1983726878
+      militia_robe_spear_shout_1: 1851373837
+      militia_robe_spear_shout_2: -1341756200
+      militia_robe_spear_shout_3: -1025906044
+      militia_robe_spear_shout_4: 1144899473
+      militia_robe_spear_thrust_0: -665307107
+      militia_robe_spear_thrust_1: 1828763161
+      militia_robe_spear_thrust_2: -2129074427
+      militia_robe_spear_thrust_3: 1928236674
+      militia_robe_spear_thrust_4: -405894452
+      militia_robe_spear_thrust_5: -379519775
+      militia_robe_spear_walk_0: 129429067
+      militia_robe_spear_walk_1: 258275287
+      militia_robe_spear_walk_2: 900599486
+      militia_robe_spear_walk_3: 221737281
+      militia_robe_spear_walk_4: 246856813
+      militia_robe_spear_walk_5: -1182563681
+      militia_robe_staff_attack_0: 522659327
+      militia_robe_staff_attack_1: 1480074727
+      militia_robe_staff_attack_2: -413938252
+      militia_robe_staff_attack_3: -1189733166
+      militia_robe_staff_attack_4: -763944550
+      militia_robe_staff_die_0: 1048788064
+      militia_robe_staff_idle_0: 1091294413
+      militia_robe_staff_idle_1: 1671206451
+      militia_robe_staff_idle_2: -196400600
+      militia_robe_staff_ready_0: 1213210950
+      militia_robe_staff_ready_1: -183878465
+      militia_robe_staff_ready_2: -663630112
+      militia_robe_staff_shout_0: 87132870
+      militia_robe_staff_shout_1: 1145082812
+      militia_robe_staff_shout_2: -174864127
+      militia_robe_staff_shout_3: 1822122081
+      militia_robe_staff_shout_4: -514519185
+      militia_robe_staff_walk_0: -2135243764
+      militia_robe_staff_walk_1: -1298065483
+      militia_robe_staff_walk_2: 761304293
+      militia_robe_staff_walk_3: 2024034183
+      militia_robe_staff_walk_4: -1858148182
+      militia_robe_staff_walk_5: 2007861847
+      militia_robe_two_handed_attack_0: -2033107689
+      militia_robe_two_handed_attack_1: 923040746
+      militia_robe_two_handed_attack_2: -25215926
+      militia_robe_two_handed_attack_3: -1942439267
+      militia_robe_two_handed_attack_4: 377242633
+      militia_robe_two_handed_cast_0: -1525370124
+      militia_robe_two_handed_cast_1: -1053860791
+      militia_robe_two_handed_cast_10: -851133131
+      militia_robe_two_handed_cast_11: -345044010
+      militia_robe_two_handed_cast_12: -864332842
+      militia_robe_two_handed_cast_13: 1575225647
+      militia_robe_two_handed_cast_14: 1075503848
+      militia_robe_two_handed_cast_15: 1759981972
+      militia_robe_two_handed_cast_16: 21432691
+      militia_robe_two_handed_cast_17: 1139431397
+      militia_robe_two_handed_cast_18: -107047222
+      militia_robe_two_handed_cast_19: 142939640
+      militia_robe_two_handed_cast_2: 340058650
+      militia_robe_two_handed_cast_20: -1781381466
+      militia_robe_two_handed_cast_21: 2088978863
+      militia_robe_two_handed_cast_22: 1286535990
+      militia_robe_two_handed_cast_23: -68557347
+      militia_robe_two_handed_cast_24: 127717273
+      militia_robe_two_handed_cast_25: 1818522893
+      militia_robe_two_handed_cast_26: -845908154
+      militia_robe_two_handed_cast_27: -32146714
+      militia_robe_two_handed_cast_3: 1093932838
+      militia_robe_two_handed_cast_4: 1649891011
+      militia_robe_two_handed_cast_5: -840818203
+      militia_robe_two_handed_cast_6: 1953405376
+      militia_robe_two_handed_cast_7: 1674205670
+      militia_robe_two_handed_cast_8: 1827476630
+      militia_robe_two_handed_cast_9: 504181380
+      militia_robe_two_handed_die_0: -548977997
+      militia_robe_two_handed_double_0: 536561626
+      militia_robe_two_handed_double_1: -1787325203
+      militia_robe_two_handed_double_10: 452844024
+      militia_robe_two_handed_double_11: 1261674893
+      militia_robe_two_handed_double_12: 268860537
+      militia_robe_two_handed_double_13: 1337670241
+      militia_robe_two_handed_double_2: -1590141315
+      militia_robe_two_handed_double_3: 516346279
+      militia_robe_two_handed_double_4: -1810971219
+      militia_robe_two_handed_double_5: -1930845834
+      militia_robe_two_handed_double_6: -325322483
+      militia_robe_two_handed_double_7: 659948305
+      militia_robe_two_handed_double_8: -912926621
+      militia_robe_two_handed_double_9: -974031203
+      militia_robe_two_handed_heavy_0: -1335198703
+      militia_robe_two_handed_heavy_1: 1021612897
+      militia_robe_two_handed_heavy_2: -1760331800
+      militia_robe_two_handed_heavy_3: -1820621281
+      militia_robe_two_handed_heavy_4: -2086502705
+      militia_robe_two_handed_heavy_5: 1878376169
+      militia_robe_two_handed_heavy_6: -212623287
+      militia_robe_two_handed_idle_0: -1366674469
+      militia_robe_two_handed_idle_1: 763364992
+      militia_robe_two_handed_idle_2: -1060690161
+      militia_robe_two_handed_ready_0: -127725684
+      militia_robe_two_handed_ready_1: -1713612314
+      militia_robe_two_handed_ready_2: 346904444
+      militia_robe_two_handed_shout_0: 1921198475
+      militia_robe_two_handed_shout_1: 1611938259
+      militia_robe_two_handed_shout_2: 657643105
+      militia_robe_two_handed_shout_3: 1941650009
+      militia_robe_two_handed_shout_4: -69037657
+      militia_robe_two_handed_spin_0: 200294740
+      militia_robe_two_handed_spin_1: 1745598826
+      militia_robe_two_handed_spin_2: 58693682
+      militia_robe_two_handed_spin_3: -170477505
+      militia_robe_two_handed_spin_4: -1248933989
+      militia_robe_two_handed_spin_5: 290314854
+      militia_robe_two_handed_spin_6: 599601398
+      militia_robe_two_handed_sweep_0: 1934624771
+      militia_robe_two_handed_sweep_1: -1166041398
+      militia_robe_two_handed_sweep_2: 979398862
+      militia_robe_two_handed_sweep_3: -2014403017
+      militia_robe_two_handed_sweep_4: 950315996
+      militia_robe_two_handed_sweep_5: -938086908
+      militia_robe_two_handed_sweep_6: -1594119748
+      militia_robe_two_handed_sweep_7: -1196445375
+      militia_robe_two_handed_walk_0: -631611392
+      militia_robe_two_handed_walk_1: -1904678818
+      militia_robe_two_handed_walk_2: -416022489
+      militia_robe_two_handed_walk_3: -52518315
+      militia_robe_two_handed_walk_4: 405851133
+      militia_robe_two_handed_walk_5: 1933659097
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

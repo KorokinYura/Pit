@@ -1,0 +1,5629 @@
+fileFormatVersion: 2
+guid: af66170cca60e8283090222b7060c4be
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: greywatch_boots_one_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 926
+        y: 14
+        width: 19
+        height: 12
+      alignment: 9
+      pivot: {x: 0.42105263, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bd68d7e34ab2d6cf9c116e42b9dd3e7c
+      internalID: -736877538
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_one_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 947
+        y: 14
+        width: 19
+        height: 12
+      alignment: 9
+      pivot: {x: 0.42105263, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3afa342a089ef3a322d13763b95ec8d8
+      internalID: -1081102812
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_one_handed_ready_0
+      rect:
+        serializedVersion: 2
+        x: 749
+        y: 28
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 515316439572af5ebb123eed1c0e2b67
+      internalID: 951450481
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_one_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 773
+        y: 28
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 28166787a60fcd052317b47fe5c5d122
+      internalID: -1789210026
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_one_handed_walk_0
+      rect:
+        serializedVersion: 2
+        x: 465
+        y: 1
+        width: 19
+        height: 11
+      alignment: 9
+      pivot: {x: 0.42105263, y: 0.18181819}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6851e7b75e9612020bde8ef88b0ebde2
+      internalID: -1296301475
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_one_handed_walk_1
+      rect:
+        serializedVersion: 2
+        x: 738
+        y: 1
+        width: 14
+        height: 11
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b474c2fddf139074a10cd5a6d7cd50b0
+      internalID: -1681539116
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_one_handed_walk_2
+      rect:
+        serializedVersion: 2
+        x: 754
+        y: 1
+        width: 14
+        height: 11
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0.45454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ab0fc0ea7ba66d9add5923fbb16cba4f
+      internalID: -1562683753
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_one_handed_walk_3
+      rect:
+        serializedVersion: 2
+        x: 486
+        y: 1
+        width: 19
+        height: 11
+      alignment: 9
+      pivot: {x: 0.42105263, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4aa16c2c96b85004703c673b5e26f83d
+      internalID: 820652535
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_one_handed_walk_4
+      rect:
+        serializedVersion: 2
+        x: 145
+        y: 1
+        width: 24
+        height: 11
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.18181819}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2d0d60cdffe7a6d91d65501c8c82363f
+      internalID: 1177379894
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_one_handed_walk_5
+      rect:
+        serializedVersion: 2
+        x: 81
+        y: 28
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f7839357e6b965aeedc43ab1cb406ce8
+      internalID: 684085891
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_one_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 897
+        y: 3
+        width: 22
+        height: 9
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5b47419583379bbb5275acee63da5bc9
+      internalID: 1877495189
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_one_handed_die_1
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 75
+        width: 20
+        height: 19
+      alignment: 9
+      pivot: {x: -0.25, y: 0.05263158}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f83f2fc34ecdce22900d1c0bce19d040
+      internalID: 895359980
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_one_handed_die_2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 72
+        width: 13
+        height: 22
+      alignment: 9
+      pivot: {x: -1.0769231, y: 0.045454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 30a29e50e6f09fb81188a2498780fd3c
+      internalID: -1251687494
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_one_handed_die_3
+      rect:
+        serializedVersion: 2
+        x: 15
+        y: 72
+        width: 11
+        height: 22
+      alignment: 9
+      pivot: {x: -1.3636364, y: 0.045454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d655b2328f39b41143f0f5e638230997
+      internalID: -1149659169
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_one_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 107
+        y: 28
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 762d0855defba8ef607bd66d1db05d8d
+      internalID: -1170610038
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_one_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 797
+        y: 28
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c25a65d2ce759fa42fec4c3d866e2627
+      internalID: -1208876748
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_one_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 124
+        y: 57
+        width: 28
+        height: 13
+      alignment: 9
+      pivot: {x: 0.4642857, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 639335617d94359bc9cc58a9c2fa3d49
+      internalID: -1183862308
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_one_handed_attack_3
+      rect:
+        serializedVersion: 2
+        x: 154
+        y: 57
+        width: 28
+        height: 13
+      alignment: 9
+      pivot: {x: 0.4642857, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: acecafb3c8569a7944ff5e26dda02972
+      internalID: 1343179559
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_one_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 133
+        y: 28
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b12a2d2a4847ab4469b4163996d79b9c
+      internalID: -464551577
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_one_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 25
+        y: 42
+        width: 22
+        height: 13
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8381c81b5f3b7e6327cf75d8422ba1ed
+      internalID: -1054463613
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_one_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 49
+        y: 42
+        width: 22
+        height: 13
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a471b4cd05c15db2de64f757866088d4
+      internalID: 1795785734
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_one_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 73
+        y: 42
+        width: 22
+        height: 13
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0bb7b168c1b4522325c144adf077b4bf
+      internalID: 1805274550
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_one_handed_cast_7
+      rect:
+        serializedVersion: 2
+        x: 97
+        y: 42
+        width: 22
+        height: 13
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5059868e537a0b04b917f09192c4111a
+      internalID: -833330583
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_one_handed_cast_12
+      rect:
+        serializedVersion: 2
+        x: 121
+        y: 42
+        width: 22
+        height: 13
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e0d68d3cf22adc64c46174152c15ab5d
+      internalID: -1066554303
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_one_handed_cast_23
+      rect:
+        serializedVersion: 2
+        x: 159
+        y: 28
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b17a61d0d0010b17dcc80c383083a31e
+      internalID: -564305417
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_one_handed_cast_24
+      rect:
+        serializedVersion: 2
+        x: 184
+        y: 57
+        width: 28
+        height: 13
+      alignment: 9
+      pivot: {x: 0.4642857, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f3f0102fd38951f31d81e1944134d140
+      internalID: 493723319
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_one_handed_cast_25
+      rect:
+        serializedVersion: 2
+        x: 844
+        y: 43
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a42a2b1cc236ff4b9f60fc60bc1d5d1c
+      internalID: -414230174
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_one_handed_cast_26
+      rect:
+        serializedVersion: 2
+        x: 185
+        y: 28
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f02652440371e664bfed79eb375a8a50
+      internalID: 2040310115
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_one_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 821
+        y: 28
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4a2d2abb0b0cf5fcc25e8ae61573f006
+      internalID: 1755730273
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_one_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 696
+        y: 14
+        width: 21
+        height: 12
+      alignment: 9
+      pivot: {x: 0.52380955, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5547bf121a485d49ae530922b6a9f16e
+      internalID: 192044683
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_one_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 215
+        y: 42
+        width: 20
+        height: 13
+      alignment: 9
+      pivot: {x: 0.55, y: 0.30769232}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c02b58782f885fded7b61552626a6ccc
+      internalID: -1045736058
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_one_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 759
+        y: 57
+        width: 24
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 476680252a38ba7131f0842e33e9d14c
+      internalID: -741682890
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_one_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 581
+        y: 43
+        width: 28
+        height: 12
+      alignment: 9
+      pivot: {x: 0.4642857, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 00af3fde2e4b8fdb9beb749fb5449a4f
+      internalID: -1940649141
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_one_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 302
+        y: 43
+        width: 29
+        height: 12
+      alignment: 9
+      pivot: {x: 0.44827586, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9b45f77371bb6cf538dd30e148135e0a
+      internalID: -571382266
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_one_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 933
+        y: 81
+        width: 29
+        height: 13
+      alignment: 9
+      pivot: {x: 0.44827586, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e4c8fd0661d5658fd77ca18c819d97a8
+      internalID: 1067170363
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_one_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 211
+        y: 28
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9c0346bea378d2a731a8c24903014405
+      internalID: 1209945686
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_one_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 394
+        y: 57
+        width: 27
+        height: 13
+      alignment: 9
+      pivot: {x: 0.4814815, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c5e6752587d034badcb52c73a8cb3594
+      internalID: -327167751
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_one_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 105
+        y: 0
+        width: 18
+        height: 12
+      alignment: 9
+      pivot: {x: 0.3888889, y: 0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 664a226233f71cf6e1ec97a588996d6e
+      internalID: -168536785
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_one_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 350
+        y: 80
+        width: 25
+        height: 14
+      alignment: 9
+      pivot: {x: 0.48, y: 0.21428572}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a5710dec44448a7fd479fb5447779306
+      internalID: -1208921508
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_one_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 238
+        y: 79
+        width: 24
+        height: 15
+      alignment: 9
+      pivot: {x: 0.5833333, y: 0.26666668}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 99a8dfd2139dd7e32e7ed85a6c00d338
+      internalID: -945393579
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_one_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 50
+        y: 78
+        width: 22
+        height: 16
+      alignment: 9
+      pivot: {x: 0.54545456, y: 0.3125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 212e86465dc0e6babd9aa6279c37ea81
+      internalID: -1854851162
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_one_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 214
+        y: 57
+        width: 28
+        height: 13
+      alignment: 9
+      pivot: {x: 0.4642857, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eab1232cd6503a32e7f8e5caba6f8bd6
+      internalID: 506533296
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_one_handed_spin_6
+      rect:
+        serializedVersion: 2
+        x: 641
+        y: 43
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 63714835c4300569bf8e29f67fd24e3b
+      internalID: -1593032227
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_one_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 549
+        y: 28
+        width: 23
+        height: 12
+      alignment: 9
+      pivot: {x: 0.4347826, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c0a914328991800c3920cd9d1b4ac511
+      internalID: -806422856
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_one_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 719
+        y: 14
+        width: 21
+        height: 12
+      alignment: 9
+      pivot: {x: 0.47619048, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 97358de2acf6a8254c18c20a719fdd67
+      internalID: 888624105
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_one_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 742
+        y: 14
+        width: 21
+        height: 12
+      alignment: 9
+      pivot: {x: 0.47619048, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 94fba8f7e43e7d75db9ce1a72fd834be
+      internalID: 1241814666
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_one_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 837
+        y: 81
+        width: 30
+        height: 13
+      alignment: 9
+      pivot: {x: 0.46666667, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 168f28afb6306242d6837e1c6c0cee92
+      internalID: -1270966229
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_one_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 606
+        y: 81
+        width: 31
+        height: 13
+      alignment: 9
+      pivot: {x: 0.4516129, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c092a4d832d137ee86e190fd952b6aee
+      internalID: -1098778063
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_one_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 928
+        y: 43
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: 0.44, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 41b5381fcea9b811927c488611438c1f
+      internalID: -1466339015
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_one_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 510
+        y: 57
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 135bd5c95956fd452f0b6dbfbaea81ad
+      internalID: 577967868
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_one_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 333
+        y: 43
+        width: 29
+        height: 12
+      alignment: 9
+      pivot: {x: 0.44827586, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d6ea0c864eec58725f5e6f020b23647d
+      internalID: -807650376
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_one_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 670
+        y: 43
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 17c22516490f32a4b5d85b201702af31
+      internalID: -1002228529
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_one_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 785
+        y: 57
+        width: 24
+        height: 13
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 14b60a99b8887da90cb02d47c9861450
+      internalID: 407579179
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_one_handed_shout_0
+      rect:
+        serializedVersion: 2
+        x: 845
+        y: 28
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3459f7c84975e658a4de7bffd7ee01fb
+      internalID: -746174977
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_one_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 869
+        y: 28
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: acbce52ad43fb0e683755c0fe12ec11a
+      internalID: 1854223951
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_one_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 893
+        y: 28
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fc0ae63bc66028a8e1d4b2a14dc2f448
+      internalID: 1193698925
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_one_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 917
+        y: 28
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f1ec72b287151fd30645545d37d49966
+      internalID: 697336766
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_one_handed_block_0
+      rect:
+        serializedVersion: 2
+        x: 941
+        y: 28
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 032e7e702389c66d7347c05e42e0615d
+      internalID: 1762998435
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_one_handed_block_1
+      rect:
+        serializedVersion: 2
+        x: 965
+        y: 28
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fe4b05d1048d63631b931421003fd4f7
+      internalID: 1354102918
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_one_handed_block_2
+      rect:
+        serializedVersion: 2
+        x: 989
+        y: 28
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9a6b9af42a7e12dea1dcbc644bdcb244
+      internalID: 1558717852
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_dual_idle_0
+      rect:
+        serializedVersion: 2
+        x: 968
+        y: 14
+        width: 19
+        height: 12
+      alignment: 9
+      pivot: {x: 0.42105263, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 60e88572f8a8b02da40fabf8c35f14f5
+      internalID: 39119638
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_dual_idle_1
+      rect:
+        serializedVersion: 2
+        x: 989
+        y: 14
+        width: 19
+        height: 12
+      alignment: 9
+      pivot: {x: 0.42105263, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e9e3376fbe7c4e295d70fabb36a50dcf
+      internalID: -581954311
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_dual_ready_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 14
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4d3b22e250252c9aa0a26927cbf83058
+      internalID: -679218504
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_dual_ready_1
+      rect:
+        serializedVersion: 2
+        x: 24
+        y: 14
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1b545927656940594d07ae97071fab35
+      internalID: -391566248
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_dual_ready_2
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 14
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a93eb71d43ff25df6293c2386e2e51bc
+      internalID: -276240679
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_dual_walk_0
+      rect:
+        serializedVersion: 2
+        x: 507
+        y: 1
+        width: 19
+        height: 11
+      alignment: 9
+      pivot: {x: 0.42105263, y: 0.18181819}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8028a41d6a1676ada34ea9d7c253c707
+      internalID: -1322404024
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_dual_walk_1
+      rect:
+        serializedVersion: 2
+        x: 770
+        y: 1
+        width: 14
+        height: 11
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a52f03239ae2dfe57cf20e7e1228b051
+      internalID: -1714759435
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_dual_walk_2
+      rect:
+        serializedVersion: 2
+        x: 786
+        y: 1
+        width: 14
+        height: 11
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0.45454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c06ad6081d732868ca7227043718883f
+      internalID: -1745983818
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_dual_walk_3
+      rect:
+        serializedVersion: 2
+        x: 528
+        y: 1
+        width: 19
+        height: 11
+      alignment: 9
+      pivot: {x: 0.42105263, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c558283ebc2c75a91cac72cb6db01b54
+      internalID: -1978049252
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_dual_walk_4
+      rect:
+        serializedVersion: 2
+        x: 171
+        y: 1
+        width: 24
+        height: 11
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.18181819}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 875304c0eed2c0208e8b3d5fdce11a87
+      internalID: 1299307804
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_dual_walk_5
+      rect:
+        serializedVersion: 2
+        x: 237
+        y: 28
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 374f342fc4de935b61478083aa5e3ffc
+      internalID: -468497298
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_dual_die_0
+      rect:
+        serializedVersion: 2
+        x: 249
+        y: 1
+        width: 22
+        height: 11
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4b7c1dca653b9f15cbc6769c458d9527
+      internalID: -43565891
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_dual_attack_0
+      rect:
+        serializedVersion: 2
+        x: 72
+        y: 14
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 58cd90548ebee7f2aeb5fc0c31f617f0
+      internalID: 70956995
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_dual_attack_1
+      rect:
+        serializedVersion: 2
+        x: 538
+        y: 57
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d94a975981318ee944bb3d371bb2f302
+      internalID: 364887871
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_dual_attack_2
+      rect:
+        serializedVersion: 2
+        x: 699
+        y: 43
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f1844cd99268670f1f0ff7160a2415f1
+      internalID: -1224278840
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_dual_attack_3
+      rect:
+        serializedVersion: 2
+        x: 184
+        y: 79
+        width: 25
+        height: 15
+      alignment: 9
+      pivot: {x: 0.44, y: 0.26666668}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 90bb6252a30e0ea74f27413f5a914d6c
+      internalID: 1192533160
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_dual_attack_4
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 79
+        width: 22
+        height: 15
+      alignment: 9
+      pivot: {x: 0.4090909, y: 0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f6db2897a8a0e291f84f36dabece206d
+      internalID: 506344704
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_dual_attack_6
+      rect:
+        serializedVersion: 2
+        x: 941
+        y: 57
+        width: 23
+        height: 13
+      alignment: 9
+      pivot: {x: 0.4347826, y: 0.30769232}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4a3d9ff42cf603243d8fabde85b89c33
+      internalID: 1608764472
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_dual_spin_0
+      rect:
+        serializedVersion: 2
+        x: 869
+        y: 81
+        width: 30
+        height: 13
+      alignment: 9
+      pivot: {x: 0.46666667, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3b00ca05e279cec0694d2d085a90d442
+      internalID: 1722012342
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_dual_spin_1
+      rect:
+        serializedVersion: 2
+        x: 584
+        y: 80
+        width: 20
+        height: 14
+      alignment: 9
+      pivot: {x: 0.4, y: 0.35714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c9819c55345a5c516dc8a1f226db9c6a
+      internalID: -432910048
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_dual_spin_2
+      rect:
+        serializedVersion: 2
+        x: 154
+        y: 79
+        width: 28
+        height: 15
+      alignment: 9
+      pivot: {x: 0.5, y: 0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f8e80771ad8b51b8cc78b331f27aae28
+      internalID: 49234241
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_dual_spin_3
+      rect:
+        serializedVersion: 2
+        x: 211
+        y: 79
+        width: 25
+        height: 15
+      alignment: 9
+      pivot: {x: 0.6, y: 0.26666668}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a549ae1707783885e58c36c8de9e9185
+      internalID: 1436030538
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_dual_spin_4
+      rect:
+        serializedVersion: 2
+        x: 811
+        y: 57
+        width: 24
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5416667, y: 0.3846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8ab7d3cd1d1e2b66db326fd0df7b7d7f
+      internalID: 348931553
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_dual_spin_5
+      rect:
+        serializedVersion: 2
+        x: 270
+        y: 43
+        width: 30
+        height: 12
+      alignment: 9
+      pivot: {x: 0.43333334, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cdbeda4efb82ceb5232aed1179ec1625
+      internalID: 1190729781
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_dual_spin_6
+      rect:
+        serializedVersion: 2
+        x: 288
+        y: 80
+        width: 30
+        height: 14
+      alignment: 9
+      pivot: {x: 0.43333334, y: 0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7d432a2a3b03108b9114e2a3144f3966
+      internalID: -1095723782
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_dual_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 14
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9a2225f9ea4964a77ad2625a7363279c
+      internalID: -269213565
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_dual_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 120
+        y: 14
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fc37dceb2dcb9c34dc9568f7619911e4
+      internalID: -1381216872
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_dual_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 244
+        y: 57
+        width: 28
+        height: 13
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0.30769232}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2893d7fb3cbe16a7b62f0d8aacb73a93
+      internalID: -1188822441
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_dual_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 611
+        y: 43
+        width: 28
+        height: 12
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b9ff2f48a9249737236e9f5abbd8da39
+      internalID: -708850083
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_dual_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 197
+        y: 1
+        width: 24
+        height: 11
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9cd0dff47f1352defc6c75b930e4eae4
+      internalID: -457420266
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_dual_double_1
+      rect:
+        serializedVersion: 2
+        x: 274
+        y: 57
+        width: 28
+        height: 13
+      alignment: 9
+      pivot: {x: 0.4642857, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ab2001b2b1a909f807fdbbdc6183cf1a
+      internalID: 662604697
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_dual_double_2
+      rect:
+        serializedVersion: 2
+        x: 364
+        y: 43
+        width: 29
+        height: 12
+      alignment: 9
+      pivot: {x: 0.44827586, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fa8706f742d9e33d77d777e074d9eda2
+      internalID: -804780881
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_dual_double_3
+      rect:
+        serializedVersion: 2
+        x: 728
+        y: 43
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5e5b582de3cb8600a7929415a17f7099
+      internalID: -1979706929
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_dual_double_4
+      rect:
+        serializedVersion: 2
+        x: 837
+        y: 57
+        width: 24
+        height: 13
+      alignment: 9
+      pivot: {x: 0.41666666, y: 0.30769232}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ce68f7b49bd435fb1b58be5979a778f3
+      internalID: -99521502
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_dual_double_5
+      rect:
+        serializedVersion: 2
+        x: 74
+        y: 78
+        width: 22
+        height: 16
+      alignment: 9
+      pivot: {x: 0.4090909, y: 0.3125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cee3dbb7e7eb33170eff3d84f1655d5c
+      internalID: 743969377
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_dual_double_6
+      rect:
+        serializedVersion: 2
+        x: 144
+        y: 14
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.4090909, y: 0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3985781898cc728b88176f33d354bf5e
+      internalID: -426007787
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_dual_shout_0
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 14
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b1a609a6e5d2e851fca829dc10c52db1
+      internalID: -1775674183
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_dual_shout_1
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 14
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ac2196f9c2f9f8d051865fe83fc224a5
+      internalID: 1976919698
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_dual_shout_2
+      rect:
+        serializedVersion: 2
+        x: 216
+        y: 14
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1c952c5179a76d58eb6492b0e7a831ba
+      internalID: -1708059811
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_dual_shout_3
+      rect:
+        serializedVersion: 2
+        x: 240
+        y: 14
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1cf3ddf19c73c2cdc5f0e2a226e43965
+      internalID: -1441559602
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_dual_block_0
+      rect:
+        serializedVersion: 2
+        x: 574
+        y: 28
+        width: 23
+        height: 12
+      alignment: 9
+      pivot: {x: 0.4347826, y: 0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ea68425585119d444636a57c4c59c1b4
+      internalID: -107876126
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_dual_block_1
+      rect:
+        serializedVersion: 2
+        x: 169
+        y: 42
+        width: 21
+        height: 13
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0.30769232}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4c22689232cc04d4c588212cdb3337b7
+      internalID: 251804124
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_dual_block_2
+      rect:
+        serializedVersion: 2
+        x: 966
+        y: 57
+        width: 23
+        height: 13
+      alignment: 9
+      pivot: {x: 0.4347826, y: 0.30769232}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 05385d603d3f0b88b74a10dbe12d6ec2
+      internalID: 912679673
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_dual_block_3
+      rect:
+        serializedVersion: 2
+        x: 757
+        y: 43
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 132f917b36ae2f89db48605df098c266
+      internalID: 575091302
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_dual_block_4
+      rect:
+        serializedVersion: 2
+        x: 263
+        y: 28
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 32ead4c2725502ce045dc87c3dfc6c38
+      internalID: 1882276794
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_two_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 549
+        y: 1
+        width: 19
+        height: 11
+      alignment: 9
+      pivot: {x: 0.42105263, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7e211dfb700a49699284746659226d5d
+      internalID: 1222474788
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_two_handed_idle_1
+      rect:
+        serializedVersion: 2
+        x: 570
+        y: 1
+        width: 19
+        height: 11
+      alignment: 9
+      pivot: {x: 0.42105263, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a366df2307700c878445b6ab529610a8
+      internalID: -804478361
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_two_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 591
+        y: 1
+        width: 19
+        height: 11
+      alignment: 9
+      pivot: {x: 0.42105263, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5f60e8ea41191b6c207829e4e366862b
+      internalID: -47472121
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_two_handed_ready_0
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 14
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3b0d8fa596a1d4fda9436a863daa29e8
+      internalID: -1514242558
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_two_handed_ready_1
+      rect:
+        serializedVersion: 2
+        x: 288
+        y: 14
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e3b5b472b7a72ccab55bd9752b8220d5
+      internalID: 559666021
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_two_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 312
+        y: 14
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2480b298e5bd5d59724a0e17b558b7f4
+      internalID: 1403595597
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_two_handed_walk_0
+      rect:
+        serializedVersion: 2
+        x: 612
+        y: 1
+        width: 19
+        height: 11
+      alignment: 9
+      pivot: {x: 0.42105263, y: 0.18181819}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f5d0e3ecd50a699c98ba195803c95dd7
+      internalID: 559045964
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_two_handed_walk_1
+      rect:
+        serializedVersion: 2
+        x: 865
+        y: 2
+        width: 14
+        height: 10
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0.3}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b79b9b3cf9d6fded65de7052a3126afa
+      internalID: 412046528
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_two_handed_walk_2
+      rect:
+        serializedVersion: 2
+        x: 850
+        y: 1
+        width: 13
+        height: 11
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0.45454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 877664d077701e0c4ff3118548f0f9b9
+      internalID: 2048649772
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_two_handed_walk_3
+      rect:
+        serializedVersion: 2
+        x: 633
+        y: 1
+        width: 19
+        height: 11
+      alignment: 9
+      pivot: {x: 0.42105263, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 46f816aaa83dddd4ebdf9094e5e51abd
+      internalID: -1658934800
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_two_handed_walk_4
+      rect:
+        serializedVersion: 2
+        x: 289
+        y: 28
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3e5a87ac4aa916e99ea05296331f5421
+      internalID: -1238595670
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_two_handed_walk_5
+      rect:
+        serializedVersion: 2
+        x: 431
+        y: 80
+        width: 24
+        height: 14
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.21428572}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 737b1832a5d3755a539d18dd7f4d5744
+      internalID: -110931181
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_two_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 921
+        y: 3
+        width: 22
+        height: 9
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5782def516e5bb33a3abd2936f108670
+      internalID: -254470761
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_two_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 599
+        y: 28
+        width: 23
+        height: 12
+      alignment: 9
+      pivot: {x: 0.4347826, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 90a100348f930e328917ccb45888cc60
+      internalID: 1370513055
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_two_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 145
+        y: 42
+        width: 22
+        height: 13
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dff0c960b6d9ff415e7406a33cc22030
+      internalID: 1929417994
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_two_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 786
+        y: 43
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 95066a39000bd5d53e5aaa507cedc4e3
+      internalID: 1339335329
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_two_handed_attack_3
+      rect:
+        serializedVersion: 2
+        x: 395
+        y: 43
+        width: 29
+        height: 12
+      alignment: 9
+      pivot: {x: 0.44827586, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e61d0921f39747585e6c1482bbcf0583
+      internalID: 1428515580
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_two_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 315
+        y: 28
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1dab9045b316ae2324f075dd72edc1ec
+      internalID: -695505918
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_two_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 273
+        y: 1
+        width: 22
+        height: 11
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d9da1f79f69f27e62cdd7edcec7d5bbe
+      internalID: 1643267516
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_two_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 297
+        y: 1
+        width: 22
+        height: 11
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2fd509041fde5b843a3bbec2f334a531
+      internalID: -1735062523
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_two_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 321
+        y: 1
+        width: 22
+        height: 11
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5456759dd34f69a0e6fa5c92d162b8e9
+      internalID: -207412331
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_two_handed_cast_3
+      rect:
+        serializedVersion: 2
+        x: 345
+        y: 1
+        width: 22
+        height: 11
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 43c7978bf8e4f77867885a2b55bc96cb
+      internalID: 1742912389
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_two_handed_cast_4
+      rect:
+        serializedVersion: 2
+        x: 369
+        y: 1
+        width: 22
+        height: 11
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f8b4dafb99546dae2b1943e5f64c5fce
+      internalID: -1716437291
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_two_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 14
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0098eae8ce0f9d4f736d52e5758ebcac
+      internalID: -90871847
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_two_handed_cast_23
+      rect:
+        serializedVersion: 2
+        x: 955
+        y: 43
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: 0.44, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3a1405901eadfa0d999f1e326c368192
+      internalID: -401568766
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_two_handed_cast_24
+      rect:
+        serializedVersion: 2
+        x: 964
+        y: 81
+        width: 29
+        height: 13
+      alignment: 9
+      pivot: {x: 0.44827586, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 40ed49fd68209ce8d6eaeb7ab087b0c9
+      internalID: 1213263338
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_two_handed_cast_25
+      rect:
+        serializedVersion: 2
+        x: 426
+        y: 43
+        width: 29
+        height: 12
+      alignment: 9
+      pivot: {x: 0.44827586, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f568dc3a57e25959581b928ea81313e4
+      internalID: 1417739731
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_two_handed_cast_26
+      rect:
+        serializedVersion: 2
+        x: 872
+        y: 43
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3486e27e97524dc091a311302dd7926b
+      internalID: -2045922799
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_two_handed_cast_27
+      rect:
+        serializedVersion: 2
+        x: 223
+        y: 1
+        width: 24
+        height: 11
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 15046d39896ef388be22f69b1416f3d9
+      internalID: 532436554
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_two_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 624
+        y: 28
+        width: 23
+        height: 12
+      alignment: 9
+      pivot: {x: 0.47826087, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 300359134c955a05de9a4f1d2abee42c
+      internalID: 1620321619
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_two_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 765
+        y: 14
+        width: 21
+        height: 12
+      alignment: 9
+      pivot: {x: 0.52380955, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 854bb4d5974e1456a953175af29f3233
+      internalID: -1352138199
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_two_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 788
+        y: 14
+        width: 21
+        height: 12
+      alignment: 9
+      pivot: {x: 0.52380955, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e0836ff8d899732be8e469e5a854385d
+      internalID: -2003756401
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_two_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 900
+        y: 43
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: be28bd894f433736d95c020f3b09d6f7
+      internalID: 141985874
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_two_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 457
+        y: 43
+        width: 29
+        height: 12
+      alignment: 9
+      pivot: {x: 0.44827586, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 21c592c4f47843e1807188c5511be6ce
+      internalID: -1692016241
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_two_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 995
+        y: 81
+        width: 29
+        height: 13
+      alignment: 9
+      pivot: {x: 0.44827586, y: 0.30769232}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 557468e0864d0a045db2cda371e59c68
+      internalID: 220676312
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_two_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 304
+        y: 57
+        width: 28
+        height: 13
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0.30769232}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4bf14029658b234e66fb1bc99742008e
+      internalID: -570830379
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_two_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 341
+        y: 28
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4d3a3ae8734e0cafbd1ee6713acb6ec2
+      internalID: 426638061
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_two_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 423
+        y: 57
+        width: 27
+        height: 13
+      alignment: 9
+      pivot: {x: 0.4814815, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5e8227fffa2aba10e25a0aa9d3903588
+      internalID: -1340545754
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_two_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 125
+        y: 0
+        width: 18
+        height: 12
+      alignment: 9
+      pivot: {x: 0.3888889, y: 0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d223a1e9451839608aa627acfeaaada1
+      internalID: 151534405
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_two_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 377
+        y: 80
+        width: 25
+        height: 14
+      alignment: 9
+      pivot: {x: 0.48, y: 0.21428572}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: caf79aeebe6375d0adfcbb1f68a97d52
+      internalID: -1196402829
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_two_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 98
+        y: 78
+        width: 22
+        height: 16
+      alignment: 9
+      pivot: {x: 0.54545456, y: 0.3125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b894ccd34b168e49d10a6d762e151857
+      internalID: -379880093
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_two_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 334
+        y: 57
+        width: 28
+        height: 13
+      alignment: 9
+      pivot: {x: 0.4642857, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9d819caa7d5e42fce668be048ee7fe6c
+      internalID: -1302377226
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_two_handed_spin_6
+      rect:
+        serializedVersion: 2
+        x: 452
+        y: 57
+        width: 27
+        height: 13
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.30769232}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2b16cbbe2413f006f5208b3cebc11d65
+      internalID: 1125403896
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_two_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 649
+        y: 28
+        width: 23
+        height: 12
+      alignment: 9
+      pivot: {x: 0.4347826, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5b6ada0ac926631f60c95e973065162e
+      internalID: 1384966720
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_two_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 811
+        y: 14
+        width: 21
+        height: 12
+      alignment: 9
+      pivot: {x: 0.47619048, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5a72a5b3f264b24764b7c2800604ee47
+      internalID: 1864180588
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_two_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 488
+        y: 43
+        width: 29
+        height: 12
+      alignment: 9
+      pivot: {x: 0.44827586, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eb057c6f830a14033def760129302aea
+      internalID: 493237196
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_two_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 639
+        y: 81
+        width: 31
+        height: 13
+      alignment: 9
+      pivot: {x: 0.4516129, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f14d8e9547d6b6363f8c05f93cdde1df
+      internalID: 812766797
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_two_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 81
+        width: 31
+        height: 13
+      alignment: 9
+      pivot: {x: 0.4516129, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 17bed95895f7900676b31435297dc960
+      internalID: -1793271468
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_two_handed_heavy_6
+      rect:
+        serializedVersion: 2
+        x: 982
+        y: 43
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: 0.44, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c0576dca4a62a84e07309f5312009839
+      internalID: -244900318
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_two_handed_double_1
+      rect:
+        serializedVersion: 2
+        x: 360
+        y: 14
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2ee76f6f001df61f0b9a54b8c42eebdd
+      internalID: 1943351422
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_two_handed_double_2
+      rect:
+        serializedVersion: 2
+        x: 678
+        y: 57
+        width: 25
+        height: 13
+      alignment: 9
+      pivot: {x: 0.44, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1c47ec565ca4cc6745ab7a25ba45a112
+      internalID: 739799850
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_two_handed_double_3
+      rect:
+        serializedVersion: 2
+        x: 519
+        y: 43
+        width: 29
+        height: 12
+      alignment: 9
+      pivot: {x: 0.44827586, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fb7d65a65cd5d9c3ac5e9b993b9029ca
+      internalID: 796017961
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_two_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 550
+        y: 43
+        width: 29
+        height: 12
+      alignment: 9
+      pivot: {x: 0.44827586, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1e79c8b324701354386e77d49ca8b57e
+      internalID: -1778085513
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_two_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 815
+        y: 43
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0d97b8b3516dd520ef0652763eea082c
+      internalID: -213994748
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_two_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 404
+        y: 80
+        width: 25
+        height: 14
+      alignment: 9
+      pivot: {x: 0.44, y: 0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 45ee3e7780834aa6625d536e6fa801f1
+      internalID: -38844352
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_two_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 509
+        y: 80
+        width: 23
+        height: 14
+      alignment: 9
+      pivot: {x: 0.4347826, y: 0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8135ad50dc6fc5c35826b414e9262ff1
+      internalID: 1022450257
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_two_handed_double_8
+      rect:
+        serializedVersion: 2
+        x: 534
+        y: 80
+        width: 23
+        height: 14
+      alignment: 9
+      pivot: {x: 0.4347826, y: 0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c0479d70b6f11441d90512604d0815df
+      internalID: 261781383
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_two_handed_double_9
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 80
+        width: 28
+        height: 14
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f27f90f31486039af55b09cd2941c9f1
+      internalID: -1442650628
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_two_handed_double_10
+      rect:
+        serializedVersion: 2
+        x: 237
+        y: 43
+        width: 31
+        height: 12
+      alignment: 9
+      pivot: {x: 0.4516129, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 12c2faefd03eed564409bd3692355cfc
+      internalID: -2000551218
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_two_handed_double_12
+      rect:
+        serializedVersion: 2
+        x: 481
+        y: 57
+        width: 27
+        height: 13
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6825ce53cd1fcadbd67f08815da523f2
+      internalID: -720164738
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_two_handed_double_13
+      rect:
+        serializedVersion: 2
+        x: 863
+        y: 57
+        width: 24
+        height: 13
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 11a284b0b46d0c8d5a57e674964075d1
+      internalID: 1170945404
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_two_handed_shout_0
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 14
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 960f7c3c7b6ad396a1dec270a2484981
+      internalID: 1044158166
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_two_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 14
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d3869c61b61c2e46381140ca652b1a9b
+      internalID: -1206358661
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_spear_idle_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 19
+        height: 12
+      alignment: 9
+      pivot: {x: 0.42105263, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 16a880b3dd4bf7e2c9a8ad5b2ef8d8a6
+      internalID: 646267763
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_spear_idle_1
+      rect:
+        serializedVersion: 2
+        x: 21
+        y: 0
+        width: 19
+        height: 12
+      alignment: 9
+      pivot: {x: 0.42105263, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b38084680b8b08bb18a09e5e236b9f2a
+      internalID: 2002328924
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_spear_idle_2
+      rect:
+        serializedVersion: 2
+        x: 42
+        y: 0
+        width: 19
+        height: 12
+      alignment: 9
+      pivot: {x: 0.42105263, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 97f20a8db3dac6f5ab063ad6ff662fc1
+      internalID: 256901679
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_spear_ready_0
+      rect:
+        serializedVersion: 2
+        x: 432
+        y: 14
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 072f889ab2893b44d108f3f0be6c1b0d
+      internalID: -599210408
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_spear_ready_2
+      rect:
+        serializedVersion: 2
+        x: 456
+        y: 14
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 96c7975a2e113cdbe3503190dd0a5a33
+      internalID: 639828405
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_spear_walk_0
+      rect:
+        serializedVersion: 2
+        x: 654
+        y: 1
+        width: 19
+        height: 11
+      alignment: 9
+      pivot: {x: 0.42105263, y: 0.18181819}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5ff41d36635041f61c36295b16c59a5a
+      internalID: -1906683596
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_spear_walk_1
+      rect:
+        serializedVersion: 2
+        x: 881
+        y: 2
+        width: 14
+        height: 10
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0.3}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fd0a423cf196922be3f901c5ff1db7a4
+      internalID: -738776274
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_spear_walk_2
+      rect:
+        serializedVersion: 2
+        x: 802
+        y: 1
+        width: 14
+        height: 11
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0.45454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2ceeea15bd01e1b136d7952aa4d2b966
+      internalID: -229896788
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_spear_walk_3
+      rect:
+        serializedVersion: 2
+        x: 675
+        y: 1
+        width: 19
+        height: 11
+      alignment: 9
+      pivot: {x: 0.42105263, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 97d888c6a49acaa32d7149dff44e3c65
+      internalID: -2102711943
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_spear_walk_4
+      rect:
+        serializedVersion: 2
+        x: 367
+        y: 28
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a997124476c98eb6571175c35215a075
+      internalID: 1934262019
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_spear_walk_5
+      rect:
+        serializedVersion: 2
+        x: 457
+        y: 80
+        width: 24
+        height: 14
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.21428572}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3771376065a013dde28369ad9ab12c1d
+      internalID: -454657625
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_spear_die_0
+      rect:
+        serializedVersion: 2
+        x: 945
+        y: 3
+        width: 22
+        height: 9
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f6d75d6ffb53d911afc33ba227442c7f
+      internalID: -1183124268
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_spear_attack_0
+      rect:
+        serializedVersion: 2
+        x: 674
+        y: 28
+        width: 23
+        height: 12
+      alignment: 9
+      pivot: {x: 0.4347826, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f8b547086f9bb7aab6f307df082dff88
+      internalID: -1131600062
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_spear_attack_1
+      rect:
+        serializedVersion: 2
+        x: 834
+        y: 14
+        width: 21
+        height: 12
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 756e85561dde1180edc82680b0458481
+      internalID: -521203608
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_spear_attack_2
+      rect:
+        serializedVersion: 2
+        x: 122
+        y: 79
+        width: 30
+        height: 15
+      alignment: 9
+      pivot: {x: 0.43333334, y: 0.26666668}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aa9c41c1264dfaf9e6b01dadc61a8ab2
+      internalID: 1850878715
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_spear_attack_4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 28
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: 0.44, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8f8a19d1799bd8a9f634c55fa11581c7
+      internalID: -951195751
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_spear_thrust_0
+      rect:
+        serializedVersion: 2
+        x: 559
+        y: 80
+        width: 23
+        height: 14
+      alignment: 9
+      pivot: {x: 0.4347826, y: 0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 959bbb8531c42e4439c4e290ffd3f746
+      internalID: -1191731995
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_spear_thrust_1
+      rect:
+        serializedVersion: 2
+        x: 857
+        y: 14
+        width: 21
+        height: 12
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aa8f15cf9b4f5835664416fda891b153
+      internalID: -31043367
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_spear_thrust_2
+      rect:
+        serializedVersion: 2
+        x: 880
+        y: 14
+        width: 21
+        height: 12
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1008c0508840faca5d578b83fcd10dfc
+      internalID: 2032036672
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_spear_thrust_3
+      rect:
+        serializedVersion: 2
+        x: 705
+        y: 81
+        width: 31
+        height: 13
+      alignment: 9
+      pivot: {x: 0.4516129, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 59e5f8bf1593914289aed47469db9cb3
+      internalID: 1157948296
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_spear_thrust_5
+      rect:
+        serializedVersion: 2
+        x: 705
+        y: 57
+        width: 25
+        height: 13
+      alignment: 9
+      pivot: {x: 0.44, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bdccc42d3b17ce40062cc1c4db90654e
+      internalID: 1617500513
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_spear_shout_0
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 14
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a63b71a7ba4ac57317f4edd577cea430
+      internalID: -879863088
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_spear_shout_1
+      rect:
+        serializedVersion: 2
+        x: 393
+        y: 1
+        width: 22
+        height: 11
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 397c9d79c088a72a5e2e99f53b296903
+      internalID: -2145476768
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_spear_shout_4
+      rect:
+        serializedVersion: 2
+        x: 417
+        y: 1
+        width: 22
+        height: 11
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 915ee4f8b8f513390aab1d11b4b57b55
+      internalID: -946185037
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_spear_shield_idle_0
+      rect:
+        serializedVersion: 2
+        x: 63
+        y: 0
+        width: 19
+        height: 12
+      alignment: 9
+      pivot: {x: 0.42105263, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9ad7e95f5754c903bdddaad414e680ef
+      internalID: 169435102
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_spear_shield_idle_2
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 0
+        width: 19
+        height: 12
+      alignment: 9
+      pivot: {x: 0.42105263, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8cdf2a964a03ddc5c8fb1cbad928e9e2
+      internalID: 69810566
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_spear_shield_die_0
+      rect:
+        serializedVersion: 2
+        x: 969
+        y: 3
+        width: 22
+        height: 9
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d676cc7c1d279a7fa7ca103c2e107416
+      internalID: 1218508500
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_spear_shield_attack_0
+      rect:
+        serializedVersion: 2
+        x: 393
+        y: 28
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 307569dddfa46cb927efb6c5f9b14ccf
+      internalID: -827476159
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_spear_shield_attack_1
+      rect:
+        serializedVersion: 2
+        x: 504
+        y: 14
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 797dfd55cf2dbac1c57b259a0ea28e3d
+      internalID: -565709022
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_spear_shield_attack_2
+      rect:
+        serializedVersion: 2
+        x: 901
+        y: 81
+        width: 30
+        height: 13
+      alignment: 9
+      pivot: {x: 0.46666667, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1625cb971ccd632a9506227390e7b752
+      internalID: 399944826
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_spear_shield_attack_4
+      rect:
+        serializedVersion: 2
+        x: 27
+        y: 28
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: 0.44, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e3eb10612e05b13ba543f0cb7d4885dc
+      internalID: -423137602
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_spear_shield_bash_0
+      rect:
+        serializedVersion: 2
+        x: 528
+        y: 14
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 14b00f526e3200ef5130850e45a82123
+      internalID: -1428963019
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_spear_shield_bash_1
+      rect:
+        serializedVersion: 2
+        x: 552
+        y: 14
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 78b890af44c2a16e11bf854978753c8b
+      internalID: -539972888
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_spear_shield_bash_2
+      rect:
+        serializedVersion: 2
+        x: 889
+        y: 57
+        width: 24
+        height: 13
+      alignment: 9
+      pivot: {x: 0.41666666, y: 0.3846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 76edf790b43dd90af636c77ef3861b87
+      internalID: 33170061
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_spear_shield_bash_3
+      rect:
+        serializedVersion: 2
+        x: 991
+        y: 57
+        width: 23
+        height: 13
+      alignment: 9
+      pivot: {x: 0.39130434, y: 0.3846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aa4b8213297f487b6c1187b1d8828b1b
+      internalID: -997276135
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_spear_shield_bash_4
+      rect:
+        serializedVersion: 2
+        x: 732
+        y: 57
+        width: 25
+        height: 13
+      alignment: 9
+      pivot: {x: 0.44, y: 0.30769232}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6281daa366bf08bb7ba0f4e76d412187
+      internalID: -1439903359
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_spear_shield_thrust_0
+      rect:
+        serializedVersion: 2
+        x: 915
+        y: 57
+        width: 24
+        height: 13
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fcbecb68a576668ee83ee75ce191d758
+      internalID: -1022951689
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_spear_shield_thrust_1
+      rect:
+        serializedVersion: 2
+        x: 699
+        y: 28
+        width: 23
+        height: 12
+      alignment: 9
+      pivot: {x: 0.47826087, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9d439eddb165f0b7d192369d018d16e9
+      internalID: 389526036
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_spear_shield_thrust_2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 42
+        width: 23
+        height: 13
+      alignment: 9
+      pivot: {x: 0.47826087, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1520a4dc14e07869a081800cafd8d796
+      internalID: 143013806
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_spear_shield_thrust_3
+      rect:
+        serializedVersion: 2
+        x: 738
+        y: 81
+        width: 31
+        height: 13
+      alignment: 9
+      pivot: {x: 0.4516129, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 38d82080dd4f076b1590d4a3af0096fe
+      internalID: -1072596184
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_spear_shield_thrust_5
+      rect:
+        serializedVersion: 2
+        x: 566
+        y: 57
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3e5f1729ae7c2b0de767998457c0de6e
+      internalID: -1050995354
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_spear_shield_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 576
+        y: 14
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5ca96fcfee09a08b28ebe04ec5e419cb
+      internalID: 734728697
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_spear_shield_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 903
+        y: 14
+        width: 21
+        height: 12
+      alignment: 9
+      pivot: {x: 0.52380955, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2dc94b8412c6ee377c67472656523762
+      internalID: -260017860
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_spear_shield_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 42
+        width: 21
+        height: 13
+      alignment: 9
+      pivot: {x: 0.52380955, y: 0.30769232}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bb38583faa02acdc02a53acf2a80e8d6
+      internalID: -524334474
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_spear_shield_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 594
+        y: 57
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5cafb890ecb5e3d5a32807f109e8372b
+      internalID: -701067962
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_spear_shield_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 364
+        y: 57
+        width: 28
+        height: 13
+      alignment: 9
+      pivot: {x: 0.4642857, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a1b38ed694975a32085e311d913bb3e8
+      internalID: -1255946839
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_spear_shield_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 57
+        width: 29
+        height: 13
+      alignment: 9
+      pivot: {x: 0.44827586, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c380df2b87d580545e7c85b71b384e76
+      internalID: 1891257525
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_spear_shield_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 31
+        y: 57
+        width: 29
+        height: 13
+      alignment: 9
+      pivot: {x: 0.44827586, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 929931aeaa7dd93e70635783581243a6
+      internalID: 2130335746
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_bow_ready_0
+      rect:
+        serializedVersion: 2
+        x: 600
+        y: 14
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8f1ec07883fe5ea914473f47ebd8a90a
+      internalID: 1898210262
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_bow_ready_1
+      rect:
+        serializedVersion: 2
+        x: 624
+        y: 14
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8f9ff390e15a4fdd72b77abb20f0c722
+      internalID: 1464316787
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_bow_attack_0
+      rect:
+        serializedVersion: 2
+        x: 419
+        y: 28
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9533d72433630787c3235fe6de07a7e2
+      internalID: -360895386
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_bow_attack_1
+      rect:
+        serializedVersion: 2
+        x: 622
+        y: 57
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e55d5ea587c9ace51044df2604ff98bb
+      internalID: -1854225661
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_bow_attack_2
+      rect:
+        serializedVersion: 2
+        x: 650
+        y: 57
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 89e0e541975be9348285d9d329cf33ea
+      internalID: -1030453211
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_bow_attack_3
+      rect:
+        serializedVersion: 2
+        x: 54
+        y: 28
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: 0.44, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 03452273fb15b22ca51158d391b66f60
+      internalID: 1111443231
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_bow_attack_4
+      rect:
+        serializedVersion: 2
+        x: 724
+        y: 28
+        width: 23
+        height: 12
+      alignment: 9
+      pivot: {x: 0.4347826, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 37f44ce1ddd7bd59cf5fbee9e7b3659d
+      internalID: 1251107361
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_bow_power_shot_0
+      rect:
+        serializedVersion: 2
+        x: 445
+        y: 28
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1354de8ab43f08a0838c4191fb370fac
+      internalID: -1396728309
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_bow_power_shot_1
+      rect:
+        serializedVersion: 2
+        x: 62
+        y: 57
+        width: 29
+        height: 13
+      alignment: 9
+      pivot: {x: 0.44827586, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7f5f30fc57039e3956529c996ac3a035
+      internalID: -1742033781
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_bow_power_shot_2
+      rect:
+        serializedVersion: 2
+        x: 771
+        y: 81
+        width: 31
+        height: 13
+      alignment: 9
+      pivot: {x: 0.4516129, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 08d4994b371f1ab2079d87efca40e99e
+      internalID: 1118739527
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_bow_power_shot_3
+      rect:
+        serializedVersion: 2
+        x: 804
+        y: 81
+        width: 31
+        height: 13
+      alignment: 9
+      pivot: {x: 0.4516129, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f447f54aab542aeb7eb4c87dedc7a242
+      internalID: -1494987931
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_bow_power_shot_4
+      rect:
+        serializedVersion: 2
+        x: 93
+        y: 57
+        width: 29
+        height: 13
+      alignment: 9
+      pivot: {x: 0.44827586, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c87bc25d80975fabb82cdf4c338337d4
+      internalID: 1224538363
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_bow_power_shot_5
+      rect:
+        serializedVersion: 2
+        x: 471
+        y: 28
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 16ac728c3acb7085ab06db7f8e56bff7
+      internalID: 1233741868
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_staff_ready_0
+      rect:
+        serializedVersion: 2
+        x: 648
+        y: 14
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fcf069192fca19d11905cd13e429dcb2
+      internalID: -1158527310
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_staff_ready_1
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 14
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f6397877051b71e12ed2eb977b8e3ed2
+      internalID: 1195908244
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_staff_ready_2
+      rect:
+        serializedVersion: 2
+        x: 441
+        y: 1
+        width: 22
+        height: 11
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3f259b6ccc1e49c7078343db094cf809
+      internalID: -93433956
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_staff_walk_0
+      rect:
+        serializedVersion: 2
+        x: 696
+        y: 1
+        width: 19
+        height: 11
+      alignment: 9
+      pivot: {x: 0.42105263, y: 0.18181819}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 762e92b9d9ee82028fb2e43da09dfe5e
+      internalID: -871265793
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_staff_walk_1
+      rect:
+        serializedVersion: 2
+        x: 818
+        y: 1
+        width: 14
+        height: 11
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 31a94f15d5e393388658ac40c6187fd2
+      internalID: -1779988424
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_staff_walk_2
+      rect:
+        serializedVersion: 2
+        x: 834
+        y: 1
+        width: 14
+        height: 11
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0.45454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0d466063727294774402e747ff04a494
+      internalID: 571387403
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_staff_walk_3
+      rect:
+        serializedVersion: 2
+        x: 717
+        y: 1
+        width: 19
+        height: 11
+      alignment: 9
+      pivot: {x: 0.42105263, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7236bbdb5c53e158eef30fc9cafa09cb
+      internalID: -1395437351
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_staff_walk_4
+      rect:
+        serializedVersion: 2
+        x: 497
+        y: 28
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fffb22ab747e09bdbf2d8876c87ceb80
+      internalID: -1881840657
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_staff_walk_5
+      rect:
+        serializedVersion: 2
+        x: 483
+        y: 80
+        width: 24
+        height: 14
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.21428572}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 49e1d6a784b2d29ff29c9cfd54bb07a7
+      internalID: 675680285
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_boots_staff_attack_4
+      rect:
+        serializedVersion: 2
+        x: 523
+        y: 28
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 901427c1c33f38b7b6f8faad95019f09
+      internalID: 1297134925
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: b71872d5372632c75d7a6d3a58da7e25
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      greywatch_boots_bow_attack_0: -360895386
+      greywatch_boots_bow_attack_1: -1854225661
+      greywatch_boots_bow_attack_2: -1030453211
+      greywatch_boots_bow_attack_3: 1111443231
+      greywatch_boots_bow_attack_4: 1251107361
+      greywatch_boots_bow_power_shot_0: -1396728309
+      greywatch_boots_bow_power_shot_1: -1742033781
+      greywatch_boots_bow_power_shot_2: 1118739527
+      greywatch_boots_bow_power_shot_3: -1494987931
+      greywatch_boots_bow_power_shot_4: 1224538363
+      greywatch_boots_bow_power_shot_5: 1233741868
+      greywatch_boots_bow_ready_0: 1898210262
+      greywatch_boots_bow_ready_1: 1464316787
+      greywatch_boots_dual_attack_0: 70956995
+      greywatch_boots_dual_attack_1: 364887871
+      greywatch_boots_dual_attack_2: -1224278840
+      greywatch_boots_dual_attack_3: 1192533160
+      greywatch_boots_dual_attack_4: 506344704
+      greywatch_boots_dual_attack_6: 1608764472
+      greywatch_boots_dual_block_0: -107876126
+      greywatch_boots_dual_block_1: 251804124
+      greywatch_boots_dual_block_2: 912679673
+      greywatch_boots_dual_block_3: 575091302
+      greywatch_boots_dual_block_4: 1882276794
+      greywatch_boots_dual_die_0: -43565891
+      greywatch_boots_dual_double_1: 662604697
+      greywatch_boots_dual_double_2: -804780881
+      greywatch_boots_dual_double_3: -1979706929
+      greywatch_boots_dual_double_4: -99521502
+      greywatch_boots_dual_double_5: 743969377
+      greywatch_boots_dual_double_6: -426007787
+      greywatch_boots_dual_heavy_0: -269213565
+      greywatch_boots_dual_heavy_1: -1381216872
+      greywatch_boots_dual_heavy_3: -1188822441
+      greywatch_boots_dual_heavy_4: -708850083
+      greywatch_boots_dual_heavy_5: -457420266
+      greywatch_boots_dual_idle_0: 39119638
+      greywatch_boots_dual_idle_1: -581954311
+      greywatch_boots_dual_ready_0: -679218504
+      greywatch_boots_dual_ready_1: -391566248
+      greywatch_boots_dual_ready_2: -276240679
+      greywatch_boots_dual_shout_0: -1775674183
+      greywatch_boots_dual_shout_1: 1976919698
+      greywatch_boots_dual_shout_2: -1708059811
+      greywatch_boots_dual_shout_3: -1441559602
+      greywatch_boots_dual_spin_0: 1722012342
+      greywatch_boots_dual_spin_1: -432910048
+      greywatch_boots_dual_spin_2: 49234241
+      greywatch_boots_dual_spin_3: 1436030538
+      greywatch_boots_dual_spin_4: 348931553
+      greywatch_boots_dual_spin_5: 1190729781
+      greywatch_boots_dual_spin_6: -1095723782
+      greywatch_boots_dual_walk_0: -1322404024
+      greywatch_boots_dual_walk_1: -1714759435
+      greywatch_boots_dual_walk_2: -1745983818
+      greywatch_boots_dual_walk_3: -1978049252
+      greywatch_boots_dual_walk_4: 1299307804
+      greywatch_boots_dual_walk_5: -468497298
+      greywatch_boots_one_handed_attack_0: -1170610038
+      greywatch_boots_one_handed_attack_1: -1208876748
+      greywatch_boots_one_handed_attack_2: -1183862308
+      greywatch_boots_one_handed_attack_3: 1343179559
+      greywatch_boots_one_handed_attack_4: -464551577
+      greywatch_boots_one_handed_block_0: 1762998435
+      greywatch_boots_one_handed_block_1: 1354102918
+      greywatch_boots_one_handed_block_2: 1558717852
+      greywatch_boots_one_handed_cast_0: -1054463613
+      greywatch_boots_one_handed_cast_1: 1795785734
+      greywatch_boots_one_handed_cast_12: -1066554303
+      greywatch_boots_one_handed_cast_2: 1805274550
+      greywatch_boots_one_handed_cast_23: -564305417
+      greywatch_boots_one_handed_cast_24: 493723319
+      greywatch_boots_one_handed_cast_25: -414230174
+      greywatch_boots_one_handed_cast_26: 2040310115
+      greywatch_boots_one_handed_cast_7: -833330583
+      greywatch_boots_one_handed_die_0: 1877495189
+      greywatch_boots_one_handed_die_1: 895359980
+      greywatch_boots_one_handed_die_2: -1251687494
+      greywatch_boots_one_handed_die_3: -1149659169
+      greywatch_boots_one_handed_double_4: 577967868
+      greywatch_boots_one_handed_double_5: -807650376
+      greywatch_boots_one_handed_double_6: -1002228529
+      greywatch_boots_one_handed_double_7: 407579179
+      greywatch_boots_one_handed_heavy_0: -806422856
+      greywatch_boots_one_handed_heavy_1: 888624105
+      greywatch_boots_one_handed_heavy_2: 1241814666
+      greywatch_boots_one_handed_heavy_3: -1270966229
+      greywatch_boots_one_handed_heavy_4: -1098778063
+      greywatch_boots_one_handed_heavy_5: -1466339015
+      greywatch_boots_one_handed_idle_0: -736877538
+      greywatch_boots_one_handed_idle_2: -1081102812
+      greywatch_boots_one_handed_ready_0: 951450481
+      greywatch_boots_one_handed_ready_2: -1789210026
+      greywatch_boots_one_handed_shout_0: -746174977
+      greywatch_boots_one_handed_shout_1: 1854223951
+      greywatch_boots_one_handed_shout_2: 1193698925
+      greywatch_boots_one_handed_shout_3: 697336766
+      greywatch_boots_one_handed_spin_0: -327167751
+      greywatch_boots_one_handed_spin_1: -168536785
+      greywatch_boots_one_handed_spin_2: -1208921508
+      greywatch_boots_one_handed_spin_3: -945393579
+      greywatch_boots_one_handed_spin_4: -1854851162
+      greywatch_boots_one_handed_spin_5: 506533296
+      greywatch_boots_one_handed_spin_6: -1593032227
+      greywatch_boots_one_handed_sweep_0: 1755730273
+      greywatch_boots_one_handed_sweep_1: 192044683
+      greywatch_boots_one_handed_sweep_2: -1045736058
+      greywatch_boots_one_handed_sweep_3: -741682890
+      greywatch_boots_one_handed_sweep_4: -1940649141
+      greywatch_boots_one_handed_sweep_5: -571382266
+      greywatch_boots_one_handed_sweep_6: 1067170363
+      greywatch_boots_one_handed_sweep_7: 1209945686
+      greywatch_boots_one_handed_walk_0: -1296301475
+      greywatch_boots_one_handed_walk_1: -1681539116
+      greywatch_boots_one_handed_walk_2: -1562683753
+      greywatch_boots_one_handed_walk_3: 820652535
+      greywatch_boots_one_handed_walk_4: 1177379894
+      greywatch_boots_one_handed_walk_5: 684085891
+      greywatch_boots_spear_attack_0: -1131600062
+      greywatch_boots_spear_attack_1: -521203608
+      greywatch_boots_spear_attack_2: 1850878715
+      greywatch_boots_spear_attack_4: -951195751
+      greywatch_boots_spear_die_0: -1183124268
+      greywatch_boots_spear_idle_0: 646267763
+      greywatch_boots_spear_idle_1: 2002328924
+      greywatch_boots_spear_idle_2: 256901679
+      greywatch_boots_spear_ready_0: -599210408
+      greywatch_boots_spear_ready_2: 639828405
+      greywatch_boots_spear_shield_attack_0: -827476159
+      greywatch_boots_spear_shield_attack_1: -565709022
+      greywatch_boots_spear_shield_attack_2: 399944826
+      greywatch_boots_spear_shield_attack_4: -423137602
+      greywatch_boots_spear_shield_bash_0: -1428963019
+      greywatch_boots_spear_shield_bash_1: -539972888
+      greywatch_boots_spear_shield_bash_2: 33170061
+      greywatch_boots_spear_shield_bash_3: -997276135
+      greywatch_boots_spear_shield_bash_4: -1439903359
+      greywatch_boots_spear_shield_die_0: 1218508500
+      greywatch_boots_spear_shield_idle_0: 169435102
+      greywatch_boots_spear_shield_idle_2: 69810566
+      greywatch_boots_spear_shield_sweep_0: 734728697
+      greywatch_boots_spear_shield_sweep_1: -260017860
+      greywatch_boots_spear_shield_sweep_2: -524334474
+      greywatch_boots_spear_shield_sweep_3: -701067962
+      greywatch_boots_spear_shield_sweep_4: -1255946839
+      greywatch_boots_spear_shield_sweep_5: 1891257525
+      greywatch_boots_spear_shield_sweep_6: 2130335746
+      greywatch_boots_spear_shield_thrust_0: -1022951689
+      greywatch_boots_spear_shield_thrust_1: 389526036
+      greywatch_boots_spear_shield_thrust_2: 143013806
+      greywatch_boots_spear_shield_thrust_3: -1072596184
+      greywatch_boots_spear_shield_thrust_5: -1050995354
+      greywatch_boots_spear_shout_0: -879863088
+      greywatch_boots_spear_shout_1: -2145476768
+      greywatch_boots_spear_shout_4: -946185037
+      greywatch_boots_spear_thrust_0: -1191731995
+      greywatch_boots_spear_thrust_1: -31043367
+      greywatch_boots_spear_thrust_2: 2032036672
+      greywatch_boots_spear_thrust_3: 1157948296
+      greywatch_boots_spear_thrust_5: 1617500513
+      greywatch_boots_spear_walk_0: -1906683596
+      greywatch_boots_spear_walk_1: -738776274
+      greywatch_boots_spear_walk_2: -229896788
+      greywatch_boots_spear_walk_3: -2102711943
+      greywatch_boots_spear_walk_4: 1934262019
+      greywatch_boots_spear_walk_5: -454657625
+      greywatch_boots_staff_attack_4: 1297134925
+      greywatch_boots_staff_ready_0: -1158527310
+      greywatch_boots_staff_ready_1: 1195908244
+      greywatch_boots_staff_ready_2: -93433956
+      greywatch_boots_staff_walk_0: -871265793
+      greywatch_boots_staff_walk_1: -1779988424
+      greywatch_boots_staff_walk_2: 571387403
+      greywatch_boots_staff_walk_3: -1395437351
+      greywatch_boots_staff_walk_4: -1881840657
+      greywatch_boots_staff_walk_5: 675680285
+      greywatch_boots_two_handed_attack_0: 1370513055
+      greywatch_boots_two_handed_attack_1: 1929417994
+      greywatch_boots_two_handed_attack_2: 1339335329
+      greywatch_boots_two_handed_attack_3: 1428515580
+      greywatch_boots_two_handed_attack_4: -695505918
+      greywatch_boots_two_handed_cast_0: 1643267516
+      greywatch_boots_two_handed_cast_1: -1735062523
+      greywatch_boots_two_handed_cast_2: -207412331
+      greywatch_boots_two_handed_cast_23: -401568766
+      greywatch_boots_two_handed_cast_24: 1213263338
+      greywatch_boots_two_handed_cast_25: 1417739731
+      greywatch_boots_two_handed_cast_26: -2045922799
+      greywatch_boots_two_handed_cast_27: 532436554
+      greywatch_boots_two_handed_cast_3: 1742912389
+      greywatch_boots_two_handed_cast_4: -1716437291
+      greywatch_boots_two_handed_cast_5: -90871847
+      greywatch_boots_two_handed_die_0: -254470761
+      greywatch_boots_two_handed_double_1: 1943351422
+      greywatch_boots_two_handed_double_10: -2000551218
+      greywatch_boots_two_handed_double_12: -720164738
+      greywatch_boots_two_handed_double_13: 1170945404
+      greywatch_boots_two_handed_double_2: 739799850
+      greywatch_boots_two_handed_double_3: 796017961
+      greywatch_boots_two_handed_double_4: -1778085513
+      greywatch_boots_two_handed_double_5: -213994748
+      greywatch_boots_two_handed_double_6: -38844352
+      greywatch_boots_two_handed_double_7: 1022450257
+      greywatch_boots_two_handed_double_8: 261781383
+      greywatch_boots_two_handed_double_9: -1442650628
+      greywatch_boots_two_handed_heavy_0: 1384966720
+      greywatch_boots_two_handed_heavy_1: 1864180588
+      greywatch_boots_two_handed_heavy_3: 493237196
+      greywatch_boots_two_handed_heavy_4: 812766797
+      greywatch_boots_two_handed_heavy_5: -1793271468
+      greywatch_boots_two_handed_heavy_6: -244900318
+      greywatch_boots_two_handed_idle_0: 1222474788
+      greywatch_boots_two_handed_idle_1: -804478361
+      greywatch_boots_two_handed_idle_2: -47472121
+      greywatch_boots_two_handed_ready_0: -1514242558
+      greywatch_boots_two_handed_ready_1: 559666021
+      greywatch_boots_two_handed_ready_2: 1403595597
+      greywatch_boots_two_handed_shout_0: 1044158166
+      greywatch_boots_two_handed_shout_1: -1206358661
+      greywatch_boots_two_handed_spin_0: -1340545754
+      greywatch_boots_two_handed_spin_1: 151534405
+      greywatch_boots_two_handed_spin_2: -1196402829
+      greywatch_boots_two_handed_spin_4: -379880093
+      greywatch_boots_two_handed_spin_5: -1302377226
+      greywatch_boots_two_handed_spin_6: 1125403896
+      greywatch_boots_two_handed_sweep_0: 1620321619
+      greywatch_boots_two_handed_sweep_1: -1352138199
+      greywatch_boots_two_handed_sweep_2: -2003756401
+      greywatch_boots_two_handed_sweep_3: 141985874
+      greywatch_boots_two_handed_sweep_4: -1692016241
+      greywatch_boots_two_handed_sweep_5: 220676312
+      greywatch_boots_two_handed_sweep_6: -570830379
+      greywatch_boots_two_handed_sweep_7: 426638061
+      greywatch_boots_two_handed_walk_0: 559045964
+      greywatch_boots_two_handed_walk_1: 412046528
+      greywatch_boots_two_handed_walk_2: 2048649772
+      greywatch_boots_two_handed_walk_3: -1658934800
+      greywatch_boots_two_handed_walk_4: -1238595670
+      greywatch_boots_two_handed_walk_5: -110931181
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

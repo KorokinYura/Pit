@@ -16,7 +16,7 @@
 
 ## Prices and selling **[Yura]**
 
-- Every item has a base price (`Price` on its asset), also items the shop doesn't sell. Main-slot gear of rank 0 goes from about 500 to 50000 by step, as a guide. **[Yura]** **[builder]** Rank 1 starts above it. Weapons and shields have these prices; armor gets them with its steps (planned).
+- Every item has a base price (`Price` on its asset), also items the shop doesn't sell. Main-slot gear of rank 0 goes from about 500 to 50000 by step, as a guide. **[Yura]** **[builder]** Rank 1 starts above it. Of a step's armor the body piece costs the most, whatever its type; the top armor stays below the top weapons.
 - Selling pays `SellPricePercent` of the base price. Some items can't be sold at all (`IsSellable`).
 - Items are sold only from the shared stash, never from a character's inventory or equipment. **[Yura]**
 - An enhanced item sells for its base price: enhancement is not refunded.

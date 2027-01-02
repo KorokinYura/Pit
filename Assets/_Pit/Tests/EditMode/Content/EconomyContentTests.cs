@@ -162,6 +162,26 @@ namespace Pit.Tests.Content
             Assert.That(hoodTotal, Is.LessThan(cap.Modifiers.Sum(modifier => modifier.Flat)), "weaker than leather_cap");
         }
 
+        /// <summary>
+        /// An armor piece of rank 0 that is made costs clearly less to make than to buy, its recipe's item counted whole: under half. Its rare part,
+        /// which no shop sells, is what it takes.
+        /// </summary>
+        [Test]
+        public void ArmorOfRankZero_MadeForLessThanHalfItsPrice()
+        {
+            var content = new ShippedContent().Create();
+            var made = content.Recipes.Select(recipe => (Recipe: recipe, Result: Item(content, recipe.Result))).Where(pair => pair.Result.Rank == 0
+                && pair.Result.Equipment is EquipmentType.Armor or EquipmentType.Helmet or EquipmentType.Gloves or EquipmentType.Boots or EquipmentType.Cloak).ToList();
+
+            Assert.That(made, Has.Count.EqualTo(18), "precondition: two steps of nine pieces");
+            foreach (var (recipe, result) in made)
+            {
+                int page = content.Items.Where(item => item.TaughtRecipe == recipe.Key).Sum(item => item.Price);
+                int cost = page + recipe.Ingredients.Sum(ingredient => ingredient.Count * Item(content, ingredient.Item).Price);
+                Assert.That(2 * cost, Is.LessThan(result.Price * recipe.ResultCount), $"{recipe.Key}: {cost} of {result.Price}");
+            }
+        }
+
         /// <summary>Trophies are only sold to the shop, never bought there.</summary>
         [Test]
         public void Build_ShopSellingATrophy_Throws()

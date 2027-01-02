@@ -21,6 +21,10 @@ MonoBehaviour:
     ChancePermille: 10
     Min: 1
     Max: 1
+  - Item: {fileID: 11400000, guid: b6008a0d2009ed21c91efc52dff33c21, type: 2}
+    ChancePermille: 10
+    Min: 1
+    Max: 1
   Rolls:
   - ChancePerMillion: 1000
     Items:
@@ -33,3 +37,12 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 977012aa6d662374ca9b04c006ad43bf, type: 2}
     - {fileID: 11400000, guid: acb0d64dc8b7515418b9697a2a1eee5d, type: 2}
     - {fileID: 11400000, guid: 04c23f8d563c8ba4b8cc9234d8a9487f, type: 2}
+    - {fileID: 11400000, guid: 3492d88df80587fc19fc2145060bce90, type: 2}
+    - {fileID: 11400000, guid: 2ef9bae230375372db60e6e84a3dad1e, type: 2}
+    - {fileID: 11400000, guid: 26777a345947be9049c9a7eb4e1d0195, type: 2}
+    - {fileID: 11400000, guid: 2eebaf1cb611f21aaded78341f31e2ae, type: 2}
+    - {fileID: 11400000, guid: 86d7957ca34791e1e2387f3e0e8f4bf6, type: 2}
+    - {fileID: 11400000, guid: a397ad85e39fc6e3a89da1e9d6f9231b, type: 2}
+    - {fileID: 11400000, guid: ea429f215add084091605aa023815077, type: 2}
+    - {fileID: 11400000, guid: a046a779adf4738575485cbcba850787, type: 2}
+    - {fileID: 11400000, guid: c6153d4cf355481db920227d2c5e96a5, type: 2}

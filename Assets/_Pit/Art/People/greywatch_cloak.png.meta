@@ -1,0 +1,6641 @@
+fileFormatVersion: 2
+guid: 94368119bc1582537a449e2d150a2c91
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 134
+        y: 152
+        width: 23
+        height: 27
+      alignment: 9
+      pivot: {x: 0.65217394, y: -0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b975e2bb6e000fd048a2bf547ad7a630
+      internalID: -1901103774
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_idle_1
+      rect:
+        serializedVersion: 2
+        x: 159
+        y: 152
+        width: 23
+        height: 27
+      alignment: 9
+      pivot: {x: 0.65217394, y: -0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 079edd230e6c78bd518556bf5391e6bb
+      internalID: -1455602750
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 724
+        y: 21
+        width: 23
+        height: 18
+      alignment: 9
+      pivot: {x: 0.65217394, y: -0.055555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 59d997d07fc073ebd5414d5db90b1b6f
+      internalID: 1904512744
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_ready_0
+      rect:
+        serializedVersion: 2
+        x: 453
+        y: 122
+        width: 23
+        height: 26
+      alignment: 9
+      pivot: {x: 0.65217394, y: -0.03846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fbec2aab97b5f61c2f8fd9a3720d80a2
+      internalID: -1205721938
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_ready_1
+      rect:
+        serializedVersion: 2
+        x: 478
+        y: 122
+        width: 23
+        height: 26
+      alignment: 9
+      pivot: {x: 0.65217394, y: -0.03846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a7215f02e351d317fcdbd32eb304e5f2
+      internalID: -479678720
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 67
+        width: 23
+        height: 25
+      alignment: 9
+      pivot: {x: 0.65217394, y: -0.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7ff83b720de89b632a3e4e8f4245f9cf
+      internalID: -2030037683
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_walk_0
+      rect:
+        serializedVersion: 2
+        x: 184
+        y: 152
+        width: 23
+        height: 27
+      alignment: 9
+      pivot: {x: 0.65217394, y: -0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c714ba2cbf11b99aa00b2668084e826b
+      internalID: -2016320954
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_walk_1
+      rect:
+        serializedVersion: 2
+        x: 826
+        y: 152
+        width: 12
+        height: 27
+      alignment: 9
+      pivot: {x: 1.3333334, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aac634b467f88adc6c2bbf3a1cb7ae98
+      internalID: -613483956
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_walk_2
+      rect:
+        serializedVersion: 2
+        x: 840
+        y: 152
+        width: 12
+        height: 27
+      alignment: 9
+      pivot: {x: 1.3333334, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9e30e212c86a6291a6a3cbf9131dc561
+      internalID: 1554994188
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_walk_3
+      rect:
+        serializedVersion: 2
+        x: 209
+        y: 152
+        width: 23
+        height: 27
+      alignment: 9
+      pivot: {x: 0.65217394, y: -0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4dc3b5bbcd8d2977c1415aa20e57bc3e
+      internalID: -1009069485
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_walk_4
+      rect:
+        serializedVersion: 2
+        x: 25
+        y: 67
+        width: 23
+        height: 25
+      alignment: 9
+      pivot: {x: 0.6086956, y: -0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 184da32b68890b1bb6933c58ad3f17da
+      internalID: -892406965
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_walk_5
+      rect:
+        serializedVersion: 2
+        x: 503
+        y: 122
+        width: 23
+        height: 26
+      alignment: 9
+      pivot: {x: 0.6086956, y: -0.03846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7d383955d682c99e85c13c1bd5bfd0f2
+      internalID: -371770514
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 226
+        y: 41
+        width: 19
+        height: 24
+      alignment: 9
+      pivot: {x: 0.7894737, y: -0.041666668}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b40e704d21b37bd515b23580a6bfa439
+      internalID: 1682934148
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_die_1
+      rect:
+        serializedVersion: 2
+        x: 629
+        y: 152
+        width: 19
+        height: 27
+      alignment: 9
+      pivot: {x: 0.15789473, y: 0.074074075}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9a6e82fa20ada69b95a59a7688c6f153
+      internalID: -1331128017
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_die_2
+      rect:
+        serializedVersion: 2
+        x: 668
+        y: 67
+        width: 20
+        height: 25
+      alignment: 9
+      pivot: {x: -0.15, y: 0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a783a89f2145f89b7ef9d02407b889b7
+      internalID: 860178660
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_die_3
+      rect:
+        serializedVersion: 2
+        x: 712
+        y: 67
+        width: 19
+        height: 25
+      alignment: 9
+      pivot: {x: -0.21052632, y: 0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b63f2a59087739a0cd111bc1bd429574
+      internalID: 669131846
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 749
+        y: 21
+        width: 23
+        height: 18
+      alignment: 9
+      pivot: {x: 0.65217394, y: -0.11111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b6b2ab660d632d373f289780918dc8af
+      internalID: -153198204
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 53
+        y: 41
+        width: 23
+        height: 24
+      alignment: 9
+      pivot: {x: 0.65217394, y: -0.083333336}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a3fc3b32fc7184d42166534959d02362
+      internalID: 1304390512
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 56
+        y: 122
+        width: 25
+        height: 26
+      alignment: 9
+      pivot: {x: 0.56, y: -0.07692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b814306b1f0ee5f54c1c1e1b3fa91353
+      internalID: -706084635
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_attack_3
+      rect:
+        serializedVersion: 2
+        x: 83
+        y: 122
+        width: 25
+        height: 26
+      alignment: 9
+      pivot: {x: 0.56, y: -0.07692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 62680f0bfdacabde843e2fcb3019057a
+      internalID: -1864165449
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 245
+        y: 122
+        width: 24
+        height: 26
+      alignment: 9
+      pivot: {x: 0.625, y: -0.07692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e5622576aefe838fb583465d664a0f3b
+      internalID: -1601722808
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 50
+        y: 67
+        width: 23
+        height: 25
+      alignment: 9
+      pivot: {x: 0.65217394, y: -0.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a2d44905e2ad7ed93cd3bb7377033860
+      internalID: 1541911377
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 772
+        y: 45
+        width: 18
+        height: 20
+      alignment: 9
+      pivot: {x: 0.8333333, y: -0.05}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d6c51110fa6c3f58f10e953ab3b4380d
+      internalID: 2091913982
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 792
+        y: 45
+        width: 18
+        height: 20
+      alignment: 9
+      pivot: {x: 0.8333333, y: -0.05}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9b7abbbf7f0fdf739f412e72c7249843
+      internalID: -1439611048
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_cast_3
+      rect:
+        serializedVersion: 2
+        x: 812
+        y: 45
+        width: 18
+        height: 20
+      alignment: 9
+      pivot: {x: 0.8333333, y: -0.05}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f1ed62ebfb57e71b9db58d76986644d0
+      internalID: 1419524205
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 106
+        y: 94
+        width: 18
+        height: 26
+      alignment: 9
+      pivot: {x: 0.8333333, y: -0.03846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 88656b218865876a5048d9f6efba8dc5
+      internalID: 16193161
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_cast_6
+      rect:
+        serializedVersion: 2
+        x: 126
+        y: 94
+        width: 18
+        height: 26
+      alignment: 9
+      pivot: {x: 0.8333333, y: -0.03846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f6b62eb2a12aa938a19b1cfbd266486e
+      internalID: 339705552
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_cast_7
+      rect:
+        serializedVersion: 2
+        x: 146
+        y: 94
+        width: 18
+        height: 26
+      alignment: 9
+      pivot: {x: 0.8333333, y: -0.03846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f47df14e8836a104d8d9fa420442f3ad
+      internalID: -767661474
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_cast_8
+      rect:
+        serializedVersion: 2
+        x: 166
+        y: 94
+        width: 18
+        height: 26
+      alignment: 9
+      pivot: {x: 0.8333333, y: -0.03846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f9b1541a3191f627f58cc80190ad0ff9
+      internalID: 873243224
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_cast_9
+      rect:
+        serializedVersion: 2
+        x: 186
+        y: 94
+        width: 18
+        height: 26
+      alignment: 9
+      pivot: {x: 0.8333333, y: -0.03846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 40f659c306abcfcbf2735122a3f03d9b
+      internalID: 1324974083
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_cast_10
+      rect:
+        serializedVersion: 2
+        x: 206
+        y: 94
+        width: 18
+        height: 26
+      alignment: 9
+      pivot: {x: 0.8333333, y: -0.03846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d7d5765a6fa05a2d83621f746d6dce95
+      internalID: -319524640
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_cast_11
+      rect:
+        serializedVersion: 2
+        x: 832
+        y: 45
+        width: 18
+        height: 20
+      alignment: 9
+      pivot: {x: 0.8333333, y: -0.05}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5fa5760e46c0ce95111e7cbd5e349511
+      internalID: -344328276
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_cast_12
+      rect:
+        serializedVersion: 2
+        x: 852
+        y: 45
+        width: 18
+        height: 20
+      alignment: 9
+      pivot: {x: 0.8333333, y: -0.05}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9c1547d75b3b366e2a619d1327c09d02
+      internalID: 328406254
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_cast_13
+      rect:
+        serializedVersion: 2
+        x: 872
+        y: 45
+        width: 18
+        height: 20
+      alignment: 9
+      pivot: {x: 0.8333333, y: -0.05}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f28b3e37764dcad06bb520c5a5325a9e
+      internalID: -1157035348
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_cast_14
+      rect:
+        serializedVersion: 2
+        x: 226
+        y: 94
+        width: 18
+        height: 26
+      alignment: 9
+      pivot: {x: 0.8333333, y: -0.03846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1cafa8e534094d3820b8018f08eb50ac
+      internalID: 691852614
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_cast_15
+      rect:
+        serializedVersion: 2
+        x: 246
+        y: 94
+        width: 18
+        height: 26
+      alignment: 9
+      pivot: {x: 0.8333333, y: -0.03846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 740722cddf64f876a66e889669ed82c3
+      internalID: -452034216
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_cast_16
+      rect:
+        serializedVersion: 2
+        x: 650
+        y: 152
+        width: 18
+        height: 27
+      alignment: 9
+      pivot: {x: 0.8333333, y: -0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 79f83fd92b9ca74248556faf9c235957
+      internalID: 1987552524
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_cast_17
+      rect:
+        serializedVersion: 2
+        x: 670
+        y: 152
+        width: 18
+        height: 27
+      alignment: 9
+      pivot: {x: 0.8333333, y: -0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b92d2f84c9c77afd30ec8a37d632f612
+      internalID: 977042229
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_cast_18
+      rect:
+        serializedVersion: 2
+        x: 892
+        y: 45
+        width: 18
+        height: 20
+      alignment: 9
+      pivot: {x: 0.8333333, y: -0.05}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 898e309d01085e15247966ade368eb8c
+      internalID: 1323096663
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_cast_19
+      rect:
+        serializedVersion: 2
+        x: 912
+        y: 45
+        width: 18
+        height: 20
+      alignment: 9
+      pivot: {x: 0.8333333, y: -0.05}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2e59601d1e007141c21c659a564063fe
+      internalID: -1382409916
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_cast_20
+      rect:
+        serializedVersion: 2
+        x: 932
+        y: 45
+        width: 18
+        height: 20
+      alignment: 9
+      pivot: {x: 0.8333333, y: -0.05}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 53d4bfce96e95cf9de3cf37216127d19
+      internalID: -1008225976
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_cast_21
+      rect:
+        serializedVersion: 2
+        x: 952
+        y: 45
+        width: 18
+        height: 20
+      alignment: 9
+      pivot: {x: 0.8333333, y: -0.05}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 73009141fc2faf0b0345707c4d50ed00
+      internalID: -1906324318
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_cast_22
+      rect:
+        serializedVersion: 2
+        x: 972
+        y: 45
+        width: 18
+        height: 20
+      alignment: 9
+      pivot: {x: 0.8333333, y: -0.05}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 234a103c77bb073932fd88755c338419
+      internalID: 897134401
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_cast_23
+      rect:
+        serializedVersion: 2
+        x: 301
+        y: 20
+        width: 23
+        height: 19
+      alignment: 9
+      pivot: {x: 0.65217394, y: -0.10526316}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9852d3222daef040563f18a069016828
+      internalID: -1553219389
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_cast_24
+      rect:
+        serializedVersion: 2
+        x: 966
+        y: 153
+        width: 26
+        height: 26
+      alignment: 9
+      pivot: {x: 0.5769231, y: -0.07692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d7a5d0537786f32dac733feaec168499
+      internalID: 2095791348
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_cast_25
+      rect:
+        serializedVersion: 2
+        x: 110
+        y: 122
+        width: 25
+        height: 26
+      alignment: 9
+      pivot: {x: 0.6, y: -0.07692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 66406d835a38bfc300edcc9464adca45
+      internalID: -169467860
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_cast_26
+      rect:
+        serializedVersion: 2
+        x: 271
+        y: 122
+        width: 24
+        height: 26
+      alignment: 9
+      pivot: {x: 0.625, y: -0.07692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cf098741971540c68fea2d05215ab376
+      internalID: 293773961
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 421
+        y: 95
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 74abdbcf8c04195cc652abfa0d53b69f
+      internalID: -352117127
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 565
+        y: 21
+        width: 25
+        height: 18
+      alignment: 9
+      pivot: {x: 0.48, y: -0.11111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2a6c856093fceb568f68bb8b939556ea
+      internalID: 1794006721
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 646
+        y: 21
+        width: 24
+        height: 18
+      alignment: 9
+      pivot: {x: 0.45833334, y: -0.11111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 251b65aaf5bc22cf00771404c21e35d2
+      internalID: -505831440
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 537
+        y: 21
+        width: 26
+        height: 18
+      alignment: 9
+      pivot: {x: 0.5, y: -0.11111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a16dc9464c7505a53f098d2e53c5489a
+      internalID: 2134783147
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 505
+        y: 95
+        width: 25
+        height: 25
+      alignment: 9
+      pivot: {x: 0.56, y: -0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9dc399d1acf192a890bf53d2eebaf197
+      internalID: -109914843
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 449
+        y: 95
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5769231, y: -0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bfb00601de18d8f85ec4d754df4a5529
+      internalID: -1969155216
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 137
+        y: 122
+        width: 25
+        height: 26
+      alignment: 9
+      pivot: {x: 0.6, y: -0.07692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f268e68ed2cb0d2921945173787bb80d
+      internalID: 702918981
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 75
+        y: 67
+        width: 23
+        height: 25
+      alignment: 9
+      pivot: {x: 0.65217394, y: -0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7f893c4e9274c5c8b91bfe6d69b4ee5d
+      internalID: 2031626520
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 158
+        y: 1
+        width: 25
+        height: 16
+      alignment: 9
+      pivot: {x: 0.56, y: -0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 299b312b21424bdc5604f45df3b26792
+      internalID: -138901822
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 122
+        y: 151
+        width: 10
+        height: 28
+      alignment: 9
+      pivot: {x: 1.3, y: 0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8dab7251b2f1378e0d579078857bbef9
+      internalID: -467291706
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 438
+        y: 16
+        width: 1
+        height: 1
+      alignment: 9
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 47ad70bddd8a8c2c88ba21c7c6aa17e5
+      internalID: 2051429690
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 385
+        y: 94
+        width: 16
+        height: 26
+      alignment: 9
+      pivot: {x: 0.125, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b8586e35d7b493e97dbc75ee80a9626f
+      internalID: 408918703
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 21
+        width: 24
+        height: 18
+      alignment: 9
+      pivot: {x: 0.625, y: -0.11111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: db6044d3eb304f817b52158e0b0efdad
+      internalID: -1386271474
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_spin_6
+      rect:
+        serializedVersion: 2
+        x: 100
+        y: 67
+        width: 23
+        height: 25
+      alignment: 9
+      pivot: {x: 0.65217394, y: -0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 97c020dd66f8057d8f5387863643a5d8
+      internalID: 653308775
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 78
+        y: 41
+        width: 23
+        height: 24
+      alignment: 9
+      pivot: {x: 0.65217394, y: -0.083333336}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 32ef5cfb2d520863d05472f20fae6dad
+      internalID: 1277173235
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 326
+        y: 20
+        width: 23
+        height: 19
+      alignment: 9
+      pivot: {x: 0.65217394, y: -0.05263158}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: af5389b99215b2197df66d7dc38afb04
+      internalID: -726563295
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 234
+        y: 152
+        width: 23
+        height: 27
+      alignment: 9
+      pivot: {x: 0.65217394, y: -0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 71930310df9945c2bb211019f83bb95d
+      internalID: -403191873
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 532
+        y: 95
+        width: 25
+        height: 25
+      alignment: 9
+      pivot: {x: 0.56, y: -0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bc7ab3267339021ba2ed4040284fc48a
+      internalID: -1180335416
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 337
+        y: 42
+        width: 25
+        height: 23
+      alignment: 9
+      pivot: {x: 0.56, y: -0.08695652}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 587fc0754a381c48828168ed80aa52ab
+      internalID: -1242999996
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 829
+        y: 95
+        width: 24
+        height: 25
+      alignment: 9
+      pivot: {x: 0.625, y: -0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aa8631c079af3a48c6dca88f7ebd49d0
+      internalID: 1732474652
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 559
+        y: 95
+        width: 25
+        height: 25
+      alignment: 9
+      pivot: {x: 0.56, y: -0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c601b52c7b1e0aa568f0c2ac8f2cca1f
+      internalID: 1739409938
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 994
+        y: 153
+        width: 26
+        height: 26
+      alignment: 9
+      pivot: {x: 0.5769231, y: -0.07692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1ea7619a68ec8b13b2da439267a7feb5
+      internalID: -1805756912
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 297
+        y: 122
+        width: 24
+        height: 26
+      alignment: 9
+      pivot: {x: 0.625, y: -0.07692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: caa63d0afd17778b0bca91a1a3ca3e4e
+      internalID: 68793938
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 125
+        y: 67
+        width: 23
+        height: 25
+      alignment: 9
+      pivot: {x: 0.65217394, y: -0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e8ee3ecad1dd17cea84f8f3174b86a6b
+      internalID: 278011579
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_shout_0
+      rect:
+        serializedVersion: 2
+        x: 817
+        y: 67
+        width: 18
+        height: 25
+      alignment: 9
+      pivot: {x: 0.8333333, y: -0.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8a06683dde84d9f2e170b694e45389ea
+      internalID: 2054527791
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 78
+        y: 0
+        width: 18
+        height: 17
+      alignment: 9
+      pivot: {x: 0.8333333, y: -0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 074975a20f219746ae17c026710f56f8
+      internalID: 725244119
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 924
+        y: 21
+        width: 18
+        height: 18
+      alignment: 9
+      pivot: {x: 0.8333333, y: -0.055555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 116614008c81b13598d3f64eafd580ce
+      internalID: -1796785310
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 509
+        y: 152
+        width: 22
+        height: 27
+      alignment: 9
+      pivot: {x: 0.6818182, y: -0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3ea584a83606d0a58077a429301d13d7
+      internalID: 1969035680
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_block_0
+      rect:
+        serializedVersion: 2
+        x: 586
+        y: 95
+        width: 25
+        height: 25
+      alignment: 9
+      pivot: {x: 0.6, y: -0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: db55ceeb4c426981d9776f99e8b82be0
+      internalID: 809551708
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_block_1
+      rect:
+        serializedVersion: 2
+        x: 185
+        y: 1
+        width: 25
+        height: 16
+      alignment: 9
+      pivot: {x: 0.6, y: -0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c10ddb4010e49a432aa3f0ed2fbed23d
+      internalID: -528797876
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_one_handed_block_2
+      rect:
+        serializedVersion: 2
+        x: 150
+        y: 67
+        width: 23
+        height: 25
+      alignment: 9
+      pivot: {x: 0.65217394, y: -0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 431ffb33390fd9dc8fa670a0540bd37c
+      internalID: -859423148
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_dual_idle_0
+      rect:
+        serializedVersion: 2
+        x: 259
+        y: 152
+        width: 23
+        height: 27
+      alignment: 9
+      pivot: {x: 0.65217394, y: -0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6aaca03339b6b08260f960def4b2ac6c
+      internalID: -1336866135
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_dual_idle_1
+      rect:
+        serializedVersion: 2
+        x: 284
+        y: 152
+        width: 23
+        height: 27
+      alignment: 9
+      pivot: {x: 0.65217394, y: -0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c75c2f8dea2f226d97c7e73d484da42e
+      internalID: -532981614
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_dual_idle_2
+      rect:
+        serializedVersion: 2
+        x: 774
+        y: 21
+        width: 23
+        height: 18
+      alignment: 9
+      pivot: {x: 0.65217394, y: -0.055555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 650efa75e85146db905d46d26c554129
+      internalID: -1168929263
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_dual_ready_0
+      rect:
+        serializedVersion: 2
+        x: 528
+        y: 122
+        width: 23
+        height: 26
+      alignment: 9
+      pivot: {x: 0.65217394, y: -0.03846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f43c8df36598adad62e76000b85d9e8c
+      internalID: 1553820575
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_dual_ready_1
+      rect:
+        serializedVersion: 2
+        x: 553
+        y: 122
+        width: 23
+        height: 26
+      alignment: 9
+      pivot: {x: 0.65217394, y: -0.03846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 49a3474daeb064d049b6f2775e2c481b
+      internalID: 1315234986
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_dual_ready_2
+      rect:
+        serializedVersion: 2
+        x: 175
+        y: 67
+        width: 23
+        height: 25
+      alignment: 9
+      pivot: {x: 0.65217394, y: -0.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 767c6edd3d997b4689c93e073a39ae67
+      internalID: -361806935
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_dual_walk_0
+      rect:
+        serializedVersion: 2
+        x: 309
+        y: 152
+        width: 23
+        height: 27
+      alignment: 9
+      pivot: {x: 0.65217394, y: -0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 698cf657e4678abcbaef80d8013daaf8
+      internalID: 1347794122
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_dual_walk_1
+      rect:
+        serializedVersion: 2
+        x: 854
+        y: 152
+        width: 12
+        height: 27
+      alignment: 9
+      pivot: {x: 1.3333334, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 69fbbb01fcde23385f613a7c2545462d
+      internalID: -1551516974
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_dual_walk_2
+      rect:
+        serializedVersion: 2
+        x: 868
+        y: 152
+        width: 12
+        height: 27
+      alignment: 9
+      pivot: {x: 1.3333334, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 273bbf3f19435d5f521c51464abbf129
+      internalID: 770837125
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_dual_walk_3
+      rect:
+        serializedVersion: 2
+        x: 334
+        y: 152
+        width: 23
+        height: 27
+      alignment: 9
+      pivot: {x: 0.65217394, y: -0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9ab2b7c0ddd1c603dda6b332e5d14c9d
+      internalID: -881642856
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_dual_walk_4
+      rect:
+        serializedVersion: 2
+        x: 200
+        y: 67
+        width: 23
+        height: 25
+      alignment: 9
+      pivot: {x: 0.6086956, y: -0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 296bb82822db42f2a478a951616dd3ab
+      internalID: 738591526
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_dual_walk_5
+      rect:
+        serializedVersion: 2
+        x: 578
+        y: 122
+        width: 23
+        height: 26
+      alignment: 9
+      pivot: {x: 0.6086956, y: -0.03846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: da69dd1be48dade4a7719b5346293efe
+      internalID: -913325140
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_dual_die_0
+      rect:
+        serializedVersion: 2
+        x: 247
+        y: 41
+        width: 19
+        height: 24
+      alignment: 9
+      pivot: {x: 0.7894737, y: -0.041666668}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ce991b5c62550c6ce26bb6015bc3edc3
+      internalID: -20137081
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_dual_attack_0
+      rect:
+        serializedVersion: 2
+        x: 351
+        y: 20
+        width: 23
+        height: 19
+      alignment: 9
+      pivot: {x: 0.65217394, y: -0.10526316}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a028ab620735a71a05f809fcb4866180
+      internalID: -623891320
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_dual_attack_1
+      rect:
+        serializedVersion: 2
+        x: 613
+        y: 95
+        width: 25
+        height: 25
+      alignment: 9
+      pivot: {x: 0.56, y: -0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d28dae85b3bfd59fd4eaf52796d1a71a
+      internalID: -1655538077
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_dual_attack_2
+      rect:
+        serializedVersion: 2
+        x: 855
+        y: 95
+        width: 24
+        height: 25
+      alignment: 9
+      pivot: {x: 0.625, y: -0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f8c0ef7d1ed94e9823c7c6f23494392f
+      internalID: 1663634417
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_dual_attack_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 94
+        width: 20
+        height: 26
+      alignment: 9
+      pivot: {x: 0.75, y: -0.03846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 58614f24236b5d7b92820d0c516ba892
+      internalID: -351951341
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_dual_attack_4
+      rect:
+        serializedVersion: 2
+        x: 18
+        y: 150
+        width: 11
+        height: 29
+      alignment: 9
+      pivot: {x: 1.1818181, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 23a7b3d26ea45b5bccae1a9542d540e4
+      internalID: 861700662
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_dual_attack_5
+      rect:
+        serializedVersion: 2
+        x: 31
+        y: 150
+        width: 11
+        height: 29
+      alignment: 9
+      pivot: {x: 1.1818181, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b0e3c63a09eec23140cd519617837ce2
+      internalID: -253896610
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_dual_attack_6
+      rect:
+        serializedVersion: 2
+        x: 22
+        y: 94
+        width: 19
+        height: 26
+      alignment: 9
+      pivot: {x: 0.7894737, y: -0.03846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8d790f06054f573eaacfe2133de6ea22
+      internalID: 2019274183
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_dual_spin_0
+      rect:
+        serializedVersion: 2
+        x: 964
+        y: 22
+        width: 25
+        height: 17
+      alignment: 9
+      pivot: {x: 0.56, y: -0.11764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ea4e3f15ea084453ef60913b8f9cf962
+      internalID: -1580955919
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_dual_spin_1
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 151
+        width: 11
+        height: 28
+      alignment: 9
+      pivot: {x: 1.1818181, y: 0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e061126086efcf86a4e57b97372e4186
+      internalID: 764313339
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_dual_spin_4
+      rect:
+        serializedVersion: 2
+        x: 366
+        y: 94
+        width: 17
+        height: 26
+      alignment: 9
+      pivot: {x: 0.1764706, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 41a3caba2b22e3ae9bc63fe228e5244b
+      internalID: 1472317988
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_dual_spin_5
+      rect:
+        serializedVersion: 2
+        x: 698
+        y: 21
+        width: 24
+        height: 18
+      alignment: 9
+      pivot: {x: 0.625, y: -0.11111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3f7926e93949956dd165be3ae20ea14f
+      internalID: -899919861
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_dual_spin_6
+      rect:
+        serializedVersion: 2
+        x: 550
+        y: 67
+        width: 22
+        height: 25
+      alignment: 9
+      pivot: {x: 0.6818182, y: -0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b96e0363a225780b8c0b55533032fe6b
+      internalID: -932061244
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_dual_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 53
+        y: 0
+        width: 23
+        height: 17
+      alignment: 9
+      pivot: {x: 0.65217394, y: -0.11764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d7429399e74c5cc9d78b5b5999466402
+      internalID: 941732261
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_dual_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 225
+        y: 67
+        width: 23
+        height: 25
+      alignment: 9
+      pivot: {x: 0.65217394, y: -0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b5363d1490a8ced9cd3cf5e17c50874f
+      internalID: -784520093
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_dual_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 376
+        y: 20
+        width: 23
+        height: 19
+      alignment: 9
+      pivot: {x: 0.65217394, y: -0.10526316}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 585d9ea56361d30f26f229a6ad3b3503
+      internalID: 468246976
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_dual_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 491
+        y: 43
+        width: 21
+        height: 22
+      alignment: 9
+      pivot: {x: 0.71428573, y: -0.045454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c12d51b5ba03cb8a8046493fa70dd4ca
+      internalID: -582685261
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_dual_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 690
+        y: 67
+        width: 20
+        height: 25
+      alignment: 9
+      pivot: {x: 0.75, y: -0.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d871cc79824ee0ebaad7c26863040ca8
+      internalID: 169518389
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_dual_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 43
+        y: 94
+        width: 19
+        height: 26
+      alignment: 9
+      pivot: {x: 0.7894737, y: -0.03846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bf0be3403c1335a5db8de52e075f4dac
+      internalID: -1931305947
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_dual_double_0
+      rect:
+        serializedVersion: 2
+        x: 592
+        y: 21
+        width: 25
+        height: 18
+      alignment: 9
+      pivot: {x: 0.48, y: -0.11111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a3d9160ceb362056fc2a548d1349d423
+      internalID: -635874802
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_dual_double_1
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 95
+        width: 25
+        height: 25
+      alignment: 9
+      pivot: {x: 0.56, y: -0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f6afab7b48735f5e6f8e82063a79c4fe
+      internalID: 1401026622
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_dual_double_2
+      rect:
+        serializedVersion: 2
+        x: 477
+        y: 95
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5769231, y: -0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 409ba3a7b4c876316ecf9d32258ca820
+      internalID: 606435542
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_dual_double_3
+      rect:
+        serializedVersion: 2
+        x: 921
+        y: 122
+        width: 21
+        height: 26
+      alignment: 9
+      pivot: {x: 0.71428573, y: -0.07692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 61fb1b1e4e50f70234f653196255aa15
+      internalID: -1091032178
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_dual_double_4
+      rect:
+        serializedVersion: 2
+        x: 57
+        y: 151
+        width: 18
+        height: 28
+      alignment: 9
+      pivot: {x: 0.7777778, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b00b373157248f3f796caa6ab4c7a268
+      internalID: 1085171711
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_dual_double_6
+      rect:
+        serializedVersion: 2
+        x: 77
+        y: 151
+        width: 17
+        height: 28
+      alignment: 9
+      pivot: {x: 0.8235294, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 22cbda3ea35199d525a6cc1be6f4de3b
+      internalID: 423457921
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_dual_double_7
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 94
+        width: 19
+        height: 26
+      alignment: 9
+      pivot: {x: 0.7894737, y: -0.03846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6c812dca02d74b8dcf70531451b3857e
+      internalID: 656426949
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_dual_shout_0
+      rect:
+        serializedVersion: 2
+        x: 837
+        y: 67
+        width: 18
+        height: 25
+      alignment: 9
+      pivot: {x: 0.8333333, y: -0.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 00b186b8ba30d43f255fd8b12965018c
+      internalID: -236756291
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_dual_shout_1
+      rect:
+        serializedVersion: 2
+        x: 98
+        y: 0
+        width: 18
+        height: 17
+      alignment: 9
+      pivot: {x: 0.8333333, y: -0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: beb8c7ef76d7daae60f394cd0712c5f4
+      internalID: -1237021539
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_dual_shout_2
+      rect:
+        serializedVersion: 2
+        x: 944
+        y: 21
+        width: 18
+        height: 18
+      alignment: 9
+      pivot: {x: 0.8333333, y: -0.055555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b338e3b6ad56440dc2c9d6377d6ae084
+      internalID: -323083860
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_dual_shout_3
+      rect:
+        serializedVersion: 2
+        x: 533
+        y: 152
+        width: 22
+        height: 27
+      alignment: 9
+      pivot: {x: 0.6818182, y: -0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6dd56d1de490468dff1aa5d4b1b05aad
+      internalID: 2088334661
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_dual_block_0
+      rect:
+        serializedVersion: 2
+        x: 733
+        y: 67
+        width: 19
+        height: 25
+      alignment: 9
+      pivot: {x: 0.7894737, y: -0.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bb1c5dac13b2eb50cdff033d01b2db9f
+      internalID: 1438937338
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_dual_block_1
+      rect:
+        serializedVersion: 2
+        x: 120
+        y: 19
+        width: 16
+        height: 20
+      alignment: 9
+      pivot: {x: 0.875, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6e6cdfcd3fa5aa11ff60519514b7827b
+      internalID: -2070893641
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_dual_block_2
+      rect:
+        serializedVersion: 2
+        x: 540
+        y: 44
+        width: 18
+        height: 21
+      alignment: 9
+      pivot: {x: 0.8333333, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c3ea04c3e639f57646e511fc492b7ea8
+      internalID: -1686685923
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_dual_block_3
+      rect:
+        serializedVersion: 2
+        x: 347
+        y: 1
+        width: 24
+        height: 16
+      alignment: 9
+      pivot: {x: 0.625, y: -0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a536d566f167335c29bef60506fd8728
+      internalID: 1388929283
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_dual_block_4
+      rect:
+        serializedVersion: 2
+        x: 250
+        y: 67
+        width: 23
+        height: 25
+      alignment: 9
+      pivot: {x: 0.65217394, y: -0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 62602162b41ee1590fc402c47eacaa5f
+      internalID: 1551325840
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 750
+        y: 152
+        width: 17
+        height: 27
+      alignment: 9
+      pivot: {x: 0.88235295, y: -0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a690a743383aa7e09688e5ce1dbb68c9
+      internalID: -919050278
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_idle_1
+      rect:
+        serializedVersion: 2
+        x: 769
+        y: 152
+        width: 17
+        height: 27
+      alignment: 9
+      pivot: {x: 0.88235295, y: -0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 85aa7ba7c4ea8f8b01264ea7d8e1ed59
+      internalID: -1777245620
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 518
+        y: 20
+        width: 17
+        height: 19
+      alignment: 9
+      pivot: {x: 0.88235295, y: -0.05263158}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 09692fcfabda118cd68dac1e86d158f2
+      internalID: -332610918
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_ready_0
+      rect:
+        serializedVersion: 2
+        x: 266
+        y: 94
+        width: 18
+        height: 26
+      alignment: 9
+      pivot: {x: 0.8333333, y: -0.03846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1c6c7b064b72f3a91685a5ba0af0f8c6
+      internalID: -2106692212
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_ready_1
+      rect:
+        serializedVersion: 2
+        x: 286
+        y: 94
+        width: 18
+        height: 26
+      alignment: 9
+      pivot: {x: 0.8333333, y: -0.03846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 26e5bb87103324c70f8e19f726e10996
+      internalID: 857722601
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 857
+        y: 67
+        width: 18
+        height: 25
+      alignment: 9
+      pivot: {x: 0.8333333, y: -0.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 67f2c0f5f59491bb38bf008f62c06b12
+      internalID: 871830972
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_walk_0
+      rect:
+        serializedVersion: 2
+        x: 788
+        y: 152
+        width: 17
+        height: 27
+      alignment: 9
+      pivot: {x: 0.88235295, y: -0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5460ae75d391cd7f620c629dc7345663
+      internalID: 504110567
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_walk_1
+      rect:
+        serializedVersion: 2
+        x: 882
+        y: 152
+        width: 12
+        height: 27
+      alignment: 9
+      pivot: {x: 1.3333334, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7affd10bf5959c17206849d2b79207ae
+      internalID: 993977361
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_walk_2
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 152
+        width: 12
+        height: 27
+      alignment: 9
+      pivot: {x: 1.3333334, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1543aa82162df3e34495915178337c06
+      internalID: -1620135267
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_walk_3
+      rect:
+        serializedVersion: 2
+        x: 807
+        y: 152
+        width: 17
+        height: 27
+      alignment: 9
+      pivot: {x: 0.88235295, y: -0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 36c5b3403392396a8d3f61b37515ca82
+      internalID: -39224970
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_walk_4
+      rect:
+        serializedVersion: 2
+        x: 574
+        y: 67
+        width: 22
+        height: 25
+      alignment: 9
+      pivot: {x: 0.6363636, y: -0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3e35df7888a8764dd4f7fb641d4dad64
+      internalID: -1743633862
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_walk_5
+      rect:
+        serializedVersion: 2
+        x: 753
+        y: 122
+        width: 22
+        height: 26
+      alignment: 9
+      pivot: {x: 0.6363636, y: -0.03846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ed38154a79145e1e20057af672142eed
+      internalID: -547162020
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 676
+        y: 45
+        width: 23
+        height: 20
+      alignment: 9
+      pivot: {x: 0.65217394, y: -0.05}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 38984420ae75cbeca1475afd327b2a60
+      internalID: 1413326913
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 451
+        y: 20
+        width: 22
+        height: 19
+      alignment: 9
+      pivot: {x: 0.6818182, y: -0.05263158}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 468b3bca3115f77b801d59b25e976d19
+      internalID: -1072926902
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 323
+        y: 122
+        width: 24
+        height: 26
+      alignment: 9
+      pivot: {x: 0.625, y: -0.07692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0db29b64fa5b6cab261e319614f06b7a
+      internalID: 334434481
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_attack_3
+      rect:
+        serializedVersion: 2
+        x: 164
+        y: 122
+        width: 25
+        height: 26
+      alignment: 9
+      pivot: {x: 0.6, y: -0.07692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 589dc5a1177626e866dd9dacd0de8e8c
+      internalID: 65458193
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 275
+        y: 67
+        width: 23
+        height: 25
+      alignment: 9
+      pivot: {x: 0.65217394, y: -0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 94aaa301929753812c3cffaadb4a39a0
+      internalID: -266052251
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 877
+        y: 67
+        width: 18
+        height: 25
+      alignment: 9
+      pivot: {x: 0.8333333, y: -0.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 50e7984d0ed9b32411e1d71f6b3d75df
+      internalID: 1390407228
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 289
+        y: 41
+        width: 18
+        height: 24
+      alignment: 9
+      pivot: {x: 0.8333333, y: -0.041666668}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 719fe0f850f3c004edfcf6e11534c70d
+      internalID: -1952792502
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 992
+        y: 45
+        width: 18
+        height: 20
+      alignment: 9
+      pivot: {x: 0.8333333, y: -0.05}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9aa3a00ea6f8329f10166f6b187f9a23
+      internalID: -2022619687
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_cast_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 19
+        width: 18
+        height: 20
+      alignment: 9
+      pivot: {x: 0.8333333, y: -0.05}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6e64753adb5d234002c798ca6f9d3044
+      internalID: -441321449
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_cast_4
+      rect:
+        serializedVersion: 2
+        x: 20
+        y: 19
+        width: 18
+        height: 20
+      alignment: 9
+      pivot: {x: 0.8333333, y: -0.05}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: efec9d1c517392ea18a9c755f6e592a2
+      internalID: -1103710181
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 40
+        y: 19
+        width: 18
+        height: 20
+      alignment: 9
+      pivot: {x: 0.8333333, y: -0.05}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 90f0ebbde0346e92d8444cce9783c05c
+      internalID: 874477958
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_cast_6
+      rect:
+        serializedVersion: 2
+        x: 306
+        y: 94
+        width: 18
+        height: 26
+      alignment: 9
+      pivot: {x: 0.8333333, y: -0.03846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a04f0c3dc31c7b08ef1e1c79571cb70e
+      internalID: 1359644283
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_cast_9
+      rect:
+        serializedVersion: 2
+        x: 326
+        y: 94
+        width: 18
+        height: 26
+      alignment: 9
+      pivot: {x: 0.8333333, y: -0.03846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 52c613e87c6801b02b61d31c00f83137
+      internalID: -419494134
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_cast_11
+      rect:
+        serializedVersion: 2
+        x: 897
+        y: 67
+        width: 18
+        height: 25
+      alignment: 9
+      pivot: {x: 0.8333333, y: -0.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 145733701c3c439d0a37b8eb0e7445c0
+      internalID: -1782695070
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_cast_16
+      rect:
+        serializedVersion: 2
+        x: 690
+        y: 152
+        width: 18
+        height: 27
+      alignment: 9
+      pivot: {x: 0.8333333, y: -0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d9531d574cf4e87a2e66106c3e86a428
+      internalID: -971720743
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_cast_18
+      rect:
+        serializedVersion: 2
+        x: 710
+        y: 152
+        width: 18
+        height: 27
+      alignment: 9
+      pivot: {x: 0.8333333, y: -0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2f163a846f909fcc537f8abbed67a9c5
+      internalID: -1786806575
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_cast_22
+      rect:
+        serializedVersion: 2
+        x: 726
+        y: 45
+        width: 22
+        height: 20
+      alignment: 9
+      pivot: {x: 0.6818182, y: -0.05}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f88338612d1dffef3ebf9ef03db99b48
+      internalID: 634811245
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_cast_23
+      rect:
+        serializedVersion: 2
+        x: 401
+        y: 20
+        width: 23
+        height: 19
+      alignment: 9
+      pivot: {x: 0.65217394, y: -0.10526316}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 340639dabe50df8b7acbf7cbebc2584c
+      internalID: 1597876462
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_cast_24
+      rect:
+        serializedVersion: 2
+        x: 944
+        y: 122
+        width: 21
+        height: 26
+      alignment: 9
+      pivot: {x: 0.71428573, y: -0.07692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f2117a75573d63b2275b9046e8adac8f
+      internalID: -329424304
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_cast_25
+      rect:
+        serializedVersion: 2
+        x: 967
+        y: 122
+        width: 21
+        height: 26
+      alignment: 9
+      pivot: {x: 0.71428573, y: -0.07692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 79943df5631c334c931e569fc4e1bdd1
+      internalID: 648631300
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_cast_26
+      rect:
+        serializedVersion: 2
+        x: 349
+        y: 122
+        width: 24
+        height: 26
+      alignment: 9
+      pivot: {x: 0.625, y: -0.07692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 277189ef47657c68871a021cf08c8e55
+      internalID: -1435650347
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_cast_27
+      rect:
+        serializedVersion: 2
+        x: 603
+        y: 122
+        width: 23
+        height: 26
+      alignment: 9
+      pivot: {x: 0.65217394, y: -0.03846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 09b6d5089e56e2ac35912a44877730e0
+      internalID: -1829423462
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 667
+        y: 95
+        width: 25
+        height: 25
+      alignment: 9
+      pivot: {x: 0.56, y: -0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a0292fc02551bafb621059c952c2d8ae
+      internalID: 1485885219
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 194
+        y: 20
+        width: 25
+        height: 19
+      alignment: 9
+      pivot: {x: 0.52, y: -0.10526316}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ef76db408bbdb8fc5636f38f0e5f2b2e
+      internalID: 326004207
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 138
+        y: 20
+        width: 26
+        height: 19
+      alignment: 9
+      pivot: {x: 0.5, y: -0.10526316}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 54fab090ee03b1748f8b22c8eb202305
+      internalID: 1490532679
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 694
+        y: 95
+        width: 25
+        height: 25
+      alignment: 9
+      pivot: {x: 0.56, y: -0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 037df643062438eae7d4b1673235474f
+      internalID: -375237785
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 881
+        y: 95
+        width: 24
+        height: 25
+      alignment: 9
+      pivot: {x: 0.625, y: -0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d9693cc6439f4f2d4ffb19da777e6d29
+      internalID: 658284900
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 628
+        y: 122
+        width: 23
+        height: 26
+      alignment: 9
+      pivot: {x: 0.65217394, y: -0.07692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6c52dd833fdd5d33d1bb71cfb5c55b2e
+      internalID: -759770307
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 990
+        y: 122
+        width: 21
+        height: 26
+      alignment: 9
+      pivot: {x: 0.71428573, y: -0.07692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7bda12c0927bfc7d6b6542d04ec53220
+      internalID: -71744663
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 598
+        y: 67
+        width: 22
+        height: 25
+      alignment: 9
+      pivot: {x: 0.6818182, y: -0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e82a8743ab5e2a337899f127818d1c57
+      internalID: 1131167115
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 991
+        y: 22
+        width: 25
+        height: 17
+      alignment: 9
+      pivot: {x: 0.56, y: -0.11764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 96a89dd7b305ec382a14dc85f51ff633
+      internalID: -1656121026
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 109
+        y: 151
+        width: 11
+        height: 28
+      alignment: 9
+      pivot: {x: 1.1818181, y: 0.035714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c030c46db2192b18d1ac6aaa77600aeb
+      internalID: -1416107218
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 403
+        y: 94
+        width: 16
+        height: 26
+      alignment: 9
+      pivot: {x: 0.125, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 79a86aea3f6edcf326ff53a3d1612c63
+      internalID: 955428206
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 799
+        y: 21
+        width: 23
+        height: 18
+      alignment: 9
+      pivot: {x: 0.65217394, y: -0.11111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f632079fdb3a467514f702fc75b495b1
+      internalID: -753985645
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_spin_6
+      rect:
+        serializedVersion: 2
+        x: 622
+        y: 67
+        width: 21
+        height: 25
+      alignment: 9
+      pivot: {x: 0.71428573, y: -0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: df086230a53a1d0475427d31003bdae3
+      internalID: 1153100086
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 754
+        y: 67
+        width: 19
+        height: 25
+      alignment: 9
+      pivot: {x: 0.7894737, y: -0.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1037900fa1c82b7eb3292d62beaca191
+      internalID: -2005901230
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 598
+        y: 45
+        width: 24
+        height: 20
+      alignment: 9
+      pivot: {x: 0.625, y: -0.05}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4a9130bfdf1b381ec7ea250a663d539e
+      internalID: 701272289
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 624
+        y: 45
+        width: 24
+        height: 20
+      alignment: 9
+      pivot: {x: 0.625, y: -0.05}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 54464acb1635e2dcdb076fcba4d49405
+      internalID: 1140639310
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 907
+        y: 95
+        width: 24
+        height: 25
+      alignment: 9
+      pivot: {x: 0.625, y: -0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3c7979e9aa5d4adaaca24d31dd6176d2
+      internalID: -2106263639
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 391
+        y: 42
+        width: 22
+        height: 23
+      alignment: 9
+      pivot: {x: 0.6818182, y: -0.08695652}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 83bf39956a047206975f04ad13899ed0
+      internalID: -575392579
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 415
+        y: 42
+        width: 22
+        height: 23
+      alignment: 9
+      pivot: {x: 0.6818182, y: -0.08695652}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0a155c1a3163b80e9b551316a2ed339f
+      internalID: -177551408
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_heavy_6
+      rect:
+        serializedVersion: 2
+        x: 300
+        y: 67
+        width: 23
+        height: 25
+      alignment: 9
+      pivot: {x: 0.65217394, y: -0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1380134b9a87f01dfdea49a89b49b2c8
+      internalID: 1187163044
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_double_0
+      rect:
+        serializedVersion: 2
+        x: 701
+        y: 45
+        width: 23
+        height: 20
+      alignment: 9
+      pivot: {x: 0.65217394, y: -0.05}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 08c6d0892e7a4c44bf084d480fbfd02e
+      internalID: -1631618836
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_double_1
+      rect:
+        serializedVersion: 2
+        x: 426
+        y: 20
+        width: 23
+        height: 19
+      alignment: 9
+      pivot: {x: 0.65217394, y: -0.10526316}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ad176e86ad5ce1f560cc2edee13bc0a7
+      internalID: 938488352
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_double_2
+      rect:
+        serializedVersion: 2
+        x: 375
+        y: 122
+        width: 24
+        height: 26
+      alignment: 9
+      pivot: {x: 0.625, y: -0.07692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7301cea95690e95fe427a3ec23dee812
+      internalID: -2143079256
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_double_3
+      rect:
+        serializedVersion: 2
+        x: 27
+        y: 41
+        width: 24
+        height: 24
+      alignment: 9
+      pivot: {x: 0.625, y: -0.083333336}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 45edd67300b88f6ead4d46a03c6eb950
+      internalID: -275268979
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 178
+        y: 41
+        width: 22
+        height: 24
+      alignment: 9
+      pivot: {x: 0.6818182, y: -0.083333336}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7d3a573e536cebdd406551905ef7de82
+      internalID: 1301085127
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 475
+        y: 20
+        width: 21
+        height: 19
+      alignment: 9
+      pivot: {x: 0.71428573, y: -0.10526316}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c81aec313d4fa0ff11b3e6caae68b64e
+      internalID: -919363903
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 750
+        y: 45
+        width: 20
+        height: 20
+      alignment: 9
+      pivot: {x: 0.75, y: -0.05}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3bcd31ab03da965fa78e59b5bf6e1ff1
+      internalID: -330028426
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 398
+        y: 2
+        width: 18
+        height: 15
+      alignment: 9
+      pivot: {x: 0.8333333, y: -0.06666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 335f8725e0d03b46766053d10489b3bf
+      internalID: 1431549571
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_double_8
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 2
+        width: 18
+        height: 15
+      alignment: 9
+      pivot: {x: 0.8333333, y: -0.06666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3da7f0985f53611f3890b414b824b74e
+      internalID: 1259124209
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_double_9
+      rect:
+        serializedVersion: 2
+        x: 645
+        y: 67
+        width: 21
+        height: 25
+      alignment: 9
+      pivot: {x: 0.71428573, y: -0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c10413149635f6784d8d0ffce4865e4e
+      internalID: 896356076
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_double_10
+      rect:
+        serializedVersion: 2
+        x: 650
+        y: 45
+        width: 24
+        height: 20
+      alignment: 9
+      pivot: {x: 0.625, y: -0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 576c36630c377475f5ef1abf4e16310b
+      internalID: -2127250623
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_double_11
+      rect:
+        serializedVersion: 2
+        x: 514
+        y: 44
+        width: 24
+        height: 21
+      alignment: 9
+      pivot: {x: 0.625, y: -0.0952381}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 801dfe5b1fbd42033412016cf2ebf0cb
+      internalID: 1205556479
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_double_12
+      rect:
+        serializedVersion: 2
+        x: 933
+        y: 95
+        width: 24
+        height: 25
+      alignment: 9
+      pivot: {x: 0.625, y: -0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f1a9f0d8214ae8111c00efc51eecd11a
+      internalID: 1317764466
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_double_13
+      rect:
+        serializedVersion: 2
+        x: 777
+        y: 122
+        width: 22
+        height: 26
+      alignment: 9
+      pivot: {x: 0.6818182, y: -0.03846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a6e67ba88ea9161669ff33802af6313f
+      internalID: 1733329376
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_shout_0
+      rect:
+        serializedVersion: 2
+        x: 917
+        y: 67
+        width: 18
+        height: 25
+      alignment: 9
+      pivot: {x: 0.8333333, y: -0.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f96cedad94e1fecde83c4a8c9700bb5b
+      internalID: -1899977676
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 60
+        y: 19
+        width: 18
+        height: 20
+      alignment: 9
+      pivot: {x: 0.8333333, y: -0.05}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2dd365b06ac33eb788428b2fd02ca7f6
+      internalID: 99072356
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 80
+        y: 19
+        width: 18
+        height: 20
+      alignment: 9
+      pivot: {x: 0.8333333, y: -0.05}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5cb9a3a01ed424a8f39b54cc4d3ea922
+      internalID: 183472078
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 557
+        y: 152
+        width: 22
+        height: 27
+      alignment: 9
+      pivot: {x: 0.6818182, y: -0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 75e087038fc3427d364149d54d2d5c95
+      internalID: 1519536848
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_two_handed_shout_4
+      rect:
+        serializedVersion: 2
+        x: 346
+        y: 94
+        width: 18
+        height: 26
+      alignment: 9
+      pivot: {x: 0.8333333, y: -0.03846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e2a67e96067af05ffdf22faa62c5a2a8
+      internalID: 168445659
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_spear_idle_0
+      rect:
+        serializedVersion: 2
+        x: 359
+        y: 152
+        width: 23
+        height: 27
+      alignment: 9
+      pivot: {x: 0.65217394, y: -0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e437cb47f91bfca66598e2ba0952be16
+      internalID: 130345179
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_spear_idle_1
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 152
+        width: 23
+        height: 27
+      alignment: 9
+      pivot: {x: 0.65217394, y: -0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4f719d3478b0f0da872ab2d93c847703
+      internalID: -505454739
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_spear_idle_2
+      rect:
+        serializedVersion: 2
+        x: 824
+        y: 21
+        width: 23
+        height: 18
+      alignment: 9
+      pivot: {x: 0.65217394, y: -0.055555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8f1f15392ba962797c60c9a6224d5149
+      internalID: 1012772605
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_spear_ready_0
+      rect:
+        serializedVersion: 2
+        x: 801
+        y: 122
+        width: 22
+        height: 26
+      alignment: 9
+      pivot: {x: 0.6818182, y: -0.03846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5f03e1f404799dd51639d6ccf88f1ea5
+      internalID: -1555655343
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_spear_ready_1
+      rect:
+        serializedVersion: 2
+        x: 825
+        y: 122
+        width: 22
+        height: 26
+      alignment: 9
+      pivot: {x: 0.6818182, y: -0.03846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 699413dc2c5575210dcfb84a1c980277
+      internalID: -920393658
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_spear_ready_2
+      rect:
+        serializedVersion: 2
+        x: 937
+        y: 67
+        width: 18
+        height: 25
+      alignment: 9
+      pivot: {x: 0.8333333, y: -0.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8b47471af2312f8ed88d9ecbbe401008
+      internalID: -1230808076
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_spear_walk_0
+      rect:
+        serializedVersion: 2
+        x: 581
+        y: 152
+        width: 22
+        height: 27
+      alignment: 9
+      pivot: {x: 0.6818182, y: -0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3c9b1353a54679bd3c13395db7c41851
+      internalID: -194683000
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_spear_walk_1
+      rect:
+        serializedVersion: 2
+        x: 910
+        y: 152
+        width: 12
+        height: 27
+      alignment: 9
+      pivot: {x: 1.3333334, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 76a9119ef99544ba9af63c4633ffc763
+      internalID: -764269658
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_spear_walk_2
+      rect:
+        serializedVersion: 2
+        x: 924
+        y: 152
+        width: 12
+        height: 27
+      alignment: 9
+      pivot: {x: 1.3333334, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 38e8d1b3d350327730c497769c99e3c5
+      internalID: 753578009
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_spear_walk_3
+      rect:
+        serializedVersion: 2
+        x: 605
+        y: 152
+        width: 22
+        height: 27
+      alignment: 9
+      pivot: {x: 0.6818182, y: -0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f4650b2ce8a0e7dce842b35be4ff5105
+      internalID: 438155114
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_spear_walk_4
+      rect:
+        serializedVersion: 2
+        x: 325
+        y: 67
+        width: 23
+        height: 25
+      alignment: 9
+      pivot: {x: 0.6086956, y: -0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fe53dd78b34ebc1d68d5683708e82951
+      internalID: 1219288618
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_spear_walk_5
+      rect:
+        serializedVersion: 2
+        x: 653
+        y: 122
+        width: 23
+        height: 26
+      alignment: 9
+      pivot: {x: 0.6086956, y: -0.03846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 44b5d8f0cacfac21c872f7ec39ed9845
+      internalID: -1916961770
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_spear_die_0
+      rect:
+        serializedVersion: 2
+        x: 268
+        y: 41
+        width: 19
+        height: 24
+      alignment: 9
+      pivot: {x: 0.7894737, y: -0.041666668}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8b403b6b93e38d010518b02056f34fb7
+      internalID: 813295653
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_spear_attack_0
+      rect:
+        serializedVersion: 2
+        x: 118
+        y: 0
+        width: 18
+        height: 17
+      alignment: 9
+      pivot: {x: 0.8333333, y: -0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0acea31ea8817974650bfb467f2847ff
+      internalID: -2079474791
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_spear_attack_1
+      rect:
+        serializedVersion: 2
+        x: 138
+        y: 0
+        width: 18
+        height: 17
+      alignment: 9
+      pivot: {x: 0.8333333, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 55313d15c380dba7a020c92052bacf4b
+      internalID: 1123613764
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_spear_attack_2
+      rect:
+        serializedVersion: 2
+        x: 849
+        y: 122
+        width: 22
+        height: 26
+      alignment: 9
+      pivot: {x: 0.6818182, y: -0.07692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1b4af7f73edbc9eed292f04edcd04b14
+      internalID: 1537407601
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_spear_attack_3
+      rect:
+        serializedVersion: 2
+        x: 873
+        y: 122
+        width: 22
+        height: 26
+      alignment: 9
+      pivot: {x: 0.6818182, y: -0.07692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 69fa1511322b7c4c5f9b045da03145a1
+      internalID: 2067180405
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_spear_attack_4
+      rect:
+        serializedVersion: 2
+        x: 775
+        y: 67
+        width: 19
+        height: 25
+      alignment: 9
+      pivot: {x: 0.7894737, y: -0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 36453790100f124951e78d2caf25971d
+      internalID: -441090013
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_spear_thrust_0
+      rect:
+        serializedVersion: 2
+        x: 796
+        y: 67
+        width: 19
+        height: 25
+      alignment: 9
+      pivot: {x: 0.7894737, y: -0.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 79f81605fea8c5166172ee4e862d687c
+      internalID: 1968455348
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_spear_thrust_1
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 44
+        width: 17
+        height: 21
+      alignment: 9
+      pivot: {x: 0.8235294, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 48464593a15f561585cfcbf303f96ac2
+      internalID: -1125082622
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_spear_thrust_2
+      rect:
+        serializedVersion: 2
+        x: 579
+        y: 44
+        width: 17
+        height: 21
+      alignment: 9
+      pivot: {x: 0.8235294, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3fa2e2c41ade55fba8009043a9811851
+      internalID: 938323614
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_spear_thrust_3
+      rect:
+        serializedVersion: 2
+        x: 202
+        y: 41
+        width: 22
+        height: 24
+      alignment: 9
+      pivot: {x: 0.6818182, y: -0.083333336}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 243fe6f1cb2a2a4138906a690f7661eb
+      internalID: 2061846865
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_spear_thrust_4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 41
+        width: 25
+        height: 24
+      alignment: 9
+      pivot: {x: 0.6, y: -0.083333336}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4eb7cfb408584110330d885f0a76ef49
+      internalID: 566669834
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_spear_thrust_5
+      rect:
+        serializedVersion: 2
+        x: 350
+        y: 67
+        width: 23
+        height: 25
+      alignment: 9
+      pivot: {x: 0.65217394, y: -0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d99df821d5dca37c41875632ba020efb
+      internalID: -1339732689
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_spear_shout_0
+      rect:
+        serializedVersion: 2
+        x: 957
+        y: 67
+        width: 18
+        height: 25
+      alignment: 9
+      pivot: {x: 0.8333333, y: -0.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 32eb7f2ea8bfe1de50c01195cac8c4ca
+      internalID: -1645661055
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_spear_shout_3
+      rect:
+        serializedVersion: 2
+        x: 730
+        y: 152
+        width: 18
+        height: 27
+      alignment: 9
+      pivot: {x: 0.8333333, y: -0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eb24bfffdf491857629000589244c850
+      internalID: 771824355
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_spear_shout_4
+      rect:
+        serializedVersion: 2
+        x: 678
+        y: 122
+        width: 23
+        height: 26
+      alignment: 9
+      pivot: {x: 0.65217394, y: -0.03846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: de5fa571e440d6def13e3cf88f56bc00
+      internalID: -542685518
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_spear_shield_idle_0
+      rect:
+        serializedVersion: 2
+        x: 409
+        y: 152
+        width: 23
+        height: 27
+      alignment: 9
+      pivot: {x: 0.65217394, y: -0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 339eca1a942bdf4778f0d4e21584985d
+      internalID: 1484791646
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_spear_shield_idle_1
+      rect:
+        serializedVersion: 2
+        x: 434
+        y: 152
+        width: 23
+        height: 27
+      alignment: 9
+      pivot: {x: 0.65217394, y: -0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9d0cd3df420bca9ba62c6d23dbc83fa1
+      internalID: -639838826
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_spear_shield_idle_2
+      rect:
+        serializedVersion: 2
+        x: 849
+        y: 21
+        width: 23
+        height: 18
+      alignment: 9
+      pivot: {x: 0.65217394, y: -0.055555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ae53f839684a0004608bcfcaf9cd7ce6
+      internalID: -192529428
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_spear_shield_attack_0
+      rect:
+        serializedVersion: 2
+        x: 874
+        y: 21
+        width: 23
+        height: 18
+      alignment: 9
+      pivot: {x: 0.65217394, y: -0.11111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f1f0e94e98d582a804b34c97464843ef
+      internalID: 38365253
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_spear_shield_attack_1
+      rect:
+        serializedVersion: 2
+        x: 212
+        y: 1
+        width: 25
+        height: 16
+      alignment: 9
+      pivot: {x: 0.6, y: -0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 022001d10cc9d6d25332ddd4e3bb8bb7
+      internalID: 955784635
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_spear_shield_attack_2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 122
+        width: 26
+        height: 26
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.07692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1b0d7b9275930bfd2eb43c4b4c72f6c1
+      internalID: -190304692
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_spear_shield_attack_3
+      rect:
+        serializedVersion: 2
+        x: 721
+        y: 95
+        width: 25
+        height: 25
+      alignment: 9
+      pivot: {x: 0.56, y: -0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5f73c3b14ec3df8bd506ab7c39426b8f
+      internalID: 1141503561
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_spear_shield_attack_4
+      rect:
+        serializedVersion: 2
+        x: 401
+        y: 122
+        width: 24
+        height: 26
+      alignment: 9
+      pivot: {x: 0.625, y: -0.07692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5c9ff3f1b3d3143970a89c1d1811f35b
+      internalID: -3636084
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_spear_shield_bash_0
+      rect:
+        serializedVersion: 2
+        x: 27
+        y: 0
+        width: 24
+        height: 17
+      alignment: 9
+      pivot: {x: 0.625, y: -0.11764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 45c5d5966942c04e9bcb3651b6856ae1
+      internalID: 893148214
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_spear_shield_bash_1
+      rect:
+        serializedVersion: 2
+        x: 364
+        y: 42
+        width: 25
+        height: 23
+      alignment: 9
+      pivot: {x: 0.6, y: -0.08695652}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8aa1a8c52dc88764cbfef41158b3c538
+      internalID: -1931614399
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_spear_shield_bash_2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 150
+        width: 16
+        height: 29
+      alignment: 9
+      pivot: {x: 0.8125, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ae7d54bbb3f2b42658f6263750490566
+      internalID: -1409108343
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_spear_shield_bash_3
+      rect:
+        serializedVersion: 2
+        x: 44
+        y: 150
+        width: 11
+        height: 29
+      alignment: 9
+      pivot: {x: 1.1818181, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bd9abffaaaadf0c8318806f22c6e57bc
+      internalID: 2007278292
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_spear_shield_bash_4
+      rect:
+        serializedVersion: 2
+        x: 85
+        y: 94
+        width: 19
+        height: 26
+      alignment: 9
+      pivot: {x: 0.7894737, y: -0.03846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 55fb9b66f8f41c1e6043f6c8a3a53b85
+      internalID: -1771343130
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_spear_shield_thrust_0
+      rect:
+        serializedVersion: 2
+        x: 373
+        y: 1
+        width: 23
+        height: 16
+      alignment: 9
+      pivot: {x: 0.65217394, y: -0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a81fe4ab93624d7810e5eb012c86a24c
+      internalID: -251984896
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_spear_shield_thrust_1
+      rect:
+        serializedVersion: 2
+        x: 239
+        y: 1
+        width: 25
+        height: 16
+      alignment: 9
+      pivot: {x: 0.56, y: -0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a7377cd2c52d090c15a4f0e93e3ff5f9
+      internalID: 1563120375
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_spear_shield_thrust_2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 25
+        height: 17
+      alignment: 9
+      pivot: {x: 0.56, y: -0.11764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 60fef60877d81eae8cf88060b000f63a
+      internalID: -1219148873
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_spear_shield_thrust_3
+      rect:
+        serializedVersion: 2
+        x: 309
+        y: 42
+        width: 26
+        height: 23
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.08695652}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 68e7ef9074398d787004b018b5e719fb
+      internalID: -1175378000
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_spear_shield_thrust_4
+      rect:
+        serializedVersion: 2
+        x: 166
+        y: 20
+        width: 26
+        height: 19
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.10526316}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: da433fc0dd6b9991fa7afac02e309b8a
+      internalID: 1606294397
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_spear_shield_thrust_5
+      rect:
+        serializedVersion: 2
+        x: 427
+        y: 122
+        width: 24
+        height: 26
+      alignment: 9
+      pivot: {x: 0.625, y: -0.07692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d2d29b489fab8f756acf2e0094da3b20
+      internalID: -1615024755
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_spear_shield_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 748
+        y: 95
+        width: 25
+        height: 25
+      alignment: 9
+      pivot: {x: 0.56, y: -0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a0f26dd122126d08bccbfd326127727b
+      internalID: 980982849
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_spear_shield_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 221
+        y: 20
+        width: 25
+        height: 19
+      alignment: 9
+      pivot: {x: 0.48, y: -0.10526316}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c4ece290ff90d322ab77db1b303ed9cd
+      internalID: -2006315920
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_spear_shield_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 248
+        y: 20
+        width: 25
+        height: 19
+      alignment: 9
+      pivot: {x: 0.48, y: -0.10526316}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bb20dccee747508a68b9a7419b24455d
+      internalID: 1910464424
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_spear_shield_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 619
+        y: 21
+        width: 25
+        height: 18
+      alignment: 9
+      pivot: {x: 0.52, y: -0.11111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 493bcd5a05124dae0a24a89cdbe24b79
+      internalID: 1811737990
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_spear_shield_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 775
+        y: 95
+        width: 25
+        height: 25
+      alignment: 9
+      pivot: {x: 0.56, y: -0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 94ec4b7dd0f4ae764debe36da539e72f
+      internalID: 713231239
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_spear_shield_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 122
+        width: 26
+        height: 26
+      alignment: 9
+      pivot: {x: 0.5769231, y: -0.07692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e9ace1a4ed7a98ac01561aaf0b9ba000
+      internalID: 551835383
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_spear_shield_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 191
+        y: 122
+        width: 25
+        height: 26
+      alignment: 9
+      pivot: {x: 0.6, y: -0.07692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1f29d82fe5f5eed984fe55c16ea3b68f
+      internalID: 647468892
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_spear_shield_block_0
+      rect:
+        serializedVersion: 2
+        x: 802
+        y: 95
+        width: 25
+        height: 25
+      alignment: 9
+      pivot: {x: 0.6, y: -0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6a7bc638a8a8389825822b0f70b10e70
+      internalID: -273670200
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_spear_shield_block_1
+      rect:
+        serializedVersion: 2
+        x: 266
+        y: 1
+        width: 25
+        height: 16
+      alignment: 9
+      pivot: {x: 0.6, y: -0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9df1141ac117888b5f3f820c39cf0acd
+      internalID: -1581963067
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_spear_shield_block_2
+      rect:
+        serializedVersion: 2
+        x: 375
+        y: 67
+        width: 23
+        height: 25
+      alignment: 9
+      pivot: {x: 0.65217394, y: -0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 73655598be5ca47d020c5167b7f6926d
+      internalID: 363307600
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_bow_idle_2
+      rect:
+        serializedVersion: 2
+        x: 899
+        y: 21
+        width: 23
+        height: 18
+      alignment: 9
+      pivot: {x: 0.65217394, y: -0.055555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 98971fdabf45a37df8437639c4567cad
+      internalID: -664742683
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_bow_ready_0
+      rect:
+        serializedVersion: 2
+        x: 400
+        y: 67
+        width: 23
+        height: 25
+      alignment: 9
+      pivot: {x: 0.65217394, y: -0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d767f9bed594c0cd2ea0525e59912713
+      internalID: -133633783
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_bow_ready_1
+      rect:
+        serializedVersion: 2
+        x: 977
+        y: 67
+        width: 18
+        height: 25
+      alignment: 9
+      pivot: {x: 0.8333333, y: -0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6c3fcdef62c475e0d618b359868899f5
+      internalID: 395836387
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_bow_ready_2
+      rect:
+        serializedVersion: 2
+        x: 103
+        y: 41
+        width: 23
+        height: 24
+      alignment: 9
+      pivot: {x: 0.65217394, y: -0.083333336}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 93c44a5337d0fabdd44e583de4e3c794
+      internalID: 1421462029
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_bow_attack_0
+      rect:
+        serializedVersion: 2
+        x: 425
+        y: 67
+        width: 23
+        height: 25
+      alignment: 9
+      pivot: {x: 0.65217394, y: -0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d961699da3d44cd7ecc215cf61094171
+      internalID: 279317967
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_bow_attack_1
+      rect:
+        serializedVersion: 2
+        x: 959
+        y: 95
+        width: 24
+        height: 25
+      alignment: 9
+      pivot: {x: 0.625, y: -0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 084538cb33ece973acd140a5c4c64ce0
+      internalID: 1875191290
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_bow_attack_2
+      rect:
+        serializedVersion: 2
+        x: 275
+        y: 20
+        width: 24
+        height: 19
+      alignment: 9
+      pivot: {x: 0.625, y: -0.10526316}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 206259485f48defe4b1c63680db0baa3
+      internalID: -2058800641
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_bow_attack_3
+      rect:
+        serializedVersion: 2
+        x: 985
+        y: 95
+        width: 24
+        height: 25
+      alignment: 9
+      pivot: {x: 0.625, y: -0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 52cd5b393c83fc865e0532f805b709a2
+      internalID: 215031914
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_bow_attack_4
+      rect:
+        serializedVersion: 2
+        x: 450
+        y: 67
+        width: 23
+        height: 25
+      alignment: 9
+      pivot: {x: 0.65217394, y: -0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a5cc8cd665f4e3dcc7ac21dfb7e3b1d3
+      internalID: -841780689
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_bow_power_shot_0
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 41
+        width: 23
+        height: 24
+      alignment: 9
+      pivot: {x: 0.65217394, y: -0.083333336}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 48de8b8fc5d00e5f631d023b12808964
+      internalID: -2023611352
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_bow_power_shot_1
+      rect:
+        serializedVersion: 2
+        x: 439
+        y: 43
+        width: 24
+        height: 22
+      alignment: 9
+      pivot: {x: 0.625, y: -0.09090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 38aa38cf402c47a99ecc703a5df7c689
+      internalID: 1309583666
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_bow_power_shot_2
+      rect:
+        serializedVersion: 2
+        x: 293
+        y: 1
+        width: 25
+        height: 16
+      alignment: 9
+      pivot: {x: 0.6, y: -0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3ef3b3a2ea4321a5950ee1473eab4ee0
+      internalID: 1867914892
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_bow_power_shot_3
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 1
+        width: 25
+        height: 16
+      alignment: 9
+      pivot: {x: 0.6, y: -0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 31b83d14845680ee2263fda01e382ac0
+      internalID: -928249781
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_bow_power_shot_4
+      rect:
+        serializedVersion: 2
+        x: 465
+        y: 43
+        width: 24
+        height: 22
+      alignment: 9
+      pivot: {x: 0.5833333, y: -0.09090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6314efe06078a2158e26cd992f6542be
+      internalID: 381519472
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_bow_power_shot_5
+      rect:
+        serializedVersion: 2
+        x: 153
+        y: 41
+        width: 23
+        height: 24
+      alignment: 9
+      pivot: {x: 0.65217394, y: -0.083333336}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8d209aeccf537214e493e867a7af840f
+      internalID: 1683062725
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_staff_ready_1
+      rect:
+        serializedVersion: 2
+        x: 703
+        y: 122
+        width: 23
+        height: 26
+      alignment: 9
+      pivot: {x: 0.65217394, y: -0.03846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9179a7fcb074f9ff9989ae51d2d670b9
+      internalID: 1555992282
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_staff_ready_2
+      rect:
+        serializedVersion: 2
+        x: 475
+        y: 67
+        width: 23
+        height: 25
+      alignment: 9
+      pivot: {x: 0.65217394, y: -0.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1cb3cf042d2c81431540d84dbdc86d2e
+      internalID: 1041519615
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_staff_walk_0
+      rect:
+        serializedVersion: 2
+        x: 459
+        y: 152
+        width: 23
+        height: 27
+      alignment: 9
+      pivot: {x: 0.65217394, y: -0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b480b05351785ff3ad49adf54ab5e36d
+      internalID: -138485163
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_staff_walk_1
+      rect:
+        serializedVersion: 2
+        x: 938
+        y: 152
+        width: 12
+        height: 27
+      alignment: 9
+      pivot: {x: 1.3333334, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: edccbda87752d5da9fbd89babfde107f
+      internalID: -1887243282
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_staff_walk_2
+      rect:
+        serializedVersion: 2
+        x: 952
+        y: 152
+        width: 12
+        height: 27
+      alignment: 9
+      pivot: {x: 1.3333334, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b12134ca1cfa7afc356be50c6c3c9be9
+      internalID: 1108715678
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_staff_walk_3
+      rect:
+        serializedVersion: 2
+        x: 484
+        y: 152
+        width: 23
+        height: 27
+      alignment: 9
+      pivot: {x: 0.65217394, y: -0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7b372ff6ce3c0936721ea802b947216c
+      internalID: -1815759154
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_staff_walk_4
+      rect:
+        serializedVersion: 2
+        x: 500
+        y: 67
+        width: 23
+        height: 25
+      alignment: 9
+      pivot: {x: 0.6086956, y: -0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 845c57ee11b753eed3be661113d3d057
+      internalID: -1067934404
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_staff_walk_5
+      rect:
+        serializedVersion: 2
+        x: 728
+        y: 122
+        width: 23
+        height: 26
+      alignment: 9
+      pivot: {x: 0.6086956, y: -0.03846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ea855e7401b8380dfb7fda0b42229782
+      internalID: -901732970
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_staff_attack_0
+      rect:
+        serializedVersion: 2
+        x: 498
+        y: 20
+        width: 18
+        height: 19
+      alignment: 9
+      pivot: {x: 0.8333333, y: -0.05263158}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3eb752b8eb5430fe7030ced7be211e7f
+      internalID: 319078350
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_staff_attack_1
+      rect:
+        serializedVersion: 2
+        x: 100
+        y: 19
+        width: 18
+        height: 20
+      alignment: 9
+      pivot: {x: 0.8333333, y: -0.05}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0f1b93a42d743f9a2169d9d60df90018
+      internalID: 30346278
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_staff_attack_2
+      rect:
+        serializedVersion: 2
+        x: 897
+        y: 122
+        width: 22
+        height: 26
+      alignment: 9
+      pivot: {x: 0.6818182, y: -0.07692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 75277ffdfe46fc458d32b41e53535be9
+      internalID: 1323264726
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_staff_attack_3
+      rect:
+        serializedVersion: 2
+        x: 218
+        y: 122
+        width: 25
+        height: 26
+      alignment: 9
+      pivot: {x: 0.6, y: -0.07692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 778fbcf4bc34898ebf56f443a685a09b
+      internalID: 129666186
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_staff_attack_4
+      rect:
+        serializedVersion: 2
+        x: 525
+        y: 67
+        width: 23
+        height: 25
+      alignment: 9
+      pivot: {x: 0.65217394, y: -0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2e02600876b1c2946e88d4df145422eb
+      internalID: 1963741536
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cloak_staff_shout_0
+      rect:
+        serializedVersion: 2
+        x: 997
+        y: 67
+        width: 18
+        height: 25
+      alignment: 9
+      pivot: {x: 0.8333333, y: -0.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e630af72aea01e78857e8ec11744e5bd
+      internalID: 1066898305
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 46c33d393153393f1a166cffb4a8844c
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      greywatch_cloak_bow_attack_0: 279317967
+      greywatch_cloak_bow_attack_1: 1875191290
+      greywatch_cloak_bow_attack_2: -2058800641
+      greywatch_cloak_bow_attack_3: 215031914
+      greywatch_cloak_bow_attack_4: -841780689
+      greywatch_cloak_bow_idle_2: -664742683
+      greywatch_cloak_bow_power_shot_0: -2023611352
+      greywatch_cloak_bow_power_shot_1: 1309583666
+      greywatch_cloak_bow_power_shot_2: 1867914892
+      greywatch_cloak_bow_power_shot_3: -928249781
+      greywatch_cloak_bow_power_shot_4: 381519472
+      greywatch_cloak_bow_power_shot_5: 1683062725
+      greywatch_cloak_bow_ready_0: -133633783
+      greywatch_cloak_bow_ready_1: 395836387
+      greywatch_cloak_bow_ready_2: 1421462029
+      greywatch_cloak_dual_attack_0: -623891320
+      greywatch_cloak_dual_attack_1: -1655538077
+      greywatch_cloak_dual_attack_2: 1663634417
+      greywatch_cloak_dual_attack_3: -351951341
+      greywatch_cloak_dual_attack_4: 861700662
+      greywatch_cloak_dual_attack_5: -253896610
+      greywatch_cloak_dual_attack_6: 2019274183
+      greywatch_cloak_dual_block_0: 1438937338
+      greywatch_cloak_dual_block_1: -2070893641
+      greywatch_cloak_dual_block_2: -1686685923
+      greywatch_cloak_dual_block_3: 1388929283
+      greywatch_cloak_dual_block_4: 1551325840
+      greywatch_cloak_dual_die_0: -20137081
+      greywatch_cloak_dual_double_0: -635874802
+      greywatch_cloak_dual_double_1: 1401026622
+      greywatch_cloak_dual_double_2: 606435542
+      greywatch_cloak_dual_double_3: -1091032178
+      greywatch_cloak_dual_double_4: 1085171711
+      greywatch_cloak_dual_double_6: 423457921
+      greywatch_cloak_dual_double_7: 656426949
+      greywatch_cloak_dual_heavy_0: 941732261
+      greywatch_cloak_dual_heavy_1: -784520093
+      greywatch_cloak_dual_heavy_2: 468246976
+      greywatch_cloak_dual_heavy_3: -582685261
+      greywatch_cloak_dual_heavy_4: 169518389
+      greywatch_cloak_dual_heavy_5: -1931305947
+      greywatch_cloak_dual_idle_0: -1336866135
+      greywatch_cloak_dual_idle_1: -532981614
+      greywatch_cloak_dual_idle_2: -1168929263
+      greywatch_cloak_dual_ready_0: 1553820575
+      greywatch_cloak_dual_ready_1: 1315234986
+      greywatch_cloak_dual_ready_2: -361806935
+      greywatch_cloak_dual_shout_0: -236756291
+      greywatch_cloak_dual_shout_1: -1237021539
+      greywatch_cloak_dual_shout_2: -323083860
+      greywatch_cloak_dual_shout_3: 2088334661
+      greywatch_cloak_dual_spin_0: -1580955919
+      greywatch_cloak_dual_spin_1: 764313339
+      greywatch_cloak_dual_spin_4: 1472317988
+      greywatch_cloak_dual_spin_5: -899919861
+      greywatch_cloak_dual_spin_6: -932061244
+      greywatch_cloak_dual_walk_0: 1347794122
+      greywatch_cloak_dual_walk_1: -1551516974
+      greywatch_cloak_dual_walk_2: 770837125
+      greywatch_cloak_dual_walk_3: -881642856
+      greywatch_cloak_dual_walk_4: 738591526
+      greywatch_cloak_dual_walk_5: -913325140
+      greywatch_cloak_one_handed_attack_0: -153198204
+      greywatch_cloak_one_handed_attack_1: 1304390512
+      greywatch_cloak_one_handed_attack_2: -706084635
+      greywatch_cloak_one_handed_attack_3: -1864165449
+      greywatch_cloak_one_handed_attack_4: -1601722808
+      greywatch_cloak_one_handed_block_0: 809551708
+      greywatch_cloak_one_handed_block_1: -528797876
+      greywatch_cloak_one_handed_block_2: -859423148
+      greywatch_cloak_one_handed_cast_0: 1541911377
+      greywatch_cloak_one_handed_cast_1: 2091913982
+      greywatch_cloak_one_handed_cast_10: -319524640
+      greywatch_cloak_one_handed_cast_11: -344328276
+      greywatch_cloak_one_handed_cast_12: 328406254
+      greywatch_cloak_one_handed_cast_13: -1157035348
+      greywatch_cloak_one_handed_cast_14: 691852614
+      greywatch_cloak_one_handed_cast_15: -452034216
+      greywatch_cloak_one_handed_cast_16: 1987552524
+      greywatch_cloak_one_handed_cast_17: 977042229
+      greywatch_cloak_one_handed_cast_18: 1323096663
+      greywatch_cloak_one_handed_cast_19: -1382409916
+      greywatch_cloak_one_handed_cast_2: -1439611048
+      greywatch_cloak_one_handed_cast_20: -1008225976
+      greywatch_cloak_one_handed_cast_21: -1906324318
+      greywatch_cloak_one_handed_cast_22: 897134401
+      greywatch_cloak_one_handed_cast_23: -1553219389
+      greywatch_cloak_one_handed_cast_24: 2095791348
+      greywatch_cloak_one_handed_cast_25: -169467860
+      greywatch_cloak_one_handed_cast_26: 293773961
+      greywatch_cloak_one_handed_cast_3: 1419524205
+      greywatch_cloak_one_handed_cast_5: 16193161
+      greywatch_cloak_one_handed_cast_6: 339705552
+      greywatch_cloak_one_handed_cast_7: -767661474
+      greywatch_cloak_one_handed_cast_8: 873243224
+      greywatch_cloak_one_handed_cast_9: 1324974083
+      greywatch_cloak_one_handed_die_0: 1682934148
+      greywatch_cloak_one_handed_die_1: -1331128017
+      greywatch_cloak_one_handed_die_2: 860178660
+      greywatch_cloak_one_handed_die_3: 669131846
+      greywatch_cloak_one_handed_double_4: 1739409938
+      greywatch_cloak_one_handed_double_5: -1805756912
+      greywatch_cloak_one_handed_double_6: 68793938
+      greywatch_cloak_one_handed_double_7: 278011579
+      greywatch_cloak_one_handed_heavy_0: 1277173235
+      greywatch_cloak_one_handed_heavy_1: -726563295
+      greywatch_cloak_one_handed_heavy_2: -403191873
+      greywatch_cloak_one_handed_heavy_3: -1180335416
+      greywatch_cloak_one_handed_heavy_4: -1242999996
+      greywatch_cloak_one_handed_heavy_5: 1732474652
+      greywatch_cloak_one_handed_idle_0: -1901103774
+      greywatch_cloak_one_handed_idle_1: -1455602750
+      greywatch_cloak_one_handed_idle_2: 1904512744
+      greywatch_cloak_one_handed_ready_0: -1205721938
+      greywatch_cloak_one_handed_ready_1: -479678720
+      greywatch_cloak_one_handed_ready_2: -2030037683
+      greywatch_cloak_one_handed_shout_0: 2054527791
+      greywatch_cloak_one_handed_shout_1: 725244119
+      greywatch_cloak_one_handed_shout_2: -1796785310
+      greywatch_cloak_one_handed_shout_3: 1969035680
+      greywatch_cloak_one_handed_spin_0: -138901822
+      greywatch_cloak_one_handed_spin_1: -467291706
+      greywatch_cloak_one_handed_spin_2: 2051429690
+      greywatch_cloak_one_handed_spin_4: 408918703
+      greywatch_cloak_one_handed_spin_5: -1386271474
+      greywatch_cloak_one_handed_spin_6: 653308775
+      greywatch_cloak_one_handed_sweep_0: -352117127
+      greywatch_cloak_one_handed_sweep_1: 1794006721
+      greywatch_cloak_one_handed_sweep_2: -505831440
+      greywatch_cloak_one_handed_sweep_3: 2134783147
+      greywatch_cloak_one_handed_sweep_4: -109914843
+      greywatch_cloak_one_handed_sweep_5: -1969155216
+      greywatch_cloak_one_handed_sweep_6: 702918981
+      greywatch_cloak_one_handed_sweep_7: 2031626520
+      greywatch_cloak_one_handed_walk_0: -2016320954
+      greywatch_cloak_one_handed_walk_1: -613483956
+      greywatch_cloak_one_handed_walk_2: 1554994188
+      greywatch_cloak_one_handed_walk_3: -1009069485
+      greywatch_cloak_one_handed_walk_4: -892406965
+      greywatch_cloak_one_handed_walk_5: -371770514
+      greywatch_cloak_spear_attack_0: -2079474791
+      greywatch_cloak_spear_attack_1: 1123613764
+      greywatch_cloak_spear_attack_2: 1537407601
+      greywatch_cloak_spear_attack_3: 2067180405
+      greywatch_cloak_spear_attack_4: -441090013
+      greywatch_cloak_spear_die_0: 813295653
+      greywatch_cloak_spear_idle_0: 130345179
+      greywatch_cloak_spear_idle_1: -505454739
+      greywatch_cloak_spear_idle_2: 1012772605
+      greywatch_cloak_spear_ready_0: -1555655343
+      greywatch_cloak_spear_ready_1: -920393658
+      greywatch_cloak_spear_ready_2: -1230808076
+      greywatch_cloak_spear_shield_attack_0: 38365253
+      greywatch_cloak_spear_shield_attack_1: 955784635
+      greywatch_cloak_spear_shield_attack_2: -190304692
+      greywatch_cloak_spear_shield_attack_3: 1141503561
+      greywatch_cloak_spear_shield_attack_4: -3636084
+      greywatch_cloak_spear_shield_bash_0: 893148214
+      greywatch_cloak_spear_shield_bash_1: -1931614399
+      greywatch_cloak_spear_shield_bash_2: -1409108343
+      greywatch_cloak_spear_shield_bash_3: 2007278292
+      greywatch_cloak_spear_shield_bash_4: -1771343130
+      greywatch_cloak_spear_shield_block_0: -273670200
+      greywatch_cloak_spear_shield_block_1: -1581963067
+      greywatch_cloak_spear_shield_block_2: 363307600
+      greywatch_cloak_spear_shield_idle_0: 1484791646
+      greywatch_cloak_spear_shield_idle_1: -639838826
+      greywatch_cloak_spear_shield_idle_2: -192529428
+      greywatch_cloak_spear_shield_sweep_0: 980982849
+      greywatch_cloak_spear_shield_sweep_1: -2006315920
+      greywatch_cloak_spear_shield_sweep_2: 1910464424
+      greywatch_cloak_spear_shield_sweep_3: 1811737990
+      greywatch_cloak_spear_shield_sweep_4: 713231239
+      greywatch_cloak_spear_shield_sweep_5: 551835383
+      greywatch_cloak_spear_shield_sweep_6: 647468892
+      greywatch_cloak_spear_shield_thrust_0: -251984896
+      greywatch_cloak_spear_shield_thrust_1: 1563120375
+      greywatch_cloak_spear_shield_thrust_2: -1219148873
+      greywatch_cloak_spear_shield_thrust_3: -1175378000
+      greywatch_cloak_spear_shield_thrust_4: 1606294397
+      greywatch_cloak_spear_shield_thrust_5: -1615024755
+      greywatch_cloak_spear_shout_0: -1645661055
+      greywatch_cloak_spear_shout_3: 771824355
+      greywatch_cloak_spear_shout_4: -542685518
+      greywatch_cloak_spear_thrust_0: 1968455348
+      greywatch_cloak_spear_thrust_1: -1125082622
+      greywatch_cloak_spear_thrust_2: 938323614
+      greywatch_cloak_spear_thrust_3: 2061846865
+      greywatch_cloak_spear_thrust_4: 566669834
+      greywatch_cloak_spear_thrust_5: -1339732689
+      greywatch_cloak_spear_walk_0: -194683000
+      greywatch_cloak_spear_walk_1: -764269658
+      greywatch_cloak_spear_walk_2: 753578009
+      greywatch_cloak_spear_walk_3: 438155114
+      greywatch_cloak_spear_walk_4: 1219288618
+      greywatch_cloak_spear_walk_5: -1916961770
+      greywatch_cloak_staff_attack_0: 319078350
+      greywatch_cloak_staff_attack_1: 30346278
+      greywatch_cloak_staff_attack_2: 1323264726
+      greywatch_cloak_staff_attack_3: 129666186
+      greywatch_cloak_staff_attack_4: 1963741536
+      greywatch_cloak_staff_ready_1: 1555992282
+      greywatch_cloak_staff_ready_2: 1041519615
+      greywatch_cloak_staff_shout_0: 1066898305
+      greywatch_cloak_staff_walk_0: -138485163
+      greywatch_cloak_staff_walk_1: -1887243282
+      greywatch_cloak_staff_walk_2: 1108715678
+      greywatch_cloak_staff_walk_3: -1815759154
+      greywatch_cloak_staff_walk_4: -1067934404
+      greywatch_cloak_staff_walk_5: -901732970
+      greywatch_cloak_two_handed_attack_0: 1413326913
+      greywatch_cloak_two_handed_attack_1: -1072926902
+      greywatch_cloak_two_handed_attack_2: 334434481
+      greywatch_cloak_two_handed_attack_3: 65458193
+      greywatch_cloak_two_handed_attack_4: -266052251
+      greywatch_cloak_two_handed_cast_0: 1390407228
+      greywatch_cloak_two_handed_cast_1: -1952792502
+      greywatch_cloak_two_handed_cast_11: -1782695070
+      greywatch_cloak_two_handed_cast_16: -971720743
+      greywatch_cloak_two_handed_cast_18: -1786806575
+      greywatch_cloak_two_handed_cast_2: -2022619687
+      greywatch_cloak_two_handed_cast_22: 634811245
+      greywatch_cloak_two_handed_cast_23: 1597876462
+      greywatch_cloak_two_handed_cast_24: -329424304
+      greywatch_cloak_two_handed_cast_25: 648631300
+      greywatch_cloak_two_handed_cast_26: -1435650347
+      greywatch_cloak_two_handed_cast_27: -1829423462
+      greywatch_cloak_two_handed_cast_3: -441321449
+      greywatch_cloak_two_handed_cast_4: -1103710181
+      greywatch_cloak_two_handed_cast_5: 874477958
+      greywatch_cloak_two_handed_cast_6: 1359644283
+      greywatch_cloak_two_handed_cast_9: -419494134
+      greywatch_cloak_two_handed_double_0: -1631618836
+      greywatch_cloak_two_handed_double_1: 938488352
+      greywatch_cloak_two_handed_double_10: -2127250623
+      greywatch_cloak_two_handed_double_11: 1205556479
+      greywatch_cloak_two_handed_double_12: 1317764466
+      greywatch_cloak_two_handed_double_13: 1733329376
+      greywatch_cloak_two_handed_double_2: -2143079256
+      greywatch_cloak_two_handed_double_3: -275268979
+      greywatch_cloak_two_handed_double_4: 1301085127
+      greywatch_cloak_two_handed_double_5: -919363903
+      greywatch_cloak_two_handed_double_6: -330028426
+      greywatch_cloak_two_handed_double_7: 1431549571
+      greywatch_cloak_two_handed_double_8: 1259124209
+      greywatch_cloak_two_handed_double_9: 896356076
+      greywatch_cloak_two_handed_heavy_0: -2005901230
+      greywatch_cloak_two_handed_heavy_1: 701272289
+      greywatch_cloak_two_handed_heavy_2: 1140639310
+      greywatch_cloak_two_handed_heavy_3: -2106263639
+      greywatch_cloak_two_handed_heavy_4: -575392579
+      greywatch_cloak_two_handed_heavy_5: -177551408
+      greywatch_cloak_two_handed_heavy_6: 1187163044
+      greywatch_cloak_two_handed_idle_0: -919050278
+      greywatch_cloak_two_handed_idle_1: -1777245620
+      greywatch_cloak_two_handed_idle_2: -332610918
+      greywatch_cloak_two_handed_ready_0: -2106692212
+      greywatch_cloak_two_handed_ready_1: 857722601
+      greywatch_cloak_two_handed_ready_2: 871830972
+      greywatch_cloak_two_handed_shout_0: -1899977676
+      greywatch_cloak_two_handed_shout_1: 99072356
+      greywatch_cloak_two_handed_shout_2: 183472078
+      greywatch_cloak_two_handed_shout_3: 1519536848
+      greywatch_cloak_two_handed_shout_4: 168445659
+      greywatch_cloak_two_handed_spin_0: -1656121026
+      greywatch_cloak_two_handed_spin_1: -1416107218
+      greywatch_cloak_two_handed_spin_4: 955428206
+      greywatch_cloak_two_handed_spin_5: -753985645
+      greywatch_cloak_two_handed_spin_6: 1153100086
+      greywatch_cloak_two_handed_sweep_0: 1485885219
+      greywatch_cloak_two_handed_sweep_1: 326004207
+      greywatch_cloak_two_handed_sweep_2: 1490532679
+      greywatch_cloak_two_handed_sweep_3: -375237785
+      greywatch_cloak_two_handed_sweep_4: 658284900
+      greywatch_cloak_two_handed_sweep_5: -759770307
+      greywatch_cloak_two_handed_sweep_6: -71744663
+      greywatch_cloak_two_handed_sweep_7: 1131167115
+      greywatch_cloak_two_handed_walk_0: 504110567
+      greywatch_cloak_two_handed_walk_1: 993977361
+      greywatch_cloak_two_handed_walk_2: -1620135267
+      greywatch_cloak_two_handed_walk_3: -39224970
+      greywatch_cloak_two_handed_walk_4: -1743633862
+      greywatch_cloak_two_handed_walk_5: -547162020
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -222,7 +222,7 @@ MonoBehaviour:
       x: -0.3203125
       y: -0.078125
       width: 0.640625
-      height: 0.921875
+      height: 0.953125
     Tint: {r: 1, g: 1, b: 1, a: 1}
     ShadowWidth: 0.46875
     Trail: 0

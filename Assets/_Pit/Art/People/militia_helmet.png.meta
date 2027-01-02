@@ -1,0 +1,3352 @@
+fileFormatVersion: 2
+guid: c3dbea6fddc8960ef1f1f2bd02eb0334
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: militia_helmet_one_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 175
+        y: 91
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.89285713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f5398874f000470ce486674ab8505e15
+      internalID: 325102100
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_one_handed_idle_1
+      rect:
+        serializedVersion: 2
+        x: 204
+        y: 91
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.89285713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dc91d0250bec4a33d8509939c0744d20
+      internalID: -1887246719
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_one_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 233
+        y: 91
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0081c7952c05c08adf357b58ec0be243
+      internalID: -1858607564
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_one_handed_ready_1
+      rect:
+        serializedVersion: 2
+        x: 262
+        y: 91
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 31dcff6c7921e19556b4c94229cd7a8e
+      internalID: -408298979
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_one_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 291
+        y: 91
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.8214286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 328d4c0bdeb87d3dd1c071be38ef9f79
+      internalID: -1473119044
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_one_handed_walk_4
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 91
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ce2b8a2f344324c8d853ec7442917243
+      internalID: -1302856677
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_one_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 349
+        y: 91
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5185185, y: -0.78571427}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b28e34481a058ba8c97f705d8985cbf9
+      internalID: -171636893
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_one_handed_die_1
+      rect:
+        serializedVersion: 2
+        x: 145
+        y: 91
+        width: 28
+        height: 28
+      alignment: 9
+      pivot: {x: 0.78571427, y: -0.6785714}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e55fc42eb6ff7855c429e7dad804f583
+      internalID: -1705407166
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_one_handed_die_2
+      rect:
+        serializedVersion: 2
+        x: 899
+        y: 1
+        width: 28
+        height: 27
+      alignment: 9
+      pivot: {x: 1.0714285, y: -0.074074075}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e955622c3f88994722d33e32eff514c1
+      internalID: 1522268725
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_one_handed_die_3
+      rect:
+        serializedVersion: 2
+        x: 958
+        y: 2
+        width: 28
+        height: 26
+      alignment: 9
+      pivot: {x: 1.0714285, y: 0.03846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c416e64072f4bfab7451a34ecbfbbda8
+      internalID: -681519822
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_one_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 378
+        y: 91
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5185185, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 68296d924f5b07fbd7736341fd2d954c
+      internalID: 648255821
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_one_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 407
+        y: 91
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5555556, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ec5cfb4115901f67a98019e8044b928f
+      internalID: -1031746123
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_one_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 436
+        y: 91
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.33333334, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 292e5bc783877911d0dcafd9c1de28db
+      internalID: -2077120522
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_one_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 465
+        y: 91
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.4074074, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 63ead27e94997664ea7f66bebcd97495
+      internalID: 681205238
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_one_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 494
+        y: 91
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.8214286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 31f19b0fd55815fe1c530493f50e885e
+      internalID: -4052239
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_one_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 523
+        y: 91
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.4814815, y: -0.8214286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: de92a918ea2ca5cffaac77e52b633c65
+      internalID: 1066167247
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_one_handed_cast_3
+      rect:
+        serializedVersion: 2
+        x: 552
+        y: 91
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.4814815, y: -0.8214286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0a92520e8417ec721a4e58061d627695
+      internalID: 1691027771
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_one_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 581
+        y: 91
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.4814815, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d2eaa90929f80752de9689a7e58d3a48
+      internalID: 323279445
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_one_handed_cast_6
+      rect:
+        serializedVersion: 2
+        x: 610
+        y: 91
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.4814815, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3ea582d3bd0780e15640b6f890506c8e
+      internalID: -904386468
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_one_handed_cast_8
+      rect:
+        serializedVersion: 2
+        x: 639
+        y: 91
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.4814815, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b9d4cc07f06cd68aa390a075e0edd64c
+      internalID: 584045729
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_one_handed_cast_11
+      rect:
+        serializedVersion: 2
+        x: 668
+        y: 91
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5185185, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a740d0f1996dbcd44dfbaea5c4f43bc6
+      internalID: -484632730
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_one_handed_cast_12
+      rect:
+        serializedVersion: 2
+        x: 697
+        y: 91
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5185185, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 97403667b64d38bc26a86405eaa29654
+      internalID: -201124184
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_one_handed_cast_13
+      rect:
+        serializedVersion: 2
+        x: 726
+        y: 91
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5185185, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 450fd6078d9b2ed3133dcef7c829f319
+      internalID: -876742539
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_one_handed_cast_14
+      rect:
+        serializedVersion: 2
+        x: 755
+        y: 91
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5185185, y: -0.89285713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bfec973453ef69ff016a4901d2a2fe28
+      internalID: -1979664670
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_one_handed_cast_15
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 91
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5185185, y: -0.89285713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f4e31cb1aa47bd627dabac08593847c1
+      internalID: 483782418
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_one_handed_cast_17
+      rect:
+        serializedVersion: 2
+        x: 813
+        y: 91
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5185185, y: -0.89285713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7a660b6d2561946366d9cb78d9dbfe47
+      internalID: 2057501179
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_one_handed_cast_18
+      rect:
+        serializedVersion: 2
+        x: 842
+        y: 91
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5185185, y: -0.89285713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 499f00d5db80f3835e886c6d40722225
+      internalID: -333865715
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_one_handed_cast_19
+      rect:
+        serializedVersion: 2
+        x: 871
+        y: 91
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5185185, y: -0.89285713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7df31c9c72ea36ad5123f16250554eab
+      internalID: 1888936019
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_one_handed_cast_20
+      rect:
+        serializedVersion: 2
+        x: 900
+        y: 91
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5555556, y: -0.89285713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cc099f2fa12476c279d1155e1f0a464d
+      internalID: 1997977339
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_one_handed_cast_21
+      rect:
+        serializedVersion: 2
+        x: 929
+        y: 91
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5555556, y: -0.89285713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 07ee6a9644fe7cd8d70f90ac02b3987f
+      internalID: -1759149834
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_one_handed_cast_22
+      rect:
+        serializedVersion: 2
+        x: 958
+        y: 91
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5555556, y: -0.89285713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c07a75904bcd7ecca2e69d3361720264
+      internalID: 186847268
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_one_handed_cast_23
+      rect:
+        serializedVersion: 2
+        x: 987
+        y: 91
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.89285713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c8bbee28dc82733de7a7927740ba46f5
+      internalID: -1964743061
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_one_handed_cast_25
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 60
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.37037036, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aaa3bbd983e68c85b40c9b73100ea31a
+      internalID: 1432920758
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_one_handed_cast_26
+      rect:
+        serializedVersion: 2
+        x: 29
+        y: 60
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.4074074, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d315f89b8fcadf3024ec9f33bce17399
+      internalID: -1673665069
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_one_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 58
+        y: 60
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.4814815, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0923f3a064f32a1811b1c2f3056dbc12
+      internalID: 2035284927
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_one_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 87
+        y: 60
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5555556, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 521a39b1761420a01b9a83cae48902a3
+      internalID: 1962828208
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_one_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 116
+        y: 60
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6a5a9c5c52d9ce338757f70550a5ad99
+      internalID: -1343358621
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_one_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 145
+        y: 60
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.33333334, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b25e82c6a38689223dac0537cd2a6061
+      internalID: -907510436
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_one_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 174
+        y: 60
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.33333334, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5c8818b9fcb745535a74699ff643bc0e
+      internalID: -855034618
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_one_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 203
+        y: 60
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fed5552c4c3ac9d9f95e32b6c53cdf37
+      internalID: -213033222
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_one_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 988
+        y: 2
+        width: 27
+        height: 26
+      alignment: 9
+      pivot: {x: 0.4814815, y: -0.9230769}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4aabded7b5be29d991aba5f294f05a6a
+      internalID: 1300864156
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_one_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 90
+        width: 27
+        height: 29
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.79310346}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bc82c599a3bc65ab9905ffcccc9c9f17
+      internalID: 83040215
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_one_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 29
+        y: 90
+        width: 27
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4814815, y: -0.82758623}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4a68e5e19b84d9ba4c7e1ccbfb8b555f
+      internalID: 1826964131
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_one_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 58
+        y: 90
+        width: 27
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5555556, y: -0.79310346}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ce47bb19fbb04b3591fceed16e65966c
+      internalID: 2013818206
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_one_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 232
+        y: 60
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5555556, y: -0.8214286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9a5c818651cab625291ea7997b8f182b
+      internalID: -1984674626
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_one_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 929
+        y: 1
+        width: 27
+        height: 27
+      alignment: 9
+      pivot: {x: 0.4814815, y: -0.8888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 752dca4991f3c521cf5fcdb93362f814
+      internalID: -593568862
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_one_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 261
+        y: 60
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.4814815, y: -0.8214286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 682937a597f078180047299cd98985c6
+      internalID: -2050314458
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_one_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 290
+        y: 60
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5555556, y: -0.89285713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e292704329d416ce7c7afe756fedbd22
+      internalID: -2104186060
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_one_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 319
+        y: 60
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5925926, y: -0.9285714}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 685459c63e0b5b1dfb73006f087efe5f
+      internalID: 313530012
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_one_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 348
+        y: 60
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.2962963, y: -0.8214286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1740a08b5f05bd6dab9a4406cc6739f6
+      internalID: -1441457796
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_one_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 377
+        y: 60
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.25925925, y: -0.75}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b6089c0ac2dbce8e7de4d63c1556ba62
+      internalID: 2051756096
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_one_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 406
+        y: 60
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.4074074, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8ae0fc68c95a11dd7909b1a08510c967
+      internalID: 1520316548
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_one_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 435
+        y: 60
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.37037036, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9f236918302f14af6b4899dbf9ff2864
+      internalID: 1525477106
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_one_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 464
+        y: 60
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 935acd3d7723194d79bd3bf3c7f342ed
+      internalID: -1319647683
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_one_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 493
+        y: 60
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.4814815, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a151012f38a6546d59cadd97175d9beb
+      internalID: 2000221154
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_one_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 522
+        y: 60
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5185185, y: -0.89285713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 784422cfb94ccfc192e3488faa291ead
+      internalID: 1590276064
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_one_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 551
+        y: 60
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5555556, y: -0.9285714}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bc78eab595cd33964f2d05a961263e7b
+      internalID: 220845927
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_one_handed_shout_4
+      rect:
+        serializedVersion: 2
+        x: 580
+        y: 60
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 12e1d01438e1d22571056a76d744d014
+      internalID: -1656762008
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_one_handed_block_1
+      rect:
+        serializedVersion: 2
+        x: 609
+        y: 60
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5555556, y: -0.8214286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 00db9972e7df3c943a6adc976b8e4951
+      internalID: 1391521836
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_one_handed_block_2
+      rect:
+        serializedVersion: 2
+        x: 638
+        y: 60
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.4814815, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1bef0e635be2ab678815277b3f196766
+      internalID: 868014456
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_dual_attack_0
+      rect:
+        serializedVersion: 2
+        x: 667
+        y: 60
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5185185, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f95a0d54f84b22779ecd43f8f5304d6e
+      internalID: -1138297526
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_dual_attack_2
+      rect:
+        serializedVersion: 2
+        x: 696
+        y: 60
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.4074074, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 460665a20a4c746dbc9051e73923bdf3
+      internalID: -150112912
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_dual_attack_3
+      rect:
+        serializedVersion: 2
+        x: 725
+        y: 60
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.4074074, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0342168e0fb77cb5212d415a1a93f331
+      internalID: 1631376598
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_dual_attack_4
+      rect:
+        serializedVersion: 2
+        x: 754
+        y: 60
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.2962963, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 436709456d253d2c34f31de50f1a5d8c
+      internalID: 428998124
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_dual_attack_5
+      rect:
+        serializedVersion: 2
+        x: 783
+        y: 60
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.33333334, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 56e12fadfc335da72908863a47ac2baa
+      internalID: 1510606294
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_dual_attack_6
+      rect:
+        serializedVersion: 2
+        x: 812
+        y: 60
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.4074074, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ed2eba82eda16e61c6874f1b71c18656
+      internalID: -432426737
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_dual_spin_2
+      rect:
+        serializedVersion: 2
+        x: 87
+        y: 90
+        width: 27
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4814815, y: -0.82758623}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 15351247778d06592cf1a9a08f9b2b89
+      internalID: 1111373291
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_dual_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 841
+        y: 60
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5185185, y: -0.8214286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2ab81bbb515f08defa57e8a4a0faa35c
+      internalID: -1026319545
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_dual_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 870
+        y: 60
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5555556, y: -0.89285713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c5738047bf65565901b0875cd46d5749
+      internalID: -813428994
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_dual_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 899
+        y: 60
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5925926, y: -0.89285713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 594f790103645f25a8ba5ff30ebb2bed
+      internalID: -1825656107
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_dual_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 928
+        y: 60
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.2962963, y: -0.8214286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 00350e44c70483e858feef5f18c5290c
+      internalID: -594914251
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_dual_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 957
+        y: 60
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.25925925, y: -0.78571427}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3031ae0acbd969af40aaf94d222bf97e
+      internalID: 588086408
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_dual_double_3
+      rect:
+        serializedVersion: 2
+        x: 986
+        y: 60
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.37037036, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 364169b4be555fd7b3aaf19bb1b556eb
+      internalID: -105226747
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_dual_double_4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 30
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.33333334, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2d75d6a3b92850554faf27dc000544f8
+      internalID: -769338345
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_dual_double_6
+      rect:
+        serializedVersion: 2
+        x: 29
+        y: 30
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.37037036, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f92806f2b79d823223ca0075760f142f
+      internalID: 1651913411
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_dual_block_0
+      rect:
+        serializedVersion: 2
+        x: 58
+        y: 30
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.4074074, y: -0.8214286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5e7b6a46d1fc1411d3b2035a84136c2c
+      internalID: -545915860
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_dual_block_1
+      rect:
+        serializedVersion: 2
+        x: 87
+        y: 30
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5925926, y: -0.78571427}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6969d7dec03bc1d3d303d4364811fcd3
+      internalID: 1500491367
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_dual_block_2
+      rect:
+        serializedVersion: 2
+        x: 116
+        y: 30
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.4814815, y: -0.8214286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c8ede4436a39a31f3e861e4a76ab1dde
+      internalID: 1317800225
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_dual_block_3
+      rect:
+        serializedVersion: 2
+        x: 145
+        y: 30
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.37037036, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a45ada0ab0677f736986ce418c008f50
+      internalID: 187839017
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_two_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 174
+        y: 30
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5185185, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9fdb79e99a714dbeb22c46bec7c293fd
+      internalID: 1905268944
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_two_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 203
+        y: 30
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5925926, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 254dd6594157e049defb855c4c9b0789
+      internalID: -1920324454
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_two_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 232
+        y: 30
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.4074074, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aa7afd81fd23c80284308a63f0b3633e
+      internalID: 1759891425
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_two_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 261
+        y: 30
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.4814815, y: -0.8214286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0b928badea9a8bb843368b4ec486ae45
+      internalID: -347992613
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_two_handed_cast_12
+      rect:
+        serializedVersion: 2
+        x: 290
+        y: 30
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5185185, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0a656d2368c869640ac475e0ca3147f7
+      internalID: 1063971093
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_two_handed_cast_14
+      rect:
+        serializedVersion: 2
+        x: 319
+        y: 30
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5185185, y: -0.89285713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b2c70d80e6fde2293bbf286ccb81845d
+      internalID: -1211599433
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_two_handed_cast_16
+      rect:
+        serializedVersion: 2
+        x: 348
+        y: 30
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5185185, y: -0.89285713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0698131b958b0e917a696721784d4365
+      internalID: 1197395386
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_two_handed_cast_17
+      rect:
+        serializedVersion: 2
+        x: 377
+        y: 30
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5185185, y: -0.89285713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f5ec5161bbcc20a5542b04c2d7e11432
+      internalID: -400420280
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_two_handed_cast_18
+      rect:
+        serializedVersion: 2
+        x: 406
+        y: 30
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5185185, y: -0.89285713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 69aab7aa538e91d7bdd3051df0c44cc6
+      internalID: 385986375
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_two_handed_cast_19
+      rect:
+        serializedVersion: 2
+        x: 435
+        y: 30
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5185185, y: -0.89285713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6a73829a43abf3ffa36f7c39693030ed
+      internalID: 220869531
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_two_handed_cast_20
+      rect:
+        serializedVersion: 2
+        x: 464
+        y: 30
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5555556, y: -0.89285713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 232f9022f657213d705c157d58f48989
+      internalID: 229731443
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_two_handed_cast_21
+      rect:
+        serializedVersion: 2
+        x: 493
+        y: 30
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5555556, y: -0.89285713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0f563632811d29e4a2cffebcc0b70e90
+      internalID: 1364876203
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_two_handed_cast_22
+      rect:
+        serializedVersion: 2
+        x: 522
+        y: 30
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5555556, y: -0.89285713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a6538b0e8875fcfd903a4f4d4a1cb7ec
+      internalID: 1117367246
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_two_handed_cast_23
+      rect:
+        serializedVersion: 2
+        x: 551
+        y: 30
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.89285713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: feb2983a9d68da1ce5c2be65f54e47ae
+      internalID: 664807096
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_two_handed_cast_26
+      rect:
+        serializedVersion: 2
+        x: 580
+        y: 30
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.37037036, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 15865aedc104cd7a625fc361b6b5db6f
+      internalID: 2077595567
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_two_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 609
+        y: 30
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5925926, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 21c04e6d18d6845fb4da27ca01b480c1
+      internalID: 1390859294
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_two_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 638
+        y: 30
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b4cb5557d91a74557e8ff35ab71c53aa
+      internalID: 2063496027
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_two_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 667
+        y: 30
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.2962963, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dc21f5ee88d09d0478719a9e7284e037
+      internalID: 1400625039
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_two_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 696
+        y: 30
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.33333334, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d6aa7179faa87323b7851a5ac76eaa29
+      internalID: 68516888
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_two_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 116
+        y: 90
+        width: 27
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5555556, y: -0.79310346}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f39209e5163cd675709b6466db2a5296
+      internalID: 13789998
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_two_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 725
+        y: 30
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.4814815, y: -0.8214286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8f6b04ccee25dcaaaa32dce4ee1ea806
+      internalID: 1352571738
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_two_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 754
+        y: 30
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5185185, y: -0.89285713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a88f11cbebe68e05c41da69427e9773d
+      internalID: 948077674
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_two_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 783
+        y: 30
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5925926, y: -0.9285714}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aed58bcfb3c7cca9befcb81235025f5b
+      internalID: -569769119
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_two_handed_double_1
+      rect:
+        serializedVersion: 2
+        x: 812
+        y: 30
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5555556, y: -0.89285713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a269122df605b0c2280f93394716c826
+      internalID: 202346473
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_two_handed_double_2
+      rect:
+        serializedVersion: 2
+        x: 841
+        y: 30
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.4074074, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5982cb8d006da1dfc8c3b3122a58c511
+      internalID: -653184240
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_two_handed_double_3
+      rect:
+        serializedVersion: 2
+        x: 870
+        y: 30
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.33333334, y: -0.8214286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 589037e258e632e626c97b6c9ef1f6ce
+      internalID: 1805194161
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_two_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 899
+        y: 30
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.2962963, y: -0.78571427}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c3951cefda3fd6a3f725eba30f719ea7
+      internalID: 900720941
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_two_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 928
+        y: 30
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.37037036, y: -0.8214286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4de4d24abb399efc9910950afaf00ce1
+      internalID: 553040810
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_two_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 957
+        y: 30
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5925926, y: -0.8214286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4e88c785a1ec4f06affc3a9c55f4d268
+      internalID: 305429401
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_two_handed_double_8
+      rect:
+        serializedVersion: 2
+        x: 986
+        y: 30
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5925926, y: -0.8214286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 38b184f65e842325e3f8116855c03fe1
+      internalID: 1122869903
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_two_handed_double_10
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.25925925, y: -0.8214286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c1558c6daa192c72fb80427aa8452704
+      internalID: 1382738654
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_two_handed_double_12
+      rect:
+        serializedVersion: 2
+        x: 29
+        y: 0
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.37037036, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8179e5719503ec5fb0509eb35c0aa78f
+      internalID: 798639277
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_two_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 58
+        y: 0
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5185185, y: -0.89285713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 470ba059cc851b9fde67fefcef157214
+      internalID: -1924902334
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_two_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 87
+        y: 0
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5555556, y: -0.9285714}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9a97810f800d92b4c766f01c6bc7f5c3
+      internalID: -530612340
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_spear_attack_0
+      rect:
+        serializedVersion: 2
+        x: 116
+        y: 0
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5185185, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5208fcedc1d33a2e1defd3b4a7363c92
+      internalID: -1671358209
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_spear_attack_1
+      rect:
+        serializedVersion: 2
+        x: 145
+        y: 0
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5925926, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fb5797373882c39ca74ee00824c01987
+      internalID: 192798974
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_spear_attack_2
+      rect:
+        serializedVersion: 2
+        x: 174
+        y: 0
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.25925925, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 24f0b5b6ca04fa8d62434189329b4c6d
+      internalID: -1568071583
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_spear_thrust_0
+      rect:
+        serializedVersion: 2
+        x: 203
+        y: 0
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5185185, y: -0.8214286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ce072326648fe6acb8815d549ef86d10
+      internalID: -1000497755
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_spear_thrust_1
+      rect:
+        serializedVersion: 2
+        x: 232
+        y: 0
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5925926, y: -0.78571427}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1433108e7b5e91aae0e68452bcac60a3
+      internalID: -857230179
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_spear_thrust_2
+      rect:
+        serializedVersion: 2
+        x: 261
+        y: 0
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.6296296, y: -0.78571427}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8712a45855c27411ff2c2938ada08aed
+      internalID: 688838945
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_spear_thrust_3
+      rect:
+        serializedVersion: 2
+        x: 290
+        y: 0
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.22222222, y: -0.78571427}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8f00b194c7d32e34f4c84c7dead87ea6
+      internalID: 1550196318
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_spear_shield_attack_1
+      rect:
+        serializedVersion: 2
+        x: 319
+        y: 0
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5555556, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5ae436626658298230f91e5f352588ba
+      internalID: 757766396
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_spear_shield_attack_3
+      rect:
+        serializedVersion: 2
+        x: 348
+        y: 0
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.33333334, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 89090c284e65fff502b47b3564e44d91
+      internalID: -1486377953
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_spear_shield_bash_0
+      rect:
+        serializedVersion: 2
+        x: 377
+        y: 0
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5185185, y: -0.8214286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fbc0427fa308ba55d409a0768ce7ba6b
+      internalID: -1780105103
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_spear_shield_bash_1
+      rect:
+        serializedVersion: 2
+        x: 406
+        y: 0
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5925926, y: -0.8214286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f046f2d95920ceaa9e966a13ffbc03e7
+      internalID: 1557685032
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_spear_shield_bash_2
+      rect:
+        serializedVersion: 2
+        x: 435
+        y: 0
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.25925925, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b0b9a1533d58b23c4eacc8a566664dbe
+      internalID: -346245365
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_spear_shield_thrust_0
+      rect:
+        serializedVersion: 2
+        x: 464
+        y: 0
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5185185, y: -0.8214286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fb4f989f95212d4ae289d786c2b5d795
+      internalID: -1508737997
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_spear_shield_thrust_1
+      rect:
+        serializedVersion: 2
+        x: 493
+        y: 0
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5925926, y: -0.78571427}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2c0ce5d9a96ac71ca082e09f9a676c65
+      internalID: 4013157
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_spear_shield_thrust_2
+      rect:
+        serializedVersion: 2
+        x: 522
+        y: 0
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.6296296, y: -0.78571427}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e41f6a430d52afab561680eb15f7c1f2
+      internalID: 2087042030
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_spear_shield_thrust_3
+      rect:
+        serializedVersion: 2
+        x: 551
+        y: 0
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.22222222, y: -0.78571427}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 24d6c9bba01cab068e24fd8185efca7d
+      internalID: 6426184
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_spear_shield_thrust_5
+      rect:
+        serializedVersion: 2
+        x: 580
+        y: 0
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.4074074, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9ef5450d47a0b138385bcc17874b719d
+      internalID: -550398550
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_bow_ready_0
+      rect:
+        serializedVersion: 2
+        x: 609
+        y: 0
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f7a0d44518dc4bb5c11762451bcc5234
+      internalID: 1171785671
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_bow_ready_2
+      rect:
+        serializedVersion: 2
+        x: 638
+        y: 0
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.8214286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6fd22c517d5498f3ebf50922d5b2d14e
+      internalID: 1199164221
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_bow_attack_1
+      rect:
+        serializedVersion: 2
+        x: 667
+        y: 0
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.4814815, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5a2a4cac20321c63706eb95ef7a46ef7
+      internalID: 527193519
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_bow_attack_2
+      rect:
+        serializedVersion: 2
+        x: 696
+        y: 0
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5185185, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c3a5f40e8f8c202402dca5a961fc8309
+      internalID: 1120785978
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_bow_power_shot_1
+      rect:
+        serializedVersion: 2
+        x: 725
+        y: 0
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5185185, y: -0.75}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b642325fda3e1c46c1b91d8657e5b112
+      internalID: -626420732
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_bow_power_shot_2
+      rect:
+        serializedVersion: 2
+        x: 754
+        y: 0
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5555556, y: -0.75}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b9333e90cb0f36dcc6c44f8e91c914df
+      internalID: -987101809
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_bow_power_shot_3
+      rect:
+        serializedVersion: 2
+        x: 783
+        y: 0
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5925926, y: -0.75}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bfd778395cde48856663a166260fe7f7
+      internalID: -1562807184
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_bow_power_shot_4
+      rect:
+        serializedVersion: 2
+        x: 812
+        y: 0
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5925926, y: -0.78571427}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8dd60970a64de9ce47af91b5ce847396
+      internalID: -1956865756
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_bow_power_shot_5
+      rect:
+        serializedVersion: 2
+        x: 841
+        y: 0
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.8214286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 08686cea19ba56e8637d5a48a6360ac5
+      internalID: 758704159
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_staff_attack_1
+      rect:
+        serializedVersion: 2
+        x: 870
+        y: 0
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5555556, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cf19434d150c6b5fef17c925fcdd8f30
+      internalID: 421176489
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: cc3d3d46a9dfa3949bbf328042c93216
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      militia_helmet_bow_attack_1: 527193519
+      militia_helmet_bow_attack_2: 1120785978
+      militia_helmet_bow_power_shot_1: -626420732
+      militia_helmet_bow_power_shot_2: -987101809
+      militia_helmet_bow_power_shot_3: -1562807184
+      militia_helmet_bow_power_shot_4: -1956865756
+      militia_helmet_bow_power_shot_5: 758704159
+      militia_helmet_bow_ready_0: 1171785671
+      militia_helmet_bow_ready_2: 1199164221
+      militia_helmet_dual_attack_0: -1138297526
+      militia_helmet_dual_attack_2: -150112912
+      militia_helmet_dual_attack_3: 1631376598
+      militia_helmet_dual_attack_4: 428998124
+      militia_helmet_dual_attack_5: 1510606294
+      militia_helmet_dual_attack_6: -432426737
+      militia_helmet_dual_block_0: -545915860
+      militia_helmet_dual_block_1: 1500491367
+      militia_helmet_dual_block_2: 1317800225
+      militia_helmet_dual_block_3: 187839017
+      militia_helmet_dual_double_3: -105226747
+      militia_helmet_dual_double_4: -769338345
+      militia_helmet_dual_double_6: 1651913411
+      militia_helmet_dual_heavy_0: -1026319545
+      militia_helmet_dual_heavy_1: -813428994
+      militia_helmet_dual_heavy_2: -1825656107
+      militia_helmet_dual_heavy_3: -594914251
+      militia_helmet_dual_heavy_4: 588086408
+      militia_helmet_dual_spin_2: 1111373291
+      militia_helmet_one_handed_attack_0: 648255821
+      militia_helmet_one_handed_attack_1: -1031746123
+      militia_helmet_one_handed_attack_2: -2077120522
+      militia_helmet_one_handed_attack_4: 681205238
+      militia_helmet_one_handed_block_1: 1391521836
+      militia_helmet_one_handed_block_2: 868014456
+      militia_helmet_one_handed_cast_0: -4052239
+      militia_helmet_one_handed_cast_1: 1066167247
+      militia_helmet_one_handed_cast_11: -484632730
+      militia_helmet_one_handed_cast_12: -201124184
+      militia_helmet_one_handed_cast_13: -876742539
+      militia_helmet_one_handed_cast_14: -1979664670
+      militia_helmet_one_handed_cast_15: 483782418
+      militia_helmet_one_handed_cast_17: 2057501179
+      militia_helmet_one_handed_cast_18: -333865715
+      militia_helmet_one_handed_cast_19: 1888936019
+      militia_helmet_one_handed_cast_20: 1997977339
+      militia_helmet_one_handed_cast_21: -1759149834
+      militia_helmet_one_handed_cast_22: 186847268
+      militia_helmet_one_handed_cast_23: -1964743061
+      militia_helmet_one_handed_cast_25: 1432920758
+      militia_helmet_one_handed_cast_26: -1673665069
+      militia_helmet_one_handed_cast_3: 1691027771
+      militia_helmet_one_handed_cast_5: 323279445
+      militia_helmet_one_handed_cast_6: -904386468
+      militia_helmet_one_handed_cast_8: 584045729
+      militia_helmet_one_handed_die_0: -171636893
+      militia_helmet_one_handed_die_1: -1705407166
+      militia_helmet_one_handed_die_2: 1522268725
+      militia_helmet_one_handed_die_3: -681519822
+      militia_helmet_one_handed_double_6: 1525477106
+      militia_helmet_one_handed_double_7: -1319647683
+      militia_helmet_one_handed_heavy_0: -2050314458
+      militia_helmet_one_handed_heavy_1: -2104186060
+      militia_helmet_one_handed_heavy_2: 313530012
+      militia_helmet_one_handed_heavy_3: -1441457796
+      militia_helmet_one_handed_heavy_4: 2051756096
+      militia_helmet_one_handed_heavy_5: 1520316548
+      militia_helmet_one_handed_idle_0: 325102100
+      militia_helmet_one_handed_idle_1: -1887246719
+      militia_helmet_one_handed_idle_2: -1858607564
+      militia_helmet_one_handed_ready_1: -408298979
+      militia_helmet_one_handed_ready_2: -1473119044
+      militia_helmet_one_handed_shout_1: 2000221154
+      militia_helmet_one_handed_shout_2: 1590276064
+      militia_helmet_one_handed_shout_3: 220845927
+      militia_helmet_one_handed_shout_4: -1656762008
+      militia_helmet_one_handed_spin_0: 1300864156
+      militia_helmet_one_handed_spin_1: 83040215
+      militia_helmet_one_handed_spin_2: 1826964131
+      militia_helmet_one_handed_spin_3: 2013818206
+      militia_helmet_one_handed_spin_4: -1984674626
+      militia_helmet_one_handed_spin_5: -593568862
+      militia_helmet_one_handed_sweep_0: 2035284927
+      militia_helmet_one_handed_sweep_1: 1962828208
+      militia_helmet_one_handed_sweep_3: -1343358621
+      militia_helmet_one_handed_sweep_5: -907510436
+      militia_helmet_one_handed_sweep_6: -855034618
+      militia_helmet_one_handed_sweep_7: -213033222
+      militia_helmet_one_handed_walk_4: -1302856677
+      militia_helmet_spear_attack_0: -1671358209
+      militia_helmet_spear_attack_1: 192798974
+      militia_helmet_spear_attack_2: -1568071583
+      militia_helmet_spear_shield_attack_1: 757766396
+      militia_helmet_spear_shield_attack_3: -1486377953
+      militia_helmet_spear_shield_bash_0: -1780105103
+      militia_helmet_spear_shield_bash_1: 1557685032
+      militia_helmet_spear_shield_bash_2: -346245365
+      militia_helmet_spear_shield_thrust_0: -1508737997
+      militia_helmet_spear_shield_thrust_1: 4013157
+      militia_helmet_spear_shield_thrust_2: 2087042030
+      militia_helmet_spear_shield_thrust_3: 6426184
+      militia_helmet_spear_shield_thrust_5: -550398550
+      militia_helmet_spear_thrust_0: -1000497755
+      militia_helmet_spear_thrust_1: -857230179
+      militia_helmet_spear_thrust_2: 688838945
+      militia_helmet_spear_thrust_3: 1550196318
+      militia_helmet_staff_attack_1: 421176489
+      militia_helmet_two_handed_attack_0: 1905268944
+      militia_helmet_two_handed_attack_1: -1920324454
+      militia_helmet_two_handed_attack_4: 1759891425
+      militia_helmet_two_handed_cast_1: -347992613
+      militia_helmet_two_handed_cast_12: 1063971093
+      militia_helmet_two_handed_cast_14: -1211599433
+      militia_helmet_two_handed_cast_16: 1197395386
+      militia_helmet_two_handed_cast_17: -400420280
+      militia_helmet_two_handed_cast_18: 385986375
+      militia_helmet_two_handed_cast_19: 220869531
+      militia_helmet_two_handed_cast_20: 229731443
+      militia_helmet_two_handed_cast_21: 1364876203
+      militia_helmet_two_handed_cast_22: 1117367246
+      militia_helmet_two_handed_cast_23: 664807096
+      militia_helmet_two_handed_cast_26: 2077595567
+      militia_helmet_two_handed_double_1: 202346473
+      militia_helmet_two_handed_double_10: 1382738654
+      militia_helmet_two_handed_double_12: 798639277
+      militia_helmet_two_handed_double_2: -653184240
+      militia_helmet_two_handed_double_3: 1805194161
+      militia_helmet_two_handed_double_4: 900720941
+      militia_helmet_two_handed_double_5: 553040810
+      militia_helmet_two_handed_double_7: 305429401
+      militia_helmet_two_handed_double_8: 1122869903
+      militia_helmet_two_handed_heavy_0: 1352571738
+      militia_helmet_two_handed_heavy_1: 948077674
+      militia_helmet_two_handed_heavy_2: -569769119
+      militia_helmet_two_handed_shout_2: -1924902334
+      militia_helmet_two_handed_shout_3: -530612340
+      militia_helmet_two_handed_spin_3: 13789998
+      militia_helmet_two_handed_sweep_2: 1390859294
+      militia_helmet_two_handed_sweep_3: 2063496027
+      militia_helmet_two_handed_sweep_5: 1400625039
+      militia_helmet_two_handed_sweep_6: 68516888
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

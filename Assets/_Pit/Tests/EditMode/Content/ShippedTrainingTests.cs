@@ -128,6 +128,22 @@ namespace Pit.Tests.Content
             }
         }
 
+        /// <summary>
+        /// Nobody has to buy the plain step's armor: the shop opens with the rat king's claim, and every class, a hired companion too, starts in the
+        /// cheapest body armor of its type that the shop sells. TrainingTests plays each starter class up to the king in that gear.
+        /// </summary>
+        [Test]
+        public void EveryClass_StartsInThePlainBodyArmorOfItsType()
+        {
+            var sold = _content.Shops.Single(shop => shop.Key == "general_store").Items.Select(Item).Where(item => item.Equipment == EquipmentType.Armor).ToList();
+            Assert.That(_content.Classes, Is.Not.Empty);
+            foreach (var characterClass in _content.Classes)
+            {
+                var body = characterClass.StartingGear.Select(Item).Single(item => item.Equipment == EquipmentType.Armor);
+                Assert.That((body.Rank, body.Price), Is.EqualTo((0, sold.Where(item => item.Armor == body.Armor).Min(item => item.Price))), characterClass.Key);
+            }
+        }
+
         /// <summary>Step 2 teaches the skill in slot 1, where a new character's first skill goes.</summary>
         [Test]
         public void EveryStarterClass_StartsWithASkillForTheBar([Values("warrior", "archer", "elemental_mage")] string classKey)

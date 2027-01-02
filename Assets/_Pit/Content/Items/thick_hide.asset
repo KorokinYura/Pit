@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: thick_hide
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.ItemAsset
   DisplayName: Thick boar hide
-  Description: The hide of an old boar, hard as a board. A part for crafting a shield.
+  Description: The hide of an old boar, hard as a board. A part for crafting a shield and armor.
   Icon: {fileID: 21300000, guid: f3b33629849401747a9ab013f2d5b20b, type: 3}
   FormerKeys: []
   Kind: 40

@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a41fd33409c84480945846d1e93e704d, type: 3}
+  m_Name: greywatch_set
+  m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.SetAsset
+  DisplayName: Greywatch set
+  Items:
+  - {fileID: 11400000, guid: 47ff112968bd83f0eb43f3887450dc0e, type: 2}
+  - {fileID: 11400000, guid: e47f91c6437b0e5fa87ae21e694407e5, type: 2}
+  - {fileID: 11400000, guid: 9d3d73007f0fdc283db10673e41dd588, type: 2}
+  - {fileID: 11400000, guid: 0c3f7260292e49d24dadce1c761e5e6e, type: 2}
+  - {fileID: 11400000, guid: 6938c24fa79d18e3a400fa822958e791, type: 2}
+  - {fileID: 11400000, guid: ebb89a058cc1ddeee7e1e5edb3b33e9b, type: 2}
+  - {fileID: 11400000, guid: e91837d046fafba40a7eba9b9d7f1cb4, type: 2}
+  - {fileID: 11400000, guid: 6fe7083989de3dbcb48c5bb6ddd8b593, type: 2}
+  Steps:
+  - Pieces: 2
+    Modifiers:
+    - Stat: 20
+      Flat: 12
+      Percent: 0
+  - Pieces: 4
+    Modifiers:
+    - Stat: 140
+      Flat: 12
+      Percent: 0
+    - Stat: 0
+      Flat: 15
+      Percent: 0
