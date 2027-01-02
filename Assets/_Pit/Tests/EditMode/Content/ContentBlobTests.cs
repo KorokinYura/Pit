@@ -891,18 +891,18 @@ namespace Pit.Tests.Content
             AssertEachThrows<ArgumentOutOfRangeException>(new (Action<ContentDefinitions> Break, string Key)[] { (d => Rat(d).Temperament = (Temperament)5, "rat") });
         }
 
-        /// <summary>Animals attack only once attacked, bandits first.</summary>
+        /// <summary>Animals attack only once attacked, but for the spider; bandits and looters attack first.</summary>
         [Test]
         public void ShippedEnemies_Temperaments()
         {
             using var blob = BuildShipped();
 
-            foreach (string key in new[] { "rat", "wolf", "rat_king" })
+            foreach (string key in new[] { "rat", "wolf", "rat_king", "bear" })
             {
                 Assert.That(TemperamentOf(ref blob.Value, key), Is.EqualTo(Temperament.Passive), key);
             }
 
-            foreach (string key in new[] { "bandit", "bandit_archer" })
+            foreach (string key in new[] { "bandit", "bandit_archer", "looter", "spider" })
             {
                 Assert.That(TemperamentOf(ref blob.Value, key), Is.EqualTo(Temperament.Aggressive), key);
             }
@@ -963,13 +963,17 @@ namespace Pit.Tests.Content
             });
         }
 
-        /// <summary>Wolves help wolves, the bandits and their archers each other; the rats and their king are alone.</summary>
+        /// <summary>Wolves help wolves, looters looters, the bandits and their archers each other; the rats and their king, spiders and bears are alone.</summary>
         [Test]
         public void ShippedEnemies_Clans()
         {
             using var blob = BuildShipped();
 
-            var expected = new[] { ("rat", string.Empty), ("rat_king", string.Empty), ("wolf", "wolves"), ("bandit", "bandits"), ("bandit_archer", "bandits") };
+            var expected = new[]
+            {
+                ("rat", string.Empty), ("rat_king", string.Empty), ("wolf", "wolves"), ("bandit", "bandits"), ("bandit_archer", "bandits"),
+                ("spider", string.Empty), ("bear", string.Empty), ("looter", "looters"),
+            };
             foreach (var (key, clan) in expected)
             {
                 Assert.That(ClanOf(ref blob.Value, key), Is.EqualTo(clan.Length == 0 ? default : new ContentId(clan)), key);
@@ -2230,9 +2234,12 @@ namespace Pit.Tests.Content
                 ("young_boar", CreatureKind.Beast),
                 ("boar", CreatureKind.Beast),
                 ("wild_dog", CreatureKind.Beast),
+                ("spider", CreatureKind.Beast),
+                ("bear", CreatureKind.Beast),
                 ("training_dummy", CreatureKind.Humanoid),
                 ("bandit", CreatureKind.Humanoid),
                 ("bandit_archer", CreatureKind.Humanoid),
+                ("looter", CreatureKind.Humanoid),
             }));
         }
 
@@ -2262,7 +2269,7 @@ namespace Pit.Tests.Content
             ref var content = ref blob.Value;
             var owners = new Dictionary<ContentId, string>();
 
-            foreach (var key in new[] { "rat", "rat_king", "wolf", "viper", "fox", "big_rat", "young_boar", "wild_dog", "boar", "bandit", "bandit_archer" })
+            foreach (var key in new[] { "rat", "rat_king", "wolf", "viper", "fox", "big_rat", "young_boar", "wild_dog", "boar", "bandit", "bandit_archer", "spider", "looter", "bear" })
             {
                 Assert.That(content.FindEnemy(new ContentId(key)), Is.GreaterThanOrEqualTo(0), $"{key} ships");
             }
@@ -2375,18 +2382,17 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>
-        /// A location's enemies get harder in this order: hit points, attack, experience and what a kill is worth on average strictly
-        /// rise. The orders of two locations aren't compared: a wolf is weaker than a boar until its own location is made.
+        /// The demo's enemies get harder in this order, and a location's in its own: hit points, attack, experience and what a kill is
+        /// worth on average strictly rise. Not compared are the bandits, who keep their numbers until their own location is made.
         /// </summary>
-        [TestCase("rat", "wolf", "bandit")]
+        [TestCase("rat", "young_boar", "boar", "wolf", "looter")]
         [TestCase("young_boar", "wild_dog", "boar")]
-        public void ShippedEnemies_DifficultyOrder(string first, string second, string third)
+        public void ShippedEnemies_DifficultyOrder(params string[] order)
         {
             using var subscene = new SimulationSubscene();
             var economy = subscene.Find<SimConfigAuthoring>().CreateEconomyRules();
             using var blob = BuildShipped();
             ref var content = ref blob.Value;
-            var order = new[] { first, second, third };
 
             for (int i = 1; i < order.Length; i++)
             {
@@ -2465,6 +2471,53 @@ namespace Pit.Tests.Content
             Assert.That((beast.Temperament, beast.ClanId), Is.EqualTo(isDog ? (Temperament.Aggressive, new ContentId("wild_dogs")) : (Temperament.Passive, default)));
             Assert.That((beast.AggroRange, beast.LeashRange, beast.AssistRange), Is.EqualTo(isDog ? (6f, 15f, 5f) : (5f, 15f, 0f)));
             Assert.That(beast.CanCharge, Is.EqualTo(key == "boar"));
+        }
+
+        /// <summary>
+        /// The old forest's enemies: wolves calm but together, spiders that attack first but each on its own, looters who do both, and
+        /// the bear, calm and alone, with more than twice the health of any other.
+        /// </summary>
+        [TestCase("wolf", 0.39f, 130, 10, 100, 90, 110)]
+        [TestCase("spider", 0.39f, 100, 10, 90, 90, 110)]
+        [TestCase("looter", 0.3f, 150, 11, 130, 110, 130)]
+        [TestCase("bear", 0.5f, 400, 18, 130, 120, 350)]
+        public void ShippedForestEnemy_ItsNumbers(string key, float radius, int health, int attack, int defense, int magicDefense, int experience)
+        {
+            using var blob = BuildShipped();
+            ref var enemy = ref blob.Value.Enemies[blob.Value.FindEnemy(new ContentId(key))];
+
+            Assert.That((enemy.Stats.MaxHp, enemy.Stats.Attack, enemy.Stats.Defense, enemy.Stats.MagicDefense), Is.EqualTo((health, attack, defense, magicDefense)));
+            Assert.That((enemy.BodyRadius, enemy.XpReward), Is.EqualTo((radius, experience)));
+            Assert.That((enemy.GoldMin, enemy.GoldMax), Is.EqualTo(key == "looter" ? (5, 11) : (0, 0)));
+            Assert.That((enemy.AggroRange, enemy.LeashRange, enemy.AssistRange), Is.EqualTo((6f, 15f, key is "wolf" or "looter" ? 5f : 0f)));
+        }
+
+        /// <summary>What each of them fights with: a spider has the viper's poison, a looter the bandit's slash, a bear its swipe besides its bite.</summary>
+        [Test]
+        public void ShippedForestEnemies_TheirSkills()
+        {
+            var enemies = new ShippedContent().Create().Enemies;
+
+            Assert.That(SkillsOf("wolf"), Is.EqualTo(("wolf_bite", string.Empty)));
+            Assert.That(SkillsOf("spider"), Is.EqualTo(("wolf_bite", "poison_bite")));
+            Assert.That(SkillsOf("looter"), Is.EqualTo((SkillsOf("bandit").Basic, string.Empty)));
+            Assert.That(SkillsOf("bear"), Is.EqualTo(("wolf_bite", "bear_swipe")));
+
+            (string? Basic, string Others) SkillsOf(string key)
+            {
+                var enemy = enemies.Find(definition => definition.Key == key);
+                return (enemy.BasicAttackSkill, string.Join(",", enemy.Skills));
+            }
+        }
+
+        /// <summary>A bear strikes everyone in front of it at once, harder than it bites.</summary>
+        [Test]
+        public void ShippedBearSwipe_EveryoneInFront()
+        {
+            var swipe = Skill(new ShippedContent().Create(), "bear_swipe");
+
+            Assert.That((swipe.Target, swipe.ConeAngle, swipe.Range, swipe.MaxTargets), Is.EqualTo((SkillTarget.EnemiesInCone, 120, 1f, 0)));
+            Assert.That((swipe.ImpactTicks, swipe.CooldownTicks, swipe.DamagePercent, swipe.Kind), Is.EqualTo((6, 60, 130, SkillKind.Physical)));
         }
 
         /// <summary>A boar charges from wherever it can't gore, harder than it gores and without a stun; its other blow is a plain one.</summary>

@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fd3b33f422fe05249a281cc431ac9515, type: 3}
+  m_Name: looter_loot
+  m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.LootTableAsset
+  Entries:
+  - Item: {fileID: 11400000, guid: 713d9f135ab74544bab17932e9dcaea1, type: 2}
+    ChancePermille: 600
+    Min: 1
+    Max: 3
+  - Item: {fileID: 11400000, guid: cdaf9611520d1f14292ac78599211318, type: 2}
+    ChancePermille: 200
+    Min: 1
+    Max: 1
+  - Item: {fileID: 11400000, guid: 08e9df5245f6482cad0a0625afcf1ec0, type: 2}
+    ChancePermille: 2
+    Min: 1
+    Max: 1
+  Rolls:
+  - ChancePerMillion: 1000
+    Items:
+    - {fileID: 11400000, guid: f9a167cdfaa2ed5438c55e5c8b5d13d5, type: 2}
+    - {fileID: 11400000, guid: f21d73c4c3101144993f126abe5446f8, type: 2}
+    - {fileID: 11400000, guid: 106238dea5361d64ebfe4a7a5ec348e8, type: 2}
+    - {fileID: 11400000, guid: 372b7ae0c8ca1894ab8781f355869e09, type: 2}
+    - {fileID: 11400000, guid: bf4ae34355e924a41b4514d76b1c0489, type: 2}
+    - {fileID: 11400000, guid: 2444d687d6de5b84d9a776d81c249155, type: 2}
+    - {fileID: 11400000, guid: 1c3148639fbd8df438c9ee1e92e992a3, type: 2}
+    - {fileID: 11400000, guid: 2e15e621fdcc78e4ea9e35e0b9ef49c3, type: 2}
+    - {fileID: 11400000, guid: f2de7ac6251e7304a9336a0182f866b3, type: 2}

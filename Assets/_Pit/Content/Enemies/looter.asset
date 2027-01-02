@@ -1,0 +1,217 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e6fe3e331bd77446ae36aed8cd2ee9d, type: 3}
+  m_Name: looter
+  m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.EnemyAsset
+  DisplayName: Looter
+  Kind: 0
+  Stats:
+    MaxHp: 150
+    Attack: 11
+    Defense: 130
+    DebuffResist: 0
+    AttackSpeed: 100
+    MoveSpeed: 100
+    BasicCritChance: 0
+    BasicCritPower: 200
+    PhysicalCritChance: 0
+    PhysicalCritPower: 200
+    MagicCritChance: 0
+    MagicCritPower: 200
+    CastSpeed: 100
+    MagicAttack: 0
+    MagicDefense: 110
+    MaxMana: 0
+    HpRegen: 0
+    ManaRegen: 0
+    ShotRange: 0
+    DamageDealt: 0
+    Resistance: 0
+    ShotMagic: 0
+    HealDealt: 0
+    BlockChance: 0
+    BlockDefense: 0
+  BodyRadius: 0.3
+  Look:
+    Idle:
+      Frames:
+      - {fileID: 1071153569, guid: f1e46f2b00374ad4bbdd4972e0be8d19, type: 3}
+      - {fileID: 17805095, guid: f1e46f2b00374ad4bbdd4972e0be8d19, type: 3}
+      - {fileID: -868767095, guid: f1e46f2b00374ad4bbdd4972e0be8d19, type: 3}
+      - {fileID: 17805095, guid: f1e46f2b00374ad4bbdd4972e0be8d19, type: 3}
+      FramesPerSecond: 4
+    Ready:
+      Frames:
+      - {fileID: -1204734641, guid: f1e46f2b00374ad4bbdd4972e0be8d19, type: 3}
+      - {fileID: 1239024912, guid: f1e46f2b00374ad4bbdd4972e0be8d19, type: 3}
+      - {fileID: 2073133376, guid: f1e46f2b00374ad4bbdd4972e0be8d19, type: 3}
+      - {fileID: 1239024912, guid: f1e46f2b00374ad4bbdd4972e0be8d19, type: 3}
+      FramesPerSecond: 4
+    Block:
+      Frames: []
+      FramesPerSecond: 8
+    Walk:
+      Frames:
+      - {fileID: 292413379, guid: f1e46f2b00374ad4bbdd4972e0be8d19, type: 3}
+      - {fileID: 2023247969, guid: f1e46f2b00374ad4bbdd4972e0be8d19, type: 3}
+      - {fileID: 442442362, guid: f1e46f2b00374ad4bbdd4972e0be8d19, type: 3}
+      - {fileID: -1856621534, guid: f1e46f2b00374ad4bbdd4972e0be8d19, type: 3}
+      - {fileID: -1506368801, guid: f1e46f2b00374ad4bbdd4972e0be8d19, type: 3}
+      - {fileID: -413080173, guid: f1e46f2b00374ad4bbdd4972e0be8d19, type: 3}
+      FramesPerSecond: 10
+    Die:
+      Frames:
+      - {fileID: 1854033436, guid: f1e46f2b00374ad4bbdd4972e0be8d19, type: 3}
+      - {fileID: 677424462, guid: f1e46f2b00374ad4bbdd4972e0be8d19, type: 3}
+      - {fileID: 1430762438, guid: f1e46f2b00374ad4bbdd4972e0be8d19, type: 3}
+      - {fileID: -2049408743, guid: f1e46f2b00374ad4bbdd4972e0be8d19, type: 3}
+      FramesPerSecond: 8
+    Swings:
+    - Motion: 0
+      Clip:
+        Frames:
+        - {fileID: 995038133, guid: f1e46f2b00374ad4bbdd4972e0be8d19, type: 3}
+        - {fileID: -1647941363, guid: f1e46f2b00374ad4bbdd4972e0be8d19, type: 3}
+        - {fileID: 1392441420, guid: f1e46f2b00374ad4bbdd4972e0be8d19, type: 3}
+        - {fileID: -2015231116, guid: f1e46f2b00374ad4bbdd4972e0be8d19, type: 3}
+        - {fileID: 2112753327, guid: f1e46f2b00374ad4bbdd4972e0be8d19, type: 3}
+        FramesPerSecond: 10
+      HitFrames: 02000000i
+    Frame:
+      serializedVersion: 2
+      x: -0.3203125
+      y: -0.078125
+      width: 0.640625
+      height: 0.921875
+    Tint: {r: 1, g: 1, b: 1, a: 1}
+    ShadowWidth: 0.46875
+    Trail: 10
+  OtherLooks:
+  - Idle:
+      Frames:
+      - {fileID: -1281239303, guid: fc09c2ab356f15649ba02685c0ddf9b1, type: 3}
+      - {fileID: 1571874296, guid: fc09c2ab356f15649ba02685c0ddf9b1, type: 3}
+      - {fileID: -1095228670, guid: fc09c2ab356f15649ba02685c0ddf9b1, type: 3}
+      - {fileID: 1571874296, guid: fc09c2ab356f15649ba02685c0ddf9b1, type: 3}
+      FramesPerSecond: 4
+    Ready:
+      Frames:
+      - {fileID: 267760038, guid: fc09c2ab356f15649ba02685c0ddf9b1, type: 3}
+      - {fileID: -1424661542, guid: fc09c2ab356f15649ba02685c0ddf9b1, type: 3}
+      - {fileID: 896713929, guid: fc09c2ab356f15649ba02685c0ddf9b1, type: 3}
+      - {fileID: -1424661542, guid: fc09c2ab356f15649ba02685c0ddf9b1, type: 3}
+      FramesPerSecond: 4
+    Block:
+      Frames: []
+      FramesPerSecond: 8
+    Walk:
+      Frames:
+      - {fileID: 202746000, guid: fc09c2ab356f15649ba02685c0ddf9b1, type: 3}
+      - {fileID: 990368465, guid: fc09c2ab356f15649ba02685c0ddf9b1, type: 3}
+      - {fileID: 39533856, guid: fc09c2ab356f15649ba02685c0ddf9b1, type: 3}
+      - {fileID: 534159194, guid: fc09c2ab356f15649ba02685c0ddf9b1, type: 3}
+      - {fileID: -474265913, guid: fc09c2ab356f15649ba02685c0ddf9b1, type: 3}
+      - {fileID: 55624636, guid: fc09c2ab356f15649ba02685c0ddf9b1, type: 3}
+      FramesPerSecond: 10
+    Die:
+      Frames:
+      - {fileID: -1962125913, guid: fc09c2ab356f15649ba02685c0ddf9b1, type: 3}
+      - {fileID: -1543058271, guid: fc09c2ab356f15649ba02685c0ddf9b1, type: 3}
+      - {fileID: -1480516982, guid: fc09c2ab356f15649ba02685c0ddf9b1, type: 3}
+      - {fileID: -1743304180, guid: fc09c2ab356f15649ba02685c0ddf9b1, type: 3}
+      FramesPerSecond: 8
+    Swings:
+    - Motion: 0
+      Clip:
+        Frames:
+        - {fileID: 1956440355, guid: fc09c2ab356f15649ba02685c0ddf9b1, type: 3}
+        - {fileID: -1362222656, guid: fc09c2ab356f15649ba02685c0ddf9b1, type: 3}
+        - {fileID: -1114015270, guid: fc09c2ab356f15649ba02685c0ddf9b1, type: 3}
+        - {fileID: -2110062698, guid: fc09c2ab356f15649ba02685c0ddf9b1, type: 3}
+        - {fileID: 1943416868, guid: fc09c2ab356f15649ba02685c0ddf9b1, type: 3}
+        FramesPerSecond: 10
+      HitFrames: 02000000i
+    Frame:
+      serializedVersion: 2
+      x: -0.3203125
+      y: -0.078125
+      width: 0.640625
+      height: 0.921875
+    Tint: {r: 1, g: 1, b: 1, a: 1}
+    ShadowWidth: 0.46875
+    Trail: 10
+  - Idle:
+      Frames:
+      - {fileID: -1499742428, guid: d1847bc931bf0fb45bb48290941728a8, type: 3}
+      - {fileID: 528094720, guid: d1847bc931bf0fb45bb48290941728a8, type: 3}
+      - {fileID: 793741571, guid: d1847bc931bf0fb45bb48290941728a8, type: 3}
+      - {fileID: 528094720, guid: d1847bc931bf0fb45bb48290941728a8, type: 3}
+      FramesPerSecond: 4
+    Ready:
+      Frames:
+      - {fileID: -1282287675, guid: d1847bc931bf0fb45bb48290941728a8, type: 3}
+      - {fileID: -959867352, guid: d1847bc931bf0fb45bb48290941728a8, type: 3}
+      - {fileID: -318442000, guid: d1847bc931bf0fb45bb48290941728a8, type: 3}
+      - {fileID: -959867352, guid: d1847bc931bf0fb45bb48290941728a8, type: 3}
+      FramesPerSecond: 4
+    Block:
+      Frames: []
+      FramesPerSecond: 8
+    Walk:
+      Frames:
+      - {fileID: 1264519503, guid: d1847bc931bf0fb45bb48290941728a8, type: 3}
+      - {fileID: 878702870, guid: d1847bc931bf0fb45bb48290941728a8, type: 3}
+      - {fileID: -1316430115, guid: d1847bc931bf0fb45bb48290941728a8, type: 3}
+      - {fileID: 69569157, guid: d1847bc931bf0fb45bb48290941728a8, type: 3}
+      - {fileID: 1039204207, guid: d1847bc931bf0fb45bb48290941728a8, type: 3}
+      - {fileID: 1868326235, guid: d1847bc931bf0fb45bb48290941728a8, type: 3}
+      FramesPerSecond: 10
+    Die:
+      Frames:
+      - {fileID: -1689771131, guid: d1847bc931bf0fb45bb48290941728a8, type: 3}
+      - {fileID: 280750705, guid: d1847bc931bf0fb45bb48290941728a8, type: 3}
+      - {fileID: -1613056656, guid: d1847bc931bf0fb45bb48290941728a8, type: 3}
+      - {fileID: -1421397893, guid: d1847bc931bf0fb45bb48290941728a8, type: 3}
+      FramesPerSecond: 8
+    Swings:
+    - Motion: 0
+      Clip:
+        Frames:
+        - {fileID: 808400678, guid: d1847bc931bf0fb45bb48290941728a8, type: 3}
+        - {fileID: 2138182466, guid: d1847bc931bf0fb45bb48290941728a8, type: 3}
+        - {fileID: 1472962194, guid: d1847bc931bf0fb45bb48290941728a8, type: 3}
+        - {fileID: -1197277911, guid: d1847bc931bf0fb45bb48290941728a8, type: 3}
+        - {fileID: -1730057233, guid: d1847bc931bf0fb45bb48290941728a8, type: 3}
+        FramesPerSecond: 10
+      HitFrames: 02000000i
+    Frame:
+      serializedVersion: 2
+      x: -0.3203125
+      y: -0.078125
+      width: 0.640625
+      height: 0.921875
+    Tint: {r: 1, g: 1, b: 1, a: 1}
+    ShadowWidth: 0.46875
+    Trail: 10
+  BasicAttack: {fileID: 11400000, guid: fc94c7ae388e9d74d9fa2e1ccf70e8bf, type: 2}
+  Skills: []
+  XpReward: 130
+  GoldMin: 5
+  GoldMax: 11
+  LootTable: {fileID: 11400000, guid: d14e708731dd1e64498f811ce9159e72, type: 2}
+  AggroRange: 6
+  LeashRange: 15
+  Temperament: 0
+  Clan: looters
+  AssistRange: 5
+  IsControlImmune: 0
+  IsDummy: 0

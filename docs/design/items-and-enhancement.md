@@ -37,7 +37,7 @@
 - **The ranks don't overlap [Yura]:** the lowest step of a rank is better than the top step of the rank below.
 - **The steps of rank 0 weapons [Yura]**: plain gear, the militia's of bronze, the king's fang, and Greywatch steel, the good steel that the bandits took from the castle. A shield looks like the armor of its step: planks, blue quilt, boar hide, steel plates. **[Yura]** **[builder]** A step gives about a tenth more attack, magic attack or defense than the one before it. Swords and axes of one step are equal.
 - **Where they come from [Yura]** (planned where the shipped content differs):
-  - Rank 0: every step is sold in the shop and dropped (the top one by weak bandits, planned); the two top steps are also crafted, for clearly less gold but with rare parts: the lower of them from the king's fang (a shield from a thick boar hide), the top one from Greywatch steel (see Crafting). **[builder]** Only a boar drops the hide, very rarely (`boar_loot`'s `ChancePermille`).
+  - Rank 0: every step is sold in the shop and dropped (the top one by weak bandits); the two top steps are also crafted, for clearly less gold but with rare parts: the lower of them from the king's fang (a shield from a thick boar hide), the top one from Greywatch steel (see Crafting). **[builder]** Only a boar drops the hide, very rarely (`boar_loot`'s `ChancePermille`).
   - Rank 1: the lowest step is sold in the shop, the others are crafted and dropped.
   - Rank 2: only crafted, late in the game, with parts of the late bosses.
 - How many steps a rank has in the demo and how often items drop: [demo](demo.md#items).
@@ -97,8 +97,8 @@
 - **Recipes to learn [Yura].** A learned recipe belongs to the player, for good; one that isn't learned can't be crafted. The basic ones (refining) and those of the [king's fang](new-game-and-tutorial.md#the-training) and the thick hide are known from the start; every other one is learned from its item, which is used up, but not for a recipe known already.
   - **[Yura]** The items are sold in the shop; planned: also given by quests or dropped rarely. A right click on one learns it, in the stash or in a bag; a known one is marked, in the shop too; the forge shows only the learned. **[Yura]** **[builder]** The long sword's recipe gets its item with rank 1; until then a new game can't learn it.
   - **[builder]** Learning works by the rules of item orders: from the stash or from a living character's bag wherever it is. A recipe item teaches one recipe. A save from before recipes were learned knows every recipe that was in the game then.
-- **Recipes of rank 0's top step [Yura].** They are sold in the shop. Each takes one Greywatch steel (planned: a rare drop of weak bandits) and composite resources. **[builder]** Iron ingots and treated leather. The rare parts of rank 0 can't be sold.
-- **Crystals in recipes [Yura]:** none in rank 0, from rank 1 on every recipe of gear takes some. The rat king always drops one, a boar rarely. Planned: bosses always, strong enemies rarely.
+- **Recipes of rank 0's top step [Yura].** They are sold in the shop. Each takes one Greywatch steel (a rare drop of weak bandits) and composite resources. **[builder]** Iron ingots and treated leather. The rare parts of rank 0 can't be sold.
+- **Crystals in recipes [Yura]:** none in rank 0, from rank 1 on every recipe of gear takes some. The rat king always drops one, a boar rarely. Planned: bosses always, strong enemies rarely. **[builder]** A bear, one of these strong enemies, drops one rarely already.
 - **No crystal loop [Yura, 2026-12-06]:** a recipe takes at least as many crystals as its result dismantles into (`ResultCount` × the result's `Price` / `CrystalValue`, rounded down per item, for a result that can be dismantled), so crafting and dismantling never make crystals. The content build rejects a recipe that breaks it. **[builder]**
 
 ## Planned: alchemy and cooking **[Yura, 2026-12-08]**

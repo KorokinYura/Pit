@@ -107,6 +107,16 @@ namespace Pit.Tests.Content
             Assert.That(open, Does.Contain(FieldsKey), "it opens the fields");
         }
 
+        /// <summary>The chain goes on from the fields: with the meat brought the old forest opens, with nothing else of theirs.</summary>
+        [Test]
+        public void MeatWillDo_OpensTheOldForest()
+        {
+            var opening = _content.Quests.Where(quest => quest.OpensLocations.Contains("old_forest")).Select(quest => quest.Key);
+
+            Assert.That(opening, Is.EqualTo(new[] { "meat_will_do" }));
+            Assert.That(_content.Quests.Single(quest => quest.Key == "meat_will_do").OpensLocations, Is.EqualTo(new[] { "old_forest" }));
+        }
+
         /// <summary>
         /// After the training, in the fields: refused one level below its own, taken at it, done and claimed. A board's reward is in the wallet
         /// and the stash, Marta's items are in the bag of whoever claims, locked.

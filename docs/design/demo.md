@@ -1,6 +1,6 @@
 # The demo
 
-**Planned, but the outpost, its cellar, the fields with their quests and the weapons of rank 0.** The first version of Pit for others: Yura's friends play it. What is in it, its story, its locations and the siege. The rules it needs are in the system files this file links to; how it is built: [the demo plan](../plans/2026-12-26-08-demo.md).
+**Planned, but the outpost, its cellar, the fields with their quests, the old forest without its boss and the weapons of rank 0.** The first version of Pit for others: Yura's friends play it. What is in it, its story, its locations and the siege. The rules it needs are in the system files this file links to; how it is built: [the demo plan](../plans/2026-12-26-08-demo.md).
 
 ## What it is
 
@@ -42,6 +42,7 @@ The list, the order and what ties each to the siege: **[Yura]**. The names, the 
 - The active character limit stays as a new game has it until near the end, where one more place opens. **[Yura]**
 - The rat cellar is made from the shipped `cellar`. **[Yura]** It is reached by a passage from the outpost.
 - The main chain opens the locations; the swamp opens by a passage found in the old forest. **[Yura]** ([Opening locations](world-and-locations.md#opening-locations))
+- The campfires in the looters' camps and in the duke's camp burn. **[Yura]**
 - Early enemies are mostly passive and not social, later ones aggressive and social. **[Yura]** ([Temperament](combat.md#temperament))
 
 ### The fields
@@ -50,13 +51,14 @@ The list, the order and what ties each to the siege: **[Yura]**. The names, the 
 - From young boar to wild dog to boar, health, `Attack`, experience and what a kill is worth rise.
 - A boar's charge (`boar_charge`) is a warrior's ([skills.md](skills.md), Charge) but for its numbers and without a stun, used from farther than its gore reaches.
 
-### The old forest (planned)
+### The old forest
 
 - Old dark oaks, moss, ferns and clearings with stumps, in dim light.
+- `old_forest` holds the zones, `ShippedForestTests` their distances, kept as in the fields; the first pack of wolves stands where a group on autobattle finds it from the entry. Planned: Hask on the woodcutters' clearing with his quests, and the way into the den among the rocks.
 - **Wolves [Yura]** are passive and social, and stronger than boars.
 - **Spiders [Yura]** are aggressive and alone, with the viper's poison.
 - **Bears [Yura]** are rare and passive, the strongest there, with a swipe at everyone in front.
-- **Looters** are its weak bandits, Rask's men who robbed the castle: aggressive, social, one kind, without archers. **[Yura]** They drop Greywatch steel rarely (1 in 500), and each of Hask's two side quests gives one sure steel. **[Yura]** They drop iron ore often.
+- **Looters** are its weak bandits, Rask's men who robbed the castle: aggressive, social, one kind, without archers. **[Yura]** They drop Greywatch steel rarely (1 in 500), and each of Hask's two side quests (planned) gives one sure steel. **[Yura]** They drop iron ore often.
 
 ## Bosses
 
@@ -78,7 +80,7 @@ The list, the order and what ties each to the siege: **[Yura]**. The names, the 
 - **The armor of rank 0 (planned) [Yura]:** on each step only the body armor and maybe the helmet differ by armor type; gloves and boots may be shared, and cloaks may have recipes of their own. Body armor costs 600, 6000 and 25000 by step, the other pieces 400, 3500 and 15000; of rank 1, the iron helmet 20000 and the iron armor 35000.
 - Every item has an icon of its own. On a character the steps of one rank share a drawing and differ in color and details. **[Yura]**
 - Whole items drop rarely from ordinary enemies: 0.1% a kill for rank 0 and 0.01% for rank 1, for all items of the rank together. Resources and parts drop more often. **[Yura]** A boss's drops roll each on its own.
-- A higher step of rank 0 drops only from stronger ordinary enemies; the loot tables (`Assets/_Pit/Content/LootTables/`) say which. The top step drops nowhere yet (planned: from looters).
+- A higher step of rank 0 drops only from stronger ordinary enemies; the loot tables (`Assets/_Pit/Content/LootTables/`) say which. The top step drops only from looters.
 - Shipped items become steps of their type and rank and keep their keys.
 
 ## The siege

@@ -22,7 +22,7 @@ namespace Pit.Tests.Performance
 {
     /// <summary>
     /// The simulation tick on the shipped maps with every spawn zone full, measured as <see cref="StressTests"/> measures its crowds
-    /// and under the same ceilings, the fields under their own: with groups in the outpost or in the fields alone, the cellar still to be found,
+    /// and under the same ceilings, the fields, the old forest and the field under their own: with groups in one location alone, the cellar still to be found,
     /// while the others stand frozen with all their enemies, and with groups in every location. Nobody dies while it is measured, so the zones stay full; what a death
     /// costs is in the crowds' rows. The ticks in which a location is entered and freezes are measured by themselves.
     /// </summary>
@@ -47,13 +47,17 @@ namespace Pit.Tests.Performance
         private const string HiddenLocation = "cellar";
         /// <summary>The training's quest that asks for characters together in the fields.</summary>
         private const string VisitQuest = "two_is_a_company";
-        // At least 1.5 times the worst value of three noisy runs (measurements.md): they catch a tick grown far dearer, not a small change.
+        // At least 1.5 times the worst value of three noisy runs, of one for the forest and the field (measurements.md): they catch a tick grown far dearer, not a small change.
         private const double EntryCeilingMs = 7.0;
         private const double FreezeCeilingMs = 1.0;
         private const double ReturnCeilingMs = 4.0;
         private const double OneOfEachCeilingMs = 5.5;
         private const double FieldsTickCeilingMs = 2.0;
         private const double FieldsWorstTickCeilingMs = 4.0;
+        private const double ForestTickCeilingMs = 2.0;
+        private const double ForestWorstTickCeilingMs = 4.0;
+        private const double FieldTickCeilingMs = 2.5;
+        private const double FieldWorstTickCeilingMs = 5.0;
 
         [OneTimeSetUp]
         public void RequireSynchronousBurstAndWarmUp()
@@ -75,6 +79,18 @@ namespace Pit.Tests.Performance
         public void GroupsInTheFields_ZonesFull_TickUnderCeiling()
         {
             Measure("fields", FieldsTickCeilingMs, FieldsWorstTickCeilingMs);
+        }
+
+        [Test]
+        public void GroupsInTheOldForest_ZonesFull_TickUnderCeiling()
+        {
+            Measure("old_forest", ForestTickCeilingMs, ForestWorstTickCeilingMs);
+        }
+
+        [Test]
+        public void GroupsInTheField_ZonesFull_TickUnderCeiling()
+        {
+            Measure("field", FieldTickCeilingMs, FieldWorstTickCeilingMs);
         }
 
         [Test]

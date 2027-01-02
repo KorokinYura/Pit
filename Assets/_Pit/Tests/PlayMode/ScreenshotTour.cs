@@ -71,8 +71,8 @@ namespace Pit.Tests.PlayMode
     /// Pictures of the real game for agents to look at: the fight, the village and every window, one stop each, at
     /// 1920×1080 in TestResults/screenshots/. A stop checks that what it shows is open, not how it looks. Run it only with
     /// tools/run-editmode-tests.ps1 -Screenshots: a normal PlayMode run leaves the category out. It names no class,
-    /// location or item, so new content changes the pictures and breaks no stop; but the stops of the fields are of that place
-    /// and its beasts.
+    /// location or item, so new content changes the pictures and breaks no stop; but the stops of the fields and of the
+    /// old forest are of those places and their enemies.
     /// </summary>
     [Explicit("Run with tools/run-editmode-tests.ps1 -Screenshots")]
     [Category("Screenshots")]
@@ -123,6 +123,10 @@ namespace Pit.Tests.PlayMode
         private const string YoungBoar = "young_boar";
         private const string Boar = "boar";
         private const string WildDog = "wild_dog";
+        private const string Wolf = "wolf";
+        private const string Spider = "spider";
+        private const string Looter = "looter";
+        private const string Bear = "bear";
         // How much of a picture's middle ShootClose enlarges (its pixels), and how many times.
         private const int CloseScale = 3;
         // From the picture's middle up to that of _closeTall, so that a blocked hit's word is on it.
@@ -2934,7 +2938,7 @@ namespace Pit.Tests.PlayMode
             Shoot("139-fields-entry");
 
             var farms = CellsOfWalls("empty_");
-            var (dog, farm) = PlacesOf(WildDog).SelectMany(place => farms, (place, cell) => (place, cell)).OrderBy(pair => math.distancesq(pair.place, pair.cell)).First();
+            var (dog, farm) = Closest(PlacesOf(WildDog), farms);
             yield return LookAtBuilt(zoom, (dog + farm) / 2f);
             Assert.That(PlacesOf(WildDog).Count(place => view.Shows(place)), Is.GreaterThan(1), "a pack is on the screen");
             Assert.That(view.Shows(farm), Is.True, "at the empty farm");
@@ -2945,6 +2949,60 @@ namespace Pit.Tests.PlayMode
             Assert.That(view.Shows(marta.LocalPosition) && marta.View.Root.activeInHierarchy, Is.True, "Marta is on the screen");
             AssertOpenWindows(0);
             Shoot("143-fields-marta");
+        }
+
+        /// <summary>
+        /// The old forest as it is, nobody deciding, without the canvas: the entry with its first wolves, a looters' camp at its fire,
+        /// a spider by its web, a bear, the woodcutters' clearing among its stumps and the den's rocks.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator OldForest()
+        {
+            yield return StartInField();
+            FreezeDecisions();
+            yield return EnterLocation(new ContentId("old_forest"));
+            HideCanvas();
+            float zoom = _game.Container.Resolve<PresentationConfig>().DefaultZoom;
+            yield return WaitUntil(() => new[] { Wolf, Spider, Looter, Bear }.All(enemy => PlacesOf(enemy).Count > 0), "the enemies stand in the forest");
+            var view = View();
+
+            var hero = _game.World.EntityManager.GetComponentData<LocalTransform>(Selected()).Position.xy - _game.Container.Resolve<WatchedLocation>().Origin;
+            var wolf = PlacesOf(Wolf).OrderBy(place => math.distancesq(place, hero)).First();
+            yield return LookAtBuilt(zoom, (hero + wolf) / 2f);
+            Assert.That(view.Shows(hero) && view.Shows(wolf), Is.True, "the group at the entry and a wolf are on the screen");
+            Shoot("190-forest-entry");
+
+            var fire = CellsOfWalls("campfire_").First();
+            yield return LookAtBuilt(zoom, fire);
+            Assert.That(PlacesOf(Looter).Count(place => view.Shows(place)), Is.GreaterThan(1), "looters are on the screen");
+            Assert.That(view.Shows(fire), Is.True, "at their fire");
+            Shoot("191-forest-looters");
+
+            var (spider, tree) = Closest(PlacesOf(Spider), CellsOfWalls("beech_"));
+            yield return LookAtBuilt(zoom, (spider + tree) / 2f);
+            Assert.That(view.Shows(spider), Is.True, "a spider is on the screen");
+            Shoot("192-forest-spiders");
+
+            var bear = PlacesOf(Bear).OrderBy(place => math.distancesq(place, hero)).First();
+            yield return LookAtBuilt(zoom, bear);
+            Assert.That(view.Shows(bear), Is.True, "a bear is on the screen");
+            Shoot("193-forest-bear");
+
+            var (stump, _) = Closest(CellsOfWalls("oak_stump_"), new List<float2> { hero });
+            yield return LookAtBuilt(zoom, stump);
+            Assert.That(CellsOfWalls("oak_stump_").Count(cell => view.Shows(cell)), Is.GreaterThan(3), "the stumps are on the screen");
+            Shoot("194-forest-woodcutters");
+
+            var den = CellsOfWalls("den_").First();
+            yield return LookAtBuilt(zoom, den);
+            Assert.That(view.Shows(den), Is.True, "the den is on the screen");
+            AssertOpenWindows(0);
+            Shoot("195-forest-den");
+        }
+
+        private (float2 From, float2 To) Closest(List<float2> from, List<float2> to)
+        {
+            return from.SelectMany(place => to, (place, other) => (place, other)).OrderBy(pair => math.distancesq(pair.place, pair.other)).First();
         }
 
         /// <summary>

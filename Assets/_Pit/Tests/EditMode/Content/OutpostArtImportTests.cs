@@ -93,6 +93,17 @@ namespace Pit.Tests.Content
             }
         }
 
+        /// <summary>The fire burns: every frame of it that the manifest has, in its order.</summary>
+        [Test]
+        public void Campfire_PlaysItsEightFrames()
+        {
+            var campfire = AssetDatabase.LoadAssetAtPath<MapTile>(TilesFolder + "campfire_tile.asset");
+
+            Assert.That(campfire.Frames.Select(frame => frame.name), Is.EqualTo(Enumerable.Range(0, 8).Select(i => $"campfire_{i:00}")));
+            Assert.That(campfire.Frames.Select(frame => frame.name), Is.EquivalentTo(Objects().Select(entry => entry.Name).Where(name => name.StartsWith("campfire_"))));
+            Assert.That(campfire.FrameRate, Is.EqualTo(10f));
+        }
+
         private void AssertPivot(Sprite sprite, JToken entry)
         {
             float[] pivot = Numbers(entry["pivot"]!);

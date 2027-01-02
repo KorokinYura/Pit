@@ -51,13 +51,13 @@ namespace Pit.Tests.UI.Wiki
             Assert.That(_content.Locations.Select(location => location.Key).Where(key => !_facts.CanBeReached(new ContentId(key))), Is.EqualTo(new[] { "field" }));
         }
 
-        /// <summary>The wolf lives in the old field alone, the blade came from a retired quest and the long sword needs it; the rest has no source at all.</summary>
+        /// <summary>The blade came from a retired quest and the long sword needs it; the rest has no source at all.</summary>
         [Test]
         public void ItemsThatCantBeGot()
         {
             Assert.That(_content.Items.Select(item => item.Key).Where(key => !_facts.CanBeGot(new ContentId(key))), Is.EquivalentTo(new[]
             {
-                "coal", "great_axe", "greywatch_steel", "long_sword", "long_sword_blade", "wolf_pelt", "wolf_tail",
+                "coal", "great_axe", "long_sword", "long_sword_blade",
             }));
         }
 
@@ -71,7 +71,7 @@ namespace Pit.Tests.UI.Wiki
             var without = _content.Items.Select(item => new ContentId(item.Key)).Where(item =>
                 _facts.RecipesFor(item).Count == 0 && !_facts.IsSold(item) && _facts.DroppedBy(item).Count == 0 && _facts.QuestsGiving(item).Count == 0 && !_facts.IsFromDismantling(item));
 
-            Assert.That(without, Is.EquivalentTo(new[] { "coal", "great_axe", "greywatch_steel", "long_sword_blade" }.Select(key => new ContentId(key))));
+            Assert.That(without, Is.EquivalentTo(new[] { "coal", "great_axe", "long_sword_blade" }.Select(key => new ContentId(key))));
         }
 
         /// <summary>The crystal's page says so.</summary>

@@ -42,7 +42,8 @@ The fixture `WallDenseFieldTests`, harness, tick frames, ms, at 1920×1080 and 6
 |---|---|---|---|---|
 | `WallDenseMap_250Humanoids_FrameUnderCeiling` | `FrameCeilingMs` 16.67, `HumanoidTickFrameP99CeilingMs` 35 | tick frames average / p99 14.51 / 24.78 at 1920×1080, 14.44 / 21.95 at 640×480; with left Alt held 15.47 and 15.36 on average | 2026-12-27, after be817575 | the redrawn people on one atlas page; `MaxLayeredCharactersOnScreen` layered characters among 250 units |
 | `WallDenseMap_50Hitting_FrameUnderCeiling` | `FrameCeilingMs` 16.67, `HumanoidTickFrameP99CeilingMs` 35 | average / p99, medians of three: 15.38 / 24.45 at 1920×1080, 15.39 / 23.62 at 640×480, the worst average 16.04. Later, in turn at 1920×1080: main 16.75 (red) and 16.49, cc89dbc6 16.60 and 16.35, 16.94 (red) in its suite | 2027-01-02, 74f14db4 and cc89dbc6 | the fullest screen without water; 24 of the 50 characters with two swords |
-| `OutpostFramesTests.Fields_FightInTheWheat_FrameUnderCeiling` | `FrameCeilingMs` 16.67 | tick frames average / p99 10.84 / 19.06 at 1920×1080, 9.77 / 14.11 at 640×480; the wheat's soil takes 0.61 and 0.37 of a tick frame | 2026-12-31, 05a03410 | three noisy runs |
+| `LocationFramesTests.Fields_FightInTheWheat_FrameUnderCeiling` | `FrameCeilingMs` 16.67 | tick frames average / p99 9.71 / 14.59 at 1920×1080, 9.20 / 14.67 at 640×480; the wheat's soil takes 0.34 and 0.22 of a tick frame | 2027-01-02, 59750941 | one run, load 10 % |
+| `LocationFramesTests.OldForest_FightOnTheFullestScreen_FrameUnderCeiling` | the same | 10.89 / 15.20, 10.07 / 14.05; the moss takes 0.53 and 0.58; `ReserveScratchMemory` 0.00 | 2027-01-02, 59750941 | same run |
 | `WallDenseMap_50Hitting_ByThePond_Printed` | printed, none [Yura, 2026-12-24] | average, two runs: 15.99 / 16.07 and 16.01 / 15.96 | 2026-12-24, bc94b3e6 | by the field's far pond, quiet PC |
 | `WallDenseMap_50Hitting_InGrass_Printed` | printed | tick frames' average with / without grass: `MaxZoom` 15.93 / 15.67 (1920×1080) and 15.14 / 15.04 (640×480), default zoom 14.26 / 14.12 and 14.11 / 13.67 | 2026-12-24, a9dcd4ce | quiet PC, one run |
 | `WallDenseMap_50Hitting_InAFord_Printed` | printed | wading adds 2.42 and 2.70 to a tick frame net; first all-wading frame 70.18 and 52.92 | 2026-12-24, - | 260 units in a planted ford |
@@ -63,7 +64,6 @@ The fixture `WallDenseFieldTests`, harness, tick frames, ms, at 1920×1080 and 6
 - Water over the whole screen cost 0.57 ms; the brawl's screen with the painted waters spends about 0.45 ms more in the camera render with 26 more draw calls, and where no water is on screen the waters' milestone still costs about 0.5 ms at 1920×1080 and 0.3 at 640×480, not all explained.
 - The brawl's screen was over `FrameCeilingMs` with the waters (18.22 and 17.91 in a full suite), so it moved to a dry screen [Yura]; that made nothing faster, and its numbers don't compare with those before.
 - Proven to fit: 250 units with `MaxLayeredCharactersOnScreen` layered characters, Yura's limit [Yura]; it costs 0.6 to 1.7 ms per tick frame over the rat crowd, so draw cost needs work mainly if the limit grows (a ~120-character crowd drew about 520 to 700 more draw calls).
-- A layer is a `SpriteRenderer` of its own, so layered characters cost draw calls; vertices explain little of the extra cost.
 - The 50 arrows are a volley's peak, harsher than play; they add 50 draw calls and about 0.5 to 1.0 ms, within the noise.
 - The brawl hits each unit as often as a single sword's swing lands; at double that load it was over the ceiling at 640×480 (16.71 ms).
 - The brawl has little room under `FrameCeilingMs` and two runs of one commit differ by up to 1.5 ms: judge a red average on two quiet runs, or against an older commit run in turn with the load logged, before blaming the code.
@@ -100,11 +100,11 @@ Harness unless "built game" is named; ms; pairs "a / b" in Conditions order are 
 
 | Test | Ceiling | Last value | When, commit | Conditions |
 |---|---|---|---|---|
-| `BigFieldTests.BigField_WatchedGroupInRatZone_FrameUnderCeiling` | `FrameCeilingMs` 16.7; `TickFrameP99CeilingMs` 24; `EntryCeilingMs` 150; `HubEntryCeilingMs` 49 | Tick frames average / p99 8.42 / 10.87, in an earlier full suite 9.44 / 16.68. Built game, two runs: 3.55 / 6.81; 3.38 / 6.73, other frames 2.74 / 4.18; 2.68 / 4.15 (2026-12-24, 0193cc69) | 2026-12-28, d64046df | 1920×1080, full suite |
-| the same, 640×480 | the same | Tick frames average / p99 7.71 / 9.82, in an earlier full suite 8.95 / 17.55 | 2026-12-28, d64046df | full suite |
-| the same, switch into the field (worst frame) | `EntryCeilingMs` 150 | Harness 135.0 and 126.8; built game 76.40 and 77.11 (two runs, 1920×1080) | 2026-12-24, 900c1de4; built game 0193cc69 | harness: 1920×1080 / 640×480, full PlayMode suite |
+| `BigFieldTests.BigField_WatchedGroupInRatZone_FrameUnderCeiling` | `FrameCeilingMs` 16.7; `TickFrameP99CeilingMs` 24; `EntryCeilingMs` 150; `HubEntryCeilingMs` 49 | Tick frames average / p99 8.42 / 10.87 | 2026-12-28, d64046df | 1920×1080, full suite |
+| the same, 640×480 | the same | Tick frames average / p99 7.71 / 9.82 | 2026-12-28, d64046df | full suite |
+| the same, switch into the field (worst frame) | `EntryCeilingMs` 150 | Harness 135.0 and 126.8 | 2026-12-24, 900c1de4 | harness: 1920×1080 / 640×480, full PlayMode suite |
 | the same, switch to the hub (worst frame) | `HubEntryCeilingMs` 49 | 37.91 / 31.92 | 2026-12-23, 88cc206a | no other Unity |
-| `BigFieldTests.BigField_FullestBorder_FrameUnderCeiling` | `FrameCeilingMs` 16.7 (p99 printed) | Tick frames average / p99 8.26 / 10.91 and 7.97 / 9.96, in an earlier full suite 9.81 / 35.45 and 9.14 / 16.32 | 2026-12-28, d64046df | full suite |
+| `BigFieldTests.BigField_FullestBorder_FrameUnderCeiling` | `FrameCeilingMs` 16.7 (p99 printed) | Tick frames average / p99 8.26 / 10.91 and 7.97 / 9.96 | 2026-12-28, d64046df | full suite |
 | `BigFieldTests.BigField_EntryIntoTheDearestMeadow_MedianUnderCeiling` | `EntryCeilingMs` 150, held against the median | Median / single worst: 139.5 / 162.2 and 138.3 / 160.8 at 1920×1080; 137.3 / 146.9 and 141.6 / 157.3 at 640×480 (two runs) | 2026-12-24, 757ecc5a | with the painted waters, `MaxZoom`, group by (64, 84), 15 entries, quiet PC |
 
 **What it means for later work:**
@@ -142,7 +142,7 @@ Harness unless "built game" is named; ms; pairs "a / b" in Conditions order are 
 
 | Test | Ceiling | Last value | When, commit | Conditions |
 |---|---|---|---|---|
-| `OutpostFramesTests.FirstEntryAndItsFrames_SwitchUnderCeiling`, `ReturnAndItsFrames_Printed` | 70 the outpost's, 100 the fields' first entry | the switch's longest frame, first entry, return, 1920×1080: outpost 39.2, 35.3; fields 58.7, 54.5. 640×480: 34.5, 33.5; 56.0, 59.2. In noise up to 45.3 and 65.9 | 2027-01-01, 8162b919 | harness, `MaxZoom`, the worse of two |
+| `LocationFramesTests.FirstEntryAndItsFrames_SwitchUnderCeiling`, `ReturnAndItsFrames_Printed` | first entry: 70 the outpost's, 100 the fields', 75 the forest's | the switch's longest frame, first entry, return, 1920×1080: outpost 39.2, 35.3; fields 58.7, 54.5. 640×480: 34.5, 33.5; 56.0, 59.2. In noise up to 45.3 and 65.9. Forest 46.5, 45.1; 45.0, 47.8 | 2027-01-01, 8162b919; forest 2027-01-02, 59750941 | harness, `MaxZoom`, the worse of two; forest one run |
 | Switch from the village into the field, longest frame (no test) | - | 89 to 96 ms, in full darkness; without the fade about 100 ms are seen | 2026-12-24, - | built development game, 1920×1080, held at 60 fps, before the water |
 | First visit, the frame of the switch, still bright (no test) | - | 76 ms, against 152 to 160 without the fade | 2026-12-24, - | same |
 
@@ -216,12 +216,13 @@ All on Yura's PC, the EditMode harness, ms per tick as average / p99 / worst; tw
 | `StressTests.BigField_FourGroups_TickUnderCeiling` | `TickCeilingMs` 10, `BigFieldWorstTickCeilingMs` 20, `SpawnTickCeilingMs` 10 | 1.213 / 2.607 / 4.552; spawn tick 4.752 | 2026-12-31, 05a03410 | noisy |
 | `ShippedLocationsTests.GroupsInTheOutpost_ZonesFull_TickUnderCeiling` | the first two | 0.930 / 1.600 / 1.853 | 2026-12-31, 05a03410 | as above |
 | `ShippedLocationsTests.GroupsInTheFields_ZonesFull_TickUnderCeiling` | 2, worst 4 | 0.91, worst 1.42; in noise 1.15, 2.38 | 2027-01-01, 8162b919 | quiet, the worse of two |
-| `ShippedLocationsTests.GroupsInEveryLocation_ZonesFull_TickUnderCeiling` | the first two | 1.840 / 2.576 / 3.034 | 2026-12-31, 05a03410 | noisy |
-| `ShippedLocationsTests.EveryLocationEnteredInOneTick_UnderCeilings` | entry 7, freeze 1, return 4 | median (worst) of all four at once: entry 3.14 (3.59), freeze 0.31 (0.57), return 1.62 (2.31); in noise 3.71 (4.42), 0.33 (0.45), 1.85 (2.54) | 2027-01-01, 8162b919 | quiet, the worse of two |
+| `ShippedLocationsTests.GroupsInTheOldForest_ZonesFull_TickUnderCeiling`, `GroupsInTheField_…` | 2, worst 4; 2.5, worst 5 | 0.938 / 1.429 / 1.547; 1.134 / 1.605 / 1.710 | 2027-01-02, 2ac92292 | noisy |
+| `ShippedLocationsTests.GroupsInEveryLocation_ZonesFull_TickUnderCeiling` | the first two | 1.905 / 2.596 / 2.765 | 2027-01-02, 2ac92292 | noisy |
+| `ShippedLocationsTests.EveryLocationEnteredInOneTick_UnderCeilings` | entry 7, freeze 1, return 4 | median (worst) of all five: entry 3.595 (4.982), freeze 0.309 (0.467), return 2.045 (2.397) | 2027-01-02, 2ac92292 | noisy |
 | `ShippedLocationsTests.EntryReturnAndFreezeInOneTick_UnderCeiling` | 5.5 | 2.21 (2.54); in noise 2.58 (3.43) | 2027-01-01, 8162b919 | quiet, the worse of two |
 | `ShippedLocationsTests.UnmetVisit_QuestProgress_Printed` | printed | µs a tick, with / without the unmet Visit: 3 characters 11.62 / 8.66, 50 in 10 groups 18.74 / 9.43 | 2026-12-31, 48eea799 | `QuestProgressSystem` alone, three noisy runs |
 | `StressTests.OneCrowdedLocation_200Units_EnemiesCharge` | 5.5 (average) | 2.94, worst 4.90; in noise 3.59 | 2027-01-01, 8162b919 | quiet, the worse of two |
-| `StressTests.OneCrowdedLocation_200Units_EnemiesLeapAtTheFarthest` | 4 (average) | 2.13, worst 3.34; in noise 2.39 (fcb73d9a) | 2027-01-02, 878cb4a8 | light foreign load |
+| `StressTests.OneCrowdedLocation_200Units_EnemiesLeapAtTheFarthest` | 4 (average) | 2.13, worst 3.34; in noise 2.39 | 2027-01-02, 966de7d8 | light foreign load |
 | `StressTests.BigField_FullLoopedBars_TickUnderCeiling` | the first two | 1.347 / 2.651 / 4.277 | 2026-12-31, 05a03410 | noisy |
 | `StressTests.BigField_Archers_TickUnderCeiling` | the first two | 1.472 / 3.015 / 4.893 (once 11.302); arrows in the air after 320 of 600 ticks; 843 requests closing 39 018 cells | 2026-12-31, 05a03410 | as above |
 | `StressTests.BigField_EveryoneInAStance_TickUnderCeiling` | the first two | 1.254 / 2.503 / 4.037 | 2026-12-31, 05a03410 | as above |

@@ -37,9 +37,13 @@ namespace Pit.Tests.Content
         private const string ArtFolder = "Assets/_Pit/Art/";
         private const string ProjectilesFolder = ArtFolder + "Projectiles";
         private const float FallbackPixelsPerUnit = 128f;
-        private readonly string[] _beasts = { "rat", "big_rat", "rat_king", "viper", "fox", "wolf", "wild_dog", "young_boar", "boar" };
+        private readonly string[] _beasts = { "rat", "big_rat", "rat_king", "viper", "fox", "wolf", "wild_dog", "young_boar", "boar", "spider", "bear" };
         private readonly string[] _soldiers = { "soldier", "soldier_shield", "soldier_archer", "soldier_knight", "sergeant_bruna" };
         private readonly string[] _folk = { "marta" };
+        /// <summary>Drawn with the old forest and imported with it; the pack leader and its den give them their enemy and their NPC.</summary>
+        private readonly string[] _enemySheetsOfTheDen = { "pack_leader" };
+        /// <inheritdoc cref="_enemySheetsOfTheDen"/>
+        private readonly string[] _folkOfTheDen = { "hask" };
         // The sheets each enemy is drawn from, its Look's first and its OtherLooks' in their order.
         private readonly Dictionary<string, string[]> _enemySheets = new Dictionary<string, string[]>
         {
@@ -47,6 +51,7 @@ namespace Pit.Tests.Content
             ["big_rat"] = new[] { "big_rat" }, ["viper"] = new[] { "viper" }, ["fox"] = new[] { "fox" },
             ["wild_dog"] = new[] { "wild_dog" }, ["young_boar"] = new[] { "young_boar" }, ["boar"] = new[] { "boar" },
             ["bandit"] = new[] { "bandit", "bandit_shaved", "bandit_bandana" }, ["bandit_archer"] = new[] { "bandit_archer" },
+            ["spider"] = new[] { "spider" }, ["bear"] = new[] { "bear" }, ["looter"] = new[] { "looter", "looter_surcoat", "looter_sack" },
         };
 
         [Test]
@@ -143,13 +148,13 @@ namespace Pit.Tests.Content
             }
         }
 
-        /// <summary>The bandit swings a blade, its archer shoots, a beast bites; a class's look has none, since a character's is its weapon's.</summary>
+        /// <summary>The bandit and the looter swing a blade, the bandits' archer shoots, a beast bites; a class's look has none, since a character's is its weapon's.</summary>
         [Test]
-        public void ShippedLooks_OnlyTheBanditHasATrail()
+        public void ShippedLooks_OnlyTheBanditAndTheLooterHaveATrail()
         {
             foreach (var (name, look, _) in ShippedLooks())
             {
-                Assert.That(look.Trail, Is.EqualTo(name == "bandit" ? SwingTrail.Blade : SwingTrail.None), name);
+                Assert.That(look.Trail, Is.EqualTo(name is "bandit" or "looter" ? SwingTrail.Blade : SwingTrail.None), name);
             }
         }
 
@@ -243,7 +248,8 @@ namespace Pit.Tests.Content
         [Test]
         public void EnemiesFolder_OnlyTheEnemiesSheets()
         {
-            var used = EnemyLooks().SelectMany(enemy => Sprites(enemy.Look)).Select(AssetDatabase.GetAssetPath).Distinct();
+            var used = EnemyLooks().SelectMany(enemy => Sprites(enemy.Look)).Select(AssetDatabase.GetAssetPath).Distinct()
+                .Concat(_enemySheetsOfTheDen.Select(sheet => $"{EnemiesFolder}{sheet}.png"));
             Assert.That(Directory.GetFiles(EnemiesFolder, "*.png").Select(path => path.Replace('\\', '/')), Is.EquivalentTo(used));
             Assert.That(Directory.GetFiles(EnemiesFolder, "*.manifest.json").Select(Path.GetFileName), Is.EqualTo(new[] { EnemiesManifest }));
         }
@@ -475,7 +481,7 @@ namespace Pit.Tests.Content
         [Test]
         public void EnemySheets_CutAsTheManifestSays()
         {
-            AssertSheetsCut(EnemiesFolder, LoadEnemiesManifest(), _enemySheets.Values.SelectMany(names => names));
+            AssertSheetsCut(EnemiesFolder, LoadEnemiesManifest(), _enemySheets.Values.SelectMany(names => names).Concat(_enemySheetsOfTheDen));
         }
 
         /// <summary>The duke's soldiers, by their own manifest: the folder holds its sheets and no other.</summary>
@@ -490,8 +496,8 @@ namespace Pit.Tests.Content
         [Test]
         public void FolkSheets_CutAsTheManifestSays()
         {
-            Assert.That(Directory.GetFiles(FolkFolder, "*.png").Select(Path.GetFileNameWithoutExtension), Is.EquivalentTo(_folk));
-            AssertSheetsCut(FolkFolder, JObject.Parse(File.ReadAllText(FolkFolder + FolkManifest)), _folk);
+            Assert.That(Directory.GetFiles(FolkFolder, "*.png").Select(Path.GetFileNameWithoutExtension), Is.EquivalentTo(_folk.Concat(_folkOfTheDen)));
+            AssertSheetsCut(FolkFolder, JObject.Parse(File.ReadAllText(FolkFolder + FolkManifest)), _folk.Concat(_folkOfTheDen));
         }
 
         private void AssertSheetsCut(string folder, JObject manifest, IEnumerable<string> names)
@@ -603,14 +609,14 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>
-        /// An enemy whose zone has more than one cell has a radius under half a cell, so two of them on neighboring cells
-        /// (1.0 apart) don't touch. A one-cell zone has no neighboring cells.
+        /// An enemy that stands in its zone with others has a radius under half a cell, so two of them on neighboring cells
+        /// (1.0 apart) don't touch. One that has its zone alone (the rat king, a bear) may be wider.
         /// </summary>
         [Test]
         public void ShippedEnemies_OnNeighboringZoneCells_DontTouch()
         {
             var definitions = new ContentAssetConverter(new MapReader()).Convert(new ShippedContent().LoadCatalog().Assets);
-            var zones = definitions.Locations.SelectMany(location => location.SpawnZones).Where(zone => zone.Cells.Count > 1).ToList();
+            var zones = definitions.Locations.SelectMany(location => location.SpawnZones).Where(zone => zone.Count > 1).ToList();
 
             Assert.That(zones, Is.Not.Empty);
             foreach (var zone in zones)
@@ -667,14 +673,14 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>
-        /// Every bandit, whatever its look, and the archer are as wide as a person's frame and hardly higher, so the bars of a fight are at
+        /// Every bandit and looter, whatever its look, and the archer are as wide as a person's frame and hardly higher, so the bars of a fight are at
         /// about one height.
         /// </summary>
         [Test]
         public void Bandits_AsWideAsAPerson_HardlyHigher()
         {
-            var bandits = EnemyLooks().FindAll(enemy => enemy.Name.StartsWith("bandit"));
-            Assert.That(bandits, Has.Count.EqualTo(4));
+            var bandits = EnemyLooks().FindAll(enemy => enemy.Name.StartsWith("bandit") || enemy.Name.StartsWith("looter"));
+            Assert.That(bandits, Has.Count.EqualTo(7));
             foreach (var (name, bandit, _) in bandits)
             {
                 foreach (var body in Bodies(ShippedAppearance()))
