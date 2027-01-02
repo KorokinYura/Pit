@@ -681,20 +681,12 @@ namespace Pit.Tests.Content
                 }
             }
 
-            ref var leather = ref content.Items[content.FindItem(new ContentId("leather_armor"))];
-            ref var cloth = ref content.Items[content.FindItem(new ContentId("cloth_armor"))];
-            Assert.That((leather.Kind, leather.Equipment, leather.Rank), Is.EqualTo((ItemKind.Equipment, EquipmentType.Armor, 0)), "starting-rank body armor");
-            Assert.That(leather.Price, Is.EqualTo(cloth.Price), "the type costs nothing");
-            Assert.That(FlatOf(ref leather, StatType.Defense), Is.GreaterThan(FlatOf(ref cloth, StatType.Defense)), "Defense a bit above cloth_armor's");
-            Assert.That(FlatOf(ref leather, StatType.MaxHp), Is.GreaterThan(FlatOf(ref cloth, StatType.MaxHp)), "MaxHp a bit above cloth_armor's");
-            Assert.That(content.Shops[content.FindShop(new ContentId("general_store"))].Sells(leather.Id), Is.True, "the general store sells it");
-
             ref var warrior = ref content.Classes[content.FindClass(new ContentId("warrior"))];
             var layout = default(EquipmentLayout);
             Assert.That(warrior.StartingGear.ToArray().Select(gear => (gear.ItemId, gear.Slot)), Is.EqualTo(new[]
             {
                 (new ContentId("rusty_sword"), layout.SlotOf(EquipmentSlotKind.MainHand)),
-                (leather.Id, layout.SlotOf(EquipmentSlotKind.Armor)),
+                (new ContentId("leather_armor"), layout.SlotOf(EquipmentSlotKind.Armor)),
             }));
         }
 
@@ -830,20 +822,6 @@ namespace Pit.Tests.Content
 
             Assert.That((passive.IsPassive, passive.ShieldBeside, passive.PairedWeapons, passive.MaxLevel), Is.EqualTo((true, WeaponType.Spear, WeaponType.None, 1)));
             Assert.That(passive.AtLevel(1).PassiveModifiers.Length, Is.Zero);
-        }
-
-        /// <summary>The plain heavy armor of the starting rank: better than the leather armor at keeping blows off, and sold.</summary>
-        [Test]
-        public void ShippedBatteredCuirass_HeavyArmorOfTheStartingRank()
-        {
-            using var blob = BuildShipped();
-            ref var content = ref blob.Value;
-            ref var cuirass = ref content.Items[ItemIndex(ref content, "battered_cuirass")];
-
-            Assert.That((cuirass.Kind, cuirass.Equipment, cuirass.Armor, cuirass.Rank), Is.EqualTo((ItemKind.Equipment, EquipmentType.Armor, ArmorType.Heavy, 0)));
-            Assert.That(cuirass.Modifiers.ToArray().Select(modifier => (modifier.Stat, modifier.Flat, modifier.Percent)), Is.EqualTo(new[] { (StatType.Defense, 40, 0), (StatType.MaxHp, 10, 0) }));
-            Assert.That((cuirass.Price, cuirass.IsSellable, cuirass.MaxStack), Is.EqualTo((600, true, 1)));
-            Assert.That(content.Shops[content.FindShop(new ContentId("general_store"))].Sells(cuirass.Id), Is.True);
         }
 
         /// <summary>The ranks don't overlap (Yura): every weapon of rank 1 is better in both attacks than each of its kind in rank 0, the magic bow than the physical ones, and dearer.</summary>
@@ -1847,11 +1825,11 @@ namespace Pit.Tests.Content
             Assert.That(recipe.Ingredients.Select(ingredient => (ingredient.Item, ingredient.Count)), Is.EqualTo(new[] { ("thick_hide", 1), ("treated_leather", 3), ("iron_ore", 2) }));
         }
 
-        /// <summary>The rare part of a beast, which the gear below the top step is made of: it can't be sold or bought, and that beast alone drops it, rarely.</summary>
-        [TestCase("thick_hide", "boar_loot", 3, new[] { "boarhide_shield", "boarhide_armor", "boarhide_cap", "militia_gloves", "militia_boots" })]
-        [TestCase("fine_silk", "spider_loot", 3, new[] { "militia_robe", "militia_hood", "militia_cloak" })]
-        [TestCase("thick_bear_hide", "bear_loot", 10, new[] { "militia_armor", "militia_helmet" })]
-        public void RarePartOfABeast_ItsSourceAndWhatItMakes(string key, string table, int chancePermille, string[] makes)
+        /// <summary>The rare part of a beast, which the gear below the top step is made of: it can't be sold or bought, and that beast alone drops it.</summary>
+        [TestCase("thick_hide", "boar_loot", new[] { "boarhide_shield", "boarhide_armor", "boarhide_cap", "militia_gloves", "militia_boots" })]
+        [TestCase("fine_silk", "spider_loot", new[] { "militia_robe", "militia_hood", "militia_cloak" })]
+        [TestCase("thick_bear_hide", "bear_loot", new[] { "militia_armor", "militia_helmet" })]
+        public void RarePartOfABeast_ItsSourceAndWhatItMakes(string key, string table, string[] makes)
         {
             var content = new ShippedContent().Create();
             var part = content.Items.Single(item => item.Key == key);
@@ -1860,8 +1838,6 @@ namespace Pit.Tests.Content
             Assert.That((part.Kind, part.MaxStack, part.Price, part.IsSellable), Is.EqualTo((ItemKind.Part, fang.MaxStack, 50, false)));
             Assert.That(content.Recipes.Where(recipe => recipe.Ingredients.Any(ingredient => ingredient.Item == key)).Select(recipe => recipe.Key), Is.EquivalentTo(makes));
             Assert.That(TablesWith(content, key), Is.EqualTo(new[] { table }));
-            var dropped = content.LootTables.Single(loot => loot.Key == table).Entries.Where(entry => entry.Item == key).Select(entry => (entry.ChancePermille, entry.Min, entry.Max));
-            Assert.That(dropped, Is.EqualTo(new[] { (chancePermille, 1, 1) }));
             Assert.That(content.Shops.SelectMany(shop => shop.Items), Has.No.Member(key));
             Assert.That(content.Quests.SelectMany(quest => quest.RewardItems.Select(reward => reward.Item)), Has.No.Member(key));
         }

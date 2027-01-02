@@ -68,9 +68,9 @@ namespace Pit.Sim.Content
 
         /// <summary>
         /// The sets by id, their items in content order (already checked by <see cref="CollectSetPieces"/>). A set needs steps,
-        /// each of 1 to its item count pieces, in ascending order (no two steps for one count), and each with a modifier;
-        /// a step can't need more pieces than can be worn at once, one an equipment slot (two helmets count once). The
-        /// modifiers are tagged with the set only, so they are rebuilt with the other permanent ones.
+        /// each of 1 to <see cref="SetBlob.MostWorn"/> pieces (two helmets count once), in ascending order (no two steps for
+        /// one count), and each with a modifier. The modifiers are tagged with the set only, so they are rebuilt with the other
+        /// permanent ones.
         /// </summary>
         public void BuildSets(ref BlobBuilder builder, ref ContentBlob root, List<SetDefinition> definitions, List<ItemDefinition> items)
         {
@@ -102,14 +102,9 @@ namespace Pit.Sim.Content
                 for (int s = 0; s < definition.Steps.Count; s++)
                 {
                     var step = definition.Steps[s];
-                    if (step.Pieces <= previous || step.Pieces > definition.Items.Count)
+                    if (step.Pieces <= previous || step.Pieces > entry.MostWorn)
                     {
-                        throw new ArgumentOutOfRangeException(nameof(definitions), $"Set '{definition.Key}' has a step of {step.Pieces} pieces after one of {previous}; steps need 1 to {definition.Items.Count} pieces, in ascending order.");
-                    }
-
-                    if (step.Pieces > entry.MostWorn)
-                    {
-                        throw new ArgumentOutOfRangeException(nameof(definitions), $"Set '{definition.Key}' has a step of {step.Pieces} pieces; its items fill {entry.MostWorn} equipment slots, so at most {entry.MostWorn} can be worn at once.");
+                        throw new ArgumentOutOfRangeException(nameof(definitions), $"Set '{definition.Key}' has a step of {step.Pieces} pieces after one of {previous}; steps need 1 to {entry.MostWorn} pieces, as many as can be worn at once, one an equipment slot, in ascending order.");
                     }
 
                     if (step.Modifiers.Count == 0)

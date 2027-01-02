@@ -481,7 +481,7 @@ namespace Pit.Sim.Content
         public List<SetStepDefinition> Steps = new List<SetStepDefinition>();
     }
 
-    /// <summary>A set bonus: the modifiers worn from <see cref="Pieces"/> of the set's items on (1 to the item count).</summary>
+    /// <summary>A set bonus: the modifiers worn from <see cref="Pieces"/> of the set's items on (1 to <see cref="SetBlob.MostWorn"/>).</summary>
     public sealed class SetStepDefinition
     {
         public int Pieces;
