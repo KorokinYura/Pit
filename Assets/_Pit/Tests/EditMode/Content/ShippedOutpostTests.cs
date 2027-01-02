@@ -255,7 +255,7 @@ namespace Pit.Tests.Content
                 var bodies = (barsTheRoad ? idle : idle.Take(1)).Select(frame => opaque.Of(frame).Where(pixel => barsTheRoad || pixel.y > OpaquePixels.FeetPixels).ToList()).ToList();
                 var covered = bodies.Select(_ => new HashSet<Vector2Int>()).ToList();
                 Assert.That(bodies.Select(body => body.Count), Is.Not.Empty.And.All.Positive, place.Npc.name);
-                foreach (var (cell, wall, cellsAway) in opaque.WallsBefore(walls, new Vector2Int(place.Cell.x, place.Cell.y)))
+                foreach (var (cell, wall, cellsAway) in opaque.TilesBefore(walls, new Vector2Int(place.Cell.x, place.Cell.y)))
                 {
                     looked++;
                     for (int i = 0; i < bodies.Count; i++)

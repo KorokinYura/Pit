@@ -33,7 +33,7 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 - They come from skills or consumables and target the user, one selected target, or the group: its members within the skill's `Range` of the user. **[Yura]**
 - **No skill or consumable puts a debuff on its user. [Yura]** Only a skill used on enemies may have one (checked by the bake). A drawback is a buff with a negative modifier, as in the stances. Ignite's burning lands on enemies, so it has a field of its own (`ExtraEffect`) instead of the skill's `Effect`, as a weapon's on-hit effect will.
 - Characters and enemies both have debuffs, but of the enemies only the strong ones; this holds for control and damage over time too. **[Yura]**
-- A debuff's chance is lowered by the target's debuff resist; buffs always land. **[Yura]** The formula: chance × `HalfChanceResist` / (`HalfChanceResist` + resist).
+- A debuff's chance is lowered by the target's debuff resist (`DebuffResist`), and every boss has a base one; buffs always land. **[Yura]** The formula: chance × `HalfChanceResist` / (`HalfChanceResist` + resist).
 - **An effect the target already has is refreshed, not stacked**, and whoever refreshes it becomes its source. **[Yura]**
 - A refresh, or a buff of the same exclusive group (see [skills.md](skills.md), Exclusive buffs), needs an equal or higher level. At an equal level the longer one stays: the new one lands only if it would last at least as long as the held one still has. **[Yura]**
 
@@ -58,7 +58,7 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 
 - A tank holds enemies with a taunt: every enemy around it attacks only the taunter for a few seconds **[Yura]** (not a threat table).
 - It deals no damage, and the taunted enemies deal much less damage while it lasts (the effect's `DamageDealt`). **[Yura]** The cut is on the final damage; poison and arrows already in the air are not cut.
-- It lands by the debuff chance, on a boss too; every boss has a base `DebuffResist`. **[Yura]**
+- It lands by the debuff chance, on a boss too. **[Yura]**
 - **Every taunt skill applies the same effect, `taunted`**: of two different ones on one enemy, the first would hold it against the later.
 - Taunted enemies follow the taunter anywhere, also past their aggro range; one that can neither walk to it nor hit it picks its target as usual meanwhile. **[Yura]** The taunt ends when the taunter dies **[Yura]** or leaves the location, and doesn't come back with a Rejoin.
 - Autobattle uses a looped taunt as any attack skill, also when the character fights alone. **[Yura]**

@@ -265,8 +265,9 @@ def cobweb(seed, radius=58):
     """A spider's web spread on the ground, torn in places, its ends made fast to stones and roots all round."""
     rng, cv = np.random.default_rng(seed), Canvas(2 * radius + 4, radius + 4)
     cx, cy = cv.w / 2, cv.h / 2
-    ways = np.linspace(0, 2 * math.pi, 13, endpoint=False) + rng.uniform(-.16, .16, 13)
-    fars = radius * rng.uniform(.68, 1, 13)
+    spokes = 13
+    ways = np.linspace(0, 2 * math.pi, spokes, endpoint=False) + rng.uniform(-.16, .16, spokes)
+    fars = radius * rng.uniform(.68, 1, spokes)
     spot = lambda way, far: (cx + far * math.cos(way), cy + far * math.sin(way) / 2)      # a round on the ground is half as high on the screen
 
     def thread(a, b, alpha):
@@ -277,12 +278,12 @@ def cobweb(seed, radius=58):
                 cv.rgb[y, x], cv.a[y, x] = SILK, alpha
     for way, far in zip(ways, fars):
         thread((cx, cy), spot(way, far), .5)
-    torn = set(rng.choice(13, 3, replace=False).tolist())
+    torn = set(rng.choice(spokes, 3, replace=False).tolist())
     for ring in np.arange(.16, .9, .13):
-        for k in range(13):
+        for k in range(spokes):
             if ring > .5 and k in torn:
                 continue
-            a, b = (spot(ways[i % 13], fars[i % 13] * ring * rng.uniform(.97, 1.03)) for i in (k, k + 1))
+            a, b = (spot(ways[i % spokes], fars[i % spokes] * ring * rng.uniform(.97, 1.03)) for i in (k, k + 1))
             middle = [cx + ((a[0] + b[0]) / 2 - cx) * .93, cy + ((a[1] + b[1]) / 2 - cy) * .93]       # each thread hangs in toward the middle
             thread(a, middle, .34)
             thread(middle, b, .34)
