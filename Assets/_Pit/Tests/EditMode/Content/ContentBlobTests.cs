@@ -4409,17 +4409,13 @@ namespace Pit.Tests.Content
             Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("'cloth_armor'").And.Message.Contains("'mixed_set'"));
         }
 
-        /// <summary>Each step needs 1 to the set's item count pieces, in ascending order (no two steps for one count).</summary>
+        /// <summary>A step needs at least a piece, and steps come in ascending order (no two for one count).</summary>
         [Test]
-        public void Build_SetStepPiecesOutOfRange_Throws()
+        public void Build_SetStepPiecesNotAscending_Throws()
         {
             var zero = new TestContent().Create();
             AddSet(zero, "robe_set", "cloth_hood", "cloth_armor").Steps[0].Pieces = 0;
             AssertSetThrows(zero, "robe_set");
-
-            var tooMany = new TestContent().Create();
-            AddSet(tooMany, "robe_set", "cloth_hood", "cloth_armor").Steps[0].Pieces = 3;
-            AssertSetThrows(tooMany, "robe_set");
 
             foreach (var pieces in new[] { 1, 2 })
             {
@@ -4439,7 +4435,7 @@ namespace Pit.Tests.Content
         {
             var definitions = new TestContent().Create();
             AddSet(definitions, "head_set", "cloth_hood", "leather_cap", "cloth_armor");
-            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("'head_set'").And.Message.Contains("at most 2"));
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("'head_set'").And.Message.Contains("1 to 2 pieces"));
 
             var reachable = new TestContent().Create();
             AddSet(reachable, "head_set", "cloth_hood", "leather_cap", "cloth_armor").Steps[0].Pieces = 2;

@@ -57,7 +57,7 @@ The list, the order and what ties each to the siege: **[Yura]**. The names, the 
 - `old_forest` holds the zones, `ShippedForestTests` their distances, kept as in the fields; the first pack of wolves stands where a group on autobattle finds it from the entry. Hask stands on the woodcutters' clearing, and the way into the den lies among the rocks.
 - **Wolves [Yura]** are passive and social, and stronger than boars.
 - **Spiders [Yura]** are aggressive and alone, with the viper's poison.
-- **Bears [Yura]** are rare and passive, the strongest there, with a swipe at everyone in front.
+- **Bears [Yura]** are rare and passive, the strongest there, with a swipe at everyone in front. **[builder]** Their rare part drops more often than the other animals', since only three of them live there.
 - **Looters** are its weak bandits, Rask's men who robbed the castle: aggressive, social, one kind, without archers. **[Yura]** They drop Greywatch steel rarely (1 in 500), and each of Hask's two side quests gives one sure steel. **[Yura]** Their `AssistRange` is 5. **[Yura]** They drop iron ore often and have three looks, as the bandit has.
 
 ## Bosses
@@ -77,7 +77,7 @@ The list, the order and what ties each to the siege: **[Yura]**. The names, the 
 
 - The kinds: every weapon type with the shield (the magic bow starts at rank 1, see [classes](classes.md#shared-rules)), the four pieces of armor, and the cloak ([items](items-and-enhancement.md#ranks-yura)).
 - Steps inside a rank are not marked anywhere, only the stats differ: 4 steps for weapons and shields, 3 for armor and cloaks. **[Yura]** Rank 2 has one step in the demo.
-- **The armor of rank 0 [Yura]:** on each step only the body armor and the helmet differ by armor type; gloves and boots are shared ([items](items-and-enhancement.md#item-model)), and cloaks have recipes of their own. **[builder]** Gloves, boots and a cloak have one kind a step. Each step has a set; in those of the two later steps any armor type counts. **[Yura]** Its prices are Yura's ([economy](economy.md)). **[builder]** The second step's recipes take a rare part of an animal, the third's one Greywatch steel.
+- **The armor of rank 0 [Yura]:** on each step only the body armor and the helmet differ by armor type; gloves and boots are shared ([items](items-and-enhancement.md#item-model)), and cloaks have recipes of their own. **[builder]** A step has one cloak. **[Yura]** The second step is blue quilt for the robe, boar hide for light armor and bronze scales for heavy; the third is dark cloth, studded leather and plate, all with Greywatch steel. The prices: [economy](economy.md).
 - Every item has an icon of its own. On a character the steps of one rank share a drawing and differ in color and details. **[Yura]**
 - Whole items drop rarely from ordinary enemies: 0.1% a kill for rank 0 and 0.01% for rank 1, for all items of the rank together. Resources and parts drop more often. **[Yura]** A boss's drops roll each on its own.
 - A higher step of rank 0 drops only from stronger ordinary enemies; the loot tables (`Assets/_Pit/Content/LootTables/`) say which. The top step drops only from looters.
