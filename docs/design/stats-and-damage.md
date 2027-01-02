@@ -58,6 +58,6 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 - A skill's strength is a percent of the attack, not a number of its own as in Lineage 2, so a skill grows with the weapon.
 - Magic attack and magic defense are stats like the others, shown in the stats window. **[Yura]**
 - The sum is at least `MinDamage` when either percent is above 0, and a skill with neither deals no damage.
-- **Order:** a [block](block-and-parry.md) is rolled first and adds the shield's `BlockDefense` to the defense of the physical part, then the two parts are added up, then the damage spread, then the crit, last the attacker's `DamageDealt` (percent; again never below `MinDamage`). One number per hit.
+- **Order:** a [parry](block-and-parry.md#parry-and-counter) is rolled first and ends the hit, then a [block](block-and-parry.md) is rolled and adds the shield's `BlockDefense` to the defense of the physical part, then the two parts are added up, then the damage spread, then the crit, last the attacker's `DamageDealt` (percent; again never below `MinDamage`). One number per hit.
 - **Defense** is the class's body plus the armor (a shield's: [block](block-and-parry.md)); magic defense the class's body plus the jewelry. **[Yura]** for armor and jewelry. Both are at least 1, and every class and enemy has some of both.
 - Because defense divides, a buff or a debuff of it is a percent.

@@ -402,26 +402,31 @@ namespace Pit.Save.Load
             int mainHand = SlotOfKind(layout, EquipmentSlotKind.MainHand);
             int offHand = SlotOfKind(layout, EquipmentSlotKind.OffHand);
             var fit = default(EquipmentFit);
-            var mainType = TypeOf(equipment[mainHand].ItemId);
-            var offType = TypeOf(equipment[offHand].ItemId);
-            if (fit.AreHandsValid(mainType, WeaponOf(equipment[mainHand].ItemId), offType, rights))
+            var mainWeapon = WeaponOf(equipment[mainHand].ItemId);
+            if (fit.AreHandsValid(mainWeapon, WeaponOf(equipment[offHand].ItemId), rights))
             {
                 return;
             }
 
-            _context.Warn(fit.BlocksOffHand(mainType)
-                ? $"Character '{characterName}' holds a two-handed weapon; its off-hand item is moved to the stash."
-                : $"Character '{characterName}' knows no skill for a weapon in the off hand (Dual wield); its off-hand weapon is moved to the stash.");
+            _context.Warn(DescribeFreedOffHand(characterName, fit.BlocksOffHand(fit.EquipmentTypeOf(mainWeapon)), rights));
             var offHandItem = equipment[offHand];
             _context.AddToStash(new ItemStack { ItemId = offHandItem.ItemId, Count = 1, Instance = offHandItem.Instance, IsLocked = offHandItem.IsLocked });
             equipment[offHand] = new EquipmentSlot { Kind = EquipmentSlotKind.OffHand };
         }
 
-        /// <summary>None for an empty slot.</summary>
-        private EquipmentType TypeOf(ContentId itemId)
+        private string DescribeFreedOffHand(string characterName, bool isMainTwoHanded, in HandRights rights)
         {
-            int item = itemId.IsNone ? -1 : _content.Value.FindItem(itemId);
-            return item < 0 ? EquipmentType.None : _content.Value.Items[item].Equipment;
+            if (isMainTwoHanded)
+            {
+                return $"Character '{characterName}' holds a two-handed weapon; its off-hand item is moved to the stash.";
+            }
+
+            if (rights.Paired == WeaponType.None)
+            {
+                return $"Character '{characterName}' knows no skill for a weapon in the off hand (Dual wield); its off-hand weapon is moved to the stash.";
+            }
+
+            return $"Character '{characterName}' can't hold its off-hand weapon there, or not beside the main hand's; it is moved to the stash.";
         }
 
         /// <summary>None for an empty slot.</summary>

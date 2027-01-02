@@ -336,6 +336,18 @@ namespace Pit.Tests.Integration
             AssertChangesHash(sim, "last blow", () => sim.EntityManager.SetComponentData(hero, new LastBlow { Tick = 7 }));
         }
 
+        [Test]
+        public void Hash_ChangesWith_Counter()
+        {
+            using var sim = new SimTestWorld();
+            var hero = sim.Hire("a", "warrior");
+            var other = sim.Hire("b", "warrior");
+
+            AssertChangesHash(sim, "waiting", () => sim.EntityManager.SetComponentEnabled<Counter>(hero, true));
+            AssertChangesHash(sim, "target", () => sim.EntityManager.SetComponentData(hero, new Counter { Target = other }));
+            AssertChangesHash(sim, "start", () => sim.EntityManager.SetComponentData(hero, new Counter { Target = other, StartTick = 7 }));
+        }
+
         /// <summary>
         /// What the interface's commands touch: a group's order and location, control, the two attack settings, the skill bar
         /// and the manual order.

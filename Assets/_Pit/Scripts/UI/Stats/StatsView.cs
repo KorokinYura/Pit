@@ -21,7 +21,7 @@ namespace Pit.UI.Stats
     public sealed class StatsView : MonoBehaviour, IViewReset
     {
         private const string Kind = "Stats";
-        private const string AutoAttackDescription = "Uses the weapon by itself: on autobattle between its skills, otherwise on any enemy nearby (after a move, follow or stop order only on those in reach). Off: only on your attack order; on autobattle it then waits for its looped skills that deal damage, or follows its leader if it has none.";
+        private const string AutoAttackDescription = "Uses the weapon by itself: on autobattle between its skills, otherwise on any enemy nearby (after a move, follow or stop order only on those in reach). Off: only on your attack order or to strike back after a parry; on autobattle it then waits for its looped skills that deal damage, or follows its leader if it has none.";
         private const string AutoLootDescription = "On autobattle it goes to loot within its search distance, unless an enemy that attacks first or a provoked one is near. It picks up loot it passes either way.";
 
         public WindowView Frame = null!;

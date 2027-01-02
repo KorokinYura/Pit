@@ -39,6 +39,7 @@ namespace Pit.Sim.Combat
         private BufferLookup<GroupMemberEntry> _groupEntries;
         private BufferLookup<ActiveEffect> _effects;
         private ComponentLookup<Push> _pushes;
+        private ComponentLookup<Parry> _parries;
         private StunnedUnits _stunned;
         private SkillLevels _levels;
         private EntityManager _entities;
@@ -64,6 +65,7 @@ namespace Pit.Sim.Combat
             _groupEntries = state.GetBufferLookup<GroupMemberEntry>(true);
             _effects = state.GetBufferLookup<ActiveEffect>(true);
             _pushes = state.GetComponentLookup<Push>(true);
+            _parries = state.GetComponentLookup<Parry>(true);
             _stunned = new StunnedUnits(ref state);
             _levels = new SkillLevels(ref state);
             _entities = state.EntityManager;
@@ -99,6 +101,7 @@ namespace Pit.Sim.Combat
             _groupEntries.Update(ref state);
             _effects.Update(ref state);
             _pushes.Update(ref state);
+            _parries.Update(ref state);
             _stunned.Update(ref state);
             _levels.Update(ref state);
             _entities = state.EntityManager;
@@ -308,17 +311,25 @@ namespace Pit.Sim.Combat
         /// <summary>
         /// Requests the skill's damage, heal, mana, effect, push and rise for one target, with the stats, crit and level of
         /// <paramref name="origin"/> and the target's stats as they are now (the effect lands with that level and the level's
-        /// power). A damaging hit may be blocked (drawn first, and only where it can be), sums its physical and magic parts
+        /// power). A hit may be parried (drawn first, and only where it can be): then a damage of 0 that says so is all that is
+        /// requested. A damaging hit may be blocked (drawn next, and only where it can be), sums its physical and magic parts
         /// (CombatRules.CalculateDamage), of which a blow of a pair of weapons takes its share, then varies by the damage spread, then
         /// may crit, and last changes by the
         /// user's DamageDealt (CombatRules.ApplyDamageDealt);
         /// heals, mana, effects, pushes and rises never crit. A basic attack that flies has the user's ShotMagic on top of its
         /// magic percent; a blow and a skill's shot don't. A push goes the way PushWay says. A raised target is no unit:
-        /// nothing of it but its fall is read.
+        /// nothing of it but its fall is read. Returns whether the hit was parried.
         /// </summary>
-        public void Request(in HitOrigin origin, Entity target, ref SkillBlob skill, ref ContentBlob content, in CombatRules rules, ref SimRandom random, ref EntityCommandBuffer commands)
+        public bool Request(in HitOrigin origin, Entity target, ref SkillBlob skill, ref ContentBlob content, in CombatRules rules, ref SimRandom random, ref EntityCommandBuffer commands)
         {
             ref var level = ref skill.AtLevel(origin.Level);
+            if (IsParried(origin, target, ref skill, ref level, rules, ref random))
+            {
+                var parried = commands.CreateEntity(_damageArchetype);
+                commands.SetComponent(parried, new DamageRequest { Target = target, Source = origin.Credited, IsParried = true, SkillId = skill.Id });
+                return true;
+            }
+
             if (level.Damages)
             {
                 bool isBlocked = IsBlocked(target, ref skill, ref level, rules, ref random);
@@ -372,6 +383,8 @@ namespace Pit.Sim.Combat
                 var push = commands.CreateEntity(_pushArchetype);
                 commands.SetComponent(push, new PushRequest { Target = target, Source = origin.User, Direction = PushWay(origin, target), Distance = skill.PushDistance });
             }
+
+            return false;
         }
 
         /// <summary>
@@ -397,13 +410,39 @@ namespace Pit.Sim.Combat
             return new HitOrigin { User = projectile.Source, Level = projectile.Level, EffectUpgradeId = projectile.EffectUpgradeId, Stats = projectile.SourceStats, Crit = projectile.Crit, AttackShare = projectile.AttackShare, IsShot = true };
         }
 
+        /// <summary>A physical skill with a physical part, a basic attack among them: what a shield can block and, from near, a pair of swords parry.</summary>
+        private bool IsBlow(ref SkillBlob skill, ref SkillLevelBlob level)
+        {
+            return skill.Kind == SkillKind.Physical && level.DamagePercent > 0;
+        }
+
+        /// <summary>One stunned or carried by a push neither blocks nor parries, and nothing is drawn for it.</summary>
+        private bool CanDefend(Entity target)
+        {
+            return !_stunned.Contains(target) && !(_pushes.HasComponent(target) && _pushes.IsComponentEnabled(target));
+        }
+
         /// <summary>
-        /// Whether the target could block this skill's hit if nothing held it: a physical skill with a physical part, against one
+        /// Rolls whether the target parries the hit that lands now: a blow, no shot. Whoever has no chance costs one lookup and draws
+        /// nothing.
+        /// </summary>
+        private bool IsParried(in HitOrigin origin, Entity target, ref SkillBlob skill, ref SkillLevelBlob level, in CombatRules rules, ref SimRandom random)
+        {
+            return !origin.IsShot
+                && IsBlow(ref skill, ref level)
+                && _parries.TryGetComponent(target, out var parry)
+                && parry.ChancePermille > 0
+                && CanDefend(target)
+                && rules.RollParry(ref random, parry.ChancePermille);
+        }
+
+        /// <summary>
+        /// Whether the target could block this skill's hit if nothing held it: a blow or a shot (<see cref="IsBlow"/>), against one
         /// that has both a chance and a defense to block with. A chance without a held shield has no BlockDefense beside it.
         /// </summary>
         private bool CanEverBlock(Entity target, ref SkillBlob skill, ref SkillLevelBlob level)
         {
-            if (skill.Kind != SkillKind.Physical || level.DamagePercent <= 0)
+            if (!IsBlow(ref skill, ref level))
             {
                 return false;
             }
@@ -412,13 +451,12 @@ namespace Pit.Sim.Combat
             return targetStats.BlockDefense > 0 && targetStats.BlockChance > 0;
         }
 
-        /// <summary>Rolls whether the target blocks the hit that lands now; one stunned or carried by a push doesn't, and nothing is drawn for it.</summary>
+        /// <summary>Rolls whether the target blocks the hit that lands now.</summary>
         private bool IsBlocked(Entity target, ref SkillBlob skill, ref SkillLevelBlob level, in CombatRules rules, ref SimRandom random)
         {
-            bool canBlock = CanEverBlock(target, ref skill, ref level)
-                && !_stunned.Contains(target)
-                && !(_pushes.HasComponent(target) && _pushes.IsComponentEnabled(target));
-            return canBlock && rules.RollBlock(ref random, _finalStats.GetRefRO(target).ValueRO.Value.BlockChance);
+            return CanEverBlock(target, ref skill, ref level)
+                && CanDefend(target)
+                && rules.RollBlock(ref random, _finalStats.GetRefRO(target).ValueRO.Value.BlockChance);
         }
 
         /// <summary>

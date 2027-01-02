@@ -1,5 +1,6 @@
 using System.Linq;
 using NUnit.Framework;
+using Pit.ContentAssets;
 using Pit.Presentation.Hits;
 using Pit.Presentation.PixelFont;
 using Pit.Presentation.Units;
@@ -21,8 +22,8 @@ using Is = UnityEngine.TestTools.Constraints.Is;
 namespace Pit.Tests.Presentation
 {
     /// <summary>
-    /// The shield's move at a blocked hit, beside all else a hit shows: a hero with a sword and a shield in the watched field,
-    /// drawn with the shipped looks, and a rat to its right on the screen.
+    /// The shield's move at a blocked hit and the two swords' at a parried one, beside all else a hit shows: a hero with a sword
+    /// and a shield in the watched field, drawn with the shipped looks, and a rat to its right on the screen.
     /// </summary>
     public sealed class BlockMovesTests
     {
@@ -89,14 +90,15 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
-        public void BlockedHit_ShieldMovesOnce_ThenItStands()
+        public void StoppedHit_MovesOnce_ThenItStands([Values] bool isParried)
         {
-            var block = _rig.ShippedBodyOf(_sim, _hero).Block;
+            HoldTwoSwordsIf(isParried);
+            var block = _rig.ShippedBodyOf(_sim, _hero, isParried ? WeaponSet.Dual : WeaponSet.OneHanded).Block;
             Assert.That(block.Frames, Is.Not.Empty, "precondition: the set has the clip");
 
-            TakeHit(_hero, isBlocked: true);
+            TakeHit(_hero, isBlocked: !isParried, isParried: isParried);
             Assert.That((ViewOf(_hero).Clip, ViewOf(_hero).Body.sprite), Is.EqualTo((UnitClip.Block, block.Frames[0])));
-            AssertWordAndSparks();
+            AssertStopped(isParried);
 
             Draw(block.Frames.Length / block.FramesPerSecond + Step);
             Assert.That(ViewOf(_hero).Clip, Is.EqualTo(UnitClip.Idle));
@@ -113,8 +115,9 @@ namespace Pit.Tests.Presentation
 
         /// <summary>It is hit in the middle of its swing: the swing plays on, the word and the sparks alone tell.</summary>
         [Test]
-        public void BlockedWhileSwinging_WordAndSparksOnly()
+        public void StoppedWhileSwinging_WordAndSparksOnly([Values] bool isParried)
         {
+            HoldTwoSwordsIf(isParried);
             _sim.Tick();
             uint tick = _sim.CurrentTick;
             _sim.EntityManager.SetComponentData(_hero, new Swing { SkillId = new ContentId("slash"), Target = _rat, StartTick = tick, ImpactTick = tick + 6 });
@@ -123,15 +126,16 @@ namespace Pit.Tests.Presentation
             float start = ViewOf(_hero).ClipStart;
             Assert.That(ViewOf(_hero).Clip, Is.EqualTo(UnitClip.Swing), "precondition");
 
-            TakeHit(_hero, isBlocked: true);
+            TakeHit(_hero, isBlocked: !isParried, isParried: isParried);
 
             Assert.That((ViewOf(_hero).Clip, ViewOf(_hero).ClipStart), Is.EqualTo((UnitClip.Swing, start)));
-            AssertWordAndSparks();
+            AssertStopped(isParried);
         }
 
         [Test]
-        public void BlockedWhileWalking_WordAndSparksOnly()
+        public void StoppedWhileWalking_WordAndSparksOnly([Values] bool isParried)
         {
+            HoldTwoSwordsIf(isParried);
             _sim.OrderMove(_hero, _heroPlace + new float2(0f, -4f));
             _sim.Tick(3);
             Draw(TickSeconds);
@@ -140,10 +144,10 @@ namespace Pit.Tests.Presentation
             float start = ViewOf(_hero).ClipStart;
             Assert.That(ViewOf(_hero).Clip, Is.EqualTo(UnitClip.Walk), "precondition");
 
-            TakeHit(_hero, isBlocked: true);
+            TakeHit(_hero, isBlocked: !isParried, isParried: isParried);
 
             Assert.That((ViewOf(_hero).Clip, ViewOf(_hero).ClipStart), Is.EqualTo((UnitClip.Walk, start)));
-            AssertWordAndSparks();
+            AssertStopped(isParried);
         }
 
         [Test]
@@ -166,7 +170,7 @@ namespace Pit.Tests.Presentation
             TakeHit(_rat, isBlocked: true);
 
             Assert.That(ViewOf(_rat).Clip, Is.EqualTo(UnitClip.Idle));
-            AssertWordAndSparks();
+            AssertStopped(isParried: false);
         }
 
         [Test]
@@ -176,7 +180,7 @@ namespace Pit.Tests.Presentation
 
             Assert.That(_frame.Units.TryGetDrawn(_hero, out var body), Is.True, "precondition: its body is drawn");
             Assert.That(body!.Clip, Is.EqualTo(UnitClip.Die));
-            AssertWordAndSparks(100000);
+            AssertStopped(isParried: false, amount: 100000);
         }
 
         /// <summary>A stun that comes after the block holds the shield where it is.</summary>
@@ -263,10 +267,25 @@ namespace Pit.Tests.Presentation
             Assert.That(ViewOf(_hero).Clip, Is.EqualTo(UnitClip.Block), "precondition: it moved");
         }
 
-        /// <summary>A hit in a new tick, drawn as the tick comes.</summary>
-        private void TakeHit(Entity target, bool isBlocked, int amount = 7)
+        /// <summary>For a parry a second sword in place of the shield, drawn.</summary>
+        private void HoldTwoSwordsIf(bool isParried)
         {
-            _sim.RequestDamage(target, amount, source: target == _hero ? _rat : _hero, isBlocked: isBlocked);
+            if (!isParried)
+            {
+                return;
+            }
+
+            _sim.Tick();
+            _sim.Equip(_hero, "iron_sword", default(EquipmentLayout).SlotOf(EquipmentSlotKind.OffHand));
+            _sim.Tick();
+            Draw(1f);
+            Assert.That(ViewOf(_hero).Clip, Is.EqualTo(UnitClip.Idle), "precondition");
+        }
+
+        /// <summary>A hit in a new tick, drawn as the tick comes.</summary>
+        private void TakeHit(Entity target, bool isBlocked, bool isParried = false, int amount = 7)
+        {
+            _sim.RequestDamage(target, isParried ? 0 : amount, source: target == _hero ? _rat : _hero, isBlocked: isBlocked, isParried: isParried);
             _sim.Tick();
             Draw(Step);
         }
@@ -283,13 +302,14 @@ namespace Pit.Tests.Presentation
             _numbers.Sync(_now);
         }
 
-        /// <summary>The blocked hit's word with its number and its sparks, no star and no white flash.</summary>
-        private void AssertWordAndSparks(int amount = 7)
+        /// <summary>The blocked hit's word with its number or the parried one's alone, its sparks, no star and no white flash.</summary>
+        private void AssertStopped(bool isParried, int amount = 7)
         {
             var texts = _rig.Scene.ViewRoot.GetComponentsInChildren<TextMeshPro>().Select(text => text.text);
-            Assert.That(texts, Is.EqualTo(new[] { $"Block {amount}" }));
+            Assert.That(texts, Is.EqualTo(new[] { isParried ? "Parry" : $"Block {amount}" }));
             var drawn = _rig.Scene.ViewRoot.GetComponentsInChildren<SpriteRenderer>().Select(renderer => renderer.sprite).ToList();
-            Assert.That(drawn.Count(_rig.Config.HitEffects.BlockSparks.Frames.Contains), Is.EqualTo(1), "the sparks");
+            var clips = _rig.Config.HitEffects;
+            Assert.That((drawn.Count(clips.BlockSparks.Frames.Contains), drawn.Count(clips.ParrySparks.Frames.Contains)), Is.EqualTo(isParried ? (0, 1) : (1, 0)), "its own sparks");
             Assert.That(drawn.Count(_rig.Config.HitEffects.Impact.Frames.Contains), Is.Zero, "no star");
             Assert.That(_frame.Units.Visible.Select(unit => ViewOf(unit.Entity).Flash), Has.None.EqualTo(FlashKind.Enemy));
         }

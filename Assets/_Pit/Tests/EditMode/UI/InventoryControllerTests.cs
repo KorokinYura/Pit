@@ -290,6 +290,31 @@ namespace Pit.Tests.UI
             Assert.That(window.Equipment[MainHand].Slot.Lit.enabled, Is.True);
         }
 
+        /// <summary>With Dual wield: the off hand lights for a sword, also beside an axe, and not for an axe, whose drop there says why.</summary>
+        [Test]
+        public void Drag_PairsWeapon_LightsTheOffHand_AnAxeDoesNot()
+        {
+            _stage.Dispose();
+            _stage = new InventoryStage(hasEnhancement: true, content: new TestContent().CreateWithAxeAndStaff());
+            Sim.EntityManager.GetBuffer<KnownSkill>(_stage.Hero).Add(new KnownSkill { SkillId = new ContentId("dual_wield") });
+            Sim.Equip(_stage.Hero, TestContent.Hatchet, MainHand);
+            Sim.Put(_stage.Bag, 1, "iron_sword", 1);
+            Sim.Put(_stage.Bag, 2, TestContent.Hatchet, 1);
+            var window = _stage.Open();
+
+            _stage.BeginDrag(window.Bag[1]);
+            Assert.That(window.Equipment[OffHand].Slot.Lit.enabled, Is.True, "a sword");
+            _stage.DropOn(window.Bag[1], window.Bag[1].Slot);
+
+            _stage.BeginDrag(window.Bag[2]);
+            Assert.That(window.Equipment[OffHand].Slot.Lit.enabled, Is.False, "an axe");
+            Assert.That(window.Equipment[MainHand].Slot.Lit.enabled, Is.True);
+            _stage.DropOn(window.Bag[2], window.Equipment[OffHand].Slot);
+            AssertMoved(_stage.Move(_stage.Bag, 2, TestContent.Hatchet, _stage.Worn, OffHand));
+            _stage.Handle(_stage.Sent.Moves[0]);
+            Assert.That(_stage.BarView.RejectionText.text, Is.EqualTo(ItemRefusals.NoPair));
+        }
+
         /// <summary>
         /// The off hand beside a two-handed weapon lights for a shield, with the right to hold both or without it, and the drop
         /// is one move: with the right both stay, else the weapon goes to the bag. A sword stays unlit: that right is a shield's.

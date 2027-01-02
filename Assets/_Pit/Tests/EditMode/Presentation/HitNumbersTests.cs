@@ -253,6 +253,23 @@ namespace Pit.Tests.Presentation
             AssertCritSize(crit, NumberWithText("Block 3"));
         }
 
+        /// <summary>The word alone, for nothing was taken, in a blocked hit's color and place at a plain hit's size.</summary>
+        [Test]
+        public void ParriedHit_TheWordAlone([Values] bool isOnCharacter)
+        {
+            var target = isOnCharacter ? _hero : _sim.TickUntilEnemyIn("field");
+            _sim.RequestDamage(target, 7, isBlocked: true);
+            _sim.RequestDamage(target, 0, isParried: true);
+            _sim.Tick();
+
+            Draw();
+
+            var (parried, blocked) = (NumberWithText("Parry"), NumberWithText("Block 7"));
+            Assert.That(parried.color, Is.EqualTo(_rig.Config.BlockColor));
+            Assert.That(parried.transform.localPosition, Is.EqualTo(blocked.transform.localPosition));
+            Assert.That(parried.transform.localScale, Is.EqualTo(blocked.transform.localScale));
+        }
+
         [Test]
         public void Heal_HealColor()
         {
@@ -403,7 +420,7 @@ namespace Pit.Tests.Presentation
             const int reach = 2;
             var font = _rig.Config.FieldFont;
             var atlas = font.atlasTexture;
-            foreach (char letter in "0123456789+Block")
+            foreach (char letter in "0123456789+BlockParry")
             {
                 var rect = font.characterLookupTable[letter].glyph.glyphRect;
                 for (int y = rect.y - reach; y < rect.y + rect.height + reach; y++)
@@ -459,7 +476,7 @@ namespace Pit.Tests.Presentation
                 Assert.That(text.mesh.vertexCount, Is.GreaterThanOrEqualTo(4 * text.text.Length), "its mesh is built");
             }
 
-            Assert.That(string.Concat(texts.Select(text => text.text)).Distinct(), Is.SupersetOf("0123456789+Block"));
+            Assert.That(string.Concat(texts.Select(text => text.text)).Distinct(), Is.SupersetOf("0123456789+BlockParry".Distinct()));
         }
 
         /// <summary>

@@ -27,7 +27,7 @@ namespace Pit.Tests.Support
 {
     /// <summary>
     /// A 64-bit FNV-1a hash of the gameplay state: tick, gold, the active character limit, the stash, every character
-    /// (level, xp, control mode, skill bar, inventory with locks, equipment, known skills with their levels, switched-on toggles with their sleep, heal and mana thresholds, search distance, the basic attack setting, appearance, fallen and the tick of its last fall, its body's location, position and rise, on its way back to its group, health, mana with its fraction, position, swing, manual order),
+    /// (level, xp, control mode, skill bar, inventory with locks, equipment, known skills with their levels, switched-on toggles with their sleep, heal and mana thresholds, search distance, the basic attack setting, appearance, fallen and the tick of its last fall, its body's location, position and rise, on its way back to its group, health, mana with its fraction, position, swing, manual order, the counter that waits since a parry),
     /// every group (target mode, location, members in order), the opened locations, the learned recipes, the enemies met with their kills, the drops and items found, every item instance (item, enhancement level), the buyback list, the quest log with progress per objective,
     /// every enemy (location, health, position, effects, cooldowns, swing, last attacker with the tick of its hit, its target, whether it was led out and the healing not shown yet, how often it called others), every call for enemies that waits, every projectile in flight, those of frozen locations too, since when each location is empty and frozen, the run in each boss location, spawn slot timers, every ground item, the random
     /// state and the id allocator and the watched group; entities ordered by PersistentId, slots by index. Positions are
@@ -112,6 +112,10 @@ namespace Pit.Tests.Support
                 Add((ulong)sim.EntityManager.GetComponentData<Fallen>(character).Tick);
                 AddBody(sim, character, isFallen);
                 Add(sim.EntityManager.IsComponentEnabled<Rejoining>(character) ? 1 : 0);
+                var counter = sim.EntityManager.GetComponentData<Counter>(character);
+                Add(sim.EntityManager.IsComponentEnabled<Counter>(character) ? 1 : 0);
+                Add(IdOf(sim, counter.Target));
+                Add((ulong)counter.StartTick);
                 AddUnitState(sim, character);
             }
 

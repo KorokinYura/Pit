@@ -10,20 +10,20 @@ namespace Pit.Sim.Items
     /// </summary>
     public struct HandRights : IEquatable<HandRights>
     {
-        /// <summary>A one-handed weapon in the off hand (SkillBlob.AllowsDualWield).</summary>
-        public bool DualWield;
+        /// <summary>The one-handed weapons that make a pair, each of them also alone in the off hand (SkillBlob.PairedWeapons); None for none.</summary>
+        public WeaponType Paired;
         /// <summary>The two-handed weapons that leave the off hand to a shield (SkillBlob.ShieldBeside); None for none.</summary>
         public WeaponType ShieldBeside;
 
         /// <summary>These rights and what one more known skill gives.</summary>
         public readonly HandRights With(ref SkillBlob skill)
         {
-            return new HandRights { DualWield = DualWield || skill.AllowsDualWield, ShieldBeside = ShieldBeside | skill.ShieldBeside };
+            return new HandRights { Paired = Paired | skill.PairedWeapons, ShieldBeside = ShieldBeside | skill.ShieldBeside };
         }
 
         public readonly bool Equals(HandRights other)
         {
-            return DualWield == other.DualWield && ShieldBeside == other.ShieldBeside;
+            return Paired == other.Paired && ShieldBeside == other.ShieldBeside;
         }
 
         public override readonly bool Equals(object obj)
@@ -33,7 +33,7 @@ namespace Pit.Sim.Items
 
         public override readonly int GetHashCode()
         {
-            return HashCode.Combine(DualWield, (int)ShieldBeside);
+            return HashCode.Combine((int)Paired, (int)ShieldBeside);
         }
     }
 }

@@ -1,6 +1,7 @@
 using Pit.Authoring;
 using Pit.ContentAssets;
 using Pit.Sim.Content;
+using Unity.Mathematics;
 using UnityEditor;
 
 namespace Pit.Tests.Support
@@ -49,6 +50,15 @@ namespace Pit.Tests.Support
             UseTestMaps(content);
             content.Enemies.Find(enemy => enemy.Key == "rat").Stats.MaxHp = ratHealth;
             return content;
+        }
+
+        /// <summary>Three rats in the arena of the test maps that attack first and come back soon after they die.</summary>
+        public void AddFightingRats(ContentDefinitions content)
+        {
+            MakeEnemiesAggressive(content);
+            var zone = new TestContent().Zone("rat", 50, new int2(7, 7), new int2(7, 2), new int2(2, 7));
+            zone.Count = 3;
+            content.Locations.Find(location => location.Key == "arena").SpawnZones.Add(zone);
         }
 
         /// <summary>

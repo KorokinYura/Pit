@@ -3888,6 +3888,83 @@ namespace Pit.Tests.Content
             }
         }
 
+        /// <summary>A pair has a weapon in each hand.</summary>
+        [Test]
+        public void Build_PairedWeapons_OneHandedTypesOnly()
+        {
+            foreach (var types in new[] { WeaponType.OneHandedSword, WeaponType.OneHandedAxe | WeaponType.OneHandedStaff })
+            {
+                var definitions = new TestContent().Create();
+                Skill(definitions, "dual_wield").PairedWeapons = types;
+                using var blob = new ContentBlobBuilder().Build(definitions);
+                Assert.That(blob.Value.Skills[blob.Value.FindSkill(new ContentId("dual_wield"))].PairedWeapons, Is.EqualTo(types));
+            }
+
+            foreach (var type in new[] { WeaponType.TwoHandedSword, WeaponType.TwoHandedAxe, WeaponType.Spear, WeaponType.Shield, WeaponType.PhysicalBow, WeaponType.MagicBow, WeaponType.TwoHandedStaff, (WeaponType)1024 })
+            {
+                var definitions = new TestContent().Create();
+                Skill(definitions, "dual_wield").PairedWeapons = WeaponType.OneHandedSword | type;
+                AssertRefusedWith(definitions, "dual_wield", "PairedWeapons");
+            }
+        }
+
+        [Test]
+        public void Build_Parry_BakedAndChangesStats()
+        {
+            using var blob = new ContentBlobBuilder().Build(new TestContent().Create());
+
+            ref var parry = ref blob.Value.Skills[blob.Value.FindSkill(new ContentId(TestContent.Parry))];
+            Assert.That((parry.NeedsPair, parry.ParryChancePermille, parry.CounterChancePermille), Is.EqualTo((true, 150, 500)));
+            Assert.That(parry.ChangesStats, Is.True, "learning it counts the chances, though it has no modifiers");
+            ref var dualWield = ref blob.Value.Skills[blob.Value.FindSkill(new ContentId("dual_wield"))];
+            Assert.That((dualWield.NeedsPair, dualWield.ParryChancePermille, dualWield.ChangesStats), Is.EqualTo((false, 0, false)));
+        }
+
+        /// <summary>A pair of any one-handed types, or of several; without a type there would be nothing to ask of the hands.</summary>
+        [Test]
+        public void Build_NeedsPair_OnlyOnAPassiveOfOneHandedWeapons()
+        {
+            AssertBakes(skill => skill.Weapons = WeaponType.OneHandedAxe | WeaponType.OneHandedStaff);
+
+            AssertParryRefused(skill => skill.Weapons = WeaponType.None, "NeedsPair");
+            AssertParryRefused(skill => skill.Weapons = WeaponType.OneHandedSword | WeaponType.TwoHandedSword, "NeedsPair");
+            AssertParryRefused(skill => skill.Weapons = WeaponType.Shield, "NeedsPair");
+
+            var active = new TestContent().Create();
+            (Skill(active, "whirlwind").Weapons, Skill(active, "whirlwind").NeedsPair) = (WeaponType.OneHandedSword, true);
+            AssertRefusedWith(active, "whirlwind", "NeedsPair");
+        }
+
+        [Test]
+        public void Build_ParryAndCounterChance_InPermille_EachWithWhatItNeeds()
+        {
+            AssertBakes(skill => (skill.ParryChancePermille, skill.CounterChancePermille) = (1000, 1000));
+            AssertBakes(skill => skill.CounterChancePermille = 0);
+            AssertBakes(skill => (skill.ParryChancePermille, skill.CounterChancePermille) = (0, 0));
+
+            AssertParryRefused(skill => skill.ParryChancePermille = -1, "ParryChancePermille");
+            AssertParryRefused(skill => skill.ParryChancePermille = 1001, "ParryChancePermille");
+            AssertParryRefused(skill => skill.NeedsPair = false, "ParryChancePermille");
+            AssertParryRefused(skill => skill.CounterChancePermille = -1, "CounterChancePermille");
+            AssertParryRefused(skill => skill.CounterChancePermille = 1001, "CounterChancePermille");
+            AssertParryRefused(skill => skill.ParryChancePermille = 0, "CounterChancePermille");
+            AssertParryRefused(skill => skill.Raises.Add(new SkillLevelDefinition()), "ParryChancePermille");
+        }
+
+        private void AssertBakes(Action<SkillDefinition> edit)
+        {
+            var definitions = new TestContent().Create();
+            edit(Skill(definitions, TestContent.Parry));
+            Assert.That(() => new ContentBlobBuilder().Build(definitions).Dispose(), Throws.Nothing);
+        }
+
+        private void AssertParryRefused(Action<SkillDefinition> edit, string field)
+        {
+            var definitions = new TestContent().Create();
+            edit(Skill(definitions, TestContent.Parry));
+            AssertRefusedWith(definitions, TestContent.Parry, field);
+        }
+
         [Test]
         public void Build_ShieldBesideOnActiveSkill_Throws()
         {

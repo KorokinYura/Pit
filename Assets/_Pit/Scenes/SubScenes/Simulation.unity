@@ -207,6 +207,7 @@ MonoBehaviour:
   DualWieldSpeedPercent: 80
   MaxBlockChance: 900
   DualWieldHitIntervalTicks: 3
+  CounterDelayTicks: 4
   RegenIntervalTicks: 50
   ToggleWakePercent: 30
   MinDamage: 1

@@ -7,7 +7,7 @@ namespace Pit.Sim.Skills
 {
     /// <summary>
     /// Whether what a character holds and wears meets a skill's requirements (Yura, 2026-12-20/21): one of its weapon types
-    /// in either hand, and its body armor of one of its armor types; a skill without one needs nothing. The one place of
+    /// in either hand (of a skill that NeedsPair in each), and its body armor of one of its armor types; a skill without one needs nothing. The one place of
     /// that rule: SkillUsability asks it for a use, PermanentStats for a passive's modifiers, the UI for dimming.
     /// <c>default(SkillRequirements)</c> is enough to call it.
     /// </summary>
@@ -20,7 +20,7 @@ namespace Pit.Sim.Skills
         public const string NotMet = "Requirements not met.";
 
         /// <summary>
-        /// The weapon types of both hands or'ed and the body armor's type, by the equipment layout's slots; an item missing
+        /// The weapon types of both hands or'ed, whether they are a pair, and the body armor's type, by the equipment layout's slots; an item missing
         /// from content counts as nothing.
         /// </summary>
         public GearTypes GearOf(DynamicBuffer<EquipmentSlot> equipment, ref ContentBlob content)
@@ -32,24 +32,28 @@ namespace Pit.Sim.Skills
         public GearTypes GearOf(NativeArray<EquipmentSlot> equipment, ref ContentBlob content)
         {
             var layout = default(EquipmentLayout);
+            var mainHand = WeaponAt(equipment, layout.SlotOf(EquipmentSlotKind.MainHand), ref content);
+            var offHand = WeaponAt(equipment, layout.SlotOf(EquipmentSlotKind.OffHand), ref content);
             int armorItem = ItemAt(equipment, layout.SlotOf(EquipmentSlotKind.Armor), ref content);
             return new GearTypes
             {
-                Held = WeaponAt(equipment, layout.SlotOf(EquipmentSlotKind.MainHand), ref content) | WeaponAt(equipment, layout.SlotOf(EquipmentSlotKind.OffHand), ref content),
+                Held = mainHand | offHand,
+                IsPair = IsArm(mainHand) && IsArm(offHand),
                 Worn = armorItem >= 0 ? content.Items[armorItem].Armor : ArmorType.None,
             };
         }
 
-        /// <summary>No weapon types, or one of them held; and no armor types, or the worn one among them.</summary>
+        /// <summary>No weapon types, or one of them held, with NeedsPair one in each hand; and no armor types, or the worn one among them.</summary>
         public bool AreMet(ref SkillBlob skill, GearTypes gear)
         {
-            return IsWeaponMet(skill.Weapons, gear.Held) && IsArmorMet(skill.Armors, gear.Worn);
+            return IsWeaponMet(skill.Weapons, skill.NeedsPair, gear) && IsArmorMet(skill.Armors, gear.Worn);
         }
 
         /// <summary>The weapon half of <see cref="AreMet"/>, for a caller that tells it apart (the tooltip's line).</summary>
-        public bool IsWeaponMet(WeaponType needed, WeaponType held)
+        public bool IsWeaponMet(WeaponType needed, bool needsPair, GearTypes gear)
         {
-            return needed == WeaponType.None || (needed & held) != WeaponType.None;
+            bool isHeld = needed == WeaponType.None || (needed & gear.Held) != WeaponType.None;
+            return isHeld && (!needsPair || (gear.IsPair && (gear.Held & ~needed) == WeaponType.None));
         }
 
         /// <summary>The armor half of <see cref="AreMet"/>.</summary>
@@ -62,6 +66,12 @@ namespace Pit.Sim.Skills
         public bool IsBound(ref SkillBlob skill)
         {
             return skill.Weapons != WeaponType.None || skill.Armors != ArmorType.None;
+        }
+
+        /// <summary>A weapon to strike with, no shield.</summary>
+        private bool IsArm(WeaponType held)
+        {
+            return held != WeaponType.None && held != WeaponType.Shield;
         }
 
         private WeaponType WeaponAt(NativeArray<EquipmentSlot> equipment, int slot, ref ContentBlob content)

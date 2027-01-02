@@ -196,8 +196,13 @@ MonoBehaviour:
             - {fileID: -571037106, guid: dc1114e80edb1064e8cb215e253ceef3, type: 3}
             FramesPerSecond: 4
           Block:
-            Frames: []
-            FramesPerSecond: 8
+            Frames:
+            - {fileID: 721529280, guid: dc1114e80edb1064e8cb215e253ceef3, type: 3}
+            - {fileID: -1813950067, guid: dc1114e80edb1064e8cb215e253ceef3, type: 3}
+            - {fileID: 226577500, guid: dc1114e80edb1064e8cb215e253ceef3, type: 3}
+            - {fileID: -177174677, guid: dc1114e80edb1064e8cb215e253ceef3, type: 3}
+            - {fileID: -1410826872, guid: dc1114e80edb1064e8cb215e253ceef3, type: 3}
+            FramesPerSecond: 11
           Walk:
             Frames:
             - {fileID: 1473304050, guid: dc1114e80edb1064e8cb215e253ceef3, type: 3}
@@ -546,7 +551,7 @@ MonoBehaviour:
             Clip:
               Frames:
               - {fileID: 1479038232, guid: dc1114e80edb1064e8cb215e253ceef3, type: 3}
-              - {fileID: -1506099643, guid: dc1114e80edb1064e8cb215e253ceef3, type: 3}
+              - {fileID: -1813950067, guid: dc1114e80edb1064e8cb215e253ceef3, type: 3}
               - {fileID: -1844381867, guid: dc1114e80edb1064e8cb215e253ceef3, type: 3}
               - {fileID: -564946848, guid: dc1114e80edb1064e8cb215e253ceef3, type: 3}
               - {fileID: -564946848, guid: dc1114e80edb1064e8cb215e253ceef3, type: 3}
@@ -754,7 +759,7 @@ MonoBehaviour:
               - {fileID: 262905046, guid: dc1114e80edb1064e8cb215e253ceef3, type: 3}
               - {fileID: -1222259413, guid: dc1114e80edb1064e8cb215e253ceef3, type: 3}
               - {fileID: -1534366008, guid: dc1114e80edb1064e8cb215e253ceef3, type: 3}
-              - {fileID: -1506099643, guid: dc1114e80edb1064e8cb215e253ceef3, type: 3}
+              - {fileID: -1813950067, guid: dc1114e80edb1064e8cb215e253ceef3, type: 3}
               - {fileID: -345050221, guid: dc1114e80edb1064e8cb215e253ceef3, type: 3}
               FramesPerSecond: 10
             HitFrames: 

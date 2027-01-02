@@ -19,7 +19,7 @@ namespace Pit.UI.Inventory
     /// item's card, a right click puts gear on or takes it off, uses a consumable (<see cref="BagUse"/>) and opens the
     /// enhancement window for a scroll. A move of anything that changed since it was drawn does nothing. Only the targets the
     /// simulation would take a drag on are lit (out in a location another character's bag only while HandOverReach allows it
-    /// now, the off hand for a one-handed weapon only while the character may dual wield; a stash item lights the bag in the
+    /// now, the off hand for a one-handed weapon only while the character may pair it; a stash item lights the bag in the
     /// hub and never the equipment); a drop on another is sent too, so that the refusal says why. A Shift+click sends an item's
     /// whole stack to the stash, a worn one taken off into it, whether or not the stash window is open, while the character is
     /// in the hub.
@@ -52,6 +52,7 @@ namespace Pit.UI.Inventory
         // What was dragged last, and which slots it fits: every target is asked on every frame of a drag.
         private ContentId _fitItem;
         private EquipmentType _fitType;
+        private WeaponType _fitWeapon;
         // Whether another's item reaches this character, as of a giver, its container's kind and a tick.
         private bool _hasHandOver;
         private Entity _handOverGiver;
@@ -281,7 +282,7 @@ namespace Pit.UI.Inventory
         private bool MayHold(ContentId item, EquipmentSlotKind kind)
         {
             CacheType(item);
-            return kind != EquipmentSlotKind.OffHand || default(EquipmentFit).AreHandsValid(EquipmentType.None, WeaponType.None, _fitType, _items.Snapshot.Value.HandRights);
+            return kind != EquipmentSlotKind.OffHand || default(EquipmentFit).AreHandsValid(WeaponType.None, _fitWeapon, _items.Snapshot.Value.HandRights);
         }
 
         private void CacheType(ContentId item)
@@ -289,7 +290,7 @@ namespace Pit.UI.Inventory
             if (item != _fitItem)
             {
                 _fitItem = item;
-                _fitType = _assets.TryGetItem(item, out var asset) ? asset.Equipment : EquipmentType.None;
+                (_fitType, _fitWeapon) = _assets.TryGetItem(item, out var asset) ? (asset.Equipment, asset.Weapon) : (EquipmentType.None, WeaponType.None);
             }
         }
 

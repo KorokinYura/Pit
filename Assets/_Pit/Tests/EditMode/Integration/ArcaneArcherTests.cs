@@ -185,8 +185,6 @@ namespace Pit.Tests.Integration
         [Test]
         public void SavedAndLoaded_Same()
         {
-            var writer = new SaveWriter();
-            var serializer = new SaveSerializer();
             using var original = new SimTestWorld(new ShippedContent().Create(), decisions: false);
             var hired = HireArcher(original);
             original.SetLevel(hired, 5);
@@ -203,16 +201,11 @@ namespace Pit.Tests.Integration
             original.Equip(hired, BowContent.RuneBow, MainHand);
             original.Queue(new CompleteTrainingRequest());
             original.Tick(2);
-            var save = writer.Write(original.World);
-            string json = serializer.Serialize(save);
+            string json = original.WriteSave();
 
             using var sim = new SimTestWorld(new ShippedContent().Create(), decisions: false, ticks: 1);
-            var report = new SaveLoader().Load(sim.World, serializer.Deserialize(json));
 
-            Assert.That(report.Warnings, Is.Empty);
-            var again = writer.Write(sim.World);
-            again.NextPersistentId = save.NextPersistentId;
-            Assert.That(serializer.Serialize(again), Is.EqualTo(json));
+            sim.LoadAlike(json);
             sim.Tick(2);
             var loaded = sim.FindCharacter("archer");
             Assert.That(sim.EntityManager.GetComponentData<Character>(loaded).ClassId, Is.EqualTo(Id(ArcaneArcherContent.ArcaneArcher)));

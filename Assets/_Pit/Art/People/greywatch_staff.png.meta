@@ -790,8 +790,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_idle_0
       rect:
         serializedVersion: 2
-        x: 774
-        y: 44
+        x: 177
+        y: 17
         width: 31
         height: 21
       alignment: 9
@@ -812,8 +812,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_idle_1
       rect:
         serializedVersion: 2
-        x: 807
-        y: 44
+        x: 210
+        y: 17
         width: 31
         height: 21
       alignment: 9
@@ -834,8 +834,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_idle_2
       rect:
         serializedVersion: 2
-        x: 840
-        y: 44
+        x: 243
+        y: 17
         width: 31
         height: 21
       alignment: 9
@@ -856,8 +856,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_ready_0
       rect:
         serializedVersion: 2
-        x: 795
-        y: 76
+        x: 639
+        y: 49
         width: 24
         height: 31
       alignment: 9
@@ -878,8 +878,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_ready_1
       rect:
         serializedVersion: 2
-        x: 821
-        y: 76
+        x: 665
+        y: 49
         width: 24
         height: 31
       alignment: 9
@@ -900,8 +900,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_ready_2
       rect:
         serializedVersion: 2
-        x: 0
-        y: 35
+        x: 848
+        y: 50
         width: 24
         height: 30
       alignment: 9
@@ -922,8 +922,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_walk_0
       rect:
         serializedVersion: 2
-        x: 681
-        y: 75
+        x: 525
+        y: 48
         width: 25
         height: 32
       alignment: 9
@@ -944,8 +944,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_walk_1
       rect:
         serializedVersion: 2
-        x: 708
-        y: 76
+        x: 552
+        y: 49
         width: 28
         height: 31
       alignment: 9
@@ -966,8 +966,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_walk_2
       rect:
         serializedVersion: 2
-        x: 738
-        y: 76
+        x: 582
+        y: 49
         width: 28
         height: 31
       alignment: 9
@@ -988,8 +988,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_walk_3
       rect:
         serializedVersion: 2
-        x: 847
-        y: 76
+        x: 691
+        y: 49
         width: 24
         height: 31
       alignment: 9
@@ -1010,8 +1010,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_walk_4
       rect:
         serializedVersion: 2
-        x: 924
-        y: 76
+        x: 768
+        y: 49
         width: 21
         height: 31
       alignment: 9
@@ -1032,8 +1032,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_walk_5
       rect:
         serializedVersion: 2
-        x: 947
-        y: 76
+        x: 791
+        y: 49
         width: 21
         height: 31
       alignment: 9
@@ -1054,8 +1054,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_die_0
       rect:
         serializedVersion: 2
-        x: 139
-        y: 13
+        x: 394
+        y: 18
         width: 31
         height: 20
       alignment: 9
@@ -1076,8 +1076,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_die_1
       rect:
         serializedVersion: 2
-        x: 387
-        y: 16
+        x: 546
+        y: 21
         width: 40
         height: 17
       alignment: 9
@@ -1098,8 +1098,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_die_2
       rect:
         serializedVersion: 2
-        x: 235
-        y: 14
+        x: 427
+        y: 19
         width: 40
         height: 19
       alignment: 9
@@ -1120,8 +1120,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_die_3
       rect:
         serializedVersion: 2
-        x: 700
-        y: 44
+        x: 137
+        y: 17
         width: 38
         height: 21
       alignment: 9
@@ -1142,8 +1142,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_attack_0
       rect:
         serializedVersion: 2
-        x: 17
-        y: 67
+        x: 0
+        y: 40
         width: 14
         height: 40
       alignment: 9
@@ -1164,8 +1164,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_attack_1
       rect:
         serializedVersion: 2
-        x: 82
-        y: 68
+        x: 42
+        y: 41
         width: 18
         height: 39
       alignment: 9
@@ -1186,8 +1186,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_attack_2
       rect:
         serializedVersion: 2
-        x: 944
-        y: 22
+        x: 880
+        y: 27
         width: 41
         height: 11
       alignment: 9
@@ -1208,8 +1208,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_attack_3
       rect:
         serializedVersion: 2
-        x: 474
-        y: 40
+        x: 38
+        y: 13
         width: 35
         height: 25
       alignment: 9
@@ -1230,8 +1230,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_attack_4
       rect:
         serializedVersion: 2
-        x: 0
-        y: 13
+        x: 357
+        y: 18
         width: 35
         height: 20
       alignment: 9
@@ -1252,8 +1252,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_cast_0
       rect:
         serializedVersion: 2
-        x: 559
-        y: 70
+        x: 461
+        y: 43
         width: 14
         height: 37
       alignment: 9
@@ -1274,8 +1274,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_cast_1
       rect:
         serializedVersion: 2
-        x: 451
-        y: 69
+        x: 353
+        y: 42
         width: 14
         height: 38
       alignment: 9
@@ -1296,8 +1296,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_cast_2
       rect:
         serializedVersion: 2
-        x: 467
-        y: 69
+        x: 369
+        y: 42
         width: 12
         height: 38
       alignment: 9
@@ -1318,8 +1318,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_cast_3
       rect:
         serializedVersion: 2
-        x: 481
-        y: 69
+        x: 383
+        y: 42
         width: 12
         height: 38
       alignment: 9
@@ -1340,8 +1340,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_cast_4
       rect:
         serializedVersion: 2
-        x: 495
-        y: 69
+        x: 397
+        y: 42
         width: 12
         height: 38
       alignment: 9
@@ -1362,8 +1362,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_cast_5
       rect:
         serializedVersion: 2
-        x: 509
-        y: 69
+        x: 411
+        y: 42
         width: 12
         height: 38
       alignment: 9
@@ -1384,8 +1384,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_cast_6
       rect:
         serializedVersion: 2
-        x: 523
-        y: 69
+        x: 425
+        y: 42
         width: 12
         height: 38
       alignment: 9
@@ -1406,8 +1406,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_cast_7
       rect:
         serializedVersion: 2
-        x: 288
-        y: 68
+        x: 213
+        y: 41
         width: 11
         height: 39
       alignment: 9
@@ -1428,8 +1428,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_cast_8
       rect:
         serializedVersion: 2
-        x: 301
-        y: 68
+        x: 226
+        y: 41
         width: 11
         height: 39
       alignment: 9
@@ -1450,8 +1450,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_cast_9
       rect:
         serializedVersion: 2
-        x: 314
-        y: 68
+        x: 239
+        y: 41
         width: 11
         height: 39
       alignment: 9
@@ -1472,8 +1472,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_cast_10
       rect:
         serializedVersion: 2
-        x: 204
-        y: 68
+        x: 129
+        y: 41
         width: 12
         height: 39
       alignment: 9
@@ -1494,8 +1494,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_cast_11
       rect:
         serializedVersion: 2
-        x: 218
-        y: 68
+        x: 143
+        y: 41
         width: 12
         height: 39
       alignment: 9
@@ -1516,8 +1516,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_cast_12
       rect:
         serializedVersion: 2
-        x: 327
-        y: 68
+        x: 252
+        y: 41
         width: 11
         height: 39
       alignment: 9
@@ -1538,8 +1538,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_cast_13
       rect:
         serializedVersion: 2
-        x: 340
-        y: 68
+        x: 265
+        y: 41
         width: 11
         height: 39
       alignment: 9
@@ -1560,8 +1560,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_cast_14
       rect:
         serializedVersion: 2
-        x: 353
-        y: 68
+        x: 278
+        y: 41
         width: 11
         height: 39
       alignment: 9
@@ -1582,8 +1582,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_cast_15
       rect:
         serializedVersion: 2
-        x: 232
-        y: 68
+        x: 157
+        y: 41
         width: 12
         height: 39
       alignment: 9
@@ -1604,8 +1604,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_cast_16
       rect:
         serializedVersion: 2
-        x: 246
-        y: 68
+        x: 171
+        y: 41
         width: 12
         height: 39
       alignment: 9
@@ -1626,8 +1626,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_cast_17
       rect:
         serializedVersion: 2
-        x: 366
-        y: 68
+        x: 291
+        y: 41
         width: 11
         height: 39
       alignment: 9
@@ -1648,8 +1648,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_cast_18
       rect:
         serializedVersion: 2
-        x: 379
-        y: 68
+        x: 304
+        y: 41
         width: 11
         height: 39
       alignment: 9
@@ -1670,8 +1670,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_cast_19
       rect:
         serializedVersion: 2
-        x: 392
-        y: 68
+        x: 317
+        y: 41
         width: 11
         height: 39
       alignment: 9
@@ -1692,8 +1692,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_cast_20
       rect:
         serializedVersion: 2
-        x: 260
-        y: 68
+        x: 185
+        y: 41
         width: 12
         height: 39
       alignment: 9
@@ -1714,8 +1714,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_cast_21
       rect:
         serializedVersion: 2
-        x: 274
-        y: 68
+        x: 199
+        y: 41
         width: 12
         height: 39
       alignment: 9
@@ -1736,8 +1736,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_cast_22
       rect:
         serializedVersion: 2
-        x: 189
-        y: 68
+        x: 114
+        y: 41
         width: 13
         height: 39
       alignment: 9
@@ -1758,8 +1758,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_cast_23
       rect:
         serializedVersion: 2
-        x: 537
-        y: 70
+        x: 439
+        y: 43
         width: 20
         height: 37
       alignment: 9
@@ -1780,8 +1780,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_cast_24
       rect:
         serializedVersion: 2
-        x: 873
-        y: 45
+        x: 276
+        y: 18
         width: 39
         height: 20
       alignment: 9
@@ -1802,8 +1802,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_cast_25
       rect:
         serializedVersion: 2
-        x: 436
-        y: 40
+        x: 0
+        y: 13
         width: 36
         height: 25
       alignment: 9
@@ -1824,8 +1824,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_cast_26
       rect:
         serializedVersion: 2
-        x: 114
-        y: 37
+        x: 874
+        y: 52
         width: 31
         height: 28
       alignment: 9
@@ -1846,8 +1846,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_sweep_0
       rect:
         serializedVersion: 2
-        x: 643
-        y: 18
+        x: 718
+        y: 23
         width: 35
         height: 15
       alignment: 9
@@ -1868,8 +1868,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_sweep_1
       rect:
         serializedVersion: 2
-        x: 429
-        y: 17
+        x: 588
+        y: 22
         width: 40
         height: 16
       alignment: 9
@@ -1890,8 +1890,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_sweep_2
       rect:
         serializedVersion: 2
-        x: 738
-        y: 20
+        x: 797
+        y: 25
         width: 41
         height: 13
       alignment: 9
@@ -1912,8 +1912,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_sweep_3
       rect:
         serializedVersion: 2
-        x: 350
-        y: 38
+        x: 907
+        y: 53
         width: 30
         height: 27
       alignment: 9
@@ -1934,8 +1934,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_sweep_4
       rect:
         serializedVersion: 2
-        x: 511
-        y: 40
+        x: 75
+        y: 13
         width: 29
         height: 25
       alignment: 9
@@ -1956,8 +1956,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_sweep_5
       rect:
         serializedVersion: 2
-        x: 696
-        y: 19
+        x: 755
+        y: 24
         width: 40
         height: 14
       alignment: 9
@@ -1978,8 +1978,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_sweep_6
       rect:
         serializedVersion: 2
-        x: 559
-        y: 18
+        x: 676
+        y: 23
         width: 40
         height: 15
       alignment: 9
@@ -2000,8 +2000,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_sweep_7
       rect:
         serializedVersion: 2
-        x: 542
-        y: 40
+        x: 106
+        y: 13
         width: 29
         height: 25
       alignment: 9
@@ -2022,7 +2022,7 @@ TextureImporter:
       name: greywatch_staff_one_handed_spin_0
       rect:
         serializedVersion: 2
-        x: 164
+        x: 41
         y: 0
         width: 34
         height: 11
@@ -2044,8 +2044,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_spin_1
       rect:
         serializedVersion: 2
-        x: 513
-        y: 17
+        x: 630
+        y: 22
         width: 31
         height: 16
       alignment: 9
@@ -2066,8 +2066,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_spin_2
       rect:
         serializedVersion: 2
-        x: 929
-        y: 21
+        x: 865
+        y: 26
         width: 13
         height: 12
       alignment: 9
@@ -2088,8 +2088,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_spin_3
       rect:
         serializedVersion: 2
-        x: 904
-        y: 21
+        x: 840
+        y: 26
         width: 23
         height: 12
       alignment: 9
@@ -2110,8 +2110,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_spin_4
       rect:
         serializedVersion: 2
-        x: 546
-        y: 17
+        x: 663
+        y: 22
         width: 11
         height: 16
       alignment: 9
@@ -2132,7 +2132,7 @@ TextureImporter:
       name: greywatch_staff_one_handed_spin_5
       rect:
         serializedVersion: 2
-        x: 86
+        x: 0
         y: 0
         width: 39
         height: 11
@@ -2154,8 +2154,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_spin_6
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
+        x: 923
+        y: 27
         width: 41
         height: 11
       alignment: 9
@@ -2176,8 +2176,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_heavy_0
       rect:
         serializedVersion: 2
-        x: 102
-        y: 68
+        x: 62
+        y: 41
         width: 16
         height: 39
       alignment: 9
@@ -2198,8 +2198,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_heavy_1
       rect:
         serializedVersion: 2
-        x: 405
-        y: 69
+        x: 330
+        y: 42
         width: 21
         height: 38
       alignment: 9
@@ -2220,8 +2220,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_heavy_2
       rect:
         serializedVersion: 2
-        x: 988
-        y: 77
+        x: 814
+        y: 50
         width: 32
         height: 30
       alignment: 9
@@ -2242,8 +2242,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_heavy_3
       rect:
         serializedVersion: 2
-        x: 43
-        y: 0
+        x: 966
+        y: 27
         width: 41
         height: 11
       alignment: 9
@@ -2264,8 +2264,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_heavy_4
       rect:
         serializedVersion: 2
-        x: 955
-        y: 45
+        x: 317
+        y: 18
         width: 38
         height: 20
       alignment: 9
@@ -2286,8 +2286,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_heavy_5
       rect:
         serializedVersion: 2
-        x: 277
-        y: 14
+        x: 469
+        y: 19
         width: 33
         height: 19
       alignment: 9
@@ -2308,8 +2308,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_double_4
       rect:
         serializedVersion: 2
-        x: 601
-        y: 72
+        x: 503
+        y: 45
         width: 20
         height: 35
       alignment: 9
@@ -2330,8 +2330,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_double_5
       rect:
         serializedVersion: 2
-        x: 345
-        y: 15
+        x: 504
+        y: 20
         width: 40
         height: 18
       alignment: 9
@@ -2352,8 +2352,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_double_6
       rect:
         serializedVersion: 2
-        x: 575
-        y: 71
+        x: 477
+        y: 44
         width: 24
         height: 36
       alignment: 9
@@ -2374,8 +2374,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_double_7
       rect:
         serializedVersion: 2
-        x: 382
-        y: 38
+        x: 939
+        y: 53
         width: 27
         height: 27
       alignment: 9
@@ -2396,8 +2396,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_shout_0
       rect:
         serializedVersion: 2
-        x: 873
-        y: 76
+        x: 717
+        y: 49
         width: 24
         height: 31
       alignment: 9
@@ -2418,8 +2418,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_shout_1
       rect:
         serializedVersion: 2
-        x: 138
-        y: 68
+        x: 80
+        y: 41
         width: 15
         height: 39
       alignment: 9
@@ -2440,8 +2440,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_shout_2
       rect:
         serializedVersion: 2
-        x: 33
-        y: 67
+        x: 16
+        y: 40
         width: 11
         height: 40
       alignment: 9
@@ -2462,8 +2462,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_shout_3
       rect:
         serializedVersion: 2
-        x: 46
-        y: 67
+        x: 29
+        y: 40
         width: 11
         height: 40
       alignment: 9
@@ -2484,8 +2484,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_shout_4
       rect:
         serializedVersion: 2
-        x: 155
-        y: 68
+        x: 97
+        y: 41
         width: 15
         height: 39
       alignment: 9
@@ -2503,847 +2503,11 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: greywatch_staff_dual_idle_0
-      rect:
-        serializedVersion: 2
-        x: 37
-        y: 13
-        width: 32
-        height: 20
-      alignment: 9
-      pivot: {x: -0.1875, y: 0.05}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: fac4a25832dfaa044bfbc977edd49df9
-      internalID: -989270598
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: greywatch_staff_dual_idle_1
-      rect:
-        serializedVersion: 2
-        x: 71
-        y: 13
-        width: 32
-        height: 20
-      alignment: 9
-      pivot: {x: -0.1875, y: 0.05}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 56a661a78ad293648851842385aed9e2
-      internalID: -1217809279
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: greywatch_staff_dual_idle_2
-      rect:
-        serializedVersion: 2
-        x: 740
-        y: 44
-        width: 32
-        height: 21
-      alignment: 9
-      pivot: {x: -0.1875, y: 0.0952381}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: b160e13f0d662c4448fbe7a1adb42aa1
-      internalID: 1429686337
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: greywatch_staff_dual_ready_0
-      rect:
-        serializedVersion: 2
-        x: 56
-        y: 36
-        width: 27
-        height: 29
-      alignment: 9
-      pivot: {x: -0.25925925, y: -0.13793103}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 012e710cf8612fd46960e54877334422
-      internalID: -1546924554
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: greywatch_staff_dual_ready_1
-      rect:
-        serializedVersion: 2
-        x: 243
-        y: 37
-        width: 27
-        height: 28
-      alignment: 9
-      pivot: {x: -0.25925925, y: -0.14285715}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: d97771ec831273d4592816e1be4c9ae6
-      internalID: -475497069
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: greywatch_staff_dual_ready_2
-      rect:
-        serializedVersion: 2
-        x: 26
-        y: 36
-        width: 28
-        height: 29
-      alignment: 9
-      pivot: {x: -0.21428572, y: -0.10344828}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 8560eaf9c45a9cd47a7b01bc5f0741c4
-      internalID: 1171039314
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: greywatch_staff_dual_walk_0
-      rect:
-        serializedVersion: 2
-        x: 85
-        y: 36
-        width: 27
-        height: 29
-      alignment: 9
-      pivot: {x: -0.25925925, y: -0.13793103}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 17062bc8ae5c09c4bb14266fbb31b3d1
-      internalID: 1190144811
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: greywatch_staff_dual_walk_1
-      rect:
-        serializedVersion: 2
-        x: 147
-        y: 37
-        width: 31
-        height: 28
-      alignment: 9
-      pivot: {x: -0.16129032, y: -0.10714286}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: a2ea7caa695593f4293f84b070bf98c7
-      internalID: 78925625
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: greywatch_staff_dual_walk_2
-      rect:
-        serializedVersion: 2
-        x: 180
-        y: 37
-        width: 31
-        height: 28
-      alignment: 9
-      pivot: {x: -0.16129032, y: -0.10714286}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 67a9ebb17e461c9459318426cc79a155
-      internalID: -1025184036
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: greywatch_staff_dual_walk_3
-      rect:
-        serializedVersion: 2
-        x: 272
-        y: 37
-        width: 26
-        height: 28
-      alignment: 9
-      pivot: {x: -0.30769232, y: -0.17857143}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 112e15b297b3e41428aeab35ad874ea1
-      internalID: -788247164
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: greywatch_staff_dual_walk_4
-      rect:
-        serializedVersion: 2
-        x: 300
-        y: 37
-        width: 23
-        height: 28
-      alignment: 9
-      pivot: {x: -0.3478261, y: -0.21428572}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 6e218b6824d6a184695e35afa6ad83f8
-      internalID: 206281480
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: greywatch_staff_dual_walk_5
-      rect:
-        serializedVersion: 2
-        x: 325
-        y: 37
-        width: 23
-        height: 28
-      alignment: 9
-      pivot: {x: -0.3478261, y: -0.21428572}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 76ff65cb9485a0443ba173d8c1351ae2
-      internalID: 715102777
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: greywatch_staff_dual_die_0
-      rect:
-        serializedVersion: 2
-        x: 105
-        y: 13
-        width: 32
-        height: 20
-      alignment: 9
-      pivot: {x: -0.15625, y: 0.2}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 49b70ffe942e5de45b708ee96e2068e6
-      internalID: 75622474
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: greywatch_staff_dual_attack_0
-      rect:
-        serializedVersion: 2
-        x: 172
-        y: 68
-        width: 15
-        height: 39
-      alignment: 9
-      pivot: {x: -0.33333334, y: -0.46153846}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 1590cdd41ed250d43b913fbd94535562
-      internalID: -1218430918
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: greywatch_staff_dual_attack_1
-      rect:
-        serializedVersion: 2
-        x: 822
-        y: 21
-        width: 41
-        height: 12
-      alignment: 9
-      pivot: {x: -0.24390244, y: -1.25}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 0f1fa5f09b0804e44ac599a3a1548c41
-      internalID: -1963317241
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: greywatch_staff_dual_attack_2
-      rect:
-        serializedVersion: 2
-        x: 601
-        y: 42
-        width: 37
-        height: 23
-      alignment: 9
-      pivot: {x: -0.21621622, y: 0.04347826}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 723472cab0cf78343827434008efa1d5
-      internalID: 2098423703
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: greywatch_staff_dual_attack_3
-      rect:
-        serializedVersion: 2
-        x: 312
-        y: 14
-        width: 31
-        height: 19
-      alignment: 9
-      pivot: {x: -0.19354838, y: -0.10526316}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: f993592623e60b648a76f0de0beefd48
-      internalID: 1074175601
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: greywatch_staff_dual_attack_4
-      rect:
-        serializedVersion: 2
-        x: 204
-        y: 13
-        width: 29
-        height: 20
-      alignment: 9
-      pivot: {x: -0.1724138, y: -0.6}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 34161504133e7d94882198a21f74ddaf
-      internalID: -762741073
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: greywatch_staff_dual_attack_5
-      rect:
-        serializedVersion: 2
-        x: 671
-        y: 42
-        width: 27
-        height: 23
-      alignment: 9
-      pivot: {x: -0.22222222, y: -0.47826087}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: c5bb7f2aea2984f41afd70139cc1fd49
-      internalID: 1305070134
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: greywatch_staff_dual_attack_6
-      rect:
-        serializedVersion: 2
-        x: 573
-        y: 40
-        width: 26
-        height: 25
-      alignment: 9
-      pivot: {x: -0.30769232, y: -0.32}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 6a525a22887cfba43954b97691f2afce
-      internalID: 193753472
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: greywatch_staff_dual_spin_0
-      rect:
-        serializedVersion: 2
-        x: 127
-        y: 0
-        width: 35
-        height: 11
-      alignment: 9
-      pivot: {x: -0.14285715, y: -1.0909091}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: a1f8d00c13883db40a0a2c39d0a74eb1
-      internalID: -1128282506
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: greywatch_staff_dual_spin_1
-      rect:
-        serializedVersion: 2
-        x: 172
-        y: 13
-        width: 30
-        height: 20
-      alignment: 9
-      pivot: {x: -0.2, y: -0.95}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 4f881e59b9a863c4b89c85b6a06b9ea5
-      internalID: -1194990446
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: greywatch_staff_dual_spin_2
-      rect:
-        serializedVersion: 2
-        x: 680
-        y: 18
-        width: 14
-        height: 15
-      alignment: 9
-      pivot: {x: 1.7857143, y: -1.8}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 7d192455bd682f344afa161c8a8df131
-      internalID: -1830432276
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: greywatch_staff_dual_spin_3
-      rect:
-        serializedVersion: 2
-        x: 865
-        y: 21
-        width: 37
-        height: 12
-      alignment: 9
-      pivot: {x: 1.1891892, y: -1.1666666}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 114ff6111fdde434583040aae678edca
-      internalID: 443057419
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: greywatch_staff_dual_spin_4
-      rect:
-        serializedVersion: 2
-        x: 200
-        y: 0
-        width: 13
-        height: 11
-      alignment: 9
-      pivot: {x: 0.15384616, y: -0.72727275}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 1a62503043f2e7c43a0af6b67ff1964b
-      internalID: -1096218023
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: greywatch_staff_dual_spin_5
-      rect:
-        serializedVersion: 2
-        x: 781
-        y: 20
-        width: 39
-        height: 13
-      alignment: 9
-      pivot: {x: -0.15384616, y: -1.0769231}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 281b57dfbca0ff644bdd624612fa891e
-      internalID: -1881449292
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: greywatch_staff_dual_spin_6
-      rect:
-        serializedVersion: 2
-        x: 601
-        y: 18
-        width: 40
-        height: 15
-      alignment: 9
-      pivot: {x: -0.175, y: -1.0666667}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 4d31f1c2b96c16c4ea78956120f4ceda
-      internalID: -942214053
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: greywatch_staff_dual_heavy_0
-      rect:
-        serializedVersion: 2
-        x: 120
-        y: 68
-        width: 16
-        height: 39
-      alignment: 9
-      pivot: {x: -0.625, y: -0.30769232}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: e5b34a71ca0aa5540a48aa9f0df2aae7
-      internalID: -290139382
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: greywatch_staff_dual_heavy_1
-      rect:
-        serializedVersion: 2
-        x: 0
-        y: 67
-        width: 15
-        height: 40
-      alignment: 9
-      pivot: {x: -0.26666668, y: -0.525}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 6547e3490a420c648bf2a939d0bd0ff5
-      internalID: 1704432075
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: greywatch_staff_dual_heavy_2
-      rect:
-        serializedVersion: 2
-        x: 59
-        y: 68
-        width: 21
-        height: 39
-      alignment: 9
-      pivot: {x: 0, y: -0.5897436}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: cce9686c46fd24748b3455b5b4034ace
-      internalID: 821657771
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: greywatch_staff_dual_heavy_3
-      rect:
-        serializedVersion: 2
-        x: 471
-        y: 17
-        width: 40
-        height: 16
-      alignment: 9
-      pivot: {x: -0.275, y: -0.9375}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: c10ad28ce4bab4f4b93cda3cc44267fe
-      internalID: -524207519
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: greywatch_staff_dual_heavy_4
-      rect:
-        serializedVersion: 2
-        x: 914
-        y: 45
-        width: 39
-        height: 20
-      alignment: 9
-      pivot: {x: -0.23076923, y: 0.05}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 4eaaaf46a31f52a48a3d3146d40e6e83
-      internalID: -1523542229
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: greywatch_staff_dual_heavy_5
-      rect:
-        serializedVersion: 2
-        x: 640
-        y: 42
-        width: 29
-        height: 23
-      alignment: 9
-      pivot: {x: -0.27586207, y: -0.3478261}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: e6651781afbbeb74bbd46e44f58f2de2
-      internalID: 1383756740
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: greywatch_staff_dual_double_3
-      rect:
-        serializedVersion: 2
-        x: 623
-        y: 73
-        width: 29
-        height: 34
-      alignment: 9
-      pivot: {x: -0.41379312, y: -0.32352942}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 9eed757da9dac64468901bb61344fbf5
-      internalID: 1076345968
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: greywatch_staff_dual_double_4
-      rect:
-        serializedVersion: 2
-        x: 970
-        y: 76
-        width: 16
-        height: 31
-      alignment: 9
-      pivot: {x: -0.5, y: -0.48387095}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 5160c88fb3e750a439342deacb2c97f4
-      internalID: 1672285505
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: greywatch_staff_dual_double_5
-      rect:
-        serializedVersion: 2
-        x: 428
-        y: 69
-        width: 21
-        height: 38
-      alignment: 9
-      pivot: {x: -0.14285715, y: -0.13157895}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 89e3bf4bc2ae3f34f97fe0c84f751e10
-      internalID: 431961899
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: greywatch_staff_dual_double_6
-      rect:
-        serializedVersion: 2
-        x: 654
-        y: 73
-        width: 25
-        height: 34
-      alignment: 9
-      pivot: {x: -0.04, y: -0.14705883}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 6ef20dc04010d1645916b6ccba92cc9a
-      internalID: 1640861920
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: greywatch_staff_dual_shout_0
-      rect:
-        serializedVersion: 2
-        x: 213
-        y: 37
-        width: 28
-        height: 28
-      alignment: 9
-      pivot: {x: -0.21428572, y: -0.10714286}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 8f6c4754a11416947826803328e7f410
-      internalID: -546603909
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: greywatch_staff_one_handed_block_0
       rect:
         serializedVersion: 2
-        x: 768
-        y: 76
+        x: 612
+        y: 49
         width: 25
         height: 31
       alignment: 9
@@ -3364,8 +2528,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_block_1
       rect:
         serializedVersion: 2
-        x: 411
-        y: 38
+        x: 968
+        y: 53
         width: 23
         height: 27
       alignment: 9
@@ -3386,8 +2550,8 @@ TextureImporter:
       name: greywatch_staff_one_handed_block_2
       rect:
         serializedVersion: 2
-        x: 899
-        y: 76
+        x: 743
+        y: 49
         width: 23
         height: 31
       alignment: 9
@@ -3418,44 +2582,6 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      greywatch_staff_dual_attack_0: -1218430918
-      greywatch_staff_dual_attack_1: -1963317241
-      greywatch_staff_dual_attack_2: 2098423703
-      greywatch_staff_dual_attack_3: 1074175601
-      greywatch_staff_dual_attack_4: -762741073
-      greywatch_staff_dual_attack_5: 1305070134
-      greywatch_staff_dual_attack_6: 193753472
-      greywatch_staff_dual_die_0: 75622474
-      greywatch_staff_dual_double_3: 1076345968
-      greywatch_staff_dual_double_4: 1672285505
-      greywatch_staff_dual_double_5: 431961899
-      greywatch_staff_dual_double_6: 1640861920
-      greywatch_staff_dual_heavy_0: -290139382
-      greywatch_staff_dual_heavy_1: 1704432075
-      greywatch_staff_dual_heavy_2: 821657771
-      greywatch_staff_dual_heavy_3: -524207519
-      greywatch_staff_dual_heavy_4: -1523542229
-      greywatch_staff_dual_heavy_5: 1383756740
-      greywatch_staff_dual_idle_0: -989270598
-      greywatch_staff_dual_idle_1: -1217809279
-      greywatch_staff_dual_idle_2: 1429686337
-      greywatch_staff_dual_ready_0: -1546924554
-      greywatch_staff_dual_ready_1: -475497069
-      greywatch_staff_dual_ready_2: 1171039314
-      greywatch_staff_dual_shout_0: -546603909
-      greywatch_staff_dual_spin_0: -1128282506
-      greywatch_staff_dual_spin_1: -1194990446
-      greywatch_staff_dual_spin_2: -1830432276
-      greywatch_staff_dual_spin_3: 443057419
-      greywatch_staff_dual_spin_4: -1096218023
-      greywatch_staff_dual_spin_5: -1881449292
-      greywatch_staff_dual_spin_6: -942214053
-      greywatch_staff_dual_walk_0: 1190144811
-      greywatch_staff_dual_walk_1: 78925625
-      greywatch_staff_dual_walk_2: -1025184036
-      greywatch_staff_dual_walk_3: -788247164
-      greywatch_staff_dual_walk_4: 206281480
-      greywatch_staff_dual_walk_5: 715102777
       greywatch_staff_one_handed_attack_0: -1835116035
       greywatch_staff_one_handed_attack_1: 64652552
       greywatch_staff_one_handed_attack_2: 395800072

@@ -315,18 +315,42 @@ namespace Pit.Tests.Authoring
             Assert.That(() => new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { shot }), Throws.ArgumentException.With.Message.Contains("'shoot'").And.Message.Contains("ProjectileClip"));
         }
 
-        /// <summary>Only a projectile's hit plays it.</summary>
+        /// <summary>Only a hit on one enemy that does damage plays them, a blow's as a shot's.</summary>
         [Test]
-        public void Convert_HitClipWithoutProjectileSpeed_Throws()
+        public void Convert_ClipsOfAHitWithoutSuchAHit_Throws([Values] bool isAtTheFeet, [Values("on the user", "an area", "no damage")] string flaw)
         {
             var sprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Pit/Art/Projectiles/arrow.png");
             var jab = Create<SkillAsset>("jab");
-            (jab.ProjectileSpeed, jab.ProjectileClip.Frames, jab.HitClip.Frames) = (12f, new[] { sprite }, new[] { sprite });
-            Assert.That(() => new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { jab }), Throws.Nothing, "precondition: a shot may have one");
+            (jab.ProjectileClip.Frames, jab.DamagePercent) = (new[] { sprite }, 100);
+            (jab.HitClip.Frames, jab.StruckClip.Ground) = isAtTheFeet ? (new Sprite[0], new[] { sprite }) : (new[] { sprite }, new Sprite[0]);
+            foreach (float projectileSpeed in new[] { 12f, 0f })
+            {
+                jab.ProjectileSpeed = projectileSpeed;
+                Assert.That(() => new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { jab }), Throws.Nothing, "precondition: a shot and a blow may have one");
+            }
 
-            jab.ProjectileSpeed = 0f;
+            (jab.Target, jab.AreaRadius, jab.DamagePercent) = flaw switch
+            {
+                "on the user" => (SkillTarget.Self, 0f, 100),
+                "an area" => (SkillTarget.Enemy, 2f, 100),
+                _ => (SkillTarget.Enemy, 0f, 0),
+            };
 
-            Assert.That(() => new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { jab }), Throws.ArgumentException.With.Message.Contains("'jab'").And.Message.Contains("HitClip"));
+            Assert.That(() => new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { jab }), Throws.ArgumentException.With.Message.Contains("'jab'").And.Message.Contains(isAtTheFeet ? "StruckClip" : "HitClip"));
+        }
+
+        /// <summary>The magic part alone is damage too, and a strip alone is a clip.</summary>
+        [Test]
+        public void Convert_StruckClipOfAMagicBlow_Passes()
+        {
+            var sprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Pit/Art/Projectiles/arrow.png");
+            var jab = Create<SkillAsset>("jab");
+            (jab.MagicDamagePercent, jab.StruckClip.Strips) = (100, new[] { new AreaStrip { Frames = new[] { sprite } } });
+            Assert.That(() => new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { jab }), Throws.Nothing);
+
+            jab.MagicDamagePercent = 0;
+
+            Assert.That(() => new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { jab }), Throws.ArgumentException.With.Message.Contains("StruckClip"));
         }
 
         /// <summary>Only an area that lands at the impact around a target falls anywhere: a shot's bursts later, and one around the user goes with it.</summary>
@@ -833,8 +857,9 @@ namespace Pit.Tests.Authoring
             toughness.IsPassive = true;
             toughness.PassiveModifiers.Add(new StatModifierEntry { Stat = StatType.MaxHp, Percent = 10 });
             toughness.InventorySlotBonus = 5;
-            toughness.AllowsDualWield = true;
+            toughness.PairedWeapons = WeaponType.OneHandedSword | WeaponType.OneHandedAxe;
             toughness.ShieldBeside = WeaponType.Spear;
+            (toughness.NeedsPair, toughness.ParryChancePermille, toughness.CounterChancePermille) = (true, 150, 500);
             var book = Create<ItemAsset>("toughness_book");
             book.Kind = ItemKind.SkillBook;
             book.Rarity = ItemRarity.Epic;
@@ -856,8 +881,9 @@ namespace Pit.Tests.Authoring
             Assert.That(passive.PassiveModifiers[0].Stat, Is.EqualTo(StatType.MaxHp));
             Assert.That(passive.PassiveModifiers[0].Percent, Is.EqualTo(10));
             Assert.That(passive.InventorySlotBonus, Is.EqualTo(5));
-            Assert.That(passive.AllowsDualWield, Is.True);
+            Assert.That(passive.PairedWeapons, Is.EqualTo(WeaponType.OneHandedSword | WeaponType.OneHandedAxe));
             Assert.That(passive.ShieldBeside, Is.EqualTo(WeaponType.Spear));
+            Assert.That((passive.NeedsPair, passive.ParryChancePermille, passive.CounterChancePermille), Is.EqualTo((true, 150, 500)));
             Assert.That(content.Items[0].Rarity, Is.EqualTo(ItemRarity.Epic));
         }
 
@@ -1356,7 +1382,7 @@ namespace Pit.Tests.Authoring
                 Assert.That(content.FindRecipe(new ContentId("long_sword")), Is.GreaterThanOrEqualTo(0));
                 Assert.That(content.Quests[content.FindQuest(new ContentId("king_slayer"))].RequiredQuestId, Is.EqualTo(new ContentId("rat_hunt")));
                 Assert.That(content.Skills[content.FindSkill(new ContentId("drink_bandage"))].AtLevel(1).HealAmount, Is.EqualTo(PointReads.Hundredths(30)));
-                Assert.That(content.Classes[content.FindClass(new ContentId("warrior"))].Learnable.Length, Is.EqualTo(12), "pack_mule, toughness, whirlwind, second_wind, dual_wield, berserker_stance, guard_stance, blade_storm, cleave, battle_cry, second_spin, charge");
+                Assert.That(content.Classes[content.FindClass(new ContentId("warrior"))].Learnable.Length, Is.EqualTo(14), "pack_mule, toughness, whirlwind, second_wind, dual_wield, berserker_stance, guard_stance, blade_storm, cleave, battle_cry, second_spin, charge, rend, parry");
                 int chanceTableLength = configObject.AddComponent<SimConfigAuthoring>().EnhanceSuccessChancePermille.Length;
                 for (int i = 0; i < content.Items.Length; i++)
                 {

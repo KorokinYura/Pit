@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using Pit.Save;
 using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
@@ -596,6 +597,24 @@ namespace Pit.Tests.Support
             Request(new ApplyEffectRequest { Target = target, EffectId = new ContentId(effectKey), ChancePermille = 1000, Level = 1, PowerPercent = 100 });
         }
 
+        /// <summary>The save the game would write now, as the text of its file.</summary>
+        public string WriteSave()
+        {
+            return new SaveSerializer().Serialize(new SaveWriter().Write(World));
+        }
+
+        /// <summary>Loads that save into this new world: nothing to warn about, and written again it is the same but for the next id to give.</summary>
+        public void LoadAlike(string json)
+        {
+            var serializer = new SaveSerializer();
+            var report = new SaveLoader().Load(World, serializer.Deserialize(json));
+
+            NUnit.Framework.Assert.That(report.Warnings, NUnit.Framework.Is.Empty);
+            var again = new SaveWriter().Write(World);
+            again.NextPersistentId = serializer.Deserialize(json).NextPersistentId;
+            NUnit.Framework.Assert.That(serializer.Serialize(again), NUnit.Framework.Is.EqualTo(json));
+        }
+
         /// <summary>
         /// The skills the unit swings over so many ticks, in their order; one of several hits once for each hit. A test failure
         /// when it tries one whose requirements it doesn't meet.
@@ -882,10 +901,10 @@ namespace Pit.Tests.Support
         /// <summary>Requests damage for the next tick, as an attack or effect would.</summary>
         /// <param name="amount">In whole points.</param>
         /// <param name="shotWay">The way the projectile that lands it flew, zero when it never moved; null for a blow.</param>
-        public void RequestDamage(Entity target, int amount, bool isCritical = false, Entity source = default, ContentId effectId = default, float2? shotWay = null, ContentId skillId = default, bool isBlocked = false)
+        public void RequestDamage(Entity target, int amount, bool isCritical = false, Entity source = default, ContentId effectId = default, float2? shotWay = null, ContentId skillId = default, bool isBlocked = false, bool isParried = false)
         {
             var request = EntityManager.CreateEntity();
-            EntityManager.AddComponentData(request, new DamageRequest { Target = target, Source = source, Amount = PointReads.Hundredths(amount), IsCritical = isCritical, IsBlocked = isBlocked, EffectId = effectId, SkillId = skillId, IsShot = shotWay.HasValue, ShotWay = shotWay.GetValueOrDefault() });
+            EntityManager.AddComponentData(request, new DamageRequest { Target = target, Source = source, Amount = PointReads.Hundredths(amount), IsCritical = isCritical, IsBlocked = isBlocked, IsParried = isParried, EffectId = effectId, SkillId = skillId, IsShot = shotWay.HasValue, ShotWay = shotWay.GetValueOrDefault() });
         }
 
         /// <summary>Requests a heal for the next tick, as a heal skill would.</summary>

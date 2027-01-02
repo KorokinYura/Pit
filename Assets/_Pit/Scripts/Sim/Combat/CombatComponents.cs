@@ -16,6 +16,8 @@ namespace Pit.Sim.Combat
         public bool IsCritical;
         /// <summary>A shield took a part of it (SkillHits); damage over time is never blocked.</summary>
         public bool IsBlocked;
+        /// <summary>Two swords parried the whole hit (SkillHits): <see cref="Amount"/> is 0 and nothing else of the hit is requested.</summary>
+        public bool IsParried;
         /// <summary>The effect whose damage over time this is (EffectTickSystem); none for a blow.</summary>
         public ContentId EffectId;
         /// <summary>The skill that hit, a basic attack too; none for damage over time. For what draws the hit: no rule reads it.</summary>
@@ -146,6 +148,8 @@ namespace Pit.Sim.Combat
         public bool IsCritical;
         /// <summary>A shield took a part of it (<see cref="DamageRequest.IsBlocked"/>).</summary>
         public bool IsBlocked;
+        /// <summary>The whole hit was parried: the only hit with an <see cref="Amount"/> of 0 (<see cref="DamageRequest.IsParried"/>).</summary>
+        public bool IsParried;
         /// <summary>The effect whose damage over time this is (EffectTickSystem); none for a blow.</summary>
         public ContentId EffectId;
         /// <summary>The skill that hit (<see cref="DamageRequest.SkillId"/>).</summary>

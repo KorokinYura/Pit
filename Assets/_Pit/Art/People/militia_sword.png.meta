@@ -658,7 +658,7 @@ TextureImporter:
       name: militia_sword_one_handed_idle_0
       rect:
         serializedVersion: 2
-        x: 300
+        x: 393
         y: 17
         width: 24
         height: 14
@@ -680,7 +680,7 @@ TextureImporter:
       name: militia_sword_one_handed_idle_1
       rect:
         serializedVersion: 2
-        x: 164
+        x: 232
         y: 16
         width: 23
         height: 15
@@ -702,7 +702,7 @@ TextureImporter:
       name: militia_sword_one_handed_idle_2
       rect:
         serializedVersion: 2
-        x: 326
+        x: 419
         y: 17
         width: 24
         height: 14
@@ -724,7 +724,7 @@ TextureImporter:
       name: militia_sword_one_handed_ready_0
       rect:
         serializedVersion: 2
-        x: 858
+        x: 902
         y: 39
         width: 17
         height: 20
@@ -746,7 +746,7 @@ TextureImporter:
       name: militia_sword_one_handed_ready_1
       rect:
         serializedVersion: 2
-        x: 637
+        x: 681
         y: 38
         width: 17
         height: 21
@@ -768,7 +768,7 @@ TextureImporter:
       name: militia_sword_one_handed_ready_2
       rect:
         serializedVersion: 2
-        x: 877
+        x: 921
         y: 39
         width: 17
         height: 20
@@ -790,7 +790,7 @@ TextureImporter:
       name: militia_sword_one_handed_walk_0
       rect:
         serializedVersion: 2
-        x: 656
+        x: 700
         y: 38
         width: 17
         height: 21
@@ -812,7 +812,7 @@ TextureImporter:
       name: militia_sword_one_handed_walk_1
       rect:
         serializedVersion: 2
-        x: 774
+        x: 818
         y: 39
         width: 19
         height: 20
@@ -834,7 +834,7 @@ TextureImporter:
       name: militia_sword_one_handed_walk_4
       rect:
         serializedVersion: 2
-        x: 543
+        x: 587
         y: 37
         width: 16
         height: 22
@@ -856,7 +856,7 @@ TextureImporter:
       name: militia_sword_one_handed_walk_5
       rect:
         serializedVersion: 2
-        x: 561
+        x: 605
         y: 37
         width: 16
         height: 22
@@ -878,7 +878,7 @@ TextureImporter:
       name: militia_sword_one_handed_die_0
       rect:
         serializedVersion: 2
-        x: 352
+        x: 445
         y: 17
         width: 24
         height: 14
@@ -900,7 +900,7 @@ TextureImporter:
       name: militia_sword_one_handed_die_1
       rect:
         serializedVersion: 2
-        x: 666
+        x: 759
         y: 19
         width: 26
         height: 12
@@ -922,7 +922,7 @@ TextureImporter:
       name: militia_sword_one_handed_die_2
       rect:
         serializedVersion: 2
-        x: 559
+        x: 652
         y: 18
         width: 25
         height: 13
@@ -944,7 +944,7 @@ TextureImporter:
       name: militia_sword_one_handed_die_3
       rect:
         serializedVersion: 2
-        x: 378
+        x: 471
         y: 17
         width: 24
         height: 14
@@ -966,7 +966,7 @@ TextureImporter:
       name: militia_sword_one_handed_attack_0
       rect:
         serializedVersion: 2
-        x: 380
+        x: 408
         y: 35
         width: 11
         height: 24
@@ -988,7 +988,7 @@ TextureImporter:
       name: militia_sword_one_handed_attack_1
       rect:
         serializedVersion: 2
-        x: 56
+        x: 71
         y: 34
         width: 12
         height: 25
@@ -1010,7 +1010,7 @@ TextureImporter:
       name: militia_sword_one_handed_attack_2
       rect:
         serializedVersion: 2
-        x: 189
+        x: 272
         y: 1
         width: 26
         height: 10
@@ -1032,7 +1032,7 @@ TextureImporter:
       name: militia_sword_one_handed_attack_3
       rect:
         serializedVersion: 2
-        x: 189
+        x: 257
         y: 16
         width: 23
         height: 15
@@ -1054,7 +1054,7 @@ TextureImporter:
       name: militia_sword_one_handed_attack_4
       rect:
         serializedVersion: 2
-        x: 404
+        x: 497
         y: 17
         width: 24
         height: 14
@@ -1076,7 +1076,7 @@ TextureImporter:
       name: militia_sword_one_handed_cast_0
       rect:
         serializedVersion: 2
-        x: 393
+        x: 421
         y: 35
         width: 11
         height: 24
@@ -1098,7 +1098,7 @@ TextureImporter:
       name: militia_sword_one_handed_cast_1
       rect:
         serializedVersion: 2
-        x: 406
+        x: 434
         y: 35
         width: 11
         height: 24
@@ -1120,7 +1120,7 @@ TextureImporter:
       name: militia_sword_one_handed_cast_2
       rect:
         serializedVersion: 2
-        x: 419
+        x: 447
         y: 35
         width: 11
         height: 24
@@ -1142,7 +1142,7 @@ TextureImporter:
       name: militia_sword_one_handed_cast_3
       rect:
         serializedVersion: 2
-        x: 432
+        x: 460
         y: 35
         width: 11
         height: 24
@@ -1164,7 +1164,7 @@ TextureImporter:
       name: militia_sword_one_handed_cast_4
       rect:
         serializedVersion: 2
-        x: 126
+        x: 141
         y: 34
         width: 11
         height: 25
@@ -1186,7 +1186,7 @@ TextureImporter:
       name: militia_sword_one_handed_cast_5
       rect:
         serializedVersion: 2
-        x: 445
+        x: 473
         y: 35
         width: 11
         height: 24
@@ -1208,7 +1208,7 @@ TextureImporter:
       name: militia_sword_one_handed_cast_6
       rect:
         serializedVersion: 2
-        x: 458
+        x: 486
         y: 35
         width: 11
         height: 24
@@ -1230,7 +1230,7 @@ TextureImporter:
       name: militia_sword_one_handed_cast_7
       rect:
         serializedVersion: 2
-        x: 471
+        x: 499
         y: 35
         width: 11
         height: 24
@@ -1252,7 +1252,7 @@ TextureImporter:
       name: militia_sword_one_handed_cast_8
       rect:
         serializedVersion: 2
-        x: 139
+        x: 154
         y: 34
         width: 11
         height: 25
@@ -1274,7 +1274,7 @@ TextureImporter:
       name: militia_sword_one_handed_cast_9
       rect:
         serializedVersion: 2
-        x: 152
+        x: 167
         y: 34
         width: 11
         height: 25
@@ -1296,7 +1296,7 @@ TextureImporter:
       name: militia_sword_one_handed_cast_10
       rect:
         serializedVersion: 2
-        x: 484
+        x: 512
         y: 35
         width: 11
         height: 24
@@ -1318,7 +1318,7 @@ TextureImporter:
       name: militia_sword_one_handed_cast_11
       rect:
         serializedVersion: 2
-        x: 497
+        x: 525
         y: 35
         width: 11
         height: 24
@@ -1340,7 +1340,7 @@ TextureImporter:
       name: militia_sword_one_handed_cast_12
       rect:
         serializedVersion: 2
-        x: 165
+        x: 180
         y: 34
         width: 11
         height: 25
@@ -1362,7 +1362,7 @@ TextureImporter:
       name: militia_sword_one_handed_cast_13
       rect:
         serializedVersion: 2
-        x: 178
+        x: 193
         y: 34
         width: 11
         height: 25
@@ -1384,7 +1384,7 @@ TextureImporter:
       name: militia_sword_one_handed_cast_14
       rect:
         serializedVersion: 2
-        x: 191
+        x: 206
         y: 34
         width: 11
         height: 25
@@ -1406,7 +1406,7 @@ TextureImporter:
       name: militia_sword_one_handed_cast_15
       rect:
         serializedVersion: 2
-        x: 204
+        x: 219
         y: 34
         width: 11
         height: 25
@@ -1428,7 +1428,7 @@ TextureImporter:
       name: militia_sword_one_handed_cast_16
       rect:
         serializedVersion: 2
-        x: 217
+        x: 232
         y: 34
         width: 11
         height: 25
@@ -1450,7 +1450,7 @@ TextureImporter:
       name: militia_sword_one_handed_cast_17
       rect:
         serializedVersion: 2
-        x: 230
+        x: 245
         y: 34
         width: 11
         height: 25
@@ -1472,7 +1472,7 @@ TextureImporter:
       name: militia_sword_one_handed_cast_18
       rect:
         serializedVersion: 2
-        x: 243
+        x: 258
         y: 34
         width: 11
         height: 25
@@ -1494,7 +1494,7 @@ TextureImporter:
       name: militia_sword_one_handed_cast_19
       rect:
         serializedVersion: 2
-        x: 256
+        x: 271
         y: 34
         width: 11
         height: 25
@@ -1516,7 +1516,7 @@ TextureImporter:
       name: militia_sword_one_handed_cast_20
       rect:
         serializedVersion: 2
-        x: 269
+        x: 284
         y: 34
         width: 11
         height: 25
@@ -1538,7 +1538,7 @@ TextureImporter:
       name: militia_sword_one_handed_cast_21
       rect:
         serializedVersion: 2
-        x: 282
+        x: 297
         y: 34
         width: 11
         height: 25
@@ -1560,7 +1560,7 @@ TextureImporter:
       name: militia_sword_one_handed_cast_22
       rect:
         serializedVersion: 2
-        x: 295
+        x: 310
         y: 34
         width: 11
         height: 25
@@ -1582,7 +1582,7 @@ TextureImporter:
       name: militia_sword_one_handed_cast_23
       rect:
         serializedVersion: 2
-        x: 350
+        x: 378
         y: 35
         width: 13
         height: 24
@@ -1604,7 +1604,7 @@ TextureImporter:
       name: militia_sword_one_handed_cast_24
       rect:
         serializedVersion: 2
-        x: 640
+        x: 733
         y: 18
         width: 24
         height: 13
@@ -1626,7 +1626,7 @@ TextureImporter:
       name: militia_sword_one_handed_cast_25
       rect:
         serializedVersion: 2
-        x: 87
+        x: 155
         y: 15
         width: 23
         height: 16
@@ -1648,8 +1648,8 @@ TextureImporter:
       name: militia_sword_one_handed_cast_26
       rect:
         serializedVersion: 2
-        x: 1004
-        y: 41
+        x: 46
+        y: 13
         width: 20
         height: 18
       alignment: 9
@@ -1670,7 +1670,7 @@ TextureImporter:
       name: militia_sword_one_handed_sweep_0
       rect:
         serializedVersion: 2
-        x: 54
+        x: 137
         y: 0
         width: 23
         height: 11
@@ -1692,7 +1692,7 @@ TextureImporter:
       name: militia_sword_one_handed_sweep_1
       rect:
         serializedVersion: 2
-        x: 811
+        x: 904
         y: 20
         width: 26
         height: 11
@@ -1714,8 +1714,8 @@ TextureImporter:
       name: militia_sword_one_handed_sweep_2
       rect:
         serializedVersion: 2
-        x: 979
-        y: 20
+        x: 56
+        y: 0
         width: 25
         height: 11
       alignment: 9
@@ -1736,7 +1736,7 @@ TextureImporter:
       name: militia_sword_one_handed_sweep_3
       rect:
         serializedVersion: 2
-        x: 45
+        x: 113
         y: 14
         width: 20
         height: 17
@@ -1758,7 +1758,7 @@ TextureImporter:
       name: militia_sword_one_handed_sweep_4
       rect:
         serializedVersion: 2
-        x: 214
+        x: 307
         y: 16
         width: 20
         height: 15
@@ -1780,7 +1780,7 @@ TextureImporter:
       name: militia_sword_one_handed_sweep_5
       rect:
         serializedVersion: 2
-        x: 839
+        x: 932
         y: 20
         width: 26
         height: 11
@@ -1802,7 +1802,7 @@ TextureImporter:
       name: militia_sword_one_handed_sweep_6
       rect:
         serializedVersion: 2
-        x: 0
+        x: 83
         y: 0
         width: 25
         height: 11
@@ -1824,8 +1824,8 @@ TextureImporter:
       name: militia_sword_one_handed_sweep_7
       rect:
         serializedVersion: 2
-        x: 981
-        y: 41
+        x: 0
+        y: 13
         width: 21
         height: 18
       alignment: 9
@@ -1846,7 +1846,7 @@ TextureImporter:
       name: militia_sword_one_handed_spin_0
       rect:
         serializedVersion: 2
-        x: 79
+        x: 162
         y: 0
         width: 23
         height: 11
@@ -1868,7 +1868,7 @@ TextureImporter:
       name: militia_sword_one_handed_spin_1
       rect:
         serializedVersion: 2
-        x: 747
+        x: 840
         y: 19
         width: 19
         height: 12
@@ -1890,7 +1890,7 @@ TextureImporter:
       name: militia_sword_one_handed_spin_2
       rect:
         serializedVersion: 2
-        x: 768
+        x: 861
         y: 19
         width: 12
         height: 12
@@ -1912,7 +1912,7 @@ TextureImporter:
       name: militia_sword_one_handed_spin_3
       rect:
         serializedVersion: 2
-        x: 129
+        x: 212
         y: 0
         width: 18
         height: 11
@@ -1934,7 +1934,7 @@ TextureImporter:
       name: militia_sword_one_handed_spin_4
       rect:
         serializedVersion: 2
-        x: 169
+        x: 252
         y: 0
         width: 8
         height: 11
@@ -1956,7 +1956,7 @@ TextureImporter:
       name: militia_sword_one_handed_spin_5
       rect:
         serializedVersion: 2
-        x: 867
+        x: 960
         y: 20
         width: 26
         height: 11
@@ -1978,7 +1978,7 @@ TextureImporter:
       name: militia_sword_one_handed_spin_6
       rect:
         serializedVersion: 2
-        x: 895
+        x: 988
         y: 20
         width: 26
         height: 11
@@ -2000,7 +2000,7 @@ TextureImporter:
       name: militia_sword_one_handed_heavy_0
       rect:
         serializedVersion: 2
-        x: 70
+        x: 85
         y: 34
         width: 12
         height: 25
@@ -2022,7 +2022,7 @@ TextureImporter:
       name: militia_sword_one_handed_heavy_1
       rect:
         serializedVersion: 2
-        x: 334
+        x: 362
         y: 35
         width: 14
         height: 24
@@ -2044,7 +2044,7 @@ TextureImporter:
       name: militia_sword_one_handed_heavy_2
       rect:
         serializedVersion: 2
-        x: 751
+        x: 795
         y: 39
         width: 21
         height: 20
@@ -2066,7 +2066,7 @@ TextureImporter:
       name: militia_sword_one_handed_heavy_3
       rect:
         serializedVersion: 2
-        x: 782
+        x: 875
         y: 20
         width: 27
         height: 11
@@ -2088,7 +2088,7 @@ TextureImporter:
       name: militia_sword_one_handed_heavy_4
       rect:
         serializedVersion: 2
-        x: 586
+        x: 679
         y: 18
         width: 25
         height: 13
@@ -2110,7 +2110,7 @@ TextureImporter:
       name: militia_sword_one_handed_heavy_5
       rect:
         serializedVersion: 2
-        x: 534
+        x: 627
         y: 17
         width: 23
         height: 14
@@ -2132,7 +2132,7 @@ TextureImporter:
       name: militia_sword_one_handed_double_4
       rect:
         serializedVersion: 2
-        x: 527
+        x: 555
         y: 36
         width: 14
         height: 23
@@ -2154,7 +2154,7 @@ TextureImporter:
       name: militia_sword_one_handed_double_5
       rect:
         serializedVersion: 2
-        x: 721
+        x: 814
         y: 19
         width: 24
         height: 12
@@ -2176,7 +2176,7 @@ TextureImporter:
       name: militia_sword_one_handed_double_6
       rect:
         serializedVersion: 2
-        x: 510
+        x: 538
         y: 36
         width: 15
         height: 23
@@ -2198,7 +2198,7 @@ TextureImporter:
       name: militia_sword_one_handed_double_7
       rect:
         serializedVersion: 2
-        x: 918
+        x: 962
         y: 40
         width: 19
         height: 19
@@ -2220,7 +2220,7 @@ TextureImporter:
       name: militia_sword_one_handed_shout_0
       rect:
         serializedVersion: 2
-        x: 675
+        x: 719
         y: 38
         width: 17
         height: 21
@@ -2242,7 +2242,7 @@ TextureImporter:
       name: militia_sword_one_handed_shout_1
       rect:
         serializedVersion: 2
-        x: 84
+        x: 99
         y: 34
         width: 12
         height: 25
@@ -2308,7 +2308,7 @@ TextureImporter:
       name: militia_sword_one_handed_shout_4
       rect:
         serializedVersion: 2
-        x: 308
+        x: 323
         y: 34
         width: 11
         height: 25
@@ -2330,7 +2330,7 @@ TextureImporter:
       name: militia_sword_dual_idle_0
       rect:
         serializedVersion: 2
-        x: 430
+        x: 523
         y: 17
         width: 24
         height: 14
@@ -2352,7 +2352,7 @@ TextureImporter:
       name: militia_sword_dual_idle_1
       rect:
         serializedVersion: 2
-        x: 273
+        x: 366
         y: 17
         width: 25
         height: 14
@@ -2374,7 +2374,7 @@ TextureImporter:
       name: militia_sword_dual_idle_2
       rect:
         serializedVersion: 2
-        x: 137
+        x: 205
         y: 16
         width: 25
         height: 15
@@ -2396,7 +2396,7 @@ TextureImporter:
       name: militia_sword_dual_ready_0
       rect:
         serializedVersion: 2
-        x: 939
+        x: 983
         y: 40
         width: 19
         height: 19
@@ -2418,7 +2418,7 @@ TextureImporter:
       name: militia_sword_dual_ready_1
       rect:
         serializedVersion: 2
-        x: 795
+        x: 839
         y: 39
         width: 19
         height: 20
@@ -2440,7 +2440,7 @@ TextureImporter:
       name: militia_sword_dual_ready_2
       rect:
         serializedVersion: 2
-        x: 960
+        x: 1004
         y: 40
         width: 19
         height: 19
@@ -2462,7 +2462,7 @@ TextureImporter:
       name: militia_sword_dual_walk_0
       rect:
         serializedVersion: 2
-        x: 816
+        x: 860
         y: 39
         width: 19
         height: 20
@@ -2484,7 +2484,7 @@ TextureImporter:
       name: militia_sword_dual_walk_1
       rect:
         serializedVersion: 2
-        x: 0
+        x: 68
         y: 13
         width: 20
         height: 18
@@ -2506,7 +2506,7 @@ TextureImporter:
       name: militia_sword_dual_walk_4
       rect:
         serializedVersion: 2
-        x: 732
+        x: 776
         y: 38
         width: 17
         height: 21
@@ -2528,7 +2528,7 @@ TextureImporter:
       name: militia_sword_dual_die_0
       rect:
         serializedVersion: 2
-        x: 456
+        x: 549
         y: 17
         width: 24
         height: 14
@@ -2572,8 +2572,8 @@ TextureImporter:
       name: militia_sword_dual_attack_1
       rect:
         serializedVersion: 2
-        x: 923
-        y: 20
+        x: 0
+        y: 0
         width: 26
         height: 11
       alignment: 9
@@ -2594,7 +2594,7 @@ TextureImporter:
       name: militia_sword_dual_attack_2
       rect:
         serializedVersion: 2
-        x: 482
+        x: 575
         y: 17
         width: 24
         height: 14
@@ -2616,7 +2616,7 @@ TextureImporter:
       name: militia_sword_dual_attack_3
       rect:
         serializedVersion: 2
-        x: 508
+        x: 601
         y: 17
         width: 24
         height: 14
@@ -2638,7 +2638,7 @@ TextureImporter:
       name: militia_sword_dual_attack_4
       rect:
         serializedVersion: 2
-        x: 112
+        x: 180
         y: 15
         width: 23
         height: 16
@@ -2660,7 +2660,7 @@ TextureImporter:
       name: militia_sword_dual_attack_5
       rect:
         serializedVersion: 2
-        x: 67
+        x: 135
         y: 14
         width: 18
         height: 17
@@ -2682,7 +2682,7 @@ TextureImporter:
       name: militia_sword_dual_attack_6
       rect:
         serializedVersion: 2
-        x: 896
+        x: 940
         y: 40
         width: 20
         height: 19
@@ -2704,7 +2704,7 @@ TextureImporter:
       name: militia_sword_dual_spin_0
       rect:
         serializedVersion: 2
-        x: 104
+        x: 187
         y: 0
         width: 23
         height: 11
@@ -2726,7 +2726,7 @@ TextureImporter:
       name: militia_sword_dual_spin_1
       rect:
         serializedVersion: 2
-        x: 236
+        x: 329
         y: 16
         width: 20
         height: 15
@@ -2748,7 +2748,7 @@ TextureImporter:
       name: militia_sword_dual_spin_2
       rect:
         serializedVersion: 2
-        x: 258
+        x: 351
         y: 16
         width: 13
         height: 15
@@ -2770,7 +2770,7 @@ TextureImporter:
       name: militia_sword_dual_spin_3
       rect:
         serializedVersion: 2
-        x: 149
+        x: 232
         y: 0
         width: 18
         height: 11
@@ -2792,7 +2792,7 @@ TextureImporter:
       name: militia_sword_dual_spin_4
       rect:
         serializedVersion: 2
-        x: 179
+        x: 262
         y: 0
         width: 8
         height: 11
@@ -2814,7 +2814,7 @@ TextureImporter:
       name: militia_sword_dual_spin_5
       rect:
         serializedVersion: 2
-        x: 27
+        x: 110
         y: 0
         width: 25
         height: 11
@@ -2836,7 +2836,7 @@ TextureImporter:
       name: militia_sword_dual_spin_6
       rect:
         serializedVersion: 2
-        x: 694
+        x: 787
         y: 19
         width: 25
         height: 12
@@ -2858,7 +2858,7 @@ TextureImporter:
       name: militia_sword_dual_heavy_0
       rect:
         serializedVersion: 2
-        x: 321
+        x: 336
         y: 34
         width: 11
         height: 25
@@ -2880,7 +2880,7 @@ TextureImporter:
       name: militia_sword_dual_heavy_1
       rect:
         serializedVersion: 2
-        x: 98
+        x: 113
         y: 34
         width: 12
         height: 25
@@ -2924,8 +2924,8 @@ TextureImporter:
       name: militia_sword_dual_heavy_3
       rect:
         serializedVersion: 2
-        x: 951
-        y: 20
+        x: 28
+        y: 0
         width: 26
         height: 11
       alignment: 9
@@ -2946,7 +2946,7 @@ TextureImporter:
       name: militia_sword_dual_heavy_4
       rect:
         serializedVersion: 2
-        x: 613
+        x: 706
         y: 18
         width: 25
         height: 13
@@ -2968,7 +2968,7 @@ TextureImporter:
       name: militia_sword_dual_heavy_5
       rect:
         serializedVersion: 2
-        x: 22
+        x: 90
         y: 14
         width: 21
         height: 17
@@ -2990,7 +2990,7 @@ TextureImporter:
       name: militia_sword_dual_double_3
       rect:
         serializedVersion: 2
-        x: 617
+        x: 661
         y: 38
         width: 18
         height: 21
@@ -3012,7 +3012,7 @@ TextureImporter:
       name: militia_sword_dual_double_4
       rect:
         serializedVersion: 2
-        x: 112
+        x: 127
         y: 34
         width: 12
         height: 25
@@ -3034,7 +3034,7 @@ TextureImporter:
       name: militia_sword_dual_double_5
       rect:
         serializedVersion: 2
-        x: 365
+        x: 393
         y: 35
         width: 13
         height: 24
@@ -3056,7 +3056,7 @@ TextureImporter:
       name: militia_sword_dual_double_6
       rect:
         serializedVersion: 2
-        x: 579
+        x: 623
         y: 37
         width: 16
         height: 22
@@ -3078,7 +3078,7 @@ TextureImporter:
       name: militia_sword_dual_shout_0
       rect:
         serializedVersion: 2
-        x: 837
+        x: 881
         y: 39
         width: 19
         height: 20
@@ -3100,7 +3100,7 @@ TextureImporter:
       name: militia_sword_one_handed_block_0
       rect:
         serializedVersion: 2
-        x: 694
+        x: 738
         y: 38
         width: 17
         height: 21
@@ -3122,7 +3122,7 @@ TextureImporter:
       name: militia_sword_one_handed_block_1
       rect:
         serializedVersion: 2
-        x: 713
+        x: 757
         y: 38
         width: 17
         height: 21
@@ -3144,7 +3144,7 @@ TextureImporter:
       name: militia_sword_one_handed_block_2
       rect:
         serializedVersion: 2
-        x: 597
+        x: 641
         y: 38
         width: 18
         height: 21
@@ -3158,6 +3158,116 @@ TextureImporter:
       bones: []
       spriteID: 103839365d8d52344a8c0a87ce3bddb7
       internalID: -1188055360
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_sword_dual_block_0
+      rect:
+        serializedVersion: 2
+        x: 56
+        y: 34
+        width: 13
+        height: 25
+      alignment: 9
+      pivot: {x: -1.3076923, y: -0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4fb23e15c9acebf46a8ffb87c8af55ee
+      internalID: 219916714
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_sword_dual_block_1
+      rect:
+        serializedVersion: 2
+        x: 571
+        y: 36
+        width: 14
+        height: 23
+      alignment: 9
+      pivot: {x: -0.71428573, y: -0.2173913}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1d524733f43a9d440962a19b43dd707c
+      internalID: -652979642
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_sword_dual_block_2
+      rect:
+        serializedVersion: 2
+        x: 349
+        y: 34
+        width: 11
+        height: 25
+      alignment: 9
+      pivot: {x: -1.5454545, y: -0.28}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 90a3d41d5c9eb96488bc0b569035cf9b
+      internalID: 836048017
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_sword_dual_block_3
+      rect:
+        serializedVersion: 2
+        x: 282
+        y: 16
+        width: 23
+        height: 15
+      alignment: 9
+      pivot: {x: -0.82608694, y: -1.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 86f1e0667959caf4a8f931159eb61046
+      internalID: -766958356
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_sword_dual_block_4
+      rect:
+        serializedVersion: 2
+        x: 23
+        y: 13
+        width: 21
+        height: 18
+      alignment: 9
+      pivot: {x: -0.5714286, y: -0.6111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6a6097a3d0dd4a441b6d38a96aceb26a
+      internalID: -626243560
       vertices: []
       indices: 
       edges: []
@@ -3183,6 +3293,11 @@ TextureImporter:
       militia_sword_dual_attack_4: -1112578523
       militia_sword_dual_attack_5: -1792746529
       militia_sword_dual_attack_6: 1402704743
+      militia_sword_dual_block_0: 219916714
+      militia_sword_dual_block_1: -652979642
+      militia_sword_dual_block_2: 836048017
+      militia_sword_dual_block_3: -766958356
+      militia_sword_dual_block_4: -626243560
       militia_sword_dual_die_0: -1418755438
       militia_sword_dual_double_3: -2024386205
       militia_sword_dual_double_4: -928658437

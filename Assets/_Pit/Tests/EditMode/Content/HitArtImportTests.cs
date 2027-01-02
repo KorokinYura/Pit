@@ -15,7 +15,7 @@ namespace Pit.Tests.Content
 {
     /// <summary>
     /// The hit effects' art is imported and cut as its two manifests say and packed into one atlas of its own, and the shipped
-    /// clips play whole sheets of it: the config's trails, stars, sparks of a block, blood, dust, lights of a heal and of mana, rise, streaks of a charge and
+    /// clips play whole sheets of it: the config's trails, stars, sparks of a block and of a parry, blood, dust, lights of a heal and of mana, rise, streaks of a charge and
     /// dust of a push, each damage and healing over time's own, each landing's light and each skill's area, cast, fall and hit.
     /// </summary>
     public sealed class HitArtImportTests
@@ -110,6 +110,7 @@ namespace Pit.Tests.Content
             AssertPlays(clips.Impact, "impact");
             AssertPlays(clips.ImpactCrit, "impact_crit");
             AssertPlays(clips.BlockSparks, "block_sparks");
+            AssertPlaysSpell(clips.ParrySparks, "parry_sparks");
             Assert.That(clips.Blood, Has.Length.EqualTo(2));
             AssertPlays(clips.Blood[0], "blood_0");
             AssertPlays(clips.Blood[1], "blood_1");
@@ -252,7 +253,7 @@ namespace Pit.Tests.Content
 
         /// <summary>
         /// Every spell of the mage and the Cleric is born in front of it, where the art says; Spark and an ice spike break up on
-        /// whom they hit.
+        /// whom they hit, and Rend tears a wound.
         /// </summary>
         [Test]
         public void Spells_CastAndHitClips()
@@ -285,12 +286,23 @@ namespace Pit.Tests.Content
             }
 
             var hits = skills.Where(skill => skill.HitClip.Frames.Length > 0).ToDictionary(skill => skill.name, skill => skill.HitClip);
-            Assert.That(hits.Keys, Is.EquivalentTo(new[] { "spark", "ice_spike" }));
+            Assert.That(hits.Keys, Is.EquivalentTo(new[] { "spark", "ice_spike", "rend" }));
             AssertPlaysSpell(hits["spark"], "spark_hit");
             AssertPlaysSpell(hits["ice_spike"], "ice_spike_hit");
+            AssertPlaysSpell(hits["rend"], "rend_wound");
 
             var castAt = new Vector2((float)manifest["castAt"]![0]!, (float)manifest["castAt"]![1]!) / (float)manifest["pixelsPerUnit"]!;
             Assert.That(Vector2.Distance(new ShippedPresentation().LoadConfig().CastOffset, castAt), Is.LessThan(1e-4f));
+        }
+
+        /// <summary>The ground cracks under whom Crushing blow strikes, and under no other skill's hit.</summary>
+        [Test]
+        public void CrushingBlow_StruckClip()
+        {
+            var striking = new ShippedContent().LoadCatalog().Assets.OfType<SkillAsset>().Where(skill => !skill.StruckClip.IsEmpty).ToList();
+
+            Assert.That(striking.Select(skill => skill.name), Is.EqualTo(new[] { "whirlwind" }));
+            AssertStands(striking[0].StruckClip, "crushed_ground_parts");
         }
 
         /// <summary>The ice spikes alone wait over a head, where the art says, and grow there.</summary>

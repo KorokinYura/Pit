@@ -15,7 +15,7 @@ namespace Pit.Presentation.Follow
     /// following: after a shake the camera is exactly where it would be without it. A crit during a shake starts it again,
     /// no stronger; a change of the watched location ends it. The offset is whole screen pixels, so what is settled on them
     /// (<see cref="ScreenPixels"/>) stays so; far zoomed out in a small window the whole shake is less than one, and nothing
-    /// moves.
+    /// moves. While it shakes, the pointer's place on the ground is off by as much.
     /// </summary>
     public sealed class CameraShake
     {

@@ -184,7 +184,7 @@ namespace Pit.UI.Common
         public string BasicAttack(ContentId item) => Find(_basicAttacks, item);
 
         /// <summary>
-        /// What a skill needs, a line for its weapons ("Weapon: sword, axe") and one for its armor ("Armor: heavy"); a line
+        /// What a skill needs, a line for its weapons ("Weapon: sword, axe", "Weapon: one-handed sword in each hand") and one for its armor ("Armor: heavy"); a line
         /// the gear doesn't meet (SkillRequirements) in <see cref="UiConfig.WarningColor"/>. Empty for a skill that needs nothing.
         /// </summary>
         public string Requirements(ContentId skill, GearTypes gear)
@@ -195,7 +195,7 @@ namespace Pit.UI.Common
             }
 
             var requirements = default(SkillRequirements);
-            int unmet = (requirements.IsWeaponMet(needs.Weapons, gear.Held) ? 0 : WeaponUnmet) | (requirements.IsArmorMet(needs.Armors, gear.Worn) ? 0 : ArmorUnmet);
+            int unmet = (requirements.IsWeaponMet(needs.Weapons, needs.NeedsPair, gear) ? 0 : WeaponUnmet) | (requirements.IsArmorMet(needs.Armors, gear.Worn) ? 0 : ArmorUnmet);
             return needs.Texts[unmet];
         }
 
@@ -421,6 +421,11 @@ namespace Pit.UI.Common
                 {
                     AppendNeed("Weapon: ", (unmet & WeaponUnmet) != 0);
                     default(GearNames).AppendWeapons(_text, skill.Weapons);
+                    if (skill.NeedsPair)
+                    {
+                        _text.Append(" in each hand");
+                    }
+
                     CloseNeed((unmet & WeaponUnmet) != 0);
                 }
 
@@ -434,7 +439,7 @@ namespace Pit.UI.Common
                 texts[unmet] = _text.ToString();
             }
 
-            return new Needs(skill.Weapons, skill.Armors, texts);
+            return new Needs(skill.Weapons, skill.NeedsPair, skill.Armors, texts);
         }
 
         private void AppendNeed(string label, bool isUnmet)
@@ -486,14 +491,24 @@ namespace Pit.UI.Common
                 number.AppendWhole(NewLine().Append("Inventory +"), skill.InventorySlotBonus).Append(" slots");
             }
 
-            if (skill.AllowsDualWield)
+            if (skill.PairedWeapons != WeaponType.None)
             {
-                NewLine().Append("A one-handed weapon fits the off hand.");
+                default(GearNames).AppendWeapons(NewLine().Append("A second weapon fits the off hand: "), skill.PairedWeapons).Append('.');
             }
 
             if (skill.ShieldBeside != WeaponType.None)
             {
                 default(GearNames).AppendWeapons(NewLine().Append("A shield fits the off hand beside: "), skill.ShieldBeside).Append('.');
+            }
+
+            if (skill.ParryChancePermille > 0)
+            {
+                number.AppendPermilleAsPercent(NewLine().Append("Parries a blow ("), skill.ParryChancePermille).Append(" chance)");
+            }
+
+            if (skill.CounterChancePermille > 0)
+            {
+                number.AppendPermilleAsPercent(NewLine().Append("Strikes back after a parry ("), skill.CounterChancePermille).Append(" chance)");
             }
 
             if (!skill.UpgradedSkillId.IsNone)
@@ -1116,12 +1131,14 @@ namespace Pit.UI.Common
         private readonly struct Needs
         {
             public readonly WeaponType Weapons;
+            public readonly bool NeedsPair;
             public readonly ArmorType Armors;
             public readonly string[] Texts;
 
-            public Needs(WeaponType weapons, ArmorType armors, string[] texts)
+            public Needs(WeaponType weapons, bool needsPair, ArmorType armors, string[] texts)
             {
                 Weapons = weapons;
+                NeedsPair = needsPair;
                 Armors = armors;
                 Texts = texts;
             }

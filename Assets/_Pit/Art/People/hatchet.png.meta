@@ -580,8 +580,8 @@ TextureImporter:
       name: hatchet_one_handed_idle_0
       rect:
         serializedVersion: 2
-        x: 177
-        y: 13
+        x: 805
+        y: 25
         width: 23
         height: 17
       alignment: 9
@@ -602,8 +602,8 @@ TextureImporter:
       name: hatchet_one_handed_idle_1
       rect:
         serializedVersion: 2
-        x: 957
-        y: 40
+        x: 680
+        y: 24
         width: 23
         height: 18
       alignment: 9
@@ -624,8 +624,8 @@ TextureImporter:
       name: hatchet_one_handed_idle_2
       rect:
         serializedVersion: 2
-        x: 202
-        y: 13
+        x: 830
+        y: 25
         width: 23
         height: 17
       alignment: 9
@@ -646,8 +646,8 @@ TextureImporter:
       name: hatchet_one_handed_ready_0
       rect:
         serializedVersion: 2
-        x: 709
-        y: 38
+        x: 592
+        y: 22
         width: 20
         height: 20
       alignment: 9
@@ -668,8 +668,8 @@ TextureImporter:
       name: hatchet_one_handed_ready_1
       rect:
         serializedVersion: 2
-        x: 557
-        y: 37
+        x: 440
+        y: 21
         width: 20
         height: 21
       alignment: 9
@@ -690,8 +690,8 @@ TextureImporter:
       name: hatchet_one_handed_ready_2
       rect:
         serializedVersion: 2
-        x: 731
-        y: 38
+        x: 614
+        y: 22
         width: 20
         height: 20
       alignment: 9
@@ -712,8 +712,8 @@ TextureImporter:
       name: hatchet_one_handed_walk_0
       rect:
         serializedVersion: 2
-        x: 579
-        y: 37
+        x: 462
+        y: 21
         width: 20
         height: 21
       alignment: 9
@@ -734,8 +734,8 @@ TextureImporter:
       name: hatchet_one_handed_walk_1
       rect:
         serializedVersion: 2
-        x: 686
-        y: 38
+        x: 569
+        y: 22
         width: 21
         height: 20
       alignment: 9
@@ -756,8 +756,8 @@ TextureImporter:
       name: hatchet_one_handed_walk_4
       rect:
         serializedVersion: 2
-        x: 623
-        y: 37
+        x: 506
+        y: 21
         width: 19
         height: 21
       alignment: 9
@@ -778,8 +778,8 @@ TextureImporter:
       name: hatchet_one_handed_walk_5
       rect:
         serializedVersion: 2
-        x: 644
-        y: 37
+        x: 527
+        y: 21
         width: 19
         height: 21
       alignment: 9
@@ -800,8 +800,8 @@ TextureImporter:
       name: hatchet_one_handed_die_0
       rect:
         serializedVersion: 2
-        x: 73
-        y: 13
+        x: 779
+        y: 25
         width: 24
         height: 17
       alignment: 9
@@ -822,8 +822,8 @@ TextureImporter:
       name: hatchet_one_handed_die_1
       rect:
         serializedVersion: 2
-        x: 490
-        y: 16
+        x: 974
+        y: 28
         width: 25
         height: 14
       alignment: 9
@@ -844,8 +844,8 @@ TextureImporter:
       name: hatchet_one_handed_die_2
       rect:
         serializedVersion: 2
-        x: 709
-        y: 18
+        x: 135
+        y: 2
         width: 25
         height: 12
       alignment: 9
@@ -866,8 +866,8 @@ TextureImporter:
       name: hatchet_one_handed_die_3
       rect:
         serializedVersion: 2
-        x: 637
-        y: 17
+        x: 81
+        y: 1
         width: 25
         height: 13
       alignment: 9
@@ -888,8 +888,8 @@ TextureImporter:
       name: hatchet_one_handed_attack_0
       rect:
         serializedVersion: 2
-        x: 313
-        y: 13
+        x: 877
+        y: 25
         width: 11
         height: 17
       alignment: 9
@@ -910,8 +910,8 @@ TextureImporter:
       name: hatchet_one_handed_attack_1
       rect:
         serializedVersion: 2
-        x: 15
-        y: 32
+        x: 0
+        y: 16
         width: 11
         height: 26
       alignment: 9
@@ -932,8 +932,8 @@ TextureImporter:
       name: hatchet_one_handed_attack_2
       rect:
         serializedVersion: 2
-        x: 143
-        y: 1
+        x: 450
+        y: 5
         width: 17
         height: 9
       alignment: 9
@@ -954,8 +954,8 @@ TextureImporter:
       name: hatchet_one_handed_attack_3
       rect:
         serializedVersion: 2
-        x: 458
-        y: 15
+        x: 942
+        y: 27
         width: 15
         height: 15
       alignment: 9
@@ -976,8 +976,8 @@ TextureImporter:
       name: hatchet_one_handed_attack_4
       rect:
         serializedVersion: 2
-        x: 517
-        y: 16
+        x: 0
+        y: 0
         width: 25
         height: 14
       alignment: 9
@@ -998,8 +998,8 @@ TextureImporter:
       name: hatchet_one_handed_cast_0
       rect:
         serializedVersion: 2
-        x: 245
-        y: 34
+        x: 172
+        y: 18
         width: 12
         height: 24
       alignment: 9
@@ -1020,8 +1020,8 @@ TextureImporter:
       name: hatchet_one_handed_cast_1
       rect:
         serializedVersion: 2
-        x: 259
-        y: 34
+        x: 186
+        y: 18
         width: 12
         height: 24
       alignment: 9
@@ -1042,8 +1042,8 @@ TextureImporter:
       name: hatchet_one_handed_cast_2
       rect:
         serializedVersion: 2
-        x: 273
-        y: 34
+        x: 200
+        y: 18
         width: 12
         height: 24
       alignment: 9
@@ -1064,8 +1064,8 @@ TextureImporter:
       name: hatchet_one_handed_cast_3
       rect:
         serializedVersion: 2
-        x: 287
-        y: 34
+        x: 214
+        y: 18
         width: 12
         height: 24
       alignment: 9
@@ -1086,8 +1086,8 @@ TextureImporter:
       name: hatchet_one_handed_cast_4
       rect:
         serializedVersion: 2
-        x: 315
-        y: 34
+        x: 242
+        y: 18
         width: 11
         height: 24
       alignment: 9
@@ -1108,8 +1108,8 @@ TextureImporter:
       name: hatchet_one_handed_cast_5
       rect:
         serializedVersion: 2
-        x: 328
-        y: 34
+        x: 255
+        y: 18
         width: 11
         height: 24
       alignment: 9
@@ -1130,8 +1130,8 @@ TextureImporter:
       name: hatchet_one_handed_cast_6
       rect:
         serializedVersion: 2
-        x: 341
-        y: 34
+        x: 268
+        y: 18
         width: 10
         height: 24
       alignment: 9
@@ -1152,8 +1152,8 @@ TextureImporter:
       name: hatchet_one_handed_cast_7
       rect:
         serializedVersion: 2
-        x: 353
-        y: 34
+        x: 280
+        y: 18
         width: 10
         height: 24
       alignment: 9
@@ -1174,8 +1174,8 @@ TextureImporter:
       name: hatchet_one_handed_cast_8
       rect:
         serializedVersion: 2
-        x: 365
-        y: 34
+        x: 292
+        y: 18
         width: 10
         height: 24
       alignment: 9
@@ -1196,8 +1196,8 @@ TextureImporter:
       name: hatchet_one_handed_cast_9
       rect:
         serializedVersion: 2
-        x: 377
-        y: 34
+        x: 304
+        y: 18
         width: 10
         height: 24
       alignment: 9
@@ -1218,8 +1218,8 @@ TextureImporter:
       name: hatchet_one_handed_cast_10
       rect:
         serializedVersion: 2
-        x: 389
-        y: 34
+        x: 316
+        y: 18
         width: 10
         height: 24
       alignment: 9
@@ -1240,8 +1240,8 @@ TextureImporter:
       name: hatchet_one_handed_cast_11
       rect:
         serializedVersion: 2
-        x: 401
-        y: 34
+        x: 328
+        y: 18
         width: 10
         height: 24
       alignment: 9
@@ -1262,8 +1262,8 @@ TextureImporter:
       name: hatchet_one_handed_cast_12
       rect:
         serializedVersion: 2
-        x: 413
-        y: 34
+        x: 340
+        y: 18
         width: 9
         height: 24
       alignment: 9
@@ -1284,8 +1284,8 @@ TextureImporter:
       name: hatchet_one_handed_cast_13
       rect:
         serializedVersion: 2
-        x: 424
-        y: 34
+        x: 351
+        y: 18
         width: 9
         height: 24
       alignment: 9
@@ -1306,8 +1306,8 @@ TextureImporter:
       name: hatchet_one_handed_cast_14
       rect:
         serializedVersion: 2
-        x: 435
-        y: 34
+        x: 362
+        y: 18
         width: 9
         height: 24
       alignment: 9
@@ -1328,8 +1328,8 @@ TextureImporter:
       name: hatchet_one_handed_cast_15
       rect:
         serializedVersion: 2
-        x: 446
-        y: 34
+        x: 373
+        y: 18
         width: 9
         height: 24
       alignment: 9
@@ -1350,8 +1350,8 @@ TextureImporter:
       name: hatchet_one_handed_cast_16
       rect:
         serializedVersion: 2
-        x: 149
-        y: 33
+        x: 112
+        y: 17
         width: 9
         height: 25
       alignment: 9
@@ -1372,8 +1372,8 @@ TextureImporter:
       name: hatchet_one_handed_cast_17
       rect:
         serializedVersion: 2
-        x: 160
-        y: 33
+        x: 123
+        y: 17
         width: 9
         height: 25
       alignment: 9
@@ -1394,8 +1394,8 @@ TextureImporter:
       name: hatchet_one_handed_cast_18
       rect:
         serializedVersion: 2
-        x: 28
-        y: 32
+        x: 13
+        y: 16
         width: 10
         height: 26
       alignment: 9
@@ -1416,8 +1416,8 @@ TextureImporter:
       name: hatchet_one_handed_cast_19
       rect:
         serializedVersion: 2
-        x: 137
-        y: 33
+        x: 100
+        y: 17
         width: 10
         height: 25
       alignment: 9
@@ -1438,8 +1438,8 @@ TextureImporter:
       name: hatchet_one_handed_cast_20
       rect:
         serializedVersion: 2
-        x: 40
-        y: 32
+        x: 25
+        y: 16
         width: 9
         height: 26
       alignment: 9
@@ -1460,8 +1460,8 @@ TextureImporter:
       name: hatchet_one_handed_cast_21
       rect:
         serializedVersion: 2
-        x: 51
-        y: 32
+        x: 36
+        y: 16
         width: 9
         height: 26
       alignment: 9
@@ -1482,8 +1482,8 @@ TextureImporter:
       name: hatchet_one_handed_cast_22
       rect:
         serializedVersion: 2
-        x: 171
-        y: 33
+        x: 134
+        y: 17
         width: 9
         height: 25
       alignment: 9
@@ -1504,8 +1504,8 @@ TextureImporter:
       name: hatchet_one_handed_cast_23
       rect:
         serializedVersion: 2
-        x: 475
-        y: 35
+        x: 402
+        y: 19
         width: 14
         height: 23
       alignment: 9
@@ -1526,8 +1526,8 @@ TextureImporter:
       name: hatchet_one_handed_cast_24
       rect:
         serializedVersion: 2
-        x: 664
-        y: 17
+        x: 108
+        y: 1
         width: 25
         height: 13
       alignment: 9
@@ -1548,8 +1548,8 @@ TextureImporter:
       name: hatchet_one_handed_cast_25
       rect:
         serializedVersion: 2
-        x: 326
-        y: 14
+        x: 890
+        y: 26
         width: 24
         height: 16
       alignment: 9
@@ -1570,8 +1570,8 @@ TextureImporter:
       name: hatchet_one_handed_cast_26
       rect:
         serializedVersion: 2
-        x: 982
-        y: 40
+        x: 705
+        y: 24
         width: 23
         height: 18
       alignment: 9
@@ -1592,8 +1592,8 @@ TextureImporter:
       name: hatchet_one_handed_sweep_0
       rect:
         serializedVersion: 2
-        x: 736
-        y: 18
+        x: 162
+        y: 2
         width: 23
         height: 12
       alignment: 9
@@ -1614,8 +1614,8 @@ TextureImporter:
       name: hatchet_one_handed_sweep_1
       rect:
         serializedVersion: 2
-        x: 544
-        y: 16
+        x: 27
+        y: 0
         width: 25
         height: 14
       alignment: 9
@@ -1636,8 +1636,8 @@ TextureImporter:
       name: hatchet_one_handed_sweep_2
       rect:
         serializedVersion: 2
-        x: 847
-        y: 19
+        x: 273
+        y: 3
         width: 18
         height: 11
       alignment: 9
@@ -1658,8 +1658,8 @@ TextureImporter:
       name: hatchet_one_handed_sweep_3
       rect:
         serializedVersion: 2
-        x: 277
-        y: 13
+        x: 855
+        y: 25
         width: 20
         height: 17
       alignment: 9
@@ -1680,8 +1680,8 @@ TextureImporter:
       name: hatchet_one_handed_sweep_4
       rect:
         serializedVersion: 2
-        x: 475
-        y: 15
+        x: 959
+        y: 27
         width: 13
         height: 15
       alignment: 9
@@ -1702,8 +1702,8 @@ TextureImporter:
       name: hatchet_one_handed_sweep_5
       rect:
         serializedVersion: 2
-        x: 771
-        y: 19
+        x: 197
+        y: 3
         width: 26
         height: 11
       alignment: 9
@@ -1724,8 +1724,8 @@ TextureImporter:
       name: hatchet_one_handed_sweep_6
       rect:
         serializedVersion: 2
-        x: 867
-        y: 20
+        x: 293
+        y: 4
         width: 26
         height: 10
       alignment: 9
@@ -1746,8 +1746,8 @@ TextureImporter:
       name: hatchet_one_handed_sweep_7
       rect:
         serializedVersion: 2
-        x: 0
-        y: 12
+        x: 730
+        y: 24
         width: 23
         height: 18
       alignment: 9
@@ -1768,8 +1768,8 @@ TextureImporter:
       name: hatchet_one_handed_spin_0
       rect:
         serializedVersion: 2
-        x: 978
-        y: 20
+        x: 348
+        y: 4
         width: 23
         height: 10
       alignment: 9
@@ -1790,8 +1790,8 @@ TextureImporter:
       name: hatchet_one_handed_spin_1
       rect:
         serializedVersion: 2
-        x: 826
-        y: 19
+        x: 252
+        y: 3
         width: 19
         height: 11
       alignment: 9
@@ -1812,8 +1812,8 @@ TextureImporter:
       name: hatchet_one_handed_spin_2
       rect:
         serializedVersion: 2
-        x: 52
-        y: 0
+        x: 411
+        y: 4
         width: 10
         height: 10
       alignment: 9
@@ -1834,8 +1834,8 @@ TextureImporter:
       name: hatchet_one_handed_spin_3
       rect:
         serializedVersion: 2
-        x: 1003
-        y: 20
+        x: 373
+        y: 4
         width: 17
         height: 10
       alignment: 9
@@ -1856,8 +1856,8 @@ TextureImporter:
       name: hatchet_one_handed_spin_4
       rect:
         serializedVersion: 2
-        x: 761
-        y: 18
+        x: 187
+        y: 2
         width: 8
         height: 12
       alignment: 9
@@ -1878,8 +1878,8 @@ TextureImporter:
       name: hatchet_one_handed_spin_5
       rect:
         serializedVersion: 2
-        x: 951
-        y: 20
+        x: 321
+        y: 4
         width: 25
         height: 10
       alignment: 9
@@ -1900,8 +1900,8 @@ TextureImporter:
       name: hatchet_one_handed_spin_6
       rect:
         serializedVersion: 2
-        x: 64
-        y: 1
+        x: 423
+        y: 5
         width: 25
         height: 9
       alignment: 9
@@ -1922,8 +1922,8 @@ TextureImporter:
       name: hatchet_one_handed_heavy_0
       rect:
         serializedVersion: 2
-        x: 110
-        y: 33
+        x: 73
+        y: 17
         width: 12
         height: 25
       alignment: 9
@@ -1944,8 +1944,8 @@ TextureImporter:
       name: hatchet_one_handed_heavy_1
       rect:
         serializedVersion: 2
-        x: 95
-        y: 33
+        x: 58
+        y: 17
         width: 13
         height: 25
       alignment: 9
@@ -1966,8 +1966,8 @@ TextureImporter:
       name: hatchet_one_handed_heavy_2
       rect:
         serializedVersion: 2
-        x: 491
-        y: 36
+        x: 418
+        y: 20
         width: 20
         height: 22
       alignment: 9
@@ -1988,8 +1988,8 @@ TextureImporter:
       name: hatchet_one_handed_heavy_3
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
+        x: 392
+        y: 4
         width: 17
         height: 10
       alignment: 9
@@ -2010,8 +2010,8 @@ TextureImporter:
       name: hatchet_one_handed_heavy_4
       rect:
         serializedVersion: 2
-        x: 432
-        y: 15
+        x: 916
+        y: 27
         width: 24
         height: 15
       alignment: 9
@@ -2032,8 +2032,8 @@ TextureImporter:
       name: hatchet_one_handed_heavy_5
       rect:
         serializedVersion: 2
-        x: 571
-        y: 16
+        x: 54
+        y: 0
         width: 25
         height: 14
       alignment: 9
@@ -2054,8 +2054,8 @@ TextureImporter:
       name: hatchet_one_handed_double_4
       rect:
         serializedVersion: 2
-        x: 229
-        y: 34
+        x: 156
+        y: 18
         width: 14
         height: 24
       alignment: 9
@@ -2076,8 +2076,8 @@ TextureImporter:
       name: hatchet_one_handed_double_5
       rect:
         serializedVersion: 2
-        x: 799
-        y: 19
+        x: 225
+        y: 3
         width: 25
         height: 11
       alignment: 9
@@ -2098,8 +2098,8 @@ TextureImporter:
       name: hatchet_one_handed_double_6
       rect:
         serializedVersion: 2
-        x: 457
-        y: 35
+        x: 384
+        y: 19
         width: 16
         height: 23
       alignment: 9
@@ -2120,8 +2120,8 @@ TextureImporter:
       name: hatchet_one_handed_double_7
       rect:
         serializedVersion: 2
-        x: 25
-        y: 12
+        x: 755
+        y: 24
         width: 22
         height: 18
       alignment: 9
@@ -2142,8 +2142,8 @@ TextureImporter:
       name: hatchet_one_handed_shout_0
       rect:
         serializedVersion: 2
-        x: 601
-        y: 37
+        x: 484
+        y: 21
         width: 20
         height: 21
       alignment: 9
@@ -2164,8 +2164,8 @@ TextureImporter:
       name: hatchet_one_handed_shout_1
       rect:
         serializedVersion: 2
-        x: 124
-        y: 33
+        x: 87
+        y: 17
         width: 11
         height: 25
       alignment: 9
@@ -2186,8 +2186,8 @@ TextureImporter:
       name: hatchet_one_handed_shout_2
       rect:
         serializedVersion: 2
-        x: 62
-        y: 32
+        x: 47
+        y: 16
         width: 9
         height: 26
       alignment: 9
@@ -2208,8 +2208,8 @@ TextureImporter:
       name: hatchet_one_handed_shout_3
       rect:
         serializedVersion: 2
-        x: 182
-        y: 33
+        x: 145
+        y: 17
         width: 9
         height: 25
       alignment: 9
@@ -2230,8 +2230,8 @@ TextureImporter:
       name: hatchet_one_handed_shout_4
       rect:
         serializedVersion: 2
-        x: 301
-        y: 34
+        x: 228
+        y: 18
         width: 12
         height: 24
       alignment: 9
@@ -2249,781 +2249,11 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: hatchet_dual_idle_0
-      rect:
-        serializedVersion: 2
-        x: 99
-        y: 13
-        width: 24
-        height: 17
-      alignment: 9
-      pivot: {x: -0.33333334, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 8116bfcda057fa64cbf9550905de94e6
-      internalID: 759501806
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hatchet_dual_idle_1
-      rect:
-        serializedVersion: 2
-        x: 352
-        y: 14
-        width: 24
-        height: 16
-      alignment: 9
-      pivot: {x: -0.33333334, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: a9971dc2833e49c47a40b4b8c830dee7
-      internalID: -1391922547
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hatchet_dual_idle_2
-      rect:
-        serializedVersion: 2
-        x: 125
-        y: 13
-        width: 24
-        height: 17
-      alignment: 9
-      pivot: {x: -0.33333334, y: 0.05882353}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 6f8272821ffa12b4296038a1c12de6cd
-      internalID: 279408769
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hatchet_dual_ready_0
-      rect:
-        serializedVersion: 2
-        x: 797
-        y: 39
-        width: 21
-        height: 19
-      alignment: 9
-      pivot: {x: -0.47619048, y: -0.47368422}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: dfc75381ec79f97489cc8551181e8a7e
-      internalID: 2104225558
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hatchet_dual_ready_1
-      rect:
-        serializedVersion: 2
-        x: 820
-        y: 39
-        width: 21
-        height: 19
-      alignment: 9
-      pivot: {x: -0.47619048, y: -0.47368422}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 6501a4e1050d4ef4a8f1a116d2fe16ab
-      internalID: 1991343393
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hatchet_dual_ready_2
-      rect:
-        serializedVersion: 2
-        x: 843
-        y: 39
-        width: 21
-        height: 19
-      alignment: 9
-      pivot: {x: -0.47619048, y: -0.42105263}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 7fc99b576fac43243964b1e35489e7f6
-      internalID: 869337095
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hatchet_dual_walk_0
-      rect:
-        serializedVersion: 2
-        x: 866
-        y: 39
-        width: 21
-        height: 19
-      alignment: 9
-      pivot: {x: -0.47619048, y: -0.5263158}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 43fd9a972dff52b469224f665ca289d0
-      internalID: 464079757
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hatchet_dual_walk_1
-      rect:
-        serializedVersion: 2
-        x: 49
-        y: 12
-        width: 22
-        height: 18
-      alignment: 9
-      pivot: {x: -0.5, y: -0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 9399b4c06f1aa9f4c9d2877d1910ee2f
-      internalID: 338329214
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hatchet_dual_walk_4
-      rect:
-        serializedVersion: 2
-        x: 935
-        y: 39
-        width: 20
-        height: 19
-      alignment: 9
-      pivot: {x: -0.45, y: -0.47368422}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 1740d520dd0be314589a36153b237e96
-      internalID: 561533074
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hatchet_dual_die_0
-      rect:
-        serializedVersion: 2
-        x: 151
-        y: 13
-        width: 24
-        height: 17
-      alignment: 9
-      pivot: {x: -0.29166666, y: 0.1764706}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 412ea7ed748d75d44b823ef79fa69a13
-      internalID: -1063549362
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hatchet_dual_attack_0
-      rect:
-        serializedVersion: 2
-        x: 73
-        y: 32
-        width: 9
-        height: 26
-      alignment: 9
-      pivot: {x: -1, y: -1}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: b74e5ae2839105c44a05f55249e779a7
-      internalID: -506378777
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hatchet_dual_attack_1
-      rect:
-        serializedVersion: 2
-        x: 162
-        y: 1
-        width: 17
-        height: 9
-      alignment: 9
-      pivot: {x: -1.5882353, y: -1.5555556}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 6e0b119fc2aba964d93c1ee561b08e87
-      internalID: -1531281971
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hatchet_dual_attack_2
-      rect:
-        serializedVersion: 2
-        x: 619
-        y: 16
-        width: 16
-        height: 14
-      alignment: 9
-      pivot: {x: -1.4375, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 03adef8af5450334499f41c6a190e1df
-      internalID: -1202723695
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hatchet_dual_attack_3
-      rect:
-        serializedVersion: 2
-        x: 227
-        y: 13
-        width: 23
-        height: 17
-      alignment: 9
-      pivot: {x: -0.3478261, y: -0.1764706}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 4ceb842394390b741829450ffcc63609
-      internalID: 918254711
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hatchet_dual_attack_4
-      rect:
-        serializedVersion: 2
-        x: 378
-        y: 15
-        width: 25
-        height: 15
-      alignment: 9
-      pivot: {x: -0.2, y: -0.8}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 252b4251128ce474c918dc0c66be2997
-      internalID: 1110826385
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hatchet_dual_attack_5
-      rect:
-        serializedVersion: 2
-        x: 691
-        y: 17
-        width: 16
-        height: 13
-      alignment: 9
-      pivot: {x: -0.8125, y: -1.3076923}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: da7c68c64a0ed39409e94090931ce9cc
-      internalID: -1788679172
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hatchet_dual_attack_6
-      rect:
-        serializedVersion: 2
-        x: 889
-        y: 39
-        width: 21
-        height: 19
-      alignment: 9
-      pivot: {x: -0.47619048, y: -0.5263158}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: fbef24cef2f38064f87cfbdc1f52385a
-      internalID: 995436278
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hatchet_dual_spin_0
-      rect:
-        serializedVersion: 2
-        x: 118
-        y: 1
-        width: 23
-        height: 9
-      alignment: 9
-      pivot: {x: -0.5217391, y: -1.2222222}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 6724653465c264646a4e86d0f2a4b7fc
-      internalID: 511238521
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hatchet_dual_spin_1
-      rect:
-        serializedVersion: 2
-        x: 598
-        y: 16
-        width: 19
-        height: 14
-      alignment: 9
-      pivot: {x: -0.68421054, y: -1.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: e7650f1905281da4c8df2b4be4c8b802
-      internalID: -10287932
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hatchet_dual_spin_2
-      rect:
-        serializedVersion: 2
-        x: 38
-        y: 0
-        width: 12
-        height: 10
-      alignment: 9
-      pivot: {x: 1.9166666, y: -2.7}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 749f91ce1b6d7c645a48744797652aac
-      internalID: -458592094
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hatchet_dual_spin_3
-      rect:
-        serializedVersion: 2
-        x: 19
-        y: 0
-        width: 17
-        height: 10
-      alignment: 9
-      pivot: {x: 2.2941177, y: -1.3}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: e0c9b866288b1f74e97b3e82dc9ce51c
-      internalID: 1029388863
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hatchet_dual_spin_4
-      rect:
-        serializedVersion: 2
-        x: 181
-        y: 1
-        width: 8
-        height: 9
-      alignment: 9
-      pivot: {x: -0.25, y: -0.7777778}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: b323c231f214d3242b803b4e4fc2b45b
-      internalID: -764944434
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hatchet_dual_spin_5
-      rect:
-        serializedVersion: 2
-        x: 91
-        y: 1
-        width: 25
-        height: 9
-      alignment: 9
-      pivot: {x: -0.56, y: -1.5555556}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 098235c1d3a397340a55fd49db94be99
-      internalID: -1174857560
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hatchet_dual_spin_6
-      rect:
-        serializedVersion: 2
-        x: 895
-        y: 20
-        width: 26
-        height: 10
-      alignment: 9
-      pivot: {x: -0.61538464, y: -1.7}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 667312ca12672ab40a41c3b420e80d19
-      internalID: 1612351493
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hatchet_dual_heavy_0
-      rect:
-        serializedVersion: 2
-        x: 299
-        y: 13
-        width: 12
-        height: 17
-      alignment: 9
-      pivot: {x: -1.1666666, y: -1.6470588}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: e649b1d866ce6364c8eff7711afe8725
-      internalID: -130221011
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hatchet_dual_heavy_1
-      rect:
-        serializedVersion: 2
-        x: 84
-        y: 32
-        width: 9
-        height: 26
-      alignment: 9
-      pivot: {x: -0.8888889, y: -1.1538461}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: b24ad7a899a7be64bb62bbcf77afce9f
-      internalID: -1509742922
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hatchet_dual_heavy_2
-      rect:
-        serializedVersion: 2
-        x: 0
-        y: 32
-        width: 13
-        height: 26
-      alignment: 9
-      pivot: {x: -0.30769232, y: -1.1923077}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: cc09743716a9d3a48b3cbcfa317e2df4
-      internalID: -994737858
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hatchet_dual_heavy_3
-      rect:
-        serializedVersion: 2
-        x: 923
-        y: 20
-        width: 26
-        height: 10
-      alignment: 9
-      pivot: {x: -0.7307692, y: -1.7}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: f83fdf10d8363db4c848d2b44a66a962
-      internalID: 154214038
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hatchet_dual_heavy_4
-      rect:
-        serializedVersion: 2
-        x: 405
-        y: 15
-        width: 25
-        height: 15
-      alignment: 9
-      pivot: {x: -0.68, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: f0a9f2568813ebe489d7b093ae8384fe
-      internalID: 2111516929
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hatchet_dual_heavy_5
-      rect:
-        serializedVersion: 2
-        x: 252
-        y: 13
-        width: 23
-        height: 17
-      alignment: 9
-      pivot: {x: -0.4347826, y: -0.5882353}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 46c4fc6ae7cbad447b5ab8f80f85e6ff
-      internalID: -1330876255
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hatchet_dual_double_3
-      rect:
-        serializedVersion: 2
-        x: 534
-        y: 37
-        width: 21
-        height: 21
-      alignment: 9
-      pivot: {x: -0.85714287, y: -0.85714287}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: b6d992ebc472ae940bfb22af04d03ead
-      internalID: -1496190005
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hatchet_dual_double_4
-      rect:
-        serializedVersion: 2
-        x: 212
-        y: 34
-        width: 15
-        height: 24
-      alignment: 9
-      pivot: {x: -0.53333336, y: -0.625}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 1b07f519094830d4388b9a85fa766aa2
-      internalID: 409433901
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hatchet_dual_double_5
-      rect:
-        serializedVersion: 2
-        x: 193
-        y: 34
-        width: 17
-        height: 24
-      alignment: 9
-      pivot: {x: -0.3529412, y: -0.5416667}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: b0c570eedd1943548aa8fef2bc465156
-      internalID: 184252113
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hatchet_dual_double_6
-      rect:
-        serializedVersion: 2
-        x: 513
-        y: 36
-        width: 19
-        height: 22
-      alignment: 9
-      pivot: {x: -0.31578946, y: -0.54545456}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 5b67c7190c655a5458f612bf5ebcf86f
-      internalID: -1337239875
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hatchet_dual_shout_0
-      rect:
-        serializedVersion: 2
-        x: 912
-        y: 39
-        width: 21
-        height: 19
-      alignment: 9
-      pivot: {x: -0.47619048, y: -0.42105263}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 91f22ead7a8307045b1b5acae87b8aa4
-      internalID: 1265593357
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: hatchet_one_handed_block_0
       rect:
         serializedVersion: 2
-        x: 753
-        y: 38
+        x: 636
+        y: 22
         width: 20
         height: 20
       alignment: 9
@@ -3044,8 +2274,8 @@ TextureImporter:
       name: hatchet_one_handed_block_1
       rect:
         serializedVersion: 2
-        x: 775
-        y: 38
+        x: 658
+        y: 22
         width: 20
         height: 20
       alignment: 9
@@ -3066,8 +2296,8 @@ TextureImporter:
       name: hatchet_one_handed_block_2
       rect:
         serializedVersion: 2
-        x: 665
-        y: 37
+        x: 548
+        y: 21
         width: 19
         height: 21
       alignment: 9
@@ -3098,41 +2328,6 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      hatchet_dual_attack_0: -506378777
-      hatchet_dual_attack_1: -1531281971
-      hatchet_dual_attack_2: -1202723695
-      hatchet_dual_attack_3: 918254711
-      hatchet_dual_attack_4: 1110826385
-      hatchet_dual_attack_5: -1788679172
-      hatchet_dual_attack_6: 995436278
-      hatchet_dual_die_0: -1063549362
-      hatchet_dual_double_3: -1496190005
-      hatchet_dual_double_4: 409433901
-      hatchet_dual_double_5: 184252113
-      hatchet_dual_double_6: -1337239875
-      hatchet_dual_heavy_0: -130221011
-      hatchet_dual_heavy_1: -1509742922
-      hatchet_dual_heavy_2: -994737858
-      hatchet_dual_heavy_3: 154214038
-      hatchet_dual_heavy_4: 2111516929
-      hatchet_dual_heavy_5: -1330876255
-      hatchet_dual_idle_0: 759501806
-      hatchet_dual_idle_1: -1391922547
-      hatchet_dual_idle_2: 279408769
-      hatchet_dual_ready_0: 2104225558
-      hatchet_dual_ready_1: 1991343393
-      hatchet_dual_ready_2: 869337095
-      hatchet_dual_shout_0: 1265593357
-      hatchet_dual_spin_0: 511238521
-      hatchet_dual_spin_1: -10287932
-      hatchet_dual_spin_2: -458592094
-      hatchet_dual_spin_3: 1029388863
-      hatchet_dual_spin_4: -764944434
-      hatchet_dual_spin_5: -1174857560
-      hatchet_dual_spin_6: 1612351493
-      hatchet_dual_walk_0: 464079757
-      hatchet_dual_walk_1: 338329214
-      hatchet_dual_walk_4: 561533074
       hatchet_one_handed_attack_0: 1690873095
       hatchet_one_handed_attack_1: -1442476459
       hatchet_one_handed_attack_2: 311249509

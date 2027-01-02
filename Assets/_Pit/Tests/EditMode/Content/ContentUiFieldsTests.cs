@@ -207,10 +207,23 @@ namespace Pit.Tests.Content
             var dualWield = assets.OfType<SkillAsset>().Single(skill => skill.name == "dual_wield");
             var learnable = assets.OfType<ClassAsset>().Single(characterClass => characterClass.name == "warrior").Learnable.Single(entry => entry.Skill == dualWield);
 
-            Assert.That((dualWield.IsPassive, dualWield.AllowsDualWield, dualWield.Category), Is.EqualTo((true, true, SkillCategory.Weapon)));
-            Assert.That((dualWield.DisplayName, dualWield.Description), Is.EqualTo(("Dual wield", "Holds a one-handed weapon in the off hand. Basic attacks use both hands, a little slower.")));
+            Assert.That((dualWield.IsPassive, dualWield.PairedWeapons, dualWield.Category), Is.EqualTo((true, WeaponType.OneHandedSword, SkillCategory.Weapon)));
+            Assert.That((dualWield.DisplayName, dualWield.Description), Is.EqualTo(("Dual wield", "Fights with a sword in each hand. Basic attacks use both, a little slower.")));
             Assert.That(dualWield.Icon, Is.SameAs(AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Pit/Art/Icons/Skills/dual_wield.png")));
             Assert.That(learnable.Book == null, Is.True, "no book");
+        }
+
+        /// <summary>What the interface shows of the warrior's skills that came with its weapons; Crushing blow keeps the key of Whirlwind.</summary>
+        [TestCase("rend", "Rend", "A jagged cut that leaves the enemy bleeding.", SkillCategory.Physical)]
+        [TestCase("whirlwind", "Crushing blow", "Brings a two-handed weapon down on one enemy with all its weight.", SkillCategory.Physical)]
+        [TestCase("parry", "Parry", "Catches blows between two swords, and sometimes strikes back at once.", SkillCategory.Weapon)]
+        public void Shipped_WarriorByWeapon_NamesAndIcons(string key, string displayName, string description, SkillCategory category)
+        {
+            var skill = new ShippedContent().LoadCatalog().Assets.OfType<SkillAsset>().SingleOrDefault(asset => asset.name == key);
+
+            Assert.That(skill, Is.Not.Null, $"{key} ships");
+            Assert.That((skill!.DisplayName, skill.Description, skill.Category), Is.EqualTo((displayName, description, category)));
+            Assert.That(skill.Icon, Is.SameAs(AssetDatabase.LoadAssetAtPath<Sprite>($"Assets/_Pit/Art/Icons/Skills/{key}.png")));
         }
 
         [Test]
@@ -406,6 +419,7 @@ namespace Pit.Tests.Content
                 skill.CastCircle = Array.Empty<Sprite>();
                 skill.FallClip = new SpriteClip();
                 skill.HitClip = new SpriteClip();
+                skill.StruckClip = new AreaClip();
                 skill.AreaClip = new AreaClip();
                 skill.ConeClips = Array.Empty<AreaClip>();
                 skill.Motion = SwingMotion.Strike;

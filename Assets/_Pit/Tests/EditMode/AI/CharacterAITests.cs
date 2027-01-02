@@ -476,7 +476,7 @@ namespace Pit.Tests.AI
         [Test]
         public void Autobattle_Cleave_Used()
         {
-            AssertUsedOnOneRat("cleave");
+            AssertUsedOnOneRat("cleave", "hatchet");
         }
 
         /// <summary>The shipped Double strike too.</summary>
@@ -1507,15 +1507,15 @@ namespace Pit.Tests.AI
             }
         }
 
-        /// <summary>A warrior with a sword that knows the shipped skill and loops it swings it at the one rat near it.</summary>
-        private void AssertUsedOnOneRat(string skill)
+        /// <summary>A warrior that knows the shipped skill, loops it and holds this weapon swings it at the one rat near it.</summary>
+        private void AssertUsedOnOneRat(string skill, string weapon = "rusty_sword")
         {
             var content = new ShippedContent().Create();
             new ShippedContent().UseTestMaps(content);
             content.Enemies.Find(enemy => enemy.Key == "rat").Stats.MaxHp = TargetHealth;
             using var sim = new SimTestWorld(content, enemyDecisions: false);
             var hero = Solo(sim, "arena");
-            sim.Equip(hero, "rusty_sword", 0);
+            sim.Equip(hero, weapon, 0);
             sim.SetKnownLevel(hero, skill, 1);
             sim.PutOnBar(hero, 0, skill, isLooped: true);
             sim.SpawnEnemy("rat", "arena", new float2(3.5f, 1.5f));

@@ -96,7 +96,7 @@ namespace Pit.Sim.Content
             var rights = default(HandRights);
             foreach (var skill in startingSkills)
             {
-                rights.DualWield |= skill.AllowsDualWield;
+                rights.Paired |= skill.PairedWeapons;
                 rights.ShieldBeside |= skill.ShieldBeside;
             }
 
@@ -112,10 +112,9 @@ namespace Pit.Sim.Content
         {
             var layout = default(EquipmentLayout);
             var fit = default(EquipmentFit);
-            var worn = new EquipmentType[layout.Count];
-            var mainWeapon = WeaponType.None;
-            var dualWielder = rights;
-            dualWielder.DualWield = true;
+            var worn = new ItemDefinition?[layout.Count];
+            var anyPair = rights;
+            anyPair.Paired = EquipmentFit.OneHandedWeapons;
             var gear = builder.Allocate(ref entry.StartingGear, definition.StartingGear.Count);
             for (int g = 0; g < definition.StartingGear.Count; g++)
             {
@@ -132,10 +131,10 @@ namespace Pit.Sim.Content
                     throw new ArgumentOutOfRangeException(nameof(definition), $"Class '{definition.Key}' starts with '{key}' of rank {item.Rank}; starting gear is of the starting rank (0).");
                 }
 
-                int slot = FindFreeSlot(item, worn, mainWeapon, layout, fit, rights);
-                if (slot < 0 && FindFreeSlot(item, worn, mainWeapon, layout, fit, dualWielder) == layout.SlotOf(EquipmentSlotKind.OffHand))
+                int slot = FindFreeSlot(item, worn, layout, fit, rights);
+                if (slot < 0 && FindFreeSlot(item, worn, layout, fit, anyPair) == layout.SlotOf(EquipmentSlotKind.OffHand))
                 {
-                    throw new ArgumentOutOfRangeException(nameof(definition), $"Class '{definition.Key}' starts with a weapon in the off hand, but with no skill that allows one there (AllowsDualWield).");
+                    throw new ArgumentOutOfRangeException(nameof(definition), $"Class '{definition.Key}' starts with '{key}' in the off hand, but with no skill that allows it there (PairedWeapons).");
                 }
 
                 if (slot < 0)
@@ -143,22 +142,21 @@ namespace Pit.Sim.Content
                     throw new ArgumentOutOfRangeException(nameof(definition), $"Class '{definition.Key}' starts with '{key}', but no free slot fits it next to the gear listed before it.");
                 }
 
-                worn[slot] = item.Equipment;
-                mainWeapon = slot == layout.SlotOf(EquipmentSlotKind.MainHand) ? item.Weapon : mainWeapon;
+                worn[slot] = item;
                 gear[g] = new StartingGearBlob { ItemId = itemId, Slot = slot };
             }
         }
 
-        /// <param name="mainWeapon">The worn main hand's weapon type.</param>
-        private int FindFreeSlot(ItemDefinition item, EquipmentType[] worn, WeaponType mainWeapon, EquipmentLayout layout, EquipmentFit fit, in HandRights rights)
+        /// <param name="worn">The item in each layout slot; null for a free one.</param>
+        private int FindFreeSlot(ItemDefinition item, ItemDefinition?[] worn, EquipmentLayout layout, EquipmentFit fit, in HandRights rights)
         {
             int mainHand = layout.SlotOf(EquipmentSlotKind.MainHand);
             int offHand = layout.SlotOf(EquipmentSlotKind.OffHand);
             for (int slot = 0; slot < layout.Count; slot++)
             {
-                bool areHandsValid = slot == mainHand ? fit.AreHandsValid(item.Equipment, item.Weapon, worn[offHand], rights)
-                    : slot != offHand || fit.AreHandsValid(worn[mainHand], mainWeapon, item.Equipment, rights);
-                if (worn[slot] == EquipmentType.None && areHandsValid && fit.Fits(item.Equipment, layout.KindAt(slot)))
+                bool areHandsValid = slot == mainHand ? fit.AreHandsValid(item.Weapon, worn[offHand]?.Weapon ?? WeaponType.None, rights)
+                    : slot != offHand || fit.AreHandsValid(worn[mainHand]?.Weapon ?? WeaponType.None, item.Weapon, rights);
+                if (worn[slot] == null && areHandsValid && fit.Fits(item.Equipment, layout.KindAt(slot)))
                 {
                     return slot;
                 }

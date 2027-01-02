@@ -1,3 +1,4 @@
+using System.Linq;
 using NUnit.Framework;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
@@ -9,11 +10,19 @@ using Unity.Entities;
 
 namespace Pit.Tests.Items
 {
-    /// <summary>A one-handed weapon goes into the off hand only for a character that knows a skill with AllowsDualWield.</summary>
+    /// <summary>
+    /// A one-handed weapon goes into the off hand only for a character that knows a skill that names its type (PairedWeapons), and
+    /// stays there only beside another of them: the test content's "dual_wield" names the one-handed sword.
+    /// </summary>
     public sealed class DualWieldTests
     {
         private const int MainHand = 0;
         private const int OffHand = 1;
+        private const int AnySlot = -1;
+        private const string Sword = "rusty_sword";
+        private const string Axe = TestContent.Hatchet;
+        private const string Staff = TestContent.Staff;
+        private const string Shield = "wooden_shield";
 
         [Test]
         public void OneHandedIntoOffHand_WithoutDualWield_Refused_NothingChanges()
@@ -56,9 +65,9 @@ namespace Pit.Tests.Items
             Assert.That(sim.ChangeVersionOf<EquipmentSlot>(hero), Is.EqualTo(worn), "the equipment");
         }
 
-        /// <summary>The shield has no slot to go to among the worn items, which is said before the missing skill.</summary>
+        /// <summary>The missing skill is said first, though the shield has no slot to go to among the worn items either.</summary>
         [Test]
-        public void MainHandWeaponOntoShield_WithoutDualWield_NoRoomReason()
+        public void MainHandWeaponOntoShield_WithoutDualWield_Refused()
         {
             using var sim = new SimTestWorld();
             var hero = sim.Hire("a", "warrior");
@@ -67,7 +76,7 @@ namespace Pit.Tests.Items
 
             sim.MoveItem(sim.EquipmentOf(hero), MainHand, sim.EquipmentOf(hero), OffHand);
 
-            Assert.That(RejectionReason(sim), Is.EqualTo("No room for the replaced items."));
+            Assert.That(RejectionReason(sim), Is.EqualTo(ItemRefusals.OffHandWeapon));
             AssertSlot(sim, sim.EquipmentOf(hero), MainHand, "rusty_sword");
             AssertSlot(sim, sim.EquipmentOf(hero), OffHand, "wooden_shield");
         }
@@ -294,21 +303,246 @@ namespace Pit.Tests.Items
             AssertSlot(sim, sim.InventoryOf(hero), 0, "iron_helmet");
         }
 
-        /// <summary>Only a known skill with the flag allows it, wherever it stands among them; one missing from content gives nothing.</summary>
+        /// <summary>The same with two one-handed weapons that make no pair, which no move makes either.</summary>
+        [TestCase(Sword, Axe)]
+        [TestCase(Axe, Sword)]
+        public void MoveLeavingAForbiddenPair_NoPairReason(string main, string off)
+        {
+            using var sim = CreateWithHands(main, off, out var hero);
+            sim.Put(sim.InventoryOf(hero), 0, "iron_helmet", 1);
+
+            sim.MoveItem(sim.InventoryOf(hero), 0, sim.EquipmentOf(hero), AnySlot);
+
+            Assert.That(RejectionReason(sim), Is.EqualTo(ItemRefusals.NoPair));
+            AssertHolds(sim, hero, main, off, "iron_helmet");
+        }
+
+        /// <summary>Dragged from the bag into the off hand. What can't stand beside it goes to the bag; what makes no pair is refused.</summary>
+        [TestCase(Sword, Sword, Sword, Sword, null, null)]
+        [TestCase(Axe, Sword, null, Sword, Axe, null)]
+        [TestCase(Staff, Sword, null, Sword, Staff, null)]
+        [TestCase("great_axe", Sword, null, Sword, "great_axe", null)]
+        [TestCase(Axe, Shield, Axe, Shield, null, null)]
+        [TestCase(Staff, Shield, Staff, Shield, null, null)]
+        [TestCase(Sword, Axe, Sword, null, Axe, ItemRefusals.NoPair)]
+        [TestCase(Axe, Axe, Axe, null, Axe, ItemRefusals.NoPair)]
+        [TestCase(Staff, Staff, Staff, null, Staff, ItemRefusals.NoPair)]
+        [TestCase(null, Axe, null, null, Axe, ItemRefusals.NoPair)]
+        public void DragIntoOffHand_BesideTheMainHand(string? worn, string dragged, string? main, string? off, string? bag, string? refusal)
+        {
+            using var sim = CreateWithHands(worn, null, out var hero);
+            sim.Put(sim.InventoryOf(hero), 0, dragged, 1);
+
+            sim.MoveItem(sim.InventoryOf(hero), 0, sim.EquipmentOf(hero), OffHand);
+
+            Assert.That(sim.RejectionReasons(), Is.EqualTo(refusal == null ? new string[0] : new[] { refusal }));
+            AssertHolds(sim, hero, main, off, bag);
+        }
+
+        /// <summary>Into the main hand, by a drag: what the off hand holds leaves when the two make no pair.</summary>
+        [TestCase(Sword, Axe, Axe, null)]
+        [TestCase(Sword, Staff, Staff, null)]
+        [TestCase(Sword, Sword, Sword, Sword)]
+        [TestCase(Shield, Axe, Axe, Shield)]
+        public void DragIntoMainHand_BesideTheOffHand(string worn, string dragged, string main, string? off)
+        {
+            using var sim = CreateWithHands(null, worn, out var hero);
+            sim.Put(sim.InventoryOf(hero), 0, dragged, 1);
+
+            sim.MoveItem(sim.InventoryOf(hero), 0, sim.EquipmentOf(hero), MainHand);
+
+            Assert.That(sim.RejectionReasons(), Is.Empty);
+            AssertHolds(sim, hero, main, off, off == null ? worn : null);
+        }
+
+        /// <summary>An axe over a pair sends both swords to the bag; with one free slot too few it is refused and nothing moves.</summary>
         [Test]
-        public void RightsOf_OnlyFlaggedSkillDualWields()
+        public void AxeOverAPair_BothSwordsToBag_FullBagRefused([Values] bool isFull, [Values(MainHand, AnySlot)] int toSlot)
+        {
+            using var sim = CreateWithHands(Sword, "iron_sword", out var hero);
+            var bag = sim.InventoryOf(hero);
+            sim.Put(bag, 0, Axe, 1);
+            for (int slot = 1; isFull && slot < sim.GetSingleton<SimConfig>().InventorySlotCount; slot++)
+            {
+                sim.Put(bag, slot, "leather_cap", 1);
+            }
+
+            sim.MoveItem(bag, 0, sim.EquipmentOf(hero), toSlot);
+
+            var worn = sim.EquipmentOf(hero);
+            if (isFull)
+            {
+                Assert.That(RejectionReason(sim), Is.EqualTo("No room for the replaced items."));
+                Assert.That((sim.SeenItem(worn, MainHand), sim.SeenItem(worn, OffHand), sim.SeenItem(bag, 0)), Is.EqualTo((new ContentId(Sword), new ContentId("iron_sword"), new ContentId(Axe))));
+                return;
+            }
+
+            Assert.That(sim.RejectionReasons(), Is.Empty);
+            AssertHolds(sim, hero, Axe, null, Sword, "iron_sword");
+        }
+
+        /// <summary>The axe takes the sword's own slot, so no free one is needed.</summary>
+        [Test]
+        public void SwordIntoOffHandBesideAxe_FullBag_Swapped()
+        {
+            using var sim = CreateWithHands(Axe, null, out var hero);
+            var bag = sim.InventoryOf(hero);
+            sim.Put(bag, 0, Sword, 1);
+            for (int slot = 1; slot < sim.GetSingleton<SimConfig>().InventorySlotCount; slot++)
+            {
+                sim.Put(bag, slot, "leather_cap", 1);
+            }
+
+            sim.MoveItem(bag, 0, sim.EquipmentOf(hero), OffHand);
+
+            Assert.That(sim.RejectionReasons(), Is.Empty);
+            var worn = sim.EquipmentOf(hero);
+            Assert.That((sim.SeenItem(worn, MainHand), sim.SeenItem(worn, OffHand), sim.SeenItem(bag, 0)), Is.EqualTo((default(ContentId), new ContentId(Sword), new ContentId(Axe))));
+        }
+
+        /// <summary>By a right click it goes beside the main hand's weapon only when the two make a pair; else it takes that one's place.</summary>
+        [TestCase(Sword, null, Sword, Sword, Sword, null)]
+        [TestCase(Axe, null, Sword, Sword, null, Axe)]
+        [TestCase(Sword, null, Axe, Axe, null, Sword)]
+        [TestCase(Axe, null, Axe, Axe, null, Axe)]
+        [TestCase(Staff, null, Staff, Staff, null, Staff)]
+        [TestCase("great_axe", null, Sword, Sword, null, "great_axe")]
+        [TestCase(Axe, Shield, Sword, Sword, Shield, Axe)]
+        [TestCase(null, Sword, Axe, Axe, null, Sword)]
+        [TestCase(Axe, null, Shield, Axe, Shield, null)]
+        public void RightClick_BesideTheMainHandOrInItsPlace(string? wornMain, string? wornOff, string clicked, string main, string? off, string? bag)
+        {
+            using var sim = CreateWithHands(wornMain, wornOff, out var hero);
+            sim.Put(sim.InventoryOf(hero), 0, clicked, 1);
+
+            sim.MoveItem(sim.InventoryOf(hero), 0, sim.EquipmentOf(hero), AnySlot);
+
+            Assert.That(sim.RejectionReasons(), Is.Empty);
+            AssertHolds(sim, hero, main, off, bag);
+        }
+
+        /// <summary>From one hand to the other: a sword goes, also alone, but not onto a shield, which fits no other slot; an axe never does.</summary>
+        [TestCase(Sword, null, MainHand, null, Sword, null)]
+        [TestCase(null, Sword, OffHand, Sword, null, null)]
+        [TestCase(Sword, "iron_sword", MainHand, "iron_sword", Sword, null)]
+        [TestCase(Sword, Shield, MainHand, Sword, Shield, "No room for the replaced items.")]
+        [TestCase(Axe, null, MainHand, Axe, null, ItemRefusals.NoPair)]
+        [TestCase(Axe, Shield, MainHand, Axe, Shield, ItemRefusals.NoPair)]
+        public void DragFromHandToHand(string? wornMain, string? wornOff, int fromHand, string? main, string? off, string? refusal)
+        {
+            using var sim = CreateWithHands(wornMain, wornOff, out var hero);
+            var worn = sim.EquipmentOf(hero);
+
+            sim.MoveItem(worn, fromHand, worn, fromHand == MainHand ? OffHand : MainHand);
+
+            Assert.That(sim.RejectionReasons(), Is.EqualTo(refusal == null ? new string[0] : new[] { refusal }));
+            AssertHolds(sim, hero, main, off);
+        }
+
+        /// <summary>The bag's slot 0 goes first: whichever comes second sends the other away.</summary>
+        [TestCase(Sword, OffHand, Axe, MainHand, Axe, null, Sword)]
+        [TestCase(Axe, MainHand, Sword, OffHand, null, Sword, Axe)]
+        [TestCase(Sword, AnySlot, Axe, AnySlot, Axe, null, Sword)]
+        [TestCase(Axe, AnySlot, Sword, AnySlot, Sword, null, Axe)]
+        public void SwordAndAxe_SameTick_NeverAPair(string first, int firstTo, string second, int secondTo, string? main, string? off, string bag)
+        {
+            using var sim = CreateWithHands(null, null, out var hero);
+            sim.Put(sim.InventoryOf(hero), 0, first, 1);
+            sim.Put(sim.InventoryOf(hero), 1, second, 1);
+
+            sim.Queue(new MoveItemRequest { From = sim.InventoryOf(hero), FromSlot = 1, ItemId = new ContentId(second), To = sim.EquipmentOf(hero), ToSlot = secondTo });
+            sim.Queue(new MoveItemRequest { From = sim.InventoryOf(hero), FromSlot = 0, ItemId = new ContentId(first), To = sim.EquipmentOf(hero), ToSlot = firstTo });
+            sim.Tick();
+
+            Assert.That(sim.RejectionReasons(), Is.Empty);
+            AssertHolds(sim, hero, main, off, bag);
+        }
+
+        /// <summary>The second sword stays in the off hand of whoever gives the main hand's away.</summary>
+        [Test]
+        public void MainHandsSwordHandedOver_SecondStaysWorn()
+        {
+            using var sim = CreateWithHands(Sword, "iron_sword", out var hero);
+            var other = sim.Hire("b", "warrior");
+
+            sim.MoveItem(sim.EquipmentOf(hero), MainHand, sim.InventoryOf(other), AnySlot);
+
+            Assert.That(sim.RejectionReasons(), Is.Empty);
+            AssertHolds(sim, hero, null, "iron_sword");
+            AssertHolds(sim, other, null, null, Sword);
+        }
+
+        /// <summary>Nobody puts an item into another's hands, so no such order can leave either with a forbidden pair.</summary>
+        [Test]
+        public void MainHandsSwordOntoAnothersAxe_Refused_NothingMoves()
+        {
+            using var sim = CreateWithHands(Sword, "iron_sword", out var hero);
+            var other = sim.Hire("b", "warrior");
+            sim.Equip(other, Axe, MainHand);
+
+            sim.MoveItem(sim.EquipmentOf(hero), MainHand, sim.EquipmentOf(other), MainHand);
+
+            Assert.That(RejectionReason(sim), Is.EqualTo("Only the character's own items can be equipped."));
+            AssertHolds(sim, hero, Sword, "iron_sword");
+            AssertHolds(sim, other, Axe, null);
+        }
+
+        /// <summary>Only a known skill that names weapons allows a pair, wherever it stands among them; one missing from content gives nothing.</summary>
+        [Test]
+        public void RightsOf_OnlyASkillWithPairedWeaponsGivesThem()
         {
             using var sim = new SimTestWorld();
             var hero = sim.Hire("a", "warrior");
-            Assert.That(RightsOf(sim, hero).DualWield, Is.False, "battle_cry");
+            Assert.That(RightsOf(sim, hero).Paired, Is.EqualTo(WeaponType.None), "battle_cry");
 
             Know(sim, hero, "no_such_skill");
             Know(sim, hero, "toughness");
-            Assert.That(RightsOf(sim, hero).DualWield, Is.False);
+            Assert.That(RightsOf(sim, hero).Paired, Is.EqualTo(WeaponType.None));
 
             Know(sim, hero, "dual_wield");
             Know(sim, hero, "pack_mule");
-            Assert.That((RightsOf(sim, hero).DualWield, RightsOf(sim, hero).ShieldBeside), Is.EqualTo((true, WeaponType.None)));
+            Assert.That((RightsOf(sim, hero).Paired, RightsOf(sim, hero).ShieldBeside), Is.EqualTo((WeaponType.OneHandedSword, WeaponType.None)));
+        }
+
+        /// <summary>A warrior that knows Dual wield, with these in its hands (null for an empty one) whether or not it may hold them.</summary>
+        private SimTestWorld CreateWithHands(string? main, string? off, out Entity hero)
+        {
+            var sim = new SimTestWorld(new TestContent().CreateWithAxeAndStaff());
+            try
+            {
+                hero = sim.Hire("a", "warrior");
+                Know(sim, hero, "dual_wield");
+                if (main != null)
+                {
+                    sim.Equip(hero, main, MainHand);
+                }
+
+                if (off != null)
+                {
+                    sim.Equip(hero, off, OffHand);
+                }
+            }
+            catch
+            {
+                sim.Dispose();
+                throw;
+            }
+
+            return sim;
+        }
+
+        /// <summary>The hands hold these (null for an empty one) and the bag the rest, in any slots, and nothing else.</summary>
+        private void AssertHolds(SimTestWorld sim, Entity character, string? main, string? off, params string?[] bag)
+        {
+            var worn = sim.EquipmentOf(character);
+            Assert.That((sim.SeenItem(worn, MainHand), sim.SeenItem(worn, OffHand)), Is.EqualTo((IdOf(main), IdOf(off))), "the hands");
+            var held = sim.EntityManager.GetBuffer<InventorySlot>(character, true).AsNativeArray().ToArray().Where(slot => !slot.IsEmpty);
+            Assert.That(held.Select(slot => (slot.ItemId, slot.Count)), Is.EquivalentTo(bag.Where(key => key != null).Select(key => (IdOf(key), 1))), "the bag");
+        }
+
+        private ContentId IdOf(string? key)
+        {
+            return key == null ? default : new ContentId(key);
         }
 
         private void QueueRightClick(SimTestWorld sim, Entity character, int bagSlot, string itemKey)

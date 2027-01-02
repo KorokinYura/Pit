@@ -199,8 +199,13 @@ MonoBehaviour:
             - {fileID: -1124986911, guid: bb87673f0ed5f514aa2e20c8d5effdb2, type: 3}
             FramesPerSecond: 4
           Block:
-            Frames: []
-            FramesPerSecond: 8
+            Frames:
+            - {fileID: 833090830, guid: bb87673f0ed5f514aa2e20c8d5effdb2, type: 3}
+            - {fileID: -609860639, guid: bb87673f0ed5f514aa2e20c8d5effdb2, type: 3}
+            - {fileID: -1722535467, guid: bb87673f0ed5f514aa2e20c8d5effdb2, type: 3}
+            - {fileID: 1544877843, guid: bb87673f0ed5f514aa2e20c8d5effdb2, type: 3}
+            - {fileID: -2087427834, guid: bb87673f0ed5f514aa2e20c8d5effdb2, type: 3}
+            FramesPerSecond: 11
           Walk:
             Frames:
             - {fileID: 1158166848, guid: bb87673f0ed5f514aa2e20c8d5effdb2, type: 3}

@@ -1,4 +1,4 @@
-"""The mage's spells, the Cleric's (cleric.py), and the effect of every area skill cut into strips of ground, so that the game
+"""The mage's spells, the Cleric's (cleric.py), the warrior's hits (warrior.py), and the effect of every area skill cut into strips of ground, so that the game
 can sort it among the fighters.
 
 Usage: python3 -I spells.py <art root>   (writes into <art root>/Hits/ with spells.manifest.json; art/build.py runs every set)
@@ -23,6 +23,7 @@ sys.path[:0] = [str(Path(__file__).parent), str(Path(__file__).parents[1] / "uni
 import cleric
 import hit_effects as hits
 import sheets
+import warrior
 from brush import Brush, born, gather, spread
 from hit_effects import AIR, FIRE, GROUND, TILE, Sheet
 
@@ -333,7 +334,7 @@ def areas():
             **{f"wide_sweep_{way}": hits.sweep(way, 120) for way in range(9)},
             **{f"bear_swipe_{way}": hits.sweep(way, 120, hits.CLAWS) for way in range(9)}, "arrow_burst": hits.splinters(),
             "fire_burst": hits.fire(), "arrow_rain": hits.volley(), "arcane_burst": hits.arcane(), "ring_of_frost": ring_of_frost(),
-            "meteor_burst": meteor_burst(), "heal": hits.heal(), **cleric.areas()}
+            "meteor_burst": meteor_burst(), "heal": hits.heal(), "crushed_ground": warrior.crushed_ground(), **cleric.areas()}
 
 
 def clips():
@@ -341,7 +342,8 @@ def clips():
     return {"cast_spark": born(36, 60, born_spark), "cast_fireball": born(40, 60, born_fireball), "cast_ice": born(42, 60, born_ice),
             "cast_meteor": born(40, 72, born_meteor), "cast_force": born(4, 48, born_force), "meteor_circle": meteor_circle(),
             "meteor_fall": meteor_fall(), **{f"ice_spike_{k}": spike_grows(lean) for k, lean in enumerate(LEANS)},
-            "ice_spike_hit": spike_breaks(), "spark_hit": spark_strikes(), "burning": burning(), **cleric.clips()}
+            "ice_spike_hit": spike_breaks(), "spark_hit": spark_strikes(), "burning": burning(),
+            "parry_sparks": warrior.parry_sparks(), "rend_wound": warrior.rend_wound(), **cleric.clips()}
 
 
 RATES = {"meteor_burst_parts": 10}     # frames a second; the others go at the hits' rate

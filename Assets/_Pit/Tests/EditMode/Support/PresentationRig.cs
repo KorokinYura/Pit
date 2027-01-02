@@ -317,6 +317,7 @@ namespace Pit.Tests.Support
                 Impact = CreateClip(3, HitFramesPerSecond),
                 ImpactCrit = CreateClip(3, HitFramesPerSecond),
                 BlockSparks = CreateClip(8, HitFramesPerSecond),
+                ParrySparks = CreateClip(7, HitFramesPerSecond),
                 Blood = new[] { CreateClip(9, HitFramesPerSecond), CreateClip(9, HitFramesPerSecond) },
                 BloodCrit = CreateClip(10, HitFramesPerSecond),
                 Dust = CreateClip(8, HitFramesPerSecond),

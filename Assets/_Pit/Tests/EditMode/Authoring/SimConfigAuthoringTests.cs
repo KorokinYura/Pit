@@ -271,6 +271,15 @@ namespace Pit.Tests.Authoring
             Assert.That(_authoring.CreateCombatRules().DualWieldHitIntervalTicks, Is.EqualTo(5));
         }
 
+        [Test]
+        public void CreateCombatRules_CounterDelay_AtLeastOne()
+        {
+            Assert.That(_authoring.CreateCombatRules().CounterDelayTicks, Is.EqualTo(4));
+
+            _authoring.CounterDelayTicks = 0;
+            Assert.That(() => _authoring.CreateCombatRules(), Throws.ArgumentException.With.Message.Contains("CounterDelayTicks"));
+        }
+
         /// <summary>The scene names every number of the base stats and of a pair itself, so it says the same as a fresh config.</summary>
         [Test]
         public void ShippedConfig_BaseStats()

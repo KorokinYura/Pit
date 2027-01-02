@@ -1048,32 +1048,6 @@ def second_wind():
     return c
 
 
-def whirlwind():
-    """Whirlwind (a spinning blow round the caster): three steel-white blade arcs whirling clockwise round a dark
-    eye, each bright at its leading edge and fading to blue-grey along its tail (slash's crescent is ember gold)."""
-    c = Canvas(N, N)
-    yy, xx = grid(N, N)
-    cx = cy = 16.0
-    d = np.sqrt((xx - cx) ** 2 + (yy - cy) ** 2)
-    ang = (np.degrees(np.arctan2(yy - cy, xx - cx)) + 360) % 360
-    cols = [(255, 255, 255), (214, 232, 248), (150, 178, 210), (92, 116, 156)]
-    for k in range(3):
-        a0 = k * 120
-        t = ((ang - a0) % 360) / 100.0                       # 0 at the tail, 1 at the leading edge
-        r = 4.6 + 8.6 * t                                    # the arc spirals outward to its leading edge
-        width = 0.9 + 2.9 * t
-        arm = (t <= 1.0) & (np.abs(d - r) <= width) & (d <= 15.4)
-        lv = np.digitize(t, [0.35, 0.65, 0.88])
-        for i, col in enumerate(reversed(cols)):
-            c.fill(arm & (lv == i), col)
-        c.fill(arm & (d < r - width + 1.0) & (t > 0.6), cols[0])
-    c.outline(OL)
-    eye = d <= 2.2
-    c.fill(eye, (40, 30, 40))
-    put(c, [(15, 15)], (150, 178, 210))
-    return c
-
-
 def toughness():
     """Toughness (passive, more max health): a red heart bound with riveted iron bands, hardened."""
     c = Canvas(N, N)
@@ -1303,5 +1277,5 @@ def dual_wield():
     return a
 
 
-SKILLS = {"slash": slash, "battle_cry": battle_cry, "second_wind": second_wind, "whirlwind": whirlwind,
+SKILLS = {"slash": slash, "battle_cry": battle_cry, "second_wind": second_wind,
           "toughness": toughness, "pack_mule": pack_mule, "dual_wield": dual_wield}

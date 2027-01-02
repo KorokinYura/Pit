@@ -674,7 +674,7 @@ TextureImporter:
       name: beard_mustache_one_handed_spin_2
       rect:
         serializedVersion: 2
-        x: 144
+        x: 186
         y: 5
         width: 3
         height: 4
@@ -696,7 +696,7 @@ TextureImporter:
       name: beard_mustache_one_handed_spin_3
       rect:
         serializedVersion: 2
-        x: 136
+        x: 178
         y: 1
         width: 6
         height: 8
@@ -1202,7 +1202,7 @@ TextureImporter:
       name: beard_mustache_two_handed_walk_1
       rect:
         serializedVersion: 2
-        x: 677
+        x: 705
         y: 15
         width: 12
         height: 9
@@ -1224,7 +1224,7 @@ TextureImporter:
       name: beard_mustache_two_handed_attack_1
       rect:
         serializedVersion: 2
-        x: 691
+        x: 719
         y: 15
         width: 12
         height: 9
@@ -1246,7 +1246,7 @@ TextureImporter:
       name: beard_mustache_two_handed_sweep_2
       rect:
         serializedVersion: 2
-        x: 705
+        x: 733
         y: 15
         width: 12
         height: 9
@@ -1268,7 +1268,7 @@ TextureImporter:
       name: beard_mustache_two_handed_sweep_5
       rect:
         serializedVersion: 2
-        x: 719
+        x: 747
         y: 15
         width: 12
         height: 9
@@ -1334,7 +1334,7 @@ TextureImporter:
       name: beard_mustache_two_handed_heavy_1
       rect:
         serializedVersion: 2
-        x: 733
+        x: 761
         y: 15
         width: 12
         height: 9
@@ -1356,7 +1356,7 @@ TextureImporter:
       name: beard_mustache_two_handed_heavy_2
       rect:
         serializedVersion: 2
-        x: 747
+        x: 775
         y: 15
         width: 12
         height: 9
@@ -1378,7 +1378,7 @@ TextureImporter:
       name: beard_mustache_two_handed_double_1
       rect:
         serializedVersion: 2
-        x: 125
+        x: 167
         y: 1
         width: 9
         height: 8
@@ -1400,7 +1400,7 @@ TextureImporter:
       name: beard_mustache_two_handed_double_2
       rect:
         serializedVersion: 2
-        x: 761
+        x: 789
         y: 15
         width: 12
         height: 9
@@ -1422,7 +1422,7 @@ TextureImporter:
       name: beard_mustache_two_handed_double_3
       rect:
         serializedVersion: 2
-        x: 775
+        x: 803
         y: 15
         width: 12
         height: 9
@@ -1444,7 +1444,7 @@ TextureImporter:
       name: beard_mustache_two_handed_double_4
       rect:
         serializedVersion: 2
-        x: 789
+        x: 817
         y: 15
         width: 12
         height: 9
@@ -1466,7 +1466,7 @@ TextureImporter:
       name: beard_mustache_two_handed_double_5
       rect:
         serializedVersion: 2
-        x: 803
+        x: 831
         y: 15
         width: 12
         height: 9
@@ -1488,7 +1488,7 @@ TextureImporter:
       name: beard_mustache_two_handed_double_7
       rect:
         serializedVersion: 2
-        x: 817
+        x: 845
         y: 15
         width: 12
         height: 9
@@ -1510,7 +1510,7 @@ TextureImporter:
       name: beard_mustache_two_handed_double_8
       rect:
         serializedVersion: 2
-        x: 831
+        x: 859
         y: 15
         width: 12
         height: 9
@@ -1532,7 +1532,7 @@ TextureImporter:
       name: beard_mustache_two_handed_double_10
       rect:
         serializedVersion: 2
-        x: 845
+        x: 873
         y: 15
         width: 12
         height: 9
@@ -1554,7 +1554,7 @@ TextureImporter:
       name: beard_mustache_two_handed_double_11
       rect:
         serializedVersion: 2
-        x: 859
+        x: 887
         y: 15
         width: 12
         height: 9
@@ -1576,7 +1576,7 @@ TextureImporter:
       name: beard_mustache_two_handed_shout_2
       rect:
         serializedVersion: 2
-        x: 873
+        x: 901
         y: 15
         width: 12
         height: 9
@@ -1598,7 +1598,7 @@ TextureImporter:
       name: beard_mustache_two_handed_shout_3
       rect:
         serializedVersion: 2
-        x: 887
+        x: 915
         y: 15
         width: 12
         height: 9
@@ -1620,7 +1620,7 @@ TextureImporter:
       name: beard_mustache_bow_attack_1
       rect:
         serializedVersion: 2
-        x: 14
+        x: 42
         y: 0
         width: 12
         height: 9
@@ -1642,7 +1642,7 @@ TextureImporter:
       name: beard_mustache_bow_power_shot_1
       rect:
         serializedVersion: 2
-        x: 28
+        x: 56
         y: 0
         width: 12
         height: 9
@@ -1664,7 +1664,7 @@ TextureImporter:
       name: beard_mustache_bow_power_shot_2
       rect:
         serializedVersion: 2
-        x: 42
+        x: 70
         y: 0
         width: 12
         height: 9
@@ -1686,7 +1686,7 @@ TextureImporter:
       name: beard_mustache_bow_power_shot_3
       rect:
         serializedVersion: 2
-        x: 56
+        x: 84
         y: 0
         width: 12
         height: 9
@@ -1708,7 +1708,7 @@ TextureImporter:
       name: beard_mustache_bow_power_shot_4
       rect:
         serializedVersion: 2
-        x: 70
+        x: 98
         y: 0
         width: 12
         height: 9
@@ -1752,7 +1752,7 @@ TextureImporter:
       name: beard_mustache_dual_double_5
       rect:
         serializedVersion: 2
-        x: 97
+        x: 125
         y: 1
         width: 12
         height: 8
@@ -1774,7 +1774,7 @@ TextureImporter:
       name: beard_mustache_dual_double_6
       rect:
         serializedVersion: 2
-        x: 111
+        x: 139
         y: 1
         width: 12
         height: 8
@@ -1796,7 +1796,7 @@ TextureImporter:
       name: beard_mustache_bow_ready_2
       rect:
         serializedVersion: 2
-        x: 0
+        x: 28
         y: 0
         width: 12
         height: 9
@@ -2016,7 +2016,7 @@ TextureImporter:
       name: beard_mustache_spear_attack_2
       rect:
         serializedVersion: 2
-        x: 901
+        x: 929
         y: 15
         width: 12
         height: 9
@@ -2038,7 +2038,7 @@ TextureImporter:
       name: beard_mustache_spear_thrust_0
       rect:
         serializedVersion: 2
-        x: 915
+        x: 943
         y: 15
         width: 12
         height: 9
@@ -2060,7 +2060,7 @@ TextureImporter:
       name: beard_mustache_spear_thrust_1
       rect:
         serializedVersion: 2
-        x: 929
+        x: 957
         y: 15
         width: 12
         height: 9
@@ -2082,7 +2082,7 @@ TextureImporter:
       name: beard_mustache_spear_thrust_2
       rect:
         serializedVersion: 2
-        x: 84
+        x: 112
         y: 0
         width: 11
         height: 9
@@ -2104,7 +2104,7 @@ TextureImporter:
       name: beard_mustache_spear_thrust_3
       rect:
         serializedVersion: 2
-        x: 943
+        x: 971
         y: 15
         width: 12
         height: 9
@@ -2126,7 +2126,7 @@ TextureImporter:
       name: beard_mustache_spear_shield_attack_2
       rect:
         serializedVersion: 2
-        x: 957
+        x: 985
         y: 15
         width: 12
         height: 9
@@ -2148,7 +2148,7 @@ TextureImporter:
       name: beard_mustache_spear_shield_bash_2
       rect:
         serializedVersion: 2
-        x: 971
+        x: 999
         y: 15
         width: 12
         height: 9
@@ -2170,8 +2170,8 @@ TextureImporter:
       name: beard_mustache_spear_shield_bash_3
       rect:
         serializedVersion: 2
-        x: 985
-        y: 15
+        x: 0
+        y: 0
         width: 12
         height: 9
       alignment: 9
@@ -2192,8 +2192,8 @@ TextureImporter:
       name: beard_mustache_spear_shield_thrust_2
       rect:
         serializedVersion: 2
-        x: 999
-        y: 15
+        x: 14
+        y: 0
         width: 12
         height: 9
       alignment: 9
@@ -2206,6 +2206,72 @@ TextureImporter:
       bones: []
       spriteID: 5dbdf7eef35c2e243b2abdc30be7cb30
       internalID: 2146685905
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: beard_mustache_dual_block_0
+      rect:
+        serializedVersion: 2
+        x: 677
+        y: 15
+        width: 12
+        height: 9
+      alignment: 9
+      pivot: {x: 0.083333336, y: -2.2222223}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 513f53d71c68ba9438fa67c86bf10b5f
+      internalID: -974774719
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: beard_mustache_dual_block_1
+      rect:
+        serializedVersion: 2
+        x: 691
+        y: 15
+        width: 12
+        height: 9
+      alignment: 9
+      pivot: {x: 0.5, y: -2.1111112}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0dcd29bb33f9f46429555d1209fc1cca
+      internalID: -173297599
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: beard_mustache_dual_block_2
+      rect:
+        serializedVersion: 2
+        x: 153
+        y: 1
+        width: 12
+        height: 8
+      alignment: 9
+      pivot: {x: 0.25, y: -2.625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 88fa7eb6633c3634a80521ab1f655d09
+      internalID: -662676307
       vertices: []
       indices: 
       edges: []
@@ -2235,6 +2301,9 @@ TextureImporter:
       beard_mustache_dual_attack_4: 1055145041
       beard_mustache_dual_attack_5: -2091475993
       beard_mustache_dual_attack_6: 1300354173
+      beard_mustache_dual_block_0: -974774719
+      beard_mustache_dual_block_1: -173297599
+      beard_mustache_dual_block_2: -662676307
       beard_mustache_dual_double_4: 134458409
       beard_mustache_dual_double_5: -584311266
       beard_mustache_dual_double_6: 1534601035

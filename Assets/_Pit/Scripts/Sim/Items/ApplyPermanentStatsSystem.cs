@@ -1,3 +1,4 @@
+using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Effects;
@@ -10,7 +11,7 @@ using Unity.Entities;
 namespace Pit.Sim.Items
 {
     /// <summary>
-    /// Rebuilds the permanent stat modifiers and the HeldWeapons of characters whose PermanentStatsChanged is enabled: drops the
+    /// Rebuilds the permanent stat modifiers, the HeldWeapons and the Parry of characters whose PermanentStatsChanged is enabled: drops the
     /// old ones, adds what PermanentStats collects from the equipment, at each instance's enhancement level, and the known
     /// skills, marks the stats dirty and disables the flag. Effect modifiers are left alone. Only entities with equipment and a
     /// KnownSkill buffer are handled, so characters are always made by CharacterFactory.
@@ -45,7 +46,7 @@ namespace Pit.Sim.Items
             [ReadOnly]
             public ComponentLookup<Enhancement> Enhancements;
 
-            private void Execute(DynamicBuffer<StatModifier> modifiers, ref HeldWeapons weapons, in DynamicBuffer<EquipmentSlot> equipment, in DynamicBuffer<KnownSkill> knownSkills, EnabledRefRW<PermanentStatsChanged> changed, EnabledRefRW<StatsDirty> dirty)
+            private void Execute(DynamicBuffer<StatModifier> modifiers, ref HeldWeapons weapons, ref Parry parry, in DynamicBuffer<EquipmentSlot> equipment, in DynamicBuffer<KnownSkill> knownSkills, EnabledRefRW<PermanentStatsChanged> changed, EnabledRefRW<StatsDirty> dirty)
             {
                 new StatModifierEditor(modifiers).RemovePermanentModifiers();
                 var levels = new NativeArray<int>(equipment.Length, Allocator.Temp);
@@ -56,7 +57,7 @@ namespace Pit.Sim.Items
                 }
 
                 var permanent = new NativeList<StatModifier>(Allocator.Temp);
-                weapons = default(PermanentStats).Collect(equipment.AsNativeArray(), levels, knownSkills.AsNativeArray(), ref Content.Value, permanent);
+                weapons = default(PermanentStats).Collect(equipment.AsNativeArray(), levels, knownSkills.AsNativeArray(), ref Content.Value, permanent, out parry);
                 modifiers.AddRange(permanent.AsArray());
                 dirty.ValueRW = true;
                 changed.ValueRW = false;

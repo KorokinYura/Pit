@@ -139,7 +139,7 @@ class LayersTests(unittest.TestCase):
         armors = [garments.ARMOR[k % len(garments.ARMOR)].__name__ for k in range(len(frames))]
         with ProcessPoolExecutor() as pool:
             for frame, armor, share in zip(frames, armors, pool.map(mismatch, frames, armors, chunksize=4)):
-                self.assertLess(share, .035, (*frame, armor))   # the most: a mail sleeve across a cloak, with two swords
+                self.assertLess(share, .04, (*frame, armor))    # the most: a mail sleeve behind the shield of a bash
 
 
 class SheetsTests(unittest.TestCase):

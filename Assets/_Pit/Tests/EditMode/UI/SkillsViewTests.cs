@@ -20,12 +20,12 @@ namespace Pit.Tests.UI
 {
     /// <summary>
     /// The shipped skills window. The warrior of the tests' content knows Battle cry besides its basic attack; the Learn
-    /// tab lists Pack mule, Toughness, Second wind and Whirlwind, by the character level they need, until they are learned.
+    /// tab lists Pack mule, Toughness, Second wind and Crushing blow, by the character level they need, until they are learned.
     /// </summary>
     public sealed class SkillsViewTests
     {
         private const int Toughness = 1;
-        private const int Whirlwind = 3;
+        private const int CrushingBlow = 3;
         private const int RowPitch = 58;
         private const int VisibleRows = 6;
         private const float Pitch = 38f;
@@ -161,14 +161,14 @@ namespace Pit.Tests.UI
             var view = Open();
             ShowTab(view, SkillTab.Learn);
 
-            Assert.That(Names(view), Is.EqualTo(new[] { "Pack mule", "Toughness", "Second wind", "Whirlwind" }), "not Battle cry, which is known");
+            Assert.That(Names(view), Is.EqualTo(new[] { "Pack mule", "Toughness", "Second wind", "Crushing blow" }), "not Battle cry, which is known");
             Assert.That(ShownRows(view).Select(row => row.Learn.gameObject.activeSelf && row.Needs.activeSelf), Has.All.True);
             Assert.That(view.NothingToLearn.gameObject.activeSelf, Is.False);
 
             Sim.Gold = 500;
             Sim.Learn(_stage.Hero, "pack_mule");
             _stage.Refresh();
-            Assert.That(Names(view), Is.EqualTo(new[] { "Toughness", "Second wind", "Whirlwind" }));
+            Assert.That(Names(view), Is.EqualTo(new[] { "Toughness", "Second wind", "Crushing blow" }));
         }
 
         [Test]
@@ -198,12 +198,12 @@ namespace Pit.Tests.UI
             Sim.SetLevel(_stage.Hero, 5);
             Sim.Give(_stage.Hero, "rare_spellbook", 1);
             var view = Open();
-            Assert.That(Names(view), Does.Contain("Whirlwind"), "precondition");
+            Assert.That(Names(view), Does.Contain("Crushing blow"), "precondition");
 
             Sim.Learn(_stage.Hero, "whirlwind");
             _stage.Refresh();
 
-            Assert.That(Names(view), Does.Not.Contain("Whirlwind"));
+            Assert.That(Names(view), Does.Not.Contain("Crushing blow"));
             Assert.That(ShownHeaders(view.ActiveGrid), Is.EqualTo(new[] { "Physical", "Buffs" }));
             Assert.That(view.ActiveGrid.Skills.First(), Is.EqualTo(Id("whirlwind")));
         }
@@ -434,7 +434,7 @@ namespace Pit.Tests.UI
             Sim.Gold = 12;
             _stage.Refresh();
 
-            Assert.That(view.Rows[Whirlwind].BookCount.text, Is.EqualTo(" 1/1, stash 0"));
+            Assert.That(view.Rows[CrushingBlow].BookCount.text, Is.EqualTo(" 1/1, stash 0"));
             Assert.That(view.Frame.Title.text, Is.EqualTo("?"));
             Assert.That(view.Rows[0].Name.text, Is.EqualTo("?"));
             Assert.That(view.Rows[0].Slot.Icon.sprite == null, Is.True);
@@ -571,7 +571,7 @@ namespace Pit.Tests.UI
             Assert.That(gold.Gold.text, Is.EqualTo("300"));
             Assert.That(gold.Gold.color, Is.EqualTo(config.WarningColor));
             Assert.That(gold.Book.gameObject.activeSelf, Is.False);
-            var book = view.Rows[Whirlwind];
+            var book = view.Rows[CrushingBlow];
             Assert.That(book.Gold.gameObject.activeSelf || book.GoldIcon.gameObject.activeSelf, Is.False);
             Assert.That(book.Level.color, Is.EqualTo(config.WarningColor));
             Assert.That(book.BookCount.color, Is.EqualTo(config.WarningColor));
@@ -611,7 +611,7 @@ namespace Pit.Tests.UI
             Sim.Give(Sim.Stash, "rare_spellbook", 99);
             var view = Open();
             ShowTab(view, SkillTab.Learn);
-            var row = view.Rows[Whirlwind];
+            var row = view.Rows[CrushingBlow];
 
             _layout.LayOut();
 
@@ -709,7 +709,7 @@ namespace Pit.Tests.UI
 
             Sim.Give(_stage.Hero, "rare_spellbook", 1);
             RefreshFrames(window, 1);
-            Assert.That(view.Rows[Whirlwind].BookCount.text, Does.StartWith(" 2"), "the frames read");
+            Assert.That(view.Rows[CrushingBlow].BookCount.text, Does.StartWith(" 2"), "the frames read");
         }
 
         /// <summary>
