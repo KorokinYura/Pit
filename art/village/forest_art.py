@@ -25,6 +25,7 @@ OLD_BARK = ramp("#19130e", "#241b14", "#30251b", "#3d3024", "#4b3c2d", "#5a4937"
 CUT_WOOD = ramp("#34271a", "#584226", "#755a36", "#8d6f47", "#a18255", "#b29566")
 ROCK = ramp("#1c1f19", "#282c23", "#363a2f", "#45493c", "#55594a", "#676a58", "#7a7c67", "#8f907a")
 BONE = ramp("#5a5140", "#857a62", "#aca084", "#c8bd9f", "#dcd3b8")
+EYE_HOLE = ramp("#1c1712", "#241e17")
 SHELF = ramp("#4a3018", "#7a5228", "#a87a42", "#cfa868", "#e2c790")
 RED_CAP = ramp("#4a120c", "#651f13", "#82301d", "#99402a", "#aa5639")
 BROWN_CAP = ramp("#2e1e10", "#4a3219", "#62452a", "#7a5b36", "#917147", "#a8895c")
@@ -196,15 +197,46 @@ def den(seed=4):
     return prop
 
 
+def long_bone(prop, rng, start, way, length, radius):
+    """A leg's bone, flat on the ground: thin in the middle, two knobs at each end."""
+    (u, v), along, aside = start, np.array([math.cos(way), math.sin(way)]), radius * np.array([-math.sin(way), math.cos(way)])
+    end = np.array([u, v]) + length * along
+    rod(prop, (u, v, radius), (*end, radius), radius, BONE, rfun=lambda t: radius * (.75 + .5 * (2 * t - 1) ** 2))
+    for knob in (start + aside, start - aside, end + aside, end - aside):
+        q, normals, _ = ellipsoid_pts(np.array([*knob, radius * 1.2], np.float32), (radius * 1.35,) * 3, n=260, rng=rng)
+        prop.solid(q, normals, None, BONE, 0)
+
+
+def rib(prop, start, way, length, bend):
+    """Bent, on its side, thinner toward its end."""
+    steps = np.linspace(0, 1, 8)
+    along, aside = length * steps, bend * 4 * steps * (1 - steps)
+    points = [(start[0] + a * math.cos(way) - b * math.sin(way), start[1] + a * math.sin(way) + b * math.cos(way), .8) for a, b in zip(along, aside)]
+    for i, (a, b) in enumerate(zip(points, points[1:])):
+        rod(prop, a, b, .95 - .07 * i, BONE)
+
+
+def skull(prop, rng, at, way):
+    """A beast's, its muzzle toward `way`."""
+    def put(ahead, aside, up, radii, colors, count):
+        u, v = at[0] + ahead * math.cos(way) - aside * math.sin(way), at[1] + ahead * math.sin(way) + aside * math.cos(way)
+        q, normals, _ = ellipsoid_pts(np.array([u, v, up], np.float32), radii, n=count, rng=rng)
+        prop.solid(q, normals, None, colors, 0)
+    put(0, 0, 3.6, (4.4, 4.4, 3.8), BONE, 900)
+    for ahead, r in ((3.5, 2.9), (5.8, 2.4), (8, 2)):
+        put(ahead, 0, 2.4, (r, r, r * .9), BONE, 900)
+    for aside in (-2.5, 2.5):
+        put(2.9, aside, 4.6, (1.3, 1.3, 1.2), EYE_HOLE, 200)
+
+
 def bones(seed=4):
-    """Gnawed clean and left about: lies on the ground."""
+    """Gnawed clean and left about, a skull and some ribs among them: lies on the ground."""
     prop, rng = Prop3D(), np.random.default_rng(seed)
-    for u, v, way in ((-6, 15, .5), (6, -5, 2.1), (-14, 3, 1.2), (12, -17, 2.9)):
-        end = (u + 10 * math.cos(way), v + 10 * math.sin(way), 1.2)
-        rod(prop, (u, v, 1.2), end, 1.1, BONE)
-        for knob_u, knob_v, _ in ((u, v, 0), end):
-            q, normals, _ = ellipsoid_pts(np.array([knob_u, knob_v, 1.5], np.float32), (1.9, 1.9, 1.6), n=300, rng=rng)
-            prop.solid(q, normals, None, BONE, 0)
+    skull(prop, rng, (-9, 8), -1.7)
+    for k in range(3):
+        rib(prop, (6 + 4 * k, 11 - 3.4 * k), .5 + .14 * k, 14 - 2 * k, -4)
+    long_bone(prop, rng, np.array([3, -4]), -.35, 17, 1.1)
+    long_bone(prop, rng, np.array([3, -17]), .55, 14, 1)
     return prop.render()
 
 
@@ -229,28 +261,33 @@ def toadstools(seed, cap):
     return prop.render()
 
 
-def cobweb(seed, width=112, height=84, above=46):
-    """A spider's web between two trunks, torn in places; it hangs `above` the ground it belongs to."""
-    rng, cv = np.random.default_rng(seed), Canvas(width, height + above)
-    cx, cy = width * .48, height * .5
-    ways = np.linspace(0, 2 * math.pi, 12, endpoint=False) + rng.uniform(-.1, .1, 12)
-    ends = [(cx + math.cos(way) * width * .5 * rng.uniform(.85, 1), cy + math.sin(way) * height * .48 * rng.uniform(.85, 1)) for way in ways]
+def cobweb(seed, radius=58):
+    """A spider's web spread on the ground, torn in places, its ends made fast to stones and roots all round."""
+    rng, cv = np.random.default_rng(seed), Canvas(2 * radius + 4, radius + 4)
+    cx, cy = cv.w / 2, cv.h / 2
+    spokes = 13
+    ways = np.linspace(0, 2 * math.pi, spokes, endpoint=False) + rng.uniform(-.16, .16, spokes)
+    fars = radius * rng.uniform(.68, 1, spokes)
+    spot = lambda way, far: (cx + far * math.cos(way), cy + far * math.sin(way) / 2)      # a round on the ground is half as high on the screen
 
-    def thread(a, b, alpha, sag=0.0):
+    def thread(a, b, alpha):
         count = int(max(abs(b[0] - a[0]), abs(b[1] - a[1]))) + 1
-        for i in range(count + 1):
-            t = i / count
-            x, y = round(a[0] + (b[0] - a[0]) * t), round(a[1] + (b[1] - a[1]) * t + sag * 4 * t * (1 - t))
-            if 0 <= x < width and 0 <= y < height and cv.a[y, x] < alpha:
+        for t in np.linspace(0, 1, count + 1):
+            x, y = int(a[0] + (b[0] - a[0]) * t), int(a[1] + (b[1] - a[1]) * t)
+            if cv.a[y, x] < alpha:
                 cv.rgb[y, x], cv.a[y, x] = SILK, alpha
-    for end in ends:
-        thread((cx, cy), end, .6)
-    for ring in np.arange(.14, .95, .115):
-        knots = [(cx + (x - cx) * ring, cy + (y - cy) * ring) for x, y in ends]
-        for k in range(12):
-            if ring <= .7 or k not in (2, 3, 8):
-                thread(knots[k], knots[(k + 1) % 12], .42, sag=-1.5 if knots[k][1] > cy else 1.5)
-    return cv, (width / 2, FOOT)
+    for way, far in zip(ways, fars):
+        thread((cx, cy), spot(way, far), .5)
+    torn = set(rng.choice(spokes, 3, replace=False).tolist())
+    for ring in np.arange(.16, .9, .13):
+        for k in range(spokes):
+            if ring > .5 and k in torn:
+                continue
+            a, b = (spot(ways[i % spokes], fars[i % spokes] * ring * rng.uniform(.97, 1.03)) for i in (k, k + 1))
+            middle = [cx + ((a[0] + b[0]) / 2 - cx) * .93, cy + ((a[1] + b[1]) / 2 - cy) * .93]       # each thread hangs in toward the middle
+            thread(a, middle, .34)
+            thread(middle, b, .34)
+    return cv, (cx, cy)
 
 
 # ---------------- the written set ----------------
@@ -266,7 +303,7 @@ PROPS = {"mossy_boulder_a": (lambda: standing(boulder_prop(4)), "Walls"), "mossy
          "oak_stump_a": (partial(oak_stump, 6), "Walls"), "oak_stump_b": (partial(oak_stump, 7, 13, 14), "Walls"), "oak_stump_c": (partial(oak_stump, 8, 16, 12), "Walls"),
          "toadstools_a": (partial(toadstools, 1, RED_CAP), "Decor"), "toadstools_b": (partial(toadstools, 2, BROWN_CAP), "Decor"),
          "toadstools_c": (partial(toadstools, 5, RED_CAP), "Decor"),
-         "cobweb_a": (partial(cobweb, 4), "Decor"), "cobweb_b": (partial(cobweb, 9, 96, 72, 50), "Decor"), "bones": (bones, "Flat"),
+         "cobweb_a": (partial(cobweb, 4), "Flat"), "cobweb_b": (partial(cobweb, 9, 46), "Flat"), "bones": (bones, "Flat"),
          **{f"light_spot_{letter}": (partial(light_spot, seed), "Flat") for seed, letter in enumerate("abcd")}}
 # key: (what models it, its footprint in cells, where the footprint's near corner lies from the model's middle).
 BLOCKS = {"fallen_trunk": (partial(fallen_trunk, 3, "x"), (3, 1), (-1.5 * CELL, -.5 * CELL)),
