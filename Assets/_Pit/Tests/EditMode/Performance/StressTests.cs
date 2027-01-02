@@ -4480,7 +4480,8 @@ namespace Pit.Tests.Performance
                     content.Classes.Find(characterClass => characterClass.Key == "warrior").BaseStats.MaxHp = SturdyMaxHp;
                     content.Skills.Find(skill => skill.Key == UnmetSkill).Weapons = WeaponType.Spear;
                     _costlySkillMana = content.Skills.Find(skill => skill.Key == CostlySkill).ManaCost;
-                    content.Locations.FindAll(location => location.Key != FieldKey).ForEach(location => location.SpawnZones.Clear());
+                    // A lair keeps its zone, which the bake asks for: nothing of it stands outside a run.
+                    content.Locations.FindAll(location => location.Key != FieldKey && string.IsNullOrEmpty(location.KeyItem)).ForEach(location => location.SpawnZones.Clear());
                     if (longWaysRound || groupsRoundObstacles || zonesRoundObstacles)
                     {
                         new WalledCamp().WallUp(content.Locations.Find(location => location.Key == FieldKey));
