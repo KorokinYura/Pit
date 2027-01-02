@@ -3,8 +3,10 @@ using System.Linq;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Units;
 using Pit.Tests.Support;
 using Unity.Entities;
+using Unity.Mathematics;
 
 namespace Pit.Tests.Performance
 {
@@ -18,14 +20,17 @@ namespace Pit.Tests.Performance
         /// <summary>Both chances of such a tank in permille: nearly sure, and still both are rolled.</summary>
         public const int ChancePermille = 900;
 
+        // When each tank's basic attack was to be ready again after the last look: a counter makes it ready at once.
+        private readonly Dictionary<Entity, uint> _readyTicks = new Dictionary<Entity, uint>();
+
         /// <summary>The blows on tanks in each tick.</summary>
         public List<int> Blows { get; } = new List<int>();
 
         public List<int> Parries { get; } = new List<int>();
 
         /// <summary>
-        /// The counters that ended in each tick with a basic attack begun at the one parried; one that the tank would have begun by
-        /// itself in that tick is among them.
+        /// The counters that ended in each tick with a basic attack begun at the one parried, while the tank's own was still cooling
+        /// down: one it could have begun by itself in that tick doesn't count.
         /// </summary>
         public List<int> Counters { get; } = new List<int>();
 
@@ -39,11 +44,34 @@ namespace Pit.Tests.Performance
             Blows.Add(blows.Length);
             Parries.Add(blows.Count(hit => hit.IsParried));
             Counters.Add(tanks.Count(tank => HasJustCountered(sim, tank)));
+            foreach (var tank in tanks)
+            {
+                _readyTicks[tank] = ReadyTickOf(sim, tank);
+            }
         }
 
         public string Describe()
         {
             return $"blows on tanks {Blows.Sum()} (most in a tick {Blows.Max()}), parries {Parries.Sum()} (most {Parries.Max()}), counters struck {Counters.Sum()} (most {Counters.Max()})";
+        }
+
+        /// <summary>When the tank's basic attack is ready again; 0 when it never struck or has no cooldowns any more.</summary>
+        private uint ReadyTickOf(SimTestWorld sim, Entity tank)
+        {
+            uint ready = 0;
+            if (!sim.EntityManager.HasBuffer<SkillCooldown>(tank))
+            {
+                return ready;
+            }
+
+            ref var content = ref sim.GetSingleton<ContentDatabase>().Blob.Value;
+            foreach (var cooldown in sim.EntityManager.GetBuffer<SkillCooldown>(tank, true))
+            {
+                int skill = content.FindSkill(cooldown.SkillId);
+                ready = skill >= 0 && content.Skills[skill].IsBasicAttack ? math.max(ready, cooldown.ReadyTick) : ready;
+            }
+
+            return ready;
         }
 
         private bool HasJustCountered(SimTestWorld sim, Entity tank)
@@ -62,9 +90,13 @@ namespace Pit.Tests.Performance
             return counter.Target != Entity.Null
                 && counter.StartTick + (uint)sim.GetSingleton<CombatRules>().CounterDelayTicks == sim.CurrentTick
                 && swing.StartTick == sim.CurrentTick
+                // Not the second blow of its own attack, which starts anew.
+                && swing.HitIndex == 0
                 && swing.Target == counter.Target
                 && skill >= 0
-                && content.Skills[skill].IsBasicAttack;
+                && content.Skills[skill].IsBasicAttack
+                && _readyTicks.TryGetValue(tank, out uint ready)
+                && ready > sim.CurrentTick;
         }
     }
 }
