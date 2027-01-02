@@ -19,21 +19,23 @@ namespace Pit.Presentation.Roster
         public readonly ContentId LocationId;
         /// <summary>The location's display name; empty while it is in the hub.</summary>
         public readonly string LocationName;
+        public readonly bool IsInBossLocation;
         public readonly bool InCombat;
         public readonly GroupTargetMode Mode;
-        /// <summary>A Rejoin would bring a fallen member back.</summary>
+        /// <summary>A Rejoin would bring a fallen member back; never in a boss location.</summary>
         public readonly bool CanRejoin;
         public readonly int MemberCount;
         /// <summary>Index of its first member in <see cref="RosterSnapshot.Members"/>.</summary>
         public readonly int FirstMember;
 
-        public RosterGroup(Entity group, ulong id, in FixedString32Bytes name, ContentId locationId, string locationName, bool inCombat, GroupTargetMode mode, bool canRejoin, int firstMember, int memberCount)
+        public RosterGroup(Entity group, ulong id, in FixedString32Bytes name, ContentId locationId, string locationName, bool isInBossLocation, bool inCombat, GroupTargetMode mode, bool canRejoin, int firstMember, int memberCount)
         {
             Group = group;
             Id = id;
             Name = name;
             LocationId = locationId;
             LocationName = locationName;
+            IsInBossLocation = isInBossLocation;
             InCombat = inCombat;
             Mode = mode;
             CanRejoin = canRejoin;
@@ -53,6 +55,7 @@ namespace Pit.Presentation.Roster
                 && Name == other.Name
                 && LocationId == other.LocationId
                 && LocationName == other.LocationName
+                && IsInBossLocation == other.IsInBossLocation
                 && InCombat == other.InCombat
                 && Mode == other.Mode
                 && CanRejoin == other.CanRejoin

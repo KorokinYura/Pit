@@ -363,7 +363,7 @@ namespace Pit.Tests.Support
         /// <summary>The UI's frames, over this stage's windows, a bar and its aiming.</summary>
         public UiLoop CreateLoop(BottomBarController bar, Aiming aiming)
         {
-            return new UiLoop(new UiScale(Ui.Config, Ui.Scaler), Controls, Reorders, Quests, Windows, Controller, TopBarController, bar, Parts.Drag, Parts.Confirm, aiming, Parts.Card, new CharacterWindowKeys(Controls, Selection, Windows), Parts.Facts, CreateBuildingTip(), CreateNewGame(), new LoadCurtain(Load, Ui.Canvas), Talks, Parts.Message, Parts.Messages, Parts.SelectedSets, Parts.KnownRecipes, Parts.ItemTooltip, StatisticsController, CreatePlate(new CharacterReads(Sim.World).CreateBar(Selection, Parts.Looks, Assets, Roster)));
+            return new UiLoop(new UiScale(Ui.Config, Ui.Scaler), Controls, Reorders, Quests, Windows, Controller, TopBarController, bar, Parts.Drag, Parts.Confirm, aiming, Parts.Card, new CharacterWindowKeys(Controls, Selection, Windows), Parts.Facts, CreateBuildingTip(new HoveredPassage()), CreateNewGame(), new LoadCurtain(Load, Ui.Canvas), Talks, Parts.Message, Parts.Messages, Parts.SelectedSets, Parts.KnownRecipes, Parts.ItemTooltip, StatisticsController, CreatePlate(new CharacterReads(Sim.World).CreateBar(Selection, Parts.Looks, Assets, Roster)));
         }
 
         /// <summary>The fade between places, which the creation screen waits for; it runs only while a test syncs it.</summary>
@@ -386,18 +386,18 @@ namespace Pit.Tests.Support
             return new NewGameScreen(Load, Roster, Watched, Locations, Controls, Parts.Notices, Windows, Fade, factory, new ViewDestroyer());
         }
 
-        /// <summary>The name at the pointer of a building or a passage, with nothing hovered, on this stage's canvas.</summary>
-        private BuildingTip CreateBuildingTip()
+        /// <summary>The name at the pointer of this passage, with no building hovered, on this stage's canvas.</summary>
+        public BuildingTip CreateBuildingTip(HoveredPassage passage)
         {
             var owner = new GameObject("BuildingTip", typeof(RectTransform));
             owner.transform.SetParent(Ui.Canvas.transform, false);
-            return new BuildingTip(new HoveredBuilding(), new HoveredPassage(), Assets, Parts.Tooltip, Ui.Config, (RectTransform)owner.transform);
+            return new BuildingTip(Sim.World, new HoveredBuilding(), passage, Selection, Assets, Locations, new KeyCounts(Sim.World, Locations), Parts.Tooltip, Ui.Config, (RectTransform)owner.transform);
         }
 
         /// <summary>The groups window's factory over this world, for a UI's windows.</summary>
         public GroupsWindowFactory CreateGroupsFactory(UiStage ui)
         {
-            return new GroupsWindowFactory(Sim.World, Roster, Focus, Reorders, Locations, Orders, GroupOrders, ui.Config, Tooltip, Parts.Drag, Parts.Confirm);
+            return new GroupsWindowFactory(Sim.World, Roster, Focus, Reorders, Locations, new KeyCounts(Sim.World, Locations), Orders, GroupOrders, ui.Config, Tooltip, Parts.Drag, Parts.Confirm);
         }
 
         private SettingsWindowFactory CreateSettingsFactory()

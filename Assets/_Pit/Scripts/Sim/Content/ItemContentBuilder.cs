@@ -268,6 +268,11 @@ namespace Pit.Sim.Content
             {
                 throw new ArgumentOutOfRangeException(nameof(definition), $"Item '{definition.Key}' is a trophy, so it is sellable with a price above 0.");
             }
+
+            if (definition.Kind == ItemKind.BossKey && (definition.IsSellable || definition.MaxStack < 2))
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Item '{definition.Key}' is a boss key, so it stacks (MaxStack above 1) and is not sellable.");
+            }
         }
 
         /// <summary>
@@ -334,7 +339,7 @@ namespace Pit.Sim.Content
             return (value & ~known) == 0 && (value & (value - 1)) == 0;
         }
 
-        /// <summary>A shop sells only priced items (a free one would let a single request fill the whole stash), and never a trophy.</summary>
+        /// <summary>A shop sells only priced items (a free one would let a single request fill the whole stash), and never a trophy or a boss key.</summary>
         public void BuildShops(ref BlobBuilder builder, ref ContentBlob root, List<ShopDefinition> definitions, List<ItemDefinition> itemDefinitions, KnownIds ids)
         {
             var sorted = _keys.SortById(definitions, shop => shop.Key);
@@ -364,6 +369,11 @@ namespace Pit.Sim.Content
                     if (sold.Kind == ItemKind.Trophy)
                     {
                         throw new ArgumentOutOfRangeException(nameof(definitions), $"Shop '{definition.Key}' sells '{key}', a trophy; trophies are only sold to the shop.");
+                    }
+
+                    if (sold.Kind == ItemKind.BossKey)
+                    {
+                        throw new ArgumentOutOfRangeException(nameof(definitions), $"Shop '{definition.Key}' sells '{key}', a boss key; no shop sells those.");
                     }
                 }
             }
@@ -416,6 +426,18 @@ namespace Pit.Sim.Content
                     }
 
                     ingredients[n] = new RecipeIngredientBlob { ItemId = itemId, Count = ingredient.Count };
+                }
+            }
+        }
+
+        /// <summary>Every boss key opens a location; that it opens no second one is LocationContentBuilder's check.</summary>
+        public void RejectIdleBossKeys(ContentDefinitions definitions)
+        {
+            foreach (var item in definitions.Items)
+            {
+                if (item.Kind == ItemKind.BossKey && !definitions.Locations.Exists(location => location.KeyItem == item.Key))
+                {
+                    throw new ArgumentException($"Boss key '{item.Key}' opens no location: name it as the KeyItem of one.");
                 }
             }
         }

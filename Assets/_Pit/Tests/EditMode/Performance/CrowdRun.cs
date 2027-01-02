@@ -308,7 +308,13 @@ namespace Pit.Tests.Performance
             if (_arms.AreRatsCharging)
             {
                 new BoarContent().AddCharge(content);
-                content.Skills.Find(skill => skill.Key == BoarContent.Charge).CooldownTicks = _arms.LoopedCooldownTicks;
+                var charge = content.Skills.Find(skill => skill.Key == BoarContent.Charge);
+                charge.CooldownTicks = _arms.LoopedCooldownTicks;
+                if (_arms.AreChargesAtTheFarthest)
+                {
+                    (charge.PicksFarthest, charge.Range) = (true, PackContent.LeapRange);
+                }
+
                 content.Enemies.Find(enemy => enemy.Key == "rat").Skills.Add(BoarContent.Charge);
             }
 

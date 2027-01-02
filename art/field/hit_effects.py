@@ -274,12 +274,16 @@ def ring():
     return sheet
 
 
-def sweep(way, opening=90):
+BLADE = (2.3, ((2.3, 0.56),), ((1.62, 0.75), (1.22, 0.55), (0.84, 0.4)))     # how far it reaches; its edges: how far, how wide; the lines behind them: how far, how much of the tail they keep
+CLAWS = (1.5, ((1.5, 0.26), (1.14, 0.28), (0.8, 0.22)), ())
+
+
+def sweep(way, opening=90, made_by=BLADE):
     """Cleave: a blade swept clockwise through the quarter circle in front (Wide sweep: a third of a circle), low over the ground: the ring's bright front and
     tail, with the lines the blade draws through the air nearer to the feet, and dust. The way is the middle of the quarter on
     the screen: 0 straight up, then every 22.5 degrees clockwise, 4 to the right, 8 straight down. The quarter is one on the
-    ground, so on the screen it is wide and low upward and downward, narrow and tall to the side."""
-    reach, behind_body = 2.3, 9
+    ground, so on the screen it is wide and low upward and downward, narrow and tall to the side. A bear's swipe: three claws side by side, for its shorter reach."""
+    (reach, edges, lines), behind_body = made_by, 9
     screen = np.radians(90 - 22.5 * way)
     middle = np.degrees(np.arctan2(np.sin(screen) / TILE[1], np.cos(screen) / TILE[0]))   # the same way on the ground
     # Per frame: where the front stands (degrees from the quarter's first side), how long its tail is, how much of its width is
@@ -287,8 +291,6 @@ def sweep(way, opening=90):
     sweep_frames = ((48, 60, 1.0, 0.0), (90, 98, 1.0, 0.0), (90, 88, 0.8, 0.12), (90, 70, 0.55, 0.3), (90, 52, 0.36, 0.45),
                     (90, 34, 0.22, 0.5))
     sweep_frames = [(front * opening / 90, length * opening / 90, wide, taper) for front, length, wide, taper in sweep_frames]
-    # The lines behind the front: how far from the feet, how much of the tail they keep.
-    lines = ((1.62, 0.75), (1.22, 0.55), (0.84, 0.4))
     left, right, down, up = 112, 112, 58, 62
     sheet = Sheet(len(sweep_frames), left + right, down + up, (left, down))
     rng = np.random.default_rng(80 + way)
@@ -316,7 +318,7 @@ def sweep(way, opening=90):
                 if r > reach or not 0 <= angle <= front or t < 0.06 or (y > 0 and abs(x) < behind_body):
                     continue
                 swell = t ** 0.8 * (min(1.0, (1 - t) / taper) if taper else 1.0)
-                depth = (reach - r) / max(0.56 * wide * swell, 1e-6)
+                depth = min(((far - r) / max(width * wide * swell, 1e-6) for far, width in edges if r <= far), default=1)
                 if depth < 1:
                     is_core = depth < 0.45
                     sheet.put(i, x, y, STEEL[0] if is_core else STEEL[1], (1.0 if is_core else 0.62) * fade)

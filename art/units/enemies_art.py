@@ -18,6 +18,8 @@ sys.path.insert(0, str(Path(__file__).parent))
 import bandits
 import creatures
 import folk
+import forest_creatures
+import looters
 import motions
 import people_art
 import sheets
@@ -35,17 +37,22 @@ class Sheet:
     frame: tuple             # the box a click hits and the health bar stands on: (x, y, width, height) from the feet, in pixels
 
 
-def _beast(name, width, bottom, top):
-    """The box isn't mirrored with the beast, so it is centered on the feet; the tail and a lunge may reach past it.
+def _beast(name, width, bottom, top, troop=creatures):
+    """troop: the module that draws it (creatures, forest_creatures).
+
+    The box isn't mirrored with the beast, so it is centered on the feet; the tail and a lunge may reach past it.
 
     bottom, top: of the standing beast, whose near paws reach below its feet.
     """
-    return Sheet(partial(creatures.draw, name), creatures.CLIPS, creatures.HIT_FRAMES, _of_clips(creatures.CLIPS, people_art.FRAME_RATES),
+    clips, hit_frames = creatures.CLIPS, creatures.HIT_FRAMES
+    if name in forest_creatures.SHOUTS:
+        clips, hit_frames = {**clips, "shout": forest_creatures.SHOUT_FRAMES}, {**hit_frames, "shout": [forest_creatures.SHOUT_HIT]}
+    return Sheet(partial(troop.draw, name), clips, hit_frames, _of_clips(clips, people_art.FRAME_RATES),
                  (-width // 2, bottom, width, top - bottom))
 
 
 def _person(troop, name):
-    """troop: the module that draws them (bandits, soldiers, folk)."""
+    """troop: the module that draws them (bandits, looters, soldiers, folk)."""
     motion_set = troop.LOOKS[name].motion_set
     clips, hit_frames, rates = (_of_clips(troop.CLIPS, by_clip) for by_clip in
                                 (motions.CLIPS[motion_set], motions.HIT_FRAMES[motion_set], people_art.frame_rates(motion_set)))
@@ -60,7 +67,9 @@ def _of_clips(clips, by_clip):
 ENEMIES = {"rat": _beast("rat", 42, -3, 18), "big_rat": _beast("big_rat", 58, -4, 24), "rat_king": _beast("rat_king", 82, -5, 37),
            "wolf": _beast("wolf", 54, -3, 38), "fox": _beast("fox", 46, -3, 31), "viper": _beast("viper", 42, -2, 19),
            "wild_dog": _beast("wild_dog", 48, -3, 30), "young_boar": _beast("young_boar", 38, -3, 21), "boar": _beast("boar", 62, -4, 31),
-           **{name: _person(bandits, name) for name in bandits.LOOKS}}
+           "spider": _beast("spider", 54, -7, 29, forest_creatures), "bear": _beast("bear", 68, -6, 42, forest_creatures),
+           "pack_leader": _beast("pack_leader", 82, -4, 54, forest_creatures),
+           **{name: _person(troop, name) for troop in (bandits, looters) for name in troop.LOOKS}}
 SOLDIERS = {name: _person(soldiers, name) for name in soldiers.LOOKS}
 FOLK = {name: _person(folk, name) for name in folk.LOOKS}
 

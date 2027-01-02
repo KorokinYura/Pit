@@ -102,7 +102,7 @@ namespace Pit.Presentation.Roster
                 _areAllOpen &= isOpen;
                 if (!location.IsHub && isOpen)
                 {
-                    _all.Add(new SendableLocation(location.Id, _assets.LocationName(location.Id)));
+                    _all.Add(new SendableLocation(location.Id, _assets.LocationName(location.Id), location.KeyItemId, location.IsBossLocation ? _assets.ItemName(location.KeyItemId) : ""));
                 }
             }
         }

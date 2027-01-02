@@ -17,22 +17,36 @@ import creatures
 import enemies_art
 import figure
 import folk
+import forest_creatures
+import looters
 import motions
 import people_art
 import sheets
 import solid
 
 # Their radii in units (EnemyAsset.BodyRadius).
-BEASTS = {"rat": .3, "big_rat": .42, "rat_king": .6, "wolf": .39, "fox": .33, "viper": .3, "wild_dog": .36, "young_boar": .28, "boar": .45}
+BEASTS = {"rat": .3, "big_rat": .42, "rat_king": .6, "wolf": .39, "fox": .33, "viper": .3, "wild_dog": .36, "young_boar": .28, "boar": .45,
+          "spider": .39, "bear": .5, "pack_leader": .6}
 CLIPS = {"idle": 4, "walk": 6, "attack": 5, "die": 4}
+HOWLER, HOWL = "pack_leader", 5     # the one beast with a clip of its own, and its frames
 SHUT = {("die", 2), ("die", 3)}      # the frames whose eyes are shut
 CROWN_OFF = ("rat_king", "die", 3)     # the one frame in two pieces: the king and the crown that fell off him
-FRAMES = [(name, clip, i) for name in BEASTS for clip, count in CLIPS.items() for i in range(count)]
+FRAMES = [(name, clip, i) for name in BEASTS for clip, count in CLIPS.items() for i in range(count)] + [(HOWLER, "shout", i) for i in range(HOWL)]
+LOOTERS = {"looter": "one_handed", "looter_surcoat": "one_handed", "looter_sack": "one_handed"}
 BANDITS = {"bandit": "one_handed", "bandit_shaved": "one_handed", "bandit_bandana": "one_handed", "bandit_archer": "bow"}   # their sets of motions
 SOLDIERS = {"soldier": "one_handed", "soldier_shield": "one_handed", "soldier_archer": "bow", "soldier_knight": "one_handed", "sergeant_bruna": "one_handed"}
-PEOPLE = {**BANDITS, **SOLDIERS}
-FOLK = ("marta",)
+PEOPLE = {**BANDITS, **LOOTERS, **SOLDIERS}
+FOLK = {"marta": "one_handed", "hask": "two_handed"}
 PERSON_CLIPS = ("idle", "ready", "walk", "attack", "die")
+
+
+def troop(name):
+    """The module that draws the beast."""
+    return creatures if name in creatures.BEASTS else forest_creatures
+
+
+def draw(name, clip, i):
+    return troop(name).draw(name, clip, i)
 
 
 @cache
@@ -60,7 +74,7 @@ def read_back(name, clip, i):
 
 def lowest(name, clip, i, ramp=None):
     """The height of the lowest point the viewer sees, of all parts or of those of one ramp."""
-    parts, _ = creatures.model(name, clip, i)
+    parts, _ = troop(name).model(name, clip, i)
     depth, owner = solid.trace(parts)
     is_seen = np.array([ramp in (None, part.ramp) for part in parts] + [False])[owner]
     return (solid.RAYS[is_seen] + depth[is_seen][:, None] * solid.INTO)[:, 1].min()
@@ -101,16 +115,19 @@ class BeastsTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         with ProcessPoolExecutor() as pool:
-            cls.drawn = dict(zip(FRAMES, pool.map(creatures.draw, *zip(*FRAMES))))
+            cls.drawn = dict(zip(FRAMES, pool.map(draw, *zip(*FRAMES))))
             cls.lowest = dict(zip(FRAMES, pool.map(lowest, *zip(*FRAMES))))
         cls.entries, _ = written()
 
     def test_each_beast_has_its_clips(self):
         for name in BEASTS:
             entry = self.entries[name]
-            self.assertEqual({clip: len(indices) for clip, indices in entry["clips"].items()}, CLIPS, name)
-            self.assertEqual(entry["hitFrames"], {"attack": [2]}, name)
-            self.assertEqual(entry["frameRates"], {"idle": 4, "walk": 10, "attack": 10, "die": 8}, name)
+            clips, hits, rates = CLIPS, {"attack": [2]}, {"idle": 4, "walk": 10, "attack": 10, "die": 8}
+            if name == HOWLER:
+                clips, hits, rates = clips | {"shout": HOWL}, hits | {"shout": [2]}, rates | {"shout": 8}
+            self.assertEqual({clip: len(indices) for clip, indices in entry["clips"].items()}, clips, name)
+            self.assertEqual(entry["hitFrames"], hits, name)
+            self.assertEqual(entry["frameRates"], rates, name)
 
     def test_a_frame_read_back_is_its_drawing(self):
         for frame, drawing in self.drawn.items():
@@ -235,8 +252,8 @@ def shown(name, clip, i, is_wanted):
 class FolkTests(unittest.TestCase):
     def test_each_only_stands_and_wears_the_dyed_clothes(self):
         entries, _ = written()
-        for name in FOLK:
-            self.assertEqual({clip: len(indices) for clip, indices in entries[name]["clips"].items()}, {"idle": motions.CLIPS["one_handed"]["idle"]}, name)
+        for name, motion_set in FOLK.items():
+            self.assertEqual({clip: len(indices) for clip, indices in entries[name]["clips"].items()}, {"idle": motions.CLIPS[motion_set]["idle"]}, name)
             for i in entries[name]["clips"]["idle"]:
                 picture = read_back(name, "idle", i)
                 self.assertEqual(len(pieces(picture[..., 3] > 0)), 1, (name, i))
@@ -250,18 +267,23 @@ class FolkTests(unittest.TestCase):
 class BanditsTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.frames = frames_of(BANDITS)
+        cls.frames = frames_of(BANDITS | LOOTERS)
 
     def test_a_bandit_is_duller_and_darker_than_its_own_colors(self):
         """Everywhere: skin, clothes and weapon."""
         light = lambda color: color @ (.299, .587, .114)
         strength = lambda color: color.max(-1) - color.min(-1)
-        for name in BANDITS:
-            bright = bandits.LOOKS[name].drawn("idle", 0)
+        for name in BANDITS | LOOTERS:
+            bright = (bandits.LOOKS | looters.LOOKS)[name].drawn("idle", 0)
             is_shown = bright[..., 3] > 0
             bright, dull = (picture[is_shown][:, :3].astype(float) for picture in (bright, self.frames[name, "idle", 0]))
             self.assertTrue((light(dull) <= light(bright) * .9).all(), name)
             self.assertTrue((strength(dull) <= strength(bright) * .7 + 4).all(), name)
+
+    def test_every_standing_looter_shows_what_it_stole(self):
+        for name, loot in (("looter", "blue"), ("looter_surcoat", "gold"), ("looter_sack", "mantle")):
+            for i in range(motions.CLIPS["one_handed"]["idle"]):
+                self.assertGreater(is_of(self.frames[name, "idle", i], loot).sum(), 5, (name, i))
 
     def test_no_arrow_is_on_the_string_from_the_hit_frame_on(self):
         for i in range(motions.CLIPS["bow"]["attack"]):

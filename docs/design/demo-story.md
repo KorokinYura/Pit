@@ -1,6 +1,6 @@
 # The demo's story
 
-**Planned, but the outpost's soldiers, the training, and Marta with the quests of the fields (`meat_will_do` opens nothing until the old forest is built).** The story, the people and the quests of the [demo](demo.md). The English texts: [demo-texts.md](demo-texts.md).
+**Planned, but the outpost's soldiers, the training, Marta with the quests of the fields, and those of the old forest, Hask's and Odo's (`the_pack_leader` opens nothing until the mine is built).** The story, the people and the quests of the [demo](demo.md). The English texts: [demo-texts.md](demo-texts.md).
 
 ## What happened
 
@@ -44,7 +44,7 @@
 |---|---|
 | Outpost | by the fire in the middle of the round camp |
 | Fields | a farmyard at the far edge of the wheat |
-| Old forest | a fresh clearing among stumps, off the path, deep in the forest |
+| Old forest | a fresh clearing among stumps, off the path, not far from the entry |
 | Abandoned mine | the weigh house, its door barred, across an empty settlement from the entry |
 | Swamp | a hut on stilts on an islet, reached by a ford |
 | Bandit road | a ditch behind an overturned cart, in sight of the first camp |
