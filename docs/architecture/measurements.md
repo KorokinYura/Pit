@@ -21,8 +21,8 @@ Built game beside harness, two runs of each (2026-12-24, 0193cc69, 1920×1080, b
 
 | Scene | Built game | Harness |
 |---|---|---|
-| Brawl (`WallDenseMap_50Hitting`; ceilings 16.67 and 35; its screen has since moved to a dry one; there 7.84 and 7.81 on cc89dbc6, main 7.69 and 7.72) | 7.45 / 11.89; 7.35 / 11.23 | 15.79 / 23.80; 16.03 / 25.34 |
-| 250 humanoids (same ceilings) | 6.79 / 11.40; 7.12 / 12.49 | 14.93 / 23.68; 14.31 / 22.06 |
+| Brawl (`WallDenseMap_50Hitting`; its screen has since moved to a dry one; there 7.84 and 7.81 on cc89dbc6, main 7.69 and 7.72) | 7.45 / 11.89; 7.35 / 11.23 | 15.79 / 23.80; 16.03 / 25.34 |
+| 250 humanoids | 6.79 / 11.40; 7.12 / 12.49 | 14.93 / 23.68; 14.31 / 22.06 |
 | Rats | 6.19 / 11.32; 6.51 / 13.16 | 13.11 / 23.42; 12.70 / 22.68 |
 | `BigFieldTests` as played | 3.55 / 6.81; 3.38 / 6.73 | 8.52 / 15.09; 8.37 / 14.24 |
 | `Village_40Walkers_FieldFighting` | 3.96 / 6.54; 3.27 / 4.21 | 8.84 / 13.62; 8.68 / 11.97 |
@@ -41,7 +41,7 @@ The fixture `WallDenseFieldTests`, harness, tick frames, ms, at 1920×1080 and 6
 | Test | Ceiling | Last value | When, commit | Conditions |
 |---|---|---|---|---|
 | `WallDenseMap_250Humanoids_FrameUnderCeiling` | `FrameCeilingMs` 16.67, `HumanoidTickFrameP99CeilingMs` 35 | tick frames average / p99 14.51 / 24.78 at 1920×1080, 14.44 / 21.95 at 640×480; with left Alt held 15.47 and 15.36 on average | 2026-12-27, after be817575 | the redrawn people on one atlas page; `MaxLayeredCharactersOnScreen` layered characters among 250 units |
-| `WallDenseMap_50Hitting_FrameUnderCeiling` | `FrameCeilingMs` 16.67, `HumanoidTickFrameP99CeilingMs` 35 | red: average / p99, medians of four in turn: 16.99 / 25.38 at 1920×1080, 16.57 / 25.53 at 640×480 on main, 17.01 / 25.73 and 16.52 / 25.10 on ac3b2e3e; 18.08 and 17.55 in its suite. Before: 15.38 on 74f14db4 | 2027-01-02, 7b270165 and ac3b2e3e | the fullest screen without water; 24 of the 50 characters with two swords; other programs took 14 % of the processor |
+| `WallDenseMap_50Hitting_FrameUnderCeiling` | `BrawlFrameCeilingMs` 20, `HumanoidTickFrameP99CeilingMs` 35 | average / p99, medians of four in turn: 16.99 / 25.38 at 1920×1080, 16.57 / 25.53 at 640×480 on main, 17.01 / 25.73 and 16.52 / 25.10 on ac3b2e3e; 18.08 and 17.55 in its suite. Before: 15.38 on 74f14db4 | 2027-01-02, 7b270165 and ac3b2e3e | the fullest screen without water; 24 of the 50 characters with two swords; other programs took 14 % of the processor |
 | `LocationFramesTests.Fields_FightInTheWheat_FrameUnderCeiling` | `FrameCeilingMs` 16.67 | tick frames average / p99 9.71 / 14.59 at 1920×1080, 9.20 / 14.67 at 640×480; the wheat's soil takes 0.34 and 0.22 of a tick frame | 2027-01-02, bf431e8e | one run, load 10 % |
 | `LocationFramesTests.OldForest_FightOnTheFullestScreen_FrameUnderCeiling` | the same | 10.89 / 15.20, 10.07 / 14.05, built game's main thread 3.94; the moss takes 0.53 and 0.58; `ReserveScratchMemory` 0.00 | 2027-01-02, bf431e8e | same run |
 | `WallDenseMap_50Hitting_ByThePond_Printed` | printed, none [Yura, 2026-12-24] | average, two runs: 15.99 / 16.07 and 16.01 / 15.96 | 2026-12-24, bc94b3e6 | by the field's far pond, quiet PC |
@@ -65,8 +65,8 @@ The fixture `WallDenseFieldTests`, harness, tick frames, ms, at 1920×1080 and 6
 - The brawl's screen was over `FrameCeilingMs` with the waters (18.22 and 17.91 in a full suite), so it moved to a dry screen [Yura]; that made nothing faster, and its numbers don't compare with those before.
 - Proven to fit: 250 units with `MaxLayeredCharactersOnScreen` layered characters, Yura's limit [Yura]; it costs 0.6 to 1.7 ms per tick frame over the rat crowd, so draw cost needs work mainly if the limit grows (a ~120-character crowd drew about 520 to 700 more draw calls).
 - The 50 arrows are a volley's peak, harsher than play; they add 50 draw calls and about 0.5 to 1.0 ms, within the noise.
-- The brawl hits each unit as often as a single sword's swing lands; at double that load it was over the ceiling at 640×480 (16.71 ms).
-- The brawl has little room under `FrameCeilingMs` and two runs of one commit differ by up to 1.5 ms: judge a red average on two quiet runs, or against an older commit run in turn with the load logged, before blaming the code.
+- The brawl hits each unit as often as a single sword's swing lands; at double that load it was over `FrameCeilingMs` at 640×480 (16.71 ms).
+- The brawl has little room under its ceiling and two runs of one commit differ by up to 1.5 ms: judge a red average on two quiet runs, or against an older commit run in turn with the load logged, before blaming the code.
 
 ## What the planned effects cost
 
@@ -167,7 +167,7 @@ Harness unless "built game" is named; ms; pairs "a / b" in Conditions order are 
 | The groups window on its settings | `SettingsTickFrameP99CeilingMs` 33; `FrameCeilingMs` | 15.20–15.48 / 21.98; main 15.09 / 18.84 | 2027-01-02 | the same runs |
 | Two inventories | `WindowsTickFrameP99CeilingMs` 38; `FrameCeilingMs` | 15.01–15.54 / 23.76; main 15.46 / 20.53 | 2027-01-02 | the same runs |
 | Every M1-M3 window | `WindowsTickFrameP99CeilingMs` 38; `FrameCeilingMs` | 16.07–16.17 / 20.58; main 16.08 / 19.99 | 2027-01-02 | the same runs |
-| Every path | `PathsTickFrameP99CeilingMs` 33; `FrameCeilingMs` | 16.14–16.65 / 20.68; main 16.32 / 20.98, later in noise 16.75–16.89 (red, #197) | 2027-01-02 | the same runs |
+| Every path | `PathsTickFrameP99CeilingMs` 33; `PathsFrameCeilingMs` 20 | 16.14–16.65 / 20.68; main 16.32 / 20.98, later in noise 16.75–16.89 (#197) | 2027-01-02 | the same runs |
 | All by hand, attacked | `TickFrameP99CeilingMs`; `FrameCeilingMs` | 14.53–14.97 / 21.10; main 14.64 / 18.66 | 2027-01-02 | the same runs |
 | Opening frames | printed | hero's inventory 35.54, warrior's 27.98, skills + stats + groups 34.09, enhancement 15.24; groups window 19.26 | 2026-12-12, 800d69d | 1920×1080, single frames, whole suite, editor and Medal closed |
 | Reopening frames from the pools | printed | medians: hero's inventory 23.25, warrior's 20.54, skills + stats + groups 23.68, enhancement 18.80; max 32.64 | 2026-12-12, 2a34504 | 1920×1080, 10 reopenings, whole suite, one run, not a baseline |

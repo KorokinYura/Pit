@@ -108,6 +108,9 @@ namespace Pit.Tests.PlayMode
         private const float LeastPropShare = 0.95f;
         // 60 frames a second, on average over the frames the simulation ticked in.
         private const double FrameCeilingMs = 1000.0 / 60.0;
+        // The brawl's own average, over 60 frames a second for now: red on main too. Yura's number until the demo's end
+        // (2027-01-02, issue #199); then it goes back to FrameCeilingMs.
+        private const double BrawlFrameCeilingMs = 20.0;
         // A loose bound on the p99 of the tick frames, at both screen sizes: about 1.5 times the larger size's measured p99
         // (24.8 ms at 1920x1080, 22.8 ms at 640x480, 2026-12-08; measurements.md).
         private const double TickFrameP99CeilingMs = 38.0;
@@ -301,7 +304,7 @@ namespace Pit.Tests.PlayMode
         /// <summary>
         /// The humanoid crowd, half of its characters with two swords instead of a sword and a shield, with 50 of its units, spread
         /// among the others and half of them characters in full gear, hitting each other at every swing: flashes, recoils, trails,
-        /// stars, blood, dust and numbers all the time, under the crowd's own ceilings. Prints the same crowd's frames before the first hit, with the time of each part beside the brawl's, and
+        /// stars, blood, dust and numbers all the time, under the crowd's p99 ceiling and <see cref="BrawlFrameCeilingMs"/>. Prints the same crowd's frames before the first hit, with the time of each part beside the brawl's, and
         /// the frame in which all 50 are hit at once (see <see cref="PrintFirstHits"/>). On the fullest screen without water: until
         /// 2026-12-24 it stood by the field's far pond, where <see cref="WallDenseMap_50Hitting_ByThePond_Printed"/> is now. This screen
         /// is lighter (its fixed cell's comment), so its times don't compare with those of before, and a lower one is no gain.
@@ -627,7 +630,7 @@ namespace Pit.Tests.PlayMode
             _game.AssertBarShown();
             if (tickFrameP99CeilingMs is { } p99CeilingMs)
             {
-                Assert.That(tickAverage, Is.LessThan(FrameCeilingMs), "the average of the tick frames");
+                Assert.That(tickAverage, Is.LessThan(isBrawl ? BrawlFrameCeilingMs : FrameCeilingMs), "the average of the tick frames");
                 Assert.That(tickP99, Is.LessThan(p99CeilingMs), "the p99 of the tick frames");
             }
 
