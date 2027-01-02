@@ -126,7 +126,7 @@ Built (Living world M3): the field's two ponds and its stream, the village's pon
 ## The crit's shake
 
 - The screen shake when one of the player's characters lands a crit is a setting, off by default. **[builder; Yura is not sure he wants it]** **[builder]** Drawing only: it never moves a body, changes a range or slows the game.
-- **[builder]** With "Screen shake" on (see Settings), a crit on an enemy in the watched location moves the view by at most `ShakePixels` art pixels, in whole screen pixels, round and back to rest within `ShakeSeconds` (`ShakeTurns` rounds; all in `PresentationConfig`). It goes by real time, so it ends even if the game is paused in its middle. A crit during a shake starts it again, never stronger; switching the setting off or a change of the watched location stops it at once. Damage over time and a crit on a character shake nothing. Following and panning go on undisturbed, and afterwards the view is exactly where it would have been; while it shakes, the pointer's place on the ground is off by the same pixel or two.
+- **[builder]** With "Screen shake" on (see Settings), a crit on an enemy in the watched location moves the view by at most `ShakePixels` art pixels, in whole screen pixels, round and back to rest within `ShakeSeconds` (`ShakeTurns` rounds; all in `PresentationConfig`). It goes by real time, so it ends even if the game is paused in its middle. A crit during a shake starts it again, never stronger; switching the setting off or a change of the watched location stops it at once. Damage over time and a crit on a character shake nothing.
 
 ## Hit reactions **[Yura, 2026-12-21]**
 
