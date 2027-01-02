@@ -51,6 +51,7 @@ namespace Pit.UI.Common
                     return ItemCategory.ScrollsAndBooks;
                 case ItemKind.Resource:
                 case ItemKind.Part:
+                case ItemKind.BossKey:
                     return ItemCategory.Materials;
                 case ItemKind.Trophy:
                     return ItemCategory.Other;

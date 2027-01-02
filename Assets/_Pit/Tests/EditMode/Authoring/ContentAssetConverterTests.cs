@@ -1084,6 +1084,18 @@ namespace Pit.Tests.Authoring
         }
 
         [Test]
+        public void Convert_LocationKey()
+        {
+            var assets = CreateFieldContent();
+            var field = (LocationAsset)System.Array.Find(assets, asset => asset.name == "field");
+            Assert.That(new ContentAssetConverter(new MapReader()).Convert(assets).Locations.Single().KeyItem, Is.Empty, "an ordinary location");
+
+            field.KeyItem = Create<ItemAsset>("lure");
+
+            Assert.That(new ContentAssetConverter(new MapReader()).Convert(assets).Locations.Single().KeyItem, Is.EqualTo("lure"));
+        }
+
+        [Test]
         public void Convert_Passages()
         {
             var assets = CreateFieldContent();

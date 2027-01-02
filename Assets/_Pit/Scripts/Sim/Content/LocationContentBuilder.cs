@@ -23,9 +23,11 @@ namespace Pit.Sim.Content
         {
             var sorted = _keys.SortById(definitions, location => location.Key);
             var array = builder.Allocate(ref root.Locations, sorted.Count);
+            var openedBy = new Dictionary<ContentId, string>();
             for (int i = 0; i < sorted.Count; i++)
             {
                 BuildLocation(ref builder, ref array[i], sorted[i], ids);
+                array[i].KeyItemId = BuildKey(sorted[i], openedBy, ids);
             }
 
             var order = builder.Allocate(ref root.LocationOrder, definitions.Count);
@@ -33,6 +35,37 @@ namespace Pit.Sim.Content
             {
                 order[i] = sorted.IndexOf(definitions[i]);
             }
+        }
+
+        /// <summary>
+        /// A location with a key is a boss's: a group has it for itself and is put in by the key alone, so it has enemies and nobody
+        /// else, no way on, and is not the hub. A key opens one location; <paramref name="openedBy"/> is what the locations before use.
+        /// </summary>
+        private ContentId BuildKey(LocationDefinition definition, Dictionary<ContentId, string> openedBy, KnownIds ids)
+        {
+            if (string.IsNullOrEmpty(definition.KeyItem))
+            {
+                return default;
+            }
+
+            var key = new ContentId(definition.KeyItem!);
+            if (!ids.BossKeys.Contains(key))
+            {
+                throw new ArgumentException($"Location '{definition.Key}' has the key '{definition.KeyItem}', which is not an item of kind BossKey.");
+            }
+
+            if (openedBy.TryGetValue(key, out var other))
+            {
+                throw new ArgumentException($"The boss key '{definition.KeyItem}' opens both '{other}' and '{definition.Key}'; each opens one location.");
+            }
+
+            openedBy.Add(key, definition.Key);
+            if (definition.IsHub || definition.Npcs.Count > 0 || definition.Passages.Count > 0 || definition.SpawnZones.Count == 0)
+            {
+                throw new ArgumentException($"Location '{definition.Key}' has a key, so it is a boss's: not the hub, without NPCs and passages, with at least one spawn zone.");
+            }
+
+            return key;
         }
 
         private void BuildLocation(ref BlobBuilder builder, ref LocationBlob entry, LocationDefinition definition, KnownIds ids)
@@ -207,9 +240,15 @@ namespace Pit.Sim.Content
                 throw new ArgumentException($"{name}: the hub has no enemies.");
             }
 
-            if (zone.Count < 1 || zone.Count > ContentBlobBuilder.MaxZoneEnemies || zone.RespawnTicks < 1)
+            if (zone.Count < 1 || zone.Count > ContentBlobBuilder.MaxZoneEnemies)
             {
-                throw new ArgumentException($"{name} needs 1 <= Count <= {ContentBlobBuilder.MaxZoneEnemies} and RespawnTicks >= 1 (it has {zone.Count} and {zone.RespawnTicks}).");
+                throw new ArgumentException($"{name} needs 1 <= Count <= {ContentBlobBuilder.MaxZoneEnemies} (it has {zone.Count}).");
+            }
+
+            bool isBossLocation = ids.BossLocations.Contains(new ContentId(location.Key));
+            if (isBossLocation ? zone.RespawnTicks != 0 : zone.RespawnTicks < 1)
+            {
+                throw new ArgumentException($"{name} has RespawnTicks {zone.RespawnTicks}: it is 0 in a boss location, where nobody comes again, and at least 1 in any other.");
             }
 
             var enemyId = string.IsNullOrEmpty(zone.Enemy) ? default : new ContentId(zone.Enemy);

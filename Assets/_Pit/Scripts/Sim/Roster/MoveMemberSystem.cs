@@ -17,8 +17,8 @@ namespace Pit.Sim.Roster
     /// destroyed, as by a disband. Who joins a group that is in a location becomes a unit there and starts on its way to the
     /// group, as a rejoined member does (EntryFormation, Rejoining); those who join one group in a tick share a formation.
     /// Rejected when the character or the group doesn't exist, the character's group is in a location, either group
-    /// waits to go back into one after a load (ReenterLocation), the hub isn't open, the character is fallen or already there, or a move
-    /// from the pool would pass the ActiveCharacterLimit. Requests are handled by the character's PersistentId, then the
+    /// waits to go back into one after a load (ReenterLocation), the group is in a boss location, the hub isn't open,
+    /// the character is fallen or already there, or a move from the pool would pass the ActiveCharacterLimit. Requests are handled by the character's PersistentId, then the
     /// target's, the pool first; the first valid one for a character is applied and its later ones are rejected. The
     /// members are written in place, so a later request of the tick, and the limit, see the moves before it. A watched
     /// group left empty asks for the hub view, as DisbandGroupSystem does. Runs before every command that moves or ends a
@@ -75,6 +75,7 @@ namespace Pit.Sim.Roster
                 Groups = SystemAPI.GetComponentLookup<Group>(true),
                 Members = members,
                 Fallen = SystemAPI.GetComponentLookup<Fallen>(true),
+                BossRuns = SystemAPI.GetComponentLookup<BossRun>(true),
                 Reentering = SystemAPI.GetComponentLookup<ReenterLocation>(true),
                 Moved = moved,
                 Emptied = emptied,
@@ -216,6 +217,7 @@ namespace Pit.Sim.Roster
             public ComponentLookup<Group> Groups;
             public ComponentLookup<GroupMember> Members;
             public ComponentLookup<Fallen> Fallen;
+            public ComponentLookup<BossRun> BossRuns;
             public ComponentLookup<ReenterLocation> Reentering;
             public NativeHashSet<Entity> Moved;
             public NativeHashSet<Entity> Emptied;
@@ -257,6 +259,12 @@ namespace Pit.Sim.Roster
                 if (Reentering.HasComponent(from) || Reentering.HasComponent(to))
                 {
                     reason = "The group is going back to its location.";
+                    return false;
+                }
+
+                if (IsInLocation(to) && BossRuns.HasComponent(Groups[to].Location))
+                {
+                    reason = LocationRefusals.NoJoinInDen;
                     return false;
                 }
 

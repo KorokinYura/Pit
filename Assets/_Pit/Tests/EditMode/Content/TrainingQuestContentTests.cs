@@ -98,6 +98,15 @@ namespace Pit.Tests.Content
             Assert.That(() => new ContentBlobBuilder().Build(content), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("'step'").And.Message.Contains("cellar"));
         }
 
+        /// <summary>A boss's den has no dead to count before the step: its slots wait for the next entry, not for a respawn.</summary>
+        [Test]
+        public void Build_KillInADen_Throws()
+        {
+            var content = new TestContent().AddDen(_training.Create(new QuestObjectiveDefinition { Kind = QuestObjectiveKind.Kill, Enemy = "rat_king", Location = TestContent.Den, Count = 1 }));
+
+            Assert.That(() => new ContentBlobBuilder().Build(content), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains(TrainingContent.Second).And.Message.Contains(TestContent.Den));
+        }
+
         /// <summary>Whoever reads it has to find the one that is wrong.</summary>
         [Test]
         public void Build_TwoBeginnings_NamesBoth()

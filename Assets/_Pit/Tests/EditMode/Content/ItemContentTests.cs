@@ -432,6 +432,39 @@ namespace Pit.Tests.Content
             Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("rat_hunt").And.Message.Contains("rat_tail"));
         }
 
+        [Test]
+        public void Build_BadBossKey_Throws()
+        {
+            var cases = new (string Name, Action<ContentDefinitions, ItemDefinition> Break)[]
+            {
+                ("sold", (definitions, key) => key.IsSellable = true),
+                ("one to a slot", (definitions, key) => key.MaxStack = 1),
+                ("used", (definitions, key) => key.UseSkill = "drink_heal"),
+                ("an ingredient", (definitions, key) => definitions.Recipes[0].Ingredients.Add(new RecipeIngredientDefinition { Item = key.Key, Count = 1 })),
+                ("bought", (definitions, key) => definitions.Shops[0].Items.Add(key.Key)),
+            };
+
+            foreach (var (name, change) in cases)
+            {
+                var definitions = new TestContent().CreateWithDen();
+                change(definitions, Item(definitions, TestContent.DenKey));
+                Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains(TestContent.DenKey), name);
+            }
+        }
+
+        /// <summary>Keys come from quests and crafting too.</summary>
+        [Test]
+        public void Build_BossKeyRewardedAndCrafted_Builds()
+        {
+            var definitions = new TestContent().CreateWithDen();
+            definitions.Quests.Find(quest => quest.Key == "rat_hunt").RewardItems.Add(new QuestRewardDefinition { Item = TestContent.DenKey, Count = 1 });
+            var recipe = new RecipeDefinition { Key = "key_maker", Result = TestContent.DenKey, ResultCount = 1 };
+            recipe.Ingredients.Add(new RecipeIngredientDefinition { Item = "leather", Count = 1 });
+            definitions.Recipes.Add(recipe);
+
+            Assert.That(() => new ContentBlobBuilder().Build(definitions).Dispose(), Throws.Nothing);
+        }
+
         /// <summary>The existing bake checks refuse for a trophy what they refuse for a resource.</summary>
         [Test]
         public void Build_TrophyWithEquipmentModifiersRankEnhancementOrUseSkill_Throws()

@@ -102,7 +102,7 @@ FixedStepSimulationSystemGroup
   PhysicsSystemGroup Unity Physics step
   SimResolveGroup    apply effects (first) → permanent stats (equipment, passives) and pushes → stat recalculation →
                      mana restores → damage (heals first) → calls for help → death → health of enemies led out → finding passages
-  SimRewardGroup     kill rewards (first) → loot drops → enemy death → character death → level-ups → reentering a location;
+  SimRewardGroup     kill rewards (first) → loot drops → enemy death → character death → boss runs → level-ups → reentering a location;
                      quest progress and recording the enemies met and killed after rewards, before enemy death; at the end
                      recording the items found, then despawn
 PresentationSystemGroup

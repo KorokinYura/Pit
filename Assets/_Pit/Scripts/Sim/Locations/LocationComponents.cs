@@ -27,6 +27,9 @@ namespace Pit.Sim.Locations
     /// </summary>
     public struct SpawnSlotState : IBufferElementData
     {
+        /// <summary>The <see cref="RespawnTick"/> of a slot that waits for ever: a boss location's, but for the entry of a run.</summary>
+        public const uint Never = uint.MaxValue;
+
         /// <summary>Index into LocationBlob.SpawnZones.</summary>
         public int Zone;
         /// <summary>The slot's living enemy; a slot whose enemy no longer exists is free.</summary>

@@ -16,6 +16,8 @@ namespace Pit.Sim.Content
         public HashSet<ContentId> Locations = new HashSet<ContentId>();
         /// <summary>The locations that are a hub.</summary>
         public HashSet<ContentId> Hubs = new HashSet<ContentId>();
+        /// <summary>The locations with a key.</summary>
+        public HashSet<ContentId> BossLocations = new HashSet<ContentId>();
         /// <summary>The NPCs that stand in a location.</summary>
         public HashSet<ContentId> Npcs = new HashSet<ContentId>();
         public HashSet<ContentId> Quests = new HashSet<ContentId>();
@@ -24,6 +26,8 @@ namespace Pit.Sim.Content
         public HashSet<ContentId> BasicAttacks = new HashSet<ContentId>();
         /// <summary>Items of kind SkillBook.</summary>
         public HashSet<ContentId> SkillBooks = new HashSet<ContentId>();
+        /// <summary>Items of kind BossKey.</summary>
+        public HashSet<ContentId> BossKeys = new HashSet<ContentId>();
         public HashSet<ContentId> Recipes = new HashSet<ContentId>();
         /// <summary>The recipes known from the start.</summary>
         public HashSet<ContentId> StartRecipes = new HashSet<ContentId>();

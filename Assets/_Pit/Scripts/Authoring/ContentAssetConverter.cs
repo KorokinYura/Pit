@@ -462,6 +462,7 @@ namespace Pit.Authoring
                 LowCells = new List<int2>(cells.LowCells),
                 EntryPosition = asset.EntryPosition,
                 IsHub = asset.IsHub,
+                KeyItem = KeyOf(asset.KeyItem),
             };
             for (int i = 0; i < asset.Npcs.Count; i++)
             {

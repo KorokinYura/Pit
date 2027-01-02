@@ -21,7 +21,7 @@ namespace Pit.Sim.Content
         public void BuildQuests(ref BlobBuilder builder, ref ContentBlob root, List<QuestDefinition> definitions, List<ItemDefinition> itemDefinitions, List<RecipeDefinition> recipeDefinitions, KnownIds ids)
         {
             RejectChainLoops(definitions);
-            RejectBrokenTraining(definitions);
+            RejectBrokenTraining(definitions, ids);
             RejectLiveAfterRetired(definitions);
             var sorted = _keys.SortById(definitions, quest => quest.Key);
             var array = builder.Allocate(ref root.Quests, sorted.Count);
@@ -153,7 +153,7 @@ namespace Pit.Sim.Content
         /// requires. None is repeatable or retired or asks for a level. The first has a giver, whom the plate names, and none has one after a quest without: such a
         /// quest is taken at the claim before it (TurnInQuestSystem). After <see cref="RejectChainLoops"/>.
         /// </summary>
-        private void RejectBrokenTraining(List<QuestDefinition> definitions)
+        private void RejectBrokenTraining(List<QuestDefinition> definitions, KnownIds ids)
         {
             var training = definitions.FindAll(quest => quest.IsTraining);
             var required = new HashSet<string>();
@@ -175,6 +175,13 @@ namespace Pit.Sim.Content
                 if (placed != null)
                 {
                     throw new ArgumentOutOfRangeException(nameof(definitions), $"Training quest '{quest.Key}' has no giver, so its kills can't name a location ('{placed.Location}'): one that lies dead there already would not count.");
+                }
+
+                // The slots of a den wait for its next entry, not for a respawn, so they tell nothing of earlier kills (EarlierKills).
+                var inDen = quest.Objectives.Find(objective => objective.Kind == QuestObjectiveKind.Kill && !string.IsNullOrEmpty(objective.Location) && ids.BossLocations.Contains(new ContentId(objective.Location!)));
+                if (inDen != null)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Training quest '{quest.Key}' asks for kills in the boss location '{inDen.Location}', where those before the step can't be counted.");
                 }
 
                 if (isRoot && first != null)

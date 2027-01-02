@@ -99,6 +99,17 @@ namespace Pit.Tests.Authoring
         }
 
         [Test]
+        public void CreateSimConfig_BossRunTicksBelowOne_Throws()
+        {
+            _authoring.BossRunLootTicks = 0;
+            Assert.That(() => _authoring.CreateSimConfig(), Throws.ArgumentException.With.Message.Contains("BossRunLootTicks"));
+
+            _authoring.BossRunLootTicks = 1;
+            _authoring.BossRunWipeTicks = 0;
+            Assert.That(() => _authoring.CreateSimConfig(), Throws.ArgumentException.With.Message.Contains("BossRunWipeTicks"));
+        }
+
+        [Test]
         public void CreateSimConfig_FreezeDelayBelowZero_Throws()
         {
             _authoring.FreezeDelayTicks = -1;
@@ -734,12 +745,13 @@ namespace Pit.Tests.Authoring
             }
         }
 
-        /// <summary>A game can't begin in the hub, where no group is sent, or in a place the content doesn't have.</summary>
+        /// <summary>A game can't begin in the hub, where no group is sent, in a boss's den, which asks for a key, or in a place the content doesn't have.</summary>
         [Test]
-        public void StartLocation_HubOrOutsideTheCatalog_Refused()
+        public void StartLocation_HubDenOrOutsideTheCatalog_Refused()
         {
             var catalog = ScriptableObject.CreateInstance<ContentCatalog>();
             var location = ScriptableObject.CreateInstance<LocationAsset>();
+            var key = ScriptableObject.CreateInstance<ItemAsset>();
             location.name = "outpost";
             try
             {
@@ -753,9 +765,14 @@ namespace Pit.Tests.Authoring
 
                 location.IsHub = true;
                 Assert.That(() => _authoring.CheckStartLocation(catalog), Throws.ArgumentException.With.Message.Contains("'outpost'"), "the hub");
+
+                location.IsHub = false;
+                location.KeyItem = key;
+                Assert.That(() => _authoring.CheckStartLocation(catalog), Throws.ArgumentException.With.Message.Contains("'outpost'"), "a boss's den");
             }
             finally
             {
+                Object.DestroyImmediate(key);
                 Object.DestroyImmediate(location);
                 Object.DestroyImmediate(catalog);
             }

@@ -494,7 +494,12 @@ namespace Pit.UI.Common
 
         private string WordsFor(ItemKind kind)
         {
-            return kind == ItemKind.SkillBook ? "Skill book" : kind.ToString();
+            return kind switch
+            {
+                ItemKind.SkillBook => "Skill book",
+                ItemKind.BossKey => "Boss key",
+                _ => kind.ToString(),
+            };
         }
 
         private string WordsFor(EquipmentType type)

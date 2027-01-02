@@ -97,6 +97,21 @@ namespace Pit.Tests.Integration
         }
 
         [Test]
+        public void BossRun_ChangesHash()
+        {
+            using var sim = new SimTestWorld(new TestContent().CreateWithDen(), ticks: 1);
+            var entities = sim.EntityManager;
+            var group = sim.CreateGroup(sim.Hire("a", "warrior"));
+            var den = sim.GetLocation(TestContent.Den);
+
+            AssertChangesHash(sim, "the group", () => entities.SetComponentData(den, new BossRun { Group = group }));
+            AssertChangesHash(sim, "where it came from", () => entities.SetComponentData(den, new BossRun { Group = group, ReturnIndex = 2 }));
+            AssertChangesHash(sim, "the end", () => entities.SetComponentData(den, new BossRun { Group = group, ReturnIndex = 2, EndTick = 7 }));
+            bool isOn = entities.IsComponentEnabled<BossRun>(den);
+            AssertChangesHash(sim, "whether it goes on", () => entities.SetComponentEnabled<BossRun>(den, !isOn));
+        }
+
+        [Test]
         public void OpenedLocation_ChangesHash()
         {
             using var sim = new SimTestWorld(ticks: 1, startLocation: "arena");

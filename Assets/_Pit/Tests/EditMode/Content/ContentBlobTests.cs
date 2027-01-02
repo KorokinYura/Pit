@@ -2457,6 +2457,42 @@ namespace Pit.Tests.Content
         }
 
         [Test]
+        public void Build_BossLocation_KeepsItsKey_ItsEnemiesNeverComeAgain()
+        {
+            using var blob = new ContentBlobBuilder().Build(new TestContent().CreateWithDen());
+
+            ref var den = ref blob.Value.Locations[blob.Value.FindLocation(new ContentId(TestContent.Den))];
+            Assert.That((den.KeyItemId, den.IsBossLocation, den.SpawnZones[0].RespawnTicks), Is.EqualTo((new ContentId(TestContent.DenKey), true, 0)));
+            ref var field = ref blob.Value.Locations[blob.Value.FindLocation(new ContentId("field"))];
+            Assert.That((field.KeyItemId.IsNone, field.IsBossLocation), Is.EqualTo((true, false)));
+            Assert.That(blob.Value.Items[blob.Value.FindItem(new ContentId(TestContent.DenKey))].Kind, Is.EqualTo(ItemKind.BossKey));
+        }
+
+        [Test]
+        public void Build_BadBossLocation_Throws()
+        {
+            var cases = new (string Name, Action<ContentDefinitions, LocationDefinition> Break, string Words)[]
+            {
+                ("a key that isn't an item", (d, den) => den.KeyItem = "no_such_key", "no_such_key"),
+                ("a key of another kind", (d, den) => den.KeyItem = "coal", "coal"),
+                ("two locations of one key", (d, den) => { var arena = Location(d, "arena"); arena.KeyItem = TestContent.DenKey; arena.SpawnZones.Add(new TestContent().Zone("rat", 0, new int2(5, 5))); }, TestContent.DenKey),
+                ("a key that opens nothing", (d, den) => d.Items.Add(new ItemDefinition { Key = "spare_key", Kind = ItemKind.BossKey, MaxStack = 99, IsSellable = false }), "spare_key"),
+                ("the hub", (d, den) => { Location(d, "hub").IsHub = false; den.IsHub = true; }, TestContent.Den),
+                ("an NPC", (d, den) => den.Npcs.Add(new NpcDefinition { Key = "guard", Cell = new int2(3, 3), Faces = new float2(-1f, 0f) }), TestContent.Den),
+                ("a passage", (d, den) => den.Passages.Add(new PassageDefinition { Position = new float2(3.5f, 3.5f), Area = new PassageArea { Min = new float2(3f, 3f), Size = new float2(1f, 1f) }, Target = "field" }), TestContent.Den),
+                ("nobody in it", (d, den) => den.SpawnZones.Clear(), TestContent.Den),
+                ("an enemy that comes again", (d, den) => den.SpawnZones[0].RespawnTicks = 300, TestContent.Den),
+            };
+
+            foreach (var (name, change, words) in cases)
+            {
+                var definitions = new TestContent().CreateWithDen();
+                change(definitions, Location(definitions, TestContent.Den));
+                Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.InstanceOf<Exception>().With.Message.Contains($"'{words}'"), name);
+            }
+        }
+
+        [Test]
         public void Build_LocationWalkability()
         {
             var definitions = new TestContent().Create();

@@ -569,6 +569,7 @@ namespace Pit.Sim.Content
         public string Enemy = string.Empty;
         /// <summary>1…ContentBlobBuilder.MaxZoneEnemies; may exceed the number of cells (enemies share cells).</summary>
         public int Count = 1;
+        /// <summary>0, never again, in a boss location and only there.</summary>
         public int RespawnTicks;
     }
 
@@ -585,6 +586,8 @@ namespace Pit.Sim.Content
         /// <summary>Local to the location.</summary>
         public float2 EntryPosition;
         public bool IsHub;
+        /// <summary>The item of kind BossKey an entry takes, which makes this a boss location; empty for any other.</summary>
+        public string? KeyItem;
         /// <summary>Who stands here without being a unit, each on a free cell of its own; the bake makes that cell blocked and low.</summary>
         public List<NpcDefinition> Npcs = new List<NpcDefinition>();
         /// <summary>The ways to other locations; none in the hub.</summary>

@@ -3,7 +3,7 @@
 ## Locations
 
 - Locations are separate places, not an open world. Several locations are "alive" at the same time. **[Yura]**
-- Each location exists in a single instance: two groups in the same location see the same world and the same enemies. **[builder]** Planned exception: boss locations, where every entry makes the group its own instance (see below). **[Yura, 2026-12-07]** Generated dungeons will do the same (see below). **[builder, 2026-12-08]**
+- Each location exists in a single instance: two groups in the same location see the same world and the same enemies. **[builder]** Exception: boss locations, where every entry makes the group its own instance. **[Yura, 2026-12-07]** Generated dungeons will do the same (see below). **[builder, 2026-12-08]**
 - Every location is simulated by the same rules whether or not the player watches it; only the watched one is drawn. The result of combat never depends on which group is watched. **[Yura]**
 - A location's difficulty is set by the enemies of its spawn zones: one location may hold easy and hard zones (rats by the entry, wolves farther), and a harder zone gives better drops and more experience through its enemy types. There is no difficulty number of a location or a zone and no enemy scaling to the player; endless progress comes from the depth of item upgrades and from new locations over time. **[Yura; by zone: Yura, 2026-12-07 and 2026-12-08]**
 - Movement is free, not cell-based: characters and enemies move continuously, bump into each other and walk around obstacles. **[Yura, 2026-12-01]** One unit of distance is one map tile; walls are whole tiles.
@@ -67,7 +67,7 @@ Planned: the shore, the mountains.
 - Enemies live in **spawn zones**: areas of a location's map, each holding `Count` enemies of one type at once (content, per zone, with its enemy type and `RespawnTicks`). **[Yura, 2026-12-07]** **[builder]** Each enemy of a zone has its own slot. A free slot spawns its enemy at the center of a random cell of the zone (the simulation's seeded random), and that cell's center is the enemy's **home**. The roll is uniform over the zone's **free** cells, those no living enemy of the zone has as its home; only when no cell is free does it roll over all the zone's cells. A roll with a single candidate (the last free cell, or a one-cell zone) draws nothing. When the enemy dies, its slot waits the zone's `RespawnTicks` and rolls its cell again, so enemies respawn endlessly and endless farming is possible, as long as an enemy of the zone stays within the search distance of the characters there. A single boss is a one-cell zone of one enemy.
 - **[builder]** A zone with more enemies than cells is allowed, but its extra enemies share home cells: physics pushes them apart, and since each wants to stand on its home's center they keep nudging each other (and walking back) while idle. Content should give a zone at least as many cells as enemies.
 - **[builder]** Spawning is deterministic: zones in content order, a zone's slots side by side, the candidate cells in the zone's baked cell order (sorted by y, then x, without repeats).
-- **[builder]** A zone fails the bake, naming its location and its index, when it has no cells, a cell is not walkable ground inside the map, its `Count` is below 1 or above `MaxZoneEnemies` (`ContentBlobBuilder`; a code limit against content typos, not a balance value), its `RespawnTicks` is below 1, its enemy is unknown, or it is in the hub.
+- **[builder]** A zone fails the bake, naming its location and its index, when it has no cells, a cell is not walkable ground inside the map, its `Count` is below 1 or above `MaxZoneEnemies` (`ContentBlobBuilder`; a code limit against content typos, not a balance value), its `RespawnTicks` is below 1 (0 in a boss location), its enemy is unknown, or it is in the hub.
 - Locations are designed so that a **wide** enemy (its `BodyRadius` at least half a cell, so it doesn't fit a one-cell passage) never meets a passage one cell wide. **[Yura, 2026-12-09]** **[builder]** The rule covers the whole connected region of the map its zone lies in, and all 8 neighbors of each of its zone's cells are walkable (no wall, deep water or map edge beside them); content that breaks this fails the bake, naming the location, the enemy and the cell. A staggered gap, two blocked cells one step apart along the way and two across it, is as narrow and counts as a one-cell passage; a gap two cells apart on both axes is wide enough.
 - A kill gives experience, gold, resources and items. **[Yura]** Every enemy type has its own loot table, so one enemy's drops are tuned without touching another's. **[Yura, 2026-12-03]**
 - Only strong enemies have debuffs. **[Yura]**
@@ -86,7 +86,6 @@ Content: `Assets/_Pit/Content/Enemies/` (stats, body radius, skills, experience,
 - An enemy spawns at a random spot within a small radius of its rolled cell's center (`SpawnRadius` on the zone), not exactly on it. **[builder]** The simulation's seeded random picks the spot, so a run stays reproducible; a blocked or unreachable spot is rolled again, falling back to the cell's center. The enemy's home stays the rolled cell's center.
 - One zone may hold a **pack** of several enemies of different types, for example one stronger enemy and a few weak ones (a list of enemy types and counts on the zone). **[builder]** The pack respawns together on the zone's timer once all its members are dead. A pack always helps its own. **[Yura, 2026-12-08]** **[builder]** When a character attacks one member, the whole pack attacks that character, whatever their temperament. Packs and patrols stay out of the death plan (Yura, 2026-12-08).
 - An enemy without a target patrols near its home: from time to time (a random interval between `PatrolIntervalMin` and `PatrolIntervalMax` of its enemy type) it walks to a random reachable spot within `PatrolRadius` of its home. **[builder]** Pack members patrol each on their own; patrolling stops as soon as the enemy has a target, and starts again once it is back home.
-- How enemies pick fights (aggressive, passive, social): see combat.
 
 ### Large maps with spawn zones **[Yura, 2026-12-07]**
 
@@ -132,19 +131,18 @@ Built: the NPCs, and locations opened by quests and passages; the order: `docs/p
 
 ### Opening locations
 
-- Only a few locations are open at the start of a new game **[Yura]**: today the one the config names (`StartLocation`); without one every location is open. A closed location is not listed, and a send to it is refused.
-- The hub is one of them. While it is closed, nothing leads there: Recall, Disband, moving a member and the hub view are refused, and the Village and Recall buttons are off with the reason in their tooltips.
+- Only a few locations are open at the start of a new game **[Yura]**: today the one the config names (`StartLocation`); without one every location is open. A closed location is not listed, and a send to it is refused; any open one can be sent to, a boss location for its key.
+- The hub is one of them. While it is closed, nothing leads there: Recall, Disband, moving a member and the hub view are refused, a boss run whose end has come waits, and the Village and Recall buttons are off with the reason in their tooltips.
 - The open locations are saved. A save with a character from before they were counts as having every location open.
 - A location opens through a quest's reward or when a character finds a **passage** to it in an already open location. **[Yura]** In the demo the main chain opens the locations and a passage opens the optional one ([demo](demo.md#locations)). **[Yura]** Locations differ in their look and their enemies. **[Yura, 2026-12-20]**
 - A passage is a point in a location (`LocationAsset.Passages`: position, target and the ground its entrance is drawn over). The first living character of any group that comes within `PassageRange` (config) of one that is found by walking (`IsFoundByWalking`) opens the target for good. An open passage has an arrow over it, a closed one shows nothing. The outpost has two: the ruins' door to the rat cellar, which is found, and its road to the village, which only the king's quest opens.
 - A right click on an open one or its drawing sends the selected character there, and when it arrives the whole group moves to the target location's entry point, dead members' bodies too (they stay dead), so a group is never split between locations. Autobattle never goes through one.
 - A passage heals nobody: health, mana, effects and cooldowns stay as they are, and only what a character was doing ends. But the way to the hub is a Recall.
-- Sending a group from the hub works for every open location.
 - **World map:** a window with the open locations and the found passages between them; the player sends a group from it. **[Yura]** Locations not yet open are hidden, or shown as unknown when a found passage leads to them.
 
 ### Boss locations
 
-- Planned: a boss has a small location of its own, entered for a key and made anew for every entry: [boss-locations.md](boss-locations.md). **[Yura]**
+- A boss has a small location of its own, entered for a key and made anew for every entry: [boss-locations.md](boss-locations.md). **[Yura]**
 
 ### Settlements and reputation **[Yura, 2026-12-08]**
 

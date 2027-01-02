@@ -1,20 +1,21 @@
 # Boss locations
 
-**Planned (Plan 08 M4).** Lairs: how a group gets into one, what ends a run, the keys. Which bosses the demo has and how they fight: [demo.md](demo.md#bosses).
+Lairs: how a group gets into one, what ends a run, the keys. Which bosses the demo has and how they fight: [demo.md](demo.md#bosses). **Planned (Plan 08 M4):** the lairs themselves, going in by a passage and the way back there, the key in the windows, the save at the entry, the return to the hub after a load.
 
 ## A run
 
 - A boss lives in a **boss location**, a small location of its own, never among a location's ordinary enemies, so it can't attack anyone by surprise. Exceptions: the rat king ([new game](new-game-and-tutorial.md#the-training)) and the siege ([demo](demo.md#the-siege)). **[Yura]**
 - It is run once per entry, and an entry uses up one **boss key**. A new key means a new boss, so there is no respawn timer. **[Yura]**
 - Every entry creates the group's **own instance**: two groups never share a boss, and the same group entering again gets a new instance. **[Yura]**
-- A run ends when the boss is dead and `BossRunLootTicks` (config) have passed for picking up loot, `BossRunWipeTicks` (config) after the group was wiped out, or when the player recalls the group. What lies on the ground is then gone. The boss never spawns again in the same instance.
-- **Rejoin doesn't work inside:** only a resurrection skill or a scroll raises the dead there. **[Yura]** Nobody can join from the village.
+- A run ends when every enemy of the lair's spawn zones is dead, the boss among them, and `BossRunLootTicks` (config) have passed for picking up loot, `BossRunWipeTicks` (config) after the group was wiped out, or when the player recalls the group; the soonest holds. What lies on the ground is then gone. The boss never spawns again in the same instance.
+- Nobody is wiped out while a raised member is still getting up.
+- **Rejoin doesn't work inside:** only a resurrection skill or a scroll raises the dead there. **[Yura]** Nobody can join the group there.
 - A boss run is not saved: after a load the group is back in the hub with its members alive, and its key stays spent.
 
 ## Keys
 
 - A key is a stackable item tied to one boss location. Keys come from quest rewards, crafting and, rarely, from the enemies of the location the boss belongs to. **[Yura]**
-- It is taken from the bags of the group's living members, then from the shared stash, so a key that has just dropped opens the lair at once. It can't be sold.
+- It is taken from the bags of the group's living members, in the group's order, then from the shared stash, locked or not, so a key that has just dropped opens the lair at once. It has a base price, as every item, but can't be sold, bought, used or made into anything.
 - It is spent on entry and never refunded, and the game saves right at the entry, so a reload brings back neither the key nor the boss. **[Yura]**
 - The pack leader's comes from `timber`, from each `wolves_again` and from 1 in 200 wolves. **[Yura]** In the demo no key is crafted.
 

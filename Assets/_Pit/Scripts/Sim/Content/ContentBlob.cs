@@ -890,6 +890,7 @@ namespace Pit.Sim.Content
         public BlobArray<int2> Cells;
         public ContentId EnemyId;
         public int Count;
+        /// <summary>0 in a boss location: its enemies never come again within a run.</summary>
         public int RespawnTicks;
     }
 
@@ -904,14 +905,19 @@ namespace Pit.Sim.Content
         public BlobArray<bool> IsLow;
         /// <summary>Connected region of each cell (index as Walkable); -1 for blocked cells. Equal labels = reachable.</summary>
         public BlobArray<int> Regions;
-        /// <summary>In content order; the location's spawn slots follow it (LocationBootstrapSystem).</summary>
+        /// <summary>In content order; the location's spawn slots follow it (LocationFactory).</summary>
         public BlobArray<SpawnZoneBlob> SpawnZones;
         public float2 EntryPosition;
         public bool IsHub;
+        /// <summary>The boss key an entry takes; none for a location that isn't a boss's.</summary>
+        public ContentId KeyItemId;
         /// <summary>In content order; each stands in the middle of its cell, which is not walkable and low.</summary>
         public BlobArray<NpcBlob> Npcs;
         /// <summary>In content order; none in the hub.</summary>
         public BlobArray<PassageBlob> Passages;
+
+        /// <summary>A group gets in for a key and has it for itself until its run ends (BossRun).</summary>
+        public readonly bool IsBossLocation => !KeyItemId.IsNone;
 
         ContentId IContentEntry.Id => Id;
     }

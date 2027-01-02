@@ -80,7 +80,6 @@ namespace Pit.Sim.Quests
             bool hasHits = !_hits.IsEmpty && AsksForHits(active, ref content.Value);
             var together = new GroupsTogether(
                 _groups,
-                new LocationLookup(SystemAPI.GetSingletonBuffer<LocationEntry>(true)),
                 SystemAPI.GetComponentLookup<Location>(true),
                 SystemAPI.GetComponentLookup<Group>(true),
                 SystemAPI.GetBufferLookup<GroupMemberEntry>(true),
