@@ -44,14 +44,14 @@ class ForestTests(unittest.TestCase):
         for name, prop in self.manifest["objects"].items():
             is_solid = self.pixels[prop["file"]][..., 3] == 255
             self.assertEqual(is_solid.shape, (prop["h"], prop["w"]), name)
-            if prop["layer"] == "Flat" or name.startswith("cobweb"):
+            if prop["layer"] == "Flat":
                 continue
             x, up = (round(value) for value in prop["pivot"])
             self.assertTrue(is_solid[prop["h"] - up - 6:prop["h"] - up + 6, max(0, x - 6):x + 6].any(), name)
 
     def test_nothing_that_stands_is_cut_off_by_its_canvas(self):
         for name, prop in self.manifest["objects"].items():
-            if prop["layer"] != "Flat" and not name.startswith("cobweb"):
+            if prop["layer"] != "Flat":
                 is_solid = self.pixels[prop["file"]][..., 3] == 255
                 self.assertFalse(is_solid[0].any() or is_solid[:, [0, -1]].any(), name)
 
