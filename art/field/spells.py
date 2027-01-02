@@ -330,7 +330,8 @@ def burning():
 def areas():
     """What each area skill shows, and what closes round one unit, cut into strips."""
     return {"blade_storm_ring": hits.ring(), **{f"cleave_{way}": hits.sweep(way) for way in range(9)},
-            **{f"wide_sweep_{way}": hits.sweep(way, 120) for way in range(9)}, "arrow_burst": hits.splinters(),
+            **{f"wide_sweep_{way}": hits.sweep(way, 120) for way in range(9)},
+            **{f"bear_swipe_{way}": hits.sweep(way, 120, hits.CLAWS) for way in range(9)}, "arrow_burst": hits.splinters(),
             "fire_burst": hits.fire(), "arrow_rain": hits.volley(), "arcane_burst": hits.arcane(), "ring_of_frost": ring_of_frost(),
             "meteor_burst": meteor_burst(), "heal": hits.heal(), **cleric.areas()}
 
