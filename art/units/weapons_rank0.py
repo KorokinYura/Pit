@@ -210,13 +210,13 @@ def greywatch_spear(figure, side):
 
 
 
-_ONE = (ONE_HAND, ("one_handed", "dual"))
+_SWORD, _ONE = (ONE_HAND, ("one_handed", "dual")), (("one_handed",), ())
 _TWO, _STAFF, _BOW, _SHIELD = (("two_handed",), ()), (("staff",), ()), (("bow",), ()), ((), ("one_handed", "spear_shield"))
 _SPEAR = (("spear", "spear_shield"), ())
 
 # As weapons.HELD: item: (drawer, the sets in the leading hand, the sets in the other hand)
 HELD = {draw.__name__: (draw, *sets) for sets, drawers in (
-    (_ONE, (hatchet, militia_sword, militia_axe, ash_staff, greywatch_sword, greywatch_axe, greywatch_staff)),
+    (_SWORD, (militia_sword, greywatch_sword)), (_ONE, (hatchet, militia_axe, ash_staff, greywatch_axe, greywatch_staff)),
     (_TWO, (notched_greatsword, felling_axe, militia_greatsword, militia_great_axe, greywatch_greatsword, greywatch_great_axe)),
     (_SPEAR, (old_spear, militia_spear, greywatch_spear)),
     (_STAFF, (tall_ash_staff, greywatch_tall_staff)), (_BOW, (hunting_bow, greywatch_bow)), (_SHIELD, (militia_shield, boarhide_shield, greywatch_shield))) for draw in drawers}
