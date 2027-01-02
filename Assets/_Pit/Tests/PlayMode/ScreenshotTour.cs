@@ -5062,40 +5062,54 @@ namespace Pit.Tests.PlayMode
             entityManager.SetComponentData(character, look);
         }
 
-        /// <summary>The middle of the village's first walk spot round which all these places are on open ground that nothing tall below them covers.</summary>
+        /// <summary>A point of the village by a walk spot, the first round which all these places are on open ground that nothing tall below them covers.</summary>
         private float2 OpenSpotFor(List<float2> places)
         {
             // How far up the screen from its foot a tree reaches.
             const float TreeHeight = 4f;
+            // To each side of its foot, with half a figure.
+            const float TreeReach = 1f;
+            // In tiles, each way from a walk spot.
+            const int Reach = 2;
             using var query = _game.World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
             ref var hub = ref query.GetSingleton<ContentDatabase>().Blob.Value.Locations[_game.Container.Resolve<WatchedLocation>().ContentIndex];
             var spots = _game.Container.Resolve<HubWalkers>().Spots;
-            int best = -1;
+            float2 best = default;
             int most = -1;
             for (int spot = 0; spot < spots.Count; spot++)
             {
-                int open = 0;
-                foreach (var place in places)
+                for (int x = -Reach; x <= Reach; x++)
                 {
-                    bool isOpen = true;
-                    for (float below = 0f; below <= TreeHeight; below += 0.5f)
+                    for (int y = -Reach; y <= Reach; y++)
                     {
-                        var cell = (int2)math.floor(spots.CenterOf(spot) + place + OnScreen(0f, -below));
-                        isOpen &= math.all(cell >= 0) && math.all(cell < hub.Size) && hub.Walkable[(cell.y * hub.Size.x) + cell.x];
+                        var middle = spots.CenterOf(spot) + new float2(x, y);
+                        int open = 0;
+                        foreach (var place in places)
+                        {
+                            bool isOpen = true;
+                            for (float below = 0f; below <= TreeHeight; below += 0.5f)
+                            {
+                                for (float aside = -TreeReach; aside <= TreeReach; aside += 0.5f)
+                                {
+                                    var cell = (int2)math.floor(middle + place + OnScreen(aside, -below));
+                                    isOpen &= math.all(cell >= 0) && math.all(cell < hub.Size) && hub.Walkable[(cell.y * hub.Size.x) + cell.x];
+                                }
+                            }
+
+                            open += isOpen ? 1 : 0;
+                        }
+
+                        if (open > most)
+                        {
+                            best = middle;
+                            most = open;
+                        }
                     }
-
-                    open += isOpen ? 1 : 0;
-                }
-
-                if (open > most)
-                {
-                    best = spot;
-                    most = open;
                 }
             }
 
-            Assert.That(most, Is.EqualTo(places.Count), $"the best of the village's {spots.Count} walk spots has {most} of the places open");
-            return spots.CenterOf(best);
+            Assert.That(most, Is.EqualTo(places.Count), $"the best point by the village's {spots.Count} walk spots has {most} of the places open");
+            return best;
         }
 
         /// <summary>These walkers of the village aren't drawn until the tear-down.</summary>
