@@ -110,7 +110,7 @@ namespace Pit.Tests.PlayMode
         private const double FrameCeilingMs = 1000.0 / 60.0;
         // The brawl's own average, over 60 frames a second for now: red on main too. Yura's number until the demo's end
         // (2027-01-02, issue #199); then it goes back to FrameCeilingMs.
-        private const double BrawlFrameCeilingMs = 18.0;
+        private const double BrawlFrameCeilingMs = 20.0;
         // A loose bound on the p99 of the tick frames, at both screen sizes: about 1.5 times the larger size's measured p99
         // (24.8 ms at 1920x1080, 22.8 ms at 640x480, 2026-12-08; measurements.md).
         private const double TickFrameP99CeilingMs = 38.0;

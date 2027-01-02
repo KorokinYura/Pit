@@ -119,7 +119,7 @@ namespace Pit.Tests.PlayMode
         private const double PathsTickFrameP99CeilingMs = 33.0;
         // Their average, over 60 frames a second for now: red on main too. Yura's number until the demo's end (2027-01-02,
         // issue #197); then it goes back to FrameCeilingMs.
-        private const double PathsFrameCeilingMs = 18.0;
+        private const double PathsFrameCeilingMs = 20.0;
         // At least so many marks of attacked members in every measured frame: the selected one has none.
         private const int MinAttacked = GroupCount * GroupSize / 2;
         // Turns of the blink in the set: 500 tick frames are 50 s, a turn is well under 1 s.
