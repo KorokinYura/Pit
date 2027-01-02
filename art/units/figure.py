@@ -125,9 +125,9 @@ def skull(kind):
     return melt(2.0, ellipsoid((0, 1.4, 0), SKULLS[kind]), ellipsoid((0, -5.7, 2.5), (6.4, 4.6, 6.2)))
 
 
-def bare(figure):
+def bare(figure, skin="skin_neutral"):
     """The bare body in its underwear."""
-    skin, bob, is_slim = "skin_neutral", figure.pose.bob, figure.kind == "female"
+    bob, is_slim = figure.pose.bob, figure.kind == "female"
     parts = []
     for side in SIDES:
         hip, knee, foot = figure.hip[side], figure.knee[side], figure.foot[side]
@@ -257,12 +257,15 @@ def _skin_tones(kind, head, middle, tipped):
     return tone
 
 
-def face(figure, parts):
-    """The painter (solid.render) of the head among the parts: its even skin, eyes, brows, nose and mouth, where the face is seen."""
+def face(figure, parts, skin="skin_neutral", marks=None, rows=None):
+    """The painter (solid.render) of the head among the parts: its even skin, eyes, brows, nose and mouth, where the face is seen.
+
+    marks: {letter of a face: color} in place of the people's or beside them; rows: a standing face in place of FACES'.
+    """
     head_part = next(i for i, part in enumerate(parts) if part.name == "head")
-    skin = RAMPS["skin_neutral"]
+    skin = RAMPS[skin]
     colors = {"K": vec(*EYE), "B": vec(44, 30, 28), "L": vec(168, 56, 74), "l": vec(236, 128, 130),
-              **{str(i): tone for i, tone in enumerate(skin)}}
+              **{str(i): tone for i, tone in enumerate(skin)}, **{mark: vec(*color) for mark, color in (marks or {}).items()}}
     origin, axes = figure.whole()
 
     def seen(x, y, z):
@@ -291,7 +294,7 @@ def face(figure, parts):
             return
         fall = figure.pose.fall
         faces, middle = (FACES, 3) if fall < .3 else (FALLING_FACES, 6) if fall < .8 else (LYING_FACES, 6)
-        for y, line in enumerate(faces[figure.kind]):
+        for y, line in enumerate(rows if rows and faces is FACES else faces[figure.kind]):
             for x, mark in enumerate(line):
                 if mark != ".":
                     dot(front[0] + (x - 6) * way, front[1] + y - middle, mark)
