@@ -996,7 +996,7 @@ namespace Pit.Tests.Content
             };
             foreach (var (enemy, steps) in stepsOf)
             {
-                string loot = content.Enemies.Single(definition => definition.Key == enemy).LootTable;
+                string? loot = content.Enemies.Single(definition => definition.Key == enemy).LootTable;
                 var roll = content.LootTables.Single(table => table.Key == loot).Rolls[0];
                 Assert.That(roll.ChancePerMillion, Is.EqualTo(1000), enemy);
                 Assert.That(roll.Items, Is.Unique, enemy);

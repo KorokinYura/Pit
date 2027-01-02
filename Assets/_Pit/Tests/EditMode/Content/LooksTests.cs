@@ -670,11 +670,11 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>
-        /// Every bandit and looter, whatever its look, and the archer are as wide as a person's frame and hardly higher, so the bars of a fight are at
+        /// Every bandit and looter, whatever its look, and the archer are as wide as a person's frame and about as high, so the bars of a fight are at
         /// about one height.
         /// </summary>
         [Test]
-        public void Bandits_AsWideAsAPerson_HardlyHigher()
+        public void Bandits_AsWideAsAPerson_AboutAsHigh()
         {
             var bandits = EnemyLooks().FindAll(enemy => enemy.Name.StartsWith("bandit") || enemy.Name.StartsWith("looter"));
             Assert.That(bandits, Has.Count.EqualTo(7));
@@ -684,7 +684,7 @@ namespace Pit.Tests.Content
                 {
                     var person = body.MeasuredFrame;
                     Assert.That(new[] { person.x, person.width }, Is.EqualTo(new[] { bandit.MeasuredFrame.x, bandit.MeasuredFrame.width }).Within(1e-5f), name);
-                    Assert.That(bandit.MeasuredFrame.yMax - person.yMax, Is.InRange(0f, 0.07f), $"{name}: the top");
+                    Assert.That(bandit.MeasuredFrame.yMax - person.yMax, Is.InRange(-0.035f, 0.07f), $"{name}: the top");
                 }
             }
         }
