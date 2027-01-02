@@ -10217,18 +10217,6 @@
         ],
         "role": "attack"
       },
-      "cleave": {
-        "file": "Icons/Skills/cleave.png",
-        "size": [
-          32,
-          32
-        ],
-        "pivot": [
-          0.5,
-          0.5
-        ],
-        "role": "attack"
-      },
       "taunt": {
         "file": "Icons/Skills/taunt.png",
         "size": [
@@ -10708,6 +10696,18 @@
           0.5
         ],
         "role": "passive"
+      },
+      "cleave": {
+        "file": "Icons/Skills/cleave.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "role": "attack"
       },
       "parry": {
         "file": "Icons/Skills/parry.png",
