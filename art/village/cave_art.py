@@ -69,10 +69,13 @@ def floor_cells():
 
 
 class Cave:
-    """floor: the cells one walks on; mouth: the floor's cell under the hole in the far left wall that lets the day in."""
+    """floor: the cells one walks on; mouth: the floor's cell under the hole in the far left wall that lets the day in.
 
-    def __init__(self, floor, mouth, seed=5):
+    rock: its tones; past: what shows through the mouth; gloom: from what height the far walls go dark, and over how much."""
+
+    def __init__(self, floor, mouth, seed=5, rock=ROCK, past=DAY, gloom=(46, 70), ambient=.16):
         self.floor, self.seed, self.roots = set(floor), seed, []
+        self.rock, self.beyond, self.gloom, self.ambient = rock, past, gloom, ambient
         xs, ys = zip(*self.floor)
         self.left, self.low = min(xs) - 5, min(ys) - 5          # the plan's first cell
         self.plan(max(xs) + 6 - self.left, max(ys) + 6 - self.low)
@@ -184,15 +187,15 @@ class Cave:
         height, past = self.at(self.height, u, v), self.at(self.past, u, v)
         rng = np.random.default_rng(self.seed)
         seam = self.seam[u.astype(int) % NOISE, v.astype(int) % NOISE, z.astype(int) % NOISE]
-        light = np.clip(normal @ LIGHT, 0, 1) * .56 + .16 + rng.normal(0, .035, len(own)) - .13 * (seam < 1.6) + .03 * ((seam >= 1.6) & (seam < 3))
+        light = np.clip(normal @ LIGHT, 0, 1) * .56 + self.ambient + rng.normal(0, .035, len(own)) - .13 * (seam < 1.6) + .03 * ((seam >= 1.6) & (seam < 3))
         light -= .2 * np.exp(-z / 7)                                                # damp gathers at the foot
-        light *= 1 - np.clip((z - 46) / 70, 0, 1) ** .8                             # dark upward
+        light *= 1 - np.clip((z - self.gloom[0]) / self.gloom[1], 0, 1) ** .8                             # dark upward
         light *= np.clip((42 - past) / 12, 0, 1)
         is_top = (z > height - 2.5) | (self.depth(u, v, z) > 5)        # the roof and what the height cuts off
         light = np.where(is_top, .30 - .30 * np.clip((past - 4) / 16, 0, 1), light)     # what is cut off goes black at once
         light = np.where(height < LOW + 30, np.where(is_top, light, light * .75), light)
-        colors = np.array(ROCK, np.float32)
-        tone = np.clip(np.round(light * (len(ROCK) - 1)), 0, len(ROCK) - 1).astype(int)
+        colors = np.array(self.rock, np.float32)
+        tone = np.clip(np.round(light * (len(colors) - 1)), 0, len(colors) - 1).astype(int)
         rgb = colors[tone]
         rgb[light <= .03] = 0
         root = ~is_floor & (self.root_at(u, v, z) > -1)
@@ -209,7 +212,7 @@ class Cave:
         glow = np.where(hole, np.clip((v - self.mouth[1] + 4) / 34, 0, 1) * (1 - .25 * np.clip(z / MOUTH_HIGH, 0, 1)), 0)
         brush = .34 * np.exp(-np.hypot(u - self.mouth[0], (v - self.mouth[1]) * .8) / 46) * ~hole * ~is_floor * ~is_top
         glow = np.round(np.maximum(glow, brush) * 9 + rng.uniform(-.2, .2, len(own))) / 9
-        rgb = np.round(rgb * (1 - glow[:, None]) + DAY * glow[:, None])
+        rgb = np.round(rgb * (1 - glow[:, None]) + self.beyond * glow[:, None])
         on_floor = np.fromiter((tuple(c) in self.floor for c in cells.tolist()), bool, len(cells))
         drawn = ~(is_floor & on_floor) & ((past < DEEP) | hole)
         # Black is drawn only where it covers the floor: past it the map's ground is black itself.
