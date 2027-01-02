@@ -16,7 +16,7 @@ namespace Pit.Tests.UI
 {
     /// <summary>
     /// The warrior of the tests' content knows Battle cry besides its basic attack, and can learn four more: the Learn
-    /// tab's rows, Pack mule, Toughness, Whirlwind and Second wind, until they are learned.
+    /// tab's rows, Pack mule, Toughness, Crushing blow and Second wind, until they are learned.
     /// </summary>
     public sealed class SkillsControllerTests
     {
@@ -49,7 +49,7 @@ namespace Pit.Tests.UI
         {
             var view = OpenOnLearn(_stage.Hero);
 
-            Assert.That(Shown(view).Select(row => row.Name.text), Is.EqualTo(new[] { "Pack mule", "Toughness", "Second wind", "Whirlwind" }));
+            Assert.That(Shown(view).Select(row => row.Name.text), Is.EqualTo(new[] { "Pack mule", "Toughness", "Second wind", "Crushing blow" }));
             Assert.That(Shown(view).Select(row => row.Slot.IsDraggable), Has.All.False, "a skill to learn doesn't go on the bar");
             Assert.That(Shown(view).Select(row => row.Learn.gameObject.activeSelf), Has.All.True);
             Assert.That(view.Frame.Title.text, Is.EqualTo("Skills: Bran"));
@@ -294,7 +294,7 @@ namespace Pit.Tests.UI
             var hers = OpenOnLearn(other);
 
             Assert.That(hers, Is.SameAs(his), "the pooled view");
-            Assert.That(Shown(hers).Select(row => row.Name.text), Is.EqualTo(new[] { "Pack mule", "Toughness", "Second wind", "Whirlwind" }));
+            Assert.That(Shown(hers).Select(row => row.Name.text), Is.EqualTo(new[] { "Pack mule", "Toughness", "Second wind", "Crushing blow" }));
             Assert.That(Shown(hers).Any(row => row.Drawn.IsRaisable || row.Learn.Label.text == "Raise"), Is.False, "no raise row");
             Assert.That(hers.ActiveGrid.Slots[0].Level.text, Is.EqualTo("3"));
         }
@@ -332,7 +332,7 @@ namespace Pit.Tests.UI
             var view = OpenOnLearn(_stage.Hero);
             var config = _stage.Panel.Ui.Config;
             var rows = Shown(view);
-            Assert.That(rows.Select(row => row.Name.text), Is.EqualTo(new[] { "Pack mule", "Battle cry \u2192 level 2", "Toughness", "Second wind", "Whirlwind" }));
+            Assert.That(rows.Select(row => row.Name.text), Is.EqualTo(new[] { "Pack mule", "Battle cry \u2192 level 2", "Toughness", "Second wind", "Crushing blow" }));
             var raise = rows[1];
             Assert.That(raise.Learn.Label.text, Is.EqualTo("Raise"));
             Assert.That(rows[0].Learn.Label.text, Is.EqualTo("Learn"));
@@ -351,7 +351,7 @@ namespace Pit.Tests.UI
 
             Sim.Raise(_stage.Hero, "battle_cry");
             _stage.Refresh();
-            Assert.That(Shown(view).Select(row => row.Name.text), Is.EqualTo(new[] { "Pack mule", "Toughness", "Second wind", "Battle cry \u2192 level 3", "Whirlwind" }), "by the next level's need");
+            Assert.That(Shown(view).Select(row => row.Name.text), Is.EqualTo(new[] { "Pack mule", "Toughness", "Second wind", "Battle cry \u2192 level 3", "Crushing blow" }), "by the next level's need");
             raise = Shown(view)[3];
             Assert.That(raise.Level.text, Is.EqualTo("Character level 4"));
             Assert.That(raise.Learn.interactable, Is.False, "level 4 is missing");
@@ -448,7 +448,7 @@ namespace Pit.Tests.UI
             list.viewport.sizeDelta -= new Vector2(0f, list.viewport.rect.height - (list.content.rect.height - 2f * list.Step));
             list.content.anchoredPosition = new Vector2(0f, 2f * list.Step);
             LateScroll(list);
-            Assert.That((last.Name.text, list.content.anchoredPosition.y), Is.EqualTo(("Whirlwind", 2f * list.Step)), "precondition: at its end");
+            Assert.That((last.Name.text, list.content.anchoredPosition.y), Is.EqualTo(("Crushing blow", 2f * list.Step)), "precondition: at its end");
 
             _stage.Panel.Hover(last.LearnArea);
             _stage.Click(last.Learn);
@@ -504,7 +504,7 @@ namespace Pit.Tests.UI
 
             var view = OpenOnLearn(_stage.Hero);
 
-            Assert.That(Shown(view).Select(row => row.Name.text), Is.EqualTo(new[] { "Pack mule", "Toughness", "Second wind", "Whirlwind" }));
+            Assert.That(Shown(view).Select(row => row.Name.text), Is.EqualTo(new[] { "Pack mule", "Toughness", "Second wind", "Crushing blow" }));
         }
 
         /// <summary>
