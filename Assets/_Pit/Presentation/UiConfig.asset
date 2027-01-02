@@ -166,6 +166,18 @@ MonoBehaviour:
     Format: 0
     IsInTooltipsOnly: 0
     StartsGroup: 0
+  - Stat: 290
+    Name: Block chance
+    Description: How often its shield blocks a physical hit. Nothing without a shield.
+    Format: 10
+    IsInTooltipsOnly: 0
+    StartsGroup: 0
+  - Stat: 300
+    Name: Block defense
+    Description: The defense its shield adds against a hit it blocks.
+    Format: 0
+    IsInTooltipsOnly: 0
+    StartsGroup: 0
   - Stat: 30
     Name: Debuff resist
     Description: Harmful effects land on it less often.

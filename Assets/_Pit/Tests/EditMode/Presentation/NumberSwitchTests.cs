@@ -50,6 +50,25 @@ namespace Pit.Tests.Presentation
             Assert.That(Texts(), Is.Empty);
         }
 
+        /// <summary>The word is a hit's: switched off as one is shown, it goes too, and the next has none.</summary>
+        [Test]
+        public void DamageNumbersOff_NoBlockEither([Values] bool isCritical)
+        {
+            _sim.RequestDamage(_hero, 4, isCritical, isBlocked: true);
+            _sim.Tick();
+            Draw();
+            Assert.That(Texts(), Is.EqualTo(new[] { "Block 4" }), "precondition: shown");
+
+            _settings.ShowDamageNumbers = false;
+            Draw(0.01f);
+            Assert.That(_numbers.ActiveCount, Is.Zero);
+
+            _sim.RequestDamage(_hero, 4, isCritical, isBlocked: true);
+            _sim.Tick();
+            Draw();
+            Assert.That(_numbers.ActiveCount, Is.Zero);
+        }
+
         [Test]
         public void HealNumbersOff_HealShowsNoNumber_DamageStillShown()
         {

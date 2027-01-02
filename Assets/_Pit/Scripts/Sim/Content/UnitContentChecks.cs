@@ -1,22 +1,21 @@
 #nullable enable
 using System;
-using System.Collections.Generic;
 using System.Globalization;
 using Pit.Sim.Stats;
 
 namespace Pit.Sim.Content
 {
     /// <summary>
-    /// The bake checks a class and an enemy share: their stats, their body and the skills they list.
+    /// The bake checks a class and an enemy share: their stats, their body and their basic attack.
     /// </summary>
     internal sealed class UnitContentChecks
     {
-        /// <summary>A passive skill is never used, so it can't be a basic attack or a skill a unit uses.</summary>
-        public void RejectPassive(string basicAttackKey, List<string> skillKeys, KnownIds ids, string ownerKey)
+        /// <summary>A passive skill is never used, so it can't be a basic attack.</summary>
+        public void RejectPassiveAttack(string basicAttackKey, KnownIds ids, string ownerKey)
         {
-            if (ids.PassiveSkills.Contains(new ContentId(basicAttackKey)) || skillKeys.Exists(key => ids.PassiveSkills.Contains(new ContentId(key))))
+            if (ids.PassiveSkills.Contains(new ContentId(basicAttackKey)))
             {
-                throw new ArgumentOutOfRangeException(nameof(skillKeys), $"'{ownerKey}' lists a passive skill as a basic attack or a skill; passive skills are only learned.");
+                throw new ArgumentOutOfRangeException(nameof(basicAttackKey), $"'{ownerKey}' has the passive skill '{basicAttackKey}' as its basic attack; a passive skill is never used.");
             }
         }
 
@@ -74,6 +73,26 @@ namespace Pit.Sim.Content
             if (stats.HealDealt != 0)
             {
                 throw new ArgumentOutOfRangeException(nameof(stats), $"'{key}' has a base HealDealt of {stats.HealDealt}; it comes from modifiers only, on top of a heal's part from magic attack.");
+            }
+        }
+
+        /// <summary>A class blocks by the shield it holds: a block of its own would stay without one.</summary>
+        public void RejectBaseBlock(in StatBlock stats, string key)
+        {
+            if (stats.BlockChance != 0 || stats.BlockDefense != 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(stats), $"Class '{key}' has a base BlockChance ({stats.BlockChance}) or BlockDefense ({stats.BlockDefense}); a shield gives both.");
+            }
+        }
+
+        /// <summary>An enemy wears no shield, so its own stats say whether it blocks: a chance in permille, which the config's MaxBlockChance
+        /// still caps in play (StatRules.Combine), and a defense, or neither.</summary>
+        public void RejectBadEnemyBlock(in StatBlock stats, string key)
+        {
+            bool isChance = stats.BlockChance >= 0 && stats.BlockChance <= 1000;
+            if (!isChance || stats.BlockDefense < 0 || (stats.BlockChance > 0) != (stats.BlockDefense > 0))
+            {
+                throw new ArgumentOutOfRangeException(nameof(stats), $"Enemy '{key}' has a BlockChance of {stats.BlockChance} and a BlockDefense of {stats.BlockDefense}; it has both above 0, the chance at most 1000 (the config's MaxBlockChance still caps it), or neither.");
             }
         }
 

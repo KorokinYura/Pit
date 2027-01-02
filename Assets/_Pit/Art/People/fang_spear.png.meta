@@ -1,0 +1,4167 @@
+fileFormatVersion: 2
+guid: 54350fc461fff6e4683674076910be1f
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -4824145814164032410
+    second: fang_spear_0
+  - first:
+      213: -7141616331715106049
+    second: fang_spear_1
+  - first:
+      213: 7021258995571271889
+    second: fang_spear_2
+  - first:
+      213: -847455820649032321
+    second: fang_spear_3
+  - first:
+      213: -992399165099135852
+    second: fang_spear_4
+  - first:
+      213: 7019668881672924450
+    second: fang_spear_5
+  - first:
+      213: 7698952892891284369
+    second: fang_spear_6
+  - first:
+      213: -7429369147817721252
+    second: fang_spear_7
+  - first:
+      213: 4396770582161256201
+    second: fang_spear_8
+  - first:
+      213: -8437878781378124825
+    second: fang_spear_9
+  - first:
+      213: -5668931132339939776
+    second: fang_spear_10
+  - first:
+      213: 5859988689937282468
+    second: fang_spear_11
+  - first:
+      213: 1542924010168653147
+    second: fang_spear_12
+  - first:
+      213: 1056542056347287901
+    second: fang_spear_13
+  - first:
+      213: 6578511575701208724
+    second: fang_spear_14
+  - first:
+      213: 4382945701185851433
+    second: fang_spear_15
+  - first:
+      213: -4490314601400061073
+    second: fang_spear_16
+  - first:
+      213: 7757555110400439373
+    second: fang_spear_17
+  - first:
+      213: 5555887331339816036
+    second: fang_spear_18
+  - first:
+      213: -246762131168836736
+    second: fang_spear_19
+  - first:
+      213: 3971399012935856540
+    second: fang_spear_20
+  - first:
+      213: -8596546548294443392
+    second: fang_spear_21
+  - first:
+      213: 1473778874006110254
+    second: fang_spear_22
+  - first:
+      213: -8098081581617649879
+    second: fang_spear_23
+  - first:
+      213: 925453558589692456
+    second: fang_spear_24
+  - first:
+      213: 5312329105097968769
+    second: fang_spear_25
+  - first:
+      213: -4800786972670851944
+    second: fang_spear_26
+  - first:
+      213: -8029277491592597799
+    second: fang_spear_27
+  - first:
+      213: -2381917828116899459
+    second: fang_spear_28
+  - first:
+      213: 2271093289460743457
+    second: fang_spear_29
+  - first:
+      213: 1868612583682444268
+    second: fang_spear_30
+  - first:
+      213: 1214525929370178190
+    second: fang_spear_31
+  - first:
+      213: 6137759203050079217
+    second: fang_spear_32
+  - first:
+      213: 959588007697835781
+    second: fang_spear_33
+  - first:
+      213: 2604788603207181824
+    second: fang_spear_34
+  - first:
+      213: -3710724986724282003
+    second: fang_spear_35
+  - first:
+      213: 7607988692833933100
+    second: fang_spear_36
+  - first:
+      213: -3417274933445847078
+    second: fang_spear_37
+  - first:
+      213: 2243684963042988909
+    second: fang_spear_38
+  - first:
+      213: -8433733046279424696
+    second: fang_spear_39
+  - first:
+      213: 2083697258403433710
+    second: fang_spear_40
+  - first:
+      213: -789559532827804112
+    second: fang_spear_41
+  - first:
+      213: 1645693530093588252
+    second: fang_spear_42
+  - first:
+      213: 6370897129212527368
+    second: fang_spear_43
+  - first:
+      213: 8862703518180404416
+    second: fang_spear_44
+  - first:
+      213: 4669539968424076597
+    second: fang_spear_45
+  - first:
+      213: 3616848025121024533
+    second: fang_spear_46
+  - first:
+      213: 6990122150840784649
+    second: fang_spear_47
+  - first:
+      213: 1662929024175117108
+    second: fang_spear_48
+  - first:
+      213: 9184936949470576328
+    second: fang_spear_49
+  - first:
+      213: -516624617257855725
+    second: fang_spear_50
+  - first:
+      213: 2857867713511225083
+    second: fang_spear_51
+  - first:
+      213: 3563865563651922349
+    second: fang_spear_52
+  - first:
+      213: -32777159794255168
+    second: fang_spear_53
+  - first:
+      213: -4780920457751592904
+    second: fang_spear_54
+  - first:
+      213: -2895013880371002846
+    second: fang_spear_55
+  - first:
+      213: -4505636815922354046
+    second: fang_spear_56
+  - first:
+      213: 4470702271958239519
+    second: fang_spear_57
+  - first:
+      213: 6154456175605382712
+    second: fang_spear_58
+  - first:
+      213: -742925946418764283
+    second: fang_spear_59
+  - first:
+      213: 3007079640602468493
+    second: fang_spear_60
+  - first:
+      213: -5390038865344802002
+    second: fang_spear_61
+  - first:
+      213: 4617603346111071886
+    second: fang_spear_62
+  - first:
+      213: -6081469519914020520
+    second: fang_spear_63
+  - first:
+      213: 7531080554875460470
+    second: fang_spear_64
+  - first:
+      213: 5075809354963140818
+    second: fang_spear_65
+  - first:
+      213: 5441966319432194874
+    second: fang_spear_66
+  - first:
+      213: 6451138759707173512
+    second: fang_spear_67
+  - first:
+      213: 215908111626820692
+    second: fang_spear_68
+  - first:
+      213: -6261808659571228968
+    second: fang_spear_69
+  - first:
+      213: -497190557944757611
+    second: fang_spear_70
+  - first:
+      213: -4694297405815500003
+    second: fang_spear_71
+  - first:
+      213: -3244000397279706779
+    second: fang_spear_72
+  - first:
+      213: 6480744756324914161
+    second: fang_spear_73
+  - first:
+      213: -7424993449619594765
+    second: fang_spear_74
+  - first:
+      213: -338240528981303385
+    second: fang_spear_75
+  - first:
+      213: 6086021243363502292
+    second: fang_spear_76
+  - first:
+      213: -2744795101812740034
+    second: fang_spear_77
+  - first:
+      213: -2465611499372593659
+    second: fang_spear_78
+  - first:
+      213: -673441899282869473
+    second: fang_spear_79
+  - first:
+      213: -7590679035873750355
+    second: fang_spear_80
+  - first:
+      213: 2901800020823379693
+    second: fang_spear_81
+  - first:
+      213: 2378122637458374178
+    second: fang_spear_82
+  - first:
+      213: 4831583244913095025
+    second: fang_spear_83
+  - first:
+      213: 8202854881376295319
+    second: fang_spear_84
+  - first:
+      213: 8985125843712902245
+    second: fang_spear_85
+  - first:
+      213: -6106750172493166976
+    second: fang_spear_86
+  - first:
+      213: 4070934597099191356
+    second: fang_spear_87
+  - first:
+      213: -4854089967212478300
+    second: fang_spear_88
+  - first:
+      213: 635342550685556633
+    second: fang_spear_89
+  - first:
+      213: -3393100536202504924
+    second: fang_spear_90
+  - first:
+      213: -6333713718559725617
+    second: fang_spear_91
+  - first:
+      213: 8487600038261905396
+    second: fang_spear_92
+  - first:
+      213: 3534532821166671037
+    second: fang_spear_93
+  - first:
+      213: -7687031824119766385
+    second: fang_spear_94
+  - first:
+      213: -7458255656449665935
+    second: fang_spear_95
+  - first:
+      213: 7351784408531955256
+    second: fang_spear_96
+  - first:
+      213: -1508200513545141919
+    second: fang_spear_97
+  - first:
+      213: 4739681834092527877
+    second: fang_spear_98
+  - first:
+      213: 7935648429671627484
+    second: fang_spear_99
+  - first:
+      213: -4860295908829864218
+    second: fang_spear_100
+  - first:
+      213: -729227959126591739
+    second: fang_spear_101
+  - first:
+      213: -4424979636272798390
+    second: fang_spear_102
+  - first:
+      213: -7177463585535971336
+    second: fang_spear_103
+  - first:
+      213: 1536242038373253072
+    second: fang_spear_104
+  - first:
+      213: 6631234809042766303
+    second: fang_spear_105
+  - first:
+      213: -8046686060345455931
+    second: fang_spear_106
+  - first:
+      213: 3119130383653500475
+    second: fang_spear_107
+  - first:
+      213: 6828135433497308341
+    second: fang_spear_108
+  - first:
+      213: -3222266659235330973
+    second: fang_spear_109
+  - first:
+      213: 228400897361183849
+    second: fang_spear_110
+  - first:
+      213: 6340631172171700116
+    second: fang_spear_111
+  - first:
+      213: 1550147708550493278
+    second: fang_spear_112
+  - first:
+      213: -6895353931586344514
+    second: fang_spear_113
+  - first:
+      213: -7530814560838433123
+    second: fang_spear_114
+  - first:
+      213: -4641934218226454437
+    second: fang_spear_115
+  - first:
+      213: 9118003832980798720
+    second: fang_spear_116
+  - first:
+      213: -7452654570708260449
+    second: fang_spear_117
+  - first:
+      213: 7987693069942436056
+    second: fang_spear_118
+  - first:
+      213: 8431238038235355639
+    second: fang_spear_119
+  - first:
+      213: 7535211909531798204
+    second: fang_spear_120
+  - first:
+      213: -1097522955204406021
+    second: fang_spear_121
+  - first:
+      213: 1758569673971087741
+    second: fang_spear_122
+  - first:
+      213: 4783595965790947398
+    second: fang_spear_123
+  - first:
+      213: -5527946694175583674
+    second: fang_spear_124
+  - first:
+      213: 1331958904469229458
+    second: fang_spear_125
+  - first:
+      213: -177188005319643254
+    second: fang_spear_126
+  - first:
+      213: -7434924303023524089
+    second: fang_spear_127
+  - first:
+      213: 9173302740097562517
+    second: fang_spear_128
+  - first:
+      213: 4940205693809011848
+    second: fang_spear_129
+  - first:
+      213: -538677301452028860
+    second: fang_spear_130
+  - first:
+      213: -6493692941330491663
+    second: fang_spear_131
+  - first:
+      213: 8063212213782303750
+    second: fang_spear_132
+  - first:
+      213: -2057131165298502077
+    second: fang_spear_133
+  - first:
+      213: 871063081006861942
+    second: fang_spear_134
+  - first:
+      213: 7926017103325758481
+    second: fang_spear_135
+  - first:
+      213: -8341710681184392931
+    second: fang_spear_136
+  - first:
+      213: -34509920396140294
+    second: fang_spear_137
+  - first:
+      213: -6776836721092598343
+    second: fang_spear_138
+  - first:
+      213: -2691693151173718953
+    second: fang_spear_139
+  - first:
+      213: 7174269822125770958
+    second: fang_spear_140
+  - first:
+      213: -3101528860069004253
+    second: fang_spear_141
+  - first:
+      213: 222078367834812514
+    second: fang_spear_142
+  - first:
+      213: -1654743101696102744
+    second: fang_spear_143
+  - first:
+      213: 2017797329191989279
+    second: fang_spear_144
+  - first:
+      213: -4265838653858185990
+    second: fang_spear_145
+  - first:
+      213: -2011908113353189568
+    second: fang_spear_146
+  - first:
+      213: 6473052930343564447
+    second: fang_spear_147
+  - first:
+      213: 9048816670024791433
+    second: fang_spear_148
+  - first:
+      213: -3090966691632585882
+    second: fang_spear_149
+  - first:
+      213: 3921972606291597914
+    second: fang_spear_150
+  - first:
+      213: -7912996971746616997
+    second: fang_spear_151
+  - first:
+      213: 2552342984946020385
+    second: fang_spear_152
+  - first:
+      213: -8967815589334832783
+    second: fang_spear_153
+  - first:
+      213: -7454510862870735829
+    second: fang_spear_154
+  - first:
+      213: -1596894251308395764
+    second: fang_spear_155
+  - first:
+      213: 5124655128627289739
+    second: fang_spear_156
+  - first:
+      213: -766443741377030818
+    second: fang_spear_157
+  - first:
+      213: 6412965914064543671
+    second: fang_spear_158
+  - first:
+      213: -1945343784641607029
+    second: fang_spear_159
+  - first:
+      213: 5053341743066941999
+    second: fang_spear_160
+  - first:
+      213: -741217628245638729
+    second: fang_spear_161
+  - first:
+      213: -5003983818727059569
+    second: fang_spear_162
+  - first:
+      213: 1965462188863728692
+    second: fang_spear_163
+  - first:
+      213: 8642784072373135905
+    second: fang_spear_164
+  - first:
+      213: -7517512365555513938
+    second: fang_spear_165
+  - first:
+      213: 706450986646730354
+    second: fang_spear_166
+  - first:
+      213: 7750428961731256784
+    second: fang_spear_167
+  - first:
+      213: -2665404747060218645
+    second: fang_spear_168
+  - first:
+      213: -348021535199975292
+    second: fang_spear_169
+  - first:
+      213: 3987379173103807036
+    second: fang_spear_170
+  - first:
+      213: 7300605388184614396
+    second: fang_spear_171
+  - first:
+      213: -1986851200033194599
+    second: fang_spear_172
+  - first:
+      213: -5445422815067337624
+    second: fang_spear_173
+  - first:
+      213: 4993377431362943302
+    second: fang_spear_174
+  - first:
+      213: 6107335744293797259
+    second: fang_spear_175
+  - first:
+      213: 7489150206296272665
+    second: fang_spear_176
+  - first:
+      213: 6595395731050968310
+    second: fang_spear_177
+  - first:
+      213: -5559084887116252971
+    second: fang_spear_178
+  - first:
+      213: 165755600124482778
+    second: fang_spear_179
+  - first:
+      213: 6129840306235822165
+    second: fang_spear_180
+  - first:
+      213: -8557761454755293530
+    second: fang_spear_181
+  - first:
+      213: 6639346765198698053
+    second: fang_spear_182
+  - first:
+      213: -462138189777767415
+    second: fang_spear_183
+  - first:
+      213: 1265152095764160925
+    second: fang_spear_184
+  - first:
+      213: 2451609339596581389
+    second: fang_spear_185
+  - first:
+      213: -6211239618788434462
+    second: fang_spear_186
+  - first:
+      213: 5988316970042191383
+    second: fang_spear_187
+  - first:
+      213: -4837293111527189801
+    second: fang_spear_188
+  - first:
+      213: 4175588896162875007
+    second: fang_spear_189
+  - first:
+      213: 1879191859713896811
+    second: fang_spear_190
+  - first:
+      213: -8290697324855408244
+    second: fang_spear_191
+  - first:
+      213: 7071206112745790824
+    second: fang_spear_192
+  - first:
+      213: 8675843619315752310
+    second: fang_spear_193
+  - first:
+      213: -3397350055451638086
+    second: fang_spear_194
+  - first:
+      213: -740911766750003220
+    second: fang_spear_195
+  - first:
+      213: -6889306538589326725
+    second: fang_spear_196
+  - first:
+      213: 7002312045230662473
+    second: fang_spear_197
+  - first:
+      213: 6503801525464121384
+    second: fang_spear_198
+  - first:
+      213: -2193157866182691285
+    second: fang_spear_199
+  - first:
+      213: -5367165147348332881
+    second: fang_spear_200
+  - first:
+      213: 3290339082519295119
+    second: fang_spear_201
+  - first:
+      213: 1704921854685162531
+    second: fang_spear_202
+  - first:
+      213: 8754539039214720577
+    second: fang_spear_203
+  - first:
+      213: -5760374596222910382
+    second: fang_spear_204
+  - first:
+      213: 5459214043597629886
+    second: fang_spear_205
+  - first:
+      213: -5098605811598077975
+    second: fang_spear_206
+  - first:
+      213: -7394321802187559702
+    second: fang_spear_207
+  - first:
+      213: -3402697249127241079
+    second: fang_spear_208
+  - first:
+      213: 8779674878373432426
+    second: fang_spear_209
+  - first:
+      213: 3329550319786534742
+    second: fang_spear_210
+  - first:
+      213: 6176362154010267776
+    second: fang_spear_211
+  - first:
+      213: -8513481417895041581
+    second: fang_spear_212
+  - first:
+      213: 7867900806028272271
+    second: fang_spear_213
+  - first:
+      213: -4167896665910699710
+    second: fang_spear_214
+  - first:
+      213: -1879082291619324935
+    second: fang_spear_215
+  - first:
+      213: 2121425102285349347
+    second: fang_spear_216
+  - first:
+      213: 8950906089811290614
+    second: fang_spear_217
+  - first:
+      213: 897312228914224666
+    second: fang_spear_218
+  - first:
+      213: -659740260991835099
+    second: fang_spear_219
+  - first:
+      213: -4597446753391920275
+    second: fang_spear_220
+  - first:
+      213: -6720660334482515099
+    second: fang_spear_221
+  - first:
+      213: -3312678021023857685
+    second: fang_spear_222
+  - first:
+      213: 6298532701439656260
+    second: fang_spear_223
+  - first:
+      213: -1234358734189580497
+    second: fang_spear_224
+  - first:
+      213: 2236098970231982946
+    second: fang_spear_225
+  - first:
+      213: -9116005359486274152
+    second: fang_spear_226
+  - first:
+      213: 7460130058068129783
+    second: fang_spear_227
+  - first:
+      213: 5933718943779467665
+    second: fang_spear_228
+  - first:
+      213: -518954843061476043
+    second: fang_spear_229
+  - first:
+      213: -754728158623776247
+    second: fang_spear_230
+  - first:
+      213: 2839815842378201116
+    second: fang_spear_231
+  - first:
+      213: -4481206677431890385
+    second: fang_spear_232
+  - first:
+      213: -7289259787482116888
+    second: fang_spear_233
+  - first:
+      213: 3297919851386463024
+    second: fang_spear_234
+  - first:
+      213: -4339330348269957482
+    second: fang_spear_235
+  - first:
+      213: 674226024010789484
+    second: fang_spear_236
+  - first:
+      213: -504388047381208059
+    second: fang_spear_237
+  - first:
+      213: -532324298780488070
+    second: fang_spear_238
+  - first:
+      213: -8697963036349754690
+    second: fang_spear_239
+  - first:
+      213: -1810522862680496758
+    second: fang_spear_240
+  - first:
+      213: 1568957503421993275
+    second: fang_spear_241
+  - first:
+      213: -8648531718503062100
+    second: fang_spear_242
+  - first:
+      213: 8599153225518246774
+    second: fang_spear_243
+  - first:
+      213: -8456589647142119925
+    second: fang_spear_244
+  - first:
+      213: -4979880184771520041
+    second: fang_spear_245
+  - first:
+      213: -844971942843003151
+    second: fang_spear_246
+  - first:
+      213: 258043425179380779
+    second: fang_spear_247
+  - first:
+      213: -695493588046072003
+    second: fang_spear_248
+  - first:
+      213: 7442354912806536605
+    second: fang_spear_249
+  - first:
+      213: -8157286584232192390
+    second: fang_spear_250
+  - first:
+      213: -962164716503306842
+    second: fang_spear_251
+  - first:
+      213: -1384776343672238629
+    second: fang_spear_252
+  - first:
+      213: 5851761840875628664
+    second: fang_spear_253
+  - first:
+      213: 46804960502295393
+    second: fang_spear_254
+  - first:
+      213: -6635655130090314080
+    second: fang_spear_255
+  - first:
+      213: 4883578104665447152
+    second: fang_spear_256
+  - first:
+      213: 4967466231510875176
+    second: fang_spear_257
+  - first:
+      213: 6561481812071774689
+    second: fang_spear_258
+  - first:
+      213: 8461228328870227940
+    second: fang_spear_259
+  - first:
+      213: 3844128891456885647
+    second: fang_spear_260
+  - first:
+      213: -5732238591419873395
+    second: fang_spear_261
+  - first:
+      213: -7617175361935267962
+    second: fang_spear_262
+  - first:
+      213: 4452128442633497315
+    second: fang_spear_263
+  - first:
+      213: -6352756260083154087
+    second: fang_spear_264
+  - first:
+      213: 7276225997767587137
+    second: fang_spear_265
+  - first:
+      213: -8181483776765446581
+    second: fang_spear_266
+  - first:
+      213: 5079085667218969216
+    second: fang_spear_267
+  - first:
+      213: -9097687104688367961
+    second: fang_spear_268
+  - first:
+      213: 2172370475956528315
+    second: fang_spear_269
+  - first:
+      213: -2920685492171986467
+    second: fang_spear_270
+  - first:
+      213: 7015348341280818245
+    second: fang_spear_271
+  - first:
+      213: -4182443205215938553
+    second: fang_spear_272
+  - first:
+      213: -1105477603876414844
+    second: fang_spear_273
+  - first:
+      213: -8771742575835735981
+    second: fang_spear_274
+  - first:
+      213: 4929238181483883098
+    second: fang_spear_275
+  - first:
+      213: 1642656451933768034
+    second: fang_spear_276
+  - first:
+      213: -6575096811834873375
+    second: fang_spear_277
+  - first:
+      213: -7049365494583188555
+    second: fang_spear_278
+  - first:
+      213: -8753471874179264443
+    second: fang_spear_279
+  - first:
+      213: -8359907659538753292
+    second: fang_spear_280
+  - first:
+      213: -6999218489868603206
+    second: fang_spear_281
+  - first:
+      213: 1674828809240504793
+    second: fang_spear_282
+  - first:
+      213: -6835984202344955722
+    second: fang_spear_283
+  - first:
+      213: -6461610959452314629
+    second: fang_spear_284
+  - first:
+      213: 613807302157923095
+    second: fang_spear_285
+  - first:
+      213: -9001654740202658660
+    second: fang_spear_286
+  - first:
+      213: 5872501683529283968
+    second: fang_spear_287
+  - first:
+      213: -5408056916315345313
+    second: fang_spear_288
+  - first:
+      213: -2836315182265497683
+    second: fang_spear_289
+  - first:
+      213: 308081398980750173
+    second: fang_spear_290
+  - first:
+      213: -7896732843383856794
+    second: fang_spear_291
+  - first:
+      213: -3962561146737487490
+    second: fang_spear_292
+  - first:
+      213: 3640369570634270553
+    second: fang_spear_293
+  - first:
+      213: -8397934651284209154
+    second: fang_spear_294
+  - first:
+      213: 3822820154886131835
+    second: fang_spear_295
+  - first:
+      213: 4506381754201584336
+    second: fang_spear_296
+  - first:
+      213: -4222902052779479646
+    second: fang_spear_297
+  - first:
+      213: 2784930919648929750
+    second: fang_spear_298
+  - first:
+      213: -394574187872237888
+    second: fang_spear_299
+  - first:
+      213: -856625448458106349
+    second: fang_spear_300
+  - first:
+      213: 609424746543187632
+    second: fang_spear_301
+  - first:
+      213: 1519630990750187125
+    second: fang_spear_302
+  - first:
+      213: 5963132843279670846
+    second: fang_spear_303
+  - first:
+      213: 3892809807154526896
+    second: fang_spear_304
+  - first:
+      213: 5879720422837361637
+    second: fang_spear_305
+  - first:
+      213: -5756256252405582451
+    second: fang_spear_306
+  - first:
+      213: -1960497093489108706
+    second: fang_spear_307
+  - first:
+      213: -4097676481216466757
+    second: fang_spear_308
+  - first:
+      213: 1707489062825094760
+    second: fang_spear_309
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: fang_spear_spear_idle_0
+      rect:
+        serializedVersion: 2
+        x: 283
+        y: 81
+        width: 8
+        height: 52
+      alignment: 9
+      pivot: {x: -1.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 54a32ceb6bfae80448956468b937a69e
+      internalID: -126618344
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_idle_1
+      rect:
+        serializedVersion: 2
+        x: 293
+        y: 81
+        width: 8
+        height: 52
+      alignment: 9
+      pivot: {x: -1.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c7e3a92549ca80b48ae594912c737378
+      internalID: 1164658130
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_idle_2
+      rect:
+        serializedVersion: 2
+        x: 303
+        y: 81
+        width: 8
+        height: 52
+      alignment: 9
+      pivot: {x: -1.5, y: 0.01923077}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2a238f913251b2046a6826a80aeeb46d
+      internalID: -1403181273
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_ready_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 11
+        width: 50
+        height: 22
+      alignment: 9
+      pivot: {x: 0.18, y: -0.22727273}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 36725f386039dd340b2311d7952347b8
+      internalID: -100159424
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_ready_1
+      rect:
+        serializedVersion: 2
+        x: 811
+        y: 54
+        width: 50
+        height: 23
+      alignment: 9
+      pivot: {x: 0.18, y: -0.17391305}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 90de66bcd259d814c9693791e80c8dd4
+      internalID: 835773082
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_ready_2
+      rect:
+        serializedVersion: 2
+        x: 52
+        y: 11
+        width: 50
+        height: 22
+      alignment: 9
+      pivot: {x: 0.18, y: -0.18181819}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 33073b52268537843abc0dddd27290cd
+      internalID: 1708073863
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_walk_0
+      rect:
+        serializedVersion: 2
+        x: 976
+        y: 91
+        width: 35
+        height: 42
+      alignment: 9
+      pivot: {x: 0.08571429, y: 0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a1d3be7fb06c4274087da1f38f46fa70
+      internalID: 1810480313
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_walk_1
+      rect:
+        serializedVersion: 2
+        x: 293
+        y: 42
+        width: 28
+        height: 35
+      alignment: 9
+      pivot: {x: -0.14285715, y: -0.114285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1d611c53758ed1246b9e87c0aa6d0941
+      internalID: 1585445454
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_walk_2
+      rect:
+        serializedVersion: 2
+        x: 182
+        y: 39
+        width: 31
+        height: 38
+      alignment: 9
+      pivot: {x: -0.032258064, y: -0.02631579}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1efb405f84e41714ebc4e5e77366cc98
+      internalID: 510850404
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_walk_3
+      rect:
+        serializedVersion: 2
+        x: 74
+        y: 35
+        width: 34
+        height: 42
+      alignment: 9
+      pivot: {x: 0.05882353, y: 0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 26cb6c52eb350144b8367d18c06f8b30
+      internalID: 1548307327
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_walk_4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 35
+        width: 35
+        height: 42
+      alignment: 9
+      pivot: {x: 0.08571429, y: 0.071428575}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 37668d288fa0dcd4a9fd9a299d07143c
+      internalID: 634300668
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_walk_5
+      rect:
+        serializedVersion: 2
+        x: 37
+        y: 35
+        width: 35
+        height: 42
+      alignment: 9
+      pivot: {x: 0.08571429, y: 0.071428575}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: adae83a9066a00e4b857a9c3a58a9749
+      internalID: 216805271
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_die_0
+      rect:
+        serializedVersion: 2
+        x: 184
+        y: 81
+        width: 9
+        height: 52
+      alignment: 9
+      pivot: {x: -1.1111112, y: 0.057692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5e1b2bbcc18f7c54e9f408640c2e50e6
+      internalID: 1813933339
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_die_1
+      rect:
+        serializedVersion: 2
+        x: 236
+        y: 16
+        width: 47
+        height: 17
+      alignment: 9
+      pivot: {x: -0.04255319, y: -0.7647059}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0fcbf72bc045fae4cae95641860316fe
+      internalID: 319527752
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_die_2
+      rect:
+        serializedVersion: 2
+        x: 104
+        y: 13
+        width: 46
+        height: 20
+      alignment: 9
+      pivot: {x: 0.04347826, y: -0.75}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7a03923e46cbf5d44b75d56886c7e08c
+      internalID: 633325331
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_die_3
+      rect:
+        serializedVersion: 2
+        x: 966
+        y: 54
+        width: 45
+        height: 23
+      alignment: 9
+      pivot: {x: 0.06666667, y: -0.5652174}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1ca67e434d48b54429c32d4cbb57bdf2
+      internalID: -1460148528
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_attack_0
+      rect:
+        serializedVersion: 2
+        x: 558
+        y: 21
+        width: 54
+        height: 12
+      alignment: 9
+      pivot: {x: 0.2962963, y: -0.8333333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fd0f127138dd3b84d887192186e7aa9d
+      internalID: -1128385263
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_attack_1
+      rect:
+        serializedVersion: 2
+        x: 838
+        y: 24
+        width: 55
+        height: 9
+      alignment: 9
+      pivot: {x: 0.4, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a11e01c1ce4bbd44489f42c1343b72fc
+      internalID: -842340871
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_attack_2
+      rect:
+        serializedVersion: 2
+        x: 413
+        y: 2
+        width: 54
+        height: 7
+      alignment: 9
+      pivot: {x: -0.037037037, y: -2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3c175588a9a12534991e230427792d52
+      internalID: -1990497614
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_attack_3
+      rect:
+        serializedVersion: 2
+        x: 88
+        y: 1
+        width: 54
+        height: 8
+      alignment: 9
+      pivot: {x: -0.018518519, y: -1.625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 512aa3c016fd4e14b84f9821e25e1d23
+      internalID: 1948191697
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_attack_4
+      rect:
+        serializedVersion: 2
+        x: 285
+        y: 18
+        width: 53
+        height: 15
+      alignment: 9
+      pivot: {x: 0.16981132, y: -0.53333336}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3b6b83af6928428408b246c019592f32
+      internalID: -975974216
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_cast_0
+      rect:
+        serializedVersion: 2
+        x: 145
+        y: 81
+        width: 11
+        height: 52
+      alignment: 9
+      pivot: {x: -0.72727275, y: 0.13461539}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 56edb71d54b861148afe07ddb7a085dd
+      internalID: -1606031241
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_cast_1
+      rect:
+        serializedVersion: 2
+        x: 158
+        y: 81
+        width: 11
+        height: 52
+      alignment: 9
+      pivot: {x: -0.72727275, y: 0.115384616}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d41edb67d027ba545b3de33dad51442f
+      internalID: -1048424841
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_cast_2
+      rect:
+        serializedVersion: 2
+        x: 195
+        y: 81
+        width: 9
+        height: 52
+      alignment: 9
+      pivot: {x: -1, y: 0.09615385}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8a1b4d27b70fa9f41b4601ca8b78330b
+      internalID: 1191853206
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_cast_3
+      rect:
+        serializedVersion: 2
+        x: 206
+        y: 81
+        width: 9
+        height: 52
+      alignment: 9
+      pivot: {x: -1, y: 0.07692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e1fc404391663ad4d92f407e1a28fa52
+      internalID: -1440412137
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_cast_4
+      rect:
+        serializedVersion: 2
+        x: 217
+        y: 81
+        width: 9
+        height: 52
+      alignment: 9
+      pivot: {x: -1, y: 0.057692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 148d17938276b414a97fcff942c8e8c8
+      internalID: -1061273893
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_cast_5
+      rect:
+        serializedVersion: 2
+        x: 613
+        y: 82
+        width: 8
+        height: 51
+      alignment: 9
+      pivot: {x: -1.125, y: 0.039215688}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 210b699648bf8c24eba131e8b9907f25
+      internalID: 935524243
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_cast_6
+      rect:
+        serializedVersion: 2
+        x: 313
+        y: 81
+        width: 8
+        height: 52
+      alignment: 9
+      pivot: {x: -1.125, y: 0.03846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d9a08e19716a8a347967a7bd2e16b4d6
+      internalID: 1759006063
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_cast_7
+      rect:
+        serializedVersion: 2
+        x: 323
+        y: 81
+        width: 8
+        height: 52
+      alignment: 9
+      pivot: {x: -1.125, y: 0.01923077}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c66c0b12f66bb2649b2415e2aa0c69b1
+      internalID: -369308196
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_cast_8
+      rect:
+        serializedVersion: 2
+        x: 373
+        y: 81
+        width: 7
+        height: 52
+      alignment: 9
+      pivot: {x: -1.2857143, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3e1334f1c7163f94b8a1d28c1b4171f9
+      internalID: -695929835
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_cast_9
+      rect:
+        serializedVersion: 2
+        x: 382
+        y: 81
+        width: 7
+        height: 52
+      alignment: 9
+      pivot: {x: -1.2857143, y: -0.01923077}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f48300e57e31f364f8e4ee5ec023d7d5
+      internalID: 23063635
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_cast_10
+      rect:
+        serializedVersion: 2
+        x: 333
+        y: 81
+        width: 8
+        height: 52
+      alignment: 9
+      pivot: {x: -1, y: -0.03846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7840bc66de111274abfcc37ac13e203f
+      internalID: 1458375336
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_cast_11
+      rect:
+        serializedVersion: 2
+        x: 98
+        y: 80
+        width: 7
+        height: 53
+      alignment: 9
+      pivot: {x: -1.1428572, y: -0.03773585}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 25050b2748770ca4995233013f616c73
+      internalID: 213576816
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_cast_12
+      rect:
+        serializedVersion: 2
+        x: 391
+        y: 81
+        width: 7
+        height: 52
+      alignment: 9
+      pivot: {x: -1.1428572, y: -0.057692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 919fb4df74139204ca69a3a42de169cb
+      internalID: -1185267092
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_cast_13
+      rect:
+        serializedVersion: 2
+        x: 343
+        y: 81
+        width: 8
+        height: 52
+      alignment: 9
+      pivot: {x: -0.875, y: -0.07692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f2b887dcd3b532a4c87823872a1a81fa
+      internalID: 1186378208
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_cast_14
+      rect:
+        serializedVersion: 2
+        x: 400
+        y: 81
+        width: 7
+        height: 52
+      alignment: 9
+      pivot: {x: -1, y: -0.09615385}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 27759e022b15be24e8bfdac4a77be35d
+      internalID: 1100903652
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_cast_15
+      rect:
+        serializedVersion: 2
+        x: 409
+        y: 81
+        width: 7
+        height: 52
+      alignment: 9
+      pivot: {x: -1, y: -0.115384616}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 520046a91439e2d42aeb108844d74255
+      internalID: 509964638
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_cast_16
+      rect:
+        serializedVersion: 2
+        x: 353
+        y: 81
+        width: 8
+        height: 52
+      alignment: 9
+      pivot: {x: -0.75, y: -0.13461539}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9f84fc2b38d267240b8221697984c0ad
+      internalID: 919270609
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_cast_17
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 80
+        width: 8
+        height: 53
+      alignment: 9
+      pivot: {x: -0.75, y: -0.13207547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1eec7a8f59ac7bd4ab6755156f4e3e7e
+      internalID: -47035444
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_cast_18
+      rect:
+        serializedVersion: 2
+        x: 58
+        y: 80
+        width: 8
+        height: 53
+      alignment: 9
+      pivot: {x: -0.75, y: -0.1509434}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9775484609882d04cbca7a247060a5a6
+      internalID: -170129234
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_cast_19
+      rect:
+        serializedVersion: 2
+        x: 363
+        y: 81
+        width: 8
+        height: 52
+      alignment: 9
+      pivot: {x: -0.75, y: -0.17307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c5954c39ed8926441a892ce4f1db5f6d
+      internalID: 579182064
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_cast_20
+      rect:
+        serializedVersion: 2
+        x: 228
+        y: 81
+        width: 9
+        height: 52
+      alignment: 9
+      pivot: {x: -0.5555556, y: -0.1923077}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a21796cda3dcee24ca7fb8b34ff3ea54
+      internalID: -1108407440
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_cast_21
+      rect:
+        serializedVersion: 2
+        x: 239
+        y: 81
+        width: 9
+        height: 52
+      alignment: 9
+      pivot: {x: -0.5555556, y: -0.21153846}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c3d14c5802eae924abe9c09e20fe8e29
+      internalID: -1351432500
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_cast_22
+      rect:
+        serializedVersion: 2
+        x: 250
+        y: 81
+        width: 9
+        height: 52
+      alignment: 9
+      pivot: {x: -0.5555556, y: -0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2db6eb73d286837449bde48fd829f461
+      internalID: -1699267186
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_cast_23
+      rect:
+        serializedVersion: 2
+        x: 835
+        y: 84
+        width: 21
+        height: 49
+      alignment: 9
+      pivot: {x: -0.23809524, y: -0.1632653}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c2970fc2ce75b26459a8c4f1349df5d3
+      internalID: -375859070
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_cast_24
+      rect:
+        serializedVersion: 2
+        x: 572
+        y: 48
+        width: 47
+        height: 29
+      alignment: 9
+      pivot: {x: -0.021276595, y: -0.27586207}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f34be17194f58264d9751ebadcc71d79
+      internalID: 983522862
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_cast_25
+      rect:
+        serializedVersion: 2
+        x: 666
+        y: 49
+        width: 48
+        height: 28
+      alignment: 9
+      pivot: {x: 0, y: -0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 577ee91d21ae36849a24519c0cb544b2
+      internalID: 472385430
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_cast_26
+      rect:
+        serializedVersion: 2
+        x: 146
+        y: 36
+        width: 34
+        height: 41
+      alignment: 9
+      pivot: {x: -0.05882353, y: -0.048780486}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b4c975955d937954bbf4ae125089cdad
+      internalID: 760133328
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_cast_27
+      rect:
+        serializedVersion: 2
+        x: 858
+        y: 84
+        width: 21
+        height: 49
+      alignment: 9
+      pivot: {x: -0.1904762, y: 0.040816326}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 48fbcf0cfed4c2146887db59504c1833
+      internalID: 292639808
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_thrust_0
+      rect:
+        serializedVersion: 2
+        x: 726
+        y: 22
+        width: 54
+        height: 11
+      alignment: 9
+      pivot: {x: 0.33333334, y: -0.8181818}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bac56d223896c5c4d8491686f3efaf54
+      internalID: 1283423170
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_thrust_1
+      rect:
+        serializedVersion: 2
+        x: 895
+        y: 24
+        width: 55
+        height: 9
+      alignment: 9
+      pivot: {x: 0.43636364, y: -1.1111112}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 282738baea90a5f4ba8fc141296da7e0
+      internalID: 85589969
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_thrust_2
+      rect:
+        serializedVersion: 2
+        x: 299
+        y: 2
+        width: 55
+        height: 7
+      alignment: 9
+      pivot: {x: 0.45454547, y: -1.5714285}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fbaa0ec4a975acc47847225eafa4430f
+      internalID: 597277584
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_thrust_3
+      rect:
+        serializedVersion: 2
+        x: 469
+        y: 2
+        width: 54
+        height: 7
+      alignment: 9
+      pivot: {x: -0.037037037, y: -1.5714285}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fa6106cf5e722644b9fe29ffca31b4e5
+      internalID: -2055128451
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_thrust_4
+      rect:
+        serializedVersion: 2
+        x: 525
+        y: 2
+        width: 54
+        height: 7
+      alignment: 9
+      pivot: {x: -0.018518519, y: -1.5714285}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2fa9299764445df4b93178e3494d95f6
+      internalID: 1696056911
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_thrust_5
+      rect:
+        serializedVersion: 2
+        x: 340
+        y: 18
+        width: 53
+        height: 15
+      alignment: 9
+      pivot: {x: 0.16981132, y: -0.53333336}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ec2752b5fef0f0d43b06a47c6369f27a
+      internalID: -2102064568
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 503
+        y: 46
+        width: 34
+        height: 31
+      alignment: 9
+      pivot: {x: 0.44117647, y: -0.032258064}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c787c8ee0a716064b82d94da6d547c5b
+      internalID: 1469953885
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 395
+        y: 18
+        width: 53
+        height: 15
+      alignment: 9
+      pivot: {x: 0.6226415, y: -0.53333336}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 99e3e0d7ab8ef6948a2cada6492d57c5
+      internalID: 217344267
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 782
+        y: 22
+        width: 54
+        height: 11
+      alignment: 9
+      pivot: {x: 0.6481481, y: -0.90909094}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 81d4ef021cebe294b973e3f135ffa836
+      internalID: -2104207115
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 257
+        y: 41
+        width: 34
+        height: 36
+      alignment: 9
+      pivot: {x: 0.3529412, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 89165d6551105b94d8c7b9f35ee6f5c7
+      internalID: -1851632111
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 152
+        y: 14
+        width: 28
+        height: 19
+      alignment: 9
+      pivot: {x: -0.39285713, y: 0.21052632}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 35181abeab166e94fb22a47642ed4d96
+      internalID: -1427788614
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 31
+        y: 1
+        width: 55
+        height: 8
+      alignment: 9
+      pivot: {x: 0.018181818, y: -1.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4a4e6aaf982521e4ba7418d30b64b5bb
+      internalID: 1030422106
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 757
+        y: 54
+        width: 52
+        height: 23
+      alignment: 9
+      pivot: {x: 0.01923077, y: -0.39130434}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a103855381b9f684285331b7f099b9ba
+      internalID: 837158479
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 409
+        y: 46
+        width: 45
+        height: 31
+      alignment: 9
+      pivot: {x: 0.17777778, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8e2adde4f9be9394c837e1b48d671600
+      internalID: 1868064867
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shout_0
+      rect:
+        serializedVersion: 2
+        x: 863
+        y: 54
+        width: 50
+        height: 23
+      alignment: 9
+      pivot: {x: 0.18, y: -0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cc78e863a17acf3409b2bad9b9fefddc
+      internalID: 1637864989
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shout_1
+      rect:
+        serializedVersion: 2
+        x: 503
+        y: 82
+        width: 14
+        height: 51
+      alignment: 9
+      pivot: {x: -0.5, y: -0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aac95b66bbd5c48489ae3d7b3e0569e9
+      internalID: -1203765542
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shout_2
+      rect:
+        serializedVersion: 2
+        x: 68
+        y: 80
+        width: 8
+        height: 53
+      alignment: 9
+      pivot: {x: -1.125, y: -0.18867925}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 25272e0da5671494da0f671deee0bcf9
+      internalID: -467504617
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shout_3
+      rect:
+        serializedVersion: 2
+        x: 107
+        y: 80
+        width: 7
+        height: 53
+      alignment: 9
+      pivot: {x: -1.2857143, y: -0.18867925}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7d64daae592e26743a32bba2d40d08a5
+      internalID: -1137933236
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shout_4
+      rect:
+        serializedVersion: 2
+        x: 116
+        y: 81
+        width: 13
+        height: 52
+      alignment: 9
+      pivot: {x: -0.61538464, y: -0.057692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a05cf5a2535f463449f7d1a5a0e63377
+      internalID: 230528089
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_ready_0
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 82
+        width: 15
+        height: 51
+      alignment: 9
+      pivot: {x: -0.6, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9f4acf530b4accc4b93637369fe8693e
+      internalID: -886108421
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_ready_1
+      rect:
+        serializedVersion: 2
+        x: 697
+        y: 83
+        width: 15
+        height: 50
+      alignment: 9
+      pivot: {x: -0.6, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4b232ffba6c36c04887ce2aeeb64380f
+      internalID: 16566232
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_ready_2
+      rect:
+        serializedVersion: 2
+        x: 435
+        y: 82
+        width: 15
+        height: 51
+      alignment: 9
+      pivot: {x: -0.6, y: 0.019607844}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a0e75ddefd9cf9247b6226e6ab9f0533
+      internalID: 1327970188
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_walk_0
+      rect:
+        serializedVersion: 2
+        x: 901
+        y: 84
+        width: 15
+        height: 49
+      alignment: 9
+      pivot: {x: -0.6, y: -0.020408163}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 84cdd837e190acd49b0b23b66b9db456
+      internalID: -1723224851
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_walk_1
+      rect:
+        serializedVersion: 2
+        x: 881
+        y: 84
+        width: 18
+        height: 49
+      alignment: 9
+      pivot: {x: -0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1db9f71c146e12d448f476ebbcdbf77f
+      internalID: 1036469187
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_walk_3
+      rect:
+        serializedVersion: 2
+        x: 918
+        y: 84
+        width: 15
+        height: 49
+      alignment: 9
+      pivot: {x: -0.6, y: -0.020408163}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c6d0cea74a4ca4a4aa76e68e34af9f30
+      internalID: -1786295703
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_walk_4
+      rect:
+        serializedVersion: 2
+        x: 794
+        y: 83
+        width: 12
+        height: 50
+      alignment: 9
+      pivot: {x: -0.75, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 62da58f296fed8b4283e74bd6b321dc3
+      internalID: -249363149
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_walk_5
+      rect:
+        serializedVersion: 2
+        x: 808
+        y: 83
+        width: 12
+        height: 50
+      alignment: 9
+      pivot: {x: -0.75, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 57f050404f227a844b118e0b6a5985a0
+      internalID: 1553509719
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_attack_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 29
+        height: 9
+      alignment: 9
+      pivot: {x: -0.41379312, y: -2.3333333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f7c7d38336760f64aa1f3eb260d704be
+      internalID: 1594466228
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_attack_1
+      rect:
+        serializedVersion: 2
+        x: 952
+        y: 24
+        width: 55
+        height: 9
+      alignment: 9
+      pivot: {x: 0.36363637, y: -2.2222223}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a0aececc07fd4ed49acb717e316d5996
+      internalID: 1161054996
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_attack_2
+      rect:
+        serializedVersion: 2
+        x: 581
+        y: 2
+        width: 48
+        height: 7
+      alignment: 9
+      pivot: {x: -0.1875, y: -2.4285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: de81241f79a45a743bb40d45e6b88032
+      internalID: 1888458079
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_attack_3
+      rect:
+        serializedVersion: 2
+        x: 200
+        y: 1
+        width: 48
+        height: 8
+      alignment: 9
+      pivot: {x: -0.16666667, y: -2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 04d49c6ff6effc2489985199467ad4ba
+      internalID: 890731227
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_attack_4
+      rect:
+        serializedVersion: 2
+        x: 323
+        y: 44
+        width: 44
+        height: 33
+      alignment: 9
+      pivot: {x: 0.022727273, y: -0.121212125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 441371d7c4dfe0b428014febaefac1a7
+      internalID: -135150728
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_cast_0
+      rect:
+        serializedVersion: 2
+        x: 748
+        y: 83
+        width: 14
+        height: 50
+      alignment: 9
+      pivot: {x: -0.5, y: 0.12}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 91c1052dc20ca624ba520b0dbc668250
+      internalID: 1649189165
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_cast_1
+      rect:
+        serializedVersion: 2
+        x: 764
+        y: 83
+        width: 13
+        height: 50
+      alignment: 9
+      pivot: {x: -0.61538464, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0b6f857d2cdac25499a18ce706a5ebbe
+      internalID: -1344141033
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_cast_2
+      rect:
+        serializedVersion: 2
+        x: 779
+        y: 83
+        width: 13
+        height: 50
+      alignment: 9
+      pivot: {x: -0.61538464, y: 0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1e27a0fcc3cb6344988792eef61231d6
+      internalID: -1360962837
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_cast_3
+      rect:
+        serializedVersion: 2
+        x: 519
+        y: 82
+        width: 11
+        height: 51
+      alignment: 9
+      pivot: {x: -0.8181818, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6c40199961c2abc4898e2de9df50c167
+      internalID: -72949283
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_cast_4
+      rect:
+        serializedVersion: 2
+        x: 822
+        y: 83
+        width: 11
+        height: 50
+      alignment: 9
+      pivot: {x: -0.8181818, y: 0.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 83f0356be017c374e9522c0e6fa10817
+      internalID: -116311114
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_cast_5
+      rect:
+        serializedVersion: 2
+        x: 532
+        y: 82
+        width: 11
+        height: 51
+      alignment: 9
+      pivot: {x: -0.8181818, y: 0.019607844}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 82cab96dcdb1a25409c75cbf22333ff7
+      internalID: 1761772646
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_cast_6
+      rect:
+        serializedVersion: 2
+        x: 558
+        y: 82
+        width: 9
+        height: 51
+      alignment: 9
+      pivot: {x: -1.1111112, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d7a7fe23c60b5dd4eb0fe806d04fb09a
+      internalID: 373927502
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_cast_7
+      rect:
+        serializedVersion: 2
+        x: 569
+        y: 82
+        width: 9
+        height: 51
+      alignment: 9
+      pivot: {x: -1.1111112, y: -0.019607844}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e086d2970aa9c084ba8c418cc59cfbe4
+      internalID: -1022672659
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_cast_8
+      rect:
+        serializedVersion: 2
+        x: 580
+        y: 82
+        width: 9
+        height: 51
+      alignment: 9
+      pivot: {x: -1.1111112, y: -0.039215688}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f701e26e79faf3d46bba691ec6843f91
+      internalID: -1405734826
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_cast_9
+      rect:
+        serializedVersion: 2
+        x: 591
+        y: 82
+        width: 9
+        height: 51
+      alignment: 9
+      pivot: {x: -1.1111112, y: -0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 20ba8ff546876974fba71dfd352a0682
+      internalID: -1932566058
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_cast_10
+      rect:
+        serializedVersion: 2
+        x: 643
+        y: 82
+        width: 7
+        height: 51
+      alignment: 9
+      pivot: {x: -1.5714285, y: -0.078431375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a052108360944d14eb260936ab17e150
+      internalID: 396998456
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_cast_11
+      rect:
+        serializedVersion: 2
+        x: 652
+        y: 82
+        width: 7
+        height: 51
+      alignment: 9
+      pivot: {x: -1.5714285, y: -0.09803922}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2d99141eeaac6394182dbc33df680a1e
+      internalID: 1260460620
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_cast_12
+      rect:
+        serializedVersion: 2
+        x: 623
+        y: 82
+        width: 8
+        height: 51
+      alignment: 9
+      pivot: {x: -1.25, y: -0.11764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fe3d53aeaffd08d4594fe1747be09d63
+      internalID: -800971289
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_cast_13
+      rect:
+        serializedVersion: 2
+        x: 661
+        y: 82
+        width: 7
+        height: 51
+      alignment: 9
+      pivot: {x: -1.4285715, y: -0.13725491}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 19ef819fe9139dd4eaec8ed00db485b7
+      internalID: -2076592411
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_cast_14
+      rect:
+        serializedVersion: 2
+        x: 670
+        y: 82
+        width: 7
+        height: 51
+      alignment: 9
+      pivot: {x: -1.4285715, y: -0.15686275}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a6f6e1bde37f1fb4e850b17a814ac285
+      internalID: 1762383778
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_cast_15
+      rect:
+        serializedVersion: 2
+        x: 679
+        y: 82
+        width: 7
+        height: 51
+      alignment: 9
+      pivot: {x: -1.4285715, y: -0.1764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a11caf53eefd6764f8d5bb455141fc1b
+      internalID: 986228914
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_cast_16
+      rect:
+        serializedVersion: 2
+        x: 688
+        y: 82
+        width: 7
+        height: 51
+      alignment: 9
+      pivot: {x: -1.4285715, y: -0.19607843}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f579ce4f851b63643950773f95b7eb78
+      internalID: -206506571
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_cast_17
+      rect:
+        serializedVersion: 2
+        x: 633
+        y: 82
+        width: 8
+        height: 51
+      alignment: 9
+      pivot: {x: -1.125, y: -0.21568628}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4e2de60bb77c15642b180ab21fdd2ae3
+      internalID: -465747796
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_cast_18
+      rect:
+        serializedVersion: 2
+        x: 261
+        y: 81
+        width: 9
+        height: 52
+      alignment: 9
+      pivot: {x: -1, y: -0.21153846}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c6e86dc561f225649b8e88897865d532
+      internalID: 1703474968
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_cast_19
+      rect:
+        serializedVersion: 2
+        x: 602
+        y: 82
+        width: 9
+        height: 51
+      alignment: 9
+      pivot: {x: -1, y: -0.25490198}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 876e5d8e7bae17a4aac64f8d23e48d03
+      internalID: 1826092679
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_cast_20
+      rect:
+        serializedVersion: 2
+        x: 272
+        y: 81
+        width: 9
+        height: 52
+      alignment: 9
+      pivot: {x: -1, y: -0.26923078}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 292024b43c2fcd14f809bedc3d2ba857
+      internalID: 1458018305
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_cast_21
+      rect:
+        serializedVersion: 2
+        x: 171
+        y: 81
+        width: 11
+        height: 52
+      alignment: 9
+      pivot: {x: -0.72727275, y: -0.26923078}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: db823fadf36a276459662d555c5fe28c
+      internalID: -1101278086
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_cast_22
+      rect:
+        serializedVersion: 2
+        x: 545
+        y: 82
+        width: 11
+        height: 51
+      alignment: 9
+      pivot: {x: -0.72727275, y: -0.3137255}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9744ed2cd79809e499aef0babcb66360
+      internalID: 1543020454
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_cast_23
+      rect:
+        serializedVersion: 2
+        x: 935
+        y: 85
+        width: 23
+        height: 48
+      alignment: 9
+      pivot: {x: -0.39130434, y: -0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 16515f615044fdb47ac158b0566a215d
+      internalID: -860704570
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_cast_24
+      rect:
+        serializedVersion: 2
+        x: 915
+        y: 54
+        width: 49
+        height: 23
+      alignment: 9
+      pivot: {x: -0.12244898, y: -0.6086956}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b3ab5886e8c877f43b8e6df0d0e23fdf
+      internalID: 1824692667
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_cast_25
+      rect:
+        serializedVersion: 2
+        x: 621
+        y: 48
+        width: 43
+        height: 29
+      alignment: 9
+      pivot: {x: -0.13953489, y: -0.3448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7fc8bb31503e851449345bd60f2058f2
+      internalID: -705574838
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_cast_26
+      rect:
+        serializedVersion: 2
+        x: 215
+        y: 40
+        width: 40
+        height: 37
+      alignment: 9
+      pivot: {x: -0.05, y: -0.08108108}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ac97963f2195d75408aa9c3e1cd59eec
+      internalID: 773842321
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_bash_0
+      rect:
+        serializedVersion: 2
+        x: 9
+        y: 80
+        width: 11
+        height: 53
+      alignment: 9
+      pivot: {x: -0.72727275, y: 0.094339624}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b29ffe7e281d32e459ddcc3512020460
+      internalID: 1420194957
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_bash_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 79
+        width: 7
+        height: 54
+      alignment: 9
+      pivot: {x: -1.1428572, y: 0.09259259}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 15a3d286229c59a4685f335549d81cca
+      internalID: -399502811
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_bash_2
+      rect:
+        serializedVersion: 2
+        x: 22
+        y: 80
+        width: 11
+        height: 53
+      alignment: 9
+      pivot: {x: -0.45454547, y: 0.03773585}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e18d78527b4540845954a248fbeee234
+      internalID: 48979959
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_bash_3
+      rect:
+        serializedVersion: 2
+        x: 35
+        y: 80
+        width: 11
+        height: 53
+      alignment: 9
+      pivot: {x: -0.45454547, y: 0.03773585}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c4a6b1b1a9faa8c409cb0ea759a19c00
+      internalID: -351069165
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_bash_4
+      rect:
+        serializedVersion: 2
+        x: 131
+        y: 81
+        width: 12
+        height: 52
+      alignment: 9
+      pivot: {x: -0.8333333, y: 0.07692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7e41ce9223462934fa55e9e4b3294fc7
+      internalID: 164543401
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_thrust_0
+      rect:
+        serializedVersion: 2
+        x: 614
+        y: 21
+        width: 54
+        height: 12
+      alignment: 9
+      pivot: {x: 0.2777778, y: -1.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 31c652d611a5b944297910b095aa28b6
+      internalID: 1742481365
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_thrust_1
+      rect:
+        serializedVersion: 2
+        x: 144
+        y: 1
+        width: 54
+        height: 8
+      alignment: 9
+      pivot: {x: 0.4074074, y: -2.375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 11e05fb3c0ebd1f4fafaf0aa703a820a
+      internalID: -1018398067
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_thrust_2
+      rect:
+        serializedVersion: 2
+        x: 356
+        y: 2
+        width: 55
+        height: 7
+      alignment: 9
+      pivot: {x: 0.43636364, y: -2.7142856}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bb61468303afdc04ea52e10fda693e04
+      internalID: 888852964
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_thrust_3
+      rect:
+        serializedVersion: 2
+        x: 250
+        y: 1
+        width: 47
+        height: 8
+      alignment: 9
+      pivot: {x: -0.21276596, y: -1.625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6c0585a3bb4778644b5bb6a35f4b652e
+      internalID: 852250932
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_thrust_4
+      rect:
+        serializedVersion: 2
+        x: 631
+        y: 2
+        width: 46
+        height: 7
+      alignment: 9
+      pivot: {x: -0.2173913, y: -1.8571428}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d9a951f78ea40c44ba0643beece8f8f4
+      internalID: -1696689360
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_thrust_5
+      rect:
+        serializedVersion: 2
+        x: 456
+        y: 46
+        width: 45
+        height: 31
+      alignment: 9
+      pivot: {x: 0.022222223, y: -0.16129032}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 23abc358219ff084289ba5b98f6233a3
+      internalID: 1584611082
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 716
+        y: 52
+        width: 39
+        height: 25
+      alignment: 9
+      pivot: {x: 0.41025642, y: -0.16}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b217acdbd116ca84f80370899500234c
+      internalID: 454651928
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 450
+        y: 18
+        width: 53
+        height: 15
+      alignment: 9
+      pivot: {x: 0.5471698, y: -0.6666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8e360c1a574c37c4b8b98aab8263921a
+      internalID: 996161602
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 670
+        y: 21
+        width: 54
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5740741, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0c278a9d27a35ff48bfb8f943cd93903
+      internalID: -2086170679
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 369
+        y: 45
+        width: 38
+        height: 32
+      alignment: 9
+      pivot: {x: 0.34210527, y: 0.1875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ebf58354ecf68294fb9634befe2116e8
+      internalID: -1694543900
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 539
+        y: 47
+        width: 31
+        height: 30
+      alignment: 9
+      pivot: {x: -0.2580645, y: 0.23333333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a5976e80080db0440808f0f6deb8b00a
+      internalID: 489384079
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 505
+        y: 19
+        width: 51
+        height: 14
+      alignment: 9
+      pivot: {x: -0.09803922, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f8ee80d924b917646ae6013be9be1da9
+      internalID: -1033403215
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 182
+        y: 16
+        width: 52
+        height: 17
+      alignment: 9
+      pivot: {x: -0.07692308, y: -0.7647059}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c7feeab0b75303745bea232b07ccbe01
+      internalID: 1821200022
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 110
+        y: 35
+        width: 34
+        height: 42
+      alignment: 9
+      pivot: {x: -0.0882353, y: -0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1d82388169bc20947abd7ddf564b8162
+      internalID: 1266558829
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_shout_0
+      rect:
+        serializedVersion: 2
+        x: 714
+        y: 83
+        width: 15
+        height: 50
+      alignment: 9
+      pivot: {x: -0.6, y: 0.02}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9d8f04778843e3f40a88697262c4050a
+      internalID: -2119389101
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_shout_1
+      rect:
+        serializedVersion: 2
+        x: 452
+        y: 82
+        width: 15
+        height: 51
+      alignment: 9
+      pivot: {x: -0.6666667, y: -0.1764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4484c7c1204e39b4e83e209ab75f30f3
+      internalID: 1939920075
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_shout_2
+      rect:
+        serializedVersion: 2
+        x: 78
+        y: 80
+        width: 8
+        height: 53
+      alignment: 9
+      pivot: {x: -1.5, y: -0.28301886}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cef43094a5edd9147838997715f3bd78
+      internalID: 673124868
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_shout_3
+      rect:
+        serializedVersion: 2
+        x: 88
+        y: 80
+        width: 8
+        height: 53
+      alignment: 9
+      pivot: {x: -1.5, y: -0.28301886}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1991c64cd4258e847b3eb23a228aae09
+      internalID: 920318745
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_shout_4
+      rect:
+        serializedVersion: 2
+        x: 469
+        y: 82
+        width: 15
+        height: 51
+      alignment: 9
+      pivot: {x: -0.73333335, y: -0.1764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8b3f60138204f264b8134dfbae397440
+      internalID: 271394965
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_block_0
+      rect:
+        serializedVersion: 2
+        x: 486
+        y: 82
+        width: 15
+        height: 51
+      alignment: 9
+      pivot: {x: -0.6666667, y: 0.019607844}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a2ad0634a8127814a9e7c940db6df5a6
+      internalID: -576135849
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_block_1
+      rect:
+        serializedVersion: 2
+        x: 960
+        y: 85
+        width: 14
+        height: 48
+      alignment: 9
+      pivot: {x: -0.5714286, y: -0.041666668}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6c4ed2634b45a3f49b5b1355de0aee79
+      internalID: 213767202
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_spear_spear_shield_block_2
+      rect:
+        serializedVersion: 2
+        x: 731
+        y: 83
+        width: 15
+        height: 50
+      alignment: 9
+      pivot: {x: -0.6, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4515d48164471a8499b1fa2563f8f0aa
+      internalID: 257535761
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: b0398b3ddd8691e4eadc1a0d1e99f2e7
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      fang_spear_spear_attack_0: -1128385263
+      fang_spear_spear_attack_1: -842340871
+      fang_spear_spear_attack_2: -1990497614
+      fang_spear_spear_attack_3: 1948191697
+      fang_spear_spear_attack_4: -975974216
+      fang_spear_spear_cast_0: -1606031241
+      fang_spear_spear_cast_1: -1048424841
+      fang_spear_spear_cast_10: 1458375336
+      fang_spear_spear_cast_11: 213576816
+      fang_spear_spear_cast_12: -1185267092
+      fang_spear_spear_cast_13: 1186378208
+      fang_spear_spear_cast_14: 1100903652
+      fang_spear_spear_cast_15: 509964638
+      fang_spear_spear_cast_16: 919270609
+      fang_spear_spear_cast_17: -47035444
+      fang_spear_spear_cast_18: -170129234
+      fang_spear_spear_cast_19: 579182064
+      fang_spear_spear_cast_2: 1191853206
+      fang_spear_spear_cast_20: -1108407440
+      fang_spear_spear_cast_21: -1351432500
+      fang_spear_spear_cast_22: -1699267186
+      fang_spear_spear_cast_23: -375859070
+      fang_spear_spear_cast_24: 983522862
+      fang_spear_spear_cast_25: 472385430
+      fang_spear_spear_cast_26: 760133328
+      fang_spear_spear_cast_27: 292639808
+      fang_spear_spear_cast_3: -1440412137
+      fang_spear_spear_cast_4: -1061273893
+      fang_spear_spear_cast_5: 935524243
+      fang_spear_spear_cast_6: 1759006063
+      fang_spear_spear_cast_7: -369308196
+      fang_spear_spear_cast_8: -695929835
+      fang_spear_spear_cast_9: 23063635
+      fang_spear_spear_die_0: 1813933339
+      fang_spear_spear_die_1: 319527752
+      fang_spear_spear_die_2: 633325331
+      fang_spear_spear_die_3: -1460148528
+      fang_spear_spear_idle_0: -126618344
+      fang_spear_spear_idle_1: 1164658130
+      fang_spear_spear_idle_2: -1403181273
+      fang_spear_spear_ready_0: -100159424
+      fang_spear_spear_ready_1: 835773082
+      fang_spear_spear_ready_2: 1708073863
+      fang_spear_spear_shield_attack_0: 1594466228
+      fang_spear_spear_shield_attack_1: 1161054996
+      fang_spear_spear_shield_attack_2: 1888458079
+      fang_spear_spear_shield_attack_3: 890731227
+      fang_spear_spear_shield_attack_4: -135150728
+      fang_spear_spear_shield_bash_0: 1420194957
+      fang_spear_spear_shield_bash_1: -399502811
+      fang_spear_spear_shield_bash_2: 48979959
+      fang_spear_spear_shield_bash_3: -351069165
+      fang_spear_spear_shield_bash_4: 164543401
+      fang_spear_spear_shield_block_0: -576135849
+      fang_spear_spear_shield_block_1: 213767202
+      fang_spear_spear_shield_block_2: 257535761
+      fang_spear_spear_shield_cast_0: 1649189165
+      fang_spear_spear_shield_cast_1: -1344141033
+      fang_spear_spear_shield_cast_10: 396998456
+      fang_spear_spear_shield_cast_11: 1260460620
+      fang_spear_spear_shield_cast_12: -800971289
+      fang_spear_spear_shield_cast_13: -2076592411
+      fang_spear_spear_shield_cast_14: 1762383778
+      fang_spear_spear_shield_cast_15: 986228914
+      fang_spear_spear_shield_cast_16: -206506571
+      fang_spear_spear_shield_cast_17: -465747796
+      fang_spear_spear_shield_cast_18: 1703474968
+      fang_spear_spear_shield_cast_19: 1826092679
+      fang_spear_spear_shield_cast_2: -1360962837
+      fang_spear_spear_shield_cast_20: 1458018305
+      fang_spear_spear_shield_cast_21: -1101278086
+      fang_spear_spear_shield_cast_22: 1543020454
+      fang_spear_spear_shield_cast_23: -860704570
+      fang_spear_spear_shield_cast_24: 1824692667
+      fang_spear_spear_shield_cast_25: -705574838
+      fang_spear_spear_shield_cast_26: 773842321
+      fang_spear_spear_shield_cast_3: -72949283
+      fang_spear_spear_shield_cast_4: -116311114
+      fang_spear_spear_shield_cast_5: 1761772646
+      fang_spear_spear_shield_cast_6: 373927502
+      fang_spear_spear_shield_cast_7: -1022672659
+      fang_spear_spear_shield_cast_8: -1405734826
+      fang_spear_spear_shield_cast_9: -1932566058
+      fang_spear_spear_shield_ready_0: -886108421
+      fang_spear_spear_shield_ready_1: 16566232
+      fang_spear_spear_shield_ready_2: 1327970188
+      fang_spear_spear_shield_shout_0: -2119389101
+      fang_spear_spear_shield_shout_1: 1939920075
+      fang_spear_spear_shield_shout_2: 673124868
+      fang_spear_spear_shield_shout_3: 920318745
+      fang_spear_spear_shield_shout_4: 271394965
+      fang_spear_spear_shield_sweep_0: 454651928
+      fang_spear_spear_shield_sweep_1: 996161602
+      fang_spear_spear_shield_sweep_2: -2086170679
+      fang_spear_spear_shield_sweep_3: -1694543900
+      fang_spear_spear_shield_sweep_4: 489384079
+      fang_spear_spear_shield_sweep_5: -1033403215
+      fang_spear_spear_shield_sweep_6: 1821200022
+      fang_spear_spear_shield_sweep_7: 1266558829
+      fang_spear_spear_shield_thrust_0: 1742481365
+      fang_spear_spear_shield_thrust_1: -1018398067
+      fang_spear_spear_shield_thrust_2: 888852964
+      fang_spear_spear_shield_thrust_3: 852250932
+      fang_spear_spear_shield_thrust_4: -1696689360
+      fang_spear_spear_shield_thrust_5: 1584611082
+      fang_spear_spear_shield_walk_0: -1723224851
+      fang_spear_spear_shield_walk_1: 1036469187
+      fang_spear_spear_shield_walk_3: -1786295703
+      fang_spear_spear_shield_walk_4: -249363149
+      fang_spear_spear_shield_walk_5: 1553509719
+      fang_spear_spear_shout_0: 1637864989
+      fang_spear_spear_shout_1: -1203765542
+      fang_spear_spear_shout_2: -467504617
+      fang_spear_spear_shout_3: -1137933236
+      fang_spear_spear_shout_4: 230528089
+      fang_spear_spear_sweep_0: 1469953885
+      fang_spear_spear_sweep_1: 217344267
+      fang_spear_spear_sweep_2: -2104207115
+      fang_spear_spear_sweep_3: -1851632111
+      fang_spear_spear_sweep_4: -1427788614
+      fang_spear_spear_sweep_5: 1030422106
+      fang_spear_spear_sweep_6: 837158479
+      fang_spear_spear_sweep_7: 1868064867
+      fang_spear_spear_thrust_0: 1283423170
+      fang_spear_spear_thrust_1: 85589969
+      fang_spear_spear_thrust_2: 597277584
+      fang_spear_spear_thrust_3: -2055128451
+      fang_spear_spear_thrust_4: 1696056911
+      fang_spear_spear_thrust_5: -2102064568
+      fang_spear_spear_walk_0: 1810480313
+      fang_spear_spear_walk_1: 1585445454
+      fang_spear_spear_walk_2: 510850404
+      fang_spear_spear_walk_3: 1548307327
+      fang_spear_spear_walk_4: 634300668
+      fang_spear_spear_walk_5: 216805271
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -41,7 +41,8 @@ namespace Pit.Presentation.Units
     /// changed since the last sync, or when the helmet setting changed (<see cref="UnitStyler.ShowsHelmets"/>).
     /// Reads the world only: one read-only query (each character's group, GroupMember, for picking, its class,
     /// Character, or enemy definition, EnemyUnit, for its look, its Appearance, its EquipmentSlot buffer, its ActiveEffect
-    /// buffer, its Swing and whether it is Stunned read from the same chunks, its Push and Charge too while anyone has one) and,
+    /// buffer, its Swing, whether it is Stunned and whether it goes somewhere, MoveIntent, read from the same chunks, its Push
+    /// and Charge too while anyone has one) and,
     /// at a swing's start and in each tick of a charge, the target's position, a dead member's body's.
     /// </summary>
     public sealed class UnitViews : IDisposable
@@ -258,6 +259,7 @@ namespace Pit.Presentation.Units
             _entityManager.CompleteDependencyBeforeRO<Stunned>();
             _entityManager.CompleteDependencyBeforeRO<Push>();
             _entityManager.CompleteDependencyBeforeRO<Charge>();
+            _entityManager.CompleteDependencyBeforeRO<MoveIntent>();
             var entityHandle = _entityManager.GetEntityTypeHandle();
             var transformHandle = _entityManager.GetComponentTypeHandle<LocalTransform>(true);
             var teamHandle = _entityManager.GetComponentTypeHandle<Team>(true);
@@ -275,6 +277,7 @@ namespace Pit.Presentation.Units
             var stunnedHandle = _entityManager.GetComponentTypeHandle<Stunned>(true);
             var pushHandle = _entityManager.GetComponentTypeHandle<Push>(true);
             var chargeHandle = _entityManager.GetComponentTypeHandle<Charge>(true);
+            var intentHandle = _entityManager.GetComponentTypeHandle<MoveIntent>(true);
             // Asked once per frame: in most of them nobody is, and no unit is asked.
             bool isAnyPushed = !_pushedQuery.IsEmpty;
             bool isAnyCharging = !_chargingQuery.IsEmpty;
@@ -382,7 +385,9 @@ namespace Pit.Presentation.Units
                         var step = Follow(view, position, axes);
                         if (!isCharging)
                         {
-                            _animator.Move(view, step, axes.ScreenTile, now);
+                            // One that stands is moved by others: no step of its own, however slow it is.
+                            float pace = chunk.IsComponentEnabled(ref intentHandle, i) ? PaceOf(stats[i]) : 1f;
+                            _animator.Move(view, step, axes.ScreenTile, now, pace);
                         }
                     }
 
@@ -529,6 +534,9 @@ namespace Pit.Presentation.Units
             view.StepTicks = ticks;
             return axes.ToView((view.Current - view.Previous) / ticks);
         }
+
+        /// <summary>A slow unit's share of the ordinary speed; 1 for one as fast or faster, whose steps are long enough to be seen.</summary>
+        private float PaceOf(in FinalStats stats) => math.min(stats.Value.MoveSpeed / 100f, 1f);
 
         /// <summary>
         /// A swing seen for the first time: the clip of its skill's motion from the swing's start (seconds of ticks already past), facing

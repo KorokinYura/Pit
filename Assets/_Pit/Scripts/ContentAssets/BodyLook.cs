@@ -14,6 +14,8 @@ namespace Pit.ContentAssets
         public SpriteClip Idle = new SpriteClip();
         [Tooltip("How it stands in a fight: for PresentationConfig.ReadySeconds after its last swing's impact or cancel. Empty: it stands idle.")]
         public SpriteClip Ready = new SpriteClip();
+        [Tooltip("How it takes a blow on its shield. Empty: it shows none.")]
+        public SpriteClip Block = new SpriteClip();
         public SpriteClip Walk = new SpriteClip();
         public SpriteClip Die = new SpriteClip();
         [Tooltip("One clip for each motion it has. Strike is needed: it is played for a skill whose motion isn't here.")]

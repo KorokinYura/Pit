@@ -294,23 +294,31 @@ namespace Pit.Tests.Items
             AssertSlot(sim, sim.InventoryOf(hero), 0, "iron_helmet");
         }
 
-        /// <summary>The rule per skill, which the loader reads too: only a skill with the flag allows it; an unknown id doesn't.</summary>
+        /// <summary>Only a known skill with the flag allows it, wherever it stands among them; one missing from content gives nothing.</summary>
         [Test]
-        public void AllowsDualWield_PerSkill_OnlyFlaggedSkill()
+        public void RightsOf_OnlyFlaggedSkillDualWields()
         {
             using var sim = new SimTestWorld();
-            var fit = default(EquipmentFit);
-            var database = sim.GetSingleton<ContentDatabase>();
-            ref var content = ref database.Blob.Value;
+            var hero = sim.Hire("a", "warrior");
+            Assert.That(RightsOf(sim, hero).DualWield, Is.False, "battle_cry");
 
-            Assert.That(fit.AllowsDualWield(ref content, new ContentId("dual_wield")), Is.True);
-            Assert.That(fit.AllowsDualWield(ref content, new ContentId("toughness")), Is.False);
-            Assert.That(fit.AllowsDualWield(ref content, new ContentId("no_such_skill")), Is.False);
+            Know(sim, hero, "no_such_skill");
+            Know(sim, hero, "toughness");
+            Assert.That(RightsOf(sim, hero).DualWield, Is.False);
+
+            Know(sim, hero, "dual_wield");
+            Know(sim, hero, "pack_mule");
+            Assert.That((RightsOf(sim, hero).DualWield, RightsOf(sim, hero).ShieldBeside), Is.EqualTo((true, WeaponType.None)));
         }
 
         private void QueueRightClick(SimTestWorld sim, Entity character, int bagSlot, string itemKey)
         {
             sim.Queue(new MoveItemRequest { From = sim.InventoryOf(character), FromSlot = bagSlot, ItemId = new ContentId(itemKey), To = sim.EquipmentOf(character), ToSlot = -1 });
+        }
+
+        private HandRights RightsOf(SimTestWorld sim, Entity character)
+        {
+            return default(EquipmentFit).RightsOf(ref sim.GetSingleton<ContentDatabase>().Blob.Value, sim.EntityManager.GetBuffer<KnownSkill>(character, true));
         }
 
         private bool Knows(SimTestWorld sim, Entity character, string skillKey)

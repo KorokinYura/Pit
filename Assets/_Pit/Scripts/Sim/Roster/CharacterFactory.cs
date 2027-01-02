@@ -121,6 +121,7 @@ namespace Pit.Sim.Roster
             _commands.SetComponentEnabled<PermanentStatsChanged>(character, wearsStartingGear && characterClass.StartingGear.Length > 0);
         }
 
+        /// <summary>The class's skills in its order but the basic attack and the passive ones, which a bar doesn't hold.</summary>
         private void AddSkillBar(Entity character, ref ClassBlob characterClass, int slotCount)
         {
             var skillBar = _commands.AddBuffer<SkillBarSlot>(character);
@@ -129,7 +130,7 @@ namespace Pit.Sim.Roster
             for (int s = 0; s < characterClass.SkillIds.Length && slot < skillBar.Length; s++)
             {
                 var skillId = characterClass.SkillIds[s];
-                if (skillId == characterClass.BasicAttackSkillId)
+                if (skillId == characterClass.BasicAttackSkillId || !default(SkillBarFit).CanHoldSkill(_content, skillId))
                 {
                     continue;
                 }

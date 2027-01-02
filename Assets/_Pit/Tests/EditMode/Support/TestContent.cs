@@ -15,6 +15,12 @@ namespace Pit.Tests.Support
     {
         /// <summary>A LeashRange that covers every test map, so that no enemy of the tests gives up a target for where it stands.</summary>
         public const float WholeMapLeash = 100f;
+        /// <summary>A two-handed weapon of the starting rank, in <see cref="CreateWithGuardian"/>.</summary>
+        public const string Spear = "spear";
+        /// <summary>The spear's own basic attack: the slash from 0.9 tiles.</summary>
+        public const string SpearJab = "spear_jab";
+        /// <summary>The passive that lets a shield stand beside a spear, in <see cref="CreateWithGuardian"/>.</summary>
+        public const string SpearAndShield = "spear_and_shield";
         private const float UnitRadius = 0.3f;
 
         public ContentDefinitions Create()
@@ -43,6 +49,32 @@ namespace Pit.Tests.Support
         public void BindWhirlwind(ContentDefinitions content)
         {
             content.Skills.Find(skill => skill.Key == "whirlwind").Weapons = WeaponType.OneHandedSword | WeaponType.TwoHandedSword | WeaponType.OneHandedAxe | WeaponType.TwoHandedAxe;
+        }
+
+        /// <summary>
+        /// The test content with a spear, the passive that lets a shield stand beside it, and a class "guardian", no starter,
+        /// that knows the passive from the hire, before its active skill, and starts with both in its hands. For the rest a warrior.
+        /// </summary>
+        public ContentDefinitions CreateWithGuardian()
+        {
+            var content = Create();
+            content.Skills.Add(new SkillDefinition { Key = SpearJab, Target = SkillTarget.Enemy, Range = 0.9f, CooldownTicks = 10, DamagePercent = 100 });
+            var spear = AddEquipment(content, Spear, EquipmentType.TwoHandedWeapon, 0, 300, Flat(StatType.Attack, 16), Flat(StatType.MagicAttack, 1));
+            Weapon(spear, WeaponType.Spear);
+            spear.BasicAttackSkill = SpearJab;
+            content.Skills.Add(new SkillDefinition { Key = SpearAndShield, IsPassive = true, ShieldBeside = WeaponType.Spear });
+            content.Classes.Add(new ClassDefinition
+            {
+                Key = "guardian",
+                BodyRadius = UnitRadius,
+                BaseStats = WarriorStats(),
+                GrowthPerLevel = new StatBlock { MaxHp = 10, MaxMana = 5 },
+                CharacterStats = NeutralStats(),
+                BasicAttackSkill = "slash",
+                Skills = new List<string> { "slash", SpearAndShield, "battle_cry" },
+                StartingGear = new List<string> { Spear, "wooden_shield" },
+            });
+            return content;
         }
 
         /// <summary>
@@ -249,7 +281,7 @@ namespace Pit.Tests.Support
             AddScroll(content, "stable_weapon_scroll", ScrollCategory.Weapon, ScrollType.Stable, 3000);
             AddScroll(content, "armor_scroll", ScrollCategory.Armor, ScrollType.Normal, 250);
             Weapon(AddEquipment(content, "rusty_sword", EquipmentType.OneHandedWeapon, 0, 300, Flat(StatType.Attack, 15), Flat(StatType.MagicAttack, 1)), WeaponType.OneHandedSword);
-            AddEquipment(content, "wooden_shield", EquipmentType.Shield, 0, 250, Flat(StatType.Defense, 2)).Weapon = WeaponType.Shield;
+            AddEquipment(content, "wooden_shield", EquipmentType.Shield, 0, 250, Flat(StatType.BlockChance, 1), Flat(StatType.BlockDefense, 2)).Weapon = WeaponType.Shield;
             AddEquipment(content, "leather_cap", EquipmentType.Helmet, 0, 250, Flat(StatType.Defense, 1), Flat(StatType.MaxHp, 5)).Armor = ArmorType.Light;
             AddEquipment(content, "cloth_armor", EquipmentType.Armor, 0, 300, Flat(StatType.Defense, 1), Flat(StatType.MaxHp, 5)).Armor = ArmorType.Robe;
             AddEquipment(content, "cloth_cloak", EquipmentType.Cloak, 0, 200, Flat(StatType.Defense, 1));

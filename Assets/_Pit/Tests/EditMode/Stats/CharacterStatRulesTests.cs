@@ -128,7 +128,7 @@ namespace Pit.Tests.Stats
         }
 
         [Test]
-        public void Level_RaisesBothAttacksAndBothDefenses_NothingElse()
+        public void Level_RaisesBothAttacksAndEveryDefense_NothingElse()
         {
             var first = Calc(Hundreds(), Neutral(), BareHands, 1);
             var tenth = Calc(Hundreds(), Neutral(), BareHands, 10);
@@ -140,7 +140,7 @@ namespace Pit.Tests.Stats
                     continue;
                 }
 
-                bool isRaised = stat == StatType.Attack || stat == StatType.MagicAttack || stat == StatType.Defense || stat == StatType.MagicDefense;
+                bool isRaised = stat == StatType.Attack || stat == StatType.MagicAttack || stat == StatType.Defense || stat == StatType.MagicDefense || stat == StatType.BlockDefense;
                 Assert.That(tenth.Get(stat), Is.EqualTo(isRaised ? first.Get(stat) * 109 / 100 : first.Get(stat)), stat.ToString());
             }
         }
@@ -166,7 +166,7 @@ namespace Pit.Tests.Stats
 
         /// <summary>Every factor at its largest at once clamps instead of wrapping into a small or negative number.</summary>
         [Test]
-        public void HugeStats_ClampInsteadOfOverflowing([Values(StatType.MaxHp, StatType.Attack, StatType.MagicAttack, StatType.Defense, StatType.MagicDefense, StatType.MaxMana, StatType.AttackSpeed, StatType.MoveSpeed, StatType.CastSpeed)] StatType stat)
+        public void HugeStats_ClampInsteadOfOverflowing([Values(StatType.MaxHp, StatType.Attack, StatType.MagicAttack, StatType.Defense, StatType.MagicDefense, StatType.BlockDefense, StatType.MaxMana, StatType.AttackSpeed, StatType.MoveSpeed, StatType.CastSpeed)] StatType stat)
         {
             var baseStats = Hundreds();
             baseStats.Set(stat, int.MaxValue);

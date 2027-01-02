@@ -283,10 +283,13 @@ namespace Pit.Tests.Support
             Config.CharacterHitColor = Color.red;
             Config.HealColor = Color.green;
             Config.ManaColor = Color.blue;
-            // The size and the start heights as the game ships them: whether two numbers of one tick overlap depends on all three.
+            Config.BlockColor = Color.cyan;
+            // The size, the gap after the word and the start heights as the game ships them: whether two numbers of one tick overlap depends on the size and the heights.
             Config.NumberSize = 0.35f;
+            Config.NumberWordSpacing = -30f;
             Config.NumberStartHeight = 0.7f;
             Config.ManaNumberStartHeight = 1.1f;
+            Config.BlockNumberStartHeight = 1.1f;
             Config.CritNumberScale = 1.5f;
             Config.NumberRise = 0.6f;
             Config.NumberSeconds = 1f;
@@ -313,6 +316,7 @@ namespace Pit.Tests.Support
                 TrailWideCrit = CreateClip(4, HitFramesPerSecond),
                 Impact = CreateClip(3, HitFramesPerSecond),
                 ImpactCrit = CreateClip(3, HitFramesPerSecond),
+                BlockSparks = CreateClip(8, HitFramesPerSecond),
                 Blood = new[] { CreateClip(9, HitFramesPerSecond), CreateClip(9, HitFramesPerSecond) },
                 BloodCrit = CreateClip(10, HitFramesPerSecond),
                 Dust = CreateClip(8, HitFramesPerSecond),
@@ -368,6 +372,7 @@ namespace Pit.Tests.Support
             {
                 Idle = CreateClip(look.Idle.Frames.Length),
                 Ready = CreateClip(look.Ready.Frames.Length),
+                Block = CreateClip(look.Block.Frames.Length),
                 Walk = CreateClip(look.Walk.Frames.Length),
                 Die = CreateClip(look.Die.Frames.Length),
                 Swings = look.Swings.ConvertAll(swing => CreateSwing(swing.Motion, swing.Clip.Frames.Length, swing.HitFrames)),
@@ -383,6 +388,7 @@ namespace Pit.Tests.Support
             {
                 Idle = CreateClip(look.Idle.Frames.Length),
                 Ready = CreateClip(look.Ready.Frames.Length),
+                Block = CreateClip(look.Block.Frames.Length),
                 Walk = CreateClip(look.Walk.Frames.Length),
                 Die = CreateClip(look.Die.Frames.Length),
                 Swings = look.Swings.ConvertAll(swing => CreateSwing(swing.Motion, swing.Clip.Frames.Length)),

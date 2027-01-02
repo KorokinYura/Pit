@@ -141,7 +141,7 @@ namespace Pit.Sim.Content
         public FixedString64Bytes Key;
         public bool IsStarter;
         public StatBlock BaseStats;
-        /// <summary>Of MaxHp and MaxMana only; both attacks and both defenses grow by StatRules.LevelBonusPercent.</summary>
+        /// <summary>Of MaxHp and MaxMana only; both attacks, both defenses and the block defense grow by StatRules.LevelBonusPercent.</summary>
         public StatBlock GrowthPerLevel;
         /// <summary>The six base stats; no level changes them.</summary>
         public BaseStatBlock CharacterStats;
@@ -419,6 +419,8 @@ namespace Pit.Sim.Content
         public int InventorySlotBonus;
         /// <summary>A passive: while it is known, a one-handed weapon fits the off hand.</summary>
         public bool AllowsDualWield;
+        /// <summary>A passive: the two-handed weapons its owner may hold with a shield; None for none (HandRights).</summary>
+        public WeaponType ShieldBeside;
         /// <summary>A passive: the skill it upgrades while it is known and its requirements are met (SkillUpgrades); none for no upgrade.</summary>
         public ContentId UpgradedSkillId;
         /// <summary>An upgrade: hits added to each use of the upgraded skill.</summary>
@@ -702,8 +704,8 @@ namespace Pit.Sim.Content
         /// <summary>One type on a weapon or a shield (it decides <see cref="Equipment"/>), None on anything else.</summary>
         public WeaponType Weapon;
         /// <summary>
-        /// The basic attack of whoever holds it in the main hand, in place of its class's (WeaponAttack): a bow's shot; none
-        /// on anything else.
+        /// The basic attack of whoever holds it in the main hand, in place of its class's (WeaponAttack): a bow's shot, a
+        /// spear's blow; none on anything else.
         /// </summary>
         public ContentId BasicAttackSkillId;
         /// <summary>Percent, 100 = as the holder's own; above 0 on every weapon (its base of both attacks is in <see cref="Modifiers"/>), 0 on a shield and anything else.</summary>

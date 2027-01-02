@@ -100,7 +100,7 @@ namespace Pit.Authoring
         [Tooltip("The share of its maximum mana a character regains every RegenIntervalTicks, in permille (10 = 1%).")]
         public int ManaRegenPermille = 10;
         [Min(0)]
-        [Tooltip("Percent added to both attacks and both defenses of a character by every level above 1. Health and mana grow by the class's GrowthPerLevel instead.")]
+        [Tooltip("Percent added to both attacks, both defenses and the block defense of a character by every level above 1. Health and mana grow by the class's GrowthPerLevel instead.")]
         public int LevelBonusPercent = 1;
         [Min(1)]
         [Tooltip("A base stat of this many points (Strength and the other five, on the class) changes nothing: every point above it adds the percent below to what the stat multiplies, every point below it takes it off, never more than 90%.")]
@@ -147,6 +147,9 @@ namespace Pit.Authoring
         [Min(1)]
         [Tooltip("The speed of a pair's basic attack, in percent of the stronger weapon's.")]
         public int DualWieldSpeedPercent = 80;
+        [Range(0, 1000)]
+        [Tooltip("The most that all a holder's chances to block with a shield (BlockChance) add up to, in tenths of a percent (900 = 90%).")]
+        public int MaxBlockChance = 900;
         [Min(1)]
         [Tooltip("Ticks between the two blows of a basic attack with a pair of weapons, shortened by attack speed as the time to the first is.")]
         public int DualWieldHitIntervalTicks = 3;
@@ -375,10 +378,15 @@ namespace Pit.Authoring
         /// <summary>
         /// Throws ArgumentException unless both regenerations' permille, the level's bonus, every base stat's and
         /// DualWieldWeakerPercent are ≥ 0, NeutralBaseStat, DualWieldAttackPercent and DualWieldSpeedPercent ≥ 1, and the last two
-        /// together make at least 1.
+        /// together make at least 1, and MaxBlockChance is 0 to 1000.
         /// </summary>
         public StatRules CreateStatRules()
         {
+            if (MaxBlockChance < 0 || MaxBlockChance > 1000)
+            {
+                throw new ArgumentException($"SimConfigAuthoring needs MaxBlockChance ({MaxBlockChance}) in 0...1000.");
+            }
+
             if (HpRegenPermille < 0 || ManaRegenPermille < 0)
             {
                 throw new ArgumentException($"SimConfigAuthoring needs HpRegenPermille ({HpRegenPermille}) >= 0 and ManaRegenPermille ({ManaRegenPermille}) >= 0.");
@@ -439,6 +447,7 @@ namespace Pit.Authoring
                 DualWieldWeakerPercent = DualWieldWeakerPercent,
                 DualWieldAttackPercent = DualWieldAttackPercent,
                 DualWieldSpeedPercent = DualWieldSpeedPercent,
+                MaxBlockChance = MaxBlockChance,
             };
         }
 

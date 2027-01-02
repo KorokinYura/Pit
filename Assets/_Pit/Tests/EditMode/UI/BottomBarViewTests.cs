@@ -317,7 +317,7 @@ namespace Pit.Tests.UI
             stage.Sim.SwitchToggle(stage.Hero, ToggleContent.Berserker, false);
             stage.Sim.SwitchToggle(stage.Hero, ToggleContent.Berserker, true);
             stage.Refresh();
-            Assert.That(default(DrawnText).Of(stage.Tooltip.Description), Does.Contain($"\nDrains 0.5 mana per second\n{Asleep}\n"));
+            Assert.That(default(DrawnText).Of(stage.Tooltip.Description), Does.Contain($"\nDrains 0.5 mana per second\nAutobattle doesn't switch it\n{Asleep}\n"));
 
             stage.Sim.SetMana(stage.Hero, 100);
             stage.Sim.Tick();

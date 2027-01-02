@@ -262,8 +262,8 @@ namespace Pit.Presentation.Units
 
         /// <summary>
         /// The look itself when it is complete, else a copy with the fallback's clips in place of the incomplete ones and without
-        /// the broken clips it can do without: another motion's, in whose place it strikes, and the fight stance's. One of those that
-        /// is missing is no mistake.
+        /// the broken clips it can do without: another motion's, in whose place it strikes, the fight stance's and the block's. One of
+        /// those that is missing is no mistake.
         /// </summary>
         private BodyLook Complete(BodyLook? look, string owner)
         {
@@ -278,6 +278,7 @@ namespace Pit.Presentation.Units
             {
                 Idle = Pick(look.Idle, fallback.Idle),
                 Ready = look.Ready.IsComplete ? look.Ready : new SpriteClip(),
+                Block = look.Block.IsComplete ? look.Block : new SpriteClip(),
                 Walk = Pick(look.Walk, fallback.Walk),
                 Die = Pick(look.Die, fallback.Die),
                 Frame = look.Frame,
@@ -307,6 +308,11 @@ namespace Pit.Presentation.Units
                 leftOut.Add(nameof(BodyLook.Ready));
             }
 
+            if (!look.Block.IsComplete && look.Block.Frames.Length > 0)
+            {
+                leftOut.Add(nameof(BodyLook.Block));
+            }
+
             foreach (var swing in look.Swings)
             {
                 if (swing.Motion == SwingMotion.Strike && swing == look.SwingOf(SwingMotion.Strike))
@@ -326,7 +332,7 @@ namespace Pit.Presentation.Units
 
             if (leftOut.Count > 0)
             {
-                Debug.LogWarning($"{owner} has broken clips ({string.Join(", ", leftOut)}): a missing frame, no frame rate, hit frames that don't rise inside the clip, or a motion that is there twice; left out, it stands idle or strikes instead.");
+                Debug.LogWarning($"{owner} has broken clips ({string.Join(", ", leftOut)}): a missing frame, no frame rate, hit frames that don't rise inside the clip, or a motion that is there twice; left out, it stands idle, strikes or shows no block instead.");
             }
 
             if (replaced.Count == 0)

@@ -11,7 +11,9 @@ namespace Pit.Presentation.Units
     /// clips played once (a swing's, die) start at their first frame and a new tick's move neither turns them nor switches
     /// them to walk or a standing clip: a swing's plays out facing its target (then the view stands) unless the swing is
     /// cancelled or, after its impact, the unit walks on; die holds its last frame, and is played backward by a body that
-    /// gets up. A motion is played only while the body and every shown layer have its clip; otherwise the whole figure strikes.
+    /// gets up. The shield's move at a blocked hit (<see cref="Block"/>) is played once too, but only a standing unit makes it, and
+    /// its first step or swing ends it at once.
+    /// A motion is played only while the body and every shown layer have its clip; otherwise the whole figure strikes.
     /// For <see cref="PresentationConfig.ReadySeconds"/> after its last swing's impact or cancel a standing unit stands
     /// ready, by the same rule; otherwise it stands idle.
     /// A charging unit runs with its walk clip sped up (<see cref="Charge"/>); a stunned or pushed one's clip stands still
@@ -47,9 +49,13 @@ namespace Pit.Presentation.Units
         /// units per screen tile): it walks and faces along a long enough move, else stands and keeps its facing. Long
         /// enough is <see cref="PresentationConfig.MoveThreshold"/> to start walking and the lower
         /// <see cref="PresentationConfig.StopThreshold"/> to keep walking. Ignored while it is frozen, while die plays and while a swing's clip
-        /// plays up to its impact; after the impact a long enough move ends it.
+        /// plays up to its impact; after the impact a long enough move ends it, and the shield's move at any time.
         /// </summary>
-        public void Move(UnitView view, Vector2 step, float screenTile, float now)
+        /// <param name="pace">
+        /// Of a unit that walks slower than the ordinary speed by itself, its share of that speed, above 0: both thresholds and
+        /// the walk clip's rate are so much lower, or it would glide standing. 1 for any other, so a shove doesn't make a slow one walk.
+        /// </param>
+        public void Move(UnitView view, Vector2 step, float screenTile, float now, float pace = 1f)
         {
             // Whatever moves a frozen unit, it doesn't walk.
             if (view.FrozenAt.HasValue)
@@ -57,17 +63,32 @@ namespace Pit.Presentation.Units
                 return;
             }
 
-            float threshold = (view.Clip == UnitClip.Walk ? _config.StopThreshold : _config.MoveThreshold) * screenTile;
+            float threshold = (view.Clip == UnitClip.Walk ? _config.StopThreshold : _config.MoveThreshold) * screenTile * pace;
             bool isMoving = step.sqrMagnitude >= threshold * threshold;
             // A swing keeps facing its target until its impact and a fall keeps its pose, even when other bodies shove it;
             // after the impact a walk ends the clip's tail, so the unit doesn't glide on it.
-            if (IsOnce(view.Clip) && !(isMoving && IsPastImpact(view, now)))
+            // The shield's move is a standing unit's: any step ends it, and no shove below one does.
+            bool isKept = view.Clip switch
+            {
+                UnitClip.Swing => !(isMoving && IsPastImpact(view, now)),
+                UnitClip.Die => true,
+                UnitClip.Block => !isMoving,
+                _ => false,
+            };
+            if (isKept)
             {
                 return;
             }
 
             Turn(view, _facing.From(step, view.Facing, threshold, _config.FacingDeadZone), isNew: false);
-            Play(view, isMoving ? UnitClip.Walk : StandingClip(view, now), now, isNew: false);
+            if (isMoving)
+            {
+                Play(view, UnitClip.Walk, now, isNew: false, pace);
+            }
+            else
+            {
+                Play(view, StandingClip(view, now), now, isNew: false);
+            }
         }
 
         /// <summary>
@@ -106,6 +127,28 @@ namespace Pit.Presentation.Units
             Turn(view, _facing.From(toTarget, view.Facing, 0f, _config.FacingDeadZone), isNew: false);
             view.Motion = motion;
             Play(view, UnitClip.Swing, now - elapsed, isNew: true);
+        }
+
+        /// <summary>
+        /// The unit's shield took a part of a hit: it moves once, from its first frame also when it still moves, and the unit
+        /// stands again. Only one that stands free does, with the clip on its body and every shown layer. Shown at once, so
+        /// call it after this frame's <see cref="Animate"/>.
+        /// </summary>
+        public void Block(UnitView view, float now)
+        {
+            // Another block of the same moment: the move has just begun and is drawn.
+            if (view.Clip == UnitClip.Block && view.ClipStart == now && view.Frame >= 0)
+            {
+                return;
+            }
+
+            if (view.FrozenAt.HasValue || view.Clip is not (UnitClip.Idle or UnitClip.Ready or UnitClip.Block) || !Has(view, UnitClip.Block))
+            {
+                return;
+            }
+
+            Play(view, UnitClip.Block, now, isNew: true);
+            Animate(view, now);
         }
 
         /// <summary>
@@ -202,9 +245,13 @@ namespace Pit.Presentation.Units
                     view.Motion = HasMotion(view, view.Motion) ? view.Motion : SwingMotion.Strike;
                     view.SwingClip = view.Look!.SwingOf(view.Motion);
                 }
-                else if (view.Clip == UnitClip.Ready && !HasReady(view))
+                else if (view.Clip == UnitClip.Ready && !Has(view, UnitClip.Ready))
                 {
                     view.Clip = UnitClip.Idle;
+                }
+                else if (view.Clip == UnitClip.Block && !Has(view, UnitClip.Block))
+                {
+                    Play(view, StandingClip(view, now), now, isNew: false);
                 }
             }
 
@@ -216,7 +263,7 @@ namespace Pit.Presentation.Units
             int frame = FrameOf(view, now);
             if (frame < 0)
             {
-                // The swing's clip is over: the view stands until a new tick's move says otherwise.
+                // The swing's clip or the shield's move is over: the view stands until a new tick's move says otherwise.
                 Play(view, StandingClip(view, now), now, isNew: false);
                 frame = FrameOf(view, now);
             }
@@ -226,7 +273,7 @@ namespace Pit.Presentation.Units
                 return;
             }
 
-            view.Body.sprite = ClipOf(view.Look!, view).Frames[frame];
+            view.Body.sprite = ClipOf(view.Look!, view, view.Clip).Frames[frame];
             // Gear clips are as long as the body's (checked when applied), so they show the body's frame.
             var layerClips = view.LayerClips;
             for (int layer = 0; layer < layerClips.Length; layer++)
@@ -234,18 +281,18 @@ namespace Pit.Presentation.Units
                 var gear = layerClips[layer];
                 if (gear != null)
                 {
-                    view.Renderers[layer].sprite = ClipOf(gear, view).Frames[frame];
+                    view.Renderers[layer].sprite = ClipOf(gear, view, view.Clip).Frames[frame];
                 }
             }
 
             view.Frame = frame;
         }
 
-        /// <summary>The frame of the view's clip now; -1 once a swing's clip is over.</summary>
+        /// <summary>The frame of the view's clip now; -1 once a swing's clip or the shield's move is over.</summary>
         private int FrameOf(UnitView view, float now)
         {
             var look = view.Look!;
-            var clip = ClipOf(look, view);
+            var clip = ClipOf(look, view, view.Clip);
             float elapsed = now - view.ClipStart;
             switch (view.Clip)
             {
@@ -261,6 +308,8 @@ namespace Pit.Presentation.Units
                     // The way up holds the last frame until its start, so a fall not over yet plays on first.
                     float risen = now - (standsAt - DieSeconds(view));
                     return Mathf.Min(fallen, _player.BackwardFrame(clip.Frames.Length, clip.FramesPerSecond, risen));
+                case UnitClip.Block:
+                    return _player.PassingFrame(clip.Frames.Length, clip.FramesPerSecond, elapsed);
                 default:
                     return _player.LoopFrame(clip.Frames.Length, clip.FramesPerSecond * view.ClipSpeed, elapsed);
             }
@@ -286,7 +335,7 @@ namespace Pit.Presentation.Units
             return isCut && frame > hitFrame ? clip.Frames.Length - 1 : frame;
         }
 
-        private bool IsOnce(UnitClip clip) => clip == UnitClip.Swing || clip == UnitClip.Die;
+        private bool IsOnce(UnitClip clip) => clip is UnitClip.Swing or UnitClip.Die or UnitClip.Block;
 
         /// <summary>The body and every shown layer have the motion's clip; its length and frames were checked with the look and the gear.</summary>
         private bool HasMotion(UnitView view, SwingMotion motion)
@@ -310,12 +359,12 @@ namespace Pit.Presentation.Units
         }
 
         /// <summary>What the view stands in now. The time is asked first, so a unit that doesn't fight costs one comparison.</summary>
-        private UnitClip StandingClip(UnitView view, float now) => now < view.ReadyUntil && HasReady(view) ? UnitClip.Ready : UnitClip.Idle;
+        private UnitClip StandingClip(UnitView view, float now) => now < view.ReadyUntil && Has(view, UnitClip.Ready) ? UnitClip.Ready : UnitClip.Idle;
 
-        /// <summary>The body and every shown layer have the fight stance; its length was checked with the gear.</summary>
-        private bool HasReady(UnitView view)
+        /// <summary>The body and every shown layer have a clip that not every look has; its length was checked with the gear.</summary>
+        private bool Has(UnitView view, UnitClip clip)
         {
-            if (view.Look!.Ready.Frames.Length == 0)
+            if (ClipOf(view.Look!, view, clip).Frames.Length == 0)
             {
                 return false;
             }
@@ -324,7 +373,7 @@ namespace Pit.Presentation.Units
             for (int layer = 0; layer < layerClips.Length; layer++)
             {
                 var gear = layerClips[layer];
-                if (gear != null && gear.Ready.Frames.Length == 0)
+                if (gear != null && ClipOf(gear, view, clip).Frames.Length == 0)
                 {
                     return false;
                 }
@@ -384,7 +433,7 @@ namespace Pit.Presentation.Units
             view.ClipSpeed = speed;
             if (!IsOnce(clip))
             {
-                var played = ClipOf(view.Look!, view);
+                var played = ClipOf(view.Look!, view, clip);
                 view.ClipStart -= view.Phase * played.Frames.Length / (played.FramesPerSecond * speed);
             }
 
@@ -399,13 +448,15 @@ namespace Pit.Presentation.Units
             return (float)(phase - System.Math.Floor(phase));
         }
 
-        /// <summary>The gear's clip of what the view plays.</summary>
-        private SpriteClip ClipOf(GearClips gear, UnitView view)
+        /// <summary>The gear's clip; of a swing, the one of the view's motion.</summary>
+        private SpriteClip ClipOf(GearClips gear, UnitView view, UnitClip clip)
         {
-            switch (view.Clip)
+            switch (clip)
             {
                 case UnitClip.Ready:
                     return gear.Ready;
+                case UnitClip.Block:
+                    return gear.Block;
                 case UnitClip.Walk:
                     return gear.Walk;
                 case UnitClip.Swing:
@@ -417,13 +468,15 @@ namespace Pit.Presentation.Units
             }
         }
 
-        /// <summary>The look's clip of what the view plays.</summary>
-        private SpriteClip ClipOf(BodyLook look, UnitView view)
+        /// <summary>The look's clip; of a swing, the one the view plays.</summary>
+        private SpriteClip ClipOf(BodyLook look, UnitView view, UnitClip clip)
         {
-            switch (view.Clip)
+            switch (clip)
             {
                 case UnitClip.Ready:
                     return look.Ready;
+                case UnitClip.Block:
+                    return look.Block;
                 case UnitClip.Walk:
                     return look.Walk;
                 case UnitClip.Swing:

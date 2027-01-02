@@ -812,7 +812,7 @@ TextureImporter:
       name: greywatch_sword_offhand_one_handed_idle_1
       rect:
         serializedVersion: 2
-        x: 539
+        x: 583
         y: 56
         width: 20
         height: 24
@@ -878,7 +878,7 @@ TextureImporter:
       name: greywatch_sword_offhand_one_handed_ready_1
       rect:
         serializedVersion: 2
-        x: 561
+        x: 605
         y: 56
         width: 20
         height: 24
@@ -922,7 +922,7 @@ TextureImporter:
       name: greywatch_sword_offhand_one_handed_walk_0
       rect:
         serializedVersion: 2
-        x: 583
+        x: 627
         y: 56
         width: 20
         height: 24
@@ -944,7 +944,7 @@ TextureImporter:
       name: greywatch_sword_offhand_one_handed_walk_1
       rect:
         serializedVersion: 2
-        x: 605
+        x: 649
         y: 56
         width: 20
         height: 24
@@ -966,7 +966,7 @@ TextureImporter:
       name: greywatch_sword_offhand_one_handed_walk_2
       rect:
         serializedVersion: 2
-        x: 627
+        x: 671
         y: 56
         width: 20
         height: 24
@@ -988,7 +988,7 @@ TextureImporter:
       name: greywatch_sword_offhand_one_handed_walk_4
       rect:
         serializedVersion: 2
-        x: 649
+        x: 693
         y: 56
         width: 20
         height: 24
@@ -1010,7 +1010,7 @@ TextureImporter:
       name: greywatch_sword_offhand_one_handed_die_0
       rect:
         serializedVersion: 2
-        x: 671
+        x: 715
         y: 56
         width: 20
         height: 24
@@ -1054,7 +1054,7 @@ TextureImporter:
       name: greywatch_sword_offhand_one_handed_die_2
       rect:
         serializedVersion: 2
-        x: 16
+        x: 94
         y: 1
         width: 25
         height: 20
@@ -1076,7 +1076,7 @@ TextureImporter:
       name: greywatch_sword_offhand_one_handed_die_3
       rect:
         serializedVersion: 2
-        x: 43
+        x: 121
         y: 2
         width: 27
         height: 19
@@ -1142,7 +1142,7 @@ TextureImporter:
       name: greywatch_sword_offhand_one_handed_attack_2
       rect:
         serializedVersion: 2
-        x: 693
+        x: 737
         y: 56
         width: 20
         height: 24
@@ -1164,7 +1164,7 @@ TextureImporter:
       name: greywatch_sword_offhand_one_handed_attack_3
       rect:
         serializedVersion: 2
-        x: 715
+        x: 759
         y: 56
         width: 20
         height: 24
@@ -1186,7 +1186,7 @@ TextureImporter:
       name: greywatch_sword_offhand_one_handed_attack_4
       rect:
         serializedVersion: 2
-        x: 737
+        x: 781
         y: 56
         width: 20
         height: 24
@@ -1208,7 +1208,7 @@ TextureImporter:
       name: greywatch_sword_offhand_one_handed_cast_0
       rect:
         serializedVersion: 2
-        x: 759
+        x: 803
         y: 56
         width: 20
         height: 24
@@ -1252,7 +1252,7 @@ TextureImporter:
       name: greywatch_sword_offhand_one_handed_cast_2
       rect:
         serializedVersion: 2
-        x: 395
+        x: 461
         y: 24
         width: 21
         height: 23
@@ -1274,7 +1274,7 @@ TextureImporter:
       name: greywatch_sword_offhand_one_handed_cast_3
       rect:
         serializedVersion: 2
-        x: 487
+        x: 553
         y: 24
         width: 20
         height: 23
@@ -1296,7 +1296,7 @@ TextureImporter:
       name: greywatch_sword_offhand_one_handed_cast_4
       rect:
         serializedVersion: 2
-        x: 418
+        x: 484
         y: 24
         width: 21
         height: 23
@@ -1318,7 +1318,7 @@ TextureImporter:
       name: greywatch_sword_offhand_one_handed_cast_5
       rect:
         serializedVersion: 2
-        x: 509
+        x: 575
         y: 24
         width: 20
         height: 23
@@ -1340,7 +1340,7 @@ TextureImporter:
       name: greywatch_sword_offhand_one_handed_cast_6
       rect:
         serializedVersion: 2
-        x: 531
+        x: 597
         y: 24
         width: 20
         height: 23
@@ -1362,7 +1362,7 @@ TextureImporter:
       name: greywatch_sword_offhand_one_handed_cast_7
       rect:
         serializedVersion: 2
-        x: 441
+        x: 507
         y: 24
         width: 21
         height: 23
@@ -1384,7 +1384,7 @@ TextureImporter:
       name: greywatch_sword_offhand_one_handed_cast_8
       rect:
         serializedVersion: 2
-        x: 553
+        x: 619
         y: 24
         width: 20
         height: 23
@@ -1406,7 +1406,7 @@ TextureImporter:
       name: greywatch_sword_offhand_one_handed_cast_9
       rect:
         serializedVersion: 2
-        x: 781
+        x: 825
         y: 56
         width: 20
         height: 24
@@ -1428,7 +1428,7 @@ TextureImporter:
       name: greywatch_sword_offhand_one_handed_cast_10
       rect:
         serializedVersion: 2
-        x: 575
+        x: 641
         y: 24
         width: 20
         height: 23
@@ -1450,7 +1450,7 @@ TextureImporter:
       name: greywatch_sword_offhand_one_handed_cast_11
       rect:
         serializedVersion: 2
-        x: 597
+        x: 663
         y: 24
         width: 20
         height: 23
@@ -1472,7 +1472,7 @@ TextureImporter:
       name: greywatch_sword_offhand_one_handed_cast_12
       rect:
         serializedVersion: 2
-        x: 803
+        x: 847
         y: 56
         width: 20
         height: 24
@@ -1494,7 +1494,7 @@ TextureImporter:
       name: greywatch_sword_offhand_one_handed_cast_13
       rect:
         serializedVersion: 2
-        x: 619
+        x: 685
         y: 24
         width: 20
         height: 23
@@ -1516,7 +1516,7 @@ TextureImporter:
       name: greywatch_sword_offhand_one_handed_cast_14
       rect:
         serializedVersion: 2
-        x: 825
+        x: 869
         y: 56
         width: 20
         height: 24
@@ -1538,7 +1538,7 @@ TextureImporter:
       name: greywatch_sword_offhand_one_handed_cast_15
       rect:
         serializedVersion: 2
-        x: 847
+        x: 891
         y: 56
         width: 20
         height: 24
@@ -1560,7 +1560,7 @@ TextureImporter:
       name: greywatch_sword_offhand_one_handed_cast_16
       rect:
         serializedVersion: 2
-        x: 641
+        x: 707
         y: 24
         width: 20
         height: 23
@@ -1582,7 +1582,7 @@ TextureImporter:
       name: greywatch_sword_offhand_one_handed_cast_17
       rect:
         serializedVersion: 2
-        x: 869
+        x: 913
         y: 56
         width: 20
         height: 24
@@ -1604,7 +1604,7 @@ TextureImporter:
       name: greywatch_sword_offhand_one_handed_cast_18
       rect:
         serializedVersion: 2
-        x: 891
+        x: 935
         y: 56
         width: 20
         height: 24
@@ -1626,7 +1626,7 @@ TextureImporter:
       name: greywatch_sword_offhand_one_handed_cast_19
       rect:
         serializedVersion: 2
-        x: 913
+        x: 957
         y: 56
         width: 20
         height: 24
@@ -1648,7 +1648,7 @@ TextureImporter:
       name: greywatch_sword_offhand_one_handed_cast_20
       rect:
         serializedVersion: 2
-        x: 935
+        x: 979
         y: 56
         width: 20
         height: 24
@@ -1670,7 +1670,7 @@ TextureImporter:
       name: greywatch_sword_offhand_one_handed_cast_21
       rect:
         serializedVersion: 2
-        x: 957
+        x: 1001
         y: 56
         width: 20
         height: 24
@@ -1692,8 +1692,8 @@ TextureImporter:
       name: greywatch_sword_offhand_one_handed_cast_22
       rect:
         serializedVersion: 2
-        x: 979
-        y: 56
+        x: 0
+        y: 23
         width: 20
         height: 24
       alignment: 9
@@ -1736,8 +1736,8 @@ TextureImporter:
       name: greywatch_sword_offhand_one_handed_cast_24
       rect:
         serializedVersion: 2
-        x: 1001
-        y: 56
+        x: 22
+        y: 23
         width: 20
         height: 24
       alignment: 9
@@ -1758,7 +1758,7 @@ TextureImporter:
       name: greywatch_sword_offhand_one_handed_cast_25
       rect:
         serializedVersion: 2
-        x: 0
+        x: 44
         y: 23
         width: 20
         height: 24
@@ -1802,7 +1802,7 @@ TextureImporter:
       name: greywatch_sword_offhand_one_handed_sweep_0
       rect:
         serializedVersion: 2
-        x: 22
+        x: 66
         y: 23
         width: 20
         height: 24
@@ -1824,7 +1824,7 @@ TextureImporter:
       name: greywatch_sword_offhand_one_handed_sweep_1
       rect:
         serializedVersion: 2
-        x: 44
+        x: 88
         y: 23
         width: 20
         height: 24
@@ -1846,7 +1846,7 @@ TextureImporter:
       name: greywatch_sword_offhand_one_handed_sweep_2
       rect:
         serializedVersion: 2
-        x: 66
+        x: 110
         y: 23
         width: 20
         height: 24
@@ -1868,7 +1868,7 @@ TextureImporter:
       name: greywatch_sword_offhand_one_handed_sweep_3
       rect:
         serializedVersion: 2
-        x: 374
+        x: 440
         y: 23
         width: 19
         height: 24
@@ -1890,7 +1890,7 @@ TextureImporter:
       name: greywatch_sword_offhand_one_handed_sweep_4
       rect:
         serializedVersion: 2
-        x: 88
+        x: 132
         y: 23
         width: 20
         height: 24
@@ -1934,7 +1934,7 @@ TextureImporter:
       name: greywatch_sword_offhand_one_handed_sweep_6
       rect:
         serializedVersion: 2
-        x: 110
+        x: 154
         y: 23
         width: 20
         height: 24
@@ -1956,7 +1956,7 @@ TextureImporter:
       name: greywatch_sword_offhand_one_handed_sweep_7
       rect:
         serializedVersion: 2
-        x: 132
+        x: 176
         y: 23
         width: 20
         height: 24
@@ -2000,7 +2000,7 @@ TextureImporter:
       name: greywatch_sword_offhand_one_handed_spin_1
       rect:
         serializedVersion: 2
-        x: 0
+        x: 78
         y: 0
         width: 14
         height: 21
@@ -2022,7 +2022,7 @@ TextureImporter:
       name: greywatch_sword_offhand_one_handed_spin_2
       rect:
         serializedVersion: 2
-        x: 764
+        x: 830
         y: 25
         width: 16
         height: 22
@@ -2044,7 +2044,7 @@ TextureImporter:
       name: greywatch_sword_offhand_one_handed_spin_3
       rect:
         serializedVersion: 2
-        x: 321
+        x: 399
         y: 5
         width: 10
         height: 16
@@ -2110,7 +2110,7 @@ TextureImporter:
       name: greywatch_sword_offhand_one_handed_spin_6
       rect:
         serializedVersion: 2
-        x: 154
+        x: 198
         y: 23
         width: 20
         height: 24
@@ -2132,7 +2132,7 @@ TextureImporter:
       name: greywatch_sword_offhand_one_handed_heavy_0
       rect:
         serializedVersion: 2
-        x: 176
+        x: 220
         y: 23
         width: 20
         height: 24
@@ -2154,7 +2154,7 @@ TextureImporter:
       name: greywatch_sword_offhand_one_handed_heavy_1
       rect:
         serializedVersion: 2
-        x: 198
+        x: 242
         y: 23
         width: 20
         height: 24
@@ -2198,7 +2198,7 @@ TextureImporter:
       name: greywatch_sword_offhand_one_handed_heavy_3
       rect:
         serializedVersion: 2
-        x: 220
+        x: 264
         y: 23
         width: 20
         height: 24
@@ -2220,7 +2220,7 @@ TextureImporter:
       name: greywatch_sword_offhand_one_handed_heavy_4
       rect:
         serializedVersion: 2
-        x: 242
+        x: 286
         y: 23
         width: 20
         height: 24
@@ -2264,7 +2264,7 @@ TextureImporter:
       name: greywatch_sword_offhand_one_handed_double_4
       rect:
         serializedVersion: 2
-        x: 264
+        x: 308
         y: 23
         width: 20
         height: 24
@@ -2286,7 +2286,7 @@ TextureImporter:
       name: greywatch_sword_offhand_one_handed_double_6
       rect:
         serializedVersion: 2
-        x: 286
+        x: 330
         y: 23
         width: 20
         height: 24
@@ -2308,7 +2308,7 @@ TextureImporter:
       name: greywatch_sword_offhand_one_handed_shout_0
       rect:
         serializedVersion: 2
-        x: 308
+        x: 352
         y: 23
         width: 20
         height: 24
@@ -2330,7 +2330,7 @@ TextureImporter:
       name: greywatch_sword_offhand_one_handed_shout_1
       rect:
         serializedVersion: 2
-        x: 330
+        x: 374
         y: 23
         width: 20
         height: 24
@@ -2352,7 +2352,7 @@ TextureImporter:
       name: greywatch_sword_offhand_one_handed_shout_2
       rect:
         serializedVersion: 2
-        x: 352
+        x: 396
         y: 23
         width: 20
         height: 24
@@ -2396,7 +2396,7 @@ TextureImporter:
       name: greywatch_sword_offhand_dual_idle_0
       rect:
         serializedVersion: 2
-        x: 291
+        x: 369
         y: 5
         width: 28
         height: 16
@@ -2418,7 +2418,7 @@ TextureImporter:
       name: greywatch_sword_offhand_dual_idle_1
       rect:
         serializedVersion: 2
-        x: 221
+        x: 299
         y: 4
         width: 28
         height: 17
@@ -2440,7 +2440,7 @@ TextureImporter:
       name: greywatch_sword_offhand_dual_idle_2
       rect:
         serializedVersion: 2
-        x: 159
+        x: 237
         y: 4
         width: 29
         height: 17
@@ -2462,7 +2462,7 @@ TextureImporter:
       name: greywatch_sword_offhand_dual_ready_0
       rect:
         serializedVersion: 2
-        x: 782
+        x: 848
         y: 26
         width: 24
         height: 21
@@ -2484,7 +2484,7 @@ TextureImporter:
       name: greywatch_sword_offhand_dual_ready_1
       rect:
         serializedVersion: 2
-        x: 663
+        x: 729
         y: 25
         width: 24
         height: 22
@@ -2506,7 +2506,7 @@ TextureImporter:
       name: greywatch_sword_offhand_dual_ready_2
       rect:
         serializedVersion: 2
-        x: 808
+        x: 874
         y: 26
         width: 24
         height: 21
@@ -2528,7 +2528,7 @@ TextureImporter:
       name: greywatch_sword_offhand_dual_walk_0
       rect:
         serializedVersion: 2
-        x: 689
+        x: 755
         y: 25
         width: 24
         height: 22
@@ -2550,7 +2550,7 @@ TextureImporter:
       name: greywatch_sword_offhand_dual_walk_1
       rect:
         serializedVersion: 2
-        x: 834
+        x: 900
         y: 26
         width: 24
         height: 21
@@ -2572,7 +2572,7 @@ TextureImporter:
       name: greywatch_sword_offhand_dual_walk_2
       rect:
         serializedVersion: 2
-        x: 860
+        x: 926
         y: 26
         width: 24
         height: 21
@@ -2594,7 +2594,7 @@ TextureImporter:
       name: greywatch_sword_offhand_dual_walk_4
       rect:
         serializedVersion: 2
-        x: 886
+        x: 952
         y: 26
         width: 24
         height: 21
@@ -2616,7 +2616,7 @@ TextureImporter:
       name: greywatch_sword_offhand_dual_die_0
       rect:
         serializedVersion: 2
-        x: 128
+        x: 206
         y: 3
         width: 29
         height: 18
@@ -2638,7 +2638,7 @@ TextureImporter:
       name: greywatch_sword_offhand_dual_attack_0
       rect:
         serializedVersion: 2
-        x: 101
+        x: 179
         y: 2
         width: 25
         height: 19
@@ -2660,7 +2660,7 @@ TextureImporter:
       name: greywatch_sword_offhand_dual_attack_1
       rect:
         serializedVersion: 2
-        x: 741
+        x: 807
         y: 25
         width: 21
         height: 22
@@ -2726,7 +2726,7 @@ TextureImporter:
       name: greywatch_sword_offhand_dual_attack_4
       rect:
         serializedVersion: 2
-        x: 424
+        x: 502
         y: 8
         width: 31
         height: 13
@@ -2748,7 +2748,7 @@ TextureImporter:
       name: greywatch_sword_offhand_dual_attack_5
       rect:
         serializedVersion: 2
-        x: 190
+        x: 268
         y: 4
         width: 29
         height: 17
@@ -2792,7 +2792,7 @@ TextureImporter:
       name: greywatch_sword_offhand_dual_spin_0
       rect:
         serializedVersion: 2
-        x: 396
+        x: 474
         y: 7
         width: 26
         height: 14
@@ -2814,7 +2814,7 @@ TextureImporter:
       name: greywatch_sword_offhand_dual_spin_1
       rect:
         serializedVersion: 2
-        x: 547
+        x: 625
         y: 9
         width: 23
         height: 12
@@ -2836,7 +2836,7 @@ TextureImporter:
       name: greywatch_sword_offhand_dual_spin_2
       rect:
         serializedVersion: 2
-        x: 572
+        x: 650
         y: 20
         width: 1
         height: 1
@@ -2858,7 +2858,7 @@ TextureImporter:
       name: greywatch_sword_offhand_dual_spin_3
       rect:
         serializedVersion: 2
-        x: 489
+        x: 567
         y: 8
         width: 23
         height: 13
@@ -2880,7 +2880,7 @@ TextureImporter:
       name: greywatch_sword_offhand_dual_spin_4
       rect:
         serializedVersion: 2
-        x: 280
+        x: 358
         y: 4
         width: 9
         height: 17
@@ -2902,7 +2902,7 @@ TextureImporter:
       name: greywatch_sword_offhand_dual_spin_5
       rect:
         serializedVersion: 2
-        x: 365
+        x: 443
         y: 7
         width: 29
         height: 14
@@ -2924,7 +2924,7 @@ TextureImporter:
       name: greywatch_sword_offhand_dual_spin_6
       rect:
         serializedVersion: 2
-        x: 457
+        x: 535
         y: 8
         width: 30
         height: 13
@@ -3012,7 +3012,7 @@ TextureImporter:
       name: greywatch_sword_offhand_dual_heavy_3
       rect:
         serializedVersion: 2
-        x: 514
+        x: 592
         y: 9
         width: 31
         height: 12
@@ -3034,7 +3034,7 @@ TextureImporter:
       name: greywatch_sword_offhand_dual_heavy_4
       rect:
         serializedVersion: 2
-        x: 72
+        x: 150
         y: 2
         width: 27
         height: 19
@@ -3078,7 +3078,7 @@ TextureImporter:
       name: greywatch_sword_offhand_dual_double_0
       rect:
         serializedVersion: 2
-        x: 520
+        x: 564
         y: 55
         width: 17
         height: 25
@@ -3100,7 +3100,7 @@ TextureImporter:
       name: greywatch_sword_offhand_dual_double_1
       rect:
         serializedVersion: 2
-        x: 464
+        x: 530
         y: 24
         width: 21
         height: 23
@@ -3122,7 +3122,7 @@ TextureImporter:
       name: greywatch_sword_offhand_dual_double_2
       rect:
         serializedVersion: 2
-        x: 251
+        x: 329
         y: 4
         width: 27
         height: 17
@@ -3166,7 +3166,7 @@ TextureImporter:
       name: greywatch_sword_offhand_dual_double_4
       rect:
         serializedVersion: 2
-        x: 912
+        x: 978
         y: 26
         width: 24
         height: 21
@@ -3188,7 +3188,7 @@ TextureImporter:
       name: greywatch_sword_offhand_dual_double_5
       rect:
         serializedVersion: 2
-        x: 333
+        x: 411
         y: 7
         width: 30
         height: 14
@@ -3254,7 +3254,7 @@ TextureImporter:
       name: greywatch_sword_offhand_dual_shout_0
       rect:
         serializedVersion: 2
-        x: 715
+        x: 781
         y: 25
         width: 24
         height: 22
@@ -3276,8 +3276,8 @@ TextureImporter:
       name: greywatch_sword_offhand_dual_shout_1
       rect:
         serializedVersion: 2
-        x: 938
-        y: 26
+        x: 0
+        y: 0
         width: 24
         height: 21
       alignment: 9
@@ -3298,8 +3298,8 @@ TextureImporter:
       name: greywatch_sword_offhand_dual_shout_2
       rect:
         serializedVersion: 2
-        x: 964
-        y: 26
+        x: 26
+        y: 0
         width: 24
         height: 21
       alignment: 9
@@ -3320,8 +3320,8 @@ TextureImporter:
       name: greywatch_sword_offhand_dual_shout_3
       rect:
         serializedVersion: 2
-        x: 990
-        y: 26
+        x: 52
+        y: 0
         width: 24
         height: 21
       alignment: 9
@@ -3334,6 +3334,72 @@ TextureImporter:
       bones: []
       spriteID: 1cde879cfce8e0843ba52c0492e4cfbb
       internalID: -1883020612
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_offhand_one_handed_block_0
+      rect:
+        serializedVersion: 2
+        x: 520
+        y: 55
+        width: 20
+        height: 25
+      alignment: 9
+      pivot: {x: 0.6, y: -0.36}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d2ea65939ee65a949b00d2469eba7175
+      internalID: -637416660
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_offhand_one_handed_block_1
+      rect:
+        serializedVersion: 2
+        x: 542
+        y: 55
+        width: 20
+        height: 25
+      alignment: 9
+      pivot: {x: 0.85, y: -0.32}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 596b9f8110a89d04f9edaeb57d62739a
+      internalID: -1936622252
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_offhand_one_handed_block_2
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 23
+        width: 20
+        height: 24
+      alignment: 9
+      pivot: {x: 1, y: -0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b05f707ebb205e8489046474596f2f08
+      internalID: -956041191
       vertices: []
       indices: 
       edges: []
@@ -3400,6 +3466,9 @@ TextureImporter:
       greywatch_sword_offhand_one_handed_attack_2: 2004019855
       greywatch_sword_offhand_one_handed_attack_3: 2019919608
       greywatch_sword_offhand_one_handed_attack_4: 1276247220
+      greywatch_sword_offhand_one_handed_block_0: -637416660
+      greywatch_sword_offhand_one_handed_block_1: -1936622252
+      greywatch_sword_offhand_one_handed_block_2: -956041191
       greywatch_sword_offhand_one_handed_cast_0: 1031926334
       greywatch_sword_offhand_one_handed_cast_1: 26181278
       greywatch_sword_offhand_one_handed_cast_10: -556242151

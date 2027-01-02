@@ -12,5 +12,9 @@ namespace Pit.Presentation.Hits
         Mana = 40,
         /// <summary>Drawn as restored mana; follows the regeneration numbers' switch.</summary>
         ManaRegeneration = 50,
+        /// <summary>Damage a shield took a part of: the word before the number; follows the damage numbers' switch.</summary>
+        Block = 60,
+        /// <summary>The same of a crit.</summary>
+        CritBlock = 70,
     }
 }
