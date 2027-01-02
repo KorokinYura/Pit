@@ -236,10 +236,10 @@ namespace Pit.Authoring
         [Tooltip("How many map cells and lines of sight all such searches of one tick may cost together. The search that passes it is still finished; whoever asks after it goes on as before and asks again in the next tick. A skill used by hand never waits.")]
         public int StandCellsPerTick = 1600;
         [Min(0f)]
-        [Tooltip("A new character's autobattle search distance: how far from its body (edge distance) it looks for enemies and loot.")]
+        [Tooltip("A new character's autobattle search distance: how far from its body (edge distance) it looks for enemies and loot. An enemy's charge that Picks Farthest may reach this far and no farther (checked at bake).")]
         public float DefaultSearchRadius = 12f;
         [Min(0f)]
-        [Tooltip("The smallest search distance a character can set; no enemy attack or enemy-targeted skill may reach farther (checked at bake). Above 0.")]
+        [Tooltip("The smallest search distance a character can set; no enemy attack or enemy-targeted skill may reach farther, but for a charge that Picks Farthest, up to Default Search Radius (checked at bake). Above 0.")]
         public float MinSearchRadius = 5f;
         [Min(0f)]
         [Tooltip("The largest search distance a character can set.")]

@@ -230,6 +230,9 @@ namespace Pit.Tests.Core
         /// before effect ticks.
         /// </summary>
         [TestCase(typeof(CharacterDecisionSystem), typeof(EnemyDecisionSystem))]
+        // Whom a howl called decides in the tick it comes, and after its caller's run ended nobody comes.
+        [TestCase(typeof(SummonSystem), typeof(EnemySpawnSystem))]
+        [TestCase(typeof(EnemyDecisionSystem), typeof(SummonSystem))]
         [TestCase(typeof(RejoinArrivalSystem), typeof(EnemyDecisionSystem))]
         [TestCase(typeof(CharacterDecisionSystem), typeof(RejoinArrivalSystem))]
         [TestCase(typeof(SkillImpactSystem), typeof(SkillExecutionSystem))]

@@ -40,6 +40,12 @@ namespace Pit.Sim.Content
         /// <summary>The widest cone, in degrees: a half circle, the most Pit.Sim.Combat.ConeArea can measure.</summary>
         public const int MaxConeAngle = 180;
 
+        /// <summary>The most enemies one use of a skill calls: a guard against content typos, not a balance value.</summary>
+        public const int MaxSummonCount = 8;
+
+        /// <summary>The most health triggers of a skill that calls enemies: a guard against content typos, not a balance value.</summary>
+        public const int MaxHealthTriggers = 4;
+
         /// <summary>The most enemies one spawn zone holds: a guard against content typos, not a balance value.</summary>
         public const int MaxZoneEnemies = 1000;
 
@@ -82,8 +88,8 @@ namespace Pit.Sim.Content
 
         /// <param name="economy">The economy config the content is checked against (the crystal item and its value); its
         /// default configures no crystal item, so no crystal checks run.</param>
-        /// <param name="decisions">The AI config enemy reach is checked against (MinSearchRadius); its default has no
-        /// search range, so the check is skipped.</param>
+        /// <param name="decisions">The AI config enemy reach is checked against (MinSearchRadius, and DefaultSearchRadius for a
+        /// charge that picks the farthest); its default has no search range, so the check is skipped.</param>
         public BlobAssetReference<ContentBlob> Build(ContentDefinitions definitions, EconomyRules economy = default, DecisionRules decisions = default)
         {
             var ids = new KnownIds
@@ -92,6 +98,7 @@ namespace Pit.Sim.Content
                 Effects = _keys.CollectIds(definitions.Effects, effect => effect.Key, "effect"),
                 Enemies = _keys.CollectIds(definitions.Enemies, enemy => enemy.Key, "enemy"),
                 WideEnemies = new HashSet<ContentId>(definitions.Enemies.FindAll(enemy => enemy.BodyRadius >= MaxNarrowBodyRadius).ConvertAll(enemy => new ContentId(enemy.Key))),
+                SummoningEnemies = new HashSet<ContentId>(definitions.Enemies.FindAll(enemy => definitions.Skills.Exists(skill => skill.SummonCount > 0 && enemy.Skills.Contains(skill.Key))).ConvertAll(enemy => new ContentId(enemy.Key))),
                 Items = _keys.CollectIds(definitions.Items, item => item.Key, "item"),
                 LootTables = _keys.CollectIds(definitions.LootTables, table => table.Key, "loot table"),
                 Locations = _keys.CollectIds(definitions.Locations, location => location.Key, "location"),

@@ -584,6 +584,7 @@ namespace Pit.Tests.Content
                 (d => Skill(d, "spike").ManaCost = 1, "'spike'"),
                 (d => Skill(d, "spike").Weapons = WeaponType.OneHandedStaff, "'spike'"),
                 (d => Skill(d, "spike").MinRange = 1f, "'spike'"),
+                (d => Skill(d, "spike").PicksFarthest = true, "'spike'"),
                 (d => Skill(d, "spike").Raises.Add(new SkillLevelDefinition { Level = 2, CooldownTicks = 10, MagicDamagePercent = 60 }), "'spike'"),
                 (d => d.Classes.Find(c => c.Key == "warrior").Skills.Add("spike"), "'spike'"),
                 (d => d.Enemies.Find(e => e.Key == "rat").Skills.Add("spike"), "'spike'"),
@@ -1774,6 +1775,151 @@ namespace Pit.Tests.Content
             definitions.Enemies.Find(enemy => enemy.Key == BoarContent.Boar).Skills.Clear();
             Rat(definitions).BasicAttackSkill = BoarContent.Charge;
             Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("'boar_charge'").And.Message.Contains("charge"));
+        }
+
+        [Test]
+        public void Build_LeapAndHowl_InTheBlob()
+        {
+            using var blob = new ContentBlobBuilder().Build(Pack());
+
+            ref var content = ref blob.Value;
+            ref var leap = ref content.Skills[content.FindSkill(new ContentId(PackContent.Leap))];
+            ref var howl = ref content.Skills[content.FindSkill(new ContentId(PackContent.Howl))];
+            Assert.That((leap.PicksFarthest, leap.Summons, howl.PicksFarthest, howl.Summons), Is.EqualTo((true, false, false, true)));
+            Assert.That((howl.SummonedEnemyId, howl.SummonCount), Is.EqualTo((new ContentId(PackContent.Wolf), PackContent.WolvesACall)));
+            Assert.That((howl.SummonMinDistance, howl.SummonMaxDistance), Is.EqualTo((PackContent.MinDistance, PackContent.MaxDistance)));
+            Assert.That(howl.HealthTriggers.ToArray(), Is.EqualTo(new[] { PackContent.FirstTrigger, PackContent.SecondTrigger }));
+            Assert.That(leap.HealthTriggers.Length, Is.Zero);
+            ref var leader = ref content.Enemies[content.FindEnemy(new ContentId(PackContent.Leader))];
+            ref var wolf = ref content.Enemies[content.FindEnemy(new ContentId(PackContent.Wolf))];
+            Assert.That((leader.SummonSkillId, leader.CanSummon, wolf.CanSummon), Is.EqualTo((new ContentId(PackContent.Howl), true, false)));
+        }
+
+        /// <summary>Only an enemy's active skill at one enemy that is nobody's basic attack picks the farthest.</summary>
+        [Test]
+        public void Build_BadPicksFarthest_Throws()
+        {
+            var cases = new (Action<ContentDefinitions> Break, string Message)[]
+            {
+                (d => Skill(d, "bite").PicksFarthest = true, "'bite' has PicksFarthest"),
+                (d => Skill(d, PackContent.Howl).PicksFarthest = true, "'howl' has PicksFarthest"),
+                (d => (Skill(d, PackContent.Leap).ChargeSpeed, Skill(d, PackContent.Leap).MinRange, Skill(d, PackContent.Leap).AreaRadius) = (0f, 0f, 1f), "'leap' has PicksFarthest"),
+                (d => (Skill(d, "toughness").Target, Skill(d, "toughness").PicksFarthest) = (SkillTarget.Enemy, true), "'toughness' has PicksFarthest"),
+                (d => Warrior(d).Skills.Add(PackContent.Leap), "'leap' is a skill of class 'warrior'"),
+                (d => Warrior(d).Learnable.Add(new LearnableSkillDefinition { Skill = PackContent.Leap }), "'leap' is a skill of class 'warrior'"),
+                (d => (Skill(d, PackContent.Leap).ChargeSpeed, d.Items.Find(item => item.Key == "rage_potion").UseSkill) = (0f, PackContent.Leap), "'leap' is the use skill of item 'rage_potion'"),
+            };
+
+            AssertEachThrows<ArgumentOutOfRangeException>(cases, Pack);
+        }
+
+        /// <summary>
+        /// A character is hit from beyond its search distance only by an enemy that lands beside it, and never from beyond the distance a
+        /// character has from the start.
+        /// </summary>
+        [TestCase(8f, true, true, true)]
+        [TestCase(8.5f, true, true, false)]
+        [TestCase(8f, false, true, false)]
+        [TestCase(8f, true, false, false)]
+        public void Build_FarthestChargeBeyondMinSearchRadius(float range, bool picksFarthest, bool charges, bool isBuilt)
+        {
+            var rules = new DecisionRules { DefaultSearchRadius = 8f, MinSearchRadius = 5f, MaxSearchRadius = 20f };
+            var definitions = Pack();
+            var leap = Skill(definitions, PackContent.Leap);
+            (leap.Range, leap.PicksFarthest, leap.ChargeSpeed) = (range, picksFarthest, charges ? leap.ChargeSpeed : 0f);
+
+            if (isBuilt)
+            {
+                Assert.DoesNotThrow(() => new ContentBlobBuilder().Build(definitions, default, rules).Dispose());
+            }
+            else
+            {
+                Assert.That(() => new ContentBlobBuilder().Build(definitions, default, rules), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("'leap'").And.Message.Contains("SearchRadius"));
+            }
+        }
+
+        /// <summary>The three fields of a call only together and in their bounds, on an enemy's Self skill that does nothing else.</summary>
+        [Test]
+        public void Build_BadSummon_Throws()
+        {
+            var cases = new (Action<ContentDefinitions> Break, string Message)[]
+            {
+                (d => Skill(d, PackContent.Howl).Summon = null, "'howl' has Summon"),
+                (d => Skill(d, PackContent.Howl).SummonCount = 0, "'howl' has Summon"),
+                (d => Skill(d, PackContent.Howl).SummonCount = -1, "'howl' has Summon"),
+                (d => Skill(d, PackContent.Howl).SummonCount = 9, "'howl' has Summon"),
+                (d => Triggers(d), "'howl' has Summon"),
+                (d => Triggers(d, 100), "'howl' has Summon"),
+                (d => Triggers(d, 0), "'howl' has Summon"),
+                (d => Triggers(d, 50, 50), "'howl' has Summon"),
+                (d => Triggers(d, 35, 70), "'howl' has Summon"),
+                (d => Triggers(d, 90, 70, 50, 30, 10), "'howl' has Summon"),
+                (d => (Skill(d, PackContent.Howl).Summon, Skill(d, PackContent.Howl).SummonCount) = (null, 0), "'howl' has Summon"),
+                (d => Skill(d, PackContent.Howl).SummonMinDistance = -1f, "'howl' has Summon"),
+                (d => Skill(d, PackContent.Howl).SummonMinDistance = PackContent.MaxDistance + 1f, "'howl' has Summon"),
+                (d => Skill(d, PackContent.Howl).SummonMinDistance = float.NaN, "'howl' has Summon"),
+                (d => (Skill(d, PackContent.Howl).SummonMinDistance, Skill(d, PackContent.Howl).SummonMaxDistance) = (0f, 0f), "'howl' has Summon"),
+                (d => Skill(d, PackContent.Howl).SummonMaxDistance = float.PositiveInfinity, "'howl' has Summon"),
+                (d => Skill(d, PackContent.Leap).SummonMinDistance = 1f, "'leap' has Summon"),
+                (d => Skill(d, PackContent.Leap).SummonMaxDistance = 1f, "'leap' has Summon"),
+                (d => Skill(d, PackContent.Howl).HealPercent = 10, "'howl' calls 'wolf'"),
+                (d => Skill(d, PackContent.Howl).ManaAmount = 10, "'howl' calls 'wolf'"),
+                (d => Skill(d, PackContent.Howl).Effect = "rage_fx", "'howl' calls 'wolf'"),
+                (d => Skill(d, PackContent.Howl).IsPassive = true, "'howl'"),
+                (d => (Skill(d, PackContent.Howl).Target, Skill(d, PackContent.Howl).Range) = (SkillTarget.Group, 5f), "'howl' calls 'wolf'"),
+                (d => Skill(d, PackContent.Howl).Target = SkillTarget.Enemy, "'howl' calls 'wolf'"),
+                (d => Kind(d, "rat").BasicAttackSkill = PackContent.Howl, "'howl' calls 'wolf'"),
+                (d => Warrior(d).Skills.Add(PackContent.Howl), "'howl' is a skill of class 'warrior'"),
+                (d => Warrior(d).Learnable.Add(new LearnableSkillDefinition { Skill = PackContent.Howl }), "'howl' is a skill of class 'warrior'"),
+                (d => d.Items.Find(item => item.Key == "rage_potion").UseSkill = PackContent.Howl, "'howl' is the use skill of item 'rage_potion'"),
+                (d => Kind(d, PackContent.Wolf).BodyRadius = 0.5f, "'leader' calls 'wolf'"),
+                (d => Skill(d, PackContent.Howl).Summon = PackContent.Leader, "'leader' calls 'leader'"),
+                (d => AddSecondHowl(d), "'leader' has two skills that call"),
+            };
+
+            AssertEachThrows<ArgumentOutOfRangeException>(cases, Pack);
+
+            var dummies = new DummyContent().Add(Pack());
+            Skill(dummies, PackContent.Howl).Summon = DummyContent.Dummy;
+            Assert.That(() => new ContentBlobBuilder().Build(dummies), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains($"'leader' calls '{DummyContent.Dummy}'"));
+
+            var unknown = Pack();
+            Skill(unknown, PackContent.Howl).Summon = "no_such";
+            Assert.That(() => new ContentBlobBuilder().Build(unknown), Throws.TypeOf<KeyNotFoundException>().With.Message.Contains("no_such"));
+
+            void Triggers(ContentDefinitions definitions, params int[] percents)
+            {
+                Skill(definitions, PackContent.Howl).HealthTriggers = new List<int>(percents);
+            }
+
+            void AddSecondHowl(ContentDefinitions definitions)
+            {
+                definitions.Skills.Add(new SkillDefinition { Key = "second_howl", Target = SkillTarget.Self, Summon = PackContent.Wolf, SummonCount = 1, SummonMaxDistance = 1f, HealthTriggers = new List<int> { 50 } });
+                Kind(definitions, PackContent.Leader).Skills.Add("second_howl");
+            }
+        }
+
+        /// <summary>Anywhere else nothing would clear away whom it called.</summary>
+        [Test]
+        public void Build_CallerOutsideABossLocation_Throws()
+        {
+            var definitions = Pack();
+            definitions.Locations.Find(location => location.Key == "field").SpawnZones[0].Enemy = PackContent.Leader;
+
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentException>().With.Message.Contains("'field'").And.Message.Contains("'leader'"));
+        }
+
+        /// <summary>The den of a leader that leaps and howls.</summary>
+        private ContentDefinitions Pack()
+        {
+            var definitions = new PackContent().AddLeap(new PackContent().AddWithDen(new TestContent().Create()));
+            Kind(definitions, PackContent.Leader).Skills.Add(PackContent.Leap);
+            return definitions;
+        }
+
+        private EnemyDefinition Kind(ContentDefinitions definitions, string key)
+        {
+            return definitions.Enemies.Find(enemy => enemy.Key == key);
         }
 
         /// <summary>A charge strikes once and one enemy, so nothing upgrades it.</summary>

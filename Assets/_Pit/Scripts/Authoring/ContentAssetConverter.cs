@@ -225,6 +225,12 @@ namespace Pit.Authoring
                 StrikesWhoComesNear = asset.StrikesWhoComesNear,
                 PushDistance = asset.PushDistance,
                 ChargeSpeed = asset.ChargeSpeed,
+                PicksFarthest = asset.PicksFarthest,
+                Summon = asset.Summon != null ? asset.Summon.name : null,
+                SummonCount = asset.SummonCount,
+                SummonMinDistance = asset.SummonMinDistance,
+                SummonMaxDistance = asset.SummonMaxDistance,
+                HealthTriggers = new List<int>(asset.HealthTriggers),
                 Weapons = asset.Weapons,
                 Armors = asset.Armors,
                 Raises = asset.Raises.ConvertAll(raise => new SkillLevelDefinition

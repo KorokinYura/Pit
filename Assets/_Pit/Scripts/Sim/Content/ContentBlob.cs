@@ -439,6 +439,16 @@ namespace Pit.Sim.Content
         public float PushDistance;
         /// <summary>Tiles a second its user runs at the target before the blow; 0: the blow starts at once (<see cref="IsCharge"/>).</summary>
         public float ChargeSpeed;
+        /// <summary>An enemy's: used on the farthest character it covers, not on the enemy's target (EnemyDecisionSystem).</summary>
+        public bool PicksFarthest;
+        /// <summary>An enemy's: whom each use calls (<see cref="Summons"/>); none for no one.</summary>
+        public ContentId SummonedEnemyId;
+        public int SummonCount;
+        /// <summary>Where the called ones appear, in tiles from the caller's center to a cell's (SummonSystem).</summary>
+        public float SummonMinDistance;
+        public float SummonMaxDistance;
+        /// <summary>Falling percents of its user's maximum health; the enemy uses the skill once for each it falls to (SummonState).</summary>
+        public BlobArray<int> HealthTriggers;
         /// <summary>Any of these held in either hand; None: no weapon needed (SkillRequirements).</summary>
         public WeaponType Weapons;
         /// <summary>A passive's: the body armor is one of these; None: any (SkillRequirements).</summary>
@@ -460,6 +470,9 @@ namespace Pit.Sim.Content
 
         /// <summary>Its use runs the user at the target (Pit.Sim.Combat.Charge), and the blow starts on arrival.</summary>
         public bool IsCharge => ChargeSpeed > 0f;
+
+        /// <summary>Its use calls enemies (SummonRequest) and does nothing else.</summary>
+        public bool Summons => SummonCount > 0;
 
         /// <summary><see cref="AreaRadius"/> with what a use's upgrades add (SkillBonus.AreaRadius, Swing.ExtraAreaRadius).</summary>
         public float AreaRadiusWith(float extraAreaRadius)
@@ -674,6 +687,8 @@ namespace Pit.Sim.Content
         public BlobArray<ContentId> SkillIds;
         /// <summary>One of its skills is a charge (SkillBlob.IsCharge): it gets the state of one (Charge).</summary>
         public bool CanCharge;
+        /// <summary>The one of its skills that calls others (SkillBlob.Summons): it gets the count of its uses (SummonState). None: it calls nobody.</summary>
+        public ContentId SummonSkillId;
         public int XpReward;
         public int GoldMin;
         public int GoldMax;
@@ -690,6 +705,9 @@ namespace Pit.Sim.Content
         public bool IsControlImmune;
         /// <summary>It gets the Dummy tag; the bake makes it IsControlImmune too.</summary>
         public bool IsDummy;
+
+        /// <summary>It calls others when its health falls far enough.</summary>
+        public bool CanSummon => !SummonSkillId.IsNone;
 
         ContentId IContentEntry.Id => Id;
     }

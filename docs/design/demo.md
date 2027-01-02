@@ -64,6 +64,11 @@ The list, the order and what ties each to the siege: **[Yura]**. The names, the 
 - A boss has at least 100 times the health of its location's ordinary enemies: it is a fight for a group. **[Yura]**
 - The rat king is the exception, since one new character has to beat it: about 30 times a rat's health and a weak attack, for a character of level 5 with potions. Yura tests it himself. **[Yura]**
 - **The pack leader [Yura]** (planned): its den is a cave. Its bite is physical, so a shield blocks it. It leaps on the farthest character, up to 8 away, and makes it bleed: the one blow from outside a [search distance](combat.md#search-distance), since it lands beside its target. At 70% and at 35% of its health it howls, and four wolves come.
+- What its skills need is built; the leader itself and its den are planned:
+  - **The farthest:** with a target to fight, the enemy uses such a skill (`PicksFarthest`) on the farthest living character that it covers and that stands in its territory. Its ordinary target stays what it was. A taunted enemy uses it on its taunter or not at all.
+  - Only such a charge may reach past `MinSearchRadius`, and no farther than `DefaultSearchRadius`.
+  - **The howl:** when the enemy's health falls to one of the skill's `HealthTriggers` or below, it calls `SummonCount` others (`Summon`) before it does anything else, as soon as it isn't busy. Each trigger counts once, when the howl lands, so one broken off is made again and healing brings none back. A blow past two gives two howls, one after the other. An enemy that dies first calls nobody.
+  - They come on random free cells `SummonMinDistance` to `SummonMaxDistance` from it, or on the nearest free ones when there are too few. They act as if its target had attacked them, within their own territory, passive ones too; without a living target they come calm. They give experience, loot and quest kills as any other and never come again. Only an enemy of a boss location may call, since the end of the run clears away whom it called.
 - Every boss drops a part of its own, which recipes for better gear take. **[Yura]** The pack leader always gives its part and two crystals, and rarely (1 in 10) the Rare spellbook, which the rat king no longer drops. **[Yura]**
 
 ## Items

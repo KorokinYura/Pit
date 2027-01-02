@@ -209,7 +209,7 @@ Harness unless "built game" is named; ms; pairs "a / b" in Conditions order are 
 
 ## The big field's ticks
 
-All on Yura's PC, the EditMode harness, ms per tick as average / p99 / worst; two or more values are separate runs. The rows of 05a03410 are medians of three noisy runs (Discord, Medal and two `L2.bin` took 27 to 57 % of the graphics card, 10 to 36 % of the processor): not for comparing.
+All on Yura's PC, the EditMode harness, ms per tick as average / p99 / worst; two or more values are separate runs. The rows of 05a03410 are medians of three noisy runs: not for comparing.
 
 | Test | Ceiling | Last value | When, commit | Conditions |
 |---|---|---|---|---|
@@ -221,6 +221,7 @@ All on Yura's PC, the EditMode harness, ms per tick as average / p99 / worst; tw
 | `ShippedLocationsTests.EntryReturnAndFreezeInOneTick_UnderCeiling` | 5.5 | 2.21 (2.54); in noise 2.58 (3.43) | 2027-01-01, 8162b919 | quiet, the worse of two |
 | `ShippedLocationsTests.UnmetVisit_QuestProgress_Printed` | printed | µs a tick, with / without the unmet Visit: 3 characters 11.62 / 8.66, 50 in 10 groups 18.74 / 9.43 | 2026-12-31, 48eea799 | `QuestProgressSystem` alone, three noisy runs |
 | `StressTests.OneCrowdedLocation_200Units_EnemiesCharge` | 5.5 (average) | 2.94, worst 4.90; in noise 3.59 | 2027-01-01, 8162b919 | quiet, the worse of two |
+| `StressTests.OneCrowdedLocation_200Units_EnemiesLeapAtTheFarthest` | 4 (average) | 2.13, worst 3.34; in noise 2.39 (fcb73d9a) | 2027-01-02, 878cb4a8 | light foreign load |
 | `StressTests.BigField_FullLoopedBars_TickUnderCeiling` | the first two | 1.347 / 2.651 / 4.277 | 2026-12-31, 05a03410 | noisy |
 | `StressTests.BigField_Archers_TickUnderCeiling` | the first two | 1.472 / 3.015 / 4.893 (once 11.302); arrows in the air after 320 of 600 ticks; 843 requests closing 39 018 cells | 2026-12-31, 05a03410 | as above |
 | `StressTests.BigField_EveryoneInAStance_TickUnderCeiling` | the first two | 1.254 / 2.503 / 4.037 | 2026-12-31, 05a03410 | as above |
@@ -230,8 +231,8 @@ All on Yura's PC, the EditMode harness, ms per tick as average / p99 / worst; tw
 | `StressTests.BigField_ZonesRoundObstacles_TickUnderCeiling` | the first two | 3.612 / 12.134 / 17.147; in noise up to 21.560 (red) | 2027-01-02, cc89dbc6 | quiet |
 | `StressTests.BigField_PathSearchesPerTick_Printed` | `LongOrderTicks` (arrival of the long orders) | 1.386 to 1.916 average, worst 7.235 to 9.326, run system by system; 3.02 requests a tick; the long orders arrive in 1014 to 1136 ticks | 2026-12-31, 05a03410 | as above |
 | `StressTests.BigField_StanceAgainstPlain_BySystem_Printed` | printed | plain 1.554 / 3.345 / 8.982, 1812 requests closing 40 496 cells; stance 1.598 / 3.577 / 7.993, 1737 closing 39 385 | 2026-12-31, 05a03410 | as above |
-| `StandCrowdTests.MoreAskersThanCells_Printed` | printed (asserts only the stand searches' share) | average at a wall 13.568 and 13.419, over a stream 7.857 and 7.577; worst ticks 32 to 36 | 2026-12-25, fd695254 | 48 characters and 48 enemies with bows; two `L2.bin` open |
-| `StandCrowdTests.GroupOrderedAcross_TickUnderCeiling` | `TickCeilingMs` 10 (average) | across a stream 0.9 average, worst 8.421; no way 2.4 average, worst 6.535; later no way worst 42.910 and, second run, 4.990 | 2026-12-25, c91141a3 | 12 ordered in one tick |
+| `StandCrowdTests.MoreAskersThanCells_Printed` | printed | average at a wall 13.57 and 13.42, over a stream 7.86 and 7.58; worst ticks 32 to 36 | 2026-12-25, fd695254 | 48 characters, 48 enemies with bows; in noise |
+| `StandCrowdTests.GroupOrderedAcross_TickUnderCeiling` | `TickCeilingMs` 10 (average) | across a stream 0.9 average, worst 8.42; no way 2.4 average, worst 6.54; later no way worst 42.91 and 4.99 | 2026-12-25, c91141a3 | 12 ordered in one tick |
 
 **What it means for later work:**
 - `BigField_ZonesRoundObstacles` is nearest `BigFieldWorstTickCeilingMs` (20). The ticks everything falls on close 27 877, 27 748, 32 084, 32 131, 32 840 and 32 818 cells: compare a red run's cells with these, not only its time.

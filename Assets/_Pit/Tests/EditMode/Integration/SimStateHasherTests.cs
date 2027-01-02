@@ -112,6 +112,23 @@ namespace Pit.Tests.Integration
         }
 
         [Test]
+        public void Summoning_ChangesHash()
+        {
+            using var sim = new SimTestWorld(new PackContent().Add(new TestContent().Create()), decisions: false, ticks: 1);
+            var entities = sim.EntityManager;
+            var leader = sim.SpawnEnemy(PackContent.Leader, "arena", new float2(5.5f, 5.5f));
+
+            AssertChangesHash(sim, "how often it called", () => entities.SetComponentData(leader, new SummonState { Used = 1 }));
+            var request = entities.CreateEntity();
+            AssertChangesHash(sim, "a call that waits", () => entities.AddComponentData(request, new SummonRequest { Caller = leader, Count = 1 }));
+            AssertChangesHash(sim, "how many", () => entities.SetComponentData(request, new SummonRequest { Caller = leader, Count = 2 }));
+            AssertChangesHash(sim, "whom", () => entities.SetComponentData(request, new SummonRequest { Caller = leader, Count = 2, EnemyId = new ContentId(PackContent.Wolf) }));
+            AssertChangesHash(sim, "how near", () => entities.SetComponentData(request, new SummonRequest { Caller = leader, Count = 2, EnemyId = new ContentId(PackContent.Wolf), MinDistance = 1f }));
+            AssertChangesHash(sim, "how far", () => entities.SetComponentData(request, new SummonRequest { Caller = leader, Count = 2, EnemyId = new ContentId(PackContent.Wolf), MinDistance = 1f, MaxDistance = 2f }));
+            AssertChangesHash(sim, "who", () => entities.SetComponentData(request, new SummonRequest { Count = 2, EnemyId = new ContentId(PackContent.Wolf) }));
+        }
+
+        [Test]
         public void OpenedLocation_ChangesHash()
         {
             using var sim = new SimTestWorld(ticks: 1, startLocation: "arena");

@@ -11,6 +11,8 @@ namespace Pit.Sim.Content
         public HashSet<ContentId> Enemies = new HashSet<ContentId>();
         /// <summary>Enemies of BodyRadius ContentBlobBuilder.MaxNarrowBodyRadius or more.</summary>
         public HashSet<ContentId> WideEnemies = new HashSet<ContentId>();
+        /// <summary>Enemies with a skill that calls others (SkillDefinition.Summon).</summary>
+        public HashSet<ContentId> SummoningEnemies = new HashSet<ContentId>();
         public HashSet<ContentId> Items = new HashSet<ContentId>();
         public HashSet<ContentId> LootTables = new HashSet<ContentId>();
         public HashSet<ContentId> Locations = new HashSet<ContentId>();

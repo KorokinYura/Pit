@@ -164,6 +164,23 @@ namespace Pit.Sim.Content
         public string? Effect;
         /// <summary>0…1000; 1000 with a buff or a stun, which always land.</summary>
         public int EffectChancePermille = 1000;
+        /// <summary>
+        /// Only for an enemy's skill at one enemy, never its basic attack: with a target to fight, the enemy uses it on the farthest
+        /// character it covers (EnemyDecisionSystem).
+        /// </summary>
+        public bool PicksFarthest;
+        /// <summary>
+        /// The enemy it calls, <see cref="SummonCount"/> of them each time its user's health falls to one of the
+        /// <see cref="HealthTriggers"/>; the three only together, on an enemy's Self skill that does nothing else. Null for none.
+        /// </summary>
+        public string? Summon;
+        /// <summary>1…ContentBlobBuilder.MaxSummonCount with a <see cref="Summon"/>, else 0.</summary>
+        public int SummonCount;
+        /// <summary>The nearest and the farthest the called ones appear, in tiles from its user's center to a cell's; 0 ≤ nearest ≤ farthest, farthest above 0 with a <see cref="Summon"/>, both 0 without one.</summary>
+        public float SummonMinDistance;
+        public float SummonMaxDistance;
+        /// <summary>Percents of the user's maximum health, 1…99, falling; at most ContentBlobBuilder.MaxHealthTriggers, and none without a <see cref="Summon"/>.</summary>
+        public List<int> HealthTriggers = new List<int>();
         /// <summary>Percent of each target's MaxHp restored at once (0…100); adds to <see cref="HealAmount"/> and <see cref="HealMagicPercent"/>.</summary>
         public int HealPercent;
         /// <summary>HP restored to each target at once (≥ 0); adds to <see cref="HealPercent"/> and <see cref="HealMagicPercent"/>.</summary>

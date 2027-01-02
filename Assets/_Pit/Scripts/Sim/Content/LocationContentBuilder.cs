@@ -257,6 +257,11 @@ namespace Pit.Sim.Content
                 throw new ArgumentException($"{name} spawns '{zone.Enemy}', which is not a known enemy.");
             }
 
+            if (ids.SummoningEnemies.Contains(enemyId) && !isBossLocation)
+            {
+                throw new ArgumentException($"{name} spawns '{zone.Enemy}', which calls others; it may stand only in a boss location, where the end of the run clears them away.");
+            }
+
             var cells = new List<int2>(new HashSet<int2>(zone.Cells));
             cells.Sort((a, b) => a.y != b.y ? a.y.CompareTo(b.y) : a.x.CompareTo(b.x));
             if (cells.Count == 0)

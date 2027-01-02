@@ -278,6 +278,23 @@ namespace Pit.Tests.Authoring
         }
 
         [Test]
+        public void Convert_SkillThatPicksFarthest_AndOneThatSummons()
+        {
+            var leap = Create<SkillAsset>("leap");
+            leap.PicksFarthest = true;
+            var howl = Create<SkillAsset>("howl");
+            (howl.SummonMinDistance, howl.SummonMaxDistance) = (6f, 10f);
+            (howl.Summon, howl.SummonCount, howl.HealthTriggers) = (Create<EnemyAsset>("wolf"), 4, new List<int> { 70, 35 });
+
+            var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { leap, howl });
+
+            Assert.That((content.Skills[0].PicksFarthest, content.Skills[0].Summon, content.Skills[0].SummonCount, content.Skills[0].HealthTriggers.Count), Is.EqualTo((true, (string?)null, 0, 0)));
+            Assert.That((content.Skills[1].PicksFarthest, content.Skills[1].Summon, content.Skills[1].SummonCount), Is.EqualTo((false, "wolf", 4)));
+            Assert.That((content.Skills[1].SummonMinDistance, content.Skills[1].SummonMaxDistance), Is.EqualTo((6f, 10f)));
+            Assert.That(content.Skills[1].HealthTriggers, Is.EqualTo(new[] { 70, 35 }));
+        }
+
+        [Test]
         public void Convert_SkillChargeSpeed()
         {
             var charge = Create<SkillAsset>("charge");
