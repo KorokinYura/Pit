@@ -25,7 +25,7 @@ MonoBehaviour:
   Weapon: 0
   BasicAttack: {fileID: 0}
   AttackSpeed: 0
-  Armor: 1
+  Armor: 0
   Rank: 0
   Modifiers:
   - Stat: 20

@@ -621,7 +621,7 @@ namespace Pit.Tests.Content
             var weapons = _steps.SelectMany(step => step.Zip(_stepKinds, (key, type) => (Key: key, Type: type))).Concat(rankOne);
             var armor = new (string Key, ArmorType Type)[]
             {
-                ("cloth_hood", ArmorType.Robe), ("cloth_armor", ArmorType.Robe), ("cloth_gloves", ArmorType.Robe), ("cloth_boots", ArmorType.Robe),
+                ("cloth_hood", ArmorType.Robe), ("cloth_armor", ArmorType.Robe), ("cloth_gloves", ArmorType.None), ("cloth_boots", ArmorType.None),
                 ("leather_cap", ArmorType.Light), ("leather_armor", ArmorType.Light), ("iron_helmet", ArmorType.Heavy), ("iron_armor", ArmorType.Heavy), ("battered_cuirass", ArmorType.Heavy),
             };
 
@@ -644,9 +644,9 @@ namespace Pit.Tests.Content
             {
                 ref var item = ref content.Items[i];
                 bool isWeapon = fit.HasWeaponType(item.Equipment);
-                bool isArmorPiece = fit.HasArmorType(item.Equipment);
                 Assert.That(item.Weapon != WeaponType.None, Is.EqualTo(isWeapon), $"{item.Key}: a weapon type on every weapon and shield only");
-                Assert.That(item.Armor != ArmorType.None, Is.EqualTo(isArmorPiece), $"{item.Key}: an armor type on every helmet, armor, gloves and boots only");
+                Assert.That(item.Armor != ArmorType.None || !fit.NeedsArmorType(item.Equipment), Is.True, $"{item.Key}: an armor type on every helmet and armor");
+                Assert.That(item.Armor == ArmorType.None || fit.HasArmorType(item.Equipment), Is.True, $"{item.Key}: an armor type on a helmet, armor, gloves and boots only");
                 if (isWeapon)
                 {
                     Assert.That(fit.EquipmentTypeOf(item.Weapon), Is.EqualTo(item.Equipment), $"{item.Key}: its type decides its hands");

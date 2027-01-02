@@ -728,7 +728,7 @@ namespace Pit.Sim.Content
         public ContentId BasicAttackSkillId;
         /// <summary>Percent, 100 = as the holder's own; above 0 on every weapon (its base of both attacks is in <see cref="Modifiers"/>), 0 on a shield and anything else.</summary>
         public int AttackSpeed;
-        /// <summary>One type on a helmet, an armor, gloves or boots; None on anything else.</summary>
+        /// <summary>One type on a helmet or an armor, one or None (for any armor) on gloves and boots; None on anything else.</summary>
         public ArmorType Armor;
         public int Rank;
         /// <summary>Tagged with <see cref="StatModifier.SourceItemId"/> = <see cref="Id"/>.</summary>

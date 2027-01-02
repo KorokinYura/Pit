@@ -3323,9 +3323,9 @@ namespace Pit.Tests.Content
             }
         }
 
-        /// <summary>The helmet, the armor, the gloves and the boots each need an armor type (Yura, 2026-12-20).</summary>
+        /// <summary>The helmet and the armor each need an armor type (Yura, 2026-12-20).</summary>
         [Test]
-        public void Build_ArmorPieceWithoutArmorType_Throws()
+        public void Build_HelmetOrArmorWithoutArmorType_Throws()
         {
             foreach (var key in new[] { "leather_cap", "cloth_armor", "iron_helmet" })
             {
@@ -3333,13 +3333,19 @@ namespace Pit.Tests.Content
                 Item(definitions, key).Armor = ArmorType.None;
                 AssertItemThrows(definitions, key);
             }
+        }
 
-            foreach (var type in new[] { EquipmentType.Gloves, EquipmentType.Boots })
-            {
-                var definitions = new TestContent().Create();
-                definitions.Items.Add(new ItemDefinition { Key = "bare_piece", Kind = ItemKind.Equipment, MaxStack = 1, Equipment = type, Price = 100 });
-                AssertItemThrows(definitions, "bare_piece");
-            }
+        /// <summary>Gloves and boots may go with any armor (Yura): without a type, or with one as any armor piece.</summary>
+        [Test]
+        public void Build_GlovesAndBoots_WithATypeOrWithout([Values(EquipmentType.Gloves, EquipmentType.Boots)] EquipmentType equipment, [Values] ArmorType armor)
+        {
+            var definitions = new TestContent().Create();
+            definitions.Items.Add(new ItemDefinition { Key = "piece", Kind = ItemKind.Equipment, MaxStack = 1, Equipment = equipment, Armor = armor, Price = 100 });
+
+            using var blob = new ContentBlobBuilder().Build(definitions);
+
+            ref var content = ref blob.Value;
+            Assert.That(content.Items[content.FindItem(new ContentId("piece"))].Armor, Is.EqualTo(armor));
         }
 
         /// <summary>An item holds one type; several bits (a skill's "any of these") or an unknown bit are refused.</summary>

@@ -17,10 +17,10 @@ namespace Pit.Tests.Support
     /// <summary>
     /// The interface's shared parts with a rare one-handed sword (+6 attack, +1 attack and +2 health an upgrade, up to 10), a
     /// common ring (+10% attack, 5 permille of basic crit chance), another (+10 and +10% attack speed), a potion, a scroll and
-    /// a trophy (the rat tail), the four robe pieces of the cloth set (two steps: 2 pieces defense +1, 4 pieces magic defense
-    /// +1 and health +10), a light leather cap of no set and a short bow with its shot; and the test content's healing and
-    /// rage potions, over a world of the test content with the cloth set (<see cref="ClothSetContent"/>) and the bows
-    /// (<see cref="BowContent"/>).
+    /// a trophy (the rat tail), the four pieces of the cloth set (a robe hood and armor, gloves and boots for any armor; two
+    /// steps: 2 pieces defense +1, 4 pieces magic defense +1 and health +10), a light leather cap of no set and a short bow
+    /// with its shot; and the test content's healing and rage potions, over a world of the test content with the cloth set
+    /// (<see cref="ClothSetContent"/>) and the bows (<see cref="BowContent"/>).
     /// </summary>
     public sealed class ItemStage : IDisposable
     {
@@ -61,13 +61,13 @@ namespace Pit.Tests.Support
                 set.name = "cloth_set";
                 set.DisplayName = "Cloth set";
                 // The keys of the test content's cloth set, so a hero of the stage's world wears them.
-                set.Items.Add(CreatePiece(catalog, "cloth_hood", "Cloth hood", EquipmentType.Helmet));
-                var armor = CreatePiece(catalog, "cloth_armor", "Cloth armor", EquipmentType.Armor);
+                set.Items.Add(CreatePiece(catalog, "cloth_hood", "Cloth hood", EquipmentType.Helmet, ArmorType.Robe));
+                var armor = CreatePiece(catalog, "cloth_armor", "Cloth armor", EquipmentType.Armor, ArmorType.Robe);
                 armor.Modifiers.Add(new StatModifierEntry { Stat = StatType.Defense, Flat = 1 });
                 armor.Modifiers.Add(new StatModifierEntry { Stat = StatType.MaxHp, Flat = 5 });
                 set.Items.Add(armor);
-                set.Items.Add(CreatePiece(catalog, "cloth_gloves", "Cloth gloves", EquipmentType.Gloves));
-                set.Items.Add(CreatePiece(catalog, "cloth_boots", "Cloth boots", EquipmentType.Boots));
+                set.Items.Add(CreatePiece(catalog, "cloth_gloves", "Cloth gloves", EquipmentType.Gloves, ArmorType.None));
+                set.Items.Add(CreatePiece(catalog, "cloth_boots", "Cloth boots", EquipmentType.Boots, ArmorType.None));
                 set.Steps.Add(new SetStepEntry { Pieces = 2, Modifiers = { new StatModifierEntry { Stat = StatType.Defense, Flat = 1 } } });
                 set.Steps.Add(new SetStepEntry
                 {
@@ -216,11 +216,11 @@ namespace Pit.Tests.Support
             };
         }
 
-        private ItemAsset CreatePiece(ContentCatalog catalog, string key, string name, EquipmentType equipment)
+        private ItemAsset CreatePiece(ContentCatalog catalog, string key, string name, EquipmentType equipment, ArmorType armor)
         {
             var piece = Create(catalog, key, name, ItemKind.Equipment);
             piece.Equipment = equipment;
-            piece.Armor = ArmorType.Robe;
+            piece.Armor = armor;
             return piece;
         }
 

@@ -629,6 +629,9 @@ namespace Pit.Tests.UI
                 ("cloth_armor", EquipmentType.Armor, WeaponType.None, ArmorType.Robe, "Robe armor · Rank 0"),
                 ("cloth_armor", EquipmentType.Armor, WeaponType.None, ArmorType.Heavy, "Heavy armor · Rank 0"),
                 ("cloth_gloves", EquipmentType.Gloves, WeaponType.None, ArmorType.Robe, "Robe gloves · Rank 0"),
+                ("cloth_gloves", EquipmentType.Gloves, WeaponType.None, ArmorType.None, "Gloves for any armor · Rank 0"),
+                ("cloth_boots", EquipmentType.Boots, WeaponType.None, ArmorType.None, "Boots for any armor · Rank 0"),
+                ("cloth_armor", EquipmentType.Cloak, WeaponType.None, ArmorType.None, "Cloak · Rank 0"),
                 ("plain_ring", EquipmentType.Ring, WeaponType.None, ArmorType.None, "Ring"),
                 ("potion", EquipmentType.None, WeaponType.None, ArmorType.None, "Consumable"),
             };

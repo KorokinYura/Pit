@@ -36,7 +36,7 @@ namespace Pit.ContentAssets
         [Min(0)]
         [Tooltip("A weapon's attack speed in percent, 100 = as its holder's own; it multiplies the holder's. Above 0 on every weapon, which needs a flat Attack and MagicAttack above 0 among its Modifiers too: they are its holder's base attacks. 0 on a shield and anything else.")]
         public int AttackSpeed;
-        [Tooltip("A helmet's, armor's, gloves' or boots' type, exactly one. None on anything else.")]
+        [Tooltip("A helmet's or armor's type, exactly one. Gloves and boots may have one; None: they go with any armor. None on anything else.")]
         public ArmorType Armor;
         [Min(0)]
         public int Rank;

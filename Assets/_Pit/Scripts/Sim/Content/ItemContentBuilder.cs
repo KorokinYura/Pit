@@ -277,8 +277,8 @@ namespace Pit.Sim.Content
 
         /// <summary>
         /// An item holds at most one type, of a known value. A weapon or a shield needs a weapon type, and its authored
-        /// equipment type must be the one the weapon type takes (the type decides the hands); nothing else has one. A helmet,
-        /// an armor, gloves and boots need an armor type; nothing else has one.
+        /// equipment type must be the one the weapon type takes (the type decides the hands); nothing else has one. A helmet
+        /// and an armor need an armor type, gloves and boots may have one; nothing else has one.
         /// </summary>
         private void ValidateItemTypes(ItemDefinition definition)
         {
@@ -293,9 +293,9 @@ namespace Pit.Sim.Content
                 throw new ArgumentOutOfRangeException(nameof(definition), $"Item '{definition.Key}' is {definition.Equipment} with weapon type {definition.Weapon}; a weapon or a shield needs the weapon type that takes its hands ({definition.Weapon} takes {fit.EquipmentTypeOf(definition.Weapon)}), other items none.");
             }
 
-            if ((definition.Armor != ArmorType.None) != fit.HasArmorType(definition.Equipment))
+            if (definition.Armor == ArmorType.None ? fit.NeedsArmorType(definition.Equipment) : !fit.HasArmorType(definition.Equipment))
             {
-                throw new ArgumentOutOfRangeException(nameof(definition), $"Item '{definition.Key}' is {definition.Equipment} with armor type {definition.Armor}; a helmet, an armor, gloves and boots need one, other items none.");
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Item '{definition.Key}' is {definition.Equipment} with armor type {definition.Armor}; a helmet and an armor need one, gloves and boots may have one, other items none.");
             }
         }
 

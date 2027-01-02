@@ -306,6 +306,15 @@ namespace Pit.Tests.UI
             Assert.That(Tooltip.Description.gameObject.activeSelf, Is.False, "no set, no stats");
         }
 
+        /// <summary>Gloves and boots of no armor type go with any armor (Yura), and the corner says so.</summary>
+        [Test]
+        public void Tooltip_GlovesAndBootsWithoutAType_AnyArmor([Values("cloth_gloves", "cloth_boots")] string key)
+        {
+            Show(new ShownItem(new ContentId(key), place: ItemPlace.Inventory));
+
+            Assert.That(Tooltip.Type.text, Is.EqualTo("Any armor"));
+        }
+
         /// <summary>A stash item's set line counts the selected character's pieces, and follows them while it shows.</summary>
         [Test]
         public void Tooltip_StashItem_FollowsSelectedCharactersPieces()

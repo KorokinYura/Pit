@@ -137,9 +137,12 @@ namespace Pit.Tests.Items
             }
         }
 
-        /// <summary>Weapons and shields carry a weapon type; the helmet, the armor, the gloves and the boots an armor type; nothing else either.</summary>
+        /// <summary>
+        /// Weapons and shields carry a weapon type; the helmet and the armor need an armor type, the gloves and the boots may
+        /// have one; nothing else carries either.
+        /// </summary>
         [Test]
-        public void HasWeaponTypeAndHasArmorType_ByEquipmentType()
+        public void WeaponAndArmorTypes_ByEquipmentType()
         {
             var fit = default(EquipmentFit);
             var weapons = new[] { EquipmentType.OneHandedWeapon, EquipmentType.TwoHandedWeapon, EquipmentType.Shield };
@@ -148,6 +151,7 @@ namespace Pit.Tests.Items
             {
                 Assert.That(fit.HasWeaponType(type), Is.EqualTo(weapons.Contains(type)), $"{type}: weapon type");
                 Assert.That(fit.HasArmorType(type), Is.EqualTo(armor.Contains(type)), $"{type}: armor type");
+                Assert.That(fit.NeedsArmorType(type), Is.EqualTo(type is EquipmentType.Helmet or EquipmentType.Armor), $"{type}: never without one");
             }
         }
 
@@ -493,7 +497,7 @@ namespace Pit.Tests.Items
         }
 
         /// <summary>
-        /// The test content with the cloth set as shipped (four robe pieces; 2 pieces: Defense +1; 4 pieces: MagicDefense +1
+        /// The test content with the cloth set as shipped (four pieces; 2 pieces: Defense +1; 4 pieces: MagicDefense +1
         /// and MaxHp +10) and a test-built iron set of the iron helmet and a heavy armor without stats (2 pieces: Attack +2).
         /// </summary>
         private ContentDefinitions WithSets()

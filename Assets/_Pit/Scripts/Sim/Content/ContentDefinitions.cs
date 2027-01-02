@@ -432,7 +432,7 @@ namespace Pit.Sim.Content
         public string? BasicAttackSkill;
         /// <summary>Percent; above 0 on every weapon, which needs a flat Attack and MagicAttack above 0 too, and 0 on a shield and anything else.</summary>
         public int AttackSpeed;
-        /// <summary>One type, required on a helmet, an armor, gloves or boots and only there.</summary>
+        /// <summary>One type, required on a helmet or an armor; gloves and boots may have one (None: for any armor), other items none.</summary>
         public ArmorType Armor;
         /// <summary>0 is the starting rank; higher ranks exist only for main-slot equipment and scrolls.</summary>
         public int Rank;

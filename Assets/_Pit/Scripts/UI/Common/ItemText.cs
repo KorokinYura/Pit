@@ -22,6 +22,7 @@ namespace Pit.UI.Common
         private const string PartStart = " <nobr>· ";
         private const string PartEnd = "</nobr>";
         private const string EndColor = ColorTag.End;
+        private const string AnyArmor = "any armor";
 
         private readonly ContentAssetIndex _assets;
         private readonly UiConfig _config;
@@ -74,7 +75,7 @@ namespace Pit.UI.Common
 
         /// <summary>
         /// What the hover tooltip's name line says at its right (the card shows none), made once per item: a weapon's family ("Sword", "Bow"), an armor piece's
-        /// type ("Robe", "Light", "Heavy"); empty for anything else, a recipe too: its name starts with the word.
+        /// type ("Robe", "Light", "Heavy"; "Any armor" for gloves and boots without one); empty for anything else, a recipe too: its name starts with the word.
         /// </summary>
         public string TypeOf(ContentId id)
         {
@@ -88,6 +89,10 @@ namespace Pit.UI.Common
             {
                 default(GearNames).AppendFamily(_line, asset.Weapon);
                 default(GearNames).AppendArmors(_line, asset.Armor);
+                if (IsForAnyArmor(asset))
+                {
+                    _line.Append(AnyArmor);
+                }
             }
 
             if (_line.Length > 0)
@@ -476,7 +481,7 @@ namespace Pit.UI.Common
             AddLine(text, Markup.Hint).Append(hint).Append(EndColor);
         }
 
-        /// <summary>What the item is: a weapon's type ("one-handed sword"), an armor piece's type and slot ("light helmet"), else its kind.</summary>
+        /// <summary>What the item is: a weapon's type ("one-handed sword"), an armor piece's type and slot ("light helmet", "gloves for any armor"), else its kind.</summary>
         private void AppendKind(StringBuilder text, ItemAsset asset)
         {
             if (asset.Kind != ItemKind.Equipment)
@@ -487,6 +492,10 @@ namespace Pit.UI.Common
             {
                 default(GearNames).AppendWeapon(text, asset.Weapon);
             }
+            else if (IsForAnyArmor(asset))
+            {
+                text.Append(WordsFor(asset.Equipment)).Append(" for ").Append(AnyArmor);
+            }
             else if (asset.Armor != ArmorType.None && asset.Equipment is EquipmentType.Helmet or EquipmentType.Armor or EquipmentType.Gloves or EquipmentType.Boots)
             {
                 default(GearNames).AppendArmors(text, asset.Armor).Append(' ').Append(WordsFor(asset.Equipment));
@@ -495,6 +504,12 @@ namespace Pit.UI.Common
             {
                 text.Append(WordsFor(asset.Equipment));
             }
+        }
+
+        /// <summary>Gloves and boots without an armor type: the bake lets no other armor piece go without one.</summary>
+        private bool IsForAnyArmor(ItemAsset asset)
+        {
+            return asset.Armor == ArmorType.None && default(EquipmentFit).HasArmorType(asset.Equipment);
         }
 
         private string WordsFor(ItemKind kind)

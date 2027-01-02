@@ -4,8 +4,8 @@ using Pit.Sim.Stats;
 namespace Pit.Tests.Support
 {
     /// <summary>
-    /// Test content plus the shipped cloth set's stand-in (Plan 06 M2): the robe gloves and boots beside the test content's
-    /// hood and armor, and cloth_set of the four, 2 pieces Defense +1, 4 pieces MagicDefense +1 and MaxHp +10.
+    /// Test content plus the shipped cloth set's stand-in (Plan 06 M2): the gloves and boots for any armor beside the test
+    /// content's hood and armor, and cloth_set of the four, 2 pieces Defense +1, 4 pieces MagicDefense +1 and MaxHp +10.
     /// </summary>
     public sealed class ClothSetContent
     {
@@ -23,7 +23,7 @@ namespace Pit.Tests.Support
             {
                 content.Items.Add(new ItemDefinition
                 {
-                    Key = key, Kind = ItemKind.Equipment, MaxStack = 1, Equipment = type, Armor = ArmorType.Robe, Price = 200,
+                    Key = key, Kind = ItemKind.Equipment, MaxStack = 1, Equipment = type, Price = 200,
                     Modifiers = { new StatModifier { Stat = StatType.Defense, Flat = 1 } },
                 });
             }
