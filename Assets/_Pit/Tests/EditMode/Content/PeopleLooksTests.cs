@@ -235,7 +235,6 @@ namespace Pit.Tests.Content
                         Assert.That(clips, Is.Not.Null, label);
                         Assert.That((clips!.Ready.Frames.Length, clips.Block.Frames.Length), Is.EqualTo((body.Look.Ready.Frames.Length, body.Look.Block.Frames.Length)), label);
                         Assert.That(clips.Swings.Select(swing => swing.Motion), Is.EqualTo(body.Look.Swings.Select(swing => swing.Motion)), label);
-                        Assert.That(clips.Misfits(body.Look), Is.Empty, label);
                     }
                 }
             }

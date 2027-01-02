@@ -76,12 +76,13 @@ namespace Pit.UI.Common
             }
         }
 
+        // Out of how many can be worn at once: a set may have several pieces for a slot.
         private void AppendHeader(StringBuilder text, ContentId set, in WornSets worn)
         {
             var number = default(NumberText);
             default(RawText).Append(text, _assets.SetName(set)).Append(" (");
             number.AppendWhole(text, worn.CountOf(set)).Append('/');
-            number.AppendWhole(text, _facts.SetPieces(set).Count).Append(')');
+            number.AppendWhole(text, _facts.MostWornOf(set)).Append(')');
         }
 
         private StringBuilder NewLine(StringBuilder text)

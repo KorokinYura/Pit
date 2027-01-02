@@ -30,6 +30,9 @@ MonoBehaviour:
       Percent: 0
   - Pieces: 4
     Modifiers:
+    - Stat: 20
+      Flat: 9
+      Percent: 0
     - Stat: 140
       Flat: 11
       Percent: 0

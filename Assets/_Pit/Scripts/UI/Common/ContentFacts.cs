@@ -63,6 +63,7 @@ namespace Pit.UI.Common
         // The sets' membership, from the blob as their counts and steps are: each set item's set, each set's items.
         private readonly Dictionary<ContentId, ContentId> _setOfItems = new Dictionary<ContentId, ContentId>();
         private readonly Dictionary<ContentId, ContentId[]> _setPieces = new Dictionary<ContentId, ContentId[]>();
+        private readonly Dictionary<ContentId, int> _mostWorn = new Dictionary<ContentId, int>();
         // Only the skills that need a type.
         private readonly Dictionary<ContentId, Needs> _needs = new Dictionary<ContentId, Needs>();
         private readonly Dictionary<StatType, StatLine> _stats = new Dictionary<StatType, StatLine>();
@@ -251,6 +252,9 @@ namespace Pit.UI.Common
             return _setPieces.TryGetValue(set, out var pieces) ? pieces : System.Array.Empty<ContentId>();
         }
 
+        /// <summary>How many of a set's pieces can be worn at once (<see cref="SetBlob.MostWorn"/>); 0 for an unknown set.</summary>
+        public int MostWornOf(ContentId set) => _mostWorn.GetValueOrDefault(set);
+
         /// <param name="own">The text with the skill's own values, said while the content is missing.</param>
         private string UsersSkill(ContentId skill, int level, bool lacksMana, int shotRange, SkillBonus bonus, string own)
         {
@@ -338,6 +342,7 @@ namespace Pit.UI.Common
             _setSteps.Clear();
             _setOfItems.Clear();
             _setPieces.Clear();
+            _mostWorn.Clear();
             _needs.Clear();
             // First: the skills' effect lines read them.
             for (int i = 0; i < blob.Effects.Length; i++)
@@ -386,6 +391,7 @@ namespace Pit.UI.Common
                 ref var set = ref blob.Sets[i];
                 _setSteps[set.Id] = StepsOf(ref set);
                 _setPieces[set.Id] = set.ItemIds.ToArray();
+                _mostWorn[set.Id] = set.MostWorn;
             }
         }
 

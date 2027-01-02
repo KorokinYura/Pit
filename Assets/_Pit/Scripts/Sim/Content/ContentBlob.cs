@@ -779,6 +779,8 @@ namespace Pit.Sim.Content
         /// <summary>The definition key, for display and debugging; no rule reads it.</summary>
         public FixedString64Bytes Key;
         public BlobArray<ContentId> ItemIds;
+        /// <summary>How many of its items can be worn at once: one an equipment slot they take.</summary>
+        public int MostWorn;
         public BlobArray<SetStepBlob> Steps;
 
         ContentId IContentEntry.Id => Id;
@@ -786,7 +788,7 @@ namespace Pit.Sim.Content
 
     public struct SetStepBlob
     {
-        /// <summary>The set items worn from which the step counts: 1 to the set's item count.</summary>
+        /// <summary>The set items worn from which the step counts: 1 to the set's <see cref="SetBlob.MostWorn"/>.</summary>
         public int Pieces;
         /// <summary>Tagged with <see cref="StatModifier.SourceSetId"/> = the set's id.</summary>
         public BlobArray<StatModifier> Modifiers;

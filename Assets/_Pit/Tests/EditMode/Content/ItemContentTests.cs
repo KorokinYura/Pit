@@ -1357,52 +1357,23 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>
-        /// The first armor set (Plan 06 M2 Task 5, Yura's answer 9): cloth_set of the four cloth pieces, a 2-piece and a
-        /// 4-piece step, each giving something and the 4-piece one more (the numbers are placeholders Yura tunes, so only
-        /// their relations are pinned).
-        /// </summary>
-        [Test]
-        public void ShippedClothSet_FourClothPieces_TwoAndFourPieceSteps()
-        {
-            using var blob = BuildShipped();
-            ref var content = ref blob.Value;
-            var id = new ContentId("cloth_set");
-            int index = content.FindSet(id);
-            Assert.That(index, Is.GreaterThanOrEqualTo(0), "cloth_set ships");
-            ref var set = ref content.Sets[index];
-            var pieces = new[] { "cloth_hood", "cloth_armor", "cloth_gloves", "cloth_boots" };
-            Assert.That(set.ItemIds.Length, Is.EqualTo(pieces.Length));
-            for (int i = 0; i < pieces.Length; i++)
-            {
-                Assert.That(set.ItemIds[i], Is.EqualTo(new ContentId(pieces[i])), pieces[i]);
-            }
-
-            Assert.That(set.Steps.Length, Is.EqualTo(2));
-            Assert.That(set.Steps[0].Pieces, Is.EqualTo(2));
-            Assert.That(set.Steps[1].Pieces, Is.EqualTo(4));
-            Assert.That(PositiveModifiers(ref set.Steps[0]), Is.GreaterThan(0), "the 2-piece step gives something");
-            Assert.That(PositiveModifiers(ref set.Steps[1]), Is.GreaterThan(0), "the 4-piece step gives something");
-            Assert.That(Total(ref set.Steps[1]), Is.GreaterThan(Total(ref set.Steps[0])), "the 4-piece step gives more than the 2-piece one");
-        }
-
-        /// <summary>
         /// One set a step: cloth_set of its robe, and for each later step one of all its pieces but the cloak, whatever their type, with a bonus
-        /// for two and for four of them that grows with the step (placeholders).
+        /// for two and for four of them that grows with the step (placeholders); in the later steps the one for four gives defense too.
         /// </summary>
         [Test]
         public void ShippedArmorSets_OneAStep_GrowingBonuses()
         {
             using var blob = BuildShipped();
             ref var content = ref blob.Value;
-            var expected = new (string Key, string[] Pieces, int Defense, int MagicDefense, int MaxHp)[]
+            var expected = new (string Key, string[] Pieces, int Defense, int WholeDefense, int MagicDefense, int MaxHp)[]
             {
-                ("cloth_set", new[] { "cloth_hood", "cloth_armor", "cloth_gloves", "cloth_boots" }, 10, 10, 10),
-                ("militia_set", _armorSteps[1].Where(key => key != "militia_cloak").ToArray(), 11, 11, 12),
-                ("greywatch_set", _armorSteps[2].Where(key => key != "greywatch_cloak").ToArray(), 12, 12, 15),
+                ("cloth_set", new[] { "cloth_hood", "cloth_armor", "cloth_gloves", "cloth_boots" }, 10, 0, 10, 10),
+                ("militia_set", _armorSteps[1].Where(key => key != "militia_cloak").ToArray(), 11, 9, 11, 12),
+                ("greywatch_set", _armorSteps[2].Where(key => key != "greywatch_cloak").ToArray(), 12, 10, 12, 15),
             };
 
             Assert.That(content.Sets.Length, Is.EqualTo(expected.Length));
-            foreach (var (key, pieces, defense, magicDefense, maxHp) in expected)
+            foreach (var (key, pieces, defense, wholeDefense, magicDefense, maxHp) in expected)
             {
                 int index = content.FindSet(new ContentId(key));
                 Assert.That(index, Is.GreaterThanOrEqualTo(0), $"{key} ships");
@@ -1411,7 +1382,8 @@ namespace Pit.Tests.Content
                 Assert.That(set.Steps.Length, Is.EqualTo(2), key);
                 Assert.That((set.Steps[0].Pieces, set.Steps[1].Pieces), Is.EqualTo((2, 4)), key);
                 Assert.That(set.Steps[0].Modifiers.ToArray().Select(modifier => (modifier.Stat, modifier.Flat, modifier.Percent)), Is.EqualTo(new[] { (StatType.Defense, defense, 0) }), key);
-                Assert.That(set.Steps[1].Modifiers.ToArray().Select(modifier => (modifier.Stat, modifier.Flat, modifier.Percent)), Is.EqualTo(new[] { (StatType.MagicDefense, magicDefense, 0), (StatType.MaxHp, maxHp, 0) }), key);
+                var whole = new[] { (StatType.Defense, wholeDefense, 0), (StatType.MagicDefense, magicDefense, 0), (StatType.MaxHp, maxHp, 0) }.Where(modifier => modifier.Item2 > 0);
+                Assert.That(set.Steps[1].Modifiers.ToArray().Select(modifier => (modifier.Stat, modifier.Flat, modifier.Percent)), Is.EqualTo(whole), key);
             }
 
             var setOf = expected.SelectMany(set => set.Pieces, (set, piece) => (piece, set.Key)).ToDictionary(pair => pair.piece, pair => new ContentId(pair.Key));
@@ -1423,9 +1395,8 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>
-        /// A whole step of armor, its set's bonuses too, gives more of everything than the step before, and so does a pair of gloves and boots. Gloves and
-        /// boots of an earlier step beside a body armor and a helmet of a later one collect the two-piece bonus of both sets, which is more defense
-        /// than the whole later step has; but they give less magic defense and health, and less of the three together.
+        /// A whole step of armor, its set's bonuses too, gives more defense than any other outfit of the type's pieces of that step and the
+        /// earlier ones, and no less magic defense and health.
         /// </summary>
         [TestCase(ArmorType.Robe)]
         [TestCase(ArmorType.Light)]
@@ -1433,53 +1404,51 @@ namespace Pit.Tests.Content
         public void ShippedArmorSteps_WholeStepWithItsSet_BeatsTheEarlier(ArmorType type)
         {
             using var sim = new SimTestWorld(new ShippedContent().CreateNeutral(), decisions: false);
-            var tops = _armorSteps.Select(step => step.Where((_, kind) => _armorKinds[kind].Type == type).ToArray()).ToArray();
-            var pairs = _armorSteps.Select(step => step.Where((_, kind) => _armorKinds[kind].Equipment is EquipmentType.Gloves or EquipmentType.Boots).ToArray()).ToArray();
+            var hero = sim.Hire("a", "warrior");
+            // A piece a slot, in the same order in every step.
+            var steps = _armorSteps.Select(step => step.Where((_, kind) => _armorKinds[kind].Type == type || _armorKinds[kind].Equipment is EquipmentType.Gloves or EquipmentType.Boots).ToArray()).ToArray();
 
-            for (int step = 1; step < _armorSteps.Length; step++)
+            for (int step = 1; step < steps.Length; step++)
             {
-                var whole = WearPieces(sim, $"whole {step}", tops[step].Concat(pairs[step]));
-                AssertMore(whole, WearPieces(sim, $"before {step}", tops[step - 1].Concat(pairs[step - 1])), $"step {step}");
-
-                // Beside the same body armor and helmet, which are in no set.
-                var bare = new[] { "iron_armor", "iron_helmet" };
-                int dearer = WearPieces(sim, $"dearer {step}", bare.Concat(pairs[step])).Defense;
-                Assert.That(dearer, Is.GreaterThan(WearPieces(sim, $"cheaper {step}", bare.Concat(pairs[step - 1])).Defense), $"the gloves and boots of step {step}");
-
-                for (int earlier = 0; earlier < step; earlier++)
+                var whole = WearPieces(sim, hero, steps[step]);
+                var outfits = new List<string[]> { Array.Empty<string>() };
+                for (int slot = 0; slot < steps[step].Length; slot++)
                 {
-                    var mixed = WearPieces(sim, $"mixed {step} {earlier}", tops[step].Concat(pairs[earlier]));
-                    Assert.That(mixed.MagicDefense, Is.LessThan(whole.MagicDefense), $"step {step} in gloves and boots of step {earlier}");
-                    Assert.That(mixed.MaxHp, Is.LessThan(whole.MaxHp), $"step {step} in gloves and boots of step {earlier}");
-                    Assert.That(mixed.Defense + mixed.MagicDefense + mixed.MaxHp, Is.LessThan(whole.Defense + whole.MagicDefense + whole.MaxHp), $"step {step} in gloves and boots of step {earlier}");
+                    var choices = steps.Take(step + 1).Select(pieces => pieces[slot]).ToArray();
+                    outfits = outfits.SelectMany(_ => choices, (outfit, piece) => outfit.Append(piece).ToArray()).ToList();
+                }
+
+                foreach (var outfit in outfits.Where(outfit => !outfit.SequenceEqual(steps[step])))
+                {
+                    var mixed = WearPieces(sim, hero, outfit);
+                    string than = $"the whole step of {steps[step][0]} and {string.Join(", ", outfit)}";
+                    Assert.That(whole.Defense, Is.GreaterThan(mixed.Defense), $"{than}: defense");
+                    Assert.That(whole.MagicDefense, Is.GreaterThanOrEqualTo(mixed.MagicDefense), $"{than}: magic defense");
+                    Assert.That(whole.MaxHp, Is.GreaterThanOrEqualTo(mixed.MaxHp), $"{than}: health");
                 }
             }
         }
 
-        private void AssertMore(in StatBlock stats, in StatBlock than, string message)
+        /// <summary>The character's stats with the pieces on, each in the slot it fits; its other slots stay as they are.</summary>
+        private StatBlock WearPieces(SimTestWorld sim, Entity character, string[] pieces)
         {
-            Assert.That(stats.Defense, Is.GreaterThan(than.Defense), $"{message}: defense");
-            Assert.That(stats.MagicDefense, Is.GreaterThan(than.MagicDefense), $"{message}: magic defense");
-            Assert.That(stats.MaxHp, Is.GreaterThan(than.MaxHp), $"{message}: health");
-        }
-
-        /// <summary>The stats of a new warrior in the pieces, each in its slot.</summary>
-        private StatBlock WearPieces(SimTestWorld sim, string name, IEnumerable<string> pieces)
-        {
-            var slots = new Dictionary<EquipmentType, EquipmentSlotKind>
-            {
-                [EquipmentType.Armor] = EquipmentSlotKind.Armor, [EquipmentType.Helmet] = EquipmentSlotKind.Helmet, [EquipmentType.Gloves] = EquipmentSlotKind.Gloves, [EquipmentType.Boots] = EquipmentSlotKind.Boots,
-            };
-            var hero = sim.Hire(name, "warrior");
+            ref var content = ref sim.GetSingleton<ContentDatabase>().Blob.Value;
+            var layout = default(EquipmentLayout);
+            var fit = default(EquipmentFit);
             foreach (string piece in pieces)
             {
-                int step = Array.FindIndex(_armorSteps, keys => keys.Contains(piece));
-                var equipment = step >= 0 ? _armorKinds[Array.IndexOf(_armorSteps[step], piece)].Equipment : piece == "iron_armor" ? EquipmentType.Armor : EquipmentType.Helmet;
-                sim.Equip(hero, piece, default(EquipmentLayout).SlotOf(slots[equipment]));
+                var equipment = content.Items[ItemIndex(ref content, piece)].Equipment;
+                int slot = 0;
+                while (!fit.Fits(equipment, layout.KindAt(slot)))
+                {
+                    slot++;
+                }
+
+                sim.Equip(character, piece, slot);
             }
 
             sim.Tick();
-            return sim.EntityManager.StatsInPoints(hero);
+            return sim.EntityManager.StatsInPoints(character);
         }
 
         /// <summary>
@@ -2804,30 +2773,6 @@ namespace Pit.Tests.Content
             }
 
             return flat;
-        }
-
-        /// <summary>How many of a step's modifiers raise their stat (a positive flat or percent part).</summary>
-        private int PositiveModifiers(ref SetStepBlob step)
-        {
-            int count = 0;
-            for (int i = 0; i < step.Modifiers.Length; i++)
-            {
-                count += step.Modifiers[i].Flat > 0 || step.Modifiers[i].Percent > 0 ? 1 : 0;
-            }
-
-            return count;
-        }
-
-        /// <summary>A step's flat and percent parts summed over its modifiers: a rough size to compare steps by.</summary>
-        private int Total(ref SetStepBlob step)
-        {
-            int total = 0;
-            for (int i = 0; i < step.Modifiers.Length; i++)
-            {
-                total += step.Modifiers[i].Flat + step.Modifiers[i].Percent;
-            }
-
-            return total;
         }
 
         /// <summary>

@@ -91,6 +91,7 @@ namespace Pit.Sim.Content
                     slots.Add(items.Find(item => item.Key == definition.Items[n]).Equipment);
                 }
 
+                entry.MostWorn = slots.Count;
                 if (definition.Steps.Count == 0)
                 {
                     throw new ArgumentOutOfRangeException(nameof(definitions), $"Set '{definition.Key}' has no steps; it needs at least one.");
@@ -106,9 +107,9 @@ namespace Pit.Sim.Content
                         throw new ArgumentOutOfRangeException(nameof(definitions), $"Set '{definition.Key}' has a step of {step.Pieces} pieces after one of {previous}; steps need 1 to {definition.Items.Count} pieces, in ascending order.");
                     }
 
-                    if (step.Pieces > slots.Count)
+                    if (step.Pieces > entry.MostWorn)
                     {
-                        throw new ArgumentOutOfRangeException(nameof(definitions), $"Set '{definition.Key}' has a step of {step.Pieces} pieces; its items fill {slots.Count} equipment slots, so at most {slots.Count} can be worn at once.");
+                        throw new ArgumentOutOfRangeException(nameof(definitions), $"Set '{definition.Key}' has a step of {step.Pieces} pieces; its items fill {entry.MostWorn} equipment slots, so at most {entry.MostWorn} can be worn at once.");
                     }
 
                     if (step.Modifiers.Count == 0)

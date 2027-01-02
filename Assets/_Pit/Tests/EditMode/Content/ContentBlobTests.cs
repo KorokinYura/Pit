@@ -4369,6 +4369,7 @@ namespace Pit.Tests.Content
             ref var baked = ref content.Sets[index];
             Assert.That((baked.Id, baked.Key.ToString()), Is.EqualTo((id, "robe_set")));
             Assert.That((baked.ItemIds.Length, baked.ItemIds[0], baked.ItemIds[1]), Is.EqualTo((2, new ContentId("cloth_hood"), new ContentId("cloth_armor"))));
+            Assert.That(baked.MostWorn, Is.EqualTo(2), "a slot each");
             Assert.That(baked.Steps.Length, Is.EqualTo(1));
             Assert.That((baked.Steps[0].Pieces, baked.Steps[0].Modifiers.Length), Is.EqualTo((2, 1)));
             var modifier = baked.Steps[0].Modifiers[0];
@@ -4430,7 +4431,7 @@ namespace Pit.Tests.Content
             var reachable = new TestContent().Create();
             AddSet(reachable, "head_set", "cloth_hood", "leather_cap", "cloth_armor").Steps[0].Pieces = 2;
             using var blob = new ContentBlobBuilder().Build(reachable);
-            Assert.That(blob.Value.Sets[0].Steps[0].Pieces, Is.EqualTo(2), "2 pieces: a helmet and the armor");
+            Assert.That((blob.Value.Sets[0].MostWorn, blob.Value.Sets[0].Steps[0].Pieces), Is.EqualTo((2, 2)), "2 pieces: a helmet and the armor");
         }
 
         /// <summary>Set bonuses exist only on armor pieces (Yura, 2026-12-21): a weapon, a shield, a cloak or a ring in a set is refused.</summary>

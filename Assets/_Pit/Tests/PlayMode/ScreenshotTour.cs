@@ -332,7 +332,7 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
-        /// The item card (Plan 06 M2 Task 6): the hero wears the first two pieces of the content's first set of three or more,
+        /// The item card (Plan 06 M2 Task 6): the hero wears the first two pieces of the content's set with the most,
         /// and the card of the second shows the set's block with those pieces and the steps they reach lit; then the hero
         /// holds the content's first enhanceable one-handed weapon at +3, and its card shows its name with +3 and the
         /// enhanced stat with its parts. The world is put back after.
@@ -358,7 +358,7 @@ namespace Pit.Tests.PlayMode
             yield return Frames(2);
             Assert.That(card.IsOpen, Is.True, "the set piece's card is open");
             card.Box.Description.ForceMeshUpdate();
-            Assert.That(card.Box.Description.GetParsedText(), Does.Contain(" (2/").And.Contain(" pieces: "), "the set's block, two pieces worn");
+            Assert.That(card.Box.Description.GetParsedText(), Does.Contain(" (2/4)").And.Contain(" pieces: "), "the set's block, two pieces worn of the four slots they take");
             Shoot("16-item-card-set");
 
             Click(view.Equipment[weapon].Slot);
@@ -818,6 +818,8 @@ namespace Pit.Tests.PlayMode
                 for (int type = 0; type < types.Length; type++)
                 {
                     var companion = HireCompanion(hero);
+                    // Both bodies in every step, the same in every run.
+                    FixLook(companion, (step + type) % 2 == 0 ? BodyType.Male : BodyType.Female);
                     var outfit = new List<ContentId> { bodies[type][step], helmets[type][step], gloves[step], boots[step] };
                     if (step == steps - 1)
                     {
@@ -4258,7 +4260,7 @@ namespace Pit.Tests.PlayMode
 
         /// <summary>
         /// A setup shortcut, as <see cref="GameScenes.Dress"/>: the hero's set slots are emptied and the first two pieces of different slots of
-        /// the content's first set of three or more go on, and the main hand gets the first enhanceable one-handed weapon as
+        /// the content's set with the most pieces go on, and the main hand gets the first enhanceable one-handed weapon as
         /// an instance at +3 (the off hand emptied). Returns the second piece's and the weapon's equipment slots; the
         /// tear-down puts the gear back and destroys the instance.
         /// </summary>
@@ -4267,13 +4269,13 @@ namespace Pit.Tests.PlayMode
             var entityManager = _game.World.EntityManager;
             using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
             ref var content = ref query.GetSingleton<ContentDatabase>().Blob.Value;
-            int set = -1;
-            for (int i = 0; i < content.Sets.Length && set < 0; i++)
+            Assert.That(content.Sets.Length, Is.GreaterThan(0), "a set");
+            int set = 0;
+            for (int i = 1; i < content.Sets.Length; i++)
             {
-                set = content.Sets[i].ItemIds.Length >= 3 ? i : -1;
+                set = content.Sets[i].ItemIds.Length > content.Sets[set].ItemIds.Length ? i : set;
             }
 
-            Assert.That(set, Is.GreaterThanOrEqualTo(0), "a set of three pieces or more");
             int weapon = -1;
             for (int i = 0; i < content.Items.Length && weapon < 0; i++)
             {
@@ -5048,7 +5050,19 @@ namespace Pit.Tests.PlayMode
             entityManager.SetComponentEnabled<PermanentStatsChanged>(character, true);
         }
 
-        /// <summary>The middle of the village's walk spot round which the most of these places are on open ground that nothing tall below them covers.</summary>
+        /// <summary>A setup shortcut: the character has the body with the content's first hairstyle and skin tone, no beard, instead of its rolled look.</summary>
+        private void FixLook(Entity character, BodyType body)
+        {
+            var entityManager = _game.World.EntityManager;
+            using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var options = ref query.GetSingleton<ContentDatabase>().Blob.Value.Appearance;
+            var look = options.Default;
+            look.Body = body;
+            look.Hair = options.FirstHairstyle(body);
+            entityManager.SetComponentData(character, look);
+        }
+
+        /// <summary>The middle of the village's first walk spot round which all these places are on open ground that nothing tall below them covers.</summary>
         private float2 OpenSpotFor(List<float2> places)
         {
             // How far up the screen from its foot a tree reaches.
@@ -5080,7 +5094,7 @@ namespace Pit.Tests.PlayMode
                 }
             }
 
-            Assert.That(best, Is.GreaterThanOrEqualTo(0), "a walk spot in the village");
+            Assert.That(most, Is.EqualTo(places.Count), $"the best of the village's {spots.Count} walk spots has {most} of the places open");
             return spots.CenterOf(best);
         }
 
