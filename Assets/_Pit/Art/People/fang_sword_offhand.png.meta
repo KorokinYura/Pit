@@ -1021,8 +1021,8 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_die_2
       rect:
         serializedVersion: 2
-        x: 979
-        y: 24
+        x: 0
+        y: 0
         width: 24
         height: 18
       alignment: 9
@@ -1043,7 +1043,7 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_die_3
       rect:
         serializedVersion: 2
-        x: 281
+        x: 359
         y: 2
         width: 25
         height: 16
@@ -1967,7 +1967,7 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_spin_1
       rect:
         serializedVersion: 2
-        x: 964
+        x: 990
         y: 23
         width: 13
         height: 19
@@ -1989,7 +1989,7 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_spin_2
       rect:
         serializedVersion: 2
-        x: 126
+        x: 204
         y: 0
         width: 16
         height: 18
@@ -2011,7 +2011,7 @@ TextureImporter:
       name: fang_sword_offhand_one_handed_spin_3
       rect:
         serializedVersion: 2
-        x: 457
+        x: 589
         y: 6
         width: 11
         height: 12
@@ -2385,7 +2385,7 @@ TextureImporter:
       name: fang_sword_offhand_dual_idle_0
       rect:
         serializedVersion: 2
-        x: 200
+        x: 278
         y: 1
         width: 25
         height: 17
@@ -2407,7 +2407,7 @@ TextureImporter:
       name: fang_sword_offhand_dual_idle_1
       rect:
         serializedVersion: 2
-        x: 227
+        x: 305
         y: 1
         width: 25
         height: 17
@@ -2429,7 +2429,7 @@ TextureImporter:
       name: fang_sword_offhand_dual_idle_2
       rect:
         serializedVersion: 2
-        x: 254
+        x: 332
         y: 1
         width: 25
         height: 17
@@ -2451,7 +2451,7 @@ TextureImporter:
       name: fang_sword_offhand_dual_ready_0
       rect:
         serializedVersion: 2
-        x: 26
+        x: 104
         y: 0
         width: 23
         height: 18
@@ -2473,7 +2473,7 @@ TextureImporter:
       name: fang_sword_offhand_dual_ready_1
       rect:
         serializedVersion: 2
-        x: 790
+        x: 816
         y: 23
         width: 23
         height: 19
@@ -2495,7 +2495,7 @@ TextureImporter:
       name: fang_sword_offhand_dual_ready_2
       rect:
         serializedVersion: 2
-        x: 51
+        x: 129
         y: 0
         width: 23
         height: 18
@@ -2517,7 +2517,7 @@ TextureImporter:
       name: fang_sword_offhand_dual_walk_0
       rect:
         serializedVersion: 2
-        x: 815
+        x: 841
         y: 23
         width: 23
         height: 19
@@ -2539,7 +2539,7 @@ TextureImporter:
       name: fang_sword_offhand_dual_walk_1
       rect:
         serializedVersion: 2
-        x: 840
+        x: 866
         y: 23
         width: 23
         height: 19
@@ -2561,7 +2561,7 @@ TextureImporter:
       name: fang_sword_offhand_dual_walk_4
       rect:
         serializedVersion: 2
-        x: 865
+        x: 891
         y: 23
         width: 23
         height: 19
@@ -2583,7 +2583,7 @@ TextureImporter:
       name: fang_sword_offhand_dual_die_0
       rect:
         serializedVersion: 2
-        x: 144
+        x: 222
         y: 1
         width: 26
         height: 17
@@ -2605,7 +2605,7 @@ TextureImporter:
       name: fang_sword_offhand_dual_attack_0
       rect:
         serializedVersion: 2
-        x: 0
+        x: 26
         y: 0
         width: 24
         height: 18
@@ -2693,7 +2693,7 @@ TextureImporter:
       name: fang_sword_offhand_dual_attack_4
       rect:
         serializedVersion: 2
-        x: 554
+        x: 686
         y: 9
         width: 28
         height: 9
@@ -2715,7 +2715,7 @@ TextureImporter:
       name: fang_sword_offhand_dual_attack_5
       rect:
         serializedVersion: 2
-        x: 308
+        x: 440
         y: 4
         width: 26
         height: 14
@@ -2759,7 +2759,7 @@ TextureImporter:
       name: fang_sword_offhand_dual_spin_0
       rect:
         serializedVersion: 2
-        x: 402
+        x: 534
         y: 5
         width: 24
         height: 13
@@ -2781,7 +2781,7 @@ TextureImporter:
       name: fang_sword_offhand_dual_spin_1
       rect:
         serializedVersion: 2
-        x: 531
+        x: 663
         y: 8
         width: 21
         height: 10
@@ -2803,7 +2803,7 @@ TextureImporter:
       name: fang_sword_offhand_dual_spin_2
       rect:
         serializedVersion: 2
-        x: 607
+        x: 739
         y: 17
         width: 1
         height: 1
@@ -2825,7 +2825,7 @@ TextureImporter:
       name: fang_sword_offhand_dual_spin_3
       rect:
         serializedVersion: 2
-        x: 584
+        x: 716
         y: 9
         width: 21
         height: 9
@@ -2847,7 +2847,7 @@ TextureImporter:
       name: fang_sword_offhand_dual_spin_4
       rect:
         serializedVersion: 2
-        x: 364
+        x: 496
         y: 4
         width: 7
         height: 14
@@ -2869,7 +2869,7 @@ TextureImporter:
       name: fang_sword_offhand_dual_spin_5
       rect:
         serializedVersion: 2
-        x: 428
+        x: 560
         y: 6
         width: 27
         height: 12
@@ -2891,7 +2891,7 @@ TextureImporter:
       name: fang_sword_offhand_dual_spin_6
       rect:
         serializedVersion: 2
-        x: 501
+        x: 633
         y: 7
         width: 28
         height: 11
@@ -2979,7 +2979,7 @@ TextureImporter:
       name: fang_sword_offhand_dual_heavy_3
       rect:
         serializedVersion: 2
-        x: 470
+        x: 602
         y: 7
         width: 29
         height: 11
@@ -3001,7 +3001,7 @@ TextureImporter:
       name: fang_sword_offhand_dual_heavy_4
       rect:
         serializedVersion: 2
-        x: 172
+        x: 250
         y: 1
         width: 26
         height: 17
@@ -3089,7 +3089,7 @@ TextureImporter:
       name: fang_sword_offhand_dual_double_2
       rect:
         serializedVersion: 2
-        x: 336
+        x: 468
         y: 4
         width: 26
         height: 14
@@ -3133,7 +3133,7 @@ TextureImporter:
       name: fang_sword_offhand_dual_double_4
       rect:
         serializedVersion: 2
-        x: 940
+        x: 966
         y: 23
         width: 22
         height: 19
@@ -3155,7 +3155,7 @@ TextureImporter:
       name: fang_sword_offhand_dual_double_5
       rect:
         serializedVersion: 2
-        x: 373
+        x: 505
         y: 5
         width: 27
         height: 13
@@ -3221,7 +3221,7 @@ TextureImporter:
       name: fang_sword_offhand_dual_shout_0
       rect:
         serializedVersion: 2
-        x: 890
+        x: 916
         y: 23
         width: 23
         height: 19
@@ -3243,7 +3243,7 @@ TextureImporter:
       name: fang_sword_offhand_dual_shout_1
       rect:
         serializedVersion: 2
-        x: 76
+        x: 154
         y: 0
         width: 23
         height: 18
@@ -3265,7 +3265,7 @@ TextureImporter:
       name: fang_sword_offhand_dual_shout_2
       rect:
         serializedVersion: 2
-        x: 101
+        x: 179
         y: 0
         width: 23
         height: 18
@@ -3287,7 +3287,7 @@ TextureImporter:
       name: fang_sword_offhand_dual_shout_3
       rect:
         serializedVersion: 2
-        x: 915
+        x: 941
         y: 23
         width: 23
         height: 19
@@ -3393,6 +3393,116 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_dual_block_0
+      rect:
+        serializedVersion: 2
+        x: 386
+        y: 2
+        width: 25
+        height: 16
+      alignment: 9
+      pivot: {x: -0.16, y: -0.75}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 07e64f1ac1e7854428207c2826369046
+      internalID: -1934987708
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_dual_block_1
+      rect:
+        serializedVersion: 2
+        x: 52
+        y: 0
+        width: 24
+        height: 18
+      alignment: 9
+      pivot: {x: 0.083333336, y: -0.6111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 28ffc504106676942a38d96824810819
+      internalID: -1109586661
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_dual_block_2
+      rect:
+        serializedVersion: 2
+        x: 790
+        y: 23
+        width: 24
+        height: 19
+      alignment: 9
+      pivot: {x: -0.083333336, y: -0.68421054}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2a39801fbd638cf44ac3425fcdd6545b
+      internalID: -542015255
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_dual_block_3
+      rect:
+        serializedVersion: 2
+        x: 413
+        y: 2
+        width: 25
+        height: 16
+      alignment: 9
+      pivot: {x: 1.08, y: -0.8125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 786fd4781a90bf24fa78a88c3289f7cd
+      internalID: -528002342
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_sword_offhand_dual_block_4
+      rect:
+        serializedVersion: 2
+        x: 78
+        y: 0
+        width: 24
+        height: 18
+      alignment: 9
+      pivot: {x: 1.125, y: -0.3888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 85caf10e1c3d84a44a9cd7d8dcf4326f
+      internalID: 793357056
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     customData: 
     physicsShape: []
@@ -3414,6 +3524,11 @@ TextureImporter:
       fang_sword_offhand_dual_attack_4: 1871608224
       fang_sword_offhand_dual_attack_5: -424863002
       fang_sword_offhand_dual_attack_6: -1392927556
+      fang_sword_offhand_dual_block_0: -1934987708
+      fang_sword_offhand_dual_block_1: -1109586661
+      fang_sword_offhand_dual_block_2: -542015255
+      fang_sword_offhand_dual_block_3: -528002342
+      fang_sword_offhand_dual_block_4: 793357056
       fang_sword_offhand_dual_die_0: 952949679
       fang_sword_offhand_dual_double_0: 1546652659
       fang_sword_offhand_dual_double_1: -1468651393

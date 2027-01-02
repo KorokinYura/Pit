@@ -823,7 +823,7 @@ namespace Pit.Tests.Content
         /// <summary>
         /// Whoever can use a skill has its motion: with each shipped weapon alone, with two of it and beside a shield where the hands
         /// allow them, whenever what is held is what the skill needs, both bodies of that
-        /// set and all that can be worn over them have the clip, so nobody strikes in its place. But for a cast that
+        /// set, what the hands hold and all else that can be worn over them have the clip, so nobody strikes in its place. But for a cast that
         /// needs no weapon with a bow, which has none: the mage and the healer cast with any, and shoot it then. And but for a bash
         /// beside a one-handed weapon, which looks like a strike: only a spear's set has it drawn.
         /// </summary>
@@ -846,18 +846,18 @@ namespace Pit.Tests.Content
                 {
                     var main = new EquipmentSlot { Kind = EquipmentSlotKind.MainHand, ItemId = new ContentId(weapon.name) };
                     var twin = new EquipmentSlot { Kind = EquipmentSlotKind.OffHand, ItemId = main.ItemId };
-                    var hands = new List<(WeaponType Types, WeaponSet Set)> { (weapon.Weapon, held.Of(new[] { main })) };
+                    var hands = new List<(WeaponType Types, WeaponSet Set, GearSets[] Drawn)> { (weapon.Weapon, held.Of(new[] { main }), new[] { weapon.Look.Worn }) };
                     if (fit.AreHandsValid(weapon.Weapon, weapon.Weapon, rights))
                     {
-                        hands.Add((weapon.Weapon, held.Of(new[] { main, twin })));
+                        hands.Add((weapon.Weapon, held.Of(new[] { main, twin }), new[] { weapon.Look.Worn, weapon.Look.OffHand }));
                     }
 
                     if (fit.AreHandsValid(weapon.Weapon, WeaponType.Shield, rights))
                     {
-                        hands.Add((weapon.Weapon | WeaponType.Shield, held.Of(new[] { main, new EquipmentSlot { Kind = EquipmentSlotKind.OffHand, ItemId = new ContentId(shield.name) } })));
+                        hands.Add((weapon.Weapon | WeaponType.Shield, held.Of(new[] { main, new EquipmentSlot { Kind = EquipmentSlotKind.OffHand, ItemId = new ContentId(shield.name) } }), new[] { weapon.Look.Worn, shield.Look.Worn }));
                     }
 
-                    foreach (var (_, set) in hands.Where(hold => skill.Weapons == WeaponType.None || (skill.Weapons & hold.Types) != WeaponType.None))
+                    foreach (var (_, set, drawn) in hands.Where(hold => skill.Weapons == WeaponType.None || (skill.Weapons & hold.Types) != WeaponType.None))
                     {
                         played.Add((skill.Motion, set));
                         if (skill.Motion == SwingMotion.Bash && set == WeaponSet.OneHanded)
@@ -881,6 +881,7 @@ namespace Pit.Tests.Content
                             Assert.That(body.Of(set)!.SwingOf(skill.Motion), Is.Not.Null, $"{skill.name} with {weapon.name}: a body's {set}");
                         }
 
+                        Assert.That(drawn.Select(sets => sets.Of(set)?.SwingOf(skill.Motion)), Has.None.Null, $"{skill.name} with {weapon.name}: what the hands hold in {set}");
                         foreach (var (name, sets) in worn)
                         {
                             Assert.That(sets.Of(set) is { } clips && clips.SwingOf(skill.Motion) == null, Is.False, $"{skill.name} with {weapon.name}: {name}'s {set}");

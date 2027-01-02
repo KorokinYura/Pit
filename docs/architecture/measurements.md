@@ -335,8 +335,8 @@ All on Yura's PC, the EditMode harness, ms per tick as average / p99 / worst; tw
 
 | Atlas | Ceiling | Last value | When, commit | Conditions |
 |---|---|---|---|---|
-| `UnitsAtlas.spriteatlasv2` (throwaway script) | 1 page (`LooksTests.UnitSprites_OnOnePage`) | 11140 sprites on 1 page, 4096×4096 RGBA32, 64 MB, 56 % full (rectangles with padding); at 6644 sprites a smaller page limit drew no faster: brawl's tick frames 15.96 ± 0.05 ms on 2 pages of 2048, 15.63 ± 0.17 on 1 of 4096×2048 in the harness, main thread 7.15 on both built (be817575) | 2027-01-01, - | StandaloneWindows64, padding 2 |
-| `HitsAtlas.spriteatlasv2` (throwaway script) | no effect split (`HitArtImportTests.SpellSheets_EachOnOnePage`) | 1797 sprites on 1 page, 2048×4096 RGBA32, 32 MB, 61 % full | 2027-01-01, - | |
+| `UnitsAtlas.spriteatlasv2` (throwaway script) | 1 page (`LooksTests.UnitSprites_OnOnePage`) | 10023 sprites on 1 page, 4096×4096 RGBA32, 64 MB, 52 % full (rectangles with padding); at 6644 sprites a smaller page limit drew no faster: brawl's tick frames 15.96 ± 0.05 ms on 2 pages of 2048, 15.63 ± 0.17 on 1 of 4096×2048 in the harness, main thread 7.15 on both built (be817575) | 2027-01-02, - | StandaloneWindows64, padding 2 |
+| `HitsAtlas.spriteatlasv2` (throwaway script) | no effect split (`HitArtImportTests.SpellSheets_EachOnOnePage`) | 1881 sprites on 1 page, 4096×2048 RGBA32, 32 MB, 63 % full | 2027-01-02, - | |
 
 ## Balance report memory (`BalanceReport`)
 

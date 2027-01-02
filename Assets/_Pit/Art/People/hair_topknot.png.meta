@@ -514,7 +514,7 @@ TextureImporter:
       name: hair_topknot_one_handed_spin_0
       rect:
         serializedVersion: 2
-        x: 172
+        x: 197
         y: 3
         width: 23
         height: 16
@@ -624,7 +624,7 @@ TextureImporter:
       name: hair_topknot_one_handed_spin_5
       rect:
         serializedVersion: 2
-        x: 147
+        x: 172
         y: 2
         width: 23
         height: 17
@@ -844,7 +844,7 @@ TextureImporter:
       name: hair_topknot_two_handed_attack_1
       rect:
         serializedVersion: 2
-        x: 763
+        x: 813
         y: 26
         width: 23
         height: 19
@@ -866,7 +866,7 @@ TextureImporter:
       name: hair_topknot_two_handed_heavy_1
       rect:
         serializedVersion: 2
-        x: 125
+        x: 150
         y: 0
         width: 20
         height: 19
@@ -888,7 +888,7 @@ TextureImporter:
       name: hair_topknot_two_handed_heavy_2
       rect:
         serializedVersion: 2
-        x: 788
+        x: 838
         y: 26
         width: 23
         height: 19
@@ -910,7 +910,7 @@ TextureImporter:
       name: hair_topknot_two_handed_double_1
       rect:
         serializedVersion: 2
-        x: 813
+        x: 863
         y: 26
         width: 23
         height: 19
@@ -932,7 +932,7 @@ TextureImporter:
       name: hair_topknot_two_handed_double_3
       rect:
         serializedVersion: 2
-        x: 838
+        x: 888
         y: 26
         width: 23
         height: 19
@@ -954,7 +954,7 @@ TextureImporter:
       name: hair_topknot_two_handed_double_4
       rect:
         serializedVersion: 2
-        x: 863
+        x: 913
         y: 26
         width: 23
         height: 19
@@ -976,7 +976,7 @@ TextureImporter:
       name: hair_topknot_two_handed_double_5
       rect:
         serializedVersion: 2
-        x: 888
+        x: 938
         y: 26
         width: 23
         height: 19
@@ -998,7 +998,7 @@ TextureImporter:
       name: hair_topknot_two_handed_double_7
       rect:
         serializedVersion: 2
-        x: 913
+        x: 963
         y: 26
         width: 23
         height: 19
@@ -1020,7 +1020,7 @@ TextureImporter:
       name: hair_topknot_two_handed_double_10
       rect:
         serializedVersion: 2
-        x: 938
+        x: 988
         y: 26
         width: 23
         height: 19
@@ -1042,7 +1042,7 @@ TextureImporter:
       name: hair_topknot_bow_power_shot_1
       rect:
         serializedVersion: 2
-        x: 50
+        x: 75
         y: 0
         width: 23
         height: 19
@@ -1064,7 +1064,7 @@ TextureImporter:
       name: hair_topknot_bow_power_shot_2
       rect:
         serializedVersion: 2
-        x: 75
+        x: 100
         y: 0
         width: 23
         height: 19
@@ -1086,7 +1086,7 @@ TextureImporter:
       name: hair_topknot_bow_power_shot_3
       rect:
         serializedVersion: 2
-        x: 100
+        x: 125
         y: 0
         width: 23
         height: 19
@@ -1240,8 +1240,8 @@ TextureImporter:
       name: hair_topknot_spear_attack_2
       rect:
         serializedVersion: 2
-        x: 963
-        y: 26
+        x: 0
+        y: 0
         width: 23
         height: 19
       alignment: 9
@@ -1259,32 +1259,10 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: hair_topknot_spear_thrust_1
-      rect:
-        serializedVersion: 2
-        x: 988
-        y: 26
-        width: 23
-        height: 19
-      alignment: 9
-      pivot: {x: 0.65217394, y: -1.6315789}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 6fa5ad9c4fca9c54ba454729ee1e44a5
-      internalID: 1314872059
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: hair_topknot_spear_thrust_2
       rect:
         serializedVersion: 2
-        x: 0
+        x: 25
         y: 0
         width: 23
         height: 19
@@ -1306,7 +1284,7 @@ TextureImporter:
       name: hair_topknot_spear_thrust_3
       rect:
         serializedVersion: 2
-        x: 25
+        x: 50
         y: 0
         width: 23
         height: 19
@@ -1320,6 +1298,50 @@ TextureImporter:
       bones: []
       spriteID: 3d7fbc2b6ba78c4459372ddb4d1c1b28
       internalID: 1375564652
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_topknot_dual_block_0
+      rect:
+        serializedVersion: 2
+        x: 763
+        y: 26
+        width: 23
+        height: 19
+      alignment: 9
+      pivot: {x: 0.4347826, y: -1.6842105}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9d140c22a94789e4ebb657a3afbf4964
+      internalID: 1914919347
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_topknot_dual_block_1
+      rect:
+        serializedVersion: 2
+        x: 788
+        y: 26
+        width: 23
+        height: 19
+      alignment: 9
+      pivot: {x: 0.65217394, y: -1.6315789}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a874d90be0badf248bf25e80b66281fd
+      internalID: -810032961
       vertices: []
       indices: 
       edges: []
@@ -1342,6 +1364,8 @@ TextureImporter:
       hair_topknot_bow_power_shot_2: -1893050069
       hair_topknot_bow_power_shot_3: -1753855277
       hair_topknot_dual_attack_4: 1426660999
+      hair_topknot_dual_block_0: 1914919347
+      hair_topknot_dual_block_1: -810032961
       hair_topknot_dual_heavy_0: 964165487
       hair_topknot_dual_heavy_1: 860501811
       hair_topknot_dual_heavy_2: -1084462250
@@ -1375,7 +1399,6 @@ TextureImporter:
       hair_topknot_one_handed_spin_4: 1113620478
       hair_topknot_one_handed_spin_5: 63576294
       hair_topknot_spear_attack_2: 593836936
-      hair_topknot_spear_thrust_1: 1314872059
       hair_topknot_spear_thrust_2: -1394982052
       hair_topknot_spear_thrust_3: 1375564652
       hair_topknot_two_handed_attack_1: -647839522

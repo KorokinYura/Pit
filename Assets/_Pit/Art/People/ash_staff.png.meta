@@ -781,8 +781,8 @@ TextureImporter:
       name: ash_staff_one_handed_idle_0
       rect:
         serializedVersion: 2
-        x: 707
-        y: 28
+        x: 134
+        y: 3
         width: 29
         height: 20
       alignment: 9
@@ -803,8 +803,8 @@ TextureImporter:
       name: ash_staff_one_handed_idle_1
       rect:
         serializedVersion: 2
-        x: 738
-        y: 28
+        x: 165
+        y: 3
         width: 29
         height: 20
       alignment: 9
@@ -825,8 +825,8 @@ TextureImporter:
       name: ash_staff_one_handed_idle_2
       rect:
         serializedVersion: 2
-        x: 571
-        y: 27
+        x: 30
+        y: 2
         width: 29
         height: 21
       alignment: 9
@@ -847,8 +847,8 @@ TextureImporter:
       name: ash_staff_one_handed_ready_0
       rect:
         serializedVersion: 2
-        x: 645
-        y: 57
+        x: 519
+        y: 32
         width: 23
         height: 30
       alignment: 9
@@ -869,8 +869,8 @@ TextureImporter:
       name: ash_staff_one_handed_ready_1
       rect:
         serializedVersion: 2
-        x: 744
-        y: 58
+        x: 599
+        y: 33
         width: 23
         height: 29
       alignment: 9
@@ -891,8 +891,8 @@ TextureImporter:
       name: ash_staff_one_handed_ready_2
       rect:
         serializedVersion: 2
-        x: 769
-        y: 58
+        x: 624
+        y: 33
         width: 23
         height: 29
       alignment: 9
@@ -913,8 +913,8 @@ TextureImporter:
       name: ash_staff_one_handed_walk_0
       rect:
         serializedVersion: 2
-        x: 718
-        y: 58
+        x: 573
+        y: 33
         width: 24
         height: 29
       alignment: 9
@@ -935,8 +935,8 @@ TextureImporter:
       name: ash_staff_one_handed_walk_1
       rect:
         serializedVersion: 2
-        x: 689
-        y: 58
+        x: 544
+        y: 33
         width: 27
         height: 29
       alignment: 9
@@ -957,8 +957,8 @@ TextureImporter:
       name: ash_staff_one_handed_walk_3
       rect:
         serializedVersion: 2
-        x: 794
-        y: 58
+        x: 649
+        y: 33
         width: 23
         height: 29
       alignment: 9
@@ -979,8 +979,8 @@ TextureImporter:
       name: ash_staff_one_handed_walk_4
       rect:
         serializedVersion: 2
-        x: 843
-        y: 58
+        x: 698
+        y: 33
         width: 20
         height: 29
       alignment: 9
@@ -1001,8 +1001,8 @@ TextureImporter:
       name: ash_staff_one_handed_walk_5
       rect:
         serializedVersion: 2
-        x: 865
-        y: 58
+        x: 720
+        y: 33
         width: 20
         height: 29
       alignment: 9
@@ -1023,8 +1023,8 @@ TextureImporter:
       name: ash_staff_one_handed_die_0
       rect:
         serializedVersion: 2
-        x: 769
-        y: 28
+        x: 196
+        y: 3
         width: 29
         height: 20
       alignment: 9
@@ -1045,8 +1045,8 @@ TextureImporter:
       name: ash_staff_one_handed_die_1
       rect:
         serializedVersion: 2
-        x: 162
-        y: 3
+        x: 368
+        y: 7
         width: 36
         height: 16
       alignment: 9
@@ -1067,8 +1067,8 @@ TextureImporter:
       name: ash_staff_one_handed_die_2
       rect:
         serializedVersion: 2
-        x: 124
-        y: 1
+        x: 330
+        y: 5
         width: 36
         height: 18
       alignment: 9
@@ -1089,8 +1089,8 @@ TextureImporter:
       name: ash_staff_one_handed_die_3
       rect:
         serializedVersion: 2
-        x: 639
-        y: 28
+        x: 98
+        y: 3
         width: 34
         height: 20
       alignment: 9
@@ -1111,8 +1111,8 @@ TextureImporter:
       name: ash_staff_one_handed_attack_0
       rect:
         serializedVersion: 2
-        x: 340
-        y: 52
+        x: 268
+        y: 27
         width: 13
         height: 35
       alignment: 9
@@ -1133,8 +1133,8 @@ TextureImporter:
       name: ash_staff_one_handed_attack_1
       rect:
         serializedVersion: 2
-        x: 43
-        y: 51
+        x: 26
+        y: 26
         width: 17
         height: 36
       alignment: 9
@@ -1155,8 +1155,8 @@ TextureImporter:
       name: ash_staff_one_handed_attack_2
       rect:
         serializedVersion: 2
-        x: 653
-        y: 8
+        x: 692
+        y: 12
         width: 38
         height: 11
       alignment: 9
@@ -1177,8 +1177,8 @@ TextureImporter:
       name: ash_staff_one_handed_attack_3
       rect:
         serializedVersion: 2
-        x: 381
-        y: 25
+        x: 939
+        y: 39
         width: 32
         height: 23
       alignment: 9
@@ -1199,8 +1199,8 @@ TextureImporter:
       name: ash_staff_one_handed_attack_4
       rect:
         serializedVersion: 2
-        x: 904
-        y: 29
+        x: 264
+        y: 4
         width: 31
         height: 19
       alignment: 9
@@ -1221,8 +1221,8 @@ TextureImporter:
       name: ash_staff_one_handed_cast_0
       rect:
         serializedVersion: 2
-        x: 505
-        y: 53
+        x: 433
+        y: 28
         width: 12
         height: 34
       alignment: 9
@@ -1243,8 +1243,8 @@ TextureImporter:
       name: ash_staff_one_handed_cast_1
       rect:
         serializedVersion: 2
-        x: 355
-        y: 52
+        x: 283
+        y: 27
         width: 12
         height: 35
       alignment: 9
@@ -1265,8 +1265,8 @@ TextureImporter:
       name: ash_staff_one_handed_cast_2
       rect:
         serializedVersion: 2
-        x: 369
-        y: 52
+        x: 297
+        y: 27
         width: 12
         height: 35
       alignment: 9
@@ -1287,8 +1287,8 @@ TextureImporter:
       name: ash_staff_one_handed_cast_3
       rect:
         serializedVersion: 2
-        x: 383
-        y: 52
+        x: 311
+        y: 27
         width: 12
         height: 35
       alignment: 9
@@ -1309,8 +1309,8 @@ TextureImporter:
       name: ash_staff_one_handed_cast_4
       rect:
         serializedVersion: 2
-        x: 397
-        y: 52
+        x: 325
+        y: 27
         width: 11
         height: 35
       alignment: 9
@@ -1331,8 +1331,8 @@ TextureImporter:
       name: ash_staff_one_handed_cast_5
       rect:
         serializedVersion: 2
-        x: 449
-        y: 52
+        x: 377
+        y: 27
         width: 10
         height: 35
       alignment: 9
@@ -1353,8 +1353,8 @@ TextureImporter:
       name: ash_staff_one_handed_cast_6
       rect:
         serializedVersion: 2
-        x: 461
-        y: 52
+        x: 389
+        y: 27
         width: 10
         height: 35
       alignment: 9
@@ -1375,8 +1375,8 @@ TextureImporter:
       name: ash_staff_one_handed_cast_7
       rect:
         serializedVersion: 2
-        x: 410
-        y: 52
+        x: 338
+        y: 27
         width: 11
         height: 35
       alignment: 9
@@ -1397,8 +1397,8 @@ TextureImporter:
       name: ash_staff_one_handed_cast_8
       rect:
         serializedVersion: 2
-        x: 423
-        y: 52
+        x: 351
+        y: 27
         width: 11
         height: 35
       alignment: 9
@@ -1419,8 +1419,8 @@ TextureImporter:
       name: ash_staff_one_handed_cast_9
       rect:
         serializedVersion: 2
-        x: 436
-        y: 52
+        x: 364
+        y: 27
         width: 11
         height: 35
       alignment: 9
@@ -1441,8 +1441,8 @@ TextureImporter:
       name: ash_staff_one_handed_cast_10
       rect:
         serializedVersion: 2
-        x: 473
-        y: 52
+        x: 401
+        y: 27
         width: 10
         height: 35
       alignment: 9
@@ -1463,8 +1463,8 @@ TextureImporter:
       name: ash_staff_one_handed_cast_11
       rect:
         serializedVersion: 2
-        x: 261
-        y: 51
+        x: 211
+        y: 26
         width: 10
         height: 36
       alignment: 9
@@ -1485,8 +1485,8 @@ TextureImporter:
       name: ash_staff_one_handed_cast_12
       rect:
         serializedVersion: 2
-        x: 157
-        y: 51
+        x: 107
+        y: 26
         width: 11
         height: 36
       alignment: 9
@@ -1507,8 +1507,8 @@ TextureImporter:
       name: ash_staff_one_handed_cast_13
       rect:
         serializedVersion: 2
-        x: 170
-        y: 51
+        x: 120
+        y: 26
         width: 11
         height: 36
       alignment: 9
@@ -1529,8 +1529,8 @@ TextureImporter:
       name: ash_staff_one_handed_cast_14
       rect:
         serializedVersion: 2
-        x: 183
-        y: 51
+        x: 133
+        y: 26
         width: 11
         height: 36
       alignment: 9
@@ -1551,8 +1551,8 @@ TextureImporter:
       name: ash_staff_one_handed_cast_15
       rect:
         serializedVersion: 2
-        x: 273
-        y: 51
+        x: 223
+        y: 26
         width: 10
         height: 36
       alignment: 9
@@ -1573,8 +1573,8 @@ TextureImporter:
       name: ash_staff_one_handed_cast_16
       rect:
         serializedVersion: 2
-        x: 285
-        y: 51
+        x: 235
+        y: 26
         width: 10
         height: 36
       alignment: 9
@@ -1595,8 +1595,8 @@ TextureImporter:
       name: ash_staff_one_handed_cast_17
       rect:
         serializedVersion: 2
-        x: 196
-        y: 51
+        x: 146
+        y: 26
         width: 11
         height: 36
       alignment: 9
@@ -1617,8 +1617,8 @@ TextureImporter:
       name: ash_staff_one_handed_cast_18
       rect:
         serializedVersion: 2
-        x: 209
-        y: 51
+        x: 159
+        y: 26
         width: 11
         height: 36
       alignment: 9
@@ -1639,8 +1639,8 @@ TextureImporter:
       name: ash_staff_one_handed_cast_19
       rect:
         serializedVersion: 2
-        x: 222
-        y: 51
+        x: 172
+        y: 26
         width: 11
         height: 36
       alignment: 9
@@ -1661,8 +1661,8 @@ TextureImporter:
       name: ash_staff_one_handed_cast_20
       rect:
         serializedVersion: 2
-        x: 235
-        y: 51
+        x: 185
+        y: 26
         width: 11
         height: 36
       alignment: 9
@@ -1683,8 +1683,8 @@ TextureImporter:
       name: ash_staff_one_handed_cast_21
       rect:
         serializedVersion: 2
-        x: 248
-        y: 51
+        x: 198
+        y: 26
         width: 11
         height: 36
       alignment: 9
@@ -1705,8 +1705,8 @@ TextureImporter:
       name: ash_staff_one_handed_cast_22
       rect:
         serializedVersion: 2
-        x: 143
-        y: 51
+        x: 93
+        y: 26
         width: 12
         height: 36
       alignment: 9
@@ -1727,8 +1727,8 @@ TextureImporter:
       name: ash_staff_one_handed_cast_23
       rect:
         serializedVersion: 2
-        x: 485
-        y: 53
+        x: 413
+        y: 28
         width: 18
         height: 34
       alignment: 9
@@ -1749,8 +1749,8 @@ TextureImporter:
       name: ash_staff_one_handed_cast_24
       rect:
         serializedVersion: 2
-        x: 602
-        y: 28
+        x: 61
+        y: 3
         width: 35
         height: 20
       alignment: 9
@@ -1771,8 +1771,8 @@ TextureImporter:
       name: ash_staff_one_handed_cast_25
       rect:
         serializedVersion: 2
-        x: 415
-        y: 25
+        x: 973
+        y: 39
         width: 32
         height: 23
       alignment: 9
@@ -1793,8 +1793,8 @@ TextureImporter:
       name: ash_staff_one_handed_cast_26
       rect:
         serializedVersion: 2
-        x: 960
-        y: 60
+        x: 798
+        y: 35
         width: 28
         height: 27
       alignment: 9
@@ -1815,8 +1815,8 @@ TextureImporter:
       name: ash_staff_one_handed_sweep_0
       rect:
         serializedVersion: 2
-        x: 425
-        y: 5
+        x: 554
+        y: 9
         width: 33
         height: 14
       alignment: 9
@@ -1837,8 +1837,8 @@ TextureImporter:
       name: ash_staff_one_handed_sweep_1
       rect:
         serializedVersion: 2
-        x: 270
-        y: 4
+        x: 476
+        y: 8
         width: 37
         height: 15
       alignment: 9
@@ -1859,8 +1859,8 @@ TextureImporter:
       name: ash_staff_one_handed_sweep_2
       rect:
         serializedVersion: 2
-        x: 564
-        y: 7
+        x: 639
+        y: 11
         width: 37
         height: 12
       alignment: 9
@@ -1881,8 +1881,8 @@ TextureImporter:
       name: ash_staff_one_handed_sweep_3
       rect:
         serializedVersion: 2
-        x: 168
-        y: 22
+        x: 828
+        y: 36
         width: 28
         height: 26
       alignment: 9
@@ -1903,8 +1903,8 @@ TextureImporter:
       name: ash_staff_one_handed_sweep_4
       rect:
         serializedVersion: 2
-        x: 449
-        y: 25
+        x: 0
+        y: 0
         width: 28
         height: 23
       alignment: 9
@@ -1925,8 +1925,8 @@ TextureImporter:
       name: ash_staff_one_handed_sweep_5
       rect:
         serializedVersion: 2
-        x: 488
-        y: 6
+        x: 601
+        y: 10
         width: 36
         height: 13
       alignment: 9
@@ -1947,8 +1947,8 @@ TextureImporter:
       name: ash_staff_one_handed_sweep_6
       rect:
         serializedVersion: 2
-        x: 309
-        y: 4
+        x: 515
+        y: 8
         width: 37
         height: 15
       alignment: 9
@@ -1969,8 +1969,8 @@ TextureImporter:
       name: ash_staff_one_handed_sweep_7
       rect:
         serializedVersion: 2
-        x: 325
-        y: 24
+        x: 910
+        y: 38
         width: 27
         height: 24
       alignment: 9
@@ -1991,8 +1991,8 @@ TextureImporter:
       name: ash_staff_one_handed_spin_0
       rect:
         serializedVersion: 2
-        x: 809
-        y: 8
+        x: 848
+        y: 12
         width: 32
         height: 11
       alignment: 9
@@ -2013,8 +2013,8 @@ TextureImporter:
       name: ash_staff_one_handed_spin_1
       rect:
         serializedVersion: 2
-        x: 238
-        y: 3
+        x: 444
+        y: 7
         width: 30
         height: 16
       alignment: 9
@@ -2035,8 +2035,8 @@ TextureImporter:
       name: ash_staff_one_handed_spin_2
       rect:
         serializedVersion: 2
-        x: 639
-        y: 7
+        x: 678
+        y: 11
         width: 12
         height: 12
       alignment: 9
@@ -2057,8 +2057,8 @@ TextureImporter:
       name: ash_staff_one_handed_spin_3
       rect:
         serializedVersion: 2
-        x: 930
-        y: 9
+        x: 882
+        y: 13
         width: 21
         height: 10
       alignment: 9
@@ -2079,8 +2079,8 @@ TextureImporter:
       name: ash_staff_one_handed_spin_4
       rect:
         serializedVersion: 2
-        x: 476
-        y: 5
+        x: 589
+        y: 9
         width: 10
         height: 14
       alignment: 9
@@ -2101,8 +2101,8 @@ TextureImporter:
       name: ash_staff_one_handed_spin_5
       rect:
         serializedVersion: 2
-        x: 771
-        y: 8
+        x: 810
+        y: 12
         width: 36
         height: 11
       alignment: 9
@@ -2123,8 +2123,8 @@ TextureImporter:
       name: ash_staff_one_handed_spin_6
       rect:
         serializedVersion: 2
-        x: 693
-        y: 8
+        x: 732
+        y: 12
         width: 37
         height: 11
       alignment: 9
@@ -2145,8 +2145,8 @@ TextureImporter:
       name: ash_staff_one_handed_heavy_0
       rect:
         serializedVersion: 2
-        x: 62
-        y: 51
+        x: 45
+        y: 26
         width: 15
         height: 36
       alignment: 9
@@ -2167,8 +2167,8 @@ TextureImporter:
       name: ash_staff_one_handed_heavy_1
       rect:
         serializedVersion: 2
-        x: 319
-        y: 52
+        x: 247
+        y: 27
         width: 19
         height: 35
       alignment: 9
@@ -2189,8 +2189,8 @@ TextureImporter:
       name: ash_staff_one_handed_heavy_2
       rect:
         serializedVersion: 2
-        x: 887
-        y: 59
+        x: 742
+        y: 34
         width: 29
         height: 28
       alignment: 9
@@ -2211,8 +2211,8 @@ TextureImporter:
       name: ash_staff_one_handed_heavy_3
       rect:
         serializedVersion: 2
-        x: 732
-        y: 8
+        x: 771
+        y: 12
         width: 37
         height: 11
       alignment: 9
@@ -2233,8 +2233,8 @@ TextureImporter:
       name: ash_staff_one_handed_heavy_4
       rect:
         serializedVersion: 2
-        x: 867
-        y: 29
+        x: 227
+        y: 4
         width: 35
         height: 19
       alignment: 9
@@ -2255,8 +2255,8 @@ TextureImporter:
       name: ash_staff_one_handed_heavy_5
       rect:
         serializedVersion: 2
-        x: 937
-        y: 29
+        x: 297
+        y: 4
         width: 31
         height: 19
       alignment: 9
@@ -2277,8 +2277,8 @@ TextureImporter:
       name: ash_staff_one_handed_double_4
       rect:
         serializedVersion: 2
-        x: 568
-        y: 55
+        x: 471
+        y: 30
         width: 20
         height: 32
       alignment: 9
@@ -2299,8 +2299,8 @@ TextureImporter:
       name: ash_staff_one_handed_double_5
       rect:
         serializedVersion: 2
-        x: 200
-        y: 3
+        x: 406
+        y: 7
         width: 36
         height: 16
       alignment: 9
@@ -2321,8 +2321,8 @@ TextureImporter:
       name: ash_staff_one_handed_double_6
       rect:
         serializedVersion: 2
-        x: 519
-        y: 54
+        x: 447
+        y: 29
         width: 22
         height: 33
       alignment: 9
@@ -2343,8 +2343,8 @@ TextureImporter:
       name: ash_staff_one_handed_double_7
       rect:
         serializedVersion: 2
-        x: 297
-        y: 23
+        x: 882
+        y: 37
         width: 26
         height: 25
       alignment: 9
@@ -2365,8 +2365,8 @@ TextureImporter:
       name: ash_staff_one_handed_shout_0
       rect:
         serializedVersion: 2
-        x: 918
-        y: 59
+        x: 773
+        y: 34
         width: 23
         height: 28
       alignment: 9
@@ -2387,8 +2387,8 @@ TextureImporter:
       name: ash_staff_one_handed_shout_1
       rect:
         serializedVersion: 2
-        x: 128
-        y: 51
+        x: 78
+        y: 26
         width: 13
         height: 36
       alignment: 9
@@ -2409,8 +2409,8 @@ TextureImporter:
       name: ash_staff_one_handed_shout_2
       rect:
         serializedVersion: 2
-        x: 17
-        y: 50
+        x: 0
+        y: 25
         width: 11
         height: 37
       alignment: 9
@@ -2431,8 +2431,8 @@ TextureImporter:
       name: ash_staff_one_handed_shout_3
       rect:
         serializedVersion: 2
-        x: 30
-        y: 50
+        x: 13
+        y: 25
         width: 11
         height: 37
       alignment: 9
@@ -2453,8 +2453,8 @@ TextureImporter:
       name: ash_staff_one_handed_shout_4
       rect:
         serializedVersion: 2
-        x: 96
-        y: 51
+        x: 62
+        y: 26
         width: 14
         height: 36
       alignment: 9
@@ -2472,847 +2472,11 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: ash_staff_dual_idle_0
-      rect:
-        serializedVersion: 2
-        x: 970
-        y: 29
-        width: 30
-        height: 19
-      alignment: 9
-      pivot: {x: -0.2, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: e8b8789afa05a524489c30c540fa3a9d
-      internalID: -1624726711
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: ash_staff_dual_idle_1
-      rect:
-        serializedVersion: 2
-        x: 0
-        y: 0
-        width: 30
-        height: 19
-      alignment: 9
-      pivot: {x: -0.2, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: c490664d127f3c8409fa0921c636348b
-      internalID: -1243320615
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: ash_staff_dual_idle_2
-      rect:
-        serializedVersion: 2
-        x: 675
-        y: 28
-        width: 30
-        height: 20
-      alignment: 9
-      pivot: {x: -0.2, y: 0.05}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 629d02b2b96f29e478364fa37aa16bf1
-      internalID: 1541335257
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: ash_staff_dual_ready_0
-      rect:
-        serializedVersion: 2
-        x: 27
-        y: 21
-        width: 24
-        height: 27
-      alignment: 9
-      pivot: {x: -0.33333334, y: -0.18518518}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 75466f5ad1d15b74c8f5f31ed2b5ea6d
-      internalID: -1679718041
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: ash_staff_dual_ready_1
-      rect:
-        serializedVersion: 2
-        x: 53
-        y: 21
-        width: 24
-        height: 27
-      alignment: 9
-      pivot: {x: -0.33333334, y: -0.14814815}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 5f7bb5fa814f8274186becf01c5eda61
-      internalID: -47174651
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: ash_staff_dual_ready_2
-      rect:
-        serializedVersion: 2
-        x: 990
-        y: 60
-        width: 25
-        height: 27
-      alignment: 9
-      pivot: {x: -0.28, y: -0.14814815}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 847bba1c37cc0524cb3ab014bf590ee5
-      internalID: -2115004996
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: ash_staff_dual_walk_0
-      rect:
-        serializedVersion: 2
-        x: 0
-        y: 21
-        width: 25
-        height: 27
-      alignment: 9
-      pivot: {x: -0.28, y: -0.18518518}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 9abfc6f854b85084992bb92f76694ab2
-      internalID: -1714060782
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: ash_staff_dual_walk_1
-      rect:
-        serializedVersion: 2
-        x: 105
-        y: 22
-        width: 30
-        height: 26
-      alignment: 9
-      pivot: {x: -0.16666667, y: -0.15384616}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 0367002a5e49d85439c7cf493d5193b1
-      internalID: 854194505
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: ash_staff_dual_walk_2
-      rect:
-        serializedVersion: 2
-        x: 137
-        y: 22
-        width: 29
-        height: 26
-      alignment: 9
-      pivot: {x: -0.20689656, y: -0.15384616}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 229e1ced1ed437440b0f1d95a2ac8962
-      internalID: -1945598391
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: ash_staff_dual_walk_3
-      rect:
-        serializedVersion: 2
-        x: 79
-        y: 21
-        width: 24
-        height: 27
-      alignment: 9
-      pivot: {x: -0.33333334, y: -0.18518518}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: b283d1a6a6989a34f8627d4c3c18a6d6
-      internalID: 1487161973
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: ash_staff_dual_walk_4
-      rect:
-        serializedVersion: 2
-        x: 249
-        y: 22
-        width: 22
-        height: 26
-      alignment: 9
-      pivot: {x: -0.36363637, y: -0.23076923}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 61ca769d806ff5846a2544cd4b507d74
-      internalID: 287846636
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: ash_staff_dual_walk_5
-      rect:
-        serializedVersion: 2
-        x: 273
-        y: 22
-        width: 22
-        height: 26
-      alignment: 9
-      pivot: {x: -0.36363637, y: -0.23076923}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 4aee001ae64f2204fa0ba79c2ca822ed
-      internalID: 1917390843
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: ash_staff_dual_die_0
-      rect:
-        serializedVersion: 2
-        x: 32
-        y: 0
-        width: 30
-        height: 19
-      alignment: 9
-      pivot: {x: -0.16666667, y: 0.15789473}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: e544d4f1d76b75741abc8e34ad99283d
-      internalID: -168922852
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: ash_staff_dual_attack_0
-      rect:
-        serializedVersion: 2
-        x: 112
-        y: 51
-        width: 14
-        height: 36
-      alignment: 9
-      pivot: {x: -0.35714287, y: -0.5277778}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 47e9f33a34374c14d81a988054e72552
-      internalID: -565925445
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: ash_staff_dual_attack_1
-      rect:
-        serializedVersion: 2
-        x: 891
-        y: 9
-        width: 37
-        height: 10
-      alignment: 9
-      pivot: {x: -0.2972973, y: -1.6}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: d56def617a10d1e49b02cbca4d394309
-      internalID: -593456153
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: ash_staff_dual_attack_2
-      rect:
-        serializedVersion: 2
-        x: 479
-        y: 26
-        width: 34
-        height: 22
-      alignment: 9
-      pivot: {x: -0.2647059, y: 0.045454547}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: d9c03a6aa718a22439d9796901992e16
-      internalID: 1174688436
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: ash_staff_dual_attack_3
-      rect:
-        serializedVersion: 2
-        x: 64
-        y: 0
-        width: 29
-        height: 19
-      alignment: 9
-      pivot: {x: -0.20689656, y: -0.10526316}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: c14791e6ec63f194fac1800d392f4cea
-      internalID: 641778050
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: ash_staff_dual_attack_4
-      rect:
-        serializedVersion: 2
-        x: 95
-        y: 0
-        width: 27
-        height: 19
-      alignment: 9
-      pivot: {x: -0.18518518, y: -0.6315789}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 25f32331ae032e94f8b701afbbc29103
-      internalID: 1273003576
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: ash_staff_dual_attack_5
-      rect:
-        serializedVersion: 2
-        x: 544
-        y: 26
-        width: 25
-        height: 22
-      alignment: 9
-      pivot: {x: -0.24, y: -0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: c9b6703d16d61744e9855a30de1b9901
-      internalID: -542095962
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: ash_staff_dual_attack_6
-      rect:
-        serializedVersion: 2
-        x: 354
-        y: 24
-        width: 25
-        height: 24
-      alignment: 9
-      pivot: {x: -0.32, y: -0.33333334}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 3e38d782e66476b48b5033da75c6b1de
-      internalID: 506652510
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: ash_staff_dual_spin_0
-      rect:
-        serializedVersion: 2
-        x: 843
-        y: 8
-        width: 32
-        height: 11
-      alignment: 9
-      pivot: {x: -0.1875, y: -1.0909091}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: a0f6a216477a82d4699671642392a835
-      internalID: -1191277574
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: ash_staff_dual_spin_1
-      rect:
-        serializedVersion: 2
-        x: 800
-        y: 28
-        width: 27
-        height: 20
-      alignment: 9
-      pivot: {x: -0.25925925, y: -0.95}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 64319e18538aac049a6fc68948b59b59
-      internalID: 1959004378
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: ash_staff_dual_spin_2
-      rect:
-        serializedVersion: 2
-        x: 460
-        y: 5
-        width: 14
-        height: 14
-      alignment: 9
-      pivot: {x: 1.7857143, y: -1.9285715}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 705def9d2dc7f7f4492b9319b9e52568
-      internalID: -92612874
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: ash_staff_dual_spin_3
-      rect:
-        serializedVersion: 2
-        x: 603
-        y: 7
-        width: 34
-        height: 12
-      alignment: 9
-      pivot: {x: 1.2352941, y: -1.1666666}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 5e8bd5e572a45d3439df460678f37892
-      internalID: 550300222
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: ash_staff_dual_spin_4
-      rect:
-        serializedVersion: 2
-        x: 877
-        y: 8
-        width: 12
-        height: 11
-      alignment: 9
-      pivot: {x: 0.083333336, y: -0.72727275}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: af685a980cb1a304aa4c0a08b6e64740
-      internalID: 1043184779
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: ash_staff_dual_spin_5
-      rect:
-        serializedVersion: 2
-        x: 526
-        y: 6
-        width: 36
-        height: 13
-      alignment: 9
-      pivot: {x: -0.19444445, y: -1.0769231}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 808e52a371f6f3a46b44ea5ed69ddeb1
-      internalID: 18161516
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: ash_staff_dual_spin_6
-      rect:
-        serializedVersion: 2
-        x: 348
-        y: 4
-        width: 37
-        height: 15
-      alignment: 9
-      pivot: {x: -0.21621622, y: -1.0666667}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 48c056c56073cc844b7fd5636d46f014
-      internalID: -745401744
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: ash_staff_dual_heavy_0
-      rect:
-        serializedVersion: 2
-        x: 79
-        y: 51
-        width: 15
-        height: 36
-      alignment: 9
-      pivot: {x: -0.6666667, y: -0.3611111}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 61b8bc3dbbbec854285abd47bba3f91b
-      internalID: -61012164
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: ash_staff_dual_heavy_1
-      rect:
-        serializedVersion: 2
-        x: 0
-        y: 50
-        width: 15
-        height: 37
-      alignment: 9
-      pivot: {x: -0.26666668, y: -0.5945946}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 13a3f425462d966419bf992090bc5c07
-      internalID: 379124941
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: ash_staff_dual_heavy_2
-      rect:
-        serializedVersion: 2
-        x: 297
-        y: 52
-        width: 20
-        height: 35
-      alignment: 9
-      pivot: {x: 0, y: -0.6857143}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: a0a218565289ae44bb7f981df2a22e51
-      internalID: 434628975
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: ash_staff_dual_heavy_3
-      rect:
-        serializedVersion: 2
-        x: 387
-        y: 4
-        width: 36
-        height: 15
-      alignment: 9
-      pivot: {x: -0.33333334, y: -1}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: f3c99f9dd7000584cb21c0ccccaf4721
-      internalID: -473935474
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: ash_staff_dual_heavy_4
-      rect:
-        serializedVersion: 2
-        x: 829
-        y: 29
-        width: 36
-        height: 19
-      alignment: 9
-      pivot: {x: -0.2777778, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: cfa3688e138254244b3cb608c004cb12
-      internalID: 1715785349
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: ash_staff_dual_heavy_5
-      rect:
-        serializedVersion: 2
-        x: 515
-        y: 26
-        width: 27
-        height: 22
-      alignment: 9
-      pivot: {x: -0.2962963, y: -0.36363637}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: ec11e4fea97d08143993361bd384553f
-      internalID: -2002868962
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: ash_staff_dual_double_3
-      rect:
-        serializedVersion: 2
-        x: 590
-        y: 56
-        width: 27
-        height: 31
-      alignment: 9
-      pivot: {x: -0.4814815, y: -0.38709676}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 0dd112d5bc66caf4eb0d7c086a10fb65
-      internalID: 1248859659
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: ash_staff_dual_double_4
-      rect:
-        serializedVersion: 2
-        x: 943
-        y: 59
-        width: 15
-        height: 28
-      alignment: 9
-      pivot: {x: -0.53333336, y: -0.53571427}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 0570344ab3e34ab42aec5db8bad936fc
-      internalID: 745997442
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: ash_staff_dual_double_5
-      rect:
-        serializedVersion: 2
-        x: 670
-        y: 57
-        width: 17
-        height: 30
-      alignment: 9
-      pivot: {x: -0.3529412, y: -0.36666667}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 4665325aab3232045b660618d7b10c38
-      internalID: 1067066874
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: ash_staff_dual_double_6
-      rect:
-        serializedVersion: 2
-        x: 543
-        y: 55
-        width: 23
-        height: 32
-      alignment: 9
-      pivot: {x: -0.08695652, y: -0.15625}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: dbcfa6a76649896479eed0b6e98d989f
-      internalID: 1892348554
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: ash_staff_dual_shout_0
-      rect:
-        serializedVersion: 2
-        x: 198
-        y: 22
-        width: 25
-        height: 26
-      alignment: 9
-      pivot: {x: -0.28, y: -0.15384616}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 5755b7bce0e472147a592e72c7c191a9
-      internalID: -950191304
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: ash_staff_one_handed_block_0
       rect:
         serializedVersion: 2
-        x: 619
-        y: 57
+        x: 493
+        y: 32
         width: 24
         height: 30
       alignment: 9
@@ -3333,8 +2497,8 @@ TextureImporter:
       name: ash_staff_one_handed_block_1
       rect:
         serializedVersion: 2
-        x: 225
-        y: 22
+        x: 858
+        y: 36
         width: 22
         height: 26
       alignment: 9
@@ -3355,8 +2519,8 @@ TextureImporter:
       name: ash_staff_one_handed_block_2
       rect:
         serializedVersion: 2
-        x: 819
-        y: 58
+        x: 674
+        y: 33
         width: 22
         height: 29
       alignment: 9
@@ -3387,44 +2551,6 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      ash_staff_dual_attack_0: -565925445
-      ash_staff_dual_attack_1: -593456153
-      ash_staff_dual_attack_2: 1174688436
-      ash_staff_dual_attack_3: 641778050
-      ash_staff_dual_attack_4: 1273003576
-      ash_staff_dual_attack_5: -542095962
-      ash_staff_dual_attack_6: 506652510
-      ash_staff_dual_die_0: -168922852
-      ash_staff_dual_double_3: 1248859659
-      ash_staff_dual_double_4: 745997442
-      ash_staff_dual_double_5: 1067066874
-      ash_staff_dual_double_6: 1892348554
-      ash_staff_dual_heavy_0: -61012164
-      ash_staff_dual_heavy_1: 379124941
-      ash_staff_dual_heavy_2: 434628975
-      ash_staff_dual_heavy_3: -473935474
-      ash_staff_dual_heavy_4: 1715785349
-      ash_staff_dual_heavy_5: -2002868962
-      ash_staff_dual_idle_0: -1624726711
-      ash_staff_dual_idle_1: -1243320615
-      ash_staff_dual_idle_2: 1541335257
-      ash_staff_dual_ready_0: -1679718041
-      ash_staff_dual_ready_1: -47174651
-      ash_staff_dual_ready_2: -2115004996
-      ash_staff_dual_shout_0: -950191304
-      ash_staff_dual_spin_0: -1191277574
-      ash_staff_dual_spin_1: 1959004378
-      ash_staff_dual_spin_2: -92612874
-      ash_staff_dual_spin_3: 550300222
-      ash_staff_dual_spin_4: 1043184779
-      ash_staff_dual_spin_5: 18161516
-      ash_staff_dual_spin_6: -745401744
-      ash_staff_dual_walk_0: -1714060782
-      ash_staff_dual_walk_1: 854194505
-      ash_staff_dual_walk_2: -1945598391
-      ash_staff_dual_walk_3: 1487161973
-      ash_staff_dual_walk_4: 287846636
-      ash_staff_dual_walk_5: 1917390843
       ash_staff_one_handed_attack_0: -240664374
       ash_staff_one_handed_attack_1: -1253525115
       ash_staff_one_handed_attack_2: 1366900701

@@ -504,7 +504,7 @@ TextureImporter:
       name: hair_short_one_handed_spin_0
       rect:
         serializedVersion: 2
-        x: 351
+        x: 378
         y: 1
         width: 24
         height: 21
@@ -614,7 +614,7 @@ TextureImporter:
       name: hair_short_one_handed_spin_5
       rect:
         serializedVersion: 2
-        x: 324
+        x: 351
         y: 1
         width: 25
         height: 21
@@ -878,7 +878,7 @@ TextureImporter:
       name: hair_short_two_handed_attack_1
       rect:
         serializedVersion: 2
-        x: 886
+        x: 940
         y: 27
         width: 25
         height: 22
@@ -900,7 +900,7 @@ TextureImporter:
       name: hair_short_two_handed_heavy_1
       rect:
         serializedVersion: 2
-        x: 940
+        x: 994
         y: 27
         width: 25
         height: 22
@@ -922,8 +922,8 @@ TextureImporter:
       name: hair_short_two_handed_heavy_2
       rect:
         serializedVersion: 2
-        x: 967
-        y: 27
+        x: 0
+        y: 0
         width: 25
         height: 22
       alignment: 9
@@ -944,8 +944,8 @@ TextureImporter:
       name: hair_short_two_handed_double_1
       rect:
         serializedVersion: 2
-        x: 994
-        y: 27
+        x: 27
+        y: 0
         width: 25
         height: 22
       alignment: 9
@@ -966,7 +966,7 @@ TextureImporter:
       name: hair_short_two_handed_double_3
       rect:
         serializedVersion: 2
-        x: 0
+        x: 54
         y: 0
         width: 25
         height: 22
@@ -988,7 +988,7 @@ TextureImporter:
       name: hair_short_two_handed_double_4
       rect:
         serializedVersion: 2
-        x: 27
+        x: 81
         y: 0
         width: 25
         height: 22
@@ -1010,7 +1010,7 @@ TextureImporter:
       name: hair_short_two_handed_double_5
       rect:
         serializedVersion: 2
-        x: 54
+        x: 108
         y: 0
         width: 25
         height: 22
@@ -1032,7 +1032,7 @@ TextureImporter:
       name: hair_short_two_handed_double_7
       rect:
         serializedVersion: 2
-        x: 81
+        x: 135
         y: 0
         width: 25
         height: 22
@@ -1054,7 +1054,7 @@ TextureImporter:
       name: hair_short_two_handed_double_10
       rect:
         serializedVersion: 2
-        x: 108
+        x: 162
         y: 0
         width: 25
         height: 22
@@ -1076,7 +1076,7 @@ TextureImporter:
       name: hair_short_bow_power_shot_1
       rect:
         serializedVersion: 2
-        x: 243
+        x: 270
         y: 0
         width: 25
         height: 22
@@ -1098,7 +1098,7 @@ TextureImporter:
       name: hair_short_bow_power_shot_2
       rect:
         serializedVersion: 2
-        x: 270
+        x: 297
         y: 0
         width: 25
         height: 22
@@ -1120,7 +1120,7 @@ TextureImporter:
       name: hair_short_bow_power_shot_3
       rect:
         serializedVersion: 2
-        x: 297
+        x: 324
         y: 0
         width: 25
         height: 22
@@ -1274,7 +1274,7 @@ TextureImporter:
       name: hair_short_two_handed_cast_22
       rect:
         serializedVersion: 2
-        x: 913
+        x: 967
         y: 27
         width: 25
         height: 22
@@ -1318,7 +1318,7 @@ TextureImporter:
       name: hair_short_spear_attack_2
       rect:
         serializedVersion: 2
-        x: 135
+        x: 189
         y: 0
         width: 25
         height: 22
@@ -1337,32 +1337,10 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: hair_short_spear_thrust_1
-      rect:
-        serializedVersion: 2
-        x: 162
-        y: 0
-        width: 25
-        height: 22
-      alignment: 9
-      pivot: {x: 0.64, y: -1.1818181}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 307fc19a5647e2748add7253c18d9ede
-      internalID: -1125730602
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: hair_short_spear_thrust_2
       rect:
         serializedVersion: 2
-        x: 189
+        x: 216
         y: 0
         width: 25
         height: 22
@@ -1384,7 +1362,7 @@ TextureImporter:
       name: hair_short_spear_thrust_3
       rect:
         serializedVersion: 2
-        x: 216
+        x: 243
         y: 0
         width: 25
         height: 22
@@ -1398,6 +1376,50 @@ TextureImporter:
       bones: []
       spriteID: f30d2386ee8b10044aebeb0af85a4f05
       internalID: -1096345610
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_short_dual_block_0
+      rect:
+        serializedVersion: 2
+        x: 886
+        y: 27
+        width: 25
+        height: 22
+      alignment: 9
+      pivot: {x: 0.44, y: -1.2272727}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a0a4a76c2d52d334c8a474783f3ca7b6
+      internalID: 1977241631
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_short_dual_block_1
+      rect:
+        serializedVersion: 2
+        x: 913
+        y: 27
+        width: 25
+        height: 22
+      alignment: 9
+      pivot: {x: 0.64, y: -1.1818181}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 460faf629206d8f47bd4430f75e1d28e
+      internalID: 703273217
       vertices: []
       indices: 
       edges: []
@@ -1421,6 +1443,8 @@ TextureImporter:
       hair_short_bow_power_shot_3: -84872599
       hair_short_dual_attack_3: 1947153590
       hair_short_dual_attack_4: 1903042807
+      hair_short_dual_block_0: 1977241631
+      hair_short_dual_block_1: 703273217
       hair_short_dual_heavy_0: -1973876243
       hair_short_dual_heavy_1: -274929138
       hair_short_dual_heavy_2: -1772492299
@@ -1455,7 +1479,6 @@ TextureImporter:
       hair_short_one_handed_spin_4: -75911152
       hair_short_one_handed_spin_5: -1623314377
       hair_short_spear_attack_2: -2094828440
-      hair_short_spear_thrust_1: -1125730602
       hair_short_spear_thrust_2: -105198731
       hair_short_spear_thrust_3: -1096345610
       hair_short_two_handed_attack_1: -848662583

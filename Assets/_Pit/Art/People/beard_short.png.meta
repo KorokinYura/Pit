@@ -401,7 +401,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 101
-        y: 55
+        y: 56
         width: 21
         height: 14
       alignment: 9
@@ -423,7 +423,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 124
-        y: 55
+        y: 56
         width: 21
         height: 14
       alignment: 9
@@ -445,7 +445,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 147
-        y: 55
+        y: 56
         width: 21
         height: 14
       alignment: 9
@@ -467,7 +467,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 170
-        y: 55
+        y: 56
         width: 21
         height: 14
       alignment: 9
@@ -489,7 +489,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 193
-        y: 55
+        y: 56
         width: 21
         height: 14
       alignment: 9
@@ -511,7 +511,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 31
-        y: 48
+        y: 49
         width: 20
         height: 21
       alignment: 9
@@ -533,7 +533,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 47
+        y: 48
         width: 14
         height: 22
       alignment: 9
@@ -555,7 +555,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 16
-        y: 47
+        y: 48
         width: 13
         height: 22
       alignment: 9
@@ -577,7 +577,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 216
-        y: 55
+        y: 56
         width: 21
         height: 14
       alignment: 9
@@ -599,7 +599,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 239
-        y: 55
+        y: 56
         width: 21
         height: 14
       alignment: 9
@@ -621,7 +621,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 262
-        y: 55
+        y: 56
         width: 21
         height: 14
       alignment: 9
@@ -643,7 +643,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 285
-        y: 55
+        y: 56
         width: 21
         height: 14
       alignment: 9
@@ -665,7 +665,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 308
-        y: 55
+        y: 56
         width: 21
         height: 14
       alignment: 9
@@ -687,7 +687,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 331
-        y: 55
+        y: 56
         width: 21
         height: 14
       alignment: 9
@@ -709,7 +709,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 768
-        y: 55
+        y: 56
         width: 21
         height: 14
       alignment: 9
@@ -731,7 +731,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 791
-        y: 55
+        y: 56
         width: 21
         height: 14
       alignment: 9
@@ -753,7 +753,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 814
-        y: 55
+        y: 56
         width: 21
         height: 14
       alignment: 9
@@ -775,7 +775,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 837
-        y: 55
+        y: 56
         width: 21
         height: 14
       alignment: 9
@@ -797,7 +797,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 860
-        y: 55
+        y: 56
         width: 21
         height: 14
       alignment: 9
@@ -818,8 +818,8 @@ TextureImporter:
       name: beard_short_one_handed_spin_0
       rect:
         serializedVersion: 2
-        x: 989
-        y: 16
+        x: 69
+        y: 1
         width: 22
         height: 13
       alignment: 9
@@ -840,8 +840,8 @@ TextureImporter:
       name: beard_short_one_handed_spin_1
       rect:
         serializedVersion: 2
-        x: 168
-        y: 3
+        x: 261
+        y: 4
         width: 14
         height: 10
       alignment: 9
@@ -862,8 +862,8 @@ TextureImporter:
       name: beard_short_one_handed_spin_2
       rect:
         serializedVersion: 2
-        x: 216
-        y: 3
+        x: 309
+        y: 4
         width: 6
         height: 10
       alignment: 9
@@ -884,8 +884,8 @@ TextureImporter:
       name: beard_short_one_handed_spin_3
       rect:
         serializedVersion: 2
-        x: 224
-        y: 4
+        x: 317
+        y: 5
         width: 7
         height: 9
       alignment: 9
@@ -906,8 +906,8 @@ TextureImporter:
       name: beard_short_one_handed_spin_4
       rect:
         serializedVersion: 2
-        x: 92
-        y: 2
+        x: 185
+        y: 3
         width: 17
         height: 11
       alignment: 9
@@ -929,7 +929,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 53
-        y: 55
+        y: 56
         width: 22
         height: 14
       alignment: 9
@@ -951,7 +951,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 883
-        y: 55
+        y: 56
         width: 21
         height: 14
       alignment: 9
@@ -973,7 +973,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 906
-        y: 55
+        y: 56
         width: 21
         height: 14
       alignment: 9
@@ -995,7 +995,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 929
-        y: 55
+        y: 56
         width: 21
         height: 14
       alignment: 9
@@ -1017,7 +1017,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 952
-        y: 55
+        y: 56
         width: 21
         height: 14
       alignment: 9
@@ -1039,7 +1039,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 975
-        y: 55
+        y: 56
         width: 21
         height: 14
       alignment: 9
@@ -1061,7 +1061,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 998
-        y: 55
+        y: 56
         width: 21
         height: 14
       alignment: 9
@@ -1083,7 +1083,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 31
+        y: 32
         width: 21
         height: 14
       alignment: 9
@@ -1105,7 +1105,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 23
-        y: 31
+        y: 32
         width: 21
         height: 14
       alignment: 9
@@ -1127,7 +1127,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 46
-        y: 31
+        y: 32
         width: 21
         height: 14
       alignment: 9
@@ -1149,7 +1149,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 69
-        y: 31
+        y: 32
         width: 21
         height: 14
       alignment: 9
@@ -1171,7 +1171,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 92
-        y: 31
+        y: 32
         width: 21
         height: 14
       alignment: 9
@@ -1193,7 +1193,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 115
-        y: 31
+        y: 32
         width: 21
         height: 14
       alignment: 9
@@ -1215,7 +1215,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 207
-        y: 31
+        y: 32
         width: 21
         height: 14
       alignment: 9
@@ -1237,7 +1237,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 230
-        y: 31
+        y: 32
         width: 21
         height: 14
       alignment: 9
@@ -1259,7 +1259,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 253
-        y: 31
+        y: 32
         width: 21
         height: 14
       alignment: 9
@@ -1281,7 +1281,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 276
-        y: 31
+        y: 32
         width: 21
         height: 14
       alignment: 9
@@ -1303,7 +1303,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 299
-        y: 31
+        y: 32
         width: 21
         height: 14
       alignment: 9
@@ -1324,8 +1324,8 @@ TextureImporter:
       name: beard_short_dual_spin_1
       rect:
         serializedVersion: 2
-        x: 184
-        y: 3
+        x: 277
+        y: 4
         width: 14
         height: 10
       alignment: 9
@@ -1346,8 +1346,8 @@ TextureImporter:
       name: beard_short_dual_spin_3
       rect:
         serializedVersion: 2
-        x: 233
-        y: 4
+        x: 326
+        y: 5
         width: 7
         height: 9
       alignment: 9
@@ -1368,8 +1368,8 @@ TextureImporter:
       name: beard_short_dual_spin_4
       rect:
         serializedVersion: 2
-        x: 111
-        y: 2
+        x: 204
+        y: 3
         width: 17
         height: 11
       alignment: 9
@@ -1391,7 +1391,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 77
-        y: 55
+        y: 56
         width: 22
         height: 14
       alignment: 9
@@ -1413,7 +1413,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 322
-        y: 31
+        y: 32
         width: 21
         height: 14
       alignment: 9
@@ -1435,7 +1435,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 345
-        y: 31
+        y: 32
         width: 21
         height: 14
       alignment: 9
@@ -1457,7 +1457,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 368
-        y: 31
+        y: 32
         width: 21
         height: 14
       alignment: 9
@@ -1479,7 +1479,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 391
-        y: 31
+        y: 32
         width: 21
         height: 14
       alignment: 9
@@ -1501,7 +1501,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 414
-        y: 31
+        y: 32
         width: 21
         height: 14
       alignment: 9
@@ -1523,7 +1523,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 437
-        y: 31
+        y: 32
         width: 21
         height: 14
       alignment: 9
@@ -1544,8 +1544,8 @@ TextureImporter:
       name: beard_short_two_handed_attack_0
       rect:
         serializedVersion: 2
-        x: 506
-        y: 31
+        x: 598
+        y: 32
         width: 21
         height: 14
       alignment: 9
@@ -1566,8 +1566,8 @@ TextureImporter:
       name: beard_short_two_handed_attack_1
       rect:
         serializedVersion: 2
-        x: 529
-        y: 31
+        x: 621
+        y: 32
         width: 21
         height: 14
       alignment: 9
@@ -1588,8 +1588,8 @@ TextureImporter:
       name: beard_short_two_handed_attack_2
       rect:
         serializedVersion: 2
-        x: 552
-        y: 31
+        x: 644
+        y: 32
         width: 21
         height: 14
       alignment: 9
@@ -1610,8 +1610,8 @@ TextureImporter:
       name: beard_short_two_handed_attack_4
       rect:
         serializedVersion: 2
-        x: 575
-        y: 31
+        x: 667
+        y: 32
         width: 21
         height: 14
       alignment: 9
@@ -1632,8 +1632,8 @@ TextureImporter:
       name: beard_short_two_handed_sweep_1
       rect:
         serializedVersion: 2
-        x: 897
-        y: 31
+        x: 989
+        y: 32
         width: 21
         height: 14
       alignment: 9
@@ -1654,8 +1654,8 @@ TextureImporter:
       name: beard_short_two_handed_sweep_2
       rect:
         serializedVersion: 2
-        x: 920
-        y: 31
+        x: 0
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -1676,8 +1676,8 @@ TextureImporter:
       name: beard_short_two_handed_sweep_4
       rect:
         serializedVersion: 2
-        x: 943
-        y: 31
+        x: 23
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -1698,8 +1698,8 @@ TextureImporter:
       name: beard_short_two_handed_sweep_5
       rect:
         serializedVersion: 2
-        x: 966
-        y: 31
+        x: 46
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -1720,8 +1720,8 @@ TextureImporter:
       name: beard_short_two_handed_spin_0
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
+        x: 93
+        y: 1
         width: 22
         height: 13
       alignment: 9
@@ -1742,8 +1742,8 @@ TextureImporter:
       name: beard_short_two_handed_spin_1
       rect:
         serializedVersion: 2
-        x: 200
-        y: 3
+        x: 293
+        y: 4
         width: 14
         height: 10
       alignment: 9
@@ -1764,8 +1764,8 @@ TextureImporter:
       name: beard_short_two_handed_spin_4
       rect:
         serializedVersion: 2
-        x: 130
-        y: 2
+        x: 223
+        y: 3
         width: 17
         height: 11
       alignment: 9
@@ -1786,8 +1786,8 @@ TextureImporter:
       name: beard_short_two_handed_heavy_1
       rect:
         serializedVersion: 2
-        x: 70
-        y: 2
+        x: 163
+        y: 3
         width: 20
         height: 11
       alignment: 9
@@ -1808,8 +1808,8 @@ TextureImporter:
       name: beard_short_two_handed_heavy_2
       rect:
         serializedVersion: 2
-        x: 47
-        y: 0
+        x: 140
+        y: 1
         width: 21
         height: 13
       alignment: 9
@@ -1830,8 +1830,8 @@ TextureImporter:
       name: beard_short_two_handed_heavy_3
       rect:
         serializedVersion: 2
-        x: 989
-        y: 31
+        x: 69
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -1852,8 +1852,8 @@ TextureImporter:
       name: beard_short_two_handed_heavy_6
       rect:
         serializedVersion: 2
-        x: 0
-        y: 15
+        x: 92
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -1874,8 +1874,8 @@ TextureImporter:
       name: beard_short_two_handed_double_1
       rect:
         serializedVersion: 2
-        x: 149
-        y: 2
+        x: 242
+        y: 3
         width: 17
         height: 11
       alignment: 9
@@ -1896,8 +1896,8 @@ TextureImporter:
       name: beard_short_two_handed_double_2
       rect:
         serializedVersion: 2
-        x: 23
-        y: 15
+        x: 115
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -1918,8 +1918,8 @@ TextureImporter:
       name: beard_short_two_handed_double_3
       rect:
         serializedVersion: 2
-        x: 46
-        y: 15
+        x: 138
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -1940,8 +1940,8 @@ TextureImporter:
       name: beard_short_two_handed_double_4
       rect:
         serializedVersion: 2
-        x: 69
-        y: 15
+        x: 161
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -1962,8 +1962,8 @@ TextureImporter:
       name: beard_short_two_handed_double_5
       rect:
         serializedVersion: 2
-        x: 92
-        y: 15
+        x: 184
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -1984,8 +1984,8 @@ TextureImporter:
       name: beard_short_two_handed_double_6
       rect:
         serializedVersion: 2
-        x: 115
-        y: 15
+        x: 207
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -2006,8 +2006,8 @@ TextureImporter:
       name: beard_short_two_handed_double_7
       rect:
         serializedVersion: 2
-        x: 138
-        y: 15
+        x: 230
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -2028,8 +2028,8 @@ TextureImporter:
       name: beard_short_two_handed_double_9
       rect:
         serializedVersion: 2
-        x: 161
-        y: 15
+        x: 253
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -2050,8 +2050,8 @@ TextureImporter:
       name: beard_short_two_handed_double_10
       rect:
         serializedVersion: 2
-        x: 184
-        y: 15
+        x: 276
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -2072,8 +2072,8 @@ TextureImporter:
       name: beard_short_two_handed_double_12
       rect:
         serializedVersion: 2
-        x: 207
-        y: 15
+        x: 299
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -2094,8 +2094,8 @@ TextureImporter:
       name: beard_short_two_handed_shout_2
       rect:
         serializedVersion: 2
-        x: 230
-        y: 15
+        x: 322
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -2116,8 +2116,8 @@ TextureImporter:
       name: beard_short_two_handed_shout_3
       rect:
         serializedVersion: 2
-        x: 253
-        y: 15
+        x: 345
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -2138,8 +2138,8 @@ TextureImporter:
       name: beard_short_two_handed_shout_4
       rect:
         serializedVersion: 2
-        x: 276
-        y: 15
+        x: 368
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -2160,8 +2160,8 @@ TextureImporter:
       name: beard_short_bow_attack_1
       rect:
         serializedVersion: 2
-        x: 782
-        y: 15
+        x: 874
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -2182,8 +2182,8 @@ TextureImporter:
       name: beard_short_bow_attack_2
       rect:
         serializedVersion: 2
-        x: 805
-        y: 15
+        x: 897
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -2204,8 +2204,8 @@ TextureImporter:
       name: beard_short_bow_power_shot_1
       rect:
         serializedVersion: 2
-        x: 828
-        y: 15
+        x: 920
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -2226,8 +2226,8 @@ TextureImporter:
       name: beard_short_bow_power_shot_2
       rect:
         serializedVersion: 2
-        x: 851
-        y: 15
+        x: 943
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -2248,8 +2248,8 @@ TextureImporter:
       name: beard_short_bow_power_shot_3
       rect:
         serializedVersion: 2
-        x: 874
-        y: 15
+        x: 966
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -2270,8 +2270,8 @@ TextureImporter:
       name: beard_short_bow_power_shot_4
       rect:
         serializedVersion: 2
-        x: 897
-        y: 15
+        x: 989
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -2292,8 +2292,8 @@ TextureImporter:
       name: beard_short_bow_power_shot_5
       rect:
         serializedVersion: 2
-        x: 920
-        y: 15
+        x: 0
+        y: 0
         width: 21
         height: 14
       alignment: 9
@@ -2315,7 +2315,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 460
-        y: 31
+        y: 32
         width: 21
         height: 14
       alignment: 9
@@ -2337,7 +2337,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 483
-        y: 31
+        y: 32
         width: 21
         height: 14
       alignment: 9
@@ -2358,8 +2358,8 @@ TextureImporter:
       name: beard_short_dual_double_6
       rect:
         serializedVersion: 2
-        x: 24
-        y: 0
+        x: 117
+        y: 1
         width: 21
         height: 13
       alignment: 9
@@ -2380,8 +2380,8 @@ TextureImporter:
       name: beard_short_bow_ready_2
       rect:
         serializedVersion: 2
-        x: 759
-        y: 15
+        x: 851
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -2402,8 +2402,8 @@ TextureImporter:
       name: beard_short_staff_attack_1
       rect:
         serializedVersion: 2
-        x: 943
-        y: 15
+        x: 23
+        y: 0
         width: 21
         height: 14
       alignment: 9
@@ -2424,8 +2424,8 @@ TextureImporter:
       name: beard_short_staff_attack_3
       rect:
         serializedVersion: 2
-        x: 966
-        y: 15
+        x: 46
+        y: 0
         width: 21
         height: 14
       alignment: 9
@@ -2447,7 +2447,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 354
-        y: 55
+        y: 56
         width: 21
         height: 14
       alignment: 9
@@ -2469,7 +2469,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 377
-        y: 55
+        y: 56
         width: 21
         height: 14
       alignment: 9
@@ -2491,7 +2491,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 400
-        y: 55
+        y: 56
         width: 21
         height: 14
       alignment: 9
@@ -2513,7 +2513,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 423
-        y: 55
+        y: 56
         width: 21
         height: 14
       alignment: 9
@@ -2535,7 +2535,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 446
-        y: 55
+        y: 56
         width: 21
         height: 14
       alignment: 9
@@ -2557,7 +2557,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 469
-        y: 55
+        y: 56
         width: 21
         height: 14
       alignment: 9
@@ -2579,7 +2579,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 492
-        y: 55
+        y: 56
         width: 21
         height: 14
       alignment: 9
@@ -2601,7 +2601,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 515
-        y: 55
+        y: 56
         width: 21
         height: 14
       alignment: 9
@@ -2623,7 +2623,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 538
-        y: 55
+        y: 56
         width: 21
         height: 14
       alignment: 9
@@ -2645,7 +2645,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 561
-        y: 55
+        y: 56
         width: 21
         height: 14
       alignment: 9
@@ -2667,7 +2667,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 584
-        y: 55
+        y: 56
         width: 21
         height: 14
       alignment: 9
@@ -2689,7 +2689,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 607
-        y: 55
+        y: 56
         width: 21
         height: 14
       alignment: 9
@@ -2711,7 +2711,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 630
-        y: 55
+        y: 56
         width: 21
         height: 14
       alignment: 9
@@ -2733,7 +2733,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 653
-        y: 55
+        y: 56
         width: 21
         height: 14
       alignment: 9
@@ -2755,7 +2755,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 676
-        y: 55
+        y: 56
         width: 21
         height: 14
       alignment: 9
@@ -2777,7 +2777,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 699
-        y: 55
+        y: 56
         width: 21
         height: 14
       alignment: 9
@@ -2799,7 +2799,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 722
-        y: 55
+        y: 56
         width: 21
         height: 14
       alignment: 9
@@ -2821,7 +2821,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 745
-        y: 55
+        y: 56
         width: 21
         height: 14
       alignment: 9
@@ -2842,8 +2842,8 @@ TextureImporter:
       name: beard_short_two_handed_cast_6
       rect:
         serializedVersion: 2
-        x: 598
-        y: 31
+        x: 690
+        y: 32
         width: 21
         height: 14
       alignment: 9
@@ -2864,8 +2864,8 @@ TextureImporter:
       name: beard_short_two_handed_cast_10
       rect:
         serializedVersion: 2
-        x: 621
-        y: 31
+        x: 713
+        y: 32
         width: 21
         height: 14
       alignment: 9
@@ -2886,8 +2886,8 @@ TextureImporter:
       name: beard_short_two_handed_cast_13
       rect:
         serializedVersion: 2
-        x: 644
-        y: 31
+        x: 736
+        y: 32
         width: 21
         height: 14
       alignment: 9
@@ -2908,8 +2908,8 @@ TextureImporter:
       name: beard_short_two_handed_cast_14
       rect:
         serializedVersion: 2
-        x: 667
-        y: 31
+        x: 759
+        y: 32
         width: 21
         height: 14
       alignment: 9
@@ -2930,8 +2930,8 @@ TextureImporter:
       name: beard_short_two_handed_cast_15
       rect:
         serializedVersion: 2
-        x: 690
-        y: 31
+        x: 782
+        y: 32
         width: 21
         height: 14
       alignment: 9
@@ -2952,8 +2952,8 @@ TextureImporter:
       name: beard_short_two_handed_cast_16
       rect:
         serializedVersion: 2
-        x: 713
-        y: 31
+        x: 805
+        y: 32
         width: 21
         height: 14
       alignment: 9
@@ -2974,8 +2974,8 @@ TextureImporter:
       name: beard_short_two_handed_cast_17
       rect:
         serializedVersion: 2
-        x: 736
-        y: 31
+        x: 828
+        y: 32
         width: 21
         height: 14
       alignment: 9
@@ -2996,8 +2996,8 @@ TextureImporter:
       name: beard_short_two_handed_cast_18
       rect:
         serializedVersion: 2
-        x: 759
-        y: 31
+        x: 851
+        y: 32
         width: 21
         height: 14
       alignment: 9
@@ -3018,8 +3018,8 @@ TextureImporter:
       name: beard_short_two_handed_cast_19
       rect:
         serializedVersion: 2
-        x: 782
-        y: 31
+        x: 874
+        y: 32
         width: 21
         height: 14
       alignment: 9
@@ -3040,8 +3040,8 @@ TextureImporter:
       name: beard_short_two_handed_cast_20
       rect:
         serializedVersion: 2
-        x: 805
-        y: 31
+        x: 897
+        y: 32
         width: 21
         height: 14
       alignment: 9
@@ -3062,8 +3062,8 @@ TextureImporter:
       name: beard_short_two_handed_cast_22
       rect:
         serializedVersion: 2
-        x: 828
-        y: 31
+        x: 920
+        y: 32
         width: 21
         height: 14
       alignment: 9
@@ -3084,8 +3084,8 @@ TextureImporter:
       name: beard_short_two_handed_cast_23
       rect:
         serializedVersion: 2
-        x: 851
-        y: 31
+        x: 943
+        y: 32
         width: 21
         height: 14
       alignment: 9
@@ -3106,8 +3106,8 @@ TextureImporter:
       name: beard_short_two_handed_cast_26
       rect:
         serializedVersion: 2
-        x: 874
-        y: 31
+        x: 966
+        y: 32
         width: 21
         height: 14
       alignment: 9
@@ -3129,7 +3129,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 138
-        y: 31
+        y: 32
         width: 21
         height: 14
       alignment: 9
@@ -3151,7 +3151,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 161
-        y: 31
+        y: 32
         width: 21
         height: 14
       alignment: 9
@@ -3173,7 +3173,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 184
-        y: 31
+        y: 32
         width: 21
         height: 14
       alignment: 9
@@ -3194,8 +3194,8 @@ TextureImporter:
       name: beard_short_spear_attack_0
       rect:
         serializedVersion: 2
-        x: 299
-        y: 15
+        x: 391
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -3216,8 +3216,8 @@ TextureImporter:
       name: beard_short_spear_attack_1
       rect:
         serializedVersion: 2
-        x: 322
-        y: 15
+        x: 414
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -3238,8 +3238,8 @@ TextureImporter:
       name: beard_short_spear_attack_2
       rect:
         serializedVersion: 2
-        x: 345
-        y: 15
+        x: 437
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -3260,8 +3260,8 @@ TextureImporter:
       name: beard_short_spear_thrust_0
       rect:
         serializedVersion: 2
-        x: 368
-        y: 15
+        x: 460
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -3282,8 +3282,8 @@ TextureImporter:
       name: beard_short_spear_thrust_1
       rect:
         serializedVersion: 2
-        x: 391
-        y: 15
+        x: 483
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -3304,8 +3304,8 @@ TextureImporter:
       name: beard_short_spear_thrust_2
       rect:
         serializedVersion: 2
-        x: 414
-        y: 15
+        x: 506
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -3326,8 +3326,8 @@ TextureImporter:
       name: beard_short_spear_thrust_3
       rect:
         serializedVersion: 2
-        x: 437
-        y: 15
+        x: 529
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -3348,8 +3348,8 @@ TextureImporter:
       name: beard_short_spear_shout_2
       rect:
         serializedVersion: 2
-        x: 460
-        y: 15
+        x: 552
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -3370,8 +3370,8 @@ TextureImporter:
       name: beard_short_spear_shield_attack_1
       rect:
         serializedVersion: 2
-        x: 483
-        y: 15
+        x: 575
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -3392,8 +3392,8 @@ TextureImporter:
       name: beard_short_spear_shield_attack_2
       rect:
         serializedVersion: 2
-        x: 506
-        y: 15
+        x: 598
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -3414,8 +3414,8 @@ TextureImporter:
       name: beard_short_spear_shield_bash_0
       rect:
         serializedVersion: 2
-        x: 529
-        y: 15
+        x: 621
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -3436,8 +3436,8 @@ TextureImporter:
       name: beard_short_spear_shield_bash_1
       rect:
         serializedVersion: 2
-        x: 552
-        y: 15
+        x: 644
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -3458,8 +3458,8 @@ TextureImporter:
       name: beard_short_spear_shield_bash_2
       rect:
         serializedVersion: 2
-        x: 575
-        y: 15
+        x: 667
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -3480,8 +3480,8 @@ TextureImporter:
       name: beard_short_spear_shield_bash_3
       rect:
         serializedVersion: 2
-        x: 598
-        y: 15
+        x: 690
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -3502,8 +3502,8 @@ TextureImporter:
       name: beard_short_spear_shield_thrust_0
       rect:
         serializedVersion: 2
-        x: 621
-        y: 15
+        x: 713
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -3524,8 +3524,8 @@ TextureImporter:
       name: beard_short_spear_shield_thrust_1
       rect:
         serializedVersion: 2
-        x: 644
-        y: 15
+        x: 736
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -3546,8 +3546,8 @@ TextureImporter:
       name: beard_short_spear_shield_thrust_2
       rect:
         serializedVersion: 2
-        x: 667
-        y: 15
+        x: 759
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -3568,8 +3568,8 @@ TextureImporter:
       name: beard_short_spear_shield_thrust_3
       rect:
         serializedVersion: 2
-        x: 690
-        y: 15
+        x: 782
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -3590,8 +3590,8 @@ TextureImporter:
       name: beard_short_spear_shield_sweep_1
       rect:
         serializedVersion: 2
-        x: 713
-        y: 15
+        x: 805
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -3612,8 +3612,8 @@ TextureImporter:
       name: beard_short_spear_shield_sweep_2
       rect:
         serializedVersion: 2
-        x: 736
-        y: 15
+        x: 828
+        y: 16
         width: 21
         height: 14
       alignment: 9
@@ -3626,6 +3626,94 @@ TextureImporter:
       bones: []
       spriteID: a5a0fdb24ea75444f98214f0d0e7aec0
       internalID: -1220864672
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: beard_short_dual_block_0
+      rect:
+        serializedVersion: 2
+        x: 506
+        y: 32
+        width: 21
+        height: 14
+      alignment: 9
+      pivot: {x: 0.33333334, y: -1.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fc03a53e50d1d4046830ffd116b1581a
+      internalID: -1919918263
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: beard_short_dual_block_1
+      rect:
+        serializedVersion: 2
+        x: 529
+        y: 32
+        width: 21
+        height: 14
+      alignment: 9
+      pivot: {x: 0.5714286, y: -1.4285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b9356d523bf011c4e91f7eb7e6c09637
+      internalID: 1461438356
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: beard_short_dual_block_2
+      rect:
+        serializedVersion: 2
+        x: 552
+        y: 32
+        width: 21
+        height: 14
+      alignment: 9
+      pivot: {x: 0.42857143, y: -1.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8538827327d787e488e1e2a5a493e504
+      internalID: -1077201976
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: beard_short_dual_block_3
+      rect:
+        serializedVersion: 2
+        x: 575
+        y: 32
+        width: 21
+        height: 14
+      alignment: 9
+      pivot: {x: 0.2857143, y: -1.5714285}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 90f069b5dcc04d045aed9796859f859e
+      internalID: 785257601
       vertices: []
       indices: 
       edges: []
@@ -3657,6 +3745,10 @@ TextureImporter:
       beard_short_dual_attack_4: -1221926228
       beard_short_dual_attack_5: 2107170234
       beard_short_dual_attack_6: -399047563
+      beard_short_dual_block_0: -1919918263
+      beard_short_dual_block_1: 1461438356
+      beard_short_dual_block_2: -1077201976
+      beard_short_dual_block_3: 785257601
       beard_short_dual_double_3: -775977243
       beard_short_dual_double_4: 1724038807
       beard_short_dual_double_6: 115305982

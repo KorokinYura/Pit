@@ -1,0 +1,1696 @@
+fileFormatVersion: 2
+guid: 73cd12ae52222bc4da33f8167e0d69a3
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: crushed_ground_parts_ground_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 37
+        width: 66
+        height: 32
+      alignment: 9
+      pivot: {x: 0.46969697, y: 0.53125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 64f1364532a44f54cb57a0bbc2fae463
+      internalID: -1615885091
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_ground_1
+      rect:
+        serializedVersion: 2
+        x: 356
+        y: 71
+        width: 85
+        height: 42
+      alignment: 9
+      pivot: {x: 0.47058824, y: 0.52380955}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 79706970b88649a489e00bd4d79ceaea
+      internalID: -919115483
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_ground_2
+      rect:
+        serializedVersion: 2
+        x: 127
+        y: 125
+        width: 105
+        height: 52
+      alignment: 9
+      pivot: {x: 0.47619048, y: 0.5192308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f26159da5064fe343b07aab118e02d79
+      internalID: -797499784
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_ground_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 115
+        width: 125
+        height: 62
+      alignment: 9
+      pivot: {x: 0.48, y: 0.516129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 94dc498d85481ec4ba6adc314a6596c6
+      internalID: -436902242
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_ground_4
+      rect:
+        serializedVersion: 2
+        x: 234
+        y: 135
+        width: 87
+        height: 42
+      alignment: 9
+      pivot: {x: 0.50574714, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 599fae828f13e0e4c803f2c291bc209f
+      internalID: 1076629916
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_ground_5
+      rect:
+        serializedVersion: 2
+        x: 323
+        y: 135
+        width: 87
+        height: 42
+      alignment: 9
+      pivot: {x: 0.50574714, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 203f21ba86f744b4892cb973cdfc4af6
+      internalID: -1923679754
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_ground_6
+      rect:
+        serializedVersion: 2
+        x: 412
+        y: 135
+        width: 87
+        height: 42
+      alignment: 9
+      pivot: {x: 0.50574714, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 26df5e9c95fdba44d89308c874c4057f
+      internalID: -1505989499
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_ground_7
+      rect:
+        serializedVersion: 2
+        x: 501
+        y: 135
+        width: 87
+        height: 42
+      alignment: 9
+      pivot: {x: 0.50574714, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7bde545629548f245af117a589159702
+      internalID: 923799992
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_ground_8
+      rect:
+        serializedVersion: 2
+        x: 590
+        y: 135
+        width: 87
+        height: 42
+      alignment: 9
+      pivot: {x: 0.50574714, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cb28159e2de6f994b96d637ee8b4fcd3
+      internalID: -1337238089
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_ground_9
+      rect:
+        serializedVersion: 2
+        x: 679
+        y: 135
+        width: 87
+        height: 42
+      alignment: 9
+      pivot: {x: 0.50574714, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5be1a9c3471421344afbf11a4766a63f
+      internalID: 1499553301
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_ground_10
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 135
+        width: 87
+        height: 42
+      alignment: 9
+      pivot: {x: 0.50574714, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 92342f9bf943f394d828ac21fe96bc2e
+      internalID: 1505738668
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_ground_11
+      rect:
+        serializedVersion: 2
+        x: 857
+        y: 135
+        width: 87
+        height: 42
+      alignment: 9
+      pivot: {x: 0.50574714, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1d1623f675e8176499294de1de1d5522
+      internalID: -1512076814
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_ground_12
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 71
+        width: 87
+        height: 42
+      alignment: 9
+      pivot: {x: 0.50574714, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a8183a8fd9fa9c24aa10f1cbd56e3059
+      internalID: -1440388808
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_ground_13
+      rect:
+        serializedVersion: 2
+        x: 89
+        y: 71
+        width: 87
+        height: 42
+      alignment: 9
+      pivot: {x: 0.50574714, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eaaaaeb95959ac34caf32507e4e82c56
+      internalID: -2031866879
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_ground_14
+      rect:
+        serializedVersion: 2
+        x: 178
+        y: 71
+        width: 87
+        height: 42
+      alignment: 9
+      pivot: {x: 0.50574714, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d4d59bbbd0f65d74f9b1b2cf52fd132a
+      internalID: 979539882
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_ground_15
+      rect:
+        serializedVersion: 2
+        x: 267
+        y: 71
+        width: 87
+        height: 42
+      alignment: 9
+      pivot: {x: 0.50574714, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f8cf1264b86739f49b0fb66d9d9cc5db
+      internalID: 719777156
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_1_0
+      rect:
+        serializedVersion: 2
+        x: 849
+        y: 13
+        width: 1
+        height: 1
+      alignment: 9
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8ee950f7f077d294a94b8ac65583ed6a
+      internalID: -1545948200
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_1_9
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 3
+        width: 33
+        height: 11
+      alignment: 9
+      pivot: {x: 0.15151516, y: 0.09090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3863949ce0f61894fa04b3ecb0fd5292
+      internalID: 1328709113
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_1_10
+      rect:
+        serializedVersion: 2
+        x: 347
+        y: 3
+        width: 35
+        height: 11
+      alignment: 9
+      pivot: {x: 0.14285715, y: -0.09090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 98ed343efb72a5b48866eedc30fcfd2a
+      internalID: 1421120065
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_2_2
+      rect:
+        serializedVersion: 2
+        x: 816
+        y: 7
+        width: 20
+        height: 7
+      alignment: 9
+      pivot: {x: 0.15, y: 0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 30df91cf88c63f049be6245ac76f6494
+      internalID: -42611474
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_2_3
+      rect:
+        serializedVersion: 2
+        x: 771
+        y: 5
+        width: 43
+        height: 9
+      alignment: 9
+      pivot: {x: 0.55813956, y: 0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9894ff61e31cdc74484f2862724db1be
+      internalID: -1875552536
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_2_4
+      rect:
+        serializedVersion: 2
+        x: 723
+        y: 4
+        width: 46
+        height: 10
+      alignment: 9
+      pivot: {x: 0.5652174, y: 0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6e6e9c6d32ba2074e837d3de163c021e
+      internalID: -2099160294
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_2_5
+      rect:
+        serializedVersion: 2
+        x: 882
+        y: 49
+        width: 49
+        height: 20
+      alignment: 9
+      pivot: {x: 0.5510204, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1ec794fc266df414b98d9129e26ea951
+      internalID: -25558698
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_2_6
+      rect:
+        serializedVersion: 2
+        x: 866
+        y: 20
+        width: 53
+        height: 15
+      alignment: 9
+      pivot: {x: 0.5660377, y: -0.06666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 402a2dbf75ed6814382ccf978a942495
+      internalID: 219313820
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_2_7
+      rect:
+        serializedVersion: 2
+        x: 552
+        y: 19
+        width: 59
+        height: 16
+      alignment: 9
+      pivot: {x: 0.5762712, y: 0.0625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bd31f1c9f6a78914caa1457834d01f49
+      internalID: -622175569
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_2_8
+      rect:
+        serializedVersion: 2
+        x: 377
+        y: 18
+        width: 63
+        height: 17
+      alignment: 9
+      pivot: {x: 0.5714286, y: -0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2b90c7ca045be54469f9ef712015395f
+      internalID: -964968890
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_2_9
+      rect:
+        serializedVersion: 2
+        x: 948
+        y: 20
+        width: 18
+        height: 15
+      alignment: 9
+      pivot: {x: 2.1666667, y: -0.13333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 47b1304d3511b5e449da60b99c5da101
+      internalID: -92150886
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_2_10
+      rect:
+        serializedVersion: 2
+        x: 442
+        y: 18
+        width: 18
+        height: 17
+      alignment: 9
+      pivot: {x: 2.2777777, y: -0.1764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dbe7712f2595a8f43b2b03044db5bfd3
+      internalID: -1727260392
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_3_1
+      rect:
+        serializedVersion: 2
+        x: 219
+        y: 17
+        width: 47
+        height: 18
+      alignment: 9
+      pivot: {x: 0.44680852, y: 0.055555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 60cdb45f412b9264e9c19cdade93ddc8
+      internalID: 2043149681
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_3_2
+      rect:
+        serializedVersion: 2
+        x: 68
+        y: 37
+        width: 52
+        height: 32
+      alignment: 9
+      pivot: {x: 0.44230768, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 340544b24ee705c4bbd9ab54fd8f35f5
+      internalID: -795490381
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_3_3
+      rect:
+        serializedVersion: 2
+        x: 868
+        y: 79
+        width: 57
+        height: 34
+      alignment: 9
+      pivot: {x: 0.4385965, y: -0.029411765}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5aaf86c524336bc49bee33e56a8180e9
+      internalID: 683000768
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_3_4
+      rect:
+        serializedVersion: 2
+        x: 122
+        y: 38
+        width: 63
+        height: 31
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.06451613}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 49d5122a1cdcb8d48bacf8c40475898a
+      internalID: 439693733
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_3_5
+      rect:
+        serializedVersion: 2
+        x: 526
+        y: 43
+        width: 67
+        height: 26
+      alignment: 9
+      pivot: {x: 0.4477612, y: -0.115384616}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4c24afff2b205c14ea19b15fbd8c4db1
+      internalID: -1995940997
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_3_6
+      rect:
+        serializedVersion: 2
+        x: 595
+        y: 46
+        width: 72
+        height: 23
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.08695652}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d608735c4d43543449fa0327dc9f4f93
+      internalID: -603694076
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_3_7
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 58
+        height: 14
+      alignment: 9
+      pivot: {x: 0.25862068, y: -0.35714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7c304c1ed96d01143afc1d093bcb3326
+      internalID: -892177350
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_3_8
+      rect:
+        serializedVersion: 2
+        x: 659
+        y: 4
+        width: 62
+        height: 10
+      alignment: 9
+      pivot: {x: 0.2580645, y: -0.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2d75b5106baa4cd40a5cc4361451bbf1
+      internalID: 419823901
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_3_9
+      rect:
+        serializedVersion: 2
+        x: 921
+        y: 20
+        width: 25
+        height: 15
+      alignment: 9
+      pivot: {x: -0.92, y: -0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0efcef519be34a74db531dab8df07627
+      internalID: -2115495936
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_3_10
+      rect:
+        serializedVersion: 2
+        x: 419
+        y: 3
+        width: 14
+        height: 11
+      alignment: 9
+      pivot: {x: -2.642857, y: -0.72727275}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: efb0162fed0fb154b8d49f54f28b26c4
+      internalID: -1874784360
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_4_0
+      rect:
+        serializedVersion: 2
+        x: 103
+        y: 16
+        width: 15
+        height: 19
+      alignment: 9
+      pivot: {x: 0.46666667, y: -0.10526316}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 65efee45bc617a74b908ede405fabc12
+      internalID: 394312018
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_4_1
+      rect:
+        serializedVersion: 2
+        x: 604
+        y: 77
+        width: 64
+        height: 36
+      alignment: 9
+      pivot: {x: 0.484375, y: 0.055555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 78f994b8238d3874cb23635ecfbc7edb
+      internalID: 1817101609
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_4_2
+      rect:
+        serializedVersion: 2
+        x: 670
+        y: 78
+        width: 71
+        height: 35
+      alignment: 9
+      pivot: {x: 0.47887325, y: 0.057142857}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 67ebcfb55e482db47a17b21d674149e0
+      internalID: 234085998
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_4_3
+      rect:
+        serializedVersion: 2
+        x: 443
+        y: 73
+        width: 77
+        height: 40
+      alignment: 9
+      pivot: {x: 0.48051947, y: 0.05}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 392b0314b9268f5459e1cdbd3b5cd060
+      internalID: -1388410650
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_4_4
+      rect:
+        serializedVersion: 2
+        x: 522
+        y: 76
+        width: 80
+        height: 37
+      alignment: 9
+      pivot: {x: 0.45, y: -0.08108108}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 258c89e10e1da7d43b582992efc66899
+      internalID: 1735201603
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_4_5
+      rect:
+        serializedVersion: 2
+        x: 437
+        y: 43
+        width: 87
+        height: 26
+      alignment: 9
+      pivot: {x: 0.4597701, y: -0.15384616}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 623fdca961e67cf42b00bc52573c2033
+      internalID: -1674814633
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_4_6
+      rect:
+        serializedVersion: 2
+        x: 120
+        y: 17
+        width: 97
+        height: 18
+      alignment: 9
+      pivot: {x: 0.4742268, y: -0.22222222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 37b167d5473a3dc4b84ab5aa4c746304
+      internalID: 221321112
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_4_7
+      rect:
+        serializedVersion: 2
+        x: 558
+        y: 4
+        width: 99
+        height: 10
+      alignment: 9
+      pivot: {x: 0.45454547, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 58fdad7d3c7042948b1277aca67c45db
+      internalID: 1854903760
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_4_8
+      rect:
+        serializedVersion: 2
+        x: 451
+        y: 4
+        width: 105
+        height: 10
+      alignment: 9
+      pivot: {x: 0.44761905, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9d72b192d9b68b248a7f308664df5a75
+      internalID: -1137568746
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_4_9
+      rect:
+        serializedVersion: 2
+        x: 234
+        y: 3
+        width: 111
+        height: 11
+      alignment: 9
+      pivot: {x: 0.45045045, y: -0.45454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b20e38bcd3c8e4f4faf6e3ea978ad56e
+      internalID: 587707640
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_4_10
+      rect:
+        serializedVersion: 2
+        x: 114
+        y: 3
+        width: 118
+        height: 11
+      alignment: 9
+      pivot: {x: 0.44915253, y: -0.45454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c4fd9e91763582845a3dbb3f296cc272
+      internalID: 1976304640
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_5_1
+      rect:
+        serializedVersion: 2
+        x: 60
+        y: 2
+        width: 52
+        height: 12
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 46cdf1a50773b654fb16ef60d47c22ce
+      internalID: -502567838
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_5_2
+      rect:
+        serializedVersion: 2
+        x: 808
+        y: 79
+        width: 58
+        height: 34
+      alignment: 9
+      pivot: {x: 0.46551725, y: 0.0882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 306f7d339d86aa643954648485122cfa
+      internalID: -717096279
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_5_3
+      rect:
+        serializedVersion: 2
+        x: 743
+        y: 78
+        width: 63
+        height: 35
+      alignment: 9
+      pivot: {x: 0.46031746, y: 0.028571429}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bee946e280a65014f8bd1b6cbed41845
+      internalID: -870932145
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_5_4
+      rect:
+        serializedVersion: 2
+        x: 927
+        y: 81
+        width: 77
+        height: 32
+      alignment: 9
+      pivot: {x: 0.5194805, y: 0.0625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 98a4a57347367104faa53a0e4f335d26
+      internalID: -557346994
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_5_5
+      rect:
+        serializedVersion: 2
+        x: 294
+        y: 42
+        width: 83
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5180723, y: -0.074074075}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c1774aa5addc1bf4ab952758877e9f75
+      internalID: 1234217932
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_5_6
+      rect:
+        serializedVersion: 2
+        x: 203
+        y: 42
+        width: 89
+        height: 27
+      alignment: 9
+      pivot: {x: 0.5280899, y: 0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e7749fc214c2ec147854dc5b12284877
+      internalID: 931950573
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_5_7
+      rect:
+        serializedVersion: 2
+        x: 723
+        y: 48
+        width: 95
+        height: 21
+      alignment: 9
+      pivot: {x: 0.5263158, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b0e36f3549556f047940789c37a1658d
+      internalID: 1958434395
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_5_8
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 16
+        width: 101
+        height: 19
+      alignment: 9
+      pivot: {x: 0.5247525, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 62202dd5555135448ad95d00314d96cd
+      internalID: -1647244808
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_5_9
+      rect:
+        serializedVersion: 2
+        x: 268
+        y: 18
+        width: 107
+        height: 17
+      alignment: 9
+      pivot: {x: 0.5233645, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c6441893832bcc24ba53fa9a3b825316
+      internalID: -903708576
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_5_10
+      rect:
+        serializedVersion: 2
+        x: 613
+        y: 20
+        width: 114
+        height: 15
+      alignment: 9
+      pivot: {x: 0.5263158, y: -0.06666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7eee517bd8193b640bd06a7b4cb2743f
+      internalID: 1096522226
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_6_3
+      rect:
+        serializedVersion: 2
+        x: 838
+        y: 7
+        width: 9
+        height: 7
+      alignment: 9
+      pivot: {x: 0.33333334, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0466053d17039644f8f5ec24be6d6afd
+      internalID: 2033417505
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_6_4
+      rect:
+        serializedVersion: 2
+        x: 187
+        y: 39
+        width: 14
+        height: 30
+      alignment: 9
+      pivot: {x: 0.21428572, y: -0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0df8197615673104bbc2ac79764c7783
+      internalID: -1119054055
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_6_5
+      rect:
+        serializedVersion: 2
+        x: 669
+        y: 46
+        width: 52
+        height: 23
+      alignment: 9
+      pivot: {x: 0.42307693, y: -0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cb2800c04a2cef44f93fff5105f5bba1
+      internalID: -1888445573
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_6_6
+      rect:
+        serializedVersion: 2
+        x: 379
+        y: 42
+        width: 56
+        height: 27
+      alignment: 9
+      pivot: {x: 0.42857143, y: -0.074074075}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d094a8d91a4d91e439735ddd27ca4b65
+      internalID: 945596109
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_6_7
+      rect:
+        serializedVersion: 2
+        x: 820
+        y: 49
+        width: 60
+        height: 20
+      alignment: 9
+      pivot: {x: 0.43333334, y: -0.05}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 80f0892d88382b7419581424a6da8b33
+      internalID: 1501647575
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_6_8
+      rect:
+        serializedVersion: 2
+        x: 799
+        y: 20
+        width: 65
+        height: 15
+      alignment: 9
+      pivot: {x: 0.43076923, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 52eba7952991c044d94159090a292acf
+      internalID: -1698083230
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_6_9
+      rect:
+        serializedVersion: 2
+        x: 729
+        y: 20
+        width: 68
+        height: 15
+      alignment: 9
+      pivot: {x: 0.42647058, y: 0.06666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6e95962aca4b5bf46befc065144452a8
+      internalID: -1699536643
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_6_10
+      rect:
+        serializedVersion: 2
+        x: 462
+        y: 19
+        width: 88
+        height: 16
+      alignment: 9
+      pivot: {x: 0.53409094, y: -0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 62ea597229780564b9ed6fce8a3fe7b2
+      internalID: 1271696835
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crushed_ground_parts_7_10
+      rect:
+        serializedVersion: 2
+        x: 435
+        y: 3
+        width: 14
+        height: 11
+      alignment: 9
+      pivot: {x: 0.35714287, y: -0.6363636}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 713ffd5fadf841448ad93b6175fb7807
+      internalID: 1931460422
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: b1e76c51a3adf114898767a91f09f85d
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      crushed_ground_parts_1_0: -1545948200
+      crushed_ground_parts_1_10: 1421120065
+      crushed_ground_parts_1_9: 1328709113
+      crushed_ground_parts_2_10: -1727260392
+      crushed_ground_parts_2_2: -42611474
+      crushed_ground_parts_2_3: -1875552536
+      crushed_ground_parts_2_4: -2099160294
+      crushed_ground_parts_2_5: -25558698
+      crushed_ground_parts_2_6: 219313820
+      crushed_ground_parts_2_7: -622175569
+      crushed_ground_parts_2_8: -964968890
+      crushed_ground_parts_2_9: -92150886
+      crushed_ground_parts_3_1: 2043149681
+      crushed_ground_parts_3_10: -1874784360
+      crushed_ground_parts_3_2: -795490381
+      crushed_ground_parts_3_3: 683000768
+      crushed_ground_parts_3_4: 439693733
+      crushed_ground_parts_3_5: -1995940997
+      crushed_ground_parts_3_6: -603694076
+      crushed_ground_parts_3_7: -892177350
+      crushed_ground_parts_3_8: 419823901
+      crushed_ground_parts_3_9: -2115495936
+      crushed_ground_parts_4_0: 394312018
+      crushed_ground_parts_4_1: 1817101609
+      crushed_ground_parts_4_10: 1976304640
+      crushed_ground_parts_4_2: 234085998
+      crushed_ground_parts_4_3: -1388410650
+      crushed_ground_parts_4_4: 1735201603
+      crushed_ground_parts_4_5: -1674814633
+      crushed_ground_parts_4_6: 221321112
+      crushed_ground_parts_4_7: 1854903760
+      crushed_ground_parts_4_8: -1137568746
+      crushed_ground_parts_4_9: 587707640
+      crushed_ground_parts_5_1: -502567838
+      crushed_ground_parts_5_10: 1096522226
+      crushed_ground_parts_5_2: -717096279
+      crushed_ground_parts_5_3: -870932145
+      crushed_ground_parts_5_4: -557346994
+      crushed_ground_parts_5_5: 1234217932
+      crushed_ground_parts_5_6: 931950573
+      crushed_ground_parts_5_7: 1958434395
+      crushed_ground_parts_5_8: -1647244808
+      crushed_ground_parts_5_9: -903708576
+      crushed_ground_parts_6_10: 1271696835
+      crushed_ground_parts_6_3: 2033417505
+      crushed_ground_parts_6_4: -1119054055
+      crushed_ground_parts_6_5: -1888445573
+      crushed_ground_parts_6_6: 945596109
+      crushed_ground_parts_6_7: 1501647575
+      crushed_ground_parts_6_8: -1698083230
+      crushed_ground_parts_6_9: -1699536643
+      crushed_ground_parts_7_10: 1931460422
+      crushed_ground_parts_ground_0: -1615885091
+      crushed_ground_parts_ground_1: -919115483
+      crushed_ground_parts_ground_10: 1505738668
+      crushed_ground_parts_ground_11: -1512076814
+      crushed_ground_parts_ground_12: -1440388808
+      crushed_ground_parts_ground_13: -2031866879
+      crushed_ground_parts_ground_14: 979539882
+      crushed_ground_parts_ground_15: 719777156
+      crushed_ground_parts_ground_2: -797499784
+      crushed_ground_parts_ground_3: -436902242
+      crushed_ground_parts_ground_4: 1076629916
+      crushed_ground_parts_ground_5: -1923679754
+      crushed_ground_parts_ground_6: -1505989499
+      crushed_ground_parts_ground_7: 923799992
+      crushed_ground_parts_ground_8: -1337238089
+      crushed_ground_parts_ground_9: 1499553301
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
