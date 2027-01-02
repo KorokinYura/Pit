@@ -515,7 +515,7 @@ namespace Pit.Presentation
         [Tooltip("How long a group still shows as in combat after the last tick a living enemy targeted one of its living members (seconds of simulation time), so the icon doesn't flicker between swings.")]
         [Min(0f)]
         public float InCombatSeconds;
-        [Tooltip("How long a member still shows as attacked after the last blow or shot that hurt it (seconds of simulation time). Longer than the slowest basic attack of an enemy takes to come again, or the mark goes and comes between two of its hits.")]
+        [Tooltip("How long a member still shows as attacked after the last blow or shot that hit it, a parried one too (seconds of simulation time). Longer than the slowest basic attack of an enemy takes to come again, or the mark goes and comes between two of its hits.")]
         [Min(0f)]
         public float AttackedSeconds;
 

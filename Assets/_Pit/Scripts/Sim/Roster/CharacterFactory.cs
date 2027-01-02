@@ -1,4 +1,5 @@
 using Pit.Sim.AI;
+using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Items;
@@ -62,6 +63,9 @@ namespace Pit.Sim.Roster
             _commands.AddComponent(character, new CharacterStats { Value = characterClass.CharacterStats });
             // Bare hands until ApplyPermanentStatsSystem first reads the equipment.
             _commands.AddComponent<HeldWeapons>(character);
+            _commands.AddComponent<Parry>(character);
+            _commands.AddComponent<Counter>(character);
+            _commands.SetComponentEnabled<Counter>(character, false);
             _commands.AddComponent(character, new FinalStats { Value = _rules.CalculateFinalStats(baseStats, characterClass.CharacterStats, level) });
             _commands.AddBuffer<StatModifier>(character);
             _commands.AddComponent<StatsDirty>(character);

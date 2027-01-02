@@ -535,6 +535,33 @@ namespace Pit.Tests.Save
             Assert.That(new SkillCooldownEditor(sim.EntityManager.GetBuffer<SkillCooldown>(loaded)).GetReadyTick(new ContentId("slash")), Is.EqualTo(save.Tick + 40));
         }
 
+        /// <summary>The chances are counted anew from the swords and the passive; a counter that waited isn't saved.</summary>
+        [Test]
+        public void SaveBetweenAParryAndItsCounter_CounterGone()
+        {
+            string json;
+            using (var original = new SimTestWorld(decisions: false))
+            {
+                var hero = original.HireInArena();
+                original.SetKnownLevel(hero, "dual_wield", 1);
+                original.SetKnownLevel(hero, TestContent.Parry, 1);
+                original.Equip(hero, "iron_sword", 0);
+                original.Equip(hero, "iron_sword", 1);
+                original.Tick();
+                original.EntityManager.SetComponentData(hero, new Counter { Target = hero, StartTick = original.CurrentTick });
+                original.EntityManager.SetComponentEnabled<Counter>(hero, true);
+                json = _serializer.Serialize(_writer.Write(original.World));
+            }
+
+            using var sim = LoadedWorld(json, out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            var loaded = sim.FindCharacter("a");
+            sim.Tick(2);
+            Assert.That((sim.EntityManager.IsComponentEnabled<Counter>(loaded), sim.EntityManager.GetComponentData<Counter>(loaded)), Is.EqualTo((false, default(Counter))));
+            Assert.That(sim.EntityManager.GetComponentData<Parry>(loaded), Is.EqualTo(new Parry { ChancePermille = 150, CounterPermille = 500 }));
+        }
+
         /// <summary>
         /// A pair's basic attack at the slowest attack speed, saved between its two blows: its cooldown, longer than any with one
         /// weapon, loads as it was, and the second blow is lost.

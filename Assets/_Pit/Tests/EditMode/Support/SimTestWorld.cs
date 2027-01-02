@@ -882,10 +882,10 @@ namespace Pit.Tests.Support
         /// <summary>Requests damage for the next tick, as an attack or effect would.</summary>
         /// <param name="amount">In whole points.</param>
         /// <param name="shotWay">The way the projectile that lands it flew, zero when it never moved; null for a blow.</param>
-        public void RequestDamage(Entity target, int amount, bool isCritical = false, Entity source = default, ContentId effectId = default, float2? shotWay = null, ContentId skillId = default, bool isBlocked = false)
+        public void RequestDamage(Entity target, int amount, bool isCritical = false, Entity source = default, ContentId effectId = default, float2? shotWay = null, ContentId skillId = default, bool isBlocked = false, bool isParried = false)
         {
             var request = EntityManager.CreateEntity();
-            EntityManager.AddComponentData(request, new DamageRequest { Target = target, Source = source, Amount = PointReads.Hundredths(amount), IsCritical = isCritical, IsBlocked = isBlocked, EffectId = effectId, SkillId = skillId, IsShot = shotWay.HasValue, ShotWay = shotWay.GetValueOrDefault() });
+            EntityManager.AddComponentData(request, new DamageRequest { Target = target, Source = source, Amount = PointReads.Hundredths(amount), IsCritical = isCritical, IsBlocked = isBlocked, IsParried = isParried, EffectId = effectId, SkillId = skillId, IsShot = shotWay.HasValue, ShotWay = shotWay.GetValueOrDefault() });
         }
 
         /// <summary>Requests a heal for the next tick, as a heal skill would.</summary>

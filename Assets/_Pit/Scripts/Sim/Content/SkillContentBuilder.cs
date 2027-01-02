@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using Pit.Sim.AI;
+using Pit.Sim.Combat;
 using Pit.Sim.Items;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
@@ -55,6 +56,9 @@ namespace Pit.Sim.Content
                 entry.InventorySlotBonus = definition.InventorySlotBonus;
                 entry.PairedWeapons = definition.PairedWeapons;
                 entry.ShieldBeside = definition.ShieldBeside;
+                entry.NeedsPair = definition.NeedsPair;
+                entry.ParryChancePermille = definition.ParryChancePermille;
+                entry.CounterChancePermille = definition.CounterChancePermille;
                 entry.UpgradedSkillId = _keys.ResolveOptional(definition.UpgradedSkill, ids.Skills, "skill", definition.Key);
                 entry.ExtraHits = definition.ExtraHits;
                 entry.ExtraAreaRadius = definition.ExtraAreaRadius;
@@ -68,6 +72,7 @@ namespace Pit.Sim.Content
                 entry.Armors = definition.Armors;
                 RejectBadRequirements(definition);
                 RejectBadHandTypes(definition);
+                RejectBadParry(definition);
                 bool hasPassiveData = definition.PassiveModifiers.Count > 0 || ChangesSlots(definition);
                 if (definition.InventorySlotBonus < 0 || (hasPassiveData && !definition.IsPassive))
                 {
@@ -498,6 +503,35 @@ namespace Pit.Sim.Content
             const WeaponType twoHandedMelee = WeaponType.TwoHandedSword | WeaponType.TwoHandedAxe | WeaponType.Spear | WeaponType.TwoHandedStaff;
             RejectTypesOutside(definition, nameof(definition.PairedWeapons), definition.PairedWeapons, EquipmentFit.OneHandedWeapons);
             RejectTypesOutside(definition, nameof(definition.ShieldBeside), definition.ShieldBeside, twoHandedMelee);
+        }
+
+        /// <summary>
+        /// Only a passive needs a pair, and its weapons are then one-handed. A chance to parry needs the pair, a chance to strike back
+        /// the chance to parry; both are permille, and a passive with them has one level.
+        /// </summary>
+        private void RejectBadParry(SkillDefinition definition)
+        {
+            if (definition.NeedsPair)
+            {
+                if (!definition.IsPassive || definition.Weapons == WeaponType.None)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' has NeedsPair; only a passive skill with one-handed Weapons may have it.");
+                }
+
+                RejectTypesOutside(definition, $"{nameof(definition.Weapons)} with {nameof(definition.NeedsPair)}", definition.Weapons, EquipmentFit.OneHandedWeapons);
+            }
+
+            int parry = definition.ParryChancePermille;
+            if (parry < 0 || parry > Parry.MaxPermille || (parry > 0 && (!definition.NeedsPair || definition.Raises.Count > 0)))
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' has ParryChancePermille {parry}; it must be 0…{Parry.MaxPermille}, and 0 on a skill without NeedsPair or with raises.");
+            }
+
+            int counter = definition.CounterChancePermille;
+            if (counter < 0 || counter > Parry.MaxPermille || (counter > 0 && parry == 0))
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' has CounterChancePermille {counter}; it must be 0…{Parry.MaxPermille}, and 0 on a skill without a ParryChancePermille.");
+            }
         }
 
         private void RejectTypesOutside(SkillDefinition definition, string field, WeaponType types, WeaponType allowed)

@@ -15,6 +15,8 @@ namespace Pit.Tests.Performance
         public string Weapon = string.Empty;
         /// <summary>A second such weapon in every tank's off hand, so its basic attack is two blows (<see cref="CrowdRun.SecondBlows"/>).</summary>
         public bool IsPair;
+        /// <summary>With <see cref="IsPair"/>, two swords: every tank knows the test content's Parry, with <see cref="ParryCounts.ChancePermille"/> for both its chances.</summary>
+        public bool IsParrying;
         /// <summary>The shipped shield in every tank's off hand, beside a spear with the passive for it among <see cref="Upgrades"/>; empty for none.</summary>
         public string Shield = string.Empty;
         /// <summary>A shipped toggle every tank has switched on, with mana for it, from before the warm-up (<see cref="CrowdRun.Blocks"/>); empty for none.</summary>

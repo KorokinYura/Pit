@@ -183,6 +183,9 @@ namespace Pit.Tests.Performance
         /// <summary>The hits on tanks in a stance and their blocks in the measured ticks (all empty without one).</summary>
         public BlockCounts Blocks { get; }
 
+        /// <summary>The blows on tanks that hold a pair, their parries and the counters in the measured ticks (all empty without a pair).</summary>
+        public ParryCounts Parries { get; } = new ParryCounts();
+
         /// <summary>How many shots left the tanks' buffs by themselves in the measured ticks.</summary>
         public int Spikes { get; private set; }
 
@@ -298,6 +301,12 @@ namespace Pit.Tests.Performance
                 content.Enemies.Find(enemy => enemy.Key == "rat").Stats.MaxHp = _arms.RatMaxHp;
             }
 
+            if (_arms.IsParrying)
+            {
+                var parry = content.Skills.Find(skill => skill.Key == TestContent.Parry);
+                (parry.ParryChancePermille, parry.CounterChancePermille) = (ParryCounts.ChancePermille, ParryCounts.ChancePermille);
+            }
+
             if (_arms.AreRatsOneClan)
             {
                 var rat = content.Enemies.Find(enemy => enemy.Key == "rat");
@@ -384,6 +393,11 @@ namespace Pit.Tests.Performance
                     if (_arms.IsPair)
                     {
                         sim.Equip(members[t], _arms.Weapon, default(EquipmentLayout).SlotOf(EquipmentSlotKind.OffHand));
+                    }
+
+                    if (_arms.IsParrying)
+                    {
+                        sim.SetKnownLevel(members[t], TestContent.Parry, 1);
                     }
 
                     if (_arms.Shield.Length > 0)
@@ -491,6 +505,11 @@ namespace Pit.Tests.Performance
                 if (_arms.Looped.Length > 0 || _arms.IsPair)
                 {
                     AreaHits.Look(sim, _tanks, isCounted: true);
+                }
+
+                if (_arms.IsPair)
+                {
+                    Parries.Look(sim, _tanks);
                 }
 
                 if (_arms.IsFalling)

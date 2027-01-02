@@ -818,6 +818,7 @@ namespace Pit.Tests.Authoring
             toughness.InventorySlotBonus = 5;
             toughness.PairedWeapons = WeaponType.OneHandedSword | WeaponType.OneHandedAxe;
             toughness.ShieldBeside = WeaponType.Spear;
+            (toughness.NeedsPair, toughness.ParryChancePermille, toughness.CounterChancePermille) = (true, 150, 500);
             var book = Create<ItemAsset>("toughness_book");
             book.Kind = ItemKind.SkillBook;
             book.Rarity = ItemRarity.Epic;
@@ -841,6 +842,7 @@ namespace Pit.Tests.Authoring
             Assert.That(passive.InventorySlotBonus, Is.EqualTo(5));
             Assert.That(passive.PairedWeapons, Is.EqualTo(WeaponType.OneHandedSword | WeaponType.OneHandedAxe));
             Assert.That(passive.ShieldBeside, Is.EqualTo(WeaponType.Spear));
+            Assert.That((passive.NeedsPair, passive.ParryChancePermille, passive.CounterChancePermille), Is.EqualTo((true, 150, 500)));
             Assert.That(content.Items[0].Rarity, Is.EqualTo(ItemRarity.Epic));
         }
 

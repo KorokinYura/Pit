@@ -34,6 +34,9 @@ namespace Pit.Sim.Combat
         /// </summary>
         public int DualWieldHitIntervalTicks;
 
+        /// <summary>Ticks from a parry to the moment its counter starts, so that the parry is seen (CounterSystem).</summary>
+        public int CounterDelayTicks;
+
         /// <summary>
         /// A hit of two parts, each its attack * its percent / 100 * DefenseUnit / its defense: the physical part (attack,
         /// damagePercent, defense) and the magic part (magicAttack, magicPercent, magicDefense). The sum is at least MinDamage
@@ -136,6 +139,18 @@ namespace Pit.Sim.Combat
         public bool RollBlock(ref SimRandom random, int blockChance)
         {
             return RollChance(ref random, blockChance);
+        }
+
+        /// <summary>Whether a holder parries a blow that it can parry (Parry.ChancePermille); 0 and 1000 draw nothing, as in <see cref="RollCrit"/>.</summary>
+        public bool RollParry(ref SimRandom random, int chancePermille)
+        {
+            return RollChance(ref random, chancePermille);
+        }
+
+        /// <summary>Whether a counter follows a parry (Parry.CounterPermille); 0 and 1000 draw nothing, as in <see cref="RollCrit"/>.</summary>
+        public bool RollCounter(ref SimRandom random, int chancePermille)
+        {
+            return RollChance(ref random, chancePermille);
         }
 
         private bool RollChance(ref SimRandom random, int chancePermille)

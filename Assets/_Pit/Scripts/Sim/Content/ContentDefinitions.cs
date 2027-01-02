@@ -198,6 +198,12 @@ namespace Pit.Sim.Content
         public WeaponType PairedWeapons;
         /// <summary>Only for passive skills: while it is known, a shield fits the off hand beside a two-handed melee weapon of one of these types (EquipmentFit.AreHandsValid).</summary>
         public WeaponType ShieldBeside;
+        /// <summary>Only for passive skills whose Weapons are one-handed: they need a weapon of those types in each hand (SkillRequirements).</summary>
+        public bool NeedsPair;
+        /// <summary>Only for passive skills with NeedsPair: the chance to parry a blow, in permille. Such a skill has no raises.</summary>
+        public int ParryChancePermille;
+        /// <summary>Only for passive skills with a ParryChancePermille: the chance to strike back after a parry, in permille.</summary>
+        public int CounterChancePermille;
         /// <summary>
         /// Only for passive skills: the skill this one upgrades (SkillUpgrades), an active one used on enemies that is no toggle
         /// and nobody's basic attack; null for none. An upgrade gives extra hits, extra area or both, and has no raises.

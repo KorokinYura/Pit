@@ -115,6 +115,9 @@ namespace Pit.Tests.Performance
         private const int FewestDenseSecondStrikes = 8;
         // Of the crowd with two swords, about half of the 167 counted.
         private const int FewestSecondBlows = 80;
+        // Of the same crowd that parries, about half of the 386 and the 61 counted. Rats that live longer bring no more blows.
+        private const int FewestParries = 190;
+        private const int FewestCounters = 30;
         // The bursting crowd of many tanks whose auto-attack is off.
         private const int FewestHeldBackBursts = 2550;
         private const int FewestHeldBackHitsBeyondOne = 970;
@@ -699,7 +702,10 @@ namespace Pit.Tests.Performance
             run.AssertTanksFoughtThroughout();
         }
 
-        /// <summary>The same crowd with a sword in each hand of every tank, so each basic attack is two blows, and rats that outlive the first.</summary>
+        /// <summary>
+        /// The same crowd with a sword in each hand of every tank, so each basic attack is two blows, and rats that outlive the first.
+        /// Then once more with tanks that parry nearly every blow and nearly always strike back.
+        /// </summary>
         [Test]
         public void OneCrowdedLocation_200Units_TwoSwords_TickUnderCeiling()
         {
@@ -711,7 +717,19 @@ namespace Pit.Tests.Performance
             TestContext.WriteLine($"[Stress]   {run.BasicAttacks} blows begun, {run.SecondBlows} second ones landed");
             Assert.That(millisecondsPerTick, Is.LessThan(TickCeilingMs));
             Assert.That(run.SecondBlows, Is.GreaterThan(FewestSecondBlows), "second blows of the pairs landed");
+            Assert.That(run.Parries.Parries.Sum(), Is.Zero, "nobody knows Parry");
             run.AssertTanksFoughtThroughout();
+
+            var parrying = new CrowdRun(1, enemiesPerLocation: 192, tanksPerLocation: 8, _locationSize, arms: new CrowdArms { Weapon = "iron_sword", IsPair = true, IsParrying = true, RatMaxHp = 100 });
+
+            millisecondsPerTick = parrying.Measure();
+
+            Print("1 crowded location with two swords that parry", parrying, millisecondsPerTick);
+            TestContext.WriteLine($"[Stress]   {parrying.Parries.Describe()}; {parrying.BasicAttacks} blows begun, {parrying.SecondBlows} second ones landed");
+            Assert.That(millisecondsPerTick, Is.LessThan(TickCeilingMs));
+            Assert.That(parrying.Parries.Parries.Sum(), Is.GreaterThan(math.max(FewestParries, parrying.Parries.Expected / 2)), "blows parried");
+            Assert.That(parrying.Parries.Counters.Sum(), Is.GreaterThan(FewestCounters), "counters struck");
+            parrying.AssertTanksFoughtThroughout();
         }
 
         /// <summary>

@@ -41,6 +41,19 @@ namespace Pit.Sim.Units
             return true;
         }
 
+        /// <summary>Makes every basic attack the unit has ever used ready, since they share one cooldown.</summary>
+        public void ClearBasicAttacks(uint tick, ref ContentBlob content)
+        {
+            for (int i = 0; i < _cooldowns.Length; i++)
+            {
+                int skill = tick < _cooldowns[i].ReadyTick ? content.FindSkill(_cooldowns[i].SkillId) : -1;
+                if (skill >= 0 && content.Skills[skill].IsBasicAttack)
+                {
+                    _cooldowns[i] = new SkillCooldown { SkillId = _cooldowns[i].SkillId, ReadyTick = tick };
+                }
+            }
+        }
+
         public uint GetReadyTick(ContentId skillId)
         {
             for (int i = 0; i < _cooldowns.Length; i++)

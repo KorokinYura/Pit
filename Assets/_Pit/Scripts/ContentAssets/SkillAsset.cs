@@ -131,6 +131,14 @@ namespace Pit.ContentAssets
         public WeaponType PairedWeapons;
         [Tooltip("A passive only: while the character knows it, a shield fits the off hand beside a weapon of one of these types. Two-handed melee weapons only; none: a two-handed weapon needs the off hand empty.")]
         public WeaponType ShieldBeside;
+        [Tooltip("A passive only: it works only with a weapon of its Weapons in each hand, not in either. Its Weapons must be one-handed types.")]
+        public bool NeedsPair;
+        [Range(0, 1000)]
+        [Tooltip("A passive with Needs Pair only: the chance to parry a basic attack or a physical skill that strikes from near, which cancels the whole hit, in tenths of a percent (150 = 15%). Several such passives add up. Such a passive has no raises.")]
+        public int ParryChancePermille;
+        [Range(0, 1000)]
+        [Tooltip("A passive with a Parry Chance Permille only: the chance to strike the attacker back with the basic attack after a parry, in tenths of a percent (500 = 50%).")]
+        public int CounterChancePermille;
         [Tooltip("A passive only: the active skill it makes better while the character knows it and meets this passive's own requirements; several upgrades of one skill add up. An active skill used on enemies, never a basic attack or a toggle. An upgrade has no raises. None: no upgrade.")]
         public SkillAsset? UpgradedSkill;
         [Range(0, ContentBlobBuilder.MaxHitCount)]

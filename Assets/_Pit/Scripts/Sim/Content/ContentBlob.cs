@@ -421,6 +421,12 @@ namespace Pit.Sim.Content
         public WeaponType PairedWeapons;
         /// <summary>A passive: the two-handed weapons its owner may hold with a shield; None for none (HandRights).</summary>
         public WeaponType ShieldBeside;
+        /// <summary>A passive: it needs one of its <see cref="Weapons"/> in each hand, not in either (SkillRequirements).</summary>
+        public bool NeedsPair;
+        /// <summary>A passive: the chance to parry a blow, in permille (Parry); 0 for none.</summary>
+        public int ParryChancePermille;
+        /// <summary>A passive: the chance to strike back after a parry, in permille (Counter); 0 for none.</summary>
+        public int CounterChancePermille;
         /// <summary>A passive: the skill it upgrades while it is known and its requirements are met (SkillUpgrades); none for no upgrade.</summary>
         public ContentId UpgradedSkillId;
         /// <summary>An upgrade: hits added to each use of the upgraded skill.</summary>
@@ -528,10 +534,10 @@ namespace Pit.Sim.Content
         public bool Revives => Levels[0].Revives;
 
         /// <summary>
-        /// Gives stat modifiers while known (a passive's, on every level, naming the same stats): learning or raising it
-        /// rebuilds the character's permanent stats (LearnSkillSystem, RaiseSkillLevelSystem).
+        /// Gives stat modifiers (a passive's, on every level, naming the same stats) or a chance to parry while known: learning or
+        /// raising it rebuilds the character's permanent stats (LearnSkillSystem, RaiseSkillLevelSystem).
         /// </summary>
-        public bool ChangesStats => Levels[0].PassiveModifiers.Length > 0;
+        public bool ChangesStats => Levels[0].PassiveModifiers.Length > 0 || ParryChancePermille > 0;
 
         ContentId IContentEntry.Id => Id;
 

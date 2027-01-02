@@ -141,7 +141,7 @@ Physical; one- and two-handed swords and axes; light and heavy armor; a starter 
 
 **The skills (planned):**
 
-- **Parry:** see [block, parry and counter](block-and-parry.md#parry-and-counter-planned).
+- **Parry:** see [block, parry and counter](block-and-parry.md#parry-and-counter).
 - **Rend** is a weak blow that leaves the archer's bleeding (`bleeding`) and a red wound on the one it strikes. **[Yura]** So of a warrior's and an archer's bleeding on one enemy the stronger stays ([combat](combat.md#damage-over-time)).
 - **Crushing blow** is Whirlwind under a new name and much stronger, for two-handed weapons alone; it still takes the Rare spellbook. **[Yura]** The ground cracks under the one it strikes. **[Yura]**
 - **[Yura]** for these trial numbers: Rend's damage, its bleeding and its cooldown; Crushing blow's damage on its first and last level and its cooldown; the counter's chance. Not his but an agent's: Parry's chance, mana costs, prices, the levels to learn and raise at and what a raise adds.

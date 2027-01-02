@@ -21,6 +21,8 @@ namespace Pit.Tests.Support
         public const string SpearJab = "spear_jab";
         /// <summary>The passive that lets a shield stand beside a spear, in <see cref="CreateWithGuardian"/>.</summary>
         public const string SpearAndShield = "spear_and_shield";
+        /// <summary>A passive of two swords; known and learnable as dual_wield is.</summary>
+        public const string Parry = "parry";
         /// <summary>A one-handed axe of the starting rank, in <see cref="CreateWithAxeAndStaff"/>.</summary>
         public const string Hatchet = "hatchet";
         /// <summary>A one-handed staff of the starting rank, in <see cref="CreateWithAxeAndStaff"/>.</summary>
@@ -217,6 +219,7 @@ namespace Pit.Tests.Support
             content.Skills.Add(new SkillDefinition { Key = "pack_mule", IsPassive = true, InventorySlotBonus = 10 });
             // Known by no class and learnable by none: a test gives it to a character itself.
             content.Skills.Add(new SkillDefinition { Key = "dual_wield", IsPassive = true, PairedWeapons = WeaponType.OneHandedSword });
+            content.Skills.Add(new SkillDefinition { Key = Parry, IsPassive = true, Weapons = WeaponType.OneHandedSword, NeedsPair = true, ParryChancePermille = 150, CounterChancePermille = 500 });
             content.Skills.Add(new SkillDefinition
             {
                 Key = "toughness",

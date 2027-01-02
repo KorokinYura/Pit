@@ -1,3 +1,4 @@
+using System.Linq;
 using NUnit.Framework;
 using Pit.Sim.AI;
 using Pit.Sim.Combat;
@@ -259,6 +260,22 @@ namespace Pit.Tests.Combat
             sim.RequestDamage(hero, 3, effectId: new ContentId("poison"));
             sim.Tick();
             Assert.That(LastBlowOf(sim, hero), Is.EqualTo(tick));
+        }
+
+        /// <summary>A parried hit is the one request of 0 that counts: an event and a blow, and nothing lost; any other 0 is no hit.</summary>
+        [Test]
+        public void HitOfZero_OnlyAParriedOneTold([Values] bool isParried)
+        {
+            using var sim = NewSim();
+            var hero = HeroInArena(sim, health: 30);
+            var rat = sim.SpawnEnemy("rat", "arena", new float2(8.5f, 8.5f));
+
+            sim.RequestDamage(hero, 0, source: rat, isParried: isParried);
+            sim.Tick();
+
+            Assert.That(sim.Events<HitEvent>().Select(hit => (hit.Target, hit.Source, hit.Amount, hit.IsParried)), Is.EqualTo(isParried ? new[] { (hero, rat, 0, true) } : new (Entity, Entity, int, bool)[0]));
+            Assert.That(LastBlowOf(sim, hero), Is.EqualTo(isParried ? sim.CurrentTick : 0));
+            Assert.That((sim.EntityManager.HealthOf(hero), sim.EntityManager.GetComponentData<LastDamagedBy>(hero).Source), Is.EqualTo((30, Entity.Null)));
         }
 
         [Test]

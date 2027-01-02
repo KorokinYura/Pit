@@ -154,6 +154,9 @@ namespace Pit.Authoring
         [Tooltip("Ticks between the two blows of a basic attack with a pair of weapons, shortened by attack speed as the time to the first is.")]
         public int DualWieldHitIntervalTicks = 3;
         [Min(1)]
+        [Tooltip("Ticks from a parry to the blow back at the attacker, so that the parry is seen first. The parry's motion takes about half a second.")]
+        public int CounterDelayTicks = 4;
+        [Min(1)]
         [Tooltip("Health and mana regenerate once every this many ticks, for everyone at once.")]
         public int RegenIntervalTicks = 50;
         [Range(0, 100)]
@@ -452,7 +455,7 @@ namespace Pit.Authoring
         }
 
         /// <summary>
-        /// Throws ArgumentException unless 0 ≤ DamageSpreadPercent ≤ 100, DefenseUnit ≥ 1, DualWieldHitIntervalTicks ≥ 1 and
+        /// Throws ArgumentException unless 0 ≤ DamageSpreadPercent ≤ 100, DefenseUnit ≥ 1, DualWieldHitIntervalTicks ≥ 1, CounterDelayTicks ≥ 1 and
         /// MinDamage ≥ 0 fits an int in hundredths.
         /// </summary>
         public CombatRules CreateCombatRules()
@@ -477,12 +480,18 @@ namespace Pit.Authoring
                 throw new ArgumentException($"SimConfigAuthoring needs DualWieldHitIntervalTicks ({DualWieldHitIntervalTicks}) >= 1.");
             }
 
+            if (CounterDelayTicks < 1)
+            {
+                throw new ArgumentException($"SimConfigAuthoring needs CounterDelayTicks ({CounterDelayTicks}) >= 1.");
+            }
+
             return new CombatRules
             {
                 MinDamage = MinDamage * StatRules.Point,
                 DefenseUnit = DefenseUnit,
                 DamageSpreadPercent = DamageSpreadPercent,
                 DualWieldHitIntervalTicks = DualWieldHitIntervalTicks,
+                CounterDelayTicks = CounterDelayTicks,
             };
         }
 

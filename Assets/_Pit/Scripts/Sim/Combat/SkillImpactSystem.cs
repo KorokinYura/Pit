@@ -38,6 +38,7 @@ namespace Pit.Sim.Combat
     /// A shot (a skill with a ProjectileSpeed) requests nothing here: for each target a Projectile leaves from the user's
     /// position with its stats, crit and side of now and that same radius, and ProjectileFlightSystem lands the hit, or the
     /// burst, when it arrives; at a place one leaves for each hit, whoever is there.
+    /// After a hit that was parried it rolls the holder's counter and starts the wait for it (Counter), unless one waits already.
     /// </summary>
     [UpdateInGroup(typeof(SimActionGroup))]
     [UpdateAfter(typeof(SkillExecutionSystem))]
@@ -50,6 +51,8 @@ namespace Pit.Sim.Combat
         private ComponentLookup<LocalTransform> _transforms;
         private ComponentLookup<Team> _teams;
         private ComponentLookup<Swing> _swings;
+        private ComponentLookup<Parry> _parries;
+        private ComponentLookup<Counter> _counters;
         private ProjectileLauncher _launcher;
         private SkillHits _hits;
 
@@ -75,6 +78,8 @@ namespace Pit.Sim.Combat
             _transforms = state.GetComponentLookup<LocalTransform>(true);
             _teams = state.GetComponentLookup<Team>(true);
             _swings = state.GetComponentLookup<Swing>();
+            _parries = state.GetComponentLookup<Parry>(true);
+            _counters = state.GetComponentLookup<Counter>();
             _launcher = new ProjectileLauncher(state.EntityManager);
             _hits = new SkillHits(ref state);
         }
@@ -90,6 +95,8 @@ namespace Pit.Sim.Combat
             _transforms.Update(ref state);
             _teams.Update(ref state);
             _swings.Update(ref state);
+            _parries.Update(ref state);
+            _counters.Update(ref state);
             _hits.Update(ref state);
 
             var rules = SystemAPI.GetSingleton<CombatRules>();
@@ -233,13 +240,25 @@ namespace Pit.Sim.Combat
                 {
                     Launch(origin, targets[i], _transforms[targets[i]].Position.xy, skill.AreaRadiusWith(swing.ExtraAreaRadius), ref skill, tick, ref commands);
                 }
-                else
+                else if (_hits.Request(origin, targets[i], ref skill, ref content, rules, ref random, ref commands))
                 {
-                    _hits.Request(origin, targets[i], ref skill, ref content, rules, ref random, ref commands);
+                    TryCounter(targets[i], user, tick, rules, ref random);
                 }
             }
 
             return true;
+        }
+
+        /// <summary>Written at once and not through the buffer, so that the next parry of the tick sees that one waits.</summary>
+        private void TryCounter(Entity holder, Entity attacker, uint tick, in CombatRules rules, ref SimRandom random)
+        {
+            if (_counters.IsComponentEnabled(holder) || !rules.RollCounter(ref random, _parries[holder].CounterPermille))
+            {
+                return;
+            }
+
+            _counters[holder] = new Counter { Target = attacker, StartTick = tick };
+            _counters.SetComponentEnabled(holder, true);
         }
 
         /// <summary>

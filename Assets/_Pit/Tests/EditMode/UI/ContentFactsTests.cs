@@ -346,6 +346,14 @@ namespace Pit.Tests.UI
             AssertLines(_facts.Skill(Id("great_guard")), "A shield fits the off hand beside: two-handed sword, spear.");
         }
 
+        /// <summary>A chance as a debuff's; a parry without a counter says nothing of one.</summary>
+        [Test]
+        public void ContentFacts_Parry_ItsChances()
+        {
+            AssertLines(_facts.Skill(Id(TestContent.Parry)), "Parries a blow (15% chance)", "Strikes back after a parry (50% chance)");
+            AssertLines(_facts.Skill(Id("plain_parry")), "Parries a blow (2.5% chance)");
+        }
+
         [Test]
         public void Skill_CooldownNotWhole_OneDecimal()
         {
@@ -816,6 +824,15 @@ namespace Pit.Tests.UI
             Assert.That(_facts.Requirements(Id("keen_eye"), default), Is.EqualTo($"{warning}Weapon: shield</color>\n{warning}Armor: robe, light</color>"));
         }
 
+        [Test]
+        public void Requirements_NeedsPair_InEachHand()
+        {
+            string warning = $"<color=#{ColorUtility.ToHtmlStringRGBA(_config.WarningColor)}>";
+            const string line = "Weapon: one-handed sword in each hand";
+            Assert.That(_facts.Requirements(Id(TestContent.Parry), new GearTypes { Held = WeaponType.OneHandedSword, IsPair = true }), Is.EqualTo(line));
+            Assert.That(_facts.Requirements(Id(TestContent.Parry), Holding(WeaponType.OneHandedSword)), Is.EqualTo($"{warning}{line}</color>"), "one sword");
+        }
+
         /// <summary>
         /// A set's membership comes from the baked content, as its counts and steps do: each piece finds its set (ItemBlob.SetId),
         /// a set lists its pieces in the content's order (SetBlob.ItemIds); an item of no set and an unknown set find nothing.
@@ -1160,6 +1177,7 @@ namespace Pit.Tests.UI
                     | WeaponType.OneHandedStaff | WeaponType.TwoHandedStaff,
             });
             content.Skills.Add(new SkillDefinition { Key = "spear_guard", IsPassive = true, ShieldBeside = WeaponType.Spear });
+            content.Skills.Add(new SkillDefinition { Key = "plain_parry", IsPassive = true, Weapons = WeaponType.OneHandedSword, NeedsPair = true, ParryChancePermille = 25 });
             content.Skills.Add(new SkillDefinition { Key = "great_guard", IsPassive = true, ShieldBeside = WeaponType.Spear | WeaponType.TwoHandedSword });
             content.Skills.Add(new SkillDefinition
             {
