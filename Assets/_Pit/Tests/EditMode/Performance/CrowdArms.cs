@@ -13,6 +13,8 @@ namespace Pit.Tests.Performance
     {
         /// <summary>The item in every tank's main hand; empty for none. With the short bow the crowd shoots (<see cref="IsShooting"/>).</summary>
         public string Weapon = string.Empty;
+        /// <summary>In its place in the hand of every tank that loops <see cref="LoopedByEverySecond"/>; empty for the same.</summary>
+        public string WeaponOfEverySecond = string.Empty;
         /// <summary>A second such weapon in every tank's off hand, so its basic attack is two blows (<see cref="CrowdRun.SecondBlows"/>).</summary>
         public bool IsPair;
         /// <summary>With <see cref="IsPair"/>, two swords: every tank knows the test content's Parry, with <see cref="ParryCounts.ChancePermille"/> for both its chances.</summary>
@@ -90,7 +92,15 @@ namespace Pit.Tests.Performance
         /// <summary>The tanks loop the shipped charge, or the rats charge.</summary>
         public bool IsCharging => AreRatsCharging || Looped.Contains(ChargeContent.Charge);
 
+        /// <summary>Every item a main hand of the crowd holds.</summary>
+        public IEnumerable<string> Weapons => new[] { Weapon, WeaponOfEverySecond }.Where(weapon => weapon.Length > 0);
+
         /// <summary>Every shipped skill the crowd's content needs.</summary>
         public IEnumerable<string> Skills => Looped.Concat(LoopedByEverySecond).Concat(Upgrades).Concat(Stance.Length > 0 ? new[] { Stance } : Array.Empty<string>());
+
+        /// <summary>Whether the tank of this index loops <see cref="LoopedByEverySecond"/> too.</summary>
+        public bool IsEverySecond(int index) => index % 2 == 0;
+
+        public string WeaponOf(int index) => IsEverySecond(index) && WeaponOfEverySecond.Length > 0 ? WeaponOfEverySecond : Weapon;
     }
 }

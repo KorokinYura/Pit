@@ -62,6 +62,54 @@ namespace Pit.Tests.Content
             Assert.That(table.ToString(), Does.Contain("| guardian | 1 |").And.Contain("| guardian | 10 |"), "the tank too");
         }
 
+        /// <summary>
+        /// The warrior's blows with a weapon they need, each by itself: a grown warrior's damage to a bandit with one use, all its
+        /// hits together, on every level of the blow. The percents are the trial numbers.
+        /// </summary>
+        [Test]
+        public void WarriorsBlows_EveryLevel()
+        {
+            using var sim = new SimTestWorld(new ShippedContent().Create(), decisions: false, ticks: 1);
+            var hero = sim.Hire("hero", "warrior");
+            sim.SetLevel(hero, Grown);
+            var bandit = sim.SpawnEnemy("bandit", "field", new float2(5f, 5f));
+            var table = new StringBuilder();
+            table.AppendLine("| Blow | With | Percent a hit, by level | Damage of a use, by level |").AppendLine("|---|---|---|---|");
+            foreach (var (blow, weapon, percents) in new[]
+                     {
+                         ("double_strike", "militia_sword", new[] { 100, 120, 140 }),
+                         ("cleave", "militia_axe", new[] { 100, 115, 130 }),
+                         ("rend", "militia_axe", new[] { 70, 77, 84 }),
+                         ("whirlwind", "militia_great_axe", new[] { 250, 285, 320, 360, 400 }),
+                         ("blade_storm", "militia_greatsword", new[] { 80, 95, 110 }),
+                         ("charge", "militia_greatsword", new[] { 100, 100, 100 }),
+                     })
+            {
+                sim.Equip(hero, weapon, 0);
+                sim.Tick(2);
+                var rules = sim.GetSingleton<CombatRules>();
+                var user = sim.EntityManager.GetComponentData<FinalStats>(hero).Value;
+                var target = sim.EntityManager.GetComponentData<FinalStats>(bandit).Value;
+                ref var content = ref sim.GetSingleton<ContentDatabase>().Blob.Value;
+                int index = content.FindSkill(new ContentId(blow));
+                Assert.That(index, Is.GreaterThanOrEqualTo(0), $"{blow} ships");
+                ref var skill = ref content.Skills[index];
+                var shipped = new int[skill.MaxLevel];
+                var damage = new string[skill.MaxLevel];
+                for (int level = 1; level <= skill.MaxLevel; level++)
+                {
+                    shipped[level - 1] = skill.AtLevel(level).DamagePercent;
+                    damage[level - 1] = Points(skill.HitCount * rules.CalculateDamage(user.Attack, shipped[level - 1], target.Defense, user.MagicAttack, 0, target.MagicDefense));
+                }
+
+                table.AppendLine(RowOf(blow, weapon, string.Join(", ", shipped), string.Join(", ", damage)));
+                Assert.That(shipped, Is.EqualTo(percents), blow);
+                Assert.That(sim.AreRequirementsMet(hero, blow), Is.True, $"{blow} with {weapon}");
+            }
+
+            TestContext.WriteLine(table.ToString());
+        }
+
         private void AppendRow(StringBuilder table, SimTestWorld sim, ref ContentBlob content, string enemyKey, string classKey, int level, string[] skillKeys)
         {
             string name = $"{enemyKey} {classKey} {level}";

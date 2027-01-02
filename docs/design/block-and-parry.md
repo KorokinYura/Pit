@@ -1,6 +1,6 @@
 # Block, parry and counter
 
-A shield blocks and a pair of swords parries, so that both mean more than their numbers. **[Yura]** What the marks mean: [README.md](README.md). Block, parry and counter are built but for what is marked planned ([the plan](../plans/2027-01-02-07-warrior.md)).
+A shield blocks and a pair of swords parries, so that both mean more than their numbers. **[Yura]** What the marks mean: [README.md](README.md). Block, parry and counter are built, their sounds are planned.
 
 ## Block
 
@@ -17,7 +17,7 @@ A shield blocks and a pair of swords parries, so that both mean more than their 
 
 ## Parry and counter
 
-- **Parry** (`parry`) is a passive skill of the warrior (planned: no class teaches it yet) that works only with a sword in each hand. **[Yura]** So it never stands beside a block, and neither a shield nor a two-handed sword parries.
+- **Parry** (`parry`) is a passive skill of the warrior that works only with a sword in each hand. **[Yura]** So it never stands beside a block, and neither a shield nor a two-handed sword parries.
 - **A parry cancels the whole hit:** its damage, its effect, its stun and its push. **[builder]** The word "Parry" stands in the number's place. **[Yura]** for the word.
 - **What can be parried:** what a shield blocks (above), arrows apart: basic attacks and physical skills that strike from near, each hit for itself. Planned dodge is rolled before it. **[builder]**
 - A stunned or pushed unit doesn't parry, a swinging or walking one can. **[builder]**

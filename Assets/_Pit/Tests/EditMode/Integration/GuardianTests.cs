@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using Pit.Authoring;
-using Pit.Save;
 using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
@@ -160,7 +159,6 @@ namespace Pit.Tests.Integration
         [Test]
         public void SavedAndLoaded_Alike()
         {
-            var (writer, serializer) = (new SaveWriter(), new SaveSerializer());
             string json;
             StatBlock stats;
             using (var original = NewSim(ShippedOnTestMaps(), decisions: false))
@@ -179,16 +177,12 @@ namespace Pit.Tests.Integration
                 EnterBulwark(original, guardian);
                 original.Tick(2);
                 stats = StatsOf(original, guardian);
-                json = serializer.Serialize(writer.Write(original.World));
+                json = original.WriteSave();
             }
 
             using var sim = NewSim(ShippedOnTestMaps(), decisions: false);
-            var report = new SaveLoader().Load(sim.World, serializer.Deserialize(json));
 
-            Assert.That(report.Warnings, Is.Empty);
-            var again = writer.Write(sim.World);
-            again.NextPersistentId = serializer.Deserialize(json).NextPersistentId;
-            Assert.That(serializer.Serialize(again), Is.EqualTo(json));
+            sim.LoadAlike(json);
             sim.Tick();
             var loaded = sim.FindCharacter("guardian");
             Assert.That(sim.KnownLevel(loaded, GuardianContent.WideSweep), Is.EqualTo(2));
@@ -265,10 +259,7 @@ namespace Pit.Tests.Integration
         private ulong Fight(uint seed)
         {
             var content = ShippedOnTestMaps();
-            new ShippedContent().MakeEnemiesAggressive(content);
-            var zone = new TestContent().Zone("rat", 50, new int2(7, 7), new int2(7, 2), new int2(2, 7));
-            zone.Count = 3;
-            content.Locations.Find(location => location.Key == Arena).SpawnZones.Add(zone);
+            new ShippedContent().AddFightingRats(content);
             using var sim = NewSim(content, decisions: true, seed: seed, enemyDecisions: true);
             var guardian = Send(sim);
             sim.SetControlMode(guardian, ControlMode.Auto);

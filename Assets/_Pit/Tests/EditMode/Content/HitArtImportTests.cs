@@ -253,7 +253,7 @@ namespace Pit.Tests.Content
 
         /// <summary>
         /// Every spell of the mage and the Cleric is born in front of it, where the art says; Spark and an ice spike break up on
-        /// whom they hit.
+        /// whom they hit, and Rend tears a wound.
         /// </summary>
         [Test]
         public void Spells_CastAndHitClips()
@@ -286,12 +286,23 @@ namespace Pit.Tests.Content
             }
 
             var hits = skills.Where(skill => skill.HitClip.Frames.Length > 0).ToDictionary(skill => skill.name, skill => skill.HitClip);
-            Assert.That(hits.Keys, Is.EquivalentTo(new[] { "spark", "ice_spike" }));
+            Assert.That(hits.Keys, Is.EquivalentTo(new[] { "spark", "ice_spike", "rend" }));
             AssertPlaysSpell(hits["spark"], "spark_hit");
             AssertPlaysSpell(hits["ice_spike"], "ice_spike_hit");
+            AssertPlaysSpell(hits["rend"], "rend_wound");
 
             var castAt = new Vector2((float)manifest["castAt"]![0]!, (float)manifest["castAt"]![1]!) / (float)manifest["pixelsPerUnit"]!;
             Assert.That(Vector2.Distance(new ShippedPresentation().LoadConfig().CastOffset, castAt), Is.LessThan(1e-4f));
+        }
+
+        /// <summary>The ground cracks under whom Crushing blow strikes, and under no other skill's hit.</summary>
+        [Test]
+        public void CrushingBlow_StruckClip()
+        {
+            var striking = new ShippedContent().LoadCatalog().Assets.OfType<SkillAsset>().Where(skill => !skill.StruckClip.IsEmpty).ToList();
+
+            Assert.That(striking.Select(skill => skill.name), Is.EqualTo(new[] { "whirlwind" }));
+            AssertStands(striking[0].StruckClip, "crushed_ground_parts");
         }
 
         /// <summary>The ice spikes alone wait over a head, where the art says, and grow there.</summary>

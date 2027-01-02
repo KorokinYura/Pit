@@ -151,7 +151,7 @@ Built (Living world M3): the field's two ponds and its stream, the village's pon
 - **[builder]** Debuffs, stances and buffs without a light have no such look; an effect may have a sign over the head (see Signs over a head) and may color whoever holds it (see [character-graphics.md](character-graphics.md), How an effect shows on the body).
 - **[builder]** An effect stays where it started. The trail points the way the attacker faces, even if the one who is hit is behind it. The effects stand still while the game is paused, and a change of the watched location clears them.
 - **[builder]** When the game runs several ticks in one frame, the flash, the effects and the shake follow the numbers' rule (see Damage and heal numbers): only the newest tick's hits show. They don't depend on the number switches.
-- **[builder]** An arrow's hit has the star, blood, dust (none in the shallows), flash and recoil of a blow; the frame that shows them no longer shows the arrow. A skill that hits one enemy, by a blow or a shot, may have a clip of its own on the body (`HitClip`), as Spark's lightning, and one on the ground at its feet (`StruckClip`; none in the shallows). **Planned [builder]:** Rend's wound and Crushing blow's cracked ground; other arrows and spells have none yet.
+- **[builder]** An arrow's hit has the star, blood, dust (none in the shallows), flash and recoil of a blow; the frame that shows them no longer shows the arrow. A skill that hits one enemy, by a blow or a shot, may have a clip of its own on the body (`HitClip`), as Spark's lightning and Rend's wound, and one on the ground at its feet (`StruckClip`; none in the shallows), as Crushing blow's cracks; other arrows and spells have none yet.
 
 ## Health bars on the field **[Yura, 2026-12-21]**
 

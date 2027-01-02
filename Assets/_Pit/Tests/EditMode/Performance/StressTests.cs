@@ -3748,7 +3748,7 @@ namespace Pit.Tests.Performance
         /// <summary>The walled crowd whose tanks loop the area skills in melee.</summary>
         private CrowdRun AreaCrowd(int tanks = TanksPerSpreadLocation, bool isAutoAttackOff = false)
         {
-            return new CrowdRun(12, EnemiesPerSpreadLocation, tanks, _locationSize, walled: true, arms: Swords(isAutoAttackOff));
+            return new CrowdRun(12, EnemiesPerSpreadLocation, tanks, _locationSize, walled: true, arms: Blades(isAutoAttackOff));
         }
 
         /// <summary>The provoked shooting crowd whose tanks loop Power shot that bursts.</summary>
@@ -3760,7 +3760,7 @@ namespace Pit.Tests.Performance
         /// <summary>The one crowded location whose tanks loop the area skills in melee.</summary>
         private CrowdRun DenseAreaCrowd(bool areRatsOneClan = false)
         {
-            var arms = Swords();
+            var arms = Blades();
             arms.AreRatsOneClan = areRatsOneClan;
             return new CrowdRun(1, enemiesPerLocation: 192, tanksPerLocation: 8, _locationSize, arms: arms);
         }
@@ -3909,12 +3909,16 @@ namespace Pit.Tests.Performance
             return new CrowdArms { Weapon = "iron_sword", AreRatsCharging = true, LoopedCooldownTicks = 20, RatMaxHp = 300 };
         }
 
-        /// <summary>The shipped area skills in melee; the rats survive several blows, so one hit by a first spin is there for the second.</summary>
-        private CrowdArms Swords(bool isAutoAttackOff = false)
+        /// <summary>
+        /// The shipped area skills in melee, with an axe; every second tank has a sword, with which it skips the Cleave it loops. The rats
+        /// survive several blows, so one hit by a first spin is there for the second.
+        /// </summary>
+        private CrowdArms Blades(bool isAutoAttackOff = false)
         {
             return new CrowdArms
             {
-                Weapon = "iron_sword",
+                Weapon = "hatchet",
+                WeaponOfEverySecond = "iron_sword",
                 Looped = new[] { "blade_storm", "cleave" },
                 LoopedByEverySecond = new[] { "double_strike" },
                 Upgrades = new[] { "second_spin" },

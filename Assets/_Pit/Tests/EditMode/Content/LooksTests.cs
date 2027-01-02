@@ -782,6 +782,7 @@ namespace Pit.Tests.Content
         [TestCase("cleave", SwingMotion.Sweep)]
         [TestCase("blade_storm", SwingMotion.Spin)]
         [TestCase("whirlwind", SwingMotion.Heavy)]
+        [TestCase("rend", SwingMotion.Heavy)]
         [TestCase("charge", SwingMotion.Heavy)]
         [TestCase("double_strike", SwingMotion.Double)]
         [TestCase("power_shot", SwingMotion.PowerShot)]

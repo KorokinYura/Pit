@@ -304,10 +304,7 @@ namespace Pit.Tests.PlayMode
             }
 
             Assert.That(raise, Is.Not.Null, "the skill's next level is listed");
-            // Its row to the top of the list, or as near as the list's end lets it.
-            var list = view.LearnScroll;
-            float end = Mathf.Max(0f, list.content.rect.height - list.viewport.rect.height);
-            list.content.anchoredPosition = new Vector2(0f, Mathf.Min(place * list.Step, end));
+            ScrollToRow(view, place);
             yield return Frames(2);
             Assert.That(raise!.Learn.Label.text, Is.EqualTo("Raise"));
             yield return Hover(raise);
@@ -1010,7 +1007,7 @@ namespace Pit.Tests.PlayMode
 
         /// <summary>
         /// The area skills of a swing, staged as <see cref="Hits"/>: the content's first skill around its user among a ring of
-        /// enemies of every kind, then its first cone, to the right. The swings are the simulation's own, so the numbers are
+        /// enemies of every kind, then its first cone with a weapon for it, to the right. The swings are the simulation's own, so the numbers are
         /// rolled and may differ from run to run.
         /// </summary>
         [UnityTest]
@@ -1018,6 +1015,7 @@ namespace Pit.Tests.PlayMode
         {
             yield return StartInField();
             var hero = Selected();
+            KeepGear(hero);
             Wear(hero, EquipmentType.OneHandedWeapon);
             yield return StageFight(hero);
             var assets = _game.Container.Resolve<ContentAssetIndex>();
@@ -1034,6 +1032,7 @@ namespace Pit.Tests.PlayMode
             }
 
             var cone = SkillWith(SkillTarget.EnemiesInCone);
+            ArmFor(hero, cone);
             var crowd = SpawnSturdyEnemies(hero, RingOfEnemies(1.7f));
             yield return LandArea(hero, new Swing { SkillId = cone, Target = crowd[0], Direction = math.normalize(OnScreen(1f, 0f)) });
             Assert.That(IsDrawn(assets.ConeClip(cone, (SkillAsset.DrawnConeWays - 1) / 2)), Is.True, "the sweep to the right");
@@ -1744,6 +1743,185 @@ namespace Pit.Tests.PlayMode
         private List<string> NumbersShown()
         {
             return _game.Container.Resolve<PresentationScene>().ViewRoot.GetComponentsInChildren<TextMeshPro>().Select(text => text.text).ToList();
+        }
+
+        /// <summary>
+        /// A character of the first class that learns to parry, the warrior, with a sword in each hand, staged as
+        /// <see cref="GuardianBlocks"/>: to the right and to the left it turns a blow aside where it stands (the crossed swords, the
+        /// sparks, the word alone), then another as it walks, its swords at its sides. The hero is put back after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator WarriorParries()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            Become(hero, LearnsParry, "a class that learns to parry");
+            ArmPair(hero);
+            ZoomIn();
+            yield return StageFight(hero, grid => WidestOpenGround(grid) + OnScreen(0f, 3.2f));
+            var entityManager = _game.World.EntityManager;
+            Assert.That(_game.Container.Resolve<UnitViews>().TryGetView(hero, out var view), Is.True, "the hero is drawn");
+            var middle = entityManager.GetComponentData<LocalTransform>(hero).Position.xy;
+            int kind = KindWithTrail();
+            foreach (var (way, side, facing) in new[] { (1f, "right", Facing.Right), (-1f, "left", Facing.Left) })
+            {
+                var step = OnScreen(way * LineStep, 0f);
+                _game.Stand(hero, middle - LineSteps * step);
+                yield return WalkALine(new List<Entity> { hero }, step);
+                // Drawn a tick behind.
+                yield return _game.NextTick();
+                yield return _game.NextTick();
+                yield return Step(ClearSeconds);
+                var enemy = SpawnSturdyEnemies(hero, new[] { (kind, OnScreen(0.8f * way, 0f)) })[0];
+                yield return Strike(new[] { (enemy, hero, 0, false) }, areParried: true);
+                AssertParries(view!, UnitClip.Block, facing);
+                ShootClose($"190-parry-{side}", _closeTall, CloseTallRise);
+
+                yield return Step(ClearSeconds);
+                _game.Stand(hero, middle - LineSteps * step);
+                _game.Stand(enemy, middle - LineSteps * step + OnScreen(0.8f * way, 0f));
+                yield return _game.NextTick();
+                yield return Step(ClearSeconds);
+                yield return WalkALine(new List<Entity> { hero, enemy }, step);
+                entityManager.AddComponentData(entityManager.CreateEntity(), new DamageRequest { Target = hero, Source = enemy, IsParried = true });
+                foreach (var unit in new[] { hero, enemy })
+                {
+                    _game.Stand(unit, entityManager.GetComponentData<LocalTransform>(unit).Position.xy + step);
+                }
+
+                yield return _game.NextTick();
+                yield return Step(BlowSeconds);
+                AssertParries(view!, UnitClip.Walk, facing);
+                ShootClose($"191-parry-walking-{side}", _closeTall, CloseTallRise);
+                yield return Step(ClearSeconds);
+                entityManager.DestroyEntity(enemy);
+            }
+        }
+
+        /// <summary>
+        /// The same warrior's blows with a weapon for each, staged as <see cref="Areas"/>: the one with a wound of its own on a
+        /// humanoid and on the smallest beast, then the one that cracks the ground under whom it strikes.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator WarriorBlows()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            Become(hero, LearnsParry, "a class that learns to parry");
+            ZoomIn();
+            yield return StageFight(hero, grid => WidestOpenGround(grid) + OnScreen(0f, 3.2f));
+            var assets = _game.Container.Resolve<ContentAssetIndex>();
+            var wounding = LearnableWith(hero, skill => assets.HitClip(skill) != null, "a skill with a wound of its own");
+            ArmFor(hero, wounding);
+            foreach (var (kind, name) in new[] { (KindWithTrail(), "192-wound-on-a-humanoid"), (KindOf("rat"), "192-wound-on-a-rat") })
+            {
+                var struck = SpawnSturdyEnemies(hero, new[] { (kind, OnScreen(0.65f, 0f)) })[0];
+                yield return LandBlow(hero, wounding, struck, () => IsDrawn(assets.HitClip(wounding)));
+                ShootClose(name, _closeTall, CloseTallRise);
+                yield return Step(ClearSeconds);
+                _game.World.EntityManager.DestroyEntity(struck);
+            }
+
+            var crushing = LearnableWith(hero, skill => assets.StruckClip(skill) != null, "a skill that cracks the ground");
+            ArmFor(hero, crushing);
+            var enemy = SpawnSturdyEnemies(hero, new[] { (KindWithTrail(), OnScreen(0.65f, 0f)) })[0];
+            yield return LandBlow(hero, crushing, enemy, () => IsDrawn(assets.StruckClip(crushing)));
+            ShootClose("193-cracked-ground", _closeTall, CloseTallRise);
+            yield return Step(AreaSeconds);
+            ShootClose("193-cracked-ground-later", _closeTall, CloseTallRise);
+        }
+
+        /// <summary>
+        /// The skills window of the same warrior: the Learn tab scrolled to that wounding blow and to the parry, then, all learned and a
+        /// sword in each hand, the passive skills, where the icon of the pair is near the parry's, and the parry's tooltip.
+        /// The hero is put back after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator WarriorLearnTab()
+        {
+            yield return ShootLearnTab(LearnsParry, "a class that learns to parry", "194-warrior-learn");
+            var hero = Selected();
+            var assets = _game.Container.Resolve<ContentAssetIndex>();
+            var wounding = LearnableWith(hero, skill => assets.HitClip(skill) != null, "a skill with a wound of its own");
+            var parry = FirstSkill(Parries, "a passive that parries");
+            var view = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<SkillsView>();
+            foreach (var (skill, name) in new[] { (wounding, "194-warrior-learn-wound"), (parry, "194-warrior-learn-parry") })
+            {
+                int place = view.Rows.ToList().FindIndex(row => row.gameObject.activeSelf && row.Drawn.Skill == skill);
+                Assert.That(place, Is.GreaterThanOrEqualTo(0), $"{name}: listed");
+                ScrollToRow(view, place);
+                yield return Frames(2);
+                yield return Hover(view.Rows[place]);
+                Shoot(name);
+                Leave(view.Rows[place]);
+            }
+
+            var known = _game.World.EntityManager.GetBuffer<KnownSkill>(hero);
+            var pair = FirstSkill((ref SkillBlob skill) => skill.PairedWeapons != WeaponType.None, "a passive that allows a pair");
+            known.Add(new KnownSkill { SkillId = pair, Level = 1 });
+            known.Add(new KnownSkill { SkillId = parry, Level = 1 });
+            ArmPair(hero);
+            yield return _game.NextTick();
+            Click(view.Tabs[(int)SkillTab.Passive]);
+            yield return _game.NextTick();
+            yield return Frames(3);
+            AssertDimmed(SlotOf(view.PassiveGrid, pair), false, "the pair");
+            AssertDimmed(SlotOf(view.PassiveGrid, parry), false, "the parry with two swords");
+            Shoot("195-pair-and-parry-icons");
+            yield return Hover(SlotOf(view.PassiveGrid, parry));
+            Shoot("195-parry-tip");
+            Leave(SlotOf(view.PassiveGrid, parry));
+        }
+
+        /// <summary>A parried hit as it should be seen: the sparks and the word, no number; the swords move only on one that stands.</summary>
+        private void AssertParries(UnitView view, UnitClip clip, Facing facing)
+        {
+            Assert.That((view.Clip, view.Facing), Is.EqualTo((clip, facing)));
+            Assert.That(IsDrawn(_game.Container.Resolve<PresentationConfig>().HitEffects.ParrySparks), Is.True, "the sparks");
+            Assert.That(NumbersShown(), Is.EqualTo(new[] { "Parry" }), "the word alone");
+        }
+
+        /// <summary>The user's swing of a skill at one enemy lands by the simulation's rules, and the blow's own clip is drawn.</summary>
+        private IEnumerator LandBlow(Entity user, ContentId skill, Entity target, Func<bool> isClipDrawn)
+        {
+            yield return Land(user, new Swing { SkillId = skill, Target = target }, isClipDrawn);
+            yield return Step(BlowSeconds);
+            Assert.That(isClipDrawn(), Is.True, "the blow's own clip");
+        }
+
+        private bool LearnsParry(ref ContentBlob content, ref ClassBlob characterClass)
+        {
+            return CanLearn(ref characterClass, FirstSkill(Parries, "a passive that parries"));
+        }
+
+        private bool Parries(ref SkillBlob skill) => skill.ParryChancePermille > 0;
+
+        /// <summary>The first skill the hero's class can learn that is such a one.</summary>
+        private ContentId LearnableWith(Entity hero, Func<ContentId, bool> isWanted, string wanted)
+        {
+            var entityManager = _game.World.EntityManager;
+            using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var content = ref query.GetSingleton<ContentDatabase>().Blob.Value;
+            ref var characterClass = ref content.Classes[content.FindClass(entityManager.GetComponentData<Character>(hero).ClassId)];
+            for (int i = 0; i < characterClass.Learnable.Length; i++)
+            {
+                if (isWanted(characterClass.Learnable[i].SkillId))
+                {
+                    return characterClass.Learnable[i].SkillId;
+                }
+            }
+
+            Assert.Fail(wanted);
+            return default;
+        }
+
+        /// <summary>A setup shortcut, as <see cref="ArmWith"/>: the first one-handed sword by rank in each hand.</summary>
+        private void ArmPair(Entity hero)
+        {
+            var entityManager = _game.World.EntityManager;
+            var sword = WeaponsOf(WeaponType.OneHandedSword)[0];
+            Arm(entityManager.GetBuffer<EquipmentSlot>(hero), sword, sword);
+            entityManager.SetComponentEnabled<PermanentStatsChanged>(hero, true);
         }
 
         /// <summary>
@@ -3918,10 +4096,16 @@ namespace Pit.Tests.PlayMode
         private void Hold(Entity hero, ContentId weapon)
         {
             var entityManager = _game.World.EntityManager;
-            var equipment = entityManager.GetBuffer<EquipmentSlot>(hero);
-            var previous = equipment.ToNativeArray(Unity.Collections.Allocator.Temp).ToArray();
-            Arm(equipment, weapon);
+            KeepGear(hero);
+            Arm(entityManager.GetBuffer<EquipmentSlot>(hero), weapon);
             entityManager.SetComponentEnabled<PermanentStatsChanged>(hero, true);
+        }
+
+        /// <summary>The tear-down puts all the hero wears now back on.</summary>
+        private void KeepGear(Entity hero)
+        {
+            var entityManager = _game.World.EntityManager;
+            var previous = entityManager.GetBuffer<EquipmentSlot>(hero).ToNativeArray(Unity.Collections.Allocator.Temp).ToArray();
             _restore += () =>
             {
                 if (entityManager.Exists(hero))
@@ -3937,20 +4121,12 @@ namespace Pit.Tests.PlayMode
         {
             var entityManager = _game.World.EntityManager;
             Assert.That(entityManager.GetComponentData<HeldWeapons>(hero).MainHand.IsWeapon, "the hero starts with a weapon");
+            KeepGear(hero);
             var equipment = entityManager.GetBuffer<EquipmentSlot>(hero);
-            var previous = equipment.ToNativeArray(Unity.Collections.Allocator.Temp).ToArray();
             var layout = default(EquipmentLayout);
             var weapon = equipment[layout.SlotOf(EquipmentSlotKind.MainHand)].ItemId;
             equipment[layout.SlotOf(EquipmentSlotKind.OffHand)] = new EquipmentSlot { Kind = EquipmentSlotKind.OffHand, ItemId = weapon };
             entityManager.SetComponentEnabled<PermanentStatsChanged>(hero, true);
-            _restore += () =>
-            {
-                if (entityManager.Exists(hero))
-                {
-                    entityManager.GetBuffer<EquipmentSlot>(hero).CopyFrom(previous);
-                    entityManager.SetComponentEnabled<PermanentStatsChanged>(hero, true);
-                }
-            };
         }
 
         /// <summary>The recipes that take what the training asks to craft with, the rat king's fang, and what each makes.</summary>
@@ -6031,7 +6207,8 @@ namespace Pit.Tests.PlayMode
         /// The swing names no skill, so it only draws, and the damage is the request's: the same number every run.
         /// </summary>
         /// <param name="blocked">Of how many of the blows, the first ones, a shield takes a part; the damage is what is left.</param>
-        private IEnumerator Strike(IReadOnlyList<(Entity Attacker, Entity Target, int Damage, bool IsCritical)> blows, int blocked = 0)
+        /// <param name="areParried">Two swords turn every blow aside; the damage is then 0.</param>
+        private IEnumerator Strike(IReadOnlyList<(Entity Attacker, Entity Target, int Damage, bool IsCritical)> blows, int blocked = 0, bool areParried = false)
         {
             var entityManager = _game.World.EntityManager;
             // The new ones are drawn, and stand where they were put.
@@ -6053,7 +6230,7 @@ namespace Pit.Tests.PlayMode
             for (int i = 0; i < blows.Count; i++)
             {
                 var blow = blows[i];
-                entityManager.AddComponentData(entityManager.CreateEntity(), new DamageRequest { Target = blow.Target, Source = blow.Attacker, Amount = blow.Damage * StatRules.Point, IsCritical = blow.IsCritical, IsBlocked = i < blocked });
+                entityManager.AddComponentData(entityManager.CreateEntity(), new DamageRequest { Target = blow.Target, Source = blow.Attacker, Amount = blow.Damage * StatRules.Point, IsCritical = blow.IsCritical, IsBlocked = i < blocked, IsParried = areParried });
             }
 
             yield return _game.NextTick();
@@ -6124,25 +6301,30 @@ namespace Pit.Tests.PlayMode
         /// </summary>
         private IEnumerator LandArea(Entity user, Swing swing)
         {
+            using var areas = _game.World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<AreaHitEvent>());
+            yield return Land(user, swing, () => !areas.IsEmptyIgnoreFilter);
+            Assert.That(areas.IsEmptyIgnoreFilter, Is.False, "the area landed");
+            yield return Step(AreaSeconds);
+        }
+
+        /// <summary>The user's swing starts, and the ticks go on until it has landed, or for longer than it can take.</summary>
+        private IEnumerator Land(Entity user, Swing swing, Func<bool> hasLanded)
+        {
             const int MostTicks = 3 * SwingTicks;
             var entityManager = _game.World.EntityManager;
-            // The new ones are drawn, and the physics knows them.
+            // Whom it strikes is drawn, and the physics knows them.
             yield return _game.NextTick();
             yield return _game.NextTick();
             using var clock = entityManager.CreateEntityQuery(ComponentType.ReadOnly<SimClock>());
-            using var areas = entityManager.CreateEntityQuery(ComponentType.ReadOnly<AreaHitEvent>());
             swing.Level = 1;
             swing.StartTick = clock.GetSingleton<SimClock>().Tick + 1;
             swing.ImpactTick = swing.StartTick + SwingTicks;
             entityManager.SetComponentData(user, swing);
             entityManager.SetComponentEnabled<Swing>(user, true);
-            for (int i = 0; i < MostTicks && areas.IsEmptyIgnoreFilter; i++)
+            for (int i = 0; i < MostTicks && !hasLanded(); i++)
             {
                 yield return _game.NextTick();
             }
-
-            Assert.That(areas.IsEmptyIgnoreFilter, Is.False, "the area landed");
-            yield return Step(AreaSeconds);
         }
 
         /// <summary>The user's shot, or its area without one, lands on an enemy to its right with others around it, and its clip is drawn.</summary>
@@ -6468,6 +6650,14 @@ namespace Pit.Tests.PlayMode
             yield return Frames(2);
             Assert.That(view.Rows.Count(row => row.gameObject.activeSelf), Is.GreaterThan(1), "the skills to learn");
             Shoot(name);
+        }
+
+        /// <summary>The Learn tab's row to the top of its list, or as near as the list's end lets it.</summary>
+        private void ScrollToRow(SkillsView view, int place)
+        {
+            var list = view.LearnScroll;
+            float end = Mathf.Max(0f, list.content.rect.height - list.viewport.rect.height);
+            list.content.anchoredPosition = new Vector2(0f, Mathf.Min(place * list.Step, end));
         }
 
         /// <summary>The active skills in the open skills window.</summary>

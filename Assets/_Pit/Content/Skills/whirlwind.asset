@@ -12,30 +12,181 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6d3da698e84db4c45a2b84daf4ffd28d, type: 3}
   m_Name: whirlwind
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.SkillAsset
-  DisplayName: Whirlwind
-  Description: Strikes one nearby enemy with a powerful blow.
+  DisplayName: Crushing blow
+  Description: Brings a two-handed weapon down on one enemy with all its weight.
   Icon: {fileID: 21300000, guid: f10fa203cdde1a6458ca696fd6adc313, type: 3}
   Category: 10
   Motion: 50
   CastClip: []
+  CastCircle: []
+  FallClip:
+    Frames: []
+    FramesPerSecond: 8
   Target: 10
   Range: 0.5
   MinRange: 0
   CooldownTicks: 100
   ManaCost: 8
-  DamagePercent: 150
+  DamagePercent: 250
   MagicDamagePercent: 0
   Kind: 0
   ImpactTicks: 6
   HitCount: 1
   HitIntervalTicks: 0
   ProjectileSpeed: 0
+  NeedsClearLine: 0
   ProjectileClip:
     Frames: []
     FramesPerSecond: 8
   HitClip:
     Frames: []
     FramesPerSecond: 8
+  StruckClip:
+    Ground:
+    - {fileID: -1615885091, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+    - {fileID: -919115483, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+    - {fileID: -797499784, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+    - {fileID: -436902242, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+    - {fileID: 1076629916, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+    - {fileID: -1923679754, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+    - {fileID: -1505989499, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+    - {fileID: 923799992, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+    - {fileID: -1337238089, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+    - {fileID: 1499553301, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+    - {fileID: 1505738668, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+    - {fileID: -1512076814, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+    - {fileID: -1440388808, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+    - {fileID: -2031866879, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+    - {fileID: 979539882, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+    - {fileID: 719777156, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+    Strips:
+    - Place: 0.453125
+      Frames:
+      - {fileID: -1545948200, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1545948200, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1545948200, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1545948200, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1545948200, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1545948200, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1545948200, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1545948200, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1545948200, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: 1328709113, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: 1421120065, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1545948200, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1545948200, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1545948200, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1545948200, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1545948200, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+    - Place: 0.296875
+      Frames:
+      - {fileID: -1545948200, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1545948200, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -42611474, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1875552536, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -2099160294, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -25558698, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: 219313820, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -622175569, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -964968890, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -92150886, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1727260392, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1545948200, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1545948200, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1545948200, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1545948200, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1545948200, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+    - Place: 0.140625
+      Frames:
+      - {fileID: -1545948200, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: 2043149681, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -795490381, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: 683000768, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: 439693733, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1995940997, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -603694076, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -892177350, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: 419823901, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -2115495936, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1874784360, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1545948200, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1545948200, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1545948200, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1545948200, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1545948200, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+    - Place: -0.015625
+      Frames:
+      - {fileID: 394312018, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: 1817101609, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: 234085998, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1388410650, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: 1735201603, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1674814633, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: 221321112, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: 1854903760, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1137568746, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: 587707640, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: 1976304640, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1545948200, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1545948200, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1545948200, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1545948200, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1545948200, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+    - Place: -0.171875
+      Frames:
+      - {fileID: -1545948200, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -502567838, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -717096279, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -870932145, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -557346994, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: 1234217932, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: 931950573, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: 1958434395, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1647244808, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -903708576, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: 1096522226, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1545948200, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1545948200, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1545948200, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1545948200, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1545948200, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+    - Place: -0.328125
+      Frames:
+      - {fileID: -1545948200, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1545948200, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1545948200, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: 2033417505, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1119054055, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1888445573, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: 945596109, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: 1501647575, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1698083230, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1699536643, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: 1271696835, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1545948200, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1545948200, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1545948200, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1545948200, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1545948200, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+    - Place: -0.484375
+      Frames:
+      - {fileID: -1545948200, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1545948200, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1545948200, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1545948200, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1545948200, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1545948200, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1545948200, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1545948200, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1545948200, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1545948200, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: 1931460422, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1545948200, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1545948200, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1545948200, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1545948200, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+      - {fileID: -1545948200, guid: 73cd12ae52222bc4da33f8167e0d69a3, type: 3}
+    FramesPerSecond: 20
   AreaRadius: 0
   ConeAngle: 0
   MaxTargets: 0
@@ -46,25 +197,34 @@ MonoBehaviour:
   ConeClips: []
   Effect: {fileID: 0}
   EffectChancePermille: 1000
+  StrikesWhoComesNear: 0
   PushDistance: 0
   ChargeSpeed: 0
   HealPercent: 0
   HealAmount: 0
   HealMagicPercent: 0
   ManaPercent: 0
+  ManaAmount: 0
+  SkipsItsKnowers: 0
+  LeastInNeed: 1
   RevivePercent: 0
   IsPassive: 0
   PassiveModifiers: []
   InventorySlotBonus: 0
   PairedWeapons: 0
+  ShieldBeside: 0
+  NeedsPair: 0
+  ParryChancePermille: 0
+  CounterChancePermille: 0
   UpgradedSkill: {fileID: 0}
   ExtraHits: 0
   ExtraAreaRadius: 0
+  ExtraEffect: {fileID: 0}
   UpgradedName: 
   IsToggle: 0
   ToggleGroup: 
   ManaDrain: 0
-  Weapons: 15
+  Weapons: 10
   Armors: 0
   Raises:
   - Level: 7
@@ -74,12 +234,13 @@ MonoBehaviour:
     CooldownTicks: 100
     ManaCost: 9
     ManaDrain: 0
-    DamagePercent: 175
+    DamagePercent: 285
     MagicDamagePercent: 0
     HealPercent: 0
     HealAmount: 0
     HealMagicPercent: 0
     ManaPercent: 0
+    ManaAmount: 0
     RevivePercent: 0
     EffectPowerPercent: 100
     PassiveModifiers: []
@@ -90,12 +251,13 @@ MonoBehaviour:
     CooldownTicks: 100
     ManaCost: 10
     ManaDrain: 0
-    DamagePercent: 200
+    DamagePercent: 320
     MagicDamagePercent: 0
     HealPercent: 0
     HealAmount: 0
     HealMagicPercent: 0
     ManaPercent: 0
+    ManaAmount: 0
     RevivePercent: 0
     EffectPowerPercent: 100
     PassiveModifiers: []
@@ -106,12 +268,13 @@ MonoBehaviour:
     CooldownTicks: 100
     ManaCost: 11
     ManaDrain: 0
-    DamagePercent: 225
+    DamagePercent: 360
     MagicDamagePercent: 0
     HealPercent: 0
     HealAmount: 0
     HealMagicPercent: 0
     ManaPercent: 0
+    ManaAmount: 0
     RevivePercent: 0
     EffectPowerPercent: 100
     PassiveModifiers: []
@@ -122,12 +285,13 @@ MonoBehaviour:
     CooldownTicks: 100
     ManaCost: 12
     ManaDrain: 0
-    DamagePercent: 250
+    DamagePercent: 400
     MagicDamagePercent: 0
     HealPercent: 0
     HealAmount: 0
     HealMagicPercent: 0
     ManaPercent: 0
+    ManaAmount: 0
     RevivePercent: 0
     EffectPowerPercent: 100
     PassiveModifiers: []

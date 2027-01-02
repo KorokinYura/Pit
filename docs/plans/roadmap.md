@@ -22,7 +22,7 @@ What is being built now and what comes next. The rules are in `docs/design/`, ho
 | 11 — the wiki | done; its plan is in git at b00d75b1 |
 | Balance pass | at the demo's end (Plan 08 M8); notes for it: [balance-report.md](../architecture/balance-report.md) |
 
-Plan 07 also shows the shared skill book rule (one book teaches skills of several classes): the Rare spellbook teaches the warrior's Crushing blow (Whirlwind) and the mage's Ice spikes.
+Plan 07 also shows the shared skill book rule (one book teaches skills of several classes): the Rare spellbook teaches the warrior's Crushing blow and the mage's Ice spikes.
 
 To decide when gear gives the stats (Plan 08):
 

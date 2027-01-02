@@ -387,7 +387,7 @@ namespace Pit.Tests.Performance
                     _tanks[l * _tanksPerLocation + t] = members[t];
                     if (_arms.Weapon.Length > 0)
                     {
-                        sim.Equip(members[t], _arms.Weapon, default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand));
+                        sim.Equip(members[t], _arms.WeaponOf(t), default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand));
                     }
 
                     if (_arms.IsPair)
@@ -620,35 +620,33 @@ namespace Pit.Tests.Performance
         /// </summary>
         private void KeepTankStrength(ContentDefinitions content)
         {
-            if (_arms.Weapon.Length == 0)
-            {
-                return;
-            }
-
             var tank = content.Classes.Find(definition => definition.Key == "tank").BaseStats;
-            var modifiers = content.Items.Find(item => item.Key == _arms.Weapon).Modifiers;
-            for (int i = 0; i < modifiers.Count; i++)
+            foreach (string weapon in _arms.Weapons)
             {
-                var modifier = modifiers[i];
-                if (modifier.Stat == StatType.Attack || modifier.Stat == StatType.MagicAttack)
+                var modifiers = content.Items.Find(item => item.Key == weapon).Modifiers;
+                for (int i = 0; i < modifiers.Count; i++)
                 {
-                    modifier.Flat = math.max(modifier.Flat, modifier.Stat == StatType.Attack ? tank.Attack : tank.MagicAttack);
-                    modifiers[i] = modifier;
+                    var modifier = modifiers[i];
+                    if (modifier.Stat == StatType.Attack || modifier.Stat == StatType.MagicAttack)
+                    {
+                        modifier.Flat = math.max(modifier.Flat, modifier.Stat == StatType.Attack ? tank.Attack : tank.MagicAttack);
+                        modifiers[i] = modifier;
+                    }
                 }
             }
         }
 
         /// <summary>
-        /// The shipped skills the tanks use join the content, with a shipped weapon it lacks and the shipped shield, a shooting crowd's made longer and
+        /// The shipped skills the tanks use join the content, with the shipped weapons it lacks and the shipped shield, a shooting crowd's made longer and
         /// faster, and the tanks get mana for them.
         /// </summary>
         private void GiveSkills(ContentDefinitions content)
         {
             var shipped = new ShippedContent().Create();
             // A falling crowd's staff is no shipped item; it comes with the resurrection (CrowdFalls.AddContent).
-            if (_arms.Weapon.Length > 0 && !_arms.IsFalling && !content.Items.Exists(item => item.Key == _arms.Weapon))
+            foreach (string key in _arms.Weapons.Where(key => !_arms.IsFalling && !content.Items.Exists(item => item.Key == key)))
             {
-                var weapon = shipped.Items.Find(item => item.Key == _arms.Weapon);
+                var weapon = shipped.Items.Find(item => item.Key == key);
                 content.Items.Add(weapon);
                 if (!string.IsNullOrEmpty(weapon.BasicAttackSkill) && !content.Skills.Exists(skill => skill.Key == weapon.BasicAttackSkill))
                 {
@@ -716,7 +714,7 @@ namespace Pit.Tests.Performance
                 slot += 2;
             }
 
-            foreach (string skill in index % 2 == 0 ? _arms.Looped.Concat(_arms.LoopedByEverySecond) : _arms.Looped)
+            foreach (string skill in _arms.IsEverySecond(index) ? _arms.Looped.Concat(_arms.LoopedByEverySecond) : _arms.Looped)
             {
                 if (_arms.IsCaring && !Care.Knows(index, skill))
                 {

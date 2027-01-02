@@ -61,7 +61,7 @@ Magic; any weapon; a robe; a starter class. **Built**, with all it knows and lea
 - **Spark** costs mana, or the mage would do too well without help. **[Yura]** It looks like blue lightning. **[Yura]**
 - **Ring of frost** and **Ignite**: see [skills.md](skills.md), Weapon skills and Skill upgrades.
 - **The two staffs** ([their numbers](stats-and-damage.md#attack-comes-from-the-weapon)): the passives add magic attack for the two-handed one and cast speed for the one-handed one, so the one-handed staff wins where the damage is enough anyway. **[Yura]**
-- **Ice spikes**: the rules are in [skills.md](skills.md), Weapon skills. Learned with the Rare spellbook, the book the warrior's Crushing blow (Whirlwind) takes, so one book teaches skills of two classes.
+- **Ice spikes**: the rules are in [skills.md](skills.md), Weapon skills. Learned with the Rare spellbook, the book the warrior's Crushing blow takes, so one book teaches skills of two classes.
 - **Meteor**: it falls where the target is when the cast ends, or last was if it died; by hand it is aimed at a place. **[Yura]** The rest: [skills.md](skills.md), Weapon skills; how it looks: [interface-and-graphics.md](interface-and-graphics.md), Hit effects.
 - Fire and frost work on bosses in full, landing by the debuff chance. **[Yura]**
 
@@ -119,10 +119,10 @@ Hybrid; a one-handed staff and a shield; light armor. It stands by the fighters 
 
 ### Warrior (`warrior`)
 
-Physical; one- and two-handed swords and axes; light and heavy armor; a starter class. **[Yura, 2026-12-08, 2026-12-24]** Built but for what is marked planned here ([the plan](../plans/2027-01-02-07-warrior.md)).
+Physical; one- and two-handed swords and axes; light and heavy armor; a starter class. **[Yura, 2026-12-08, 2026-12-24]** Built.
 
 - **Its peculiarity:** it fights differently with every kind of weapon. **[Yura]** A new weapon changes what it can do, so it pays to carry a second one. **[builder]**
-- **Planned: its blows belong to a weapon**, also for a warrior that learned them before. **[Yura]** With another weapon they are dimmed and the tooltip names what they need; nothing is forgotten.
+- **Its blows belong to a weapon**, also for a warrior that learned them before. **[Yura]** With another weapon they are dimmed and the tooltip names what they need; nothing is forgotten.
 
 | In its hands | Its blows | What it is good at **[builder]** |
 |---|---|---|
@@ -132,18 +132,18 @@ Physical; one- and two-handed swords and axes; light and heavy armor; a starter 
 | a two-handed sword or axe | **Crushing blow** (the key stays `whirlwind`), beside the sword's or the axe's | one heavy blow |
 | any of them | Blade storm, Charge | |
 
-- No weapon needed: Battle cry, Second wind, the two stances. Passive: Toughness, Pack mule, Second spin, Dual wield (built), **Parry** (planned).
+- No weapon needed: Battle cry, Second wind, the two stances. Passive: Toughness, Pack mule, Second spin, Dual wield, **Parry**.
 - **Only two one-handed swords make a pair.** Two axes, or an axe and a sword, can't be worn. **[Yura]** See [items](items-and-enhancement.md#equipment-slots-yura-2026-12-02), Hands.
 - Dual wield is learned for a level and gold, without a book. **[Yura, 2026-12-24]**
 - **[Yura, 2026-12-24]** It starts with the Rusty sword besides the leather armor: without a weapon it could use none of its blows.
 - It has Double strike from the hire, and learns Battle cry at the level the [training](new-game-and-tutorial.md#the-training) asks for in step 4. **[Yura]** A warrior of a save from before that keeps its Battle cry with the level it has.
 - It no longer teaches the taunt: that is the Guardian's.
 
-**The skills (planned):**
+**The skills:**
 
 - **Parry:** see [block, parry and counter](block-and-parry.md#parry-and-counter).
 - **Rend** is a weak blow that leaves the archer's bleeding (`bleeding`) and a red wound on the one it strikes. **[Yura]** So of a warrior's and an archer's bleeding on one enemy the stronger stays ([combat](combat.md#damage-over-time)).
-- **Crushing blow** is Whirlwind under a new name and much stronger, for two-handed weapons alone; it still takes the Rare spellbook. **[Yura]** The ground cracks under the one it strikes. **[Yura]**
+- **Crushing blow** is one heavy blow at one enemy, for two-handed weapons alone; it takes the Rare spellbook. **[Yura]** The ground cracks under the one it strikes. **[Yura]**
 - **[Yura]** for these trial numbers: Rend's damage, its bleeding and its cooldown; Crushing blow's damage on its first and last level and its cooldown; the counter's chance. Not his but an agent's: Parry's chance, mana costs, prices, the levels to learn and raise at and what a raise adds.
 
 ### Guardian (`guardian`, the tank)

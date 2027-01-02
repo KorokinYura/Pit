@@ -213,6 +213,19 @@ namespace Pit.Tests.Content
             Assert.That(learnable.Book == null, Is.True, "no book");
         }
 
+        /// <summary>What the interface shows of the warrior's skills that came with its weapons; Crushing blow keeps the key of Whirlwind.</summary>
+        [TestCase("rend", "Rend", "A jagged cut that leaves the enemy bleeding.", SkillCategory.Physical)]
+        [TestCase("whirlwind", "Crushing blow", "Brings a two-handed weapon down on one enemy with all its weight.", SkillCategory.Physical)]
+        [TestCase("parry", "Parry", "Catches blows between two swords, and sometimes strikes back at once.", SkillCategory.Weapon)]
+        public void Shipped_WarriorByWeapon_NamesAndIcons(string key, string displayName, string description, SkillCategory category)
+        {
+            var skill = new ShippedContent().LoadCatalog().Assets.OfType<SkillAsset>().SingleOrDefault(asset => asset.name == key);
+
+            Assert.That(skill, Is.Not.Null, $"{key} ships");
+            Assert.That((skill!.DisplayName, skill.Description, skill.Category), Is.EqualTo((displayName, description, category)));
+            Assert.That(skill.Icon, Is.SameAs(AssetDatabase.LoadAssetAtPath<Sprite>($"Assets/_Pit/Art/Icons/Skills/{key}.png")));
+        }
+
         [Test]
         public void EveryShippedLocationAndClass_HasDisplayName()
         {

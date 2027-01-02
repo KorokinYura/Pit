@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using Pit.Save;
 using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
@@ -594,6 +595,24 @@ namespace Pit.Tests.Support
         public void LandEffect(Entity target, string effectKey)
         {
             Request(new ApplyEffectRequest { Target = target, EffectId = new ContentId(effectKey), ChancePermille = 1000, Level = 1, PowerPercent = 100 });
+        }
+
+        /// <summary>The save the game would write now, as the text of its file.</summary>
+        public string WriteSave()
+        {
+            return new SaveSerializer().Serialize(new SaveWriter().Write(World));
+        }
+
+        /// <summary>Loads that save into this new world: nothing to warn about, and written again it is the same but for the next id to give.</summary>
+        public void LoadAlike(string json)
+        {
+            var serializer = new SaveSerializer();
+            var report = new SaveLoader().Load(World, serializer.Deserialize(json));
+
+            NUnit.Framework.Assert.That(report.Warnings, NUnit.Framework.Is.Empty);
+            var again = new SaveWriter().Write(World);
+            again.NextPersistentId = serializer.Deserialize(json).NextPersistentId;
+            NUnit.Framework.Assert.That(serializer.Serialize(again), NUnit.Framework.Is.EqualTo(json));
         }
 
         /// <summary>
