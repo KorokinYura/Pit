@@ -332,8 +332,8 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
-        /// The item card (Plan 06 M2 Task 6): the hero wears the first two pieces of the content's set with the most,
-        /// and the card of the second shows the set's block with those pieces and the steps they reach lit; then the hero
+        /// The item card (Plan 06 M2 Task 6): the hero wears the first and the last piece of a set that shares its
+        /// last with others, and the card of that one shows this set's block, its four pieces with those two and the steps they reach lit; then the hero
         /// holds the content's first enhanceable one-handed weapon at +3, and its card shows its name with +3 and the
         /// enhanced stat with its parts. The world is put back after.
         /// </summary>
@@ -358,7 +358,7 @@ namespace Pit.Tests.PlayMode
             yield return Frames(2);
             Assert.That(card.IsOpen, Is.True, "the set piece's card is open");
             card.Box.Description.ForceMeshUpdate();
-            Assert.That(card.Box.Description.GetParsedText(), Does.Contain(" (2/4)").And.Contain(" pieces: "), "the set's block, two pieces worn of the four slots they take");
+            Assert.That(card.Box.Description.GetParsedText(), Does.Contain(" (2/4)").And.Contain(" pieces: "), "the set's block, two pieces worn of its four");
             Shoot("16-item-card-set");
 
             Click(view.Equipment[weapon].Slot);
@@ -4259,9 +4259,9 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
-        /// A setup shortcut, as <see cref="GameScenes.Dress"/>: the hero's set slots are emptied and the first two pieces of different slots of
-        /// the content's set with the most pieces go on, and the main hand gets the first enhanceable one-handed weapon as
-        /// an instance at +3 (the off hand emptied). Returns the second piece's and the weapon's equipment slots; the
+        /// A setup shortcut, as <see cref="GameScenes.Dress"/>: the hero's set slots are emptied and the first and the last piece of
+        /// the content's first set whose last one is in several go on, and the main hand gets the first enhanceable one-handed weapon as
+        /// an instance at +3 (the off hand emptied). Returns the last piece's and the weapon's equipment slots; the
         /// tear-down puts the gear back and destroys the instance.
         /// </summary>
         private (int Piece, int Weapon) DressForCards(Entity hero)
@@ -4269,13 +4269,14 @@ namespace Pit.Tests.PlayMode
             var entityManager = _game.World.EntityManager;
             using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
             ref var content = ref query.GetSingleton<ContentDatabase>().Blob.Value;
-            Assert.That(content.Sets.Length, Is.GreaterThan(0), "a set");
-            int set = 0;
-            for (int i = 1; i < content.Sets.Length; i++)
+            int set = -1;
+            for (int i = 0; i < content.Sets.Length && set < 0; i++)
             {
-                set = content.Sets[i].ItemIds.Length > content.Sets[set].ItemIds.Length ? i : set;
+                ref var items = ref content.Sets[i].ItemIds;
+                set = content.Items[content.FindItem(items[items.Length - 1])].SetIds.Length > 1 ? i : -1;
             }
 
+            Assert.That(set, Is.GreaterThanOrEqualTo(0), "a set that shares a piece");
             int weapon = -1;
             for (int i = 0; i < content.Items.Length && weapon < 0; i++)
             {
@@ -4285,32 +4286,15 @@ namespace Pit.Tests.PlayMode
 
             Assert.That(weapon, Is.GreaterThanOrEqualTo(0), "an enhanceable one-handed weapon");
             var layout = default(EquipmentLayout);
-            var fit = default(EquipmentFit);
             var equipment = entityManager.GetBuffer<EquipmentSlot>(hero);
             var previousGear = equipment.ToNativeArray(Unity.Collections.Allocator.Temp).ToArray();
             ref var pieces = ref content.Sets[set].ItemIds;
-            for (int slot = 0; slot < equipment.Length; slot++)
-            {
-                for (int i = 0; i < pieces.Length; i++)
-                {
-                    if (fit.Fits(content.Items[content.FindItem(pieces[i])].Equipment, equipment[slot].Kind))
-                    {
-                        equipment[slot] = new EquipmentSlot { Kind = equipment[slot].Kind };
-                    }
-                }
-            }
-
             int pieceSlot = -1;
-            int worn = 0;
-            for (int i = 0; i < pieces.Length && worn < 2; i++)
+            for (int i = 0; i < pieces.Length; i++)
             {
-                int slot = layout.SlotOf(KindOf(content.Items[content.FindItem(pieces[i])].Equipment));
-                if (slot != pieceSlot)
-                {
-                    pieceSlot = slot;
-                    equipment[slot] = new EquipmentSlot { Kind = layout.KindAt(slot), ItemId = pieces[i] };
-                    worn++;
-                }
+                pieceSlot = layout.SlotOf(KindOf(content.Items[content.FindItem(pieces[i])].Equipment));
+                bool isWorn = i == 0 || i == pieces.Length - 1;
+                equipment[pieceSlot] = new EquipmentSlot { Kind = layout.KindAt(pieceSlot), ItemId = isWorn ? pieces[i] : default };
             }
 
             var instance = entityManager.CreateEntity();

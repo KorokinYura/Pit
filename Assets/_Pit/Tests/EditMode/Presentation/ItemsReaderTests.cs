@@ -104,7 +104,7 @@ namespace Pit.Tests.Presentation
             var sets = reader.Snapshot.Value.Sets;
             var clothSet = new ContentId(ClothSetContent.Set);
             Assert.That(sets.IsRead, Is.True);
-            Assert.That(sets.IsWorn(new ContentId("cloth_boots")), Is.False, "precondition");
+            Assert.That(sets.IsCounted(clothSet, new ContentId("cloth_boots")), Is.False, "precondition");
             Assert.That(sets.CountOf(clothSet), Is.EqualTo(CountWorn(clothSet)), "the rule's count");
             uint version = reader.Snapshot.Version;
 
@@ -112,7 +112,7 @@ namespace Pit.Tests.Presentation
             _stage.Refresh();
             reader.Read();
             Assert.That(reader.Snapshot.Version, Is.GreaterThan(version));
-            Assert.That(reader.Snapshot.Value.Sets.IsWorn(new ContentId("cloth_boots")), Is.True);
+            Assert.That(reader.Snapshot.Value.Sets.IsCounted(clothSet, new ContentId("cloth_boots")), Is.True);
             Assert.That(reader.Snapshot.Value.Sets.CountOf(clothSet), Is.EqualTo(CountWorn(clothSet)));
         }
 
@@ -257,7 +257,7 @@ namespace Pit.Tests.Presentation
         {
             var content = _stage.Sim.GetSingleton<ContentDatabase>();
             ref var blob = ref content.Blob.Value;
-            return default(SetPieces).CountWorn(ref blob.Sets[blob.FindSet(set)], _stage.Sim.EntityManager.GetBuffer<EquipmentSlot>(_stage.Hero, true).AsNativeArray());
+            return default(SetPieces).Deal(_stage.Sim.EntityManager.GetBuffer<EquipmentSlot>(_stage.Hero, true).AsNativeArray(), ref blob).CountOf(set);
         }
     }
 }

@@ -10,16 +10,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a41fd33409c84480945846d1e93e704d, type: 3}
-  m_Name: militia_set
+  m_Name: boarhide_set
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.SetAsset
-  DisplayName: Militia set
+  DisplayName: Boarhide set
   Items:
-  - {fileID: 11400000, guid: 2ef9bae230375372db60e6e84a3dad1e, type: 2}
-  - {fileID: 11400000, guid: 3492d88df80587fc19fc2145060bce90, type: 2}
   - {fileID: 11400000, guid: 2eebaf1cb611f21aaded78341f31e2ae, type: 2}
   - {fileID: 11400000, guid: 26777a345947be9049c9a7eb4e1d0195, type: 2}
-  - {fileID: 11400000, guid: a397ad85e39fc6e3a89da1e9d6f9231b, type: 2}
-  - {fileID: 11400000, guid: 86d7957ca34791e1e2387f3e0e8f4bf6, type: 2}
   - {fileID: 11400000, guid: ea429f215add084091605aa023815077, type: 2}
   - {fileID: 11400000, guid: a046a779adf4738575485cbcba850787, type: 2}
   Steps:
@@ -28,14 +24,17 @@ MonoBehaviour:
     - Stat: 20
       Flat: 11
       Percent: 0
+    - Stat: 60
+      Flat: 20
+      Percent: 0
   - Pieces: 4
     Modifiers:
     - Stat: 20
       Flat: 9
       Percent: 0
-    - Stat: 140
-      Flat: 11
-      Percent: 0
     - Stat: 0
       Flat: 12
       Percent: 0
+    - Stat: 40
+      Flat: 0
+      Percent: 5

@@ -21,25 +21,25 @@ namespace Pit.Sim.Content
         }
 
         /// <summary>
-        /// The set of each set item, by item id. A set lists two or more known items, each once, and each a helmet, an armor,
-        /// gloves or boots (set bonuses exist only on armor pieces, Yura 2026-12-21); an item belongs to at most one set. An
-        /// unknown item is a KeyNotFoundException, the rest ArgumentOutOfRangeException, each naming the set and the item.
+        /// The sets of each set item, by item id, in the order of their body armors' types. A set lists two or more known items,
+        /// each once, and each a helmet, an armor, gloves or boots (set bonuses exist only on armor pieces, Yura 2026-12-21),
+        /// one a slot at most; which sets may share an item: <see cref="RejectBadSharing"/>. An unknown item is a
+        /// KeyNotFoundException, the rest ArgumentOutOfRangeException, each naming the set and the item.
         /// </summary>
-        public Dictionary<ContentId, ContentId> CollectSetPieces(List<SetDefinition> sets, List<ItemDefinition> items, KnownIds ids)
+        public Dictionary<ContentId, List<SetDefinition>> CollectSetPieces(List<SetDefinition> sets, List<ItemDefinition> items, KnownIds ids)
         {
             var fit = default(EquipmentFit);
-            var setOfItem = new Dictionary<ContentId, ContentId>();
-            var keyOfSet = new Dictionary<ContentId, string>();
+            var setsOfItem = new Dictionary<ContentId, List<SetDefinition>>();
             foreach (var set in sets)
             {
-                var setId = new ContentId(set.Key);
-                keyOfSet[setId] = set.Key;
                 if (set.Items.Count < 2)
                 {
                     throw new ArgumentOutOfRangeException(nameof(sets), $"Set '{set.Key}' lists {set.Items.Count} items; a set needs two or more.");
                 }
 
                 var listed = new HashSet<ContentId>();
+                // Each armor piece type has one slot.
+                var slots = new HashSet<EquipmentType>();
                 foreach (var key in set.Items)
                 {
                     var itemId = _keys.ResolveRequired(key, ids.Items, "item", set.Key);
@@ -54,23 +54,38 @@ namespace Pit.Sim.Content
                         throw new ArgumentOutOfRangeException(nameof(sets), $"Set '{set.Key}' lists '{key}' twice.");
                     }
 
-                    if (setOfItem.TryGetValue(itemId, out var otherSet))
+                    if (!slots.Add(item.Equipment))
                     {
-                        throw new ArgumentOutOfRangeException(nameof(sets), $"Set '{set.Key}' lists '{key}', which is in set '{keyOfSet[otherSet]}' too; an item belongs to at most one set.");
+                        throw new ArgumentOutOfRangeException(nameof(sets), $"Set '{set.Key}' lists '{key}', its second piece for the {item.Equipment} slot; a set has at most one a slot, so that all of it can be worn at once.");
                     }
 
-                    setOfItem.Add(itemId, setId);
+                    if (!setsOfItem.TryGetValue(itemId, out var holders))
+                    {
+                        holders = new List<SetDefinition>();
+                        setsOfItem.Add(itemId, holders);
+                    }
+
+                    foreach (var other in holders)
+                    {
+                        RejectBadSharing(set, other, key, items);
+                    }
+
+                    holders.Add(set);
                 }
             }
 
-            return setOfItem;
+            foreach (var holders in setsOfItem.Values)
+            {
+                holders.Sort((first, second) => ((int)ArmorOf(first, items)).CompareTo((int)ArmorOf(second, items)));
+            }
+
+            return setsOfItem;
         }
 
         /// <summary>
         /// The sets by id, their items in content order (already checked by <see cref="CollectSetPieces"/>). A set needs steps,
-        /// each of 1 to <see cref="SetBlob.MostWorn"/> pieces (two helmets count once), in ascending order (no two steps for
-        /// one count), and each with a modifier. The modifiers are tagged with the set only, so they are rebuilt with the other
-        /// permanent ones.
+        /// each of 1 to as many pieces as the set has, in ascending order (no two steps for one count), and each with a modifier.
+        /// The modifiers are tagged with the set only, so they are rebuilt with the other permanent ones.
         /// </summary>
         public void BuildSets(ref BlobBuilder builder, ref ContentBlob root, List<SetDefinition> definitions, List<ItemDefinition> items)
         {
@@ -82,16 +97,13 @@ namespace Pit.Sim.Content
                 ref var entry = ref array[i];
                 entry.Id = new ContentId(definition.Key);
                 entry.Key = _keys.ToFixedKey(definition.Key);
+                entry.Armor = ArmorOf(definition, items);
                 var itemIds = builder.Allocate(ref entry.ItemIds, definition.Items.Count);
-                // Each set item is an armor piece, and each armor piece type has one slot.
-                var slots = new HashSet<EquipmentType>();
                 for (int n = 0; n < definition.Items.Count; n++)
                 {
                     itemIds[n] = new ContentId(definition.Items[n]);
-                    slots.Add(items.Find(item => item.Key == definition.Items[n]).Equipment);
                 }
 
-                entry.MostWorn = slots.Count;
                 if (definition.Steps.Count == 0)
                 {
                     throw new ArgumentOutOfRangeException(nameof(definitions), $"Set '{definition.Key}' has no steps; it needs at least one.");
@@ -102,9 +114,9 @@ namespace Pit.Sim.Content
                 for (int s = 0; s < definition.Steps.Count; s++)
                 {
                     var step = definition.Steps[s];
-                    if (step.Pieces <= previous || step.Pieces > entry.MostWorn)
+                    if (step.Pieces <= previous || step.Pieces > definition.Items.Count)
                     {
-                        throw new ArgumentOutOfRangeException(nameof(definitions), $"Set '{definition.Key}' has a step of {step.Pieces} pieces after one of {previous}; steps need 1 to {entry.MostWorn} pieces, as many as can be worn at once, one an equipment slot, in ascending order.");
+                        throw new ArgumentOutOfRangeException(nameof(definitions), $"Set '{definition.Key}' has a step of {step.Pieces} pieces after one of {previous}; steps need 1 to {definition.Items.Count} pieces, as many as it has, in ascending order.");
                     }
 
                     if (step.Modifiers.Count == 0)
@@ -127,6 +139,27 @@ namespace Pit.Sim.Content
                     }
                 }
             }
+        }
+
+        /// <summary>
+        /// Sets that share an item each have a body armor, of different types: a worn shared piece counts for one of them, and the
+        /// worn armor's type breaks the ties (SetPieces).
+        /// </summary>
+        private void RejectBadSharing(SetDefinition set, SetDefinition other, string item, List<ItemDefinition> items)
+        {
+            var armor = ArmorOf(set, items);
+            var otherArmor = ArmorOf(other, items);
+            if (armor == ArmorType.None || otherArmor == ArmorType.None || armor == otherArmor)
+            {
+                throw new ArgumentOutOfRangeException(nameof(set), $"Set '{set.Key}' (body armor: {armor}) lists '{item}', which is in set '{other.Key}' (body armor: {otherArmor}) too; sets that share an item need a body armor each, of different types.");
+            }
+        }
+
+        /// <summary>The type of the set's body armor; None for a set without one.</summary>
+        private ArmorType ArmorOf(SetDefinition set, List<ItemDefinition> items)
+        {
+            var body = items.Find(item => item.Equipment == EquipmentType.Armor && set.Items.Contains(item.Key));
+            return body != null ? body.Armor : ArmorType.None;
         }
     }
 }

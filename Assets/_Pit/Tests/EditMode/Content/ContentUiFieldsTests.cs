@@ -243,7 +243,11 @@ namespace Pit.Tests.Content
         {
             var sets = new ShippedContent().LoadCatalog().Assets.OfType<SetAsset>().Select(set => (set.name, set.DisplayName)).ToList();
 
-            Assert.That(sets, Is.EquivalentTo(new[] { ("cloth_set", "Cloth set"), ("militia_set", "Militia set"), ("greywatch_set", "Greywatch set") }));
+            Assert.That(sets, Is.EquivalentTo(new[]
+            {
+                ("cloth_set", "Cloth set"), ("militia_robe_set", "Militia robe set"), ("boarhide_set", "Boarhide set"), ("militia_armor_set", "Militia armor set"),
+                ("greywatch_robe_set", "Greywatch robe set"), ("greywatch_leathers_set", "Greywatch leathers set"), ("greywatch_armor_set", "Greywatch armor set"),
+            }));
         }
 
         [Test]

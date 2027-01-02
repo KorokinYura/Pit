@@ -1335,60 +1335,56 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>
-        /// One set a step: cloth_set of its robe, and for each later step one of all its pieces but the cloak, whatever their type, with a bonus
-        /// for two and for four of them that grows with the step (placeholders); in the later steps the one for four gives defense too.
+        /// cloth_set of the first step's robe, and for each later step a set for each armor type, of its helmet and armor and the step's gloves
+        /// and boots, with bonuses of its own for two and for four pieces, which grow with the step (trial numbers).
         /// </summary>
         [Test]
-        public void ShippedArmorSets_OneAStep_GrowingBonuses()
+        public void ShippedArmorSets_OneAnArmorType_BonusesOfItsOwn()
         {
             using var blob = BuildShipped();
             ref var content = ref blob.Value;
-            var expected = new (string Key, string[] Pieces, int Defense, int WholeDefense, int MagicDefense, int MaxHp)[]
+            var expected = new (string Key, string[] Pieces, (StatType, int, int)[] Two, (StatType, int, int)[] Four)[]
             {
-                ("cloth_set", new[] { "cloth_hood", "cloth_armor", "cloth_gloves", "cloth_boots" }, 10, 0, 10, 10),
-                ("militia_set", _armorSteps[1].Where(key => key != "militia_cloak").ToArray(), 11, 9, 11, 12),
-                ("greywatch_set", _armorSteps[2].Where(key => key != "greywatch_cloak").ToArray(), 12, 10, 12, 15),
+                ("cloth_set", new[] { "cloth_hood", "cloth_armor", "cloth_gloves", "cloth_boots" },
+                    new[] { (StatType.Defense, 10, 0) }, new[] { (StatType.MagicDefense, 10, 0), (StatType.MaxHp, 10, 0) }),
+                ("militia_robe_set", new[] { "militia_hood", "militia_robe", "militia_gloves", "militia_boots" },
+                    new[] { (StatType.Defense, 11, 0), (StatType.MaxMana, 10, 0) },
+                    new[] { (StatType.Defense, 9, 0), (StatType.MagicDefense, 11, 0), (StatType.MaxHp, 12, 0), (StatType.CastSpeed, 0, 5) }),
+                ("boarhide_set", new[] { "boarhide_cap", "boarhide_armor", "militia_gloves", "militia_boots" },
+                    new[] { (StatType.Defense, 11, 0), (StatType.BasicCritChance, 20, 0) },
+                    new[] { (StatType.Defense, 9, 0), (StatType.MaxHp, 12, 0), (StatType.AttackSpeed, 0, 5) }),
+                ("militia_armor_set", new[] { "militia_helmet", "militia_armor", "militia_gloves", "militia_boots" },
+                    new[] { (StatType.Defense, 11, 0), (StatType.MaxHp, 10, 0) },
+                    new[] { (StatType.Defense, 9, 0), (StatType.MaxHp, 20, 0), (StatType.DebuffResist, 5, 0) }),
+                ("greywatch_robe_set", new[] { "greywatch_hood", "greywatch_robe", "greywatch_gloves", "greywatch_boots" },
+                    new[] { (StatType.Defense, 12, 0), (StatType.MaxMana, 15, 0) },
+                    new[] { (StatType.Defense, 10, 0), (StatType.MagicDefense, 12, 0), (StatType.MaxHp, 15, 0), (StatType.CastSpeed, 0, 6) }),
+                ("greywatch_leathers_set", new[] { "greywatch_cap", "greywatch_leathers", "greywatch_gloves", "greywatch_boots" },
+                    new[] { (StatType.Defense, 12, 0), (StatType.BasicCritChance, 30, 0) },
+                    new[] { (StatType.Defense, 10, 0), (StatType.MaxHp, 15, 0), (StatType.AttackSpeed, 0, 6) }),
+                ("greywatch_armor_set", new[] { "greywatch_helmet", "greywatch_armor", "greywatch_gloves", "greywatch_boots" },
+                    new[] { (StatType.Defense, 12, 0), (StatType.MaxHp, 12, 0) },
+                    new[] { (StatType.Defense, 10, 0), (StatType.MaxHp, 25, 0), (StatType.DebuffResist, 6, 0) }),
             };
 
             Assert.That(content.Sets.Length, Is.EqualTo(expected.Length));
-            foreach (var (key, pieces, defense, wholeDefense, magicDefense, maxHp) in expected)
+            foreach (var (key, pieces, two, four) in expected)
             {
                 int index = content.FindSet(new ContentId(key));
                 Assert.That(index, Is.GreaterThanOrEqualTo(0), $"{key} ships");
                 ref var set = ref content.Sets[index];
-                Assert.That(set.ItemIds.ToArray(), Is.EquivalentTo(pieces.Select(piece => new ContentId(piece))), key);
+                Assert.That(set.ItemIds.ToArray(), Is.EqualTo(pieces.Select(piece => new ContentId(piece))), key);
                 Assert.That(set.Steps.Length, Is.EqualTo(2), key);
                 Assert.That((set.Steps[0].Pieces, set.Steps[1].Pieces), Is.EqualTo((2, 4)), key);
-                Assert.That(set.Steps[0].Modifiers.ToArray().Select(modifier => (modifier.Stat, modifier.Flat, modifier.Percent)), Is.EqualTo(new[] { (StatType.Defense, defense, 0) }), key);
-                var whole = new[] { (StatType.Defense, wholeDefense, 0), (StatType.MagicDefense, magicDefense, 0), (StatType.MaxHp, maxHp, 0) }.Where(modifier => modifier.Item2 > 0);
-                Assert.That(set.Steps[1].Modifiers.ToArray().Select(modifier => (modifier.Stat, modifier.Flat, modifier.Percent)), Is.EqualTo(whole), key);
+                Assert.That(set.Steps[0].Modifiers.ToArray().Select(modifier => (modifier.Stat, modifier.Flat, modifier.Percent)), Is.EqualTo(two), key);
+                Assert.That(set.Steps[1].Modifiers.ToArray().Select(modifier => (modifier.Stat, modifier.Flat, modifier.Percent)), Is.EqualTo(four), key);
             }
 
-            var setOf = expected.SelectMany(set => set.Pieces, (set, piece) => (piece, set.Key)).ToDictionary(pair => pair.piece, pair => new ContentId(pair.Key));
+            // The table has a step's sets as the rule breaks a tie: robe, light, heavy.
             for (int i = 0; i < content.Items.Length; i++)
             {
                 string key = content.Items[i].Key.ToString();
-                Assert.That(content.Items[i].SetId, Is.EqualTo(setOf.GetValueOrDefault(key)), key);
-            }
-        }
-
-        /// <summary>A set lists its pieces of an armor type together: the item card writes a line of them.</summary>
-        [Test]
-        public void ShippedArmorSets_PiecesOfATypeTogether()
-        {
-            using var blob = BuildShipped();
-            ref var content = ref blob.Value;
-            for (int i = 0; i < content.Sets.Length; i++)
-            {
-                ref var set = ref content.Sets[i];
-                var types = new List<ArmorType>();
-                for (int piece = 0; piece < set.ItemIds.Length; piece++)
-                {
-                    types.Add(content.Items[content.FindItem(set.ItemIds[piece])].Armor);
-                }
-
-                int rows = types.Where((type, piece) => piece == 0 || type != types[piece - 1]).Count();
-                Assert.That(rows, Is.EqualTo(types.Distinct().Count()), $"{set.Key}: {string.Join(", ", types)}");
+                Assert.That(content.Items[i].SetIds.ToArray(), Is.EqualTo(expected.Where(set => set.Pieces.Contains(key)).Select(set => new ContentId(set.Key))), key);
             }
         }
 

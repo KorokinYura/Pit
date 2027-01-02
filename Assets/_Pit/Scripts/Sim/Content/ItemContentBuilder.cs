@@ -24,7 +24,7 @@ namespace Pit.Sim.Content
             _blocks = blocks;
         }
 
-        public void BuildItems(ref BlobBuilder builder, ref ContentBlob root, List<ItemDefinition> definitions, List<SkillDefinition> skills, Dictionary<ContentId, ContentId> setOfItem, KnownIds ids)
+        public void BuildItems(ref BlobBuilder builder, ref ContentBlob root, List<ItemDefinition> definitions, List<SkillDefinition> skills, Dictionary<ContentId, List<SetDefinition>> setsOfItem, KnownIds ids)
         {
             var sorted = _keys.SortById(definitions, item => item.Key);
             var array = builder.Allocate(ref root.Items, sorted.Count);
@@ -55,7 +55,7 @@ namespace Pit.Sim.Content
                 entry.ScrollCategory = definition.ScrollCategory;
                 entry.ScrollType = definition.ScrollType;
                 entry.TaughtRecipeId = BuildTaughtRecipe(definition, taught, ids);
-                entry.SetId = setOfItem.TryGetValue(entry.Id, out var setId) ? setId : default;
+                BuildSetIds(ref builder, ref entry.SetIds, setsOfItem, entry.Id);
                 BuildItemModifiers(ref builder, ref entry.Modifiers, definition.Modifiers, entry.Id);
                 BuildItemModifiers(ref builder, ref entry.EnhancementModifiers, definition.EnhancementModifiers, entry.Id);
             }
@@ -203,6 +203,20 @@ namespace Pit.Sim.Content
             }
 
             return definition.EffectPriority;
+        }
+
+        private void BuildSetIds(ref BlobBuilder builder, ref BlobArray<ContentId> target, Dictionary<ContentId, List<SetDefinition>> setsOfItem, ContentId itemId)
+        {
+            if (!setsOfItem.TryGetValue(itemId, out var sets))
+            {
+                return;
+            }
+
+            var setIds = builder.Allocate(ref target, sets.Count);
+            for (int i = 0; i < sets.Count; i++)
+            {
+                setIds[i] = new ContentId(sets[i].Key);
+            }
         }
 
         private void BuildItemModifiers(ref BlobBuilder builder, ref BlobArray<StatModifier> target, List<StatModifier> definitions, ContentId itemId)

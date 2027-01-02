@@ -753,8 +753,8 @@ namespace Pit.Sim.Content
         /// <summary>The recipe an item of kind Recipe teaches; none on anything else.</summary>
         public ContentId TaughtRecipeId;
         public ItemRarity Rarity;
-        /// <summary>The armor set the item belongs to; none outside a set.</summary>
-        public ContentId SetId;
+        /// <summary>The armor sets the item is in, by their armors' types (robe, light, heavy); empty outside a set. A worn item counts for one (SetPieces).</summary>
+        public BlobArray<ContentId> SetIds;
 
         ContentId IContentEntry.Id => Id;
     }
@@ -769,9 +769,9 @@ namespace Pit.Sim.Content
     }
 
     /// <summary>
-    /// An armor set (Plan 06 M2): its armor pieces in content order and its steps in ascending piece counts. Every step
-    /// whose <see cref="SetStepBlob.Pieces"/> is at most the number of distinct set items worn adds its modifiers
-    /// (SetPieces).
+    /// An armor set (Plan 06 M2): its armor pieces in content order, one a slot at most, and its steps in ascending piece
+    /// counts. Every step whose <see cref="SetStepBlob.Pieces"/> is at most the number of worn pieces that count for the set adds
+    /// its modifiers (SetPieces).
     /// </summary>
     public struct SetBlob : IContentEntry
     {
@@ -779,8 +779,8 @@ namespace Pit.Sim.Content
         /// <summary>The definition key, for display and debugging; no rule reads it.</summary>
         public FixedString64Bytes Key;
         public BlobArray<ContentId> ItemIds;
-        /// <summary>How many of its items can be worn at once: one an equipment slot they take.</summary>
-        public int MostWorn;
+        /// <summary>Its body armor's type, different in every set that shares an item with it; None for a set without one.</summary>
+        public ArmorType Armor;
         public BlobArray<SetStepBlob> Steps;
 
         ContentId IContentEntry.Id => Id;
@@ -788,7 +788,7 @@ namespace Pit.Sim.Content
 
     public struct SetStepBlob
     {
-        /// <summary>The set items worn from which the step counts: 1 to the set's <see cref="SetBlob.MostWorn"/>.</summary>
+        /// <summary>The counted pieces from which the step is reached: 1 to as many as the set has.</summary>
         public int Pieces;
         /// <summary>Tagged with <see cref="StatModifier.SourceSetId"/> = the set's id.</summary>
         public BlobArray<StatModifier> Modifiers;

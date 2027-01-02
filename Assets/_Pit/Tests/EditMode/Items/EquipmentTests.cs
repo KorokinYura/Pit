@@ -452,32 +452,6 @@ namespace Pit.Tests.Items
             Assert.That(Stats(sim, hero).Defense, Is.EqualTo(300 + 1), "base and the boots");
         }
 
-        /// <summary>
-        /// The sets the gear touches (SetPieces.FindWornSets, which the stats and the item card share): each once, in the
-        /// order of the first slot wearing one of its pieces.
-        /// </summary>
-        [Test]
-        public void Set_FindWornSets_EachOnceInSlotOrder()
-        {
-            using var sim = new SimTestWorld(WithSets());
-            var hero = sim.Hire("a", "warrior");
-            sim.Equip(hero, "iron_helmet", Slot(EquipmentSlotKind.Helmet));
-            sim.Equip(hero, "cloth_gloves", Slot(EquipmentSlotKind.Gloves));
-            sim.Equip(hero, "cloth_boots", Slot(EquipmentSlotKind.Boots));
-            var database = sim.GetSingleton<ContentDatabase>();
-            ref var content = ref database.Blob.Value;
-
-            var sets = default(SetPieces).FindWornSets(sim.EntityManager.GetBuffer<EquipmentSlot>(hero, true).AsNativeArray(), ref content);
-
-            var found = new ContentId[sets.Length];
-            for (int i = 0; i < sets.Length; i++)
-            {
-                found[i] = content.Sets[sets[i]].Id;
-            }
-
-            Assert.That(found, Is.EqualTo(new[] { new ContentId(IronSet), new ContentId(ClothSet) }), "the helmet's slot first, the cloth set once");
-        }
-
         /// <summary>Pieces of two sets combine (Yura, 2026-12-20): each set counts its own pieces and gives its own steps.</summary>
         [Test]
         public void Set_TwoSetsCombined_EachCounts()

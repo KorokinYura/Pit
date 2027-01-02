@@ -696,57 +696,70 @@ namespace Pit.Tests.UI
             AssertLineColor("4 pieces: Magic defense +1, Max health +10", config.SetLitColor);
         }
 
-        /// <summary>A set with several pieces for a slot lists them a line an armor type, each piece bright or dim by itself.</summary>
-        [Test]
-        public void SetBlock_SeveralPiecesASlot_ALineAnArmorType()
+        /// <summary>
+        /// Gloves in several sets show one, the set they count for on their wearer: its four pieces a line each, bright only those that
+        /// count for it, so they match the count.
+        /// </summary>
+        [TestCase("greywatch_hood", "greywatch_robe", "Greywatch robe set (4/4)", "  Greywatch hood", "  Greywatch robe", true)]
+        [TestCase("greywatch_helmet", "greywatch_armor", "Greywatch armor set (4/4)", "  Greywatch helmet", "  Greywatch armor", true)]
+        [TestCase("greywatch_cap", "greywatch_robe", "Greywatch robe set (2/4)", "  Greywatch hood", "  Greywatch robe", false)]
+        public void SetBlock_SharedGloves_TheSetTheyCountFor(string wornHelmet, string wornArmor, string header, string helmet, string armor, bool isWhole)
         {
-            var config = _stage.Ui.Config;
             using var sim = new SimTestWorld(new ShippedContent().Create(), decisions: false);
+            var layout = default(EquipmentLayout);
             var hero = sim.Hire("a", "warrior");
-            sim.Equip(hero, "greywatch_helmet", default(EquipmentLayout).SlotOf(EquipmentSlotKind.Helmet));
-            var content = sim.GetSingleton<ContentDatabase>();
-            var worn = new WornSets(sim.EntityManager.GetBuffer<EquipmentSlot>(hero, true), ref content.Blob.Value);
-            var block = new StringBuilder();
-            ShippedSets(sim, out _).AppendBlock(block, new ContentId("greywatch_helmet"), worn);
+            sim.Equip(hero, wornHelmet, layout.SlotOf(EquipmentSlotKind.Helmet));
+            sim.Equip(hero, wornArmor, layout.SlotOf(EquipmentSlotKind.Armor));
+            sim.Equip(hero, "greywatch_gloves", layout.SlotOf(EquipmentSlotKind.Gloves));
+            sim.Equip(hero, "greywatch_boots", layout.SlotOf(EquipmentSlotKind.Boots));
+            ref var content = ref sim.GetSingleton<ContentDatabase>().Blob.Value;
 
-            // Drawn by the card's own text, which the color checks read.
-            Card.Open(_slot);
-            Card.Box.Description.text = block.ToString();
+            DrawSetBlock(sim, new WornSets(sim.EntityManager.GetBuffer<EquipmentSlot>(hero, true), ref content));
 
-            const string HeavyRow = "  Greywatch helmet, Greywatch armor";
-            Assert.That(Parsed().Split('\n').Take(5), Is.EqualTo(new[]
-            {
-                "Greywatch set (1/4)", "  Greywatch hood, Greywatch robe", "  Greywatch cap, Greywatch leathers", HeavyRow, "  Greywatch gloves, Greywatch boots",
-            }));
-            AssertLineColor("  Greywatch helmet", config.SetLitColor, HeavyRow);
-            int armor = LineStart(HeavyRow) + HeavyRow.IndexOf("Greywatch armor", StringComparison.Ordinal);
-            AssertColor(armor, 1, config.SetDimColor, "the armor beside it starts");
-            AssertColor(LineStart(HeavyRow) + HeavyRow.Length - 1, 1, config.SetDimColor, "the armor beside it ends");
-            AssertLineColor("  Greywatch gloves, Greywatch boots", config.SetDimColor);
+            var lit = _stage.Ui.Config.SetLitColor;
+            var other = isWhole ? lit : _stage.Ui.Config.SetDimColor;
+            Assert.That(Parsed().Split('\n').Take(5), Is.EqualTo(new[] { header, helmet, armor, "  Greywatch gloves", "  Greywatch boots" }));
+            AssertLineColor(helmet, other);
+            AssertLineColor(armor, lit);
+            AssertLineColor("  Greywatch gloves", lit);
+            AssertLineColor("  Greywatch boots", other);
         }
 
-        /// <summary>Every row of every shipped set's pieces fits on one of the card's lines.</summary>
+        /// <summary>With no one to count for, gloves in several sets show the first, the robe's.</summary>
         [Test]
-        public void SetBlock_EveryShippedRowFitsOneLine()
+        public void SetBlock_SharedGloves_NoWearer_TheRobesSet()
         {
-            var config = _stage.Ui.Config;
             using var sim = new SimTestWorld(new ShippedContent().Create(), decisions: false);
-            var sets = ShippedSets(sim, out var facts);
-            var body = Card.Box.Description;
-            float margins = body.margin.x + body.margin.z;
-            ref var content = ref sim.GetSingleton<ContentDatabase>().Blob.Value;
-            Assert.That(content.Sets.Length, Is.GreaterThan(0), "precondition");
-            for (int i = 0; i < content.Sets.Length; i++)
-            {
-                var block = new StringBuilder();
-                sets.AppendBlock(block, content.Sets[i].ItemIds[0], default);
-                string[] lines = block.ToString().Split('\n');
-                for (int row = 1; row < lines.Length - facts.SetSteps(content.Sets[i].Id).Count; row++)
-                {
-                    float width = body.GetPreferredValues(lines[row], float.PositiveInfinity, float.PositiveInfinity).x + margins;
-                    Assert.That(width + 4f, Is.LessThanOrEqualTo(config.ItemCardTextWidth), lines[row]);
-                }
-            }
+
+            DrawSetBlock(sim, default);
+
+            Assert.That(Parsed(), Does.StartWith("Greywatch robe set (0/4)\n  Greywatch hood\n"));
+            AssertLineColor("  Greywatch gloves", _stage.Ui.Config.SetDimColor);
+        }
+
+        /// <summary>Another body armor on the selected character changes the set a stash's gloves show, though no set's piece is worn.</summary>
+        [Test]
+        public void Card_SharedStashGloves_FollowTheSelectedCharactersBodyArmor()
+        {
+            using var sim = new SimTestWorld(new ShippedContent().Create(), decisions: false);
+            using var ui = new UiStage(sim.World);
+            var parts = new UiParts(ui, new ContentAssetIndex(new ShippedContent().LoadCatalog()), new Controls());
+            var slot = new GameObject("Slot", typeof(RectTransform));
+            slot.transform.SetParent(ui.Canvas.transform, false);
+            int armor = default(EquipmentLayout).SlotOf(EquipmentSlotKind.Armor);
+            var hero = sim.Hire("a", "warrior");
+            sim.Equip(hero, "battered_cuirass", armor);
+            sim.Tick();
+            Assert.That(parts.Selection.TrySelect(hero), Is.True, "precondition");
+            parts.SelectedSets.Read();
+
+            parts.Card.Open(new TestCardSlot((RectTransform)slot.transform) { Item = new ShownItem(new ContentId("greywatch_gloves"), place: ItemPlace.Stash) });
+            Assert.That(parts.Card.Box.Description.text, Does.Contain("Greywatch armor set"));
+
+            sim.Equip(hero, "leather_armor", armor);
+            parts.SelectedSets.Read();
+            parts.Card.Sync();
+            Assert.That(parts.Card.Box.Description.text, Does.Contain("Greywatch leathers set"));
         }
 
         /// <summary>The card of every shipped set's piece is no taller than the canvas of a full HD screen.</summary>
@@ -833,13 +846,16 @@ namespace Pit.Tests.UI
             Assert.That(config.SetLitColor, Is.Not.EqualTo(config.SetDimColor));
         }
 
-        /// <summary>The shipped sets' texts, over a world of the shipped content.</summary>
-        private ItemSetText ShippedSets(SimTestWorld sim, out ContentFacts facts)
+        /// <summary>Draws the shipped gloves' set block by the card's own text, which the color checks read.</summary>
+        private void DrawSetBlock(SimTestWorld sim, in WornSets worn)
         {
             var assets = new ContentAssetIndex(new ShippedContent().LoadCatalog());
-            facts = new ContentFacts(sim.World, _stage.Ui.Config, assets);
+            var facts = new ContentFacts(sim.World, _stage.Ui.Config, assets);
             facts.Read();
-            return new ItemSetText(assets, _stage.Ui.Config, facts);
+            var block = new StringBuilder();
+            new ItemSetText(assets, _stage.Ui.Config, facts).AppendBlock(block, new ContentId("greywatch_gloves"), worn);
+            Card.Open(_slot);
+            Card.Box.Description.text = block.ToString();
         }
 
         private void Open(in ShownItem item)
