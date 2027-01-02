@@ -29,6 +29,22 @@ def shown(picture):
     return picture[..., 3] > 0
 
 
+def shut_in(is_shown):
+    """The clear pixels from which no way over clear pixels leads to the canvas's edge."""
+    outside = np.pad(np.zeros_like(is_shown), 1, constant_values=True)
+    is_clear = np.pad(~is_shown, 1, constant_values=True)
+    while True:
+        wider = outside.copy()
+        wider[1:] |= outside[:-1]
+        wider[:-1] |= outside[1:]
+        wider[:, 1:] |= outside[:, :-1]
+        wider[:, :-1] |= outside[:, 1:]
+        wider &= is_clear
+        if np.array_equal(wider, outside):
+            return (is_clear & ~outside)[1:-1, 1:-1]
+        outside = wider
+
+
 def mismatch(frame, armor, clothes):
     """The share of a dressed figure where the stacked layers show another layer than the figure drawn in one piece.
 
@@ -91,6 +107,18 @@ class LayersTests(unittest.TestCase):
                 for draw in (*hairstyles, *people_art.HEADGEAR):
                     is_open = is_eye & ~shown(posed.layer(draw.__name__))
                     self.assertGreaterEqual(is_open.sum(), is_eye.sum() / 2, (clip, i, kind, draw.__name__))
+
+    def test_headgear_leaves_no_gap_round_the_face(self):
+        """A clear pixel shut in between a cap's flap and the face shows the ground."""
+        for clip in ("idle", "ready", "walk"):
+            for i in range(motions.CLIPS["one_handed"][clip]):
+                posed = Posed(motions.pose("one_handed", clip, i))
+                armor = shown(posed.layer("cloth_armor"))
+                for kind in figure.WIDTHS:
+                    dressed = shown(posed.layer(f"body_{kind}")) | armor
+                    for draw in people_art.HEADGEAR:
+                        gaps = shut_in(dressed | shown(posed.layer(draw.__name__))) & ~shut_in(dressed)
+                        self.assertEqual(gaps.sum(), 0, (clip, i, kind, draw.__name__))
 
     def test_a_lying_head_is_lit_on_the_forehead(self):
         for kind in figure.WIDTHS:

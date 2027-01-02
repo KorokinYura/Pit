@@ -143,7 +143,7 @@ def _cape(figure, *rings):
 
 def _neck_guard(low):
     """Around the head from cheek to cheek, open at the face."""
-    face = lambda p: np.minimum(9.0 - np.abs(p[..., 0]), p[..., 2] + 3)
+    face = lambda p: np.minimum(7.8 - np.abs(p[..., 0]), p[..., 2] + 3)
     return both(ellipsoid((0, -1, 0), (11.7, 12.4, 11.0)), face, below(2.6), above(low))
 
 
@@ -154,7 +154,7 @@ def leather_cap(figure):
         Part("leather", figure.on_head(both(dome, above(4.6))), "Helmet", texture=seams),
         Part("leather_dark", figure.on_head(both(grow(dome, .6), band(3.6, 6.0))), "Helmet", bias=.04),
         Part("gold", figure.on_head(ellipsoid((0, 13.4, 0), (1.4, 1.0, 1.4))), "Helmet"),
-        Part("leather", figure.on_head(_neck_guard(-5.4)), "Helmet", bias=-.08)])
+        Part("leather", figure.on_head(_neck_guard(-6.8)), "Helmet", bias=-.08)])
 
 
 def iron_helmet(figure):

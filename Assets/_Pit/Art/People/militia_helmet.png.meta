@@ -115,7 +115,7 @@ TextureImporter:
       name: militia_helmet_one_handed_idle_0
       rect:
         serializedVersion: 2
-        x: 175
+        x: 204
         y: 91
         width: 27
         height: 28
@@ -137,7 +137,7 @@ TextureImporter:
       name: militia_helmet_one_handed_idle_1
       rect:
         serializedVersion: 2
-        x: 204
+        x: 233
         y: 91
         width: 27
         height: 28
@@ -159,7 +159,7 @@ TextureImporter:
       name: militia_helmet_one_handed_idle_2
       rect:
         serializedVersion: 2
-        x: 233
+        x: 262
         y: 91
         width: 27
         height: 28
@@ -173,28 +173,6 @@ TextureImporter:
       bones: []
       spriteID: 0081c7952c05c08adf357b58ec0be243
       internalID: -1858607564
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: militia_helmet_one_handed_ready_1
-      rect:
-        serializedVersion: 2
-        x: 262
-        y: 91
-        width: 27
-        height: 28
-      alignment: 9
-      pivot: {x: 0.44444445, y: -0.85714287}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 31dcff6c7921e19556b4c94229cd7a8e
-      internalID: -408298979
       vertices: []
       indices: 
       edges: []
@@ -269,7 +247,7 @@ TextureImporter:
       name: militia_helmet_one_handed_die_1
       rect:
         serializedVersion: 2
-        x: 145
+        x: 174
         y: 91
         width: 28
         height: 28
@@ -291,12 +269,12 @@ TextureImporter:
       name: militia_helmet_one_handed_die_2
       rect:
         serializedVersion: 2
-        x: 899
+        x: 812
         y: 1
-        width: 28
+        width: 29
         height: 27
       alignment: 9
-      pivot: {x: 1.0714285, y: -0.074074075}
+      pivot: {x: 1.0344827, y: -0.074074075}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -313,7 +291,7 @@ TextureImporter:
       name: militia_helmet_one_handed_die_3
       rect:
         serializedVersion: 2
-        x: 958
+        x: 872
         y: 2
         width: 28
         height: 26
@@ -420,32 +398,10 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: militia_helmet_one_handed_cast_0
-      rect:
-        serializedVersion: 2
-        x: 494
-        y: 91
-        width: 27
-        height: 28
-      alignment: 9
-      pivot: {x: 0.44444445, y: -0.8214286}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 31f19b0fd55815fe1c530493f50e885e
-      internalID: -4052239
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: militia_helmet_one_handed_cast_1
       rect:
         serializedVersion: 2
-        x: 523
+        x: 494
         y: 91
         width: 27
         height: 28
@@ -464,32 +420,10 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: militia_helmet_one_handed_cast_3
-      rect:
-        serializedVersion: 2
-        x: 552
-        y: 91
-        width: 27
-        height: 28
-      alignment: 9
-      pivot: {x: 0.4814815, y: -0.8214286}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 0a92520e8417ec721a4e58061d627695
-      internalID: 1691027771
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: militia_helmet_one_handed_cast_5
       rect:
         serializedVersion: 2
-        x: 581
+        x: 523
         y: 91
         width: 27
         height: 28
@@ -511,7 +445,7 @@ TextureImporter:
       name: militia_helmet_one_handed_cast_6
       rect:
         serializedVersion: 2
-        x: 610
+        x: 552
         y: 91
         width: 27
         height: 28
@@ -533,7 +467,7 @@ TextureImporter:
       name: militia_helmet_one_handed_cast_8
       rect:
         serializedVersion: 2
-        x: 639
+        x: 581
         y: 91
         width: 27
         height: 28
@@ -555,7 +489,7 @@ TextureImporter:
       name: militia_helmet_one_handed_cast_11
       rect:
         serializedVersion: 2
-        x: 668
+        x: 610
         y: 91
         width: 27
         height: 28
@@ -574,54 +508,10 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: militia_helmet_one_handed_cast_12
-      rect:
-        serializedVersion: 2
-        x: 697
-        y: 91
-        width: 27
-        height: 28
-      alignment: 9
-      pivot: {x: 0.5185185, y: -0.85714287}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 97403667b64d38bc26a86405eaa29654
-      internalID: -201124184
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: militia_helmet_one_handed_cast_13
-      rect:
-        serializedVersion: 2
-        x: 726
-        y: 91
-        width: 27
-        height: 28
-      alignment: 9
-      pivot: {x: 0.5185185, y: -0.85714287}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 450fd6078d9b2ed3133dcef7c829f319
-      internalID: -876742539
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: militia_helmet_one_handed_cast_14
       rect:
         serializedVersion: 2
-        x: 755
+        x: 639
         y: 91
         width: 27
         height: 28
@@ -643,7 +533,7 @@ TextureImporter:
       name: militia_helmet_one_handed_cast_15
       rect:
         serializedVersion: 2
-        x: 784
+        x: 668
         y: 91
         width: 27
         height: 28
@@ -662,32 +552,10 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: militia_helmet_one_handed_cast_17
-      rect:
-        serializedVersion: 2
-        x: 813
-        y: 91
-        width: 27
-        height: 28
-      alignment: 9
-      pivot: {x: 0.5185185, y: -0.89285713}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 7a660b6d2561946366d9cb78d9dbfe47
-      internalID: 2057501179
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: militia_helmet_one_handed_cast_18
       rect:
         serializedVersion: 2
-        x: 842
+        x: 697
         y: 91
         width: 27
         height: 28
@@ -709,7 +577,7 @@ TextureImporter:
       name: militia_helmet_one_handed_cast_19
       rect:
         serializedVersion: 2
-        x: 871
+        x: 726
         y: 91
         width: 27
         height: 28
@@ -731,7 +599,7 @@ TextureImporter:
       name: militia_helmet_one_handed_cast_20
       rect:
         serializedVersion: 2
-        x: 900
+        x: 755
         y: 91
         width: 27
         height: 28
@@ -753,7 +621,7 @@ TextureImporter:
       name: militia_helmet_one_handed_cast_21
       rect:
         serializedVersion: 2
-        x: 929
+        x: 784
         y: 91
         width: 27
         height: 28
@@ -775,7 +643,7 @@ TextureImporter:
       name: militia_helmet_one_handed_cast_22
       rect:
         serializedVersion: 2
-        x: 958
+        x: 813
         y: 91
         width: 27
         height: 28
@@ -797,7 +665,7 @@ TextureImporter:
       name: militia_helmet_one_handed_cast_23
       rect:
         serializedVersion: 2
-        x: 987
+        x: 842
         y: 91
         width: 27
         height: 28
@@ -819,8 +687,8 @@ TextureImporter:
       name: militia_helmet_one_handed_cast_25
       rect:
         serializedVersion: 2
-        x: 0
-        y: 60
+        x: 900
+        y: 91
         width: 27
         height: 28
       alignment: 9
@@ -841,8 +709,8 @@ TextureImporter:
       name: militia_helmet_one_handed_cast_26
       rect:
         serializedVersion: 2
-        x: 29
-        y: 60
+        x: 929
+        y: 91
         width: 27
         height: 28
       alignment: 9
@@ -863,8 +731,8 @@ TextureImporter:
       name: militia_helmet_one_handed_sweep_0
       rect:
         serializedVersion: 2
-        x: 58
-        y: 60
+        x: 958
+        y: 91
         width: 27
         height: 28
       alignment: 9
@@ -885,8 +753,8 @@ TextureImporter:
       name: militia_helmet_one_handed_sweep_1
       rect:
         serializedVersion: 2
-        x: 87
-        y: 60
+        x: 987
+        y: 91
         width: 27
         height: 28
       alignment: 9
@@ -907,7 +775,7 @@ TextureImporter:
       name: militia_helmet_one_handed_sweep_3
       rect:
         serializedVersion: 2
-        x: 116
+        x: 29
         y: 60
         width: 27
         height: 28
@@ -926,54 +794,10 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: militia_helmet_one_handed_sweep_5
-      rect:
-        serializedVersion: 2
-        x: 145
-        y: 60
-        width: 27
-        height: 28
-      alignment: 9
-      pivot: {x: 0.33333334, y: -0.85714287}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: b25e82c6a38689223dac0537cd2a6061
-      internalID: -907510436
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: militia_helmet_one_handed_sweep_6
-      rect:
-        serializedVersion: 2
-        x: 174
-        y: 60
-        width: 27
-        height: 28
-      alignment: 9
-      pivot: {x: 0.33333334, y: -0.85714287}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 5c8818b9fcb745535a74699ff643bc0e
-      internalID: -855034618
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: militia_helmet_one_handed_sweep_7
       rect:
         serializedVersion: 2
-        x: 203
+        x: 87
         y: 60
         width: 27
         height: 28
@@ -995,12 +819,12 @@ TextureImporter:
       name: militia_helmet_one_handed_spin_0
       rect:
         serializedVersion: 2
-        x: 988
-        y: 2
+        x: 843
+        y: 1
         width: 27
-        height: 26
+        height: 27
       alignment: 9
-      pivot: {x: 0.4814815, y: -0.9230769}
+      pivot: {x: 0.4814815, y: -0.8518519}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1083,12 +907,12 @@ TextureImporter:
       name: militia_helmet_one_handed_spin_4
       rect:
         serializedVersion: 2
-        x: 232
-        y: 60
+        x: 87
+        y: 90
         width: 27
-        height: 28
+        height: 29
       alignment: 9
-      pivot: {x: 0.5555556, y: -0.8214286}
+      pivot: {x: 0.5555556, y: -0.7586207}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1105,12 +929,12 @@ TextureImporter:
       name: militia_helmet_one_handed_spin_5
       rect:
         serializedVersion: 2
-        x: 929
-        y: 1
+        x: 116
+        y: 60
         width: 27
-        height: 27
+        height: 28
       alignment: 9
-      pivot: {x: 0.4814815, y: -0.8888889}
+      pivot: {x: 0.4814815, y: -0.8214286}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1127,7 +951,7 @@ TextureImporter:
       name: militia_helmet_one_handed_heavy_0
       rect:
         serializedVersion: 2
-        x: 261
+        x: 145
         y: 60
         width: 27
         height: 28
@@ -1149,7 +973,7 @@ TextureImporter:
       name: militia_helmet_one_handed_heavy_1
       rect:
         serializedVersion: 2
-        x: 290
+        x: 174
         y: 60
         width: 27
         height: 28
@@ -1171,7 +995,7 @@ TextureImporter:
       name: militia_helmet_one_handed_heavy_2
       rect:
         serializedVersion: 2
-        x: 319
+        x: 203
         y: 60
         width: 27
         height: 28
@@ -1193,7 +1017,7 @@ TextureImporter:
       name: militia_helmet_one_handed_heavy_3
       rect:
         serializedVersion: 2
-        x: 348
+        x: 232
         y: 60
         width: 27
         height: 28
@@ -1215,7 +1039,7 @@ TextureImporter:
       name: militia_helmet_one_handed_heavy_4
       rect:
         serializedVersion: 2
-        x: 377
+        x: 261
         y: 60
         width: 27
         height: 28
@@ -1237,7 +1061,7 @@ TextureImporter:
       name: militia_helmet_one_handed_heavy_5
       rect:
         serializedVersion: 2
-        x: 406
+        x: 290
         y: 60
         width: 27
         height: 28
@@ -1259,7 +1083,7 @@ TextureImporter:
       name: militia_helmet_one_handed_double_6
       rect:
         serializedVersion: 2
-        x: 435
+        x: 348
         y: 60
         width: 27
         height: 28
@@ -1278,32 +1102,10 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: militia_helmet_one_handed_double_7
-      rect:
-        serializedVersion: 2
-        x: 464
-        y: 60
-        width: 27
-        height: 28
-      alignment: 9
-      pivot: {x: 0.44444445, y: -0.85714287}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 935acd3d7723194d79bd3bf3c7f342ed
-      internalID: -1319647683
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: militia_helmet_one_handed_shout_1
       rect:
         serializedVersion: 2
-        x: 493
+        x: 377
         y: 60
         width: 27
         height: 28
@@ -1325,7 +1127,7 @@ TextureImporter:
       name: militia_helmet_one_handed_shout_2
       rect:
         serializedVersion: 2
-        x: 522
+        x: 406
         y: 60
         width: 27
         height: 28
@@ -1347,7 +1149,7 @@ TextureImporter:
       name: militia_helmet_one_handed_shout_3
       rect:
         serializedVersion: 2
-        x: 551
+        x: 435
         y: 60
         width: 27
         height: 28
@@ -1369,7 +1171,7 @@ TextureImporter:
       name: militia_helmet_one_handed_shout_4
       rect:
         serializedVersion: 2
-        x: 580
+        x: 464
         y: 60
         width: 27
         height: 28
@@ -1391,7 +1193,7 @@ TextureImporter:
       name: militia_helmet_one_handed_block_1
       rect:
         serializedVersion: 2
-        x: 609
+        x: 493
         y: 60
         width: 27
         height: 28
@@ -1413,7 +1215,7 @@ TextureImporter:
       name: militia_helmet_one_handed_block_2
       rect:
         serializedVersion: 2
-        x: 638
+        x: 522
         y: 60
         width: 27
         height: 28
@@ -1435,7 +1237,7 @@ TextureImporter:
       name: militia_helmet_dual_attack_0
       rect:
         serializedVersion: 2
-        x: 667
+        x: 551
         y: 60
         width: 27
         height: 28
@@ -1457,7 +1259,7 @@ TextureImporter:
       name: militia_helmet_dual_attack_2
       rect:
         serializedVersion: 2
-        x: 696
+        x: 580
         y: 60
         width: 27
         height: 28
@@ -1479,7 +1281,7 @@ TextureImporter:
       name: militia_helmet_dual_attack_3
       rect:
         serializedVersion: 2
-        x: 725
+        x: 609
         y: 60
         width: 27
         height: 28
@@ -1501,7 +1303,7 @@ TextureImporter:
       name: militia_helmet_dual_attack_4
       rect:
         serializedVersion: 2
-        x: 754
+        x: 638
         y: 60
         width: 27
         height: 28
@@ -1523,7 +1325,7 @@ TextureImporter:
       name: militia_helmet_dual_attack_5
       rect:
         serializedVersion: 2
-        x: 783
+        x: 667
         y: 60
         width: 27
         height: 28
@@ -1545,7 +1347,7 @@ TextureImporter:
       name: militia_helmet_dual_attack_6
       rect:
         serializedVersion: 2
-        x: 812
+        x: 696
         y: 60
         width: 27
         height: 28
@@ -1567,7 +1369,7 @@ TextureImporter:
       name: militia_helmet_dual_spin_2
       rect:
         serializedVersion: 2
-        x: 87
+        x: 116
         y: 90
         width: 27
         height: 29
@@ -1589,7 +1391,7 @@ TextureImporter:
       name: militia_helmet_dual_heavy_0
       rect:
         serializedVersion: 2
-        x: 841
+        x: 725
         y: 60
         width: 27
         height: 28
@@ -1611,7 +1413,7 @@ TextureImporter:
       name: militia_helmet_dual_heavy_1
       rect:
         serializedVersion: 2
-        x: 870
+        x: 754
         y: 60
         width: 27
         height: 28
@@ -1633,7 +1435,7 @@ TextureImporter:
       name: militia_helmet_dual_heavy_2
       rect:
         serializedVersion: 2
-        x: 899
+        x: 783
         y: 60
         width: 27
         height: 28
@@ -1655,7 +1457,7 @@ TextureImporter:
       name: militia_helmet_dual_heavy_3
       rect:
         serializedVersion: 2
-        x: 928
+        x: 812
         y: 60
         width: 27
         height: 28
@@ -1677,7 +1479,7 @@ TextureImporter:
       name: militia_helmet_dual_heavy_4
       rect:
         serializedVersion: 2
-        x: 957
+        x: 841
         y: 60
         width: 27
         height: 28
@@ -1699,7 +1501,7 @@ TextureImporter:
       name: militia_helmet_dual_double_3
       rect:
         serializedVersion: 2
-        x: 986
+        x: 899
         y: 60
         width: 27
         height: 28
@@ -1721,8 +1523,8 @@ TextureImporter:
       name: militia_helmet_dual_double_4
       rect:
         serializedVersion: 2
-        x: 0
-        y: 30
+        x: 928
+        y: 60
         width: 27
         height: 28
       alignment: 9
@@ -1743,8 +1545,8 @@ TextureImporter:
       name: militia_helmet_dual_double_6
       rect:
         serializedVersion: 2
-        x: 29
-        y: 30
+        x: 957
+        y: 60
         width: 27
         height: 28
       alignment: 9
@@ -1765,8 +1567,8 @@ TextureImporter:
       name: militia_helmet_dual_block_0
       rect:
         serializedVersion: 2
-        x: 58
-        y: 30
+        x: 986
+        y: 60
         width: 27
         height: 28
       alignment: 9
@@ -1787,7 +1589,7 @@ TextureImporter:
       name: militia_helmet_dual_block_1
       rect:
         serializedVersion: 2
-        x: 87
+        x: 0
         y: 30
         width: 27
         height: 28
@@ -1809,7 +1611,7 @@ TextureImporter:
       name: militia_helmet_dual_block_2
       rect:
         serializedVersion: 2
-        x: 116
+        x: 29
         y: 30
         width: 27
         height: 28
@@ -1831,7 +1633,7 @@ TextureImporter:
       name: militia_helmet_dual_block_3
       rect:
         serializedVersion: 2
-        x: 145
+        x: 58
         y: 30
         width: 27
         height: 28
@@ -1850,32 +1652,10 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: militia_helmet_two_handed_attack_0
-      rect:
-        serializedVersion: 2
-        x: 174
-        y: 30
-        width: 27
-        height: 28
-      alignment: 9
-      pivot: {x: 0.5185185, y: -0.85714287}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 9fdb79e99a714dbeb22c46bec7c293fd
-      internalID: 1905268944
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: militia_helmet_two_handed_attack_1
       rect:
         serializedVersion: 2
-        x: 203
+        x: 116
         y: 30
         width: 27
         height: 28
@@ -1894,32 +1674,10 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: militia_helmet_two_handed_attack_4
-      rect:
-        serializedVersion: 2
-        x: 232
-        y: 30
-        width: 27
-        height: 28
-      alignment: 9
-      pivot: {x: 0.4074074, y: -0.85714287}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: aa7afd81fd23c80284308a63f0b3633e
-      internalID: 1759891425
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: militia_helmet_two_handed_cast_1
       rect:
         serializedVersion: 2
-        x: 261
+        x: 145
         y: 30
         width: 27
         height: 28
@@ -1938,32 +1696,10 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: militia_helmet_two_handed_cast_12
-      rect:
-        serializedVersion: 2
-        x: 290
-        y: 30
-        width: 27
-        height: 28
-      alignment: 9
-      pivot: {x: 0.5185185, y: -0.85714287}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 0a656d2368c869640ac475e0ca3147f7
-      internalID: 1063971093
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: militia_helmet_two_handed_cast_14
       rect:
         serializedVersion: 2
-        x: 319
+        x: 174
         y: 30
         width: 27
         height: 28
@@ -1985,7 +1721,7 @@ TextureImporter:
       name: militia_helmet_two_handed_cast_16
       rect:
         serializedVersion: 2
-        x: 348
+        x: 232
         y: 30
         width: 27
         height: 28
@@ -2007,7 +1743,7 @@ TextureImporter:
       name: militia_helmet_two_handed_cast_17
       rect:
         serializedVersion: 2
-        x: 377
+        x: 261
         y: 30
         width: 27
         height: 28
@@ -2029,7 +1765,7 @@ TextureImporter:
       name: militia_helmet_two_handed_cast_18
       rect:
         serializedVersion: 2
-        x: 406
+        x: 290
         y: 30
         width: 27
         height: 28
@@ -2051,7 +1787,7 @@ TextureImporter:
       name: militia_helmet_two_handed_cast_19
       rect:
         serializedVersion: 2
-        x: 435
+        x: 319
         y: 30
         width: 27
         height: 28
@@ -2073,7 +1809,7 @@ TextureImporter:
       name: militia_helmet_two_handed_cast_20
       rect:
         serializedVersion: 2
-        x: 464
+        x: 348
         y: 30
         width: 27
         height: 28
@@ -2095,7 +1831,7 @@ TextureImporter:
       name: militia_helmet_two_handed_cast_21
       rect:
         serializedVersion: 2
-        x: 493
+        x: 377
         y: 30
         width: 27
         height: 28
@@ -2117,7 +1853,7 @@ TextureImporter:
       name: militia_helmet_two_handed_cast_22
       rect:
         serializedVersion: 2
-        x: 522
+        x: 406
         y: 30
         width: 27
         height: 28
@@ -2139,7 +1875,7 @@ TextureImporter:
       name: militia_helmet_two_handed_cast_23
       rect:
         serializedVersion: 2
-        x: 551
+        x: 435
         y: 30
         width: 27
         height: 28
@@ -2158,32 +1894,10 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: militia_helmet_two_handed_cast_26
-      rect:
-        serializedVersion: 2
-        x: 580
-        y: 30
-        width: 27
-        height: 28
-      alignment: 9
-      pivot: {x: 0.37037036, y: -0.85714287}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 15865aedc104cd7a625fc361b6b5db6f
-      internalID: 2077595567
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: militia_helmet_two_handed_sweep_2
       rect:
         serializedVersion: 2
-        x: 609
+        x: 522
         y: 30
         width: 27
         height: 28
@@ -2205,7 +1919,7 @@ TextureImporter:
       name: militia_helmet_two_handed_sweep_3
       rect:
         serializedVersion: 2
-        x: 638
+        x: 551
         y: 30
         width: 27
         height: 28
@@ -2227,7 +1941,7 @@ TextureImporter:
       name: militia_helmet_two_handed_sweep_5
       rect:
         serializedVersion: 2
-        x: 667
+        x: 580
         y: 30
         width: 27
         height: 28
@@ -2249,7 +1963,7 @@ TextureImporter:
       name: militia_helmet_two_handed_sweep_6
       rect:
         serializedVersion: 2
-        x: 696
+        x: 609
         y: 30
         width: 27
         height: 28
@@ -2271,7 +1985,7 @@ TextureImporter:
       name: militia_helmet_two_handed_spin_3
       rect:
         serializedVersion: 2
-        x: 116
+        x: 145
         y: 90
         width: 27
         height: 29
@@ -2293,7 +2007,7 @@ TextureImporter:
       name: militia_helmet_two_handed_heavy_0
       rect:
         serializedVersion: 2
-        x: 725
+        x: 638
         y: 30
         width: 27
         height: 28
@@ -2315,7 +2029,7 @@ TextureImporter:
       name: militia_helmet_two_handed_heavy_1
       rect:
         serializedVersion: 2
-        x: 754
+        x: 667
         y: 30
         width: 27
         height: 28
@@ -2337,7 +2051,7 @@ TextureImporter:
       name: militia_helmet_two_handed_heavy_2
       rect:
         serializedVersion: 2
-        x: 783
+        x: 696
         y: 30
         width: 27
         height: 28
@@ -2359,7 +2073,7 @@ TextureImporter:
       name: militia_helmet_two_handed_double_1
       rect:
         serializedVersion: 2
-        x: 812
+        x: 725
         y: 30
         width: 27
         height: 28
@@ -2381,7 +2095,7 @@ TextureImporter:
       name: militia_helmet_two_handed_double_2
       rect:
         serializedVersion: 2
-        x: 841
+        x: 754
         y: 30
         width: 27
         height: 28
@@ -2403,7 +2117,7 @@ TextureImporter:
       name: militia_helmet_two_handed_double_3
       rect:
         serializedVersion: 2
-        x: 870
+        x: 783
         y: 30
         width: 27
         height: 28
@@ -2425,7 +2139,7 @@ TextureImporter:
       name: militia_helmet_two_handed_double_4
       rect:
         serializedVersion: 2
-        x: 899
+        x: 812
         y: 30
         width: 27
         height: 28
@@ -2447,7 +2161,7 @@ TextureImporter:
       name: militia_helmet_two_handed_double_5
       rect:
         serializedVersion: 2
-        x: 928
+        x: 841
         y: 30
         width: 27
         height: 28
@@ -2469,7 +2183,7 @@ TextureImporter:
       name: militia_helmet_two_handed_double_7
       rect:
         serializedVersion: 2
-        x: 957
+        x: 870
         y: 30
         width: 27
         height: 28
@@ -2491,7 +2205,7 @@ TextureImporter:
       name: militia_helmet_two_handed_double_8
       rect:
         serializedVersion: 2
-        x: 986
+        x: 899
         y: 30
         width: 27
         height: 28
@@ -2513,8 +2227,8 @@ TextureImporter:
       name: militia_helmet_two_handed_double_10
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
+        x: 928
+        y: 30
         width: 27
         height: 28
       alignment: 9
@@ -2535,8 +2249,8 @@ TextureImporter:
       name: militia_helmet_two_handed_double_12
       rect:
         serializedVersion: 2
-        x: 29
-        y: 0
+        x: 986
+        y: 30
         width: 27
         height: 28
       alignment: 9
@@ -2557,7 +2271,7 @@ TextureImporter:
       name: militia_helmet_two_handed_shout_2
       rect:
         serializedVersion: 2
-        x: 58
+        x: 0
         y: 0
         width: 27
         height: 28
@@ -2579,7 +2293,7 @@ TextureImporter:
       name: militia_helmet_two_handed_shout_3
       rect:
         serializedVersion: 2
-        x: 87
+        x: 29
         y: 0
         width: 27
         height: 28
@@ -2601,7 +2315,7 @@ TextureImporter:
       name: militia_helmet_spear_attack_0
       rect:
         serializedVersion: 2
-        x: 116
+        x: 58
         y: 0
         width: 27
         height: 28
@@ -2623,7 +2337,7 @@ TextureImporter:
       name: militia_helmet_spear_attack_1
       rect:
         serializedVersion: 2
-        x: 145
+        x: 87
         y: 0
         width: 27
         height: 28
@@ -2645,7 +2359,7 @@ TextureImporter:
       name: militia_helmet_spear_attack_2
       rect:
         serializedVersion: 2
-        x: 174
+        x: 116
         y: 0
         width: 27
         height: 28
@@ -2667,7 +2381,7 @@ TextureImporter:
       name: militia_helmet_spear_thrust_0
       rect:
         serializedVersion: 2
-        x: 203
+        x: 145
         y: 0
         width: 27
         height: 28
@@ -2689,7 +2403,7 @@ TextureImporter:
       name: militia_helmet_spear_thrust_1
       rect:
         serializedVersion: 2
-        x: 232
+        x: 174
         y: 0
         width: 27
         height: 28
@@ -2711,7 +2425,7 @@ TextureImporter:
       name: militia_helmet_spear_thrust_2
       rect:
         serializedVersion: 2
-        x: 261
+        x: 203
         y: 0
         width: 27
         height: 28
@@ -2733,7 +2447,7 @@ TextureImporter:
       name: militia_helmet_spear_thrust_3
       rect:
         serializedVersion: 2
-        x: 290
+        x: 232
         y: 0
         width: 27
         height: 28
@@ -2755,7 +2469,7 @@ TextureImporter:
       name: militia_helmet_spear_shield_attack_1
       rect:
         serializedVersion: 2
-        x: 319
+        x: 261
         y: 0
         width: 27
         height: 28
@@ -2774,32 +2488,10 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: militia_helmet_spear_shield_attack_3
-      rect:
-        serializedVersion: 2
-        x: 348
-        y: 0
-        width: 27
-        height: 28
-      alignment: 9
-      pivot: {x: 0.33333334, y: -0.85714287}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 89090c284e65fff502b47b3564e44d91
-      internalID: -1486377953
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: militia_helmet_spear_shield_bash_0
       rect:
         serializedVersion: 2
-        x: 377
+        x: 319
         y: 0
         width: 27
         height: 28
@@ -2821,7 +2513,7 @@ TextureImporter:
       name: militia_helmet_spear_shield_bash_1
       rect:
         serializedVersion: 2
-        x: 406
+        x: 348
         y: 0
         width: 27
         height: 28
@@ -2843,7 +2535,7 @@ TextureImporter:
       name: militia_helmet_spear_shield_bash_2
       rect:
         serializedVersion: 2
-        x: 435
+        x: 377
         y: 0
         width: 27
         height: 28
@@ -2862,32 +2554,10 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: militia_helmet_spear_shield_thrust_0
-      rect:
-        serializedVersion: 2
-        x: 464
-        y: 0
-        width: 27
-        height: 28
-      alignment: 9
-      pivot: {x: 0.5185185, y: -0.8214286}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: fb4f989f95212d4ae289d786c2b5d795
-      internalID: -1508737997
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: militia_helmet_spear_shield_thrust_1
       rect:
         serializedVersion: 2
-        x: 493
+        x: 406
         y: 0
         width: 27
         height: 28
@@ -2909,7 +2579,7 @@ TextureImporter:
       name: militia_helmet_spear_shield_thrust_2
       rect:
         serializedVersion: 2
-        x: 522
+        x: 435
         y: 0
         width: 27
         height: 28
@@ -2928,98 +2598,10 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: militia_helmet_spear_shield_thrust_3
-      rect:
-        serializedVersion: 2
-        x: 551
-        y: 0
-        width: 27
-        height: 28
-      alignment: 9
-      pivot: {x: 0.22222222, y: -0.78571427}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 24d6c9bba01cab068e24fd8185efca7d
-      internalID: 6426184
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: militia_helmet_spear_shield_thrust_5
-      rect:
-        serializedVersion: 2
-        x: 580
-        y: 0
-        width: 27
-        height: 28
-      alignment: 9
-      pivot: {x: 0.4074074, y: -0.85714287}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 9ef5450d47a0b138385bcc17874b719d
-      internalID: -550398550
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: militia_helmet_bow_ready_0
-      rect:
-        serializedVersion: 2
-        x: 609
-        y: 0
-        width: 27
-        height: 28
-      alignment: 9
-      pivot: {x: 0.44444445, y: -0.85714287}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: f7a0d44518dc4bb5c11762451bcc5234
-      internalID: 1171785671
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: militia_helmet_bow_ready_2
-      rect:
-        serializedVersion: 2
-        x: 638
-        y: 0
-        width: 27
-        height: 28
-      alignment: 9
-      pivot: {x: 0.44444445, y: -0.8214286}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 6fd22c517d5498f3ebf50922d5b2d14e
-      internalID: 1199164221
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: militia_helmet_bow_attack_1
       rect:
         serializedVersion: 2
-        x: 667
+        x: 551
         y: 0
         width: 27
         height: 28
@@ -3041,7 +2623,7 @@ TextureImporter:
       name: militia_helmet_bow_attack_2
       rect:
         serializedVersion: 2
-        x: 696
+        x: 580
         y: 0
         width: 27
         height: 28
@@ -3063,7 +2645,7 @@ TextureImporter:
       name: militia_helmet_bow_power_shot_1
       rect:
         serializedVersion: 2
-        x: 725
+        x: 609
         y: 0
         width: 27
         height: 28
@@ -3085,7 +2667,7 @@ TextureImporter:
       name: militia_helmet_bow_power_shot_2
       rect:
         serializedVersion: 2
-        x: 754
+        x: 638
         y: 0
         width: 27
         height: 28
@@ -3107,7 +2689,7 @@ TextureImporter:
       name: militia_helmet_bow_power_shot_3
       rect:
         serializedVersion: 2
-        x: 783
+        x: 667
         y: 0
         width: 27
         height: 28
@@ -3129,7 +2711,7 @@ TextureImporter:
       name: militia_helmet_bow_power_shot_4
       rect:
         serializedVersion: 2
-        x: 812
+        x: 696
         y: 0
         width: 27
         height: 28
@@ -3151,7 +2733,7 @@ TextureImporter:
       name: militia_helmet_bow_power_shot_5
       rect:
         serializedVersion: 2
-        x: 841
+        x: 725
         y: 0
         width: 27
         height: 28
@@ -3173,7 +2755,7 @@ TextureImporter:
       name: militia_helmet_staff_attack_1
       rect:
         serializedVersion: 2
-        x: 870
+        x: 783
         y: 0
         width: 27
         height: 28
@@ -3187,6 +2769,336 @@ TextureImporter:
       bones: []
       spriteID: cf19434d150c6b5fef17c925fcdd8f30
       internalID: 421176489
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_one_handed_cast_24
+      rect:
+        serializedVersion: 2
+        x: 871
+        y: 91
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.33333334, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f52ead2f610dc874d9c35a18c6224262
+      internalID: 1578159263
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_one_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 60
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5555556, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3ea05d029abcc703415e1ffdf7fe4311
+      internalID: 120979446
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_one_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 58
+        y: 60
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.37037036, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ab59c8638379cce861a272391bc4574c
+      internalID: 541091035
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_one_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 319
+        y: 60
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.4074074, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 93675871df7a964d1d5dacd7ca751156
+      internalID: -1651248500
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_dual_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 870
+        y: 60
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.4074074, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ea1c51efd08347b448b58ba8c077064c
+      internalID: -274434508
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_two_handed_walk_1
+      rect:
+        serializedVersion: 2
+        x: 87
+        y: 30
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 66d3f51c27661f656d5f8d17b5b43842
+      internalID: 1257424130
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_two_handed_cast_15
+      rect:
+        serializedVersion: 2
+        x: 203
+        y: 30
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5185185, y: -0.89285713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0884e41387f9ae445ea8bf42dca2d06d
+      internalID: -2057879866
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_two_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 464
+        y: 30
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.4814815, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6108d64af70d2a08b160540ceae7a0fc
+      internalID: -977784065
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_two_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 493
+        y: 30
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5555556, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b5c6223f7c98f2acf7b16f8200f3c2ff
+      internalID: -455161567
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_two_handed_double_11
+      rect:
+        serializedVersion: 2
+        x: 957
+        y: 30
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.25925925, y: -0.8214286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5baf0363c3cfaf38ac7528f30cecbca1
+      internalID: 2100406130
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_spear_shield_attack_2
+      rect:
+        serializedVersion: 2
+        x: 290
+        y: 0
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.2962963, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6e5cc1ecd19bb9b460d96ab7efa99376
+      internalID: -794316189
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_spear_shield_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 464
+        y: 0
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5925926, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 51039505a7ea8002090d690d7de39bc7
+      internalID: -1037653580
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_spear_shield_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 493
+        y: 0
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fc92e9138b86c2e49b4c17e107c1ba19
+      internalID: -444121648
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_spear_shield_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 522
+        y: 0
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.37037036, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5b2bb61273a89fb9bd6c33796d03d6f9
+      internalID: 1224874619
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_helmet_staff_attack_0
+      rect:
+        serializedVersion: 2
+        x: 754
+        y: 0
+        width: 27
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5185185, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c3c230d505f08f450119b14119b015c8
+      internalID: -521855298
       vertices: []
       indices: 
       edges: []
@@ -3212,8 +3124,6 @@ TextureImporter:
       militia_helmet_bow_power_shot_3: -1562807184
       militia_helmet_bow_power_shot_4: -1956865756
       militia_helmet_bow_power_shot_5: 758704159
-      militia_helmet_bow_ready_0: 1171785671
-      militia_helmet_bow_ready_2: 1199164221
       militia_helmet_dual_attack_0: -1138297526
       militia_helmet_dual_attack_2: -150112912
       militia_helmet_dual_attack_3: 1631376598
@@ -3232,6 +3142,7 @@ TextureImporter:
       militia_helmet_dual_heavy_2: -1825656107
       militia_helmet_dual_heavy_3: -594914251
       militia_helmet_dual_heavy_4: 588086408
+      militia_helmet_dual_heavy_5: -274434508
       militia_helmet_dual_spin_2: 1111373291
       militia_helmet_one_handed_attack_0: 648255821
       militia_helmet_one_handed_attack_1: -1031746123
@@ -3239,23 +3150,19 @@ TextureImporter:
       militia_helmet_one_handed_attack_4: 681205238
       militia_helmet_one_handed_block_1: 1391521836
       militia_helmet_one_handed_block_2: 868014456
-      militia_helmet_one_handed_cast_0: -4052239
       militia_helmet_one_handed_cast_1: 1066167247
       militia_helmet_one_handed_cast_11: -484632730
-      militia_helmet_one_handed_cast_12: -201124184
-      militia_helmet_one_handed_cast_13: -876742539
       militia_helmet_one_handed_cast_14: -1979664670
       militia_helmet_one_handed_cast_15: 483782418
-      militia_helmet_one_handed_cast_17: 2057501179
       militia_helmet_one_handed_cast_18: -333865715
       militia_helmet_one_handed_cast_19: 1888936019
       militia_helmet_one_handed_cast_20: 1997977339
       militia_helmet_one_handed_cast_21: -1759149834
       militia_helmet_one_handed_cast_22: 186847268
       militia_helmet_one_handed_cast_23: -1964743061
+      militia_helmet_one_handed_cast_24: 1578159263
       militia_helmet_one_handed_cast_25: 1432920758
       militia_helmet_one_handed_cast_26: -1673665069
-      militia_helmet_one_handed_cast_3: 1691027771
       militia_helmet_one_handed_cast_5: 323279445
       militia_helmet_one_handed_cast_6: -904386468
       militia_helmet_one_handed_cast_8: 584045729
@@ -3263,8 +3170,8 @@ TextureImporter:
       militia_helmet_one_handed_die_1: -1705407166
       militia_helmet_one_handed_die_2: 1522268725
       militia_helmet_one_handed_die_3: -681519822
+      militia_helmet_one_handed_double_4: -1651248500
       militia_helmet_one_handed_double_6: 1525477106
-      militia_helmet_one_handed_double_7: -1319647683
       militia_helmet_one_handed_heavy_0: -2050314458
       militia_helmet_one_handed_heavy_1: -2104186060
       militia_helmet_one_handed_heavy_2: 313530012
@@ -3274,7 +3181,6 @@ TextureImporter:
       militia_helmet_one_handed_idle_0: 325102100
       militia_helmet_one_handed_idle_1: -1887246719
       militia_helmet_one_handed_idle_2: -1858607564
-      militia_helmet_one_handed_ready_1: -408298979
       militia_helmet_one_handed_ready_2: -1473119044
       militia_helmet_one_handed_shout_1: 2000221154
       militia_helmet_one_handed_shout_2: 1590276064
@@ -3288,35 +3194,34 @@ TextureImporter:
       militia_helmet_one_handed_spin_5: -593568862
       militia_helmet_one_handed_sweep_0: 2035284927
       militia_helmet_one_handed_sweep_1: 1962828208
+      militia_helmet_one_handed_sweep_2: 120979446
       militia_helmet_one_handed_sweep_3: -1343358621
-      militia_helmet_one_handed_sweep_5: -907510436
-      militia_helmet_one_handed_sweep_6: -855034618
+      militia_helmet_one_handed_sweep_4: 541091035
       militia_helmet_one_handed_sweep_7: -213033222
       militia_helmet_one_handed_walk_4: -1302856677
       militia_helmet_spear_attack_0: -1671358209
       militia_helmet_spear_attack_1: 192798974
       militia_helmet_spear_attack_2: -1568071583
       militia_helmet_spear_shield_attack_1: 757766396
-      militia_helmet_spear_shield_attack_3: -1486377953
+      militia_helmet_spear_shield_attack_2: -794316189
       militia_helmet_spear_shield_bash_0: -1780105103
       militia_helmet_spear_shield_bash_1: 1557685032
       militia_helmet_spear_shield_bash_2: -346245365
-      militia_helmet_spear_shield_thrust_0: -1508737997
+      militia_helmet_spear_shield_sweep_2: -1037653580
+      militia_helmet_spear_shield_sweep_3: -444121648
+      militia_helmet_spear_shield_sweep_4: 1224874619
       militia_helmet_spear_shield_thrust_1: 4013157
       militia_helmet_spear_shield_thrust_2: 2087042030
-      militia_helmet_spear_shield_thrust_3: 6426184
-      militia_helmet_spear_shield_thrust_5: -550398550
       militia_helmet_spear_thrust_0: -1000497755
       militia_helmet_spear_thrust_1: -857230179
       militia_helmet_spear_thrust_2: 688838945
       militia_helmet_spear_thrust_3: 1550196318
+      militia_helmet_staff_attack_0: -521855298
       militia_helmet_staff_attack_1: 421176489
-      militia_helmet_two_handed_attack_0: 1905268944
       militia_helmet_two_handed_attack_1: -1920324454
-      militia_helmet_two_handed_attack_4: 1759891425
       militia_helmet_two_handed_cast_1: -347992613
-      militia_helmet_two_handed_cast_12: 1063971093
       militia_helmet_two_handed_cast_14: -1211599433
+      militia_helmet_two_handed_cast_15: -2057879866
       militia_helmet_two_handed_cast_16: 1197395386
       militia_helmet_two_handed_cast_17: -400420280
       militia_helmet_two_handed_cast_18: 385986375
@@ -3325,9 +3230,9 @@ TextureImporter:
       militia_helmet_two_handed_cast_21: 1364876203
       militia_helmet_two_handed_cast_22: 1117367246
       militia_helmet_two_handed_cast_23: 664807096
-      militia_helmet_two_handed_cast_26: 2077595567
       militia_helmet_two_handed_double_1: 202346473
       militia_helmet_two_handed_double_10: 1382738654
+      militia_helmet_two_handed_double_11: 2100406130
       militia_helmet_two_handed_double_12: 798639277
       militia_helmet_two_handed_double_2: -653184240
       militia_helmet_two_handed_double_3: 1805194161
@@ -3341,10 +3246,13 @@ TextureImporter:
       militia_helmet_two_handed_shout_2: -1924902334
       militia_helmet_two_handed_shout_3: -530612340
       militia_helmet_two_handed_spin_3: 13789998
+      militia_helmet_two_handed_sweep_0: -977784065
+      militia_helmet_two_handed_sweep_1: -455161567
       militia_helmet_two_handed_sweep_2: 1390859294
       militia_helmet_two_handed_sweep_3: 2063496027
       militia_helmet_two_handed_sweep_5: 1400625039
       militia_helmet_two_handed_sweep_6: 68516888
+      militia_helmet_two_handed_walk_1: 1257424130
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

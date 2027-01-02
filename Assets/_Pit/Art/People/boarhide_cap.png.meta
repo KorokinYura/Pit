@@ -115,8 +115,8 @@ TextureImporter:
       name: boarhide_cap_one_handed_idle_0
       rect:
         serializedVersion: 2
-        x: 91
-        y: 65
+        x: 148
+        y: 94
         width: 26
         height: 28
       alignment: 9
@@ -137,8 +137,8 @@ TextureImporter:
       name: boarhide_cap_one_handed_idle_1
       rect:
         serializedVersion: 2
-        x: 119
-        y: 65
+        x: 176
+        y: 94
         width: 26
         height: 28
       alignment: 9
@@ -159,8 +159,8 @@ TextureImporter:
       name: boarhide_cap_one_handed_idle_2
       rect:
         serializedVersion: 2
-        x: 147
-        y: 65
+        x: 204
+        y: 94
         width: 26
         height: 28
       alignment: 9
@@ -181,8 +181,8 @@ TextureImporter:
       name: boarhide_cap_one_handed_ready_2
       rect:
         serializedVersion: 2
-        x: 175
-        y: 65
+        x: 260
+        y: 94
         width: 26
         height: 28
       alignment: 9
@@ -203,8 +203,8 @@ TextureImporter:
       name: boarhide_cap_one_handed_die_0
       rect:
         serializedVersion: 2
-        x: 203
-        y: 65
+        x: 288
+        y: 94
         width: 26
         height: 28
       alignment: 9
@@ -226,7 +226,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 60
+        y: 89
         width: 32
         height: 33
       alignment: 9
@@ -247,8 +247,8 @@ TextureImporter:
       name: boarhide_cap_one_handed_die_2
       rect:
         serializedVersion: 2
-        x: 62
-        y: 65
+        x: 90
+        y: 94
         width: 27
         height: 28
       alignment: 9
@@ -269,8 +269,8 @@ TextureImporter:
       name: boarhide_cap_one_handed_die_3
       rect:
         serializedVersion: 2
-        x: 785
-        y: 1
+        x: 0
+        y: 0
         width: 26
         height: 27
       alignment: 9
@@ -291,8 +291,8 @@ TextureImporter:
       name: boarhide_cap_one_handed_attack_0
       rect:
         serializedVersion: 2
-        x: 231
-        y: 65
+        x: 316
+        y: 94
         width: 26
         height: 28
       alignment: 9
@@ -313,8 +313,8 @@ TextureImporter:
       name: boarhide_cap_one_handed_attack_1
       rect:
         serializedVersion: 2
-        x: 259
-        y: 65
+        x: 344
+        y: 94
         width: 26
         height: 28
       alignment: 9
@@ -335,8 +335,8 @@ TextureImporter:
       name: boarhide_cap_one_handed_attack_2
       rect:
         serializedVersion: 2
-        x: 287
-        y: 65
+        x: 372
+        y: 94
         width: 26
         height: 28
       alignment: 9
@@ -357,8 +357,8 @@ TextureImporter:
       name: boarhide_cap_one_handed_attack_4
       rect:
         serializedVersion: 2
-        x: 315
-        y: 65
+        x: 400
+        y: 94
         width: 26
         height: 28
       alignment: 9
@@ -379,8 +379,8 @@ TextureImporter:
       name: boarhide_cap_one_handed_cast_1
       rect:
         serializedVersion: 2
-        x: 343
-        y: 65
+        x: 456
+        y: 94
         width: 26
         height: 28
       alignment: 9
@@ -401,8 +401,8 @@ TextureImporter:
       name: boarhide_cap_one_handed_cast_5
       rect:
         serializedVersion: 2
-        x: 371
-        y: 65
+        x: 484
+        y: 94
         width: 26
         height: 28
       alignment: 9
@@ -423,8 +423,8 @@ TextureImporter:
       name: boarhide_cap_one_handed_cast_6
       rect:
         serializedVersion: 2
-        x: 399
-        y: 65
+        x: 512
+        y: 94
         width: 26
         height: 28
       alignment: 9
@@ -445,8 +445,8 @@ TextureImporter:
       name: boarhide_cap_one_handed_cast_14
       rect:
         serializedVersion: 2
-        x: 427
-        y: 65
+        x: 596
+        y: 94
         width: 26
         height: 28
       alignment: 9
@@ -467,8 +467,8 @@ TextureImporter:
       name: boarhide_cap_one_handed_cast_15
       rect:
         serializedVersion: 2
-        x: 455
-        y: 65
+        x: 624
+        y: 94
         width: 26
         height: 28
       alignment: 9
@@ -489,8 +489,8 @@ TextureImporter:
       name: boarhide_cap_one_handed_cast_16
       rect:
         serializedVersion: 2
-        x: 483
-        y: 65
+        x: 652
+        y: 94
         width: 26
         height: 28
       alignment: 9
@@ -511,8 +511,8 @@ TextureImporter:
       name: boarhide_cap_one_handed_cast_18
       rect:
         serializedVersion: 2
-        x: 511
-        y: 65
+        x: 680
+        y: 94
         width: 26
         height: 28
       alignment: 9
@@ -533,8 +533,8 @@ TextureImporter:
       name: boarhide_cap_one_handed_cast_19
       rect:
         serializedVersion: 2
-        x: 539
-        y: 65
+        x: 708
+        y: 94
         width: 26
         height: 28
       alignment: 9
@@ -555,8 +555,8 @@ TextureImporter:
       name: boarhide_cap_one_handed_cast_20
       rect:
         serializedVersion: 2
-        x: 567
-        y: 65
+        x: 736
+        y: 94
         width: 26
         height: 28
       alignment: 9
@@ -577,8 +577,8 @@ TextureImporter:
       name: boarhide_cap_one_handed_cast_21
       rect:
         serializedVersion: 2
-        x: 595
-        y: 65
+        x: 764
+        y: 94
         width: 26
         height: 28
       alignment: 9
@@ -599,8 +599,8 @@ TextureImporter:
       name: boarhide_cap_one_handed_cast_22
       rect:
         serializedVersion: 2
-        x: 623
-        y: 65
+        x: 792
+        y: 94
         width: 26
         height: 28
       alignment: 9
@@ -621,8 +621,8 @@ TextureImporter:
       name: boarhide_cap_one_handed_cast_23
       rect:
         serializedVersion: 2
-        x: 651
-        y: 65
+        x: 820
+        y: 94
         width: 26
         height: 28
       alignment: 9
@@ -643,8 +643,8 @@ TextureImporter:
       name: boarhide_cap_one_handed_cast_25
       rect:
         serializedVersion: 2
-        x: 679
-        y: 65
+        x: 848
+        y: 94
         width: 26
         height: 28
       alignment: 9
@@ -665,8 +665,8 @@ TextureImporter:
       name: boarhide_cap_one_handed_cast_26
       rect:
         serializedVersion: 2
-        x: 707
-        y: 65
+        x: 876
+        y: 94
         width: 26
         height: 28
       alignment: 9
@@ -687,8 +687,8 @@ TextureImporter:
       name: boarhide_cap_one_handed_sweep_0
       rect:
         serializedVersion: 2
-        x: 735
-        y: 65
+        x: 904
+        y: 94
         width: 26
         height: 28
       alignment: 9
@@ -709,8 +709,8 @@ TextureImporter:
       name: boarhide_cap_one_handed_sweep_1
       rect:
         serializedVersion: 2
-        x: 763
-        y: 65
+        x: 932
+        y: 94
         width: 26
         height: 28
       alignment: 9
@@ -731,8 +731,8 @@ TextureImporter:
       name: boarhide_cap_one_handed_sweep_3
       rect:
         serializedVersion: 2
-        x: 791
-        y: 65
+        x: 960
+        y: 94
         width: 26
         height: 28
       alignment: 9
@@ -750,33 +750,11 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: boarhide_cap_one_handed_sweep_5
-      rect:
-        serializedVersion: 2
-        x: 819
-        y: 65
-        width: 26
-        height: 28
-      alignment: 9
-      pivot: {x: 0.34615386, y: -0.89285713}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: f9564fe22184a0dc97a142c953582954
-      internalID: -521787635
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: boarhide_cap_one_handed_spin_0
       rect:
         serializedVersion: 2
-        x: 727
-        y: 1
+        x: 979
+        y: 30
         width: 27
         height: 27
       alignment: 9
@@ -798,7 +776,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 34
-        y: 64
+        y: 93
         width: 26
         height: 29
       alignment: 9
@@ -819,8 +797,8 @@ TextureImporter:
       name: boarhide_cap_one_handed_spin_2
       rect:
         serializedVersion: 2
-        x: 813
-        y: 1
+        x: 28
+        y: 0
         width: 25
         height: 27
       alignment: 9
@@ -841,8 +819,8 @@ TextureImporter:
       name: boarhide_cap_one_handed_spin_3
       rect:
         serializedVersion: 2
-        x: 700
-        y: 0
+        x: 952
+        y: 29
         width: 25
         height: 28
       alignment: 9
@@ -863,12 +841,12 @@ TextureImporter:
       name: boarhide_cap_one_handed_spin_4
       rect:
         serializedVersion: 2
-        x: 847
-        y: 65
+        x: 62
+        y: 93
         width: 26
-        height: 28
+        height: 29
       alignment: 9
-      pivot: {x: 0.53846157, y: -0.85714287}
+      pivot: {x: 0.53846157, y: -0.79310346}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -885,12 +863,12 @@ TextureImporter:
       name: boarhide_cap_one_handed_spin_5
       rect:
         serializedVersion: 2
-        x: 756
-        y: 1
+        x: 119
+        y: 94
         width: 27
-        height: 27
+        height: 28
       alignment: 9
-      pivot: {x: 0.4814815, y: -0.9259259}
+      pivot: {x: 0.4814815, y: -0.85714287}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -907,8 +885,8 @@ TextureImporter:
       name: boarhide_cap_one_handed_heavy_1
       rect:
         serializedVersion: 2
-        x: 875
-        y: 65
+        x: 0
+        y: 59
         width: 26
         height: 28
       alignment: 9
@@ -929,8 +907,8 @@ TextureImporter:
       name: boarhide_cap_one_handed_heavy_2
       rect:
         serializedVersion: 2
-        x: 903
-        y: 65
+        x: 28
+        y: 59
         width: 26
         height: 28
       alignment: 9
@@ -951,8 +929,8 @@ TextureImporter:
       name: boarhide_cap_one_handed_heavy_3
       rect:
         serializedVersion: 2
-        x: 931
-        y: 65
+        x: 56
+        y: 59
         width: 26
         height: 28
       alignment: 9
@@ -973,8 +951,8 @@ TextureImporter:
       name: boarhide_cap_one_handed_heavy_4
       rect:
         serializedVersion: 2
-        x: 959
-        y: 65
+        x: 84
+        y: 59
         width: 26
         height: 28
       alignment: 9
@@ -995,8 +973,8 @@ TextureImporter:
       name: boarhide_cap_one_handed_heavy_5
       rect:
         serializedVersion: 2
-        x: 987
-        y: 65
+        x: 112
+        y: 59
         width: 26
         height: 28
       alignment: 9
@@ -1017,8 +995,8 @@ TextureImporter:
       name: boarhide_cap_one_handed_shout_2
       rect:
         serializedVersion: 2
-        x: 0
-        y: 30
+        x: 168
+        y: 59
         width: 26
         height: 28
       alignment: 9
@@ -1039,8 +1017,8 @@ TextureImporter:
       name: boarhide_cap_one_handed_shout_3
       rect:
         serializedVersion: 2
-        x: 28
-        y: 30
+        x: 196
+        y: 59
         width: 26
         height: 28
       alignment: 9
@@ -1061,8 +1039,8 @@ TextureImporter:
       name: boarhide_cap_one_handed_block_1
       rect:
         serializedVersion: 2
-        x: 56
-        y: 30
+        x: 224
+        y: 59
         width: 26
         height: 28
       alignment: 9
@@ -1083,8 +1061,8 @@ TextureImporter:
       name: boarhide_cap_dual_attack_3
       rect:
         serializedVersion: 2
-        x: 84
-        y: 30
+        x: 252
+        y: 59
         width: 26
         height: 28
       alignment: 9
@@ -1105,8 +1083,8 @@ TextureImporter:
       name: boarhide_cap_dual_attack_4
       rect:
         serializedVersion: 2
-        x: 112
-        y: 30
+        x: 280
+        y: 59
         width: 26
         height: 28
       alignment: 9
@@ -1127,8 +1105,8 @@ TextureImporter:
       name: boarhide_cap_dual_attack_5
       rect:
         serializedVersion: 2
-        x: 140
-        y: 30
+        x: 308
+        y: 59
         width: 26
         height: 28
       alignment: 9
@@ -1149,8 +1127,8 @@ TextureImporter:
       name: boarhide_cap_dual_spin_2
       rect:
         serializedVersion: 2
-        x: 840
-        y: 1
+        x: 55
+        y: 0
         width: 25
         height: 27
       alignment: 9
@@ -1171,8 +1149,8 @@ TextureImporter:
       name: boarhide_cap_dual_heavy_0
       rect:
         serializedVersion: 2
-        x: 168
-        y: 30
+        x: 364
+        y: 59
         width: 26
         height: 28
       alignment: 9
@@ -1193,8 +1171,8 @@ TextureImporter:
       name: boarhide_cap_dual_heavy_1
       rect:
         serializedVersion: 2
-        x: 196
-        y: 30
+        x: 392
+        y: 59
         width: 26
         height: 28
       alignment: 9
@@ -1215,8 +1193,8 @@ TextureImporter:
       name: boarhide_cap_dual_heavy_2
       rect:
         serializedVersion: 2
-        x: 224
-        y: 30
+        x: 420
+        y: 59
         width: 26
         height: 28
       alignment: 9
@@ -1237,8 +1215,8 @@ TextureImporter:
       name: boarhide_cap_dual_heavy_3
       rect:
         serializedVersion: 2
-        x: 252
-        y: 30
+        x: 448
+        y: 59
         width: 26
         height: 28
       alignment: 9
@@ -1259,8 +1237,8 @@ TextureImporter:
       name: boarhide_cap_dual_heavy_4
       rect:
         serializedVersion: 2
-        x: 280
-        y: 30
+        x: 476
+        y: 59
         width: 26
         height: 28
       alignment: 9
@@ -1281,8 +1259,8 @@ TextureImporter:
       name: boarhide_cap_dual_double_3
       rect:
         serializedVersion: 2
-        x: 308
-        y: 30
+        x: 504
+        y: 59
         width: 26
         height: 28
       alignment: 9
@@ -1303,8 +1281,8 @@ TextureImporter:
       name: boarhide_cap_dual_double_6
       rect:
         serializedVersion: 2
-        x: 336
-        y: 30
+        x: 532
+        y: 59
         width: 26
         height: 28
       alignment: 9
@@ -1325,8 +1303,8 @@ TextureImporter:
       name: boarhide_cap_dual_shout_2
       rect:
         serializedVersion: 2
-        x: 364
-        y: 30
+        x: 560
+        y: 59
         width: 26
         height: 28
       alignment: 9
@@ -1347,8 +1325,8 @@ TextureImporter:
       name: boarhide_cap_dual_block_0
       rect:
         serializedVersion: 2
-        x: 392
-        y: 30
+        x: 588
+        y: 59
         width: 26
         height: 28
       alignment: 9
@@ -1369,8 +1347,8 @@ TextureImporter:
       name: boarhide_cap_dual_block_1
       rect:
         serializedVersion: 2
-        x: 420
-        y: 30
+        x: 616
+        y: 59
         width: 26
         height: 28
       alignment: 9
@@ -1391,8 +1369,8 @@ TextureImporter:
       name: boarhide_cap_dual_block_2
       rect:
         serializedVersion: 2
-        x: 448
-        y: 30
+        x: 644
+        y: 59
         width: 26
         height: 28
       alignment: 9
@@ -1413,8 +1391,8 @@ TextureImporter:
       name: boarhide_cap_two_handed_attack_1
       rect:
         serializedVersion: 2
-        x: 476
-        y: 30
+        x: 672
+        y: 59
         width: 26
         height: 28
       alignment: 9
@@ -1435,8 +1413,8 @@ TextureImporter:
       name: boarhide_cap_two_handed_cast_16
       rect:
         serializedVersion: 2
-        x: 504
-        y: 30
+        x: 756
+        y: 59
         width: 26
         height: 28
       alignment: 9
@@ -1457,8 +1435,8 @@ TextureImporter:
       name: boarhide_cap_two_handed_cast_17
       rect:
         serializedVersion: 2
-        x: 532
-        y: 30
+        x: 784
+        y: 59
         width: 26
         height: 28
       alignment: 9
@@ -1479,8 +1457,8 @@ TextureImporter:
       name: boarhide_cap_two_handed_cast_18
       rect:
         serializedVersion: 2
-        x: 560
-        y: 30
+        x: 812
+        y: 59
         width: 26
         height: 28
       alignment: 9
@@ -1501,8 +1479,8 @@ TextureImporter:
       name: boarhide_cap_two_handed_cast_19
       rect:
         serializedVersion: 2
-        x: 588
-        y: 30
+        x: 840
+        y: 59
         width: 26
         height: 28
       alignment: 9
@@ -1523,8 +1501,8 @@ TextureImporter:
       name: boarhide_cap_two_handed_cast_20
       rect:
         serializedVersion: 2
-        x: 616
-        y: 30
+        x: 868
+        y: 59
         width: 26
         height: 28
       alignment: 9
@@ -1545,8 +1523,8 @@ TextureImporter:
       name: boarhide_cap_two_handed_cast_21
       rect:
         serializedVersion: 2
-        x: 644
-        y: 30
+        x: 896
+        y: 59
         width: 26
         height: 28
       alignment: 9
@@ -1567,8 +1545,8 @@ TextureImporter:
       name: boarhide_cap_two_handed_cast_22
       rect:
         serializedVersion: 2
-        x: 672
-        y: 30
+        x: 924
+        y: 59
         width: 26
         height: 28
       alignment: 9
@@ -1586,33 +1564,11 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: boarhide_cap_two_handed_cast_26
-      rect:
-        serializedVersion: 2
-        x: 700
-        y: 30
-        width: 26
-        height: 28
-      alignment: 9
-      pivot: {x: 0.3846154, y: -0.89285713}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: be1909dd0f51a55aa2f6fb5dfbcf254f
-      internalID: 1886765705
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: boarhide_cap_two_handed_sweep_2
       rect:
         serializedVersion: 2
-        x: 728
-        y: 30
+        x: 980
+        y: 59
         width: 26
         height: 28
       alignment: 9
@@ -1630,33 +1586,11 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: boarhide_cap_two_handed_sweep_3
-      rect:
-        serializedVersion: 2
-        x: 756
-        y: 30
-        width: 26
-        height: 28
-      alignment: 9
-      pivot: {x: 0.46153846, y: -0.89285713}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 15e51c2984952bd0a40633f951593d1f
-      internalID: -1135003106
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: boarhide_cap_two_handed_sweep_5
       rect:
         serializedVersion: 2
-        x: 784
-        y: 30
+        x: 0
+        y: 29
         width: 26
         height: 28
       alignment: 9
@@ -1677,8 +1611,8 @@ TextureImporter:
       name: boarhide_cap_two_handed_sweep_6
       rect:
         serializedVersion: 2
-        x: 812
-        y: 30
+        x: 28
+        y: 29
         width: 26
         height: 28
       alignment: 9
@@ -1699,8 +1633,8 @@ TextureImporter:
       name: boarhide_cap_two_handed_spin_2
       rect:
         serializedVersion: 2
-        x: 867
-        y: 1
+        x: 82
+        y: 0
         width: 25
         height: 27
       alignment: 9
@@ -1721,8 +1655,8 @@ TextureImporter:
       name: boarhide_cap_two_handed_heavy_1
       rect:
         serializedVersion: 2
-        x: 840
-        y: 30
+        x: 56
+        y: 29
         width: 26
         height: 28
       alignment: 9
@@ -1743,8 +1677,8 @@ TextureImporter:
       name: boarhide_cap_two_handed_heavy_2
       rect:
         serializedVersion: 2
-        x: 868
-        y: 30
+        x: 84
+        y: 29
         width: 26
         height: 28
       alignment: 9
@@ -1765,8 +1699,8 @@ TextureImporter:
       name: boarhide_cap_two_handed_double_1
       rect:
         serializedVersion: 2
-        x: 896
-        y: 30
+        x: 112
+        y: 29
         width: 26
         height: 28
       alignment: 9
@@ -1787,8 +1721,8 @@ TextureImporter:
       name: boarhide_cap_two_handed_double_3
       rect:
         serializedVersion: 2
-        x: 924
-        y: 30
+        x: 168
+        y: 29
         width: 26
         height: 28
       alignment: 9
@@ -1809,8 +1743,8 @@ TextureImporter:
       name: boarhide_cap_two_handed_double_4
       rect:
         serializedVersion: 2
-        x: 952
-        y: 30
+        x: 196
+        y: 29
         width: 26
         height: 28
       alignment: 9
@@ -1831,8 +1765,8 @@ TextureImporter:
       name: boarhide_cap_two_handed_double_5
       rect:
         serializedVersion: 2
-        x: 980
-        y: 30
+        x: 224
+        y: 29
         width: 26
         height: 28
       alignment: 9
@@ -1853,8 +1787,8 @@ TextureImporter:
       name: boarhide_cap_two_handed_double_7
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
+        x: 252
+        y: 29
         width: 26
         height: 28
       alignment: 9
@@ -1875,8 +1809,8 @@ TextureImporter:
       name: boarhide_cap_two_handed_double_9
       rect:
         serializedVersion: 2
-        x: 28
-        y: 0
+        x: 280
+        y: 29
         width: 26
         height: 28
       alignment: 9
@@ -1897,8 +1831,8 @@ TextureImporter:
       name: boarhide_cap_two_handed_double_10
       rect:
         serializedVersion: 2
-        x: 56
-        y: 0
+        x: 308
+        y: 29
         width: 26
         height: 28
       alignment: 9
@@ -1919,8 +1853,8 @@ TextureImporter:
       name: boarhide_cap_two_handed_shout_2
       rect:
         serializedVersion: 2
-        x: 84
-        y: 0
+        x: 336
+        y: 29
         width: 26
         height: 28
       alignment: 9
@@ -1941,8 +1875,8 @@ TextureImporter:
       name: boarhide_cap_two_handed_shout_3
       rect:
         serializedVersion: 2
-        x: 112
-        y: 0
+        x: 364
+        y: 29
         width: 26
         height: 28
       alignment: 9
@@ -1963,8 +1897,8 @@ TextureImporter:
       name: boarhide_cap_spear_attack_1
       rect:
         serializedVersion: 2
-        x: 140
-        y: 0
+        x: 392
+        y: 29
         width: 26
         height: 28
       alignment: 9
@@ -1985,8 +1919,8 @@ TextureImporter:
       name: boarhide_cap_spear_attack_2
       rect:
         serializedVersion: 2
-        x: 168
-        y: 0
+        x: 420
+        y: 29
         width: 26
         height: 28
       alignment: 9
@@ -2007,8 +1941,8 @@ TextureImporter:
       name: boarhide_cap_spear_thrust_0
       rect:
         serializedVersion: 2
-        x: 196
-        y: 0
+        x: 448
+        y: 29
         width: 26
         height: 28
       alignment: 9
@@ -2029,8 +1963,8 @@ TextureImporter:
       name: boarhide_cap_spear_thrust_2
       rect:
         serializedVersion: 2
-        x: 224
-        y: 0
+        x: 476
+        y: 29
         width: 26
         height: 28
       alignment: 9
@@ -2051,8 +1985,8 @@ TextureImporter:
       name: boarhide_cap_spear_thrust_3
       rect:
         serializedVersion: 2
-        x: 252
-        y: 0
+        x: 504
+        y: 29
         width: 26
         height: 28
       alignment: 9
@@ -2073,8 +2007,8 @@ TextureImporter:
       name: boarhide_cap_spear_shield_attack_1
       rect:
         serializedVersion: 2
-        x: 280
-        y: 0
+        x: 532
+        y: 29
         width: 26
         height: 28
       alignment: 9
@@ -2095,8 +2029,8 @@ TextureImporter:
       name: boarhide_cap_spear_shield_bash_0
       rect:
         serializedVersion: 2
-        x: 308
-        y: 0
+        x: 560
+        y: 29
         width: 26
         height: 28
       alignment: 9
@@ -2117,8 +2051,8 @@ TextureImporter:
       name: boarhide_cap_spear_shield_bash_1
       rect:
         serializedVersion: 2
-        x: 336
-        y: 0
+        x: 588
+        y: 29
         width: 26
         height: 28
       alignment: 9
@@ -2139,8 +2073,8 @@ TextureImporter:
       name: boarhide_cap_spear_shield_bash_2
       rect:
         serializedVersion: 2
-        x: 364
-        y: 0
+        x: 616
+        y: 29
         width: 26
         height: 28
       alignment: 9
@@ -2161,8 +2095,8 @@ TextureImporter:
       name: boarhide_cap_spear_shield_thrust_1
       rect:
         serializedVersion: 2
-        x: 392
-        y: 0
+        x: 672
+        y: 29
         width: 26
         height: 28
       alignment: 9
@@ -2183,8 +2117,8 @@ TextureImporter:
       name: boarhide_cap_spear_shield_thrust_2
       rect:
         serializedVersion: 2
-        x: 420
-        y: 0
+        x: 700
+        y: 29
         width: 26
         height: 28
       alignment: 9
@@ -2202,33 +2136,11 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: boarhide_cap_spear_shield_thrust_3
-      rect:
-        serializedVersion: 2
-        x: 448
-        y: 0
-        width: 26
-        height: 28
-      alignment: 9
-      pivot: {x: 0.23076923, y: -0.8214286}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 038fb854048feab3696a72b33387b889
-      internalID: 1843035001
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: boarhide_cap_bow_attack_2
       rect:
         serializedVersion: 2
-        x: 476
-        y: 0
+        x: 728
+        y: 29
         width: 26
         height: 28
       alignment: 9
@@ -2249,8 +2161,8 @@ TextureImporter:
       name: boarhide_cap_bow_attack_3
       rect:
         serializedVersion: 2
-        x: 504
-        y: 0
+        x: 756
+        y: 29
         width: 26
         height: 28
       alignment: 9
@@ -2271,8 +2183,8 @@ TextureImporter:
       name: boarhide_cap_bow_power_shot_1
       rect:
         serializedVersion: 2
-        x: 532
-        y: 0
+        x: 784
+        y: 29
         width: 26
         height: 28
       alignment: 9
@@ -2293,8 +2205,8 @@ TextureImporter:
       name: boarhide_cap_bow_power_shot_2
       rect:
         serializedVersion: 2
-        x: 560
-        y: 0
+        x: 812
+        y: 29
         width: 26
         height: 28
       alignment: 9
@@ -2315,8 +2227,8 @@ TextureImporter:
       name: boarhide_cap_bow_power_shot_3
       rect:
         serializedVersion: 2
-        x: 588
-        y: 0
+        x: 840
+        y: 29
         width: 26
         height: 28
       alignment: 9
@@ -2337,8 +2249,8 @@ TextureImporter:
       name: boarhide_cap_bow_power_shot_4
       rect:
         serializedVersion: 2
-        x: 616
-        y: 0
+        x: 868
+        y: 29
         width: 26
         height: 28
       alignment: 9
@@ -2359,8 +2271,8 @@ TextureImporter:
       name: boarhide_cap_bow_power_shot_5
       rect:
         serializedVersion: 2
-        x: 644
-        y: 0
+        x: 896
+        y: 29
         width: 26
         height: 28
       alignment: 9
@@ -2381,8 +2293,8 @@ TextureImporter:
       name: boarhide_cap_staff_attack_1
       rect:
         serializedVersion: 2
-        x: 672
-        y: 0
+        x: 924
+        y: 29
         width: 26
         height: 28
       alignment: 9
@@ -2395,6 +2307,270 @@ TextureImporter:
       bones: []
       spriteID: 8c491496e59e3296b5513acec5843d3c
       internalID: -1506126927
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boarhide_cap_one_handed_ready_1
+      rect:
+        serializedVersion: 2
+        x: 232
+        y: 94
+        width: 26
+        height: 28
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.89285713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a6329893950a6356263f81111cc6d219
+      internalID: 1002246777
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boarhide_cap_one_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 428
+        y: 94
+        width: 26
+        height: 28
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 11bbaa7deb8b9724948808f53408c63f
+      internalID: -1085805581
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boarhide_cap_one_handed_cast_7
+      rect:
+        serializedVersion: 2
+        x: 540
+        y: 94
+        width: 26
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5, y: -0.89285713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d1c6cce829981db24faa8605e7ef0fa6
+      internalID: -277701571
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boarhide_cap_one_handed_cast_11
+      rect:
+        serializedVersion: 2
+        x: 568
+        y: 94
+        width: 26
+        height: 28
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.89285713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aa2e8d3a130c5c2baf931da0b4b55ee2
+      internalID: 896207524
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boarhide_cap_one_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 988
+        y: 94
+        width: 26
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6b5bb380554c11f4f4951e6ecba55051
+      internalID: 926353943
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boarhide_cap_one_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 140
+        y: 59
+        width: 26
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5, y: -0.89285713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9202b2ef783ce2fd7a7d3148c2d605bc
+      internalID: -1487693170
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boarhide_cap_dual_attack_6
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 59
+        width: 26
+        height: 28
+      alignment: 9
+      pivot: {x: 0.42307693, y: -0.89285713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 60be1113fceb0c43216d03913961c439
+      internalID: 1096059325
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boarhide_cap_two_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 700
+        y: 59
+        width: 26
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5903dd61ef17b6aa16ec9a8258d33844
+      internalID: -1067045077
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boarhide_cap_two_handed_cast_11
+      rect:
+        serializedVersion: 2
+        x: 728
+        y: 59
+        width: 26
+        height: 28
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.89285713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 05e4febeadef083138de024398928472
+      internalID: 564476005
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boarhide_cap_two_handed_cast_23
+      rect:
+        serializedVersion: 2
+        x: 952
+        y: 59
+        width: 26
+        height: 28
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.9285714}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 563da62bac368e59fab3f08a42f7d9d4
+      internalID: -545728750
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boarhide_cap_two_handed_double_2
+      rect:
+        serializedVersion: 2
+        x: 140
+        y: 29
+        width: 26
+        height: 28
+      alignment: 9
+      pivot: {x: 0.42307693, y: -0.89285713}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 90638f6c5f990a8cd3d84f0c156705f4
+      internalID: 1105022219
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boarhide_cap_spear_shield_thrust_0
+      rect:
+        serializedVersion: 2
+        x: 644
+        y: 29
+        width: 26
+        height: 28
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7fd5342c6e48aec7ff24468da68dc9cc
+      internalID: 753107133
       vertices: []
       indices: 
       edges: []
@@ -2423,6 +2599,7 @@ TextureImporter:
       boarhide_cap_dual_attack_3: -2001371317
       boarhide_cap_dual_attack_4: 1661325031
       boarhide_cap_dual_attack_5: 1231806329
+      boarhide_cap_dual_attack_6: 1096059325
       boarhide_cap_dual_block_0: 485916361
       boarhide_cap_dual_block_1: 1784879997
       boarhide_cap_dual_block_2: -545413065
@@ -2440,7 +2617,9 @@ TextureImporter:
       boarhide_cap_one_handed_attack_2: -1206482248
       boarhide_cap_one_handed_attack_4: 1704173225
       boarhide_cap_one_handed_block_1: 938885445
+      boarhide_cap_one_handed_cast_0: -1085805581
       boarhide_cap_one_handed_cast_1: 526136924
+      boarhide_cap_one_handed_cast_11: 896207524
       boarhide_cap_one_handed_cast_14: 2104158589
       boarhide_cap_one_handed_cast_15: 2139453323
       boarhide_cap_one_handed_cast_16: 784444143
@@ -2454,10 +2633,12 @@ TextureImporter:
       boarhide_cap_one_handed_cast_26: 725863246
       boarhide_cap_one_handed_cast_5: -1602717292
       boarhide_cap_one_handed_cast_6: -641085731
+      boarhide_cap_one_handed_cast_7: -277701571
       boarhide_cap_one_handed_die_0: 1884860509
       boarhide_cap_one_handed_die_1: 691508709
       boarhide_cap_one_handed_die_2: 2124784879
       boarhide_cap_one_handed_die_3: 1155150876
+      boarhide_cap_one_handed_heavy_0: 926353943
       boarhide_cap_one_handed_heavy_1: -940851523
       boarhide_cap_one_handed_heavy_2: -1270352253
       boarhide_cap_one_handed_heavy_3: -161671145
@@ -2466,7 +2647,9 @@ TextureImporter:
       boarhide_cap_one_handed_idle_0: -954596829
       boarhide_cap_one_handed_idle_1: 1464191480
       boarhide_cap_one_handed_idle_2: 693827883
+      boarhide_cap_one_handed_ready_1: 1002246777
       boarhide_cap_one_handed_ready_2: -15137256
+      boarhide_cap_one_handed_shout_1: -1487693170
       boarhide_cap_one_handed_shout_2: -2053210613
       boarhide_cap_one_handed_shout_3: -605323249
       boarhide_cap_one_handed_spin_0: -806337664
@@ -2478,21 +2661,22 @@ TextureImporter:
       boarhide_cap_one_handed_sweep_0: -861150318
       boarhide_cap_one_handed_sweep_1: -2096131724
       boarhide_cap_one_handed_sweep_3: 2089301450
-      boarhide_cap_one_handed_sweep_5: -521787635
       boarhide_cap_spear_attack_1: 1822447560
       boarhide_cap_spear_attack_2: -1006204422
       boarhide_cap_spear_shield_attack_1: -1523870887
       boarhide_cap_spear_shield_bash_0: -1280994976
       boarhide_cap_spear_shield_bash_1: 562835664
       boarhide_cap_spear_shield_bash_2: 1251989781
+      boarhide_cap_spear_shield_thrust_0: 753107133
       boarhide_cap_spear_shield_thrust_1: 1851730679
       boarhide_cap_spear_shield_thrust_2: 296161730
-      boarhide_cap_spear_shield_thrust_3: 1843035001
       boarhide_cap_spear_thrust_0: 1440985888
       boarhide_cap_spear_thrust_2: 654704141
       boarhide_cap_spear_thrust_3: 1734437445
       boarhide_cap_staff_attack_1: -1506126927
       boarhide_cap_two_handed_attack_1: -718686093
+      boarhide_cap_two_handed_cast_1: -1067045077
+      boarhide_cap_two_handed_cast_11: 564476005
       boarhide_cap_two_handed_cast_16: -1782488028
       boarhide_cap_two_handed_cast_17: -545748943
       boarhide_cap_two_handed_cast_18: -1331029639
@@ -2500,9 +2684,10 @@ TextureImporter:
       boarhide_cap_two_handed_cast_20: -1000267927
       boarhide_cap_two_handed_cast_21: 1128858193
       boarhide_cap_two_handed_cast_22: -579791551
-      boarhide_cap_two_handed_cast_26: 1886765705
+      boarhide_cap_two_handed_cast_23: -545728750
       boarhide_cap_two_handed_double_1: 1617050160
       boarhide_cap_two_handed_double_10: 1738754341
+      boarhide_cap_two_handed_double_2: 1105022219
       boarhide_cap_two_handed_double_3: -948249929
       boarhide_cap_two_handed_double_4: -1664620629
       boarhide_cap_two_handed_double_5: 1705571772
@@ -2514,7 +2699,6 @@ TextureImporter:
       boarhide_cap_two_handed_shout_3: 1315205742
       boarhide_cap_two_handed_spin_2: -1210191592
       boarhide_cap_two_handed_sweep_2: -1061221335
-      boarhide_cap_two_handed_sweep_3: -1135003106
       boarhide_cap_two_handed_sweep_5: 241345156
       boarhide_cap_two_handed_sweep_6: 319391554
   mipmapLimitGroupName: 
