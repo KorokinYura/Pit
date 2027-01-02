@@ -170,7 +170,7 @@ def oak(seed):
     return cv
 
 
-def pine(seed, size=(112, 232), tiers_count=8, reach=(8, 40), foot=30, trunk_width=10):
+def pine(seed, size=(112, 232), tiers_count=8, reach=(8, 40), foot=30, trunk_width=10, pal=PINE):
     """A pine: its tiers' reach from the top one to the added at the lowest, whose edge hangs foot above the ground."""
     rng = np.random.default_rng(seed)
     cv, cx, by = prop_canvas(*size)
@@ -201,7 +201,7 @@ def pine(seed, size=(112, 232), tiers_count=8, reach=(8, 40), foot=30, trunk_wid
     for y in range(int(top_y - 4), int(bottom_y + 6)):
         for x in range(int(cx - 52), int(cx + 53)):
             if member(x, y):
-                cv.put(x, y, PINE[1])
+                cv.put(x, y, pal[1])
     pts = []
     yy = top_y - 4
     while yy < bottom_y + 6:
@@ -218,13 +218,13 @@ def pine(seed, size=(112, 232), tiers_count=8, reach=(8, 40), foot=30, trunk_wid
         k, f, u = member(px, py)
         t = 0.75 - 0.55 * f - 0.3 * max(0.0, u) + 0.12 * max(0.0, -u) + 0.12 * (1 - k / 7) + rng.normal(0, 0.07)
         shape = [".H.", "HBB", "BBD", ".D."] if rng.random() < 0.5 else ["H..", "BHB", "DBB", ".DD"]
-        base = float(np.clip(t, 0, 1)) * (len(PINE) - 1)
+        base = float(np.clip(t, 0, 1)) * (len(pal) - 1)
         for sy, row in enumerate(shape):
             for sx, ch in enumerate(row):
                 if ch == ".":
                     continue
                 off = {"H": 1.3, "B": 0.0, "D": -1.6}[ch]
-                cv.put(px + sx - 1, py + sy - 1, PINE[int(np.clip(round(base + off), 0, len(PINE) - 1))])
+                cv.put(px + sx - 1, py + sy - 1, pal[int(np.clip(round(base + off), 0, len(pal) - 1))])
     outline_soft(cv)
     return cv
 

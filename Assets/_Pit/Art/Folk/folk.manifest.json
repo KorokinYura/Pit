@@ -12,6 +12,17 @@
    "hitFrames": {},
    "frameRates": {"idle": 4},
    "frame": [-20.5, -5, 41, 59]
+  },
+  "hask": {
+   "sprites": [
+    {"name": "hask_idle_0", "rect": [0, 0, 42, 53], "pivot": [13, 3]},
+    {"name": "hask_idle_1", "rect": [44, 0, 42, 53], "pivot": [13, 3]},
+    {"name": "hask_idle_2", "rect": [88, 1, 42, 52], "pivot": [13, 3]}
+   ],
+   "clips": {"idle": [0, 1, 2, 1]},
+   "hitFrames": {},
+   "frameRates": {"idle": 4},
+   "frame": [-20.5, -5, 41, 59]
   }
  }
 }

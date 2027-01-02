@@ -24,6 +24,7 @@ import icons_p07m3  # noqa: E402
 import icons_p07m4  # noqa: E402
 import icons_p08m2  # noqa: E402
 import icons_p08m3  # noqa: E402
+import icons_p08m4  # noqa: E402
 import icons_rank0  # noqa: E402
 import kit  # noqa: E402
 import kit_m2  # noqa: E402
@@ -892,7 +893,7 @@ def write(out):
         path = f"Icons/Classes/{key}.png"
         draw().image().save(f"{out}/{path}")
         icon_map["classes"][key] = {"file": path, "size": [16, 16], "pivot": [0.5, 0.5]}
-    for group, table, folder in (("items", {**icons.ITEMS, **icons_p06m4.ITEMS, **icons_p06m5.ITEMS, **icons_p06m6.ITEMS, **icons_p06m7.ITEMS, **icons_p07m2.ITEMS, **icons_p08m2.ITEMS, **icons_p08m3.ITEMS, **icons_rank0.ITEMS, **icons_p07m4.ITEMS}, "Items"),
+    for group, table, folder in (("items", {**icons.ITEMS, **icons_p06m4.ITEMS, **icons_p06m5.ITEMS, **icons_p06m6.ITEMS, **icons_p06m7.ITEMS, **icons_p07m2.ITEMS, **icons_p08m2.ITEMS, **icons_p08m3.ITEMS, **icons_p08m4.ITEMS, **icons_rank0.ITEMS, **icons_p07m4.ITEMS}, "Items"),
                                  ("skills", {**icons.SKILLS, **icons_p06m4.SKILLS, **icons_p06m5.SKILLS, **icons_p06m6.SKILLS, **icons_p06m7.SKILLS, **icons_p06m8.SKILLS, **icons_p07m1.SKILLS, **icons_p07m2.SKILLS, **icons_p07m3.SKILLS, **icons_p07m4.SKILLS}, "Skills")):
         for key, draw in table.items():
             path = f"Icons/{folder}/{key}.png"
