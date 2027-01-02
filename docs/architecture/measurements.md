@@ -21,8 +21,8 @@ Built game beside harness, two runs of each (2026-12-24, 0193cc69, 1920×1080, b
 
 | Scene | Built game | Harness |
 |---|---|---|
-| Brawl (`WallDenseMap_50Hitting`; ceilings 16.67 and 35; its screen has since moved to a dry one; there 7.84 and 7.81 on cc89dbc6, main 7.69 and 7.72) | 7.45 / 11.89; 7.35 / 11.23 | 15.79 / 23.80; 16.03 / 25.34 |
-| 250 humanoids (same ceilings) | 6.79 / 11.40; 7.12 / 12.49 | 14.93 / 23.68; 14.31 / 22.06 |
+| Brawl (`WallDenseMap_50Hitting`; its screen has since moved to a dry one; there 7.84 and 7.81 on cc89dbc6, main 7.69 and 7.72) | 7.45 / 11.89; 7.35 / 11.23 | 15.79 / 23.80; 16.03 / 25.34 |
+| 250 humanoids | 6.79 / 11.40; 7.12 / 12.49 | 14.93 / 23.68; 14.31 / 22.06 |
 | Rats | 6.19 / 11.32; 6.51 / 13.16 | 13.11 / 23.42; 12.70 / 22.68 |
 | `BigFieldTests` as played | 3.55 / 6.81; 3.38 / 6.73 | 8.52 / 15.09; 8.37 / 14.24 |
 | `Village_40Walkers_FieldFighting` | 3.96 / 6.54; 3.27 / 4.21 | 8.84 / 13.62; 8.68 / 11.97 |
@@ -65,7 +65,7 @@ The fixture `WallDenseFieldTests`, harness, tick frames, ms, at 1920×1080 and 6
 - The brawl's screen was over `FrameCeilingMs` with the waters (18.22 and 17.91 in a full suite), so it moved to a dry screen [Yura]; that made nothing faster, and its numbers don't compare with those before.
 - Proven to fit: 250 units with `MaxLayeredCharactersOnScreen` layered characters, Yura's limit [Yura]; it costs 0.6 to 1.7 ms per tick frame over the rat crowd, so draw cost needs work mainly if the limit grows (a ~120-character crowd drew about 520 to 700 more draw calls).
 - The 50 arrows are a volley's peak, harsher than play; they add 50 draw calls and about 0.5 to 1.0 ms, within the noise.
-- The brawl hits each unit as often as a single sword's swing lands; at double that load it was over the ceiling at 640×480 (16.71 ms).
+- The brawl hits each unit as often as a single sword's swing lands; at double that load it was over `FrameCeilingMs` at 640×480 (16.71 ms).
 - The brawl has little room under its ceiling and two runs of one commit differ by up to 1.5 ms: judge a red average on two quiet runs, or against an older commit run in turn with the load logged, before blaming the code.
 
 ## What the planned effects cost
