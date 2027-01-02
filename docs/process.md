@@ -55,7 +55,7 @@ How long they take (2026-12-22; correct this table when a run shows otherwise):
 
 | Run | Time |
 |---|---|
-| The full EditMode suite on Yura's PC, Unity's start and the speed tests included | about 10 minutes (measured 2026-12-24) |
+| The full EditMode suite on Yura's PC, Unity's start and the speed tests included | about 24 minutes (measured 2027-01-02) |
 | The full PlayMode suite on Yura's PC | about 51 minutes (measured 2027-01-01, 188 tests; the 53 rendered speed tests take 47 minutes of it) |
 | The screenshot tour on Yura's PC | 9 minutes (190 pictures) |
 | GitHub, with a saved `Library` | 29 to 43 minutes (2027-01-01) |
