@@ -30,15 +30,15 @@ namespace Pit.Tests.Presentation
             Assert.That(default(ShownPoints).Amount(hundredths), Is.EqualTo(expected));
         }
 
-        /// <summary>The five that the simulation keeps in hundredths; the maximum of health goes with the health shown beside it.</summary>
+        /// <summary>The six that the simulation keeps in hundredths; the maximum of health goes with the health shown beside it.</summary>
         [Test]
         public void Stats_HealthAttacksAndDefenses_OthersAsTheyAre()
         {
-            var final = new StatBlock { MaxHp = 10010, Attack = 1249, MagicAttack = 1250, Defense = 6051, MagicDefense = 100, AttackSpeed = 110, HpRegen = 105, MaxMana = 90 };
+            var final = new StatBlock { MaxHp = 10010, Attack = 1249, MagicAttack = 1250, Defense = 6051, MagicDefense = 100, BlockChance = 200, BlockDefense = 9850, AttackSpeed = 110, HpRegen = 105, MaxMana = 90 };
 
             var shown = default(ShownPoints).Stats(final);
 
-            Assert.That(shown, Is.EqualTo(new StatBlock { MaxHp = 101, Attack = 12, MagicAttack = 13, Defense = 61, MagicDefense = 1, AttackSpeed = 110, HpRegen = 105, MaxMana = 90 }));
+            Assert.That(shown, Is.EqualTo(new StatBlock { MaxHp = 101, Attack = 12, MagicAttack = 13, Defense = 61, MagicDefense = 1, BlockChance = 200, BlockDefense = 99, AttackSpeed = 110, HpRegen = 105, MaxMana = 90 }));
         }
     }
 }

@@ -183,6 +183,76 @@ namespace Pit.Tests.Presentation
             AssertCritSize(crit, normal);
         }
 
+        /// <summary>The word stands before the lowered number, in a color of its own on either side, at the size of any other hit's.</summary>
+        [Test]
+        public void BlockedHit_TheWordInItsOwnColor([Values] bool isOnCharacter)
+        {
+            var target = isOnCharacter ? _hero : _sim.TickUntilEnemyIn("field");
+            _sim.RequestDamage(target, 3);
+            _sim.RequestDamage(target, 7, isBlocked: true);
+            _sim.Tick();
+
+            Draw();
+
+            var blocked = NumberWithText("Block 7");
+            Assert.That(blocked.color, Is.EqualTo(_rig.Config.BlockColor));
+            Assert.That(blocked.transform.localScale.x, Is.EqualTo(NumberWithText("3").transform.localScale.x));
+        }
+
+        /// <summary>At the camera's nearest and farthest zoom and where a font pixel is rounded most, up and down.</summary>
+        [Test]
+        public void BlockedHit_ClearOfTheHealthBar([Values(3f, 6f, 7f, 8f, 12f)] float zoom, [Values] bool isCritical)
+        {
+            _rig.Scene.Camera.orthographicSize = zoom;
+            _sim.RequestDamage(_hero, 7, isCritical: isCritical, isBlocked: true);
+            _sim.Tick();
+
+            Draw();
+
+            Assert.That(_frame.Units.TryGetView(_hero, out var view) && view.IsHealthBarShown, Is.True, "precondition: wounded");
+            float barTop = view!.HealthBar.GetComponentsInChildren<SpriteRenderer>().Max(part => part.bounds.max.y);
+            Assert.That(DrawnHeights(NumberWithText("Block 7")).Bottom, Is.GreaterThan(barTop));
+        }
+
+        /// <summary>Whole font pixels, so as crisp as a glyph at every zoom: six of a plain space, three with what the game ships.</summary>
+        [Test]
+        public void BlockedHit_FontPixelsBetweenTheWordAndTheNumber_AsInTheConfig([Values] bool isCritical, [Values] bool isPlainSpace)
+        {
+            if (isPlainSpace)
+            {
+                _rig.Config.NumberWordSpacing = 0f;
+            }
+
+            // TextMeshPro draws one around every glyph.
+            const int margins = 2;
+            _sim.RequestDamage(_hero, 7, isCritical: isCritical, isBlocked: true);
+            _sim.Tick();
+
+            Draw();
+
+            var number = NumberWithText("Block 7");
+            var characters = number.textInfo.characterInfo;
+            float gap = characters["Block ".Length].vertex_BL.position.x - characters["Bloc".Length].vertex_TR.position.x;
+            Assert.That(gap * number.font.faceInfo.pointSize + margins, Is.EqualTo(isPlainSpace ? 6f : 3f).Within(1e-3f));
+        }
+
+        [Test]
+        public void BlockedCrit_TheSameAtACritsSize()
+        {
+            _sim.RequestDamage(_hero, 3, isBlocked: true);
+            _sim.RequestDamage(_hero, 7, isCritical: true, isBlocked: true);
+            _sim.Tick();
+
+            Draw();
+
+            var crit = NumberWithText("Block 7");
+            Assert.That(crit.color, Is.EqualTo(_rig.Config.BlockColor));
+            AssertCritSize(crit, NumberWithText("Block 3"));
+            // While it rises too: the size is asked for again in every frame.
+            Draw(0.01f);
+            AssertCritSize(crit, NumberWithText("Block 3"));
+        }
+
         [Test]
         public void Heal_HealColor()
         {
@@ -333,7 +403,7 @@ namespace Pit.Tests.Presentation
             const int reach = 2;
             var font = _rig.Config.FieldFont;
             var atlas = font.atlasTexture;
-            foreach (char letter in "0123456789+")
+            foreach (char letter in "0123456789+Block")
             {
                 var rect = font.characterLookupTable[letter].glyph.glyphRect;
                 for (int y = rect.y - reach; y < rect.y + rect.height + reach; y++)
@@ -375,6 +445,8 @@ namespace Pit.Tests.Presentation
         [Test]
         public void Prewarmed_TextsLaidOutHidden_WithEveryGlyph()
         {
+            // The kinds take turns.
+            _rig.Config.HitNumberPrewarm = System.Enum.GetValues(typeof(NumberKind)).Length;
             _numbers.Prewarm();
 
             var texts = _rig.Scene.ViewRoot.GetComponentsInChildren<TextMeshPro>(true);
@@ -387,7 +459,33 @@ namespace Pit.Tests.Presentation
                 Assert.That(text.mesh.vertexCount, Is.GreaterThanOrEqualTo(4 * text.text.Length), "its mesh is built");
             }
 
-            Assert.That(string.Concat(texts.Select(text => text.text)).Distinct(), Is.SupersetOf("0123456789+"));
+            Assert.That(string.Concat(texts.Select(text => text.text)).Distinct(), Is.SupersetOf("0123456789+Block"));
+        }
+
+        /// <summary>
+        /// Whatever kind each of the prewarmed was made as, the word with a number of three digits fits in its arrays. Those are
+        /// asked, not the garbage: in the editor TextMeshPro makes a string of every text it is given, in a player none.
+        /// </summary>
+        [Test]
+        public void Prewarmed_BlockedHits_GrowNoText()
+        {
+            int count = _rig.Config.HitNumberPrewarm;
+            _sim.EntityManager.SetComponentData(_hero, new Health { Current = 100_000 * StatRules.Point });
+            _numbers.Prewarm();
+            var texts = _rig.Scene.ViewRoot.GetComponentsInChildren<TextMeshPro>(true);
+            var arrays = texts.Select(ArraysOf).ToList();
+            for (int i = 0; i < count; i++)
+            {
+                _sim.RequestDamage(_hero, 123, isBlocked: true);
+            }
+
+            _sim.Tick();
+            Draw();
+
+            Assert.That(Texts(), Is.EqualTo(Enumerable.Repeat("Block 123", count)), "precondition: all of them shown");
+            Assert.That(texts.Select(ArraysOf), Is.EqualTo(arrays));
+
+            (int, int) ArraysOf(TextMeshPro text) => (text.textInfo.meshInfo[0].vertices.Length, text.textInfo.characterInfo.Length);
         }
 
         /// <summary>What a prewarmed number was laid out with is gone when it shows its first hit.</summary>
@@ -689,6 +787,8 @@ namespace Pit.Tests.Presentation
             _rig.Scene.Camera.transform.position = new Vector3(0.123f, 0.456f, -10f);
             _sim.RequestDamage(_hero, 4);
             _sim.RequestDamage(_hero, 14);
+            _sim.RequestDamage(_hero, 5, isBlocked: true);
+            _sim.RequestDamage(_hero, 15, isCritical: true, isBlocked: true);
             _sim.Tick();
 
             Draw();
@@ -696,6 +796,8 @@ namespace Pit.Tests.Presentation
             {
                 AssertOffPixelCenters(NumberWithText("4"));
                 AssertOffPixelCenters(NumberWithText("14"));
+                AssertOffPixelCenters(NumberWithText("Block 5"));
+                AssertOffPixelCenters(NumberWithText("Block 15"));
                 Draw(0.05f);
             }
         }

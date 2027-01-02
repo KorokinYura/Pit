@@ -24,16 +24,19 @@ namespace Pit.Tests.Content
         private const string Ready = "ready";
         private const string Walk = "walk";
         private const string Die = "die";
+        private const string Block = "block";
 
         private readonly Dictionary<string, WeaponSet> _sets = new Dictionary<string, WeaponSet>
         {
-            ["one_handed"] = WeaponSet.OneHanded, ["dual"] = WeaponSet.Dual, ["two_handed"] = WeaponSet.TwoHanded, ["bow"] = WeaponSet.Bow, ["staff"] = WeaponSet.Staff,
+            ["one_handed"] = WeaponSet.OneHanded, ["dual"] = WeaponSet.Dual, ["two_handed"] = WeaponSet.TwoHanded, ["spear"] = WeaponSet.Spear,
+            ["spear_shield"] = WeaponSet.SpearShield, ["bow"] = WeaponSet.Bow, ["staff"] = WeaponSet.Staff,
         };
 
         private readonly Dictionary<string, SwingMotion> _motions = new Dictionary<string, SwingMotion>
         {
             ["attack"] = SwingMotion.Strike, ["cast"] = SwingMotion.Cast, ["sweep"] = SwingMotion.Sweep, ["spin"] = SwingMotion.Spin, ["heavy"] = SwingMotion.Heavy,
             ["double"] = SwingMotion.Double, ["power_shot"] = SwingMotion.PowerShot, ["shout"] = SwingMotion.Shout,
+            ["thrust"] = SwingMotion.Thrust, ["bash"] = SwingMotion.Bash,
         };
 
         private JObject _manifest = null!;
@@ -92,6 +95,28 @@ namespace Pit.Tests.Content
             }
         }
 
+        /// <summary>The spear is thrust and swept with a shield beside it or without; whoever holds a shield blocks with it, and only beside a spear it is a weapon.</summary>
+        [TestCase(WeaponSet.Spear, true, false, false)]
+        [TestCase(WeaponSet.SpearShield, true, true, true)]
+        [TestCase(WeaponSet.OneHanded, false, false, true)]
+        [TestCase(WeaponSet.Dual, false, false, false)]
+        [TestCase(WeaponSet.TwoHanded, false, false, false)]
+        [TestCase(WeaponSet.Bow, false, false, false)]
+        [TestCase(WeaponSet.Staff, false, false, false)]
+        public void Bodies_ThrustBashAndBlock_InTheirSetsAlone(WeaponSet set, bool thrusts, bool bashes, bool blocks)
+        {
+            foreach (var body in new[] { _appearance.MaleBody, _appearance.FemaleBody })
+            {
+                var look = body.Of(set);
+                Assert.That(look, Is.Not.Null);
+                Assert.That((look!.SwingOf(SwingMotion.Thrust) != null, look.SwingOf(SwingMotion.Bash) != null, look.Block.IsComplete), Is.EqualTo((thrusts, bashes, blocks)));
+                if (thrusts)
+                {
+                    Assert.That(look.SwingOf(SwingMotion.Sweep), Is.Not.Null, "a wide sweep too");
+                }
+            }
+        }
+
         /// <summary>A character without an appearance (an old save's) is drawn with its class's look: the male body with a one-handed weapon.</summary>
         [Test]
         public void Classes_TheMaleBodyWithAOneHandedWeapon()
@@ -138,8 +163,9 @@ namespace Pit.Tests.Content
                 {
                     EquipmentType.OneHandedWeapon => new[] { WeaponSet.OneHanded, WeaponSet.Dual },
                     EquipmentType.TwoHandedWeapon when item.Weapon is WeaponType.PhysicalBow or WeaponType.MagicBow => new[] { WeaponSet.Bow },
+                    EquipmentType.TwoHandedWeapon when item.Weapon == WeaponType.Spear => new[] { WeaponSet.Spear, WeaponSet.SpearShield },
                     EquipmentType.TwoHandedWeapon => new[] { item.Weapon == WeaponType.TwoHandedStaff ? WeaponSet.Staff : WeaponSet.TwoHanded },
-                    EquipmentType.Shield => new[] { WeaponSet.OneHanded },
+                    EquipmentType.Shield => new[] { WeaponSet.OneHanded, WeaponSet.SpearShield },
                     _ => _sets.Values.ToArray(),
                 };
                 foreach (var (kind, gear) in new[] { ("Worn", item.Look.Worn), ("OffHand", item.Look.OffHand), ("Over", item.Look.Over) })
@@ -224,7 +250,7 @@ namespace Pit.Tests.Content
 
         private void AssertBody(string sheet, string set, BodyLook look)
         {
-            AssertClips(sheet, set, look.Idle, look.Ready, look.Walk, look.Die, look.Swings);
+            AssertClips(sheet, set, look.Idle, look.Ready, look.Walk, look.Die, look.Block, look.Swings);
             foreach (var swing in look.Swings)
             {
                 string clip = _motions.Single(motion => motion.Value == swing.Motion).Key;
@@ -248,17 +274,17 @@ namespace Pit.Tests.Content
             foreach (var entry in gear.Sets)
             {
                 var clips = entry.Clips;
-                AssertClips(sheet, _sets.Single(set => set.Value == entry.Set).Key, clips.Idle, clips.Ready, clips.Walk, clips.Die, clips.Swings);
+                AssertClips(sheet, _sets.Single(set => set.Value == entry.Set).Key, clips.Idle, clips.Ready, clips.Walk, clips.Die, clips.Block, clips.Swings);
                 Assert.That(clips.Swings.SelectMany(swing => swing.HitFrames), Is.Empty, $"{sheet}: the body's say when it lands");
             }
         }
 
         /// <summary>The clips are the sheet's sprites that the manifest numbers for them, at its frame rates; one it doesn't have is empty.</summary>
-        private void AssertClips(string sheet, string set, SpriteClip idle, SpriteClip ready, SpriteClip walk, SpriteClip die, List<SwingClip> swings)
+        private void AssertClips(string sheet, string set, SpriteClip idle, SpriteClip ready, SpriteClip walk, SpriteClip die, SpriteClip block, List<SwingClip> swings)
         {
             var entry = _manifest["sheets"]![sheet]!;
             var frames = (JObject)entry["frames"]![set]!;
-            var clips = new List<(string Name, SpriteClip Clip)> { (Idle, idle), (Ready, ready), (Walk, walk), (Die, die) };
+            var clips = new List<(string Name, SpriteClip Clip)> { (Idle, idle), (Ready, ready), (Walk, walk), (Die, die), (Block, block) };
             Assert.That(swings.Select(swing => swing.Motion), Is.EqualTo(frames.Properties().Where(clip => _motions.ContainsKey(clip.Name)).Select(clip => _motions[clip.Name])), $"{sheet} {set}: each motion once");
             clips.AddRange(swings.Select(swing => (_motions.Single(motion => motion.Value == swing.Motion).Key, swing.Clip)));
             foreach (var (name, clip) in clips)

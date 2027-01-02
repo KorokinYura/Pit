@@ -1,0 +1,4167 @@
+fileFormatVersion: 2
+guid: 2756c73b2c704614fa166f95f2caea5d
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 7170033602278925640
+    second: militia_spear_0
+  - first:
+      213: -6687367240441644893
+    second: militia_spear_1
+  - first:
+      213: -8363350021101867141
+    second: militia_spear_2
+  - first:
+      213: -5364931709210719199
+    second: militia_spear_3
+  - first:
+      213: 5180938911285373845
+    second: militia_spear_4
+  - first:
+      213: -2373228631035334635
+    second: militia_spear_5
+  - first:
+      213: 8404328780613025917
+    second: militia_spear_6
+  - first:
+      213: 1081670291720810224
+    second: militia_spear_7
+  - first:
+      213: -5445923752344330049
+    second: militia_spear_8
+  - first:
+      213: 1464714961665050122
+    second: militia_spear_9
+  - first:
+      213: 3116907664276094220
+    second: militia_spear_10
+  - first:
+      213: -8884837104294464122
+    second: militia_spear_11
+  - first:
+      213: -7346846474747507733
+    second: militia_spear_12
+  - first:
+      213: 4671735874181499208
+    second: militia_spear_13
+  - first:
+      213: 1285821942421208154
+    second: militia_spear_14
+  - first:
+      213: -5183426283079062218
+    second: militia_spear_15
+  - first:
+      213: 181712507712229319
+    second: militia_spear_16
+  - first:
+      213: -929324955877826581
+    second: militia_spear_17
+  - first:
+      213: -4043248681909694046
+    second: militia_spear_18
+  - first:
+      213: -4758241001853675795
+    second: militia_spear_19
+  - first:
+      213: -6568523221979507011
+    second: militia_spear_20
+  - first:
+      213: -6247250084856614325
+    second: militia_spear_21
+  - first:
+      213: -6763246247969100197
+    second: militia_spear_22
+  - first:
+      213: 6126361609447248937
+    second: militia_spear_23
+  - first:
+      213: -354245803000131762
+    second: militia_spear_24
+  - first:
+      213: 8492168314564226243
+    second: militia_spear_25
+  - first:
+      213: -1135175769671327961
+    second: militia_spear_26
+  - first:
+      213: 1874438112268278459
+    second: militia_spear_27
+  - first:
+      213: -2730602056442576077
+    second: militia_spear_28
+  - first:
+      213: -485411521008477619
+    second: militia_spear_29
+  - first:
+      213: -3825111574966345882
+    second: militia_spear_30
+  - first:
+      213: -4694483951532379169
+    second: militia_spear_31
+  - first:
+      213: 51856707014322505
+    second: militia_spear_32
+  - first:
+      213: -7770663824221960638
+    second: militia_spear_33
+  - first:
+      213: 602861178966803356
+    second: militia_spear_34
+  - first:
+      213: -8058821902342867853
+    second: militia_spear_35
+  - first:
+      213: 1598468003719289510
+    second: militia_spear_36
+  - first:
+      213: 4487561740019566362
+    second: militia_spear_37
+  - first:
+      213: -4520190831959654943
+    second: militia_spear_38
+  - first:
+      213: 4426721994031624053
+    second: militia_spear_39
+  - first:
+      213: 847656183034488526
+    second: militia_spear_40
+  - first:
+      213: 5006097782748973650
+    second: militia_spear_41
+  - first:
+      213: 4097282608570086797
+    second: militia_spear_42
+  - first:
+      213: 6808773251112424733
+    second: militia_spear_43
+  - first:
+      213: 1234584294994814707
+    second: militia_spear_44
+  - first:
+      213: 6168862781797505321
+    second: militia_spear_45
+  - first:
+      213: 7689225862734095987
+    second: militia_spear_46
+  - first:
+      213: -7022316413115963828
+    second: militia_spear_47
+  - first:
+      213: -522830527731758713
+    second: militia_spear_48
+  - first:
+      213: 4303900071095351014
+    second: militia_spear_49
+  - first:
+      213: 595905466720260435
+    second: militia_spear_50
+  - first:
+      213: -6878264045120392726
+    second: militia_spear_51
+  - first:
+      213: 6760303782552606482
+    second: militia_spear_52
+  - first:
+      213: 7325582333974821309
+    second: militia_spear_53
+  - first:
+      213: 1935509358291533089
+    second: militia_spear_54
+  - first:
+      213: 6263830661841665592
+    second: militia_spear_55
+  - first:
+      213: 976562089007082021
+    second: militia_spear_56
+  - first:
+      213: -4737226911906462132
+    second: militia_spear_57
+  - first:
+      213: 6956230745874960594
+    second: militia_spear_58
+  - first:
+      213: -7179114824657286921
+    second: militia_spear_59
+  - first:
+      213: 5624924442430174489
+    second: militia_spear_60
+  - first:
+      213: 2578988402010726231
+    second: militia_spear_61
+  - first:
+      213: -1061099267795925026
+    second: militia_spear_62
+  - first:
+      213: 3445762682102419429
+    second: militia_spear_63
+  - first:
+      213: 8415230698490285226
+    second: militia_spear_64
+  - first:
+      213: -1100682274031869819
+    second: militia_spear_65
+  - first:
+      213: -6024043445213095527
+    second: militia_spear_66
+  - first:
+      213: 1663525658776803460
+    second: militia_spear_67
+  - first:
+      213: -55204254941733553
+    second: militia_spear_68
+  - first:
+      213: -1843238579617044020
+    second: militia_spear_69
+  - first:
+      213: 7148755392824124631
+    second: militia_spear_70
+  - first:
+      213: -1741508762152846793
+    second: militia_spear_71
+  - first:
+      213: -4431950111108857102
+    second: militia_spear_72
+  - first:
+      213: 8781785378632084107
+    second: militia_spear_73
+  - first:
+      213: 8994797364321642695
+    second: militia_spear_74
+  - first:
+      213: 7041353778405553052
+    second: militia_spear_75
+  - first:
+      213: 7716596655930033283
+    second: militia_spear_76
+  - first:
+      213: -104599354764647385
+    second: militia_spear_77
+  - first:
+      213: 1436643109876057178
+    second: militia_spear_78
+  - first:
+      213: 7023288440922149317
+    second: militia_spear_79
+  - first:
+      213: 7680396316846350487
+    second: militia_spear_80
+  - first:
+      213: -413499002127237068
+    second: militia_spear_81
+  - first:
+      213: -4725054236262229512
+    second: militia_spear_82
+  - first:
+      213: -5196609544866855333
+    second: militia_spear_83
+  - first:
+      213: -994045884099164852
+    second: militia_spear_84
+  - first:
+      213: -1904288193008144238
+    second: militia_spear_85
+  - first:
+      213: 835142067976671851
+    second: militia_spear_86
+  - first:
+      213: -8805974528557392907
+    second: militia_spear_87
+  - first:
+      213: -6077340591154382826
+    second: militia_spear_88
+  - first:
+      213: -3076833592223540431
+    second: militia_spear_89
+  - first:
+      213: -7706231096625454175
+    second: militia_spear_90
+  - first:
+      213: 1627075173484388351
+    second: militia_spear_91
+  - first:
+      213: -1340071009325185768
+    second: militia_spear_92
+  - first:
+      213: -5571774375517386907
+    second: militia_spear_93
+  - first:
+      213: 4544831415031513135
+    second: militia_spear_94
+  - first:
+      213: -9007317181198619960
+    second: militia_spear_95
+  - first:
+      213: 9112664823816888725
+    second: militia_spear_96
+  - first:
+      213: -5511430407770251442
+    second: militia_spear_97
+  - first:
+      213: -818625696946347731
+    second: militia_spear_98
+  - first:
+      213: -603155147342028722
+    second: militia_spear_99
+  - first:
+      213: -6089361269271505379
+    second: militia_spear_100
+  - first:
+      213: -5730562427551470895
+    second: militia_spear_101
+  - first:
+      213: 178285639241307412
+    second: militia_spear_102
+  - first:
+      213: -8233109810678302002
+    second: militia_spear_103
+  - first:
+      213: -3085955206496639547
+    second: militia_spear_104
+  - first:
+      213: 7982224999415363900
+    second: militia_spear_105
+  - first:
+      213: -405566627372686865
+    second: militia_spear_106
+  - first:
+      213: -8677742840486891795
+    second: militia_spear_107
+  - first:
+      213: 8391149436755747688
+    second: militia_spear_108
+  - first:
+      213: -3810370577596364325
+    second: militia_spear_109
+  - first:
+      213: -5559893428555862690
+    second: militia_spear_110
+  - first:
+      213: 6776592889231457757
+    second: militia_spear_111
+  - first:
+      213: 4917583689028419225
+    second: militia_spear_112
+  - first:
+      213: -2486674714234619173
+    second: militia_spear_113
+  - first:
+      213: -5435190074626212281
+    second: militia_spear_114
+  - first:
+      213: 3760483674687587189
+    second: militia_spear_115
+  - first:
+      213: -300080782953631422
+    second: militia_spear_116
+  - first:
+      213: 6582401645978134927
+    second: militia_spear_117
+  - first:
+      213: 6591462607865039508
+    second: militia_spear_118
+  - first:
+      213: -8904594218120228467
+    second: militia_spear_119
+  - first:
+      213: 4187803398887098432
+    second: militia_spear_120
+  - first:
+      213: -8890454502449424750
+    second: militia_spear_121
+  - first:
+      213: -5398558838874388331
+    second: militia_spear_122
+  - first:
+      213: -6434598274341649812
+    second: militia_spear_123
+  - first:
+      213: -5165263082354877693
+    second: militia_spear_124
+  - first:
+      213: -7530865453311159546
+    second: militia_spear_125
+  - first:
+      213: 7367543717623115790
+    second: militia_spear_126
+  - first:
+      213: 1320884799667042898
+    second: militia_spear_127
+  - first:
+      213: 1949186198279925557
+    second: militia_spear_128
+  - first:
+      213: 257590780139987052
+    second: militia_spear_129
+  - first:
+      213: -3411038803691725315
+    second: militia_spear_130
+  - first:
+      213: 741404825245929209
+    second: militia_spear_131
+  - first:
+      213: -4292924055225356159
+    second: militia_spear_132
+  - first:
+      213: -9119032291720894249
+    second: militia_spear_133
+  - first:
+      213: -3590477514430820100
+    second: militia_spear_134
+  - first:
+      213: -6167772837204986892
+    second: militia_spear_135
+  - first:
+      213: -2530306338637835716
+    second: militia_spear_136
+  - first:
+      213: 2814642503692362542
+    second: militia_spear_137
+  - first:
+      213: -8398215429040278686
+    second: militia_spear_138
+  - first:
+      213: 8216679789803426651
+    second: militia_spear_139
+  - first:
+      213: -6656137990492106767
+    second: militia_spear_140
+  - first:
+      213: 1614477942419832332
+    second: militia_spear_141
+  - first:
+      213: -3114748183300944318
+    second: militia_spear_142
+  - first:
+      213: 1216965501721159200
+    second: militia_spear_143
+  - first:
+      213: -692310899156768652
+    second: militia_spear_144
+  - first:
+      213: -5233468557098224207
+    second: militia_spear_145
+  - first:
+      213: -9207213892328653159
+    second: militia_spear_146
+  - first:
+      213: -7562044697684449555
+    second: militia_spear_147
+  - first:
+      213: 6558076235784418775
+    second: militia_spear_148
+  - first:
+      213: 6275574289976595571
+    second: militia_spear_149
+  - first:
+      213: 4489463801803369278
+    second: militia_spear_150
+  - first:
+      213: 2924146794269120146
+    second: militia_spear_151
+  - first:
+      213: -25290874612210029
+    second: militia_spear_152
+  - first:
+      213: 6471962964849518206
+    second: militia_spear_153
+  - first:
+      213: -8490879996607335687
+    second: militia_spear_154
+  - first:
+      213: -3055585560951262715
+    second: militia_spear_155
+  - first:
+      213: 5176635561988703997
+    second: militia_spear_156
+  - first:
+      213: 2404198089027515514
+    second: militia_spear_157
+  - first:
+      213: -1972409452951738418
+    second: militia_spear_158
+  - first:
+      213: -8745536620758008820
+    second: militia_spear_159
+  - first:
+      213: 1962873423577913553
+    second: militia_spear_160
+  - first:
+      213: -7451353699513503355
+    second: militia_spear_161
+  - first:
+      213: 1156641107870962865
+    second: militia_spear_162
+  - first:
+      213: -4782678439823434402
+    second: militia_spear_163
+  - first:
+      213: -8892571225858556088
+    second: militia_spear_164
+  - first:
+      213: 8431262235645353953
+    second: militia_spear_165
+  - first:
+      213: 7693129898591994750
+    second: militia_spear_166
+  - first:
+      213: -1876252529965322636
+    second: militia_spear_167
+  - first:
+      213: 955295794142998873
+    second: militia_spear_168
+  - first:
+      213: -7698926448569357919
+    second: militia_spear_169
+  - first:
+      213: -5446504103632626751
+    second: militia_spear_170
+  - first:
+      213: 4372118598617973794
+    second: militia_spear_171
+  - first:
+      213: 6113901784392100504
+    second: militia_spear_172
+  - first:
+      213: -4209185356919642305
+    second: militia_spear_173
+  - first:
+      213: 4043496444162991995
+    second: militia_spear_174
+  - first:
+      213: -7149028656372924509
+    second: militia_spear_175
+  - first:
+      213: 3569431079111281890
+    second: militia_spear_176
+  - first:
+      213: 6978935113053485330
+    second: militia_spear_177
+  - first:
+      213: -8022488063189919788
+    second: militia_spear_178
+  - first:
+      213: -601043355634901793
+    second: militia_spear_179
+  - first:
+      213: -1343120426038272531
+    second: militia_spear_180
+  - first:
+      213: 7348108737113961716
+    second: militia_spear_181
+  - first:
+      213: -8960325586377803002
+    second: militia_spear_182
+  - first:
+      213: -2926366163968061892
+    second: militia_spear_183
+  - first:
+      213: 5384186944308297234
+    second: militia_spear_184
+  - first:
+      213: -1545806026024160976
+    second: militia_spear_185
+  - first:
+      213: 4027984267595873980
+    second: militia_spear_186
+  - first:
+      213: -5758575607487105431
+    second: militia_spear_187
+  - first:
+      213: 2827456512550253009
+    second: militia_spear_188
+  - first:
+      213: -1584531009743042440
+    second: militia_spear_189
+  - first:
+      213: 8476600880199190837
+    second: militia_spear_190
+  - first:
+      213: 6564611105120233387
+    second: militia_spear_191
+  - first:
+      213: 2114415233792325002
+    second: militia_spear_192
+  - first:
+      213: 306601295040907294
+    second: militia_spear_193
+  - first:
+      213: -8202750974456871904
+    second: militia_spear_194
+  - first:
+      213: -328652688804219581
+    second: militia_spear_195
+  - first:
+      213: 8867948258782821362
+    second: militia_spear_196
+  - first:
+      213: -2335224239777618220
+    second: militia_spear_197
+  - first:
+      213: -6189449924517388979
+    second: militia_spear_198
+  - first:
+      213: -4612543105811086084
+    second: militia_spear_199
+  - first:
+      213: 5848018059903912531
+    second: militia_spear_200
+  - first:
+      213: -7340266075041240823
+    second: militia_spear_201
+  - first:
+      213: -1124315506759460688
+    second: militia_spear_202
+  - first:
+      213: 7650475423404166469
+    second: militia_spear_203
+  - first:
+      213: 8753101318503172965
+    second: militia_spear_204
+  - first:
+      213: -7642587314857259230
+    second: militia_spear_205
+  - first:
+      213: 2037855516346693473
+    second: militia_spear_206
+  - first:
+      213: -634406901056962561
+    second: militia_spear_207
+  - first:
+      213: -2622834613204911728
+    second: militia_spear_208
+  - first:
+      213: -5861709514688229291
+    second: militia_spear_209
+  - first:
+      213: -286094012266779346
+    second: militia_spear_210
+  - first:
+      213: -5070327921802532985
+    second: militia_spear_211
+  - first:
+      213: -5655272269261047763
+    second: militia_spear_212
+  - first:
+      213: 4065084477676164410
+    second: militia_spear_213
+  - first:
+      213: 8437694139512866240
+    second: militia_spear_214
+  - first:
+      213: -1910512609932705985
+    second: militia_spear_215
+  - first:
+      213: 5148266278607866443
+    second: militia_spear_216
+  - first:
+      213: 1372091102969502921
+    second: militia_spear_217
+  - first:
+      213: 1384021318092799234
+    second: militia_spear_218
+  - first:
+      213: -5887388446185794892
+    second: militia_spear_219
+  - first:
+      213: -7006219508634945785
+    second: militia_spear_220
+  - first:
+      213: 2322171189435860647
+    second: militia_spear_221
+  - first:
+      213: -8403115850268934360
+    second: militia_spear_222
+  - first:
+      213: -7113843827266616111
+    second: militia_spear_223
+  - first:
+      213: 6091736859594760139
+    second: militia_spear_224
+  - first:
+      213: 1799662312031111182
+    second: militia_spear_225
+  - first:
+      213: 7837450575084097293
+    second: militia_spear_226
+  - first:
+      213: 4096049795381199329
+    second: militia_spear_227
+  - first:
+      213: 2108781567209302106
+    second: militia_spear_228
+  - first:
+      213: -8378398011903175953
+    second: militia_spear_229
+  - first:
+      213: 5459280382134733119
+    second: militia_spear_230
+  - first:
+      213: -3544445271246765060
+    second: militia_spear_231
+  - first:
+      213: 53004628178251919
+    second: militia_spear_232
+  - first:
+      213: 438122183743059435
+    second: militia_spear_233
+  - first:
+      213: 7356923457508070856
+    second: militia_spear_234
+  - first:
+      213: -4897860869839322127
+    second: militia_spear_235
+  - first:
+      213: 6344530147503285331
+    second: militia_spear_236
+  - first:
+      213: -144564232882511178
+    second: militia_spear_237
+  - first:
+      213: -4479353482126391894
+    second: militia_spear_238
+  - first:
+      213: 5644980493595682134
+    second: militia_spear_239
+  - first:
+      213: -9046065946219096074
+    second: militia_spear_240
+  - first:
+      213: 6413838657278769719
+    second: militia_spear_241
+  - first:
+      213: -5139826451633394730
+    second: militia_spear_242
+  - first:
+      213: 607764698403831586
+    second: militia_spear_243
+  - first:
+      213: 4203291698733151279
+    second: militia_spear_244
+  - first:
+      213: 99774835855466259
+    second: militia_spear_245
+  - first:
+      213: 4901965463863823872
+    second: militia_spear_246
+  - first:
+      213: 1916676272627785217
+    second: militia_spear_247
+  - first:
+      213: 5628105355831474839
+    second: militia_spear_248
+  - first:
+      213: -9170591230804620972
+    second: militia_spear_249
+  - first:
+      213: -9014458909686298514
+    second: militia_spear_250
+  - first:
+      213: -3619547660536121618
+    second: militia_spear_251
+  - first:
+      213: -1060498331442198618
+    second: militia_spear_252
+  - first:
+      213: 6193244711550393824
+    second: militia_spear_253
+  - first:
+      213: 796383743920173814
+    second: militia_spear_254
+  - first:
+      213: 1442482435927596610
+    second: militia_spear_255
+  - first:
+      213: 1728292248024410017
+    second: militia_spear_256
+  - first:
+      213: 8463294800571056109
+    second: militia_spear_257
+  - first:
+      213: 2161760706799167956
+    second: militia_spear_258
+  - first:
+      213: -552493441913834296
+    second: militia_spear_259
+  - first:
+      213: 1372500284144010344
+    second: militia_spear_260
+  - first:
+      213: 8616579293225041460
+    second: militia_spear_261
+  - first:
+      213: -2578433496347932110
+    second: militia_spear_262
+  - first:
+      213: -5594200323393287407
+    second: militia_spear_263
+  - first:
+      213: 5246805932857316721
+    second: militia_spear_264
+  - first:
+      213: 3310229718838139226
+    second: militia_spear_265
+  - first:
+      213: -8588456921198989953
+    second: militia_spear_266
+  - first:
+      213: -2133356107263428278
+    second: militia_spear_267
+  - first:
+      213: 2358333817551258882
+    second: militia_spear_268
+  - first:
+      213: -5000099992596179443
+    second: militia_spear_269
+  - first:
+      213: 7536318999142860032
+    second: militia_spear_270
+  - first:
+      213: 1355731094454037144
+    second: militia_spear_271
+  - first:
+      213: 2271357774633160137
+    second: militia_spear_272
+  - first:
+      213: -9216383382000469562
+    second: militia_spear_273
+  - first:
+      213: -2718854810088192614
+    second: militia_spear_274
+  - first:
+      213: 38517747768784585
+    second: militia_spear_275
+  - first:
+      213: 761503607425448273
+    second: militia_spear_276
+  - first:
+      213: -7927371546964904843
+    second: militia_spear_277
+  - first:
+      213: -5431295999526918422
+    second: militia_spear_278
+  - first:
+      213: 513304716806101083
+    second: militia_spear_279
+  - first:
+      213: 1230591034817860579
+    second: militia_spear_280
+  - first:
+      213: 9130772798834441343
+    second: militia_spear_281
+  - first:
+      213: 1278508679357434270
+    second: militia_spear_282
+  - first:
+      213: -1247455107115986590
+    second: militia_spear_283
+  - first:
+      213: -442292923794391985
+    second: militia_spear_284
+  - first:
+      213: 3921945935594503325
+    second: militia_spear_285
+  - first:
+      213: -3652436209038398914
+    second: militia_spear_286
+  - first:
+      213: 6365404354322491152
+    second: militia_spear_287
+  - first:
+      213: 9218934561862686987
+    second: militia_spear_288
+  - first:
+      213: 1819504125377886077
+    second: militia_spear_289
+  - first:
+      213: 7038120667078840035
+    second: militia_spear_290
+  - first:
+      213: 2498866853430041044
+    second: militia_spear_291
+  - first:
+      213: 6275064112079459842
+    second: militia_spear_292
+  - first:
+      213: -8207266388156387763
+    second: militia_spear_293
+  - first:
+      213: -7254960190116559901
+    second: militia_spear_294
+  - first:
+      213: -7794833665279271914
+    second: militia_spear_295
+  - first:
+      213: -853992858117028944
+    second: militia_spear_296
+  - first:
+      213: -2235004004782233744
+    second: militia_spear_297
+  - first:
+      213: -6204005211031321043
+    second: militia_spear_298
+  - first:
+      213: -3965182777782401415
+    second: militia_spear_299
+  - first:
+      213: 8547161995611313387
+    second: militia_spear_300
+  - first:
+      213: -1722926717151888379
+    second: militia_spear_301
+  - first:
+      213: -3140114034372733960
+    second: militia_spear_302
+  - first:
+      213: 7682053327406083283
+    second: militia_spear_303
+  - first:
+      213: -1888854027479160176
+    second: militia_spear_304
+  - first:
+      213: -7529405168585611438
+    second: militia_spear_305
+  - first:
+      213: 3471708164720939882
+    second: militia_spear_306
+  - first:
+      213: 5111606439093252567
+    second: militia_spear_307
+  - first:
+      213: 8696555459698448881
+    second: militia_spear_308
+  - first:
+      213: -7231973505108642513
+    second: militia_spear_309
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: militia_spear_spear_idle_0
+      rect:
+        serializedVersion: 2
+        x: 222
+        y: 81
+        width: 8
+        height: 52
+      alignment: 9
+      pivot: {x: -1.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 88b12b13e3c292641a56739cd4608680
+      internalID: 2019850174
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_idle_1
+      rect:
+        serializedVersion: 2
+        x: 232
+        y: 81
+        width: 8
+        height: 52
+      alignment: 9
+      pivot: {x: -1.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7dd3d2a9ae38083428c9a2062ee2e699
+      internalID: 366075937
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_idle_2
+      rect:
+        serializedVersion: 2
+        x: 242
+        y: 81
+        width: 8
+        height: 52
+      alignment: 9
+      pivot: {x: -1.5, y: 0.01923077}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bcffeddb75007264c966a9d03237f27f
+      internalID: -1816390921
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_ready_0
+      rect:
+        serializedVersion: 2
+        x: 856
+        y: 55
+        width: 50
+        height: 23
+      alignment: 9
+      pivot: {x: 0.18, y: -0.2173913}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c09613b1ffbfa3d4ebd1ac72ed41dbba
+      internalID: -2105703237
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_ready_1
+      rect:
+        serializedVersion: 2
+        x: 908
+        y: 55
+        width: 50
+        height: 23
+      alignment: 9
+      pivot: {x: 0.18, y: -0.17391305}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9361a2f874d3ba04abe8f5df59f46eb2
+      internalID: -363174251
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_ready_2
+      rect:
+        serializedVersion: 2
+        x: 960
+        y: 55
+        width: 50
+        height: 23
+      alignment: 9
+      pivot: {x: 0.18, y: -0.17391305}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 39347b99a75b73744879c01ed0f51746
+      internalID: 1762494660
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_walk_0
+      rect:
+        serializedVersion: 2
+        x: 109
+        y: 37
+        width: 35
+        height: 41
+      alignment: 9
+      pivot: {x: 0.08571429, y: 0.048780486}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9cc02cfdb68248d47b1d965dec4c5e76
+      internalID: 1797113715
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_walk_1
+      rect:
+        serializedVersion: 2
+        x: 293
+        y: 43
+        width: 28
+        height: 35
+      alignment: 9
+      pivot: {x: -0.14285715, y: -0.114285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8705c7eda7c9c894d8f9c88becb348d8
+      internalID: 2006065477
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_walk_2
+      rect:
+        serializedVersion: 2
+        x: 182
+        y: 40
+        width: 31
+        height: 38
+      alignment: 9
+      pivot: {x: -0.032258064, y: -0.02631579}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1c40e82cbab75f44faa75183e712a295
+      internalID: 1432386291
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_walk_3
+      rect:
+        serializedVersion: 2
+        x: 146
+        y: 37
+        width: 34
+        height: 41
+      alignment: 9
+      pivot: {x: 0.05882353, y: 0.048780486}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5d63feae6c7c72845bf76b87d06f1ff8
+      internalID: -1595102965
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_walk_4
+      rect:
+        serializedVersion: 2
+        x: 983
+        y: 91
+        width: 35
+        height: 42
+      alignment: 9
+      pivot: {x: 0.08571429, y: 0.071428575}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 65e39d39fbe1c7940a85e1b6b8eae493
+      internalID: 1361045218
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_walk_5
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 36
+        width: 35
+        height: 42
+      alignment: 9
+      pivot: {x: 0.08571429, y: 0.071428575}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f03713b0f4eb20e44b2de497d6de887c
+      internalID: -1431960731
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_die_0
+      rect:
+        serializedVersion: 2
+        x: 167
+        y: 81
+        width: 9
+        height: 52
+      alignment: 9
+      pivot: {x: -1.1111112, y: 0.057692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8bceb3df4153bc744bce9fb7bcf35f9b
+      internalID: -1630935677
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_die_1
+      rect:
+        serializedVersion: 2
+        x: 234
+        y: 17
+        width: 47
+        height: 17
+      alignment: 9
+      pivot: {x: -0.04255319, y: -0.7647059}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3b7daa88f29a5d54794982733b10c7b0
+      internalID: -2033373520
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_die_2
+      rect:
+        serializedVersion: 2
+        x: 103
+        y: 14
+        width: 46
+        height: 20
+      alignment: 9
+      pivot: {x: 0.04347826, y: -0.75}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4a83f1986ec804a409899e7941254d17
+      internalID: -1264040250
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_die_3
+      rect:
+        serializedVersion: 2
+        x: 756
+        y: 54
+        width: 45
+        height: 24
+      alignment: 9
+      pivot: {x: 0.06666667, y: -0.5416667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0bb7d88b8dd8ae84ba213648fdb47f4c
+      internalID: 128627992
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_attack_0
+      rect:
+        serializedVersion: 2
+        x: 611
+        y: 21
+        width: 53
+        height: 13
+      alignment: 9
+      pivot: {x: 0.3018868, y: -0.7692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 84b7f05efc19e4043bc8f4023ee8f5d3
+      internalID: -1111532405
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_attack_1
+      rect:
+        serializedVersion: 2
+        x: 832
+        y: 24
+        width: 55
+        height: 10
+      alignment: 9
+      pivot: {x: 0.4, y: -1.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fa192cf767559604da6c0bb98fba2a7a
+      internalID: 1920036852
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_attack_2
+      rect:
+        serializedVersion: 2
+        x: 280
+        y: 1
+        width: 53
+        height: 8
+      alignment: 9
+      pivot: {x: -0.03773585, y: -1.75}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 18513f8cf021b4043b980fab8862a4a7
+      internalID: -1730575459
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_attack_3
+      rect:
+        serializedVersion: 2
+        x: 335
+        y: 1
+        width: 53
+        height: 8
+      alignment: 9
+      pivot: {x: -0.018867925, y: -1.625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b213ea314338fb24fbeb0e0d73f85836
+      internalID: 1971501655
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_attack_4
+      rect:
+        serializedVersion: 2
+        x: 283
+        y: 18
+        width: 53
+        height: 16
+      alignment: 9
+      pivot: {x: 0.16981132, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7ddb713a33089874599f46fa1a524ab4
+      internalID: 1233344296
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_cast_0
+      rect:
+        serializedVersion: 2
+        x: 106
+        y: 81
+        width: 11
+        height: 52
+      alignment: 9
+      pivot: {x: -0.72727275, y: 0.13461539}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a7b85e734a6135b43b57ba89cf6efbb2
+      internalID: 1625779765
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_cast_1
+      rect:
+        serializedVersion: 2
+        x: 119
+        y: 81
+        width: 10
+        height: 52
+      alignment: 9
+      pivot: {x: -0.8, y: 0.115384616}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5a51f9f62b5cf784281713462098f67d
+      internalID: -213615821
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_cast_2
+      rect:
+        serializedVersion: 2
+        x: 178
+        y: 81
+        width: 9
+        height: 52
+      alignment: 9
+      pivot: {x: -1, y: 0.09615385}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 76fa8f57fc085b547a760cbaa0013c98
+      internalID: 841718253
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_cast_3
+      rect:
+        serializedVersion: 2
+        x: 489
+        y: 82
+        width: 9
+        height: 51
+      alignment: 9
+      pivot: {x: -1, y: 0.078431375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b358b8f353dd1b84ab8a5f7dd5e36eef
+      internalID: -24585403
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_cast_4
+      rect:
+        serializedVersion: 2
+        x: 533
+        y: 82
+        width: 8
+        height: 51
+      alignment: 9
+      pivot: {x: -1.125, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 584e00156bd7a864d827284a11dfd8e8
+      internalID: 1905709791
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_cast_5
+      rect:
+        serializedVersion: 2
+        x: 543
+        y: 82
+        width: 8
+        height: 51
+      alignment: 9
+      pivot: {x: -1.125, y: 0.039215688}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ea804436d4675534087b522c3a37405f
+      internalID: -1842705808
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_cast_6
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 81
+        width: 8
+        height: 52
+      alignment: 9
+      pivot: {x: -1.125, y: 0.03846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bc85f799c45dad64888afb7ed20966f7
+      internalID: 144962894
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_cast_7
+      rect:
+        serializedVersion: 2
+        x: 322
+        y: 81
+        width: 7
+        height: 52
+      alignment: 9
+      pivot: {x: -1.2857143, y: 0.01923077}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0ad5dd846cd21df4eb6dfe6ed7ab15d2
+      internalID: -1001595731
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_cast_8
+      rect:
+        serializedVersion: 2
+        x: 331
+        y: 81
+        width: 7
+        height: 52
+      alignment: 9
+      pivot: {x: -1.2857143, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1c5ee192ee2a5674a96602927ac5898f
+      internalID: -52615010
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_cast_9
+      rect:
+        serializedVersion: 2
+        x: 262
+        y: 81
+        width: 8
+        height: 52
+      alignment: 9
+      pivot: {x: -1, y: -0.01923077}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8a6fdd4b7edaa7b45b993bee4d86d45f
+      internalID: -922915254
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_cast_10
+      rect:
+        serializedVersion: 2
+        x: 633
+        y: 82
+        width: 7
+        height: 51
+      alignment: 9
+      pivot: {x: -1.1428572, y: -0.039215688}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a2266ecfb79c60848ad3d4c696bc3692
+      internalID: 260024864
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_cast_11
+      rect:
+        serializedVersion: 2
+        x: 272
+        y: 81
+        width: 8
+        height: 52
+      alignment: 9
+      pivot: {x: -0.875, y: -0.03846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9292f63d65c7c824a93a84e07da0b843
+      internalID: -380497010
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_cast_12
+      rect:
+        serializedVersion: 2
+        x: 282
+        y: 81
+        width: 8
+        height: 52
+      alignment: 9
+      pivot: {x: -0.875, y: -0.057692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d17698555fb85a641aae8b8f93f40305
+      internalID: -776520288
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_cast_13
+      rect:
+        serializedVersion: 2
+        x: 340
+        y: 81
+        width: 7
+        height: 52
+      alignment: 9
+      pivot: {x: -1, y: -0.07692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a3d806a927273834fbd8ce455d571a96
+      internalID: -247016090
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_cast_14
+      rect:
+        serializedVersion: 2
+        x: 292
+        y: 81
+        width: 8
+        height: 52
+      alignment: 9
+      pivot: {x: -0.75, y: -0.09615385}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2c25951cb1e2f26489d92521232b60d8
+      internalID: -1365630365
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_cast_15
+      rect:
+        serializedVersion: 2
+        x: 302
+        y: 81
+        width: 8
+        height: 52
+      alignment: 9
+      pivot: {x: -0.75, y: -0.115384616}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 45562e7de972e534987b6299fccb7170
+      internalID: 478761360
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_cast_16
+      rect:
+        serializedVersion: 2
+        x: 312
+        y: 81
+        width: 8
+        height: 52
+      alignment: 9
+      pivot: {x: -0.75, y: -0.13461539}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1afb1c4c96489924bafa04b105020a6b
+      internalID: -749868285
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_cast_17
+      rect:
+        serializedVersion: 2
+        x: 189
+        y: 81
+        width: 9
+        height: 52
+      alignment: 9
+      pivot: {x: -0.5555556, y: -0.13461539}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f3f076b2ea24aad4493a01c478ca98fd
+      internalID: 565305998
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_cast_18
+      rect:
+        serializedVersion: 2
+        x: 200
+        y: 81
+        width: 9
+        height: 52
+      alignment: 9
+      pivot: {x: -0.5555556, y: -0.15384616}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e6d28d4a26d1289438fdda43601ad397
+      internalID: 191809597
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_cast_19
+      rect:
+        serializedVersion: 2
+        x: 211
+        y: 81
+        width: 9
+        height: 52
+      alignment: 9
+      pivot: {x: -0.5555556, y: -0.17307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 650db5bbcd5aacf48b55c965a7e50cdf
+      internalID: -2081460544
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_cast_20
+      rect:
+        serializedVersion: 2
+        x: 131
+        y: 81
+        width: 10
+        height: 52
+      alignment: 9
+      pivot: {x: -0.4, y: -0.1923077}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a4b138617336b994481b56f77e0ea73c
+      internalID: -1442760298
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_cast_21
+      rect:
+        serializedVersion: 2
+        x: 143
+        y: 81
+        width: 10
+        height: 52
+      alignment: 9
+      pivot: {x: -0.4, y: -0.21153846}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 493ee2514e59fd74f86b48f6eadffbe7
+      internalID: 1372623501
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_cast_22
+      rect:
+        serializedVersion: 2
+        x: 453
+        y: 82
+        width: 10
+        height: 51
+      alignment: 9
+      pivot: {x: -0.4, y: -0.23529412}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 62694486695ca0848a55b538fcdddb56
+      internalID: 38298431
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_cast_23
+      rect:
+        serializedVersion: 2
+        x: 843
+        y: 84
+        width: 21
+        height: 49
+      alignment: 9
+      pivot: {x: -0.23809524, y: -0.1632653}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 531a771ce4436844cb49af248b887057
+      internalID: 241818939
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_cast_24
+      rect:
+        serializedVersion: 2
+        x: 539
+        y: 48
+        width: 47
+        height: 30
+      alignment: 9
+      pivot: {x: -0.021276595, y: -0.26666668}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e5733f6ae1febe34baf0d130d67dcc97
+      internalID: 1961768410
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_cast_25
+      rect:
+        serializedVersion: 2
+        x: 666
+        y: 50
+        width: 47
+        height: 28
+      alignment: 9
+      pivot: {x: 0, y: -0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 40e25386816449f44932db322bb08d58
+      internalID: 1602666042
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_cast_26
+      rect:
+        serializedVersion: 2
+        x: 37
+        y: 36
+        width: 34
+        height: 42
+      alignment: 9
+      pivot: {x: -0.05882353, y: -0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 436a395fcdc04004d8ee2e1546074e1e
+      internalID: 1505261941
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_cast_27
+      rect:
+        serializedVersion: 2
+        x: 945
+        y: 85
+        width: 21
+        height: 48
+      alignment: 9
+      pivot: {x: -0.1904762, y: 0.041666668}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9989e2077a124444cabcc612f22a8bc9
+      internalID: -424054031
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_thrust_0
+      rect:
+        serializedVersion: 2
+        x: 666
+        y: 22
+        width: 54
+        height: 12
+      alignment: 9
+      pivot: {x: 0.33333334, y: -0.75}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ddf29b513b522ee4ab5f3209451ee0ef
+      internalID: -2077659764
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_thrust_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 54
+        height: 9
+      alignment: 9
+      pivot: {x: 0.44444445, y: -1.1111112}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4725c986879a078459a66fc271949443
+      internalID: -1585403982
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_thrust_2
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 1
+        width: 54
+        height: 8
+      alignment: 9
+      pivot: {x: 0.46296296, y: -1.375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: df05fe5d4975b5d4b8d93c02f298d397
+      internalID: -972236331
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_thrust_3
+      rect:
+        serializedVersion: 2
+        x: 390
+        y: 1
+        width: 53
+        height: 8
+      alignment: 9
+      pivot: {x: -0.03773585, y: -1.375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9da2ab76b62bc0f459d3dbea9c9ab697
+      internalID: -2058170642
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_thrust_4
+      rect:
+        serializedVersion: 2
+        x: 638
+        y: 2
+        width: 53
+        height: 7
+      alignment: 9
+      pivot: {x: -0.018867925, y: -1.5714285}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ece6f9b6177df064db189780b497fd9a
+      internalID: 2038040165
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_thrust_5
+      rect:
+        serializedVersion: 2
+        x: 338
+        y: 18
+        width: 53
+        height: 16
+      alignment: 9
+      pivot: {x: 0.16981132, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eb4fb32f8b7ef1b468c5409e7e2fa94f
+      internalID: -176087577
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 503
+        y: 47
+        width: 34
+        height: 31
+      alignment: 9
+      pivot: {x: 0.44117647, y: -0.032258064}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6adcac049822f8040899a1c2bcd41de4
+      internalID: -841645772
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 393
+        y: 19
+        width: 53
+        height: 15
+      alignment: 9
+      pivot: {x: 0.6226415, y: -0.53333336}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 787bedb4945808e40ae45e16321495e0
+      internalID: 2069236193
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 722
+        y: 23
+        width: 53
+        height: 11
+      alignment: 9
+      pivot: {x: 0.6415094, y: -0.90909094}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 684d209d6c3b4074481a5e8f06edfc13
+      internalID: -1497020260
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 257
+        y: 42
+        width: 34
+        height: 36
+      alignment: 9
+      pivot: {x: 0.3529412, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 768bc8acf576bed48a958b92558caa0f
+      internalID: 1616440665
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 151
+        y: 15
+        width: 27
+        height: 19
+      alignment: 9
+      pivot: {x: -0.44444445, y: 0.21052632}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e1bd1736554c50d4c9c9b8706808782d
+      internalID: 1118808489
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 1
+        width: 54
+        height: 8
+      alignment: 9
+      pivot: {x: 0.018518519, y: -1.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b5ce0099fc201a941895d55e54fb2c45
+      internalID: 1768144152
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 803
+        y: 55
+        width: 51
+        height: 23
+      alignment: 9
+      pivot: {x: 0.019607844, y: -0.39130434}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 91f64ca93573e664ca9996c2c2d37dc2
+      internalID: 382961062
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 369
+        y: 46
+        width: 45
+        height: 32
+      alignment: 9
+      pivot: {x: 0.17777778, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 38c664a5747e1aa4cabab6a8ffe0ca44
+      internalID: -915110365
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shout_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 11
+        width: 50
+        height: 23
+      alignment: 9
+      pivot: {x: 0.18, y: -0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f8b51fbc83e3b424c901328933ddd85e
+      internalID: 146711284
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shout_1
+      rect:
+        serializedVersion: 2
+        x: 409
+        y: 82
+        width: 13
+        height: 51
+      alignment: 9
+      pivot: {x: -0.53846157, y: -0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8f84d725d49a9cc479e0d7497a4bfbba
+      internalID: 1703644329
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shout_2
+      rect:
+        serializedVersion: 2
+        x: 349
+        y: 81
+        width: 7
+        height: 52
+      alignment: 9
+      pivot: {x: -1.2857143, y: -0.1923077}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9c146b0d8e33f684384c8b8bffc0dbda
+      internalID: -1231011955
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shout_3
+      rect:
+        serializedVersion: 2
+        x: 60
+        y: 80
+        width: 7
+        height: 53
+      alignment: 9
+      pivot: {x: -1.2857143, y: -0.18867925}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ec0e4e59eb552c2478657c13ce642b8e
+      internalID: -564321393
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shout_4
+      rect:
+        serializedVersion: 2
+        x: 424
+        y: 82
+        width: 13
+        height: 51
+      alignment: 9
+      pivot: {x: -0.61538464, y: -0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6f72aef9cf6294940bc0be90e96c0413
+      internalID: 938487484
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_ready_0
+      rect:
+        serializedVersion: 2
+        x: 651
+        y: 83
+        width: 15
+        height: 50
+      alignment: 9
+      pivot: {x: -0.6, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c7957f81f844d21428ef74620f6126dd
+      internalID: -872221999
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_ready_1
+      rect:
+        serializedVersion: 2
+        x: 668
+        y: 83
+        width: 15
+        height: 50
+      alignment: 9
+      pivot: {x: -0.6, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1e9fc83cbc828aa4298c1d1e84199517
+      internalID: 168528388
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_ready_2
+      rect:
+        serializedVersion: 2
+        x: 685
+        y: 83
+        width: 15
+        height: 50
+      alignment: 9
+      pivot: {x: -0.6, y: 0.02}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5ae49a2e40e860e4bad9d70b2eeab95e
+      internalID: -1780373536
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_walk_0
+      rect:
+        serializedVersion: 2
+        x: 886
+        y: 84
+        width: 15
+        height: 49
+      alignment: 9
+      pivot: {x: -0.6, y: -0.020408163}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5c5adf2d13456974fbac4e2d0f12f9e8
+      internalID: 517250931
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_walk_1
+      rect:
+        serializedVersion: 2
+        x: 866
+        y: 84
+        width: 18
+        height: 49
+      alignment: 9
+      pivot: {x: -0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cc9652bae68446c488a86a2c88672639
+      internalID: 1015647634
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_walk_3
+      rect:
+        serializedVersion: 2
+        x: 903
+        y: 84
+        width: 15
+        height: 49
+      alignment: 9
+      pivot: {x: -0.6, y: -0.020408163}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 41e2f1c938d08054bb5c48edb95822ab
+      internalID: -1660480773
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_walk_4
+      rect:
+        serializedVersion: 2
+        x: 779
+        y: 83
+        width: 11
+        height: 50
+      alignment: 9
+      pivot: {x: -0.8181818, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 796150fa58eab644cb61e89b33cda2f7
+      internalID: 1657958737
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_walk_5
+      rect:
+        serializedVersion: 2
+        x: 792
+        y: 83
+        width: 11
+        height: 50
+      alignment: 9
+      pivot: {x: -0.8181818, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4ba45a25951704b4a8cafc32717b4719
+      internalID: -1694165344
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_attack_0
+      rect:
+        serializedVersion: 2
+        x: 945
+        y: 24
+        width: 28
+        height: 10
+      alignment: 9
+      pivot: {x: -0.42857143, y: -2.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8e42514e711b81a4ab4680ec3fe45096
+      internalID: 668080934
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_attack_1
+      rect:
+        serializedVersion: 2
+        x: 889
+        y: 24
+        width: 54
+        height: 10
+      alignment: 9
+      pivot: {x: 0.37037036, y: -2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 530e354ec32e2a94690d380633b36f56
+      internalID: -840386816
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_attack_2
+      rect:
+        serializedVersion: 2
+        x: 445
+        y: 1
+        width: 47
+        height: 8
+      alignment: 9
+      pivot: {x: -0.19148937, y: -2.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a567e98f578a22244a57a6abfd820455
+      internalID: -1578202036
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_attack_3
+      rect:
+        serializedVersion: 2
+        x: 494
+        y: 1
+        width: 47
+        height: 8
+      alignment: 9
+      pivot: {x: -0.17021276, y: -2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7e63f3c3e65a47b4296d3c9b38644934
+      internalID: -280775836
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_attack_4
+      rect:
+        serializedVersion: 2
+        x: 323
+        y: 45
+        width: 44
+        height: 33
+      alignment: 9
+      pivot: {x: 0.022727273, y: -0.121212125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6d7d80b0aafda404bb1d8eb023b6e7fa
+      internalID: 110883681
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_cast_0
+      rect:
+        serializedVersion: 2
+        x: 719
+        y: 83
+        width: 14
+        height: 50
+      alignment: 9
+      pivot: {x: -0.5, y: 0.12}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 039c6b9d8518dc742ac5ebb3784d7431
+      internalID: -400209115
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_cast_1
+      rect:
+        serializedVersion: 2
+        x: 751
+        y: 83
+        width: 12
+        height: 50
+      alignment: 9
+      pivot: {x: -0.6666667, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 23c690185467e5846b51cc5dcee1544c
+      internalID: 1977588573
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_cast_2
+      rect:
+        serializedVersion: 2
+        x: 765
+        y: 83
+        width: 12
+        height: 50
+      alignment: 9
+      pivot: {x: -0.6666667, y: 0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c3a32f8f24eec5848bee6b29e27135e3
+      internalID: -782479144
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_cast_3
+      rect:
+        serializedVersion: 2
+        x: 805
+        y: 83
+        width: 11
+        height: 50
+      alignment: 9
+      pivot: {x: -0.8181818, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e75a49defd23b1941b385bf63a0da7ef
+      internalID: -999430681
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_cast_4
+      rect:
+        serializedVersion: 2
+        x: 818
+        y: 83
+        width: 11
+        height: 50
+      alignment: 9
+      pivot: {x: -0.8181818, y: 0.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 01ae7a5a97f34024788d70eb47b55848
+      internalID: -1396085218
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_cast_5
+      rect:
+        serializedVersion: 2
+        x: 831
+        y: 83
+        width: 10
+        height: 50
+      alignment: 9
+      pivot: {x: -0.9, y: 0.02}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9d9dfa02d09d9564793e7cf9fd773776
+      internalID: 814291500
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_cast_6
+      rect:
+        serializedVersion: 2
+        x: 500
+        y: 82
+        width: 9
+        height: 51
+      alignment: 9
+      pivot: {x: -1.1111112, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 65f9866289b57f0459823d531837589f
+      internalID: -1003681314
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_cast_7
+      rect:
+        serializedVersion: 2
+        x: 511
+        y: 82
+        width: 9
+        height: 51
+      alignment: 9
+      pivot: {x: -1.1111112, y: -0.019607844}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 538ef923c7d331c4299e81be53b8baec
+      internalID: 1396502282
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_cast_8
+      rect:
+        serializedVersion: 2
+        x: 522
+        y: 82
+        width: 9
+        height: 51
+      alignment: 9
+      pivot: {x: -1.1111112, y: -0.039215688}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c469e5ac43f4ee04d88f01f9fec8ba68
+      internalID: -260155666
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_cast_9
+      rect:
+        serializedVersion: 2
+        x: 553
+        y: 82
+        width: 8
+        height: 51
+      alignment: 9
+      pivot: {x: -1.25, y: -0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 56a2918b2a074da46bee43613685400a
+      internalID: 1687864894
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_cast_10
+      rect:
+        serializedVersion: 2
+        x: 563
+        y: 82
+        width: 8
+        height: 51
+      alignment: 9
+      pivot: {x: -1.25, y: -0.078431375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cb0ef60e59ead684ca88c690fe203f55
+      internalID: 963927866
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_cast_11
+      rect:
+        serializedVersion: 2
+        x: 573
+        y: 82
+        width: 8
+        height: 51
+      alignment: 9
+      pivot: {x: -1.25, y: -0.09803922}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c385990553bf6c74bb9b923c85fefe93
+      internalID: 1022880798
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_cast_12
+      rect:
+        serializedVersion: 2
+        x: 583
+        y: 82
+        width: 8
+        height: 51
+      alignment: 9
+      pivot: {x: -1.25, y: -0.11764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 710058dcd92dcb648b60594c62b7a3e4
+      internalID: 1804491880
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_cast_13
+      rect:
+        serializedVersion: 2
+        x: 642
+        y: 82
+        width: 7
+        height: 51
+      alignment: 9
+      pivot: {x: -1.4285715, y: -0.13725491}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f5b187b096bdd394a889c0b475447527
+      internalID: 1094220879
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_cast_14
+      rect:
+        serializedVersion: 2
+        x: 593
+        y: 82
+        width: 8
+        height: 51
+      alignment: 9
+      pivot: {x: -1.125, y: -0.15686275}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b2e5fbf487089d642b5c092479dbbd6d
+      internalID: -1713488622
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_cast_15
+      rect:
+        serializedVersion: 2
+        x: 603
+        y: 82
+        width: 8
+        height: 51
+      alignment: 9
+      pivot: {x: -1.125, y: -0.1764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cce846e28dc1d284cbc36ca54e674d1a
+      internalID: 1530569868
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_cast_16
+      rect:
+        serializedVersion: 2
+        x: 613
+        y: 82
+        width: 8
+        height: 51
+      alignment: 9
+      pivot: {x: -1.125, y: -0.19607843}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fb7b4efa22377bf4385a486c8c3f2b02
+      internalID: 678885518
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_cast_17
+      rect:
+        serializedVersion: 2
+        x: 623
+        y: 82
+        width: 8
+        height: 51
+      alignment: 9
+      pivot: {x: -1.125, y: -0.21568628}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3aa5dcec0d1bfcc419fa4083e4078086
+      internalID: -1506898244
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_cast_18
+      rect:
+        serializedVersion: 2
+        x: 155
+        y: 81
+        width: 10
+        height: 52
+      alignment: 9
+      pivot: {x: -0.8, y: -0.21153846}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cb58b79cc009eda468ca4a2303b280dc
+      internalID: -340067202
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_cast_19
+      rect:
+        serializedVersion: 2
+        x: 465
+        y: 82
+        width: 10
+        height: 51
+      alignment: 9
+      pivot: {x: -0.8, y: -0.25490198}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a34fc0cf5ce0114479a7188901bc8c66
+      internalID: 770586684
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_cast_20
+      rect:
+        serializedVersion: 2
+        x: 477
+        y: 82
+        width: 10
+        height: 51
+      alignment: 9
+      pivot: {x: -0.8, y: -0.27450982}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 94cc923f7715f284b8d4c0c0c2886212
+      internalID: 1154735921
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_cast_21
+      rect:
+        serializedVersion: 2
+        x: 78
+        y: 81
+        width: 12
+        height: 52
+      alignment: 9
+      pivot: {x: -0.5833333, y: -0.26923078}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1a933e69e9c68164785256105f1b5a6d
+      internalID: -1373496667
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_cast_22
+      rect:
+        serializedVersion: 2
+        x: 439
+        y: 82
+        width: 12
+        height: 51
+      alignment: 9
+      pivot: {x: -0.5833333, y: -0.3137255}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 583d703d2e7812242be4e6c1129696ff
+      internalID: 205046864
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_cast_23
+      rect:
+        serializedVersion: 2
+        x: 920
+        y: 85
+        width: 23
+        height: 48
+      alignment: 9
+      pivot: {x: -0.39130434, y: -0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 10509639ee416984ea24d8c21e7e5c0f
+      internalID: 347903860
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_cast_24
+      rect:
+        serializedVersion: 2
+        x: 52
+        y: 11
+        width: 49
+        height: 23
+      alignment: 9
+      pivot: {x: -0.12244898, y: -0.6086956}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6e9b6922d1efc04458a36915e0cbb41e
+      internalID: 2114556388
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_cast_25
+      rect:
+        serializedVersion: 2
+        x: 621
+        y: 49
+        width: 43
+        height: 29
+      alignment: 9
+      pivot: {x: -0.13953489, y: -0.3448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5332d09572ef28a49afc928d045adb23
+      internalID: -1075339125
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_cast_26
+      rect:
+        serializedVersion: 2
+        x: 215
+        y: 41
+        width: 40
+        height: 37
+      alignment: 9
+      pivot: {x: -0.05, y: -0.08108108}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cf3e010ee68d39944bece178e0a54247
+      internalID: 2097654840
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_bash_0
+      rect:
+        serializedVersion: 2
+        x: 14
+        y: 80
+        width: 11
+        height: 53
+      alignment: 9
+      pivot: {x: -0.72727275, y: 0.094339624}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9e26494a6fcf30d469227b754655d1fc
+      internalID: 206803961
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_bash_1
+      rect:
+        serializedVersion: 2
+        x: 40
+        y: 80
+        width: 8
+        height: 53
+      alignment: 9
+      pivot: {x: -0.875, y: 0.094339624}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7d2e9f485163d0e44acb789ff75c4f74
+      internalID: -1993409115
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_bash_2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 80
+        width: 12
+        height: 53
+      alignment: 9
+      pivot: {x: -0.33333334, y: 0.03773585}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 512b2047112d0de438f2e7a6a3d9a9e6
+      internalID: 1894702237
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_bash_3
+      rect:
+        serializedVersion: 2
+        x: 27
+        y: 80
+        width: 11
+        height: 53
+      alignment: 9
+      pivot: {x: -0.45454547, y: 0.03773585}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6ef46c8d3364b2b4d94866f3a59d2868
+      internalID: 14806222
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_bash_4
+      rect:
+        serializedVersion: 2
+        x: 92
+        y: 81
+        width: 12
+        height: 52
+      alignment: 9
+      pivot: {x: -0.8333333, y: 0.07692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5fc14cb895d46fd41953a4ecaffb2348
+      internalID: 127050303
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_thrust_0
+      rect:
+        serializedVersion: 2
+        x: 555
+        y: 21
+        width: 54
+        height: 13
+      alignment: 9
+      pivot: {x: 0.2777778, y: -1.1538461}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6d55d29c21e442f428a76e9b54dc5d49
+      internalID: -676001533
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_thrust_1
+      rect:
+        serializedVersion: 2
+        x: 56
+        y: 0
+        width: 54
+        height: 9
+      alignment: 9
+      pivot: {x: 0.4074074, y: -2.1111112}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 01921e7cf684a624ab138f1a9ee456f1
+      internalID: 1767482012
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_thrust_2
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 1
+        width: 54
+        height: 8
+      alignment: 9
+      pivot: {x: 0.44444445, y: -2.375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4030505b1aa6256498b4fae2c0b3a893
+      internalID: -1934517324
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_thrust_3
+      rect:
+        serializedVersion: 2
+        x: 543
+        y: 1
+        width: 46
+        height: 8
+      alignment: 9
+      pivot: {x: -0.2173913, y: -1.625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1c611804f080ed141a3cd4f1f839378d
+      internalID: -499112272
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_thrust_4
+      rect:
+        serializedVersion: 2
+        x: 591
+        y: 1
+        width: 45
+        height: 8
+      alignment: 9
+      pivot: {x: -0.22222222, y: -1.625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 53938eac48d10bf46852be0b2e5855e8
+      internalID: 500723113
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_thrust_5
+      rect:
+        serializedVersion: 2
+        x: 416
+        y: 46
+        width: 45
+        height: 32
+      alignment: 9
+      pivot: {x: 0.022222223, y: -0.15625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4699e60800a4b904ebc2547c3be156d4
+      internalID: 633845697
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 715
+        y: 52
+        width: 39
+        height: 26
+      alignment: 9
+      pivot: {x: 0.41025642, y: -0.15384616}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8b36f97974324254199e0bbe4e7397e0
+      internalID: 2146432126
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 20
+        width: 53
+        height: 14
+      alignment: 9
+      pivot: {x: 0.5471698, y: -0.71428573}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4adc01d32d190204799bfb8fb0f052f1
+      internalID: 1352360206
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 777
+        y: 23
+        width: 53
+        height: 11
+      alignment: 9
+      pivot: {x: 0.5660377, y: -1.0909091}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 350fb87f1b1e94447a267cd0ffbcd850
+      internalID: -2109434198
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 463
+        y: 46
+        width: 38
+        height: 32
+      alignment: 9
+      pivot: {x: 0.34210527, y: 0.1875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e60e107365070034486c62518a924f34
+      internalID: -942617636
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 588
+        y: 48
+        width: 31
+        height: 30
+      alignment: 9
+      pivot: {x: -0.2580645, y: 0.23333333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 013fc5b16c79e8749989b606be5352b8
+      internalID: -1922941264
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 503
+        y: 20
+        width: 50
+        height: 14
+      alignment: 9
+      pivot: {x: -0.1, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 25b7a0b3e1ecff542875339d01f1522f
+      internalID: 633846526
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 180
+        y: 16
+        width: 52
+        height: 18
+      alignment: 9
+      pivot: {x: -0.07692308, y: -0.7222222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e502e1c9f868fd2499e1b93c499cbb23
+      internalID: 665455912
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 73
+        y: 36
+        width: 34
+        height: 42
+      alignment: 9
+      pivot: {x: -0.0882353, y: -0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c87ace0f3f637dc438e91008c927359f
+      internalID: -1970435780
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_shout_0
+      rect:
+        serializedVersion: 2
+        x: 702
+        y: 83
+        width: 15
+        height: 50
+      alignment: 9
+      pivot: {x: -0.6, y: 0.02}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 129fce7b1125807428bc28b3612b65a1
+      internalID: 380916256
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_shout_1
+      rect:
+        serializedVersion: 2
+        x: 358
+        y: 82
+        width: 15
+        height: 51
+      alignment: 9
+      pivot: {x: -0.6666667, y: -0.1764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e587df7c6ad113347984094d7719bcf3
+      internalID: 92961276
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_shout_2
+      rect:
+        serializedVersion: 2
+        x: 50
+        y: 80
+        width: 8
+        height: 53
+      alignment: 9
+      pivot: {x: -1.5, y: -0.28301886}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9d260782f6c566e4fa3c9d976c63789c
+      internalID: -608112465
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_shout_3
+      rect:
+        serializedVersion: 2
+        x: 69
+        y: 80
+        width: 7
+        height: 53
+      alignment: 9
+      pivot: {x: -1.7142857, y: -0.28301886}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fef49bf5b8258d64088daedf9519840e
+      internalID: 647114417
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_shout_4
+      rect:
+        serializedVersion: 2
+        x: 375
+        y: 82
+        width: 15
+        height: 51
+      alignment: 9
+      pivot: {x: -0.73333335, y: -0.1764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 162816641fb9ce44cb2b8bfeccd248c7
+      internalID: 230411228
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_block_0
+      rect:
+        serializedVersion: 2
+        x: 392
+        y: 82
+        width: 15
+        height: 51
+      alignment: 9
+      pivot: {x: -0.6666667, y: 0.019607844}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4b2796c5dd902ab4a82c4d818334870c
+      internalID: 458273883
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_block_1
+      rect:
+        serializedVersion: 2
+        x: 968
+        y: 86
+        width: 13
+        height: 47
+      alignment: 9
+      pivot: {x: -0.61538464, y: -0.04255319}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 885bf1778c7453c47ac19566f902590f
+      internalID: -125743292
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_spear_spear_shield_block_2
+      rect:
+        serializedVersion: 2
+        x: 735
+        y: 83
+        width: 14
+        height: 50
+      alignment: 9
+      pivot: {x: -0.64285713, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 62f424f7545d840499b6982580f86ada
+      internalID: -2121235658
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 99aa80107a5efd441b57e947a1312eb1
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      militia_spear_spear_attack_0: -1111532405
+      militia_spear_spear_attack_1: 1920036852
+      militia_spear_spear_attack_2: -1730575459
+      militia_spear_spear_attack_3: 1971501655
+      militia_spear_spear_attack_4: 1233344296
+      militia_spear_spear_cast_0: 1625779765
+      militia_spear_spear_cast_1: -213615821
+      militia_spear_spear_cast_10: 260024864
+      militia_spear_spear_cast_11: -380497010
+      militia_spear_spear_cast_12: -776520288
+      militia_spear_spear_cast_13: -247016090
+      militia_spear_spear_cast_14: -1365630365
+      militia_spear_spear_cast_15: 478761360
+      militia_spear_spear_cast_16: -749868285
+      militia_spear_spear_cast_17: 565305998
+      militia_spear_spear_cast_18: 191809597
+      militia_spear_spear_cast_19: -2081460544
+      militia_spear_spear_cast_2: 841718253
+      militia_spear_spear_cast_20: -1442760298
+      militia_spear_spear_cast_21: 1372623501
+      militia_spear_spear_cast_22: 38298431
+      militia_spear_spear_cast_23: 241818939
+      militia_spear_spear_cast_24: 1961768410
+      militia_spear_spear_cast_25: 1602666042
+      militia_spear_spear_cast_26: 1505261941
+      militia_spear_spear_cast_27: -424054031
+      militia_spear_spear_cast_3: -24585403
+      militia_spear_spear_cast_4: 1905709791
+      militia_spear_spear_cast_5: -1842705808
+      militia_spear_spear_cast_6: 144962894
+      militia_spear_spear_cast_7: -1001595731
+      militia_spear_spear_cast_8: -52615010
+      militia_spear_spear_cast_9: -922915254
+      militia_spear_spear_die_0: -1630935677
+      militia_spear_spear_die_1: -2033373520
+      militia_spear_spear_die_2: -1264040250
+      militia_spear_spear_die_3: 128627992
+      militia_spear_spear_idle_0: 2019850174
+      militia_spear_spear_idle_1: 366075937
+      militia_spear_spear_idle_2: -1816390921
+      militia_spear_spear_ready_0: -2105703237
+      militia_spear_spear_ready_1: -363174251
+      militia_spear_spear_ready_2: 1762494660
+      militia_spear_spear_shield_attack_0: 668080934
+      militia_spear_spear_shield_attack_1: -840386816
+      militia_spear_spear_shield_attack_2: -1578202036
+      militia_spear_spear_shield_attack_3: -280775836
+      militia_spear_spear_shield_attack_4: 110883681
+      militia_spear_spear_shield_bash_0: 206803961
+      militia_spear_spear_shield_bash_1: -1993409115
+      militia_spear_spear_shield_bash_2: 1894702237
+      militia_spear_spear_shield_bash_3: 14806222
+      militia_spear_spear_shield_bash_4: 127050303
+      militia_spear_spear_shield_block_0: 458273883
+      militia_spear_spear_shield_block_1: -125743292
+      militia_spear_spear_shield_block_2: -2121235658
+      militia_spear_spear_shield_cast_0: -400209115
+      militia_spear_spear_shield_cast_1: 1977588573
+      militia_spear_spear_shield_cast_10: 963927866
+      militia_spear_spear_shield_cast_11: 1022880798
+      militia_spear_spear_shield_cast_12: 1804491880
+      militia_spear_spear_shield_cast_13: 1094220879
+      militia_spear_spear_shield_cast_14: -1713488622
+      militia_spear_spear_shield_cast_15: 1530569868
+      militia_spear_spear_shield_cast_16: 678885518
+      militia_spear_spear_shield_cast_17: -1506898244
+      militia_spear_spear_shield_cast_18: -340067202
+      militia_spear_spear_shield_cast_19: 770586684
+      militia_spear_spear_shield_cast_2: -782479144
+      militia_spear_spear_shield_cast_20: 1154735921
+      militia_spear_spear_shield_cast_21: -1373496667
+      militia_spear_spear_shield_cast_22: 205046864
+      militia_spear_spear_shield_cast_23: 347903860
+      militia_spear_spear_shield_cast_24: 2114556388
+      militia_spear_spear_shield_cast_25: -1075339125
+      militia_spear_spear_shield_cast_26: 2097654840
+      militia_spear_spear_shield_cast_3: -999430681
+      militia_spear_spear_shield_cast_4: -1396085218
+      militia_spear_spear_shield_cast_5: 814291500
+      militia_spear_spear_shield_cast_6: -1003681314
+      militia_spear_spear_shield_cast_7: 1396502282
+      militia_spear_spear_shield_cast_8: -260155666
+      militia_spear_spear_shield_cast_9: 1687864894
+      militia_spear_spear_shield_ready_0: -872221999
+      militia_spear_spear_shield_ready_1: 168528388
+      militia_spear_spear_shield_ready_2: -1780373536
+      militia_spear_spear_shield_shout_0: 380916256
+      militia_spear_spear_shield_shout_1: 92961276
+      militia_spear_spear_shield_shout_2: -608112465
+      militia_spear_spear_shield_shout_3: 647114417
+      militia_spear_spear_shield_shout_4: 230411228
+      militia_spear_spear_shield_sweep_0: 2146432126
+      militia_spear_spear_shield_sweep_1: 1352360206
+      militia_spear_spear_shield_sweep_2: -2109434198
+      militia_spear_spear_shield_sweep_3: -942617636
+      militia_spear_spear_shield_sweep_4: -1922941264
+      militia_spear_spear_shield_sweep_5: 633846526
+      militia_spear_spear_shield_sweep_6: 665455912
+      militia_spear_spear_shield_sweep_7: -1970435780
+      militia_spear_spear_shield_thrust_0: -676001533
+      militia_spear_spear_shield_thrust_1: 1767482012
+      militia_spear_spear_shield_thrust_2: -1934517324
+      militia_spear_spear_shield_thrust_3: -499112272
+      militia_spear_spear_shield_thrust_4: 500723113
+      militia_spear_spear_shield_thrust_5: 633845697
+      militia_spear_spear_shield_walk_0: 517250931
+      militia_spear_spear_shield_walk_1: 1015647634
+      militia_spear_spear_shield_walk_3: -1660480773
+      militia_spear_spear_shield_walk_4: 1657958737
+      militia_spear_spear_shield_walk_5: -1694165344
+      militia_spear_spear_shout_0: 146711284
+      militia_spear_spear_shout_1: 1703644329
+      militia_spear_spear_shout_2: -1231011955
+      militia_spear_spear_shout_3: -564321393
+      militia_spear_spear_shout_4: 938487484
+      militia_spear_spear_sweep_0: -841645772
+      militia_spear_spear_sweep_1: 2069236193
+      militia_spear_spear_sweep_2: -1497020260
+      militia_spear_spear_sweep_3: 1616440665
+      militia_spear_spear_sweep_4: 1118808489
+      militia_spear_spear_sweep_5: 1768144152
+      militia_spear_spear_sweep_6: 382961062
+      militia_spear_spear_sweep_7: -915110365
+      militia_spear_spear_thrust_0: -2077659764
+      militia_spear_spear_thrust_1: -1585403982
+      militia_spear_spear_thrust_2: -972236331
+      militia_spear_spear_thrust_3: -2058170642
+      militia_spear_spear_thrust_4: 2038040165
+      militia_spear_spear_thrust_5: -176087577
+      militia_spear_spear_walk_0: 1797113715
+      militia_spear_spear_walk_1: 2006065477
+      militia_spear_spear_walk_2: 1432386291
+      militia_spear_spear_walk_3: -1595102965
+      militia_spear_spear_walk_4: 1361045218
+      militia_spear_spear_walk_5: -1431960731
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

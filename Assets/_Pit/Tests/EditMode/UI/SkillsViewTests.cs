@@ -136,6 +136,25 @@ namespace Pit.Tests.UI
             Assert.That(_stage.Parts.Drag.IsOn, Is.False);
         }
 
+        /// <summary>A passive the class starts with stands on the Passive tab from the hire, and is nothing to learn.</summary>
+        [Test]
+        public void StartingPassive_OnPassiveTab()
+        {
+            _stage.Dispose();
+            var content = new TestContent().Create();
+            content.Classes.Find(c => c.Key == "warrior").Skills.Add("dual_wield");
+            _stage = new InventoryStage(content: content);
+            var view = Open();
+
+            Assert.That(view.ActiveGrid.Skills, Is.EqualTo(new[] { Id("battle_cry") }));
+            ShowTab(view, SkillTab.Passive);
+
+            Assert.That(ShownHeaders(view.PassiveGrid), Is.EqualTo(new[] { "Weapon" }));
+            Assert.That(view.PassiveGrid.Skills, Is.EqualTo(new[] { Id("dual_wield") }));
+            ShowTab(view, SkillTab.Learn);
+            Assert.That(Names(view), Has.No.Member("Dual wield"));
+        }
+
         [Test]
         public void LearnTab_OnlyNotKnownLearnable_RowsWithNeedsAndLearn()
         {

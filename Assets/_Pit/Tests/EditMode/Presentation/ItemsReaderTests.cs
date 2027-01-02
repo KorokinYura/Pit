@@ -191,6 +191,30 @@ namespace Pit.Tests.Presentation
             Assert.That(reader.Snapshot.Value.IsOffHandBlocked, Is.True);
         }
 
+        /// <summary>
+        /// The off hand is blocked by a weapon that leaves no room for a shield: a great axe for anyone, a spear only for who
+        /// has no right to a shield beside it. The rights are read with the hands.
+        /// </summary>
+        [Test]
+        public void OffHandBlocked_UnlessAShieldMayStandThere([Values] bool mayHoldBoth, [Values(TestContent.Spear, "great_axe")] string weapon)
+        {
+            using var stage = new InventoryStage(content: new TestContent().CreateWithGuardian());
+            var sim = stage.Sim;
+            if (mayHoldBoth)
+            {
+                sim.EntityManager.GetBuffer<KnownSkill>(stage.Hero).Add(new KnownSkill { SkillId = new ContentId(TestContent.SpearAndShield), Level = 1 });
+            }
+
+            sim.Equip(stage.Hero, weapon, 0);
+            using var contents = sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            var reader = new ItemsReader(sim.World, stage.Panel.Roster, contents, stage.Hero);
+            stage.Refresh();
+            reader.Read();
+            var items = reader.Snapshot.Value;
+            Assert.That(items.IsOffHandBlocked, Is.EqualTo(!mayHoldBoth || weapon != TestContent.Spear));
+            Assert.That(items.HandRights, Is.EqualTo(new HandRights { ShieldBeside = mayHoldBoth ? WeaponType.Spear : WeaponType.None }));
+        }
+
         /// <summary>A walk that lacked one of the character's buffers stays owed: it is done once the buffer is back, without a tick.</summary>
         [Test]
         public void BufferBack_NoNewTick_Reads()

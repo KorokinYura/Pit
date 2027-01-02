@@ -12,10 +12,12 @@ namespace Pit.Sim.Content
     internal sealed class SetContentBuilder
     {
         private readonly ContentKeys _keys;
+        private readonly BlockContentChecks _blocks;
 
-        public SetContentBuilder(ContentKeys keys)
+        public SetContentBuilder(ContentKeys keys, BlockContentChecks blocks)
         {
             _keys = keys;
+            _blocks = blocks;
         }
 
         /// <summary>
@@ -114,6 +116,7 @@ namespace Pit.Sim.Content
                         throw new ArgumentOutOfRangeException(nameof(definitions), $"Set '{definition.Key}' has a step of {step.Pieces} pieces without modifiers.");
                     }
 
+                    _blocks.RejectBadModifiers(step.Modifiers, $"Set '{definition.Key}'");
                     previous = step.Pieces;
                     steps[s].Pieces = step.Pieces;
                     var modifiers = builder.Allocate(ref steps[s].Modifiers, step.Modifiers.Count);

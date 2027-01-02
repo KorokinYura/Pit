@@ -15,8 +15,8 @@ namespace Pit.Sim.Stats
     }
 
     /// <summary>
-    /// Stats after modifiers; what every rules system reads. MaxHp, both attacks and both defenses are in hundredths of a point
-    /// (StatRules.Point), the others as StatType says.
+    /// Stats after modifiers; what every rules system reads. MaxHp, both attacks, both defenses and BlockDefense are in
+    /// hundredths of a point (StatRules.Point), the others as StatType says.
     /// </summary>
     public struct FinalStats : IComponentData
     {

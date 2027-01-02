@@ -520,8 +520,8 @@ TextureImporter:
       name: iron_sword_one_handed_idle_0
       rect:
         serializedVersion: 2
-        x: 259
-        y: 17
+        x: 323
+        y: 18
         width: 25
         height: 15
       alignment: 9
@@ -542,8 +542,8 @@ TextureImporter:
       name: iron_sword_one_handed_idle_1
       rect:
         serializedVersion: 2
-        x: 286
-        y: 17
+        x: 350
+        y: 18
         width: 25
         height: 15
       alignment: 9
@@ -564,8 +564,8 @@ TextureImporter:
       name: iron_sword_one_handed_idle_2
       rect:
         serializedVersion: 2
-        x: 367
-        y: 17
+        x: 431
+        y: 18
         width: 24
         height: 15
       alignment: 9
@@ -587,7 +587,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 745
-        y: 40
+        y: 41
         width: 18
         height: 21
       alignment: 9
@@ -609,7 +609,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 610
-        y: 39
+        y: 40
         width: 18
         height: 22
       alignment: 9
@@ -631,7 +631,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 765
-        y: 40
+        y: 41
         width: 18
         height: 21
       alignment: 9
@@ -653,7 +653,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 630
-        y: 39
+        y: 40
         width: 18
         height: 22
       alignment: 9
@@ -675,7 +675,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 724
-        y: 40
+        y: 41
         width: 19
         height: 21
       alignment: 9
@@ -697,7 +697,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 670
-        y: 39
+        y: 40
         width: 16
         height: 22
       alignment: 9
@@ -719,7 +719,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 688
-        y: 39
+        y: 40
         width: 16
         height: 22
       alignment: 9
@@ -740,8 +740,8 @@ TextureImporter:
       name: iron_sword_one_handed_die_0
       rect:
         serializedVersion: 2
-        x: 393
-        y: 17
+        x: 457
+        y: 18
         width: 24
         height: 15
       alignment: 9
@@ -762,8 +762,8 @@ TextureImporter:
       name: iron_sword_one_handed_die_1
       rect:
         serializedVersion: 2
-        x: 615
-        y: 19
+        x: 679
+        y: 20
         width: 26
         height: 13
       alignment: 9
@@ -784,8 +784,8 @@ TextureImporter:
       name: iron_sword_one_handed_die_2
       rect:
         serializedVersion: 2
-        x: 643
-        y: 19
+        x: 707
+        y: 20
         width: 26
         height: 13
       alignment: 9
@@ -806,8 +806,8 @@ TextureImporter:
       name: iron_sword_one_handed_die_3
       rect:
         serializedVersion: 2
-        x: 494
-        y: 18
+        x: 558
+        y: 19
         width: 25
         height: 14
       alignment: 9
@@ -829,7 +829,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 575
-        y: 37
+        y: 38
         width: 12
         height: 24
       alignment: 9
@@ -851,7 +851,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 58
-        y: 35
+        y: 36
         width: 13
         height: 26
       alignment: 9
@@ -872,7 +872,7 @@ TextureImporter:
       name: iron_sword_one_handed_attack_2
       rect:
         serializedVersion: 2
-        x: 28
+        x: 84
         y: 0
         width: 25
         height: 12
@@ -894,8 +894,8 @@ TextureImporter:
       name: iron_sword_one_handed_attack_3
       rect:
         serializedVersion: 2
-        x: 141
-        y: 16
+        x: 205
+        y: 17
         width: 23
         height: 16
       alignment: 9
@@ -916,8 +916,8 @@ TextureImporter:
       name: iron_sword_one_handed_attack_4
       rect:
         serializedVersion: 2
-        x: 521
-        y: 18
+        x: 585
+        y: 19
         width: 25
         height: 14
       alignment: 9
@@ -939,7 +939,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 292
-        y: 36
+        y: 37
         width: 13
         height: 25
       alignment: 9
@@ -961,7 +961,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 307
-        y: 36
+        y: 37
         width: 13
         height: 25
       alignment: 9
@@ -983,7 +983,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 322
-        y: 36
+        y: 37
         width: 13
         height: 25
       alignment: 9
@@ -1005,7 +1005,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 337
-        y: 36
+        y: 37
         width: 13
         height: 25
       alignment: 9
@@ -1027,7 +1027,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 352
-        y: 36
+        y: 37
         width: 13
         height: 25
       alignment: 9
@@ -1049,7 +1049,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 367
-        y: 36
+        y: 37
         width: 13
         height: 25
       alignment: 9
@@ -1070,7 +1070,7 @@ TextureImporter:
       name: iron_sword_one_handed_sweep_0
       rect:
         serializedVersion: 2
-        x: 55
+        x: 111
         y: 0
         width: 24
         height: 12
@@ -1092,8 +1092,8 @@ TextureImporter:
       name: iron_sword_one_handed_sweep_1
       rect:
         serializedVersion: 2
-        x: 869
-        y: 20
+        x: 933
+        y: 21
         width: 26
         height: 12
       alignment: 9
@@ -1114,8 +1114,8 @@ TextureImporter:
       name: iron_sword_one_handed_sweep_2
       rect:
         serializedVersion: 2
-        x: 897
-        y: 20
+        x: 961
+        y: 21
         width: 26
         height: 12
       alignment: 9
@@ -1136,8 +1136,8 @@ TextureImporter:
       name: iron_sword_one_handed_sweep_3
       rect:
         serializedVersion: 2
-        x: 47
-        y: 15
+        x: 111
+        y: 16
         width: 19
         height: 17
       alignment: 9
@@ -1158,8 +1158,8 @@ TextureImporter:
       name: iron_sword_one_handed_sweep_4
       rect:
         serializedVersion: 2
-        x: 166
-        y: 16
+        x: 230
+        y: 17
         width: 20
         height: 16
       alignment: 9
@@ -1180,8 +1180,8 @@ TextureImporter:
       name: iron_sword_one_handed_sweep_5
       rect:
         serializedVersion: 2
-        x: 753
-        y: 20
+        x: 817
+        y: 21
         width: 27
         height: 12
       alignment: 9
@@ -1202,8 +1202,8 @@ TextureImporter:
       name: iron_sword_one_handed_sweep_6
       rect:
         serializedVersion: 2
-        x: 925
-        y: 20
+        x: 989
+        y: 21
         width: 26
         height: 12
       alignment: 9
@@ -1224,8 +1224,8 @@ TextureImporter:
       name: iron_sword_one_handed_sweep_7
       rect:
         serializedVersion: 2
-        x: 0
-        y: 14
+        x: 64
+        y: 15
         width: 21
         height: 18
       alignment: 9
@@ -1246,7 +1246,7 @@ TextureImporter:
       name: iron_sword_one_handed_spin_0
       rect:
         serializedVersion: 2
-        x: 81
+        x: 137
         y: 0
         width: 24
         height: 12
@@ -1268,7 +1268,7 @@ TextureImporter:
       name: iron_sword_one_handed_spin_1
       rect:
         serializedVersion: 2
-        x: 132
+        x: 188
         y: 0
         width: 20
         height: 12
@@ -1290,8 +1290,8 @@ TextureImporter:
       name: iron_sword_one_handed_spin_2
       rect:
         serializedVersion: 2
-        x: 601
-        y: 18
+        x: 665
+        y: 19
         width: 12
         height: 14
       alignment: 9
@@ -1312,7 +1312,7 @@ TextureImporter:
       name: iron_sword_one_handed_spin_3
       rect:
         serializedVersion: 2
-        x: 154
+        x: 210
         y: 0
         width: 19
         height: 12
@@ -1334,7 +1334,7 @@ TextureImporter:
       name: iron_sword_one_handed_spin_4
       rect:
         serializedVersion: 2
-        x: 206
+        x: 262
         y: 0
         width: 7
         height: 12
@@ -1356,8 +1356,8 @@ TextureImporter:
       name: iron_sword_one_handed_spin_5
       rect:
         serializedVersion: 2
-        x: 953
-        y: 20
+        x: 0
+        y: 0
         width: 26
         height: 12
       alignment: 9
@@ -1378,7 +1378,7 @@ TextureImporter:
       name: iron_sword_one_handed_spin_6
       rect:
         serializedVersion: 2
-        x: 215
+        x: 271
         y: 1
         width: 27
         height: 11
@@ -1401,7 +1401,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 202
-        y: 35
+        y: 36
         width: 12
         height: 26
       alignment: 9
@@ -1423,7 +1423,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 260
-        y: 36
+        y: 37
         width: 14
         height: 25
       alignment: 9
@@ -1444,8 +1444,8 @@ TextureImporter:
       name: iron_sword_one_handed_heavy_2
       rect:
         serializedVersion: 2
-        x: 805
-        y: 41
+        x: 864
+        y: 42
         width: 21
         height: 20
       alignment: 9
@@ -1466,8 +1466,8 @@ TextureImporter:
       name: iron_sword_one_handed_heavy_3
       rect:
         serializedVersion: 2
-        x: 782
-        y: 20
+        x: 846
+        y: 21
         width: 27
         height: 12
       alignment: 9
@@ -1488,8 +1488,8 @@ TextureImporter:
       name: iron_sword_one_handed_heavy_4
       rect:
         serializedVersion: 2
-        x: 726
-        y: 19
+        x: 790
+        y: 20
         width: 25
         height: 13
       alignment: 9
@@ -1510,8 +1510,8 @@ TextureImporter:
       name: iron_sword_one_handed_heavy_5
       rect:
         serializedVersion: 2
-        x: 419
-        y: 17
+        x: 483
+        y: 18
         width: 24
         height: 15
       alignment: 9
@@ -1533,7 +1533,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 559
-        y: 37
+        y: 38
         width: 14
         height: 24
       alignment: 9
@@ -1554,8 +1554,8 @@ TextureImporter:
       name: iron_sword_one_handed_double_5
       rect:
         serializedVersion: 2
-        x: 981
-        y: 20
+        x: 28
+        y: 0
         width: 26
         height: 12
       alignment: 9
@@ -1577,7 +1577,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 541
-        y: 37
+        y: 38
         width: 16
         height: 24
       alignment: 9
@@ -1598,8 +1598,8 @@ TextureImporter:
       name: iron_sword_one_handed_double_7
       rect:
         serializedVersion: 2
-        x: 960
-        y: 42
+        x: 0
+        y: 14
         width: 20
         height: 19
       alignment: 9
@@ -1621,7 +1621,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 650
-        y: 39
+        y: 40
         width: 18
         height: 22
       alignment: 9
@@ -1643,7 +1643,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 34
+        y: 35
         width: 12
         height: 27
       alignment: 9
@@ -1665,7 +1665,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 14
-        y: 34
+        y: 35
         width: 12
         height: 27
       alignment: 9
@@ -1687,7 +1687,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 28
-        y: 34
+        y: 35
         width: 12
         height: 27
       alignment: 9
@@ -1709,7 +1709,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 513
-        y: 36
+        y: 37
         width: 12
         height: 25
       alignment: 9
@@ -1730,8 +1730,8 @@ TextureImporter:
       name: iron_sword_dual_idle_0
       rect:
         serializedVersion: 2
-        x: 203
-        y: 17
+        x: 267
+        y: 18
         width: 26
         height: 15
       alignment: 9
@@ -1752,8 +1752,8 @@ TextureImporter:
       name: iron_sword_dual_idle_1
       rect:
         serializedVersion: 2
-        x: 548
-        y: 18
+        x: 612
+        y: 19
         width: 25
         height: 14
       alignment: 9
@@ -1774,8 +1774,8 @@ TextureImporter:
       name: iron_sword_dual_idle_2
       rect:
         serializedVersion: 2
-        x: 231
-        y: 17
+        x: 295
+        y: 18
         width: 26
         height: 15
       alignment: 9
@@ -1796,8 +1796,8 @@ TextureImporter:
       name: iron_sword_dual_ready_0
       rect:
         serializedVersion: 2
-        x: 828
-        y: 41
+        x: 887
+        y: 42
         width: 19
         height: 20
       alignment: 9
@@ -1818,8 +1818,8 @@ TextureImporter:
       name: iron_sword_dual_ready_1
       rect:
         serializedVersion: 2
-        x: 982
-        y: 42
+        x: 22
+        y: 14
         width: 19
         height: 19
       alignment: 9
@@ -1840,8 +1840,8 @@ TextureImporter:
       name: iron_sword_dual_ready_2
       rect:
         serializedVersion: 2
-        x: 849
-        y: 41
+        x: 908
+        y: 42
         width: 19
         height: 20
       alignment: 9
@@ -1862,8 +1862,8 @@ TextureImporter:
       name: iron_sword_dual_walk_0
       rect:
         serializedVersion: 2
-        x: 870
-        y: 41
+        x: 929
+        y: 42
         width: 19
         height: 20
       alignment: 9
@@ -1884,8 +1884,8 @@ TextureImporter:
       name: iron_sword_dual_walk_1
       rect:
         serializedVersion: 2
-        x: 914
-        y: 42
+        x: 973
+        y: 43
         width: 21
         height: 19
       alignment: 9
@@ -1906,8 +1906,8 @@ TextureImporter:
       name: iron_sword_dual_walk_4
       rect:
         serializedVersion: 2
-        x: 785
-        y: 40
+        x: 825
+        y: 41
         width: 18
         height: 21
       alignment: 9
@@ -1928,8 +1928,8 @@ TextureImporter:
       name: iron_sword_dual_die_0
       rect:
         serializedVersion: 2
-        x: 313
-        y: 17
+        x: 377
+        y: 18
         width: 25
         height: 15
       alignment: 9
@@ -1951,7 +1951,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 216
-        y: 35
+        y: 36
         width: 12
         height: 26
       alignment: 9
@@ -1972,8 +1972,8 @@ TextureImporter:
       name: iron_sword_dual_attack_1
       rect:
         serializedVersion: 2
-        x: 811
-        y: 20
+        x: 875
+        y: 21
         width: 27
         height: 12
       alignment: 9
@@ -1994,8 +1994,8 @@ TextureImporter:
       name: iron_sword_dual_attack_2
       rect:
         serializedVersion: 2
-        x: 340
-        y: 17
+        x: 404
+        y: 18
         width: 25
         height: 15
       alignment: 9
@@ -2016,8 +2016,8 @@ TextureImporter:
       name: iron_sword_dual_attack_3
       rect:
         serializedVersion: 2
-        x: 575
-        y: 18
+        x: 639
+        y: 19
         width: 24
         height: 14
       alignment: 9
@@ -2038,8 +2038,8 @@ TextureImporter:
       name: iron_sword_dual_attack_4
       rect:
         serializedVersion: 2
-        x: 115
-        y: 16
+        x: 179
+        y: 17
         width: 24
         height: 16
       alignment: 9
@@ -2060,8 +2060,8 @@ TextureImporter:
       name: iron_sword_dual_attack_5
       rect:
         serializedVersion: 2
-        x: 68
-        y: 15
+        x: 132
+        y: 16
         width: 19
         height: 17
       alignment: 9
@@ -2082,8 +2082,8 @@ TextureImporter:
       name: iron_sword_dual_attack_6
       rect:
         serializedVersion: 2
-        x: 937
-        y: 42
+        x: 996
+        y: 43
         width: 21
         height: 19
       alignment: 9
@@ -2104,7 +2104,7 @@ TextureImporter:
       name: iron_sword_dual_spin_0
       rect:
         serializedVersion: 2
-        x: 107
+        x: 163
         y: 0
         width: 23
         height: 12
@@ -2126,8 +2126,8 @@ TextureImporter:
       name: iron_sword_dual_spin_1
       rect:
         serializedVersion: 2
-        x: 445
-        y: 17
+        x: 509
+        y: 18
         width: 19
         height: 15
       alignment: 9
@@ -2148,8 +2148,8 @@ TextureImporter:
       name: iron_sword_dual_spin_2
       rect:
         serializedVersion: 2
-        x: 188
-        y: 16
+        x: 252
+        y: 17
         width: 13
         height: 16
       alignment: 9
@@ -2170,7 +2170,7 @@ TextureImporter:
       name: iron_sword_dual_spin_3
       rect:
         serializedVersion: 2
-        x: 175
+        x: 231
         y: 0
         width: 19
         height: 12
@@ -2192,7 +2192,7 @@ TextureImporter:
       name: iron_sword_dual_spin_4
       rect:
         serializedVersion: 2
-        x: 196
+        x: 252
         y: 0
         width: 8
         height: 12
@@ -2214,7 +2214,7 @@ TextureImporter:
       name: iron_sword_dual_spin_5
       rect:
         serializedVersion: 2
-        x: 244
+        x: 300
         y: 1
         width: 26
         height: 11
@@ -2236,8 +2236,8 @@ TextureImporter:
       name: iron_sword_dual_spin_6
       rect:
         serializedVersion: 2
-        x: 671
-        y: 19
+        x: 735
+        y: 20
         width: 26
         height: 13
       alignment: 9
@@ -2259,7 +2259,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 527
-        y: 36
+        y: 37
         width: 12
         height: 25
       alignment: 9
@@ -2281,7 +2281,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 230
-        y: 35
+        y: 36
         width: 12
         height: 26
       alignment: 9
@@ -2303,7 +2303,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 42
-        y: 35
+        y: 36
         width: 14
         height: 26
       alignment: 9
@@ -2324,8 +2324,8 @@ TextureImporter:
       name: iron_sword_dual_heavy_3
       rect:
         serializedVersion: 2
-        x: 840
-        y: 20
+        x: 904
+        y: 21
         width: 27
         height: 12
       alignment: 9
@@ -2346,8 +2346,8 @@ TextureImporter:
       name: iron_sword_dual_heavy_4
       rect:
         serializedVersion: 2
-        x: 466
-        y: 18
+        x: 530
+        y: 19
         width: 26
         height: 14
       alignment: 9
@@ -2368,8 +2368,8 @@ TextureImporter:
       name: iron_sword_dual_heavy_5
       rect:
         serializedVersion: 2
-        x: 23
-        y: 15
+        x: 87
+        y: 16
         width: 22
         height: 17
       alignment: 9
@@ -2390,8 +2390,8 @@ TextureImporter:
       name: iron_sword_dual_shout_0
       rect:
         serializedVersion: 2
-        x: 1003
-        y: 42
+        x: 43
+        y: 14
         width: 19
         height: 19
       alignment: 9
@@ -2412,7 +2412,7 @@ TextureImporter:
       name: iron_sword_dual_double_0
       rect:
         serializedVersion: 2
-        x: 0
+        x: 56
         y: 0
         width: 26
         height: 12
@@ -2435,7 +2435,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 589
-        y: 39
+        y: 40
         width: 19
         height: 22
       alignment: 9
@@ -2457,7 +2457,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 442
-        y: 36
+        y: 37
         width: 13
         height: 25
       alignment: 9
@@ -2479,7 +2479,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 276
-        y: 36
+        y: 37
         width: 14
         height: 25
       alignment: 9
@@ -2501,7 +2501,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 706
-        y: 39
+        y: 40
         width: 16
         height: 22
       alignment: 9
@@ -2523,7 +2523,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 382
-        y: 36
+        y: 37
         width: 13
         height: 25
       alignment: 9
@@ -2545,7 +2545,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 397
-        y: 36
+        y: 37
         width: 13
         height: 25
       alignment: 9
@@ -2567,7 +2567,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 73
-        y: 35
+        y: 36
         width: 13
         height: 26
       alignment: 9
@@ -2589,7 +2589,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 88
-        y: 35
+        y: 36
         width: 13
         height: 26
       alignment: 9
@@ -2611,7 +2611,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 412
-        y: 36
+        y: 37
         width: 13
         height: 25
       alignment: 9
@@ -2633,7 +2633,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 427
-        y: 36
+        y: 37
         width: 13
         height: 25
       alignment: 9
@@ -2655,7 +2655,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 103
-        y: 35
+        y: 36
         width: 13
         height: 26
       alignment: 9
@@ -2677,7 +2677,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 118
-        y: 35
+        y: 36
         width: 12
         height: 26
       alignment: 9
@@ -2699,7 +2699,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 132
-        y: 35
+        y: 36
         width: 12
         height: 26
       alignment: 9
@@ -2721,7 +2721,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 457
-        y: 36
+        y: 37
         width: 12
         height: 25
       alignment: 9
@@ -2743,7 +2743,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 471
-        y: 36
+        y: 37
         width: 12
         height: 25
       alignment: 9
@@ -2765,7 +2765,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 146
-        y: 35
+        y: 36
         width: 12
         height: 26
       alignment: 9
@@ -2787,7 +2787,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 160
-        y: 35
+        y: 36
         width: 12
         height: 26
       alignment: 9
@@ -2809,7 +2809,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 485
-        y: 36
+        y: 37
         width: 12
         height: 25
       alignment: 9
@@ -2831,7 +2831,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 499
-        y: 36
+        y: 37
         width: 12
         height: 25
       alignment: 9
@@ -2853,7 +2853,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 174
-        y: 35
+        y: 36
         width: 12
         height: 26
       alignment: 9
@@ -2875,7 +2875,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 188
-        y: 35
+        y: 36
         width: 12
         height: 26
       alignment: 9
@@ -2897,7 +2897,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 244
-        y: 36
+        y: 37
         width: 14
         height: 25
       alignment: 9
@@ -2918,8 +2918,8 @@ TextureImporter:
       name: iron_sword_one_handed_cast_24
       rect:
         serializedVersion: 2
-        x: 699
-        y: 19
+        x: 763
+        y: 20
         width: 25
         height: 13
       alignment: 9
@@ -2940,8 +2940,8 @@ TextureImporter:
       name: iron_sword_one_handed_cast_25
       rect:
         serializedVersion: 2
-        x: 89
-        y: 16
+        x: 153
+        y: 17
         width: 24
         height: 16
       alignment: 9
@@ -2962,8 +2962,8 @@ TextureImporter:
       name: iron_sword_one_handed_cast_26
       rect:
         serializedVersion: 2
-        x: 891
-        y: 42
+        x: 950
+        y: 43
         width: 21
         height: 19
       alignment: 9
@@ -2976,6 +2976,72 @@ TextureImporter:
       bones: []
       spriteID: 9e32fded994cac14cb7abc7abf177a47
       internalID: 1675610011
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_one_handed_block_0
+      rect:
+        serializedVersion: 2
+        x: 785
+        y: 41
+        width: 18
+        height: 21
+      alignment: 9
+      pivot: {x: -0.6111111, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7a5be559a8dbc9346a22403ad599aa7c
+      internalID: 1363055106
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_one_handed_block_1
+      rect:
+        serializedVersion: 2
+        x: 845
+        y: 41
+        width: 17
+        height: 21
+      alignment: 9
+      pivot: {x: -0.47058824, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 188d5b48b889c884f804553dffb871ad
+      internalID: -2110999502
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_one_handed_block_2
+      rect:
+        serializedVersion: 2
+        x: 805
+        y: 41
+        width: 18
+        height: 21
+      alignment: 9
+      pivot: {x: -0.5, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 001aec1d2ab2f8946892e04406e2ee5f
+      internalID: -1066619412
       vertices: []
       indices: 
       edges: []
@@ -3035,6 +3101,9 @@ TextureImporter:
       iron_sword_one_handed_attack_2: 1151860628
       iron_sword_one_handed_attack_3: 402954502
       iron_sword_one_handed_attack_4: 1333983153
+      iron_sword_one_handed_block_0: 1363055106
+      iron_sword_one_handed_block_1: -2110999502
+      iron_sword_one_handed_block_2: -1066619412
       iron_sword_one_handed_cast_0: -519255825
       iron_sword_one_handed_cast_1: 1368684009
       iron_sword_one_handed_cast_10: 1054789037

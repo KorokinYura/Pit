@@ -389,22 +389,22 @@ namespace Pit.Save.Load
                 equipment[slot.Slot] = new EquipmentSlot { Kind = layout.KindAt(slot.Slot), ItemId = stack.ItemId, Instance = stack.Instance, IsLocked = stack.IsLocked };
             }
 
-            FreeOffHand(equipment, layout, record.Name, MayDualWield(knownSkills));
+            FreeOffHand(equipment, layout, record.Name, RightsOf(knownSkills));
         }
 
         /// <summary>
         /// The hands as EquipmentFit.AreHandsValid has them, else the off hand's item goes to the stash (not the bag,
-        /// which may be full): content may have made a weapon two-handed since the save, and a weapon in the off hand
-        /// needs a known dual-wield skill.
+        /// which may be full): content may have made a weapon two-handed since the save, and a shield beside one and a
+        /// weapon in the off hand each need a known skill that allows it.
         /// </summary>
-        private void FreeOffHand(DynamicBuffer<EquipmentSlot> equipment, EquipmentLayout layout, string characterName, bool mayDualWield)
+        private void FreeOffHand(DynamicBuffer<EquipmentSlot> equipment, EquipmentLayout layout, string characterName, in HandRights rights)
         {
             int mainHand = SlotOfKind(layout, EquipmentSlotKind.MainHand);
             int offHand = SlotOfKind(layout, EquipmentSlotKind.OffHand);
             var fit = default(EquipmentFit);
             var mainType = TypeOf(equipment[mainHand].ItemId);
             var offType = TypeOf(equipment[offHand].ItemId);
-            if (fit.AreHandsValid(mainType, offType, mayDualWield))
+            if (fit.AreHandsValid(mainType, WeaponOf(equipment[mainHand].ItemId), offType, rights))
             {
                 return;
             }
@@ -424,19 +424,23 @@ namespace Pit.Save.Load
             return item < 0 ? EquipmentType.None : _content.Value.Items[item].Equipment;
         }
 
-        /// <summary>Whether a known skill allows dual wielding (EquipmentFit.AllowsDualWield).</summary>
-        private bool MayDualWield(HashSet<int> knownSkills)
+        /// <summary>None for an empty slot.</summary>
+        private WeaponType WeaponOf(ContentId itemId)
         {
-            var fit = default(EquipmentFit);
+            int item = itemId.IsNone ? -1 : _content.Value.FindItem(itemId);
+            return item < 0 ? WeaponType.None : _content.Value.Items[item].Weapon;
+        }
+
+        /// <summary>What the known skills, each one of the content's, allow the hands.</summary>
+        private HandRights RightsOf(HashSet<int> knownSkills)
+        {
+            var rights = default(HandRights);
             foreach (int skillId in knownSkills)
             {
-                if (fit.AllowsDualWield(ref _content.Value, new ContentId(skillId)))
-                {
-                    return true;
-                }
+                rights = rights.With(ref _content.Value.Skills[_content.Value.FindSkill(new ContentId(skillId))]);
             }
 
-            return false;
+            return rights;
         }
 
         private int SlotOfKind(EquipmentLayout layout, EquipmentSlotKind kind)

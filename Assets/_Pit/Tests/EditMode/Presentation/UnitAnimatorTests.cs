@@ -1100,6 +1100,243 @@ namespace Pit.Tests.Presentation
             Assert.That(() => { _animator.Animate(view, _now + 5f); }, Is.Not.AllocatingGCMemory());
         }
 
+        /// <summary>From its first frame whatever the view's phase, each frame on the body and the gear, then back to what it stood in.</summary>
+        [Test]
+        public void Block_PlaysOnce_ThenStandsAsBefore([Values] bool isReady)
+        {
+            var look = CreateBlockLook();
+            var view = CreateView(look, index: 1);
+            var shield = _rig.CreateGearFor(look);
+            Wear(view, (UnitLayer.OffHand, shield));
+            if (isReady)
+            {
+                Swing(view, "slash", 0.1f);
+                _now += 2f;
+            }
+
+            FrameAt(view, 0f);
+            var standing = isReady ? UnitClip.Ready : UnitClip.Idle;
+            Assert.That(view.Clip, Is.EqualTo(standing), "precondition");
+
+            _animator.Block(view, _now);
+
+            Assert.That((view.Clip, view.Body.sprite), Is.EqualTo((UnitClip.Block, look.Block.Frames[0])), "shown at once");
+            float frame = 1f / look.Block.FramesPerSecond;
+            for (int i = 0; i < look.Block.Frames.Length; i++)
+            {
+                AssertShows(view, (i + 0.5f) * frame, UnitClip.Block, look.Block, shield.Block, UnitLayer.OffHand);
+                Assert.That(view.Frame, Is.EqualTo(i));
+            }
+
+            AssertShows(view, (look.Block.Frames.Length + 0.1f) * frame, standing, isReady ? look.Ready : look.Idle, isReady ? shield.Ready : shield.Idle, UnitLayer.OffHand);
+        }
+
+        [Test]
+        public void BlockAgain_StartsAnew()
+        {
+            var look = CreateBlockLook();
+            var view = CreateView(look);
+            _animator.Block(view, _now);
+            float late = (look.Block.Frames.Length - 0.5f) / look.Block.FramesPerSecond;
+            Assert.That(FrameAt(view, late), Is.EqualTo(look.Block.Frames.Length - 1), "precondition");
+
+            _animator.Block(view, _now + late);
+
+            Assert.That((view.Clip, view.Frame), Is.EqualTo((UnitClip.Block, 0)));
+        }
+
+        /// <summary>A swing and its tail, a walk and a fall go on.</summary>
+        [Test]
+        public void Block_OnlyWhileItStands([Values(UnitClip.Swing, UnitClip.Walk, UnitClip.Die)] UnitClip clip, [Values(0.1f, 0.45f)] float seconds)
+        {
+            var view = CreateView(CreateBlockLook());
+            switch (clip)
+            {
+                case UnitClip.Swing:
+                    Swing(view, "slash", 0.4f);
+                    break;
+                case UnitClip.Walk:
+                    Move(view, new Vector2(0.2f, -0.1f));
+                    break;
+                default:
+                    _animator.Fall(view, _now);
+                    break;
+            }
+
+            int frame = FrameAt(view, seconds);
+            Assert.That(view.Clip, Is.EqualTo(clip), "precondition");
+
+            _animator.Block(view, _now + seconds);
+
+            Assert.That((view.Clip, FrameAt(view, seconds)), Is.EqualTo((clip, frame)));
+        }
+
+        /// <summary>At once, not as a swing that holds up to its impact.</summary>
+        [Test]
+        public void Move_PastTheThreshold_CutsTheBlockOff()
+        {
+            var view = CreateView(CreateBlockLook());
+            _animator.Block(view, _now);
+
+            Move(view, new Vector2(-0.2f, -0.1f));
+
+            Assert.That((view.Clip, view.Facing), Is.EqualTo((UnitClip.Walk, Facing.Left)));
+        }
+
+        [Test]
+        public void SwingOrFall_CutsTheBlockOff([Values] bool isSwing)
+        {
+            var view = CreateView(CreateBlockLook());
+            _animator.Block(view, _now);
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Block), "precondition");
+
+            if (isSwing)
+            {
+                Swing(view, "slash", 0.4f);
+            }
+            else
+            {
+                _animator.Fall(view, _now);
+            }
+
+            Assert.That((view.Clip, FrameAt(view, 0f)), Is.EqualTo((isSwing ? UnitClip.Swing : UnitClip.Die, 0)));
+        }
+
+        /// <summary>A jostle below the threshold, or none at all.</summary>
+        [Test]
+        public void Move_BelowTheThreshold_KeepsTheBlock([Values(0f, -0.9f)] float share)
+        {
+            var view = CreateView(CreateBlockLook());
+            _animator.Block(view, _now);
+
+            Move(view, new Vector2(share * _rig.Config.MoveThreshold, 0f));
+
+            Assert.That((view.Clip, view.Facing, FrameAt(view, 0f)), Is.EqualTo((UnitClip.Block, Facing.Right, 1)), "a tick on, at 12 frames a second");
+        }
+
+        [Test]
+        public void Freeze_HoldsTheBlock_ThenItPlaysOn()
+        {
+            var look = CreateBlockLook();
+            var view = CreateView(look);
+            _animator.Block(view, _now);
+            float frame = 1f / look.Block.FramesPerSecond;
+
+            _animator.Freeze(view, true, _now + 1.5f * frame);
+            Assert.That((FrameAt(view, 1.5f * frame), FrameAt(view, 9f)), Is.EqualTo((1, 1)), "held");
+            _animator.Freeze(view, false, _now + 10f);
+
+            Assert.That((FrameAt(view, 10f), FrameAt(view, 10f + frame)), Is.EqualTo((1, 2)));
+            FrameAt(view, 10f + (2f * frame));
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Idle));
+        }
+
+        /// <summary>The tick that stuns it may bring a blocked hit too: it stands still.</summary>
+        [Test]
+        public void Block_WhileFrozen_Stands()
+        {
+            var view = CreateView(CreateBlockLook());
+            int frame = FrameAt(view, 0f);
+            _animator.Freeze(view, true, _now);
+
+            _animator.Block(view, _now);
+
+            Assert.That((view.Clip, FrameAt(view, 0.1f)), Is.EqualTo((UnitClip.Idle, frame)));
+        }
+
+        /// <summary>The body, or any one piece it shows, without the clip: the whole figure stands on.</summary>
+        [Test]
+        public void BlockMissing_WholeFigureStands([Values] bool isBodysMissing)
+        {
+            var look = CreateBlockLook();
+            var armor = _rig.CreateGearFor(look);
+            var helmet = _rig.CreateGearFor(look);
+            if (isBodysMissing)
+            {
+                look.Block = new SpriteClip();
+            }
+            else
+            {
+                helmet.Block = new SpriteClip();
+            }
+
+            var view = CreateView(look);
+            Wear(view, (UnitLayer.Armor, armor), (UnitLayer.Helmet, helmet));
+
+            _animator.Block(view, _now);
+
+            AssertShows(view, 0.1f, UnitClip.Idle, look.Idle, armor.Idle);
+            Assert.That(helmet.Idle.Frames, Has.Member(view.Renderers[(int)UnitLayer.Helmet].sprite));
+        }
+
+        /// <summary>A piece without the clip put on in the middle of the move ends it.</summary>
+        [Test]
+        public void GearWithoutBlockPutOnInIt_WholeFigureStands()
+        {
+            var look = CreateBlockLook();
+            var view = CreateView(look);
+            _animator.Block(view, _now);
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Block), "precondition");
+            var armor = _rig.CreateGearFor(look);
+            armor.Block = new SpriteClip();
+
+            Wear(view, (UnitLayer.Armor, armor));
+
+            AssertShows(view, 0.1f, UnitClip.Idle, look.Idle, armor.Idle);
+        }
+
+        /// <summary>Several blocked hits in one tick start one move: what the first one drew is not written again.</summary>
+        [Test]
+        public void BlockTwiceAtOnce_DrawnOnce()
+        {
+            var view = CreateView(CreateBlockLook());
+            _animator.Block(view, _now);
+            Assert.That((view.Clip, view.Frame), Is.EqualTo((UnitClip.Block, 0)), "precondition");
+            view.Body.sprite = null;
+
+            _animator.Block(view, _now);
+
+            Assert.That(view.Body.sprite == null, Is.True);
+        }
+
+        [Test]
+        public void Block_AllocatesNothing()
+        {
+            var look = CreateBlockLook();
+            var view = CreateView(look);
+            Wear(view, (UnitLayer.Armor, _rig.CreateGearFor(look)));
+
+            Assert.That(() => { _animator.Block(view, _now); }, Is.Not.AllocatingGCMemory());
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Block), "precondition");
+            Assert.That(() => { _animator.Move(view, Vector2.zero, ScreenTile, _now + 0.1f); }, Is.Not.AllocatingGCMemory());
+            Assert.That(() => { _animator.Animate(view, _now + 5f); }, Is.Not.AllocatingGCMemory());
+        }
+
+        /// <summary>A unit at a fifth of the speed: both thresholds are a fifth, and so is the walk's rate; it stands at the clip's own.</summary>
+        [Test]
+        public void SlowPace_ThresholdsAndWalkScale()
+        {
+            const float pace = 0.2f;
+            var view = CreateView(0);
+            float start = _rig.Config.MoveThreshold * pace;
+            float stop = _rig.Config.StopThreshold * pace;
+
+            MoveAt(-start * 0.9f);
+            Assert.That((view.Clip, view.Facing), Is.EqualTo((UnitClip.Idle, Facing.Right)));
+            MoveAt(-start * 1.1f);
+            Assert.That((view.Clip, view.Facing, view.ClipSpeed), Is.EqualTo((UnitClip.Walk, Facing.Left, pace)));
+            MoveAt(-stop * 1.1f);
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Walk));
+            MoveAt(-stop * 0.9f);
+            Assert.That((view.Clip, view.ClipSpeed), Is.EqualTo((UnitClip.Idle, 1f)));
+
+            void MoveAt(float right)
+            {
+                _now += 0.1f;
+                _animator.Move(view, new Vector2(right, 0f), ScreenTile, _now, pace);
+            }
+        }
+
         /// <summary>A view styled for the fallback look and begun for an entity index at the current time.</summary>
         private UnitView CreateView(int index)
         {
@@ -1122,6 +1359,14 @@ namespace Pit.Tests.Presentation
         {
             var look = _rig.CreateCastingLook();
             look.Ready = _rig.CreateClip(3);
+            return look;
+        }
+
+        /// <summary>A body that holds a shield: a fight stance and the shield's move, at the shipped rate.</summary>
+        private BodyLook CreateBlockLook()
+        {
+            var look = CreateReadyLook();
+            look.Block = _rig.CreateClip(3, 12f);
             return look;
         }
 

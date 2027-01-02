@@ -1,0 +1,4208 @@
+fileFormatVersion: 2
+guid: c558846851355d041affbd65a898d2af
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 8354391806299790201
+    second: greywatch_spear_0
+  - first:
+      213: 3445888676494108573
+    second: greywatch_spear_1
+  - first:
+      213: 561161014933545285
+    second: greywatch_spear_2
+  - first:
+      213: 3537690858675850563
+    second: greywatch_spear_3
+  - first:
+      213: 1402671862335185245
+    second: greywatch_spear_4
+  - first:
+      213: -7634634210115605214
+    second: greywatch_spear_5
+  - first:
+      213: 1913751767790712642
+    second: greywatch_spear_6
+  - first:
+      213: 5984804693783619332
+    second: greywatch_spear_7
+  - first:
+      213: 2167468784093477301
+    second: greywatch_spear_8
+  - first:
+      213: -1683898374592181939
+    second: greywatch_spear_9
+  - first:
+      213: 4095552752768524230
+    second: greywatch_spear_10
+  - first:
+      213: -7437997786958878772
+    second: greywatch_spear_11
+  - first:
+      213: -8330291394804307939
+    second: greywatch_spear_12
+  - first:
+      213: -6899805095837842161
+    second: greywatch_spear_13
+  - first:
+      213: 7072824244667535649
+    second: greywatch_spear_14
+  - first:
+      213: 9221069187853418203
+    second: greywatch_spear_15
+  - first:
+      213: -8547152727610137954
+    second: greywatch_spear_16
+  - first:
+      213: -5293248435835834533
+    second: greywatch_spear_17
+  - first:
+      213: 4916644182619507814
+    second: greywatch_spear_18
+  - first:
+      213: 858703491323607285
+    second: greywatch_spear_19
+  - first:
+      213: -552561865365734622
+    second: greywatch_spear_20
+  - first:
+      213: -8241734648605881670
+    second: greywatch_spear_21
+  - first:
+      213: -6554488413398821410
+    second: greywatch_spear_22
+  - first:
+      213: -5346340273377987443
+    second: greywatch_spear_23
+  - first:
+      213: 1249139207441264341
+    second: greywatch_spear_24
+  - first:
+      213: -7524079605558985496
+    second: greywatch_spear_25
+  - first:
+      213: 8486806942838892829
+    second: greywatch_spear_26
+  - first:
+      213: 1851668968476564228
+    second: greywatch_spear_27
+  - first:
+      213: -3934971712419793432
+    second: greywatch_spear_28
+  - first:
+      213: -7767426424764176317
+    second: greywatch_spear_29
+  - first:
+      213: -8645436158796326501
+    second: greywatch_spear_30
+  - first:
+      213: 1251932572360379517
+    second: greywatch_spear_31
+  - first:
+      213: 6853835350146199180
+    second: greywatch_spear_32
+  - first:
+      213: -8600044327117024207
+    second: greywatch_spear_33
+  - first:
+      213: 8058327002168084133
+    second: greywatch_spear_34
+  - first:
+      213: 5059914801074077571
+    second: greywatch_spear_35
+  - first:
+      213: -7818025503398301509
+    second: greywatch_spear_36
+  - first:
+      213: -6151591543090579471
+    second: greywatch_spear_37
+  - first:
+      213: 1271308388094126736
+    second: greywatch_spear_38
+  - first:
+      213: -3096035274975435137
+    second: greywatch_spear_39
+  - first:
+      213: -96804541872059981
+    second: greywatch_spear_40
+  - first:
+      213: 7116919786050128675
+    second: greywatch_spear_41
+  - first:
+      213: -4158725038597467425
+    second: greywatch_spear_42
+  - first:
+      213: -5986878857763522260
+    second: greywatch_spear_43
+  - first:
+      213: 7498123896313051224
+    second: greywatch_spear_44
+  - first:
+      213: -5834932435939381581
+    second: greywatch_spear_45
+  - first:
+      213: -2414884201368374970
+    second: greywatch_spear_46
+  - first:
+      213: 5495801657496127706
+    second: greywatch_spear_47
+  - first:
+      213: -5615245894860593491
+    second: greywatch_spear_48
+  - first:
+      213: -6189023525095066872
+    second: greywatch_spear_49
+  - first:
+      213: 7006427900674253838
+    second: greywatch_spear_50
+  - first:
+      213: -6757475873088592262
+    second: greywatch_spear_51
+  - first:
+      213: -5743126251384312840
+    second: greywatch_spear_52
+  - first:
+      213: 2781354967188034536
+    second: greywatch_spear_53
+  - first:
+      213: -3886743006436840416
+    second: greywatch_spear_54
+  - first:
+      213: -5375459427511616937
+    second: greywatch_spear_55
+  - first:
+      213: -6271739233301855610
+    second: greywatch_spear_56
+  - first:
+      213: -3059358939214062570
+    second: greywatch_spear_57
+  - first:
+      213: -5412790041260073129
+    second: greywatch_spear_58
+  - first:
+      213: 3027817087003945152
+    second: greywatch_spear_59
+  - first:
+      213: 5874273066927377046
+    second: greywatch_spear_60
+  - first:
+      213: -7201465536875414160
+    second: greywatch_spear_61
+  - first:
+      213: -2804542076751349626
+    second: greywatch_spear_62
+  - first:
+      213: -1557188275513900331
+    second: greywatch_spear_63
+  - first:
+      213: -8826775669096406300
+    second: greywatch_spear_64
+  - first:
+      213: 4529878736380391985
+    second: greywatch_spear_65
+  - first:
+      213: 2993965431034488898
+    second: greywatch_spear_66
+  - first:
+      213: -1458274302514721473
+    second: greywatch_spear_67
+  - first:
+      213: -2036528223301800700
+    second: greywatch_spear_68
+  - first:
+      213: 6681369847186213428
+    second: greywatch_spear_69
+  - first:
+      213: 8532282386661574744
+    second: greywatch_spear_70
+  - first:
+      213: -1136351836729030678
+    second: greywatch_spear_71
+  - first:
+      213: 4728324966285276574
+    second: greywatch_spear_72
+  - first:
+      213: 8161886956321121562
+    second: greywatch_spear_73
+  - first:
+      213: 6185785095495618683
+    second: greywatch_spear_74
+  - first:
+      213: -945071290206259961
+    second: greywatch_spear_75
+  - first:
+      213: -5418824282640443996
+    second: greywatch_spear_76
+  - first:
+      213: -6818164923286425040
+    second: greywatch_spear_77
+  - first:
+      213: -1660592039164515885
+    second: greywatch_spear_78
+  - first:
+      213: 3196737551113834761
+    second: greywatch_spear_79
+  - first:
+      213: 2415698554403166436
+    second: greywatch_spear_80
+  - first:
+      213: -8834901369502541940
+    second: greywatch_spear_81
+  - first:
+      213: -4202480201589126371
+    second: greywatch_spear_82
+  - first:
+      213: -6533118866728590981
+    second: greywatch_spear_83
+  - first:
+      213: 2017862764030856496
+    second: greywatch_spear_84
+  - first:
+      213: -3361448885939654647
+    second: greywatch_spear_85
+  - first:
+      213: 3546693055604274786
+    second: greywatch_spear_86
+  - first:
+      213: -3691168908872794413
+    second: greywatch_spear_87
+  - first:
+      213: -5921728362578359668
+    second: greywatch_spear_88
+  - first:
+      213: 6319430208114794854
+    second: greywatch_spear_89
+  - first:
+      213: -6183902576441496085
+    second: greywatch_spear_90
+  - first:
+      213: 3875786531633186980
+    second: greywatch_spear_91
+  - first:
+      213: -3835092430915014025
+    second: greywatch_spear_92
+  - first:
+      213: -2856472094800838922
+    second: greywatch_spear_93
+  - first:
+      213: -4604513574606574498
+    second: greywatch_spear_94
+  - first:
+      213: 1553875887742061200
+    second: greywatch_spear_95
+  - first:
+      213: -2138199751292050237
+    second: greywatch_spear_96
+  - first:
+      213: 5261061905415211583
+    second: greywatch_spear_97
+  - first:
+      213: 6069318953271061835
+    second: greywatch_spear_98
+  - first:
+      213: 3153747609614953944
+    second: greywatch_spear_99
+  - first:
+      213: 865119729412164378
+    second: greywatch_spear_100
+  - first:
+      213: -2641238766181618350
+    second: greywatch_spear_101
+  - first:
+      213: 938794773405498469
+    second: greywatch_spear_102
+  - first:
+      213: -632369721971368291
+    second: greywatch_spear_103
+  - first:
+      213: 3092134656644917237
+    second: greywatch_spear_104
+  - first:
+      213: -5387657224653070115
+    second: greywatch_spear_105
+  - first:
+      213: -2424769263228012827
+    second: greywatch_spear_106
+  - first:
+      213: 5679282793834691780
+    second: greywatch_spear_107
+  - first:
+      213: -9025367150521407960
+    second: greywatch_spear_108
+  - first:
+      213: 5752715172863758779
+    second: greywatch_spear_109
+  - first:
+      213: 3805957491251958955
+    second: greywatch_spear_110
+  - first:
+      213: -6648329638783397822
+    second: greywatch_spear_111
+  - first:
+      213: 3320860882322098576
+    second: greywatch_spear_112
+  - first:
+      213: 8279290185040548193
+    second: greywatch_spear_113
+  - first:
+      213: 2651950953043813906
+    second: greywatch_spear_114
+  - first:
+      213: -8029816146871698244
+    second: greywatch_spear_115
+  - first:
+      213: -3476074534148067813
+    second: greywatch_spear_116
+  - first:
+      213: 6613547640088546052
+    second: greywatch_spear_117
+  - first:
+      213: 3043698055977680978
+    second: greywatch_spear_118
+  - first:
+      213: -2480581786582424837
+    second: greywatch_spear_119
+  - first:
+      213: -5348858765537495153
+    second: greywatch_spear_120
+  - first:
+      213: -5929636035746137072
+    second: greywatch_spear_121
+  - first:
+      213: 4317566539221601454
+    second: greywatch_spear_122
+  - first:
+      213: 466826121590775559
+    second: greywatch_spear_123
+  - first:
+      213: -606730930774305558
+    second: greywatch_spear_124
+  - first:
+      213: 8070667982192247633
+    second: greywatch_spear_125
+  - first:
+      213: -2103867032835041639
+    second: greywatch_spear_126
+  - first:
+      213: -6706339416004318292
+    second: greywatch_spear_127
+  - first:
+      213: -2088473515950155385
+    second: greywatch_spear_128
+  - first:
+      213: 5086034599314096673
+    second: greywatch_spear_129
+  - first:
+      213: -7214137482582246643
+    second: greywatch_spear_130
+  - first:
+      213: 1122121147428196612
+    second: greywatch_spear_131
+  - first:
+      213: 8959400027047084146
+    second: greywatch_spear_132
+  - first:
+      213: -7392678688978952311
+    second: greywatch_spear_133
+  - first:
+      213: 6103542139169262188
+    second: greywatch_spear_134
+  - first:
+      213: -3401645846292236274
+    second: greywatch_spear_135
+  - first:
+      213: -5154519668686614778
+    second: greywatch_spear_136
+  - first:
+      213: 6574269039440202913
+    second: greywatch_spear_137
+  - first:
+      213: -3614518019442264139
+    second: greywatch_spear_138
+  - first:
+      213: -5847789125670277848
+    second: greywatch_spear_139
+  - first:
+      213: 5600145031768831760
+    second: greywatch_spear_140
+  - first:
+      213: 1598439730239995492
+    second: greywatch_spear_141
+  - first:
+      213: -6057045606243971224
+    second: greywatch_spear_142
+  - first:
+      213: 4020042691758437695
+    second: greywatch_spear_143
+  - first:
+      213: 5306607879298399619
+    second: greywatch_spear_144
+  - first:
+      213: -8080673914745572537
+    second: greywatch_spear_145
+  - first:
+      213: -573368883217096914
+    second: greywatch_spear_146
+  - first:
+      213: 8948010711123177631
+    second: greywatch_spear_147
+  - first:
+      213: 4245877327323864616
+    second: greywatch_spear_148
+  - first:
+      213: 5492929834142219150
+    second: greywatch_spear_149
+  - first:
+      213: 3242148891054023744
+    second: greywatch_spear_150
+  - first:
+      213: 5755377491657147447
+    second: greywatch_spear_151
+  - first:
+      213: 3319820230309129476
+    second: greywatch_spear_152
+  - first:
+      213: 5603319155617240186
+    second: greywatch_spear_153
+  - first:
+      213: -2324453564775410628
+    second: greywatch_spear_154
+  - first:
+      213: 3292974728071291114
+    second: greywatch_spear_155
+  - first:
+      213: 8050864186835332978
+    second: greywatch_spear_156
+  - first:
+      213: -6975936032097635190
+    second: greywatch_spear_157
+  - first:
+      213: 8609493609780278209
+    second: greywatch_spear_158
+  - first:
+      213: 7499258052181339015
+    second: greywatch_spear_159
+  - first:
+      213: 3478290818377190075
+    second: greywatch_spear_160
+  - first:
+      213: -826489978641130852
+    second: greywatch_spear_161
+  - first:
+      213: -4879216346526407327
+    second: greywatch_spear_162
+  - first:
+      213: 8421532504300107981
+    second: greywatch_spear_163
+  - first:
+      213: -4742986337920372180
+    second: greywatch_spear_164
+  - first:
+      213: 8044985336836014383
+    second: greywatch_spear_165
+  - first:
+      213: 7444057892098591240
+    second: greywatch_spear_166
+  - first:
+      213: -6719021663363162
+    second: greywatch_spear_167
+  - first:
+      213: -3833065129653533833
+    second: greywatch_spear_168
+  - first:
+      213: 3382000663070819123
+    second: greywatch_spear_169
+  - first:
+      213: -8821733212056293906
+    second: greywatch_spear_170
+  - first:
+      213: 941528451787882178
+    second: greywatch_spear_171
+  - first:
+      213: -7703206330721825176
+    second: greywatch_spear_172
+  - first:
+      213: 4064028482037607962
+    second: greywatch_spear_173
+  - first:
+      213: -8700263678248959509
+    second: greywatch_spear_174
+  - first:
+      213: 7933643234987742274
+    second: greywatch_spear_175
+  - first:
+      213: -3227859268171061975
+    second: greywatch_spear_176
+  - first:
+      213: 8511180259673164796
+    second: greywatch_spear_177
+  - first:
+      213: 4378988130188035107
+    second: greywatch_spear_178
+  - first:
+      213: -6309480769648419537
+    second: greywatch_spear_179
+  - first:
+      213: -3723492357298240018
+    second: greywatch_spear_180
+  - first:
+      213: 3807895187666528019
+    second: greywatch_spear_181
+  - first:
+      213: -5435483755510725600
+    second: greywatch_spear_182
+  - first:
+      213: -637444054494259005
+    second: greywatch_spear_183
+  - first:
+      213: 193128501098313591
+    second: greywatch_spear_184
+  - first:
+      213: -619296651230463937
+    second: greywatch_spear_185
+  - first:
+      213: 5379831071550445089
+    second: greywatch_spear_186
+  - first:
+      213: -1858173364227031320
+    second: greywatch_spear_187
+  - first:
+      213: -8914647990272539641
+    second: greywatch_spear_188
+  - first:
+      213: -2854202112505867262
+    second: greywatch_spear_189
+  - first:
+      213: -2058423174607918963
+    second: greywatch_spear_190
+  - first:
+      213: 6117136997604303514
+    second: greywatch_spear_191
+  - first:
+      213: -4872592319930317640
+    second: greywatch_spear_192
+  - first:
+      213: -8648892734738599687
+    second: greywatch_spear_193
+  - first:
+      213: 9202334572891331082
+    second: greywatch_spear_194
+  - first:
+      213: -6976554250992808132
+    second: greywatch_spear_195
+  - first:
+      213: 2757290350786600053
+    second: greywatch_spear_196
+  - first:
+      213: -2955783500411887916
+    second: greywatch_spear_197
+  - first:
+      213: -2088255219978288254
+    second: greywatch_spear_198
+  - first:
+      213: -3492217595053416090
+    second: greywatch_spear_199
+  - first:
+      213: -3307707744794466248
+    second: greywatch_spear_200
+  - first:
+      213: 8445309646494619803
+    second: greywatch_spear_201
+  - first:
+      213: 7772851410556023488
+    second: greywatch_spear_202
+  - first:
+      213: 5003660606832587793
+    second: greywatch_spear_203
+  - first:
+      213: -7491677219355037401
+    second: greywatch_spear_204
+  - first:
+      213: 4341527760149528203
+    second: greywatch_spear_205
+  - first:
+      213: -7161443066482167283
+    second: greywatch_spear_206
+  - first:
+      213: -7270656719214075201
+    second: greywatch_spear_207
+  - first:
+      213: -5629900948400749998
+    second: greywatch_spear_208
+  - first:
+      213: -8443857721271800997
+    second: greywatch_spear_209
+  - first:
+      213: 6611994828973366965
+    second: greywatch_spear_210
+  - first:
+      213: 5203968380397262723
+    second: greywatch_spear_211
+  - first:
+      213: 954696104693884272
+    second: greywatch_spear_212
+  - first:
+      213: -1169222351392079307
+    second: greywatch_spear_213
+  - first:
+      213: 3947744220638150152
+    second: greywatch_spear_214
+  - first:
+      213: 8059997506244550362
+    second: greywatch_spear_215
+  - first:
+      213: 3696333171738047647
+    second: greywatch_spear_216
+  - first:
+      213: -4838180291628861277
+    second: greywatch_spear_217
+  - first:
+      213: -3693242843211393080
+    second: greywatch_spear_218
+  - first:
+      213: 5405517243310689233
+    second: greywatch_spear_219
+  - first:
+      213: 4832266696378149203
+    second: greywatch_spear_220
+  - first:
+      213: 3075207484735847144
+    second: greywatch_spear_221
+  - first:
+      213: 7160207748938287908
+    second: greywatch_spear_222
+  - first:
+      213: 5840970242039430000
+    second: greywatch_spear_223
+  - first:
+      213: 5134466323220705147
+    second: greywatch_spear_224
+  - first:
+      213: -4678880709976191620
+    second: greywatch_spear_225
+  - first:
+      213: -5566710011675779343
+    second: greywatch_spear_226
+  - first:
+      213: 1468405776320444831
+    second: greywatch_spear_227
+  - first:
+      213: -266373437144476888
+    second: greywatch_spear_228
+  - first:
+      213: 8390803203975726623
+    second: greywatch_spear_229
+  - first:
+      213: 4771489736703765627
+    second: greywatch_spear_230
+  - first:
+      213: 7251890729906712504
+    second: greywatch_spear_231
+  - first:
+      213: 6892553870984003951
+    second: greywatch_spear_232
+  - first:
+      213: -968338627184657859
+    second: greywatch_spear_233
+  - first:
+      213: -7122063035314073925
+    second: greywatch_spear_234
+  - first:
+      213: 36236191323182442
+    second: greywatch_spear_235
+  - first:
+      213: 8461874692552558318
+    second: greywatch_spear_236
+  - first:
+      213: 9040368210629558644
+    second: greywatch_spear_237
+  - first:
+      213: -6360771311919879101
+    second: greywatch_spear_238
+  - first:
+      213: 6407900518238071838
+    second: greywatch_spear_239
+  - first:
+      213: -5767256287714845406
+    second: greywatch_spear_240
+  - first:
+      213: -4814234635336427894
+    second: greywatch_spear_241
+  - first:
+      213: -7809277966380996649
+    second: greywatch_spear_242
+  - first:
+      213: 3068597938273616989
+    second: greywatch_spear_243
+  - first:
+      213: -7114755387567657331
+    second: greywatch_spear_244
+  - first:
+      213: -7831495645051111897
+    second: greywatch_spear_245
+  - first:
+      213: -5578552390681187233
+    second: greywatch_spear_246
+  - first:
+      213: 5663455425687850983
+    second: greywatch_spear_247
+  - first:
+      213: 969615546922728684
+    second: greywatch_spear_248
+  - first:
+      213: 4809044015562146448
+    second: greywatch_spear_249
+  - first:
+      213: 382063172295750372
+    second: greywatch_spear_250
+  - first:
+      213: 632870601991712427
+    second: greywatch_spear_251
+  - first:
+      213: -1807526100329156863
+    second: greywatch_spear_252
+  - first:
+      213: 8245022361132287141
+    second: greywatch_spear_253
+  - first:
+      213: -5209693393518520120
+    second: greywatch_spear_254
+  - first:
+      213: 6954138182092931405
+    second: greywatch_spear_255
+  - first:
+      213: -7462439657653901378
+    second: greywatch_spear_256
+  - first:
+      213: -4937667561286579629
+    second: greywatch_spear_257
+  - first:
+      213: 5806234184446128872
+    second: greywatch_spear_258
+  - first:
+      213: -1188065844126450747
+    second: greywatch_spear_259
+  - first:
+      213: -3790566132701683686
+    second: greywatch_spear_260
+  - first:
+      213: 5797972051662453746
+    second: greywatch_spear_261
+  - first:
+      213: 6536160650877592959
+    second: greywatch_spear_262
+  - first:
+      213: 2980829132241311754
+    second: greywatch_spear_263
+  - first:
+      213: 8387898471161889159
+    second: greywatch_spear_264
+  - first:
+      213: 2230447799698070743
+    second: greywatch_spear_265
+  - first:
+      213: 5218254349181624150
+    second: greywatch_spear_266
+  - first:
+      213: -7771687684622721266
+    second: greywatch_spear_267
+  - first:
+      213: -8908070931230165259
+    second: greywatch_spear_268
+  - first:
+      213: 3627178780551829280
+    second: greywatch_spear_269
+  - first:
+      213: 8926906066013813124
+    second: greywatch_spear_270
+  - first:
+      213: -4753473627601201408
+    second: greywatch_spear_271
+  - first:
+      213: -4379029621081701159
+    second: greywatch_spear_272
+  - first:
+      213: 2017437653207186499
+    second: greywatch_spear_273
+  - first:
+      213: 2794807972153939506
+    second: greywatch_spear_274
+  - first:
+      213: -800199439937266375
+    second: greywatch_spear_275
+  - first:
+      213: -7440114545034561772
+    second: greywatch_spear_276
+  - first:
+      213: -3940249864446899695
+    second: greywatch_spear_277
+  - first:
+      213: -6819345438474369022
+    second: greywatch_spear_278
+  - first:
+      213: -954228895218288103
+    second: greywatch_spear_279
+  - first:
+      213: -2003008672538850446
+    second: greywatch_spear_280
+  - first:
+      213: 912344973951610950
+    second: greywatch_spear_281
+  - first:
+      213: -4628788853044428545
+    second: greywatch_spear_282
+  - first:
+      213: 2333534825435295978
+    second: greywatch_spear_283
+  - first:
+      213: -2795139145019408744
+    second: greywatch_spear_284
+  - first:
+      213: 4422670439758345793
+    second: greywatch_spear_285
+  - first:
+      213: -7718601098468983339
+    second: greywatch_spear_286
+  - first:
+      213: -8702064875786463993
+    second: greywatch_spear_287
+  - first:
+      213: -8727475937589561116
+    second: greywatch_spear_288
+  - first:
+      213: -8291288001900512395
+    second: greywatch_spear_289
+  - first:
+      213: 5024481958325775879
+    second: greywatch_spear_290
+  - first:
+      213: 5057927617138528369
+    second: greywatch_spear_291
+  - first:
+      213: 1685926460976961930
+    second: greywatch_spear_292
+  - first:
+      213: -5374139191157870468
+    second: greywatch_spear_293
+  - first:
+      213: -7702312105484318844
+    second: greywatch_spear_294
+  - first:
+      213: -2562945045282373475
+    second: greywatch_spear_295
+  - first:
+      213: 6298248042433022785
+    second: greywatch_spear_296
+  - first:
+      213: 440130949339637796
+    second: greywatch_spear_297
+  - first:
+      213: -7835965736024878460
+    second: greywatch_spear_298
+  - first:
+      213: 9054038729199407631
+    second: greywatch_spear_299
+  - first:
+      213: 5068392881819992077
+    second: greywatch_spear_300
+  - first:
+      213: -6215409480613276343
+    second: greywatch_spear_301
+  - first:
+      213: 4538655485145060932
+    second: greywatch_spear_302
+  - first:
+      213: -4318047715532890507
+    second: greywatch_spear_303
+  - first:
+      213: -5529909207416136520
+    second: greywatch_spear_304
+  - first:
+      213: -4689292763036211289
+    second: greywatch_spear_305
+  - first:
+      213: 1472028546865114819
+    second: greywatch_spear_306
+  - first:
+      213: -1212353185207026876
+    second: greywatch_spear_307
+  - first:
+      213: -4264945967219238645
+    second: greywatch_spear_308
+  - first:
+      213: 1417561711030594222
+    second: greywatch_spear_309
+  - first:
+      213: -9024469169097454228
+    second: greywatch_spear_310
+  - first:
+      213: -6060243172097462461
+    second: greywatch_spear_311
+  - first:
+      213: -1257795894849228226
+    second: greywatch_spear_312
+  - first:
+      213: 2303760128144597157
+    second: greywatch_spear_313
+  - first:
+      213: -6016822363170966852
+    second: greywatch_spear_314
+  - first:
+      213: 2096432515023229438
+    second: greywatch_spear_315
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: greywatch_spear_spear_idle_0
+      rect:
+        serializedVersion: 2
+        x: 202
+        y: 114
+        width: 12
+        height: 55
+      alignment: 9
+      pivot: {x: -0.8333333, y: 0.018181818}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5b41a9a70e4aa9444b6d89020a155ab6
+      internalID: 1308145461
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_idle_1
+      rect:
+        serializedVersion: 2
+        x: 578
+        y: 115
+        width: 12
+        height: 54
+      alignment: 9
+      pivot: {x: -0.8333333, y: 0.018518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c0becabfcc99f7947abc2fd660e96434
+      internalID: -133787443
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_idle_2
+      rect:
+        serializedVersion: 2
+        x: 216
+        y: 114
+        width: 12
+        height: 55
+      alignment: 9
+      pivot: {x: -0.8333333, y: 0.036363635}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e03e8ffd4a830c343a6e6a03e69ab8da
+      internalID: 1034473307
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_ready_0
+      rect:
+        serializedVersion: 2
+        x: 44
+        y: 31
+        width: 53
+        height: 25
+      alignment: 9
+      pivot: {x: 0.18867925, y: -0.16}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7a3d9005925e00f4d94d38d248b063bc
+      internalID: -917881393
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_ready_1
+      rect:
+        serializedVersion: 2
+        x: 99
+        y: 31
+        width: 53
+        height: 25
+      alignment: 9
+      pivot: {x: 0.18867925, y: -0.12}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fae3037da9412fc4f8758a81e19bf46f
+      internalID: -638114116
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_ready_2
+      rect:
+        serializedVersion: 2
+        x: 154
+        y: 31
+        width: 53
+        height: 25
+      alignment: 9
+      pivot: {x: 0.18867925, y: -0.12}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7bc662ad5c5316648ae13107dedd2997
+      internalID: -308537749
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_walk_0
+      rect:
+        serializedVersion: 2
+        x: 255
+        y: 67
+        width: 37
+        height: 44
+      alignment: 9
+      pivot: {x: 0.10810811, y: 0.06818182}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b50be5ee58133584dbe40d48a4b5d772
+      internalID: -1107149975
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_walk_1
+      rect:
+        serializedVersion: 2
+        x: 294
+        y: 67
+        width: 37
+        height: 44
+      alignment: 9
+      pivot: {x: 0.10810811, y: 0.09090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7a2d7d3ad153407479746be0f6f69e77
+      internalID: -571539190
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_walk_2
+      rect:
+        serializedVersion: 2
+        x: 533
+        y: 72
+        width: 32
+        height: 39
+      alignment: 9
+      pivot: {x: -0.03125, y: -0.025641026}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7d485198fdbb5a34a84e4578757e6a2e
+      internalID: 514060673
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_walk_3
+      rect:
+        serializedVersion: 2
+        x: 450
+        y: 67
+        width: 36
+        height: 44
+      alignment: 9
+      pivot: {x: 0.083333336, y: 0.06818182}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a0752b826be661e419b2a656424cede8
+      internalID: 1808662805
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_walk_4
+      rect:
+        serializedVersion: 2
+        x: 333
+        y: 67
+        width: 37
+        height: 44
+      alignment: 9
+      pivot: {x: 0.10810811, y: 0.09090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: db37135445e502940b8fd9c0beb618f3
+      internalID: 116420206
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_walk_5
+      rect:
+        serializedVersion: 2
+        x: 372
+        y: 67
+        width: 37
+        height: 44
+      alignment: 9
+      pivot: {x: 0.10810811, y: 0.09090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a0867077cd5cfd04d8de769c66b94f97
+      internalID: 1349257513
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_die_0
+      rect:
+        serializedVersion: 2
+        x: 230
+        y: 114
+        width: 12
+        height: 55
+      alignment: 9
+      pivot: {x: -0.75, y: 0.07272727}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 92b9e98dc7111164a806f16f1a37dbec
+      internalID: 646268530
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_die_1
+      rect:
+        serializedVersion: 2
+        x: 618
+        y: 38
+        width: 49
+        height: 18
+      alignment: 9
+      pivot: {x: -0.040816326, y: -0.6666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aedf439e724fc8747ac7fcb7c58907b0
+      internalID: 1647092402
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_die_2
+      rect:
+        serializedVersion: 2
+        x: 422
+        y: 35
+        width: 48
+        height: 21
+      alignment: 9
+      pivot: {x: 0.041666668, y: -0.71428573}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f106fbc3b08b1764d92d91beb481ad99
+      internalID: 389016234
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_die_3
+      rect:
+        serializedVersion: 2
+        x: 318
+        y: 31
+        width: 46
+        height: 25
+      alignment: 9
+      pivot: {x: 0.06521739, y: -0.52}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 370e4ac74cb15684da6dd5b0f58190b0
+      internalID: -1103537715
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_attack_0
+      rect:
+        serializedVersion: 2
+        x: 786
+        y: 40
+        width: 56
+        height: 16
+      alignment: 9
+      pivot: {x: 0.30357143, y: -0.5625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 922909e8f8aa16743b9cbb6c64cc01ef
+      internalID: 1629120171
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_attack_1
+      rect:
+        serializedVersion: 2
+        x: 175
+        y: 15
+        width: 58
+        height: 12
+      alignment: 9
+      pivot: {x: 0.39655173, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7bd8dd1d677fa12488f3f789ba3e7036
+      internalID: -13802378
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_attack_2
+      rect:
+        serializedVersion: 2
+        x: 571
+        y: 16
+        width: 57
+        height: 11
+      alignment: 9
+      pivot: {x: 0, y: -1.0909091}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ac7afefb145f3414dab9ba3cee69531d
+      internalID: 923322220
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_attack_3
+      rect:
+        serializedVersion: 2
+        x: 630
+        y: 16
+        width: 57
+        height: 11
+      alignment: 9
+      pivot: {x: 0.01754386, y: -1.0909091}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 436a2d34f94128047a75693becc7bb3d
+      internalID: 288459830
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_attack_4
+      rect:
+        serializedVersion: 2
+        x: 669
+        y: 39
+        width: 56
+        height: 17
+      alignment: 9
+      pivot: {x: 0.17857143, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 26197f465b3d2ec45835012dafb30d0b
+      internalID: 899665076
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_cast_0
+      rect:
+        serializedVersion: 2
+        x: 127
+        y: 114
+        width: 13
+        height: 55
+      alignment: 9
+      pivot: {x: -0.61538464, y: 0.14545454}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f4e2b8cbf387a4a4f81e00bfc9ab795b
+      internalID: 2008579131
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_cast_1
+      rect:
+        serializedVersion: 2
+        x: 533
+        y: 115
+        width: 13
+        height: 54
+      alignment: 9
+      pivot: {x: -0.61538464, y: 0.12962963}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cfb7128aba5ee9141ac7a5eba7820c4f
+      internalID: 880781096
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_cast_2
+      rect:
+        serializedVersion: 2
+        x: 592
+        y: 115
+        width: 12
+        height: 54
+      alignment: 9
+      pivot: {x: -0.6666667, y: 0.11111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d0f0e8a463b6b5649b9c89ce02792897
+      internalID: -1509855358
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_cast_3
+      rect:
+        serializedVersion: 2
+        x: 606
+        y: 115
+        width: 12
+        height: 54
+      alignment: 9
+      pivot: {x: -0.6666667, y: 0.09259259}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2f242698d7bb289479e39f589b39c7ca
+      internalID: -1333569131
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_cast_4
+      rect:
+        serializedVersion: 2
+        x: 774
+        y: 115
+        width: 11
+        height: 54
+      alignment: 9
+      pivot: {x: -0.72727275, y: 0.074074075}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 45650ca4870405348bc366edf511772c
+      internalID: -947915397
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_cast_5
+      rect:
+        serializedVersion: 2
+        x: 620
+        y: 115
+        width: 12
+        height: 54
+      alignment: 9
+      pivot: {x: -0.5833333, y: 0.055555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1d82a86950262304cad73a55e5f764c8
+      internalID: -1981461286
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_cast_6
+      rect:
+        serializedVersion: 2
+        x: 244
+        y: 114
+        width: 12
+        height: 55
+      alignment: 9
+      pivot: {x: -0.5833333, y: 0.054545455}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6ab0e1f064ce83f4e9bfa01d3fcd1590
+      internalID: -1964082835
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_cast_7
+      rect:
+        serializedVersion: 2
+        x: 258
+        y: 114
+        width: 12
+        height: 55
+      alignment: 9
+      pivot: {x: -0.5833333, y: 0.036363635}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 48864010a97adaa449d6e3659a5f8643
+      internalID: 1636841075
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_cast_8
+      rect:
+        serializedVersion: 2
+        x: 272
+        y: 114
+        width: 12
+        height: 55
+      alignment: 9
+      pivot: {x: -0.5, y: 0.018181818}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bc9a143bf0992fb4ea84af5b591e8e4a
+      internalID: -1860121597
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_cast_9
+      rect:
+        serializedVersion: 2
+        x: 634
+        y: 115
+        width: 12
+        height: 54
+      alignment: 9
+      pivot: {x: -0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c86ae32c82ca53343aa5a3db76ab1a72
+      internalID: -199781956
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_cast_10
+      rect:
+        serializedVersion: 2
+        x: 648
+        y: 115
+        width: 12
+        height: 54
+      alignment: 9
+      pivot: {x: -0.5, y: -0.018518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 40b764c7004b6e44f99920c1abf94fc2
+      internalID: 1965211845
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_cast_11
+      rect:
+        serializedVersion: 2
+        x: 286
+        y: 114
+        width: 12
+        height: 55
+      alignment: 9
+      pivot: {x: -0.41666666, y: -0.018181818}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 43f5f4210fc742b4c98e762863d0fcdd
+      internalID: 1736600270
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_cast_12
+      rect:
+        serializedVersion: 2
+        x: 300
+        y: 114
+        width: 12
+        height: 55
+      alignment: 9
+      pivot: {x: -0.41666666, y: -0.036363635}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5d0424d05212a8f43910e2248a3fe73d
+      internalID: 1358515235
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_cast_13
+      rect:
+        serializedVersion: 2
+        x: 314
+        y: 114
+        width: 12
+        height: 55
+      alignment: 9
+      pivot: {x: -0.41666666, y: -0.054545455}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9d2ab85125b559f49a7b1f355e4363f1
+      internalID: 1316999487
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_cast_14
+      rect:
+        serializedVersion: 2
+        x: 328
+        y: 114
+        width: 12
+        height: 55
+      alignment: 9
+      pivot: {x: -0.33333334, y: -0.07272727}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3db0a811ddbcdeb419e4023d3c732394
+      internalID: 1212402836
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_cast_15
+      rect:
+        serializedVersion: 2
+        x: 342
+        y: 114
+        width: 12
+        height: 55
+      alignment: 9
+      pivot: {x: -0.33333334, y: -0.09090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8272a0d58d2397646bcdffdc638aa5b1
+      internalID: -596980776
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_cast_16
+      rect:
+        serializedVersion: 2
+        x: 662
+        y: 115
+        width: 12
+        height: 54
+      alignment: 9
+      pivot: {x: -0.33333334, y: -0.11111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: edda0fb9f6a3d794b8040e08f4ff25df
+      internalID: -2118480951
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_cast_17
+      rect:
+        serializedVersion: 2
+        x: 356
+        y: 114
+        width: 12
+        height: 55
+      alignment: 9
+      pivot: {x: -0.25, y: -0.10909091}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1c2dd3e75dfa86d468154b9babfeb5b0
+      internalID: 1934939036
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_cast_18
+      rect:
+        serializedVersion: 2
+        x: 370
+        y: 114
+        width: 12
+        height: 55
+      alignment: 9
+      pivot: {x: -0.25, y: -0.12727273}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8429734f15be8ce47b4821ba1227b07d
+      internalID: -1010386869
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_cast_19
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 114
+        width: 12
+        height: 55
+      alignment: 9
+      pivot: {x: -0.25, y: -0.14545454}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 712e3dffdca72c74f8c49291960489ff
+      internalID: -610776380
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_cast_20
+      rect:
+        serializedVersion: 2
+        x: 142
+        y: 114
+        width: 13
+        height: 55
+      alignment: 9
+      pivot: {x: -0.15384616, y: -0.16363636}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ff206a6c46b0e3241afc9245507ebf0a
+      internalID: 434645639
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_cast_21
+      rect:
+        serializedVersion: 2
+        x: 157
+        y: 114
+        width: 13
+        height: 55
+      alignment: 9
+      pivot: {x: -0.15384616, y: -0.18181819}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aa139ae8586700244bc0cf5af0a4d554
+      internalID: -525956852
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_cast_22
+      rect:
+        serializedVersion: 2
+        x: 548
+        y: 115
+        width: 13
+        height: 54
+      alignment: 9
+      pivot: {x: -0.15384616, y: -0.2037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a436badfe39a0b14d905034a8aa1de91
+      internalID: -67530443
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_cast_23
+      rect:
+        serializedVersion: 2
+        x: 42
+        y: 59
+        width: 23
+        height: 52
+      alignment: 9
+      pivot: {x: -0.17391305, y: -0.13461539}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f1f3ed39aa36ab340b1f670655702b13
+      internalID: 509124996
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_cast_24
+      rect:
+        serializedVersion: 2
+        x: 830
+        y: 79
+        width: 49
+        height: 32
+      alignment: 9
+      pivot: {x: 0, y: -0.21875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9279766927e9bf742ac6671cbbf81c7e
+      internalID: -1668492034
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_cast_25
+      rect:
+        serializedVersion: 2
+        x: 963
+        y: 81
+        width: 50
+        height: 30
+      alignment: 9
+      pivot: {x: 0.02, y: -0.23333333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9c14b85499477bb4e8578e9d82fc2fd2
+      internalID: -476123614
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_cast_26
+      rect:
+        serializedVersion: 2
+        x: 411
+        y: 67
+        width: 37
+        height: 44
+      alignment: 9
+      pivot: {x: -0.027027028, y: -0.022727273}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bf7c128f90ba77b4291524b802fbfd79
+      internalID: 1015374876
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_cast_27
+      rect:
+        serializedVersion: 2
+        x: 175
+        y: 60
+        width: 23
+        height: 51
+      alignment: 9
+      pivot: {x: -0.13043478, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8e3a40833d8f66a4a821be8a2532bb52
+      internalID: -279234685
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_thrust_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 13
+        width: 57
+        height: 14
+      alignment: 9
+      pivot: {x: 0.33333334, y: -0.5714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 82236c4fa9a6dce46b23214ecb819c88
+      internalID: 1576645520
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_thrust_1
+      rect:
+        serializedVersion: 2
+        x: 689
+        y: 16
+        width: 57
+        height: 11
+      alignment: 9
+      pivot: {x: 0.4385965, y: -0.90909094}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 040c6961c5b74ae42a1455e9fb9b9707
+      internalID: 361038025
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_thrust_2
+      rect:
+        serializedVersion: 2
+        x: 235
+        y: 15
+        width: 57
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45614034, y: -0.75}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 60b8dc46b95e16248b9dbb560d81247e
+      internalID: 2014708613
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_thrust_3
+      rect:
+        serializedVersion: 2
+        x: 748
+        y: 16
+        width: 57
+        height: 11
+      alignment: 9
+      pivot: {x: 0, y: -0.8181818}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1e4ebf5daf651d9498e3ac8a791e2457
+      internalID: 1586263597
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_thrust_4
+      rect:
+        serializedVersion: 2
+        x: 807
+        y: 16
+        width: 57
+        height: 11
+      alignment: 9
+      pivot: {x: 0.01754386, y: -0.8181818}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ad36c7c4607655d43a35947adb7d89ed
+      internalID: 567637830
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_thrust_5
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 38
+        width: 56
+        height: 18
+      alignment: 9
+      pivot: {x: 0.17857143, y: -0.3888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a9154421b8cdc7547a50aa443a377657
+      internalID: -1086400359
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 792
+        y: 77
+        width: 36
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1d49f11cefc442546b98636397d065e0
+      internalID: -702052860
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 844
+        y: 40
+        width: 56
+        height: 16
+      alignment: 9
+      pivot: {x: 0.625, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 40c9c83311412624bb98d34f0348bd2d
+      internalID: -1010406366
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 117
+        y: 14
+        width: 56
+        height: 13
+      alignment: 9
+      pivot: {x: 0.64285713, y: -0.7692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 89afa9c98c853e84686f6af8f2ade20e
+      internalID: -1233219183
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 567
+        y: 74
+        width: 36
+        height: 37
+      alignment: 9
+      pivot: {x: 0.3611111, y: 0.27027026}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 62eb0cc4a6ed1924d81ef783800dcb7f
+      internalID: 505225069
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 472
+        y: 36
+        width: 29
+        height: 20
+      alignment: 9
+      pivot: {x: -0.41379312, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 52140fcc4be25b1499f1113d2cd0e809
+      internalID: 1751159530
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 866
+        y: 16
+        width: 57
+        height: 11
+      alignment: 9
+      pivot: {x: 0.03508772, y: -0.72727275}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: da97d2d613c6f5547961c7a06dc051ea
+      internalID: 1513845269
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 366
+        y: 32
+        width: 54
+        height: 24
+      alignment: 9
+      pivot: {x: 0.037037037, y: -0.375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 69a3015ef23a7b941bfb150803223e92
+      internalID: 1136821868
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 652
+        y: 77
+        width: 47
+        height: 34
+      alignment: 9
+      pivot: {x: 0.19148937, y: 0.029411765}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ec3b680ae4d5e97489119d709a44a3e5
+      internalID: 607159273
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shout_0
+      rect:
+        serializedVersion: 2
+        x: 209
+        y: 31
+        width: 53
+        height: 25
+      alignment: 9
+      pivot: {x: 0.18867925, y: -0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bc879eef14496184f9a2533dc5d65af0
+      internalID: -85218487
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shout_1
+      rect:
+        serializedVersion: 2
+        x: 444
+        y: 115
+        width: 16
+        height: 54
+      alignment: 9
+      pivot: {x: -0.375, y: -0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4841aa08a5689ea488db1aaab5ac8941
+      internalID: -435391139
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shout_2
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 113
+        width: 12
+        height: 56
+      alignment: 9
+      pivot: {x: -0.5833333, y: -0.14285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: da1a3231fcc90e84887990e6860945ae
+      internalID: -850528282
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shout_3
+      rect:
+        serializedVersion: 2
+        x: 72
+        y: 113
+        width: 11
+        height: 56
+      alignment: 9
+      pivot: {x: -0.6363636, y: -0.16071428}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8e6617fa49251664cade69ba34ed6f4c
+      internalID: 1506880067
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shout_4
+      rect:
+        serializedVersion: 2
+        x: 462
+        y: 115
+        width: 16
+        height: 54
+      alignment: 9
+      pivot: {x: -0.4375, y: -0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bbcc36205ec54d949af8c23b894faa33
+      internalID: -1533254745
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_ready_0
+      rect:
+        serializedVersion: 2
+        x: 832
+        y: 116
+        width: 16
+        height: 53
+      alignment: 9
+      pivot: {x: -0.5625, y: 0.018867925}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2548006b04fc4ea4abf15303e21feb35
+      internalID: -2097381162
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_ready_1
+      rect:
+        serializedVersion: 2
+        x: 850
+        y: 116
+        width: 16
+        height: 53
+      alignment: 9
+      pivot: {x: -0.5625, y: 0.018867925}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 26e11ff5c526ba447949d12f551e9bf7
+      internalID: -547978384
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_ready_2
+      rect:
+        serializedVersion: 2
+        x: 868
+        y: 116
+        width: 16
+        height: 53
+      alignment: 9
+      pivot: {x: -0.5625, y: 0.03773585}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d37b74f57bec56442841e793604069db
+      internalID: 1097458370
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_walk_0
+      rect:
+        serializedVersion: 2
+        x: 111
+        y: 59
+        width: 17
+        height: 52
+      alignment: 9
+      pivot: {x: -0.47058824, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1a608bc1d68e2944d9d5e14f1bf5bd05
+      internalID: 1708257928
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_walk_1
+      rect:
+        serializedVersion: 2
+        x: 67
+        y: 59
+        width: 20
+        height: 52
+      alignment: 9
+      pivot: {x: -0.4, y: 0.01923077}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7517786c79add5b4d8687d17882c6325
+      internalID: -1632628539
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_walk_2
+      rect:
+        serializedVersion: 2
+        x: 89
+        y: 59
+        width: 20
+        height: 52
+      alignment: 9
+      pivot: {x: -0.4, y: 0.01923077}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fee6ecfcd59d1994781733937c02a77e
+      internalID: -947183190
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_walk_3
+      rect:
+        serializedVersion: 2
+        x: 130
+        y: 59
+        width: 16
+        height: 52
+      alignment: 9
+      pivot: {x: -0.5625, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 10894ea6cf6a5f047b8d55f1e56ff71d
+      internalID: 1637604956
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_walk_4
+      rect:
+        serializedVersion: 2
+        x: 971
+        y: 116
+        width: 13
+        height: 53
+      alignment: 9
+      pivot: {x: -0.6923077, y: 0.018867925}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 79ff6fb674ed0ca4fbd768099ab51038
+      internalID: 1571069646
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_walk_5
+      rect:
+        serializedVersion: 2
+        x: 986
+        y: 116
+        width: 13
+        height: 53
+      alignment: 9
+      pivot: {x: -0.6923077, y: 0.018867925}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a5f1cb04a8fe4a74db118e3472d5d334
+      internalID: -892635034
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_attack_0
+      rect:
+        serializedVersion: 2
+        x: 51
+        y: 0
+        width: 30
+        height: 11
+      alignment: 9
+      pivot: {x: -0.4, y: -1.9090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 581a1982d732df94bafabaa2e9e9eb3e
+      internalID: -1292522907
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_attack_1
+      rect:
+        serializedVersion: 2
+        x: 294
+        y: 15
+        width: 57
+        height: 12
+      alignment: 9
+      pivot: {x: 0.36842105, y: -1.6666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 414329514a2ce724a9c1373d76a04a22
+      internalID: 1619750677
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_attack_2
+      rect:
+        serializedVersion: 2
+        x: 925
+        y: 16
+        width: 49
+        height: 11
+      alignment: 9
+      pivot: {x: -0.18367347, y: -1.3636364}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c9bb8b03f63d4184bb71d308ba31392c
+      internalID: -1901354681
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_attack_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 49
+        height: 11
+      alignment: 9
+      pivot: {x: -0.1632653, y: -1.3636364}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a7ff0cde633b2e140a2d3e483727272b
+      internalID: -1802229001
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_attack_4
+      rect:
+        serializedVersion: 2
+        x: 605
+        y: 75
+        width: 45
+        height: 36
+      alignment: 9
+      pivot: {x: 0.022222223, y: -0.083333336}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d09a1ab83ea21f8499bc27c6ed6578f0
+      internalID: 378164289
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_cast_0
+      rect:
+        serializedVersion: 2
+        x: 886
+        y: 116
+        width: 16
+        height: 53
+      alignment: 9
+      pivot: {x: -0.4375, y: 0.13207547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: be6c3b36c6ded364ca829dabc5368098
+      internalID: -2070966445
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_cast_1
+      rect:
+        serializedVersion: 2
+        x: 922
+        y: 116
+        width: 15
+        height: 53
+      alignment: 9
+      pivot: {x: -0.46666667, y: 0.11320755}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0045331dab2f3d24687f253854a4e9f0
+      internalID: -1353399007
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_cast_2
+      rect:
+        serializedVersion: 2
+        x: 939
+        y: 116
+        width: 14
+        height: 53
+      alignment: 9
+      pivot: {x: -0.5714286, y: 0.094339624}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ba8488f3c2db6be4584f776389815cd8
+      internalID: 2064670754
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_cast_3
+      rect:
+        serializedVersion: 2
+        x: 955
+        y: 116
+        width: 14
+        height: 53
+      alignment: 9
+      pivot: {x: -0.5714286, y: 0.0754717}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 082621f2c91a89b4e86bdf45aa7428bd
+      internalID: -2091125808
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_cast_4
+      rect:
+        serializedVersion: 2
+        x: 1001
+        y: 116
+        width: 13
+        height: 53
+      alignment: 9
+      pivot: {x: -0.6923077, y: 0.056603774}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dcf50c40b8069844a96b9c53726d0901
+      internalID: -439154745
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_cast_5
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 58
+        width: 12
+        height: 53
+      alignment: 9
+      pivot: {x: -0.75, y: 0.03773585}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 339918df37522da4cb8e63a9ce4a1bcc
+      internalID: -1483763612
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_cast_6
+      rect:
+        serializedVersion: 2
+        x: 14
+        y: 58
+        width: 12
+        height: 53
+      alignment: 9
+      pivot: {x: -0.75, y: 0.018867925}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 58ccb4a782994b648835898fbab967e8
+      internalID: -841717358
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_cast_7
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 58
+        width: 12
+        height: 53
+      alignment: 9
+      pivot: {x: -0.75, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7279a202e4667274e90a2d1e2b9bff43
+      internalID: 1178581969
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_cast_8
+      rect:
+        serializedVersion: 2
+        x: 676
+        y: 115
+        width: 12
+        height: 54
+      alignment: 9
+      pivot: {x: -0.75, y: -0.018518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2b10ef7a490c3a849ae5a307dfececd1
+      internalID: 1749341598
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_cast_9
+      rect:
+        serializedVersion: 2
+        x: 787
+        y: 115
+        width: 11
+        height: 54
+      alignment: 9
+      pivot: {x: -0.8181818, y: -0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0ce67eb24535a1443b4f733afe2d06eb
+      internalID: 1546204324
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_cast_10
+      rect:
+        serializedVersion: 2
+        x: 690
+        y: 115
+        width: 12
+        height: 54
+      alignment: 9
+      pivot: {x: -0.6666667, y: -0.055555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2371e083d8662204b9f9886fae370c12
+      internalID: -1465231958
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_cast_11
+      rect:
+        serializedVersion: 2
+        x: 704
+        y: 115
+        width: 12
+        height: 54
+      alignment: 9
+      pivot: {x: -0.6666667, y: -0.074074075}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cb6479fdb6399064aaf6c15aeb342b9c
+      internalID: -1861476253
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_cast_12
+      rect:
+        serializedVersion: 2
+        x: 718
+        y: 115
+        width: 12
+        height: 54
+      alignment: 9
+      pivot: {x: -0.6666667, y: -0.09259259}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 23caac2e74f848847b3e745bbdc91edd
+      internalID: 1951712541
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_cast_13
+      rect:
+        serializedVersion: 2
+        x: 800
+        y: 115
+        width: 11
+        height: 54
+      alignment: 9
+      pivot: {x: -0.72727275, y: -0.11111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 729cac42709b8194ab268d9a77958941
+      internalID: 726246921
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_cast_14
+      rect:
+        serializedVersion: 2
+        x: 732
+        y: 115
+        width: 12
+        height: 54
+      alignment: 9
+      pivot: {x: -0.5833333, y: -0.12962963}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3200102d0a5ce0048b10066ed1e525f7
+      internalID: -1678210758
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_cast_15
+      rect:
+        serializedVersion: 2
+        x: 746
+        y: 115
+        width: 12
+        height: 54
+      alignment: 9
+      pivot: {x: -0.5833333, y: -0.14814815}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b3fa5be4e4b6010438b722e90fbcee4d
+      internalID: 756037014
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_cast_16
+      rect:
+        serializedVersion: 2
+        x: 760
+        y: 115
+        width: 12
+        height: 54
+      alignment: 9
+      pivot: {x: -0.5833333, y: -0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3976aa85116534e49b1a411e9d397e12
+      internalID: -1506640014
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_cast_17
+      rect:
+        serializedVersion: 2
+        x: 412
+        y: 114
+        width: 11
+        height: 55
+      alignment: 9
+      pivot: {x: -0.6363636, y: -0.16363636}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 96b62c0a1dc538f4da3a48376995ab8a
+      internalID: -1175678765
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_cast_18
+      rect:
+        serializedVersion: 2
+        x: 398
+        y: 114
+        width: 12
+        height: 55
+      alignment: 9
+      pivot: {x: -0.5, y: -0.18181819}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a2c43c783c02f0046bf0bf81f1b98c82
+      internalID: 1460052992
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_cast_19
+      rect:
+        serializedVersion: 2
+        x: 563
+        y: 115
+        width: 13
+        height: 54
+      alignment: 9
+      pivot: {x: -0.46153846, y: -0.22222222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9532d6ed8ccc6774ca7b4ca19bbb5e97
+      internalID: 1931920312
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_cast_20
+      rect:
+        serializedVersion: 2
+        x: 172
+        y: 114
+        width: 13
+        height: 55
+      alignment: 9
+      pivot: {x: -0.46153846, y: -0.21818182}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ca534e0181069d84a990d588ea1b6a7c
+      internalID: -707530024
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_cast_21
+      rect:
+        serializedVersion: 2
+        x: 187
+        y: 114
+        width: 13
+        height: 55
+      alignment: 9
+      pivot: {x: -0.46153846, y: -0.23636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2d4386c012f37374ba3566f1012da49e
+      internalID: -644728892
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_cast_22
+      rect:
+        serializedVersion: 2
+        x: 516
+        y: 115
+        width: 15
+        height: 54
+      alignment: 9
+      pivot: {x: -0.33333334, y: -0.2777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 42a33c36bf5ca7e46b1d7dcfe74a5222
+      internalID: 92025007
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_cast_23
+      rect:
+        serializedVersion: 2
+        x: 148
+        y: 60
+        width: 25
+        height: 51
+      alignment: 9
+      pivot: {x: -0.32, y: -0.21568628}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d7d3c3cc93d9f814e8576e081f5fc0b9
+      internalID: -526160409
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_cast_24
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 31
+        width: 52
+        height: 25
+      alignment: 9
+      pivot: {x: -0.09615385, y: -0.52}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 588121444f1238b49a50cee5a2244ebc
+      internalID: -1023114990
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_cast_25
+      rect:
+        serializedVersion: 2
+        x: 881
+        y: 80
+        width: 46
+        height: 31
+      alignment: 9
+      pivot: {x: -0.10869565, y: -0.29032257}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 929ae3885a25ec04781503c0a8c30050
+      internalID: 1825572993
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_cast_26
+      rect:
+        serializedVersion: 2
+        x: 488
+        y: 72
+        width: 43
+        height: 39
+      alignment: 9
+      pivot: {x: -0.023255814, y: -0.051282052}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bbdbc620da0ad364bae6bcf7dc66cc09
+      internalID: -1520755264
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_bash_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 113
+        width: 13
+        height: 56
+      alignment: 9
+      pivot: {x: -0.61538464, y: 0.10714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 07da1c81ee23f7848ac323b9aadc0d15
+      internalID: 495665724
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_bash_1
+      rect:
+        serializedVersion: 2
+        x: 85
+        y: 113
+        width: 11
+        height: 56
+      alignment: 9
+      pivot: {x: -0.54545456, y: 0.10714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1eafaaff082a10c479123e8d9d9b480f
+      internalID: -1892101921
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_bash_2
+      rect:
+        serializedVersion: 2
+        x: 44
+        y: 113
+        width: 12
+        height: 56
+      alignment: 9
+      pivot: {x: -0.33333334, y: 0.05357143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 57a38f4cdb1071e459748b3e40071f30
+      internalID: -1589727055
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_bash_3
+      rect:
+        serializedVersion: 2
+        x: 15
+        y: 113
+        width: 13
+        height: 56
+      alignment: 9
+      pivot: {x: -0.30769232, y: 0.05357143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 10b81ed8daf5d804db60b90a0870e04d
+      internalID: 1540927865
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_bash_4
+      rect:
+        serializedVersion: 2
+        x: 111
+        y: 114
+        width: 14
+        height: 55
+      alignment: 9
+      pivot: {x: -0.71428573, y: 0.09090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1a09884e6b107784185aacd4a2d6776e
+      internalID: -913630996
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_thrust_0
+      rect:
+        serializedVersion: 2
+        x: 727
+        y: 40
+        width: 57
+        height: 16
+      alignment: 9
+      pivot: {x: 0.28070176, y: -0.875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fc83be81604424b4590b85d1e887da7b
+      internalID: -431699254
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_thrust_1
+      rect:
+        serializedVersion: 2
+        x: 511
+        y: 16
+        width: 58
+        height: 11
+      alignment: 9
+      pivot: {x: 0.41379312, y: -1.6363636}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 451100b85ef43424689e70f2b4c60125
+      internalID: 1499598564
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_thrust_2
+      rect:
+        serializedVersion: 2
+        x: 353
+        y: 15
+        width: 57
+        height: 12
+      alignment: 9
+      pivot: {x: 0.4385965, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2420269f039f2b94a99c06df530161ad
+      internalID: -1425207123
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_thrust_3
+      rect:
+        serializedVersion: 2
+        x: 412
+        y: 15
+        width: 48
+        height: 12
+      alignment: 9
+      pivot: {x: -0.20833333, y: -0.9166667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: df14e2ee16be60046ac11ced2da4cf47
+      internalID: 194865588
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_thrust_4
+      rect:
+        serializedVersion: 2
+        x: 462
+        y: 15
+        width: 47
+        height: 12
+      alignment: 9
+      pivot: {x: -0.21276596, y: -0.9166667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6f4316a33469e79489dad72bf6d2a63d
+      internalID: 1035639010
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_thrust_5
+      rect:
+        serializedVersion: 2
+        x: 701
+        y: 77
+        width: 47
+        height: 34
+      alignment: 9
+      pivot: {x: 0.021276595, y: -0.11764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2bbe478724f19874dae7b18de91197b7
+      internalID: -1852868257
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 29
+        width: 42
+        height: 27
+      alignment: 9
+      pivot: {x: 0.42857143, y: -0.14814815}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 879e2bab5c9fdb64c89fe1f4619155c0
+      internalID: -145096153
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 902
+        y: 40
+        width: 56
+        height: 16
+      alignment: 9
+      pivot: {x: 0.5535714, y: -0.625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 07d139e0f8d372c49a56be0c3a75da9f
+      internalID: -236888335
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 59
+        y: 13
+        width: 56
+        height: 14
+      alignment: 9
+      pivot: {x: 0.5714286, y: -0.78571427}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d029b9d3587a80848a68b70875667347
+      internalID: -1873776045
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 750
+        y: 77
+        width: 40
+        height: 34
+      alignment: 9
+      pivot: {x: 0.35, y: 0.20588236}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6a6188c6d8263f14e85e2ed18826b01b
+      internalID: -214932739
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 929
+        y: 80
+        width: 32
+        height: 31
+      alignment: 9
+      pivot: {x: -0.25, y: 0.2580645}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 31d3551f304736c488e57a162bb24ba5
+      internalID: 111801806
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 960
+        y: 41
+        width: 53
+        height: 15
+      alignment: 9
+      pivot: {x: -0.0754717, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e755fd211968b66429640c056ffb8da3
+      internalID: -565809229
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 503
+        y: 37
+        width: 55
+        height: 19
+      alignment: 9
+      pivot: {x: -0.054545455, y: -0.6315789}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 883b776d4ea430d4b94b7d9dd8b19f4f
+      internalID: 1016301654
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 217
+        y: 66
+        width: 36
+        height: 45
+      alignment: 9
+      pivot: {x: -0.055555556, y: -0.022222223}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3c474810d7acfe24c8de57c3d57b7f61
+      internalID: -982452709
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_shout_0
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 115
+        width: 16
+        height: 54
+      alignment: 9
+      pivot: {x: -0.5625, y: 0.055555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 883677628285cfe4ca0c8fc406279a89
+      internalID: -2113677540
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_shout_1
+      rect:
+        serializedVersion: 2
+        x: 813
+        y: 116
+        width: 17
+        height: 53
+      alignment: 9
+      pivot: {x: -0.5882353, y: -0.1509434}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4213c9781efc5fe42a69c5e24167dcdc
+      internalID: -1202140957
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_shout_2
+      rect:
+        serializedVersion: 2
+        x: 58
+        y: 113
+        width: 12
+        height: 56
+      alignment: 9
+      pivot: {x: -0.8333333, y: -0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 99a6d547c777e9e459112f79557da7b2
+      internalID: 1571780197
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_shout_3
+      rect:
+        serializedVersion: 2
+        x: 98
+        y: 113
+        width: 11
+        height: 56
+      alignment: 9
+      pivot: {x: -0.90909094, y: -0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: be4104295984a69488adeec604cd20bc
+      internalID: 2137963186
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_shout_4
+      rect:
+        serializedVersion: 2
+        x: 425
+        y: 115
+        width: 17
+        height: 54
+      alignment: 9
+      pivot: {x: -0.5882353, y: -0.14814815}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9803e034e0d9b4c4a94757e6436c7d1c
+      internalID: -262913451
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_block_0
+      rect:
+        serializedVersion: 2
+        x: 498
+        y: 115
+        width: 16
+        height: 54
+      alignment: 9
+      pivot: {x: -0.625, y: 0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 77a3a85007ff7cf44bf3794d76158b93
+      internalID: -2025652760
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_block_1
+      rect:
+        serializedVersion: 2
+        x: 200
+        y: 60
+        width: 15
+        height: 51
+      alignment: 9
+      pivot: {x: -0.53333336, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5d0abff77a026c14bb67605cec81cbb2
+      internalID: -1583186353
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_spear_spear_shield_block_2
+      rect:
+        serializedVersion: 2
+        x: 904
+        y: 116
+        width: 16
+        height: 53
+      alignment: 9
+      pivot: {x: -0.5625, y: 0.018867925}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3169ffce909902f4f9235c9f20c2b7c8
+      internalID: -536729305
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: f35765cfc0c902f4dba858e8f99436ab
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      greywatch_spear_spear_attack_0: 1629120171
+      greywatch_spear_spear_attack_1: -13802378
+      greywatch_spear_spear_attack_2: 923322220
+      greywatch_spear_spear_attack_3: 288459830
+      greywatch_spear_spear_attack_4: 899665076
+      greywatch_spear_spear_cast_0: 2008579131
+      greywatch_spear_spear_cast_1: 880781096
+      greywatch_spear_spear_cast_10: 1965211845
+      greywatch_spear_spear_cast_11: 1736600270
+      greywatch_spear_spear_cast_12: 1358515235
+      greywatch_spear_spear_cast_13: 1316999487
+      greywatch_spear_spear_cast_14: 1212402836
+      greywatch_spear_spear_cast_15: -596980776
+      greywatch_spear_spear_cast_16: -2118480951
+      greywatch_spear_spear_cast_17: 1934939036
+      greywatch_spear_spear_cast_18: -1010386869
+      greywatch_spear_spear_cast_19: -610776380
+      greywatch_spear_spear_cast_2: -1509855358
+      greywatch_spear_spear_cast_20: 434645639
+      greywatch_spear_spear_cast_21: -525956852
+      greywatch_spear_spear_cast_22: -67530443
+      greywatch_spear_spear_cast_23: 509124996
+      greywatch_spear_spear_cast_24: -1668492034
+      greywatch_spear_spear_cast_25: -476123614
+      greywatch_spear_spear_cast_26: 1015374876
+      greywatch_spear_spear_cast_27: -279234685
+      greywatch_spear_spear_cast_3: -1333569131
+      greywatch_spear_spear_cast_4: -947915397
+      greywatch_spear_spear_cast_5: -1981461286
+      greywatch_spear_spear_cast_6: -1964082835
+      greywatch_spear_spear_cast_7: 1636841075
+      greywatch_spear_spear_cast_8: -1860121597
+      greywatch_spear_spear_cast_9: -199781956
+      greywatch_spear_spear_die_0: 646268530
+      greywatch_spear_spear_die_1: 1647092402
+      greywatch_spear_spear_die_2: 389016234
+      greywatch_spear_spear_die_3: -1103537715
+      greywatch_spear_spear_idle_0: 1308145461
+      greywatch_spear_spear_idle_1: -133787443
+      greywatch_spear_spear_idle_2: 1034473307
+      greywatch_spear_spear_ready_0: -917881393
+      greywatch_spear_spear_ready_1: -638114116
+      greywatch_spear_spear_ready_2: -308537749
+      greywatch_spear_spear_shield_attack_0: -1292522907
+      greywatch_spear_spear_shield_attack_1: 1619750677
+      greywatch_spear_spear_shield_attack_2: -1901354681
+      greywatch_spear_spear_shield_attack_3: -1802229001
+      greywatch_spear_spear_shield_attack_4: 378164289
+      greywatch_spear_spear_shield_bash_0: 495665724
+      greywatch_spear_spear_shield_bash_1: -1892101921
+      greywatch_spear_spear_shield_bash_2: -1589727055
+      greywatch_spear_spear_shield_bash_3: 1540927865
+      greywatch_spear_spear_shield_bash_4: -913630996
+      greywatch_spear_spear_shield_block_0: -2025652760
+      greywatch_spear_spear_shield_block_1: -1583186353
+      greywatch_spear_spear_shield_block_2: -536729305
+      greywatch_spear_spear_shield_cast_0: -2070966445
+      greywatch_spear_spear_shield_cast_1: -1353399007
+      greywatch_spear_spear_shield_cast_10: -1465231958
+      greywatch_spear_spear_shield_cast_11: -1861476253
+      greywatch_spear_spear_shield_cast_12: 1951712541
+      greywatch_spear_spear_shield_cast_13: 726246921
+      greywatch_spear_spear_shield_cast_14: -1678210758
+      greywatch_spear_spear_shield_cast_15: 756037014
+      greywatch_spear_spear_shield_cast_16: -1506640014
+      greywatch_spear_spear_shield_cast_17: -1175678765
+      greywatch_spear_spear_shield_cast_18: 1460052992
+      greywatch_spear_spear_shield_cast_19: 1931920312
+      greywatch_spear_spear_shield_cast_2: 2064670754
+      greywatch_spear_spear_shield_cast_20: -707530024
+      greywatch_spear_spear_shield_cast_21: -644728892
+      greywatch_spear_spear_shield_cast_22: 92025007
+      greywatch_spear_spear_shield_cast_23: -526160409
+      greywatch_spear_spear_shield_cast_24: -1023114990
+      greywatch_spear_spear_shield_cast_25: 1825572993
+      greywatch_spear_spear_shield_cast_26: -1520755264
+      greywatch_spear_spear_shield_cast_3: -2091125808
+      greywatch_spear_spear_shield_cast_4: -439154745
+      greywatch_spear_spear_shield_cast_5: -1483763612
+      greywatch_spear_spear_shield_cast_6: -841717358
+      greywatch_spear_spear_shield_cast_7: 1178581969
+      greywatch_spear_spear_shield_cast_8: 1749341598
+      greywatch_spear_spear_shield_cast_9: 1546204324
+      greywatch_spear_spear_shield_ready_0: -2097381162
+      greywatch_spear_spear_shield_ready_1: -547978384
+      greywatch_spear_spear_shield_ready_2: 1097458370
+      greywatch_spear_spear_shield_shout_0: -2113677540
+      greywatch_spear_spear_shield_shout_1: -1202140957
+      greywatch_spear_spear_shield_shout_2: 1571780197
+      greywatch_spear_spear_shield_shout_3: 2137963186
+      greywatch_spear_spear_shield_shout_4: -262913451
+      greywatch_spear_spear_shield_sweep_0: -145096153
+      greywatch_spear_spear_shield_sweep_1: -236888335
+      greywatch_spear_spear_shield_sweep_2: -1873776045
+      greywatch_spear_spear_shield_sweep_3: -214932739
+      greywatch_spear_spear_shield_sweep_4: 111801806
+      greywatch_spear_spear_shield_sweep_5: -565809229
+      greywatch_spear_spear_shield_sweep_6: 1016301654
+      greywatch_spear_spear_shield_sweep_7: -982452709
+      greywatch_spear_spear_shield_thrust_0: -431699254
+      greywatch_spear_spear_shield_thrust_1: 1499598564
+      greywatch_spear_spear_shield_thrust_2: -1425207123
+      greywatch_spear_spear_shield_thrust_3: 194865588
+      greywatch_spear_spear_shield_thrust_4: 1035639010
+      greywatch_spear_spear_shield_thrust_5: -1852868257
+      greywatch_spear_spear_shield_walk_0: 1708257928
+      greywatch_spear_spear_shield_walk_1: -1632628539
+      greywatch_spear_spear_shield_walk_2: -947183190
+      greywatch_spear_spear_shield_walk_3: 1637604956
+      greywatch_spear_spear_shield_walk_4: 1571069646
+      greywatch_spear_spear_shield_walk_5: -892635034
+      greywatch_spear_spear_shout_0: -85218487
+      greywatch_spear_spear_shout_1: -435391139
+      greywatch_spear_spear_shout_2: -850528282
+      greywatch_spear_spear_shout_3: 1506880067
+      greywatch_spear_spear_shout_4: -1533254745
+      greywatch_spear_spear_sweep_0: -702052860
+      greywatch_spear_spear_sweep_1: -1010406366
+      greywatch_spear_spear_sweep_2: -1233219183
+      greywatch_spear_spear_sweep_3: 505225069
+      greywatch_spear_spear_sweep_4: 1751159530
+      greywatch_spear_spear_sweep_5: 1513845269
+      greywatch_spear_spear_sweep_6: 1136821868
+      greywatch_spear_spear_sweep_7: 607159273
+      greywatch_spear_spear_thrust_0: 1576645520
+      greywatch_spear_spear_thrust_1: 361038025
+      greywatch_spear_spear_thrust_2: 2014708613
+      greywatch_spear_spear_thrust_3: 1586263597
+      greywatch_spear_spear_thrust_4: 567637830
+      greywatch_spear_spear_thrust_5: -1086400359
+      greywatch_spear_spear_walk_0: -1107149975
+      greywatch_spear_spear_walk_1: -571539190
+      greywatch_spear_spear_walk_2: 514060673
+      greywatch_spear_spear_walk_3: 1808662805
+      greywatch_spear_spear_walk_4: 116420206
+      greywatch_spear_spear_walk_5: 1349257513
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

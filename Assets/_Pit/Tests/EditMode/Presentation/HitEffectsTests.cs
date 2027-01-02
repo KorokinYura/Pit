@@ -166,6 +166,81 @@ namespace Pit.Tests.Presentation
             Assert.That(_effects.ActiveCount, Is.EqualTo(4), "none of the plain ones");
         }
 
+        /// <summary>In place of the star and the blood, a crit's too, in the middle of the drawn shield, on whichever side it is held.</summary>
+        [Test]
+        public void BlockedHit_SparksAtTheShield([Values] bool isCritical, [Values] bool isFacingLeft)
+        {
+            GiveShield(isFacingLeft);
+
+            Block(_hero, _rat, isCritical);
+
+            var shield = ViewOf(_hero).Renderers[(int)UnitLayer.OffHand];
+            Assert.That(shield.enabled, Is.True, "precondition: the shield is drawn");
+            var sparks = Single(_clips.BlockSparks);
+            AssertAt(sparks, _rig.Scene.ViewRoot.InverseTransformPoint(shield.bounds.center));
+            Assert.That(sparks.sortingOrder, Is.EqualTo(_rig.Config.HitEffectOrder + 2), "as the star");
+            Assert.That(sparks.flipX, Is.True, "the blow comes from the right");
+            AssertAt(Single(_clips.Dust), FeetOf(_hero));
+            Assert.That(_effects.ActiveCount, Is.EqualTo(2), "neither star nor blood");
+        }
+
+        /// <summary>A body whose shield is no layer of its own has them where a star would be.</summary>
+        [Test]
+        public void BlockedHit_NoShieldDrawn_SparksWhereAHitLands()
+        {
+            Block(_rat, _hero);
+
+            AssertAt(Single(_clips.BlockSparks), FeetOf(_rat) + new Vector2(0f, HitHeightOf(ViewOf(_rat).Look!)));
+            Single(_clips.Trail);
+            Single(_clips.Dust);
+            Assert.That(_effects.ActiveCount, Is.EqualTo(3), "the attacker's trail stays, and the dust");
+        }
+
+        [Test]
+        public void BlockedShot_ItsOwnHitStays()
+        {
+            GiveShield(isFacingLeft: false);
+            _sim.Tick();
+
+            AddHit(new HitEvent { Target = _hero, Source = _rat, Amount = 1, IsShot = true, IsBlocked = true, SkillId = _spark, ShotWay = new float2(-1f, 0f), TargetTeam = TeamKind.Players });
+            Draw(Step);
+
+            Single(_clips.BlockSparks);
+            AssertAt(Single(_rig.Assets.HitClip(_spark)!), FeetOf(_hero) + new Vector2(0f, HitHeightOf(ViewOf(_hero).Look!)));
+            Assert.That(Shown(_clips.Impact), Is.Empty);
+        }
+
+        [Test]
+        public void BlockedAndPlainHitInOneTick_EachItsOwn()
+        {
+            GiveShield(isFacingLeft: false);
+            _sim.RequestDamage(_hero, 1, source: _rat);
+
+            Block(_hero, _rat);
+
+            Single(_clips.BlockSparks);
+            Single(_clips.Impact);
+            SingleBlood();
+        }
+
+        [Test]
+        public void BlockedHit_NoAllocation()
+        {
+            GiveShield(isFacingLeft: false);
+            // The same once before: its views are in the pool.
+            Block(_hero, _rat);
+            Draw(10f);
+
+            _sim.RequestDamage(_hero, 1, source: _rat, isBlocked: true);
+            _sim.Tick();
+            _now += Step;
+            _frame.Observe(_now);
+            _frame.Sync(_now);
+
+            Assert.That(() => _effects.Sync(_now), Is.Not.AllocatingGCMemory());
+            Single(_clips.BlockSparks);
+        }
+
         [Test]
         public void Trail_OfMainHandWeapon()
         {
@@ -1492,6 +1567,26 @@ namespace Pit.Tests.Presentation
             _sim.RequestDamage(target, amount, isCritical, source);
             _sim.Tick();
             Draw(Step);
+        }
+
+        /// <summary>As <see cref="Hit"/>, a blow that a shield took a part of.</summary>
+        private void Block(Entity target, Entity source, bool isCritical = false)
+        {
+            _sim.RequestDamage(target, 1, isCritical, source, isBlocked: true);
+            _sim.Tick();
+            Draw(Step);
+        }
+
+        /// <summary>The hero holds a shield, drawn, and stands facing one side.</summary>
+        private void GiveShield(bool isFacingLeft)
+        {
+            Equip(_hero, "wooden_shield", EquipmentSlotKind.OffHand);
+            _sim.Teleport(_hero, _sim.LocalPosition(_hero) + new float2(isFacingLeft ? -0.25f : 0.25f, 0f));
+            _sim.Tick();
+            Draw(Step);
+            _sim.Tick();
+            Draw(1f);
+            Assert.That(ViewOf(_hero).Facing, Is.EqualTo(isFacingLeft ? Facing.Left : Facing.Right), "precondition");
         }
 
         /// <summary>A hit's event in the watched field, as the tick just run would have written it.</summary>

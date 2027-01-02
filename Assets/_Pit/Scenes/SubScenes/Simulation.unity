@@ -203,6 +203,7 @@ MonoBehaviour:
   DualWieldWeakerPercent: 20
   DualWieldAttackPercent: 125
   DualWieldSpeedPercent: 80
+  MaxBlockChance: 900
   DualWieldHitIntervalTicks: 3
   RegenIntervalTicks: 50
   ToggleWakePercent: 30

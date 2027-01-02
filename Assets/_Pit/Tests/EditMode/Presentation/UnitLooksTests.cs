@@ -367,6 +367,38 @@ namespace Pit.Tests.Presentation
             }
         }
 
+        /// <summary>The block of an incomplete look stays its own; a broken one is left out, and the unit then shows none.</summary>
+        [Test]
+        public void Block_KeptInACompletedLook_LeftOutWhenBroken()
+        {
+            using var rig = new PresentationRig();
+            var mended = CreateClass(rig, "mended");
+            mended.Look.Die = new SpriteClip();
+            mended.Look.Block = rig.CreateClip(3);
+            var broken = CreateClass(rig, "broken");
+            broken.Look.Block = rig.CreateClip(3);
+            broken.Look.Block.Frames[1] = null!;
+            var catalog = ScriptableObject.CreateInstance<ContentCatalog>();
+            catalog.Assets.AddRange(new[] { mended, broken });
+            try
+            {
+                var looks = new UnitLooks(new ContentAssetIndex(catalog), rig.Config);
+                LogAssert.Expect(LogType.Warning, new Regex("mended.*Die"));
+                LogAssert.Expect(LogType.Warning, new Regex("broken.*Block"));
+
+                Assert.That(looks.ForClass(new ContentId("mended")).Block, Is.SameAs(mended.Look.Block));
+                Assert.That(looks.ForClass(new ContentId("broken")).Block.Frames, Is.Empty);
+                Assert.That(looks.ForClass(new ContentId("broken")).Idle, Is.SameAs(broken.Look.Idle), "the rest stays its own");
+                LogAssert.NoUnexpectedReceived();
+            }
+            finally
+            {
+                Object.DestroyImmediate(mended);
+                Object.DestroyImmediate(broken);
+                Object.DestroyImmediate(catalog);
+            }
+        }
+
         /// <summary>The fallback look's broken motions are left out as any look's are; the rest of it stands in for the others.</summary>
         [Test]
         public void FallbackBrokenMotion_LeftOut_Logged()

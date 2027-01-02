@@ -62,6 +62,7 @@ namespace Pit.Tests.Support
             final.Defense = WholePoints(final.Defense);
             final.MagicAttack = WholePoints(final.MagicAttack);
             final.MagicDefense = WholePoints(final.MagicDefense);
+            final.BlockDefense = WholePoints(final.BlockDefense);
             return final;
         }
 

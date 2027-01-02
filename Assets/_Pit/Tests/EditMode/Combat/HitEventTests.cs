@@ -129,6 +129,23 @@ namespace Pit.Tests.Combat
             Assert.That(hits[1].IsOverTime, Is.True, "then the poison");
         }
 
+        /// <summary>Alike but for the block: the blocked one's event comes last, whichever was requested first.</summary>
+        [Test]
+        public void EqualHits_TheBlockedOneLast([Values] bool isBlockedFirst)
+        {
+            using var sim = NewSim(new TestContent().Create());
+            var hero = Solo(sim);
+            var king = SpawnKing(sim);
+
+            sim.RequestDamage(king, 5, source: hero, isBlocked: isBlockedFirst);
+            sim.RequestDamage(king, 5, source: hero, isBlocked: !isBlockedFirst);
+            sim.Tick();
+
+            var hits = HitsOn(sim, king);
+            Assert.That(hits.Count, Is.EqualTo(2));
+            Assert.That((hits[0].IsBlocked, hits[1].IsBlocked), Is.EqualTo((false, true)));
+        }
+
         /// <summary>
         /// A blow (0) and the ticks of two effects, alike in target, source and amount: one order, whichever was requested
         /// first. An id is a hash, so it may be negative; the blow comes first even so.

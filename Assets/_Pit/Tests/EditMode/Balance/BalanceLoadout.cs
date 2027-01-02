@@ -9,7 +9,8 @@ namespace Pit.Tests.Balance
     /// <summary>
     /// Places a balance scenario's gear on a character: each item, in order, goes into the first empty layout slot it fits
     /// (EquipmentLayout, EquipmentFit) under the hand rules: a two-handed weapon needs the off hand empty and then keeps it
-    /// empty, and a one-handed weapon never goes into the off hand, since no balance scenario's character knows Dual wield.
+    /// empty, and a one-handed weapon never goes into the off hand, since no balance scenario's character knows a skill
+    /// that allows more (HandRights).
     /// The hands are asked of the game's own rule, EquipmentFit.AreHandsValid, which ItemCommandSystem checks too; keep
     /// the two in sync. The game swaps a displaced hand item out instead, but a balance setup that would need that is a
     /// mistake, so it throws.
@@ -29,25 +30,28 @@ namespace Pit.Tests.Balance
         public IReadOnlyList<int> Place(IReadOnlyList<string> gearKeys)
         {
             var occupied = new EquipmentType[_layout.Count];
+            var mainWeapon = WeaponType.None;
             var slots = new List<int>(gearKeys.Count);
             foreach (var key in gearKeys)
             {
-                var type = EquipmentTypeOf(key);
-                int slot = FindSlot(type, occupied);
+                var item = EquipmentOf(key);
+                int slot = FindSlot(item, occupied, mainWeapon);
                 if (slot < 0)
                 {
                     throw new ArgumentException($"No free slot fits '{key}' next to the gear placed before it.", nameof(gearKeys));
                 }
 
-                occupied[slot] = type;
+                occupied[slot] = item.Equipment;
+                mainWeapon = _layout.KindAt(slot) == EquipmentSlotKind.MainHand ? item.Weapon : mainWeapon;
                 slots.Add(slot);
             }
 
             return slots;
         }
 
-        private int FindSlot(EquipmentType type, EquipmentType[] occupied)
+        private int FindSlot(ItemDefinition item, EquipmentType[] occupied, WeaponType mainWeapon)
         {
+            var type = item.Equipment;
             var mainHand = occupied[_layout.SlotOf(EquipmentSlotKind.MainHand)];
             var offHand = occupied[_layout.SlotOf(EquipmentSlotKind.OffHand)];
             for (int i = 0; i < occupied.Length; i++)
@@ -58,12 +62,12 @@ namespace Pit.Tests.Balance
                     continue;
                 }
 
-                if (kind == EquipmentSlotKind.MainHand && !_fit.AreHandsValid(type, offHand, false))
+                if (kind == EquipmentSlotKind.MainHand && !_fit.AreHandsValid(type, item.Weapon, offHand, default))
                 {
                     continue;
                 }
 
-                if (kind == EquipmentSlotKind.OffHand && !_fit.AreHandsValid(mainHand, type, false))
+                if (kind == EquipmentSlotKind.OffHand && !_fit.AreHandsValid(mainHand, mainWeapon, type, default))
                 {
                     continue;
                 }
@@ -74,7 +78,7 @@ namespace Pit.Tests.Balance
             return -1;
         }
 
-        private EquipmentType EquipmentTypeOf(string key)
+        private ItemDefinition EquipmentOf(string key)
         {
             var item = _content.Items.FirstOrDefault(definition => definition.Key == key);
             if (item == null || item.Kind != ItemKind.Equipment)
@@ -82,7 +86,7 @@ namespace Pit.Tests.Balance
                 throw new ArgumentException($"'{key}' is not an equipment item of the content.", nameof(key));
             }
 
-            return item.Equipment;
+            return item;
         }
     }
 }

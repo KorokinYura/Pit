@@ -22,5 +22,9 @@ namespace Pit.ContentAssets
         PowerShot = 70,
         /// <summary>A cry, the weapon raised.</summary>
         Shout = 80,
+        /// <summary>A spear driven straight ahead.</summary>
+        Thrust = 90,
+        /// <summary>A blow with the shield.</summary>
+        Bash = 100,
     }
 }

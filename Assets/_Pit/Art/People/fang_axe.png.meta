@@ -634,7 +634,7 @@ TextureImporter:
       name: fang_axe_one_handed_idle_0
       rect:
         serializedVersion: 2
-        x: 835
+        x: 860
         y: 48
         width: 25
         height: 21
@@ -656,7 +656,7 @@ TextureImporter:
       name: fang_axe_one_handed_idle_1
       rect:
         serializedVersion: 2
-        x: 862
+        x: 887
         y: 48
         width: 25
         height: 21
@@ -678,7 +678,7 @@ TextureImporter:
       name: fang_axe_one_handed_idle_2
       rect:
         serializedVersion: 2
-        x: 889
+        x: 914
         y: 48
         width: 25
         height: 21
@@ -700,8 +700,8 @@ TextureImporter:
       name: fang_axe_one_handed_ready_0
       rect:
         serializedVersion: 2
-        x: 997
-        y: 48
+        x: 0
+        y: 16
         width: 24
         height: 21
       alignment: 9
@@ -744,7 +744,7 @@ TextureImporter:
       name: fang_axe_one_handed_ready_2
       rect:
         serializedVersion: 2
-        x: 0
+        x: 26
         y: 16
         width: 24
         height: 21
@@ -788,7 +788,7 @@ TextureImporter:
       name: fang_axe_one_handed_walk_1
       rect:
         serializedVersion: 2
-        x: 916
+        x: 941
         y: 48
         width: 25
         height: 21
@@ -854,7 +854,7 @@ TextureImporter:
       name: fang_axe_one_handed_die_0
       rect:
         serializedVersion: 2
-        x: 943
+        x: 968
         y: 48
         width: 25
         height: 21
@@ -876,7 +876,7 @@ TextureImporter:
       name: fang_axe_one_handed_die_1
       rect:
         serializedVersion: 2
-        x: 672
+        x: 750
         y: 20
         width: 27
         height: 17
@@ -898,7 +898,7 @@ TextureImporter:
       name: fang_axe_one_handed_die_2
       rect:
         serializedVersion: 2
-        x: 82
+        x: 144
         y: 1
         width: 30
         height: 13
@@ -920,8 +920,8 @@ TextureImporter:
       name: fang_axe_one_handed_die_3
       rect:
         serializedVersion: 2
-        x: 938
-        y: 23
+        x: 0
+        y: 0
         width: 29
         height: 14
       alignment: 9
@@ -942,7 +942,7 @@ TextureImporter:
       name: fang_axe_one_handed_attack_0
       rect:
         serializedVersion: 2
-        x: 540
+        x: 618
         y: 18
         width: 15
         height: 19
@@ -986,7 +986,7 @@ TextureImporter:
       name: fang_axe_one_handed_attack_2
       rect:
         serializedVersion: 2
-        x: 493
+        x: 555
         y: 2
         width: 28
         height: 12
@@ -1008,7 +1008,7 @@ TextureImporter:
       name: fang_axe_one_handed_attack_3
       rect:
         serializedVersion: 2
-        x: 52
+        x: 130
         y: 16
         width: 22
         height: 21
@@ -1030,8 +1030,8 @@ TextureImporter:
       name: fang_axe_one_handed_attack_4
       rect:
         serializedVersion: 2
-        x: 969
-        y: 23
+        x: 31
+        y: 0
         width: 29
         height: 14
       alignment: 9
@@ -1580,7 +1580,7 @@ TextureImporter:
       name: fang_axe_one_handed_cast_24
       rect:
         serializedVersion: 2
-        x: 0
+        x: 62
         y: 0
         width: 29
         height: 14
@@ -1602,7 +1602,7 @@ TextureImporter:
       name: fang_axe_one_handed_cast_25
       rect:
         serializedVersion: 2
-        x: 641
+        x: 719
         y: 20
         width: 29
         height: 17
@@ -1624,7 +1624,7 @@ TextureImporter:
       name: fang_axe_one_handed_cast_26
       rect:
         serializedVersion: 2
-        x: 397
+        x: 475
         y: 18
         width: 27
         height: 19
@@ -1646,7 +1646,7 @@ TextureImporter:
       name: fang_axe_one_handed_sweep_0
       rect:
         serializedVersion: 2
-        x: 790
+        x: 868
         y: 21
         width: 24
         height: 16
@@ -1668,7 +1668,7 @@ TextureImporter:
       name: fang_axe_one_handed_sweep_1
       rect:
         serializedVersion: 2
-        x: 701
+        x: 779
         y: 20
         width: 27
         height: 17
@@ -1690,7 +1690,7 @@ TextureImporter:
       name: fang_axe_one_handed_sweep_2
       rect:
         serializedVersion: 2
-        x: 877
+        x: 955
         y: 22
         width: 25
         height: 15
@@ -1712,7 +1712,7 @@ TextureImporter:
       name: fang_axe_one_handed_sweep_3
       rect:
         serializedVersion: 2
-        x: 614
+        x: 692
         y: 19
         width: 25
         height: 18
@@ -1734,7 +1734,7 @@ TextureImporter:
       name: fang_axe_one_handed_sweep_4
       rect:
         serializedVersion: 2
-        x: 375
+        x: 453
         y: 17
         width: 20
         height: 20
@@ -1756,7 +1756,7 @@ TextureImporter:
       name: fang_axe_one_handed_sweep_5
       rect:
         serializedVersion: 2
-        x: 847
+        x: 925
         y: 22
         width: 28
         height: 15
@@ -1778,7 +1778,7 @@ TextureImporter:
       name: fang_axe_one_handed_sweep_6
       rect:
         serializedVersion: 2
-        x: 114
+        x: 176
         y: 1
         width: 30
         height: 13
@@ -1800,7 +1800,7 @@ TextureImporter:
       name: fang_axe_one_handed_sweep_7
       rect:
         serializedVersion: 2
-        x: 426
+        x: 504
         y: 18
         width: 27
         height: 19
@@ -1822,7 +1822,7 @@ TextureImporter:
       name: fang_axe_one_handed_spin_0
       rect:
         serializedVersion: 2
-        x: 31
+        x: 93
         y: 0
         width: 26
         height: 14
@@ -1844,7 +1844,7 @@ TextureImporter:
       name: fang_axe_one_handed_spin_1
       rect:
         serializedVersion: 2
-        x: 331
+        x: 393
         y: 1
         width: 22
         height: 13
@@ -1866,7 +1866,7 @@ TextureImporter:
       name: fang_axe_one_handed_spin_2
       rect:
         serializedVersion: 2
-        x: 416
+        x: 478
         y: 1
         width: 12
         height: 13
@@ -1888,7 +1888,7 @@ TextureImporter:
       name: fang_axe_one_handed_spin_3
       rect:
         serializedVersion: 2
-        x: 378
+        x: 440
         y: 1
         width: 20
         height: 13
@@ -1910,7 +1910,7 @@ TextureImporter:
       name: fang_axe_one_handed_spin_4
       rect:
         serializedVersion: 2
-        x: 928
+        x: 1006
         y: 22
         width: 8
         height: 15
@@ -1932,7 +1932,7 @@ TextureImporter:
       name: fang_axe_one_handed_spin_5
       rect:
         serializedVersion: 2
-        x: 462
+        x: 524
         y: 2
         width: 29
         height: 12
@@ -1954,7 +1954,7 @@ TextureImporter:
       name: fang_axe_one_handed_spin_6
       rect:
         serializedVersion: 2
-        x: 210
+        x: 272
         y: 1
         width: 29
         height: 13
@@ -2042,7 +2042,7 @@ TextureImporter:
       name: fang_axe_one_handed_heavy_3
       rect:
         serializedVersion: 2
-        x: 272
+        x: 334
         y: 1
         width: 28
         height: 13
@@ -2064,7 +2064,7 @@ TextureImporter:
       name: fang_axe_one_handed_heavy_4
       rect:
         serializedVersion: 2
-        x: 586
+        x: 664
         y: 19
         width: 26
         height: 18
@@ -2086,7 +2086,7 @@ TextureImporter:
       name: fang_axe_one_handed_heavy_5
       rect:
         serializedVersion: 2
-        x: 816
+        x: 894
         y: 22
         width: 29
         height: 15
@@ -2130,7 +2130,7 @@ TextureImporter:
       name: fang_axe_one_handed_double_5
       rect:
         serializedVersion: 2
-        x: 241
+        x: 303
         y: 1
         width: 29
         height: 13
@@ -2174,7 +2174,7 @@ TextureImporter:
       name: fang_axe_one_handed_double_7
       rect:
         serializedVersion: 2
-        x: 484
+        x: 562
         y: 18
         width: 26
         height: 19
@@ -2306,7 +2306,7 @@ TextureImporter:
       name: fang_axe_dual_idle_0
       rect:
         serializedVersion: 2
-        x: 76
+        x: 154
         y: 17
         width: 26
         height: 20
@@ -2328,7 +2328,7 @@ TextureImporter:
       name: fang_axe_dual_idle_1
       rect:
         serializedVersion: 2
-        x: 104
+        x: 182
         y: 17
         width: 26
         height: 20
@@ -2350,7 +2350,7 @@ TextureImporter:
       name: fang_axe_dual_idle_2
       rect:
         serializedVersion: 2
-        x: 132
+        x: 210
         y: 17
         width: 26
         height: 20
@@ -2372,7 +2372,7 @@ TextureImporter:
       name: fang_axe_dual_ready_0
       rect:
         serializedVersion: 2
-        x: 160
+        x: 238
         y: 17
         width: 25
         height: 20
@@ -2394,7 +2394,7 @@ TextureImporter:
       name: fang_axe_dual_ready_1
       rect:
         serializedVersion: 2
-        x: 187
+        x: 265
         y: 17
         width: 25
         height: 20
@@ -2416,7 +2416,7 @@ TextureImporter:
       name: fang_axe_dual_ready_2
       rect:
         serializedVersion: 2
-        x: 214
+        x: 292
         y: 17
         width: 25
         height: 20
@@ -2438,7 +2438,7 @@ TextureImporter:
       name: fang_axe_dual_walk_0
       rect:
         serializedVersion: 2
-        x: 241
+        x: 319
         y: 17
         width: 25
         height: 20
@@ -2460,7 +2460,7 @@ TextureImporter:
       name: fang_axe_dual_walk_1
       rect:
         serializedVersion: 2
-        x: 512
+        x: 590
         y: 18
         width: 26
         height: 19
@@ -2482,7 +2482,7 @@ TextureImporter:
       name: fang_axe_dual_walk_4
       rect:
         serializedVersion: 2
-        x: 26
+        x: 104
         y: 16
         width: 24
         height: 21
@@ -2504,7 +2504,7 @@ TextureImporter:
       name: fang_axe_dual_die_0
       rect:
         serializedVersion: 2
-        x: 268
+        x: 346
         y: 17
         width: 25
         height: 20
@@ -2548,7 +2548,7 @@ TextureImporter:
       name: fang_axe_dual_attack_1
       rect:
         serializedVersion: 2
-        x: 355
+        x: 417
         y: 1
         width: 21
         height: 13
@@ -2570,7 +2570,7 @@ TextureImporter:
       name: fang_axe_dual_attack_2
       rect:
         serializedVersion: 2
-        x: 349
+        x: 427
         y: 17
         width: 24
         height: 20
@@ -2592,7 +2592,7 @@ TextureImporter:
       name: fang_axe_dual_attack_3
       rect:
         serializedVersion: 2
-        x: 970
+        x: 995
         y: 48
         width: 25
         height: 21
@@ -2614,7 +2614,7 @@ TextureImporter:
       name: fang_axe_dual_attack_4
       rect:
         serializedVersion: 2
-        x: 759
+        x: 837
         y: 21
         width: 29
         height: 16
@@ -2636,7 +2636,7 @@ TextureImporter:
       name: fang_axe_dual_attack_5
       rect:
         serializedVersion: 2
-        x: 59
+        x: 121
         y: 0
         width: 21
         height: 14
@@ -2658,7 +2658,7 @@ TextureImporter:
       name: fang_axe_dual_attack_6
       rect:
         serializedVersion: 2
-        x: 295
+        x: 373
         y: 17
         width: 25
         height: 20
@@ -2680,7 +2680,7 @@ TextureImporter:
       name: fang_axe_dual_spin_0
       rect:
         serializedVersion: 2
-        x: 302
+        x: 364
         y: 1
         width: 27
         height: 13
@@ -2702,7 +2702,7 @@ TextureImporter:
       name: fang_axe_dual_spin_1
       rect:
         serializedVersion: 2
-        x: 904
+        x: 982
         y: 22
         width: 22
         height: 15
@@ -2724,7 +2724,7 @@ TextureImporter:
       name: fang_axe_dual_spin_2
       rect:
         serializedVersion: 2
-        x: 400
+        x: 462
         y: 1
         width: 14
         height: 13
@@ -2746,7 +2746,7 @@ TextureImporter:
       name: fang_axe_dual_spin_3
       rect:
         serializedVersion: 2
-        x: 523
+        x: 585
         y: 2
         width: 21
         height: 12
@@ -2768,7 +2768,7 @@ TextureImporter:
       name: fang_axe_dual_spin_4
       rect:
         serializedVersion: 2
-        x: 546
+        x: 608
         y: 2
         width: 9
         height: 12
@@ -2790,7 +2790,7 @@ TextureImporter:
       name: fang_axe_dual_spin_5
       rect:
         serializedVersion: 2
-        x: 146
+        x: 208
         y: 1
         width: 30
         height: 13
@@ -2812,7 +2812,7 @@ TextureImporter:
       name: fang_axe_dual_spin_6
       rect:
         serializedVersion: 2
-        x: 178
+        x: 240
         y: 1
         width: 30
         height: 13
@@ -2900,7 +2900,7 @@ TextureImporter:
       name: fang_axe_dual_heavy_3
       rect:
         serializedVersion: 2
-        x: 430
+        x: 492
         y: 2
         width: 30
         height: 12
@@ -2922,7 +2922,7 @@ TextureImporter:
       name: fang_axe_dual_heavy_4
       rect:
         serializedVersion: 2
-        x: 455
+        x: 533
         y: 18
         width: 27
         height: 19
@@ -2944,7 +2944,7 @@ TextureImporter:
       name: fang_axe_dual_heavy_5
       rect:
         serializedVersion: 2
-        x: 557
+        x: 635
         y: 19
         width: 27
         height: 18
@@ -2966,7 +2966,7 @@ TextureImporter:
       name: fang_axe_dual_double_0
       rect:
         serializedVersion: 2
-        x: 730
+        x: 808
         y: 20
         width: 27
         height: 17
@@ -3076,7 +3076,7 @@ TextureImporter:
       name: fang_axe_dual_shout_0
       rect:
         serializedVersion: 2
-        x: 322
+        x: 400
         y: 17
         width: 25
         height: 20
@@ -3090,6 +3090,72 @@ TextureImporter:
       bones: []
       spriteID: 59738df319d28a14b952c821ff5db3be
       internalID: 1854611488
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_block_0
+      rect:
+        serializedVersion: 2
+        x: 52
+        y: 16
+        width: 24
+        height: 21
+      alignment: 9
+      pivot: {x: -0.45833334, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e05783420b3f5be429cb29cb11e1db15
+      internalID: -184910531
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_block_1
+      rect:
+        serializedVersion: 2
+        x: 78
+        y: 16
+        width: 24
+        height: 21
+      alignment: 9
+      pivot: {x: -0.33333334, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d569b5254440dc341bacba063664eb0f
+      internalID: -2085916629
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_one_handed_block_2
+      rect:
+        serializedVersion: 2
+        x: 835
+        y: 47
+        width: 23
+        height: 22
+      alignment: 9
+      pivot: {x: -0.4347826, y: -0.4090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f212e09b6562975488f5d0dcc5296c72
+      internalID: 248330809
       vertices: []
       indices: 
       edges: []
@@ -3149,6 +3215,9 @@ TextureImporter:
       fang_axe_one_handed_attack_2: -190702079
       fang_axe_one_handed_attack_3: 2104114859
       fang_axe_one_handed_attack_4: 1391835030
+      fang_axe_one_handed_block_0: -184910531
+      fang_axe_one_handed_block_1: -2085916629
+      fang_axe_one_handed_block_2: 248330809
       fang_axe_one_handed_cast_0: 1451627628
       fang_axe_one_handed_cast_1: 738687959
       fang_axe_one_handed_cast_10: 1851997164

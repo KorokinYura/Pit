@@ -11,7 +11,7 @@ The eight classes: what each holds and wears, what it can do, and the rules they
 - **Damage and healing over time** count from the attack of the one who applied them. **[Yura, 2026-12-24]** See combat, Buffs and debuffs.
 - **Two new animations** for characters: shooting a bow and casting a spell (see character graphics, Shooting and casting). **[Yura, 2026-12-24; built, Plan 07 M1]**
 - **In the tavern** all eight classes are hired from the start, for one price; the warrior, the archer or the elemental mage can be the first character. The demo has six: the shaman and the Runekeeper come after it ([demo](demo.md)). **[Yura]**
-- **New items**, only what the classes lack, all sold in the general store: a one-handed axe, a two-handed sword and a two-handed staff (built), a spear and a plain heavy body armor. **[builder]** All of the starting rank, since the shaman and the Guardian start with theirs. No magic bow of the starting rank: the lowest one, the shipped `rune_bow`, is a rank higher. **[Yura, 2026-12-24]**
+- **New items**, only what the classes lack, all sold in the general store: a one-handed axe, a two-handed sword, a two-handed staff, a spear and a plain heavy body armor (built). **[builder]** All of the starting rank, since the shaman and the Guardian start with theirs. No magic bow of the starting rank: the lowest one, the shipped `rune_bow`, is a rank higher. **[Yura, 2026-12-24]**
 - **Keys.** **[builder]** Shipped class and skill keys never change. New class keys: `arcane_archer`, `shaman`, `runekeeper`, `guardian`.
 - A character that already knows a skill its class no longer teaches keeps it. **[Yura, 2026-12-24]** (Arcane arrow of an archer, the taunt of a warrior.) **[builder; built]** It keeps it on its bar, sees it in the skills window after its class's skills and can still raise it. This holds for a learned skill only: a save leaves out the skills the class gives at the hire, so one that a class later drops from its hire skills is lost with the next load, unless the save is migrated. A skill its class now gives at the hire it knows after the load, but its bar stays as it was.
 
@@ -129,14 +129,38 @@ Physical; one- and two-handed swords and axes, two one-handed ones at once; ligh
 - Dual wield keeps its level and gold (`Level` and `GoldCost` on the warrior's `Learnable` list), without a book. **[Yura, 2026-12-24]** Two swords, two axes or one of each; **[builder]** the off hand still takes any one-handed weapon, as built, but the class's skills need a sword or an axe.
 - **[Yura, 2026-12-24]** It starts with the Rusty sword besides the leather armor (built): without a weapon it could use none of its blows.
 - It has Double strike from the hire, and learns Battle cry at the level the [training](new-game-and-tutorial.md#the-training) asks for in step 4. **[Yura]** A warrior of a save from before that keeps its Battle cry with the level it has.
-- It no longer teaches the taunt: that is the Guardian's.
+- It no longer teaches the taunt: that is the Guardian's. Built.
 
-### Guardian (`guardian`, the planned tank)
+### Guardian (`guardian`, the tank)
 
-Physical; a spear and a shield; heavy armor.
+Physical; a spear and a shield; heavy armor; not a starter class. **Built**, with all it knows and learns below.
 
-- Active: Taunt (built, known from the hire), **Spear thrust**, **Shield bash** (a stun), **Wide sweep**, **Shield wall** (a much higher block chance for a few seconds).
-- Passive: Toughness (built, shared with the warrior), **Shield mastery**, **Steadfast** (the stat `Resistance` of Plan 06 M8, so it shortens control and debuffs alike), and from the hire the one that lets it hold a shield beside a spear.
-- **Spear and shield:** a spear takes both hands for everyone else; the Guardian may hold a shield beside it. **[Yura, 2026-12-24]** See items, Equipment slots.
-- A spear's blow reaches a little farther than a sword's. **[builder]** As a bow does, a spear gives its holder a basic attack of its own, whoever holds it; the range of the Guardian's spear skills is theirs.
-- It blocks more often than others who hold a shield. **[Yura, 2026-12-24]** See combat, Planned: block, parry and counter.
+- **Its peculiarity:** it holds the enemies on itself and blocks what they do to it. **[builder]**
+- **From the hire:** a spear, a wooden shield and a plain heavy body armor; Taunt and **Spear thrust** (`spear_thrust`). **[Yura]** The passive **Spear and shield** (`spear_and_shield`) lets it hold the two together. **[builder]**
+- All the rest is learned for gold, without a book. **[Yura]**, for Bulwark **[builder]**. Active: **Shield bash** (`shield_bash`), **Wide sweep** (`wide_sweep`), **Shield wall** (`shield_wall`) and the toggle **Bulwark** (`bulwark`).
+- Passive: **Shield mastery** (`shield_mastery`), **Heavy armor mastery** (`heavy_armor_mastery`), **Steadfast** (`steadfast`) and Toughness (shared with the warrior). **[Yura]**
+- **What they need:** Spear thrust and Wide sweep a spear; Shield bash, Shield wall and Shield mastery a shield; Taunt and Bulwark nothing. **[builder]**
+- **The first heavy armors leave it open:** no closed helmet and no full plate in rank 0. **[Yura]**
+- **[Yura]** for these trial numbers: the shields' `BlockChance`, the first level's damage of its three blows, the stun's length, Shield wall's chance, length and cooldown, Shield mastery, Steadfast and all of `bulwark_fx`. Not his but an agent's: mana costs, prices, the levels to learn and raise at and what a raise adds, the other cooldowns, Heavy armor mastery, its base stats, the shields' `BlockDefense` and the spears' numbers.
+
+**The skills:**
+
+- **Spear thrust** hits hard and reaches farther than a sword. **[Yura]**
+- **Shield bash** is a weak blow that stuns for a moment. **[Yura]** On a boss only the blow counts.
+- **Wide sweep** hits everyone in front. **[Yura]**
+- **Shield wall:** for a few seconds it blocks nearly every hit that can be blocked. **[Yura]**
+- **Shield mastery** adds to the block chance. **[Yura]** See [block](block-and-parry.md).
+- **Heavy armor mastery** raises defense by a percent in heavy armor. **[Yura]** Physical defense only. **[builder]**
+- **Steadfast** shortens stuns and debuffs on it (the stat `Resistance`, see [combat](combat.md#resistance)). **[Yura]**
+
+**Bulwark:**
+
+- The Guardian's own aura, in place of Guard stance, which stays the warrior's: a toggle that works on the Guardian alone. **[Yura]**
+- More physical and magic defense and a higher block chance, for a much slower walk and half of the physical attack. The block chance grows by points, not by a share of itself. **[Yura]**
+- **It is meant for bosses first:** the slow walk is its price. **[Yura]** Attack speed stays as it is. **[builder]**
+- It has no levels: a higher one would strengthen the penalties too. **[builder]**
+
+**Spear and shield:**
+
+- A spear takes both hands for everyone else; the Guardian may hold a shield beside it. **[Yura, 2026-12-24]** See items, Equipment slots.
+- A spear gives its holder a basic attack of its own (`spear_jab`), as a bow does, that reaches a little farther than a sword's; whoever holds it. For that it deals about what a one-handed weapon of its step does in the same time. **[builder; built]**
