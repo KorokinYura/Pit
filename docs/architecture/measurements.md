@@ -164,12 +164,12 @@ Harness unless "built game" is named; ms; pairs "a / b" in Conditions order are 
 
 | Test | Ceiling | Last value | When, commit | Conditions |
 |---|---|---|---|---|
-| The panel, no window | `TickFrameP99CeilingMs` 32 (p99); `FrameCeilingMs` 16.67 (average) | 11.60 / 18.00 | 2026-12-28, d64046df | 1920×1080, `DefaultZoom`, full suite, `L2.bin` open |
-| The groups window on its settings | `SettingsTickFrameP99CeilingMs` 33; `FrameCeilingMs` | 12.45 / 18.84 | 2026-12-28, d64046df | the same run |
-| Two inventories | `WindowsTickFrameP99CeilingMs` 38; `FrameCeilingMs` | 13.23 / 24.01 | 2026-12-28, d64046df | the same run |
-| Every M1-M3 window | `WindowsTickFrameP99CeilingMs` 38; `FrameCeilingMs` | one fight (the hero without a shield) 16.11 on main, 16.00 with the Guardian; other fights up to 17.69 and 16.80 on main (red) | 2027-01-02, 74f14db4 and cc89dbc6 | averages, alone |
-| Every path | `PathsTickFrameP99CeilingMs` 33; `FrameCeilingMs` | 12.97 / 21.33 | 2026-12-28, d64046df | the same run |
-| All by hand, attacked | `TickFrameP99CeilingMs`; `FrameCeilingMs` | 14.31 / 23.02 | 2027-01-01, 4ccadd43 | 1920×1080, alone |
+| The panel, no window | `TickFrameP99CeilingMs` 32 (p99); `FrameCeilingMs` 16.67 (average) | 14.41–14.79 / 20.55; main 14.64 / 18.83 | 2027-01-02 | 3 runs with the Guardian, highest p99; main (74f14db4) once |
+| The groups window on its settings | `SettingsTickFrameP99CeilingMs` 33; `FrameCeilingMs` | 15.20–15.48 / 21.98; main 15.09 / 18.84 | 2027-01-02 | the same runs |
+| Two inventories | `WindowsTickFrameP99CeilingMs` 38; `FrameCeilingMs` | 15.01–15.54 / 23.76; main 15.46 / 20.53 | 2027-01-02 | the same runs |
+| Every M1-M3 window | `WindowsTickFrameP99CeilingMs` 38; `FrameCeilingMs` | 16.07–16.17 / 20.58; main 16.08 / 19.99 | 2027-01-02 | the same runs |
+| Every path | `PathsTickFrameP99CeilingMs` 33; `FrameCeilingMs` | 16.14–16.65 / 20.68; main 16.32 / 20.98 | 2027-01-02 | the same runs |
+| All by hand, attacked | `TickFrameP99CeilingMs`; `FrameCeilingMs` | 14.53–14.97 / 21.10; main 14.64 / 18.66 | 2027-01-02 | the same runs |
 | Opening frames | printed | hero's inventory 35.54, warrior's 27.98, skills + stats + groups 34.09, enhancement 15.24; groups window 19.26 | 2026-12-12, 800d69d | 1920×1080, single frames, whole suite, editor and Medal closed |
 | Reopening frames from the pools | printed | medians: hero's inventory 23.25, warrior's 20.54, skills + stats + groups 23.68, enhancement 18.80; max 32.64 | 2026-12-12, 2a34504 | 1920×1080, 10 reopenings, whole suite, one run, not a baseline |
 
@@ -178,7 +178,7 @@ Harness unless "built game" is named; ms; pairs "a / b" in Conditions order are 
 - The p99 ceilings are about 1.5 × the highest p99 of full runs at 1366×768, partly at `MaxZoom` [Yura OK'd them], so they are loose at 1920×1080 and `DefaultZoom`.
 - [Yura] Only 1920×1080 is measured, with 500 steady tick frames for a window or paths set, so p99 is the 5th slowest frame: compare with older runs only at this size, and the p99 with care.
 - The PlayMode tests share one loaded game: a test that depends on the zoom sets it and puts it back.
-- The group panel's times follow how its fight goes: one more random roll (a shield that can block) or a shifted tick sends it another way, and every window open then drew 660 or 917 draw calls, 143 or 274 effect sprites. Compare two builds only where the printed tick frames with a target are equal.
+- Every set plays one fixed fight, ~1150 draw calls. Older values don't compare: fights differed (every window: 665 to 917 draw calls, 16.00 to 18.50 with the Guardian, 16.11, 16.80 on main), and the camera followed the hero, which batches the harness's canvas anew (~1.4 ms a tick frame, not in the game); only the paths set still pays.
 - Whole-suite runs are slower than `-Filter` runs, and a game or a recorder on the PC breaks `FrameCeilingMs`; full runs of one commit have differed by 2 ms on average, so compare builds in turn on a quiet PC.
 - The bar and the group panel stay on one canvas: with every bar redrawn each tick its cost was 0.34 and 0.31 ms a frame on average.
 - The canvas is also updated inside the test's own camera render (`UIEvents.WillRenderCanvases`), which the UI canvas time leaves out: 0.63 to 1.48 ms more on average without the character windows, 2.35 to 3.01 with every window open.
