@@ -110,37 +110,39 @@ namespace Pit.Sim.Items
 
         /// <summary>
         /// Whether two hands may hold these together (None for an empty hand): a two-handed main hand needs the off hand
-        /// empty, and a one-handed weapon in the off hand needs a known skill that allows dual wield.
+        /// empty, but for a shield beside a weapon of a type the rights name, and a one-handed weapon in the off hand needs
+        /// the right to dual wield.
         /// </summary>
-        public bool AreHandsValid(EquipmentType mainHand, EquipmentType offHand, bool mayDualWield)
+        /// <param name="mainWeapon">The main hand's weapon type; None for an empty hand.</param>
+        public bool AreHandsValid(EquipmentType mainHand, WeaponType mainWeapon, EquipmentType offHand, in HandRights rights)
         {
             if (offHand == EquipmentType.None)
             {
                 return true;
             }
 
-            return !BlocksOffHand(mainHand) && (offHand != EquipmentType.OneHandedWeapon || mayDualWield);
+            if (BlocksOffHand(mainHand))
+            {
+                return offHand == EquipmentType.Shield && (rights.ShieldBeside & mainWeapon) != WeaponType.None;
+            }
+
+            return offHand != EquipmentType.OneHandedWeapon || rights.DualWield;
         }
 
-        /// <summary>Whether one of the known skills allows a one-handed weapon in the off hand (SkillBlob.AllowsDualWield).</summary>
-        public bool AllowsDualWield(ref ContentBlob content, DynamicBuffer<KnownSkill> known)
+        /// <summary>What the known skills together allow the hands; one missing from content gives nothing.</summary>
+        public HandRights RightsOf(ref ContentBlob content, DynamicBuffer<KnownSkill> known)
         {
+            var rights = default(HandRights);
             for (int i = 0; i < known.Length; i++)
             {
-                if (AllowsDualWield(ref content, known[i].SkillId))
+                int skill = content.FindSkill(known[i].SkillId);
+                if (skill >= 0)
                 {
-                    return true;
+                    rights = rights.With(ref content.Skills[skill]);
                 }
             }
 
-            return false;
-        }
-
-        /// <summary>Whether a skill allows a one-handed weapon in the off hand; an unknown id doesn't.</summary>
-        public bool AllowsDualWield(ref ContentBlob content, ContentId skillId)
-        {
-            int skill = content.FindSkill(skillId);
-            return skill >= 0 && content.Skills[skill].AllowsDualWield;
+            return rights;
         }
 
         /// <summary>

@@ -677,6 +677,59 @@ namespace Pit.Tests.Presentation
             Assert.That(ViewFor(_hero).Facing, Is.EqualTo(Facing.Right), "a standing unit keeps its last facing");
         }
 
+        /// <summary>
+        /// At a fifth of the speed, as in Bulwark, a tick's step is shorter on the screen than an ordinary unit's jostle, straight
+        /// up and down shortest: it walks there all the same from its first step to its last, its legs as much slower.
+        /// </summary>
+        [Test]
+        public void WalkingAtAFifthOfTheSpeed_NeverGlides([Values(0, 45, 90, 135, 180, 225, 270, 315)] int degrees)
+        {
+            _sim.Teleport(_hero, new float2(6.5f, 6.5f));
+            SetMoveSpeed(20);
+            DrawAtAlpha(1f);
+            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Idle), "precondition: it stands");
+            math.sincos(math.radians(degrees), out float y, out float x);
+            var place = _sim.LocalPosition(_hero);
+            _sim.OrderMove(_hero, place + new float2(x, y));
+
+            int steps = 0;
+            for (int tick = 0; tick < 30; tick++)
+            {
+                _sim.Tick();
+                var next = _sim.LocalPosition(_hero);
+                float step = math.distance(place, next);
+                place = next;
+                for (float alpha = 0f; alpha < 1f; alpha += 0.3f)
+                {
+                    DrawAtAlpha(alpha);
+                    if (step > 0.04f)
+                    {
+                        Assert.That((ViewFor(_hero).Clip, ViewFor(_hero).ClipSpeed), Is.EqualTo((UnitClip.Walk, 0.2f)), $"tick {tick}, a step of {step}");
+                    }
+                }
+
+                steps += step > 0.04f ? 1 : 0;
+            }
+
+            Assert.That(steps, Is.GreaterThan(10), "precondition: it walked");
+            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Idle), "it stands again");
+        }
+
+        /// <summary>A faster unit's thresholds and legs are as the config and the clip say.</summary>
+        [Test]
+        public void WalkingAtTwiceTheSpeed_ClipAtItsOwnRate()
+        {
+            _sim.Teleport(_hero, new float2(6.5f, 6.5f));
+            SetMoveSpeed(200);
+            _sim.OrderMove(_hero, new float2(10.5f, 6.5f));
+            _sim.Tick(2);
+            DrawAtAlpha(1f);
+            _sim.Tick();
+            DrawAtAlpha(1f);
+
+            Assert.That((ViewFor(_hero).Clip, ViewFor(_hero).ClipSpeed), Is.EqualTo((UnitClip.Walk, 1f)));
+        }
+
         [Test]
         public void Walk_PlaysItsFramesOverTime()
         {
@@ -2557,6 +2610,15 @@ namespace Pit.Tests.Presentation
 
             Assert.Inconclusive($"Entity index {index} was not handed out again.");
             return Entity.Null;
+        }
+
+        /// <summary>The hero's final speed, in percent of the ordinary one, from the next tick on.</summary>
+        private void SetMoveSpeed(int percent)
+        {
+            _sim.Tick();
+            _sim.AddModifier(_hero, StatType.MoveSpeed, percent - _sim.EntityManager.GetComponentData<FinalStats>(_hero).Value.MoveSpeed);
+            _sim.Tick();
+            Assert.That(_sim.EntityManager.GetComponentData<FinalStats>(_hero).Value.MoveSpeed, Is.EqualTo(percent), "precondition");
         }
 
         /// <summary>Moves the hero by a step per tick, drawing each tick halfway in.</summary>

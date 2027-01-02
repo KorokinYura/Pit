@@ -7,6 +7,7 @@ using NUnit.Framework;
 using Pit.Commands;
 using Pit.Presentation;
 using Pit.Presentation.Follow;
+using Pit.Presentation.Hits;
 using Pit.Presentation.Map;
 using Pit.Presentation.Roster;
 using Pit.Presentation.Settings;
@@ -16,6 +17,8 @@ using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Items;
+using Pit.Sim.Locations;
+using Pit.Sim.Navigation;
 using Pit.Sim.Progression;
 using Pit.Sim.Roster;
 using Pit.Sim.Stats;
@@ -44,7 +47,12 @@ namespace Pit.Tests.PlayMode
 {
     /// <summary>
     /// The frame time with a full group panel (Plan 05 Task 9), in a rendered play mode run: eight groups of four hired
-    /// warriors, each with three effects, fight aggressive enemies in the field next to Quick start's hero, so the panel scrolls and its
+    /// warriors, each with three effects, and Quick start's hero fight <see cref="RatCount"/> rats that no blow kills, and whoever
+    /// comes to them, in the field: the same crowd from the same places in every set, kept alive, so that no roll empties the screen
+    /// (the hero's shield may block). The camera stays with the hero, whom the rats hold in the
+    /// middle, but in the paths set, where it follows a walker: each of its moves
+    /// batches the canvas anew here, which the game's overlay canvas doesn't pay. Nobody
+    /// falls, so no death, loot or experience is measured. The panel scrolls and its
     /// health and mana bars change all the time: whatever the fight does, every one of them loses some of both in one
     /// tick and gets it back in the next, so since visual pass M2 all 32 also flash, with up to
     /// PresentationConfig.HitEffectMax effects: not comparable with earlier measurements. The limit of active
@@ -56,7 +64,7 @@ namespace Pit.Tests.PlayMode
     /// open, with every character's path drawn and with every warrior under manual control and attacked, so that its two
     /// marks show, each set under its own ceilings. At the end it saves
     /// a picture of the interface (TestResults/group-panel-*.png) and of the groups window's four views
-    /// (groups-window-*.png), and of the paths drawn while four warriors walk (Plan 05 Task 23c, path-lines-*.png). The
+    /// (groups-window-*.png), and of the paths drawn while warriors walk (Plan 05 Task 23c, path-lines-*.png). The
     /// hired characters are gone afterwards. Run it through tools/run-editmode-tests.ps1 -Platform PlayMode.
     /// </summary>
     [Category("Performance")]
@@ -66,6 +74,16 @@ namespace Pit.Tests.PlayMode
         private const int GroupCount = 8;
         private const int GroupSize = 4;
         private const int WarmUpFrames = 120;
+        // With the characters as much on the screen as the fullest fight this test drew while everyone still chose its own way:
+        // measurements.md, "The full group panel".
+        private const int RatCount = 24;
+        private const string RatKey = "rat";
+        // The first six groups walk in the paths set, so that as many lines are drawn as when everyone chose its own way: 21 to 31.
+        private const int WalkerCount = 6 * GroupSize;
+        // At least so many hit effects are drawn in every tick of a set; measured 100 and more.
+        private const int MinEffects = 80;
+        // In more than this share of a set's tick frames an enemy has a target.
+        private const double FoughtShare = 0.9;
         // More than the groups window's lists show at once.
         private const int RecruitCount = 24;
         private const int MainCapacity = 14000;
@@ -137,6 +155,11 @@ namespace Pit.Tests.PlayMode
         private Entity[]? _charactersBefore;
         private Entity[] _groupsBefore = Array.Empty<Entity>();
         private Entity[] _warriors = Array.Empty<Entity>();
+        // The hero, whose numbers the bar shows, and the warriors.
+        private Entity[] _characters = Array.Empty<Entity>();
+        private readonly List<Entity> _rats = new List<Entity>();
+        // Where each fighter stands when a set begins, the hero in the middle.
+        private readonly List<(Entity Fighter, float2 Place)> _places = new List<(Entity Fighter, float2 Place)>();
         private float _timeScale;
         private Camera? _camera;
         // The zoom a test found, put back in the tear-down; null when it set none.
@@ -170,6 +193,7 @@ namespace Pit.Tests.PlayMode
             _timeScale = Time.timeScale;
             _checks.Clear();
             _unshown.Clear();
+            _places.Clear();
         }
 
         /// <summary>
@@ -195,6 +219,8 @@ namespace Pit.Tests.PlayMode
             }
 
             RestoreScreen();
+            Array.ForEach(_rats.Where(_game.World.EntityManager.Exists).ToArray(), _game.World.EntityManager.DestroyEntity);
+            _rats.Clear();
             Time.timeScale = SettleTimeScale;
             if (_charactersBefore != null)
             {
@@ -252,6 +278,9 @@ namespace Pit.Tests.PlayMode
             yield return CreateGroups();
             yield return SendGroups(_game.FindLocation(watched.Index).DefinitionId);
             PutEffectsOn(_warriors);
+            PlaceFighters(_game.FindLocation(watched.Index), watched.Entry, container.Resolve<Selection>().Selected);
+            StandFighters();
+            yield return Screen().Settle(() => null);
 
             var panel = container.Resolve<GroupPanelView>();
             yield return _game.NextTick();
@@ -262,7 +291,7 @@ namespace Pit.Tests.PlayMode
             yield return null;
             Assert.That(_camera!.orthographicSize, Is.EqualTo(zoom).Within(0.001f), "the camera draws at the default zoom");
             using var frames = new RenderedFrames(_game, _camera!, _width, _height, MainCapacity);
-            yield return MeasureFight(frames, WarmUpFrames);
+            yield return MeasureFight("the panel", frames, WarmUpFrames);
 
             Assert.That(watched.IsLocation, Is.True, "still in the field");
             Assert.That(_changedTicks, Is.GreaterThan(frames.TickFrameCount * 9 / 10), "the panel redrew in the tick frames");
@@ -309,8 +338,12 @@ namespace Pit.Tests.PlayMode
             }
         }
 
-        /// <summary>Measures until there are enough tick frames, every warrior's health and mana changing in every tick.</summary>
-        private IEnumerator MeasureFight(RenderedFrames frames, int warmUpFrames, Action? everyFrame = null)
+        /// <summary>
+        /// Measures the same crowd from the same places in every set, run and build until there are enough tick frames: everyone
+        /// begins at its own place and nobody falls, so the screen stays as full whatever the hits roll; the health and mana of
+        /// every warrior, and of the hero on the bar, change in every tick.
+        /// </summary>
+        private IEnumerator MeasureFight(string label, RenderedFrames frames, int warmUpFrames, Action? everyFrame = null)
         {
             var clock = _game.Container.Resolve<TickClock>();
             var roster = _game.Container.Resolve<RosterReader>().Snapshot;
@@ -318,6 +351,17 @@ namespace Pit.Tests.PlayMode
             _changedManaTicks = 0;
             int mana = ManaOf(roster.Value);
             bool isHurt = false;
+            // Nobody was healed since the last set.
+            KeepAlive();
+            AssertAllAlive(label);
+            StandFighters();
+            var screen = Screen();
+            var effects = _game.Container.Resolve<HitEffects>();
+            var target = _game.Container.Resolve<PresentationScene>().CameraTarget;
+            var start = target.position;
+            float moved = 0f;
+            int fewest = int.MaxValue;
+            int fewestEffects = int.MaxValue;
             frames.CountFights(_game.Container.Resolve<WatchedLocation>().Index);
             for (int frame = 0; frame < warmUpFrames || frames.NeedsTickFrames(); frame++)
             {
@@ -336,12 +380,51 @@ namespace Pit.Tests.PlayMode
                 // Asked in the frame after a tick, so it is done in the next one, whose frame draws it.
                 if (clock.IsNewTick)
                 {
+                    // All this may take its time: the frame after a measured tick isn't measured.
+                    KeepAlive();
+                    if (frames.TickFrameCount > 0)
+                    {
+                        fewest = Math.Min(fewest, CountShown(screen));
+                        fewestEffects = Math.Min(fewestEffects, effects.ActiveCount);
+                        moved = Math.Max(moved, Vector3.Distance(start, target.position));
+                    }
+
                     isHurt = !isHurt;
                     ChangeVitals(isHurt);
                 }
             }
 
-            frames.AssertFought();
+            AssertAllAlive(label);
+            frames.AssertFought(FoughtShare);
+            TestContext.WriteLine($"[Perf] {label}: at least {fewest} of {_places.Count} fighters on the screen and {fewestEffects} hit effects, {_game.Living(_game.Container.Resolve<WatchedLocation>().Index).Length} living units in the field, the camera at most {moved:F2} world units away from its start; {frames.Counters()}");
+            Expect($"hit effects drawn in every tick of the set: {label}", fewestEffects, MinEffects);
+            Expect($"fighters on the screen in every tick of the set: {label}", fewest, _places.Count);
+        }
+
+        /// <summary>Fails at once when a fighter fell: nothing raises it, and every later set would show one less.</summary>
+        private void AssertAllAlive(string label)
+        {
+            Assert.That(_places.Count(place => !IsAlive(place.Fighter)), Is.Zero, $"fallen fighters, {label}");
+        }
+
+        /// <summary>Everyone stands at its own place at once.</summary>
+        private void StandFighters()
+        {
+            _places.ForEach(place => _game.Stand(place.Fighter, place.Place));
+        }
+
+        private MapScreen Screen()
+        {
+            var container = _game.Container;
+            return new MapScreen(container.Resolve<PresentationScene>(), container.Resolve<PresentationConfig>(), container.Resolve<IsoProjection>(), container.Resolve<CameraRig>());
+        }
+
+        /// <summary>This test's fighters that are on the screen now.</summary>
+        private int CountShown(MapScreen screen)
+        {
+            var entityManager = _game.World.EntityManager;
+            var origin = _game.FindLocation(_game.Container.Resolve<WatchedLocation>().Index).Origin;
+            return _places.Count(place => screen.Shows(entityManager.GetComponentData<LocalTransform>(place.Fighter).Position.xy - origin));
         }
 
         /// <summary>The mana of every member on the panel together.</summary>
@@ -381,7 +464,7 @@ namespace Pit.Tests.PlayMode
                 }
 
                 using var frames = new RenderedFrames(_game, _camera!, _width, _height, WindowCapacity, WindowTickFrames);
-                yield return MeasureFight(frames, WarmUpFrames);
+                yield return MeasureFight("the groups window's settings", frames, WarmUpFrames);
                 TestContext.WriteLine($"[Perf] the same with the groups window on a fighting group's settings at {frames.Width}x{frames.Height} pixels: the window opens in {opening[0]:F2} ms, its settings in {opening[1]:F2} ms; then, after {WarmUpFrames} frames, {frames.FrameMs.Count} frames: {Steady(frames)}");
                 Check("the groups window's settings", frames, SettingsTickFrameP99CeilingMs);
             }
@@ -446,7 +529,7 @@ namespace Pit.Tests.PlayMode
 
                 using (var frames = new RenderedFrames(_game, _camera!, _width, _height, WindowCapacity, WindowTickFrames))
                 {
-                    yield return MeasureFight(frames, WarmUpFrames);
+                    yield return MeasureFight("two inventories", frames, WarmUpFrames);
                     TestContext.WriteLine($"[Perf] the same with two inventories open (the hero's, in full gear, and a fighting warrior's) at {frames.Width}x{frames.Height} pixels: the hero's inventory opens in {opening[0]:F2} ms, the warrior's in {opening[1]:F2} ms; then, after {WarmUpFrames} frames, {frames.FrameMs.Count} frames: {Steady(frames)}");
                     Check("two inventories", frames, WindowsTickFrameP99CeilingMs);
                 }
@@ -463,7 +546,7 @@ namespace Pit.Tests.PlayMode
                 }
 
                 using var all = new RenderedFrames(_game, _camera!, _width, _height, WindowCapacity, WindowTickFrames);
-                yield return MeasureFight(all, WarmUpFrames);
+                yield return MeasureFight("every window", all, WarmUpFrames);
                 var enhancement = container.Resolve<Canvas>().GetComponentInChildren<EnhancementView>();
                 Assert.That(enhancement.ItemSlot.Item.Id, Is.EqualTo(new ContentId("iron_sword")), "the sword is in the enhancement window");
                 TestContext.WriteLine($"[Perf] the same with every M1-M3 window open (two inventories, the hero's skills and stats, the groups window, the warrior's enhancement window) at {all.Width}x{all.Height} pixels: the skills, stats and groups windows open in {opening[0]:F2} ms, the enhancement window in {opening[1]:F2} ms; then, after {WarmUpFrames} frames, {all.FrameMs.Count} frames: {Steady(all)}");
@@ -485,9 +568,10 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
-        /// Prints the frames with every character's path drawn (All, Plan 05 Task 23c): the first group's four warriors, watched
-        /// and under manual control, walk long orders back and forth while the others fight; checked at the test's end. Then
-        /// saves pictures of the lines with All and with Selected (path-lines-*.png). Everything is put back after.
+        /// Prints the frames with every character's path drawn (All, Plan 05 Task 23c): the warriors of the first six groups,
+        /// under manual control and the first group watched, walk long orders back and forth while the others fight; checked at
+        /// the test's end. Then saves pictures of the lines with All and with Selected (path-lines-*.png). Everything is put back
+        /// after.
         /// </summary>
         private IEnumerator MeasurePaths(IObjectResolver container)
         {
@@ -501,12 +585,19 @@ namespace Pit.Tests.PlayMode
             using var observedQuery = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ObservedGroup>());
             var observed = observedQuery.GetSingleton<ObservedGroup>().Group;
             var hero = selection.Selected;
-            var walkers = _warriors.Take(GroupSize).ToArray();
+            var walkers = _warriors.Take(WalkerCount).ToArray();
             var offsets = new[] { new float2(7f, 0f), new float2(0f, 7f), new float2(5f, 5f), new float2(7f, 3f) };
-            var homes = walkers.Select(walker => entityManager.GetComponentData<LocalTransform>(walker).Position.xy).ToArray();
-            var isOut = new bool[GroupSize];
+            var homes = walkers.Select(walker => _places.Single(place => place.Fighter == walker).Place).ToArray();
+            var grid = _game.NavGrid(_game.FindLocation(container.Resolve<WatchedLocation>().Index));
+            // The order as written below goes to the place itself, not to the nearest one a unit can stand on.
+            var goals = homes.Select((home, i) =>
+            {
+                Assert.That(grid.TryFindWalkableCellNear(grid.ToCell(home + offsets[i % offsets.Length]), out var cell), Is.True, "a walkable cell to walk to");
+                return grid.ToWorld(cell);
+            }).ToArray();
+            var isOut = new bool[WalkerCount];
             // The tick an order was sent in: it is applied in the next tick, so none is sent again before then.
-            var orderTicks = new uint[GroupSize];
+            var orderTicks = new uint[WalkerCount];
             var clock = container.Resolve<TickClock>();
             try
             {
@@ -523,22 +614,22 @@ namespace Pit.Tests.PlayMode
                 yield return Until(() => selection.Selected == walkers[0]);
                 int drawnFrames = 0;
                 int frameCount = 0;
-                var orders = new int[GroupSize];
+                var orders = new int[WalkerCount];
                 // Frames by how many of the walkers' lines were drawn in them.
-                var byDrawn = new int[GroupSize + 1];
+                var byDrawn = new int[WalkerCount + 1];
                 void Walk()
                 {
                     frameCount++;
                     // A plain loop: nothing allocates in a measured frame.
                     int drawn = 0;
-                    for (int i = 0; i < GroupSize; i++)
+                    for (int i = 0; i < WalkerCount; i++)
                     {
                         drawn += lines.TryGet(walkers[i], out _) ? 1 : 0;
                     }
 
                     byDrawn[drawn]++;
-                    drawnFrames += drawn == GroupSize ? 1 : 0;
-                    for (int i = 0; i < GroupSize; i++)
+                    drawnFrames += drawn >= WalkerCount * 3 / 4 ? 1 : 0;
+                    for (int i = 0; i < WalkerCount; i++)
                     {
                         if (clock.Tick > orderTicks[i] && !entityManager.IsComponentEnabled<MoveIntent>(walkers[i])
                             && entityManager.GetComponentData<ManualOrder>(walkers[i]).Kind == ManualOrderKind.None
@@ -546,7 +637,17 @@ namespace Pit.Tests.PlayMode
                         {
                             orderTicks[i] = clock.Tick;
                             isOut[i] = !isOut[i];
-                            sender.OrderMove(walkers[i], isOut[i] ? homes[i] + offsets[i] : homes[i]);
+                            var goal = isOut[i] ? goals[i] : homes[i];
+                            if (i < GroupSize)
+                            {
+                                sender.OrderMove(walkers[i], goal);
+                            }
+                            else
+                            {
+                                // Only the watched group takes the player's orders: the others get theirs as a setup shortcut.
+                                entityManager.SetComponentData(walkers[i], new ManualOrder { Kind = ManualOrderKind.Move, Position = goal, IsHoldingPlace = true });
+                            }
+
                             orders[i]++;
                         }
                     }
@@ -554,8 +655,8 @@ namespace Pit.Tests.PlayMode
 
                 using (var frames = new RenderedFrames(_game, _camera!, _width, _height, WindowCapacity, WindowTickFrames))
                 {
-                    yield return MeasureFight(frames, WarmUpFrames, Walk);
-                    TestContext.WriteLine($"[Perf] the same with every character's path drawn (All) at {frames.Width}x{frames.Height} pixels, the first group's {GroupSize} warriors watched and walking long orders (all four lines drawn in {drawnFrames} of {frameCount} frames, by lines drawn {string.Join("/", byDrawn)}, orders {string.Join("/", orders)}, {lines.Count} lines at the end), after {WarmUpFrames} frames, {frames.FrameMs.Count} frames: {Steady(frames)}; {frames.MarkerTimes("Pit.PathLines.Sync", name => name == "Pit.PathLines.Sync")}");
+                    yield return MeasureFight("every character's path", frames, WarmUpFrames, Walk);
+                    TestContext.WriteLine($"[Perf] the same with every character's path drawn (All) at {frames.Width}x{frames.Height} pixels, {WalkerCount} warriors walking long orders, the first group watched (three in four of their lines drawn in {drawnFrames} of {frameCount} frames, by lines drawn {string.Join("/", byDrawn)}, orders {string.Join("/", orders)}, {lines.Count} lines at the end), after {WarmUpFrames} frames, {frames.FrameMs.Count} frames: {Steady(frames)}; {frames.MarkerTimes("Pit.PathLines.Sync", name => name == "Pit.PathLines.Sync")}");
                     Assert.That(drawnFrames, Is.GreaterThan(frameCount / 2), "the walkers' lines were drawn in most frames");
                     Check("every character's path", frames, PathsTickFrameP99CeilingMs);
                 }
@@ -581,66 +682,30 @@ namespace Pit.Tests.PlayMode
                 selection.Pick(hero);
             }
 
-            // The selection goes back to the hero; if it fell in the long fight sets, to the first living member of the
-            // observed group, and if that group is wiped (Quick start's hero walks alone), to the first living warrior of the
-            // test's groups, watched instead: nothing after this set needs the hero itself. A pick is dropped when the
-            // character can't be selected after the next tick (the watch not switched back yet), so it is picked again until
-            // it is.
-            var target = hero == Entity.Null || IsAlive(hero) ? hero : FirstAliveOf(observed);
-            if (target == Entity.Null && hero != Entity.Null)
-            {
-                foreach (var group in Groups())
-                {
-                    target = FirstAliveOf(group);
-                    if (target != Entity.Null)
-                    {
-                        sender.ObserveGroup(group);
-                        break;
-                    }
-                }
-            }
-
-            Assert.That(hero == Entity.Null || target != Entity.Null, Is.True, $"a living character to select after the paths set (the hero {hero} fell, and so did every warrior)");
-            if (target != hero)
-            {
-                TestContext.WriteLine($"[Perf] the hero {hero} fell in the fight sets; the paths set gives the selection to {target}");
-            }
-
+            // A pick is dropped when the character can't be selected after the next tick (the watch not switched back yet), so it is
+            // picked again until it is.
             yield return Until(() =>
             {
-                if (selection.Selected != target && target != Entity.Null)
+                if (selection.Selected != hero)
                 {
-                    selection.Pick(target);
+                    selection.Pick(hero);
                 }
 
-                return selection.Selected == target;
+                return selection.Selected == hero;
             });
         }
 
         /// <summary>
-        /// Prints the fight's frames with every warrior under manual control, the fallen ones raised first, with their effects, and
-        /// all kept alive: each has the hand, and each that is hit but the selected one the blinking mark (<see cref="ChangeVitals"/>
-        /// hits all of them). Under the fight's ceilings; those and what it had to show are checked at the test's end. The last set, so
-        /// that it changes nothing for the others. Everyone is on autobattle after.
+        /// Prints the fight's frames with every warrior under manual control: each has the hand, and each that is hit but the
+        /// selected one the blinking mark (<see cref="ChangeVitals"/> hits all of them). Under the fight's ceilings; those and
+        /// what it had to show are checked at the test's end. The last set, so that it changes nothing for the others. Everyone is on
+        /// autobattle after.
         /// </summary>
         private IEnumerator MeasureByHand(IObjectResolver container)
         {
             var entityManager = _game.World.EntityManager;
             var sender = container.Resolve<ISimCommandSender>();
             var clock = container.Resolve<TickClock>();
-            var groups = Groups();
-            var fallen = _warriors.Where(warrior => !IsAlive(warrior)).ToArray();
-            foreach (var warrior in fallen)
-            {
-                entityManager.AddComponentData(entityManager.CreateEntity(), new ReviveRequest { Character = warrior, Percent = 100 });
-            }
-
-            // Nobody else falls meanwhile.
-            KeepAlive();
-            yield return Wait(() => fallen.All(IsAlive));
-            // A fall took them.
-            PutEffectsOn(fallen.Where(IsAlive).ToArray());
-            KeepAlive();
             try
             {
                 Array.ForEach(_warriors, warrior => sender.SetControlMode(warrior, ControlMode.Manual));
@@ -661,22 +726,16 @@ namespace Pit.Tests.PlayMode
                 // The measured frames in which the blink turned: most have no tick, so the ceilings don't see them.
                 var turned = new List<double>(WindowTickFrames);
                 using var frames = new RenderedFrames(_game, _camera!, _width, _height, WindowCapacity, WindowTickFrames);
-                yield return MeasureFight(frames, WarmUpFrames, Look);
+                yield return MeasureFight("every warrior under manual control", frames, WarmUpFrames, Look);
                 Check("every warrior under manual control", frames, TickFrameP99CeilingMs);
                 string turns = turned.Count > 0 ? $"average {turned.Average():F2} ms, worst {turned.Max():F2} ms" : "none";
-                TestContext.WriteLine($"[Perf] the same with every warrior under manual control at {frames.Width}x{frames.Height} pixels ({fallen.Length} raised before it, at least {fewest} marks of attacked members in a frame, {blinks} turns of the blink, the {turned.Count} measured frames with one: {turns}), after {WarmUpFrames} frames, {frames.FrameMs.Count} frames: {Steady(frames)}");
+                TestContext.WriteLine($"[Perf] the same with every warrior under manual control at {frames.Width}x{frames.Height} pixels (at least {fewest} marks of attacked members in a frame, {blinks} turns of the blink, the {turned.Count} measured frames with one: {turns}), after {WarmUpFrames} frames, {frames.FrameMs.Count} frames: {Steady(frames)}");
                 Expect("marks of attacked members in every measured frame", fewest, MinAttacked);
                 Expect("turns of the blink", blinks, MinBlinks);
 
                 // Plain loops: nothing allocates in a measured frame.
                 void Look()
                 {
-                    if (clock.IsNewTick)
-                    {
-                        // The frame after a measured tick isn't measured.
-                        KeepAlive();
-                    }
-
                     if (++frameCount <= WarmUpFrames)
                     {
                         return;
@@ -717,14 +776,6 @@ namespace Pit.Tests.PlayMode
             finally
             {
                 Array.ForEach(_warriors, warrior => sender.SetControlMode(warrior, ControlMode.Auto));
-            }
-
-            void KeepAlive()
-            {
-                foreach (var group in groups)
-                {
-                    _game.RestoreHealth(group, belowPercent: 50);
-                }
             }
         }
 
@@ -998,6 +1049,66 @@ namespace Pit.Tests.PlayMode
             return panel.Groups.SelectMany(group => group.Members).Single(member => member.gameObject.activeInHierarchy && member.Drawn.Character == character);
         }
 
+        /// <summary>
+        /// Gives the hero, the warriors and <see cref="RatCount"/> rats no blow kills the walkable cells nearest to the field's
+        /// entry, wherever the hero went before; the rats are spread among the warriors. Each set begins there.
+        /// </summary>
+        private void PlaceFighters(Location location, float2 entry, Entity hero)
+        {
+            var entityManager = _game.World.EntityManager;
+            using var content = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            int kind = content.GetSingleton<ContentDatabase>().Blob.Value.FindEnemy(new ContentId(RatKey));
+            var grid = _game.NavGrid(location);
+            Assert.That(grid.TryFindWalkableCellNear((int2)math.floor(entry), out var middle), Is.True, "a walkable cell by the entry");
+            _characters = _warriors.Prepend(hero).ToArray();
+            int count = _characters.Length + RatCount;
+            var places = CellsAround(grid, middle, count);
+            // The i-th place is a character's as often as characters are among the fighters.
+            bool IsCharacters(int i) => i * _characters.Length % count < _characters.Length;
+            foreach (var place in places.Where((_, i) => !IsCharacters(i)))
+            {
+                _rats.Add(_game.SpawnSturdyEnemy(kind, location.Index, place));
+                _places.Add((_rats[^1], place));
+            }
+
+            var free = places.Where((_, i) => IsCharacters(i)).ToList();
+            _places.Add((hero, free[0]));
+            free.RemoveAt(0);
+            // The first groups walk long orders in the paths set, to larger x and y: on that side of the crowd they have the way free.
+            free = free.OrderByDescending(math.csum).ToList();
+            _places.AddRange(_warriors.Zip(free, (warrior, place) => (warrior, place)));
+            Assert.That(_places.Count, Is.EqualTo(count), "a place for every fighter");
+        }
+
+        /// <summary>The world positions of the walkable cells nearest to one, itself first, that a unit can walk to from it.</summary>
+        private List<float2> CellsAround(NavGridView grid, int2 middle, int count)
+        {
+            // Wide enough for the walls and props among them.
+            const int Reach = 12;
+            var cells = new List<int2>();
+            for (int y = -Reach; y <= Reach; y++)
+            {
+                for (int x = -Reach; x <= Reach; x++)
+                {
+                    var cell = middle + new int2(x, y);
+                    if (math.all(cell >= 0 & cell < grid.Size) && grid.AreConnected(middle, cell))
+                    {
+                        cells.Add(cell);
+                    }
+                }
+            }
+
+            Assert.That(cells.Count, Is.GreaterThanOrEqualTo(count), "a cell for every fighter");
+            return cells.OrderBy(cell => math.lengthsq(cell - middle)).ThenBy(cell => cell.y).ThenBy(cell => cell.x).Take(count).Select(cell => grid.ToWorld(cell)).ToList();
+        }
+
+        /// <summary>Every warrior and the hero have their health back before a blow can kill them.</summary>
+        private void KeepAlive()
+        {
+            var heroGroup = _game.World.EntityManager.GetComponentData<GroupMember>(_characters[0]).Group;
+            Array.ForEach(Groups().Append(heroGroup).ToArray(), group => _game.RestoreHealth(group, belowPercent: 50));
+        }
+
         private void Damage(Entity target, int amount)
         {
             var request = _game.World.EntityManager.CreateEntity();
@@ -1160,54 +1271,35 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
-        /// Every warrior loses some health and mana, or gets them back, in the next tick; but nothing takes mana by a
+        /// Every warrior and the hero lose some health and mana, or get them back, in the next tick; but nothing takes mana by a
         /// request, so that loss is written at once.
         /// </summary>
         private void ChangeVitals(bool isLost)
         {
             var entityManager = _game.World.EntityManager;
-            foreach (var warrior in _warriors)
+            foreach (var character in _characters)
             {
                 if (isLost)
                 {
-                    Damage(warrior, HealthChange);
-                    TakeMana(warrior);
+                    Damage(character, HealthChange);
+                    TakeMana(character);
                 }
                 else
                 {
                     var request = entityManager.CreateEntity();
-                    entityManager.AddComponentData(request, new HealRequest { Target = warrior, Amount = (HealthChange + PoisonHeal) * StatRules.Point });
+                    entityManager.AddComponentData(request, new HealRequest { Target = character, Amount = (HealthChange + PoisonHeal) * StatRules.Point });
                     var restore = entityManager.CreateEntity();
-                    entityManager.AddComponentData(restore, new RestoreManaRequest { Target = warrior, Amount = ManaChange + SkillMana });
+                    entityManager.AddComponentData(restore, new RestoreManaRequest { Target = character, Amount = ManaChange + SkillMana });
                 }
             }
         }
 
-        private void TakeMana(Entity warrior)
+        private void TakeMana(Entity character)
         {
             var entityManager = _game.World.EntityManager;
-            // A fallen one has none.
-            if (entityManager.HasComponent<Mana>(warrior))
-            {
-                var mana = entityManager.GetComponentData<Mana>(warrior);
-                mana.Current = math.max(0, mana.Current - ManaChange);
-                entityManager.SetComponentData(warrior, mana);
-            }
-        }
-
-        /// <summary>The first member of the group, in its order, that is alive; Entity.Null when none is.</summary>
-        private Entity FirstAliveOf(Entity group)
-        {
-            var entityManager = _game.World.EntityManager;
-            foreach (var member in entityManager.GetBuffer<GroupMemberEntry>(group, isReadOnly: true))
-            {
-                if (IsAlive(member.Character))
-                {
-                    return member.Character;
-                }
-            }
-
-            return Entity.Null;
+            var mana = entityManager.GetComponentData<Mana>(character);
+            mana.Current = math.max(0, mana.Current - ManaChange);
+            entityManager.SetComponentData(character, mana);
         }
 
         private bool IsAlive(Entity character)

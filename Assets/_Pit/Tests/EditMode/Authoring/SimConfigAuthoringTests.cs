@@ -45,6 +45,8 @@ namespace Pit.Tests.Authoring
             var expectedStats = _expected.CreateStatRules();
             expectedStats.HpRegenPermille = 10;
             expectedStats.ManaRegenPermille = 10;
+            // TestConfig has no cap so a test's blocker always blocks; the game stops at 90%.
+            expectedStats.MaxBlockChance = 900;
             Assert.That(_authoring.CreateStatRules(), Is.EqualTo(expectedStats));
             Assert.That(_authoring.CreateRegenRules(), Is.EqualTo(_expected.CreateRegenRules()));
             // TestConfig has no damage spread so tests keep their numbers; the game spreads by 10%.
@@ -188,7 +190,9 @@ namespace Pit.Tests.Authoring
             Assert.That(() => _authoring.CreateStatRules(), Throws.ArgumentException.With.Message.Contains("ManaRegenPermille"));
 
             _authoring.ManaRegenPermille = 0;
-            Assert.That(_authoring.CreateStatRules(), Is.EqualTo(_expected.CreateStatRules()), "0 is valid: no regeneration");
+            var expected = _expected.CreateStatRules();
+            expected.MaxBlockChance = _authoring.MaxBlockChance;
+            Assert.That(_authoring.CreateStatRules(), Is.EqualTo(expected), "0 is valid: no regeneration");
         }
 
         [TestCase(nameof(SimConfigAuthoring.NeutralBaseStat), 0)]
@@ -219,6 +223,16 @@ namespace Pit.Tests.Authoring
             typeof(SimConfigAuthoring).GetField(field).SetValue(_authoring, value);
 
             Assert.That(() => _authoring.CreateStatRules(), Throws.ArgumentException.With.Message.Contains(field));
+        }
+
+        [Test]
+        public void CreateStatRules_MaxBlockChanceOutsideItsRange_Throws([Values(-1, 1001)] int chance)
+        {
+            _authoring.MaxBlockChance = chance;
+            Assert.That(() => _authoring.CreateStatRules(), Throws.ArgumentException.With.Message.Contains("MaxBlockChance"));
+
+            _authoring.MaxBlockChance = math.clamp(chance, 0, 1000);
+            Assert.That(_authoring.CreateStatRules().MaxBlockChance, Is.EqualTo(_authoring.MaxBlockChance), "the bound is valid");
         }
 
         /// <summary>A second weapon never lowers the damage a second: the pair's attack makes up for its speed.</summary>

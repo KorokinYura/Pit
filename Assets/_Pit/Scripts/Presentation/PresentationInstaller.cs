@@ -98,6 +98,7 @@ namespace Pit.Presentation
             builder.Register<FallingSpells>(Lifetime.Singleton);
             builder.Register<FlashMaterials>(Lifetime.Singleton);
             builder.Register<HitWays>(Lifetime.Singleton);
+            builder.Register<BlockMoves>(Lifetime.Singleton);
             builder.Register<HitReactions>(Lifetime.Singleton);
             builder.Register<HitEffects>(Lifetime.Singleton);
             builder.Register<MoveTrails>(Lifetime.Singleton);

@@ -10,6 +10,7 @@ using Pit.Sim.Core;
 using Pit.Sim.Locations;
 using Pit.Sim.Quests;
 using Pit.Sim.Roster;
+using Pit.Sim.Stats;
 using Pit.Tests.Support;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -79,6 +80,22 @@ namespace Pit.Tests.Save
             Assert.That(sim.CountOf(sim.Stash, "long_sword"), Is.EqualTo(1));
         }
 
+        /// <summary>A shield worn since before shields blocked: its holder has the block it gives now, grown with the level, and no defense of it.</summary>
+        [Test]
+        public void OldWornShield_BlocksWithItsNewNumbers()
+        {
+            using var sim = Loaded(Old(SaveFromBeforeTheDemo()), out _);
+            sim.Tick();
+            var veteran = sim.FindCharacter("Veteran");
+            var content = sim.GetSingleton<ContentDatabase>().Blob;
+            int ownDefense = content.Value.Classes[content.Value.FindClass(new ContentId("warrior"))].BaseStats.Defense;
+
+            var stats = sim.EntityManager.GetComponentData<FinalStats>(veteran).Value;
+
+            Assert.That((stats.BlockChance, stats.BlockDefense), Is.EqualTo((200, 90 * 108)), "level 9 adds 8%");
+            Assert.That(stats.Defense, Is.EqualTo(ownDefense * 108));
+        }
+
         /// <summary>An old warrior that never learned Double strike has it now, as a new one does, beside its Battle cry.</summary>
         [Test]
         public void OldWarrior_HasBothSkills()
@@ -133,6 +150,37 @@ namespace Pit.Tests.Save
             Assert.That(sim.KnownLevel(sim.FindCharacter("Mira"), HealerContent.Renewal), Is.EqualTo(1), "it learns what the Cleric does");
 
             bool IsMira(CharacterRecord character) => character.Name == "Mira";
+        }
+
+        /// <summary>A warrior that learned the taunt before it became the Guardian's keeps it, on its bar and raisable; no other warrior learns it.</summary>
+        [Test]
+        public void OldWarrior_KeepsItsTaunt()
+        {
+            var save = SaveAfterTheKing();
+            save.Characters.Add(new CharacterRecord
+            {
+                Id = 90,
+                Name = "Mira",
+                ClassId = Id("warrior"),
+                Level = 9,
+                LearnedSkills = { Id(TauntContent.Taunt) },
+                SkillLevels = { new SkillLevelRecord { Skill = Id(TauntContent.Taunt), Level = 2 } },
+                SkillBar = { new SkillBarSlotRecord { Slot = 3, SkillId = Id(TauntContent.Taunt), IsLooped = true } },
+            });
+
+            using var sim = Loaded(_serializer.Serialize(save), out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            var (warrior, other) = (sim.FindCharacter("Mira"), sim.FindCharacter("Bran"));
+            Assert.That(sim.KnownLevel(warrior, TauntContent.Taunt), Is.EqualTo(2));
+            Assert.That(sim.BarOf(warrior)[3], Is.EqualTo((new ContentId(TauntContent.Taunt), true)));
+            sim.Gold = 100_000;
+            sim.Raise(warrior, TauntContent.Taunt);
+            Assert.That(sim.KnownLevel(warrior, TauntContent.Taunt), Is.EqualTo(3), "still raised");
+
+            sim.SetLevel(other, 9);
+            sim.Learn(other, TauntContent.Taunt);
+            Assert.That(sim.KnownLevel(other, TauntContent.Taunt), Is.Zero, "the Guardian's now");
         }
 
         /// <summary>Only a save from before the demo gives Battle cry: a new warrior's save is one without it.</summary>

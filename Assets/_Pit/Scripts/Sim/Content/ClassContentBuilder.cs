@@ -21,7 +21,7 @@ namespace Pit.Sim.Content
             _units = units;
         }
 
-        public void BuildClasses(ref BlobBuilder builder, ref ContentBlob root, List<ClassDefinition> definitions, List<ItemDefinition> itemDefinitions, KnownIds ids)
+        public void BuildClasses(ref BlobBuilder builder, ref ContentBlob root, List<ClassDefinition> definitions, List<ItemDefinition> itemDefinitions, List<SkillDefinition> skillDefinitions, KnownIds ids)
         {
             var sorted = _keys.SortById(definitions, characterClass => characterClass.Key);
             var array = builder.Allocate(ref root.Classes, sorted.Count);
@@ -37,6 +37,7 @@ namespace Pit.Sim.Content
                 _units.RejectNegativeMana(definition.GrowthPerLevel, definition.Key);
                 _units.RejectBaseRegeneration(definition.BaseStats, definition.Key);
                 _units.RejectModifierOnlyStats(definition.BaseStats, definition.Key);
+                _units.RejectBaseBlock(definition.BaseStats, definition.Key);
                 RejectBadGrowth(definition);
                 RejectBadBaseStats(definition);
                 _units.RejectMissingDefense(definition.BaseStats, definition.Key);
@@ -48,9 +49,11 @@ namespace Pit.Sim.Content
                 entry.BasicAttackSkillId = _keys.ResolveRequired(definition.BasicAttackSkill, ids.Skills, "skill", definition.Key);
                 entry.AutoAttacks = definition.AutoAttacks;
                 _keys.BuildSkillIds(ref builder, ref entry.SkillIds, definition.Skills, ids, definition.Key);
-                _units.RejectPassive(definition.BasicAttackSkill, definition.Skills, ids, definition.Key);
+                _units.RejectPassiveAttack(definition.BasicAttackSkill, ids, definition.Key);
+                var startingSkills = skillDefinitions.FindAll(skill => definition.Skills.Contains(skill.Key));
+                RejectBadStartingPassive(definition, startingSkills);
                 BuildLearnable(ref builder, ref entry, definition, ids);
-                BuildStartingGear(ref builder, ref entry, definition, itemDefinitions, ids);
+                BuildStartingGear(ref builder, ref entry, definition, itemDefinitions, RightsOf(startingSkills), ids);
             }
         }
 
@@ -77,17 +80,42 @@ namespace Pit.Sim.Content
             }
         }
 
+        /// <summary>A passive known from the hire may change neither stats nor the bag: HireStats and CharacterFactory count none.</summary>
+        private void RejectBadStartingPassive(ClassDefinition definition, List<SkillDefinition> startingSkills)
+        {
+            var passive = startingSkills.Find(skill => skill.IsPassive && (skill.PassiveModifiers.Count > 0 || skill.InventorySlotBonus != 0));
+            if (passive != null)
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Class '{definition.Key}' starts with the passive skill '{passive.Key}', which has PassiveModifiers or an InventorySlotBonus; a hire's stats and bag don't count them, so such a skill is only learned.");
+            }
+        }
+
+        /// <summary>HandRights.With of each starting skill, from the definitions: the classes are baked before the skills.</summary>
+        private HandRights RightsOf(List<SkillDefinition> startingSkills)
+        {
+            var rights = default(HandRights);
+            foreach (var skill in startingSkills)
+            {
+                rights.DualWield |= skill.AllowsDualWield;
+                rights.ShieldBeside |= skill.ShieldBeside;
+            }
+
+            return rights;
+        }
+
         /// <summary>
         /// Starting gear is basic main-slot equipment (the starting rank); each item takes the first free layout slot it
-        /// fits under the game's hand rule (EquipmentFit.AreHandsValid): a two-handed weapon only with the off hand free and
-        /// nothing in the off hand next to it, and no weapon in the off hand, since no class starts with a dual-wield skill.
+        /// fits under the game's hand rule (EquipmentFit.AreHandsValid) with the rights of the class's starting skills.
         /// An item with no such slot left is rejected, so the gear never needs two items in one slot.
         /// </summary>
-        private void BuildStartingGear(ref BlobBuilder builder, ref ClassBlob entry, ClassDefinition definition, List<ItemDefinition> itemDefinitions, KnownIds ids)
+        private void BuildStartingGear(ref BlobBuilder builder, ref ClassBlob entry, ClassDefinition definition, List<ItemDefinition> itemDefinitions, in HandRights rights, KnownIds ids)
         {
             var layout = default(EquipmentLayout);
             var fit = default(EquipmentFit);
             var worn = new EquipmentType[layout.Count];
+            var mainWeapon = WeaponType.None;
+            var dualWielder = rights;
+            dualWielder.DualWield = true;
             var gear = builder.Allocate(ref entry.StartingGear, definition.StartingGear.Count);
             for (int g = 0; g < definition.StartingGear.Count; g++)
             {
@@ -104,10 +132,10 @@ namespace Pit.Sim.Content
                     throw new ArgumentOutOfRangeException(nameof(definition), $"Class '{definition.Key}' starts with '{key}' of rank {item.Rank}; starting gear is of the starting rank (0).");
                 }
 
-                int slot = FindFreeSlot(item.Equipment, worn, layout, fit, false);
-                if (slot < 0 && FindFreeSlot(item.Equipment, worn, layout, fit, true) == layout.SlotOf(EquipmentSlotKind.OffHand))
+                int slot = FindFreeSlot(item, worn, mainWeapon, layout, fit, rights);
+                if (slot < 0 && FindFreeSlot(item, worn, mainWeapon, layout, fit, dualWielder) == layout.SlotOf(EquipmentSlotKind.OffHand))
                 {
-                    throw new ArgumentOutOfRangeException(nameof(definition), $"Class '{definition.Key}' starts with a weapon in the off hand, but no class starts with Dual wield.");
+                    throw new ArgumentOutOfRangeException(nameof(definition), $"Class '{definition.Key}' starts with a weapon in the off hand, but with no skill that allows one there (AllowsDualWield).");
                 }
 
                 if (slot < 0)
@@ -116,19 +144,21 @@ namespace Pit.Sim.Content
                 }
 
                 worn[slot] = item.Equipment;
+                mainWeapon = slot == layout.SlotOf(EquipmentSlotKind.MainHand) ? item.Weapon : mainWeapon;
                 gear[g] = new StartingGearBlob { ItemId = itemId, Slot = slot };
             }
         }
 
-        private int FindFreeSlot(EquipmentType type, EquipmentType[] worn, EquipmentLayout layout, EquipmentFit fit, bool mayDualWield)
+        /// <param name="mainWeapon">The worn main hand's weapon type.</param>
+        private int FindFreeSlot(ItemDefinition item, EquipmentType[] worn, WeaponType mainWeapon, EquipmentLayout layout, EquipmentFit fit, in HandRights rights)
         {
             int mainHand = layout.SlotOf(EquipmentSlotKind.MainHand);
             int offHand = layout.SlotOf(EquipmentSlotKind.OffHand);
             for (int slot = 0; slot < layout.Count; slot++)
             {
-                bool areHandsValid = slot == mainHand ? fit.AreHandsValid(type, worn[offHand], mayDualWield)
-                    : slot != offHand || fit.AreHandsValid(worn[mainHand], type, mayDualWield);
-                if (worn[slot] == EquipmentType.None && areHandsValid && fit.Fits(type, layout.KindAt(slot)))
+                bool areHandsValid = slot == mainHand ? fit.AreHandsValid(item.Equipment, item.Weapon, worn[offHand], rights)
+                    : slot != offHand || fit.AreHandsValid(worn[mainHand], mainWeapon, item.Equipment, rights);
+                if (worn[slot] == EquipmentType.None && areHandsValid && fit.Fits(item.Equipment, layout.KindAt(slot)))
                 {
                     return slot;
                 }

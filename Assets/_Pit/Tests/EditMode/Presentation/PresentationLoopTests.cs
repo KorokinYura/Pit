@@ -650,6 +650,31 @@ namespace Pit.Tests.Presentation
             Assert.That(view.Body.sharedMaterial, Is.Not.SameAs(view.OwnMaterial));
         }
 
+        /// <summary>After the unit views, whose standing clip it takes the place of, and before the sparks, which are where the shield now is.</summary>
+        [Test]
+        public void Loop_BlockedHit_ShieldAndSparksInTheSameFrame()
+        {
+            using var sim = new SimTestWorld(decisions: false);
+            using var rig = new PresentationRig();
+            using var container = BuildContainer(sim, rig);
+            var loop = LoopOf(container);
+            var (hero, rat) = SendHeroToRat(sim);
+            sim.Equip(hero, "iron_sword", default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand));
+            sim.Equip(hero, "wooden_shield", default(EquipmentLayout).SlotOf(EquipmentSlotKind.OffHand));
+            sim.Tick();
+            loop.LateTick();
+
+            sim.RequestDamage(hero, 1, source: rat, isBlocked: true);
+            sim.Tick();
+            loop.LateTick();
+
+            Assert.That(container.Resolve<UnitViews>().TryGetView(hero, out var view), Is.True, "precondition: drawn");
+            Assert.That(view!.Clip, Is.EqualTo(UnitClip.Block));
+            var shield = view.Renderers[(int)UnitLayer.OffHand];
+            var sparks = rig.Scene.ViewRoot.GetComponentsInChildren<SpriteRenderer>().Single(renderer => rig.Config.HitEffects.BlockSparks.Frames.Contains(renderer.sprite));
+            Assert.That(Vector2.Distance(sparks.transform.position, shield.bounds.center), Is.LessThan(1e-4f), "on the lifted shield");
+        }
+
         /// <summary>
         /// The effects come after the unit views and the tick's events: in the frame that first sees a killing blow its
         /// effects are drawn, at the feet of the corpse drawn in that frame.

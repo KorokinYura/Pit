@@ -334,7 +334,7 @@ namespace Pit.Tests.Presentation
 
         /// <summary>
         /// The shipped damage and heal number look: the UI's static pixel font holding the digits and the plus sign, without
-        /// fallbacks (none of its own, none in the TextMeshPro settings) and at scale 1; four colors told apart; a crit
+        /// fallbacks (none of its own, none in the TextMeshPro settings) and at scale 1; six colors told apart; a crit
         /// bigger; a number that lives a while, at first undimmed.
         /// </summary>
         private void AssertNumberLook(PresentationConfig config)
@@ -343,11 +343,11 @@ namespace Pit.Tests.Presentation
             Assert.That(font, Is.Not.Null);
             Assert.That(font, Is.SameAs(AssetDatabase.LoadAssetAtPath<UiConfig>(UiStage.ConfigPath).Font), "the interface's pixel font");
             Assert.That(font.atlasPopulationMode, Is.EqualTo(AtlasPopulationMode.Static));
-            Assert.That(font.HasCharacters("0123456789+"), Is.True, "every glyph of a number is baked in");
+            Assert.That(font.HasCharacters("0123456789+Block "), Is.True, "every glyph of a number is baked in");
             Assert.That(font.fallbackFontAssetTable, Is.Null.Or.Empty, "no fallback fonts of its own");
             Assert.That(TMP_Settings.fallbackFontAssets, Is.Null.Or.Empty, "no general fallback fonts");
             Assert.That(font.faceInfo.scale, Is.EqualTo(1f));
-            var colors = new[] { config.EnemyHitColor, config.EnemyCritColor, config.CharacterHitColor, config.HealColor, config.ManaColor };
+            var colors = new[] { config.EnemyHitColor, config.EnemyCritColor, config.CharacterHitColor, config.HealColor, config.ManaColor, config.BlockColor };
             Assert.That(colors, Is.Unique);
             foreach (var color in colors)
             {
@@ -365,9 +365,13 @@ namespace Pit.Tests.Presentation
 
             Assert.That(config.NumberOrder, Is.GreaterThan(0), "above the health bars");
             Assert.That(config.NumberSize, Is.GreaterThan(0f));
+            float taken = -config.NumberWordSpacing * config.FieldFont.faceInfo.pointSize / 100f;
+            Assert.That(taken, Is.EqualTo(Mathf.Round(taken)).Within(1e-3f), "whole font pixels between a blocked hit's word and its number");
+            Assert.That(taken, Is.InRange(0f, 5f), "of the six a space leaves empty one stays");
             Assert.That(config.NumberStartHeight, Is.GreaterThan(0f), "a number starts above its unit's feet");
             Assert.That(config.ManaNumberStartHeight, Is.GreaterThan(0f), "a mana number too");
             Assert.That(Mathf.Abs(config.NumberStartHeight - config.ManaNumberStartHeight), Is.GreaterThanOrEqualTo(config.NumberSize), "health and mana regained in one tick are both read");
+            Assert.That(config.BlockNumberStartHeight - config.NumberStartHeight, Is.GreaterThanOrEqualTo(config.NumberSize), "a blocked hit's word above a plain number");
             Assert.That(config.ManaColor.b, Is.GreaterThan(config.ManaColor.r).And.GreaterThan(config.ManaColor.g), "blue");
             Assert.That(config.CritNumberScale, Is.GreaterThan(1f), "a crit is bigger");
             Assert.That(config.NumberRise, Is.GreaterThanOrEqualTo(0f));

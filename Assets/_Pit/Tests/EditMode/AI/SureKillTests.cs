@@ -5,6 +5,7 @@ using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Effects;
 using Pit.Sim.Locations;
 using Pit.Sim.Movement;
 using Pit.Sim.Roster;
@@ -107,6 +108,31 @@ namespace Pit.Tests.AI
             sim.SpawnEnemy("rat", Arena, Far);
 
             Assert.That(TargetsOver(sim, 4, hero)[0], Has.Length.EqualTo(shots), "with nothing landed yet, and without a pause");
+        }
+
+        /// <summary>
+        /// A shot of 12 does 6 to one that blocks it: two are sure of 10 health, one never is, however seldom the rat blocks.
+        /// Stunned it blocks nothing, but the stun may be over when the shots land.
+        /// </summary>
+        [Test]
+        public void Blocker_CountsAsBlocked([Values(1, 1000)] int chance, [Values] bool isStunned)
+        {
+            using var sim = ShooterSim(ratHealth: 10, blockChance: chance);
+            var hero = Solo(sim, "hero");
+            var rat = sim.SpawnEnemy("rat", Arena, Far);
+            if (isStunned)
+            {
+                sim.LandEffect(rat, StunContent.Dazed);
+            }
+            else
+            {
+                sim.Tick();
+            }
+
+            Assert.That(sim.EntityManager.GetComponentData<Swing>(hero).StartTick, Is.EqualTo(sim.CurrentTick), "precondition: the first shot");
+
+            Assert.That(TargetsOver(sim, 3, hero)[0], Has.Length.EqualTo(1), "one more, with nothing landed yet");
+            Assert.That(sim.EntityManager.IsComponentEnabled<Stunned>(rat), Is.EqualTo(isStunned), "precondition");
         }
 
         /// <summary>What the shot carries counts as at its hit, and a crit is never sure, not even one that always comes.</summary>
@@ -396,10 +422,14 @@ namespace Pit.Tests.AI
             return mage;
         }
 
-        private SimTestWorld ShooterSim(int ratHealth, float range = 7f)
+        /// <param name="blockChance">Above 0 the rats block, with as much defense again.</param>
+        private SimTestWorld ShooterSim(int ratHealth, float range = 7f, int blockChance = 0)
         {
             var content = new ShootContent().Add(new TestContent().Create(), range, cooldownTicks: 1);
-            content.Enemies.Find(enemy => enemy.Key == "rat").Stats.MaxHp = ratHealth;
+            new StunContent().Add(content);
+            var rat = content.Enemies.Find(enemy => enemy.Key == "rat");
+            rat.Stats.MaxHp = ratHealth;
+            (rat.Stats.BlockChance, rat.Stats.BlockDefense) = (blockChance, blockChance > 0 ? rat.Stats.Defense : 0);
             var warrior = content.Classes.Find(characterClass => characterClass.Key == "warrior");
             warrior.BasicAttackSkill = Shoot;
             warrior.Skills = new List<string> { Shoot };

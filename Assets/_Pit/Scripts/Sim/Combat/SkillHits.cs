@@ -38,6 +38,8 @@ namespace Pit.Sim.Combat
         private ComponentLookup<FallenBody> _bodies;
         private BufferLookup<GroupMemberEntry> _groupEntries;
         private BufferLookup<ActiveEffect> _effects;
+        private ComponentLookup<Push> _pushes;
+        private StunnedUnits _stunned;
         private SkillLevels _levels;
         private EntityManager _entities;
         private EntityArchetype _damageArchetype;
@@ -61,6 +63,8 @@ namespace Pit.Sim.Combat
             _bodies = state.GetComponentLookup<FallenBody>(true);
             _groupEntries = state.GetBufferLookup<GroupMemberEntry>(true);
             _effects = state.GetBufferLookup<ActiveEffect>(true);
+            _pushes = state.GetComponentLookup<Push>(true);
+            _stunned = new StunnedUnits(ref state);
             _levels = new SkillLevels(ref state);
             _entities = state.EntityManager;
             // A request entity is created with its archetype: one structural change instead of two.
@@ -94,6 +98,8 @@ namespace Pit.Sim.Combat
             _bodies.Update(ref state);
             _groupEntries.Update(ref state);
             _effects.Update(ref state);
+            _pushes.Update(ref state);
+            _stunned.Update(ref state);
             _levels.Update(ref state);
             _entities = state.EntityManager;
         }
@@ -302,8 +308,9 @@ namespace Pit.Sim.Combat
         /// <summary>
         /// Requests the skill's damage, heal, mana, effect, push and rise for one target, with the stats, crit and level of
         /// <paramref name="origin"/> and the target's stats as they are now (the effect lands with that level and the level's
-        /// power). A damaging hit sums its physical and magic parts (CombatRules.CalculateDamage), of which a blow of a pair of
-        /// weapons takes its share, then varies by the damage spread (drawn first), then may crit, and last changes by the
+        /// power). A damaging hit may be blocked (drawn first, and only where it can be), sums its physical and magic parts
+        /// (CombatRules.CalculateDamage), of which a blow of a pair of weapons takes its share, then varies by the damage spread, then
+        /// may crit, and last changes by the
         /// user's DamageDealt (CombatRules.ApplyDamageDealt);
         /// heals, mana, effects, pushes and rises never crit. A basic attack that flies has the user's ShotMagic on top of its
         /// magic percent; a blow and a skill's shot don't. A push goes the way PushWay says. A raised target is no unit:
@@ -314,7 +321,8 @@ namespace Pit.Sim.Combat
             ref var level = ref skill.AtLevel(origin.Level);
             if (level.Damages)
             {
-                int amount = rules.ApplySpread(ref random, DamageBeforeSpread(origin, target, ref skill, rules));
+                bool isBlocked = IsBlocked(target, ref skill, ref level, rules, ref random);
+                int amount = rules.ApplySpread(ref random, DamageBeforeSpread(origin, target, ref skill, rules, isBlocked));
                 bool isCritical = rules.RollCrit(ref random, origin.Crit.x);
                 if (isCritical)
                 {
@@ -324,7 +332,7 @@ namespace Pit.Sim.Combat
                 amount = rules.ApplyDamageDealt(amount, origin.Stats.DamageDealt);
 
                 var damage = commands.CreateEntity(_damageArchetype);
-                commands.SetComponent(damage, new DamageRequest { Target = target, Source = origin.Credited, Amount = amount, IsCritical = isCritical, SkillId = skill.Id, IsShot = origin.IsShot, ShotWay = origin.ShotWay });
+                commands.SetComponent(damage, new DamageRequest { Target = target, Source = origin.Credited, Amount = amount, IsCritical = isCritical, IsBlocked = isBlocked, SkillId = skill.Id, IsShot = origin.IsShot, ShotWay = origin.ShotWay });
             }
 
             if (level.Heals)
@@ -367,14 +375,20 @@ namespace Pit.Sim.Combat
         }
 
         /// <summary>
-        /// The least the skill's hit takes from this target as both are now, whatever is rolled: the lowest spread and no crit. 0 for a
-        /// skill that does no damage and for a target that is no unit.
+        /// The least the skill's hit takes from this target as both are now, whatever is rolled: blocked if it ever can be, the lowest
+        /// spread and no crit. A stunned target counts as one that blocks: the stun may be over when a shot lands. 0 for a skill that
+        /// does no damage and for a target that is no unit.
         /// </summary>
         public int LeastDamage(in HitOrigin origin, Entity target, ref SkillBlob skill, in CombatRules rules)
         {
-            return skill.AtLevel(origin.Level).Damages && _finalStats.HasComponent(target)
-                ? rules.ApplyDamageDealt(rules.LeastSpread(DamageBeforeSpread(origin, target, ref skill, rules)), origin.Stats.DamageDealt)
-                : 0;
+            ref var level = ref skill.AtLevel(origin.Level);
+            if (!level.Damages || !_finalStats.HasComponent(target))
+            {
+                return 0;
+            }
+
+            int amount = DamageBeforeSpread(origin, target, ref skill, rules, CanEverBlock(target, ref skill, ref level));
+            return rules.ApplyDamageDealt(rules.LeastSpread(amount), origin.Stats.DamageDealt);
         }
 
         /// <summary>What a projectile's hit counts with: its shooter as it was at the launch. Whom it is credited to and its way are the landing's to say.</summary>
@@ -383,14 +397,42 @@ namespace Pit.Sim.Combat
             return new HitOrigin { User = projectile.Source, Level = projectile.Level, EffectUpgradeId = projectile.EffectUpgradeId, Stats = projectile.SourceStats, Crit = projectile.Crit, AttackShare = projectile.AttackShare, IsShot = true };
         }
 
-        /// <summary>A damaging hit's two parts against the target's defenses of now, and the share of them the hit takes.</summary>
-        private int DamageBeforeSpread(in HitOrigin origin, Entity target, ref SkillBlob skill, in CombatRules rules)
+        /// <summary>
+        /// Whether the target could block this skill's hit if nothing held it: a physical skill with a physical part, against one
+        /// that has both a chance and a defense to block with. A chance without a held shield has no BlockDefense beside it.
+        /// </summary>
+        private bool CanEverBlock(Entity target, ref SkillBlob skill, ref SkillLevelBlob level)
+        {
+            if (skill.Kind != SkillKind.Physical || level.DamagePercent <= 0)
+            {
+                return false;
+            }
+
+            ref readonly var targetStats = ref _finalStats.GetRefRO(target).ValueRO.Value;
+            return targetStats.BlockDefense > 0 && targetStats.BlockChance > 0;
+        }
+
+        /// <summary>Rolls whether the target blocks the hit that lands now; one stunned or carried by a push doesn't, and nothing is drawn for it.</summary>
+        private bool IsBlocked(Entity target, ref SkillBlob skill, ref SkillLevelBlob level, in CombatRules rules, ref SimRandom random)
+        {
+            bool canBlock = CanEverBlock(target, ref skill, ref level)
+                && !_stunned.Contains(target)
+                && !(_pushes.HasComponent(target) && _pushes.IsComponentEnabled(target));
+            return canBlock && rules.RollBlock(ref random, _finalStats.GetRefRO(target).ValueRO.Value.BlockChance);
+        }
+
+        /// <summary>
+        /// A damaging hit's two parts against the target's defenses of now, the physical one against its BlockDefense too when it is
+        /// blocked, and the share of them the hit takes.
+        /// </summary>
+        private int DamageBeforeSpread(in HitOrigin origin, Entity target, ref SkillBlob skill, in CombatRules rules, bool isBlocked)
         {
             ref var level = ref skill.AtLevel(origin.Level);
             // Read in place: the indexer would copy the whole StatBlock.
             ref readonly var targetStats = ref _finalStats.GetRefRO(target).ValueRO.Value;
             int magicPercent = level.MagicDamagePercent + (skill.IsBasicAttack && skill.IsShot ? origin.Stats.ShotMagic : 0);
-            int amount = rules.CalculateDamage(origin.Stats.Attack, level.DamagePercent, targetStats.Defense, origin.Stats.MagicAttack, magicPercent, targetStats.MagicDefense);
+            int defense = isBlocked ? (int)math.min((long)targetStats.Defense + targetStats.BlockDefense, int.MaxValue) : targetStats.Defense;
+            int amount = rules.CalculateDamage(origin.Stats.Attack, level.DamagePercent, defense, origin.Stats.MagicAttack, magicPercent, targetStats.MagicDefense);
             return rules.TakeShare(amount, origin.AttackShare);
         }
 

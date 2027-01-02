@@ -59,6 +59,7 @@ namespace Pit.Tests.Content
             }
 
             TestContext.WriteLine(table.ToString());
+            Assert.That(table.ToString(), Does.Contain("| guardian | 1 |").And.Contain("| guardian | 10 |"), "the tank too");
         }
 
         private void AppendRow(StringBuilder table, SimTestWorld sim, ref ContentBlob content, string enemyKey, string classKey, int level, string[] skillKeys)

@@ -1,7 +1,7 @@
 namespace Pit.Sim.Stats
 {
     /// <summary>
-    /// MaxHp, Attack, Defense, MagicAttack and MagicDefense are whole points in base stats and modifiers and hundredths of a
+    /// MaxHp, Attack, Defense, MagicAttack, MagicDefense and BlockDefense are whole points in base stats and modifiers and hundredths of a
     /// point in FinalStats; the others have one unit everywhere but for the regenerations.
     /// </summary>
     public enum StatType
@@ -70,5 +70,12 @@ namespace Pit.Sim.Stats
         /// From modifiers only.
         /// </summary>
         HealDealt = 280,
+        /// <summary>
+        /// The chance that a hit which can be blocked is (SkillHits.Request), in permille and whole points, at most
+        /// <see cref="StatRules.MaxBlockChance"/>. It means nothing without a <see cref="BlockDefense"/>, which only a shield gives.
+        /// </summary>
+        BlockChance = 290,
+        /// <summary>Joins <see cref="Defense"/> against the physical part of a hit that is blocked, and no other.</summary>
+        BlockDefense = 300,
     }
 }

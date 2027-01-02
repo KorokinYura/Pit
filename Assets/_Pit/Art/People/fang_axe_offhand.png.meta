@@ -1036,7 +1036,7 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_die_2
       rect:
         serializedVersion: 2
-        x: 582
+        x: 642
         y: 26
         width: 22
         height: 24
@@ -1058,8 +1058,8 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_die_3
       rect:
         serializedVersion: 2
-        x: 963
-        y: 28
+        x: 0
+        y: 0
         width: 23
         height: 22
       alignment: 9
@@ -1982,7 +1982,7 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_spin_1
       rect:
         serializedVersion: 2
-        x: 568
+        x: 628
         y: 25
         width: 12
         height: 25
@@ -2004,7 +2004,7 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_spin_2
       rect:
         serializedVersion: 2
-        x: 924
+        x: 984
         y: 26
         width: 14
         height: 24
@@ -2026,7 +2026,7 @@ TextureImporter:
       name: fang_axe_offhand_one_handed_spin_3
       rect:
         serializedVersion: 2
-        x: 321
+        x: 371
         y: 7
         width: 9
         height: 15
@@ -2422,7 +2422,7 @@ TextureImporter:
       name: fang_axe_offhand_dual_idle_0
       rect:
         serializedVersion: 2
-        x: 138
+        x: 188
         y: 7
         width: 29
         height: 15
@@ -2444,7 +2444,7 @@ TextureImporter:
       name: fang_axe_offhand_dual_idle_1
       rect:
         serializedVersion: 2
-        x: 169
+        x: 219
         y: 7
         width: 29
         height: 15
@@ -2466,7 +2466,7 @@ TextureImporter:
       name: fang_axe_offhand_dual_idle_2
       rect:
         serializedVersion: 2
-        x: 200
+        x: 250
         y: 7
         width: 29
         height: 15
@@ -2488,7 +2488,7 @@ TextureImporter:
       name: fang_axe_offhand_dual_ready_0
       rect:
         serializedVersion: 2
-        x: 606
+        x: 666
         y: 26
         width: 21
         height: 24
@@ -2510,7 +2510,7 @@ TextureImporter:
       name: fang_axe_offhand_dual_ready_1
       rect:
         serializedVersion: 2
-        x: 629
+        x: 689
         y: 26
         width: 21
         height: 24
@@ -2532,7 +2532,7 @@ TextureImporter:
       name: fang_axe_offhand_dual_ready_2
       rect:
         serializedVersion: 2
-        x: 652
+        x: 712
         y: 26
         width: 21
         height: 24
@@ -2554,7 +2554,7 @@ TextureImporter:
       name: fang_axe_offhand_dual_walk_0
       rect:
         serializedVersion: 2
-        x: 675
+        x: 735
         y: 26
         width: 21
         height: 24
@@ -2576,7 +2576,7 @@ TextureImporter:
       name: fang_axe_offhand_dual_walk_1
       rect:
         serializedVersion: 2
-        x: 698
+        x: 758
         y: 26
         width: 21
         height: 24
@@ -2598,7 +2598,7 @@ TextureImporter:
       name: fang_axe_offhand_dual_walk_2
       rect:
         serializedVersion: 2
-        x: 721
+        x: 781
         y: 26
         width: 21
         height: 24
@@ -2620,7 +2620,7 @@ TextureImporter:
       name: fang_axe_offhand_dual_walk_4
       rect:
         serializedVersion: 2
-        x: 744
+        x: 804
         y: 26
         width: 21
         height: 24
@@ -2642,7 +2642,7 @@ TextureImporter:
       name: fang_axe_offhand_dual_walk_5
       rect:
         serializedVersion: 2
-        x: 767
+        x: 827
         y: 26
         width: 21
         height: 24
@@ -2664,7 +2664,7 @@ TextureImporter:
       name: fang_axe_offhand_dual_die_0
       rect:
         serializedVersion: 2
-        x: 231
+        x: 281
         y: 7
         width: 29
         height: 15
@@ -2686,7 +2686,7 @@ TextureImporter:
       name: fang_axe_offhand_dual_attack_0
       rect:
         serializedVersion: 2
-        x: 0
+        x: 50
         y: 0
         width: 22
         height: 22
@@ -2708,7 +2708,7 @@ TextureImporter:
       name: fang_axe_offhand_dual_attack_1
       rect:
         serializedVersion: 2
-        x: 524
+        x: 584
         y: 25
         width: 20
         height: 25
@@ -2774,7 +2774,7 @@ TextureImporter:
       name: fang_axe_offhand_dual_attack_4
       rect:
         serializedVersion: 2
-        x: 384
+        x: 434
         y: 9
         width: 29
         height: 13
@@ -2796,7 +2796,7 @@ TextureImporter:
       name: fang_axe_offhand_dual_attack_5
       rect:
         serializedVersion: 2
-        x: 50
+        x: 100
         y: 3
         width: 24
         height: 19
@@ -2818,7 +2818,7 @@ TextureImporter:
       name: fang_axe_offhand_dual_attack_6
       rect:
         serializedVersion: 2
-        x: 882
+        x: 942
         y: 26
         width: 19
         height: 24
@@ -2840,7 +2840,7 @@ TextureImporter:
       name: fang_axe_offhand_dual_spin_0
       rect:
         serializedVersion: 2
-        x: 76
+        x: 126
         y: 5
         width: 23
         height: 17
@@ -2862,7 +2862,7 @@ TextureImporter:
       name: fang_axe_offhand_dual_spin_1
       rect:
         serializedVersion: 2
-        x: 415
+        x: 465
         y: 9
         width: 20
         height: 13
@@ -2884,7 +2884,7 @@ TextureImporter:
       name: fang_axe_offhand_dual_spin_2
       rect:
         serializedVersion: 2
-        x: 437
+        x: 487
         y: 18
         width: 2
         height: 4
@@ -2906,7 +2906,7 @@ TextureImporter:
       name: fang_axe_offhand_dual_spin_3
       rect:
         serializedVersion: 2
-        x: 332
+        x: 382
         y: 8
         width: 18
         height: 14
@@ -2928,7 +2928,7 @@ TextureImporter:
       name: fang_axe_offhand_dual_spin_4
       rect:
         serializedVersion: 2
-        x: 101
+        x: 151
         y: 5
         width: 7
         height: 17
@@ -2950,7 +2950,7 @@ TextureImporter:
       name: fang_axe_offhand_dual_spin_5
       rect:
         serializedVersion: 2
-        x: 110
+        x: 160
         y: 6
         width: 26
         height: 16
@@ -2972,7 +2972,7 @@ TextureImporter:
       name: fang_axe_offhand_dual_spin_6
       rect:
         serializedVersion: 2
-        x: 292
+        x: 342
         y: 7
         width: 27
         height: 15
@@ -3016,7 +3016,7 @@ TextureImporter:
       name: fang_axe_offhand_dual_heavy_1
       rect:
         serializedVersion: 2
-        x: 460
+        x: 520
         y: 24
         width: 16
         height: 26
@@ -3060,7 +3060,7 @@ TextureImporter:
       name: fang_axe_offhand_dual_heavy_3
       rect:
         serializedVersion: 2
-        x: 262
+        x: 312
         y: 7
         width: 28
         height: 15
@@ -3082,8 +3082,8 @@ TextureImporter:
       name: fang_axe_offhand_dual_heavy_4
       rect:
         serializedVersion: 2
-        x: 988
-        y: 28
+        x: 25
+        y: 0
         width: 23
         height: 22
       alignment: 9
@@ -3148,7 +3148,7 @@ TextureImporter:
       name: fang_axe_offhand_dual_double_1
       rect:
         serializedVersion: 2
-        x: 546
+        x: 606
         y: 25
         width: 20
         height: 25
@@ -3170,7 +3170,7 @@ TextureImporter:
       name: fang_axe_offhand_dual_double_2
       rect:
         serializedVersion: 2
-        x: 24
+        x: 74
         y: 2
         width: 24
         height: 20
@@ -3192,7 +3192,7 @@ TextureImporter:
       name: fang_axe_offhand_dual_double_3
       rect:
         serializedVersion: 2
-        x: 478
+        x: 538
         y: 25
         width: 21
         height: 25
@@ -3214,7 +3214,7 @@ TextureImporter:
       name: fang_axe_offhand_dual_double_4
       rect:
         serializedVersion: 2
-        x: 940
+        x: 1000
         y: 27
         width: 21
         height: 23
@@ -3236,7 +3236,7 @@ TextureImporter:
       name: fang_axe_offhand_dual_double_5
       rect:
         serializedVersion: 2
-        x: 352
+        x: 402
         y: 9
         width: 30
         height: 13
@@ -3258,7 +3258,7 @@ TextureImporter:
       name: fang_axe_offhand_dual_double_6
       rect:
         serializedVersion: 2
-        x: 501
+        x: 561
         y: 25
         width: 21
         height: 25
@@ -3280,7 +3280,7 @@ TextureImporter:
       name: fang_axe_offhand_dual_double_7
       rect:
         serializedVersion: 2
-        x: 903
+        x: 963
         y: 26
         width: 19
         height: 24
@@ -3302,7 +3302,7 @@ TextureImporter:
       name: fang_axe_offhand_dual_shout_0
       rect:
         serializedVersion: 2
-        x: 790
+        x: 850
         y: 26
         width: 21
         height: 24
@@ -3324,7 +3324,7 @@ TextureImporter:
       name: fang_axe_offhand_dual_shout_1
       rect:
         serializedVersion: 2
-        x: 813
+        x: 873
         y: 26
         width: 21
         height: 24
@@ -3346,7 +3346,7 @@ TextureImporter:
       name: fang_axe_offhand_dual_shout_2
       rect:
         serializedVersion: 2
-        x: 836
+        x: 896
         y: 26
         width: 21
         height: 24
@@ -3368,7 +3368,7 @@ TextureImporter:
       name: fang_axe_offhand_dual_shout_3
       rect:
         serializedVersion: 2
-        x: 859
+        x: 919
         y: 26
         width: 21
         height: 24
@@ -3382,6 +3382,72 @@ TextureImporter:
       bones: []
       spriteID: f52490b79ff0f294ebfc363a2dae1afd
       internalID: -1413952578
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_offhand_one_handed_block_0
+      rect:
+        serializedVersion: 2
+        x: 460
+        y: 24
+        width: 18
+        height: 26
+      alignment: 9
+      pivot: {x: 0.6111111, y: -0.3846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d306f277f55cea44e8c352158fb19fbe
+      internalID: 717203320
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_offhand_one_handed_block_1
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 24
+        width: 18
+        height: 26
+      alignment: 9
+      pivot: {x: 0.8888889, y: -0.34615386}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a8b99e66529c09947886aee6afcf2bad
+      internalID: -924083658
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_axe_offhand_one_handed_block_2
+      rect:
+        serializedVersion: 2
+        x: 500
+        y: 24
+        width: 18
+        height: 26
+      alignment: 9
+      pivot: {x: 1.0555556, y: -0.26923078}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3f3d26b1dbd481744a828e0bab32e90c
+      internalID: 713544372
       vertices: []
       indices: 
       edges: []
@@ -3449,6 +3515,9 @@ TextureImporter:
       fang_axe_offhand_one_handed_attack_2: -492987229
       fang_axe_offhand_one_handed_attack_3: 2125176239
       fang_axe_offhand_one_handed_attack_4: 1378750376
+      fang_axe_offhand_one_handed_block_0: 717203320
+      fang_axe_offhand_one_handed_block_1: -924083658
+      fang_axe_offhand_one_handed_block_2: 713544372
       fang_axe_offhand_one_handed_cast_0: 117834362
       fang_axe_offhand_one_handed_cast_1: -1430629995
       fang_axe_offhand_one_handed_cast_10: -434978752
