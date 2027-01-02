@@ -58,12 +58,12 @@ The list, the order and what ties each to the siege: **[Yura]**. The names, the 
 - **Wolves [Yura]** are passive and social, and stronger than boars.
 - **Spiders [Yura]** are aggressive and alone, with the viper's poison.
 - **Bears [Yura]** are rare and passive, the strongest there, with a swipe at everyone in front.
-- **Looters** are its weak bandits, Rask's men who robbed the castle: aggressive, social, one kind, without archers. **[Yura]** They drop Greywatch steel rarely (1 in 500), and each of Hask's two side quests gives one sure steel. **[Yura]** They drop iron ore often.
+- **Looters** are its weak bandits, Rask's men who robbed the castle: aggressive, social, one kind, without archers. **[Yura]** They drop Greywatch steel rarely (1 in 500), and each of Hask's two side quests gives one sure steel. **[Yura]** Their `AssistRange` is 5. **[Yura]** They drop iron ore often and have three looks, as the bandit has.
 
 ## Bosses
 
 - A location doesn't need a boss: one is rather an exception. **[Yura]** The demo has four, of which the pack leader and the foreman have lairs, small locations of their own ([boss locations](boss-locations.md)).
-- A boss has at least 100 times the health of its location's ordinary enemies: it is a fight for a group. **[Yura]**
+- A boss has at least 100 times the health of its location's ordinary enemies: it is a fight for a group. **[Yura]** The old forest's rare bear is not counted among them.
 - The rat king is the exception, since one new character has to beat it: about 30 times a rat's health and a weak attack, for a character of level 5 with potions. Yura tests it himself. **[Yura]**
 - **The pack leader [Yura]**: its den is a cave. Its bite is physical, so a shield blocks it. It leaps on the farthest character, up to 8 away, and makes it bleed: the one blow from outside a [search distance](combat.md#search-distance), since it lands beside its target. At 70% and at 35% of its health it howls, and four wolves come.
 - `pack_leader` holds its numbers, `pack_leader_den` its den, where it sees nobody at the entry and a group on autobattle finds it from there (`ShippedDenTests`). The rules of its skills:
