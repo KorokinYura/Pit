@@ -8,7 +8,7 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 - Every basic attack is physical, a staff's and a bow's too **[Yura]**; only a bow's shot can carry a magic part (`ShotMagic`, see Bows).
 - The rat king has a purely magic melee strike (`spark_strike`), so that magic defense matters in play. **[Yura]**
 - **Damage spread.** Every hit varies within ±`DamageSpreadPercent`, rolled after defense, never below `MinDamage`; damage over time and heals don't spread. **[Yura]**
-- Shields [block](block-and-parry.md); planned: parry and counter.
+- Shields [block](block-and-parry.md), two swords parry.
 - No miss chance yet; planned: accuracy and dodge, for physical and magic skills too. **[Yura]**
 
 ## Critical hits
@@ -110,7 +110,7 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 - Every enemy hit has its own damage, crit, effect chance and number. **[Yura]** An area never hurts its own side. Every kill is the user's (a burst's as an arrow's, see Bows). `MaxTargets` caps the enemies of an area (0: all): the nearest stay, the target itself first.
 - Walls and deep water don't stop an area, as they don't stop a blow. **[Yura]**
 - **The cone** points where it did when the swing began, whatever its target does meanwhile, and hits whoever stands in it at the impact. **[Yura]** `ConeAngle` is the whole opening. An enemy is hit when its body touches the cone.
-- Around the user and in a cone, a use with nobody there is refused and costs nothing, unless aimed at a place; whoever is there at the impact is hit.
+- Around the user and in a cone, a use with nobody there is refused and costs nothing, unless aimed at a place.
 - **A shot that bursts.** A shot with an area bursts at its target, or, with the target gone, where that one last was. **[Yura]** The burst is around where the target stands when the shot arrives, hurts only the shooter's enemies, and happens also with nobody there or after the shooter died.
 - Autobattle uses an area skill on a single enemy too and doesn't wait for a crowd. **[Yura]**
 - **Aimed at a place.** By hand, a cone and a skill with an `AreaRadius` of its own (Cleave, Fireball) are aimed at a place; Blade storm goes at once. **[Yura]** Out of range or line the character walks up first **[Yura]**, but a cone points there from where the character stands.
@@ -197,7 +197,7 @@ When a looped slot is needed:
 
 ### Auto-attack on autobattle
 
-- **With Auto-attack off, only the player's attack order makes it use its basic attack.** **[Yura]** On, it uses it between its skills.
+- **With Auto-attack off, only the player's attack order or a [counter](block-and-parry.md#parry-and-counter) makes it use its basic attack.** **[Yura]** On, also between its skills.
 - Off, it waits at the shortest range of its looped attack skills that its gear allows (no buffs, heals, taunt, force wave or `MinRange`). Out of mana it waits there too. **[Yura]** Ring of frost doesn't count either. **[builder]**
 - With none it follows its leader, and a leader stands **[Yura]**; in spread too, where it claims no enemy. Its other looped skills it uses on whom they reach.
 

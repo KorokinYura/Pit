@@ -95,11 +95,14 @@ namespace Pit.Tests.Content
             }
         }
 
-        /// <summary>The spear is thrust and swept with a shield beside it or without; whoever holds a shield blocks with it, and only beside a spear it is a weapon.</summary>
+        /// <summary>
+        /// The spear is thrust and swept with a shield beside it or without; whoever holds a shield blocks with it, and only beside a
+        /// spear it is a weapon. Two swords have the clip too: their parry.
+        /// </summary>
         [TestCase(WeaponSet.Spear, true, false, false)]
         [TestCase(WeaponSet.SpearShield, true, true, true)]
         [TestCase(WeaponSet.OneHanded, false, false, true)]
-        [TestCase(WeaponSet.Dual, false, false, false)]
+        [TestCase(WeaponSet.Dual, false, false, true)]
         [TestCase(WeaponSet.TwoHanded, false, false, false)]
         [TestCase(WeaponSet.Bow, false, false, false)]
         [TestCase(WeaponSet.Staff, false, false, false)]
@@ -147,21 +150,24 @@ namespace Pit.Tests.Content
 
         /// <summary>
         /// Every shipped main-slot item has the sheets the manifest names for it, in its own colors: a weapon in the sets it is held
-        /// in, all else in each. Only a one-handed weapon has one for the off hand and only a cloak one over the body.
+        /// in, all else in each. Only a weapon that a shipped passive lets pair has one for the off hand and the set of a pair, and only
+        /// a cloak one over the body.
         /// </summary>
         [Test]
         public void Items_TheManifestsSheets_InTheSetsTheyAreHeldIn()
         {
             var items = _assets.OfType<ItemAsset>().Where(item => default(EquipmentFit).IsMain(item.Equipment)).ToList();
             Assert.That(items.Select(item => item.name), Is.EquivalentTo(((JObject)_manifest["items"]!).Properties().Select(entry => entry.Name)));
+            var paired = _assets.OfType<SkillAsset>().Aggregate(WeaponType.None, (types, skill) => types | skill.PairedWeapons);
+            Assert.That(items.Where(item => item.Equipment == EquipmentType.OneHandedWeapon).Select(item => (item.Weapon & paired) != WeaponType.None), Has.Member(true).And.Member(false), "precondition: weapons that pair and weapons that don't");
             foreach (var item in items)
             {
                 var sheets = _manifest["items"]![item.name]!;
-                bool isOneHanded = item.Equipment == EquipmentType.OneHandedWeapon;
-                Assert.That((sheets["OffHand"] != null, sheets["Over"] != null), Is.EqualTo((isOneHanded, item.Equipment == EquipmentType.Cloak)), item.name);
+                bool isPaired = (item.Weapon & paired) != WeaponType.None;
+                Assert.That((sheets["OffHand"] != null, sheets["Over"] != null), Is.EqualTo((isPaired, item.Equipment == EquipmentType.Cloak)), item.name);
                 var held = item.Equipment switch
                 {
-                    EquipmentType.OneHandedWeapon => new[] { WeaponSet.OneHanded, WeaponSet.Dual },
+                    EquipmentType.OneHandedWeapon => isPaired ? new[] { WeaponSet.OneHanded, WeaponSet.Dual } : new[] { WeaponSet.OneHanded },
                     EquipmentType.TwoHandedWeapon when item.Weapon is WeaponType.PhysicalBow or WeaponType.MagicBow => new[] { WeaponSet.Bow },
                     EquipmentType.TwoHandedWeapon when item.Weapon == WeaponType.Spear => new[] { WeaponSet.Spear, WeaponSet.SpearShield },
                     EquipmentType.TwoHandedWeapon => new[] { item.Weapon == WeaponType.TwoHandedStaff ? WeaponSet.Staff : WeaponSet.TwoHanded },

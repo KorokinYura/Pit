@@ -15,14 +15,14 @@ What is being built now and what comes next. The rules are in `docs/design/`, ho
 | Plan | State |
 |---|---|
 | 06 — combat mechanics | done |
-| 07 — classes | in progress: [the plan](2026-12-24-07-classes.md). M1 (ranged), M2 (the mage), M3 (the Cleric) and M4 (the Guardian) done; next is the warrior by weapon, detailed with Yura before it starts; the shaman and the Runekeeper after the demo |
+| 07 — classes | in progress: [the plan](2026-12-24-07-classes.md). M1 (ranged), M2 (the mage), M3 (the Cleric), M4 (the Guardian) and the warrior by weapon (PR #191) done; the shaman and the Runekeeper after the demo |
 | 08 — the demo | in progress: [the plan](2026-12-26-08-demo.md). It takes in the old outlines of items and crafting and of the start and the world. M1 (the rules of enemies), M2 (the start), M3 (the village, crafting, the fields, the weapons of rank 0) and the first part of M4 (the old forest and the pack leader's den, PR #184) are done; next is its second part, the armor of rank 0 (PR #190); the order of the two plans is in its table |
 | 09 — characters redrawn | done; its plan is in git at 921650ea |
 | 10 — damage and base stats | done; its plan is in git at 7a8d887e |
 | 11 — the wiki | done; its plan is in git at b00d75b1 |
 | Balance pass | at the demo's end (Plan 08 M8); notes for it: [balance-report.md](../architecture/balance-report.md) |
 
-Plan 07 also shows the shared skill book rule (one book teaches skills of several classes): the Rare spellbook teaches the warrior's Crushing blow (Whirlwind) and the mage's Ice spikes.
+Plan 07 also shows the shared skill book rule (one book teaches skills of several classes): the Rare spellbook teaches the warrior's Crushing blow and the mage's Ice spikes.
 
 To decide when gear gives the stats (Plan 08):
 

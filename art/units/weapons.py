@@ -8,7 +8,7 @@ import numpy as np
 from figure import FAR_SIDE, NEAR
 from solid import Part, both, box, capsule, chain, ellipsoid, length, melt, placed, rotation, vec
 
-ONE_HAND = ("one_handed", "dual")
+ONE_HAND = ("one_handed", "dual")     # of a sword: no other weapon is held in a pair
 
 
 def _axes(way):
@@ -251,18 +251,18 @@ HELD = {
     "rusty_sword": (rusty_sword, ONE_HAND, ("one_handed", "dual")),
     "iron_sword": (iron_sword, ONE_HAND, ("one_handed", "dual")),
     "long_sword": (long_sword, ONE_HAND, ("one_handed", "dual")),
-    "wooden_staff": (wooden_staff, ONE_HAND, ("one_handed", "dual")),
+    "wooden_staff": (wooden_staff, ("one_handed",), ()),
     "tall_staff": (tall_staff, ("staff",), ()),
     "great_axe": (great_axe, ("two_handed",), ()),
     "short_bow": (short_bow, ("bow",), ()),
     "rune_bow": (rune_bow, ("bow",), ()),
     "wooden_shield": (wooden_shield, (), ("one_handed", "spear_shield")),
     "fang_sword": (fang_sword, ONE_HAND, ("one_handed", "dual")),
-    "fang_axe": (fang_axe, ONE_HAND, ("one_handed", "dual")),
+    "fang_axe": (fang_axe, ("one_handed",), ()),
     "fang_greatsword": (fang_greatsword, ("two_handed",), ()),
     "fang_great_axe": (fang_great_axe, ("two_handed",), ()),
     "fang_spear": (fang_spear, ("spear", "spear_shield"), ()),
     "fang_bow": (fang_bow, ("bow",), ()),
-    "fang_staff": (fang_staff, ONE_HAND, ("one_handed", "dual")),
+    "fang_staff": (fang_staff, ("one_handed",), ()),
     "fang_tall_staff": (fang_tall_staff, ("staff",), ()),
 }

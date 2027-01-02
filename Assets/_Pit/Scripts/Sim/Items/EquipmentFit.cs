@@ -9,6 +9,9 @@ namespace Pit.Sim.Items
     /// </summary>
     public struct EquipmentFit
     {
+        /// <summary>The types that <see cref="EquipmentTypeOf"/> gives one hand: only they can be one of a pair.</summary>
+        public const WeaponType OneHandedWeapons = WeaponType.OneHandedSword | WeaponType.OneHandedAxe | WeaponType.OneHandedStaff;
+
         /// <summary>Whether an item has a rank: main-slot equipment only (see <see cref="IsMain"/>).</summary>
         public bool HasRank(ItemKind kind, EquipmentType type)
         {
@@ -109,24 +112,24 @@ namespace Pit.Sim.Items
         }
 
         /// <summary>
-        /// Whether two hands may hold these together (None for an empty hand): a two-handed main hand needs the off hand
-        /// empty, but for a shield beside a weapon of a type the rights name, and a one-handed weapon in the off hand needs
-        /// the right to dual wield.
+        /// Whether two hands may hold these together (None for an empty hand, a shield is WeaponType.Shield): a two-handed main
+        /// hand needs the off hand empty, but for a shield beside a weapon of a type the rights name, and a weapon in the off
+        /// hand, like the one beside it, must be of a type the rights pair.
         /// </summary>
-        /// <param name="mainWeapon">The main hand's weapon type; None for an empty hand.</param>
-        public bool AreHandsValid(EquipmentType mainHand, WeaponType mainWeapon, EquipmentType offHand, in HandRights rights)
+        public bool AreHandsValid(WeaponType mainHand, WeaponType offHand, in HandRights rights)
         {
-            if (offHand == EquipmentType.None)
+            if (offHand == WeaponType.None)
             {
                 return true;
             }
 
-            if (BlocksOffHand(mainHand))
+            if (BlocksOffHand(EquipmentTypeOf(mainHand)))
             {
-                return offHand == EquipmentType.Shield && (rights.ShieldBeside & mainWeapon) != WeaponType.None;
+                return offHand == WeaponType.Shield && (rights.ShieldBeside & mainHand) != WeaponType.None;
             }
 
-            return offHand != EquipmentType.OneHandedWeapon || rights.DualWield;
+            var held = mainHand | offHand;
+            return EquipmentTypeOf(offHand) != EquipmentType.OneHandedWeapon || (rights.Paired & held) == held;
         }
 
         /// <summary>What the known skills together allow the hands; one missing from content gives nothing.</summary>

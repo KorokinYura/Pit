@@ -236,6 +236,9 @@ namespace Pit.Tests.Core
         [TestCase(typeof(RejoinArrivalSystem), typeof(EnemyDecisionSystem))]
         [TestCase(typeof(CharacterDecisionSystem), typeof(RejoinArrivalSystem))]
         [TestCase(typeof(SkillImpactSystem), typeof(SkillExecutionSystem))]
+        // A counter sees this tick's orders, and its swing starts in the tick it is due.
+        [TestCase(typeof(CounterSystem), typeof(UnitMovementSystem))]
+        [TestCase(typeof(SkillExecutionSystem), typeof(CounterSystem))]
         // A charge takes its collider in the tick it starts in; its blow without ImpactTicks lands in the one it arrives in.
         [TestCase(typeof(ChargeSystem), typeof(SkillExecutionSystem))]
         [TestCase(typeof(SkillImpactSystem), typeof(ChargeSystem))]

@@ -90,6 +90,7 @@ namespace Pit.Sim.Units
             _commands.SetComponentEnabled<MoveIntent>(unit, false);
             _commands.SetComponentEnabled<ActionIntent>(unit, false);
             _commands.SetComponentEnabled<Push>(unit, false);
+            _commands.SetComponentEnabled<Counter>(unit, false);
             _commands.SetComponent(unit, default(PathState));
             _commands.SetBuffer<PathWaypoint>(unit);
             _commands.SetComponent(unit, default(ManualOrder));

@@ -90,9 +90,10 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>
-        /// Every shipped body, facing either way, idle, in every step of its walk and, a person's, in every frame of a swing: all of it that is
-        /// lower than the water comes is under its patch, whose streaks also reach below its soles; and the water leaves two thirds of
-        /// it dry. Only in a swing do the tips of the widest stances, one to three pixels, come out at the patch's sides,
+        /// Every shipped body, facing either way, idle, in every step of its walk and, a person's, in every frame of a swing and
+        /// of the parry of two swords: all of it that is lower than the water comes is under its patch, whose streaks also reach
+        /// below its soles; and the water leaves two thirds of it dry. Only in a swing and in that parry do the tips of the
+        /// widest stances, one to three pixels, come out at the patch's sides,
         /// and a pixel of the cloth cloak's hem in two steps of its walk. Beside the patch of the rats, of the rat
         /// king, of the boars and of the bandits a club, a bow, a muzzle or a tail may hang low over the water: they don't come down to the soles' two rows, as a foot
         /// there would (the far paws, which stand higher on the screen, are checked part by part in art/tests/test_water.py).
@@ -212,7 +213,7 @@ namespace Pit.Tests.Content
             }
         }
 
-        /// <summary>The bodies, the enemies' without their strikes, which leap out of the patch, humans with the boots, the cloak and the clothes on their legs too; what a hand holds may hang into the water.</summary>
+        /// <summary>The bodies, the enemies' without their strikes, which leap out of the patch, humans with the boots, the cloak and the clothes on their legs too; what a hand holds may hang into the water. The parry of two swords steps as wide as a swing and counts as one.</summary>
         private List<(string Name, bool MayHang, BodyLook Look, List<Sprite> Steady, List<Sprite> Walking, List<Sprite> Swinging)> Bodies()
         {
             var assets = new ShippedContent().LoadCatalog().Assets;
@@ -234,9 +235,11 @@ namespace Pit.Tests.Content
                 {
                     var worn = gear.Select(clips => clips.Of(body.Set)!).ToList();
                     var look = body.Look;
-                    var steady = FramesOf(look.Idle, look.Ready, look.Block).Concat(worn.SelectMany(clips => FramesOf(clips.Idle, clips.Ready, clips.Block))).ToList();
+                    var steady = FramesOf(look.Idle, look.Ready).Concat(worn.SelectMany(clips => FramesOf(clips.Idle, clips.Ready))).ToList();
                     var walking = FramesOf(look.Walk).Concat(worn.SelectMany(clips => FramesOf(clips.Walk))).ToList();
-                    bodies.Add(($"{name} {body.Set}", false, look, steady, walking, SwingsOf(look.Swings).Concat(worn.SelectMany(clips => SwingsOf(clips.Swings))).ToList()));
+                    var swinging = SwingsOf(look.Swings).Concat(worn.SelectMany(clips => SwingsOf(clips.Swings))).ToList();
+                    (body.Set == WeaponSet.Dual ? swinging : steady).AddRange(FramesOf(look.Block).Concat(worn.SelectMany(clips => FramesOf(clips.Block))));
+                    bodies.Add(($"{name} {body.Set}", false, look, steady, walking, swinging));
                 }
             }
 

@@ -68,7 +68,7 @@ MonoBehaviour:
     Flat: 0
     Percent: 15
   InventorySlotBonus: 0
-  AllowsDualWield: 0
+  PairedWeapons: 0
   ShieldBeside: 0
   UpgradedSkill: {fileID: 0}
   ExtraHits: 0

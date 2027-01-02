@@ -53,7 +53,7 @@ namespace Pit.Sim.Units
         public float StopDistance;
     }
 
-    /// <summary>Which skill the unit wants to use on whom. Written by AI and manual orders, consumed by skill execution.</summary>
+    /// <summary>Which skill the unit wants to use on whom. Written by AI, manual orders and the blow back after a parry (CounterSystem), consumed by skill execution.</summary>
     public struct ActionIntent : IComponentData, IEnableableComponent
     {
         public ContentId SkillId;

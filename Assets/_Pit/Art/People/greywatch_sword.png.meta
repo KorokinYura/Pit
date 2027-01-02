@@ -751,8 +751,8 @@ TextureImporter:
       name: greywatch_sword_one_handed_idle_0
       rect:
         serializedVersion: 2
-        x: 410
-        y: 20
+        x: 512
+        y: 23
         width: 28
         height: 17
       alignment: 9
@@ -773,8 +773,8 @@ TextureImporter:
       name: greywatch_sword_one_handed_idle_1
       rect:
         serializedVersion: 2
-        x: 440
-        y: 20
+        x: 542
+        y: 23
         width: 28
         height: 17
       alignment: 9
@@ -795,8 +795,8 @@ TextureImporter:
       name: greywatch_sword_one_handed_idle_2
       rect:
         serializedVersion: 2
-        x: 470
-        y: 20
+        x: 572
+        y: 23
         width: 28
         height: 17
       alignment: 9
@@ -817,8 +817,8 @@ TextureImporter:
       name: greywatch_sword_one_handed_ready_0
       rect:
         serializedVersion: 2
-        x: 784
-        y: 46
+        x: 832
+        y: 49
         width: 21
         height: 24
       alignment: 9
@@ -839,8 +839,8 @@ TextureImporter:
       name: greywatch_sword_one_handed_ready_1
       rect:
         serializedVersion: 2
-        x: 692
-        y: 45
+        x: 740
+        y: 48
         width: 21
         height: 25
       alignment: 9
@@ -861,8 +861,8 @@ TextureImporter:
       name: greywatch_sword_one_handed_ready_2
       rect:
         serializedVersion: 2
-        x: 807
-        y: 46
+        x: 855
+        y: 49
         width: 21
         height: 24
       alignment: 9
@@ -883,8 +883,8 @@ TextureImporter:
       name: greywatch_sword_one_handed_walk_0
       rect:
         serializedVersion: 2
-        x: 715
-        y: 45
+        x: 763
+        y: 48
         width: 21
         height: 25
       alignment: 9
@@ -905,8 +905,8 @@ TextureImporter:
       name: greywatch_sword_one_handed_walk_1
       rect:
         serializedVersion: 2
-        x: 994
-        y: 47
+        x: 24
+        y: 17
         width: 21
         height: 23
       alignment: 9
@@ -927,8 +927,8 @@ TextureImporter:
       name: greywatch_sword_one_handed_walk_4
       rect:
         serializedVersion: 2
-        x: 630
-        y: 44
+        x: 678
+        y: 47
         width: 19
         height: 26
       alignment: 9
@@ -949,8 +949,8 @@ TextureImporter:
       name: greywatch_sword_one_handed_walk_5
       rect:
         serializedVersion: 2
-        x: 651
-        y: 44
+        x: 699
+        y: 47
         width: 19
         height: 26
       alignment: 9
@@ -971,8 +971,8 @@ TextureImporter:
       name: greywatch_sword_one_handed_die_0
       rect:
         serializedVersion: 2
-        x: 500
-        y: 20
+        x: 602
+        y: 23
         width: 28
         height: 17
       alignment: 9
@@ -993,8 +993,8 @@ TextureImporter:
       name: greywatch_sword_one_handed_die_1
       rect:
         serializedVersion: 2
-        x: 33
-        y: 0
+        x: 144
+        y: 2
         width: 30
         height: 13
       alignment: 9
@@ -1015,8 +1015,8 @@ TextureImporter:
       name: greywatch_sword_one_handed_die_2
       rect:
         serializedVersion: 2
-        x: 937
-        y: 23
+        x: 30
+        y: 1
         width: 30
         height: 14
       alignment: 9
@@ -1037,8 +1037,8 @@ TextureImporter:
       name: greywatch_sword_one_handed_die_3
       rect:
         serializedVersion: 2
-        x: 603
-        y: 21
+        x: 705
+        y: 24
         width: 29
         height: 16
       alignment: 9
@@ -1060,7 +1060,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 14
-        y: 40
+        y: 43
         width: 13
         height: 30
       alignment: 9
@@ -1082,7 +1082,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 209
-        y: 41
+        y: 44
         width: 14
         height: 29
       alignment: 9
@@ -1103,8 +1103,8 @@ TextureImporter:
       name: greywatch_sword_one_handed_attack_2
       rect:
         serializedVersion: 2
-        x: 440
-        y: 1
+        x: 551
+        y: 3
         width: 30
         height: 12
       alignment: 9
@@ -1125,8 +1125,8 @@ TextureImporter:
       name: greywatch_sword_one_handed_attack_3
       rect:
         serializedVersion: 2
-        x: 333
-        y: 19
+        x: 406
+        y: 22
         width: 27
         height: 18
       alignment: 9
@@ -1147,8 +1147,8 @@ TextureImporter:
       name: greywatch_sword_one_handed_attack_4
       rect:
         serializedVersion: 2
-        x: 665
-        y: 21
+        x: 767
+        y: 24
         width: 28
         height: 16
       alignment: 9
@@ -1169,8 +1169,8 @@ TextureImporter:
       name: greywatch_sword_one_handed_cast_0
       rect:
         serializedVersion: 2
-        x: 576
-        y: 42
+        x: 624
+        y: 45
         width: 13
         height: 28
       alignment: 9
@@ -1192,7 +1192,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 225
-        y: 41
+        y: 44
         width: 13
         height: 29
       alignment: 9
@@ -1214,7 +1214,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 240
-        y: 41
+        y: 44
         width: 13
         height: 29
       alignment: 9
@@ -1236,7 +1236,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 255
-        y: 41
+        y: 44
         width: 13
         height: 29
       alignment: 9
@@ -1258,7 +1258,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 270
-        y: 41
+        y: 44
         width: 13
         height: 29
       alignment: 9
@@ -1280,7 +1280,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 285
-        y: 41
+        y: 44
         width: 13
         height: 29
       alignment: 9
@@ -1302,7 +1302,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 300
-        y: 41
+        y: 44
         width: 13
         height: 29
       alignment: 9
@@ -1324,7 +1324,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 315
-        y: 41
+        y: 44
         width: 13
         height: 29
       alignment: 9
@@ -1346,7 +1346,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 330
-        y: 41
+        y: 44
         width: 13
         height: 29
       alignment: 9
@@ -1368,7 +1368,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 29
-        y: 40
+        y: 43
         width: 13
         height: 30
       alignment: 9
@@ -1390,7 +1390,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 345
-        y: 41
+        y: 44
         width: 13
         height: 29
       alignment: 9
@@ -1412,7 +1412,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 360
-        y: 41
+        y: 44
         width: 13
         height: 29
       alignment: 9
@@ -1434,7 +1434,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 375
-        y: 41
+        y: 44
         width: 13
         height: 29
       alignment: 9
@@ -1456,7 +1456,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 44
-        y: 40
+        y: 43
         width: 13
         height: 30
       alignment: 9
@@ -1478,7 +1478,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 390
-        y: 41
+        y: 44
         width: 13
         height: 29
       alignment: 9
@@ -1500,7 +1500,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 435
-        y: 41
+        y: 44
         width: 12
         height: 29
       alignment: 9
@@ -1522,7 +1522,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 119
-        y: 40
+        y: 43
         width: 12
         height: 30
       alignment: 9
@@ -1544,7 +1544,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 133
-        y: 40
+        y: 43
         width: 12
         height: 30
       alignment: 9
@@ -1566,7 +1566,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 449
-        y: 41
+        y: 44
         width: 12
         height: 29
       alignment: 9
@@ -1587,8 +1587,8 @@ TextureImporter:
       name: greywatch_sword_one_handed_cast_19
       rect:
         serializedVersion: 2
-        x: 477
-        y: 41
+        x: 491
+        y: 44
         width: 11
         height: 29
       alignment: 9
@@ -1610,7 +1610,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 147
-        y: 40
+        y: 43
         width: 12
         height: 30
       alignment: 9
@@ -1632,7 +1632,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 161
-        y: 40
+        y: 43
         width: 12
         height: 30
       alignment: 9
@@ -1654,7 +1654,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 405
-        y: 41
+        y: 44
         width: 13
         height: 29
       alignment: 9
@@ -1675,8 +1675,8 @@ TextureImporter:
       name: greywatch_sword_one_handed_cast_23
       rect:
         serializedVersion: 2
-        x: 544
-        y: 42
+        x: 576
+        y: 45
         width: 14
         height: 28
       alignment: 9
@@ -1697,8 +1697,8 @@ TextureImporter:
       name: greywatch_sword_one_handed_cast_24
       rect:
         serializedVersion: 2
-        x: 695
-        y: 21
+        x: 797
+        y: 24
         width: 28
         height: 16
       alignment: 9
@@ -1719,8 +1719,8 @@ TextureImporter:
       name: greywatch_sword_one_handed_cast_25
       rect:
         serializedVersion: 2
-        x: 305
-        y: 18
+        x: 378
+        y: 21
         width: 26
         height: 19
       alignment: 9
@@ -1741,8 +1741,8 @@ TextureImporter:
       name: greywatch_sword_one_handed_cast_26
       rect:
         serializedVersion: 2
-        x: 0
-        y: 15
+        x: 47
+        y: 18
         width: 23
         height: 22
       alignment: 9
@@ -1763,8 +1763,8 @@ TextureImporter:
       name: greywatch_sword_one_handed_sweep_0
       rect:
         serializedVersion: 2
-        x: 256
-        y: 0
+        x: 367
+        y: 2
         width: 27
         height: 13
       alignment: 9
@@ -1785,8 +1785,8 @@ TextureImporter:
       name: greywatch_sword_one_handed_sweep_1
       rect:
         serializedVersion: 2
-        x: 472
-        y: 1
+        x: 583
+        y: 3
         width: 30
         height: 12
       alignment: 9
@@ -1807,8 +1807,8 @@ TextureImporter:
       name: greywatch_sword_one_handed_sweep_2
       rect:
         serializedVersion: 2
-        x: 65
-        y: 0
+        x: 176
+        y: 2
         width: 30
         height: 13
       alignment: 9
@@ -1829,8 +1829,8 @@ TextureImporter:
       name: greywatch_sword_one_handed_sweep_3
       rect:
         serializedVersion: 2
-        x: 251
-        y: 17
+        x: 324
+        y: 20
         width: 23
         height: 20
       alignment: 9
@@ -1851,8 +1851,8 @@ TextureImporter:
       name: greywatch_sword_one_handed_sweep_4
       rect:
         serializedVersion: 2
-        x: 362
-        y: 19
+        x: 464
+        y: 22
         width: 23
         height: 18
       alignment: 9
@@ -1873,8 +1873,8 @@ TextureImporter:
       name: greywatch_sword_one_handed_sweep_5
       rect:
         serializedVersion: 2
-        x: 374
-        y: 1
+        x: 485
+        y: 3
         width: 31
         height: 12
       alignment: 9
@@ -1895,8 +1895,8 @@ TextureImporter:
       name: greywatch_sword_one_handed_sweep_6
       rect:
         serializedVersion: 2
-        x: 97
-        y: 0
+        x: 208
+        y: 2
         width: 30
         height: 13
       alignment: 9
@@ -1917,8 +1917,8 @@ TextureImporter:
       name: greywatch_sword_one_handed_sweep_7
       rect:
         serializedVersion: 2
-        x: 171
-        y: 16
+        x: 218
+        y: 19
         width: 25
         height: 21
       alignment: 9
@@ -1939,8 +1939,8 @@ TextureImporter:
       name: greywatch_sword_one_handed_spin_0
       rect:
         serializedVersion: 2
-        x: 535
-        y: 1
+        x: 646
+        y: 3
         width: 27
         height: 12
       alignment: 9
@@ -1961,8 +1961,8 @@ TextureImporter:
       name: greywatch_sword_one_handed_spin_1
       rect:
         serializedVersion: 2
-        x: 314
-        y: 0
+        x: 425
+        y: 2
         width: 23
         height: 13
       alignment: 9
@@ -1983,8 +1983,8 @@ TextureImporter:
       name: greywatch_sword_one_handed_spin_2
       rect:
         serializedVersion: 2
-        x: 969
-        y: 23
+        x: 62
+        y: 1
         width: 14
         height: 14
       alignment: 9
@@ -2005,8 +2005,8 @@ TextureImporter:
       name: greywatch_sword_one_handed_spin_3
       rect:
         serializedVersion: 2
-        x: 339
-        y: 0
+        x: 450
+        y: 2
         width: 22
         height: 13
       alignment: 9
@@ -2027,8 +2027,8 @@ TextureImporter:
       name: greywatch_sword_one_handed_spin_4
       rect:
         serializedVersion: 2
-        x: 587
-        y: 1
+        x: 698
+        y: 3
         width: 10
         height: 12
       alignment: 9
@@ -2049,8 +2049,8 @@ TextureImporter:
       name: greywatch_sword_one_handed_spin_5
       rect:
         serializedVersion: 2
-        x: 225
-        y: 0
+        x: 336
+        y: 2
         width: 29
         height: 13
       alignment: 9
@@ -2071,8 +2071,8 @@ TextureImporter:
       name: greywatch_sword_one_handed_spin_6
       rect:
         serializedVersion: 2
-        x: 985
-        y: 24
+        x: 78
+        y: 2
         width: 31
         height: 13
       alignment: 9
@@ -2094,7 +2094,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 59
-        y: 40
+        y: 43
         width: 13
         height: 30
       alignment: 9
@@ -2116,7 +2116,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 175
-        y: 41
+        y: 44
         width: 15
         height: 29
       alignment: 9
@@ -2137,8 +2137,8 @@ TextureImporter:
       name: greywatch_sword_one_handed_heavy_2
       rect:
         serializedVersion: 2
-        x: 920
-        y: 47
+        x: 968
+        y: 50
         width: 24
         height: 23
       alignment: 9
@@ -2159,8 +2159,8 @@ TextureImporter:
       name: greywatch_sword_one_handed_heavy_3
       rect:
         serializedVersion: 2
-        x: 407
-        y: 1
+        x: 518
+        y: 3
         width: 31
         height: 12
       alignment: 9
@@ -2181,8 +2181,8 @@ TextureImporter:
       name: greywatch_sword_one_handed_heavy_4
       rect:
         serializedVersion: 2
-        x: 845
-        y: 22
+        x: 947
+        y: 25
         width: 29
         height: 15
       alignment: 9
@@ -2203,8 +2203,8 @@ TextureImporter:
       name: greywatch_sword_one_handed_heavy_5
       rect:
         serializedVersion: 2
-        x: 725
-        y: 21
+        x: 827
+        y: 24
         width: 28
         height: 16
       alignment: 9
@@ -2225,8 +2225,8 @@ TextureImporter:
       name: greywatch_sword_one_handed_double_4
       rect:
         serializedVersion: 2
-        x: 490
-        y: 42
+        x: 504
+        y: 45
         width: 16
         height: 28
       alignment: 9
@@ -2247,8 +2247,8 @@ TextureImporter:
       name: greywatch_sword_one_handed_double_5
       rect:
         serializedVersion: 2
-        x: 129
-        y: 0
+        x: 240
+        y: 2
         width: 30
         height: 13
       alignment: 9
@@ -2269,8 +2269,8 @@ TextureImporter:
       name: greywatch_sword_one_handed_double_6
       rect:
         serializedVersion: 2
-        x: 508
-        y: 42
+        x: 522
+        y: 45
         width: 16
         height: 28
       alignment: 9
@@ -2291,8 +2291,8 @@ TextureImporter:
       name: greywatch_sword_one_handed_double_7
       rect:
         serializedVersion: 2
-        x: 25
-        y: 15
+        x: 72
+        y: 18
         width: 23
         height: 22
       alignment: 9
@@ -2313,8 +2313,8 @@ TextureImporter:
       name: greywatch_sword_one_handed_shout_0
       rect:
         serializedVersion: 2
-        x: 738
-        y: 45
+        x: 786
+        y: 48
         width: 21
         height: 25
       alignment: 9
@@ -2336,7 +2336,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 420
-        y: 41
+        y: 44
         width: 13
         height: 29
       alignment: 9
@@ -2358,7 +2358,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 74
-        y: 40
+        y: 43
         width: 13
         height: 30
       alignment: 9
@@ -2380,7 +2380,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 39
+        y: 42
         width: 12
         height: 31
       alignment: 9
@@ -2402,7 +2402,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 463
-        y: 41
+        y: 44
         width: 12
         height: 29
       alignment: 9
@@ -2423,8 +2423,8 @@ TextureImporter:
       name: greywatch_sword_dual_idle_0
       rect:
         serializedVersion: 2
-        x: 907
-        y: 22
+        x: 0
+        y: 0
         width: 28
         height: 15
       alignment: 9
@@ -2445,8 +2445,8 @@ TextureImporter:
       name: greywatch_sword_dual_idle_1
       rect:
         serializedVersion: 2
-        x: 755
-        y: 21
+        x: 857
+        y: 24
         width: 28
         height: 16
       alignment: 9
@@ -2467,8 +2467,8 @@ TextureImporter:
       name: greywatch_sword_dual_idle_2
       rect:
         serializedVersion: 2
-        x: 785
-        y: 21
+        x: 887
+        y: 24
         width: 28
         height: 16
       alignment: 9
@@ -2489,8 +2489,8 @@ TextureImporter:
       name: greywatch_sword_dual_ready_0
       rect:
         serializedVersion: 2
-        x: 946
-        y: 47
+        x: 994
+        y: 50
         width: 22
         height: 23
       alignment: 9
@@ -2511,8 +2511,8 @@ TextureImporter:
       name: greywatch_sword_dual_ready_1
       rect:
         serializedVersion: 2
-        x: 75
-        y: 15
+        x: 122
+        y: 18
         width: 22
         height: 22
       alignment: 9
@@ -2533,8 +2533,8 @@ TextureImporter:
       name: greywatch_sword_dual_ready_2
       rect:
         serializedVersion: 2
-        x: 970
-        y: 47
+        x: 0
+        y: 17
         width: 22
         height: 23
       alignment: 9
@@ -2555,8 +2555,8 @@ TextureImporter:
       name: greywatch_sword_dual_walk_0
       rect:
         serializedVersion: 2
-        x: 99
-        y: 15
+        x: 146
+        y: 18
         width: 22
         height: 22
       alignment: 9
@@ -2577,8 +2577,8 @@ TextureImporter:
       name: greywatch_sword_dual_walk_1
       rect:
         serializedVersion: 2
-        x: 198
-        y: 16
+        x: 245
+        y: 19
         width: 24
         height: 21
       alignment: 9
@@ -2599,8 +2599,8 @@ TextureImporter:
       name: greywatch_sword_dual_walk_3
       rect:
         serializedVersion: 2
-        x: 123
-        y: 15
+        x: 170
+        y: 18
         width: 22
         height: 22
       alignment: 9
@@ -2621,8 +2621,8 @@ TextureImporter:
       name: greywatch_sword_dual_walk_4
       rect:
         serializedVersion: 2
-        x: 830
-        y: 46
+        x: 878
+        y: 49
         width: 21
         height: 24
       alignment: 9
@@ -2643,8 +2643,8 @@ TextureImporter:
       name: greywatch_sword_dual_walk_5
       rect:
         serializedVersion: 2
-        x: 853
-        y: 46
+        x: 901
+        y: 49
         width: 21
         height: 24
       alignment: 9
@@ -2665,8 +2665,8 @@ TextureImporter:
       name: greywatch_sword_dual_die_0
       rect:
         serializedVersion: 2
-        x: 634
-        y: 21
+        x: 736
+        y: 24
         width: 29
         height: 16
       alignment: 9
@@ -2688,7 +2688,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 89
-        y: 40
+        y: 43
         width: 13
         height: 30
       alignment: 9
@@ -2709,8 +2709,8 @@ TextureImporter:
       name: greywatch_sword_dual_attack_1
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
+        x: 111
+        y: 2
         width: 31
         height: 13
       alignment: 9
@@ -2731,8 +2731,8 @@ TextureImporter:
       name: greywatch_sword_dual_attack_2
       rect:
         serializedVersion: 2
-        x: 815
-        y: 21
+        x: 917
+        y: 24
         width: 28
         height: 16
       alignment: 9
@@ -2753,8 +2753,8 @@ TextureImporter:
       name: greywatch_sword_dual_attack_3
       rect:
         serializedVersion: 2
-        x: 530
-        y: 20
+        x: 632
+        y: 23
         width: 28
         height: 17
       alignment: 9
@@ -2775,8 +2775,8 @@ TextureImporter:
       name: greywatch_sword_dual_attack_4
       rect:
         serializedVersion: 2
-        x: 276
-        y: 18
+        x: 349
+        y: 21
         width: 27
         height: 19
       alignment: 9
@@ -2797,8 +2797,8 @@ TextureImporter:
       name: greywatch_sword_dual_attack_5
       rect:
         serializedVersion: 2
-        x: 387
-        y: 19
+        x: 489
+        y: 22
         width: 21
         height: 18
       alignment: 9
@@ -2819,8 +2819,8 @@ TextureImporter:
       name: greywatch_sword_dual_attack_6
       rect:
         serializedVersion: 2
-        x: 50
-        y: 15
+        x: 97
+        y: 18
         width: 23
         height: 22
       alignment: 9
@@ -2841,8 +2841,8 @@ TextureImporter:
       name: greywatch_sword_dual_spin_0
       rect:
         serializedVersion: 2
-        x: 285
-        y: 0
+        x: 396
+        y: 2
         width: 27
         height: 13
       alignment: 9
@@ -2863,8 +2863,8 @@ TextureImporter:
       name: greywatch_sword_dual_spin_1
       rect:
         serializedVersion: 2
-        x: 560
-        y: 20
+        x: 662
+        y: 23
         width: 24
         height: 17
       alignment: 9
@@ -2885,8 +2885,8 @@ TextureImporter:
       name: greywatch_sword_dual_spin_2
       rect:
         serializedVersion: 2
-        x: 586
-        y: 20
+        x: 688
+        y: 23
         width: 15
         height: 17
       alignment: 9
@@ -2907,8 +2907,8 @@ TextureImporter:
       name: greywatch_sword_dual_spin_3
       rect:
         serializedVersion: 2
-        x: 564
-        y: 1
+        x: 675
+        y: 3
         width: 21
         height: 12
       alignment: 9
@@ -2929,8 +2929,8 @@ TextureImporter:
       name: greywatch_sword_dual_spin_4
       rect:
         serializedVersion: 2
-        x: 363
-        y: 0
+        x: 474
+        y: 2
         width: 9
         height: 13
       alignment: 9
@@ -2951,8 +2951,8 @@ TextureImporter:
       name: greywatch_sword_dual_spin_5
       rect:
         serializedVersion: 2
-        x: 504
-        y: 1
+        x: 615
+        y: 3
         width: 29
         height: 12
       alignment: 9
@@ -2973,8 +2973,8 @@ TextureImporter:
       name: greywatch_sword_dual_spin_6
       rect:
         serializedVersion: 2
-        x: 161
-        y: 0
+        x: 272
+        y: 2
         width: 30
         height: 13
       alignment: 9
@@ -2995,8 +2995,8 @@ TextureImporter:
       name: greywatch_sword_dual_heavy_0
       rect:
         serializedVersion: 2
-        x: 591
-        y: 42
+        x: 639
+        y: 45
         width: 13
         height: 28
       alignment: 9
@@ -3018,7 +3018,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 104
-        y: 40
+        y: 43
         width: 13
         height: 30
       alignment: 9
@@ -3039,8 +3039,8 @@ TextureImporter:
       name: greywatch_sword_dual_heavy_2
       rect:
         serializedVersion: 2
-        x: 526
-        y: 42
+        x: 540
+        y: 45
         width: 16
         height: 28
       alignment: 9
@@ -3061,8 +3061,8 @@ TextureImporter:
       name: greywatch_sword_dual_heavy_3
       rect:
         serializedVersion: 2
-        x: 193
-        y: 0
+        x: 304
+        y: 2
         width: 30
         height: 13
       alignment: 9
@@ -3083,8 +3083,8 @@ TextureImporter:
       name: greywatch_sword_dual_heavy_4
       rect:
         serializedVersion: 2
-        x: 876
-        y: 22
+        x: 978
+        y: 25
         width: 29
         height: 15
       alignment: 9
@@ -3105,8 +3105,8 @@ TextureImporter:
       name: greywatch_sword_dual_heavy_5
       rect:
         serializedVersion: 2
-        x: 224
-        y: 17
+        x: 271
+        y: 20
         width: 25
         height: 20
       alignment: 9
@@ -3127,8 +3127,8 @@ TextureImporter:
       name: greywatch_sword_dual_double_3
       rect:
         serializedVersion: 2
-        x: 606
-        y: 44
+        x: 654
+        y: 47
         width: 22
         height: 26
       alignment: 9
@@ -3149,8 +3149,8 @@ TextureImporter:
       name: greywatch_sword_dual_double_4
       rect:
         serializedVersion: 2
-        x: 560
-        y: 42
+        x: 592
+        y: 45
         width: 14
         height: 28
       alignment: 9
@@ -3172,7 +3172,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 192
-        y: 41
+        y: 44
         width: 15
         height: 29
       alignment: 9
@@ -3193,8 +3193,8 @@ TextureImporter:
       name: greywatch_sword_dual_double_6
       rect:
         serializedVersion: 2
-        x: 672
-        y: 44
+        x: 720
+        y: 47
         width: 18
         height: 26
       alignment: 9
@@ -3215,8 +3215,8 @@ TextureImporter:
       name: greywatch_sword_dual_shout_0
       rect:
         serializedVersion: 2
-        x: 147
-        y: 15
+        x: 194
+        y: 18
         width: 22
         height: 22
       alignment: 9
@@ -3237,8 +3237,8 @@ TextureImporter:
       name: greywatch_sword_one_handed_block_0
       rect:
         serializedVersion: 2
-        x: 761
-        y: 45
+        x: 809
+        y: 48
         width: 21
         height: 25
       alignment: 9
@@ -3259,8 +3259,8 @@ TextureImporter:
       name: greywatch_sword_one_handed_block_1
       rect:
         serializedVersion: 2
-        x: 876
-        y: 46
+        x: 924
+        y: 49
         width: 20
         height: 24
       alignment: 9
@@ -3281,8 +3281,8 @@ TextureImporter:
       name: greywatch_sword_one_handed_block_2
       rect:
         serializedVersion: 2
-        x: 898
-        y: 46
+        x: 946
+        y: 49
         width: 20
         height: 24
       alignment: 9
@@ -3295,6 +3295,116 @@ TextureImporter:
       bones: []
       spriteID: 4720a5f8c2122ce41b8f24026f4038f4
       internalID: -504288333
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_dual_block_0
+      rect:
+        serializedVersion: 2
+        x: 608
+        y: 45
+        width: 14
+        height: 28
+      alignment: 9
+      pivot: {x: -1.1428572, y: -0.17857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4281e4e3318d3734ea4f1fb14027b124
+      internalID: 2050560821
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_dual_block_1
+      rect:
+        serializedVersion: 2
+        x: 558
+        y: 45
+        width: 16
+        height: 28
+      alignment: 9
+      pivot: {x: -0.5, y: -0.14285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9679507cb3f6e2044bd3899512f84015
+      internalID: -1831987685
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_dual_block_2
+      rect:
+        serializedVersion: 2
+        x: 477
+        y: 44
+        width: 12
+        height: 29
+      alignment: 9
+      pivot: {x: -1.3333334, y: -0.2413793}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 94b59cfe6355dc442beeac5f60f7ddd1
+      internalID: 152137879
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_dual_block_3
+      rect:
+        serializedVersion: 2
+        x: 435
+        y: 22
+        width: 27
+        height: 18
+      alignment: 9
+      pivot: {x: -0.6666667, y: -0.9444444}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 581f4df08ecf59545a288c995d0874f1
+      internalID: -358283483
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_sword_dual_block_4
+      rect:
+        serializedVersion: 2
+        x: 298
+        y: 20
+        width: 24
+        height: 20
+      alignment: 9
+      pivot: {x: -0.5, y: -0.55}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a98dde983bd45724ab8c69529223d787
+      internalID: -2123086782
       vertices: []
       indices: 
       edges: []
@@ -3320,6 +3430,11 @@ TextureImporter:
       greywatch_sword_dual_attack_4: -704047146
       greywatch_sword_dual_attack_5: 1865140325
       greywatch_sword_dual_attack_6: 1585970256
+      greywatch_sword_dual_block_0: 2050560821
+      greywatch_sword_dual_block_1: -1831987685
+      greywatch_sword_dual_block_2: 152137879
+      greywatch_sword_dual_block_3: -358283483
+      greywatch_sword_dual_block_4: -2123086782
       greywatch_sword_dual_die_0: -1451795848
       greywatch_sword_dual_double_3: 1733192542
       greywatch_sword_dual_double_4: -1865707059

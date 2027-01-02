@@ -34,7 +34,7 @@ namespace Pit.Presentation.Roster
         public readonly bool IsLeader;
         /// <summary>Under manual control, in the hub too: its autobattle is off.</summary>
         public readonly bool IsByHand;
-        /// <summary>Alive in a location, and a blow or a shot hurt it within <see cref="PresentationConfig.AttackedSeconds"/>; damage over time doesn't count.</summary>
+        /// <summary>Alive in a location, and a blow or a shot hit it, a parried one too, within <see cref="PresentationConfig.AttackedSeconds"/>; damage over time doesn't count.</summary>
         public readonly bool IsAttacked;
         public readonly int EffectCount;
         /// <summary>Index of its first effect in <see cref="RosterSnapshot.Effects"/>.</summary>

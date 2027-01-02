@@ -652,7 +652,7 @@ TextureImporter:
       name: cloth_armor_one_handed_idle_0
       rect:
         serializedVersion: 2
-        x: 192
+        x: 256
         y: 180
         width: 29
         height: 29
@@ -674,7 +674,7 @@ TextureImporter:
       name: cloth_armor_one_handed_idle_1
       rect:
         serializedVersion: 2
-        x: 223
+        x: 287
         y: 180
         width: 29
         height: 29
@@ -696,7 +696,7 @@ TextureImporter:
       name: cloth_armor_one_handed_idle_2
       rect:
         serializedVersion: 2
-        x: 763
+        x: 811
         y: 119
         width: 29
         height: 28
@@ -718,7 +718,7 @@ TextureImporter:
       name: cloth_armor_one_handed_ready_0
       rect:
         serializedVersion: 2
-        x: 794
+        x: 842
         y: 119
         width: 29
         height: 28
@@ -740,7 +740,7 @@ TextureImporter:
       name: cloth_armor_one_handed_ready_1
       rect:
         serializedVersion: 2
-        x: 825
+        x: 873
         y: 119
         width: 29
         height: 28
@@ -762,7 +762,7 @@ TextureImporter:
       name: cloth_armor_one_handed_ready_2
       rect:
         serializedVersion: 2
-        x: 492
+        x: 527
         y: 29
         width: 29
         height: 27
@@ -784,7 +784,7 @@ TextureImporter:
       name: cloth_armor_one_handed_walk_0
       rect:
         serializedVersion: 2
-        x: 856
+        x: 904
         y: 119
         width: 29
         height: 28
@@ -806,7 +806,7 @@ TextureImporter:
       name: cloth_armor_one_handed_walk_1
       rect:
         serializedVersion: 2
-        x: 475
+        x: 523
         y: 119
         width: 30
         height: 28
@@ -828,7 +828,7 @@ TextureImporter:
       name: cloth_armor_one_handed_walk_2
       rect:
         serializedVersion: 2
-        x: 431
+        x: 498
         y: 211
         width: 30
         height: 29
@@ -850,7 +850,7 @@ TextureImporter:
       name: cloth_armor_one_handed_walk_3
       rect:
         serializedVersion: 2
-        x: 254
+        x: 318
         y: 180
         width: 29
         height: 29
@@ -872,7 +872,7 @@ TextureImporter:
       name: cloth_armor_one_handed_walk_4
       rect:
         serializedVersion: 2
-        x: 523
+        x: 558
         y: 29
         width: 29
         height: 27
@@ -894,7 +894,7 @@ TextureImporter:
       name: cloth_armor_one_handed_walk_5
       rect:
         serializedVersion: 2
-        x: 887
+        x: 935
         y: 119
         width: 29
         height: 28
@@ -916,7 +916,7 @@ TextureImporter:
       name: cloth_armor_one_handed_die_0
       rect:
         serializedVersion: 2
-        x: 236
+        x: 271
         y: 29
         width: 30
         height: 27
@@ -960,7 +960,7 @@ TextureImporter:
       name: cloth_armor_one_handed_die_2
       rect:
         serializedVersion: 2
-        x: 463
+        x: 530
         y: 211
         width: 30
         height: 29
@@ -1004,7 +1004,7 @@ TextureImporter:
       name: cloth_armor_one_handed_attack_0
       rect:
         serializedVersion: 2
-        x: 346
+        x: 382
         y: 243
         width: 33
         height: 29
@@ -1048,7 +1048,7 @@ TextureImporter:
       name: cloth_armor_one_handed_attack_2
       rect:
         serializedVersion: 2
-        x: 766
+        x: 802
         y: 243
         width: 32
         height: 29
@@ -1070,7 +1070,7 @@ TextureImporter:
       name: cloth_armor_one_handed_attack_3
       rect:
         serializedVersion: 2
-        x: 800
+        x: 836
         y: 243
         width: 32
         height: 29
@@ -1092,7 +1092,7 @@ TextureImporter:
       name: cloth_armor_one_handed_attack_4
       rect:
         serializedVersion: 2
-        x: 68
+        x: 102
         y: 211
         width: 31
         height: 29
@@ -1114,7 +1114,7 @@ TextureImporter:
       name: cloth_armor_one_handed_cast_0
       rect:
         serializedVersion: 2
-        x: 60
+        x: 150
         y: 0
         width: 27
         height: 27
@@ -1136,7 +1136,7 @@ TextureImporter:
       name: cloth_armor_one_handed_cast_1
       rect:
         serializedVersion: 2
-        x: 424
+        x: 486
         y: 88
         width: 27
         height: 28
@@ -1158,7 +1158,7 @@ TextureImporter:
       name: cloth_armor_one_handed_cast_2
       rect:
         serializedVersion: 2
-        x: 453
+        x: 515
         y: 88
         width: 27
         height: 28
@@ -1180,7 +1180,7 @@ TextureImporter:
       name: cloth_armor_one_handed_cast_3
       rect:
         serializedVersion: 2
-        x: 482
+        x: 544
         y: 88
         width: 27
         height: 28
@@ -1202,7 +1202,7 @@ TextureImporter:
       name: cloth_armor_one_handed_cast_4
       rect:
         serializedVersion: 2
-        x: 511
+        x: 573
         y: 88
         width: 27
         height: 28
@@ -1224,7 +1224,7 @@ TextureImporter:
       name: cloth_armor_one_handed_cast_5
       rect:
         serializedVersion: 2
-        x: 0
+        x: 58
         y: 58
         width: 26
         height: 28
@@ -1246,7 +1246,7 @@ TextureImporter:
       name: cloth_armor_one_handed_sweep_0
       rect:
         serializedVersion: 2
-        x: 416
+        x: 452
         y: 243
         width: 33
         height: 29
@@ -1290,7 +1290,7 @@ TextureImporter:
       name: cloth_armor_one_handed_sweep_2
       rect:
         serializedVersion: 2
-        x: 101
+        x: 135
         y: 211
         width: 31
         height: 29
@@ -1312,7 +1312,7 @@ TextureImporter:
       name: cloth_armor_one_handed_sweep_3
       rect:
         serializedVersion: 2
-        x: 134
+        x: 168
         y: 211
         width: 31
         height: 29
@@ -1334,7 +1334,7 @@ TextureImporter:
       name: cloth_armor_one_handed_sweep_4
       rect:
         serializedVersion: 2
-        x: 451
+        x: 487
         y: 243
         width: 33
         height: 29
@@ -1356,7 +1356,7 @@ TextureImporter:
       name: cloth_armor_one_handed_sweep_5
       rect:
         serializedVersion: 2
-        x: 486
+        x: 522
         y: 243
         width: 33
         height: 29
@@ -1378,7 +1378,7 @@ TextureImporter:
       name: cloth_armor_one_handed_sweep_6
       rect:
         serializedVersion: 2
-        x: 868
+        x: 904
         y: 243
         width: 32
         height: 29
@@ -1400,7 +1400,7 @@ TextureImporter:
       name: cloth_armor_one_handed_sweep_7
       rect:
         serializedVersion: 2
-        x: 687
+        x: 754
         y: 211
         width: 30
         height: 29
@@ -1422,7 +1422,7 @@ TextureImporter:
       name: cloth_armor_one_handed_spin_0
       rect:
         serializedVersion: 2
-        x: 35
+        x: 70
         y: 29
         width: 32
         height: 27
@@ -1444,7 +1444,7 @@ TextureImporter:
       name: cloth_armor_one_handed_spin_1
       rect:
         serializedVersion: 2
-        x: 618
+        x: 737
         y: 0
         width: 22
         height: 27
@@ -1466,7 +1466,7 @@ TextureImporter:
       name: cloth_armor_one_handed_spin_2
       rect:
         serializedVersion: 2
-        x: 300
+        x: 360
         y: 149
         width: 27
         height: 29
@@ -1488,7 +1488,7 @@ TextureImporter:
       name: cloth_armor_one_handed_spin_3
       rect:
         serializedVersion: 2
-        x: 812
+        x: 876
         y: 180
         width: 28
         height: 29
@@ -1510,7 +1510,7 @@ TextureImporter:
       name: cloth_armor_one_handed_spin_4
       rect:
         serializedVersion: 2
-        x: 761
+        x: 880
         y: 1
         width: 22
         height: 26
@@ -1532,7 +1532,7 @@ TextureImporter:
       name: cloth_armor_one_handed_spin_5
       rect:
         serializedVersion: 2
-        x: 521
+        x: 557
         y: 243
         width: 33
         height: 29
@@ -1554,7 +1554,7 @@ TextureImporter:
       name: cloth_armor_one_handed_spin_6
       rect:
         serializedVersion: 2
-        x: 902
+        x: 938
         y: 243
         width: 32
         height: 29
@@ -1576,7 +1576,7 @@ TextureImporter:
       name: cloth_armor_one_handed_heavy_0
       rect:
         serializedVersion: 2
-        x: 137
+        x: 172
         y: 29
         width: 31
         height: 27
@@ -1642,7 +1642,7 @@ TextureImporter:
       name: cloth_armor_one_handed_heavy_3
       rect:
         serializedVersion: 2
-        x: 94
+        x: 142
         y: 119
         width: 34
         height: 28
@@ -1664,7 +1664,7 @@ TextureImporter:
       name: cloth_armor_one_handed_heavy_4
       rect:
         serializedVersion: 2
-        x: 642
+        x: 761
         y: 1
         width: 34
         height: 26
@@ -1686,7 +1686,7 @@ TextureImporter:
       name: cloth_armor_one_handed_heavy_5
       rect:
         serializedVersion: 2
-        x: 719
+        x: 786
         y: 211
         width: 30
         height: 29
@@ -1708,7 +1708,7 @@ TextureImporter:
       name: cloth_armor_one_handed_double_4
       rect:
         serializedVersion: 2
-        x: 751
+        x: 818
         y: 211
         width: 30
         height: 29
@@ -1730,7 +1730,7 @@ TextureImporter:
       name: cloth_armor_one_handed_double_5
       rect:
         serializedVersion: 2
-        x: 936
+        x: 972
         y: 243
         width: 32
         height: 29
@@ -1752,7 +1752,7 @@ TextureImporter:
       name: cloth_armor_one_handed_double_6
       rect:
         serializedVersion: 2
-        x: 556
+        x: 592
         y: 243
         width: 33
         height: 29
@@ -1774,7 +1774,7 @@ TextureImporter:
       name: cloth_armor_one_handed_double_7
       rect:
         serializedVersion: 2
-        x: 783
+        x: 850
         y: 211
         width: 30
         height: 29
@@ -1796,7 +1796,7 @@ TextureImporter:
       name: cloth_armor_one_handed_shout_0
       rect:
         serializedVersion: 2
-        x: 554
+        x: 589
         y: 29
         width: 29
         height: 27
@@ -1818,8 +1818,8 @@ TextureImporter:
       name: cloth_armor_one_handed_shout_1
       rect:
         serializedVersion: 2
-        x: 970
-        y: 243
+        x: 0
+        y: 211
         width: 32
         height: 29
       alignment: 9
@@ -1884,7 +1884,7 @@ TextureImporter:
       name: cloth_armor_one_handed_shout_4
       rect:
         serializedVersion: 2
-        x: 273
+        x: 321
         y: 119
         width: 32
         height: 28
@@ -1906,7 +1906,7 @@ TextureImporter:
       name: cloth_armor_dual_idle_0
       rect:
         serializedVersion: 2
-        x: 815
+        x: 882
         y: 211
         width: 30
         height: 29
@@ -1928,7 +1928,7 @@ TextureImporter:
       name: cloth_armor_dual_idle_1
       rect:
         serializedVersion: 2
-        x: 847
+        x: 914
         y: 211
         width: 30
         height: 29
@@ -1950,7 +1950,7 @@ TextureImporter:
       name: cloth_armor_dual_idle_2
       rect:
         serializedVersion: 2
-        x: 539
+        x: 587
         y: 119
         width: 30
         height: 28
@@ -1972,8 +1972,8 @@ TextureImporter:
       name: cloth_armor_dual_ready_0
       rect:
         serializedVersion: 2
-        x: 949
-        y: 119
+        x: 0
+        y: 88
         width: 29
         height: 28
       alignment: 9
@@ -1994,8 +1994,8 @@ TextureImporter:
       name: cloth_armor_dual_ready_1
       rect:
         serializedVersion: 2
-        x: 980
-        y: 119
+        x: 31
+        y: 88
         width: 29
         height: 28
       alignment: 9
@@ -2016,7 +2016,7 @@ TextureImporter:
       name: cloth_armor_dual_ready_2
       rect:
         serializedVersion: 2
-        x: 585
+        x: 620
         y: 29
         width: 29
         height: 27
@@ -2038,7 +2038,7 @@ TextureImporter:
       name: cloth_armor_dual_walk_0
       rect:
         serializedVersion: 2
-        x: 0
+        x: 62
         y: 88
         width: 29
         height: 28
@@ -2060,7 +2060,7 @@ TextureImporter:
       name: cloth_armor_dual_walk_1
       rect:
         serializedVersion: 2
-        x: 31
+        x: 93
         y: 88
         width: 29
         height: 28
@@ -2082,7 +2082,7 @@ TextureImporter:
       name: cloth_armor_dual_walk_2
       rect:
         serializedVersion: 2
-        x: 316
+        x: 380
         y: 180
         width: 29
         height: 29
@@ -2104,7 +2104,7 @@ TextureImporter:
       name: cloth_armor_dual_walk_3
       rect:
         serializedVersion: 2
-        x: 347
+        x: 411
         y: 180
         width: 29
         height: 29
@@ -2126,7 +2126,7 @@ TextureImporter:
       name: cloth_armor_dual_walk_4
       rect:
         serializedVersion: 2
-        x: 616
+        x: 651
         y: 29
         width: 29
         height: 27
@@ -2148,7 +2148,7 @@ TextureImporter:
       name: cloth_armor_dual_walk_5
       rect:
         serializedVersion: 2
-        x: 62
+        x: 124
         y: 88
         width: 29
         height: 28
@@ -2170,7 +2170,7 @@ TextureImporter:
       name: cloth_armor_dual_die_0
       rect:
         serializedVersion: 2
-        x: 268
+        x: 303
         y: 29
         width: 30
         height: 27
@@ -2192,7 +2192,7 @@ TextureImporter:
       name: cloth_armor_dual_attack_0
       rect:
         serializedVersion: 2
-        x: 591
+        x: 627
         y: 243
         width: 33
         height: 29
@@ -2258,7 +2258,7 @@ TextureImporter:
       name: cloth_armor_dual_attack_3
       rect:
         serializedVersion: 2
-        x: 409
+        x: 457
         y: 119
         width: 31
         height: 28
@@ -2280,8 +2280,8 @@ TextureImporter:
       name: cloth_armor_dual_attack_4
       rect:
         serializedVersion: 2
-        x: 959
-        y: 149
+        x: 0
+        y: 118
         width: 22
         height: 29
       alignment: 9
@@ -2302,8 +2302,8 @@ TextureImporter:
       name: cloth_armor_dual_attack_5
       rect:
         serializedVersion: 2
-        x: 983
-        y: 149
+        x: 24
+        y: 118
         width: 22
         height: 29
       alignment: 9
@@ -2324,7 +2324,7 @@ TextureImporter:
       name: cloth_armor_dual_attack_6
       rect:
         serializedVersion: 2
-        x: 392
+        x: 450
         y: 58
         width: 25
         height: 28
@@ -2346,7 +2346,7 @@ TextureImporter:
       name: cloth_armor_dual_spin_0
       rect:
         serializedVersion: 2
-        x: 300
+        x: 335
         y: 29
         width: 30
         height: 27
@@ -2368,7 +2368,7 @@ TextureImporter:
       name: cloth_armor_dual_spin_1
       rect:
         serializedVersion: 2
-        x: 846
+        x: 904
         y: 58
         width: 21
         height: 28
@@ -2390,7 +2390,7 @@ TextureImporter:
       name: cloth_armor_dual_spin_2
       rect:
         serializedVersion: 2
-        x: 445
+        x: 505
         y: 149
         width: 26
         height: 29
@@ -2412,7 +2412,7 @@ TextureImporter:
       name: cloth_armor_dual_spin_3
       rect:
         serializedVersion: 2
-        x: 641
+        x: 701
         y: 149
         width: 25
         height: 29
@@ -2434,7 +2434,7 @@ TextureImporter:
       name: cloth_armor_dual_spin_4
       rect:
         serializedVersion: 2
-        x: 736
+        x: 855
         y: 1
         width: 23
         height: 26
@@ -2456,7 +2456,7 @@ TextureImporter:
       name: cloth_armor_dual_spin_5
       rect:
         serializedVersion: 2
-        x: 442
+        x: 490
         y: 119
         width: 31
         height: 28
@@ -2478,7 +2478,7 @@ TextureImporter:
       name: cloth_armor_dual_spin_6
       rect:
         serializedVersion: 2
-        x: 879
+        x: 946
         y: 211
         width: 30
         height: 29
@@ -2566,7 +2566,7 @@ TextureImporter:
       name: cloth_armor_dual_heavy_3
       rect:
         serializedVersion: 2
-        x: 571
+        x: 619
         y: 119
         width: 30
         height: 28
@@ -2588,7 +2588,7 @@ TextureImporter:
       name: cloth_armor_dual_heavy_4
       rect:
         serializedVersion: 2
-        x: 332
+        x: 367
         y: 29
         width: 30
         height: 27
@@ -2610,7 +2610,7 @@ TextureImporter:
       name: cloth_armor_dual_heavy_5
       rect:
         serializedVersion: 2
-        x: 329
+        x: 389
         y: 149
         width: 27
         height: 29
@@ -2632,7 +2632,7 @@ TextureImporter:
       name: cloth_armor_dual_shout_0
       rect:
         serializedVersion: 2
-        x: 647
+        x: 682
         y: 29
         width: 29
         height: 27
@@ -2654,7 +2654,7 @@ TextureImporter:
       name: cloth_armor_dual_shout_1
       rect:
         serializedVersion: 2
-        x: 0
+        x: 34
         y: 211
         width: 32
         height: 29
@@ -2720,7 +2720,7 @@ TextureImporter:
       name: cloth_armor_dual_shout_4
       rect:
         serializedVersion: 2
-        x: 307
+        x: 355
         y: 119
         width: 32
         height: 28
@@ -2742,7 +2742,7 @@ TextureImporter:
       name: cloth_armor_two_handed_idle_0
       rect:
         serializedVersion: 2
-        x: 668
+        x: 728
         y: 149
         width: 25
         height: 29
@@ -2764,7 +2764,7 @@ TextureImporter:
       name: cloth_armor_two_handed_idle_1
       rect:
         serializedVersion: 2
-        x: 695
+        x: 755
         y: 149
         width: 25
         height: 29
@@ -2786,7 +2786,7 @@ TextureImporter:
       name: cloth_armor_two_handed_idle_2
       rect:
         serializedVersion: 2
-        x: 419
+        x: 477
         y: 58
         width: 25
         height: 28
@@ -2808,7 +2808,7 @@ TextureImporter:
       name: cloth_armor_two_handed_ready_0
       rect:
         serializedVersion: 2
-        x: 716
+        x: 774
         y: 58
         width: 24
         height: 28
@@ -2830,7 +2830,7 @@ TextureImporter:
       name: cloth_armor_two_handed_ready_1
       rect:
         serializedVersion: 2
-        x: 742
+        x: 800
         y: 58
         width: 24
         height: 28
@@ -2852,7 +2852,7 @@ TextureImporter:
       name: cloth_armor_two_handed_ready_2
       rect:
         serializedVersion: 2
-        x: 540
+        x: 659
         y: 0
         width: 24
         height: 27
@@ -2874,7 +2874,7 @@ TextureImporter:
       name: cloth_armor_two_handed_walk_0
       rect:
         serializedVersion: 2
-        x: 446
+        x: 504
         y: 58
         width: 25
         height: 28
@@ -2896,7 +2896,7 @@ TextureImporter:
       name: cloth_armor_two_handed_walk_1
       rect:
         serializedVersion: 2
-        x: 768
+        x: 826
         y: 58
         width: 24
         height: 28
@@ -2918,7 +2918,7 @@ TextureImporter:
       name: cloth_armor_two_handed_walk_2
       rect:
         serializedVersion: 2
-        x: 803
+        x: 863
         y: 149
         width: 24
         height: 29
@@ -2940,7 +2940,7 @@ TextureImporter:
       name: cloth_armor_two_handed_walk_3
       rect:
         serializedVersion: 2
-        x: 722
+        x: 782
         y: 149
         width: 25
         height: 29
@@ -2962,7 +2962,7 @@ TextureImporter:
       name: cloth_armor_two_handed_walk_4
       rect:
         serializedVersion: 2
-        x: 263
+        x: 382
         y: 0
         width: 26
         height: 27
@@ -2984,7 +2984,7 @@ TextureImporter:
       name: cloth_armor_two_handed_walk_5
       rect:
         serializedVersion: 2
-        x: 84
+        x: 142
         y: 58
         width: 26
         height: 28
@@ -3006,7 +3006,7 @@ TextureImporter:
       name: cloth_armor_two_handed_die_0
       rect:
         serializedVersion: 2
-        x: 801
+        x: 898
         y: 29
         width: 28
         height: 27
@@ -3028,7 +3028,7 @@ TextureImporter:
       name: cloth_armor_two_handed_attack_0
       rect:
         serializedVersion: 2
-        x: 842
+        x: 906
         y: 180
         width: 28
         height: 29
@@ -3050,7 +3050,7 @@ TextureImporter:
       name: cloth_armor_two_handed_attack_1
       rect:
         serializedVersion: 2
-        x: 749
+        x: 809
         y: 149
         width: 25
         height: 29
@@ -3072,7 +3072,7 @@ TextureImporter:
       name: cloth_armor_two_handed_attack_2
       rect:
         serializedVersion: 2
-        x: 911
+        x: 978
         y: 211
         width: 30
         height: 29
@@ -3116,7 +3116,7 @@ TextureImporter:
       name: cloth_armor_two_handed_attack_4
       rect:
         serializedVersion: 2
-        x: 473
+        x: 531
         y: 58
         width: 25
         height: 28
@@ -3138,7 +3138,7 @@ TextureImporter:
       name: cloth_armor_two_handed_cast_0
       rect:
         serializedVersion: 2
-        x: 291
+        x: 410
         y: 0
         width: 26
         height: 27
@@ -3160,7 +3160,7 @@ TextureImporter:
       name: cloth_armor_two_handed_cast_1
       rect:
         serializedVersion: 2
-        x: 319
+        x: 438
         y: 0
         width: 26
         height: 27
@@ -3182,7 +3182,7 @@ TextureImporter:
       name: cloth_armor_two_handed_cast_2
       rect:
         serializedVersion: 2
-        x: 347
+        x: 466
         y: 0
         width: 26
         height: 27
@@ -3204,7 +3204,7 @@ TextureImporter:
       name: cloth_armor_two_handed_cast_3
       rect:
         serializedVersion: 2
-        x: 569
+        x: 631
         y: 88
         width: 27
         height: 28
@@ -3226,7 +3226,7 @@ TextureImporter:
       name: cloth_armor_two_handed_cast_4
       rect:
         serializedVersion: 2
-        x: 598
+        x: 660
         y: 88
         width: 27
         height: 28
@@ -3248,7 +3248,7 @@ TextureImporter:
       name: cloth_armor_two_handed_cast_5
       rect:
         serializedVersion: 2
-        x: 627
+        x: 689
         y: 88
         width: 27
         height: 28
@@ -3270,7 +3270,7 @@ TextureImporter:
       name: cloth_armor_two_handed_cast_6
       rect:
         serializedVersion: 2
-        x: 112
+        x: 170
         y: 58
         width: 26
         height: 28
@@ -3292,7 +3292,7 @@ TextureImporter:
       name: cloth_armor_two_handed_sweep_0
       rect:
         serializedVersion: 2
-        x: 473
+        x: 533
         y: 149
         width: 26
         height: 29
@@ -3314,7 +3314,7 @@ TextureImporter:
       name: cloth_armor_two_handed_sweep_1
       rect:
         serializedVersion: 2
-        x: 168
+        x: 226
         y: 58
         width: 26
         height: 28
@@ -3336,7 +3336,7 @@ TextureImporter:
       name: cloth_armor_two_handed_sweep_2
       rect:
         serializedVersion: 2
-        x: 500
+        x: 558
         y: 58
         width: 25
         height: 28
@@ -3358,7 +3358,7 @@ TextureImporter:
       name: cloth_armor_two_handed_sweep_3
       rect:
         serializedVersion: 2
-        x: 501
+        x: 561
         y: 149
         width: 26
         height: 29
@@ -3380,7 +3380,7 @@ TextureImporter:
       name: cloth_armor_two_handed_sweep_4
       rect:
         serializedVersion: 2
-        x: 120
+        x: 180
         y: 149
         width: 28
         height: 29
@@ -3402,8 +3402,8 @@ TextureImporter:
       name: cloth_armor_two_handed_sweep_5
       rect:
         serializedVersion: 2
-        x: 943
-        y: 211
+        x: 0
+        y: 180
         width: 30
         height: 29
       alignment: 9
@@ -3424,7 +3424,7 @@ TextureImporter:
       name: cloth_armor_two_handed_sweep_6
       rect:
         serializedVersion: 2
-        x: 150
+        x: 210
         y: 149
         width: 28
         height: 29
@@ -3446,7 +3446,7 @@ TextureImporter:
       name: cloth_armor_two_handed_sweep_7
       rect:
         serializedVersion: 2
-        x: 829
+        x: 889
         y: 149
         width: 24
         height: 29
@@ -3468,7 +3468,7 @@ TextureImporter:
       name: cloth_armor_two_handed_spin_0
       rect:
         serializedVersion: 2
-        x: 89
+        x: 208
         y: 0
         width: 27
         height: 27
@@ -3490,7 +3490,7 @@ TextureImporter:
       name: cloth_armor_two_handed_spin_1
       rect:
         serializedVersion: 2
-        x: 809
+        x: 928
         y: 1
         width: 21
         height: 26
@@ -3512,7 +3512,7 @@ TextureImporter:
       name: cloth_armor_two_handed_spin_2
       rect:
         serializedVersion: 2
-        x: 855
+        x: 915
         y: 149
         width: 24
         height: 29
@@ -3534,7 +3534,7 @@ TextureImporter:
       name: cloth_armor_two_handed_spin_3
       rect:
         serializedVersion: 2
-        x: 529
+        x: 589
         y: 149
         width: 26
         height: 29
@@ -3556,7 +3556,7 @@ TextureImporter:
       name: cloth_armor_two_handed_spin_4
       rect:
         serializedVersion: 2
-        x: 785
+        x: 904
         y: 1
         width: 22
         height: 26
@@ -3578,7 +3578,7 @@ TextureImporter:
       name: cloth_armor_two_handed_spin_5
       rect:
         serializedVersion: 2
-        x: 471
+        x: 535
         y: 180
         width: 29
         height: 29
@@ -3600,7 +3600,7 @@ TextureImporter:
       name: cloth_armor_two_handed_spin_6
       rect:
         serializedVersion: 2
-        x: 502
+        x: 566
         y: 180
         width: 29
         height: 29
@@ -3622,7 +3622,7 @@ TextureImporter:
       name: cloth_armor_two_handed_heavy_0
       rect:
         serializedVersion: 2
-        x: 459
+        x: 578
         y: 0
         width: 25
         height: 27
@@ -3688,7 +3688,7 @@ TextureImporter:
       name: cloth_armor_two_handed_heavy_3
       rect:
         serializedVersion: 2
-        x: 341
+        x: 389
         y: 119
         width: 32
         height: 28
@@ -3710,7 +3710,7 @@ TextureImporter:
       name: cloth_armor_two_handed_heavy_4
       rect:
         serializedVersion: 2
-        x: 930
+        x: 988
         y: 59
         width: 33
         height: 27
@@ -3732,8 +3732,8 @@ TextureImporter:
       name: cloth_armor_two_handed_heavy_5
       rect:
         serializedVersion: 2
-        x: 965
-        y: 59
+        x: 0
+        y: 29
         width: 33
         height: 27
       alignment: 9
@@ -3754,7 +3754,7 @@ TextureImporter:
       name: cloth_armor_two_handed_heavy_6
       rect:
         serializedVersion: 2
-        x: 527
+        x: 585
         y: 58
         width: 25
         height: 28
@@ -3776,7 +3776,7 @@ TextureImporter:
       name: cloth_armor_two_handed_double_0
       rect:
         serializedVersion: 2
-        x: 533
+        x: 597
         y: 180
         width: 29
         height: 29
@@ -3798,7 +3798,7 @@ TextureImporter:
       name: cloth_armor_two_handed_double_1
       rect:
         serializedVersion: 2
-        x: 554
+        x: 612
         y: 58
         width: 25
         height: 28
@@ -3842,7 +3842,7 @@ TextureImporter:
       name: cloth_armor_two_handed_double_3
       rect:
         serializedVersion: 2
-        x: 167
+        x: 234
         y: 211
         width: 31
         height: 29
@@ -3864,7 +3864,7 @@ TextureImporter:
       name: cloth_armor_two_handed_double_4
       rect:
         serializedVersion: 2
-        x: 364
+        x: 399
         y: 29
         width: 30
         height: 27
@@ -3886,7 +3886,7 @@ TextureImporter:
       name: cloth_armor_two_handed_double_5
       rect:
         serializedVersion: 2
-        x: 387
+        x: 447
         y: 149
         width: 27
         height: 29
@@ -3908,7 +3908,7 @@ TextureImporter:
       name: cloth_armor_two_handed_double_6
       rect:
         serializedVersion: 2
-        x: 581
+        x: 639
         y: 58
         width: 25
         height: 28
@@ -3930,7 +3930,7 @@ TextureImporter:
       name: cloth_armor_two_handed_double_7
       rect:
         serializedVersion: 2
-        x: 831
+        x: 928
         y: 29
         width: 28
         height: 27
@@ -3952,7 +3952,7 @@ TextureImporter:
       name: cloth_armor_two_handed_double_8
       rect:
         serializedVersion: 2
-        x: 861
+        x: 958
         y: 29
         width: 28
         height: 27
@@ -3974,7 +3974,7 @@ TextureImporter:
       name: cloth_armor_two_handed_double_9
       rect:
         serializedVersion: 2
-        x: 743
+        x: 805
         y: 88
         width: 27
         height: 28
@@ -3996,7 +3996,7 @@ TextureImporter:
       name: cloth_armor_two_handed_double_10
       rect:
         serializedVersion: 2
-        x: 130
+        x: 178
         y: 119
         width: 34
         height: 28
@@ -4018,7 +4018,7 @@ TextureImporter:
       name: cloth_armor_two_handed_double_11
       rect:
         serializedVersion: 2
-        x: 238
+        x: 286
         y: 119
         width: 33
         height: 28
@@ -4040,7 +4040,7 @@ TextureImporter:
       name: cloth_armor_two_handed_double_12
       rect:
         serializedVersion: 2
-        x: 180
+        x: 240
         y: 149
         width: 28
         height: 29
@@ -4062,7 +4062,7 @@ TextureImporter:
       name: cloth_armor_two_handed_double_13
       rect:
         serializedVersion: 2
-        x: 881
+        x: 941
         y: 149
         width: 24
         height: 29
@@ -4084,7 +4084,7 @@ TextureImporter:
       name: cloth_armor_two_handed_shout_0
       rect:
         serializedVersion: 2
-        x: 566
+        x: 685
         y: 0
         width: 24
         height: 27
@@ -4106,7 +4106,7 @@ TextureImporter:
       name: cloth_armor_two_handed_shout_1
       rect:
         serializedVersion: 2
-        x: 772
+        x: 834
         y: 88
         width: 27
         height: 28
@@ -4172,7 +4172,7 @@ TextureImporter:
       name: cloth_armor_two_handed_shout_4
       rect:
         serializedVersion: 2
-        x: 794
+        x: 852
         y: 58
         width: 24
         height: 28
@@ -4194,7 +4194,7 @@ TextureImporter:
       name: cloth_armor_bow_idle_0
       rect:
         serializedVersion: 2
-        x: 64
+        x: 128
         y: 180
         width: 30
         height: 29
@@ -4216,7 +4216,7 @@ TextureImporter:
       name: cloth_armor_bow_idle_1
       rect:
         serializedVersion: 2
-        x: 96
+        x: 160
         y: 180
         width: 30
         height: 29
@@ -4238,7 +4238,7 @@ TextureImporter:
       name: cloth_armor_bow_idle_2
       rect:
         serializedVersion: 2
-        x: 667
+        x: 715
         y: 119
         width: 30
         height: 28
@@ -4260,7 +4260,7 @@ TextureImporter:
       name: cloth_armor_bow_die_0
       rect:
         serializedVersion: 2
-        x: 428
+        x: 463
         y: 29
         width: 30
         height: 27
@@ -4282,7 +4282,7 @@ TextureImporter:
       name: cloth_armor_bow_attack_0
       rect:
         serializedVersion: 2
-        x: 394
+        x: 456
         y: 88
         width: 28
         height: 28
@@ -4304,7 +4304,7 @@ TextureImporter:
       name: cloth_armor_bow_attack_1
       rect:
         serializedVersion: 2
-        x: 128
+        x: 192
         y: 180
         width: 30
         height: 29
@@ -4326,7 +4326,7 @@ TextureImporter:
       name: cloth_armor_bow_attack_2
       rect:
         serializedVersion: 2
-        x: 310
+        x: 346
         y: 243
         width: 34
         height: 29
@@ -4348,7 +4348,7 @@ TextureImporter:
       name: cloth_armor_bow_attack_3
       rect:
         serializedVersion: 2
-        x: 731
+        x: 767
         y: 243
         width: 33
         height: 29
@@ -4370,7 +4370,7 @@ TextureImporter:
       name: cloth_armor_bow_attack_4
       rect:
         serializedVersion: 2
-        x: 699
+        x: 747
         y: 119
         width: 30
         height: 28
@@ -4392,7 +4392,7 @@ TextureImporter:
       name: cloth_armor_bow_power_shot_0
       rect:
         serializedVersion: 2
-        x: 30
+        x: 120
         y: 0
         width: 28
         height: 27
@@ -4414,7 +4414,7 @@ TextureImporter:
       name: cloth_armor_bow_power_shot_1
       rect:
         serializedVersion: 2
-        x: 678
+        x: 797
         y: 1
         width: 30
         height: 26
@@ -4436,7 +4436,7 @@ TextureImporter:
       name: cloth_armor_bow_power_shot_2
       rect:
         serializedVersion: 2
-        x: 203
+        x: 238
         y: 29
         width: 31
         height: 27
@@ -4458,7 +4458,7 @@ TextureImporter:
       name: cloth_armor_bow_power_shot_3
       rect:
         serializedVersion: 2
-        x: 103
+        x: 138
         y: 29
         width: 32
         height: 27
@@ -4480,7 +4480,7 @@ TextureImporter:
       name: cloth_armor_bow_power_shot_4
       rect:
         serializedVersion: 2
-        x: 892
+        x: 950
         y: 59
         width: 36
         height: 27
@@ -4502,7 +4502,7 @@ TextureImporter:
       name: cloth_armor_bow_power_shot_5
       rect:
         serializedVersion: 2
-        x: 375
+        x: 423
         y: 119
         width: 32
         height: 28
@@ -4546,7 +4546,7 @@ TextureImporter:
       name: cloth_armor_dual_double_1
       rect:
         serializedVersion: 2
-        x: 626
+        x: 662
         y: 243
         width: 33
         height: 29
@@ -4612,7 +4612,7 @@ TextureImporter:
       name: cloth_armor_dual_double_4
       rect:
         serializedVersion: 2
-        x: 48
+        x: 96
         y: 118
         width: 21
         height: 29
@@ -4634,7 +4634,7 @@ TextureImporter:
       name: cloth_armor_dual_double_5
       rect:
         serializedVersion: 2
-        x: 71
+        x: 119
         y: 118
         width: 21
         height: 29
@@ -4656,7 +4656,7 @@ TextureImporter:
       name: cloth_armor_dual_double_6
       rect:
         serializedVersion: 2
-        x: 869
+        x: 927
         y: 58
         width: 21
         height: 28
@@ -4678,7 +4678,7 @@ TextureImporter:
       name: cloth_armor_dual_double_7
       rect:
         serializedVersion: 2
-        x: 56
+        x: 114
         y: 58
         width: 26
         height: 28
@@ -4700,7 +4700,7 @@ TextureImporter:
       name: cloth_armor_bow_ready_0
       rect:
         serializedVersion: 2
-        x: 334
+        x: 396
         y: 88
         width: 28
         height: 28
@@ -4722,7 +4722,7 @@ TextureImporter:
       name: cloth_armor_bow_ready_1
       rect:
         serializedVersion: 2
-        x: 364
+        x: 426
         y: 88
         width: 28
         height: 28
@@ -4744,7 +4744,7 @@ TextureImporter:
       name: cloth_armor_bow_ready_2
       rect:
         serializedVersion: 2
-        x: 0
+        x: 90
         y: 0
         width: 28
         height: 27
@@ -4766,7 +4766,7 @@ TextureImporter:
       name: cloth_armor_staff_idle_0
       rect:
         serializedVersion: 2
-        x: 160
+        x: 224
         y: 180
         width: 30
         height: 29
@@ -4788,7 +4788,7 @@ TextureImporter:
       name: cloth_armor_staff_idle_1
       rect:
         serializedVersion: 2
-        x: 398
+        x: 465
         y: 211
         width: 31
         height: 29
@@ -4810,7 +4810,7 @@ TextureImporter:
       name: cloth_armor_staff_idle_2
       rect:
         serializedVersion: 2
-        x: 731
+        x: 779
         y: 119
         width: 30
         height: 28
@@ -4832,7 +4832,7 @@ TextureImporter:
       name: cloth_armor_staff_ready_0
       rect:
         serializedVersion: 2
-        x: 888
+        x: 950
         y: 88
         width: 27
         height: 28
@@ -4854,7 +4854,7 @@ TextureImporter:
       name: cloth_armor_staff_ready_1
       rect:
         serializedVersion: 2
-        x: 917
+        x: 979
         y: 88
         width: 27
         height: 28
@@ -4876,7 +4876,7 @@ TextureImporter:
       name: cloth_armor_staff_ready_2
       rect:
         serializedVersion: 2
-        x: 176
+        x: 295
         y: 0
         width: 27
         height: 27
@@ -4898,7 +4898,7 @@ TextureImporter:
       name: cloth_armor_staff_walk_0
       rect:
         serializedVersion: 2
-        x: 308
+        x: 366
         y: 58
         width: 26
         height: 28
@@ -4920,7 +4920,7 @@ TextureImporter:
       name: cloth_armor_staff_walk_1
       rect:
         serializedVersion: 2
-        x: 689
+        x: 747
         y: 58
         width: 25
         height: 28
@@ -4942,7 +4942,7 @@ TextureImporter:
       name: cloth_armor_staff_walk_2
       rect:
         serializedVersion: 2
-        x: 776
+        x: 836
         y: 149
         width: 25
         height: 29
@@ -4964,7 +4964,7 @@ TextureImporter:
       name: cloth_armor_staff_walk_3
       rect:
         serializedVersion: 2
-        x: 613
+        x: 673
         y: 149
         width: 26
         height: 29
@@ -4986,7 +4986,7 @@ TextureImporter:
       name: cloth_armor_staff_walk_4
       rect:
         serializedVersion: 2
-        x: 205
+        x: 324
         y: 0
         width: 27
         height: 27
@@ -5008,8 +5008,8 @@ TextureImporter:
       name: cloth_armor_staff_walk_5
       rect:
         serializedVersion: 2
-        x: 946
-        y: 88
+        x: 0
+        y: 58
         width: 27
         height: 28
       alignment: 9
@@ -5030,7 +5030,7 @@ TextureImporter:
       name: cloth_armor_staff_die_0
       rect:
         serializedVersion: 2
-        x: 460
+        x: 495
         y: 29
         width: 30
         height: 27
@@ -5052,7 +5052,7 @@ TextureImporter:
       name: cloth_armor_staff_attack_0
       rect:
         serializedVersion: 2
-        x: 416
+        x: 476
         y: 149
         width: 27
         height: 29
@@ -5074,7 +5074,7 @@ TextureImporter:
       name: cloth_armor_staff_attack_1
       rect:
         serializedVersion: 2
-        x: 719
+        x: 783
         y: 180
         width: 29
         height: 29
@@ -5096,7 +5096,7 @@ TextureImporter:
       name: cloth_armor_staff_attack_2
       rect:
         serializedVersion: 2
-        x: 750
+        x: 814
         y: 180
         width: 29
         height: 29
@@ -5118,7 +5118,7 @@ TextureImporter:
       name: cloth_armor_staff_attack_3
       rect:
         serializedVersion: 2
-        x: 781
+        x: 845
         y: 180
         width: 29
         height: 29
@@ -5140,7 +5140,7 @@ TextureImporter:
       name: cloth_armor_staff_attack_4
       rect:
         serializedVersion: 2
-        x: 336
+        x: 394
         y: 58
         width: 26
         height: 28
@@ -5162,7 +5162,7 @@ TextureImporter:
       name: cloth_armor_staff_shout_0
       rect:
         serializedVersion: 2
-        x: 234
+        x: 353
         y: 0
         width: 27
         height: 27
@@ -5184,8 +5184,8 @@ TextureImporter:
       name: cloth_armor_staff_shout_1
       rect:
         serializedVersion: 2
-        x: 975
-        y: 88
+        x: 29
+        y: 58
         width: 27
         height: 28
       alignment: 9
@@ -5250,7 +5250,7 @@ TextureImporter:
       name: cloth_armor_staff_shout_4
       rect:
         serializedVersion: 2
-        x: 364
+        x: 422
         y: 58
         width: 26
         height: 28
@@ -5272,7 +5272,7 @@ TextureImporter:
       name: cloth_armor_one_handed_cast_6
       rect:
         serializedVersion: 2
-        x: 28
+        x: 86
         y: 58
         width: 26
         height: 28
@@ -5294,7 +5294,7 @@ TextureImporter:
       name: cloth_armor_one_handed_cast_7
       rect:
         serializedVersion: 2
-        x: 540
+        x: 602
         y: 88
         width: 27
         height: 28
@@ -5316,7 +5316,7 @@ TextureImporter:
       name: cloth_armor_one_handed_cast_8
       rect:
         serializedVersion: 2
-        x: 124
+        x: 186
         y: 88
         width: 28
         height: 28
@@ -5338,7 +5338,7 @@ TextureImporter:
       name: cloth_armor_one_handed_cast_9
       rect:
         serializedVersion: 2
-        x: 154
+        x: 216
         y: 88
         width: 28
         height: 28
@@ -5360,7 +5360,7 @@ TextureImporter:
       name: cloth_armor_one_handed_cast_10
       rect:
         serializedVersion: 2
-        x: 184
+        x: 246
         y: 88
         width: 28
         height: 28
@@ -5382,7 +5382,7 @@ TextureImporter:
       name: cloth_armor_one_handed_cast_11
       rect:
         serializedVersion: 2
-        x: 285
+        x: 349
         y: 180
         width: 29
         height: 29
@@ -5404,7 +5404,7 @@ TextureImporter:
       name: cloth_armor_one_handed_cast_12
       rect:
         serializedVersion: 2
-        x: 495
+        x: 562
         y: 211
         width: 30
         height: 29
@@ -5426,7 +5426,7 @@ TextureImporter:
       name: cloth_armor_one_handed_cast_13
       rect:
         serializedVersion: 2
-        x: 527
+        x: 594
         y: 211
         width: 30
         height: 29
@@ -5448,7 +5448,7 @@ TextureImporter:
       name: cloth_armor_one_handed_cast_14
       rect:
         serializedVersion: 2
-        x: 559
+        x: 626
         y: 211
         width: 30
         height: 29
@@ -5470,7 +5470,7 @@ TextureImporter:
       name: cloth_armor_one_handed_cast_15
       rect:
         serializedVersion: 2
-        x: 591
+        x: 658
         y: 211
         width: 30
         height: 29
@@ -5492,7 +5492,7 @@ TextureImporter:
       name: cloth_armor_one_handed_cast_16
       rect:
         serializedVersion: 2
-        x: 623
+        x: 690
         y: 211
         width: 30
         height: 29
@@ -5514,7 +5514,7 @@ TextureImporter:
       name: cloth_armor_one_handed_cast_17
       rect:
         serializedVersion: 2
-        x: 655
+        x: 722
         y: 211
         width: 30
         height: 29
@@ -5668,7 +5668,7 @@ TextureImporter:
       name: cloth_armor_one_handed_cast_24
       rect:
         serializedVersion: 2
-        x: 381
+        x: 417
         y: 243
         width: 33
         height: 29
@@ -5690,7 +5690,7 @@ TextureImporter:
       name: cloth_armor_one_handed_cast_25
       rect:
         serializedVersion: 2
-        x: 834
+        x: 870
         y: 243
         width: 32
         height: 29
@@ -5712,7 +5712,7 @@ TextureImporter:
       name: cloth_armor_one_handed_cast_26
       rect:
         serializedVersion: 2
-        x: 507
+        x: 555
         y: 119
         width: 30
         height: 28
@@ -5734,7 +5734,7 @@ TextureImporter:
       name: cloth_armor_two_handed_cast_7
       rect:
         serializedVersion: 2
-        x: 140
+        x: 198
         y: 58
         width: 26
         height: 28
@@ -5756,7 +5756,7 @@ TextureImporter:
       name: cloth_armor_two_handed_cast_8
       rect:
         serializedVersion: 2
-        x: 656
+        x: 718
         y: 88
         width: 27
         height: 28
@@ -5778,7 +5778,7 @@ TextureImporter:
       name: cloth_armor_two_handed_cast_9
       rect:
         serializedVersion: 2
-        x: 685
+        x: 747
         y: 88
         width: 27
         height: 28
@@ -5800,7 +5800,7 @@ TextureImporter:
       name: cloth_armor_two_handed_cast_10
       rect:
         serializedVersion: 2
-        x: 714
+        x: 776
         y: 88
         width: 27
         height: 28
@@ -5822,7 +5822,7 @@ TextureImporter:
       name: cloth_armor_two_handed_cast_11
       rect:
         serializedVersion: 2
-        x: 872
+        x: 936
         y: 180
         width: 28
         height: 29
@@ -5844,7 +5844,7 @@ TextureImporter:
       name: cloth_armor_two_handed_cast_12
       rect:
         serializedVersion: 2
-        x: 902
+        x: 966
         y: 180
         width: 28
         height: 29
@@ -5866,7 +5866,7 @@ TextureImporter:
       name: cloth_armor_two_handed_cast_13
       rect:
         serializedVersion: 2
-        x: 932
+        x: 996
         y: 180
         width: 28
         height: 29
@@ -5888,8 +5888,8 @@ TextureImporter:
       name: cloth_armor_two_handed_cast_14
       rect:
         serializedVersion: 2
-        x: 962
-        y: 180
+        x: 0
+        y: 149
         width: 28
         height: 29
       alignment: 9
@@ -5910,8 +5910,8 @@ TextureImporter:
       name: cloth_armor_two_handed_cast_15
       rect:
         serializedVersion: 2
-        x: 992
-        y: 180
+        x: 30
+        y: 149
         width: 28
         height: 29
       alignment: 9
@@ -5932,7 +5932,7 @@ TextureImporter:
       name: cloth_armor_two_handed_cast_16
       rect:
         serializedVersion: 2
-        x: 0
+        x: 60
         y: 149
         width: 28
         height: 29
@@ -5954,7 +5954,7 @@ TextureImporter:
       name: cloth_armor_two_handed_cast_17
       rect:
         serializedVersion: 2
-        x: 30
+        x: 90
         y: 149
         width: 28
         height: 29
@@ -5976,7 +5976,7 @@ TextureImporter:
       name: cloth_armor_two_handed_cast_18
       rect:
         serializedVersion: 2
-        x: 60
+        x: 120
         y: 149
         width: 28
         height: 29
@@ -5998,7 +5998,7 @@ TextureImporter:
       name: cloth_armor_two_handed_cast_19
       rect:
         serializedVersion: 2
-        x: 90
+        x: 150
         y: 149
         width: 28
         height: 29
@@ -6086,7 +6086,7 @@ TextureImporter:
       name: cloth_armor_two_handed_cast_23
       rect:
         serializedVersion: 2
-        x: 378
+        x: 442
         y: 180
         width: 29
         height: 29
@@ -6108,7 +6108,7 @@ TextureImporter:
       name: cloth_armor_two_handed_cast_24
       rect:
         serializedVersion: 2
-        x: 409
+        x: 473
         y: 180
         width: 29
         height: 29
@@ -6130,7 +6130,7 @@ TextureImporter:
       name: cloth_armor_two_handed_cast_25
       rect:
         serializedVersion: 2
-        x: 440
+        x: 504
         y: 180
         width: 29
         height: 29
@@ -6152,7 +6152,7 @@ TextureImporter:
       name: cloth_armor_two_handed_cast_26
       rect:
         serializedVersion: 2
-        x: 358
+        x: 418
         y: 149
         width: 27
         height: 29
@@ -6196,7 +6196,7 @@ TextureImporter:
       name: cloth_armor_one_handed_block_0
       rect:
         serializedVersion: 2
-        x: 214
+        x: 276
         y: 88
         width: 28
         height: 28
@@ -6218,7 +6218,7 @@ TextureImporter:
       name: cloth_armor_one_handed_block_1
       rect:
         serializedVersion: 2
-        x: 771
+        x: 868
         y: 29
         width: 28
         height: 27
@@ -6240,7 +6240,7 @@ TextureImporter:
       name: cloth_armor_one_handed_block_2
       rect:
         serializedVersion: 2
-        x: 918
+        x: 966
         y: 119
         width: 29
         height: 28
@@ -6262,8 +6262,8 @@ TextureImporter:
       name: cloth_armor_spear_idle_0
       rect:
         serializedVersion: 2
-        x: 975
-        y: 211
+        x: 32
+        y: 180
         width: 30
         height: 29
       alignment: 9
@@ -6284,7 +6284,7 @@ TextureImporter:
       name: cloth_armor_spear_idle_1
       rect:
         serializedVersion: 2
-        x: 564
+        x: 628
         y: 180
         width: 29
         height: 29
@@ -6306,7 +6306,7 @@ TextureImporter:
       name: cloth_armor_spear_idle_2
       rect:
         serializedVersion: 2
-        x: 603
+        x: 651
         y: 119
         width: 30
         height: 28
@@ -6328,7 +6328,7 @@ TextureImporter:
       name: cloth_armor_spear_ready_0
       rect:
         serializedVersion: 2
-        x: 608
+        x: 666
         y: 58
         width: 25
         height: 28
@@ -6350,7 +6350,7 @@ TextureImporter:
       name: cloth_armor_spear_ready_1
       rect:
         serializedVersion: 2
-        x: 635
+        x: 693
         y: 58
         width: 25
         height: 28
@@ -6372,7 +6372,7 @@ TextureImporter:
       name: cloth_armor_spear_ready_2
       rect:
         serializedVersion: 2
-        x: 486
+        x: 605
         y: 0
         width: 25
         height: 27
@@ -6394,7 +6394,7 @@ TextureImporter:
       name: cloth_armor_spear_walk_0
       rect:
         serializedVersion: 2
-        x: 375
+        x: 494
         y: 0
         width: 26
         height: 27
@@ -6416,7 +6416,7 @@ TextureImporter:
       name: cloth_armor_spear_walk_1
       rect:
         serializedVersion: 2
-        x: 820
+        x: 878
         y: 58
         width: 24
         height: 28
@@ -6438,7 +6438,7 @@ TextureImporter:
       name: cloth_armor_spear_walk_2
       rect:
         serializedVersion: 2
-        x: 907
+        x: 967
         y: 149
         width: 24
         height: 29
@@ -6460,7 +6460,7 @@ TextureImporter:
       name: cloth_armor_spear_walk_3
       rect:
         serializedVersion: 2
-        x: 557
+        x: 617
         y: 149
         width: 26
         height: 29
@@ -6482,7 +6482,7 @@ TextureImporter:
       name: cloth_armor_spear_walk_4
       rect:
         serializedVersion: 2
-        x: 403
+        x: 522
         y: 0
         width: 26
         height: 27
@@ -6504,7 +6504,7 @@ TextureImporter:
       name: cloth_armor_spear_walk_5
       rect:
         serializedVersion: 2
-        x: 196
+        x: 254
         y: 58
         width: 26
         height: 28
@@ -6526,7 +6526,7 @@ TextureImporter:
       name: cloth_armor_spear_die_0
       rect:
         serializedVersion: 2
-        x: 678
+        x: 775
         y: 29
         width: 29
         height: 27
@@ -6548,7 +6548,7 @@ TextureImporter:
       name: cloth_armor_spear_attack_0
       rect:
         serializedVersion: 2
-        x: 210
+        x: 270
         y: 149
         width: 28
         height: 29
@@ -6570,7 +6570,7 @@ TextureImporter:
       name: cloth_armor_spear_attack_1
       rect:
         serializedVersion: 2
-        x: 933
+        x: 993
         y: 149
         width: 24
         height: 29
@@ -6592,7 +6592,7 @@ TextureImporter:
       name: cloth_armor_spear_attack_2
       rect:
         serializedVersion: 2
-        x: 200
+        x: 267
         y: 211
         width: 31
         height: 29
@@ -6614,7 +6614,7 @@ TextureImporter:
       name: cloth_armor_spear_attack_3
       rect:
         serializedVersion: 2
-        x: 233
+        x: 300
         y: 211
         width: 31
         height: 29
@@ -6636,7 +6636,7 @@ TextureImporter:
       name: cloth_armor_spear_attack_4
       rect:
         serializedVersion: 2
-        x: 585
+        x: 645
         y: 149
         width: 26
         height: 29
@@ -6658,7 +6658,7 @@ TextureImporter:
       name: cloth_armor_spear_thrust_0
       rect:
         serializedVersion: 2
-        x: 891
+        x: 988
         y: 29
         width: 28
         height: 27
@@ -6680,7 +6680,7 @@ TextureImporter:
       name: cloth_armor_spear_thrust_1
       rect:
         serializedVersion: 2
-        x: 710
+        x: 829
         y: 1
         width: 24
         height: 26
@@ -6702,7 +6702,7 @@ TextureImporter:
       name: cloth_armor_spear_thrust_2
       rect:
         serializedVersion: 2
-        x: 592
+        x: 711
         y: 0
         width: 24
         height: 27
@@ -6724,7 +6724,7 @@ TextureImporter:
       name: cloth_armor_spear_thrust_3
       rect:
         serializedVersion: 2
-        x: 166
+        x: 214
         y: 119
         width: 34
         height: 28
@@ -6746,7 +6746,7 @@ TextureImporter:
       name: cloth_armor_spear_thrust_4
       rect:
         serializedVersion: 2
-        x: 202
+        x: 250
         y: 119
         width: 34
         height: 28
@@ -6768,7 +6768,7 @@ TextureImporter:
       name: cloth_armor_spear_thrust_5
       rect:
         serializedVersion: 2
-        x: 224
+        x: 282
         y: 58
         width: 26
         height: 28
@@ -6790,7 +6790,7 @@ TextureImporter:
       name: cloth_armor_spear_shout_0
       rect:
         serializedVersion: 2
-        x: 513
+        x: 632
         y: 0
         width: 25
         height: 27
@@ -6812,7 +6812,7 @@ TextureImporter:
       name: cloth_armor_spear_shout_1
       rect:
         serializedVersion: 2
-        x: 801
+        x: 863
         y: 88
         width: 27
         height: 28
@@ -6878,7 +6878,7 @@ TextureImporter:
       name: cloth_armor_spear_shout_4
       rect:
         serializedVersion: 2
-        x: 252
+        x: 310
         y: 58
         width: 26
         height: 28
@@ -6900,7 +6900,7 @@ TextureImporter:
       name: cloth_armor_spear_shield_idle_0
       rect:
         serializedVersion: 2
-        x: 595
+        x: 659
         y: 180
         width: 29
         height: 29
@@ -6922,7 +6922,7 @@ TextureImporter:
       name: cloth_armor_spear_shield_idle_1
       rect:
         serializedVersion: 2
-        x: 240
+        x: 300
         y: 149
         width: 28
         height: 29
@@ -6944,7 +6944,7 @@ TextureImporter:
       name: cloth_armor_spear_shield_idle_2
       rect:
         serializedVersion: 2
-        x: 93
+        x: 155
         y: 88
         width: 29
         height: 28
@@ -6966,7 +6966,7 @@ TextureImporter:
       name: cloth_armor_spear_shield_ready_0
       rect:
         serializedVersion: 2
-        x: 244
+        x: 306
         y: 88
         width: 28
         height: 28
@@ -6988,7 +6988,7 @@ TextureImporter:
       name: cloth_armor_spear_shield_ready_1
       rect:
         serializedVersion: 2
-        x: 274
+        x: 336
         y: 88
         width: 28
         height: 28
@@ -7010,7 +7010,7 @@ TextureImporter:
       name: cloth_armor_spear_shield_ready_2
       rect:
         serializedVersion: 2
-        x: 118
+        x: 237
         y: 0
         width: 27
         height: 27
@@ -7032,7 +7032,7 @@ TextureImporter:
       name: cloth_armor_spear_shield_walk_0
       rect:
         serializedVersion: 2
-        x: 304
+        x: 366
         y: 88
         width: 28
         height: 28
@@ -7054,7 +7054,7 @@ TextureImporter:
       name: cloth_armor_spear_shield_walk_1
       rect:
         serializedVersion: 2
-        x: 635
+        x: 683
         y: 119
         width: 30
         height: 28
@@ -7076,7 +7076,7 @@ TextureImporter:
       name: cloth_armor_spear_shield_walk_2
       rect:
         serializedVersion: 2
-        x: 0
+        x: 64
         y: 180
         width: 30
         height: 29
@@ -7098,7 +7098,7 @@ TextureImporter:
       name: cloth_armor_spear_shield_walk_3
       rect:
         serializedVersion: 2
-        x: 270
+        x: 330
         y: 149
         width: 28
         height: 29
@@ -7120,7 +7120,7 @@ TextureImporter:
       name: cloth_armor_spear_shield_walk_4
       rect:
         serializedVersion: 2
-        x: 147
+        x: 266
         y: 0
         width: 27
         height: 27
@@ -7142,7 +7142,7 @@ TextureImporter:
       name: cloth_armor_spear_shield_walk_5
       rect:
         serializedVersion: 2
-        x: 830
+        x: 892
         y: 88
         width: 27
         height: 28
@@ -7164,7 +7164,7 @@ TextureImporter:
       name: cloth_armor_spear_shield_die_0
       rect:
         serializedVersion: 2
-        x: 709
+        x: 806
         y: 29
         width: 29
         height: 27
@@ -7186,7 +7186,7 @@ TextureImporter:
       name: cloth_armor_spear_shield_attack_0
       rect:
         serializedVersion: 2
-        x: 266
+        x: 333
         y: 211
         width: 31
         height: 29
@@ -7208,7 +7208,7 @@ TextureImporter:
       name: cloth_armor_spear_shield_attack_1
       rect:
         serializedVersion: 2
-        x: 626
+        x: 690
         y: 180
         width: 29
         height: 29
@@ -7230,7 +7230,7 @@ TextureImporter:
       name: cloth_armor_spear_shield_attack_2
       rect:
         serializedVersion: 2
-        x: 299
+        x: 366
         y: 211
         width: 31
         height: 29
@@ -7252,7 +7252,7 @@ TextureImporter:
       name: cloth_armor_spear_shield_attack_3
       rect:
         serializedVersion: 2
-        x: 332
+        x: 399
         y: 211
         width: 31
         height: 29
@@ -7274,7 +7274,7 @@ TextureImporter:
       name: cloth_armor_spear_shield_attack_4
       rect:
         serializedVersion: 2
-        x: 32
+        x: 96
         y: 180
         width: 30
         height: 29
@@ -7296,7 +7296,7 @@ TextureImporter:
       name: cloth_armor_spear_shield_bash_0
       rect:
         serializedVersion: 2
-        x: 740
+        x: 837
         y: 29
         width: 29
         height: 27
@@ -7318,7 +7318,7 @@ TextureImporter:
       name: cloth_armor_spear_shield_bash_1
       rect:
         serializedVersion: 2
-        x: 0
+        x: 35
         y: 29
         width: 33
         height: 27
@@ -7340,7 +7340,7 @@ TextureImporter:
       name: cloth_armor_spear_shield_bash_2
       rect:
         serializedVersion: 2
-        x: 0
+        x: 48
         y: 118
         width: 22
         height: 29
@@ -7362,7 +7362,7 @@ TextureImporter:
       name: cloth_armor_spear_shield_bash_3
       rect:
         serializedVersion: 2
-        x: 24
+        x: 72
         y: 118
         width: 22
         height: 29
@@ -7384,7 +7384,7 @@ TextureImporter:
       name: cloth_armor_spear_shield_bash_4
       rect:
         serializedVersion: 2
-        x: 662
+        x: 720
         y: 58
         width: 25
         height: 28
@@ -7406,7 +7406,7 @@ TextureImporter:
       name: cloth_armor_spear_shield_thrust_0
       rect:
         serializedVersion: 2
-        x: 396
+        x: 431
         y: 29
         width: 30
         height: 27
@@ -7428,8 +7428,8 @@ TextureImporter:
       name: cloth_armor_spear_shield_thrust_1
       rect:
         serializedVersion: 2
-        x: 921
-        y: 29
+        x: 0
+        y: 0
         width: 28
         height: 27
       alignment: 9
@@ -7450,8 +7450,8 @@ TextureImporter:
       name: cloth_armor_spear_shield_thrust_2
       rect:
         serializedVersion: 2
-        x: 951
-        y: 29
+        x: 30
+        y: 0
         width: 28
         height: 27
       alignment: 9
@@ -7472,7 +7472,7 @@ TextureImporter:
       name: cloth_armor_spear_shield_thrust_3
       rect:
         serializedVersion: 2
-        x: 69
+        x: 104
         y: 29
         width: 32
         height: 27
@@ -7494,7 +7494,7 @@ TextureImporter:
       name: cloth_armor_spear_shield_thrust_4
       rect:
         serializedVersion: 2
-        x: 170
+        x: 205
         y: 29
         width: 31
         height: 27
@@ -7516,7 +7516,7 @@ TextureImporter:
       name: cloth_armor_spear_shield_thrust_5
       rect:
         serializedVersion: 2
-        x: 657
+        x: 721
         y: 180
         width: 29
         height: 29
@@ -7538,7 +7538,7 @@ TextureImporter:
       name: cloth_armor_spear_shield_sweep_0
       rect:
         serializedVersion: 2
-        x: 34
+        x: 68
         y: 211
         width: 32
         height: 29
@@ -7604,7 +7604,7 @@ TextureImporter:
       name: cloth_armor_spear_shield_sweep_3
       rect:
         serializedVersion: 2
-        x: 365
+        x: 432
         y: 211
         width: 31
         height: 29
@@ -7626,7 +7626,7 @@ TextureImporter:
       name: cloth_armor_spear_shield_sweep_4
       rect:
         serializedVersion: 2
-        x: 661
+        x: 697
         y: 243
         width: 33
         height: 29
@@ -7648,7 +7648,7 @@ TextureImporter:
       name: cloth_armor_spear_shield_sweep_5
       rect:
         serializedVersion: 2
-        x: 696
+        x: 732
         y: 243
         width: 33
         height: 29
@@ -7692,7 +7692,7 @@ TextureImporter:
       name: cloth_armor_spear_shield_sweep_7
       rect:
         serializedVersion: 2
-        x: 688
+        x: 752
         y: 180
         width: 29
         height: 29
@@ -7714,8 +7714,8 @@ TextureImporter:
       name: cloth_armor_spear_shield_shout_0
       rect:
         serializedVersion: 2
-        x: 981
-        y: 29
+        x: 60
+        y: 0
         width: 28
         height: 27
       alignment: 9
@@ -7736,7 +7736,7 @@ TextureImporter:
       name: cloth_armor_spear_shield_block_0
       rect:
         serializedVersion: 2
-        x: 280
+        x: 338
         y: 58
         width: 26
         height: 28
@@ -7758,7 +7758,7 @@ TextureImporter:
       name: cloth_armor_spear_shield_block_1
       rect:
         serializedVersion: 2
-        x: 431
+        x: 550
         y: 0
         width: 26
         height: 27
@@ -7780,7 +7780,7 @@ TextureImporter:
       name: cloth_armor_spear_shield_block_2
       rect:
         serializedVersion: 2
-        x: 859
+        x: 921
         y: 88
         width: 27
         height: 28
@@ -7794,6 +7794,116 @@ TextureImporter:
       bones: []
       spriteID: f5a5c1d3f27930940a322ebffc5c5b31
       internalID: -1001257165
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_armor_dual_block_0
+      rect:
+        serializedVersion: 2
+        x: 713
+        y: 29
+        width: 29
+        height: 27
+      alignment: 9
+      pivot: {x: 0.3448276, y: -0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d16af56d022d0c641b98bcf057db8aeb
+      internalID: -1899351855
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_armor_dual_block_1
+      rect:
+        serializedVersion: 2
+        x: 179
+        y: 0
+        width: 27
+        height: 27
+      alignment: 9
+      pivot: {x: 0.44444445, y: -0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ee6b70b7a8bcac14bb35b682694b97c2
+      internalID: 244666493
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_armor_dual_block_2
+      rect:
+        serializedVersion: 2
+        x: 744
+        y: 29
+        width: 29
+        height: 27
+      alignment: 9
+      pivot: {x: 0.37931034, y: -0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7fff9281a395ccd4b9cd95edcb7ce55e
+      internalID: -1735406702
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_armor_dual_block_3
+      rect:
+        serializedVersion: 2
+        x: 310
+        y: 243
+        width: 34
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4117647, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e5846be234ce7534292225cfdb1917f4
+      internalID: 745042314
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_armor_dual_block_4
+      rect:
+        serializedVersion: 2
+        x: 201
+        y: 211
+        width: 31
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4516129, y: -0.03448276}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aadd479e598603e4fb45155eb4849e2d
+      internalID: 1019651887
       vertices: []
       indices: 
       edges: []
@@ -7837,6 +7947,11 @@ TextureImporter:
       cloth_armor_dual_attack_4: 169778120
       cloth_armor_dual_attack_5: 1279107708
       cloth_armor_dual_attack_6: -2040843447
+      cloth_armor_dual_block_0: -1899351855
+      cloth_armor_dual_block_1: 244666493
+      cloth_armor_dual_block_2: -1735406702
+      cloth_armor_dual_block_3: 745042314
+      cloth_armor_dual_block_4: 1019651887
       cloth_armor_dual_die_0: 8131783
       cloth_armor_dual_double_0: 1004967450
       cloth_armor_dual_double_1: -1902947816

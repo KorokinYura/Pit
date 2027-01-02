@@ -259,10 +259,13 @@ namespace Pit.Presentation
         public SpriteClip? FallClip(ContentId id) => _skills.TryGetValue(id, out var skill) ? Filled(id, skill, nameof(SkillAsset.FallClip), skill.FallClip, "nothing falls before its area lands") : null;
 
         /// <summary>
-        /// The clip the skill's projectile plays on the body it hits; null for a skill without one, an unknown id and, with one
+        /// The clip the skill's blow or projectile plays on the body it hits; null for a skill without one, an unknown id and, with one
         /// warning per skill, a clip that is only half filled in.
         /// </summary>
         public SpriteClip? HitClip(ContentId id) => _skills.TryGetValue(id, out var skill) ? Filled(id, skill, nameof(SkillAsset.HitClip), skill.HitClip, "its hits look like any other") : null;
+
+        /// <summary>What a hit of the skill does to the ground under whom it strikes; null as for <see cref="AreaClip"/>.</summary>
+        public AreaClip? StruckClip(ContentId id) => _skills.TryGetValue(id, out var skill) ? Filled(id, skill, nameof(SkillAsset.StruckClip), skill.StruckClip, "the ground under whom it strikes stays whole") : null;
 
         /// <summary>
         /// The clip a round area of the skill plays; null for a skill without one, an unknown id and, with one warning per
@@ -424,9 +427,15 @@ namespace Pit.Presentation
         /// <summary>The clip, or null for an empty one and, with one warning per asset, for one only half filled in.</summary>
         private SpriteClip? Filled(ContentId id, ScriptableObject asset, string field, SpriteClip clip, string shownInstead)
         {
+            // Every blow asks, and few skills have one.
+            if (clip.Frames.Length == 0)
+            {
+                return null;
+            }
+
             if (!_shownClips.TryGetValue((id, field), out bool isShown))
             {
-                isShown = LookThrough(id, asset, field, clip.Frames.Length == 0, clip.IsComplete, "a missing frame or no frame rate", shownInstead);
+                isShown = LookThrough(id, asset, field, isEmpty: false, clip.IsComplete, "a missing frame or no frame rate", shownInstead);
             }
 
             return isShown ? clip : null;
@@ -435,9 +444,14 @@ namespace Pit.Presentation
         /// <summary>As the other, for a clip in parts.</summary>
         private AreaClip? Filled(ContentId id, ScriptableObject asset, string field, AreaClip clip, string shownInstead)
         {
+            if (clip.IsEmpty)
+            {
+                return null;
+            }
+
             if (!_shownClips.TryGetValue((id, field), out bool isShown))
             {
-                isShown = LookThrough(id, asset, field, clip.IsEmpty, clip.IsComplete, "a missing frame, parts of different lengths or no frame rate", shownInstead);
+                isShown = LookThrough(id, asset, field, isEmpty: false, clip.IsComplete, "a missing frame, parts of different lengths or no frame rate", shownInstead);
             }
 
             return isShown ? clip : null;

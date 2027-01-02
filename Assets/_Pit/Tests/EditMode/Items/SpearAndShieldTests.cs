@@ -223,6 +223,7 @@ namespace Pit.Tests.Items
             AssertRefusedUntouched(sim, guardian, "iron_sword", OffHand, ItemRefusals.OffHandWeapon);
         }
 
+        /// <summary>The missing skill is said before the full bag.</summary>
         [Test]
         public void WeaponIntoOffHandOverSpearAndShield_FullBag_RefusedUntouched()
         {
@@ -230,7 +231,7 @@ namespace Pit.Tests.Items
             var guardian = sim.HireAfterStarter("g", "guardian");
             FillBag(sim, guardian);
 
-            AssertRefusedUntouched(sim, guardian, "iron_sword", OffHand, NoRoom);
+            AssertRefusedUntouched(sim, guardian, "iron_sword", OffHand, ItemRefusals.OffHandWeapon);
         }
 
         [Test]

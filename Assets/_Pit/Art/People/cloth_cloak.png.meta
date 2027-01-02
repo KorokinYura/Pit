@@ -1079,7 +1079,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 75
-        y: 150
+        y: 151
         width: 23
         height: 27
       alignment: 9
@@ -1101,7 +1101,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 100
-        y: 150
+        y: 151
         width: 23
         height: 27
       alignment: 9
@@ -1122,8 +1122,8 @@ TextureImporter:
       name: cloth_cloak_one_handed_idle_2
       rect:
         serializedVersion: 2
-        x: 492
-        y: 19
+        x: 584
+        y: 20
         width: 23
         height: 18
       alignment: 9
@@ -1145,7 +1145,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 130
-        y: 120
+        y: 121
         width: 23
         height: 26
       alignment: 9
@@ -1167,7 +1167,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 155
-        y: 120
+        y: 121
         width: 23
         height: 26
       alignment: 9
@@ -1189,7 +1189,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 680
-        y: 93
+        y: 94
         width: 23
         height: 25
       alignment: 9
@@ -1211,7 +1211,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 125
-        y: 150
+        y: 151
         width: 23
         height: 27
       alignment: 9
@@ -1233,7 +1233,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 60
-        y: 92
+        y: 93
         width: 12
         height: 26
       alignment: 9
@@ -1255,7 +1255,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 74
-        y: 92
+        y: 93
         width: 12
         height: 26
       alignment: 9
@@ -1277,7 +1277,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 150
-        y: 150
+        y: 151
         width: 23
         height: 27
       alignment: 9
@@ -1299,7 +1299,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 180
-        y: 120
+        y: 121
         width: 23
         height: 26
       alignment: 9
@@ -1321,7 +1321,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 205
-        y: 120
+        y: 121
         width: 23
         height: 26
       alignment: 9
@@ -1342,8 +1342,8 @@ TextureImporter:
       name: cloth_cloak_one_handed_die_0
       rect:
         serializedVersion: 2
-        x: 67
-        y: 39
+        x: 117
+        y: 40
         width: 19
         height: 24
       alignment: 9
@@ -1365,7 +1365,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 836
-        y: 120
+        y: 121
         width: 19
         height: 26
       alignment: 9
@@ -1386,8 +1386,8 @@ TextureImporter:
       name: cloth_cloak_one_handed_die_2
       rect:
         serializedVersion: 2
-        x: 23
-        y: 39
+        x: 73
+        y: 40
         width: 20
         height: 24
       alignment: 9
@@ -1408,8 +1408,8 @@ TextureImporter:
       name: cloth_cloak_one_handed_die_3
       rect:
         serializedVersion: 2
-        x: 88
-        y: 39
+        x: 138
+        y: 40
         width: 19
         height: 24
       alignment: 9
@@ -1430,8 +1430,8 @@ TextureImporter:
       name: cloth_cloak_one_handed_attack_0
       rect:
         serializedVersion: 2
-        x: 517
-        y: 19
+        x: 609
+        y: 20
         width: 23
         height: 18
       alignment: 9
@@ -1452,8 +1452,8 @@ TextureImporter:
       name: cloth_cloak_one_handed_attack_1
       rect:
         serializedVersion: 2
-        x: 840
-        y: 66
+        x: 885
+        y: 67
         width: 23
         height: 24
       alignment: 9
@@ -1475,7 +1475,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 749
-        y: 151
+        y: 152
         width: 25
         height: 26
       alignment: 9
@@ -1497,7 +1497,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 776
-        y: 151
+        y: 152
         width: 25
         height: 26
       alignment: 9
@@ -1519,7 +1519,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 884
-        y: 151
+        y: 152
         width: 24
         height: 26
       alignment: 9
@@ -1540,8 +1540,8 @@ TextureImporter:
       name: cloth_cloak_one_handed_cast_0
       rect:
         serializedVersion: 2
-        x: 865
-        y: 66
+        x: 910
+        y: 67
         width: 23
         height: 24
       alignment: 9
@@ -1562,8 +1562,8 @@ TextureImporter:
       name: cloth_cloak_one_handed_cast_1
       rect:
         serializedVersion: 2
-        x: 23
-        y: 18
+        x: 97
+        y: 19
         width: 18
         height: 19
       alignment: 9
@@ -1584,8 +1584,8 @@ TextureImporter:
       name: cloth_cloak_one_handed_cast_2
       rect:
         serializedVersion: 2
-        x: 43
-        y: 18
+        x: 117
+        y: 19
         width: 18
         height: 19
       alignment: 9
@@ -1606,8 +1606,8 @@ TextureImporter:
       name: cloth_cloak_one_handed_cast_3
       rect:
         serializedVersion: 2
-        x: 63
-        y: 18
+        x: 137
+        y: 19
         width: 18
         height: 19
       alignment: 9
@@ -1628,8 +1628,8 @@ TextureImporter:
       name: cloth_cloak_one_handed_cast_5
       rect:
         serializedVersion: 2
-        x: 380
-        y: 65
+        x: 405
+        y: 66
         width: 18
         height: 25
       alignment: 9
@@ -1651,7 +1651,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 524
-        y: 93
+        y: 94
         width: 24
         height: 25
       alignment: 9
@@ -1672,8 +1672,8 @@ TextureImporter:
       name: cloth_cloak_one_handed_sweep_1
       rect:
         serializedVersion: 2
-        x: 388
-        y: 19
+        x: 480
+        y: 20
         width: 24
         height: 18
       alignment: 9
@@ -1694,8 +1694,8 @@ TextureImporter:
       name: cloth_cloak_one_handed_sweep_2
       rect:
         serializedVersion: 2
-        x: 414
-        y: 19
+        x: 506
+        y: 20
         width: 24
         height: 18
       alignment: 9
@@ -1716,8 +1716,8 @@ TextureImporter:
       name: cloth_cloak_one_handed_sweep_3
       rect:
         serializedVersion: 2
-        x: 440
-        y: 19
+        x: 532
+        y: 20
         width: 24
         height: 18
       alignment: 9
@@ -1739,7 +1739,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 200
-        y: 93
+        y: 94
         width: 25
         height: 25
       alignment: 9
@@ -1761,7 +1761,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 227
-        y: 93
+        y: 94
         width: 25
         height: 25
       alignment: 9
@@ -1783,7 +1783,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 962
-        y: 151
+        y: 152
         width: 24
         height: 26
       alignment: 9
@@ -1805,7 +1805,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 705
-        y: 93
+        y: 94
         width: 23
         height: 25
       alignment: 9
@@ -1826,8 +1826,8 @@ TextureImporter:
       name: cloth_cloak_one_handed_spin_0
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
+        x: 85
+        y: 1
         width: 24
         height: 16
       alignment: 9
@@ -1849,7 +1849,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 709
-        y: 150
+        y: 151
         width: 10
         height: 27
       alignment: 9
@@ -1870,8 +1870,8 @@ TextureImporter:
       name: cloth_cloak_one_handed_spin_2
       rect:
         serializedVersion: 2
-        x: 264
-        y: 15
+        x: 375
+        y: 16
         width: 1
         height: 1
       alignment: 9
@@ -1892,8 +1892,8 @@ TextureImporter:
       name: cloth_cloak_one_handed_spin_4
       rect:
         serializedVersion: 2
-        x: 760
-        y: 65
+        x: 805
+        y: 66
         width: 16
         height: 25
       alignment: 9
@@ -1914,8 +1914,8 @@ TextureImporter:
       name: cloth_cloak_one_handed_spin_5
       rect:
         serializedVersion: 2
-        x: 542
-        y: 19
+        x: 634
+        y: 20
         width: 23
         height: 18
       alignment: 9
@@ -1937,7 +1937,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 730
-        y: 93
+        y: 94
         width: 23
         height: 25
       alignment: 9
@@ -1958,8 +1958,8 @@ TextureImporter:
       name: cloth_cloak_one_handed_heavy_0
       rect:
         serializedVersion: 2
-        x: 890
-        y: 66
+        x: 935
+        y: 67
         width: 23
         height: 24
       alignment: 9
@@ -1980,8 +1980,8 @@ TextureImporter:
       name: cloth_cloak_one_handed_heavy_1
       rect:
         serializedVersion: 2
-        x: 793
-        y: 44
+        x: 862
+        y: 45
         width: 23
         height: 19
       alignment: 9
@@ -2003,7 +2003,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 175
-        y: 150
+        y: 151
         width: 23
         height: 27
       alignment: 9
@@ -2025,7 +2025,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 254
-        y: 93
+        y: 94
         width: 25
         height: 25
       alignment: 9
@@ -2046,8 +2046,8 @@ TextureImporter:
       name: cloth_cloak_one_handed_heavy_4
       rect:
         serializedVersion: 2
-        x: 212
-        y: 40
+        x: 262
+        y: 41
         width: 25
         height: 23
       alignment: 9
@@ -2069,7 +2069,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 550
-        y: 93
+        y: 94
         width: 24
         height: 25
       alignment: 9
@@ -2091,7 +2091,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 281
-        y: 93
+        y: 94
         width: 25
         height: 25
       alignment: 9
@@ -2113,7 +2113,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 830
-        y: 151
+        y: 152
         width: 25
         height: 26
       alignment: 9
@@ -2135,7 +2135,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 230
-        y: 120
+        y: 121
         width: 23
         height: 26
       alignment: 9
@@ -2157,7 +2157,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 755
-        y: 93
+        y: 94
         width: 23
         height: 25
       alignment: 9
@@ -2178,8 +2178,8 @@ TextureImporter:
       name: cloth_cloak_one_handed_shout_0
       rect:
         serializedVersion: 2
-        x: 540
-        y: 65
+        x: 565
+        y: 66
         width: 18
         height: 25
       alignment: 9
@@ -2200,8 +2200,8 @@ TextureImporter:
       name: cloth_cloak_one_handed_shout_1
       rect:
         serializedVersion: 2
-        x: 954
-        y: 20
+        x: 25
+        y: 0
         width: 18
         height: 17
       alignment: 9
@@ -2222,8 +2222,8 @@ TextureImporter:
       name: cloth_cloak_one_handed_shout_2
       rect:
         serializedVersion: 2
-        x: 765
-        y: 19
+        x: 857
+        y: 20
         width: 18
         height: 18
       alignment: 9
@@ -2245,7 +2245,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 450
-        y: 150
+        y: 151
         width: 22
         height: 27
       alignment: 9
@@ -2267,7 +2267,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 200
-        y: 150
+        y: 151
         width: 23
         height: 27
       alignment: 9
@@ -2289,7 +2289,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 225
-        y: 150
+        y: 151
         width: 23
         height: 27
       alignment: 9
@@ -2310,8 +2310,8 @@ TextureImporter:
       name: cloth_cloak_dual_idle_2
       rect:
         serializedVersion: 2
-        x: 567
-        y: 19
+        x: 659
+        y: 20
         width: 23
         height: 18
       alignment: 9
@@ -2333,7 +2333,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 255
-        y: 120
+        y: 121
         width: 23
         height: 26
       alignment: 9
@@ -2355,7 +2355,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 280
-        y: 120
+        y: 121
         width: 23
         height: 26
       alignment: 9
@@ -2377,7 +2377,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 805
-        y: 93
+        y: 94
         width: 23
         height: 25
       alignment: 9
@@ -2399,7 +2399,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 250
-        y: 150
+        y: 151
         width: 23
         height: 27
       alignment: 9
@@ -2421,7 +2421,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 88
-        y: 92
+        y: 93
         width: 12
         height: 26
       alignment: 9
@@ -2443,7 +2443,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 102
-        y: 92
+        y: 93
         width: 12
         height: 26
       alignment: 9
@@ -2465,7 +2465,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 275
-        y: 150
+        y: 151
         width: 23
         height: 27
       alignment: 9
@@ -2487,7 +2487,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 305
-        y: 120
+        y: 121
         width: 23
         height: 26
       alignment: 9
@@ -2509,7 +2509,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 330
-        y: 120
+        y: 121
         width: 23
         height: 26
       alignment: 9
@@ -2530,8 +2530,8 @@ TextureImporter:
       name: cloth_cloak_dual_die_0
       rect:
         serializedVersion: 2
-        x: 109
-        y: 39
+        x: 159
+        y: 40
         width: 19
         height: 24
       alignment: 9
@@ -2552,8 +2552,8 @@ TextureImporter:
       name: cloth_cloak_dual_attack_0
       rect:
         serializedVersion: 2
-        x: 818
-        y: 44
+        x: 887
+        y: 45
         width: 23
         height: 19
       alignment: 9
@@ -2575,7 +2575,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 308
-        y: 93
+        y: 94
         width: 25
         height: 25
       alignment: 9
@@ -2597,7 +2597,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 602
-        y: 93
+        y: 94
         width: 24
         height: 25
       alignment: 9
@@ -2619,7 +2619,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 857
-        y: 120
+        y: 121
         width: 19
         height: 26
       alignment: 9
@@ -2641,7 +2641,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 18
-        y: 148
+        y: 149
         width: 11
         height: 29
       alignment: 9
@@ -2663,7 +2663,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 31
-        y: 148
+        y: 149
         width: 11
         height: 29
       alignment: 9
@@ -2685,7 +2685,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 939
-        y: 120
+        y: 121
         width: 18
         height: 26
       alignment: 9
@@ -2706,8 +2706,8 @@ TextureImporter:
       name: cloth_cloak_dual_spin_0
       rect:
         serializedVersion: 2
-        x: 852
-        y: 20
+        x: 944
+        y: 21
         width: 24
         height: 17
       alignment: 9
@@ -2729,7 +2729,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 683
-        y: 150
+        y: 151
         width: 11
         height: 27
       alignment: 9
@@ -2750,8 +2750,8 @@ TextureImporter:
       name: cloth_cloak_dual_spin_4
       rect:
         serializedVersion: 2
-        x: 778
-        y: 65
+        x: 823
+        y: 66
         width: 16
         height: 25
       alignment: 9
@@ -2772,8 +2772,8 @@ TextureImporter:
       name: cloth_cloak_dual_spin_5
       rect:
         serializedVersion: 2
-        x: 592
-        y: 19
+        x: 684
+        y: 20
         width: 23
         height: 18
       alignment: 9
@@ -2794,8 +2794,8 @@ TextureImporter:
       name: cloth_cloak_dual_spin_6
       rect:
         serializedVersion: 2
-        x: 248
-        y: 65
+        x: 273
+        y: 66
         width: 21
         height: 25
       alignment: 9
@@ -2816,8 +2816,8 @@ TextureImporter:
       name: cloth_cloak_dual_heavy_0
       rect:
         serializedVersion: 2
-        x: 904
-        y: 20
+        x: 996
+        y: 21
         width: 23
         height: 17
       alignment: 9
@@ -2839,7 +2839,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 830
-        y: 93
+        y: 94
         width: 23
         height: 25
       alignment: 9
@@ -2860,8 +2860,8 @@ TextureImporter:
       name: cloth_cloak_dual_heavy_2
       rect:
         serializedVersion: 2
-        x: 843
-        y: 44
+        x: 912
+        y: 45
         width: 23
         height: 19
       alignment: 9
@@ -2882,8 +2882,8 @@ TextureImporter:
       name: cloth_cloak_dual_heavy_3
       rect:
         serializedVersion: 2
-        x: 409
-        y: 41
+        x: 459
+        y: 42
         width: 20
         height: 22
       alignment: 9
@@ -2904,8 +2904,8 @@ TextureImporter:
       name: cloth_cloak_dual_heavy_4
       rect:
         serializedVersion: 2
-        x: 317
-        y: 65
+        x: 342
+        y: 66
         width: 19
         height: 25
       alignment: 9
@@ -2926,8 +2926,8 @@ TextureImporter:
       name: cloth_cloak_dual_heavy_5
       rect:
         serializedVersion: 2
-        x: 338
-        y: 65
+        x: 363
+        y: 66
         width: 19
         height: 25
       alignment: 9
@@ -2948,8 +2948,8 @@ TextureImporter:
       name: cloth_cloak_dual_shout_0
       rect:
         serializedVersion: 2
-        x: 560
-        y: 65
+        x: 585
+        y: 66
         width: 18
         height: 25
       alignment: 9
@@ -2970,8 +2970,8 @@ TextureImporter:
       name: cloth_cloak_dual_shout_1
       rect:
         serializedVersion: 2
-        x: 974
-        y: 20
+        x: 45
+        y: 0
         width: 18
         height: 17
       alignment: 9
@@ -2992,8 +2992,8 @@ TextureImporter:
       name: cloth_cloak_dual_shout_2
       rect:
         serializedVersion: 2
-        x: 785
-        y: 19
+        x: 877
+        y: 20
         width: 18
         height: 18
       alignment: 9
@@ -3015,7 +3015,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 474
-        y: 150
+        y: 151
         width: 22
         height: 27
       alignment: 9
@@ -3037,7 +3037,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 647
-        y: 150
+        y: 151
         width: 16
         height: 27
       alignment: 9
@@ -3059,7 +3059,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 665
-        y: 150
+        y: 151
         width: 16
         height: 27
       alignment: 9
@@ -3080,8 +3080,8 @@ TextureImporter:
       name: cloth_cloak_two_handed_idle_2
       rect:
         serializedVersion: 2
-        x: 343
-        y: 18
+        x: 435
+        y: 19
         width: 16
         height: 19
       alignment: 9
@@ -3103,7 +3103,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 979
-        y: 120
+        y: 121
         width: 18
         height: 26
       alignment: 9
@@ -3125,7 +3125,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 999
-        y: 120
+        y: 121
         width: 18
         height: 26
       alignment: 9
@@ -3146,8 +3146,8 @@ TextureImporter:
       name: cloth_cloak_two_handed_ready_2
       rect:
         serializedVersion: 2
-        x: 580
-        y: 65
+        x: 625
+        y: 66
         width: 18
         height: 25
       alignment: 9
@@ -3169,7 +3169,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 609
-        y: 150
+        y: 151
         width: 17
         height: 27
       alignment: 9
@@ -3191,7 +3191,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 116
-        y: 92
+        y: 93
         width: 12
         height: 26
       alignment: 9
@@ -3213,7 +3213,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 130
-        y: 92
+        y: 93
         width: 12
         height: 26
       alignment: 9
@@ -3235,7 +3235,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 628
-        y: 150
+        y: 151
         width: 17
         height: 27
       alignment: 9
@@ -3257,7 +3257,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 580
-        y: 120
+        y: 121
         width: 22
         height: 26
       alignment: 9
@@ -3279,7 +3279,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 604
-        y: 120
+        y: 121
         width: 22
         height: 26
       alignment: 9
@@ -3300,8 +3300,8 @@ TextureImporter:
       name: cloth_cloak_two_handed_attack_0
       rect:
         serializedVersion: 2
-        x: 868
-        y: 44
+        x: 937
+        y: 45
         width: 23
         height: 19
       alignment: 9
@@ -3322,8 +3322,8 @@ TextureImporter:
       name: cloth_cloak_two_handed_attack_1
       rect:
         serializedVersion: 2
-        x: 717
-        y: 19
+        x: 809
+        y: 20
         width: 22
         height: 18
       alignment: 9
@@ -3345,7 +3345,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 355
-        y: 120
+        y: 121
         width: 23
         height: 26
       alignment: 9
@@ -3367,7 +3367,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 988
-        y: 151
+        y: 152
         width: 24
         height: 26
       alignment: 9
@@ -3388,8 +3388,8 @@ TextureImporter:
       name: cloth_cloak_two_handed_attack_4
       rect:
         serializedVersion: 2
-        x: 855
-        y: 93
+        x: 880
+        y: 94
         width: 23
         height: 25
       alignment: 9
@@ -3410,8 +3410,8 @@ TextureImporter:
       name: cloth_cloak_two_handed_cast_0
       rect:
         serializedVersion: 2
-        x: 172
-        y: 39
+        x: 222
+        y: 40
         width: 18
         height: 24
       alignment: 9
@@ -3432,8 +3432,8 @@ TextureImporter:
       name: cloth_cloak_two_handed_cast_1
       rect:
         serializedVersion: 2
-        x: 338
-        y: 40
+        x: 388
+        y: 41
         width: 18
         height: 23
       alignment: 9
@@ -3454,8 +3454,8 @@ TextureImporter:
       name: cloth_cloak_two_handed_cast_3
       rect:
         serializedVersion: 2
-        x: 263
-        y: 18
+        x: 337
+        y: 19
         width: 18
         height: 19
       alignment: 9
@@ -3476,8 +3476,8 @@ TextureImporter:
       name: cloth_cloak_two_handed_cast_4
       rect:
         serializedVersion: 2
-        x: 283
-        y: 18
+        x: 357
+        y: 19
         width: 18
         height: 19
       alignment: 9
@@ -3498,8 +3498,8 @@ TextureImporter:
       name: cloth_cloak_two_handed_cast_5
       rect:
         serializedVersion: 2
-        x: 303
-        y: 18
+        x: 377
+        y: 19
         width: 18
         height: 19
       alignment: 9
@@ -3520,8 +3520,8 @@ TextureImporter:
       name: cloth_cloak_two_handed_cast_6
       rect:
         serializedVersion: 2
-        x: 600
-        y: 65
+        x: 645
+        y: 66
         width: 18
         height: 25
       alignment: 9
@@ -3543,7 +3543,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 389
-        y: 93
+        y: 94
         width: 25
         height: 25
       alignment: 9
@@ -3564,8 +3564,8 @@ TextureImporter:
       name: cloth_cloak_two_handed_sweep_1
       rect:
         serializedVersion: 2
-        x: 635
-        y: 44
+        x: 704
+        y: 45
         width: 25
         height: 19
       alignment: 9
@@ -3586,8 +3586,8 @@ TextureImporter:
       name: cloth_cloak_two_handed_sweep_2
       rect:
         serializedVersion: 2
-        x: 716
-        y: 44
+        x: 785
+        y: 45
         width: 24
         height: 19
       alignment: 9
@@ -3609,7 +3609,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 416
-        y: 93
+        y: 94
         width: 25
         height: 25
       alignment: 9
@@ -3630,8 +3630,8 @@ TextureImporter:
       name: cloth_cloak_two_handed_sweep_4
       rect:
         serializedVersion: 2
-        x: 905
-        y: 93
+        x: 930
+        y: 94
         width: 23
         height: 25
       alignment: 9
@@ -3653,7 +3653,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 380
-        y: 120
+        y: 121
         width: 23
         height: 26
       alignment: 9
@@ -3675,7 +3675,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 814
-        y: 120
+        y: 121
         width: 20
         height: 26
       alignment: 9
@@ -3696,8 +3696,8 @@ TextureImporter:
       name: cloth_cloak_two_handed_sweep_7
       rect:
         serializedVersion: 2
-        x: 200
-        y: 65
+        x: 225
+        y: 66
         width: 22
         height: 25
       alignment: 9
@@ -3718,8 +3718,8 @@ TextureImporter:
       name: cloth_cloak_two_handed_spin_0
       rect:
         serializedVersion: 2
-        x: 878
-        y: 20
+        x: 970
+        y: 21
         width: 24
         height: 17
       alignment: 9
@@ -3741,7 +3741,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 696
-        y: 150
+        y: 151
         width: 11
         height: 27
       alignment: 9
@@ -3762,8 +3762,8 @@ TextureImporter:
       name: cloth_cloak_two_handed_spin_4
       rect:
         serializedVersion: 2
-        x: 796
-        y: 65
+        x: 841
+        y: 66
         width: 16
         height: 25
       alignment: 9
@@ -3784,8 +3784,8 @@ TextureImporter:
       name: cloth_cloak_two_handed_spin_5
       rect:
         serializedVersion: 2
-        x: 741
-        y: 19
+        x: 833
+        y: 20
         width: 22
         height: 18
       alignment: 9
@@ -3806,8 +3806,8 @@ TextureImporter:
       name: cloth_cloak_two_handed_spin_6
       rect:
         serializedVersion: 2
-        x: 271
-        y: 65
+        x: 296
+        y: 66
         width: 21
         height: 25
       alignment: 9
@@ -3828,8 +3828,8 @@ TextureImporter:
       name: cloth_cloak_two_handed_heavy_0
       rect:
         serializedVersion: 2
-        x: 130
-        y: 39
+        x: 180
+        y: 40
         width: 19
         height: 24
       alignment: 9
@@ -3850,8 +3850,8 @@ TextureImporter:
       name: cloth_cloak_two_handed_heavy_1
       rect:
         serializedVersion: 2
-        x: 457
-        y: 43
+        x: 507
+        y: 44
         width: 24
         height: 20
       alignment: 9
@@ -3872,8 +3872,8 @@ TextureImporter:
       name: cloth_cloak_two_handed_heavy_2
       rect:
         serializedVersion: 2
-        x: 483
-        y: 43
+        x: 533
+        y: 44
         width: 24
         height: 20
       alignment: 9
@@ -3894,8 +3894,8 @@ TextureImporter:
       name: cloth_cloak_two_handed_heavy_3
       rect:
         serializedVersion: 2
-        x: 930
-        y: 93
+        x: 955
+        y: 94
         width: 23
         height: 25
       alignment: 9
@@ -3916,8 +3916,8 @@ TextureImporter:
       name: cloth_cloak_two_handed_heavy_4
       rect:
         serializedVersion: 2
-        x: 292
-        y: 40
+        x: 342
+        y: 41
         width: 21
         height: 23
       alignment: 9
@@ -3938,8 +3938,8 @@ TextureImporter:
       name: cloth_cloak_two_handed_heavy_5
       rect:
         serializedVersion: 2
-        x: 315
-        y: 40
+        x: 365
+        y: 41
         width: 21
         height: 23
       alignment: 9
@@ -3960,8 +3960,8 @@ TextureImporter:
       name: cloth_cloak_two_handed_heavy_6
       rect:
         serializedVersion: 2
-        x: 955
-        y: 93
+        x: 980
+        y: 94
         width: 23
         height: 25
       alignment: 9
@@ -3982,8 +3982,8 @@ TextureImporter:
       name: cloth_cloak_two_handed_double_0
       rect:
         serializedVersion: 2
-        x: 918
-        y: 44
+        x: 987
+        y: 45
         width: 23
         height: 19
       alignment: 9
@@ -4004,8 +4004,8 @@ TextureImporter:
       name: cloth_cloak_two_handed_double_1
       rect:
         serializedVersion: 2
-        x: 943
-        y: 44
+        x: 0
+        y: 19
         width: 23
         height: 19
       alignment: 9
@@ -4027,7 +4027,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 26
-        y: 120
+        y: 121
         width: 24
         height: 26
       alignment: 9
@@ -4048,8 +4048,8 @@ TextureImporter:
       name: cloth_cloak_two_handed_double_3
       rect:
         serializedVersion: 2
-        x: 915
-        y: 66
+        x: 960
+        y: 67
         width: 23
         height: 24
       alignment: 9
@@ -4070,8 +4070,8 @@ TextureImporter:
       name: cloth_cloak_two_handed_double_4
       rect:
         serializedVersion: 2
-        x: 45
-        y: 39
+        x: 95
+        y: 40
         width: 20
         height: 24
       alignment: 9
@@ -4092,8 +4092,8 @@ TextureImporter:
       name: cloth_cloak_two_handed_double_5
       rect:
         serializedVersion: 2
-        x: 0
-        y: 18
+        x: 74
+        y: 19
         width: 21
         height: 19
       alignment: 9
@@ -4114,8 +4114,8 @@ TextureImporter:
       name: cloth_cloak_two_handed_double_6
       rect:
         serializedVersion: 2
-        x: 535
-        y: 43
+        x: 585
+        y: 44
         width: 20
         height: 20
       alignment: 9
@@ -4136,8 +4136,8 @@ TextureImporter:
       name: cloth_cloak_two_handed_double_7
       rect:
         serializedVersion: 2
-        x: 226
-        y: 1
+        x: 337
+        y: 2
         width: 17
         height: 15
       alignment: 9
@@ -4158,8 +4158,8 @@ TextureImporter:
       name: cloth_cloak_two_handed_double_8
       rect:
         serializedVersion: 2
-        x: 245
-        y: 1
+        x: 356
+        y: 2
         width: 17
         height: 15
       alignment: 9
@@ -4180,8 +4180,8 @@ TextureImporter:
       name: cloth_cloak_two_handed_double_9
       rect:
         serializedVersion: 2
-        x: 294
-        y: 65
+        x: 319
+        y: 66
         width: 21
         height: 25
       alignment: 9
@@ -4202,8 +4202,8 @@ TextureImporter:
       name: cloth_cloak_two_handed_double_10
       rect:
         serializedVersion: 2
-        x: 509
-        y: 43
+        x: 559
+        y: 44
         width: 24
         height: 20
       alignment: 9
@@ -4224,8 +4224,8 @@ TextureImporter:
       name: cloth_cloak_two_handed_double_11
       rect:
         serializedVersion: 2
-        x: 431
-        y: 42
+        x: 481
+        y: 43
         width: 24
         height: 21
       alignment: 9
@@ -4247,7 +4247,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 628
-        y: 93
+        y: 94
         width: 24
         height: 25
       alignment: 9
@@ -4268,8 +4268,8 @@ TextureImporter:
       name: cloth_cloak_two_handed_double_13
       rect:
         serializedVersion: 2
-        x: 224
-        y: 65
+        x: 249
+        y: 66
         width: 22
         height: 25
       alignment: 9
@@ -4290,8 +4290,8 @@ TextureImporter:
       name: cloth_cloak_two_handed_shout_0
       rect:
         serializedVersion: 2
-        x: 640
-        y: 65
+        x: 685
+        y: 66
         width: 18
         height: 25
       alignment: 9
@@ -4312,8 +4312,8 @@ TextureImporter:
       name: cloth_cloak_two_handed_shout_1
       rect:
         serializedVersion: 2
-        x: 557
-        y: 43
+        x: 607
+        y: 44
         width: 18
         height: 20
       alignment: 9
@@ -4334,8 +4334,8 @@ TextureImporter:
       name: cloth_cloak_two_handed_shout_2
       rect:
         serializedVersion: 2
-        x: 577
-        y: 43
+        x: 627
+        y: 44
         width: 18
         height: 20
       alignment: 9
@@ -4357,7 +4357,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 498
-        y: 150
+        y: 151
         width: 22
         height: 27
       alignment: 9
@@ -4379,7 +4379,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 40
-        y: 92
+        y: 93
         width: 18
         height: 26
       alignment: 9
@@ -4400,8 +4400,8 @@ TextureImporter:
       name: cloth_cloak_bow_idle_2
       rect:
         serializedVersion: 2
-        x: 692
-        y: 19
+        x: 784
+        y: 20
         width: 23
         height: 18
       alignment: 9
@@ -4422,8 +4422,8 @@ TextureImporter:
       name: cloth_cloak_bow_attack_0
       rect:
         serializedVersion: 2
-        x: 50
-        y: 65
+        x: 75
+        y: 66
         width: 23
         height: 25
       alignment: 9
@@ -4444,8 +4444,8 @@ TextureImporter:
       name: cloth_cloak_bow_attack_1
       rect:
         serializedVersion: 2
-        x: 75
-        y: 65
+        x: 100
+        y: 66
         width: 23
         height: 25
       alignment: 9
@@ -4466,8 +4466,8 @@ TextureImporter:
       name: cloth_cloak_bow_attack_2
       rect:
         serializedVersion: 2
-        x: 968
-        y: 44
+        x: 25
+        y: 19
         width: 23
         height: 19
       alignment: 9
@@ -4488,8 +4488,8 @@ TextureImporter:
       name: cloth_cloak_bow_attack_3
       rect:
         serializedVersion: 2
-        x: 100
-        y: 65
+        x: 125
+        y: 66
         width: 23
         height: 25
       alignment: 9
@@ -4510,8 +4510,8 @@ TextureImporter:
       name: cloth_cloak_bow_attack_4
       rect:
         serializedVersion: 2
-        x: 125
-        y: 65
+        x: 150
+        y: 66
         width: 23
         height: 25
       alignment: 9
@@ -4532,8 +4532,8 @@ TextureImporter:
       name: cloth_cloak_bow_power_shot_0
       rect:
         serializedVersion: 2
-        x: 965
-        y: 66
+        x: 0
+        y: 40
         width: 23
         height: 24
       alignment: 9
@@ -4554,8 +4554,8 @@ TextureImporter:
       name: cloth_cloak_bow_power_shot_1
       rect:
         serializedVersion: 2
-        x: 384
-        y: 41
+        x: 434
+        y: 42
         width: 23
         height: 22
       alignment: 9
@@ -4576,8 +4576,8 @@ TextureImporter:
       name: cloth_cloak_bow_power_shot_2
       rect:
         serializedVersion: 2
-        x: 130
-        y: 0
+        x: 241
+        y: 1
         width: 24
         height: 16
       alignment: 9
@@ -4598,8 +4598,8 @@ TextureImporter:
       name: cloth_cloak_bow_power_shot_3
       rect:
         serializedVersion: 2
-        x: 156
-        y: 0
+        x: 267
+        y: 1
         width: 24
         height: 16
       alignment: 9
@@ -4620,8 +4620,8 @@ TextureImporter:
       name: cloth_cloak_bow_power_shot_4
       rect:
         serializedVersion: 2
-        x: 358
-        y: 41
+        x: 408
+        y: 42
         width: 24
         height: 22
       alignment: 9
@@ -4642,8 +4642,8 @@ TextureImporter:
       name: cloth_cloak_bow_power_shot_5
       rect:
         serializedVersion: 2
-        x: 990
-        y: 66
+        x: 25
+        y: 40
         width: 23
         height: 24
       alignment: 9
@@ -4664,8 +4664,8 @@ TextureImporter:
       name: cloth_cloak_dual_double_0
       rect:
         serializedVersion: 2
-        x: 466
-        y: 19
+        x: 558
+        y: 20
         width: 24
         height: 18
       alignment: 9
@@ -4687,7 +4687,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 335
-        y: 93
+        y: 94
         width: 25
         height: 25
       alignment: 9
@@ -4709,7 +4709,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 362
-        y: 93
+        y: 94
         width: 25
         height: 25
       alignment: 9
@@ -4731,7 +4731,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 792
-        y: 120
+        y: 121
         width: 20
         height: 26
       alignment: 9
@@ -4753,7 +4753,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 590
-        y: 150
+        y: 151
         width: 17
         height: 27
       alignment: 9
@@ -4775,7 +4775,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 57
-        y: 149
+        y: 150
         width: 16
         height: 28
       alignment: 9
@@ -4797,7 +4797,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 959
-        y: 120
+        y: 121
         width: 18
         height: 26
       alignment: 9
@@ -4818,8 +4818,8 @@ TextureImporter:
       name: cloth_cloak_bow_ready_0
       rect:
         serializedVersion: 2
-        x: 25
-        y: 65
+        x: 50
+        y: 66
         width: 23
         height: 25
       alignment: 9
@@ -4840,8 +4840,8 @@ TextureImporter:
       name: cloth_cloak_bow_ready_1
       rect:
         serializedVersion: 2
-        x: 720
-        y: 65
+        x: 765
+        y: 66
         width: 18
         height: 25
       alignment: 9
@@ -4862,8 +4862,8 @@ TextureImporter:
       name: cloth_cloak_bow_ready_2
       rect:
         serializedVersion: 2
-        x: 940
-        y: 66
+        x: 985
+        y: 67
         width: 23
         height: 24
       alignment: 9
@@ -4885,7 +4885,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 505
-        y: 120
+        y: 121
         width: 23
         height: 26
       alignment: 9
@@ -4906,8 +4906,8 @@ TextureImporter:
       name: cloth_cloak_staff_ready_2
       rect:
         serializedVersion: 2
-        x: 150
-        y: 65
+        x: 175
+        y: 66
         width: 23
         height: 25
       alignment: 9
@@ -4929,7 +4929,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 400
-        y: 150
+        y: 151
         width: 23
         height: 27
       alignment: 9
@@ -4951,7 +4951,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 172
-        y: 92
+        y: 93
         width: 12
         height: 26
       alignment: 9
@@ -4973,7 +4973,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 186
-        y: 92
+        y: 93
         width: 12
         height: 26
       alignment: 9
@@ -4995,7 +4995,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 425
-        y: 150
+        y: 151
         width: 23
         height: 27
       alignment: 9
@@ -5017,7 +5017,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 530
-        y: 120
+        y: 121
         width: 23
         height: 26
       alignment: 9
@@ -5039,7 +5039,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 555
-        y: 120
+        y: 121
         width: 23
         height: 26
       alignment: 9
@@ -5060,8 +5060,8 @@ TextureImporter:
       name: cloth_cloak_staff_attack_0
       rect:
         serializedVersion: 2
-        x: 805
-        y: 19
+        x: 897
+        y: 20
         width: 18
         height: 18
       alignment: 9
@@ -5082,8 +5082,8 @@ TextureImporter:
       name: cloth_cloak_staff_attack_1
       rect:
         serializedVersion: 2
-        x: 323
-        y: 18
+        x: 397
+        y: 19
         width: 18
         height: 19
       alignment: 9
@@ -5105,7 +5105,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 676
-        y: 120
+        y: 121
         width: 22
         height: 26
       alignment: 9
@@ -5127,7 +5127,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 104
-        y: 120
+        y: 121
         width: 24
         height: 26
       alignment: 9
@@ -5148,8 +5148,8 @@ TextureImporter:
       name: cloth_cloak_staff_attack_4
       rect:
         serializedVersion: 2
-        x: 175
-        y: 65
+        x: 200
+        y: 66
         width: 23
         height: 25
       alignment: 9
@@ -5170,8 +5170,8 @@ TextureImporter:
       name: cloth_cloak_staff_shout_0
       rect:
         serializedVersion: 2
-        x: 740
-        y: 65
+        x: 785
+        y: 66
         width: 18
         height: 25
       alignment: 9
@@ -5192,8 +5192,8 @@ TextureImporter:
       name: cloth_cloak_one_handed_cast_6
       rect:
         serializedVersion: 2
-        x: 400
-        y: 65
+        x: 425
+        y: 66
         width: 18
         height: 25
       alignment: 9
@@ -5214,8 +5214,8 @@ TextureImporter:
       name: cloth_cloak_one_handed_cast_7
       rect:
         serializedVersion: 2
-        x: 420
-        y: 65
+        x: 445
+        y: 66
         width: 18
         height: 25
       alignment: 9
@@ -5236,8 +5236,8 @@ TextureImporter:
       name: cloth_cloak_one_handed_cast_8
       rect:
         serializedVersion: 2
-        x: 440
-        y: 65
+        x: 465
+        y: 66
         width: 18
         height: 25
       alignment: 9
@@ -5258,8 +5258,8 @@ TextureImporter:
       name: cloth_cloak_one_handed_cast_9
       rect:
         serializedVersion: 2
-        x: 460
-        y: 65
+        x: 485
+        y: 66
         width: 18
         height: 25
       alignment: 9
@@ -5280,8 +5280,8 @@ TextureImporter:
       name: cloth_cloak_one_handed_cast_10
       rect:
         serializedVersion: 2
-        x: 480
-        y: 65
+        x: 505
+        y: 66
         width: 18
         height: 25
       alignment: 9
@@ -5302,8 +5302,8 @@ TextureImporter:
       name: cloth_cloak_one_handed_cast_11
       rect:
         serializedVersion: 2
-        x: 83
-        y: 18
+        x: 157
+        y: 19
         width: 18
         height: 19
       alignment: 9
@@ -5324,8 +5324,8 @@ TextureImporter:
       name: cloth_cloak_one_handed_cast_12
       rect:
         serializedVersion: 2
-        x: 103
-        y: 18
+        x: 177
+        y: 19
         width: 18
         height: 19
       alignment: 9
@@ -5346,8 +5346,8 @@ TextureImporter:
       name: cloth_cloak_one_handed_cast_13
       rect:
         serializedVersion: 2
-        x: 123
-        y: 18
+        x: 197
+        y: 19
         width: 18
         height: 19
       alignment: 9
@@ -5368,8 +5368,8 @@ TextureImporter:
       name: cloth_cloak_one_handed_cast_14
       rect:
         serializedVersion: 2
-        x: 500
-        y: 65
+        x: 525
+        y: 66
         width: 18
         height: 25
       alignment: 9
@@ -5390,8 +5390,8 @@ TextureImporter:
       name: cloth_cloak_one_handed_cast_15
       rect:
         serializedVersion: 2
-        x: 520
-        y: 65
+        x: 545
+        y: 66
         width: 18
         height: 25
       alignment: 9
@@ -5413,7 +5413,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 899
-        y: 120
+        y: 121
         width: 18
         height: 26
       alignment: 9
@@ -5435,7 +5435,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 919
-        y: 120
+        y: 121
         width: 18
         height: 26
       alignment: 9
@@ -5456,8 +5456,8 @@ TextureImporter:
       name: cloth_cloak_one_handed_cast_18
       rect:
         serializedVersion: 2
-        x: 143
-        y: 18
+        x: 217
+        y: 19
         width: 18
         height: 19
       alignment: 9
@@ -5478,8 +5478,8 @@ TextureImporter:
       name: cloth_cloak_one_handed_cast_19
       rect:
         serializedVersion: 2
-        x: 163
-        y: 18
+        x: 237
+        y: 19
         width: 18
         height: 19
       alignment: 9
@@ -5500,8 +5500,8 @@ TextureImporter:
       name: cloth_cloak_one_handed_cast_20
       rect:
         serializedVersion: 2
-        x: 183
-        y: 18
+        x: 257
+        y: 19
         width: 18
         height: 19
       alignment: 9
@@ -5522,8 +5522,8 @@ TextureImporter:
       name: cloth_cloak_one_handed_cast_21
       rect:
         serializedVersion: 2
-        x: 203
-        y: 18
+        x: 277
+        y: 19
         width: 18
         height: 19
       alignment: 9
@@ -5544,8 +5544,8 @@ TextureImporter:
       name: cloth_cloak_one_handed_cast_22
       rect:
         serializedVersion: 2
-        x: 223
-        y: 18
+        x: 297
+        y: 19
         width: 18
         height: 19
       alignment: 9
@@ -5566,8 +5566,8 @@ TextureImporter:
       name: cloth_cloak_one_handed_cast_23
       rect:
         serializedVersion: 2
-        x: 768
-        y: 44
+        x: 837
+        y: 45
         width: 23
         height: 19
       alignment: 9
@@ -5589,7 +5589,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 803
-        y: 151
+        y: 152
         width: 25
         height: 26
       alignment: 9
@@ -5611,7 +5611,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 910
-        y: 151
+        y: 152
         width: 24
         height: 26
       alignment: 9
@@ -5633,7 +5633,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 936
-        y: 151
+        y: 152
         width: 24
         height: 26
       alignment: 9
@@ -5654,8 +5654,8 @@ TextureImporter:
       name: cloth_cloak_two_handed_cast_2
       rect:
         serializedVersion: 2
-        x: 243
-        y: 18
+        x: 317
+        y: 19
         width: 18
         height: 19
       alignment: 9
@@ -5676,8 +5676,8 @@ TextureImporter:
       name: cloth_cloak_two_handed_cast_9
       rect:
         serializedVersion: 2
-        x: 620
-        y: 65
+        x: 665
+        y: 66
         width: 18
         height: 25
       alignment: 9
@@ -5698,8 +5698,8 @@ TextureImporter:
       name: cloth_cloak_two_handed_cast_11
       rect:
         serializedVersion: 2
-        x: 192
-        y: 39
+        x: 242
+        y: 40
         width: 18
         height: 24
       alignment: 9
@@ -5721,7 +5721,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 92
+        y: 93
         width: 18
         height: 26
       alignment: 9
@@ -5743,7 +5743,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 20
-        y: 92
+        y: 93
         width: 18
         height: 26
       alignment: 9
@@ -5764,8 +5764,8 @@ TextureImporter:
       name: cloth_cloak_two_handed_cast_22
       rect:
         serializedVersion: 2
-        x: 993
-        y: 44
+        x: 50
+        y: 19
         width: 22
         height: 19
       alignment: 9
@@ -5786,8 +5786,8 @@ TextureImporter:
       name: cloth_cloak_two_handed_cast_23
       rect:
         serializedVersion: 2
-        x: 893
-        y: 44
+        x: 962
+        y: 45
         width: 23
         height: 19
       alignment: 9
@@ -5809,7 +5809,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 700
-        y: 120
+        y: 121
         width: 21
         height: 26
       alignment: 9
@@ -5831,7 +5831,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 723
-        y: 120
+        y: 121
         width: 21
         height: 26
       alignment: 9
@@ -5853,7 +5853,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 120
+        y: 121
         width: 24
         height: 26
       alignment: 9
@@ -5874,8 +5874,8 @@ TextureImporter:
       name: cloth_cloak_two_handed_cast_27
       rect:
         serializedVersion: 2
-        x: 880
-        y: 93
+        x: 905
+        y: 94
         width: 23
         height: 25
       alignment: 9
@@ -5897,7 +5897,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 576
-        y: 93
+        y: 94
         width: 24
         height: 25
       alignment: 9
@@ -5918,8 +5918,8 @@ TextureImporter:
       name: cloth_cloak_one_handed_block_1
       rect:
         serializedVersion: 2
-        x: 26
-        y: 0
+        x: 111
+        y: 1
         width: 24
         height: 16
       alignment: 9
@@ -5941,7 +5941,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 780
-        y: 93
+        y: 94
         width: 23
         height: 25
       alignment: 9
@@ -5963,7 +5963,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 300
-        y: 150
+        y: 151
         width: 23
         height: 27
       alignment: 9
@@ -5985,7 +5985,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 325
-        y: 150
+        y: 151
         width: 23
         height: 27
       alignment: 9
@@ -6006,8 +6006,8 @@ TextureImporter:
       name: cloth_cloak_spear_idle_2
       rect:
         serializedVersion: 2
-        x: 617
-        y: 19
+        x: 709
+        y: 20
         width: 23
         height: 18
       alignment: 9
@@ -6029,7 +6029,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 628
-        y: 120
+        y: 121
         width: 22
         height: 26
       alignment: 9
@@ -6051,7 +6051,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 652
-        y: 120
+        y: 121
         width: 22
         height: 26
       alignment: 9
@@ -6072,8 +6072,8 @@ TextureImporter:
       name: cloth_cloak_spear_ready_2
       rect:
         serializedVersion: 2
-        x: 660
-        y: 65
+        x: 705
+        y: 66
         width: 18
         height: 25
       alignment: 9
@@ -6095,7 +6095,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 522
-        y: 150
+        y: 151
         width: 22
         height: 27
       alignment: 9
@@ -6117,7 +6117,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 144
-        y: 92
+        y: 93
         width: 12
         height: 26
       alignment: 9
@@ -6139,7 +6139,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 158
-        y: 92
+        y: 93
         width: 12
         height: 26
       alignment: 9
@@ -6161,7 +6161,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 546
-        y: 150
+        y: 151
         width: 22
         height: 27
       alignment: 9
@@ -6183,7 +6183,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 405
-        y: 120
+        y: 121
         width: 23
         height: 26
       alignment: 9
@@ -6205,7 +6205,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 430
-        y: 120
+        y: 121
         width: 23
         height: 26
       alignment: 9
@@ -6226,8 +6226,8 @@ TextureImporter:
       name: cloth_cloak_spear_die_0
       rect:
         serializedVersion: 2
-        x: 151
-        y: 39
+        x: 201
+        y: 40
         width: 19
         height: 24
       alignment: 9
@@ -6248,8 +6248,8 @@ TextureImporter:
       name: cloth_cloak_spear_attack_0
       rect:
         serializedVersion: 2
-        x: 994
-        y: 20
+        x: 65
+        y: 0
         width: 18
         height: 17
       alignment: 9
@@ -6270,8 +6270,8 @@ TextureImporter:
       name: cloth_cloak_spear_attack_1
       rect:
         serializedVersion: 2
-        x: 207
-        y: 0
+        x: 318
+        y: 1
         width: 17
         height: 16
       alignment: 9
@@ -6293,7 +6293,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 746
-        y: 120
+        y: 121
         width: 21
         height: 26
       alignment: 9
@@ -6315,7 +6315,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 769
-        y: 120
+        y: 121
         width: 21
         height: 26
       alignment: 9
@@ -6336,8 +6336,8 @@ TextureImporter:
       name: cloth_cloak_spear_attack_4
       rect:
         serializedVersion: 2
-        x: 359
-        y: 65
+        x: 384
+        y: 66
         width: 19
         height: 25
       alignment: 9
@@ -6358,8 +6358,8 @@ TextureImporter:
       name: cloth_cloak_spear_thrust_0
       rect:
         serializedVersion: 2
-        x: 680
-        y: 65
+        x: 725
+        y: 66
         width: 18
         height: 25
       alignment: 9
@@ -6380,8 +6380,8 @@ TextureImporter:
       name: cloth_cloak_spear_thrust_1
       rect:
         serializedVersion: 2
-        x: 597
-        y: 43
+        x: 666
+        y: 44
         width: 17
         height: 20
       alignment: 9
@@ -6402,8 +6402,8 @@ TextureImporter:
       name: cloth_cloak_spear_thrust_2
       rect:
         serializedVersion: 2
-        x: 616
-        y: 43
+        x: 685
+        y: 44
         width: 17
         height: 20
       alignment: 9
@@ -6424,8 +6424,8 @@ TextureImporter:
       name: cloth_cloak_spear_thrust_3
       rect:
         serializedVersion: 2
-        x: 0
-        y: 39
+        x: 50
+        y: 40
         width: 21
         height: 24
       alignment: 9
@@ -6446,8 +6446,8 @@ TextureImporter:
       name: cloth_cloak_spear_thrust_4
       rect:
         serializedVersion: 2
-        x: 814
-        y: 66
+        x: 859
+        y: 67
         width: 24
         height: 24
       alignment: 9
@@ -6468,8 +6468,8 @@ TextureImporter:
       name: cloth_cloak_spear_thrust_5
       rect:
         serializedVersion: 2
-        x: 980
-        y: 93
+        x: 0
+        y: 66
         width: 23
         height: 25
       alignment: 9
@@ -6490,8 +6490,8 @@ TextureImporter:
       name: cloth_cloak_spear_shout_0
       rect:
         serializedVersion: 2
-        x: 700
-        y: 65
+        x: 745
+        y: 66
         width: 18
         height: 25
       alignment: 9
@@ -6513,7 +6513,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 570
-        y: 150
+        y: 151
         width: 18
         height: 27
       alignment: 9
@@ -6535,7 +6535,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 455
-        y: 120
+        y: 121
         width: 23
         height: 26
       alignment: 9
@@ -6557,7 +6557,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 350
-        y: 150
+        y: 151
         width: 23
         height: 27
       alignment: 9
@@ -6579,7 +6579,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 375
-        y: 150
+        y: 151
         width: 23
         height: 27
       alignment: 9
@@ -6600,8 +6600,8 @@ TextureImporter:
       name: cloth_cloak_spear_shield_idle_2
       rect:
         serializedVersion: 2
-        x: 642
-        y: 19
+        x: 734
+        y: 20
         width: 23
         height: 18
       alignment: 9
@@ -6622,8 +6622,8 @@ TextureImporter:
       name: cloth_cloak_spear_shield_attack_0
       rect:
         serializedVersion: 2
-        x: 667
-        y: 19
+        x: 759
+        y: 20
         width: 23
         height: 18
       alignment: 9
@@ -6644,8 +6644,8 @@ TextureImporter:
       name: cloth_cloak_spear_shield_attack_1
       rect:
         serializedVersion: 2
-        x: 52
-        y: 0
+        x: 163
+        y: 1
         width: 24
         height: 16
       alignment: 9
@@ -6667,7 +6667,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 721
-        y: 151
+        y: 152
         width: 26
         height: 26
       alignment: 9
@@ -6689,7 +6689,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 443
-        y: 93
+        y: 94
         width: 25
         height: 25
       alignment: 9
@@ -6711,7 +6711,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 52
-        y: 120
+        y: 121
         width: 24
         height: 26
       alignment: 9
@@ -6732,8 +6732,8 @@ TextureImporter:
       name: cloth_cloak_spear_shield_bash_0
       rect:
         serializedVersion: 2
-        x: 929
-        y: 20
+        x: 0
+        y: 0
         width: 23
         height: 17
       alignment: 9
@@ -6754,8 +6754,8 @@ TextureImporter:
       name: cloth_cloak_spear_shield_bash_1
       rect:
         serializedVersion: 2
-        x: 266
-        y: 40
+        x: 316
+        y: 41
         width: 24
         height: 23
       alignment: 9
@@ -6777,7 +6777,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 148
+        y: 149
         width: 16
         height: 29
       alignment: 9
@@ -6799,7 +6799,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 44
-        y: 148
+        y: 149
         width: 11
         height: 29
       alignment: 9
@@ -6821,7 +6821,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 878
-        y: 120
+        y: 121
         width: 19
         height: 26
       alignment: 9
@@ -6842,8 +6842,8 @@ TextureImporter:
       name: cloth_cloak_spear_shield_thrust_0
       rect:
         serializedVersion: 2
-        x: 182
-        y: 0
+        x: 293
+        y: 1
         width: 23
         height: 16
       alignment: 9
@@ -6864,8 +6864,8 @@ TextureImporter:
       name: cloth_cloak_spear_shield_thrust_1
       rect:
         serializedVersion: 2
-        x: 78
-        y: 0
+        x: 189
+        y: 1
         width: 24
         height: 16
       alignment: 9
@@ -6886,8 +6886,8 @@ TextureImporter:
       name: cloth_cloak_spear_shield_thrust_2
       rect:
         serializedVersion: 2
-        x: 825
-        y: 20
+        x: 917
+        y: 21
         width: 25
         height: 17
       alignment: 9
@@ -6908,8 +6908,8 @@ TextureImporter:
       name: cloth_cloak_spear_shield_thrust_3
       rect:
         serializedVersion: 2
-        x: 239
-        y: 40
+        x: 289
+        y: 41
         width: 25
         height: 23
       alignment: 9
@@ -6930,8 +6930,8 @@ TextureImporter:
       name: cloth_cloak_spear_shield_thrust_4
       rect:
         serializedVersion: 2
-        x: 662
-        y: 44
+        x: 731
+        y: 45
         width: 25
         height: 19
       alignment: 9
@@ -6953,7 +6953,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 480
-        y: 120
+        y: 121
         width: 23
         height: 26
       alignment: 9
@@ -6975,7 +6975,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 470
-        y: 93
+        y: 94
         width: 25
         height: 25
       alignment: 9
@@ -6996,8 +6996,8 @@ TextureImporter:
       name: cloth_cloak_spear_shield_sweep_1
       rect:
         serializedVersion: 2
-        x: 689
-        y: 44
+        x: 758
+        y: 45
         width: 25
         height: 19
       alignment: 9
@@ -7018,8 +7018,8 @@ TextureImporter:
       name: cloth_cloak_spear_shield_sweep_2
       rect:
         serializedVersion: 2
-        x: 742
-        y: 44
+        x: 811
+        y: 45
         width: 24
         height: 19
       alignment: 9
@@ -7040,8 +7040,8 @@ TextureImporter:
       name: cloth_cloak_spear_shield_sweep_3
       rect:
         serializedVersion: 2
-        x: 361
-        y: 19
+        x: 453
+        y: 20
         width: 25
         height: 18
       alignment: 9
@@ -7063,7 +7063,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 497
-        y: 93
+        y: 94
         width: 25
         height: 25
       alignment: 9
@@ -7085,7 +7085,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 857
-        y: 151
+        y: 152
         width: 25
         height: 26
       alignment: 9
@@ -7107,7 +7107,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 78
-        y: 120
+        y: 121
         width: 24
         height: 26
       alignment: 9
@@ -7129,7 +7129,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 654
-        y: 93
+        y: 94
         width: 24
         height: 25
       alignment: 9
@@ -7150,8 +7150,8 @@ TextureImporter:
       name: cloth_cloak_spear_shield_block_1
       rect:
         serializedVersion: 2
-        x: 104
-        y: 0
+        x: 215
+        y: 1
         width: 24
         height: 16
       alignment: 9
@@ -7172,8 +7172,8 @@ TextureImporter:
       name: cloth_cloak_spear_shield_block_2
       rect:
         serializedVersion: 2
-        x: 0
-        y: 65
+        x: 25
+        y: 66
         width: 23
         height: 25
       alignment: 9
@@ -7186,6 +7186,116 @@ TextureImporter:
       bones: []
       spriteID: 1c628f21acf3cc64483d0b3ffcc7d016
       internalID: -134043364
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_dual_block_0
+      rect:
+        serializedVersion: 2
+        x: 605
+        y: 66
+        width: 18
+        height: 25
+      alignment: 9
+      pivot: {x: 0.7777778, y: -0.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c443eae1fe4eded4099515c92b4f0069
+      internalID: -1361741079
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_dual_block_1
+      rect:
+        serializedVersion: 2
+        x: 417
+        y: 19
+        width: 16
+        height: 19
+      alignment: 9
+      pivot: {x: 0.875, y: -0.05263158}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 571d345bad8265a40ab2b3e40131e169
+      internalID: -1911537965
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_dual_block_2
+      rect:
+        serializedVersion: 2
+        x: 647
+        y: 44
+        width: 17
+        height: 20
+      alignment: 9
+      pivot: {x: 0.8235294, y: -0.05}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7aace49d243c93b4c99f5ec71002bb8e
+      internalID: -1019602012
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_dual_block_3
+      rect:
+        serializedVersion: 2
+        x: 137
+        y: 1
+        width: 24
+        height: 16
+      alignment: 9
+      pivot: {x: 0.625, y: -0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8cc12a5a40dc8f74d8bba41d25fd5b04
+      internalID: -2107907793
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_dual_block_4
+      rect:
+        serializedVersion: 2
+        x: 855
+        y: 94
+        width: 23
+        height: 25
+      alignment: 9
+      pivot: {x: 0.65217394, y: -0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bcc39fdcbe2c3b74abb263d3dc1bf559
+      internalID: 401857371
       vertices: []
       indices: 
       edges: []
@@ -7226,6 +7336,11 @@ TextureImporter:
       cloth_cloak_dual_attack_4: 1129974995
       cloth_cloak_dual_attack_5: 537495106
       cloth_cloak_dual_attack_6: 1540722386
+      cloth_cloak_dual_block_0: -1361741079
+      cloth_cloak_dual_block_1: -1911537965
+      cloth_cloak_dual_block_2: -1019602012
+      cloth_cloak_dual_block_3: -2107907793
+      cloth_cloak_dual_block_4: 401857371
       cloth_cloak_dual_die_0: -1483656756
       cloth_cloak_dual_double_0: -1872700881
       cloth_cloak_dual_double_1: 660548624

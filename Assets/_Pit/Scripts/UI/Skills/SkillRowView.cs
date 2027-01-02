@@ -10,7 +10,7 @@ using UnityEngine.UI;
 namespace Pit.UI.Skills
 {
     /// <summary>
-    /// One skill of the Learn list: a skill to learn, or a known skill's next level ("Whirlwind → level 3"), with what
+    /// One skill of the Learn list: a skill to learn, or a known skill's next level ("Crushing blow → level 3"), with what
     /// learning or raising it takes and the button (Learn or Raise); its slot doesn't drag. Its tooltip tells that level in full;
     /// over the button of one that can't be learned or raised, what is missing. It writes only what changed and decides
     /// nothing.

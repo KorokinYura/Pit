@@ -172,6 +172,21 @@ namespace Pit.Tests.Combat
             Assert.That(Check(sim, ref usability, hero, Bound), Is.EqualTo(SkillUseResult.None), "an axe, ready");
         }
 
+        /// <summary>The answer knows a pair from a single weapon of the same type (only a passive needs one; nobody uses it, but the question is the same).</summary>
+        [Test]
+        public void Check_NeedsPair_AWeaponInEachHand()
+        {
+            using var sim = new SimTestWorld(decisions: false);
+            var hero = Solo(sim);
+            var usability = Usability(sim);
+
+            sim.Equip(hero, "rusty_sword", default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand));
+            Assert.That(Check(sim, ref usability, hero, TestContent.Parry), Is.EqualTo(SkillUseResult.RequirementsNotMet), "one sword");
+
+            sim.Equip(hero, "rusty_sword", default(EquipmentLayout).SlotOf(EquipmentSlotKind.OffHand));
+            Assert.That(Check(sim, ref usability, hero, TestContent.Parry), Is.EqualTo(SkillUseResult.None), "two");
+        }
+
         /// <summary>One point short of the cost: refused, by the check alone and by the swing start.</summary>
         [Test]
         public void Check_ManaBelowCost_NoMana()

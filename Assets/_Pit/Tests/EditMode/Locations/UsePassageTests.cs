@@ -108,6 +108,8 @@ namespace Pit.Tests.Locations
             entities.SetComponentEnabled<Push>(hero, true);
             entities.SetComponentData(hero, new ActionIntent { SkillId = new ContentId("battle_cry"), Target = rat });
             entities.SetComponentEnabled<ActionIntent>(hero, true);
+            entities.SetComponentData(hero, new Counter { Target = rat, StartTick = sim.CurrentTick + 100 });
+            entities.SetComponentEnabled<Counter>(hero, true);
             sim.OrderMove(hero, new float2(8.5f, 8.5f));
             entities.GetBuffer<PathWaypoint>(hero).Add(default);
             entities.SetComponentData(hero, new ManualOrder { Kind = ManualOrderKind.Attack, Target = rat, UseSkillId = new ContentId("battle_cry"), AutoTarget = rat, IsHoldingPlace = true });
@@ -125,6 +127,7 @@ namespace Pit.Tests.Locations
                 (entities.IsComponentEnabled<Charge>(hero), "charge"),
                 (entities.IsComponentEnabled<Push>(hero), "push"),
                 (entities.IsComponentEnabled<ActionIntent>(hero), "action"),
+                (entities.IsComponentEnabled<Counter>(hero), "counter"),
                 (entities.IsComponentEnabled<MoveIntent>(hero), "walk"),
             })
             {

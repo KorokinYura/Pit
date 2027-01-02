@@ -69,6 +69,21 @@ namespace Pit.Tests.Presentation
             Assert.That(_numbers.ActiveCount, Is.Zero);
         }
 
+        /// <summary>As the word of a block, though no number stands beside it.</summary>
+        [Test]
+        public void DamageNumbersOff_NoParryEither()
+        {
+            _sim.RequestDamage(_hero, 0, isParried: true);
+            _sim.Tick();
+            Draw();
+            Assert.That(Texts(), Is.EqualTo(new[] { "Parry" }), "precondition: shown");
+
+            _settings.ShowDamageNumbers = false;
+            Draw(0.01f);
+
+            Assert.That(_numbers.ActiveCount, Is.Zero);
+        }
+
         [Test]
         public void HealNumbersOff_HealShowsNoNumber_DamageStillShown()
         {

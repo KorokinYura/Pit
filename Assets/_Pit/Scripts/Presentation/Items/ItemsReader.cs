@@ -109,7 +109,7 @@ namespace Pit.Presentation.Items
             bool isOffHandEmpty = items.Equipment[default(EquipmentLayout).SlotOf(EquipmentSlotKind.OffHand)].Id.IsNone;
             var rights = fit.RightsOf(ref blob, _entityManager.GetBuffer<KnownSkill>(_character, true));
             bool isOffHandBlocked = isOffHandEmpty && mainHandItem >= 0
-                && !fit.AreHandsValid(blob.Items[mainHandItem].Equipment, blob.Items[mainHandItem].Weapon, EquipmentType.Shield, rights);
+                && !fit.AreHandsValid(blob.Items[mainHandItem].Weapon, WeaponType.Shield, rights);
             return items.SetHands(rights, isOffHandBlocked);
         }
 

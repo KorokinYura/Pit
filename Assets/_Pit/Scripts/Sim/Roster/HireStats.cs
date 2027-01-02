@@ -23,7 +23,7 @@ namespace Pit.Sim.Roster
 
             // Fresh gear has no enhancement, and a passive a class starts with has no modifiers (the content builder refuses one).
             var modifiers = new NativeList<StatModifier>(Allocator.Temp);
-            var weapons = default(PermanentStats).Collect(equipment, default, default, ref content, modifiers);
+            var weapons = default(PermanentStats).Collect(equipment, default, default, ref content, modifiers, out _);
             var baseStats = leveling.CalculateBaseStats(characterClass.BaseStats, characterClass.GrowthPerLevel, 1);
             Final = rules.CalculateFinalStats(baseStats, characterClass.CharacterStats, weapons, 1, modifiers.AsArray());
             BaseStats = rules.CalculateCharacterStats(characterClass.CharacterStats, modifiers.AsArray());

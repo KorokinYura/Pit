@@ -489,7 +489,7 @@ TextureImporter:
       name: hair_cropped_one_handed_spin_0
       rect:
         serializedVersion: 2
-        x: 122
+        x: 147
         y: 2
         width: 23
         height: 13
@@ -599,7 +599,7 @@ TextureImporter:
       name: hair_cropped_one_handed_spin_5
       rect:
         serializedVersion: 2
-        x: 147
+        x: 172
         y: 2
         width: 23
         height: 13
@@ -819,7 +819,7 @@ TextureImporter:
       name: hair_cropped_two_handed_attack_1
       rect:
         serializedVersion: 2
-        x: 731
+        x: 781
         y: 25
         width: 23
         height: 15
@@ -841,7 +841,7 @@ TextureImporter:
       name: hair_cropped_two_handed_heavy_1
       rect:
         serializedVersion: 2
-        x: 100
+        x: 125
         y: 0
         width: 20
         height: 15
@@ -863,7 +863,7 @@ TextureImporter:
       name: hair_cropped_two_handed_heavy_2
       rect:
         serializedVersion: 2
-        x: 756
+        x: 806
         y: 25
         width: 23
         height: 15
@@ -885,7 +885,7 @@ TextureImporter:
       name: hair_cropped_two_handed_double_1
       rect:
         serializedVersion: 2
-        x: 781
+        x: 831
         y: 25
         width: 23
         height: 15
@@ -907,7 +907,7 @@ TextureImporter:
       name: hair_cropped_two_handed_double_3
       rect:
         serializedVersion: 2
-        x: 806
+        x: 856
         y: 25
         width: 23
         height: 15
@@ -929,7 +929,7 @@ TextureImporter:
       name: hair_cropped_two_handed_double_4
       rect:
         serializedVersion: 2
-        x: 831
+        x: 881
         y: 25
         width: 23
         height: 15
@@ -951,7 +951,7 @@ TextureImporter:
       name: hair_cropped_two_handed_double_5
       rect:
         serializedVersion: 2
-        x: 856
+        x: 906
         y: 25
         width: 23
         height: 15
@@ -973,7 +973,7 @@ TextureImporter:
       name: hair_cropped_two_handed_double_7
       rect:
         serializedVersion: 2
-        x: 881
+        x: 931
         y: 25
         width: 23
         height: 15
@@ -995,7 +995,7 @@ TextureImporter:
       name: hair_cropped_two_handed_double_10
       rect:
         serializedVersion: 2
-        x: 906
+        x: 956
         y: 25
         width: 23
         height: 15
@@ -1017,7 +1017,7 @@ TextureImporter:
       name: hair_cropped_bow_power_shot_1
       rect:
         serializedVersion: 2
-        x: 25
+        x: 50
         y: 0
         width: 23
         height: 15
@@ -1039,7 +1039,7 @@ TextureImporter:
       name: hair_cropped_bow_power_shot_2
       rect:
         serializedVersion: 2
-        x: 50
+        x: 75
         y: 0
         width: 23
         height: 15
@@ -1061,7 +1061,7 @@ TextureImporter:
       name: hair_cropped_bow_power_shot_3
       rect:
         serializedVersion: 2
-        x: 75
+        x: 100
         y: 0
         width: 23
         height: 15
@@ -1215,7 +1215,7 @@ TextureImporter:
       name: hair_cropped_spear_attack_2
       rect:
         serializedVersion: 2
-        x: 931
+        x: 981
         y: 25
         width: 23
         height: 15
@@ -1234,33 +1234,11 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: hair_cropped_spear_thrust_1
-      rect:
-        serializedVersion: 2
-        x: 956
-        y: 25
-        width: 23
-        height: 15
-      alignment: 9
-      pivot: {x: 0.65217394, y: -2.0666666}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: c47f45ad9fe05474e8dee218f4b1b25c
-      internalID: -917235732
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: hair_cropped_spear_thrust_2
       rect:
         serializedVersion: 2
-        x: 981
-        y: 25
+        x: 0
+        y: 0
         width: 23
         height: 15
       alignment: 9
@@ -1281,7 +1259,7 @@ TextureImporter:
       name: hair_cropped_spear_thrust_3
       rect:
         serializedVersion: 2
-        x: 0
+        x: 25
         y: 0
         width: 23
         height: 15
@@ -1295,6 +1273,50 @@ TextureImporter:
       bones: []
       spriteID: d0ef4711fa80af445a5dd116ea748137
       internalID: 1559971393
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_cropped_dual_block_0
+      rect:
+        serializedVersion: 2
+        x: 731
+        y: 25
+        width: 23
+        height: 15
+      alignment: 9
+      pivot: {x: 0.4347826, y: -2.1333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1b939cf36478eb040a78bcd544fdedd5
+      internalID: 648555159
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_cropped_dual_block_1
+      rect:
+        serializedVersion: 2
+        x: 756
+        y: 25
+        width: 23
+        height: 15
+      alignment: 9
+      pivot: {x: 0.65217394, y: -2.0666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f6bb905d8c76ea64293164923f78c15e
+      internalID: -227172182
       vertices: []
       indices: 
       edges: []
@@ -1317,6 +1339,8 @@ TextureImporter:
       hair_cropped_bow_power_shot_2: -715969677
       hair_cropped_bow_power_shot_3: 261653141
       hair_cropped_dual_attack_4: 351736777
+      hair_cropped_dual_block_0: 648555159
+      hair_cropped_dual_block_1: -227172182
       hair_cropped_dual_heavy_0: 293657075
       hair_cropped_dual_heavy_1: -933672104
       hair_cropped_dual_heavy_2: -1539610559
@@ -1349,7 +1373,6 @@ TextureImporter:
       hair_cropped_one_handed_spin_4: 1797197618
       hair_cropped_one_handed_spin_5: 102717849
       hair_cropped_spear_attack_2: -475255943
-      hair_cropped_spear_thrust_1: -917235732
       hair_cropped_spear_thrust_2: 1831197360
       hair_cropped_spear_thrust_3: 1559971393
       hair_cropped_two_handed_attack_1: -622015657

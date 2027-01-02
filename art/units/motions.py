@@ -237,6 +237,12 @@ def _block(name, i):
     return replace(READY[name], off_hand=off_hand, yaw=yaw, lean=lean, bob=bob)
 
 
+# The block of two swords, a parry: crossed before the chest they catch the blow, give way a little, then fling it aside.
+_PARRY = [_lunge(.5, main_hand=(24, 14.6, 4), main_way=(-18, 0), off_hand=(9, 22.6, 14), off_way=(64, 0), yaw=46, lean=1, bob=-1),
+          _lunge(-.1, main_hand=(22, 14.6, 4), main_way=(-26, 0), off_hand=(6, 23, 14), off_way=(58, 0), yaw=50, lean=-2.4, bob=-2),
+          _lunge(.3, main_hand=(23.6, 16.8, 4), main_way=(-12, 0), off_hand=(8.4, 24.6, 14), off_way=(58, 0), yaw=46, lean=-.6, bob=-1),
+          _lunge(1, main_hand=(22.6, 24, 0), main_way=(58, 4), off_hand=(-10, 22, 9), off_way=(-52, 10), yaw=22, lean=2, bob=-.6),
+          _lunge(.4, main_hand=(17.4, 17.4, 1), main_way=(48, 6), off_hand=(-9, 16.4, 10.6), off_way=(-50, 8), yaw=27, lean=.6)]
 _SHOT = [_lunge(.4, main_hand=(18.6, 20, 1), off_hand=(4, 19.6, 10), draw=.35, yaw=26),
          _lunge(.7, main_hand=(23, 23, 0), off_hand=(-1.4, 23.4, 10), draw=1, yaw=14, lean=-.6),
          _lunge(.7, main_hand=(23, 23, 0), off_hand=(-7.6, 24.8, 7), draw=0, yaw=14, lean=-1),
@@ -318,12 +324,13 @@ _STRIKES = {
     "bow": {"attack": (_SHOT, [2]), "power_shot": (_POWER_SHOT, [4])},
     "staff": {"attack": (_STAFF_SWING, [2]), "cast": (_STAFF_CAST, [WIND_UP])},
 }
-_SHIELDED = ("one_handed", "spear_shield")      # the sets a shield is held in: they have the clip of a block, which hits nobody
+# The clip of a block, which hits nobody: of the sets a shield is held in, and of two swords.
+_BLOCKS = {**{name: [_block(name, i) for i in range(len(_BLOCK_HANDS))] for name in ("one_handed", "spear_shield")}, "dual": _PARRY}
 _LOOPS = {"idle": (_idle, 4), "ready": (_ready, 4), "walk": (_walk, 6), "die": (_die, 4)}
 
 SETS = tuple(_STRIKES)
 CLIPS = {name: {**{clip: count for clip, (_, count) in _LOOPS.items()}, **{clip: len(poses) for clip, (poses, _) in _STRIKES[name].items()}, "shout": 5,
-                **({"block": len(_BLOCK_HANDS)} if name in _SHIELDED else {})} for name in SETS}
+                **({"block": len(_BLOCKS[name])} if name in _BLOCKS else {})} for name in SETS}
 HIT_FRAMES = {name: {**{clip: hits for clip, (_, hits) in _STRIKES[name].items()}, "shout": [2]} for name in SETS}
 
 
@@ -331,7 +338,7 @@ def pose(name, clip, i):
     if clip in _LOOPS:
         return _LOOPS[clip][0](name, i)
     if clip == "block":
-        return _block(name, i)
+        return _BLOCKS[name][i]
     return _shout(name)[i] if clip == "shout" else _STRIKES[name][clip][0][i]
 
 

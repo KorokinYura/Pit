@@ -11,7 +11,7 @@ namespace Pit.Presentation.Hits
     /// What a hit or a heal does to the drawn unit: it flashes (an enemy that is hit, a character that is hit and a healed
     /// unit each in their own color), and a standing enemy that is hit slides the way the hit drives it
     /// (<see cref="HitWays"/>) and back, farther for a crit. An enemy whose shield took a part of it doesn't flash: the
-    /// sparks (<see cref="HitEffects"/>) are in the white's place. Damage and healing over time and regeneration show nothing here. Of one
+    /// sparks (<see cref="HitEffects"/>) are in the white's place. A parried hit, damage and healing over time and regeneration show nothing here. Of one
     /// tick's events on a unit a hit wins over a heal and a crit over a plain hit; a new one starts the flash again and
     /// the recoil anew from where the unit is, but one that has no recoil of its own (a heal, a blow without a drawn attacker) lets the one playing finish.
     /// Drawing only: it moves the sprite layers and changes their material (<see cref="UnitViewFactory"/>). The state is on
@@ -75,7 +75,7 @@ namespace Pit.Presentation.Hits
             for (int i = 0; i < hits.Count; i++)
             {
                 var hit = hits[i];
-                if (hit.IsCritical != isCritical || hit.IsOverTime || !_units.TryGetDrawn(hit.Target, out var view))
+                if (hit.IsCritical != isCritical || hit.IsOverTime || hit.IsParried || !_units.TryGetDrawn(hit.Target, out var view))
                 {
                     continue;
                 }

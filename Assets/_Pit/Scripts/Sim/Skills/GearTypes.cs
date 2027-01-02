@@ -8,12 +8,14 @@ namespace Pit.Sim.Skills
     {
         /// <summary>The weapon types of both hands, or'ed (a shield counts as its type).</summary>
         public WeaponType Held;
+        /// <summary>A weapon in each hand; a shield is none.</summary>
+        public bool IsPair;
         /// <summary>The body armor's type; the other pieces' types don't count (Yura, 2026-12-20).</summary>
         public ArmorType Worn;
 
         public bool Equals(GearTypes other)
         {
-            return Held == other.Held && Worn == other.Worn;
+            return Held == other.Held && IsPair == other.IsPair && Worn == other.Worn;
         }
 
         public override bool Equals(object obj)
@@ -23,7 +25,7 @@ namespace Pit.Sim.Skills
 
         public override int GetHashCode()
         {
-            return ((int)Held * 397) ^ (int)Worn;
+            return ((((int)Held * 397) ^ (int)Worn) * 397) ^ (IsPair ? 1 : 0);
         }
     }
 }

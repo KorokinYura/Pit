@@ -434,6 +434,16 @@ MonoBehaviour:
       - {fileID: 1268181563, guid: 0ea25f88a4944854594696b23e47e05f, type: 3}
       - {fileID: 871496884, guid: 0ea25f88a4944854594696b23e47e05f, type: 3}
       FramesPerSecond: 20
+    ParrySparks:
+      Frames:
+      - {fileID: -136839483, guid: ace791844655a554eabd95df9d1b505f, type: 3}
+      - {fileID: 1329600573, guid: ace791844655a554eabd95df9d1b505f, type: 3}
+      - {fileID: 1429521489, guid: ace791844655a554eabd95df9d1b505f, type: 3}
+      - {fileID: -939829646, guid: ace791844655a554eabd95df9d1b505f, type: 3}
+      - {fileID: 1485980888, guid: ace791844655a554eabd95df9d1b505f, type: 3}
+      - {fileID: -955644323, guid: ace791844655a554eabd95df9d1b505f, type: 3}
+      - {fileID: -284702953, guid: ace791844655a554eabd95df9d1b505f, type: 3}
+      FramesPerSecond: 20
     Blood:
     - Frames:
       - {fileID: 8334123398011934775, guid: 4b2597731600e1448a98a5e7abf17f68, type: 3}

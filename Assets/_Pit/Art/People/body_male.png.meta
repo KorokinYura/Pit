@@ -687,7 +687,7 @@ TextureImporter:
       name: body_male_one_handed_idle_2
       rect:
         serializedVersion: 2
-        x: 245
+        x: 385
         y: 257
         width: 32
         height: 50
@@ -709,7 +709,7 @@ TextureImporter:
       name: body_male_one_handed_ready_0
       rect:
         serializedVersion: 2
-        x: 578
+        x: 726
         y: 309
         width: 33
         height: 50
@@ -731,7 +731,7 @@ TextureImporter:
       name: body_male_one_handed_ready_1
       rect:
         serializedVersion: 2
-        x: 613
+        x: 761
         y: 309
         width: 33
         height: 50
@@ -753,7 +753,7 @@ TextureImporter:
       name: body_male_one_handed_ready_2
       rect:
         serializedVersion: 2
-        x: 505
+        x: 608
         y: 102
         width: 33
         height: 49
@@ -775,7 +775,7 @@ TextureImporter:
       name: body_male_one_handed_walk_0
       rect:
         serializedVersion: 2
-        x: 648
+        x: 796
         y: 309
         width: 33
         height: 50
@@ -797,7 +797,7 @@ TextureImporter:
       name: body_male_one_handed_walk_1
       rect:
         serializedVersion: 2
-        x: 74
+        x: 222
         y: 309
         width: 34
         height: 50
@@ -863,7 +863,7 @@ TextureImporter:
       name: body_male_one_handed_walk_4
       rect:
         serializedVersion: 2
-        x: 885
+        x: 988
         y: 102
         width: 30
         height: 49
@@ -885,7 +885,7 @@ TextureImporter:
       name: body_male_one_handed_walk_5
       rect:
         serializedVersion: 2
-        x: 844
+        x: 984
         y: 257
         width: 30
         height: 50
@@ -907,7 +907,7 @@ TextureImporter:
       name: body_male_one_handed_die_0
       rect:
         serializedVersion: 2
-        x: 211
+        x: 329
         y: 0
         width: 31
         height: 48
@@ -929,7 +929,7 @@ TextureImporter:
       name: body_male_one_handed_die_1
       rect:
         serializedVersion: 2
-        x: 643
+        x: 761
         y: 3
         width: 44
         height: 45
@@ -951,7 +951,7 @@ TextureImporter:
       name: body_male_one_handed_die_2
       rect:
         serializedVersion: 2
-        x: 689
+        x: 807
         y: 16
         width: 51
         height: 32
@@ -973,7 +973,7 @@ TextureImporter:
       name: body_male_one_handed_die_3
       rect:
         serializedVersion: 2
-        x: 742
+        x: 860
         y: 17
         width: 51
         height: 31
@@ -995,7 +995,7 @@ TextureImporter:
       name: body_male_one_handed_attack_0
       rect:
         serializedVersion: 2
-        x: 110
+        x: 258
         y: 309
         width: 34
         height: 50
@@ -1017,7 +1017,7 @@ TextureImporter:
       name: body_male_one_handed_attack_1
       rect:
         serializedVersion: 2
-        x: 683
+        x: 831
         y: 309
         width: 33
         height: 50
@@ -1061,7 +1061,7 @@ TextureImporter:
       name: body_male_one_handed_attack_3
       rect:
         serializedVersion: 2
-        x: 427
+        x: 470
         y: 361
         width: 39
         height: 50
@@ -1083,7 +1083,7 @@ TextureImporter:
       name: body_male_one_handed_attack_4
       rect:
         serializedVersion: 2
-        x: 146
+        x: 294
         y: 309
         width: 34
         height: 50
@@ -1105,7 +1105,7 @@ TextureImporter:
       name: body_male_one_handed_cast_0
       rect:
         serializedVersion: 2
-        x: 126
+        x: 222
         y: 50
         width: 28
         height: 49
@@ -1127,7 +1127,7 @@ TextureImporter:
       name: body_male_one_handed_cast_1
       rect:
         serializedVersion: 2
-        x: 156
+        x: 252
         y: 50
         width: 28
         height: 49
@@ -1149,7 +1149,7 @@ TextureImporter:
       name: body_male_one_handed_cast_2
       rect:
         serializedVersion: 2
-        x: 186
+        x: 282
         y: 50
         width: 28
         height: 49
@@ -1171,7 +1171,7 @@ TextureImporter:
       name: body_male_one_handed_cast_3
       rect:
         serializedVersion: 2
-        x: 216
+        x: 312
         y: 50
         width: 28
         height: 49
@@ -1193,7 +1193,7 @@ TextureImporter:
       name: body_male_one_handed_cast_4
       rect:
         serializedVersion: 2
-        x: 64
+        x: 160
         y: 50
         width: 29
         height: 49
@@ -1215,7 +1215,7 @@ TextureImporter:
       name: body_male_one_handed_cast_5
       rect:
         serializedVersion: 2
-        x: 224
+        x: 352
         y: 205
         width: 29
         height: 50
@@ -1237,7 +1237,7 @@ TextureImporter:
       name: body_male_one_handed_sweep_0
       rect:
         serializedVersion: 2
-        x: 415
+        x: 555
         y: 257
         width: 31
         height: 50
@@ -1259,8 +1259,8 @@ TextureImporter:
       name: body_male_one_handed_sweep_1
       rect:
         serializedVersion: 2
-        x: 876
-        y: 257
+        x: 0
+        y: 205
         width: 30
         height: 50
       alignment: 9
@@ -1303,7 +1303,7 @@ TextureImporter:
       name: body_male_one_handed_sweep_3
       rect:
         serializedVersion: 2
-        x: 448
+        x: 588
         y: 257
         width: 31
         height: 50
@@ -1325,7 +1325,7 @@ TextureImporter:
       name: body_male_one_handed_sweep_4
       rect:
         serializedVersion: 2
-        x: 822
+        x: 984
         y: 361
         width: 35
         height: 50
@@ -1391,7 +1391,7 @@ TextureImporter:
       name: body_male_one_handed_sweep_7
       rect:
         serializedVersion: 2
-        x: 718
+        x: 866
         y: 309
         width: 33
         height: 50
@@ -1413,8 +1413,8 @@ TextureImporter:
       name: body_male_one_handed_spin_0
       rect:
         serializedVersion: 2
-        x: 969
-        y: 51
+        x: 80
+        y: 0
         width: 36
         height: 48
       alignment: 9
@@ -1435,8 +1435,8 @@ TextureImporter:
       name: body_male_one_handed_spin_1
       rect:
         serializedVersion: 2
-        x: 908
-        y: 257
+        x: 32
+        y: 205
         width: 30
         height: 50
       alignment: 9
@@ -1457,8 +1457,8 @@ TextureImporter:
       name: body_male_one_handed_spin_2
       rect:
         serializedVersion: 2
-        x: 940
-        y: 257
+        x: 64
+        y: 205
         width: 30
         height: 50
       alignment: 9
@@ -1523,7 +1523,7 @@ TextureImporter:
       name: body_male_one_handed_spin_5
       rect:
         serializedVersion: 2
-        x: 154
+        x: 257
         y: 102
         width: 39
         height: 49
@@ -1567,7 +1567,7 @@ TextureImporter:
       name: body_male_one_handed_heavy_0
       rect:
         serializedVersion: 2
-        x: 432
+        x: 535
         y: 102
         width: 35
         height: 49
@@ -1633,7 +1633,7 @@ TextureImporter:
       name: body_male_one_handed_heavy_3
       rect:
         serializedVersion: 2
-        x: 25
+        x: 128
         y: 102
         width: 42
         height: 49
@@ -1655,7 +1655,7 @@ TextureImporter:
       name: body_male_one_handed_heavy_4
       rect:
         serializedVersion: 2
-        x: 394
+        x: 512
         y: 1
         width: 42
         height: 47
@@ -1677,7 +1677,7 @@ TextureImporter:
       name: body_male_one_handed_heavy_5
       rect:
         serializedVersion: 2
-        x: 182
+        x: 330
         y: 309
         width: 34
         height: 50
@@ -1699,8 +1699,8 @@ TextureImporter:
       name: body_male_one_handed_double_4
       rect:
         serializedVersion: 2
-        x: 972
-        y: 257
+        x: 96
+        y: 205
         width: 30
         height: 50
       alignment: 9
@@ -1743,7 +1743,7 @@ TextureImporter:
       name: body_male_one_handed_double_6
       rect:
         serializedVersion: 2
-        x: 631
+        x: 755
         y: 361
         width: 37
         height: 50
@@ -1765,7 +1765,7 @@ TextureImporter:
       name: body_male_one_handed_double_7
       rect:
         serializedVersion: 2
-        x: 753
+        x: 901
         y: 309
         width: 33
         height: 50
@@ -1787,7 +1787,7 @@ TextureImporter:
       name: body_male_one_handed_shout_0
       rect:
         serializedVersion: 2
-        x: 540
+        x: 643
         y: 102
         width: 33
         height: 49
@@ -1809,8 +1809,8 @@ TextureImporter:
       name: body_male_one_handed_shout_1
       rect:
         serializedVersion: 2
-        x: 859
-        y: 361
+        x: 0
+        y: 309
         width: 35
         height: 50
       alignment: 9
@@ -1875,8 +1875,8 @@ TextureImporter:
       name: body_male_one_handed_shout_4
       rect:
         serializedVersion: 2
-        x: 896
-        y: 361
+        x: 37
+        y: 309
         width: 35
         height: 50
       alignment: 9
@@ -1941,7 +1941,7 @@ TextureImporter:
       name: body_male_dual_idle_2
       rect:
         serializedVersion: 2
-        x: 279
+        x: 419
         y: 257
         width: 32
         height: 50
@@ -1963,7 +1963,7 @@ TextureImporter:
       name: body_male_dual_ready_0
       rect:
         serializedVersion: 2
-        x: 788
+        x: 936
         y: 309
         width: 33
         height: 50
@@ -1985,7 +1985,7 @@ TextureImporter:
       name: body_male_dual_ready_1
       rect:
         serializedVersion: 2
-        x: 823
+        x: 971
         y: 309
         width: 33
         height: 50
@@ -2007,7 +2007,7 @@ TextureImporter:
       name: body_male_dual_ready_2
       rect:
         serializedVersion: 2
-        x: 575
+        x: 678
         y: 102
         width: 33
         height: 49
@@ -2029,8 +2029,8 @@ TextureImporter:
       name: body_male_dual_walk_0
       rect:
         serializedVersion: 2
-        x: 858
-        y: 309
+        x: 0
+        y: 257
         width: 33
         height: 50
       alignment: 9
@@ -2051,7 +2051,7 @@ TextureImporter:
       name: body_male_dual_walk_1
       rect:
         serializedVersion: 2
-        x: 218
+        x: 366
         y: 309
         width: 34
         height: 50
@@ -2117,8 +2117,8 @@ TextureImporter:
       name: body_male_dual_walk_4
       rect:
         serializedVersion: 2
-        x: 949
-        y: 102
+        x: 32
+        y: 50
         width: 30
         height: 49
       alignment: 9
@@ -2139,7 +2139,7 @@ TextureImporter:
       name: body_male_dual_walk_5
       rect:
         serializedVersion: 2
-        x: 0
+        x: 128
         y: 205
         width: 30
         height: 50
@@ -2161,7 +2161,7 @@ TextureImporter:
       name: body_male_dual_die_0
       rect:
         serializedVersion: 2
-        x: 75
+        x: 193
         y: 0
         width: 32
         height: 48
@@ -2183,7 +2183,7 @@ TextureImporter:
       name: body_male_dual_attack_0
       rect:
         serializedVersion: 2
-        x: 254
+        x: 402
         y: 309
         width: 34
         height: 50
@@ -2337,7 +2337,7 @@ TextureImporter:
       name: body_male_dual_spin_0
       rect:
         serializedVersion: 2
-        x: 38
+        x: 156
         y: 0
         width: 35
         height: 48
@@ -2381,7 +2381,7 @@ TextureImporter:
       name: body_male_dual_spin_2
       rect:
         serializedVersion: 2
-        x: 503
+        x: 631
         y: 205
         width: 29
         height: 50
@@ -2447,7 +2447,7 @@ TextureImporter:
       name: body_male_dual_spin_5
       rect:
         serializedVersion: 2
-        x: 316
+        x: 419
         y: 102
         width: 37
         height: 49
@@ -2491,7 +2491,7 @@ TextureImporter:
       name: body_male_dual_heavy_0
       rect:
         serializedVersion: 2
-        x: 355
+        x: 458
         y: 102
         width: 37
         height: 49
@@ -2557,7 +2557,7 @@ TextureImporter:
       name: body_male_dual_heavy_3
       rect:
         serializedVersion: 2
-        x: 301
+        x: 344
         y: 361
         width: 40
         height: 50
@@ -2579,7 +2579,7 @@ TextureImporter:
       name: body_male_dual_heavy_4
       rect:
         serializedVersion: 2
-        x: 195
+        x: 298
         y: 102
         width: 39
         height: 49
@@ -2601,7 +2601,7 @@ TextureImporter:
       name: body_male_dual_heavy_5
       rect:
         serializedVersion: 2
-        x: 32
+        x: 160
         y: 205
         width: 30
         height: 50
@@ -2623,7 +2623,7 @@ TextureImporter:
       name: body_male_dual_shout_0
       rect:
         serializedVersion: 2
-        x: 610
+        x: 713
         y: 102
         width: 33
         height: 49
@@ -2645,7 +2645,7 @@ TextureImporter:
       name: body_male_dual_shout_1
       rect:
         serializedVersion: 2
-        x: 290
+        x: 438
         y: 309
         width: 34
         height: 50
@@ -2711,8 +2711,8 @@ TextureImporter:
       name: body_male_dual_shout_4
       rect:
         serializedVersion: 2
-        x: 970
-        y: 361
+        x: 111
+        y: 309
         width: 35
         height: 50
       alignment: 9
@@ -2777,7 +2777,7 @@ TextureImporter:
       name: body_male_two_handed_idle_2
       rect:
         serializedVersion: 2
-        x: 659
+        x: 776
         y: 153
         width: 25
         height: 50
@@ -2799,8 +2799,8 @@ TextureImporter:
       name: body_male_two_handed_ready_0
       rect:
         serializedVersion: 2
-        x: 980
-        y: 153
+        x: 78
+        y: 101
         width: 23
         height: 50
       alignment: 9
@@ -2821,7 +2821,7 @@ TextureImporter:
       name: body_male_two_handed_ready_1
       rect:
         serializedVersion: 2
-        x: 0
+        x: 103
         y: 101
         width: 23
         height: 50
@@ -2843,7 +2843,7 @@ TextureImporter:
       name: body_male_two_handed_ready_2
       rect:
         serializedVersion: 2
-        x: 705
+        x: 801
         y: 50
         width: 23
         height: 49
@@ -2865,7 +2865,7 @@ TextureImporter:
       name: body_male_two_handed_walk_0
       rect:
         serializedVersion: 2
-        x: 686
+        x: 803
         y: 153
         width: 25
         height: 50
@@ -2887,7 +2887,7 @@ TextureImporter:
       name: body_male_two_handed_walk_1
       rect:
         serializedVersion: 2
-        x: 713
+        x: 830
         y: 153
         width: 25
         height: 50
@@ -2953,7 +2953,7 @@ TextureImporter:
       name: body_male_two_handed_walk_4
       rect:
         serializedVersion: 2
-        x: 597
+        x: 693
         y: 50
         width: 26
         height: 49
@@ -2975,7 +2975,7 @@ TextureImporter:
       name: body_male_two_handed_walk_5
       rect:
         serializedVersion: 2
-        x: 435
+        x: 552
         y: 153
         width: 26
         height: 50
@@ -2997,7 +2997,7 @@ TextureImporter:
       name: body_male_two_handed_die_0
       rect:
         serializedVersion: 2
-        x: 277
+        x: 395
         y: 0
         width: 28
         height: 48
@@ -3019,7 +3019,7 @@ TextureImporter:
       name: body_male_two_handed_attack_0
       rect:
         serializedVersion: 2
-        x: 534
+        x: 662
         y: 205
         width: 29
         height: 50
@@ -3041,7 +3041,7 @@ TextureImporter:
       name: body_male_two_handed_attack_1
       rect:
         serializedVersion: 2
-        x: 313
+        x: 453
         y: 257
         width: 32
         height: 50
@@ -3063,7 +3063,7 @@ TextureImporter:
       name: body_male_two_handed_attack_2
       rect:
         serializedVersion: 2
-        x: 709
+        x: 871
         y: 361
         width: 36
         height: 50
@@ -3085,7 +3085,7 @@ TextureImporter:
       name: body_male_two_handed_attack_3
       rect:
         serializedVersion: 2
-        x: 326
+        x: 474
         y: 309
         width: 34
         height: 50
@@ -3107,7 +3107,7 @@ TextureImporter:
       name: body_male_two_handed_attack_4
       rect:
         serializedVersion: 2
-        x: 463
+        x: 580
         y: 153
         width: 26
         height: 50
@@ -3129,7 +3129,7 @@ TextureImporter:
       name: body_male_two_handed_cast_0
       rect:
         serializedVersion: 2
-        x: 336
+        x: 432
         y: 50
         width: 27
         height: 49
@@ -3151,7 +3151,7 @@ TextureImporter:
       name: body_male_two_handed_cast_1
       rect:
         serializedVersion: 2
-        x: 365
+        x: 461
         y: 50
         width: 27
         height: 49
@@ -3173,7 +3173,7 @@ TextureImporter:
       name: body_male_two_handed_cast_2
       rect:
         serializedVersion: 2
-        x: 394
+        x: 490
         y: 50
         width: 27
         height: 49
@@ -3195,7 +3195,7 @@ TextureImporter:
       name: body_male_two_handed_cast_3
       rect:
         serializedVersion: 2
-        x: 423
+        x: 519
         y: 50
         width: 27
         height: 49
@@ -3217,7 +3217,7 @@ TextureImporter:
       name: body_male_two_handed_cast_4
       rect:
         serializedVersion: 2
-        x: 246
+        x: 342
         y: 50
         width: 28
         height: 49
@@ -3239,7 +3239,7 @@ TextureImporter:
       name: body_male_two_handed_cast_5
       rect:
         serializedVersion: 2
-        x: 276
+        x: 372
         y: 50
         width: 28
         height: 49
@@ -3261,8 +3261,8 @@ TextureImporter:
       name: body_male_two_handed_cast_6
       rect:
         serializedVersion: 2
-        x: 928
-        y: 205
+        x: 30
+        y: 153
         width: 27
         height: 50
       alignment: 9
@@ -3283,7 +3283,7 @@ TextureImporter:
       name: body_male_two_handed_sweep_0
       rect:
         serializedVersion: 2
-        x: 740
+        x: 857
         y: 153
         width: 25
         height: 50
@@ -3305,8 +3305,8 @@ TextureImporter:
       name: body_male_two_handed_sweep_1
       rect:
         serializedVersion: 2
-        x: 902
-        y: 153
+        x: 0
+        y: 101
         width: 24
         height: 50
       alignment: 9
@@ -3327,7 +3327,7 @@ TextureImporter:
       name: body_male_two_handed_sweep_2
       rect:
         serializedVersion: 2
-        x: 767
+        x: 884
         y: 153
         width: 25
         height: 50
@@ -3349,7 +3349,7 @@ TextureImporter:
       name: body_male_two_handed_sweep_3
       rect:
         serializedVersion: 2
-        x: 174
+        x: 291
         y: 153
         width: 27
         height: 50
@@ -3371,7 +3371,7 @@ TextureImporter:
       name: body_male_two_handed_sweep_4
       rect:
         serializedVersion: 2
-        x: 347
+        x: 487
         y: 257
         width: 32
         height: 50
@@ -3393,7 +3393,7 @@ TextureImporter:
       name: body_male_two_handed_sweep_5
       rect:
         serializedVersion: 2
-        x: 670
+        x: 794
         y: 361
         width: 37
         height: 50
@@ -3437,8 +3437,8 @@ TextureImporter:
       name: body_male_two_handed_sweep_7
       rect:
         serializedVersion: 2
-        x: 928
-        y: 153
+        x: 26
+        y: 101
         width: 24
         height: 50
       alignment: 9
@@ -3459,7 +3459,7 @@ TextureImporter:
       name: body_male_two_handed_spin_0
       rect:
         serializedVersion: 2
-        x: 307
+        x: 425
         y: 0
         width: 27
         height: 48
@@ -3481,7 +3481,7 @@ TextureImporter:
       name: body_male_two_handed_spin_1
       rect:
         serializedVersion: 2
-        x: 547
+        x: 687
         y: 257
         width: 31
         height: 50
@@ -3503,7 +3503,7 @@ TextureImporter:
       name: body_male_two_handed_spin_2
       rect:
         serializedVersion: 2
-        x: 794
+        x: 911
         y: 153
         width: 25
         height: 50
@@ -3569,8 +3569,8 @@ TextureImporter:
       name: body_male_two_handed_spin_5
       rect:
         serializedVersion: 2
-        x: 981
-        y: 102
+        x: 64
+        y: 50
         width: 30
         height: 49
       alignment: 9
@@ -3613,7 +3613,7 @@ TextureImporter:
       name: body_male_two_handed_heavy_0
       rect:
         serializedVersion: 2
-        x: 679
+        x: 775
         y: 50
         width: 24
         height: 49
@@ -3679,7 +3679,7 @@ TextureImporter:
       name: body_male_two_handed_heavy_3
       rect:
         serializedVersion: 2
-        x: 236
+        x: 339
         y: 102
         width: 38
         height: 49
@@ -3701,7 +3701,7 @@ TextureImporter:
       name: body_male_two_handed_heavy_4
       rect:
         serializedVersion: 2
-        x: 522
+        x: 640
         y: 1
         width: 39
         height: 47
@@ -3723,7 +3723,7 @@ TextureImporter:
       name: body_male_two_handed_heavy_5
       rect:
         serializedVersion: 2
-        x: 563
+        x: 681
         y: 1
         width: 38
         height: 47
@@ -3745,7 +3745,7 @@ TextureImporter:
       name: body_male_two_handed_heavy_6
       rect:
         serializedVersion: 2
-        x: 491
+        x: 608
         y: 153
         width: 26
         height: 50
@@ -3767,7 +3767,7 @@ TextureImporter:
       name: body_male_two_handed_double_0
       rect:
         serializedVersion: 2
-        x: 658
+        x: 786
         y: 205
         width: 28
         height: 50
@@ -3811,7 +3811,7 @@ TextureImporter:
       name: body_male_two_handed_double_2
       rect:
         serializedVersion: 2
-        x: 580
+        x: 720
         y: 257
         width: 31
         height: 50
@@ -3833,7 +3833,7 @@ TextureImporter:
       name: body_male_two_handed_double_3
       rect:
         serializedVersion: 2
-        x: 394
+        x: 497
         y: 102
         width: 36
         height: 49
@@ -3855,7 +3855,7 @@ TextureImporter:
       name: body_male_two_handed_double_4
       rect:
         serializedVersion: 2
-        x: 0
+        x: 118
         y: 0
         width: 36
         height: 48
@@ -3877,7 +3877,7 @@ TextureImporter:
       name: body_male_two_handed_double_5
       rect:
         serializedVersion: 2
-        x: 306
+        x: 402
         y: 50
         width: 28
         height: 49
@@ -3899,7 +3899,7 @@ TextureImporter:
       name: body_male_two_handed_double_6
       rect:
         serializedVersion: 2
-        x: 821
+        x: 938
         y: 153
         width: 25
         height: 50
@@ -3921,7 +3921,7 @@ TextureImporter:
       name: body_male_two_handed_double_7
       rect:
         serializedVersion: 2
-        x: 688
+        x: 816
         y: 205
         width: 28
         height: 50
@@ -3943,7 +3943,7 @@ TextureImporter:
       name: body_male_two_handed_double_8
       rect:
         serializedVersion: 2
-        x: 565
+        x: 693
         y: 205
         width: 29
         height: 50
@@ -3965,7 +3965,7 @@ TextureImporter:
       name: body_male_two_handed_double_9
       rect:
         serializedVersion: 2
-        x: 613
+        x: 753
         y: 257
         width: 31
         height: 50
@@ -3987,7 +3987,7 @@ TextureImporter:
       name: body_male_two_handed_double_10
       rect:
         serializedVersion: 2
-        x: 69
+        x: 172
         y: 102
         width: 41
         height: 49
@@ -4009,7 +4009,7 @@ TextureImporter:
       name: body_male_two_handed_double_11
       rect:
         serializedVersion: 2
-        x: 112
+        x: 215
         y: 102
         width: 40
         height: 49
@@ -4031,7 +4031,7 @@ TextureImporter:
       name: body_male_two_handed_double_12
       rect:
         serializedVersion: 2
-        x: 646
+        x: 786
         y: 257
         width: 31
         height: 50
@@ -4053,8 +4053,8 @@ TextureImporter:
       name: body_male_two_handed_double_13
       rect:
         serializedVersion: 2
-        x: 954
-        y: 153
+        x: 52
+        y: 101
         width: 24
         height: 50
       alignment: 9
@@ -4075,7 +4075,7 @@ TextureImporter:
       name: body_male_two_handed_shout_0
       rect:
         serializedVersion: 2
-        x: 730
+        x: 826
         y: 50
         width: 23
         height: 49
@@ -4097,7 +4097,7 @@ TextureImporter:
       name: body_male_two_handed_shout_1
       rect:
         serializedVersion: 2
-        x: 718
+        x: 846
         y: 205
         width: 28
         height: 50
@@ -4163,7 +4163,7 @@ TextureImporter:
       name: body_male_two_handed_shout_4
       rect:
         serializedVersion: 2
-        x: 748
+        x: 876
         y: 205
         width: 28
         height: 50
@@ -4229,7 +4229,7 @@ TextureImporter:
       name: body_male_bow_idle_2
       rect:
         serializedVersion: 2
-        x: 381
+        x: 521
         y: 257
         width: 32
         height: 50
@@ -4251,7 +4251,7 @@ TextureImporter:
       name: body_male_bow_die_0
       rect:
         serializedVersion: 2
-        x: 244
+        x: 362
         y: 0
         width: 31
         height: 48
@@ -4273,7 +4273,7 @@ TextureImporter:
       name: body_male_bow_attack_0
       rect:
         serializedVersion: 2
-        x: 140
+        x: 280
         y: 257
         width: 33
         height: 50
@@ -4295,7 +4295,7 @@ TextureImporter:
       name: body_male_bow_attack_1
       rect:
         serializedVersion: 2
-        x: 509
+        x: 593
         y: 361
         width: 39
         height: 50
@@ -4339,7 +4339,7 @@ TextureImporter:
       name: body_male_bow_attack_3
       rect:
         serializedVersion: 2
-        x: 550
+        x: 634
         y: 361
         width: 39
         height: 50
@@ -4361,7 +4361,7 @@ TextureImporter:
       name: body_male_bow_attack_4
       rect:
         serializedVersion: 2
-        x: 542
+        x: 690
         y: 309
         width: 34
         height: 50
@@ -4383,7 +4383,7 @@ TextureImporter:
       name: body_male_bow_power_shot_0
       rect:
         serializedVersion: 2
-        x: 818
+        x: 921
         y: 102
         width: 32
         height: 49
@@ -4405,7 +4405,7 @@ TextureImporter:
       name: body_male_bow_power_shot_1
       rect:
         serializedVersion: 2
-        x: 603
+        x: 721
         y: 1
         width: 38
         height: 47
@@ -4427,7 +4427,7 @@ TextureImporter:
       name: body_male_bow_power_shot_2
       rect:
         serializedVersion: 2
-        x: 438
+        x: 556
         y: 1
         width: 40
         height: 47
@@ -4449,7 +4449,7 @@ TextureImporter:
       name: body_male_bow_power_shot_3
       rect:
         serializedVersion: 2
-        x: 480
+        x: 598
         y: 1
         width: 40
         height: 47
@@ -4471,7 +4471,7 @@ TextureImporter:
       name: body_male_bow_power_shot_4
       rect:
         serializedVersion: 2
-        x: 755
+        x: 851
         y: 51
         width: 44
         height: 48
@@ -4493,7 +4493,7 @@ TextureImporter:
       name: body_male_bow_power_shot_5
       rect:
         serializedVersion: 2
-        x: 276
+        x: 379
         y: 102
         width: 38
         height: 49
@@ -4515,7 +4515,7 @@ TextureImporter:
       name: body_male_dual_double_0
       rect:
         serializedVersion: 2
-        x: 64
+        x: 192
         y: 205
         width: 30
         height: 50
@@ -4537,8 +4537,8 @@ TextureImporter:
       name: body_male_dual_double_1
       rect:
         serializedVersion: 2
-        x: 933
-        y: 361
+        x: 74
+        y: 309
         width: 35
         height: 50
       alignment: 9
@@ -4691,7 +4691,7 @@ TextureImporter:
       name: body_male_bow_ready_0
       rect:
         serializedVersion: 2
-        x: 470
+        x: 618
         y: 309
         width: 34
         height: 50
@@ -4713,7 +4713,7 @@ TextureImporter:
       name: body_male_bow_ready_1
       rect:
         serializedVersion: 2
-        x: 506
+        x: 654
         y: 309
         width: 34
         height: 50
@@ -4735,7 +4735,7 @@ TextureImporter:
       name: body_male_bow_ready_2
       rect:
         serializedVersion: 2
-        x: 469
+        x: 572
         y: 102
         width: 34
         height: 49
@@ -4801,7 +4801,7 @@ TextureImporter:
       name: body_male_staff_idle_2
       rect:
         serializedVersion: 2
-        x: 175
+        x: 315
         y: 257
         width: 33
         height: 50
@@ -4823,7 +4823,7 @@ TextureImporter:
       name: body_male_staff_ready_0
       rect:
         serializedVersion: 2
-        x: 319
+        x: 436
         y: 153
         width: 27
         height: 50
@@ -4845,7 +4845,7 @@ TextureImporter:
       name: body_male_staff_ready_1
       rect:
         serializedVersion: 2
-        x: 348
+        x: 465
         y: 153
         width: 27
         height: 50
@@ -4867,7 +4867,7 @@ TextureImporter:
       name: body_male_staff_ready_2
       rect:
         serializedVersion: 2
-        x: 510
+        x: 606
         y: 50
         width: 27
         height: 49
@@ -4889,7 +4889,7 @@ TextureImporter:
       name: body_male_staff_walk_0
       rect:
         serializedVersion: 2
-        x: 603
+        x: 720
         y: 153
         width: 26
         height: 50
@@ -4911,7 +4911,7 @@ TextureImporter:
       name: body_male_staff_walk_1
       rect:
         serializedVersion: 2
-        x: 631
+        x: 748
         y: 153
         width: 26
         height: 50
@@ -4977,7 +4977,7 @@ TextureImporter:
       name: body_male_staff_walk_4
       rect:
         serializedVersion: 2
-        x: 539
+        x: 635
         y: 50
         width: 27
         height: 49
@@ -4999,7 +4999,7 @@ TextureImporter:
       name: body_male_staff_walk_5
       rect:
         serializedVersion: 2
-        x: 377
+        x: 494
         y: 153
         width: 27
         height: 50
@@ -5021,7 +5021,7 @@ TextureImporter:
       name: body_male_staff_die_0
       rect:
         serializedVersion: 2
-        x: 177
+        x: 295
         y: 0
         width: 32
         height: 48
@@ -5043,7 +5043,7 @@ TextureImporter:
       name: body_male_staff_attack_0
       rect:
         serializedVersion: 2
-        x: 838
+        x: 966
         y: 205
         width: 28
         height: 50
@@ -5065,7 +5065,7 @@ TextureImporter:
       name: body_male_staff_attack_1
       rect:
         serializedVersion: 2
-        x: 811
+        x: 951
         y: 257
         width: 31
         height: 50
@@ -5087,7 +5087,7 @@ TextureImporter:
       name: body_male_staff_attack_2
       rect:
         serializedVersion: 2
-        x: 37
+        x: 185
         y: 309
         width: 35
         height: 50
@@ -5109,7 +5109,7 @@ TextureImporter:
       name: body_male_staff_attack_3
       rect:
         serializedVersion: 2
-        x: 210
+        x: 350
         y: 257
         width: 33
         height: 50
@@ -5131,7 +5131,7 @@ TextureImporter:
       name: body_male_staff_attack_4
       rect:
         serializedVersion: 2
-        x: 406
+        x: 523
         y: 153
         width: 27
         height: 50
@@ -5153,7 +5153,7 @@ TextureImporter:
       name: body_male_staff_shout_0
       rect:
         serializedVersion: 2
-        x: 568
+        x: 664
         y: 50
         width: 27
         height: 49
@@ -5175,7 +5175,7 @@ TextureImporter:
       name: body_male_staff_shout_1
       rect:
         serializedVersion: 2
-        x: 868
+        x: 996
         y: 205
         width: 28
         height: 50
@@ -5241,8 +5241,8 @@ TextureImporter:
       name: body_male_staff_shout_4
       rect:
         serializedVersion: 2
-        x: 898
-        y: 205
+        x: 0
+        y: 153
         width: 28
         height: 50
       alignment: 9
@@ -5263,7 +5263,7 @@ TextureImporter:
       name: body_male_one_handed_cast_6
       rect:
         serializedVersion: 2
-        x: 255
+        x: 383
         y: 205
         width: 29
         height: 50
@@ -5285,7 +5285,7 @@ TextureImporter:
       name: body_male_one_handed_cast_7
       rect:
         serializedVersion: 2
-        x: 286
+        x: 414
         y: 205
         width: 29
         height: 50
@@ -5307,7 +5307,7 @@ TextureImporter:
       name: body_male_one_handed_cast_8
       rect:
         serializedVersion: 2
-        x: 317
+        x: 445
         y: 205
         width: 29
         height: 50
@@ -5329,7 +5329,7 @@ TextureImporter:
       name: body_male_one_handed_cast_9
       rect:
         serializedVersion: 2
-        x: 348
+        x: 476
         y: 205
         width: 29
         height: 50
@@ -5351,7 +5351,7 @@ TextureImporter:
       name: body_male_one_handed_cast_10
       rect:
         serializedVersion: 2
-        x: 379
+        x: 507
         y: 205
         width: 29
         height: 50
@@ -5373,7 +5373,7 @@ TextureImporter:
       name: body_male_one_handed_cast_11
       rect:
         serializedVersion: 2
-        x: 410
+        x: 538
         y: 205
         width: 29
         height: 50
@@ -5395,7 +5395,7 @@ TextureImporter:
       name: body_male_one_handed_cast_12
       rect:
         serializedVersion: 2
-        x: 441
+        x: 569
         y: 205
         width: 29
         height: 50
@@ -5417,7 +5417,7 @@ TextureImporter:
       name: body_male_one_handed_cast_13
       rect:
         serializedVersion: 2
-        x: 472
+        x: 600
         y: 205
         width: 29
         height: 50
@@ -5659,7 +5659,7 @@ TextureImporter:
       name: body_male_one_handed_cast_24
       rect:
         serializedVersion: 2
-        x: 259
+        x: 302
         y: 361
         width: 40
         height: 50
@@ -5681,7 +5681,7 @@ TextureImporter:
       name: body_male_one_handed_cast_25
       rect:
         serializedVersion: 2
-        x: 591
+        x: 675
         y: 361
         width: 38
         height: 50
@@ -5703,7 +5703,7 @@ TextureImporter:
       name: body_male_one_handed_cast_26
       rect:
         serializedVersion: 2
-        x: 785
+        x: 947
         y: 361
         width: 35
         height: 50
@@ -5725,8 +5725,8 @@ TextureImporter:
       name: body_male_two_handed_cast_7
       rect:
         serializedVersion: 2
-        x: 957
-        y: 205
+        x: 59
+        y: 153
         width: 27
         height: 50
       alignment: 9
@@ -5747,8 +5747,8 @@ TextureImporter:
       name: body_male_two_handed_cast_8
       rect:
         serializedVersion: 2
-        x: 986
-        y: 205
+        x: 88
+        y: 153
         width: 27
         height: 50
       alignment: 9
@@ -5769,7 +5769,7 @@ TextureImporter:
       name: body_male_two_handed_cast_9
       rect:
         serializedVersion: 2
-        x: 0
+        x: 117
         y: 153
         width: 27
         height: 50
@@ -5791,7 +5791,7 @@ TextureImporter:
       name: body_male_two_handed_cast_10
       rect:
         serializedVersion: 2
-        x: 29
+        x: 146
         y: 153
         width: 27
         height: 50
@@ -5813,7 +5813,7 @@ TextureImporter:
       name: body_male_two_handed_cast_11
       rect:
         serializedVersion: 2
-        x: 58
+        x: 175
         y: 153
         width: 27
         height: 50
@@ -5835,7 +5835,7 @@ TextureImporter:
       name: body_male_two_handed_cast_12
       rect:
         serializedVersion: 2
-        x: 87
+        x: 204
         y: 153
         width: 27
         height: 50
@@ -5857,7 +5857,7 @@ TextureImporter:
       name: body_male_two_handed_cast_13
       rect:
         serializedVersion: 2
-        x: 116
+        x: 233
         y: 153
         width: 27
         height: 50
@@ -6099,7 +6099,7 @@ TextureImporter:
       name: body_male_two_handed_cast_24
       rect:
         serializedVersion: 2
-        x: 747
+        x: 909
         y: 361
         width: 36
         height: 50
@@ -6121,7 +6121,7 @@ TextureImporter:
       name: body_male_two_handed_cast_25
       rect:
         serializedVersion: 2
-        x: 362
+        x: 510
         y: 309
         width: 34
         height: 50
@@ -6143,7 +6143,7 @@ TextureImporter:
       name: body_male_two_handed_cast_26
       rect:
         serializedVersion: 2
-        x: 96
+        x: 224
         y: 205
         width: 30
         height: 50
@@ -6165,7 +6165,7 @@ TextureImporter:
       name: body_male_two_handed_cast_27
       rect:
         serializedVersion: 2
-        x: 145
+        x: 262
         y: 153
         width: 27
         height: 50
@@ -6187,7 +6187,7 @@ TextureImporter:
       name: body_male_one_handed_block_0
       rect:
         serializedVersion: 2
-        x: 481
+        x: 621
         y: 257
         width: 31
         height: 50
@@ -6209,8 +6209,8 @@ TextureImporter:
       name: body_male_one_handed_block_1
       rect:
         serializedVersion: 2
-        x: 917
-        y: 102
+        x: 0
+        y: 50
         width: 30
         height: 49
       alignment: 9
@@ -6231,7 +6231,7 @@ TextureImporter:
       name: body_male_one_handed_block_2
       rect:
         serializedVersion: 2
-        x: 514
+        x: 654
         y: 257
         width: 31
         height: 50
@@ -6297,8 +6297,8 @@ TextureImporter:
       name: body_male_spear_idle_2
       rect:
         serializedVersion: 2
-        x: 893
-        y: 309
+        x: 35
+        y: 257
         width: 33
         height: 50
       alignment: 9
@@ -6319,7 +6319,7 @@ TextureImporter:
       name: body_male_spear_ready_0
       rect:
         serializedVersion: 2
-        x: 848
+        x: 965
         y: 153
         width: 25
         height: 50
@@ -6341,7 +6341,7 @@ TextureImporter:
       name: body_male_spear_ready_1
       rect:
         serializedVersion: 2
-        x: 875
+        x: 992
         y: 153
         width: 25
         height: 50
@@ -6363,7 +6363,7 @@ TextureImporter:
       name: body_male_spear_ready_2
       rect:
         serializedVersion: 2
-        x: 625
+        x: 721
         y: 50
         width: 25
         height: 49
@@ -6385,7 +6385,7 @@ TextureImporter:
       name: body_male_spear_walk_0
       rect:
         serializedVersion: 2
-        x: 519
+        x: 636
         y: 153
         width: 26
         height: 50
@@ -6407,7 +6407,7 @@ TextureImporter:
       name: body_male_spear_walk_1
       rect:
         serializedVersion: 2
-        x: 547
+        x: 664
         y: 153
         width: 26
         height: 50
@@ -6473,7 +6473,7 @@ TextureImporter:
       name: body_male_spear_walk_4
       rect:
         serializedVersion: 2
-        x: 452
+        x: 548
         y: 50
         width: 27
         height: 49
@@ -6495,7 +6495,7 @@ TextureImporter:
       name: body_male_spear_walk_5
       rect:
         serializedVersion: 2
-        x: 203
+        x: 320
         y: 153
         width: 27
         height: 50
@@ -6517,7 +6517,7 @@ TextureImporter:
       name: body_male_spear_die_0
       rect:
         serializedVersion: 2
-        x: 109
+        x: 227
         y: 0
         width: 32
         height: 48
@@ -6539,7 +6539,7 @@ TextureImporter:
       name: body_male_spear_attack_0
       rect:
         serializedVersion: 2
-        x: 232
+        x: 349
         y: 153
         width: 27
         height: 50
@@ -6561,7 +6561,7 @@ TextureImporter:
       name: body_male_spear_attack_1
       rect:
         serializedVersion: 2
-        x: 596
+        x: 724
         y: 205
         width: 29
         height: 50
@@ -6627,7 +6627,7 @@ TextureImporter:
       name: body_male_spear_attack_4
       rect:
         serializedVersion: 2
-        x: 575
+        x: 692
         y: 153
         width: 26
         height: 50
@@ -6649,7 +6649,7 @@ TextureImporter:
       name: body_male_spear_thrust_0
       rect:
         serializedVersion: 2
-        x: 481
+        x: 577
         y: 50
         width: 27
         height: 49
@@ -6671,7 +6671,7 @@ TextureImporter:
       name: body_male_spear_thrust_1
       rect:
         serializedVersion: 2
-        x: 852
+        x: 955
         y: 102
         width: 31
         height: 49
@@ -6693,7 +6693,7 @@ TextureImporter:
       name: body_male_spear_thrust_2
       rect:
         serializedVersion: 2
-        x: 750
+        x: 853
         y: 102
         width: 32
         height: 49
@@ -6715,7 +6715,7 @@ TextureImporter:
       name: body_male_spear_thrust_3
       rect:
         serializedVersion: 2
-        x: 844
+        x: 940
         y: 51
         width: 40
         height: 48
@@ -6737,8 +6737,8 @@ TextureImporter:
       name: body_male_spear_thrust_4
       rect:
         serializedVersion: 2
-        x: 928
-        y: 51
+        x: 0
+        y: 0
         width: 39
         height: 48
       alignment: 9
@@ -6759,7 +6759,7 @@ TextureImporter:
       name: body_male_spear_thrust_5
       rect:
         serializedVersion: 2
-        x: 261
+        x: 378
         y: 153
         width: 27
         height: 50
@@ -6781,7 +6781,7 @@ TextureImporter:
       name: body_male_spear_shout_0
       rect:
         serializedVersion: 2
-        x: 652
+        x: 748
         y: 50
         width: 25
         height: 49
@@ -6803,7 +6803,7 @@ TextureImporter:
       name: body_male_spear_shout_1
       rect:
         serializedVersion: 2
-        x: 778
+        x: 906
         y: 205
         width: 28
         height: 50
@@ -6869,7 +6869,7 @@ TextureImporter:
       name: body_male_spear_shout_4
       rect:
         serializedVersion: 2
-        x: 808
+        x: 936
         y: 205
         width: 28
         height: 50
@@ -6935,8 +6935,8 @@ TextureImporter:
       name: body_male_spear_shield_idle_2
       rect:
         serializedVersion: 2
-        x: 928
-        y: 309
+        x: 70
+        y: 257
         width: 33
         height: 50
       alignment: 9
@@ -6957,8 +6957,8 @@ TextureImporter:
       name: body_male_spear_shield_ready_0
       rect:
         serializedVersion: 2
-        x: 963
-        y: 309
+        x: 105
+        y: 257
         width: 33
         height: 50
       alignment: 9
@@ -6979,7 +6979,7 @@ TextureImporter:
       name: body_male_spear_shield_ready_1
       rect:
         serializedVersion: 2
-        x: 0
+        x: 140
         y: 257
         width: 33
         height: 50
@@ -7001,7 +7001,7 @@ TextureImporter:
       name: body_male_spear_shield_ready_2
       rect:
         serializedVersion: 2
-        x: 645
+        x: 748
         y: 102
         width: 33
         height: 49
@@ -7023,7 +7023,7 @@ TextureImporter:
       name: body_male_spear_shield_walk_0
       rect:
         serializedVersion: 2
-        x: 35
+        x: 175
         y: 257
         width: 33
         height: 50
@@ -7045,7 +7045,7 @@ TextureImporter:
       name: body_male_spear_shield_walk_1
       rect:
         serializedVersion: 2
-        x: 398
+        x: 546
         y: 309
         width: 34
         height: 50
@@ -7111,7 +7111,7 @@ TextureImporter:
       name: body_male_spear_shield_walk_4
       rect:
         serializedVersion: 2
-        x: 0
+        x: 96
         y: 50
         width: 30
         height: 49
@@ -7133,7 +7133,7 @@ TextureImporter:
       name: body_male_spear_shield_walk_5
       rect:
         serializedVersion: 2
-        x: 128
+        x: 256
         y: 205
         width: 30
         height: 50
@@ -7155,7 +7155,7 @@ TextureImporter:
       name: body_male_spear_shield_die_0
       rect:
         serializedVersion: 2
-        x: 143
+        x: 261
         y: 0
         width: 32
         height: 48
@@ -7177,7 +7177,7 @@ TextureImporter:
       name: body_male_spear_shield_attack_0
       rect:
         serializedVersion: 2
-        x: 160
+        x: 288
         y: 205
         width: 30
         height: 50
@@ -7199,7 +7199,7 @@ TextureImporter:
       name: body_male_spear_shield_attack_1
       rect:
         serializedVersion: 2
-        x: 290
+        x: 407
         y: 153
         width: 27
         height: 50
@@ -7221,7 +7221,7 @@ TextureImporter:
       name: body_male_spear_shield_attack_2
       rect:
         serializedVersion: 2
-        x: 343
+        x: 386
         y: 361
         width: 40
         height: 50
@@ -7243,7 +7243,7 @@ TextureImporter:
       name: body_male_spear_shield_attack_3
       rect:
         serializedVersion: 2
-        x: 468
+        x: 552
         y: 361
         width: 39
         height: 50
@@ -7265,7 +7265,7 @@ TextureImporter:
       name: body_male_spear_shield_attack_4
       rect:
         serializedVersion: 2
-        x: 70
+        x: 210
         y: 257
         width: 33
         height: 50
@@ -7287,7 +7287,7 @@ TextureImporter:
       name: body_male_spear_shield_bash_0
       rect:
         serializedVersion: 2
-        x: 680
+        x: 783
         y: 102
         width: 33
         height: 49
@@ -7309,7 +7309,7 @@ TextureImporter:
       name: body_male_spear_shield_bash_1
       rect:
         serializedVersion: 2
-        x: 784
+        x: 887
         y: 102
         width: 32
         height: 49
@@ -7397,7 +7397,7 @@ TextureImporter:
       name: body_male_spear_shield_thrust_0
       rect:
         serializedVersion: 2
-        x: 95
+        x: 191
         y: 50
         width: 29
         height: 49
@@ -7419,7 +7419,7 @@ TextureImporter:
       name: body_male_spear_shield_thrust_1
       rect:
         serializedVersion: 2
-        x: 336
+        x: 454
         y: 0
         width: 27
         height: 48
@@ -7441,7 +7441,7 @@ TextureImporter:
       name: body_male_spear_shield_thrust_2
       rect:
         serializedVersion: 2
-        x: 365
+        x: 483
         y: 0
         width: 27
         height: 48
@@ -7463,7 +7463,7 @@ TextureImporter:
       name: body_male_spear_shield_thrust_3
       rect:
         serializedVersion: 2
-        x: 801
+        x: 897
         y: 51
         width: 41
         height: 48
@@ -7485,7 +7485,7 @@ TextureImporter:
       name: body_male_spear_shield_thrust_4
       rect:
         serializedVersion: 2
-        x: 886
+        x: 982
         y: 51
         width: 40
         height: 48
@@ -7507,7 +7507,7 @@ TextureImporter:
       name: body_male_spear_shield_thrust_5
       rect:
         serializedVersion: 2
-        x: 434
+        x: 582
         y: 309
         width: 34
         height: 50
@@ -7529,7 +7529,7 @@ TextureImporter:
       name: body_male_spear_shield_sweep_0
       rect:
         serializedVersion: 2
-        x: 679
+        x: 819
         y: 257
         width: 31
         height: 50
@@ -7551,7 +7551,7 @@ TextureImporter:
       name: body_male_spear_shield_sweep_1
       rect:
         serializedVersion: 2
-        x: 712
+        x: 852
         y: 257
         width: 31
         height: 50
@@ -7573,7 +7573,7 @@ TextureImporter:
       name: body_male_spear_shield_sweep_2
       rect:
         serializedVersion: 2
-        x: 192
+        x: 320
         y: 205
         width: 30
         height: 50
@@ -7595,7 +7595,7 @@ TextureImporter:
       name: body_male_spear_shield_sweep_3
       rect:
         serializedVersion: 2
-        x: 627
+        x: 755
         y: 205
         width: 29
         height: 50
@@ -7617,7 +7617,7 @@ TextureImporter:
       name: body_male_spear_shield_sweep_4
       rect:
         serializedVersion: 2
-        x: 0
+        x: 148
         y: 309
         width: 35
         height: 50
@@ -7639,7 +7639,7 @@ TextureImporter:
       name: body_male_spear_shield_sweep_5
       rect:
         serializedVersion: 2
-        x: 385
+        x: 428
         y: 361
         width: 40
         height: 50
@@ -7661,7 +7661,7 @@ TextureImporter:
       name: body_male_spear_shield_sweep_6
       rect:
         serializedVersion: 2
-        x: 216
+        x: 259
         y: 361
         width: 41
         height: 50
@@ -7683,7 +7683,7 @@ TextureImporter:
       name: body_male_spear_shield_sweep_7
       rect:
         serializedVersion: 2
-        x: 105
+        x: 245
         y: 257
         width: 33
         height: 50
@@ -7705,7 +7705,7 @@ TextureImporter:
       name: body_male_spear_shield_shout_0
       rect:
         serializedVersion: 2
-        x: 715
+        x: 818
         y: 102
         width: 33
         height: 49
@@ -7727,7 +7727,7 @@ TextureImporter:
       name: body_male_spear_shield_block_0
       rect:
         serializedVersion: 2
-        x: 745
+        x: 885
         y: 257
         width: 31
         height: 50
@@ -7749,7 +7749,7 @@ TextureImporter:
       name: body_male_spear_shield_block_1
       rect:
         serializedVersion: 2
-        x: 32
+        x: 128
         y: 50
         width: 30
         height: 49
@@ -7771,7 +7771,7 @@ TextureImporter:
       name: body_male_spear_shield_block_2
       rect:
         serializedVersion: 2
-        x: 778
+        x: 918
         y: 257
         width: 31
         height: 50
@@ -7785,6 +7785,116 @@ TextureImporter:
       bones: []
       spriteID: bd134daf3222f914693a27062b7c8139
       internalID: -1366107680
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_dual_block_0
+      rect:
+        serializedVersion: 2
+        x: 511
+        y: 361
+        width: 39
+        height: 50
+      alignment: 9
+      pivot: {x: 0.25641027, y: 0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 27e90c4ca75f4f04ea8004f0b34e7d35
+      internalID: -651501315
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_dual_block_1
+      rect:
+        serializedVersion: 2
+        x: 41
+        y: 0
+        width: 37
+        height: 48
+      alignment: 9
+      pivot: {x: 0.3783784, y: 0.0625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 30a89ef46c54f9247a188f3ec5645894
+      internalID: -1276558562
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_dual_block_2
+      rect:
+        serializedVersion: 2
+        x: 715
+        y: 361
+        width: 38
+        height: 50
+      alignment: 9
+      pivot: {x: 0.28947368, y: 0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 47cbc17581a3c294a88fcc1ebc8e28bb
+      internalID: 1219458885
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_dual_block_3
+      rect:
+        serializedVersion: 2
+        x: 216
+        y: 361
+        width: 41
+        height: 50
+      alignment: 9
+      pivot: {x: 0.31707317, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7d67d9e6ff02ce44a970001224394e70
+      internalID: -1753286972
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_dual_block_4
+      rect:
+        serializedVersion: 2
+        x: 833
+        y: 361
+        width: 36
+        height: 50
+      alignment: 9
+      pivot: {x: 0.3888889, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a7445f40ab16bab4b9d6cf5d76d3d114
+      internalID: -336377808
       vertices: []
       indices: 
       edges: []
@@ -7828,6 +7938,11 @@ TextureImporter:
       body_male_dual_attack_4: 1169462457
       body_male_dual_attack_5: 438709615
       body_male_dual_attack_6: -1135868380
+      body_male_dual_block_0: -651501315
+      body_male_dual_block_1: -1276558562
+      body_male_dual_block_2: 1219458885
+      body_male_dual_block_3: -1753286972
+      body_male_dual_block_4: -336377808
       body_male_dual_die_0: 2078005658
       body_male_dual_double_0: -69894846
       body_male_dual_double_1: -813649177

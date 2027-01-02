@@ -105,29 +105,32 @@ namespace Pit.Tests.Performance
         private const double FewestCrowdArrows = 50.0;
         private const double FewestFarChasers = 130.0;
 
-        // What makes the area crowds the cases they are, about half of what was counted (measurements.md, 2026-12-23).
-        private const int FewestAreas = 520;
-        private const int FewestSecondSpins = 120;
-        private const int FewestSecondStrikes = 54;
+        // What makes the area crowds the cases they are, about half of what was counted (2027-01-02; the bursting ones: measurements.md, 2026-12-23).
+        private const int FewestAreas = 440;
+        private const int FewestSecondSpins = 138;
+        private const int FewestSecondStrikes = 53;
         private const int FewestBursts = 680;
         private const double FewestBurstingCrowdArrows = 56.0;
         private const double FewestBurstingFarChasers = 139.0;
-        private const int FewestDenseAreas = 100;
-        private const int FewestDenseSecondSpins = 27;
-        private const int FewestDenseSecondStrikes = 8;
+        private const int FewestDenseAreas = 79;
+        private const int FewestDenseSecondSpins = 29;
+        private const int FewestDenseSecondStrikes = 12;
         // Of the crowd with two swords, about half of the 167 counted.
         private const int FewestSecondBlows = 80;
+        // Of the same crowd that parries, about half of the 386 and the 37 counted. Rats that live longer bring no more blows.
+        private const int FewestParries = 190;
+        private const int FewestCounters = 18;
         // The bursting crowd of many tanks whose auto-attack is off.
         private const int FewestHeldBackBursts = 2550;
         private const int FewestHeldBackHitsBeyondOne = 970;
         private const double FewestHeldBackArrows = 27.0;
         private const double FewestHeldBackFarChasers = 61.0;
         // The enemies the areas hit beyond one each, half of the count too. Not a floor on the enemies an area hits on
-        // average: in the spread crowd that is 1.37, whose half a skill that hits a single enemy passes. Beyond one each such
+        // average: in the spread crowd that is 1.43, whose half a skill that hits a single enemy passes. Beyond one each such
         // a skill counts nothing, so half of the count still tells the two apart.
         private const int FewestHitsBeyondOne = 190;
         private const int FewestBurstHitsBeyondOne = 610;
-        private const int FewestDenseHitsBeyondOne = 235;
+        private const int FewestDenseHitsBeyondOne = 198;
         // What makes the crowd of mages the case it is, about half of what was counted.
         private const int FewestSpikes = 6000;
         private const int FewestMageAreas = 1600;
@@ -136,8 +139,8 @@ namespace Pit.Tests.Performance
         private const int FewestBlocks = 94;
         private const int FewestBlocksOfTheShotAt = 1800;
         private const int FewestBlockedArrows = 1130;
-        // Of the crowd of one clan, about half of the 732 counted.
-        private const int FewestToldRats = 360;
+        // Of the crowd of one clan, about half of the 520 counted.
+        private const int FewestToldRats = 260;
         // Two of the three effects on each of the 480 rats of the wounded crowd.
         private const int FewestWounds = 960;
         private const int FewestForceWaves = 116;
@@ -353,9 +356,9 @@ namespace Pit.Tests.Performance
         }
 
         /// <summary>
-        /// The walled crowd with the shipped area skills: every tank loops Blade storm, which spins twice, and Cleave, every
-        /// second one Double strike too, among rats that outlive several blows. Prints what landed and the slowest ticks with
-        /// their damage requests.
+        /// The walled crowd with the shipped area skills, every tank looping Blade storm, which spins twice: half of them use Cleave
+        /// with an axe, the others Double strike with a sword, skipping the Cleave on their bar, among rats that outlive several
+        /// blows. Prints what landed and the slowest ticks with their damage requests.
         /// </summary>
         [Test]
         public void WalledLocations_500Units_AreaSkills_TickUnderCeiling()
@@ -704,7 +707,10 @@ namespace Pit.Tests.Performance
             run.AssertTanksFoughtThroughout();
         }
 
-        /// <summary>The same crowd with a sword in each hand of every tank, so each basic attack is two blows, and rats that outlive the first.</summary>
+        /// <summary>
+        /// The same crowd with a sword in each hand of every tank, so each basic attack is two blows, and rats that outlive the first.
+        /// Then once more with tanks that parry nearly every blow and nearly always strike back.
+        /// </summary>
         [Test]
         public void OneCrowdedLocation_200Units_TwoSwords_TickUnderCeiling()
         {
@@ -716,7 +722,19 @@ namespace Pit.Tests.Performance
             TestContext.WriteLine($"[Stress]   {run.BasicAttacks} blows begun, {run.SecondBlows} second ones landed");
             Assert.That(millisecondsPerTick, Is.LessThan(TickCeilingMs));
             Assert.That(run.SecondBlows, Is.GreaterThan(FewestSecondBlows), "second blows of the pairs landed");
+            Assert.That(run.Parries.Parries.Sum(), Is.Zero, "nobody knows Parry");
             run.AssertTanksFoughtThroughout();
+
+            var parrying = new CrowdRun(1, enemiesPerLocation: 192, tanksPerLocation: 8, _locationSize, arms: new CrowdArms { Weapon = "iron_sword", IsPair = true, IsParrying = true, RatMaxHp = 100 });
+
+            millisecondsPerTick = parrying.Measure();
+
+            Print("1 crowded location with two swords that parry", parrying, millisecondsPerTick);
+            TestContext.WriteLine($"[Stress]   {parrying.Parries.Describe()}; {parrying.BasicAttacks} blows begun, {parrying.SecondBlows} second ones landed");
+            Assert.That(millisecondsPerTick, Is.LessThan(TickCeilingMs));
+            Assert.That(parrying.Parries.Parries.Sum(), Is.GreaterThan(math.max(FewestParries, parrying.Parries.Expected / 2)), "blows parried");
+            Assert.That(parrying.Parries.Counters.Sum(), Is.GreaterThan(FewestCounters), "counters struck");
+            parrying.AssertTanksFoughtThroughout();
         }
 
         /// <summary>
@@ -2359,7 +2377,7 @@ namespace Pit.Tests.Performance
         [Test]
         public void HitEffects_50Fighting_SyncUnderCeiling()
         {
-            MeasureBrawl(hasShields: false);
+            MeasureBrawl();
         }
 
         /// <summary>
@@ -2369,20 +2387,48 @@ namespace Pit.Tests.Performance
         [Test]
         public void HitEffects_50FightingWithShields_SyncUnderCeiling()
         {
-            MeasureBrawl(hasShields: true);
+            MeasureBrawl(GuardianContent.WoodenShield);
         }
 
-        private void MeasureBrawl(bool hasShields)
+        /// <summary>
+        /// The same brawl with a second sword in every warrior's other hand that parries every hit on them, while every fifth of
+        /// them cracks the ground under its rat, each in its turn: in every tick new sparks and two moving swords a warrior, and new
+        /// cracks for a fifth of them. The limits are raised as in <see cref="HitEffects_50Areas_SyncUnderCeiling"/>, so that none
+        /// is left out.
+        /// </summary>
+        [Test]
+        public void HitEffects_50FightingWithParriesAndStruckGround_SyncUnderCeiling()
         {
+            MeasureBrawl("iron_sword", limit: 1000);
+        }
+
+        /// <param name="offHand">What every warrior holds in the other hand: a shield that blocks every hit, a sword that parries every one, or nothing.</param>
+        /// <param name="limit">As <see cref="EffectStage"/>'s; one that the brawl may not reach.</param>
+        private void MeasureBrawl(string offHand = "", int? limit = null)
+        {
+            bool hasShields = offHand == GuardianContent.WoodenShield;
+            bool isParrying = offHand.Length > 0 && !hasShields;
             const int pairCount = 25;
             const int critEvery = 7;
+            const int cracksEvery = 5;
             const int sturdyHealth = 10_000_000;
-            using var stage = new EffectStage(this, pairCount, PlaceOf, sturdyHealth, hasShields: hasShields);
+            using var stage = new EffectStage(this, pairCount, PlaceOf, sturdyHealth, limit: limit, offHand: offHand);
             var sim = stage.Sim;
             var rats = new Entity[pairCount];
             for (int i = 0; i < pairCount; i++)
             {
                 rats[i] = SpawnRat(i);
+            }
+
+            // Both clips leave their first frame before the next tick, so on a tick's frame whatever shows it has just started.
+            var parryStarts = new HashSet<UnityEngine.Sprite> { stage.Rig.Config.HitEffects.ParrySparks.Frames[0] };
+            var struckSkill = isParrying ? new ContentId("whirlwind") : default;
+            var groundStarts = new HashSet<UnityEngine.Sprite>();
+            if (isParrying)
+            {
+                var struckGround = stage.Rig.Assets.StruckClip(struckSkill);
+                Assert.That(struckGround, Is.Not.Null, "precondition: the skill cracks the ground");
+                groundStarts.Add(struckGround!.Ground[0]);
             }
 
             int hit = 0;
@@ -2401,14 +2447,21 @@ namespace Pit.Tests.Performance
                 {
                     fewestHits = Math.Min(fewestHits, stage.Events.Hits.Count);
                     Assert.That(stage.Events.Hits.Count(one => one.IsBlocked), Is.EqualTo(hasShields ? pairCount : 0), "blocked hits");
+                    if (isParrying)
+                    {
+                        Assert.That(stage.CountDrawn(parryStarts), Is.EqualTo(pairCount), "sparks of a parry that start in every tick");
+                        Assert.That(stage.CountDrawn(groundStarts), Is.EqualTo(pairCount / cracksEvery), "cracks that start in every tick");
+                        Assert.That(stage.CountBlockMoves(), Is.EqualTo(pairCount), "every warrior's swords move");
+                    }
+
                     deaths += stage.Views.CorpseCount > 0 ? 1 : 0;
                 }
             });
 
-            TestContext.WriteLine($"[Stress] hit effects of {2 * pairCount} units{(hasShields ? $", {pairCount} of them with shields," : string.Empty)} hitting and hit in every tick ({fewestHits}+ hits a tick, {times.FewestActive} to {times.MostActive} effects on screen, one death a tick), {times.Describe()}");
+            TestContext.WriteLine($"[Stress] hit effects of {2 * pairCount} units{(hasShields ? $", {pairCount} of them with shields," : isParrying ? $", {pairCount} of them parrying and {pairCount / cracksEvery} a tick cracking the ground," : string.Empty)} hitting and hit in every tick ({fewestHits}+ hits a tick, {times.FewestActive} to {times.MostActive} effects on screen, one death a tick), {times.Describe()}");
             Assert.That(fewestHits, Is.GreaterThanOrEqualTo(2 * pairCount), "everyone is hit in every tick");
             Assert.That(deaths, Is.EqualTo(EffectStage.MeasuredTicks), "corpses lie in every measured tick");
-            Assert.That(times.MostActive, Is.EqualTo(stage.Rig.Config.HitEffectMax), "the most effects allowed");
+            Assert.That(times.MostActive, limit is { } unreached ? Is.LessThan(unreached) : Is.EqualTo(stage.Rig.Config.HitEffectMax), "the most effects allowed, or with a raised limit none left out");
             Assert.That(times.FewestActive, Is.GreaterThanOrEqualTo(2 * pairCount));
             times.AssertUnderCeilings();
             if (hasShields)
@@ -2416,6 +2469,11 @@ namespace Pit.Tests.Performance
                 TestContext.WriteLine($"[Stress]   shields moving {stage.BlockTimes.FewestActive} to {stage.BlockTimes.MostActive}, sparks on screen {fewestSparks}+, {stage.BlockTimes.Describe()}");
                 Assert.That(fewestSparks, Is.GreaterThanOrEqualTo(pairCount), "sparks in every measured frame");
                 Assert.That(stage.BlockTimes.FewestActive, Is.EqualTo(pairCount), "every shield moves in every measured frame");
+                stage.BlockTimes.AssertUnderCeilings();
+            }
+            else if (isParrying)
+            {
+                TestContext.WriteLine($"[Stress]   pairs of swords moving {stage.BlockTimes.FewestActive} to {stage.BlockTimes.MostActive}, {stage.BlockTimes.Describe()}");
                 stage.BlockTimes.AssertUnderCeilings();
             }
 
@@ -2438,8 +2496,8 @@ namespace Pit.Tests.Performance
                         rats[i] = SpawnRat(i);
                     }
 
-                    sim.RequestDamage(stage.Warriors[i], 1, hit++ % critEvery == 0, rats[i], isBlocked: hasShields);
-                    sim.RequestDamage(rats[i], i == tick % pairCount ? 2 * sturdyHealth : 1, hit++ % critEvery == 0, stage.Warriors[i]);
+                    sim.RequestDamage(stage.Warriors[i], isParrying ? 0 : 1, hit++ % critEvery == 0, rats[i], isBlocked: hasShields, isParried: isParrying);
+                    sim.RequestDamage(rats[i], i == tick % pairCount ? 2 * sturdyHealth : 1, hit++ % critEvery == 0, stage.Warriors[i], skillId: (i + tick) % cracksEvery == 0 ? struckSkill : default);
                 }
 
                 sim.RequestDamage(stage.Warriors[tick % pairCount], 1, effectId: new ContentId("poison"));
@@ -2475,8 +2533,8 @@ namespace Pit.Tests.Performance
             {
                 if (isTickFrame)
                 {
-                    Assert.That(CountDrawn(areaStarts), Is.EqualTo(areasPerTick), $"areas started in tick {tick}");
-                    Assert.That(CountDrawn(starStarts), Is.EqualTo(warriorCount), $"stars started in tick {tick}");
+                    Assert.That(stage.CountDrawn(areaStarts), Is.EqualTo(areasPerTick), $"areas started in tick {tick}");
+                    Assert.That(stage.CountDrawn(starStarts), Is.EqualTo(warriorCount), $"stars started in tick {tick}");
                 }
             });
 
@@ -2508,11 +2566,6 @@ namespace Pit.Tests.Performance
             {
                 var frames = clip.Strips.SelectMany(strip => strip.Frames).ToList();
                 return clip.Strips.Select(strip => strip.Frames[0]).First(start => frames.Count(sprite => sprite == start) == 1);
-            }
-
-            int CountDrawn(HashSet<UnityEngine.Sprite> sprites)
-            {
-                return rig.Scene.ViewRoot.GetComponentsInChildren<UnityEngine.SpriteRenderer>().Count(renderer => sprites.Contains(renderer.sprite));
             }
         }
 
@@ -3713,7 +3766,7 @@ namespace Pit.Tests.Performance
         /// <summary>The systems that start swings and land their hits (Plan 06 M6), as <see cref="Split"/> prints them.</summary>
         private string Striking(Dictionary<string, double> msBySystem, int ticks)
         {
-            var systems = new[] { nameof(CharacterDecisionSystem), nameof(SkillExecutionSystem), nameof(SkillImpactSystem), nameof(ProjectileFlightSystem), nameof(ApplyDamageSystem) };
+            var systems = new[] { nameof(CharacterDecisionSystem), nameof(CounterSystem), nameof(SkillExecutionSystem), nameof(SkillImpactSystem), nameof(ProjectileFlightSystem), nameof(ApplyDamageSystem) };
             return TimesOf(systems, msBySystem, ticks);
         }
 
@@ -3754,7 +3807,7 @@ namespace Pit.Tests.Performance
         /// <summary>The walled crowd whose tanks loop the area skills in melee.</summary>
         private CrowdRun AreaCrowd(int tanks = TanksPerSpreadLocation, bool isAutoAttackOff = false)
         {
-            return new CrowdRun(12, EnemiesPerSpreadLocation, tanks, _locationSize, walled: true, arms: Swords(isAutoAttackOff));
+            return new CrowdRun(12, EnemiesPerSpreadLocation, tanks, _locationSize, walled: true, arms: Blades(isAutoAttackOff));
         }
 
         /// <summary>The provoked shooting crowd whose tanks loop Power shot that bursts.</summary>
@@ -3766,7 +3819,7 @@ namespace Pit.Tests.Performance
         /// <summary>The one crowded location whose tanks loop the area skills in melee.</summary>
         private CrowdRun DenseAreaCrowd(bool areRatsOneClan = false)
         {
-            var arms = Swords();
+            var arms = Blades();
             arms.AreRatsOneClan = areRatsOneClan;
             return new CrowdRun(1, enemiesPerLocation: 192, tanksPerLocation: 8, _locationSize, arms: arms);
         }
@@ -3917,12 +3970,16 @@ namespace Pit.Tests.Performance
             return new CrowdArms { Weapon = "iron_sword", AreRatsCharging = true, LoopedCooldownTicks = 20, RatMaxHp = 300 };
         }
 
-        /// <summary>The shipped area skills in melee; the rats survive several blows, so one hit by a first spin is there for the second.</summary>
-        private CrowdArms Swords(bool isAutoAttackOff = false)
+        /// <summary>
+        /// The shipped area skills in melee, with an axe; every second tank has a sword, with which it skips the Cleave it loops. The rats
+        /// survive several blows, so one hit by a first spin is there for the second.
+        /// </summary>
+        private CrowdArms Blades(bool isAutoAttackOff = false)
         {
             return new CrowdArms
             {
-                Weapon = "iron_sword",
+                Weapon = "hatchet",
+                WeaponOfEverySecond = "iron_sword",
                 Looped = new[] { "blade_storm", "cleave" },
                 LoopedByEverySecond = new[] { "double_strike" },
                 Upgrades = new[] { "second_spin" },
@@ -4080,8 +4137,8 @@ namespace Pit.Tests.Performance
 
             /// <param name="ratMaxHp">0: the content's.</param>
             /// <param name="limit">Of the effects and of the debris; null: the rig's, which are the shipped ones.</param>
-            /// <param name="hasShields">A shield in every warrior's off hand, and <see cref="BlockMoves"/> in the loop, timed apart (<see cref="BlockTimes"/>).</param>
-            public EffectStage(StressTests tests, int warriorCount, Func<int, float2> placeOf, int health, int ratMaxHp = 0, int? limit = null, bool hasShields = false)
+            /// <param name="offHand">What every warrior holds in the off hand, with <see cref="BlockMoves"/> in the loop, timed apart (<see cref="BlockTimes"/>); empty for neither.</param>
+            public EffectStage(StressTests tests, int warriorCount, Func<int, float2> placeOf, int health, int ratMaxHp = 0, int? limit = null, string offHand = "")
             {
                 _tests = tests;
                 try
@@ -4105,11 +4162,11 @@ namespace Pit.Tests.Performance
                     Sim.Tick();
                     Sim.ActiveCharacterLimit = warriorCount;
                     Warriors = tests.HireGeared(Sim, warriorCount);
-                    if (hasShields)
+                    if (offHand.Length > 0)
                     {
                         foreach (var warrior in Warriors)
                         {
-                            Sim.Equip(warrior, GuardianContent.WoodenShield, tests._layout.SlotOf(EquipmentSlotKind.OffHand));
+                            Sim.Equip(warrior, offHand, tests._layout.SlotOf(EquipmentSlotKind.OffHand));
                         }
                     }
 
@@ -4130,7 +4187,7 @@ namespace Pit.Tests.Performance
                     Events = new CombatEvents(Sim.World, _watched, _clock);
                     var projection = new IsoProjection(Rig.Scene);
                     Views = tests.CreateViews(Sim, Rig, _watched, _clock, projection, out _bodies);
-                    _blocks = hasShields ? new BlockMoves(Events, Views, Rig.Animator) : null;
+                    _blocks = offHand.Length > 0 ? new BlockMoves(Events, Views, Rig.Animator) : null;
                     Effects = new HitEffects(Events, _watched, Views, new HitWays(Views, projection), Rig.Looks, Rig.Assets, projection, Rig.Waters, Rig.Scene, Rig.Config, Rig.SortedSpriteMaterial, Rig.Destroyer);
                 }
                 catch
@@ -4153,7 +4210,7 @@ namespace Pit.Tests.Performance
 
             public HitEffects Effects { get; }
 
-            /// <summary>The time of <see cref="BlockMoves.Sync"/> with the shields that moved after it (nothing without shields).</summary>
+            /// <summary>The time of <see cref="BlockMoves.Sync"/> with the shields or pairs of swords that moved after it (nothing with empty off hands).</summary>
             public EffectTimes BlockTimes { get; } = new EffectTimes(isReadTimed: false);
 
             /// <summary>The sparks of blocked hits on screen.</summary>
@@ -4162,6 +4219,14 @@ namespace Pit.Tests.Performance
                 var frames = Rig.Config.HitEffects.BlockSparks.Frames;
                 return Rig.Scene.ViewRoot.GetComponentsInChildren<UnityEngine.SpriteRenderer>().Count(drawn => drawn.enabled && frames.Contains(drawn.sprite));
             }
+
+            public int CountDrawn(HashSet<UnityEngine.Sprite> sprites)
+            {
+                return Rig.Scene.ViewRoot.GetComponentsInChildren<UnityEngine.SpriteRenderer>().Count(renderer => sprites.Contains(renderer.sprite));
+            }
+
+            /// <summary>The warriors whose shield, or whose two swords, move now.</summary>
+            public int CountBlockMoves() => Warriors.Count(IsBlockMoving);
 
             public void Dispose()
             {
@@ -4229,7 +4294,7 @@ namespace Pit.Tests.Performance
                             times.Add(ms, isTickFrame, Effects.ActiveCount);
                             if (_blocks != null)
                             {
-                                BlockTimes.Add(blocksMs, isTickFrame, Warriors.Count(IsShieldMoving));
+                                BlockTimes.Add(blocksMs, isTickFrame, CountBlockMoves());
                             }
 
                             onMeasured(tick, isTickFrame);
@@ -4254,13 +4319,13 @@ namespace Pit.Tests.Performance
                 Views.Sync(now);
                 if (_blocks != null)
                 {
-                    Assert.That(() => _blocks.Sync(now), Is.Not.AllocatingGCMemory(), $"the shields' moves, {when}");
+                    Assert.That(() => _blocks.Sync(now), Is.Not.AllocatingGCMemory(), $"the shields' or swords' moves, {when}");
                 }
 
                 Assert.That(() => Effects.Sync(now), Is.Not.AllocatingGCMemory(), when);
             }
 
-            private bool IsShieldMoving(Entity warrior) => Views.TryGetView(warrior, out var view) && view.Clip == UnitClip.Block;
+            private bool IsBlockMoving(Entity warrior) => Views.TryGetView(warrior, out var view) && view.Clip == UnitClip.Block;
         }
 
         /// <summary>What <see cref="EffectStage.Run"/> measured.</summary>

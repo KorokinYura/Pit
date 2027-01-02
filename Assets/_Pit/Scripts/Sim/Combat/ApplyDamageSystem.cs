@@ -16,10 +16,12 @@ namespace Pit.Sim.Combat
     /// from living targets (never below 0) and remembers who dealt it, so the kill can be credited. Each kind is handled
     /// in a stable order (see OrderDamage): per target, requests with a source first, then those without one, so a living
     /// attacker's blow takes a kill that sourceless damage over time would also make in the same tick. Once a target's
-    /// health reaches 0, later requests are ignored, so the killing blow keeps the credit. Amounts of 0 and below are ignored.
+    /// health reaches 0, later requests are ignored, so the killing blow keeps the credit. Amounts of 0 and below are ignored,
+    /// but for a parried hit's 0 (DamageRequest.IsParried): it takes nothing and nobody is remembered for it, yet it is a blow
+    /// (LastBlow) and has its event.
     /// An enemy also remembers the last unit of the other side that damaged it (AttackMemory): of several in one tick the
     /// one with the highest PersistentId, the last in that order.
-    /// A character remembers the tick of its last damage that was not over time (LastBlow).
+    /// A character remembers the tick of its last hit that was not damage over time (LastBlow).
     /// A Dummy takes the blow and loses nothing: it heals at once, so it can't die and nobody is remembered for it.
     /// Each applied damage request emits a HitEvent and each heal that restored anything a HealEvent (with SimEvent,
     /// in the same order), so presentation can show the numbers. Requests are destroyed.
@@ -104,16 +106,20 @@ namespace Pit.Sim.Combat
             for (int i = 0; i < damages.Length; i++)
             {
                 var damage = damages[i];
-                if (damage.Amount <= 0 || !IsAlive(damage.Target, healths, dead) || !lastDamagedBy.HasComponent(damage.Target))
+                if ((damage.Amount <= 0 && !damage.IsParried) || !IsAlive(damage.Target, healths, dead) || !lastDamagedBy.HasComponent(damage.Target))
                 {
                     continue;
                 }
 
                 if (!dummies.HasComponent(damage.Target))
                 {
-                    healths[damage.Target] = new Health { Current = math.max(0, healths[damage.Target].Current - damage.Amount) };
-                    lastDamagedBy[damage.Target] = new LastDamagedBy { Source = damage.Source };
-                    attacks.Notice(damage.Target, damage.Source, tick);
+                    if (!damage.IsParried)
+                    {
+                        healths[damage.Target] = new Health { Current = math.max(0, healths[damage.Target].Current - damage.Amount) };
+                        lastDamagedBy[damage.Target] = new LastDamagedBy { Source = damage.Source };
+                        attacks.Notice(damage.Target, damage.Source, tick);
+                    }
+
                     if (damage.EffectId.IsNone && lastBlows.HasComponent(damage.Target))
                     {
                         lastBlows[damage.Target] = new LastBlow { Tick = tick };
@@ -130,6 +136,7 @@ namespace Pit.Sim.Combat
                     Amount = damage.Amount,
                     IsCritical = damage.IsCritical,
                     IsBlocked = damage.IsBlocked,
+                    IsParried = damage.IsParried,
                     EffectId = damage.EffectId,
                     SkillId = damage.SkillId,
                     IsShot = damage.IsShot,
@@ -156,9 +163,9 @@ namespace Pit.Sim.Combat
         }
 
         /// <summary>
-        /// Damage in an order that depends only on its content (target, source, amount, crit, block, effect, shot and its way), never
+        /// Damage in an order that depends only on its content (target, source, amount, crit, block, parry, effect, shot and its way), never
         /// on entity indices, which are reused and would let unrelated entity churn change who gets the kill: by target id, then
-        /// source id, then amount, then what is no crit before a crit, what is not blocked before what is, then a blow before damage
+        /// source id, then amount, then what is no crit before a crit, what is not blocked before what is, what is not parried before what is, then a blow before damage
         /// over time, that by its effect's id, then what is no shot before a shot, those by the way they flew (x, then y).
         /// Sources without a PersistentId (none, or already destroyed) sort after every source with one (SourcelessId), so
         /// sourceless damage comes last per target; targets are independent, so that is the same as after all damage with a
@@ -171,7 +178,7 @@ namespace Pit.Sim.Combat
             var ordered = new NativeArray<HealthChange>(requests.Length, Allocator.Temp);
             for (int i = 0; i < requests.Length; i++)
             {
-                ordered[i] = new HealthChange(requests[i].Target, requests[i].Source, requests[i].Amount, requests[i].IsCritical, requests[i].IsBlocked, requests[i].EffectId, requests[i].SkillId, requests[i].IsShot, requests[i].ShotWay, persistentIds);
+                ordered[i] = new HealthChange(requests[i].Target, requests[i].Source, requests[i].Amount, requests[i].IsCritical, requests[i].IsBlocked, requests[i].IsParried, requests[i].EffectId, requests[i].SkillId, requests[i].IsShot, requests[i].ShotWay, persistentIds);
             }
 
             requests.Dispose();
@@ -186,7 +193,7 @@ namespace Pit.Sim.Combat
             var ordered = new NativeArray<HealthChange>(requests.Length, Allocator.Temp);
             for (int i = 0; i < requests.Length; i++)
             {
-                ordered[i] = new HealthChange(requests[i].Target, requests[i].Source, requests[i].Amount, isCritical: false, isBlocked: false, requests[i].EffectId, skillId: default, isShot: false, shotWay: default, persistentIds);
+                ordered[i] = new HealthChange(requests[i].Target, requests[i].Source, requests[i].Amount, isCritical: false, isBlocked: false, isParried: false, requests[i].EffectId, skillId: default, isShot: false, shotWay: default, persistentIds);
             }
 
             requests.Dispose();
@@ -197,7 +204,7 @@ namespace Pit.Sim.Combat
         /// <summary>
         /// A damage or heal request with the PersistentIds it is ordered by. Heals share the damage order, so sourceless
         /// heals sort last too; heals commute under the MaxHp clamp, so their order never changes the result. Of requests
-        /// equal in all that, a crit sorts after what is no crit (a plain hit or damage over time), a blocked hit after one that is not, and damage over time after
+        /// equal in all that, a crit sorts after what is no crit (a plain hit or damage over time), a blocked hit after one that is not, a parried one likewise, and damage over time after
         /// a plain hit and by its effect's id, then a shot after a blow and by its way, last by its skill's id, so even their events come in a
         /// content-derived order.
         /// </summary>
@@ -213,13 +220,14 @@ namespace Pit.Sim.Combat
             public int Amount;
             public bool IsCritical;
             public bool IsBlocked;
+            public bool IsParried;
             public ContentId EffectId;
             public ContentId SkillId;
             public bool IsShot;
             /// <summary>Late in the order: only the drawing reads it, and the last of equal shots picks the recoil's way.</summary>
             public float2 ShotWay;
 
-            public HealthChange(Entity target, Entity source, int amount, bool isCritical, bool isBlocked, ContentId effectId, ContentId skillId, bool isShot, float2 shotWay, ComponentLookup<PersistentId> persistentIds)
+            public HealthChange(Entity target, Entity source, int amount, bool isCritical, bool isBlocked, bool isParried, ContentId effectId, ContentId skillId, bool isShot, float2 shotWay, ComponentLookup<PersistentId> persistentIds)
             {
                 TargetId = persistentIds.HasComponent(target) ? persistentIds[target].Value : 0;
                 SourceId = persistentIds.HasComponent(source) ? persistentIds[source].Value : SourcelessId;
@@ -228,6 +236,7 @@ namespace Pit.Sim.Combat
                 Amount = amount;
                 IsCritical = isCritical;
                 IsBlocked = isBlocked;
+                IsParried = isParried;
                 EffectId = effectId;
                 SkillId = skillId;
                 IsShot = isShot;
@@ -255,6 +264,11 @@ namespace Pit.Sim.Combat
                 if (order == 0)
                 {
                     order = IsBlocked.CompareTo(other.IsBlocked);
+                }
+
+                if (order == 0)
+                {
+                    order = IsParried.CompareTo(other.IsParried);
                 }
 
                 if (order == 0)

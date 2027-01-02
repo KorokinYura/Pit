@@ -613,8 +613,8 @@ TextureImporter:
       name: militia_axe_one_handed_idle_0
       rect:
         serializedVersion: 2
-        x: 209
-        y: 16
+        x: 836
+        y: 28
         width: 25
         height: 18
       alignment: 9
@@ -635,8 +635,8 @@ TextureImporter:
       name: militia_axe_one_handed_idle_1
       rect:
         serializedVersion: 2
-        x: 24
-        y: 15
+        x: 732
+        y: 27
         width: 25
         height: 19
       alignment: 9
@@ -657,8 +657,8 @@ TextureImporter:
       name: militia_axe_one_handed_idle_2
       rect:
         serializedVersion: 2
-        x: 236
-        y: 16
+        x: 863
+        y: 28
         width: 25
         height: 18
       alignment: 9
@@ -679,8 +679,8 @@ TextureImporter:
       name: militia_axe_one_handed_ready_0
       rect:
         serializedVersion: 2
-        x: 768
-        y: 42
+        x: 640
+        y: 25
         width: 21
         height: 21
       alignment: 9
@@ -701,8 +701,8 @@ TextureImporter:
       name: militia_axe_one_handed_ready_1
       rect:
         serializedVersion: 2
-        x: 653
-        y: 41
+        x: 525
+        y: 24
         width: 21
         height: 22
       alignment: 9
@@ -723,8 +723,8 @@ TextureImporter:
       name: militia_axe_one_handed_ready_2
       rect:
         serializedVersion: 2
-        x: 791
-        y: 42
+        x: 663
+        y: 25
         width: 21
         height: 21
       alignment: 9
@@ -745,8 +745,8 @@ TextureImporter:
       name: militia_axe_one_handed_walk_0
       rect:
         serializedVersion: 2
-        x: 676
-        y: 41
+        x: 548
+        y: 24
         width: 21
         height: 22
       alignment: 9
@@ -767,8 +767,8 @@ TextureImporter:
       name: militia_axe_one_handed_walk_1
       rect:
         serializedVersion: 2
-        x: 744
-        y: 42
+        x: 616
+        y: 25
         width: 22
         height: 21
       alignment: 9
@@ -789,8 +789,8 @@ TextureImporter:
       name: militia_axe_one_handed_walk_4
       rect:
         serializedVersion: 2
-        x: 563
-        y: 40
+        x: 481
+        y: 23
         width: 20
         height: 23
       alignment: 9
@@ -811,8 +811,8 @@ TextureImporter:
       name: militia_axe_one_handed_walk_5
       rect:
         serializedVersion: 2
-        x: 585
-        y: 40
+        x: 503
+        y: 23
         width: 20
         height: 23
       alignment: 9
@@ -833,8 +833,8 @@ TextureImporter:
       name: militia_axe_one_handed_die_0
       rect:
         serializedVersion: 2
-        x: 263
-        y: 16
+        x: 890
+        y: 28
         width: 25
         height: 18
       alignment: 9
@@ -855,8 +855,8 @@ TextureImporter:
       name: militia_axe_one_handed_die_1
       rect:
         serializedVersion: 2
-        x: 635
-        y: 19
+        x: 56
+        y: 2
         width: 27
         height: 15
       alignment: 9
@@ -877,8 +877,8 @@ TextureImporter:
       name: militia_axe_one_handed_die_2
       rect:
         serializedVersion: 2
-        x: 927
-        y: 22
+        x: 262
+        y: 5
         width: 27
         height: 12
       alignment: 9
@@ -899,8 +899,8 @@ TextureImporter:
       name: militia_axe_one_handed_die_3
       rect:
         serializedVersion: 2
-        x: 772
-        y: 20
+        x: 142
+        y: 3
         width: 26
         height: 14
       alignment: 9
@@ -921,8 +921,8 @@ TextureImporter:
       name: militia_axe_one_handed_attack_0
       rect:
         serializedVersion: 2
-        x: 454
-        y: 16
+        x: 986
+        y: 28
         width: 12
         height: 18
       alignment: 9
@@ -943,8 +943,8 @@ TextureImporter:
       name: militia_axe_one_handed_attack_1
       rect:
         serializedVersion: 2
-        x: 58
-        y: 36
+        x: 14
+        y: 19
         width: 11
         height: 27
       alignment: 9
@@ -965,8 +965,8 @@ TextureImporter:
       name: militia_axe_one_handed_attack_2
       rect:
         serializedVersion: 2
-        x: 349
-        y: 2
+        x: 565
+        y: 7
         width: 26
         height: 10
       alignment: 9
@@ -987,8 +987,8 @@ TextureImporter:
       name: militia_axe_one_handed_attack_3
       rect:
         serializedVersion: 2
-        x: 370
-        y: 16
+        x: 917
+        y: 28
         width: 22
         height: 18
       alignment: 9
@@ -1009,8 +1009,8 @@ TextureImporter:
       name: militia_axe_one_handed_attack_4
       rect:
         serializedVersion: 2
-        x: 800
-        y: 20
+        x: 170
+        y: 3
         width: 26
         height: 14
       alignment: 9
@@ -1031,8 +1031,8 @@ TextureImporter:
       name: militia_axe_one_handed_cast_0
       rect:
         serializedVersion: 2
-        x: 436
-        y: 38
+        x: 354
+        y: 21
         width: 13
         height: 25
       alignment: 9
@@ -1053,8 +1053,8 @@ TextureImporter:
       name: militia_axe_one_handed_cast_1
       rect:
         serializedVersion: 2
-        x: 451
-        y: 38
+        x: 369
+        y: 21
         width: 13
         height: 25
       alignment: 9
@@ -1075,8 +1075,8 @@ TextureImporter:
       name: militia_axe_one_handed_cast_2
       rect:
         serializedVersion: 2
-        x: 466
-        y: 38
+        x: 384
+        y: 21
         width: 13
         height: 25
       alignment: 9
@@ -1097,8 +1097,8 @@ TextureImporter:
       name: militia_axe_one_handed_cast_3
       rect:
         serializedVersion: 2
-        x: 481
-        y: 38
+        x: 399
+        y: 21
         width: 13
         height: 25
       alignment: 9
@@ -1119,8 +1119,8 @@ TextureImporter:
       name: militia_axe_one_handed_cast_4
       rect:
         serializedVersion: 2
-        x: 496
-        y: 38
+        x: 414
+        y: 21
         width: 13
         height: 25
       alignment: 9
@@ -1141,8 +1141,8 @@ TextureImporter:
       name: militia_axe_one_handed_cast_5
       rect:
         serializedVersion: 2
-        x: 511
-        y: 38
+        x: 429
+        y: 21
         width: 13
         height: 25
       alignment: 9
@@ -1163,8 +1163,8 @@ TextureImporter:
       name: militia_axe_one_handed_cast_6
       rect:
         serializedVersion: 2
-        x: 526
-        y: 38
+        x: 444
+        y: 21
         width: 12
         height: 25
       alignment: 9
@@ -1185,8 +1185,8 @@ TextureImporter:
       name: militia_axe_one_handed_cast_7
       rect:
         serializedVersion: 2
-        x: 247
-        y: 37
+        x: 165
+        y: 20
         width: 11
         height: 26
       alignment: 9
@@ -1207,8 +1207,8 @@ TextureImporter:
       name: militia_axe_one_handed_cast_8
       rect:
         serializedVersion: 2
-        x: 260
-        y: 37
+        x: 178
+        y: 20
         width: 11
         height: 26
       alignment: 9
@@ -1229,8 +1229,8 @@ TextureImporter:
       name: militia_axe_one_handed_cast_9
       rect:
         serializedVersion: 2
-        x: 273
-        y: 37
+        x: 191
+        y: 20
         width: 11
         height: 26
       alignment: 9
@@ -1251,8 +1251,8 @@ TextureImporter:
       name: militia_axe_one_handed_cast_10
       rect:
         serializedVersion: 2
-        x: 286
-        y: 37
+        x: 204
+        y: 20
         width: 11
         height: 26
       alignment: 9
@@ -1273,8 +1273,8 @@ TextureImporter:
       name: militia_axe_one_handed_cast_11
       rect:
         serializedVersion: 2
-        x: 299
-        y: 37
+        x: 217
+        y: 20
         width: 11
         height: 26
       alignment: 9
@@ -1295,8 +1295,8 @@ TextureImporter:
       name: militia_axe_one_handed_cast_12
       rect:
         serializedVersion: 2
-        x: 312
-        y: 37
+        x: 230
+        y: 20
         width: 11
         height: 26
       alignment: 9
@@ -1317,8 +1317,8 @@ TextureImporter:
       name: militia_axe_one_handed_cast_13
       rect:
         serializedVersion: 2
-        x: 325
-        y: 37
+        x: 243
+        y: 20
         width: 11
         height: 26
       alignment: 9
@@ -1339,8 +1339,8 @@ TextureImporter:
       name: militia_axe_one_handed_cast_14
       rect:
         serializedVersion: 2
-        x: 351
-        y: 37
+        x: 269
+        y: 20
         width: 10
         height: 26
       alignment: 9
@@ -1361,8 +1361,8 @@ TextureImporter:
       name: militia_axe_one_handed_cast_15
       rect:
         serializedVersion: 2
-        x: 363
-        y: 37
+        x: 281
+        y: 20
         width: 10
         height: 26
       alignment: 9
@@ -1383,8 +1383,8 @@ TextureImporter:
       name: militia_axe_one_handed_cast_16
       rect:
         serializedVersion: 2
-        x: 375
-        y: 37
+        x: 293
+        y: 20
         width: 10
         height: 26
       alignment: 9
@@ -1405,8 +1405,8 @@ TextureImporter:
       name: militia_axe_one_handed_cast_17
       rect:
         serializedVersion: 2
-        x: 387
-        y: 37
+        x: 305
+        y: 20
         width: 10
         height: 26
       alignment: 9
@@ -1427,8 +1427,8 @@ TextureImporter:
       name: militia_axe_one_handed_cast_18
       rect:
         serializedVersion: 2
-        x: 71
-        y: 36
+        x: 27
+        y: 19
         width: 11
         height: 27
       alignment: 9
@@ -1449,8 +1449,8 @@ TextureImporter:
       name: militia_axe_one_handed_cast_19
       rect:
         serializedVersion: 2
-        x: 84
-        y: 36
+        x: 40
+        y: 19
         width: 11
         height: 27
       alignment: 9
@@ -1471,8 +1471,8 @@ TextureImporter:
       name: militia_axe_one_handed_cast_20
       rect:
         serializedVersion: 2
-        x: 97
-        y: 36
+        x: 53
+        y: 19
         width: 11
         height: 27
       alignment: 9
@@ -1493,8 +1493,8 @@ TextureImporter:
       name: militia_axe_one_handed_cast_21
       rect:
         serializedVersion: 2
-        x: 123
-        y: 36
+        x: 79
+        y: 19
         width: 10
         height: 27
       alignment: 9
@@ -1515,8 +1515,8 @@ TextureImporter:
       name: militia_axe_one_handed_cast_22
       rect:
         serializedVersion: 2
-        x: 338
-        y: 37
+        x: 256
+        y: 20
         width: 11
         height: 26
       alignment: 9
@@ -1537,8 +1537,8 @@ TextureImporter:
       name: militia_axe_one_handed_cast_23
       rect:
         serializedVersion: 2
-        x: 419
-        y: 38
+        x: 337
+        y: 21
         width: 15
         height: 25
       alignment: 9
@@ -1559,8 +1559,8 @@ TextureImporter:
       name: militia_axe_one_handed_cast_24
       rect:
         serializedVersion: 2
-        x: 828
-        y: 20
+        x: 198
+        y: 3
         width: 26
         height: 14
       alignment: 9
@@ -1581,8 +1581,8 @@ TextureImporter:
       name: militia_axe_one_handed_cast_25
       rect:
         serializedVersion: 2
-        x: 468
-        y: 17
+        x: 0
+        y: 0
         width: 26
         height: 17
       alignment: 9
@@ -1603,8 +1603,8 @@ TextureImporter:
       name: militia_axe_one_handed_cast_26
       rect:
         serializedVersion: 2
-        x: 51
-        y: 15
+        x: 759
+        y: 27
         width: 24
         height: 19
       alignment: 9
@@ -1625,8 +1625,8 @@ TextureImporter:
       name: militia_axe_one_handed_sweep_0
       rect:
         serializedVersion: 2
-        x: 876
-        y: 21
+        x: 226
+        y: 4
         width: 24
         height: 13
       alignment: 9
@@ -1647,8 +1647,8 @@ TextureImporter:
       name: militia_axe_one_handed_sweep_1
       rect:
         serializedVersion: 2
-        x: 664
-        y: 19
+        x: 85
+        y: 2
         width: 27
         height: 15
       alignment: 9
@@ -1669,8 +1669,8 @@ TextureImporter:
       name: militia_axe_one_handed_sweep_2
       rect:
         serializedVersion: 2
-        x: 22
-        y: 0
+        x: 342
+        y: 5
         width: 19
         height: 12
       alignment: 9
@@ -1691,8 +1691,8 @@ TextureImporter:
       name: militia_axe_one_handed_sweep_3
       rect:
         serializedVersion: 2
-        x: 394
-        y: 16
+        x: 941
+        y: 28
         width: 21
         height: 18
       alignment: 9
@@ -1713,8 +1713,8 @@ TextureImporter:
       name: militia_axe_one_handed_sweep_4
       rect:
         serializedVersion: 2
-        x: 417
-        y: 16
+        x: 964
+        y: 28
         width: 20
         height: 18
       alignment: 9
@@ -1735,8 +1735,8 @@ TextureImporter:
       name: militia_axe_one_handed_sweep_5
       rect:
         serializedVersion: 2
-        x: 956
-        y: 22
+        x: 291
+        y: 5
         width: 27
         height: 12
       alignment: 9
@@ -1757,8 +1757,8 @@ TextureImporter:
       name: militia_axe_one_handed_sweep_6
       rect:
         serializedVersion: 2
-        x: 56
-        y: 1
+        x: 376
+        y: 6
         width: 27
         height: 11
       alignment: 9
@@ -1779,8 +1779,8 @@ TextureImporter:
       name: militia_axe_one_handed_sweep_7
       rect:
         serializedVersion: 2
-        x: 77
-        y: 15
+        x: 785
+        y: 27
         width: 24
         height: 19
       alignment: 9
@@ -1801,8 +1801,8 @@ TextureImporter:
       name: militia_axe_one_handed_spin_0
       rect:
         serializedVersion: 2
-        x: 228
-        y: 1
+        x: 490
+        y: 6
         width: 24
         height: 11
       alignment: 9
@@ -1823,8 +1823,8 @@ TextureImporter:
       name: militia_axe_one_handed_spin_1
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
+        x: 320
+        y: 5
         width: 20
         height: 12
       alignment: 9
@@ -1845,8 +1845,8 @@ TextureImporter:
       name: militia_axe_one_handed_spin_2
       rect:
         serializedVersion: 2
-        x: 43
-        y: 0
+        x: 363
+        y: 5
         width: 11
         height: 12
       alignment: 9
@@ -1867,8 +1867,8 @@ TextureImporter:
       name: militia_axe_one_handed_spin_3
       rect:
         serializedVersion: 2
-        x: 280
-        y: 1
+        x: 516
+        y: 6
         width: 18
         height: 11
       alignment: 9
@@ -1889,8 +1889,8 @@ TextureImporter:
       name: militia_axe_one_handed_spin_4
       rect:
         serializedVersion: 2
-        x: 917
-        y: 21
+        x: 252
+        y: 4
         width: 8
         height: 13
       alignment: 9
@@ -1911,8 +1911,8 @@ TextureImporter:
       name: militia_axe_one_handed_spin_5
       rect:
         serializedVersion: 2
-        x: 85
-        y: 1
+        x: 405
+        y: 6
         width: 27
         height: 11
       alignment: 9
@@ -1933,8 +1933,8 @@ TextureImporter:
       name: militia_axe_one_handed_spin_6
       rect:
         serializedVersion: 2
-        x: 320
-        y: 2
+        x: 536
+        y: 7
         width: 27
         height: 10
       alignment: 9
@@ -1955,8 +1955,8 @@ TextureImporter:
       name: militia_axe_one_handed_heavy_0
       rect:
         serializedVersion: 2
-        x: 202
-        y: 37
+        x: 120
+        y: 20
         width: 13
         height: 26
       alignment: 9
@@ -1977,8 +1977,8 @@ TextureImporter:
       name: militia_axe_one_handed_heavy_1
       rect:
         serializedVersion: 2
-        x: 217
-        y: 37
+        x: 135
+        y: 20
         width: 13
         height: 26
       alignment: 9
@@ -1999,8 +1999,8 @@ TextureImporter:
       name: militia_axe_one_handed_heavy_2
       rect:
         serializedVersion: 2
-        x: 540
-        y: 40
+        x: 458
+        y: 23
         width: 21
         height: 23
       alignment: 9
@@ -2021,8 +2021,8 @@ TextureImporter:
       name: militia_axe_one_handed_heavy_3
       rect:
         serializedVersion: 2
-        x: 172
-        y: 1
+        x: 434
+        y: 6
         width: 26
         height: 11
       alignment: 9
@@ -2043,8 +2043,8 @@ TextureImporter:
       name: militia_axe_one_handed_heavy_4
       rect:
         serializedVersion: 2
-        x: 553
-        y: 18
+        x: 28
+        y: 1
         width: 26
         height: 16
       alignment: 9
@@ -2065,8 +2065,8 @@ TextureImporter:
       name: militia_axe_one_handed_heavy_5
       rect:
         serializedVersion: 2
-        x: 722
-        y: 19
+        x: 114
+        y: 2
         width: 26
         height: 15
       alignment: 9
@@ -2087,8 +2087,8 @@ TextureImporter:
       name: militia_axe_one_handed_double_4
       rect:
         serializedVersion: 2
-        x: 185
-        y: 37
+        x: 103
+        y: 20
         width: 15
         height: 26
       alignment: 9
@@ -2109,8 +2109,8 @@ TextureImporter:
       name: militia_axe_one_handed_double_5
       rect:
         serializedVersion: 2
-        x: 200
-        y: 1
+        x: 462
+        y: 6
         width: 26
         height: 11
       alignment: 9
@@ -2131,8 +2131,8 @@ TextureImporter:
       name: militia_axe_one_handed_double_6
       rect:
         serializedVersion: 2
-        x: 399
-        y: 38
+        x: 317
+        y: 21
         width: 18
         height: 25
       alignment: 9
@@ -2153,8 +2153,8 @@ TextureImporter:
       name: militia_axe_one_handed_double_7
       rect:
         serializedVersion: 2
-        x: 103
-        y: 15
+        x: 811
+        y: 27
         width: 23
         height: 19
       alignment: 9
@@ -2175,8 +2175,8 @@ TextureImporter:
       name: militia_axe_one_handed_shout_0
       rect:
         serializedVersion: 2
-        x: 699
-        y: 41
+        x: 571
+        y: 24
         width: 21
         height: 22
       alignment: 9
@@ -2197,8 +2197,8 @@ TextureImporter:
       name: militia_axe_one_handed_shout_1
       rect:
         serializedVersion: 2
-        x: 16
-        y: 36
+        x: 0
+        y: 19
         width: 12
         height: 27
       alignment: 9
@@ -2219,8 +2219,8 @@ TextureImporter:
       name: militia_axe_one_handed_shout_2
       rect:
         serializedVersion: 2
-        x: 135
-        y: 36
+        x: 91
+        y: 19
         width: 10
         height: 27
       alignment: 9
@@ -2241,8 +2241,8 @@ TextureImporter:
       name: militia_axe_one_handed_shout_3
       rect:
         serializedVersion: 2
-        x: 110
-        y: 36
+        x: 66
+        y: 19
         width: 11
         height: 27
       alignment: 9
@@ -2263,8 +2263,8 @@ TextureImporter:
       name: militia_axe_one_handed_shout_4
       rect:
         serializedVersion: 2
-        x: 232
-        y: 37
+        x: 150
+        y: 20
         width: 13
         height: 26
       alignment: 9
@@ -2282,803 +2282,11 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: militia_axe_dual_idle_0
-      rect:
-        serializedVersion: 2
-        x: 153
-        y: 16
-        width: 26
-        height: 18
-      alignment: 9
-      pivot: {x: -0.30769232, y: 0.055555556}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 63276cda735ade74b868d5c711f2bc6a
-      internalID: -296680201
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: militia_axe_dual_idle_1
-      rect:
-        serializedVersion: 2
-        x: 496
-        y: 17
-        width: 26
-        height: 17
-      alignment: 9
-      pivot: {x: -0.30769232, y: 0.05882353}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 3703c07f6c61f164489ce1d53fd61891
-      internalID: 1073979126
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: militia_axe_dual_idle_2
-      rect:
-        serializedVersion: 2
-        x: 181
-        y: 16
-        width: 26
-        height: 18
-      alignment: 9
-      pivot: {x: -0.30769232, y: 0.11111111}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 42aca1c98b4c8fa40b84aa2305ab4083
-      internalID: -927556084
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: militia_axe_dual_ready_0
-      rect:
-        serializedVersion: 2
-        x: 883
-        y: 43
-        width: 22
-        height: 20
-      alignment: 9
-      pivot: {x: -0.45454547, y: -0.45}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: f5e42140bb662144f93662e2ae36132c
-      internalID: 2130655233
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: militia_axe_dual_ready_1
-      rect:
-        serializedVersion: 2
-        x: 907
-        y: 43
-        width: 22
-        height: 20
-      alignment: 9
-      pivot: {x: -0.45454547, y: -0.45}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: e205e5c9eaee2754685172ef687e90a1
-      internalID: -630114048
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: militia_axe_dual_ready_2
-      rect:
-        serializedVersion: 2
-        x: 931
-        y: 43
-        width: 22
-        height: 20
-      alignment: 9
-      pivot: {x: -0.45454547, y: -0.4}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: bf31c33e9691cc3408a003afe012ad8a
-      internalID: -1142737592
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: militia_axe_dual_walk_0
-      rect:
-        serializedVersion: 2
-        x: 955
-        y: 43
-        width: 22
-        height: 20
-      alignment: 9
-      pivot: {x: -0.45454547, y: -0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 4cc3fa3f52c71b14ab3851283669b0bf
-      internalID: 1154726040
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: militia_axe_dual_walk_1
-      rect:
-        serializedVersion: 2
-        x: 128
-        y: 15
-        width: 23
-        height: 19
-      alignment: 9
-      pivot: {x: -0.47826087, y: -0.47368422}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: b34efa189c04076499396fff9058f2a5
-      internalID: 207855090
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: militia_axe_dual_walk_4
-      rect:
-        serializedVersion: 2
-        x: 860
-        y: 42
-        width: 21
-        height: 21
-      alignment: 9
-      pivot: {x: -0.42857143, y: -0.42857143}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 8bb3e9bbcef8ec945a1271d0157466f7
-      internalID: -341873572
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: militia_axe_dual_die_0
-      rect:
-        serializedVersion: 2
-        x: 290
-        y: 16
-        width: 25
-        height: 18
-      alignment: 9
-      pivot: {x: -0.28, y: 0.22222222}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: a3b38da27466c284d9d5d5a2cbab161e
-      internalID: 488305024
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: militia_axe_dual_attack_0
-      rect:
-        serializedVersion: 2
-        x: 30
-        y: 36
-        width: 12
-        height: 27
-      alignment: 9
-      pivot: {x: -0.6666667, y: -0.962963}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: b22908acd1925d843b811f1d133b3d3d
-      internalID: -1380698924
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: militia_axe_dual_attack_1
-      rect:
-        serializedVersion: 2
-        x: 377
-        y: 2
-        width: 19
-        height: 10
-      alignment: 9
-      pivot: {x: -1.4210526, y: -1.3}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 79e9c8783ffd5a948806c57d03ee5d82
-      internalID: 1524475008
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: militia_axe_dual_attack_2
-      rect:
-        serializedVersion: 2
-        x: 609
-        y: 18
-        width: 24
-        height: 16
-      alignment: 9
-      pivot: {x: -0.6666667, y: 0.0625}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 713ffcfbb0b62854a855b04fde24dccb
-      internalID: 1396557135
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: militia_axe_dual_attack_3
-      rect:
-        serializedVersion: 2
-        x: 317
-        y: 16
-        width: 25
-        height: 18
-      alignment: 9
-      pivot: {x: -0.32, y: -0.11111111}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: dc7481155730ced44be5c458ae10563f
-      internalID: 406028178
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: militia_axe_dual_attack_4
-      rect:
-        serializedVersion: 2
-        x: 581
-        y: 18
-        width: 26
-        height: 16
-      alignment: 9
-      pivot: {x: -0.1923077, y: -0.75}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 598f464d84dc703458cb926cba146ab8
-      internalID: 143626027
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: militia_axe_dual_attack_5
-      rect:
-        serializedVersion: 2
-        x: 856
-        y: 20
-        width: 18
-        height: 14
-      alignment: 9
-      pivot: {x: -0.7222222, y: -1.2142857}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: b2c7fc50fd180d844ab6b6f33ebc6dc5
-      internalID: -1731742233
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: militia_axe_dual_attack_6
-      rect:
-        serializedVersion: 2
-        x: 979
-        y: 43
-        width: 22
-        height: 20
-      alignment: 9
-      pivot: {x: -0.45454547, y: -0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: d914aa0b906b8214fa5d195e5481b79f
-      internalID: 430542422
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: militia_axe_dual_spin_0
-      rect:
-        serializedVersion: 2
-        x: 254
-        y: 1
-        width: 24
-        height: 11
-      alignment: 9
-      pivot: {x: -0.5, y: -0.8181818}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 36977920ad33e394db1734c11a4b817a
-      internalID: -1823457259
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: militia_axe_dual_spin_1
-      rect:
-        serializedVersion: 2
-        x: 750
-        y: 19
-        width: 20
-        height: 15
-      alignment: 9
-      pivot: {x: -0.65, y: -1.4}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: d4ff139a8621f3d42a45f74840541dbd
-      internalID: -567053081
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: militia_axe_dual_spin_2
-      rect:
-        serializedVersion: 2
-        x: 902
-        y: 21
-        width: 13
-        height: 13
-      alignment: 9
-      pivot: {x: 1.8461539, y: -1.9230769}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 2205f2dad540295499b72b733190bf4a
-      internalID: 909229353
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: militia_axe_dual_spin_3
-      rect:
-        serializedVersion: 2
-        x: 300
-        y: 1
-        width: 18
-        height: 11
-      alignment: 9
-      pivot: {x: 2.2222223, y: -1.0909091}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: e95b8ac060ce2db4eb45dfcf1536a5e7
-      internalID: -405297161
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: militia_axe_dual_spin_4
-      rect:
-        serializedVersion: 2
-        x: 398
-        y: 2
-        width: 8
-        height: 10
-      alignment: 9
-      pivot: {x: -0.25, y: -0.6}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 38d4db53ed621264799033610e4cca65
-      internalID: 1030713834
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: militia_axe_dual_spin_5
-      rect:
-        serializedVersion: 2
-        x: 114
-        y: 1
-        width: 27
-        height: 11
-      alignment: 9
-      pivot: {x: -0.5185185, y: -1.1818181}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 0b231831eaad5e64bb37d082b295e981
-      internalID: -2085510414
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: militia_axe_dual_spin_6
-      rect:
-        serializedVersion: 2
-        x: 985
-        y: 22
-        width: 27
-        height: 12
-      alignment: 9
-      pivot: {x: -0.5925926, y: -1.3333334}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 5d36761be62170c439700a8345cee95a
-      internalID: 1195890932
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: militia_axe_dual_heavy_0
-      rect:
-        serializedVersion: 2
-        x: 439
-        y: 16
-        width: 13
-        height: 18
-      alignment: 9
-      pivot: {x: -1.0769231, y: -1.5555556}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: a1a6ac52c9cee524eb1ca2ef6f0f79cd
-      internalID: 441647838
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: militia_axe_dual_heavy_1
-      rect:
-        serializedVersion: 2
-        x: 44
-        y: 36
-        width: 12
-        height: 27
-      alignment: 9
-      pivot: {x: -0.5833333, y: -1.1111112}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: a1e652c6f08851a48a6ae1a7a06f3679
-      internalID: 641687255
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: militia_axe_dual_heavy_2
-      rect:
-        serializedVersion: 2
-        x: 0
-        y: 36
-        width: 14
-        height: 27
-      alignment: 9
-      pivot: {x: -0.21428572, y: -1.1481482}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: bafb74e747b655b4bb73a6c7aff75dde
-      internalID: 1701117614
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: militia_axe_dual_heavy_3
-      rect:
-        serializedVersion: 2
-        x: 143
-        y: 1
-        width: 27
-        height: 11
-      alignment: 9
-      pivot: {x: -0.7037037, y: -1.4545455}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 542b89670389c954e929814aaa865e54
-      internalID: 1372409645
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: militia_axe_dual_heavy_4
-      rect:
-        serializedVersion: 2
-        x: 524
-        y: 18
-        width: 27
-        height: 16
-      alignment: 9
-      pivot: {x: -0.6296296, y: 0.0625}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: d36a86d21e3a0d44596739b15eb46d9f
-      internalID: -1848491444
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: militia_axe_dual_heavy_5
-      rect:
-        serializedVersion: 2
-        x: 344
-        y: 16
-        width: 24
-        height: 18
-      alignment: 9
-      pivot: {x: -0.41666666, y: -0.5555556}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: c0a009138693624498366842d437c716
-      internalID: 14810308
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: militia_axe_dual_double_0
-      rect:
-        serializedVersion: 2
-        x: 693
-        y: 19
-        width: 27
-        height: 15
-      alignment: 9
-      pivot: {x: 0.6666667, y: -0.93333334}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 30389cd87527d6546bc3037f2c957271
-      internalID: 1478002956
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: militia_axe_dual_double_3
-      rect:
-        serializedVersion: 2
-        x: 629
-        y: 41
-        width: 22
-        height: 22
-      alignment: 9
-      pivot: {x: -0.8181818, y: -0.8181818}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: b9fa6c96f13890e4db60e8e4aab7ad52
-      internalID: -35781901
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: militia_axe_dual_double_4
-      rect:
-        serializedVersion: 2
-        x: 167
-        y: 37
-        width: 16
-        height: 26
-      alignment: 9
-      pivot: {x: -0.5, y: -0.5769231}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 388c94af9853b6944a00448b929bcece
-      internalID: 1530279651
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: militia_axe_dual_double_5
-      rect:
-        serializedVersion: 2
-        x: 147
-        y: 37
-        width: 18
-        height: 26
-      alignment: 9
-      pivot: {x: -0.33333334, y: -0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 82f3376c44c73ca4a8a68c5fade98473
-      internalID: 345438084
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: militia_axe_dual_double_6
-      rect:
-        serializedVersion: 2
-        x: 607
-        y: 40
-        width: 20
-        height: 23
-      alignment: 9
-      pivot: {x: -0.3, y: -0.5217391}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: dc78b89f0496ec044aff96d01e7a651d
-      internalID: 874035612
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: militia_axe_dual_shout_0
-      rect:
-        serializedVersion: 2
-        x: 0
-        y: 14
-        width: 22
-        height: 20
-      alignment: 9
-      pivot: {x: -0.45454547, y: -0.4}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 122d96e0905a024478ed3ceaab9335ab
-      internalID: 425157645
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: militia_axe_one_handed_block_0
       rect:
         serializedVersion: 2
-        x: 814
-        y: 42
+        x: 686
+        y: 25
         width: 21
         height: 21
       alignment: 9
@@ -3099,8 +2307,8 @@ TextureImporter:
       name: militia_axe_one_handed_block_1
       rect:
         serializedVersion: 2
-        x: 837
-        y: 42
+        x: 709
+        y: 25
         width: 21
         height: 21
       alignment: 9
@@ -3121,8 +2329,8 @@ TextureImporter:
       name: militia_axe_one_handed_block_2
       rect:
         serializedVersion: 2
-        x: 722
-        y: 41
+        x: 594
+        y: 24
         width: 20
         height: 22
       alignment: 9
@@ -3153,42 +2361,6 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      militia_axe_dual_attack_0: -1380698924
-      militia_axe_dual_attack_1: 1524475008
-      militia_axe_dual_attack_2: 1396557135
-      militia_axe_dual_attack_3: 406028178
-      militia_axe_dual_attack_4: 143626027
-      militia_axe_dual_attack_5: -1731742233
-      militia_axe_dual_attack_6: 430542422
-      militia_axe_dual_die_0: 488305024
-      militia_axe_dual_double_0: 1478002956
-      militia_axe_dual_double_3: -35781901
-      militia_axe_dual_double_4: 1530279651
-      militia_axe_dual_double_5: 345438084
-      militia_axe_dual_double_6: 874035612
-      militia_axe_dual_heavy_0: 441647838
-      militia_axe_dual_heavy_1: 641687255
-      militia_axe_dual_heavy_2: 1701117614
-      militia_axe_dual_heavy_3: 1372409645
-      militia_axe_dual_heavy_4: -1848491444
-      militia_axe_dual_heavy_5: 14810308
-      militia_axe_dual_idle_0: -296680201
-      militia_axe_dual_idle_1: 1073979126
-      militia_axe_dual_idle_2: -927556084
-      militia_axe_dual_ready_0: 2130655233
-      militia_axe_dual_ready_1: -630114048
-      militia_axe_dual_ready_2: -1142737592
-      militia_axe_dual_shout_0: 425157645
-      militia_axe_dual_spin_0: -1823457259
-      militia_axe_dual_spin_1: -567053081
-      militia_axe_dual_spin_2: 909229353
-      militia_axe_dual_spin_3: -405297161
-      militia_axe_dual_spin_4: 1030713834
-      militia_axe_dual_spin_5: -2085510414
-      militia_axe_dual_spin_6: 1195890932
-      militia_axe_dual_walk_0: 1154726040
-      militia_axe_dual_walk_1: 207855090
-      militia_axe_dual_walk_4: -341873572
       militia_axe_one_handed_attack_0: -1750911858
       militia_axe_one_handed_attack_1: 1305129268
       militia_axe_one_handed_attack_2: -1905191538

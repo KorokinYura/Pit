@@ -108,6 +108,88 @@ namespace Pit.Tests.Save
             Assert.That((sim.KnownLevel(fresh, "double_strike"), sim.KnownLevel(fresh, "battle_cry")), Is.EqualTo((1, 1)));
         }
 
+        /// <summary>
+        /// Review Focus 1 of the warrior's plan: warriors that wore a pair when any two one-handed weapons made one. Only two swords are
+        /// still worn; of any other pair, and of an axe alone in the off hand, the off hand's weapon is in the stash, each with a warning.
+        /// </summary>
+        [Test]
+        public void OldPairs_OnlyTwoSwordsStayWorn_TheRestInTheStash()
+        {
+            var save = SaveAfterTheKing();
+            var hands = new (string Name, string? Main, string Off)[]
+            {
+                ("Swords", "rusty_sword", "iron_sword"),
+                ("SwordAndAxe", "rusty_sword", "hatchet"),
+                ("AxeAndSword", "militia_axe", "militia_sword"),
+                ("Staffs", "wooden_staff", "ash_staff"),
+                ("AxeAlone", null, "fang_axe"),
+            };
+            foreach (var (name, main, off) in hands)
+            {
+                var warrior = new CharacterRecord { Id = (ulong)(90 + save.Characters.Count), Name = name, ClassId = Id("warrior"), Level = 9, LearnedSkills = { Id("dual_wield") } };
+                if (main != null)
+                {
+                    warrior.Equipment.Add(new EquipmentSlotRecord { Slot = 0, ItemId = Id(main) });
+                }
+
+                warrior.Equipment.Add(new EquipmentSlotRecord { Slot = 1, ItemId = Id(off) });
+                save.Characters.Add(warrior);
+            }
+
+            using var sim = Loaded(_serializer.Serialize(save), out var report);
+
+            var again = _writer.Write(sim.World).Characters.ToDictionary(character => character.Name);
+            foreach (var (name, main, off) in hands)
+            {
+                bool isPair = name == "Swords";
+                var worn = new[] { main, isPair ? off : null }.Where(key => key != null).Select(key => Id(key!));
+                Assert.That(again[name].Equipment.Select(slot => slot.ItemId), Is.EqualTo(worn), name);
+                Assert.That(sim.CountOf(sim.Stash, off), Is.EqualTo(isPair ? 0 : 1), off);
+                Assert.That(report.Warnings.Count(warning => warning.Contains($"'{name}'")), Is.EqualTo(isPair ? 0 : 1), name);
+            }
+
+            Assert.That(report.Warnings, Has.Count.EqualTo(4));
+        }
+
+        /// <summary>
+        /// Review Focus 1 of the warrior's plan: a warrior whose looped blow is another weapon's now keeps its weapon, its level of the blow
+        /// and its bar, and nobody is warned. The blow can't be used (its slot is dimmed) until the right weapon is in its hand.
+        /// </summary>
+        [TestCase("whirlwind", 3, "militia_sword", "militia_greatsword")]
+        [TestCase("double_strike", 2, "militia_axe", "militia_sword")]
+        public void OldWarrior_BlowOfAnotherWeapon_KeptAndWorksWithTheRightOne(string blow, int level, string worn, string right)
+        {
+            var save = SaveAfterTheKing();
+            save.Characters.Add(new CharacterRecord
+            {
+                Id = 90,
+                Name = "Old",
+                ClassId = Id("warrior"),
+                Level = 9,
+                LearnedSkills = { Id("whirlwind") },
+                SkillLevels = { new SkillLevelRecord { Skill = Id(blow), Level = level } },
+                SkillBar = { new SkillBarSlotRecord { Slot = 2, SkillId = Id(blow), IsLooped = true } },
+                Equipment = { new EquipmentSlotRecord { Slot = 0, ItemId = Id(worn) } },
+            });
+            var saved = save.Characters.Single(character => character.Name == "Old");
+
+            using var sim = Loaded(_serializer.Serialize(save), out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            var again = _writer.Write(sim.World).Characters.Single(character => character.Name == "Old");
+            Assert.That(again.LearnedSkills, Is.EqualTo(saved.LearnedSkills));
+            Assert.That(LevelsOf(again)[Id(blow)], Is.EqualTo(level));
+            Assert.That(Json(again.SkillBar), Is.EqualTo(Json(saved.SkillBar)));
+            Assert.That(again.Equipment.Select(slot => slot.ItemId), Is.EqualTo(new[] { Id(worn) }));
+            var warrior = sim.FindCharacter("Old");
+            Assert.That(sim.AreRequirementsMet(warrior, blow), Is.False, worn);
+
+            sim.Give(warrior, right, 1);
+            sim.MoveItem(sim.InventoryOf(warrior), 0, sim.EquipmentOf(warrior), 0);
+
+            Assert.That(sim.AreRequirementsMet(warrior, blow), Is.True, right);
+        }
+
         /// <summary>A healer hired before the class became the Cleric: it is one, with its name, skill levels, bar and a skill still cooling down.</summary>
         [Test]
         public void OldHealer_LoadsAsACleric_WithAllItHad()

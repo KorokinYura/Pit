@@ -13,11 +13,15 @@ MonoBehaviour:
   m_Name: dual_wield
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.SkillAsset
   DisplayName: Dual wield
-  Description: Holds a one-handed weapon in the off hand. Basic attacks use both hands, a little slower.
+  Description: Fights with a sword in each hand. Basic attacks use both, a little slower.
   Icon: {fileID: 21300000, guid: 99f3b214242505e42adb189b2721c13c, type: 3}
   Category: 120
   Motion: 0
   CastClip: []
+  CastCircle: []
+  FallClip:
+    Frames: []
+    FramesPerSecond: 8
   Target: 0
   Range: 0
   MinRange: 0
@@ -30,6 +34,7 @@ MonoBehaviour:
   HitCount: 1
   HitIntervalTicks: 0
   ProjectileSpeed: 0
+  NeedsClearLine: 0
   ProjectileClip:
     Frames: []
     FramesPerSecond: 8
@@ -46,20 +51,26 @@ MonoBehaviour:
   ConeClips: []
   Effect: {fileID: 0}
   EffectChancePermille: 1000
+  StrikesWhoComesNear: 0
   PushDistance: 0
   ChargeSpeed: 0
   HealPercent: 0
   HealAmount: 0
   HealMagicPercent: 0
   ManaPercent: 0
+  ManaAmount: 0
+  SkipsItsKnowers: 0
+  LeastInNeed: 1
   RevivePercent: 0
   IsPassive: 1
   PassiveModifiers: []
   InventorySlotBonus: 0
-  AllowsDualWield: 1
+  PairedWeapons: 1
+  ShieldBeside: 0
   UpgradedSkill: {fileID: 0}
   ExtraHits: 0
   ExtraAreaRadius: 0
+  ExtraEffect: {fileID: 0}
   UpgradedName: 
   IsToggle: 0
   ToggleGroup: 

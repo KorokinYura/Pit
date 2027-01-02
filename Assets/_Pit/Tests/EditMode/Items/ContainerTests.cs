@@ -263,22 +263,28 @@ namespace Pit.Tests.Items
             Assert.That(fit.Fits(EquipmentType.None, EquipmentSlotKind.MainHand), Is.False);
         }
 
-        /// <summary>Which hands may stand together: without a right, with Dual wield, with a shield beside a spear, and with both.</summary>
+        /// <summary>Which hands may stand together: without a right, with a pair of swords, with a shield beside a spear, and with both.</summary>
         [Test]
         public void AreHandsValid_ByTheRights()
         {
             var none = default(HandRights);
-            var dual = new HandRights { DualWield = true };
+            var dual = new HandRights { Paired = WeaponType.OneHandedSword };
             var beside = new HandRights { ShieldBeside = WeaponType.Spear };
-            var both = new HandRights { DualWield = true, ShieldBeside = WeaponType.Spear };
+            var both = new HandRights { Paired = WeaponType.OneHandedSword, ShieldBeside = WeaponType.Spear };
             var cases = new (WeaponType Main, WeaponType Off, HandRights[] Allowed)[]
             {
                 (WeaponType.None, WeaponType.None, new[] { none, dual, beside, both }),
                 (WeaponType.Spear, WeaponType.None, new[] { none, dual, beside, both }),
                 (WeaponType.None, WeaponType.Shield, new[] { none, dual, beside, both }),
                 (WeaponType.OneHandedSword, WeaponType.Shield, new[] { none, dual, beside, both }),
+                (WeaponType.OneHandedAxe, WeaponType.Shield, new[] { none, dual, beside, both }),
                 (WeaponType.None, WeaponType.OneHandedSword, new[] { dual, both }),
-                (WeaponType.OneHandedSword, WeaponType.OneHandedAxe, new[] { dual, both }),
+                (WeaponType.OneHandedSword, WeaponType.OneHandedSword, new[] { dual, both }),
+                (WeaponType.OneHandedSword, WeaponType.OneHandedAxe, new HandRights[0]),
+                (WeaponType.OneHandedAxe, WeaponType.OneHandedSword, new HandRights[0]),
+                (WeaponType.OneHandedAxe, WeaponType.OneHandedAxe, new HandRights[0]),
+                (WeaponType.OneHandedStaff, WeaponType.OneHandedStaff, new HandRights[0]),
+                (WeaponType.None, WeaponType.OneHandedAxe, new HandRights[0]),
                 (WeaponType.Spear, WeaponType.Shield, new[] { beside, both }),
                 (WeaponType.Spear, WeaponType.OneHandedSword, new HandRights[0]),
                 (WeaponType.TwoHandedSword, WeaponType.Shield, new HandRights[0]),
@@ -289,7 +295,7 @@ namespace Pit.Tests.Items
             {
                 foreach (var rights in new[] { none, dual, beside, both })
                 {
-                    Assert.That(fit.AreHandsValid(fit.EquipmentTypeOf(main), main, fit.EquipmentTypeOf(off), rights), Is.EqualTo(allowed.Contains(rights)), $"{main} and {off}, dual wield {rights.DualWield}, a shield beside {rights.ShieldBeside}");
+                    Assert.That(fit.AreHandsValid(main, off, rights), Is.EqualTo(allowed.Contains(rights)), $"{main} and {off}, paired {rights.Paired}, a shield beside {rights.ShieldBeside}");
                 }
             }
         }

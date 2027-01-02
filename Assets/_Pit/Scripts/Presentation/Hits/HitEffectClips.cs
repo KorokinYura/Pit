@@ -26,6 +26,8 @@ namespace Pit.Presentation.Hits
         public SpriteClip ImpactCrit = new SpriteClip();
         [Tooltip("The sparks of a blocked hit, in place of the star and the blood, pivot at the point of the shield they fly from.")]
         public SpriteClip BlockSparks = new SpriteClip();
+        [Tooltip("The sparks of a parried hit, all that is drawn of it on the one who is hit (the attacker's trail stays), pivot at the point between the two swords they fly from.")]
+        public SpriteClip ParrySparks = new SpriteClip();
         [Tooltip("The blood of a hit, pivot at the point it lands on: one clip after another, so two hits in a row don't bleed alike.")]
         public SpriteClip[] Blood = Array.Empty<SpriteClip>();
         [Tooltip("A crit's blood.")]

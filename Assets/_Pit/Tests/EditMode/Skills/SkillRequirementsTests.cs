@@ -101,6 +101,42 @@ namespace Pit.Tests.Skills
             Assert.That(sim.AreRequirementsMet(hero, ShieldPassive), Is.False, "light armor without a shield");
         }
 
+        /// <summary>With NeedsPair a weapon of the needed types in each hand; the same types without it ask for either hand.</summary>
+        [TestCase("rusty_sword", "iron_sword", true)]
+        [TestCase("rusty_sword", null, false)]
+        [TestCase(null, "rusty_sword", false)]
+        [TestCase("rusty_sword", "wooden_shield", false)]
+        [TestCase("rusty_sword", TestContent.Hatchet, false)]
+        [TestCase(TestContent.Hatchet, TestContent.Hatchet, false)]
+        [TestCase(null, null, false)]
+        public void AreMet_NeedsPair_OneInEachHand(string? mainHand, string? offHand, bool isMet)
+        {
+            using var sim = new SimTestWorld(new TestContent().CreateWithAxeAndStaff());
+            var hero = sim.Hire("hero", "warrior");
+            if (mainHand != null)
+            {
+                sim.Equip(hero, mainHand, Slot(EquipmentSlotKind.MainHand));
+            }
+
+            if (offHand != null)
+            {
+                sim.Equip(hero, offHand, Slot(EquipmentSlotKind.OffHand));
+            }
+
+            Assert.That(sim.AreRequirementsMet(hero, TestContent.Parry), Is.EqualTo(isMet));
+        }
+
+        /// <summary>Two swords are other gear than one, though the types are the same: what is drawn by it is drawn anew.</summary>
+        [Test]
+        public void GearTypes_PairAndSingle_Differ()
+        {
+            var single = new GearTypes { Held = WeaponType.OneHandedSword };
+            var pair = new GearTypes { Held = WeaponType.OneHandedSword, IsPair = true };
+
+            Assert.That(pair, Is.Not.EqualTo(single));
+            Assert.That(pair.GetHashCode(), Is.Not.EqualTo(single.GetHashCode()));
+        }
+
         /// <summary>The test content with the three bound skills, a heavy body armor and a light one.</summary>
         private ContentDefinitions Content()
         {

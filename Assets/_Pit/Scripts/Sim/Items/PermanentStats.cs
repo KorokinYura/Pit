@@ -1,7 +1,9 @@
+using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Skills;
 using Pit.Sim.Stats;
 using Unity.Collections;
+using Unity.Mathematics;
 
 namespace Pit.Sim.Items
 {
@@ -11,16 +13,18 @@ namespace Pit.Sim.Items
     /// level, a weapon's flat attacks to its hand instead (they are its holder's base, no bonus to it), then the reached steps of
     /// every worn armor set (SetPieces), then the passive modifiers of every known skill in learning order, at the level it is
     /// known at, whose requirements the equipment meets (SkillRequirements: a passive bound to heavy armor gives nothing in a robe).
+    /// Those passives' chances to parry and to strike back add up beside the modifiers (Parry).
     /// </summary>
     public readonly struct PermanentStats
     {
         /// <summary>Adds the modifiers and returns what the hands hold.</summary>
+        /// <param name="parry">The chances of the passives that work with this equipment.</param>
         /// <param name="levels">Each slot's enhancement level; a slot past its end has none.</param>
-        public HeldWeapons Collect(NativeArray<EquipmentSlot> equipment, NativeArray<int> levels, NativeArray<KnownSkill> knownSkills, ref ContentBlob content, NativeList<StatModifier> modifiers)
+        public HeldWeapons Collect(NativeArray<EquipmentSlot> equipment, NativeArray<int> levels, NativeArray<KnownSkill> knownSkills, ref ContentBlob content, NativeList<StatModifier> modifiers, out Parry parry)
         {
             var weapons = AddItems(equipment, levels, ref content, modifiers);
             default(SetPieces).AddReachedSteps(modifiers, equipment, ref content);
-            AddPassives(equipment, knownSkills, ref content, modifiers);
+            parry = AddPassives(equipment, knownSkills, ref content, modifiers);
             return weapons;
         }
 
@@ -62,10 +66,11 @@ namespace Pit.Sim.Items
             return weapons;
         }
 
-        private void AddPassives(NativeArray<EquipmentSlot> equipment, NativeArray<KnownSkill> knownSkills, ref ContentBlob content, NativeList<StatModifier> modifiers)
+        private Parry AddPassives(NativeArray<EquipmentSlot> equipment, NativeArray<KnownSkill> knownSkills, ref ContentBlob content, NativeList<StatModifier> modifiers)
         {
             var requirements = default(SkillRequirements);
             var gear = requirements.GearOf(equipment, ref content);
+            var parry = default(Parry);
             for (int s = 0; s < knownSkills.Length; s++)
             {
                 int skillIndex = content.FindSkill(knownSkills[s].SkillId);
@@ -86,7 +91,12 @@ namespace Pit.Sim.Items
                 {
                     modifiers.Add(passive[m]);
                 }
+
+                parry.ChancePermille = math.min(parry.ChancePermille + skill.ParryChancePermille, Parry.MaxPermille);
+                parry.CounterPermille = math.min(parry.CounterPermille + skill.CounterChancePermille, Parry.MaxPermille);
             }
+
+            return parry;
         }
 
         private void AddItemModifier(NativeList<StatModifier> modifiers, ref HeldWeapon weapon, StatModifier modifier)

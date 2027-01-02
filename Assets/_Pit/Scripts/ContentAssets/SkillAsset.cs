@@ -70,8 +70,10 @@ namespace Pit.ContentAssets
         public bool NeedsClearLine;
         [Tooltip("The flying projectile, a loop (of one frame, if it doesn't change as it flies) drawn pointing right, pivot at its center; it is turned along its way on the screen. Presentation only, but required with a Projectile Speed.")]
         public SpriteClip ProjectileClip = new SpriteClip();
-        [Tooltip("Played once on the body its projectile hits, beside the star, the blood and the dust of every hit; pivot in the middle of the body. Presentation only. Empty: the hit looks like any other.")]
+        [Tooltip("Played once on the body its blow or its projectile hits, beside what every hit shows: a blocked hit has it too, a parried one doesn't. Pivot in the middle of the body, drawn for a hit to the right. Presentation only. Only on a skill whose Target is Enemy, without an Area Radius, that does damage. Empty: the hit looks like any other.")]
         public SpriteClip HitClip = new SpriteClip();
+        [Tooltip("What its hit does to the ground: played once at the feet of whoever it strikes, one that falls too, drawn as an Area Clip is. A blocked hit has it too, a parried one doesn't, nor one in the shallows. Presentation only. Only on a skill that may have a Hit Clip. Empty: nothing.")]
+        public AreaClip StruckClip = new AreaClip();
         [Min(0f)]
         [Tooltip("The hit lands on every enemy of the user this close to its target, in tiles from the target's center to a body's edge, the target included; walls don't stop it. 0: only the target. Only on an active skill whose Target is Enemy, never a toggle or a basic attack.")]
         public float AreaRadius;
@@ -142,10 +144,18 @@ namespace Pit.ContentAssets
         public List<StatModifierEntry> PassiveModifiers = new List<StatModifierEntry>();
         [Min(0)]
         public int InventorySlotBonus;
-        [Tooltip("A passive only: while the character knows it, a one-handed weapon fits the off hand.")]
-        public bool AllowsDualWield;
+        [Tooltip("A passive only: while the character knows it, a second weapon of one of these types fits the off hand, alone or beside another of them. One-handed types only; none: no weapon fits the off hand.")]
+        public WeaponType PairedWeapons;
         [Tooltip("A passive only: while the character knows it, a shield fits the off hand beside a weapon of one of these types. Two-handed melee weapons only; none: a two-handed weapon needs the off hand empty.")]
         public WeaponType ShieldBeside;
+        [Tooltip("A passive only: it works only with a weapon of its Weapons in each hand, not in either. Its Weapons must be one-handed types.")]
+        public bool NeedsPair;
+        [Range(0, 1000)]
+        [Tooltip("A passive with Needs Pair only: the chance to parry a basic attack or a physical skill that strikes from near, which cancels the whole hit, in tenths of a percent (150 = 15%). Several such passives add up. Such a passive has no raises.")]
+        public int ParryChancePermille;
+        [Range(0, 1000)]
+        [Tooltip("A passive with a Parry Chance Permille only: the chance to strike the attacker back with the basic attack after a parry, in tenths of a percent (500 = 50%).")]
+        public int CounterChancePermille;
         [Tooltip("A passive only: the active skill it makes better while the character knows it and meets this passive's own requirements; several upgrades of one skill add up. An active skill used on enemies, never a basic attack or a toggle. An upgrade has no raises. None: no upgrade.")]
         public SkillAsset? UpgradedSkill;
         [Range(0, ContentBlobBuilder.MaxHitCount)]
