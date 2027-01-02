@@ -981,7 +981,7 @@ namespace Pit.Tests.Content
 
             Assert.That(flats.Select(tile => tile.name), Is.EquivalentTo(_placeholders.Lilies.Concat(_placeholders.Bridge).Concat(_placeholders.Jetty)
                 .Concat(FlatInTheCave())
-                .Concat(new[] { "ruins_floor_tile", "rat_bones_tile", "bones_tile", "light_spot_a_tile", "light_spot_b_tile", "light_spot_c_tile", "light_spot_d_tile" })));
+                .Concat(new[] { "ruins_floor_tile", "rat_bones_tile", "bones_tile", "cobweb_a_tile", "cobweb_b_tile", "light_spot_a_tile", "light_spot_b_tile", "light_spot_c_tile", "light_spot_d_tile" })));
             Assert.That(flats.Select(tile => tile.Flat), Is.Unique);
             foreach (var tile in flats)
             {
