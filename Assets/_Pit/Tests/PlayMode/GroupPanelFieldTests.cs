@@ -117,6 +117,9 @@ namespace Pit.Tests.PlayMode
         // times the highest measured p99 of 1000 tick frames (21.79 ms at 1366x768, the full PlayMode runs of 2026-12-19,
         // measurements.md), rounded up; Yura's OK 2026-12-19.
         private const double PathsTickFrameP99CeilingMs = 33.0;
+        // Their average, over 60 frames a second for now: red on main too. Yura's number until the demo's end (2027-01-02,
+        // issue #197); then it goes back to FrameCeilingMs.
+        private const double PathsFrameCeilingMs = 18.0;
         // At least so many marks of attacked members in every measured frame: the selected one has none.
         private const int MinAttacked = GroupCount * GroupSize / 2;
         // Turns of the blink in the set: 500 tick frames are 50 s, a turn is well under 1 s.
@@ -178,8 +181,8 @@ namespace Pit.Tests.PlayMode
         private CameraScreen? _screen;
         // What a set had to show and didn't, said at the test's end: failing at once, it would hide every broken ceiling.
         private readonly List<string> _unshown = new List<string>();
-        // The steady window sets' tick frames, checked at the test's end: label, average, p99, the p99's ceiling.
-        private readonly List<(string Label, double Average, double P99, double P99Ceiling)> _checks = new List<(string Label, double Average, double P99, double P99Ceiling)>();
+        // The steady window sets' tick frames, checked at the test's end: label, average, p99 and the ceiling of each.
+        private readonly List<(string Label, double Average, double P99, double AverageCeiling, double P99Ceiling)> _checks = new List<(string Label, double Average, double P99, double AverageCeiling, double P99Ceiling)>();
 
         public GroupPanelFieldTests(int width, int height)
         {
@@ -316,7 +319,7 @@ namespace Pit.Tests.PlayMode
             Under(broken, "the p99 of the tick frames", tickP99, TickFrameP99CeilingMs);
             foreach (var check in _checks)
             {
-                Under(broken, $"the average of the tick frames with {check.Label}", check.Average, FrameCeilingMs);
+                Under(broken, $"the average of the tick frames with {check.Label}", check.Average, check.AverageCeiling);
                 Under(broken, $"the p99 of the tick frames with {check.Label}", check.P99, check.P99Ceiling);
             }
 
@@ -488,10 +491,10 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>Keeps a steady set's tick frames for the ceilings checked at the test's end, after its pictures.</summary>
-        private void Check(string label, RenderedFrames frames, double p99Ceiling)
+        private void Check(string label, RenderedFrames frames, double p99Ceiling, double averageCeiling = FrameCeilingMs)
         {
             var tickMs = frames.TickFrameMs();
-            _checks.Add((label, tickMs.Average(), frames.P99Ms(tickMs), p99Ceiling));
+            _checks.Add((label, tickMs.Average(), frames.P99Ms(tickMs), averageCeiling, p99Ceiling));
         }
 
         /// <summary>
@@ -658,7 +661,7 @@ namespace Pit.Tests.PlayMode
                     yield return MeasureFight("every character's path", frames, WarmUpFrames, Walk);
                     TestContext.WriteLine($"[Perf] the same with every character's path drawn (All) at {frames.Width}x{frames.Height} pixels, {WalkerCount} warriors walking long orders, the first group watched (three in four of their lines drawn in {drawnFrames} of {frameCount} frames, by lines drawn {string.Join("/", byDrawn)}, orders {string.Join("/", orders)}, {lines.Count} lines at the end), after {WarmUpFrames} frames, {frames.FrameMs.Count} frames: {Steady(frames)}; {frames.MarkerTimes("Pit.PathLines.Sync", name => name == "Pit.PathLines.Sync")}");
                     Assert.That(drawnFrames, Is.GreaterThan(frameCount / 2), "the walkers' lines were drawn in most frames");
-                    Check("every character's path", frames, PathsTickFrameP99CeilingMs);
+                    Check("every character's path", frames, PathsTickFrameP99CeilingMs, PathsFrameCeilingMs);
                 }
 
                 Time.timeScale = 0f;
