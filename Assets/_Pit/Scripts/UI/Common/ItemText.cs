@@ -496,7 +496,7 @@ namespace Pit.UI.Common
             {
                 text.Append(WordsFor(asset.Equipment)).Append(" for ").Append(AnyArmor);
             }
-            else if (asset.Armor != ArmorType.None && asset.Equipment is EquipmentType.Helmet or EquipmentType.Armor or EquipmentType.Gloves or EquipmentType.Boots)
+            else if (asset.Armor != ArmorType.None && default(EquipmentFit).HasArmorType(asset.Equipment))
             {
                 default(GearNames).AppendArmors(text, asset.Armor).Append(' ').Append(WordsFor(asset.Equipment));
             }
@@ -506,10 +506,11 @@ namespace Pit.UI.Common
             }
         }
 
-        /// <summary>Gloves and boots without an armor type: the bake lets no other armor piece go without one.</summary>
+        /// <summary>A piece that may have an armor type and has none: gloves and boots.</summary>
         private bool IsForAnyArmor(ItemAsset asset)
         {
-            return asset.Armor == ArmorType.None && default(EquipmentFit).HasArmorType(asset.Equipment);
+            var fit = default(EquipmentFit);
+            return asset.Armor == ArmorType.None && fit.HasArmorType(asset.Equipment) && !fit.NeedsArmorType(asset.Equipment);
         }
 
         private string WordsFor(ItemKind kind)
