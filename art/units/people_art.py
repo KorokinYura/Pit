@@ -15,6 +15,7 @@ from PIL import Image
 sys.path.insert(0, str(Path(__file__).parent))
 import figure
 import garments
+import garments_rank0
 import motions
 import sheets
 import solid
@@ -28,6 +29,9 @@ FRAME_RATES = {"idle": 4, "ready": 4, "walk": 10, "die": 8, "attack": 10, "cast"
                "bash": 10, "thrust": 10, "power_shot": 10, "shout": 8, "block": 12}
 OWN_RATES = {("two_handed", "double"): 15, ("dual", "block"): 11}     # where a set's clip has a tempo of its own
 HELD = {**weapons.HELD, **weapons_rank0.HELD}
+HEADGEAR, ARMOR = garments.HEADGEAR + garments_rank0.HEADGEAR, garments.ARMOR + garments_rank0.ARMOR
+GLOVES, BOOTS = (garments.cloth_gloves, *garments_rank0.GLOVES), (garments.cloth_boots, *garments_rank0.BOOTS)
+CLOAKS = ((garments.cloth_cloak, garments.cloth_cloak_over), *garments_rank0.CLOAKS)      # (behind the body, over the shoulders)
 # A set is drawn once an item can be held in its leading hand.
 SETS = tuple(name for name in motions.SETS if any(name in main for _, main, _ in HELD.values()))
 
@@ -48,8 +52,8 @@ class Sheet:
 
 
 def _sheets():
-    layers = {"Hair": sum(garments.HAIRSTYLES.values(), ()), "Beard": garments.BEARDS, "Helmet": garments.HEADGEAR, "Armor": garments.ARMOR,
-              "Gloves": (garments.cloth_gloves,), "Boots": (garments.cloth_boots,), "Cloak": (garments.cloth_cloak,), "CloakOver": (garments.cloth_cloak_over,)}
+    layers = {"Hair": sum(garments.HAIRSTYLES.values(), ()), "Beard": garments.BEARDS, "Helmet": HEADGEAR, "Armor": ARMOR,
+              "Gloves": GLOVES, "Boots": BOOTS, "Cloak": [behind for behind, _ in CLOAKS], "CloakOver": [over for _, over in CLOAKS]}
     table = {f"body_{kind}": Sheet("Body", body=kind) for kind in figure.WIDTHS}
     for layer, drawers in layers.items():
         for draw in drawers:
@@ -70,11 +74,11 @@ def _shipped(sets):
 
 
 SHEETS = _sheets()
-WORN = {**garments.WORN, **{draw.__name__: draw for drawers in villagers.CLOTHES.values() for draw in drawers}}
+WORN = {draw.__name__: draw for drawers in (*garments.HAIRSTYLES.values(), garments.BEARDS, HEADGEAR, ARMOR, GLOVES, BOOTS, *CLOAKS, *villagers.CLOTHES.values()) for draw in drawers}
 # The sheets of each item and of the looks a character is made of; a key is never renamed.
 ITEMS = {**{item: {"Worn": item, **({"OffHand": f"{item}_offhand"} if main and off else {})} for item, (_, main, off) in HELD.items()},
-         **{draw.__name__: {"Worn": draw.__name__} for draw in (*garments.HEADGEAR, *garments.ARMOR, garments.cloth_gloves, garments.cloth_boots)},
-         "cloth_cloak": {"Worn": "cloth_cloak", "Over": "cloth_cloak_over"}}
+         **{draw.__name__: {"Worn": draw.__name__} for draw in (*HEADGEAR, *ARMOR, *GLOVES, *BOOTS)},
+         **{behind.__name__: {"Worn": behind.__name__, "Over": over.__name__} for behind, over in CLOAKS}}
 APPEARANCE = {
     "bodies": {"Male": "body_male", "Female": "body_female"},
     "maleHairstyles": [draw.__name__ for draw in garments.HAIRSTYLES["male"]],      # the first is the body's default

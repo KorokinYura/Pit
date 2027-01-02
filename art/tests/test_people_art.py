@@ -9,6 +9,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).parents[1] / "units"))
 import figure
 import garments
+import garments_rank0
 import motions
 import people_art
 import sheets
@@ -17,7 +18,8 @@ import villagers
 from people_art import SHEETS, STACK, Posed
 from preview_people import Wardrobe
 
-CLOTHES = ["cloth_gloves", "cloth_boots", "cloth_cloak", "cloth_cloak_over", "beard_full", "iron_helmet"]
+CLOTHES = [[*(draw.__name__ for draw in (gloves, boots, *cloak)), helmet, "beard_full"]
+           for gloves, boots, cloak, helmet in zip(people_art.GLOVES, people_art.BOOTS, people_art.CLOAKS, ("iron_helmet", "militia_helmet", "greywatch_helmet"))]
 HELD = {"one_handed": ["iron_sword", "wooden_shield"], "dual": ["iron_sword", "iron_sword_offhand"], "two_handed": ["great_axe"], "spear": ["old_spear"], "spear_shield": ["greywatch_spear", "wooden_shield"],
         "bow": ["short_bow"], "staff": ["tall_staff"]}
 FRAMES = [frame for frame in motions.frames() if frame[0] in people_art.SETS]
@@ -27,13 +29,13 @@ def shown(picture):
     return picture[..., 3] > 0
 
 
-def mismatch(frame, armor):
+def mismatch(frame, armor, clothes):
     """The share of a dressed figure where the stacked layers show another layer than the figure drawn in one piece.
 
     A rim of one pixel around each patch is let pass: thick clothes reach a little over what is in front of the bare body.
     """
     posed = Posed(motions.pose(*frame))
-    names = sorted(["body_male", armor, *CLOTHES, *HELD[frame[0]]], key=lambda name: STACK.index(SHEETS[name].layer))
+    names = sorted(["body_male", armor, *clothes, *HELD[frame[0]]], key=lambda name: STACK.index(SHEETS[name].layer))
     top = np.full((solid.HEIGHT, solid.WIDTH), -1)
     for name in names:
         top[shown(posed.layer(name))] = STACK.index(SHEETS[name].layer)
@@ -86,7 +88,7 @@ class LayersTests(unittest.TestCase):
             for kind, hairstyles in garments.HAIRSTYLES.items():
                 is_eye = (posed.layer(f"body_{kind}")[..., :3] == figure.EYE).all(2)
                 self.assertGreater(is_eye.sum(), 0, (clip, i, kind))
-                for draw in (*hairstyles, *garments.HEADGEAR):
+                for draw in (*hairstyles, *people_art.HEADGEAR):
                     is_open = is_eye & ~shown(posed.layer(draw.__name__))
                     self.assertGreaterEqual(is_open.sum(), is_eye.sum() / 2, (clip, i, kind, draw.__name__))
 
@@ -127,7 +129,7 @@ class LayersTests(unittest.TestCase):
         """Above the hem a leg may only show at the slit between two folds."""
         for frame in [frame for frame in FRAMES if frame[1] in ("ready", "walk", "attack")]:
             shape = figure.Figure(motions.pose(*frame))
-            for draw, hem in ((garments.cloth_armor, 7.8), (garments.iron_armor, 8.6)):
+            for draw, hem in ((garments.cloth_armor, 7.8), (garments.iron_armor, 8.6), (garments_rank0.militia_robe, 4.2), (garments_rank0.greywatch_robe, 3.8)):
                 parts = draw(shape)
                 depth, owner = solid.trace(parts)
                 is_leg = np.array([part.name == "leg" for part in parts] + [False])[owner]
@@ -136,10 +138,12 @@ class LayersTests(unittest.TestCase):
 
     def test_layers_stack_into_the_whole_figure(self):
         frames = FRAMES[::3]
-        armors = [garments.ARMOR[k % len(garments.ARMOR)].__name__ for k in range(len(frames))]
+        armors = [people_art.ARMOR[k % len(people_art.ARMOR)].__name__ for k in range(len(frames))]
+        clothes = [CLOTHES[k % len(CLOTHES)] for k in range(len(frames))]
         with ProcessPoolExecutor() as pool:
-            for frame, armor, share in zip(frames, armors, pool.map(mismatch, frames, armors, chunksize=4)):
-                self.assertLess(share, .04, (*frame, armor))    # the most: a mail sleeve behind the shield of a bash
+            for frame, armor, share in zip(frames, armors, pool.map(mismatch, frames, armors, clothes, chunksize=4)):
+                limit = .05 if frame[:2] == ("spear_shield", "bash") else .035     # plates under a cloak stick out most there
+                self.assertLess(share, limit, (*frame, armor))
 
 
 class SheetsTests(unittest.TestCase):
@@ -165,7 +169,7 @@ class SheetsTests(unittest.TestCase):
         for name, entry in self.manifest["sheets"].items():
             x, y = np.array([sprite["rect"][:2] for sprite in entry["sprites"] if sprite["rect"][2:] == [1, 1]] or np.zeros((0, 2)), int).T
             has_empty = (self.wardrobe.pixels(name)[-1 - y, x, 3] == 0).any()
-            if name != "cloth_cloak" and not name.endswith("_offhand"):
+            if not name.endswith("_cloak") and not name.endswith("_offhand"):
                 self.assertFalse(has_empty, name)
 
     def test_sprites_are_named_after_their_first_frame(self):
@@ -184,8 +188,8 @@ class SheetsTests(unittest.TestCase):
                 (_, _, width, height), (left, below) = sprite["rect"], sprite["pivot"]
                 self.assertTrue(-side < -left and width - left < side and low < -below and height - below < high, sprite["name"])
 
-    def test_the_sheets_take_less_than_40_megabytes(self):
-        self.assertLess(sum(self.wardrobe.pixels(name).nbytes for name in SHEETS), 40_000_000)
+    def test_the_sheets_take_less_than_60_megabytes(self):
+        self.assertLess(sum(self.wardrobe.pixels(name).nbytes for name in SHEETS), 60_000_000)
 
 
 if __name__ == "__main__":

@@ -25,6 +25,7 @@ OLD_BARK = ramp("#19130e", "#241b14", "#30251b", "#3d3024", "#4b3c2d", "#5a4937"
 CUT_WOOD = ramp("#34271a", "#584226", "#755a36", "#8d6f47", "#a18255", "#b29566")
 ROCK = ramp("#1c1f19", "#282c23", "#363a2f", "#45493c", "#55594a", "#676a58", "#7a7c67", "#8f907a")
 BONE = ramp("#5a5140", "#857a62", "#aca084", "#c8bd9f", "#dcd3b8")
+EYE_HOLE = ramp("#1c1712", "#241e17")
 SHELF = ramp("#4a3018", "#7a5228", "#a87a42", "#cfa868", "#e2c790")
 RED_CAP = ramp("#4a120c", "#651f13", "#82301d", "#99402a", "#aa5639")
 BROWN_CAP = ramp("#2e1e10", "#4a3219", "#62452a", "#7a5b36", "#917147", "#a8895c")
@@ -196,15 +197,46 @@ def den(seed=4):
     return prop
 
 
+def long_bone(prop, rng, start, way, length, radius):
+    """A leg's bone, flat on the ground: thin in the middle, two knobs at each end."""
+    (u, v), along, aside = start, np.array([math.cos(way), math.sin(way)]), radius * np.array([-math.sin(way), math.cos(way)])
+    end = np.array([u, v]) + length * along
+    rod(prop, (u, v, radius), (*end, radius), radius, BONE, rfun=lambda t: radius * (.75 + .5 * (2 * t - 1) ** 2))
+    for knob in (start + aside, start - aside, end + aside, end - aside):
+        q, normals, _ = ellipsoid_pts(np.array([*knob, radius * 1.2], np.float32), (radius * 1.35,) * 3, n=260, rng=rng)
+        prop.solid(q, normals, None, BONE, 0)
+
+
+def rib(prop, start, way, length, bend):
+    """Bent, on its side, thinner toward its end."""
+    steps = np.linspace(0, 1, 8)
+    along, aside = length * steps, bend * 4 * steps * (1 - steps)
+    points = [(start[0] + a * math.cos(way) - b * math.sin(way), start[1] + a * math.sin(way) + b * math.cos(way), .8) for a, b in zip(along, aside)]
+    for i, (a, b) in enumerate(zip(points, points[1:])):
+        rod(prop, a, b, .95 - .07 * i, BONE)
+
+
+def skull(prop, rng, at, way):
+    """A beast's, its muzzle toward `way`."""
+    def put(ahead, aside, up, radii, colors, count):
+        u, v = at[0] + ahead * math.cos(way) - aside * math.sin(way), at[1] + ahead * math.sin(way) + aside * math.cos(way)
+        q, normals, _ = ellipsoid_pts(np.array([u, v, up], np.float32), radii, n=count, rng=rng)
+        prop.solid(q, normals, None, colors, 0)
+    put(0, 0, 3.6, (4.4, 4.4, 3.8), BONE, 900)
+    for ahead, r in ((3.5, 2.9), (5.8, 2.4), (8, 2)):
+        put(ahead, 0, 2.4, (r, r, r * .9), BONE, 900)
+    for aside in (-2.5, 2.5):
+        put(2.9, aside, 4.6, (1.3, 1.3, 1.2), EYE_HOLE, 200)
+
+
 def bones(seed=4):
-    """Gnawed clean and left about: lies on the ground."""
+    """Gnawed clean and left about, a skull and some ribs among them: lies on the ground."""
     prop, rng = Prop3D(), np.random.default_rng(seed)
-    for u, v, way in ((-6, 15, .5), (6, -5, 2.1), (-14, 3, 1.2), (12, -17, 2.9)):
-        end = (u + 10 * math.cos(way), v + 10 * math.sin(way), 1.2)
-        rod(prop, (u, v, 1.2), end, 1.1, BONE)
-        for knob_u, knob_v, _ in ((u, v, 0), end):
-            q, normals, _ = ellipsoid_pts(np.array([knob_u, knob_v, 1.5], np.float32), (1.9, 1.9, 1.6), n=300, rng=rng)
-            prop.solid(q, normals, None, BONE, 0)
+    skull(prop, rng, (-9, 8), -1.7)
+    for k in range(3):
+        rib(prop, (6 + 4 * k, 11 - 3.4 * k), .5 + .14 * k, 14 - 2 * k, -4)
+    long_bone(prop, rng, np.array([3, -4]), -.35, 17, 1.1)
+    long_bone(prop, rng, np.array([3, -17]), .55, 14, 1)
     return prop.render()
 
 

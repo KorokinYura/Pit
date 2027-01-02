@@ -121,6 +121,8 @@ RAMPS = {
     "scarf": ramp("260a12", "44121c", "6a1d26", "8f2e2f", "b0463c", "cc6a54"),
     "bronze": ramp("2e1612", "5e3020", "93552c", "c4833e", "e2b064", "f8dea0", is_graded=False),
     "castle_steel": ramp("10131f", "1f2638", "333e55", "4d5c76", "7788a0", "b4c4d4"),
+    "castle_cloth": ramp("0f1119", "1b1f2c", "2a3040", "3b4355", "50596c", "6c7688"),
+    "leather_black": ramp("120d10", "211a1d", "342a2b", "493c3a", "62524c", "827066"),
     "ash_wood": ramp("33261c", "5c4630", "8a6c4a", "b08f64", "cdb084", "e6d0a8"),
     "gem_green": ramp("0e3228", "176046", "2c9a68", "62cc92", "acf0c4", "f0fff4", is_graded=False),
     "gem_clear": ramp("2c3a4c", "50667c", "8098ac", "b0c4d0", "dae8ee", "ffffff", is_graded=False),
