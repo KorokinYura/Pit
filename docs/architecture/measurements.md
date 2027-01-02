@@ -257,7 +257,7 @@ All on Yura's PC, the EditMode harness, ms per tick as average / p99 / worst; tw
 | `WalledLocations_ArchersAgainstMelee_BySystem_Printed` | printed | melee 5.799 / 10.223 / 13.156. With bows 6.901 / 10.059 / 10.563. Every rat provoked 4.571 / 11.087 / 22.171 | 2026-12-26, caaf83e8 | jobs completed after each system; two `L2.bin` open, CPU 20 to 42 % |
 | `AutoAttackCrowds_BySystem_Printed` | printed | melee: autobattle 5.844 / 10.219 / 17.508, auto-attack 5.924 / 10.030 / 11.675. Bows: autobattle 6.856 / 10.538 / 13.079, auto-attack 5.506 / 8.965 / 12.862, holding the place 2.822 / 4.231 / 10.718 | 2026-12-26, caaf83e8 | the same runs |
 | `WalledLocations_500Units_AreaSkills_TickUnderCeiling` | both 10 | 2.303 / 3.134 / 3.461 | 2027-01-02, cc89dbc6 | quiet |
-| `WalledLocations_500Units_Shields_TickUnderCeiling` | both 10 | 2.436 / 3.680 / 4.350 | 2027-01-02, cc89dbc6 | quiet; prices the toggle and Shield wall, few blocks |
+| `WalledLocations_500Units_Shields_TickUnderCeiling` | both 10 | 2.436 / 3.680 / 4.350 | 2027-01-02, cc89dbc6 | quiet; few blocks |
 | `WalledLocations_500Units_ShieldsAgainstBows_TickUnderCeiling` | both 10 | 3.836 / 5.764 / 7.097 | 2027-01-02, cc89dbc6 | quiet; 14 block rolls a tick |
 | `WalledLocations_500Units_BurstingShots_TickUnderCeiling` | both 10 | 3.846 / 7.064 / 8.339 | 2026-12-27, 7a8d887e | full suite, in noise |
 | `WalledLocations_500Units_BurstingShotsHeldBack_TickUnderCeiling` | both 10 | 5.842 / 9.746 / 14.329 | 2026-12-28, 7169807a | full suite |
