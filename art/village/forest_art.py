@@ -261,28 +261,32 @@ def toadstools(seed, cap):
     return prop.render()
 
 
-def cobweb(seed, width=112, height=84, above=46):
-    """A spider's web between two trunks, torn in places; it hangs `above` the ground it belongs to."""
-    rng, cv = np.random.default_rng(seed), Canvas(width, height + above)
-    cx, cy = width * .48, height * .5
-    ways = np.linspace(0, 2 * math.pi, 12, endpoint=False) + rng.uniform(-.1, .1, 12)
-    ends = [(cx + math.cos(way) * width * .5 * rng.uniform(.85, 1), cy + math.sin(way) * height * .48 * rng.uniform(.85, 1)) for way in ways]
+def cobweb(seed, radius=58):
+    """A spider's web spread on the ground, torn in places, its ends made fast to stones and roots all round."""
+    rng, cv = np.random.default_rng(seed), Canvas(2 * radius + 4, radius + 4)
+    cx, cy = cv.w / 2, cv.h / 2
+    ways = np.linspace(0, 2 * math.pi, 13, endpoint=False) + rng.uniform(-.16, .16, 13)
+    fars = radius * rng.uniform(.68, 1, 13)
+    spot = lambda way, far: (cx + far * math.cos(way), cy + far * math.sin(way) / 2)      # a round on the ground is half as high on the screen
 
-    def thread(a, b, alpha, sag=0.0):
+    def thread(a, b, alpha):
         count = int(max(abs(b[0] - a[0]), abs(b[1] - a[1]))) + 1
-        for i in range(count + 1):
-            t = i / count
-            x, y = round(a[0] + (b[0] - a[0]) * t), round(a[1] + (b[1] - a[1]) * t + sag * 4 * t * (1 - t))
-            if 0 <= x < width and 0 <= y < height and cv.a[y, x] < alpha:
+        for t in np.linspace(0, 1, count + 1):
+            x, y = int(a[0] + (b[0] - a[0]) * t), int(a[1] + (b[1] - a[1]) * t)
+            if cv.a[y, x] < alpha:
                 cv.rgb[y, x], cv.a[y, x] = SILK, alpha
-    for end in ends:
-        thread((cx, cy), end, .6)
-    for ring in np.arange(.14, .95, .115):
-        knots = [(cx + (x - cx) * ring, cy + (y - cy) * ring) for x, y in ends]
-        for k in range(12):
-            if ring <= .7 or k not in (2, 3, 8):
-                thread(knots[k], knots[(k + 1) % 12], .42, sag=-1.5 if knots[k][1] > cy else 1.5)
-    return cv, (width / 2, FOOT)
+    for way, far in zip(ways, fars):
+        thread((cx, cy), spot(way, far), .5)
+    torn = set(rng.choice(13, 3, replace=False).tolist())
+    for ring in np.arange(.16, .9, .13):
+        for k in range(13):
+            if ring > .5 and k in torn:
+                continue
+            a, b = (spot(ways[i % 13], fars[i % 13] * ring * rng.uniform(.97, 1.03)) for i in (k, k + 1))
+            middle = [cx + ((a[0] + b[0]) / 2 - cx) * .93, cy + ((a[1] + b[1]) / 2 - cy) * .93]       # each thread hangs in toward the middle
+            thread(a, middle, .34)
+            thread(middle, b, .34)
+    return cv, (cx, cy)
 
 
 # ---------------- the written set ----------------
@@ -298,7 +302,7 @@ PROPS = {"mossy_boulder_a": (lambda: standing(boulder_prop(4)), "Walls"), "mossy
          "oak_stump_a": (partial(oak_stump, 6), "Walls"), "oak_stump_b": (partial(oak_stump, 7, 13, 14), "Walls"), "oak_stump_c": (partial(oak_stump, 8, 16, 12), "Walls"),
          "toadstools_a": (partial(toadstools, 1, RED_CAP), "Decor"), "toadstools_b": (partial(toadstools, 2, BROWN_CAP), "Decor"),
          "toadstools_c": (partial(toadstools, 5, RED_CAP), "Decor"),
-         "cobweb_a": (partial(cobweb, 4), "Decor"), "cobweb_b": (partial(cobweb, 9, 96, 72, 50), "Decor"), "bones": (bones, "Flat"),
+         "cobweb_a": (partial(cobweb, 4), "Flat"), "cobweb_b": (partial(cobweb, 9, 46), "Flat"), "bones": (bones, "Flat"),
          **{f"light_spot_{letter}": (partial(light_spot, seed), "Flat") for seed, letter in enumerate("abcd")}}
 # key: (what models it, its footprint in cells, where the footprint's near corner lies from the model's middle).
 BLOCKS = {"fallen_trunk": (partial(fallen_trunk, 3, "x"), (3, 1), (-1.5 * CELL, -.5 * CELL)),

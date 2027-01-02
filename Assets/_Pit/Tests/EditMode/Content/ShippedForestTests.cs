@@ -95,7 +95,7 @@ namespace Pit.Tests.Content
             Assert.That(packs.Select(pack => pack.Cells.Count), Is.All.InRange(5, CellsOfAPack));
         }
 
-        /// <summary>Each alone, and every zone shows whose it is by its webs; no web hangs where no spider lives.</summary>
+        /// <summary>Each alone, and every zone shows whose it is by its webs; no web lies where no spider lives.</summary>
         [Test]
         public void Spiders_ScatteredAmongTheirWebs()
         {
