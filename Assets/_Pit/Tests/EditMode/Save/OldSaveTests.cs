@@ -24,13 +24,15 @@ namespace Pit.Tests.Save
     public sealed class OldSaveTests
     {
         private const string Outpost = "outpost";
+        private const string Forest = "old_forest";
+        private const string Den = "pack_leader_den";
         private const string Craft = "something_to_hold";
         private const string Company = "two_is_a_company";
         /// <summary>The filled slots a stash of <see cref="LoadedSmall"/> takes.</summary>
         private const int SmallStash = 5;
         /// <summary>From before the demo; all of them fill the log of <see cref="LoadedSmall"/>.</summary>
         private static readonly string[] OldQuests = { "king_slayer", "veteran", "rat_hunt", "tail_collector" };
-        private static readonly string[] Shipped = { "hub", "field", "cellar", Outpost, "fields" };
+        private static readonly string[] Shipped = { "hub", "field", "cellar", Outpost, "fields", Forest, Den };
         private static readonly string[] TestKeys = { "field", "cellar", "arena", "hub" };
 
         private readonly SaveWriter _writer = new SaveWriter();
@@ -385,7 +387,7 @@ namespace Pit.Tests.Save
         {
             var save = SaveFromBeforeTheDemo();
             save.CompletedQuests.AddRange(KingsAndBefore());
-            save.OpenedLocations = Shipped.Where(key => key != "fields").Select(Id).ToList();
+            save.OpenedLocations = Shipped.Where(key => key is not ("fields" or Forest or Den)).Select(Id).ToList();
 
             using var sim = Loaded(_serializer.Serialize(save), out var report);
 
@@ -585,6 +587,31 @@ namespace Pit.Tests.Save
             Assert.That(sim.GetSingleton<ObservedGroup>().Group, Is.EqualTo(group));
         }
 
+        /// <summary>Review Focus 1 of the old forest's plan: a save that did "Meat will do" before it opened anything, or "Timber", has all the same what they open now.</summary>
+        [TestCase(new string[0], new string[0])]
+        [TestCase(new[] { "meat_will_do" }, new[] { Forest })]
+        [TestCase(new[] { "meat_will_do", "timber" }, new[] { Forest, Den })]
+        public void SaveWithoutTheForest_OpensWhatItsQuestsOpen(string[] done, string[] open)
+        {
+            SaveGame save;
+            using (var original = new SimTestWorld(new ShippedContent().Create(), decisions: false, ticks: 1, startLocation: Outpost))
+            {
+                original.StartGame("Bran", "warrior");
+                original.Tick();
+                save = _writer.Write(original.World);
+            }
+
+            save.ActiveQuests.Clear();
+            save.CompletedQuests.AddRange(Training().Append(Id("bread_for_an_army")));
+            save.CompletedQuests.AddRange(done.Select(Id));
+            save.OpenedLocations = new[] { "hub", "cellar", Outpost, "fields" }.Select(Id).ToList();
+
+            using var sim = Loaded(_serializer.Serialize(save), out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            Assert.That(sim.OpenOf(Forest, Den), Is.EqualTo(open));
+        }
+
         /// <summary>Closed right after Begin, in the tick before the group enters: it still enters after the load.</summary>
         [Test]
         public void SavedBeforeTheGroupEntered_EntersAfterTheLoad()
@@ -738,7 +765,7 @@ namespace Pit.Tests.Save
 
             save.ActiveQuests.Clear();
             save.CompletedQuests.AddRange(KingsAndBefore());
-            save.OpenedLocations = Shipped.Where(key => key != "fields").Select(Id).ToList();
+            save.OpenedLocations = Shipped.Where(key => key is not ("fields" or Forest or Den)).Select(Id).ToList();
             // That build knew no free hires.
             save.FreeHires = null;
             return save;

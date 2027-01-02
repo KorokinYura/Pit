@@ -22,9 +22,10 @@ namespace Pit.Tests.Performance
 {
     /// <summary>
     /// The simulation tick on the shipped maps with every spawn zone full, measured as <see cref="StressTests"/> measures its crowds
-    /// and under the same ceilings, the fields under their own: with groups in the outpost or in the fields alone, the cellar still to be found,
+    /// and under the same ceilings, the fields, the old forest and the field under their own: with groups in one location alone, the cellar still to be found,
     /// while the others stand frozen with all their enemies, and with groups in every location. Nobody dies while it is measured, so the zones stay full; what a death
-    /// costs is in the crowds' rows. The ticks in which a location is entered and freezes are measured by themselves.
+    /// costs is in the crowds' rows. The ticks in which a location is entered and freezes are measured by themselves, and so are those
+    /// in which several groups enter a boss's den, each an instance of its own, and leave it.
     /// </summary>
     [Category("Performance")]
     public sealed class ShippedLocationsTests
@@ -45,15 +46,24 @@ namespace Pit.Tests.Performance
         private const int LootPerLocation = 100;
         /// <summary>Found by walking from the outpost.</summary>
         private const string HiddenLocation = "cellar";
+        private const string Den = "pack_leader_den";
+        private const string DenKey = "wolf_lure";
+        /// <summary>By a leader, at both its triggers.</summary>
+        private const int CalledWolves = 8;
         /// <summary>The training's quest that asks for characters together in the fields.</summary>
         private const string VisitQuest = "two_is_a_company";
-        // At least 1.5 times the worst value of three noisy runs (measurements.md): they catch a tick grown far dearer, not a small change.
+        // At least 1.5 times the worst value of three noisy runs, of two for the forest, the field and the den (measurements.md): they catch a tick grown far dearer, not a small change.
         private const double EntryCeilingMs = 7.0;
         private const double FreezeCeilingMs = 1.0;
         private const double ReturnCeilingMs = 4.0;
         private const double OneOfEachCeilingMs = 5.5;
         private const double FieldsTickCeilingMs = 2.0;
         private const double FieldsWorstTickCeilingMs = 4.0;
+        private const double ForestTickCeilingMs = 2.0;
+        private const double ForestWorstTickCeilingMs = 4.0;
+        private const double FieldTickCeilingMs = 2.5;
+        private const double FieldWorstTickCeilingMs = 5.0;
+        private const double DenCeilingMs = 4.5;
 
         [OneTimeSetUp]
         public void RequireSynchronousBurstAndWarmUp()
@@ -78,6 +88,18 @@ namespace Pit.Tests.Performance
         }
 
         [Test]
+        public void GroupsInTheOldForest_ZonesFull_TickUnderCeiling()
+        {
+            Measure("old_forest", ForestTickCeilingMs, ForestWorstTickCeilingMs);
+        }
+
+        [Test]
+        public void GroupsInTheField_ZonesFull_TickUnderCeiling()
+        {
+            Measure("field", FieldTickCeilingMs, FieldWorstTickCeilingMs);
+        }
+
+        [Test]
         public void GroupsInEveryLocation_ZonesFull_TickUnderCeiling()
         {
             Measure(null, StressTests.TickCeilingMs, StressTests.BigFieldWorstTickCeilingMs);
@@ -95,7 +117,7 @@ namespace Pit.Tests.Performance
             using var subscene = new SimulationSubscene();
             var content = SturdyContent(subscene);
             var settings = subscene.Find<SimConfigAuthoring>();
-            var locations = content.Locations.Where(location => !location.IsHub).ToList();
+            var locations = OrdinaryLocations(content);
             var alone = locations.ToDictionary(location => location.Key, _ => new EntryTimes());
             var together = new EntryTimes();
             using var measured = new MeasuredTime();
@@ -142,7 +164,7 @@ namespace Pit.Tests.Performance
             using var subscene = new SimulationSubscene();
             var content = SturdyContent(subscene);
             var settings = subscene.Find<SimConfigAuthoring>();
-            var largest = content.Locations.Where(location => !location.IsHub).OrderByDescending(PlacesIn).Take(3).ToList();
+            var largest = OrdinaryLocations(content).OrderByDescending(PlacesIn).Take(3).ToList();
             var (entered, returnedTo, left) = (largest[0], largest[1], largest[2]);
             var ms = new List<double>();
             using var measured = new MeasuredTime();
@@ -175,9 +197,56 @@ namespace Pit.Tests.Performance
                 Assert.That(sim.CountEntitiesWith<GroundItem>(), Is.EqualTo(LootPerLocation), "of the loot only the second's lies there");
             }
 
-            double median = ms.OrderBy(value => value).ElementAt(ms.Count / 2);
+            double median = MedianOf(ms);
             TestContext.WriteLine($"[Stress] in one tick {GroupSize} characters enter {entered.Key} for the first time ({PlacesIn(entered)} enemies made), {GroupSize} return to the frozen {returnedTo.Key} ({PlacesIn(returnedTo)}) and {left.Key} freezes ({PlacesIn(left)}), {LootPerLocation} items in each of these two: median of {Rounds} rounds {median:F3} ms, worst {ms.Max():F3} ms");
             Assert.That(median, Is.LessThan(OneOfEachCeilingMs), "an entry, a return and a freeze in one tick");
+        }
+
+        /// <summary>
+        /// The tick in which several groups enter the pack leader's den, the first into the instance that is there from the start and each
+        /// other into one made for it, and the one in which all are recalled: every den is emptied, of its leader and of the wolves it called, and
+        /// the instances stay. The medians of the rounds, each in a new world, are under the ceiling. The ticks between the two, with the howls, are printed only.
+        /// </summary>
+        [Test]
+        public void SeveralGroupsIntoTheDenAndOut_EachInOneTick_UnderCeiling()
+        {
+            using var subscene = new SimulationSubscene();
+            var content = SturdyContent(subscene);
+            var settings = subscene.Find<SimConfigAuthoring>();
+            var entries = new List<double>();
+            var fights = new List<double>();
+            var recalls = new List<double>();
+            using var measured = new MeasuredTime();
+            for (int round = 0; round < Rounds; round++)
+            {
+                using var sim = FreezingWorld(content, settings);
+                sim.ActiveCharacterLimit = GroupsPerLocation * GroupSize;
+                sim.Give(sim.Stash, DenKey, GroupsPerLocation);
+                var groups = Enumerable.Range(0, GroupsPerLocation).Select(i => NewGroup(sim, $"group {i}")).ToList();
+                groups.ForEach(group => sim.Queue(new SendGroupRequest { Group = group, LocationId = new ContentId(Den) }));
+                entries.Add(MeasureTick(sim, measured));
+                Assert.That(sim.RejectionReasons(), Is.Empty);
+                Assert.That(groups.Select(group => sim.EntityManager.GetComponentData<Group>(group).Location).Where(den => den != Entity.Null).Distinct().Count(), Is.EqualTo(GroupsPerLocation), "each in a den of its own");
+                Assert.That(sim.CountEntitiesWith<EnemyUnit>(), Is.EqualTo(GroupsPerLocation), "a leader in each");
+
+                CallBothPacks(sim);
+                for (int i = 0; i < WarmUpTicks; i++)
+                {
+                    fights.Add(MeasureTick(sim, measured));
+                }
+
+                Assert.That(sim.CountEntitiesWith<EnemyUnit>(), Is.EqualTo(GroupsPerLocation * (1 + CalledWolves)), "and the wolves of both howls");
+                groups.ForEach(group => sim.Queue(new RecallGroupRequest { Group = group }));
+                recalls.Add(MeasureTick(sim, measured));
+                Assert.That(sim.RejectionReasons(), Is.Empty);
+                Assert.That(sim.CountEntitiesWith<EnemyUnit>(), Is.Zero, "every den was emptied in this tick");
+            }
+
+            var (entry, recall) = (MedianOf(entries), MedianOf(recalls));
+            TestContext.WriteLine($"[Stress] {GroupsPerLocation} groups of {GroupSize} into {Den} in one tick: median of {Rounds} rounds {entry:F3} ms, worst {entries.Max():F3} ms; recalled in one tick: {recall:F3} ms, worst {recalls.Max():F3} ms");
+            TestContext.WriteLine($"[Stress] the {WarmUpTicks} ticks between them, both howls among them, {GroupsPerLocation * (1 + CalledWolves)} enemies at the end: average {fights.Average():F3} ms, worst {fights.Max():F3} ms");
+            Assert.That(entry, Is.LessThan(DenCeilingMs), "the entry of all");
+            Assert.That(recall, Is.LessThan(DenCeilingMs), "the recall of all");
         }
 
         /// <summary>
@@ -303,7 +372,7 @@ namespace Pit.Tests.Performance
             var settings = subscene.Find<SimConfigAuthoring>();
             Assert.That(settings.FreezeDelayTicks, Is.Positive, "precondition: the game freezes locations");
             var dummies = content.Enemies.Where(enemy => enemy.IsDummy).Select(enemy => enemy.Key).ToList();
-            var locations = content.Locations.Where(location => !location.IsHub).ToList();
+            var locations = OrdinaryLocations(content);
             var fought = locations.Where(location => only == null || location.Key == only).ToList();
             var frozen = locations.Except(fought).ToList();
             Assert.That(fought, Is.Not.Empty, "precondition");
@@ -542,6 +611,25 @@ namespace Pit.Tests.Performance
 
             return members;
         }
+
+        /// <summary>Every leader's health is put under its last trigger, so it howls twice, one howl after the other.</summary>
+        private void CallBothPacks(SimTestWorld sim)
+        {
+            using var query = sim.EntityManager.CreateEntityQuery(typeof(EnemyUnit));
+            using var leaders = query.ToEntityArray(Allocator.Temp);
+            foreach (var leader in leaders)
+            {
+                sim.EntityManager.SetHealth(leader, sim.EntityManager.MaxHealthOf(leader) / 5);
+            }
+        }
+
+        /// <summary>Those with one map for everybody: no hub, and no boss's den, which has an instance for every group in it and takes a key.</summary>
+        private List<LocationDefinition> OrdinaryLocations(ContentDefinitions content)
+        {
+            return content.Locations.Where(location => !location.IsHub && string.IsNullOrEmpty(location.KeyItem)).ToList();
+        }
+
+        private double MedianOf(List<double> ms) => ms.OrderBy(value => value).ElementAt(ms.Count / 2);
 
         private int PlacesIn(LocationDefinition location) => location.SpawnZones.Sum(zone => zone.Count);
 

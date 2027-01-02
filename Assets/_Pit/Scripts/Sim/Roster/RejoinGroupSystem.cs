@@ -18,8 +18,8 @@ namespace Pit.Sim.Roster
     /// group arrives, its body gone, and starts on its way back to its group (RejoinRaise; the way back is Rejoining,
     /// ended by RejoinArrivalSystem), so it does not lead before it is back; in a group with nobody
     /// alive (a wiped group lies in its location until Recall) the first of them leads at once (GroupLeaders). Members
-    /// fallen more recently stay fallen. Rejected when the group is in the hub, has no fallen member or none past the
-    /// delay. Runs after sends, recalls and passages (UsePassageSystem), so it sees where their groups ended up, and before every other command of
+    /// fallen more recently stay fallen. Rejected when the group is in the hub or in a boss location, has no fallen
+    /// member or none past the delay. Runs after sends, recalls and passages (UsePassageSystem), so it sees where their groups ended up, and before every other command of
     /// the tick (ObserveGroupSystem comes right after it), so hub-only commands see the rejoined members out in the
     /// location and nothing changes their stats before they arrive with full health. Requests are handled in group
     /// PersistentId order; a second request for a group this tick is rejected.
@@ -49,6 +49,7 @@ namespace Pit.Sim.Roster
             int delay = SystemAPI.GetSingleton<SimConfig>().RejoinDelayTicks;
             var groups = SystemAPI.GetComponentLookup<Group>(true);
             var locations = SystemAPI.GetComponentLookup<Location>(true);
+            var bossRuns = SystemAPI.GetComponentLookup<BossRun>(true);
             var entries = SystemAPI.GetBufferLookup<GroupMemberEntry>(true);
             var fallen = SystemAPI.GetComponentLookup<Fallen>(true);
             var persistentIds = SystemAPI.GetComponentLookup<PersistentId>(true);
@@ -93,6 +94,12 @@ namespace Pit.Sim.Roster
                 if (!locations.HasComponent(locationEntity))
                 {
                     rejections.Reject("Group is in the village; send it instead.");
+                    continue;
+                }
+
+                if (bossRuns.HasComponent(locationEntity))
+                {
+                    rejections.Reject(LocationRefusals.NoRejoinInDen);
                     continue;
                 }
 

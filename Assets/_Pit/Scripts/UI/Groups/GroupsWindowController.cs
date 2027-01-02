@@ -42,7 +42,7 @@ namespace Pit.UI.Groups
         private uint _locationsVersion;
         private bool _isChanged;
 
-        public GroupsWindowController(GroupsWindowView view, World world, RosterReader roster, RosterFocus focus, GroupReorders reorders, SendableLocations locations, ISimCommandSender commands, IGroupCommandSender groupCommands, UiDrag drag, ConfirmDialog confirm, IWindowOpener windows)
+        public GroupsWindowController(GroupsWindowView view, World world, RosterReader roster, RosterFocus focus, GroupReorders reorders, SendableLocations locations, KeyCounts keys, ISimCommandSender commands, IGroupCommandSender groupCommands, UiDrag drag, ConfirmDialog confirm, IWindowOpener windows)
         {
             _view = view;
             _entityManager = world.EntityManager;
@@ -54,7 +54,7 @@ namespace Pit.UI.Groups
             _locations = locations;
             _drag = drag;
             _windows = windows;
-            _settings = new GroupSettingsController(view, world, roster, reorders, locations, commands, groupCommands, confirm)
+            _settings = new GroupSettingsController(view, world, roster, reorders, locations, keys, commands, groupCommands, confirm)
             {
                 Changed = () => _isChanged = true,
             };
@@ -98,7 +98,7 @@ namespace Pit.UI.Groups
         {
             _view.ShowInventoryHint(_windows.CanOpen(WindowId.Inventory));
             uint version = _roster.Snapshot.Version;
-            if (version == _version && _reorders.Version == _reordersVersion && _locations.Version == _locationsVersion && !_isChanged)
+            if (version == _version && _reorders.Version == _reordersVersion && _locations.Version == _locationsVersion && !_isChanged && !_settings.HasNewKeyCount())
             {
                 return;
             }

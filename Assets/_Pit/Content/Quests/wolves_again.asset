@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 27a07e22c89628d4190b58c58c183bc2, type: 3}
+  m_Name: wolves_again
+  m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.QuestAsset
+  DisplayName: Wolves again
+  Description: The wolves come back as fast as the trees go down. Keep the cutters working. Odo
+  Giver: {fileID: 0}
+  OfferLines: []
+  MetLines: []
+  DoneLines: []
+  Objectives:
+  - Kind: 0
+    Enemy: {fileID: 11400000, guid: ac0cfde7dafe5ec43b4c88f58a0d4bf6, type: 2}
+    Location: {fileID: 0}
+    Item: {fileID: 0}
+    Npc: {fileID: 0}
+    Count: 30
+  Requires: {fileID: 11400000, guid: 290ff7ade54b11947990373287417675, type: 2}
+  RequiredLevel: 0
+  IsRepeatable: 1
+  IsTraining: 0
+  IsRetired: 0
+  RewardGold: 300
+  RewardActiveCharacterSlots: 0
+  RewardFreeHires: 0
+  RewardItems:
+  - Item: {fileID: 11400000, guid: 64806b7c4e3f0f043b32e9020a8e7c04, type: 2}
+    Count: 1
+  OpensLocations: []

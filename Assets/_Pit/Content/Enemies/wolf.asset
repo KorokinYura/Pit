@@ -15,9 +15,9 @@ MonoBehaviour:
   DisplayName: Wolf
   Kind: 10
   Stats:
-    MaxHp: 70
-    Attack: 5
-    Defense: 80
+    MaxHp: 130
+    Attack: 10
+    Defense: 100
     DebuffResist: 0
     AttackSpeed: 100
     MoveSpeed: 100
@@ -29,7 +29,7 @@ MonoBehaviour:
     MagicCritPower: 200
     CastSpeed: 100
     MagicAttack: 0
-    MagicDefense: 70
+    MagicDefense: 90
     MaxMana: 0
     HpRegen: 0
     ManaRegen: 0
@@ -37,6 +37,9 @@ MonoBehaviour:
     DamageDealt: 0
     Resistance: 0
     ShotMagic: 0
+    HealDealt: 0
+    BlockChance: 0
+    BlockDefense: 0
   BodyRadius: 0.39
   Look:
     Idle:
@@ -47,6 +50,9 @@ MonoBehaviour:
       - {fileID: 148708180, guid: a2d0b49ef46117648aad1523244cd943, type: 3}
       FramesPerSecond: 4
     Ready:
+      Frames: []
+      FramesPerSecond: 8
+    Block:
       Frames: []
       FramesPerSecond: 8
     Walk:
@@ -88,7 +94,7 @@ MonoBehaviour:
   OtherLooks: []
   BasicAttack: {fileID: 11400000, guid: 8b9247b789c0cc743962eca099da1b6a, type: 2}
   Skills: []
-  XpReward: 45
+  XpReward: 110
   GoldMin: 0
   GoldMax: 0
   LootTable: {fileID: 11400000, guid: 2f1117712b6e54042b2609f3f49dbb2b, type: 2}
@@ -98,3 +104,4 @@ MonoBehaviour:
   Clan: wolves
   AssistRange: 5
   IsControlImmune: 0
+  IsDummy: 0

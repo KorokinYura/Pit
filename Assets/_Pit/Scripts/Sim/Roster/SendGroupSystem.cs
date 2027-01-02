@@ -1,5 +1,6 @@
 using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Items;
 using Pit.Sim.Locations;
 using Pit.Sim.Movement;
 using Pit.Sim.Physics;
@@ -18,14 +19,17 @@ namespace Pit.Sim.Roster
     /// its body lying on the next spot of the same formation with its Fallen.Tick kept (FallenMembers.Fall); a hub
     /// group has fallen members only when a loaded group goes back into its location, every one of them when it was
     /// saved wiped out (then only bodies arrive). The hub location is not a destination: a group is in the hub while it
-    /// has no location. A location that isn't open yet (OpenedLocation) is refused. Requests are handled in group PersistentId order, then by location id; a second request for a
-    /// group sent this tick is rejected.
+    /// has no location. A location that isn't open yet (OpenedLocation) is refused. A boss location takes a
+    /// key and gives the group an instance of its own (BossRuns); without a key it is refused, after every other refusal.
+    /// Requests are handled in group PersistentId order, then by location id; a second request for a group sent this tick
+    /// is rejected.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
     [UpdateAfter(typeof(DisbandGroupSystem))]
     public partial struct SendGroupSystem : ISystem
     {
         private EntityQuery _requests;
+        private LocationArchetypes _archetypes;
 
         [BurstCompile]
         public void OnCreate(ref SystemState state)
@@ -37,6 +41,10 @@ namespace Pit.Sim.Roster
             state.RequireForUpdate<OpenedLocations>();
             state.RequireForUpdate<ContentDatabase>();
             state.RequireForUpdate<ColliderLibrary>();
+            state.RequireForUpdate<SimConfig>();
+            state.RequireForUpdate<SimClock>();
+            state.RequireForUpdate<SharedStash>();
+            _archetypes = new LocationArchetypes(state.EntityManager);
         }
 
         [BurstCompile]
@@ -53,13 +61,26 @@ namespace Pit.Sim.Roster
             var commands = new EntityCommandBuffer(Allocator.Temp);
             var rejections = new CommandRejections(commands);
             var fallenMembers = new FallenMembers(commands, fallen);
+            var colliders = new ColliderLibraryEditor(SystemAPI.GetSingletonBuffer<ColliderLibraryEntry>());
             var formation = new EntryFormation(
                 content,
-                new ColliderLibraryEditor(SystemAPI.GetSingletonBuffer<ColliderLibraryEntry>()),
+                colliders,
                 new UnitFactory(commands),
                 SystemAPI.GetComponentLookup<Character>(true),
                 SystemAPI.GetComponentLookup<FinalStats>(true),
                 SystemAPI.GetSingleton<MovementRules>().FormationGap);
+
+            var runs = new BossRuns(
+                state.EntityManager,
+                commands,
+                content,
+                SystemAPI.GetSingletonEntity<LocationRegistry>(),
+                registry,
+                locations,
+                SystemAPI.GetComponentLookup<BossRun>(true),
+                new BossKeys(state.EntityManager, SystemAPI.GetSingletonEntity<SharedStash>()),
+                new LocationFactory(commands, colliders, content, _archetypes, SystemAPI.GetSingleton<SimConfig>()),
+                SystemAPI.GetSingleton<SimClock>().Tick);
 
             var requests = _requests.ToComponentDataArray<SendGroupRequest>(Allocator.Temp);
             var keys = new NativeArray<GroupRequestKey>(requests.Length, Allocator.Temp);
@@ -131,6 +152,12 @@ namespace Pit.Sim.Roster
                     continue;
                 }
 
+                if (content.Value.Locations[location.ContentIndex].IsBossLocation && !runs.TryBegin(group, location.ContentIndex, BossRun.FromHub, out locationEntity, out location))
+                {
+                    rejections.Reject(LocationRefusals.NoKey);
+                    continue;
+                }
+
                 lyingSpots.Clear();
                 formation.Place(arriving.AsArray(), location, lying.AsArray(), lyingSpots);
                 for (int k = 0; k < lying.Length; k++)
@@ -144,6 +171,7 @@ namespace Pit.Sim.Roster
                 sent.Add(group);
             }
 
+            runs.Dispose();
             requests.Dispose();
             keys.Dispose();
             sent.Dispose();

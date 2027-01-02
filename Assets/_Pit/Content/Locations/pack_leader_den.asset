@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6f988119201447e4e8c34b9f5026c119, type: 3}
+  m_Name: pack_leader_den
+  m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.LocationAsset
+  DisplayName: Pack leader's den
+  Map: {fileID: 3918518008669127600, guid: 613719e7aa62c0f42832254c17e8db86, type: 3}
+  SpawnZones:
+  - Tile: {fileID: 11400000, guid: bea0a939ea79c7d4ea5bdedb119702b5, type: 2}
+    Enemy: {fileID: 11400000, guid: bb29a1b1c4c1be843ac5bcd85ef26fb7, type: 2}
+    Count: 1
+    RespawnTicks: 0
+  EntryPosition:
+    x: 8.5
+    y: 18.5
+  IsHub: 0
+  KeyItem: {fileID: 11400000, guid: 64806b7c4e3f0f043b32e9020a8e7c04, type: 2}
+  Npcs: []
+  Passages: []
+  Villagers: []
+  Shop: {fileID: 0}
+  Edges:
+    TopLeft: {fileID: 0}
+    TopRight: {fileID: 0}
+    BottomRight: {fileID: 0}
+    BottomLeft: {fileID: 0}
+    SideRadius: 0
+    EndRadius: 0
+    Roads: []

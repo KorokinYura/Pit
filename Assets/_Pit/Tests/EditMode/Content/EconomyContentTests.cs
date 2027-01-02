@@ -173,6 +173,17 @@ namespace Pit.Tests.Content
                 .With.Message.Contains("general_store").And.Message.Contains("rat_tail").And.Message.Contains("trophy"));
         }
 
+        /// <summary>A key has a price like every item, yet no shop sells it.</summary>
+        [Test]
+        public void Build_ShopSellingABossKey_Throws()
+        {
+            var definitions = new TestContent().CreateWithDen();
+            definitions.Shops.Find(shop => shop.Key == "general_store").Items.Add(TestContent.DenKey);
+
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>()
+                .With.Message.Contains("general_store").And.Message.Contains(TestContent.DenKey).And.Message.Contains("boss key"));
+        }
+
         private ItemAsset ShippedItem(ContentCatalog catalog, string name)
         {
             var item = catalog.Assets.Find(asset => asset is ItemAsset && asset.name == name) as ItemAsset;

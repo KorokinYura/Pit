@@ -1,0 +1,119 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e6fe3e331bd77446ae36aed8cd2ee9d, type: 3}
+  m_Name: pack_leader
+  m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.EnemyAsset
+  DisplayName: Pack leader
+  Kind: 10
+  Stats:
+    MaxHp: 15000
+    Attack: 18
+    Defense: 150
+    DebuffResist: 43
+    AttackSpeed: 100
+    MoveSpeed: 100
+    BasicCritChance: 0
+    BasicCritPower: 200
+    PhysicalCritChance: 0
+    PhysicalCritPower: 200
+    MagicCritChance: 0
+    MagicCritPower: 200
+    CastSpeed: 100
+    MagicAttack: 0
+    MagicDefense: 130
+    MaxMana: 0
+    HpRegen: 0
+    ManaRegen: 0
+    ShotRange: 0
+    DamageDealt: 0
+    Resistance: 0
+    ShotMagic: 0
+    HealDealt: 0
+    BlockChance: 0
+    BlockDefense: 0
+  BodyRadius: 0.6
+  Look:
+    Idle:
+      Frames:
+      - {fileID: -33512009, guid: 045a6bc2bb041a146ae86113f796c8f9, type: 3}
+      - {fileID: 106533890, guid: 045a6bc2bb041a146ae86113f796c8f9, type: 3}
+      - {fileID: -1202224569, guid: 045a6bc2bb041a146ae86113f796c8f9, type: 3}
+      - {fileID: -79385354, guid: 045a6bc2bb041a146ae86113f796c8f9, type: 3}
+      FramesPerSecond: 4
+    Ready:
+      Frames: []
+      FramesPerSecond: 8
+    Block:
+      Frames: []
+      FramesPerSecond: 8
+    Walk:
+      Frames:
+      - {fileID: 214980033, guid: 045a6bc2bb041a146ae86113f796c8f9, type: 3}
+      - {fileID: 1868072673, guid: 045a6bc2bb041a146ae86113f796c8f9, type: 3}
+      - {fileID: -1007894806, guid: 045a6bc2bb041a146ae86113f796c8f9, type: 3}
+      - {fileID: -159536177, guid: 045a6bc2bb041a146ae86113f796c8f9, type: 3}
+      - {fileID: -2126176182, guid: 045a6bc2bb041a146ae86113f796c8f9, type: 3}
+      - {fileID: -522486336, guid: 045a6bc2bb041a146ae86113f796c8f9, type: 3}
+      FramesPerSecond: 10
+    Die:
+      Frames:
+      - {fileID: -1373375311, guid: 045a6bc2bb041a146ae86113f796c8f9, type: 3}
+      - {fileID: 260144627, guid: 045a6bc2bb041a146ae86113f796c8f9, type: 3}
+      - {fileID: -74194239, guid: 045a6bc2bb041a146ae86113f796c8f9, type: 3}
+      - {fileID: 2012925133, guid: 045a6bc2bb041a146ae86113f796c8f9, type: 3}
+      FramesPerSecond: 8
+    Swings:
+    - Motion: 0
+      Clip:
+        Frames:
+        - {fileID: -879908497, guid: 045a6bc2bb041a146ae86113f796c8f9, type: 3}
+        - {fileID: -873868996, guid: 045a6bc2bb041a146ae86113f796c8f9, type: 3}
+        - {fileID: -1758026422, guid: 045a6bc2bb041a146ae86113f796c8f9, type: 3}
+        - {fileID: -519500092, guid: 045a6bc2bb041a146ae86113f796c8f9, type: 3}
+        - {fileID: -1827185549, guid: 045a6bc2bb041a146ae86113f796c8f9, type: 3}
+        FramesPerSecond: 10
+      HitFrames: 02000000i
+    - Motion: 80
+      Clip:
+        Frames:
+        - {fileID: 1707571121, guid: 045a6bc2bb041a146ae86113f796c8f9, type: 3}
+        - {fileID: -535165789, guid: 045a6bc2bb041a146ae86113f796c8f9, type: 3}
+        - {fileID: 826010904, guid: 045a6bc2bb041a146ae86113f796c8f9, type: 3}
+        - {fileID: 1705032644, guid: 045a6bc2bb041a146ae86113f796c8f9, type: 3}
+        - {fileID: 95253817, guid: 045a6bc2bb041a146ae86113f796c8f9, type: 3}
+        FramesPerSecond: 8
+      HitFrames: 02000000i
+    Frame:
+      serializedVersion: 2
+      x: -0.640625
+      y: -0.0625
+      width: 1.28125
+      height: 0.90625
+    Tint: {r: 1, g: 1, b: 1, a: 1}
+    ShadowWidth: 1.09375
+    Trail: 0
+  OtherLooks: []
+  BasicAttack: {fileID: 11400000, guid: bad8a4d52e9e3b24bb498684c2023c9f, type: 2}
+  Skills:
+  - {fileID: 11400000, guid: edff6a1750178c84986326fc473a9628, type: 2}
+  - {fileID: 11400000, guid: b0e7b6a3f38bb1f4bb8c9417ca7eee98, type: 2}
+  XpReward: 1500
+  GoldMin: 0
+  GoldMax: 0
+  LootTable: {fileID: 11400000, guid: e88c87918cb77c545be48f8d2eb26031, type: 2}
+  AggroRange: 8
+  LeashRange: 30
+  Temperament: 0
+  Clan: wolves
+  AssistRange: 20
+  IsControlImmune: 1
+  IsDummy: 0

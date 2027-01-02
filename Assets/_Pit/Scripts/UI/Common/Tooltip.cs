@@ -157,14 +157,14 @@ namespace Pit.UI.Common
         }
 
         /// <summary>
-        /// Shows a name at the pointer, for something that is no rect of the canvas (a building of the village): its top left
+        /// Shows a name, with a body or none (empty), at the pointer, for something that is no rect of the canvas (a building of the village): its top left
         /// <see cref="UiConfig.PointerTipOffset"/> right of and below the screen point (left of or above it, by the same offset,
         /// without room there), whole on the canvas.
         /// <paramref name="owner"/> stands for what is hovered, so another's tooltip is never taken for this one's.
         /// </summary>
-        public void ShowAt(RectTransform owner, Vector2 screenPoint, string name)
+        public void ShowAt(RectTransform owner, Vector2 screenPoint, string name, string description)
         {
-            Write(owner, 0, name, _config.DigitColor, "", _text.Clear());
+            Write(owner, 0, name, _config.DigitColor, "", TextOf(description));
             MoveTo(owner, screenPoint);
             Appear();
         }

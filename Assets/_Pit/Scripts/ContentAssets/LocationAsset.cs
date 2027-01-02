@@ -21,6 +21,8 @@ namespace Pit.ContentAssets
         public List<SpawnZone> SpawnZones = new List<SpawnZone>();
         public float2 EntryPosition = new float2(1.5f, 1.5f);
         public bool IsHub;
+        [Tooltip("The item of kind BossKey that lets a group in, one for every entry; it makes this a boss location, which every group has for itself. No other location names it. Empty: an ordinary location.")]
+        public ItemAsset? KeyItem;
         [Tooltip("Who stands here for good, one per cell: ways go round it and shots pass. Not in the hub.")]
         public List<NpcPlace> Npcs = new List<NpcPlace>();
         [Tooltip("The ways to other locations. A group walks through one that leads to an open location. Not in the hub.")]
@@ -39,7 +41,8 @@ namespace Pit.ContentAssets
             public EnemyAsset? Enemy;
             [Min(1)]
             public int Count = 1;
-            [Min(1)]
+            [Min(0)]
+            [Tooltip("How many ticks after its death an enemy comes again. 0, never, in a boss location and only there.")]
             public int RespawnTicks = 100;
         }
 

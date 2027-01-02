@@ -25,29 +25,32 @@ using VContainer;
 namespace Pit.Tests.PlayMode
 {
     /// <summary>
-    /// What drawing the outpost and the fields costs: the worst frame of the switch into one from the village, then a short set of
+    /// What drawing the outpost, the fields and the old forest costs: the worst frame of the switch into one from the village, then a short set of
     /// frames with the group at its entry, the AI on, the camera at MaxZoom. Once entered for the first time in its world, whose
     /// tick makes the enemies, the switch's worst frame under a ceiling, and once on a return after it froze, whose tick thaws them,
-    /// only printed. And a fight in the fields'
-    /// wheat, with the most of it on the screen, with the wheat's soil and without it in turn, under
-    /// <see cref="BigFieldTests.FrameCeilingMs"/>. Run it through tools/run-editmode-tests.ps1 -Platform PlayMode; the tear-down recalls the group.
+    /// only printed. And a fight in the fields' wheat, with the most of it on the screen, and one on the forest's fullest screen, with
+    /// the blend of their ground (the wheat's soil, the moss) and without it in turn, under <see cref="BigFieldTests.FrameCeilingMs"/>. Run it through tools/run-editmode-tests.ps1 -Platform PlayMode; the tear-down recalls the group.
     /// </summary>
     [Category("Performance")]
     [TestFixture(640, 480)]
     [TestFixture(1920, 1080)]
-    public sealed class OutpostFramesTests
+    public sealed class LocationFramesTests
     {
         private const string OutpostKey = "outpost";
         private const string FieldsKey = "fields";
+        private const string ForestKey = "old_forest";
         private const string Boar = "boar";
+        private const string Wolf = "wolf";
         private const string Wheat = "wheat_tile";
-        // What comes at the group in the wheat, so that several are on the screen for the whole set.
-        private const int Boars = 8;
-        private const float BoarsAround = 4f;
+        private const string WheatSoil = "wheat_soil_tile";
+        private const string Moss = "moss_tile";
+        // What comes at the group in a fight, so that several are on the screen for the whole set.
+        private const int Attackers = 8;
+        private const float AttackersAround = 4f;
         private const int FightWarmUpFrames = 120;
         // The most frames each of the fight's two sets measures, as BigFieldTests' main set.
         private const int FightCapacity = 14000;
-        // The measured frames of a turn with the wheat's soil, then of one without it, and the frames before them, in which the change is drawn.
+        // The measured frames of a turn with the ground's blend, then of one without it, and the frames before them, in which the change is drawn.
         private const int TurnFrames = 90;
         private const int TurnSettleFrames = 10;
         private const float WaitSeconds = 30f;
@@ -60,6 +63,7 @@ namespace Pit.Tests.PlayMode
         // The switch's worst frame at a first entry: about 1.5 times the worst measured of any entry (measurements.md).
         private const double OutpostEntryFrameCeilingMs = 70.0;
         private const double FieldsEntryFrameCeilingMs = 100.0;
+        private const double ForestEntryFrameCeilingMs = 75.0;
         // The set after the switch, a short one: no ceiling hangs on it.
         private const int TickFrames = 100;
 
@@ -72,11 +76,11 @@ namespace Pit.Tests.PlayMode
         private Entity _group;
         private float? _zoomBefore;
         private WindChoice? _windBefore;
-        private readonly List<Entity> _boars = new List<Entity>();
+        private readonly List<Entity> _attackers = new List<Entity>();
         // Puts back what the fight changed in the world; null when nothing.
         private Action? _restore;
 
-        public OutpostFramesTests(int width, int height)
+        public LocationFramesTests(int width, int height)
         {
             _scenes = new SceneTrips(_game);
             _width = width;
@@ -95,12 +99,12 @@ namespace Pit.Tests.PlayMode
             Time.timeScale = 1f;
             _restore?.Invoke();
             _restore = null;
-            foreach (var boar in _boars)
+            foreach (var attacker in _attackers)
             {
-                _game.World.EntityManager.DestroyEntity(boar);
+                _game.World.EntityManager.DestroyEntity(attacker);
             }
 
-            _boars.Clear();
+            _attackers.Clear();
             yield return _scenes.BackToSlotOne();
             if (_group != Entity.Null)
             {
@@ -133,7 +137,7 @@ namespace Pit.Tests.PlayMode
 
         /// <summary>A world of its own: play mode keeps one for the whole run, and an earlier test may have entered the location in it.</summary>
         [UnityTest]
-        public IEnumerator FirstEntryAndItsFrames_SwitchUnderCeiling([Values(OutpostKey, FieldsKey)] string location)
+        public IEnumerator FirstEntryAndItsFrames_SwitchUnderCeiling([Values(OutpostKey, FieldsKey, ForestKey)] string location)
         {
             yield return StartInVillage();
             // Of the world that goes now.
@@ -148,11 +152,11 @@ namespace Pit.Tests.PlayMode
             _group = watched.Group;
             Assert.That(IsFrozen(location, out uint frozenTick), Is.True, "it is frozen before its first entry");
             Assert.That(frozenTick, Is.Zero, "since the world began: nobody was there");
-            yield return Measure(location, "its first entry, frozen since the world began", location == OutpostKey ? OutpostEntryFrameCeilingMs : FieldsEntryFrameCeilingMs);
+            yield return Measure(location, "its first entry, frozen since the world began", EntryCeilingOf(location));
         }
 
         [UnityTest]
-        public IEnumerator ReturnAndItsFrames_Printed([Values(OutpostKey, FieldsKey)] string location)
+        public IEnumerator ReturnAndItsFrames_Printed([Values(OutpostKey, FieldsKey, ForestKey)] string location)
         {
             yield return StartInVillage();
             yield return Enter(location);
@@ -163,18 +167,50 @@ namespace Pit.Tests.PlayMode
             yield return Measure(location, "a return, frozen after the delay", null);
         }
 
-        /// <summary>
-        /// The group, too sturdy to die, stands where the screen holds the most wheat, among sturdy boars of its own that go for
-        /// it, besides the zones' ones. Nobody decides anything until the camera and the grass are still. The wheat's soil is a blend
-        /// tilemap of its own, drawn and hidden in turn: the difference is what it costs. The frames with it, as played, are under
-        /// the ceiling.
-        /// </summary>
+        /// <summary>Where the screen holds the most wheat, whose soil is a blend tilemap of its own.</summary>
         [UnityTest]
         public IEnumerator Fields_FightInTheWheat_FrameUnderCeiling()
         {
+            yield return Fight(FieldsKey, Boar, WheatSoil, "cells of wheat", offsets =>
+            {
+                var wheat = WheatCells();
+                int CountOver(int2 middle) => offsets.Count(offset => wheat.Contains(middle + offset));
+                int most = wheat.Max(CountOver);
+                return (wheat.First(cell => CountOver(cell) == most), CountOver);
+            });
+        }
+
+        /// <summary>Where the screen shows the most trees, decor and props past the map (<see cref="BorderScenery.FullestCell"/>), on the forest's moss.</summary>
+        [UnityTest]
+        public IEnumerator OldForest_FightOnTheFullestScreen_FrameUnderCeiling()
+        {
+            yield return Fight(ForestKey, Wolf, Moss, "wall, decor and edge sprites", offsets =>
+            {
+                var drawn = _game.Container.Resolve<MapView>().Instance!;
+                var border = new BorderScenery(drawn, _game.Outline(), _game.Container.Resolve<WatchedLocation>().Size, _game.Tufts());
+                int CountOver(int2 middle)
+                {
+                    var count = border.CountOver(middle, offsets);
+                    return count.Walls + count.Decor + count.EdgeProps;
+                }
+
+                return (border.FullestCell(offsets), CountOver);
+            });
+        }
+
+        /// <summary>
+        /// The group, too sturdy to die, stands on a location's fullest screen, among sturdy enemies of its own that go for it, besides
+        /// the zones' ones. Nobody decides anything until the camera and the grass are still. One ground's blend, a tilemap of its
+        /// own, is drawn and hidden in turn: the difference is what it costs. The frames with it, as played, are under the ceiling.
+        /// </summary>
+        /// <param name="ground">The ground tile whose blend is hidden in turn.</param>
+        /// <param name="what">What the fullest screen is full of, for the printed line.</param>
+        /// <param name="findFullest">From the cells on the screen, as offsets from its middle one: the middle of the fullest screen, and how much of it the screen over a cell holds.</param>
+        private IEnumerator Fight(string location, string enemy, string ground, string what, Func<List<int2>, (int2 Middle, Func<int2, int> CountOver)> findFullest)
+        {
             yield return StartInVillage();
             _restore = _game.MakeEnemiesAggressive();
-            yield return Enter(FieldsKey);
+            yield return Enter(location);
             _restore += () => _game.SetDecisions(true);
             _game.SetDecisions(false);
             LookFromAfar();
@@ -187,11 +223,10 @@ namespace Pit.Tests.PlayMode
             using var without = new RenderedFrames(_game, _camera!, _width, _height, FightCapacity);
             yield return view.Settle(() => with.Next(false));
             var offsets = view.CellOffsets();
-            var wheat = WheatCells(out string soilName);
             var grid = _game.NavGrid(_game.FindLocation(watched.Index));
-            int most = wheat.Max(cell => offsets.Count(offset => wheat.Contains(cell + offset)));
-            var middle = wheat.First(cell => offsets.Count(offset => wheat.Contains(cell + offset)) == most);
-            Assert.That(grid.TryFindWalkableCellNear(middle, out var place), Is.True, "a walkable cell in the wheat");
+            var (middle, countOver) = findFullest(offsets);
+            int most = countOver(middle);
+            Assert.That(grid.TryFindWalkableCellNear(middle, out var place), Is.True, "a walkable cell on the fullest screen");
             var members = Members(watched.Index);
             Assert.That(members, Is.Not.Empty, "precondition: the group is there");
             _restore += _game.MakeGroupSturdy(_group);
@@ -203,19 +238,19 @@ namespace Pit.Tests.PlayMode
             rig.Follow();
             yield return view.Settle(() => with.Next(false));
             yield return _game.SettleMeadows();
-            for (int i = 0; i < Boars; i++)
+            for (int i = 0; i < Attackers; i++)
             {
-                math.sincos(2f * math.PI * i / Boars, out float sine, out float cosine);
-                Assert.That(grid.TryFindWalkableCellNear(place + (int2)math.round(BoarsAround * new float2(cosine, sine)), out var home), Is.True, "a walkable cell for a boar");
-                _boars.Add(_game.SpawnSturdyEnemy(IndexOf(Boar), watched.Index, grid.ToWorld(home)));
+                math.sincos(2f * math.PI * i / Attackers, out float sine, out float cosine);
+                Assert.That(grid.TryFindWalkableCellNear(place + (int2)math.round(AttackersAround * new float2(cosine, sine)), out var home), Is.True, $"a walkable cell for a {enemy}");
+                _attackers.Add(_game.SpawnSturdyEnemy(IndexOf(enemy), watched.Index, grid.ToWorld(home)));
             }
 
             _game.RestoreHealth(_group);
             _game.SetDecisions(true);
-            var soil = SoilLayer(soilName);
-            soil.TryGetComponent<TilemapRenderer>(out var soilRenderer);
-            int soilTiles = offsets.Count(offset => soil.HasTile(new Vector3Int(view.MiddleCell.x + offset.x, view.MiddleCell.y + offset.y, 0)));
-            Assert.That(soilTiles, Is.Positive, "precondition: the wheat's soil is on the screen");
+            var blend = BlendLayer(ground);
+            blend.TryGetComponent<TilemapRenderer>(out var blendRenderer);
+            int blendTiles = offsets.Count(offset => blend.HasTile(new Vector3Int(view.MiddleCell.x + offset.x, view.MiddleCell.y + offset.y, 0)));
+            Assert.That(blendTiles, Is.Positive, $"precondition: the blend of {ground} is on the screen");
             with.CountFights(watched.Index);
             without.CountFights(watched.Index);
             bool isShown = true;
@@ -226,7 +261,7 @@ namespace Pit.Tests.PlayMode
                 {
                     // Left hidden by a failure it goes with the map, which the tear-down's recall destroys.
                     isShown = !isShown;
-                    soilRenderer.enabled = isShown;
+                    blendRenderer.enabled = isShown;
                     turn = 0;
                 }
 
@@ -234,44 +269,48 @@ namespace Pit.Tests.PlayMode
                 turn++;
             }
 
-            soilRenderer.enabled = true;
-            var shown = view.MiddleCell;
-            int onScreen = offsets.Count(offset => wheat.Contains(shown + offset));
-            TestContext.WriteLine($"[Perf] a fight in the fields' wheat by {place}, rendered at {with.Width}x{with.Height} pixels, zoomed out to {rig.CurrentZoom} (MaxZoom): {onScreen} cells of wheat among the {offsets.Count} on the screen (most anywhere {most}), {soilTiles} tiles of its soil's blend, {container.Resolve<UnitViews>().Visible.Count} unit views; with the soil, in turn with the frames below, {with.FrameMs.Count} frames: {Costs(with)}");
-            TestContext.WriteLine($"[Perf] and without its soil {without.FrameMs.Count} frames: {Costs(without)}");
+            blendRenderer.enabled = true;
+            int onScreen = countOver(view.MiddleCell);
+            TestContext.WriteLine($"[Perf] a fight in {location} by {place}, rendered at {with.Width}x{with.Height} pixels, zoomed out to {rig.CurrentZoom} (MaxZoom): {onScreen} {what} on the screen's {offsets.Count} cells (most anywhere {most}), {blendTiles} tiles of the blend of {ground}, {container.Resolve<UnitViews>().Visible.Count} unit views; with the blend, in turn with the frames below, {with.FrameMs.Count} frames: {Costs(with)}");
+            TestContext.WriteLine($"[Perf] and without the blend {without.FrameMs.Count} frames: {Costs(without)}");
             double tickAverage = with.TickFrameMs().Average();
-            TestContext.WriteLine($"[Perf] the wheat's soil takes {tickAverage - without.TickFrameMs().Average():F2} ms of a tick frame, {with.OtherFrameMs().Average() - without.OtherFrameMs().Average():F2} ms of another, {with.RenderReadings.Average - without.RenderReadings.Average:F2} ms of the camera render");
+            TestContext.WriteLine($"[Perf] the blend of {ground} takes {tickAverage - without.TickFrameMs().Average():F2} ms of a tick frame, {with.OtherFrameMs().Average() - without.OtherFrameMs().Average():F2} ms of another, {with.RenderReadings.Average - without.RenderReadings.Average:F2} ms of the camera render");
             Assert.That(Members(watched.Index), Is.EquivalentTo(members), "the group lives");
             with.AssertFought(overShare: 0.5);
             without.AssertFought(overShare: 0.5);
-            Assert.That(onScreen, Is.GreaterThan(most / 2), "the fight stayed in the wheat");
+            Assert.That(onScreen, Is.GreaterThan(most / 2), "the fight stayed on the full screen");
             Assert.That(tickAverage, Is.LessThan(BigFieldTests.FrameCeilingMs), "the average of the tick frames");
         }
+
+        private double EntryCeilingOf(string location) => location switch
+        {
+            OutpostKey => OutpostEntryFrameCeilingMs,
+            FieldsKey => FieldsEntryFrameCeilingMs,
+            _ => ForestEntryFrameCeilingMs,
+        };
 
         private string Costs(RenderedFrames frames)
         {
             return $"{frames.TickSplit()}; of it the camera render {frames.RenderReadings.Average:F2} ms (average), worst {frames.RenderReadings.Worst:F2} ms{frames.RenderReadings.Note}; {frames.MarkerTimes("TilemapRenderer.Render", name => name == "TilemapRenderer.Render")}; {frames.MarkerTimes(RenderedFrames.ScratchMemory, name => name == RenderedFrames.ScratchMemory)}; {frames.Counters()}";
         }
 
-        /// <summary>The blend tilemap that <see cref="GroundBlend"/> made for a soil on the drawn map.</summary>
-        private Tilemap SoilLayer(string soilName)
+        /// <summary>The blend tilemap that <see cref="GroundBlend"/> made for a ground on the drawn map.</summary>
+        private Tilemap BlendLayer(string ground)
         {
-            var layer = _game.Container.Resolve<MapView>().Instance!.transform.Find("Blend " + soilName);
-            Assert.That(layer, Is.Not.Null, $"the drawn map blends {soilName}");
+            var layer = _game.Container.Resolve<MapView>().Instance!.transform.Find("Blend " + ground);
+            Assert.That(layer, Is.Not.Null, $"the drawn map blends {ground}");
             return layer.GetComponent<Tilemap>();
         }
 
-        private HashSet<int2> WheatCells(out string soilName)
+        private HashSet<int2> WheatCells()
         {
             var decor = _game.PaintedMap().Decor;
-            soilName = string.Empty;
             var cells = new HashSet<int2>();
             foreach (var cell in decor.cellBounds.allPositionsWithin)
             {
                 var tile = decor.GetTile(cell);
-                if (tile is MapTile sown && sown.name == Wheat)
+                if (tile != null && tile.name == Wheat)
                 {
-                    soilName = sown.Soil!.name;
                     cells.Add(new int2(cell.x, cell.y));
                 }
             }

@@ -29,6 +29,8 @@ namespace Pit.Presentation
         private readonly Dictionary<(ContentId Id, string Clip), bool> _shownClips = new Dictionary<(ContentId Id, string Clip), bool>();
         private readonly Dictionary<ContentId, NpcAsset> _npcs = new Dictionary<ContentId, NpcAsset>();
         private readonly Dictionary<ContentId, LocationAsset> _locations = new Dictionary<ContentId, LocationAsset>();
+        // The boss locations by their key's id.
+        private readonly Dictionary<ContentId, ContentId> _openedByKey = new Dictionary<ContentId, ContentId>();
         private readonly Dictionary<ContentId, QuestAsset> _quests = new Dictionary<ContentId, QuestAsset>();
         private readonly Dictionary<ContentId, RecipeAsset> _recipes = new Dictionary<ContentId, RecipeAsset>();
         private readonly Dictionary<ContentId, SetAsset> _sets = new Dictionary<ContentId, SetAsset>();
@@ -98,6 +100,7 @@ namespace Pit.Presentation
                         AddNpcs(location);
                         AddVillagers(location);
                         AddShop(location);
+                        AddKey(location);
                         break;
                     case QuestAsset quest:
                         Add(_quests, quest, "quest");
@@ -320,6 +323,9 @@ namespace Pit.Presentation
             TryGetSkill(id, out var skill);
             return NameOf(id, skill != null ? skill.DisplayName : null, skill, _skillFallbackNames, "skill");
         }
+
+        /// <summary>The boss location a key lets a group into; false for anything that is no location's key.</summary>
+        public bool TryGetOpenedBy(ContentId key, out ContentId location) => _openedByKey.TryGetValue(key, out location);
 
         /// <summary>The location's display name; without one its key, for an unknown id the id, with one warning per location id.</summary>
         public string LocationName(ContentId id)
@@ -579,6 +585,15 @@ namespace Pit.Presentation
             if (location.IsHub && location.Shop != null)
             {
                 HubShop = location.Shop;
+            }
+        }
+
+        private void AddKey(LocationAsset location)
+        {
+            // Unity's null check, as above; the content build refuses a key of two locations.
+            if (location.KeyItem != null)
+            {
+                _openedByKey[new ContentId(location.KeyItem.name)] = new ContentId(location.name);
             }
         }
 

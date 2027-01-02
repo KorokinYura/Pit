@@ -94,8 +94,8 @@ FixedStepSimulationSystemGroup
                      auto-attack and auto-loot → group tactics → group name → skill learning → skill raise → toggle switch → buyback →
                      take quest → abandon → turn in → set appearance (last: a look changes no rule). Rejoin runs before
                      every other hub command, so a rejoining character arrives on up-to-date stats.
-  SimInputGroup      freezing and thawing of locations (first) → enemy spawn → enemy decisions → rejoin arrivals →
-                     character decisions (intents from AI and manual orders)
+  SimInputGroup      freezing and thawing of locations (first) → enemy spawn → called enemies → enemy decisions →
+                     rejoin arrivals → character decisions (intents from AI and manual orders)
   SimActionGroup     movement (velocities, first) → counters after a parry (order the blow) → skill execution
                      (starts swings and charges) → charges (end, start their blow) → skill impact (lands due swings,
                      launches shots) → effect launches (the shots an effect sends by itself) → projectile flight →
@@ -103,7 +103,7 @@ FixedStepSimulationSystemGroup
   PhysicsSystemGroup Unity Physics step
   SimResolveGroup    apply effects (first) → permanent stats (equipment, passives) and pushes → stat recalculation →
                      mana restores → damage (heals first) → calls for help → death → health of enemies led out → finding passages
-  SimRewardGroup     kill rewards (first) → loot drops → enemy death → character death → level-ups → reentering a location;
+  SimRewardGroup     kill rewards (first) → loot drops → enemy death → character death → boss runs → level-ups → reentering a location;
                      quest progress and recording the enemies met and killed after rewards, before enemy death; at the end
                      recording the items found, then despawn
 PresentationSystemGroup

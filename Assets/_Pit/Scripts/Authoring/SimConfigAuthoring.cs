@@ -37,7 +37,7 @@ namespace Pit.Authoring
         public int FreezeDelayTicks = 300;
 
         [Header("A new game")]
-        [Tooltip("Where the first character begins, at the location's entry; a new game has only this location open. Not the hub. Empty: every location is open and the first group stays in the hub.")]
+        [Tooltip("Where the first character begins, at the location's entry; a new game has only this location open. Not the hub nor a boss location. Empty: every location is open and the first group stays in the hub.")]
         public LocationAsset? StartLocation;
 
         [Header("Roster and items")]
@@ -69,6 +69,12 @@ namespace Pit.Authoring
         [Min(1)]
         [Tooltip("How many ticks a character raised by a skill takes to get up from where it lay; until then it counts as dead.")]
         public int RiseTicks = 10;
+        [Min(1)]
+        [Tooltip("How many ticks a group stays in a boss's den once the boss is dead, to pick up its loot; then it is home.")]
+        public int BossRunLootTicks = 300;
+        [Min(1)]
+        [Tooltip("How many ticks a group of which nobody lives stays in a boss's den; then it is home, alive.")]
+        public int BossRunWipeTicks = 30;
         [Min(0.001f)]
         [Tooltip("How far apart (edge to edge) two living characters in one location may stand for one to hand the other an item. Above 0.")]
         public float HandOverDistance = 2f;
@@ -233,10 +239,10 @@ namespace Pit.Authoring
         [Tooltip("How many map cells and lines of sight all such searches of one tick may cost together. The search that passes it is still finished; whoever asks after it goes on as before and asks again in the next tick. A skill used by hand never waits.")]
         public int StandCellsPerTick = 1600;
         [Min(0f)]
-        [Tooltip("A new character's autobattle search distance: how far from its body (edge distance) it looks for enemies and loot.")]
+        [Tooltip("A new character's autobattle search distance: how far from its body (edge distance) it looks for enemies and loot. An enemy's charge that Picks Farthest may reach this far and no farther (checked at bake).")]
         public float DefaultSearchRadius = 12f;
         [Min(0f)]
-        [Tooltip("The smallest search distance a character can set; no enemy attack or enemy-targeted skill may reach farther (checked at bake). Above 0.")]
+        [Tooltip("The smallest search distance a character can set; no enemy attack or enemy-targeted skill may reach farther, but for a charge that Picks Farthest, up to Default Search Radius (checked at bake). Above 0.")]
         public float MinSearchRadius = 5f;
         [Min(0f)]
         [Tooltip("The largest search distance a character can set.")]
@@ -300,7 +306,7 @@ namespace Pit.Authoring
             }
         }
 
-        /// <summary>Throws ArgumentException unless HandOverDistance &gt; 0, TalkRange is finite and ≥ √2, PassageRange is finite and &gt; 0, 0 ≤ DefaultManaThresholdPercent ≤ 100, RiseTicks ≥ 1 and FreezeDelayTicks ≥ 0.</summary>
+        /// <summary>Throws ArgumentException unless HandOverDistance &gt; 0, TalkRange is finite and ≥ √2, PassageRange is finite and &gt; 0, 0 ≤ DefaultManaThresholdPercent ≤ 100, RiseTicks, BossRunLootTicks and BossRunWipeTicks ≥ 1 and FreezeDelayTicks ≥ 0.</summary>
         public SimConfig CreateSimConfig()
         {
             if (!(HandOverDistance > 0f))
@@ -328,6 +334,11 @@ namespace Pit.Authoring
                 throw new ArgumentException($"SimConfigAuthoring needs RiseTicks ({RiseTicks}) >= 1.");
             }
 
+            if (BossRunLootTicks < 1 || BossRunWipeTicks < 1)
+            {
+                throw new ArgumentException($"SimConfigAuthoring needs BossRunLootTicks ({BossRunLootTicks}) and BossRunWipeTicks ({BossRunWipeTicks}) >= 1.");
+            }
+
             if (FreezeDelayTicks < 0)
             {
                 throw new ArgumentException($"SimConfigAuthoring needs FreezeDelayTicks ({FreezeDelayTicks}) >= 0.");
@@ -353,6 +364,8 @@ namespace Pit.Authoring
                 MaxActiveQuests = MaxActiveQuests,
                 RejoinDelayTicks = RejoinDelayTicks,
                 RiseTicks = RiseTicks,
+                BossRunLootTicks = BossRunLootTicks,
+                BossRunWipeTicks = BossRunWipeTicks,
                 HandOverDistance = HandOverDistance,
                 TalkRange = TalkRange,
                 PassageRange = PassageRange,
@@ -364,7 +377,7 @@ namespace Pit.Authoring
             return new StartLocation { LocationId = StartLocation != null ? new ContentId(StartLocation.name) : default };
         }
 
-        /// <summary>Throws ArgumentException when StartLocation is the hub, which no group can be sent to, or isn't in the catalog.</summary>
+        /// <summary>Throws ArgumentException when StartLocation is the hub, which no group can be sent to, a boss location, which asks for a key, or isn't in the catalog.</summary>
         public void CheckStartLocation(ContentCatalog catalog)
         {
             if (StartLocation == null)
@@ -372,9 +385,9 @@ namespace Pit.Authoring
                 return;
             }
 
-            if (StartLocation.IsHub || !catalog.Assets.Contains(StartLocation))
+            if (StartLocation.IsHub || StartLocation.KeyItem != null || !catalog.Assets.Contains(StartLocation))
             {
-                throw new ArgumentException($"SimConfigAuthoring.StartLocation is '{StartLocation.name}': a new game begins in a location of the content catalog that is not the hub.");
+                throw new ArgumentException($"SimConfigAuthoring.StartLocation is '{StartLocation.name}': a new game begins in a location of the content catalog that is not the hub and needs no key.");
             }
         }
 

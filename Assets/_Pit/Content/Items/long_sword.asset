@@ -18,7 +18,7 @@ MonoBehaviour:
   FormerKeys: []
   Kind: 10
   MaxStack: 1
-  Price: 60000
+  Price: 100000
   IsSellable: 1
   Rarity: 0
   Equipment: 10

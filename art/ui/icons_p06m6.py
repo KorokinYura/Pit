@@ -2,7 +2,7 @@
 the elemental mage's 16x16 class roundel."""
 import numpy as np
 
-from icons import DARK_LEATHER, GOLDM, N, OL, STEEL, WOOD, blade_lanes, paint, put
+from icons import DARK_LEATHER, GOLDM, N, OL, STEEL, WOOD, paint, put
 from icons_p06m5 import FLETCH, R2, head, shaft, tilted
 from kit import M, OUT
 from pix import Canvas, capsule, dilate, ellipse, grid, polygon, sk
@@ -107,36 +107,6 @@ def blade_storm():
     c.fill(body & (yy > 13) & (yy < 14), GOLDM[1])     # his belt
     put(c, [(14, 5), (15, 5), (16, 5), (17, 5)], OL)    # the slit of his helmet
     ring(True)
-    c.outline(OL)
-    return c
-
-
-def cleave():
-    """Cleave: the open fan a sword has just swept in front of the hand: a broad bright edge as wide as the square, streaks
-    of torn air behind it that darken toward where the sweep began, and the sword along its last side."""
-    c = Canvas(N, N)
-    yy, xx = grid(N, N)
-    ax, ay, reach = 12.5, 28.0, 25.4               # where the arm turns, how far the blade gets
-    d, way = np.hypot(xx - ax, yy - ay), np.degrees(np.arctan2(ay - yy, xx - ax))
-    t = (118 - way) / 73                           # 0 where the sweep began .. 1 at the sword
-    fan = (t > 0) & (t <= 1) & (d <= reach)
-    rim = fan & (d > reach - 1.6 - 5.4 * np.clip(t, 0, 1) ** 0.8)
-    c.fill(rim, WIND[1])
-    c.fill(rim & (d > reach - 1.0 - 2.6 * t), WIND[0])
-    c.fill(rim & (d < reach - 0.8 - 4.6 * t), WIND[2])
-    for near, far, start in ((14.2, 16.4, 0.16), (9.2, 11.0, 0.34)):
-        streak = fan & (d > near) & (d < far) & (t > start)
-        c.fill(streak, WIND[3])
-        c.fill(streak & (t > start + 0.3), WIND[2])
-    s, k = sk(N, N)
-    blade = (s >= -10) & (s <= 21) & (np.abs(k - 40) <= np.minimum(2, (21 - s) / 1.5))
-    over(c, blade)
-    blade_lanes(c, blade, k, 38, [STEEL[0], STEEL[1], STEEL[3], STEEL[2], STEEL[4]])
-    guard = capsule(N, N, [(12.4, 22.4), (17.6, 27.6)], 1.3)
-    grip = capsule(N, N, [(10.4, 29.6), (13.4, 26.6)], 1.2)
-    for part, cols in ((grip, DARK_LEATHER), (guard, GOLDM)):
-        over(c, part)
-        paint(c, part, cols)
     c.outline(OL)
     return c
 
@@ -246,4 +216,4 @@ def class_icon_elemental_mage():
 
 ITEMS = {"wooden_staff": wooden_staff}
 SKILLS = {"double_strike": double_strike, "second_spin": second_spin, "bursting_shot": bursting_shot, "fireball": fireball,
-          "blade_storm": blade_storm, "cleave": cleave}
+          "blade_storm": blade_storm}

@@ -58,6 +58,8 @@ namespace Pit.Tests.Performance
         public bool AreRatsOneClan;
         /// <summary>Every rat has a boar's charge (<see cref="BoarContent"/>), ready again as often as the looped skills.</summary>
         public bool AreRatsCharging;
+        /// <summary>That charge is a leap at the farthest tank (SkillDefinition.PicksFarthest), from as far as the pack leader's (<see cref="PackContent"/>).</summary>
+        public bool AreChargesAtTheFarthest;
         /// <summary>Damage over time of three kinds lands on every rat again and again (<see cref="CrowdWounds"/>).</summary>
         public bool IsWounding;
         /// <summary>

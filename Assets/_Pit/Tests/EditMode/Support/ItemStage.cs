@@ -82,6 +82,11 @@ namespace Pit.Tests.Support
                 bow.Equipment = EquipmentType.TwoHandedWeapon;
                 bow.Weapon = WeaponType.PhysicalBow;
                 bow.Modifiers.Add(new StatModifierEntry { Stat = StatType.Attack, Flat = 3 });
+                var den = Track(ScriptableObject.CreateInstance<LocationAsset>());
+                den.name = TestContent.Den;
+                den.DisplayName = "Old den";
+                den.KeyItem = Create(catalog, TestContent.DenKey, "Wolf lure", ItemKind.BossKey);
+                catalog.Assets.Add(den);
                 Assets = new ContentAssetIndex(catalog);
                 Parts = new UiParts(Ui, Assets, new Controls());
             }
@@ -107,6 +112,9 @@ namespace Pit.Tests.Support
         public ContentId RagePotion { get; } = new ContentId("rage_potion");
 
         public ContentId RatTail { get; } = new ContentId("rat_tail");
+
+        /// <summary>A boss key, which opens the stage's one location, "Old den".</summary>
+        public ContentId DenKey { get; } = new ContentId(TestContent.DenKey);
 
         /// <summary>A robe armor of the cloth set (+1 defense, +5 health), which a hero of the stage's world can wear.</summary>
         public ContentId ClothArmor { get; } = new ContentId("cloth_armor");

@@ -68,6 +68,17 @@ namespace Pit.Sim.Content
                 entry.LeastInNeed = definition.LeastInNeed;
                 entry.PushDistance = definition.PushDistance;
                 entry.ChargeSpeed = definition.ChargeSpeed;
+                entry.PicksFarthest = definition.PicksFarthest;
+                entry.SummonedEnemyId = _keys.ResolveOptional(definition.Summon, ids.Enemies, "enemy", definition.Key);
+                entry.SummonCount = definition.SummonCount;
+                entry.SummonMinDistance = definition.SummonMinDistance;
+                entry.SummonMaxDistance = definition.SummonMaxDistance;
+                var triggers = builder.Allocate(ref entry.HealthTriggers, definition.HealthTriggers.Count);
+                for (int t = 0; t < triggers.Length; t++)
+                {
+                    triggers[t] = definition.HealthTriggers[t];
+                }
+
                 entry.Weapons = definition.Weapons;
                 entry.Armors = definition.Armors;
                 RejectBadRequirements(definition);
@@ -121,6 +132,8 @@ namespace Pit.Sim.Content
                 RejectBadPush(definition);
                 RejectBadChargeSpeed(definition, entry.IsBasicAttack);
                 RejectBadMinRange(definition, entry.IsBasicAttack);
+                RejectBadPicksFarthest(definition, entry.IsBasicAttack);
+                RejectBadSummon(definition, first, entry.IsBasicAttack);
                 BuildLevels(ref builder, ref entry, definition, first, ids);
             }
         }
@@ -294,6 +307,52 @@ namespace Pit.Sim.Content
             if (!float.IsFinite(minRange) || minRange < 0f || (minRange > 0f && !isOnOneEnemy))
             {
                 throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' has MinRange {minRange.ToString(CultureInfo.InvariantCulture)}; it must be finite and ≥ 0, and 0 on a passive skill, a toggle, a basic attack, a skill with an AreaRadius and a skill whose Target is not Enemy.");
+            }
+        }
+
+        /// <summary>
+        /// Only an active skill at one enemy that is no toggle and nobody's basic attack picks the farthest. That only enemies use it
+        /// RejectEnemySkill asks.
+        /// </summary>
+        private void RejectBadPicksFarthest(SkillDefinition definition, bool isBasicAttack)
+        {
+            bool isOnOneEnemy = definition.Target == SkillTarget.Enemy && definition.AreaRadius == 0f && !definition.IsPassive && !definition.IsToggle && !isBasicAttack;
+            if (definition.PicksFarthest && !isOnOneEnemy)
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' has PicksFarthest; a passive skill, a toggle, a basic attack, a skill with an AreaRadius and a skill whose Target is not Enemy may not have it.");
+            }
+        }
+
+        /// <summary>
+        /// A call has it all: whom it calls, how many, how far away and at which shares of its user's health, each below the one before; any other
+        /// skill has none of them. It is an active Self skill that is no toggle and nobody's basic attack and does nothing else. Who
+        /// may use it and whom it may call the enemies' checks ask (EnemyContentBuilder).
+        /// </summary>
+        private void RejectBadSummon(SkillDefinition definition, SkillLevelDefinition first, bool isBasicAttack)
+        {
+            var triggers = definition.HealthTriggers;
+            if (string.IsNullOrEmpty(definition.Summon) && definition.SummonCount == 0 && definition.SummonMinDistance == 0f && definition.SummonMaxDistance == 0f && triggers.Count == 0)
+            {
+                return;
+            }
+
+            bool isCount = definition.SummonCount >= 1 && definition.SummonCount <= ContentBlobBuilder.MaxSummonCount;
+            bool areDistances = definition.SummonMinDistance >= 0f && definition.SummonMinDistance <= definition.SummonMaxDistance && definition.SummonMaxDistance > 0f && float.IsFinite(definition.SummonMaxDistance);
+            bool areTriggers = triggers.Count >= 1 && triggers.Count <= ContentBlobBuilder.MaxHealthTriggers;
+            for (int i = 0; i < triggers.Count; i++)
+            {
+                areTriggers &= triggers[i] >= 1 && triggers[i] <= 99 && (i == 0 || triggers[i] < triggers[i - 1]);
+            }
+
+            if (string.IsNullOrEmpty(definition.Summon) || !isCount || !areDistances || !areTriggers)
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' has Summon '{definition.Summon}', SummonCount {definition.SummonCount}, SummonMinDistance {definition.SummonMinDistance.ToString(CultureInfo.InvariantCulture)}, SummonMaxDistance {definition.SummonMaxDistance.ToString(CultureInfo.InvariantCulture)} and HealthTriggers ({string.Join(", ", triggers)}); they come only together, with 1…{ContentBlobBuilder.MaxSummonCount} enemies, 0 ≤ nearest ≤ farthest distance with a finite farthest above 0, and 1…{ContentBlobBuilder.MaxHealthTriggers} percents of 1…99, each below the one before.");
+            }
+
+            bool doesMore = first.Damages || first.Heals || first.RestoresMana || !string.IsNullOrEmpty(definition.Effect);
+            if (definition.Target != SkillTarget.Self || definition.IsPassive || definition.IsToggle || isBasicAttack || doesMore)
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' calls '{definition.Summon}', so it is an active skill with Target Self that is no toggle or basic attack and has no damage, heal, mana restore or effect.");
             }
         }
 
@@ -613,17 +672,21 @@ namespace Pit.Sim.Content
         /// skills (enemies hold nothing, count as level 1 and have no mana). Of them only a consumable's may raise a dead member
         /// (M7): a basic attack is a blow, and an enemy has no group. Only an enemy's skill may be a charge: a basic attack is
         /// struck from where its user stands, and a consumable's use is instant. An unknown key is left to the reference checks.
+        /// What only an enemy decides to use (RejectEnemySkill) is no class's and no item's.
         /// </summary>
         public void RejectBadFixedSkills(ContentDefinitions definitions)
         {
             foreach (var characterClass in definitions.Classes)
             {
                 RejectBadFixedSkill(definitions.Skills, characterClass.BasicAttackSkill, $"the basic attack of class '{characterClass.Key}'");
+                characterClass.Skills.ForEach(skillKey => RejectEnemySkill(definitions.Skills, skillKey, $"a skill of class '{characterClass.Key}'"));
+                characterClass.Learnable.ForEach(learnable => RejectEnemySkill(definitions.Skills, learnable.Skill, $"a skill of class '{characterClass.Key}'"));
             }
 
             foreach (var item in definitions.Items)
             {
                 RejectBadFixedSkill(definitions.Skills, item.UseSkill, $"the use skill of item '{item.Key}'", canRevive: true);
+                RejectEnemySkill(definitions.Skills, item.UseSkill, $"the use skill of item '{item.Key}'");
                 RejectBadFixedSkill(definitions.Skills, item.BasicAttackSkill, $"the basic attack of item '{item.Key}'");
             }
 
@@ -634,6 +697,16 @@ namespace Pit.Sim.Content
                 {
                     RejectBadFixedSkill(definitions.Skills, skillKey, $"a skill of enemy '{enemy.Key}'", canCharge: true);
                 }
+            }
+        }
+
+        /// <summary>Only EnemyDecisionSystem picks the farthest and answers a health trigger, so in anybody else's hands neither would do anything.</summary>
+        private void RejectEnemySkill(List<SkillDefinition> skills, string? skillKey, string use)
+        {
+            var skill = string.IsNullOrEmpty(skillKey) ? null : skills.Find(definition => definition.Key == skillKey);
+            if (skill != null && (skill.PicksFarthest || skill.SummonCount > 0))
+            {
+                throw new ArgumentOutOfRangeException(nameof(skills), $"Skill '{skill.Key}' is {use}, so it can't pick the farthest (PicksFarthest) or call enemies (Summon): only an enemy's skill does.");
             }
         }
 
@@ -812,7 +885,8 @@ namespace Pit.Sim.Content
 
         /// <summary>
         /// No enemy's basic attack or enemy-targeted skill may reach beyond <see cref="DecisionRules.MinSearchRadius"/>, so
-        /// nothing hits a character from outside its search distance. It reads a skill's Range and AreaRadius alone, which
+        /// nothing hits a character from outside its search distance, but for a charge that picks the farthest: its user lands beside
+        /// whom it hits, so that one reaches as far as a character searches by default (Yura). It reads a skill's Range and AreaRadius alone, which
         /// holds because no enemy gets a ShotRange (UnitContentChecks.RejectModifierOnlyStats,
         /// <see cref="EffectContentBuilder.RejectRaisedEnemyShotRange"/>). Skipped without a search range (the default rules).
         /// Runs after the skills are resolved, so every key is known.
@@ -826,23 +900,26 @@ namespace Pit.Sim.Content
 
             foreach (var enemy in definitions.Enemies)
             {
-                RejectLongReach(enemy.Key, enemy.BasicAttackSkill, definitions.Skills, decisions.MinSearchRadius);
+                RejectLongReach(enemy.Key, enemy.BasicAttackSkill, definitions.Skills, decisions);
                 foreach (var skillKey in enemy.Skills)
                 {
-                    RejectLongReach(enemy.Key, skillKey, definitions.Skills, decisions.MinSearchRadius);
+                    RejectLongReach(enemy.Key, skillKey, definitions.Skills, decisions);
                 }
             }
         }
 
-        private void RejectLongReach(string enemyKey, string skillKey, List<SkillDefinition> skills, float minSearchRadius)
+        private void RejectLongReach(string enemyKey, string skillKey, List<SkillDefinition> skills, in DecisionRules decisions)
         {
             var skill = skills.Find(definition => definition.Key == skillKey);
+            bool landsBeside = skill.PicksFarthest && skill.ChargeSpeed > 0f;
+            float limit = landsBeside ? decisions.DefaultSearchRadius : decisions.MinSearchRadius;
             // Range ends at the target's edge and the area starts at its center, so the target's body lies between the two. An
             // area from the user, a cone too, hits nobody whose edge is beyond its Range of the user's.
             float reach = skill.AreaRadius > 0f ? skill.Range + ContentBlobBuilder.MaxNarrowBodyRadius + skill.AreaRadius : skill.Range;
-            if (skill.IsUsedOnEnemies && reach > minSearchRadius)
+            if (skill.IsUsedOnEnemies && reach > limit)
             {
-                throw new ArgumentOutOfRangeException(nameof(skills), $"Enemy '{enemyKey}' uses '{skillKey}' with Range {skill.Range.ToString(CultureInfo.InvariantCulture)} and AreaRadius {skill.AreaRadius.ToString(CultureInfo.InvariantCulture)}, a reach of {reach.ToString(CultureInfo.InvariantCulture)}, beyond MinSearchRadius {minSearchRadius.ToString(CultureInfo.InvariantCulture)}: it would hit characters from outside their search distance.");
+                string limitName = landsBeside ? nameof(DecisionRules.DefaultSearchRadius) : nameof(DecisionRules.MinSearchRadius);
+                throw new ArgumentOutOfRangeException(nameof(skills), $"Enemy '{enemyKey}' uses '{skillKey}' with Range {skill.Range.ToString(CultureInfo.InvariantCulture)} and AreaRadius {skill.AreaRadius.ToString(CultureInfo.InvariantCulture)}, a reach of {reach.ToString(CultureInfo.InvariantCulture)}, beyond {limitName} {limit.ToString(CultureInfo.InvariantCulture)}: it would hit characters from outside their search distance.");
             }
         }
     }

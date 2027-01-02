@@ -9,6 +9,7 @@ The inventory, skills, stats and enhancement windows. The shared interface rules
   - **[builder]** A locked item is used too: a lock guards only against selling, dismantling and unloading.
   - **[builder]** When it can't be used now, the line above the bottom bar says why and nothing is spent. One that cools down says "<name>: <seconds> s" there, for as long as any refusal, also when another character is selected meanwhile.
   - **[builder]** The resurrection scroll is aimed first, as from its slot (see interface-and-graphics, Aimed by hand), and its character is selected with it; no slot has the frame, and the scroll's own slot takes the aiming over.
+- **A boss key's card [builder]** names the location it opens.
 - **A recipe item [builder]:** its tooltip and card say what it makes of what, a line each ("Makes Greywatch sword", "5 Iron ingot").
   - One the player knows has a green check at the slot's bottom right, in the shop's grids, the stash and the bags. Its texts say "You know this recipe." in the warning color, and the card has no hint to learn it. The shop still sells it.
   - Once one is learned, the line above the bottom bar says "Learned: Greywatch sword". A double click learns one, never the next recipe that came into its slot. Any other refusal of the same moment comes first; a right click on a known one says "You know this recipe already."

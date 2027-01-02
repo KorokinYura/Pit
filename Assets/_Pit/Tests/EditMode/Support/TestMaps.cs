@@ -31,12 +31,20 @@ namespace Pit.Tests.Support
 
         public MapTile DecorTile { get; }
 
-        public MapTile CreateTile(string name, MapLayer layer)
+        public MapTile CreateTile(string name, MapLayer layer) => Create<MapTile>(name, layer);
+
+        /// <summary>A tile of a wall that plays this many sprites of its own, as wide as a cell.</summary>
+        public AnimatedMapTile CreateAnimatedTile(string name, int frameCount, float frameRate)
         {
-            var tile = ScriptableObject.CreateInstance<MapTile>();
-            tile.name = name;
-            tile.Layer = layer;
-            _created.Add(tile);
+            var tile = Create<AnimatedMapTile>(name, MapLayer.Walls);
+            tile.Frames = new Sprite[frameCount];
+            for (int i = 0; i < frameCount; i++)
+            {
+                tile.Frames[i] = CreateTile($"{name}_{i}", MapLayer.Walls, 64).sprite;
+            }
+
+            tile.sprite = tile.Frames[0];
+            tile.FrameRate = frameRate;
             return tile;
         }
 
@@ -199,6 +207,16 @@ namespace Pit.Tests.Support
             }
 
             _created.Clear();
+        }
+
+        private TTile Create<TTile>(string name, MapLayer layer)
+            where TTile : MapTile
+        {
+            var tile = ScriptableObject.CreateInstance<TTile>();
+            tile.name = name;
+            tile.Layer = layer;
+            _created.Add(tile);
+            return tile;
         }
 
         private Tilemap CreateTilemap(string name, Transform parent)

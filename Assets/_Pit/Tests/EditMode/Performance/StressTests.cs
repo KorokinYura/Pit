@@ -61,6 +61,8 @@ namespace Pit.Tests.Performance
         internal const double SpawnTickCeilingMs = 10.0;   // a mass spawn (a crowd's first tick) and the shipped world's first tick, without enemies
         // About 1.5 times the worst average of three noisy runs, 3.59 ms (measurements.md).
         private const double EnemyChargeTickCeilingMs = 5.5;
+        // About 1.7 times the average in noise, 2.39 ms; 2.13 without (measurements.md).
+        private const double FarthestLeapTickCeilingMs = 4.0;
         private const double ViewSyncCeilingMs = 2.0;
         // Every walker's path drawn (All), 50 long paths whose feet move every frame: about 1.5 times the measured 0.859 ms
         // (measurements.md), rounded up; pending Yura's OK.
@@ -149,6 +151,9 @@ namespace Pit.Tests.Performance
         // About half of the 4011 started and the 3980 landed in the 600 measured ticks of the provoked rats (2026-12-31).
         private const int FewestEnemyCharges = 2000;
         private const int FewestEnemyChargeBlows = 1990;
+        // About half of the 4981 started and the 4913 landed (2027-01-02).
+        private const int FewestFarthestLeaps = 2400;
+        private const int FewestFarthestLeapBlows = 2400;
         // As the warriors' above.
         private const int FewestGroupCharges = 180;
         private const int FewestGroupChargeBlows = 112;
@@ -840,6 +845,25 @@ namespace Pit.Tests.Performance
             Assert.That(millisecondsPerTick, Is.LessThan(EnemyChargeTickCeilingMs));
             Assert.That(run.Charges.Started.Sum(), Is.GreaterThan(FewestEnemyCharges), "charges started");
             Assert.That(run.Charges.Landed.Sum(), Is.GreaterThan(FewestEnemyChargeBlows), "their blows landed");
+            run.AssertTanksFoughtThroughout();
+        }
+
+        /// <summary>
+        /// The same charging rats, each at the farthest tank it covers. In the open field the first sweep finds its way clear, so this
+        /// measures the query, the sort and one sweep a choice, not a search past tanks behind walls.
+        /// </summary>
+        [Test]
+        public void OneCrowdedLocation_200Units_EnemiesLeapAtTheFarthest()
+        {
+            var run = EnemyChargers(areAtTheFarthest: true);
+
+            double millisecondsPerTick = run.Measure();
+
+            Print("1 crowded location whose enemies leap at the farthest", run, millisecondsPerTick);
+            TestContext.WriteLine($"[Stress]   {run.Charges.Describe()}");
+            Assert.That(millisecondsPerTick, Is.LessThan(FarthestLeapTickCeilingMs));
+            Assert.That(run.Charges.Started.Sum(), Is.GreaterThan(FewestFarthestLeaps), "leaps started");
+            Assert.That(run.Charges.Landed.Sum(), Is.GreaterThan(FewestFarthestLeapBlows), "their blows landed");
             run.AssertTanksFoughtThroughout();
         }
 
@@ -3863,9 +3887,11 @@ namespace Pit.Tests.Performance
         }
 
         /// <summary>One wide location whose rats, all provoked, charge at the tanks.</summary>
-        private CrowdRun EnemyChargers()
+        private CrowdRun EnemyChargers(bool areAtTheFarthest = false)
         {
-            return new CrowdRun(1, enemiesPerLocation: 192, tanksPerLocation: 8, new int2(ChargeFieldSize, ChargeFieldSize), provoked: true, arms: ChargingRats());
+            var arms = ChargingRats();
+            arms.AreChargesAtTheFarthest = areAtTheFarthest;
+            return new CrowdRun(1, enemiesPerLocation: 192, tanksPerLocation: 8, new int2(ChargeFieldSize, ChargeFieldSize), provoked: true, arms: arms);
         }
 
         /// <summary>One walled location whose tanks are all one group and loop the charge.</summary>
@@ -4519,7 +4545,8 @@ namespace Pit.Tests.Performance
                     content.Classes.Find(characterClass => characterClass.Key == "warrior").BaseStats.MaxHp = SturdyMaxHp;
                     content.Skills.Find(skill => skill.Key == UnmetSkill).Weapons = WeaponType.Spear;
                     _costlySkillMana = content.Skills.Find(skill => skill.Key == CostlySkill).ManaCost;
-                    content.Locations.FindAll(location => location.Key != FieldKey).ForEach(location => location.SpawnZones.Clear());
+                    // A lair keeps its zone, which the bake asks for: nothing of it stands outside a run.
+                    content.Locations.FindAll(location => location.Key != FieldKey && string.IsNullOrEmpty(location.KeyItem)).ForEach(location => location.SpawnZones.Clear());
                     if (longWaysRound || groupsRoundObstacles || zonesRoundObstacles)
                     {
                         new WalledCamp().WallUp(content.Locations.Find(location => location.Key == FieldKey));

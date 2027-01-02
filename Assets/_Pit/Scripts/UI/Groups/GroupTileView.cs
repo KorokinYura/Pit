@@ -25,7 +25,7 @@ namespace Pit.UI.Groups
         public Image Combat = null!;
         [Tooltip("A member is dead.")]
         public Image Dead = null!;
-        [Tooltip("Shows the name in full when it is cut.")]
+        [Tooltip("Shows the name or the place in full when it is cut.")]
         public FullNameTip Tip = null!;
 
         private FixedString32Bytes _name;
@@ -46,6 +46,7 @@ namespace Pit.UI.Groups
         public void Attach(UiConfig config, Tooltip tooltip)
         {
             Tip.Attach(tooltip);
+            Tip.Detail = Place;
             Name.color = config.TextColor;
             Place.color = config.DisabledTextColor;
             Count.color = config.DigitColor;
@@ -69,6 +70,7 @@ namespace Pit.UI.Groups
             {
                 _place = group.PlaceName;
                 Place.SetText(_place);
+                Tip.Refresh();
             }
 
             ShowCount(group.MemberCount);

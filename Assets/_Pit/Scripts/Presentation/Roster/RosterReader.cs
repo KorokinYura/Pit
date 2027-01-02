@@ -166,6 +166,8 @@ namespace Pit.Presentation.Roster
                     _targetedAt.Remove(group);
                 }
 
+                // On every boss location and no other.
+                bool isInBossLocation = _entityManager.HasComponent<BossRun>(location);
                 int firstMember = _next.Members.Count;
                 bool canRejoin = false;
                 var members = _entityManager.GetBuffer<GroupMemberEntry>(group, true);
@@ -174,7 +176,7 @@ namespace Pit.Presentation.Roster
                 {
                     var member = members[i].Character;
                     _next.AddMember(ReadCharacter(member, _entityManager.GetComponentData<PersistentId>(member).Value, member == leader, config, leveling));
-                    canRejoin |= isOut && _health.IsFallen(member) && _entityManager.GetComponentData<Fallen>(member).IsPastRejoinDelay(_clock.Tick, config.RejoinDelayTicks);
+                    canRejoin |= isOut && !isInBossLocation && _health.IsFallen(member) && _entityManager.GetComponentData<Fallen>(member).IsPastRejoinDelay(_clock.Tick, config.RejoinDelayTicks);
                 }
 
                 _next.AddGroup(new RosterGroup(
@@ -183,6 +185,7 @@ namespace Pit.Presentation.Roster
                     _entityManager.GetComponentData<GroupName>(group).Value,
                     locationId,
                     isOut ? _assets.LocationName(locationId) : "",
+                    isInBossLocation,
                     IsInCombat(group, config.TicksPerSecond),
                     _entityManager.GetComponentData<GroupTactics>(group).Mode,
                     canRejoin,

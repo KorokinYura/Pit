@@ -39,6 +39,8 @@ namespace Pit.Tests.Support
                 MaxActiveQuests = 5,
                 RejoinDelayTicks = 0,
                 RiseTicks = 10,
+                BossRunLootTicks = 300,
+                BossRunWipeTicks = 30,
                 HandOverDistance = 2f,
                 TalkRange = 1.5f,
                 PassageRange = 1f,

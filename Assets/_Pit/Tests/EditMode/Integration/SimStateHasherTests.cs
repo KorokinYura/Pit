@@ -14,6 +14,7 @@ using Pit.Sim.Roster;
 using Pit.Sim.Skills;
 using Pit.Sim.Units;
 using Pit.Tests.Support;
+using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Transforms;
@@ -94,6 +95,38 @@ namespace Pit.Tests.Integration
             AssertChangesHash(sim, "since when it is empty", () => entities.SetComponentData(field, new LocationRest { LeftTick = rest.LeftTick + 1, FrozenTick = rest.FrozenTick }));
             AssertChangesHash(sim, "since when it is frozen", () => entities.SetComponentData(field, new LocationRest { LeftTick = rest.LeftTick + 1, FrozenTick = rest.FrozenTick + 1 }));
             AssertChangesHash(sim, "frozen", () => entities.SetComponentEnabled<Frozen>(field, false));
+        }
+
+        [Test]
+        public void BossRun_ChangesHash()
+        {
+            using var sim = new SimTestWorld(new TestContent().CreateWithDen(), ticks: 1);
+            var entities = sim.EntityManager;
+            var group = sim.CreateGroup(sim.Hire("a", "warrior"));
+            var den = sim.GetLocation(TestContent.Den);
+
+            AssertChangesHash(sim, "the group", () => entities.SetComponentData(den, new BossRun { Group = group }));
+            AssertChangesHash(sim, "where it came from", () => entities.SetComponentData(den, new BossRun { Group = group, ReturnIndex = 2 }));
+            AssertChangesHash(sim, "the end", () => entities.SetComponentData(den, new BossRun { Group = group, ReturnIndex = 2, EndTick = 7 }));
+            bool isOn = entities.IsComponentEnabled<BossRun>(den);
+            AssertChangesHash(sim, "whether it goes on", () => entities.SetComponentEnabled<BossRun>(den, !isOn));
+        }
+
+        [Test]
+        public void Summoning_ChangesHash()
+        {
+            using var sim = new SimTestWorld(new PackContent().Add(new TestContent().Create()), decisions: false, ticks: 1);
+            var entities = sim.EntityManager;
+            var leader = sim.SpawnEnemy(PackContent.Leader, "arena", new float2(5.5f, 5.5f));
+
+            AssertChangesHash(sim, "how often it called", () => entities.SetComponentData(leader, new SummonState { Used = 1 }));
+            var request = entities.CreateEntity();
+            AssertChangesHash(sim, "a call that waits", () => entities.AddComponentData(request, new SummonRequest { Caller = leader, Count = 1 }));
+            AssertChangesHash(sim, "how many", () => entities.SetComponentData(request, new SummonRequest { Caller = leader, Count = 2 }));
+            AssertChangesHash(sim, "whom", () => entities.SetComponentData(request, new SummonRequest { Caller = leader, Count = 2, EnemyId = new ContentId(PackContent.Wolf) }));
+            AssertChangesHash(sim, "how near", () => entities.SetComponentData(request, new SummonRequest { Caller = leader, Count = 2, EnemyId = new ContentId(PackContent.Wolf), MinDistance = 1f }));
+            AssertChangesHash(sim, "how far", () => entities.SetComponentData(request, new SummonRequest { Caller = leader, Count = 2, EnemyId = new ContentId(PackContent.Wolf), MinDistance = 1f, MaxDistance = 2f }));
+            AssertChangesHash(sim, "who", () => entities.SetComponentData(request, new SummonRequest { Count = 2, EnemyId = new ContentId(PackContent.Wolf) }));
         }
 
         [Test]
@@ -534,6 +567,22 @@ namespace Pit.Tests.Integration
 
             AssertChangesHash(sim, "charging", () => entities.SetComponentEnabled<Charge>(boar, true));
             AssertChangesHash(sim, "charge end", () => entities.SetComponentData(boar, new Charge { EndTick = 5 }));
+        }
+
+        /// <summary>A boss's den is made while the game runs, so two runs may differ only in which location stands at an index.</summary>
+        [Test]
+        public void LocationDefinition_ChangesHash()
+        {
+            using var sim = new SimTestWorld(ticks: 1);
+            using var query = sim.EntityManager.CreateEntityQuery(typeof(Location));
+            using var locations = query.ToEntityArray(Allocator.Temp);
+            var place = sim.EntityManager.GetComponentData<Location>(locations[0]);
+
+            AssertChangesHash(sim, "definition", () =>
+            {
+                place.DefinitionId = new ContentId("elsewhere");
+                sim.EntityManager.SetComponentData(locations[0], place);
+            });
         }
 
         [Test]

@@ -230,6 +230,9 @@ namespace Pit.Tests.Core
         /// before effect ticks.
         /// </summary>
         [TestCase(typeof(CharacterDecisionSystem), typeof(EnemyDecisionSystem))]
+        // Whom a howl called decides in the tick it comes, and after its caller's run ended nobody comes.
+        [TestCase(typeof(SummonSystem), typeof(EnemySpawnSystem))]
+        [TestCase(typeof(EnemyDecisionSystem), typeof(SummonSystem))]
         [TestCase(typeof(RejoinArrivalSystem), typeof(EnemyDecisionSystem))]
         [TestCase(typeof(CharacterDecisionSystem), typeof(RejoinArrivalSystem))]
         [TestCase(typeof(SkillImpactSystem), typeof(SkillExecutionSystem))]
@@ -326,6 +329,16 @@ namespace Pit.Tests.Core
             Assert.That(GroupOf(typeof(SimClockSystem)), Is.EqualTo(typeof(SimCommandGroup)));
             Assert.That(IsDeclaredAfter(typeof(SimRewardGroup), typeof(SimInputGroup)), Is.True);
             Assert.That(IsDeclaredAfter(typeof(SimInputGroup), typeof(SimCommandGroup)), Is.True);
+        }
+
+        /// <summary>A run sees who died in the tick, its boss and its group's last member alike, and which slots they left.</summary>
+        [Test]
+        public void RewardGroup_BossRunAfterTheDeaths()
+        {
+            Assert.That(GroupOf(typeof(BossRunSystem)), Is.EqualTo(typeof(SimRewardGroup)));
+            Assert.That(IsDeclaredAfter(typeof(BossRunSystem), typeof(EnemyDeathSystem)), Is.True);
+            Assert.That(IsDeclaredAfter(typeof(BossRunSystem), typeof(CharacterDeathSystem)), Is.True);
+            Assert.That(IsDeclaredAfter(typeof(LevelUpSystem), typeof(BossRunSystem)), Is.True);
         }
 
         /// <summary>A dead enemy can still be read when its kill is recorded.</summary>

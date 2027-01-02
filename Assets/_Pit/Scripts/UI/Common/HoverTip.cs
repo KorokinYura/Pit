@@ -25,8 +25,14 @@ namespace Pit.UI.Common
             Say(name, description);
         }
 
+        /// <summary>Writes the tooltip anew only for other words, so it may be told the same every frame.</summary>
         public void Say(string name, string description)
         {
+            if (name == _name && description == _description)
+            {
+                return;
+            }
+
             _name = name;
             _description = description;
             Refresh();

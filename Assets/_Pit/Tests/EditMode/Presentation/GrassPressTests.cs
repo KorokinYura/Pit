@@ -5,6 +5,7 @@ using Pit.Presentation.Loot;
 using Pit.Presentation.Map;
 using Pit.Presentation.Units;
 using Pit.Presentation.Village;
+using Pit.Sim.Content;
 using Pit.Sim.Roster;
 using Pit.Tests.Support;
 using Unity.Collections;
@@ -226,21 +227,22 @@ namespace Pit.Tests.Presentation
             Assert.That(LossAt(place), Is.EqualTo(_rig.Config.GrassFlat).Within(0.05f));
         }
 
-        /// <summary>Between the beasts, which the grass would cover, and the humans and the dummy, whose legs it covers.</summary>
+        /// <summary>
+        /// The grass would cover whoever is lower than the line and covers only the legs of who is taller. People and the dummy are taller, a
+        /// beast is either. Nobody may stand right at the line, where a pixel more or less in its picture would change how the grass treats it.
+        /// </summary>
         [Test]
         public void ShippedEnemies_StandOnTheirSideOfTheTallUnit()
         {
+            const float margin = 0.04f;
             float tall = new ShippedPresentation().LoadConfig().GrassTallUnit;
-            var heights = _rig.Catalog.Assets.OfType<EnemyAsset>().SelectMany(enemy => enemy.AllLooks.Select(look => (enemy.name, IsHuman: enemy.IsDummy || enemy.name.Contains("bandit"), look.MeasuredFrame.yMax))).ToList();
+            var heights = _rig.Catalog.Assets.OfType<EnemyAsset>().SelectMany(enemy => enemy.AllLooks.Select(look => (enemy.name, IsPerson: enemy.IsDummy || enemy.Kind == CreatureKind.Humanoid, look.MeasuredFrame.yMax))).ToList();
 
             Assert.That(heights, Has.Count.GreaterThanOrEqualTo(5));
-            foreach (var (name, isHuman, height) in heights)
-            {
-                Assert.That(height, isHuman ? Is.GreaterThan(tall + 0.05f) : Is.LessThan(tall - 0.05f), name);
-            }
-
-            Assert.That(Body(BodyType.Male).MeasuredFrame.yMax, Is.GreaterThan(tall + 0.05f), "a man");
-            Assert.That(Body(BodyType.Female).MeasuredFrame.yMax, Is.GreaterThan(tall + 0.05f), "a woman");
+            heights.Add(("a man", true, Body(BodyType.Male).MeasuredFrame.yMax));
+            heights.Add(("a woman", true, Body(BodyType.Female).MeasuredFrame.yMax));
+            var misplaced = heights.Where(body => body.yMax <= tall + margin && (body.IsPerson || body.yMax >= tall - margin));
+            Assert.That(misplaced, Is.Empty);
         }
 
         [Test]

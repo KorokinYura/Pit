@@ -23,15 +23,16 @@ namespace Pit.Tests.Content
         // Of a serialized blob asset, before its data.
         private const int HeaderBytes = 32;
 
-        [TestCase("field")]
-        [TestCase("hub")]
-        [TestCase("outpost")]
-        [TestCase("fields")]
-        public void OpenLocation_ForestOnEverySide(string key)
+        [TestCase("field", "forest")]
+        [TestCase("hub", "forest")]
+        [TestCase("outpost", "forest")]
+        [TestCase("fields", "forest")]
+        [TestCase("old_forest", "old_forest")]
+        public void OpenLocation_ForestOnEverySide(string key, string edge)
         {
             var edges = Location(key).Edges;
 
-            var forest = AssetDatabase.LoadAssetAtPath<MapEdgeAsset>(EdgesFolder + "/forest.asset");
+            var forest = AssetDatabase.LoadAssetAtPath<MapEdgeAsset>($"{EdgesFolder}/{edge}.asset");
             Assert.That(forest, Is.Not.Null);
             Assert.That(new[] { edges.TopLeft, edges.TopRight, edges.BottomRight, edges.BottomLeft }, Has.All.SameAs(forest), "the same on every side (Yura, 2026-12-22)");
             Assert.That(edges.EndRadius, Is.GreaterThan(0f), "no sharp corner");
@@ -188,6 +189,27 @@ namespace Pit.Tests.Content
             }
         }
 
+        /// <summary>The old forest goes on past its map: the same floor, under trees of the map's own kinds.</summary>
+        [Test]
+        public void OldForest_ItsOwnTreesPastTheMap()
+        {
+            var location = Location("old_forest");
+            var edge = location.Edges.TopLeft!;
+            var walls = location.Map!.Walls;
+            var painted = new HashSet<TileBase>();
+            foreach (var cell in walls.cellBounds.allPositionsWithin)
+            {
+                if (walls.GetTile(cell) is { } tile)
+                {
+                    painted.Add(tile);
+                }
+            }
+
+            Assert.That(edge.Ground != null ? edge.Ground.name : "none", Is.EqualTo("forest_floor_a_tile"));
+            Assert.That(edge.Props, Is.Not.Empty);
+            Assert.That(edge.Props.Select(prop => prop.Tile), Is.SubsetOf(painted));
+        }
+
         [Test]
         public void Roads_StartOnRoadTilesAtTheMapsEnd()
         {
@@ -205,7 +227,7 @@ namespace Pit.Tests.Content
                     roads++;
                     string where = $"{location.name}: the road at {road.Cell}";
                     var tile = map.Ground.GetTile(new Vector3Int(road.Cell.x, road.Cell.y, 0));
-                    Assert.That(tile != null ? tile.name : "none", Is.EqualTo("road_tile"), where);
+                    Assert.That(tile != null ? tile.name : "none", Is.EqualTo(location.name == "old_forest" ? PlaceholderTiles.ForestPath : PlaceholderTiles.Road), where);
                     var next = road.Cell + road.Step;
                     Assert.That(bounds.Contains(new Vector3Int(next.x, next.y, 0)), Is.False, $"{where} leaves the map at its first step");
                     Assert.That(math.cmax(math.abs(road.Step)), Is.EqualTo(1), $"{where}: cell by cell");

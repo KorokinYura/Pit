@@ -1,8 +1,9 @@
-"""Plan 07 icons of the warrior by weapon: Parry, Rend and Crushing blow (the picture of the key `whirlwind`)."""
+"""Plan 07 icons of the warrior by weapon: Parry, Cleave with its axe, Rend and Crushing blow (the picture of
+the key `whirlwind`)."""
 import numpy as np
 
 from icons import DARK_LEATHER, GOLDM, N, OL, STEEL, WOOD, paint, put
-from icons_p06m6 import cut, over
+from icons_p06m6 import WIND, cut, over
 from icons_p07m4 import _flash
 from pix import Canvas, capsule, grid, polygon
 
@@ -40,7 +41,7 @@ def parry():
     return c
 
 
-def _axe_head(c, at, size, cols):
+def axe_head(c, at, size, cols):
     """A bearded head on the side of +across, its edge the lightest."""
     head = polygon(N, N, [at(-2.4 * size, 0), at(-3.0 * size, 3.4 * size), at(-5.4 * size, 7.0 * size), at(-1.4 * size, 8.8 * size), at(2.6 * size, 8.4 * size),
                           at(5.2 * size, 6.2 * size), at(3.0 * size, 3.0 * size), at(2.4 * size, 0)])
@@ -61,7 +62,32 @@ def rend():
     haft = capsule(N, N, [(2.0, 23.5), (13.6, 3.2)], 1.4)
     over(c, haft)
     paint(c, haft, WOOD)
-    _axe_head(c, _along(11.6, 6.8, (.5, -.87)), 1.25, STEEL)
+    axe_head(c, _along(11.6, 6.8, (.5, -.87)), 1.25, STEEL)
+    c.outline(OL)
+    return c
+
+
+def cleave():
+    """Cleave: the open fan an axe has just swept in front of the hand: a broad bright edge as wide as the square, streaks
+    of torn air behind it that darken toward where the sweep began, and the axe along its last side."""
+    c = Canvas(N, N)
+    yy, xx = grid(N, N)
+    ax, ay, reach = 12.5, 28.0, 25.4               # where the arm turns, how far the blade gets
+    d, way = np.hypot(xx - ax, yy - ay), np.degrees(np.arctan2(ay - yy, xx - ax))
+    t = (118 - way) / 73                           # 0 where the sweep began .. 1 at the axe
+    fan = (t > 0) & (t <= 1) & (d <= reach)
+    rim = fan & (d > reach - 1.6 - 5.4 * np.clip(t, 0, 1) ** 0.8)
+    c.fill(rim, WIND[1])
+    c.fill(rim & (d > reach - 1.0 - 2.6 * t), WIND[0])
+    c.fill(rim & (d < reach - 0.8 - 4.6 * t), WIND[2])
+    for near, far, start in ((14.2, 16.4, 0.16), (9.2, 11.0, 0.34)):
+        streak = fan & (d > near) & (d < far) & (t > start)
+        c.fill(streak, WIND[3])
+        c.fill(streak & (t > start + 0.3), WIND[2])
+    haft = capsule(N, N, [(7.6, 30.2), (26.2, 11.6)], 1.4)
+    over(c, haft)
+    paint(c, haft, WOOD)
+    axe_head(c, _along(22.6, 15.2, (1, -1)), 1.0, STEEL)
     c.outline(OL)
     return c
 
@@ -92,4 +118,4 @@ def crushing_blow():
     return c
 
 
-SKILLS = {"parry": parry, "rend": rend, "whirlwind": crushing_blow}
+SKILLS = {"cleave": cleave, "parry": parry, "rend": rend, "whirlwind": crushing_blow}
